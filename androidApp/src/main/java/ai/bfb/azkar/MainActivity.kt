@@ -330,7 +330,6 @@ class MainActivity : ComponentActivity() {
                     openDailyPlan = intent?.getBooleanExtra("open_daily_plan", false) == true,
                     openPrayerAccountability = intent?.getBooleanExtra("open_prayer_accountability", false) == true,
                     initialPrayerName = intent?.getStringExtra("open_prayer_name"),
-                    openTomorrowPlanInitially = intent?.getBooleanExtra("open_tomorrow_plan", false) == true,
                     initialPlanDhikrId = intent?.getStringExtra("open_plan_task_dhikr_id"),
                     initialPlanTaskId = intent?.getStringExtra("open_plan_task_id"),
                     initialPlanDate = intent?.getStringExtra("open_plan_task_date")
@@ -345,7 +344,6 @@ private fun AzkarApp(
     openDailyPlan: Boolean = false,
     openPrayerAccountability: Boolean = false,
     initialPrayerName: String? = null,
-    openTomorrowPlanInitially: Boolean = false,
     initialPlanDhikrId: String? = null,
     initialPlanTaskId: String? = null,
     initialPlanDate: String? = null
@@ -512,7 +510,6 @@ private fun AzkarApp(
     val openPlanFromNotification = openDailyPlan
     var showStatistics by remember { mutableStateOf(openPlanFromNotification) }
     var returnHomeAfterStatistics by remember { mutableStateOf(openPlanFromNotification) }
-    var openTomorrowPlan by remember { mutableStateOf(openTomorrowPlanInitially) }
     var showTrashDialog by remember { mutableStateOf(false) }
     var showContentManagement by remember { mutableStateOf(false) }
     var contentRevision by remember { mutableIntStateOf(0) }
@@ -1368,7 +1365,6 @@ private fun AzkarApp(
         activePlanDhikrDate = planDate
         beginDailyPlanDhikrSession(planDate, sessionIds)
         returnToDailyPlanAfterDhikr = true
-        openTomorrowPlan = planDate == LocalDate.now().plusDays(1)
         selectedCollection = targetDhikr.categoryId
         selectedSubgroupId = if (sessionIds.size == 1) targetDhikr.subgroupId else null
         dailyPlanSessionDhikrIds = sessionIds
@@ -2940,8 +2936,7 @@ private fun AzkarApp(
                     onOpenPrayer = { returnToDailyPlanAfterPrayerDashboard = false; showHomeDashboard = false; showPrayerDashboard = true },
                     onOpenWidgets = { returnToPrayerAfterWidgetStudio = false; showHomeDashboard = false; showWidgetStudio = true },
                     onOpenSettings = { showHomeDashboard = false; showSettings = true },
-                    onOpenDailyPlan = { returnToDailyPlanAfterDhikr = false; returnHomeAfterStatistics = true; showHomeDashboard = false; openTomorrowPlan = false; showStatistics = true },
-                    onOpenTomorrowPlan = { returnToDailyPlanAfterDhikr = false; returnHomeAfterStatistics = true; showHomeDashboard = false; openTomorrowPlan = true; showStatistics = true }
+                    onOpenDailyPlan = { returnToDailyPlanAfterDhikr = false; returnHomeAfterStatistics = true; showHomeDashboard = false; showStatistics = true },
                     )
                 }
             }
@@ -3696,7 +3691,6 @@ private fun AzkarApp(
                 sessionDhikrProgressDate = planSessionStateDate,
                 onBack = {
                     showStatistics = false
-                    openTomorrowPlan = false
                     if (returnHomeAfterStatistics) {
                         restoreHiddenAdhkarWhenReturningHome()
                         showHomeDashboard = true
@@ -3714,7 +3708,6 @@ private fun AzkarApp(
                         activePlanDhikrDate = taskDate
                         beginDailyPlanDhikrSession(taskDate, orderedSessionIds)
                         returnToDailyPlanAfterDhikr = true
-                        openTomorrowPlan = taskDate == LocalDate.now().plusDays(1)
                         selectedCollection = firstDhikr.categoryId
                         selectedSubgroupId = if (orderedSessionIds.size == 1) firstDhikr.subgroupId else null
                         prayerSessionDhikrIds = null
@@ -3770,7 +3763,7 @@ private fun AzkarApp(
                         ).show()
                     }
                 },
-                initialDate = activePlanDhikrDate ?: if (openTomorrowPlan) LocalDate.now().plusDays(1) else LocalDate.now(),
+                initialDate = activePlanDhikrDate ?: LocalDate.now(),
                 quranWirdConfig = quranWirdScheduleConfig
             )
             }
@@ -5013,7 +5006,7 @@ private fun AppearanceSheet(
                     var homeSurfaceInput by remember(homeAppearance.surfaceHex) { mutableStateOf(homeAppearance.surfaceHex) }
                     var homeAccentInput by remember(homeAppearance.accentHex) { mutableStateOf(homeAppearance.accentHex) }
                     var selectedHomeCardKey by remember { mutableStateOf("today_plan") }
-                    val homeCardChoices = listOf("next_prayer" to "الصلاة القادمة", "today_plan" to "خطة اليوم", "tomorrow_plan" to "خطة الغد", "morning" to "أذكار الصباح", "evening" to "أذكار المساء", "weekly" to "النشاط الأسبوعي", "quran" to "القرآن", "after_prayer" to "أذكار الصلاة", "favorites" to "المفضلة", "widgets" to "الودجات", "settings" to "الإعدادات")
+                    val homeCardChoices = listOf("next_prayer" to "الصلاة القادمة", "today_plan" to "خطة اليوم", "morning" to "أذكار الصباح", "evening" to "أذكار المساء", "weekly" to "النشاط الأسبوعي", "quran" to "القرآن", "after_prayer" to "أذكار الصلاة", "favorites" to "المفضلة", "widgets" to "الودجات", "settings" to "الإعدادات")
                     val selectedCardOverride = homeAppearance.cardOverrides[selectedHomeCardKey] ?: HomeCardOverride()
                     Text("خلفية الصور", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     Text("تُحفظ الصور داخل التطبيق • حتى 12 صورة • 20 ميجابايت للصورة", color = palette.muted, fontSize = 10.sp)
@@ -7352,8 +7345,7 @@ private fun HomeDashboardScreen(
     onOpenPrayer: () -> Unit,
     onOpenWidgets: () -> Unit,
     onOpenSettings: () -> Unit,
-    onOpenDailyPlan: () -> Unit,
-    onOpenTomorrowPlan: () -> Unit
+    onOpenDailyPlan: () -> Unit
 ) {
     val compactFactor = when (homeDensity) { HomeDensity.COMPACT -> 0.88f; HomeDensity.COMFORTABLE -> 1f; HomeDensity.SPACIOUS -> 1.12f }
     val effectiveCardPadding = (homeCardPadding * compactFactor).coerceIn(7f, 26f)
@@ -7389,7 +7381,6 @@ private fun HomeDashboardScreen(
         HomeBackgroundFit.FILL_BOUNDS -> ContentScale.FillBounds
     }
     val todayPlanTasks = DailyPlanStore(context).load(LocalDate.now())
-    val tomorrowPlanTasks = DailyPlanStore(context).load(LocalDate.now().plusDays(1))
     val planCompleted = todayPlanTasks.count { dailyPlanTaskProgress(it, counterProgress, counterTargets) >= 1f }
     val planPercent = if (todayPlanTasks.isEmpty()) 0 else (todayPlanTasks.map { dailyPlanTaskProgress(it, counterProgress, counterTargets) }.average() * 100).toInt()
     val effectiveHomeSurface = Color(
@@ -7587,7 +7578,7 @@ private fun HomeDashboardScreen(
                         Text(if (todayPlanTasks.isEmpty()) "إعداد الخطة ←" else "$planPercent%", color = cardAccentFor("today_plan"), fontSize = 15.sp * cardFontScaleFor("today_plan"), fontWeight = FontWeight(homeFontWeight))
                     }
                     if (todayPlanTasks.isEmpty()) {
-                        Text("رتّب أذكارك ووردك القرآني بمواعيد ثابتة، وجهّز خطة الغد لتصبح خطة اليوم تلقائيًا.", color = cardMutedFor("today_plan"), fontSize = 11.sp * cardFontScaleFor("today_plan"), lineHeight = 17.sp * homeLineHeightMultiplier)
+                        Text("تابع إنجازك اليومي، وافتح التقويم لاختيار أي تاريخ ومراجعة خطته.", color = cardMutedFor("today_plan"), fontSize = 11.sp * cardFontScaleFor("today_plan"), lineHeight = 17.sp * homeLineHeightMultiplier)
                     } else {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text("$planCompleted من ${todayPlanTasks.size} مهام مكتملة", color = cardMutedFor("today_plan"), fontSize = 10.sp * cardFontScaleFor("today_plan"), modifier = Modifier.weight(1f))
@@ -7608,25 +7599,6 @@ private fun HomeDashboardScreen(
                             }
                         }
                     }
-                }
-            }
-
-            Surface(
-                onClick = onOpenTomorrowPlan,
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape((cardRadiusFor("tomorrow_plan") - 3f).coerceAtLeast(10f).dp),
-                color = cardSurfaceFor("tomorrow_plan"),
-                border = androidx.compose.foundation.BorderStroke(if (cardStyleFor("tomorrow_plan") == HomeCardStyle.OUTLINED) 1.5.dp else 1.dp, cardAccentFor("tomorrow_plan").copy(alpha = .2f)),
-                shadowElevation = if (cardStyleFor("tomorrow_plan") == HomeCardStyle.ELEVATED) 5.dp else 0.dp
-            ) {
-                Row(Modifier.fillMaxWidth().padding(horizontal = cardPaddingFor("tomorrow_plan").dp, vertical = (cardPaddingFor("tomorrow_plan") * .8f).dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.CalendarMonth, contentDescription = null, tint = cardAccentFor("tomorrow_plan"), modifier = Modifier.size((21 * cardIconScaleFor("tomorrow_plan")).dp))
-                    Spacer(Modifier.width(9.dp))
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(cardSpacingFor("tomorrow_plan").dp)) {
-                        Text("خطة الغد", color = cardTextFor("tomorrow_plan"), fontSize = 12.sp * cardFontScaleFor("tomorrow_plan"), fontWeight = FontWeight(homeFontWeight))
-                        Text(if (tomorrowPlanTasks.isEmpty()) "جهّز مهامك ومواعيدك لليوم التالي" else "${tomorrowPlanTasks.size} مهام • ${tomorrowPlanTasks.count { it.completed }} مكتملة", color = cardMutedFor("tomorrow_plan"), fontSize = 10.sp * cardFontScaleFor("tomorrow_plan"))
-                    }
-                    Text("تخطيط ←", color = cardAccentFor("tomorrow_plan"), fontSize = 10.sp * cardFontScaleFor("tomorrow_plan"), fontWeight = FontWeight(homeFontWeight))
                 }
             }
 
