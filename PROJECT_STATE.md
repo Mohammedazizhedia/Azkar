@@ -2770,3 +2770,11 @@ The three modes are Midnight→midnight, Fajr→next Fajr, and Maghrib→next Ma
 - Setup opens the existing add-task dialog; Progress reads existing selected-date summary/closure values; Calendar selects a date. No parallel progress engine or storage introduced.
 - Status: initial UI slice only. Existing Today/Tomorrow and per-date storage remain and are not yet replaced by routine/scheduled rules. Personal adhkar authoring, operational-day engine, calendar projection, execution return-state, dual adhkar metrics and comprehensive tests are outstanding.
 - Workflow run `49128275823` was created for this commit; exact-head result must be checked before claiming validation. No APK, Release, merge, or device test.
+
+
+## Daily Plan domain foundation — 2026-12-13
+- Commit `0ccb8c58a7a6e0478a103a701b10ce6f3679a3b9` adds `RoutineTemplateRule`, `ScheduledPlanRule`, `PlanDateOverride`, `DailyPlanProjectionEngine`, and `OperationalDayResolver` in `:core-domain` with focused JVM tests.
+- Supported schedule rules in this slice: one-time, selected weekdays with interval weeks, and monthly day-of-month. Hijri recurrence is intentionally not fabricated; it awaits integration with the existing Hijri calendar resolver.
+- Projection is read-only, preserves rule/source provenance and placement, deduplicates canonical adhkar within the same placement, and resets projected completion to zero.
+- Operational windows are timezone-aware and half-open: midnight→midnight, Fajr→next Fajr (after Isha remains before the next Fajr close), and previous Maghrib→selected-date Maghrib.
+- Not yet integrated with Android stores, closure snapshots, or UI rule editing. Tests are authored but exact-head CI has not yet completed. No APK, Release, merge, or device acceptance.

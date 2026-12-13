@@ -1849,3 +1849,12 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - [ ] Implement independent adhkar-card and repetition metrics, active-axis normalized weights, and immutable closure behavior.
 - [ ] Implement and test Midnight/Fajr/Maghrib operational-day boundaries; add migration, corruption and regression tests.
 - [ ] Complete exact-head CI and acceptance gates. No APK build requested or authorized.
+
+
+### Daily Plan — domain foundation (2026-12-13)
+- [x] Define platform-neutral routine, scheduled rule, date override and read-only daily projection contracts.
+- [x] Add one-time, weekly/biweekly and monthly recurrence evaluation; preserve source provenance and placement-aware canonical Dhikr deduplication.
+- [x] Add timezone-aware operational-day window/date resolver for Midnight, Fajr→Fajr and Maghrib→Maghrib.
+- [ ] Validate new JVM tests on exact PR head; integrate actual local prayer timetable and persisted user boundary preference.
+- [ ] Design and implement versioned migration from existing date-keyed SharedPreferences without touching immutable closure records.
+- [ ] Connect routine/scheduled rules, custom adhkar, Quran, prayer and progress UI; implement calendar projection and full acceptance tests.

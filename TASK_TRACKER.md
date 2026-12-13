@@ -329,3 +329,13 @@ Treat all sub-items as one integrated initiative. Do not close Issue #126 or cal
 - [ ] Replace Today/Tomorrow semantics and implement the three confirmed operational-day modes.
 - [ ] Finish Quran/prayer adapters, session/reader return-state, separate dhikr-card/repetition totals and immutable progress history.
 - [ ] Verify exact-head CI and all acceptance tests. This batch is not feature-complete; no APK/Release or merge.
+
+
+### Daily Plan implementation batch 2 — domain contracts (2026-12-13)
+- [x] Add `RoutineTemplateRule`, `ScheduledPlanRule`, `PlanDateOverride` and `DailyPlanProjectionEngine`.
+- [x] Add one-time, weekly/biweekly and monthly recurrence evaluation.
+- [x] Add timezone-aware operational-day windows and date resolution for Midnight/Fajr/Maghrib boundaries.
+- [x] Add JVM tests covering rules, date overrides, canonical deduplication and day-boundary semantics (authored; validation pending).
+- [ ] Integrate with `DailyPlanStore`, prayer timetable source and immutable closure storage through a versioned migration.
+- [ ] Complete user-facing routine/schedule editors, personal adhkar creation, execution routing, separate adhkar/repetition accounting and calendar UI.
+- [ ] Exact-head CI and all acceptance gates remain required; no APK/Release or merge.
