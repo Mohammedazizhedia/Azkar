@@ -215,13 +215,9 @@ class DailyPlanMigrationDryRun(
     }
 
     private fun prayerRepository() = ai.bfb.azkar.data.prayer.SharedPreferencesPrayerAccountabilityRepository(
-        context = contextForRepository(),
+        context = applicationContext,
         preferences = prayerPreferences
     )
-
-    private fun contextForRepository(): Context = appContext
-
-    private val appContext: Context by lazy { applicationContext }
 
     private fun parseDate(value: String): LocalDate? =
         runCatching { LocalDate.parse(value) }.getOrNull()
