@@ -2040,3 +2040,7 @@ This is the reconciled status against Issue #126, the canonical functional targe
 - Source audit confirmed prayer accountability is stored separately under `azkar_prayer_accountability_v1` (per-date `day_<date>` records) and must remain a separate source of truth, not be flattened into V2 task counters.
 - Closure snapshots use schema 3 and preserve exact plan JSON plus frozen progress JSON. They remain immutable and are not regenerated from current rules.
 - This batch remains read-only; no migration journal or V1/V2 write has been introduced.
+
+## Daily Plan integrity checkpoint — 2026-12-13
+
+The read-only migration audit now fingerprints all four date-scoped source domains: V1 task JSON, Quran page progress, separate prayer accountability and immutable closure snapshots. Frozen closure contents are checked against the corresponding date-keyed task/Quran/prayer sources. Any drift or malformed record blocks that date from migration; the tool does not repair or rewrite it. Remaining gates: Dhikr counter-source parity, exact-head CI, deterministic migration journal/readback/recovery/rollback, then reversible selected-date projection integration. V1 remains authoritative.
