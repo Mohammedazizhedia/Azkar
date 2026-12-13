@@ -1439,3 +1439,12 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Existing Quran/Mushaf reader routing is preserved; no redesign or unrelated catalog workflow was transplanted.
 - Current branch has not yet passed exact-head CI. No merge, APK, Release output, or device acceptance is claimed.
 - Detailed file inventory and validation gates: [Daily Plan PR #80 integration handover](DAILY_PLAN_PR80_INTEGRATION_HANDOVER_2026-12-10.md).
+
+## Figma screenshot audit — 2026-12-13
+
+- Reference: user-provided 3×3 composite from the Azkar Figma design file.
+- Nine visible screens are inventoried in `FIGMA_VISUAL_AUDIT_2026-12-13.md`; this is screenshot-based and does not claim exact Figma frame/component extraction.
+- Existing native Compose landmarks and screen-by-screen reconciliation plan are documented. Start with Home, Adhkar categories and Dhikr reading after exact Figma frames/variables become accessible.
+- Figma MCP is currently blocked by the Starter-plan monthly call limit. Do not repeatedly retry until the limit resets or access changes.
+- Current main checkpoint: PR #89 merged as `189c471dcf6932bc8c57a896dddc6657093b8651`; exact-head CI run `48457869061` succeeded on `71ff76c95813d5a4dd5052ecbbddc28b204599a7`.
+- No APK, physical-device acceptance, app-source modification or version/build/signing change occurred in this documentation batch.
