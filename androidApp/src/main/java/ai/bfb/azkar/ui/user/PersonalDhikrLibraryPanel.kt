@@ -47,6 +47,7 @@ fun PersonalDhikrLibraryPanel(
     var authentication by remember { mutableStateOf("") }
     var sourceKind by remember { mutableStateOf(PersonalDhikrSourceKind.MANUAL) }
     var validationError by remember { mutableStateOf<String?>(null) }
+    var librarySearch by remember { mutableStateOf("") }
 
     fun clearEditor() {
         editing = null; title = ""; text = ""; count = "1"; notes = ""
@@ -118,11 +119,31 @@ fun PersonalDhikrLibraryPanel(
             if (editing != null) TextButton(onClick = { clearEditor() }) { Text("إلغاء") }
         }
         Text("الأذكار المحفوظة (" + records.size + ")", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+        if (records.size > 4) {
+            OutlinedTextField(
+                value = librarySearch,
+                onValueChange = { librarySearch = it.take(100) },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                label = { Text("ابحث في أذكاري") }
+            )
+        }
+        val visibleRecords = remember(records, librarySearch) {
+            val query = librarySearch.trim()
+            if (query.isBlank()) records else records.filter { record ->
+                record.title.orEmpty().contains(query, ignoreCase = true) ||
+                    record.text.contains(query, ignoreCase = true) ||
+                    record.sourceLabel.orEmpty().contains(query, ignoreCase = true) ||
+                    record.sourceLocator.orEmpty().contains(query, ignoreCase = true)
+            }
+        }
         if (records.isEmpty()) {
             Text("مكتبتك فارغة حاليًا. أضف ذكرًا هنا أو صدّر آيات من المصحف.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+        } else if (visibleRecords.isEmpty()) {
+            Text("لا توجد أذكار تطابق البحث.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
         } else {
             LazyColumn(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                items(records, key = { it.id }) { record ->
+                items(visibleRecords, key = { it.id }) { record ->
                     Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f))) {
                         Column(Modifier.fillMaxWidth().padding(11.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -136,6 +157,12 @@ fun PersonalDhikrLibraryPanel(
                                 }) { Text("تعديل") }
                             }
                             Text(record.text, fontSize = 12.sp, maxLines = 3, color = MaterialTheme.colorScheme.onSurface)
+                            record.benefitOrNotes?.takeIf { it.isNotBlank() }?.let {
+                                Text("الفضل/ملاحظات: " + it, fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            record.authenticationNote?.takeIf { it.isNotBlank() }?.let {
+                                Text("التخريج/التحقق الذي أدخله المستخدم: " + it, fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
                             Text(
                                 when (record.sourceKind) {
                                     PersonalDhikrSourceKind.QURAN -> "من المصحف • " + record.sourceLocator.orEmpty() + " • التكرار " + record.defaultRepetitionCount

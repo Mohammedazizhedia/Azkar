@@ -1888,3 +1888,12 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - [ ] First-class group browsing in the main drawer.
 - [ ] Complete safe record lifecycle and favorites/notes/trash/target integration.
 - [ ] Exact-head CI and phone/tablet RTL/accessibility acceptance.
+
+
+### Personal groups and library usability — 2026-12-13
+- [x] Browse user-created root groups and subgroups from the main curtain.
+- [x] Resolve group members by stable Dhikr IDs without cloning counters/content.
+- [x] Refresh navigation after group management and Quran-export group assignment.
+- [x] Add personal-library search and show benefit/source-verification notes.
+- [ ] Validate exact-head CI and cross-screen refresh after group mutations.
+- [ ] Complete safe personal-record archive/delete/restore semantics and phone/tablet RTL/accessibility acceptance.

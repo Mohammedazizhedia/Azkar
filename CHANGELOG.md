@@ -1745,3 +1745,9 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Added manual/external Dhikr create/edit UI and a unified "أذكاري" collection.
 - Added Mushaf multi-ayah selection and export with exact Uthmani text and package/source/license provenance, plus destination choice for a personal group or the general library.
 - Preserved existing Mushaf share/study gestures and the immutable V11 source package. Integrated UI/export CI remains pending; no APK, Release or merge.
+
+
+## 2026-12-13 — Personal group navigation and library usability
+- Added first-class user group/subgroup browsing in the main curtain and connected group membership to existing Adhkar/progress views using stable IDs.
+- Added group-tree refresh after management and Quran-export assignment, with non-destructive storage-error handling.
+- Added personal-library search and visible benefit/source-verification notes. Exact-head CI for this batch is pending; no APK, Release or merge.

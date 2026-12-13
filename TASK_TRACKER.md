@@ -373,3 +373,15 @@ Treat all sub-items as one integrated initiative. Do not close Issue #126 or cal
 - [ ] Expose user-created groups as first-class main drawer destinations and test group edits/refresh across screens.
 - [ ] Complete personal-record lifecycle (safe archive/delete, restore, reorder) and reconcile favorites, notes, trash, targets and progress.
 - [ ] Run phone/tablet RTL, TalkBack, accessibility, offline and regression acceptance. No APK/Release or merge.
+
+
+### Personal groups and library usability — 2026-12-13
+- [x] Add live custom group tree state and refresh notification from group management.
+- [x] Add main-curtain "مجموعاتي" navigation for root groups and subgroups.
+- [x] Filter the existing Adhkar list and progress using group stable IDs; no duplicated counters.
+- [x] Keep corrupt/unreadable group storage non-destructive and visibly reported.
+- [x] Add personal library search and visible benefit/authentication notes.
+- [ ] Exact-head CI for group navigation and personal library search.
+- [ ] Validate favorites, notes, trash visibility and counter continuity for personal records.
+- [ ] Implement recoverable personal-record lifecycle only after a content-preserving archive/restore design.
+- [ ] Phone/tablet RTL, TalkBack and accessibility acceptance. No APK or merge.

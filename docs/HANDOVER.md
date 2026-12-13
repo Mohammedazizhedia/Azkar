@@ -1652,3 +1652,14 @@ Latest code checkpoint adds a durable personal Dhikr library, manual/external cr
 Storage is AtomicFile-backed in app-private files with strict schema-v1 codec; corrupt/newer data is not silently replaced. Group membership references the personal record's stable ID. The V11 encyclopedia source package is not modified. The initial persistence CI run passed; exact-head CI for the integrated UI/export changes is pending.
 
 Remaining work: first-class user group browsing in the main drawer; safe archive/delete/restore/reorder lifecycle; favorites/notes/trash/target/progress integration; cross-screen refresh and group assignment tests; phone/tablet RTL and accessibility acceptance. Do not build APK/Release or merge.
+
+
+## Personal group navigation handover — 2026-12-13
+
+The current branch adds first-class user-created group and subgroup navigation in the main curtain. The existing user-group tree is loaded into main state and refreshed after management operations and Quran-export group assignment. Group views resolve their member IDs through UserDhikrGroupTreeSelection and display the same Dhikr records/counters; they do not clone progress. Visible Adhkar, progress totals, hidden-item scope and collection-change handling include custom group selection. Read errors remain visible and do not replace saved content with empty defaults.
+
+The personal library panel now supports search across title, text, source and locator, and shows benefit/notes and user-entered authentication metadata. This is not editorial verification.
+
+CI run 49137293519 is validating the group navigation commit. A follow-up commit adds personal library search and a small dependency/ordering correction; push only after the running workflow completes, then validate the exact new head.
+
+Next: validate favorite/note/trash visibility and counter continuity for personal IDs; design content-preserving archive/restore before enabling destructive deletion; run phone/tablet RTL and accessibility acceptance. No APK, Release, merge or device acceptance.

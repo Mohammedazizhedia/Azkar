@@ -2805,3 +2805,14 @@ The three modes are Midnight→midnight, Fajr→next Fajr, and Maghrib→next Ma
 - Added destination selection after export: existing personal group or general personal library. Group assignment references the same record ID; failed group assignment leaves the record safely in the library.
 - Domain/instrumentation tests cover round-trip, source metadata, selected-ayah ordering, text mismatch, unknown schema and corrupt storage. CI for the initial persistence slice passed; CI for the full UI/export commit is still pending.
 - Remaining: first-class user-group destinations in the main drawer; edit/reorder/soft-delete lifecycle and reconciliation with trash/favorites/notes; manual group selection and cross-screen state refresh tests; phone/tablet RTL/accessibility tests. No APK, Release, merge or device acceptance.
+
+
+## Personal group navigation and library usability checkpoint — 2026-12-13
+
+- Added live user-group tree loading/refresh in the main application state. Group create/edit/member/reorder operations notify the host view so drawer navigation refreshes without restarting the app.
+- Added a first-class "مجموعاتي" section to the main curtain. Root groups and subgroups open their own collection view; selecting a root includes direct members and subgroup members through the existing stable-ID resolver.
+- Integrated custom group selection into visible Adhkar, progress totals, hidden-item scope and collection-change handling. Personal Dhikr records remain the same records/counters when viewed from a group; membership does not clone content or progress.
+- Kept group tree read failures visible and non-destructive. If a group tree cannot be loaded, the app does not fabricate an empty tree or overwrite the saved data.
+- Improved the personal library with search over title/text/source/locator and visible benefit/notes plus user-entered authentication notes.
+- Existing CI for commit 8e19680d2524175745a9f71c7f100475dcc7458c passed. The group-navigation integration is under exact-head CI run 49137293519; personal-library search and final small follow-up fixes are staged in the next commit and will receive their own exact-head validation after the current run.
+- Remaining: lifecycle/restore semantics for personal records, complete cross-screen group refresh acceptance, phone/tablet RTL and TalkBack tests. No APK, Release, merge or device acceptance.

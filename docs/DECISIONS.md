@@ -606,3 +606,12 @@ The user confirmed the three selectable operational-day modes: **Midnight→midn
 - Multi-ayah export is a separate explicit selection mode. Preserve existing long-press share and word-study gestures.
 - Export first persists the personal record, then optionally adds its ID to a selected group. If group assignment fails, the saved record remains in the general personal library; do not roll back or discard it.
 - Current integration checkpoint: "أذكاري" is a normal Adhkar collection; group manager can include personal records. Exposing every user group in the main drawer and adding safe archive/delete controls remain follow-up work.
+
+
+## Technical decision — custom group browsing (2026-12-13)
+
+- User-created groups are navigation scopes, not new content stores. Resolve membership to stable Dhikr IDs and display the existing records and counters.
+- Selecting a root includes its direct members and its direct subgroups; selecting a subgroup includes only its own members. Overlapping memberships are de-duplicated by the existing domain resolver.
+- Group mutations notify the host state to reload the canonical tree. A load/codec failure must remain visible and must not be treated as an empty tree or saved over.
+- Personal library search and metadata display are read-only presentation changes; user-entered authentication notes are not equivalent to editorial verification.
+- Do not implement permanent deletion of personal records until content-preserving trash/restore semantics are designed and tested.
