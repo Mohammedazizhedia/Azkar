@@ -1037,7 +1037,7 @@ private fun AzkarApp(
     // Alarm replacement parses saved plans and must not block Settings interactions.
     val dailyPlanAlarmSyncMutex = remember { Mutex() }
     // Serialize global target recalculations so rapid edits cannot apply stale target maps.
-    val globalTargetUpdateMutex = remember { Mutex() }
+    val dhikrTargetUpdateMutex = remember { Mutex() }
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     var bubblePreferences by remember(experiencePreferencesRepository) {
         mutableStateOf(runCatching { experiencePreferencesRepository.loadBubble() }.getOrDefault(ai.bfb.azkar.domain.experience.DhikrBubblePreferences()))
@@ -3676,7 +3676,7 @@ private fun AzkarApp(
                     val customTargetsSnapshot = customTargets
                     val useIjtihadiCounts = nextSettings.useIjtihadiCounts
                     scope.launch {
-                        globalTargetUpdateMutex.withLock {
+                        dhikrTargetUpdateMutex.withLock {
                             val updatedTargets = withContext(Dispatchers.Default) {
                                 GlobalDhikrTargetPlanner.buildTargetUpdates(
                                     adhkar = adhkarSnapshot,
@@ -3703,11 +3703,29 @@ private fun AzkarApp(
                         prefs.edit().putInt("category_target_$categoryId", value).apply()
                     }
                     categoryTargets = updated
-                    val changedItems = allAdhkar.filter { it.categoryId == categoryId && customTargets[it.id] != true }
-                    changedItems.forEach { item ->
-                        targets = targets + (item.id to if (appSettings.useIjtihadiCounts) ijtihadiDefaultTarget(item) else normalDefaultTarget(item))
+                    val adhkarSnapshot = allAdhkar
+                    val categoryTargetsSnapshot = updated.toMap()
+                    val subgroupTargetsSnapshot = subgroupTargets
+                    val ijtihadiGroupTargetsSnapshot = ijtihadiGroupTargets
+                    val customTargetsSnapshot = customTargets
+                    val useIjtihadiCounts = appSettings.useIjtihadiCounts
+                    scope.launch {
+                        dhikrTargetUpdateMutex.withLock {
+                            val updatedTargets = withContext(Dispatchers.Default) {
+                                GlobalDhikrTargetPlanner.buildCategoryTargetUpdates(
+                                    adhkar = adhkarSnapshot,
+                                    categoryId = categoryId,
+                                    categoryTargets = categoryTargetsSnapshot,
+                                    subgroupTargets = subgroupTargetsSnapshot,
+                                    ijtihadiGroupTargets = ijtihadiGroupTargetsSnapshot,
+                                    customTargets = customTargetsSnapshot,
+                                    useIjtihadiCounts = useIjtihadiCounts
+                                )
+                            }
+                            targets = targets + updatedTargets
+                            syncDailyPlanDhikrTargets(updatedTargets.keys)
+                        }
                     }
-                    syncDailyPlanDhikrTargets(changedItems.map { it.id })
                 },
                 onSetItem = { id, value ->
                     targets = targets + (id to value)
