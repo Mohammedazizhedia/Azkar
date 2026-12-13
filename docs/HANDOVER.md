@@ -1663,3 +1663,8 @@ The personal library panel now supports search across title, text, source and lo
 CI run 49137293519 is validating the group navigation commit. A follow-up commit adds personal library search and a small dependency/ordering correction; push only after the running workflow completes, then validate the exact new head.
 
 Next: validate favorite/note/trash visibility and counter continuity for personal IDs; design content-preserving archive/restore before enabling destructive deletion; run phone/tablet RTL and accessibility acceptance. No APK, Release, merge or device acceptance.
+
+
+## Custom group ordering handover — 2026-12-13
+
+Custom group views now resolve members in saved hierarchy/member order rather than catalog order. Root selection includes root members followed by its child groups according to saved positions; subgroup selection includes only its own members. Duplicate IDs are removed while preserving first occurrence. The main Adhkar view skips category-level reordering for custom groups so this ordering remains authoritative. Domain tests cover both root and subgroup ordering.

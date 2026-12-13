@@ -1897,3 +1897,10 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - [x] Add personal-library search and show benefit/source-verification notes.
 - [ ] Validate exact-head CI and cross-screen refresh after group mutations.
 - [ ] Complete safe personal-record archive/delete/restore semantics and phone/tablet RTL/accessibility acceptance.
+
+
+### Group member ordering — 2026-12-13
+- [x] Preserve member order and subgroup order in custom group views.
+- [x] De-duplicate overlapping memberships without changing first-seen order.
+- [x] Add domain tests for root and subgroup display ordering.
+- [ ] Exact-head CI and manual phone/tablet ordering acceptance.

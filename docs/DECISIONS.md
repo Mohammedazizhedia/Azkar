@@ -615,3 +615,10 @@ The user confirmed the three selectable operational-day modes: **Midnight→midn
 - Group mutations notify the host state to reload the canonical tree. A load/codec failure must remain visible and must not be treated as an empty tree or saved over.
 - Personal library search and metadata display are read-only presentation changes; user-entered authentication notes are not equivalent to editorial verification.
 - Do not implement permanent deletion of personal records until content-preserving trash/restore semantics are designed and tested.
+
+
+## Technical decision — custom group ordering (2026-12-13)
+
+- The user-managed group tree owns display order for custom group views: root/subgroup positions determine group sequence, and each group's member ID sequence determines member order.
+- Root selection includes direct members followed by subgroups; subgroup selection remains scoped to that subgroup. Duplicate member IDs are emitted once, at first occurrence.
+- Do not apply catalog/category reorder to custom group views; it must not override the explicit order saved in group management.

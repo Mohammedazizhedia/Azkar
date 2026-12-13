@@ -2816,3 +2816,10 @@ The three modes are Midnight→midnight, Fajr→next Fajr, and Maghrib→next Ma
 - Improved the personal library with search over title/text/source/locator and visible benefit/notes plus user-entered authentication notes.
 - Existing CI for commit 8e19680d2524175745a9f71c7f100475dcc7458c passed. The group-navigation integration is under exact-head CI run 49137293519; personal-library search and final small follow-up fixes are staged in the next commit and will receive their own exact-head validation after the current run.
 - Remaining: lifecycle/restore semantics for personal records, complete cross-screen group refresh acceptance, phone/tablet RTL and TalkBack tests. No APK, Release, merge or device acceptance.
+
+
+## Group member ordering checkpoint — 2026-12-13
+
+- Group views now preserve the user's explicit member order and subgroup order. Selecting a root yields its direct members followed by its subgroups in their configured positions; selecting a subgroup yields only its own ordered members.
+- Overlapping memberships are de-duplicated while preserving first occurrence. The group view does not pass through category-level reorder rules, so user-defined group ordering is not silently replaced.
+- Added domain tests for root/subgroup order and stable de-duplication. Exact-head CI will validate the combined group-navigation, personal-library search and ordering changes.

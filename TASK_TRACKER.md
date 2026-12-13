@@ -385,3 +385,11 @@ Treat all sub-items as one integrated initiative. Do not close Issue #126 or cal
 - [ ] Validate favorites, notes, trash visibility and counter continuity for personal records.
 - [ ] Implement recoverable personal-record lifecycle only after a content-preserving archive/restore design.
 - [ ] Phone/tablet RTL, TalkBack and accessibility acceptance. No APK or merge.
+
+
+### Group ordering regression guard — 2026-12-13
+- [x] Resolve root + subgroup membership in explicit tree/member order.
+- [x] Keep subgroup-only selection isolated.
+- [x] Preserve first occurrence for overlapping membership IDs.
+- [x] Add tests for group and member ordering.
+- [ ] Exact-head CI; confirm reorder UX on phone/tablet. No APK.

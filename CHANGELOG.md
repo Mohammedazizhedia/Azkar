@@ -1751,3 +1751,8 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Added first-class user group/subgroup browsing in the main curtain and connected group membership to existing Adhkar/progress views using stable IDs.
 - Added group-tree refresh after management and Quran-export assignment, with non-destructive storage-error handling.
 - Added personal-library search and visible benefit/source-verification notes. Exact-head CI for this batch is pending; no APK, Release or merge.
+
+
+## 2026-12-13 — Preserve custom group member order
+- Custom group browsing now follows saved group/subgroup positions and each group's member order, with duplicate IDs removed without changing first-seen order.
+- Added domain regression tests. Exact-head CI pending; no APK or merge.
