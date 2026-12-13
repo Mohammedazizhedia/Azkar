@@ -1811,3 +1811,10 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - [ ] Add deterministic regression coverage for rapid global-target changes, large adhkar collections and preservation of current progress; inspect exact-head CI results before proceeding.
 - [ ] Reproduce the user's reported app closure on device and inspect Logcat/ANR evidence. No root cause or device-level fix is claimed.
 - No APK was produced; PR #124 remains Draft/open and unmerged; `main` is unchanged.
+
+
+## Current closed task — Main Settings stability (2026-12-13)
+- **State:** Verify (not Done). Keep this as one end-to-end task, not separate microtasks.
+- **Patch/Test complete:** Settings persistence and Daily Plan writes/scheduling moved off the UI thread; global/category target calculations are backgrounded and serialized; eight regression tests cover precedence, progress preservation, completion reconciliation and a 10,000-item list.
+- **CI:** Exact-head workflow #2829 passed for `c0c498bc94383a0887b71b1e1cd10829f756d94c`: [Actions](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49111722291).
+- **Remaining acceptance gate:** User-device reproduction and Logcat/ANR review. No APK built in this verification run; PR #124 is still Draft/open and unmerged.
