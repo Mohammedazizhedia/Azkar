@@ -58,7 +58,6 @@ class DailyPlanMigrationDryRun(
                     else -> parseDate(key)?.let(::add)
                 }
             }
-        }.apply {
             prayerPreferences.all.keys.forEach { key ->
                 if (key.startsWith(PRAYER_DAY_PREFIX)) parseDate(key.removePrefix(PRAYER_DAY_PREFIX))?.let(::add)
             }
