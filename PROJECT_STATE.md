@@ -2858,3 +2858,20 @@ The three modes are Midnight→midnight, Fajr→next Fajr, and Maghrib→next Ma
 - Redesigned `DailyPlanLaunchPanel.kt`: compact responsive hierarchy, tablet three-column cards, phone two-plus-one layout, explicit no-plan state, real progress only when tasks exist, and separate calendar entry.
 - Existing callbacks and repositories remain the owners of navigation/data; no counters, prayer records, Quran progress, or closure logic changed.
 - This is the landing-surface design batch only. Build/Run/Progress/Calendar dedicated workspaces and V1/V2 daily-progress migration remain open. No CI/build/device validation or merge is claimed.
+
+
+## 2026-12-13 — Corrected Daily Plan implementation checkpoint
+
+The prior short checkpoint understated already implemented work. This reconciled record supersedes it.
+
+**Existing V1 product path already contains:** selected-date/Today-Tomorrow tasks; automatic legacy adhkar routines and Quran wird generation; adhkar group/member selection and existing counter linkage; per-date Quran page progress; prayer task links and PrayerAccountabilityRepository; reminder/priority handling; weekly summary; closure snapshots and read/corruption safeguards; task editing/reordering and the established Adhkar/Quran/Prayer navigation paths. Do not rebuild these features.
+
+**Shared Adhkar work already implemented in this branch:** versioned personal Dhikr library and local store; manual/external-source authoring; unified “أذكاري”; stable identity and group-tree integration; explicit Mushaf multi-ayah selection/export with exact installed Uthmani text and package provenance. This is global Adhkar infrastructure and is reused by Daily Plan. Personal-record deletion/trash UI and complete reference safeguards remain open.
+
+**New Daily Plan V2 foundations already implemented:** pure rule/projection domain (routine, scheduled, one-off/weekly/biweekly/monthly, date overrides, placement/source-aware deduplication, operational-day resolver); separate versioned DailyPlanRuleStore with corruption protection; typed legacy payload slice on PlanItem and validated Quran page-progress contract.
+
+**Critical integration gap:** the legacy DailyPlanDashboardScreen.kt still owns the live user flow. Direct source inspection confirms it has no call sites/imports for DailyPlanRuleStore, DailyPlanProjectionEngine, OperationalDayResolver or PlanRecurrence. Therefore V2 rules are not yet powering the visible plan. The new landing panel is presentation-only: View points to the existing list below, Progress opens a summary dialog, and Calendar opens a generic date picker. Do not report the four target workspaces complete.
+
+**Migration status:** no V1→V2 migration, dry-run, parity report, journal, Quran page-progress transfer, readback or V2 read-path switch. The typed compatibility payload is only a first schema slice. Keep V1 and closure snapshots untouched.
+
+**Next execution order:** production projection coordinator → complete typed V1 mapping and Quran progress storage → dry-run/parity/journaled migration → Setup → Run → Progress → dedicated Plan Calendar → operational-boundary integration → exact-head CI and acceptance. No APK, Release, merge or device acceptance in this phase.
