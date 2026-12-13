@@ -88,3 +88,12 @@ Prior conversation on 2026-12-10 explicitly confirmed the three choices midnight
 
 ## Execution instruction
 Treat this as one integrated product initiative with parallel internal workstreams: domain/data model; routine and recurrence engine; calendar/date projection; adhkar/prayer/Quran adapters; setup/execution/progress/calendar UI; analytics; testing and optimization. Audit current files, call sites, stores, preferences and closure records before changing code. Design a backward-compatible migration before any data mutation. Update ROADMAP, PROJECT_STATE, TASK_TRACKER, CHANGELOG, HANDOVER and DECISIONS after each coherent batch. Do not build an APK, produce Release, merge a PR, or alter app identity/data without explicit authorization.
+
+
+## Operational day boundary setting — CONFIRMED 2026-12-13
+Three fixed choices:
+1. **Midnight → midnight:** 00:00 to the next 00:00.
+2. **Fajr → next Fajr:** starts at today's Fajr and ends at the following day's Fajr. The entire period after Isha until the next Fajr remains part of the same operational day; Isha is not the closing boundary.
+3. **Maghrib → next Maghrib:** starts after today's Maghrib and ends at the following Maghrib. The Maghrib-to-Isha interval belongs to the new operational day.
+Use the app's local saved/calculated prayer timetable and timezone; handle timetable recalculation and timezone changes without duplicate closure or lost tasks.
+
