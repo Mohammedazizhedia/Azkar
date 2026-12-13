@@ -2851,3 +2851,10 @@ The three modes are Midnight→midnight, Fajr→next Fajr, and Maghrib→next Ma
 - The two package types remain separate: page-package visibility does not imply that the primary text package is installed, and the existing text-package removal action still targets only the text package.
 - This is a UI visibility correction only. No package data, download worker, installer, reader routing, or user preferences were changed. A dedicated Madinah package removal action is intentionally not added until worker-cancellation and installer-lock coordination are implemented and tested.
 - Commit: `0005f419ae2e6fcc53199baec91599ecbc8276e7`. Exact-head CI has not yet been verified. No APK, device test, merge, or main-branch update is claimed.
+
+
+## 2026-12-13 — Daily Plan UX design batch
+- Added `docs/DAILY_PLAN_UX_DESIGN_SPEC_2026-12-13.md` as the visual/interaction companion to the approved functional target and Issue #126.
+- Redesigned `DailyPlanLaunchPanel.kt`: compact responsive hierarchy, tablet three-column cards, phone two-plus-one layout, explicit no-plan state, real progress only when tasks exist, and separate calendar entry.
+- Existing callbacks and repositories remain the owners of navigation/data; no counters, prayer records, Quran progress, or closure logic changed.
+- This is the landing-surface design batch only. Build/Run/Progress/Calendar dedicated workspaces and V1/V2 daily-progress migration remain open. No CI/build/device validation or merge is claimed.
