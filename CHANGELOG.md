@@ -1801,3 +1801,10 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Preserved grouped Dhikr membership and member completion, task-level completion/target metadata, prayer identity/subtask, Quran target kind/reference, schedule time, reminder lead, priority, benefit/source and day offset.
 - Expanded `DailyPlanRuleStore` codec and Android instrumentation round-trip coverage; added pure mapping tests.
 - No V1 data migration, Quran page-progress transfer, dashboard switch, APK, Release or merge.
+
+
+## 2026-12-13 — Daily Plan projection and date-progress foundations
+- Added versioned date-scoped Quran page-progress staging storage with validation, fail-closed corruption handling and closed-date write protection.
+- Added read-only `DailyPlanProjectionCoordinator` to resolve V2 rules for open dates and return immutable closure snapshots for closed dates.
+- Added Android instrumentation coverage for date isolation, corruption preservation and closed-date behavior.
+- No V1 migration, dashboard read-path switch, APK, Release or merge.
