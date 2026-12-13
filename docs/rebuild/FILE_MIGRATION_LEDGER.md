@@ -300,3 +300,14 @@ The initial CI run identified a missing import for the queued-work state classif
 | Legacy `DailyPlanTask` / `DailyPlanStore` → V2 `PlanItem` / rule bundle | V1 date-keyed JSON includes grouped Dhikr membership and member completion, prayer identity/subtask, Quran target types and separate visited-page progress, reminders, priority, day offset and metadata | Current V2 `PlanItem` cannot represent all legacy fields; rule store is definitions-only and separate from progress/closure stores | **BLOCKED — EXTEND V2 CONTRACT FIRST** | `docs/rebuild/DAILY_PLAN_V1_V2_MIGRATION_GAP_2026-12-13.md`. No user-device data accessed; no migration or destructive mutation. |
 
 Migration acceptance requires typed payload parity, golden fixtures for all legacy task kinds, dry-run diagnostics, date-by-date progress parity, idempotent journaled writes, exact readback and unchanged immutable closure snapshots. Keep V1 raw values for rollback until explicit acceptance.
+
+
+## Daily Plan typed compatibility payload slice — 2026-12-13
+
+| Component | Change | Safety boundary | Validation |
+|---|---|---|---|
+| V2 `PlanItem` | Optional `LegacyDailyPlanTaskPayload` added for V1 task metadata | Definition completion remains reset to zero; no counter ownership transfer | Domain tests authored; exact-head CI pending |
+| V2 rule codec | Optional metadata JSON round-trip | Existing schema-v1 payloads without the field remain readable | Exact-head CI pending |
+| Quran progress contract | Separate `LegacyQuranPageProgress` value type | Date-scoped visited pages are not folded into recurring rules | Domain validation tests authored |
+
+Still not migrated: legacy date-keyed task records, date-keyed Quran progress maps, raw V1 backup/journal, closure snapshots. No device data accessed or changed.
