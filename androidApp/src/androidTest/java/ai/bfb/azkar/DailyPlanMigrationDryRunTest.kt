@@ -113,6 +113,89 @@ class DailyPlanMigrationDryRunTest {
         }
     }
 
+
+    @Test fun dryRunFingerprintsPrayerRecordsAndRecognizesImmutableClosureSnapshot() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val legacy = context.getSharedPreferences("test_daily_plan_migration_prayer_legacy", Context.MODE_PRIVATE)
+        val prayer = context.getSharedPreferences("azkar_prayer_accountability_v1", Context.MODE_PRIVATE)
+        val closures = context.getSharedPreferences("azkar_daily_plan_closures_v1", Context.MODE_PRIVATE)
+        val date = LocalDate.of(2098, 8, 13)
+        val prayerKey = "day_$date"
+        val closureKey = "closed_$date"
+        val oldPrayer = prayer.getString(prayerKey, null)
+        val oldClosure = closures.getString(closureKey, null)
+        try {
+            ai.bfb.azkar.data.prayer.SharedPreferencesPrayerAccountabilityRepository(context, prayer)
+                .saveDay(ai.bfb.azkar.domain.prayer.PrayerAccountabilityDay.empty(date))
+            val snapshot = DailyPlanClosureSnapshot(
+                date = date,
+                timezoneId = "Africa/Cairo",
+                closedAtEpochMillis = 1_797_000_000_003,
+                planJson = "[]",
+                axisScores = emptyList(),
+                overallScore = 0.0,
+                recordedItemCount = 0,
+                totalItemCount = 0
+            )
+            DailyPlanClosureStore(context, closures).close(snapshot)
+
+            val dryRun = DailyPlanMigrationDryRun(
+                context = context,
+                legacyPreferences = legacy,
+                closureStore = DailyPlanClosureStore(context, closures),
+                prayerPreferences = prayer,
+                closurePreferences = closures
+            )
+            val report = dryRun.run()
+            val diagnostic = report.dates.single()
+            assertEquals(date, diagnostic.date)
+            assertEquals(5, diagnostic.prayerRecordCount)
+            assertTrue(diagnostic.hasClosureSnapshot)
+            assertTrue(diagnostic.isClosed)
+            assertTrue(diagnostic.isLosslesslyMappable)
+            val firstHash = diagnostic.sourceSha256
+            assertEquals(firstHash, dryRun.run().dates.single().sourceSha256)
+        } finally {
+            restore(prayer, prayerKey, oldPrayer)
+            restore(closures, closureKey, oldClosure)
+        }
+    }
+
+    @Test fun malformedPrayerAndClosureSourcesFailClosedWithoutBeingOverwritten() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val legacy = context.getSharedPreferences("test_daily_plan_migration_corrupt_sources", Context.MODE_PRIVATE)
+        val prayer = context.getSharedPreferences("azkar_prayer_accountability_v1", Context.MODE_PRIVATE)
+        val closures = context.getSharedPreferences("azkar_daily_plan_closures_v1", Context.MODE_PRIVATE)
+        val date = LocalDate.of(2098, 8, 14)
+        val prayerKey = "day_$date"
+        val closureKey = "closed_$date"
+        val badPrayer = "{not-json"
+        val badClosure = "{not-json"
+        val oldPrayer = prayer.getString(prayerKey, null)
+        val oldClosure = closures.getString(closureKey, null)
+        try {
+            prayer.edit().putString(prayerKey, badPrayer).commit()
+            closures.edit().putString(closureKey, badClosure).commit()
+            val report = DailyPlanMigrationDryRun(
+                context = context,
+                legacyPreferences = legacy,
+                closureStore = DailyPlanClosureStore(context, closures),
+                prayerPreferences = prayer,
+                closurePreferences = closures
+            ).run()
+            val diagnostic = report.dates.single()
+            assertFalse(diagnostic.isLosslesslyMappable)
+            assertTrue(diagnostic.isClosed)
+            assertTrue(diagnostic.errors.any { it.startsWith("prayer:") })
+            assertTrue(diagnostic.errors.any { it.startsWith("closure:") })
+            assertEquals(badPrayer, prayer.getString(prayerKey, null))
+            assertEquals(badClosure, closures.getString(closureKey, null))
+        } finally {
+            restore(prayer, prayerKey, oldPrayer)
+            restore(closures, closureKey, oldClosure)
+        }
+    }
+
     private fun restore(prefs: android.content.SharedPreferences, key: String, value: String?) {
         val editor = prefs.edit()
         if (value == null) editor.remove(key) else editor.putString(key, value)
