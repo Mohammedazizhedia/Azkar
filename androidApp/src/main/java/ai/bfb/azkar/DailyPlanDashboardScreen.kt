@@ -62,6 +62,7 @@ import ai.bfb.azkar.domain.prayer.FardPrayer
 import ai.bfb.azkar.domain.prayer.PrayerOutcome
 import ai.bfb.azkar.domain.widget.prayerTimesFor
 import ai.bfb.azkar.data.dailyplan.DailyPlanClosureStore
+import ai.bfb.azkar.data.dailyplan.DailyPlanDhikrProgressStore
 import ai.bfb.azkar.domain.dailyplan.PlanDayKind
 import ai.bfb.azkar.domain.calendar.IslamicCalendarEngine
 import ai.bfb.azkar.domain.calendar.IslamicCalendarEvent
@@ -627,7 +628,12 @@ internal data class DailyPlanAdhkarAchievement(
  * Repetition values remain unavailable until the date-scoped progress ledger exists.
  */
 internal fun summarizeDailyPlanAdhkarAchievement(
-    tasks: List<DailyPlanTask>
+    tasks: List<DailyPlanTask>,
+    date: LocalDate? = null,
+    today: LocalDate? = null,
+    dailyDhikrProgress: Map<String, Int> = emptyMap(),
+    counterTargets: Map<String, Int> = emptyMap(),
+    repetitionHistoryAvailable: Boolean = false
 ): DailyPlanAdhkarAchievement {
     val adhkarKinds = setOf(
         DailyTaskKind.MORNING, DailyTaskKind.EVENING,
@@ -640,18 +646,25 @@ internal fun summarizeDailyPlanAdhkarAchievement(
         }
     }
     val ids = owners.keys.toList()
+    val useDailyLedger = date != null && date == today
     val completedCards = ids.count { id ->
-        owners.getValue(id).any { task ->
-            id in task.completedDhikrIds ||
-                (task.dhikrId == id && task.completed) ||
-                (task.dhikrIds.isNotEmpty() && task.completed)
+        if (useDailyLedger) {
+            (dailyDhikrProgress[id] ?: 0) >= (counterTargets[id] ?: 1).coerceAtLeast(1)
+        } else {
+            owners.getValue(id).any { task ->
+                id in task.completedDhikrIds ||
+                    (task.dhikrId == id && task.completed) ||
+                    (task.dhikrIds.isNotEmpty() && task.completed)
+            }
         }
     }
+    val completedRepetitions = if (repetitionHistoryAvailable) ids.sumOf { (dailyDhikrProgress[it] ?: 0).coerceAtLeast(0) } else null
+    val targetRepetitions = if (repetitionHistoryAvailable) ids.sumOf { (counterTargets[it] ?: 1).coerceAtLeast(1) } else null
     return DailyPlanAdhkarAchievement(
         completedCards = completedCards,
         totalCards = ids.size,
-        completedRepetitions = null,
-        targetRepetitions = null
+        completedRepetitions = completedRepetitions,
+        targetRepetitions = targetRepetitions
     )
 }
 
