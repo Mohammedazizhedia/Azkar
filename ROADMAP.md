@@ -1360,3 +1360,12 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - [ ] Reconcile bottom navigation against all existing feature routes; do not drop Prayer/Quran or Favorites/Tasbih entry points without a reviewed information architecture.
 - [ ] Build a single semantic token authority after exact Figma variables are available; retain light/dark and user palette selection.
 - [ ] Verify font weight, line-height and letter-spacing controls through the settings model before UI changes.
+
+## Active theme and typography pipeline verification — 2026-12-13
+
+- [x] Trace `MainActivity` active palette selection and `AppSettings.themeId` default.
+- [x] Confirm Emerald Sanctuary is the default and its dark palette already includes the screenshot's core green/gold/ivory values; correct the earlier broad mismatch assumption.
+- [x] Confirm typography and HomeAppearanceSettings already persist font weight, line-height and letter spacing controls.
+- [ ] Compare light and dark Emerald Sanctuary screen compositions with exact Figma frames when available.
+- [ ] Trace actual consumers of secondary Aurora A/B token family before any removal/consolidation.
+- [ ] Audit Settings UI bindings and typography consumers before adding or changing persisted preferences.
