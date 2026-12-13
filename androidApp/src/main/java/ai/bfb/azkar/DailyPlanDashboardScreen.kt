@@ -1721,6 +1721,7 @@ internal fun DailyPlanDashboardScreen(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("عناصر الخطة", color = palette.text, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             OutlinedButton(onClick = { scheduleDraft = schedulePreferences; showScheduleSettings = true }) { Text("مواعيد الخطة") }
+            TextButton(onClick = { operationalDayDraft = operationalDayPreferences.mode; showOperationalDaySettings = true }) { Text("حد اليوم") }
             OutlinedButton(onClick = { showAddPrayerTasks = true }) { Text("مهام الصلاة") }
             FilledTonalButton(onClick = { showAdd = true }) { Icon(Icons.Default.Add, contentDescription = null); Text("إضافة") }
         }
@@ -1730,6 +1731,12 @@ internal fun DailyPlanDashboardScreen(
                 color = palette.accent,
                 fontSize = 10.sp
             )
+        }
+        operationalDayResolutionError?.let {
+            Text(it, color = MaterialTheme.colorScheme.error, fontSize = 10.sp)
+        }
+        operationalDayPreferencesLoad.exceptionOrNull()?.let {
+            Text("تعذر قراءة إعداد حد اليوم؛ لم نغيّر الإعداد المحفوظ.", color = MaterialTheme.colorScheme.error, fontSize = 10.sp)
         }
         notice?.let { Text(it, color = palette.muted, fontSize = 10.sp) }
 
@@ -2034,6 +2041,66 @@ internal fun DailyPlanDashboardScreen(
                     ) { Text("حفظ المواعيد") }
                 },
                 dismissButton = { TextButton(onClick = { showScheduleSettings = false }) { Text("إلغاء") } },
+                containerColor = palette.surface
+            )
+        }
+
+        if (showOperationalDaySettings) {
+            val hasPrayerSchedule = runCatching { prayerDashboardRepository.load() != null }.getOrDefault(false)
+            AlertDialog(
+                onDismissRequest = { showOperationalDaySettings = false },
+                title = { Text("حد اليوم التشغيلي", color = palette.text, fontWeight = FontWeight.Bold) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            "هذا الاختيار يحدد التاريخ الذي تُسند إليه مهام الخطة والإنجاز. حدود الفجر والمغرب تعتمد على جدول الصلاة المحفوظ.",
+                            color = palette.muted, fontSize = 11.sp
+                        )
+                        listOf(
+                            OperationalDayMode.MIDNIGHT_TO_MIDNIGHT to "منتصف الليل ← منتصف الليل",
+                            OperationalDayMode.FAJR_TO_FAJR to "الفجر ← الفجر التالي",
+                            OperationalDayMode.MAGHRIB_TO_MAGHRIB to "المغرب ← المغرب التالي"
+                        ).forEach { (mode, label) ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth().clickable {
+                                    if (mode == OperationalDayMode.MIDNIGHT_TO_MIDNIGHT || hasPrayerSchedule) operationalDayDraft = mode
+                                },
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                RadioButton(
+                                    selected = operationalDayDraft == mode,
+                                    onClick = { operationalDayDraft = mode },
+                                    enabled = mode == OperationalDayMode.MIDNIGHT_TO_MIDNIGHT || hasPrayerSchedule
+                                )
+                                Text(label, color = palette.text, fontSize = 12.sp)
+                            }
+                        }
+                        if (!hasPrayerSchedule) {
+                            Text("لتمكين الفجر أو المغرب، احفظ مواقيت الصلاة أولاً من لوحة الصلاة.", color = palette.accent, fontSize = 10.sp)
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        runCatching {
+                            if (operationalDayDraft != OperationalDayMode.MIDNIGHT_TO_MIDNIGHT) {
+                                requireNotNull(prayerDashboardRepository.load()) {
+                                    "اضبط مواقيت الصلاة أولاً لاستخدام حد الفجر أو المغرب."
+                                }
+                            }
+                            val updated = DailyPlanOperationalDayPreferences(operationalDayDraft)
+                            operationalDayPreferencesStore.save(updated)
+                            operationalDayPreferencesLoad = Result.success(updated)
+                            operationalDayPreferences = updated
+                            showOperationalDaySettings = false
+                        }.onFailure { failure ->
+                            notice = failure.message ?: "تعذر حفظ حد اليوم التشغيلي"
+                        }
+                    }) { Text("حفظ") }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showOperationalDaySettings = false }) { Text("إلغاء") }
+                },
                 containerColor = palette.surface
             )
         }
