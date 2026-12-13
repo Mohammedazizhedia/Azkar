@@ -35,7 +35,9 @@ data class PlanItem(
     val target: Int = 1,
     val completed: Int = 0,
     val scheduledAt: String? = null,
-    val sourceTemplateId: String? = null
+    val sourceTemplateId: String? = null,
+    /** Optional V1 compatibility details; recurring definitions never own completion. */
+    val legacyPayload: LegacyDailyPlanTaskPayload? = null
 ) {
     init {
         require(id.isNotBlank())
