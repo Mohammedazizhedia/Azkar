@@ -511,3 +511,13 @@ No migration writes, live V2 switch, APK, device test or merge in this batch.
 - [ ] Exact-head CI must pass; current run is not yet confirmed.
 - [ ] Next: audit Dhikr counter-source keys and grouped completion parity; then deterministic migration journal, idempotent staging, readback, recovery and rollback.
 - No V1→V2 writes, live V2 switch, APK, device test or merge in this batch.
+
+## Daily Plan achievement integrity — separate Adhkar units (2026-12-13)
+
+- [x] Add a domain-level summary helper that counts completed Dhikr cards separately from actual repetitions and their targets.
+- [x] Current-day repetition metrics use the existing live counter repository values and per-Dhikr targets.
+- [x] Closed historical days use frozen `dhikrCounters` from the immutable closure snapshot, never today's counters.
+- [x] Historical days without a closure snapshot show completion-card counts but explicitly report repetition history as unavailable rather than fabricating values.
+- [x] Display both measures in the selected-date achievement overview and progress dialog.
+- [x] Add tests for grouped + individual Dhikr, live counter values, frozen historical counters and unavailable legacy repetition history.
+- [ ] Exact-head CI and full UI/device acceptance remain open.
