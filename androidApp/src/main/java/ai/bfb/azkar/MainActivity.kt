@@ -7380,9 +7380,6 @@ private fun HomeDashboardScreen(
         HomeBackgroundFit.FIT -> ContentScale.Fit
         HomeBackgroundFit.FILL_BOUNDS -> ContentScale.FillBounds
     }
-    val todayPlanTasks = DailyPlanStore(context).load(LocalDate.now())
-    val planCompleted = todayPlanTasks.count { dailyPlanTaskProgress(it, counterProgress, counterTargets) >= 1f }
-    val planPercent = if (todayPlanTasks.isEmpty()) 0 else (todayPlanTasks.map { dailyPlanTaskProgress(it, counterProgress, counterTargets) }.average() * 100).toInt()
     val effectiveHomeSurface = Color(
         red = background.red * (1f - surface.alpha) + surface.red * surface.alpha,
         green = background.green * (1f - surface.alpha) + surface.green * surface.alpha,
@@ -7455,6 +7452,32 @@ private fun HomeDashboardScreen(
     val prayerRepository = remember(context) { SharedPreferencesPrayerDashboardRepository(context.applicationContext) }
     val prayerSettings = remember(prayerRepository) { runCatching { prayerRepository.load() }.getOrNull() }
     var clock by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    val operationalDate = remember(context, clock / 60_000L) {
+        runCatching { currentDailyPlanOperationalDate(context, Instant.ofEpochMilli(clock)) }
+            .getOrDefault(LocalDate.now())
+    }
+    val todayPlanTasks = remember(context, operationalDate) {
+        runCatching { DailyPlanStore(context).load(operationalDate) }.getOrDefault(emptyList())
+    }
+    val dailyPlanDhikrProgress = remember(context, operationalDate) {
+        runCatching { DailyPlanDhikrProgressStore(context).load(operationalDate).counts }.getOrDefault(emptyMap())
+    }
+    val todayPlanQuranProgress = remember(context, operationalDate) {
+        runCatching { DailyPlanStore(context).loadQuranProgress(operationalDate) }.getOrDefault(emptyMap())
+    }
+    val todayPrayerDay = remember(context, operationalDate) {
+        runCatching { SharedPreferencesPrayerAccountabilityRepository(context).loadDay(operationalDate) }.getOrNull()
+    }
+    val todayPlanProgressValues = remember(todayPlanTasks, counterProgress, counterTargets, dailyPlanDhikrProgress, todayPlanQuranProgress, todayPrayerDay) {
+        todayPlanTasks.map {
+            dailyPlanDateScopedTaskProgress(
+                it, operationalDate, operationalDate, counterProgress, counterTargets,
+                todayPlanQuranProgress, todayPrayerDay, dailyPlanDhikrProgress, true
+            )
+        }
+    }
+    val planCompleted = todayPlanProgressValues.count { it >= 1f }
+    val planPercent = if (todayPlanProgressValues.isEmpty()) 0 else (todayPlanProgressValues.average() * 100).toInt()
     LaunchedEffect(Unit) {
         while (true) {
             clock = System.currentTimeMillis()
