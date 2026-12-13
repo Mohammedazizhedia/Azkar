@@ -1351,3 +1351,12 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - [ ] Compare Home, Adhkar categories and Dhikr reading native screens against their exact Figma frames.
 - [ ] Implement visual reconciliation in isolated batches; preserve all domain behavior and user data.
 - [ ] Verify RTL/LTR, phone/tablet, large text, accessibility and physical-device behavior. No APK build is authorized in this phase.
+
+## Native theme/navigation source audit — 2026-12-13
+
+- [x] Inspect current-main visual token, design token, font loader and bottom navigation source files.
+- [x] Record duplicate/parallel token systems, current font support and bottom-navigation mismatch in `docs/FIGMA_VISUAL_AUDIT_2026-12-13.md`.
+- [ ] Trace the active theme provider from app root and enumerate consumers of both token paths before changing any visual tokens.
+- [ ] Reconcile bottom navigation against all existing feature routes; do not drop Prayer/Quran or Favorites/Tasbih entry points without a reviewed information architecture.
+- [ ] Build a single semantic token authority after exact Figma variables are available; retain light/dark and user palette selection.
+- [ ] Verify font weight, line-height and letter-spacing controls through the settings model before UI changes.
