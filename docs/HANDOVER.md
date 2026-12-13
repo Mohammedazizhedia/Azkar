@@ -1,3 +1,24 @@
+## Main Settings crash-containment handover — 2026-12-13
+
+**Branch:** `rebuild/clean-application-2026-12-11`  
+**Source batch head:** `194bab4dfb150914723bc8390e0c3a5d9da5edc8`  
+**Issue:** [#125](https://github.com/Mohammedazizhedia/Azkar/issues/125)
+
+The Settings global repetition callback previously performed daily-plan JSON reconciliation and reminder rescheduling synchronously. A closed or corrupt plan could throw from `setDhikrCompletions` into the UI callback without containment. The source batch now:
+- computes completion updates from a single ID lookup and stable target/progress snapshots;
+- moves plan reconciliation and alarm work to `Dispatchers.IO`;
+- serializes queued settings updates with a coroutine Mutex;
+- catches failures and surfaces a user-visible message instead of propagating the exception from the Settings callback;
+- publishes the global target map once.
+
+Regression tests cover individual and grouped completion changes, partial groups, reopening a member, metadata preservation, and closed-day rejection.
+
+**Verification gate:** Actions run [#49096580908](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49096580908) was pending at last observation. Do not claim CI pass until exact-head success. No APK or device validation. Obtain device Logcat/ANR evidence and repeat the exact Settings action. If a stack trace points elsewhere, continue from that evidence rather than treating this hardening as proven root-cause repair.
+
+Do not change app identity, version/build, signing, preference keys, user data, or merge PR #124 without approval.
+
+---
+
 ## تسليم مرجعية موسوعة الأذكار V11 — 2026-12-10
 
 **المصدر المرجعي الوحيد:** `androidApp/src/main/assets/content/azkar-encyclopedia-v11.source.json`  
