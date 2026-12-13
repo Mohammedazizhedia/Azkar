@@ -1933,3 +1933,14 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - The two package types remain separate: page-package visibility does not imply that the primary text package is installed, and the existing text-package removal action still targets only the text package.
 - This is a UI visibility correction only. No package data, download worker, installer, reader routing, or user preferences were changed. A dedicated Madinah package removal action is intentionally not added until worker-cancellation and installer-lock coordination are implemented and tested.
 - Commit: `0005f419ae2e6fcc53199baec91599ecbc8276e7`. Exact-head CI has not yet been verified. No APK, device test, merge, or main-branch update is claimed.
+
+
+## Daily Plan P0 — UX design checkpoint (2026-12-13)
+- [x] Define end-to-end visual hierarchy and interaction model for Build, Run, Progress and Calendar in `docs/DAILY_PLAN_UX_DESIGN_SPEC_2026-12-13.md`.
+- [x] Refresh the landing panel with responsive phone/tablet layout and honest empty/progress states.
+- [ ] Implement dedicated Build workspace (routine + scheduled; Adhkar/Quran/Prayer).
+- [ ] Implement Run workspace and return-context routing.
+- [ ] Implement Progress analytics with separate Dhikr-card and repetition units.
+- [ ] Implement dedicated Calendar with rule projection and date overrides.
+- [ ] Complete lossless V1 daily-plan progress/Quran-page migration and exact-head verification.
+- Do not resume Quran UI work until this P0 initiative reaches its acceptance gates. No APK or merge in this phase.
