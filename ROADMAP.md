@@ -2070,3 +2070,12 @@ The read-only migration audit now fingerprints all four date-scoped source domai
 The source audit found the existing Dhikr counter is global per placement ID, while V1 plan records only daily completion flags/member IDs. The bounded analytics event list is not a safe historical ledger. Therefore the current dual-unit achievement calculation is provisional and must not be treated as verified daily repetition totals.
 
 Next: replace that assumption with a date-scoped Daily Plan progress ledger connected to all supported counter mutations, retain the global counter repository as the existing counter UI state, preserve operational-day boundaries and immutable closures, and report legacy historical repetition totals as unavailable where no trustworthy data exists. Do not create fabricated history or enable V2 reads/writes before parity and CI gates pass.
+
+
+## Achievement correctness repair — 2026-12-13
+
+- Corrected `summarizeDailyPlanAdhkarAchievement`: completed-card counts now aggregate every owning task and use only that date's persisted `completedDhikrIds` / task completion flags. Duplicate Dhikr IDs across groups no longer depend on the first owner.
+- Removed use of current global `progress_<id>` values and frozen copies of those global values as daily repetition totals. Repetition and target totals remain explicitly unavailable until a date-scoped progress ledger is implemented and frozen at closure.
+- Updated unit tests for current/historical global-counter contamination and duplicate ownership.
+- Fixed the missing `DailyPlanClosureSnapshot` import in the migration instrumentation test. Commit: `dbbe59e557f273e7010e02a65feb00056add6fae`.
+- Exact-head verification for the test import was running as of the checkpoint; the later achievement correction/test commits require their own exact-head CI result. No passing run is claimed.
