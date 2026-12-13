@@ -2811,7 +2811,7 @@ private fun AzkarApp(
                                             counterProgressRepository.save(dhikr.id, 0)
                                             refreshLinkedWidgets()
                                         }
-                                        recordCounterEvent(dhikr.id, -count.coerceAtMost(1), 0, target)
+                                        recordCounterEvent(dhikr.id, -1, 0, target)
                                         syncDailyPlanDhikr(dhikr.id, false)
                                     }
                                     if (dailyPlanSessionDhikrIds != null) {
@@ -2832,10 +2832,12 @@ private fun AzkarApp(
                                     .changeTarget(newTarget.coerceAtLeast(1))
                                 val safeTarget = updated.target
                                 targets = targets + (dhikr.id to safeTarget)
-                                // Preserve current completed count when target changes.
-                                progress = progress + (dhikr.id to count)
-                                counterProgressRepository.save(dhikr.id, count)
-                                refreshLinkedWidgets()
+                                // Target edits preserve the active counter without mutating the other counter scope.
+                                if (dailyPlanSessionDhikrIds == null) {
+                                    progress = progress + (dhikr.id to count)
+                                    counterProgressRepository.save(dhikr.id, count)
+                                    refreshLinkedWidgets()
+                                }
                                 customTargets = customTargets + (dhikr.id to true)
                                 prefs.edit()
                                     .putInt("target_${dhikr.id}", safeTarget)
