@@ -1,3 +1,14 @@
+## 2026-12-13 — Main Settings save-path hardening
+
+- Moved settings-triggered daily-plan completion reconciliation, JSON persistence and alarm rescheduling off the UI thread.
+- Serialized reconciliation jobs so rapid setting changes cannot race with stale completion snapshots.
+- Added error containment for closed-day/corrupt-plan failures; original plan data remains protected by the existing store guards.
+- Reduced global target update to one map publication and one Dhikr-ID lookup per batch.
+- Added JVM grouped/individual completion regression coverage and extended the closed-day Android store test.
+- Exact-head CI pending at source commit `194bab4dfb150914723bc8390e0c3a5d9da5edc8`; no APK/device acceptance or confirmed root-cause resolution yet.
+
+---
+
 ## 2026-12-11 — Hijri occasion domain compile repair
 
 - Reconnected the structured occasion-trigger field to the migrated placement model, JSON codec, strict validator and V1 schema as an optional additive field.
