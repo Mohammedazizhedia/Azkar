@@ -1399,3 +1399,9 @@ Quran metadata provenance audit
 - Inspected current-main theme tokens, font loader and bottom navigation against the supplied Figma composite.
 - Documented two parallel visual token paths, the existing offline Arabic font families/weight coverage, and the difference between current five-item navigation and the screenshot's four-item navigation.
 - Added a safe reconciliation sequence to the Figma audit document. Documentation only; no Kotlin source, build, APK, app identity or version changes.
+
+## 2026-12-13 — Active theme pipeline verification
+
+- Verified the main app selects from the existing light/dark palette catalog using `AppSettings.themeId`; default is Emerald Sanctuary.
+- Confirmed the dark Emerald Sanctuary palette already contains the reference's core evergreen/gold/ivory colors. Earlier preliminary wording about the palette not being represented was refined; remaining visual work concerns exact screen/card composition and light mode.
+- Confirmed font weight, line-height, letter spacing and home-specific visual preferences already exist in settings models. No new fields or source changes were made.
