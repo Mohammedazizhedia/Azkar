@@ -190,6 +190,7 @@ class DailyPlanStoreTest {
                 { store.save(date, emptyList()) },
                 { store.recordQuranPage(date, task.id, 100, 100, 102) },
                 { store.setDhikrCompleted(date, "closed-dhikr", true) },
+                { store.setDhikrCompletions(date, mapOf("closed-dhikr" to true)) },
                 { store.resetCorruptPlanAfterBackup(date, frozenPlan) }
             )
             attempts.forEach { attempt ->
