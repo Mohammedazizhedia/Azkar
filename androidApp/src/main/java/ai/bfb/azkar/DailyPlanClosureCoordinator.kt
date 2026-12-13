@@ -2,6 +2,7 @@ package ai.bfb.azkar
 
 import ai.bfb.azkar.data.dailyplan.DailyPlanClosureSnapshot
 import ai.bfb.azkar.data.dailyplan.DailyPlanClosureStore
+import ai.bfb.azkar.data.dailyplan.DailyPlanDhikrProgressStore
 import ai.bfb.azkar.data.dailyplan.ClosedPlanAxisScore
 import ai.bfb.azkar.domain.dailyplan.AccountabilitySummary
 import ai.bfb.azkar.domain.dailyplan.DailyPlan
@@ -107,18 +108,22 @@ internal object DailyPlanClosureCoordinator {
         prayerDay: PrayerAccountabilityDay?,
         weights: PlanWeights = PlanWeights(),
         eidDates: Map<LocalDate, PlanDayKind> = emptyMap(),
-        dailyDhikrProgress: Map<String, Int> = emptyMap()
+        dailyDhikrProgress: Map<String, Int> = emptyMap(),
+        dailyDhikrProgressStore: DailyPlanDhikrProgressStore? = null
     ): DailyPlanClosureSnapshot {
-        // Repeated close requests return the archived record rather than recomputing
-        // from counters that may have changed since the day was closed.
+        // Repeated close requests return the immutable archived record.
         store.load(date)?.let { return it }
-        return store.close(
-            createSnapshot(
-                date, today, tasks, rawPlanJson, counterProgress, counterTargets,
-                quranProgress, prayerDay, weights, eidDates,
-                dailyDhikrProgress = dailyDhikrProgress
+        // Lock counter writes while the ledger is read and the closure is committed.
+        return store.withOpenDate(date) {
+            val frozenDailyProgress = dailyDhikrProgressStore?.load(date)?.counts ?: dailyDhikrProgress
+            store.close(
+                createSnapshot(
+                    date, today, tasks, rawPlanJson, counterProgress, counterTargets,
+                    quranProgress, prayerDay, weights, eidDates,
+                    dailyDhikrProgress = frozenDailyProgress
+                )
             )
-        )
+        }
     }
 
 
