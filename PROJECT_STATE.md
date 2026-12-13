@@ -2734,3 +2734,13 @@ The first exact-head verification run failed because the new WorkManager waiting
 - [ ] Add deterministic regression coverage for rapid global-target changes, large adhkar collections and preservation of current progress; inspect exact-head CI results before proceeding.
 - [ ] Reproduce the user's reported app closure on device and inspect Logcat/ANR evidence. No root cause or device-level fix is claimed.
 - No APK was produced; PR #124 remains Draft/open and unmerged; `main` is unchanged.
+
+
+## Main Settings stability task — verification checkpoint (2026-12-13)
+- Task remains one end-to-end acceptance item: Task → Plan → Patch → Test → Verify → Done. Do not split the user-facing task into a changelog of microtasks.
+- [x] Patch: Settings persistence is serialized and dispatched to IO; global and category target fan-out and Daily Plan completion-map preparation run off the UI thread; individual/bulk plan writes and reminder rescheduling run off the UI thread.
+- [x] Regression coverage: eight deterministic unit tests cover global/category target precedence, custom-target protection, ijtihadi precedence, Daily Plan completion boundaries, unchanged progress, unknown/empty IDs, and a 10,000-Dhikr collection.
+- [x] Exact-head CI passed on `c0c498bc94383a0887b71b1e1cd10829f756d94c`, workflow #2829: stable Debug keystore verification, Quran source/package validation, unit tests, Android test compilation, Debug/Release Kotlin compilation, and Debug/Release lint. [Actions run](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49111722291).
+- [ ] Device verification remains open: reproduce the original Main Settings Save & Close action on the user's Android/Huawei device and inspect Logcat/ANR if it still closes. CI success alone is not device acceptance or proof of root cause.
+- No APK was built: workflow #2829's APK job was skipped because it was a verification run, not a Debug-build dispatch. No Release build was made.
+- PR #124 remains Draft/open and unmerged; `main` is unchanged. Do not mark this task Done until device verification is complete.
