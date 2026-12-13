@@ -314,3 +314,8 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - [ ] User acceptance on MatePad 2023 and Android phone. APK only after explicit request; no Release.
 
 Treat all sub-items as one integrated initiative. Do not close Issue #126 or call the feature Done until every acceptance gate is met.
+
+
+### Confirmed boundary decision (2026-12-13)
+
+- [x] User confirmed Midnight→midnight, Fajr→next Fajr (including after Isha until next Fajr), and Maghrib→next Maghrib. The ambiguity is resolved; implementation and tests remain pending.
