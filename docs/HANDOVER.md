@@ -1586,3 +1586,12 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Recovery is now serialized with a process-wide lock shared by all `QuranWsMadinahPagesInstaller` instances, not merely an instance-level monitor.
 - The QVP installer test suite now has seven cases, including two concurrent readers attempting recovery from the same backup.
 - Latest code head `0487673e00048cc8b28081dd0ab453ae8b6dd0cd`; exact-head CI is pending. The earlier successful workflow #49019065891 does not cover this QVP code.
+
+
+## Main Settings stability — handover (2026-12-13)
+- Work is one closed-task workflow: Task → Plan → Patch → Test → Verify → Done. Current state is **Verify**, not Done.
+- Exact code head: `c0c498bc94383a0887b71b1e1cd10829f756d94c` on `rebuild/clean-application-2026-12-11` / PR #124.
+- Exact-head workflow #2829 passed: https://github.com/Mohammedazizhedia/Azkar/actions/runs/49111722291. It ran stable Debug-key verification, Quran package validation, unit tests, Android test compilation, Kotlin compilation and lint.
+- Eight planner tests cover global/category target precedence, custom overrides, ijtihadi precedence, completion boundaries, unchanged progress, empty/unknown IDs and a 10,000-item list.
+- Next required action: build a Debug APK from this exact branch/head with the pinned Debug key, install as an update without uninstalling the existing app, reproduce Main Settings → Save & Close on the user's device, and collect Logcat/ANR evidence if it still exits.
+- Workflow #2829 did not build an APK; its Debug APK job was skipped. No device test is claimed. Keep PR #124 Draft/open; do not merge without approval.
