@@ -339,3 +339,12 @@ Treat all sub-items as one integrated initiative. Do not close Issue #126 or cal
 - [ ] Integrate with `DailyPlanStore`, prayer timetable source and immutable closure storage through a versioned migration.
 - [ ] Complete user-facing routine/schedule editors, personal adhkar creation, execution routing, separate adhkar/repetition accounting and calendar UI.
 - [ ] Exact-head CI and all acceptance gates remain required; no APK/Release or merge.
+
+
+### Daily Plan implementation batch 3 — versioned persistence (2026-12-13)
+- [x] Add `DailyPlanRuleStore` with versioned JSON persistence for routine/scheduled rules and date overrides.
+- [x] Preserve existing per-date task storage and immutable closure snapshots by using a separate preference namespace.
+- [x] Add round-trip and corrupt/unknown-schema protection instrumentation tests (execution pending).
+- [ ] Integrate store with daily projection coordinator and existing task materialization without duplicating counters.
+- [ ] Add explicit routine/scheduled editing UI and personal adhkar creation.
+- [ ] Complete exact-head CI and acceptance tests; no APK/Release or merge.

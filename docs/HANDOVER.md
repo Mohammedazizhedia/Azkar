@@ -1627,3 +1627,10 @@ This is a visual/navigation starting point, not the requested full Daily Plan re
 The first platform-neutral domain slice is committed at `0ccb8c58a7a6e0478a103a701b10ce6f3679a3b9`. It defines routine templates, scheduled rules, date overrides, a read-only daily projection engine, and timezone-aware operational-day windows/date resolution. Recurrence currently supports one-time, weekly/biweekly and monthly dates. Hijri recurrence is deferred until it can use the existing Hijri calendar source rather than a fabricated conversion. Projected routine/scheduled items reset completion to zero, canonical Dhikr deduplication is scoped by placement, and provenance is retained.
 
 JVM tests were added but are not yet verified passing. The domain types are not yet connected to Android persistence or the existing closure store. Next: inspect and specify versioned migration from date-keyed legacy SharedPreferences; integrate actual Fajr/Maghrib timetable and persisted mode; connect the UI and existing adhkar/Quran/prayer engines; verify no historical snapshot or user data is rewritten. No APK, Release, merge, or device acceptance.
+
+
+## Daily Plan — rule persistence foundation (2026-12-13)
+
+Commit `b807860017606335e19e6a41dfd9bfb5068b7669` adds a separate schema-v1 `DailyPlanRuleStore` for routine templates, scheduled rules and date overrides. It serializes one-time, weekly/biweekly and monthly recurrence. Rule items are stored as definitions and their daily `completed` values are reset to zero on load. Corrupt/unknown schema data is surfaced and not overwritten. The store is intentionally isolated from the legacy per-date task store and immutable closure archive.
+
+Instrumentation tests cover round-trip and corruption protection but have not yet been reported passing. The rule store is not yet connected to dashboard date projection or editing UI. Next: integrate a projection/materialization coordinator that preserves current per-date progress and closure snapshots, then add routine/recurrence editors and personal Dhikr creation. No APK/Release or merge.

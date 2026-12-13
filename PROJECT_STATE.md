@@ -2778,3 +2778,10 @@ The three modes are Midnight→midnight, Fajr→next Fajr, and Maghrib→next Ma
 - Projection is read-only, preserves rule/source provenance and placement, deduplicates canonical adhkar within the same placement, and resets projected completion to zero.
 - Operational windows are timezone-aware and half-open: midnight→midnight, Fajr→next Fajr (after Isha remains before the next Fajr close), and previous Maghrib→selected-date Maghrib.
 - Not yet integrated with Android stores, closure snapshots, or UI rule editing. Tests are authored but exact-head CI has not yet completed. No APK, Release, merge, or device acceptance.
+
+
+## Daily Plan rule persistence checkpoint — 2026-12-13
+- Commit `b807860017606335e19e6a41dfd9bfb5068b7669` adds `DailyPlanRuleStore` in `androidApp/data/dailyplan` with schema version 1 and a separate preferences namespace `azkar_daily_plan_rules_v1`.
+- It persists routine templates, one-time/weekly/biweekly/monthly scheduled rules and date overrides. Rule definitions do not own daily completion; decoded items start at zero.
+- Corrupt or unknown-schema data causes a visible failure and is not silently replaced by an empty bundle. The store does not write legacy `azkar_daily_plans_v1` records or immutable `azkar_daily_plan_closures_v1` snapshots.
+- Instrumentation tests cover round-trip and corruption protection; CI for exact head `b807860017606335e19e6a41dfd9bfb5068b7669` is queued/pending. This store is not yet wired into the dashboard projection or editors.

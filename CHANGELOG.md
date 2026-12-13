@@ -1726,3 +1726,8 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Added platform-neutral routine, scheduled recurrence and date-override contracts plus a read-only daily projection engine with stable source provenance and placement-aware canonical Dhikr deduplication.
 - Added timezone-aware operational-day window/date resolution for midnight, Fajr-to-Fajr and Maghrib-to-Maghrib. Routine/scheduled projected progress resets to zero; no previous-day completion is copied.
 - Added JVM unit tests for recurrence, projection, overrides and boundary semantics. Tests have been authored but are not yet claimed passing; Android persistence/migration and UI integration remain pending.
+
+
+## 2026-12-13 — Daily Plan rule persistence foundation
+- Added a dedicated, versioned SharedPreferences store for routine rules, scheduled recurrence rules and date overrides. Rule definitions are kept separate from per-date progress and immutable closure snapshots.
+- Added instrumentation coverage for persistence round-trips and refusal to overwrite malformed/unknown-schema rule data. Validation remains pending CI.

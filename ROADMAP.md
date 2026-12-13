@@ -1858,3 +1858,12 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - [ ] Validate new JVM tests on exact PR head; integrate actual local prayer timetable and persisted user boundary preference.
 - [ ] Design and implement versioned migration from existing date-keyed SharedPreferences without touching immutable closure records.
 - [ ] Connect routine/scheduled rules, custom adhkar, Quran, prayer and progress UI; implement calendar projection and full acceptance tests.
+
+
+### Daily Plan — rule persistence foundation (2026-12-13)
+- [x] Add a separate versioned rule store for routine templates, scheduled recurrence rules and date overrides.
+- [x] Keep rule definitions separate from legacy per-date progress and immutable closure snapshots.
+- [x] Refuse silent overwrite of corrupt or unknown-schema rule payloads; add persistence instrumentation tests.
+- [ ] Validate exact-head CI and instrumentation tests.
+- [ ] Connect the store to a date projection/materialization coordinator with safe edit semantics for open versus closed dates.
+- [ ] Wire user-facing routine and recurrence editors, custom adhkar authoring and calendar projection.
