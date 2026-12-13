@@ -403,7 +403,7 @@ Treat all sub-items as one integrated initiative. Do not close Issue #126 or cal
 - [ ] Run workspace and existing Adhkar/Quran/Prayer deep links.
 - [ ] Progress dashboard with separate adhkar-card/repetition units and historical ranges.
 - [ ] Dedicated plan calendar with projected rules, source labels and date overrides.
-- [x] Pure V1→V2 mapper for all 18 persisted task kinds with fail-closed unknown values and lossless compatibility metadata tests.
+- [x] Pure V1→V2 mapper for all 17 persisted task kinds with fail-closed unknown values and lossless compatibility metadata tests.
 - [ ] Date-scoped Quran page-progress persistence; dry-run/parity/journal/readback/rollback migration and exact-head CI.
 
 
