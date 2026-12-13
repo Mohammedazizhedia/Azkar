@@ -2687,3 +2687,10 @@ The first exact-head verification run failed because the new WorkManager waiting
 - `MainActivity.kt`: `persistAppSettings()` wraps `settingsRepository.save()` in `runCatching`; most SettingsDialog switches save immediately. The `حفظ وإغلاق` action persists the global repetition value and then calls `onDismiss`, which is expected to dismiss the dialog.
 - `SharedPreferencesSettingsRepository.save()` persists the full settings set via synchronous `SharedPreferences.Editor.commit()` from Compose/UI callbacks. This is a confirmed main-thread responsiveness risk, not proof of the reported app/process closure.
 - No source change or root-cause claim. Acceptance remains blocked pending exact reproduction and Android crash/ANR evidence, including the exact control/action and whether the Activity exits, only the dialog dismisses, or the process crashes.
+
+
+## Main Settings save-button fan-out trace — 2026-12-13 (continued)
+- The explicit `حفظ وإغلاق` button in `SettingsDialog` invokes `onSetGlobal` before dismissing the dialog.
+- The `onSetGlobal` callback in `MainActivity.kt` updates `globalTarget`, copies the new value into `AppSettings`, synchronously calls `persistAppSettings()`, recalculates targets for the affected adhkar across `allAdhkar`, then calls `syncDailyPlanDhikrTargets(changedItems.map { it.id })`.
+- `syncDailyPlanDhikrTargets()` constructs a completion-update map for the changed items and calls `DailyPlanStore.setDhikrCompletions(...)` on the caller thread. Thus the Save & Close path does more than save one preference: it performs a potentially broad, synchronous daily-plan reconciliation on the UI callback. This is a concrete performance/crash investigation lead, but the implementation of `DailyPlanStore` and a device stack trace are still needed before attributing the closure to it.
+- Do not change target/progress semantics. Next implementation should isolate persistence/reconciliation safely, preserve current progress, and add tests for large adhkar sets and daily-plan completion consistency before shipping.
