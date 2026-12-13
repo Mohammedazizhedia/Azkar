@@ -1818,3 +1818,18 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - **Patch/Test complete:** Settings persistence and Daily Plan writes/scheduling moved off the UI thread; global/category target calculations are backgrounded and serialized; eight regression tests cover precedence, progress preservation, completion reconciliation and a 10,000-item list.
 - **CI:** Exact-head workflow #2829 passed for `c0c498bc94383a0887b71b1e1cd10829f756d94c`: [Actions](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49111722291).
 - **Remaining acceptance gate:** User-device reproduction and Logcat/ANR review. No APK built in this verification run; PR #124 is still Draft/open and unmerged.
+
+
+## 2026-12-13 — P0 Daily Plan complete redesign target
+
+- [x] Capture the complete user target in `docs/DAILY_PLAN_REDESIGN_TARGET_2026-12-13.md` and [Issue #126](https://github.com/Mohammedazizhedia/Azkar/issues/126).
+- [x] Define four surfaces: setup, execution/display, progress/accountability, and dedicated plan calendar.
+- [x] Define persistent routine templates vs date/weekday/recurrence-based non-routine rules for adhkar, Quran and prayer.
+- [x] Define adhkar morning/evening/during-day periods, personal adhkar authoring, existing-session reuse, Quran reader return flow, prayer hierarchy, dual progress metrics and historical accountability.
+- [x] Record the three day-boundary choices and preserve the unresolved Fajr-to-Isha attribution question.
+- [ ] Audit DailyPlan domain/UI/store/preferences/call sites and design backward-compatible migration.
+- [ ] Implement routine/scheduled rules and deterministic date projection with stable IDs and no duplicates.
+- [ ] Integrate adhkar, prayer and Quran flows with existing sources of truth.
+- [ ] Implement setup, execution, progress and calendar UI.
+- [ ] Add recurrence, dual-metric progress, boundary, closure, corruption and navigation tests.
+- [ ] Exact-head CI and user/device acceptance. No APK build requested or authorized in this phase.
