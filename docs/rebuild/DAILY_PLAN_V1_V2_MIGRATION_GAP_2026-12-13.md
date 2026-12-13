@@ -97,3 +97,10 @@ Rule persistence stores routine/scheduled definitions and date overrides separat
 - Added `DailyPlanProjectionCoordinator`: open dates are projected from `DailyPlanRuleStore`; closed dates return the existing immutable `DailyPlanClosureSnapshot` and are not recomputed from current rules.
 - Added Android instrumentation tests for date isolation, corrupt payload preservation, open-date projection and closed-date handling.
 - These are additive foundations only. No V1 page-progress record was copied, no dry-run/parity/journal/readback/rollback has been run, and the live dashboard still uses V1.
+
+
+## Follow-up implementation slice — read-only migration diagnostics (2026-12-13)
+
+- Added `DailyPlanMigrationDryRun` to enumerate date-keyed V1 task and Quran-progress values, map every task through the strict mapper, validate visited pages, inspect closure state, and report per-date counts/errors and SHA-256 source fingerprints.
+- It is read-only. Instrumentation tests verify V1 preference values remain unchanged, fingerprints are deterministic, and unknown task kinds are reported as unmappable.
+- Migration journal/writes, V2 readback, parity checks, rollback retention and live dashboard integration remain open.
