@@ -1772,3 +1772,12 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Extended the rule-store codec to round-trip the optional metadata while resetting daily completion on rule definitions.
 - Added a separate validated contract for date-scoped Quran page progress and focused domain tests.
 - Exact-head CI remains required. No user data migration, dashboard read-path switch, APK, Release or device acceptance.
+
+
+## 2026-12-13 — Quran Download Center installed-package visibility
+
+- The Installed tab previously showed only the primary `quran_text` package, even when the separate Quran.ws Madinah page package was installed and already usable by the reader.
+- Updated `QuranDownloadCenterDialog.kt` to check the verified Madinah page store off the UI thread when the Installed tab opens/refreshes, and display the 604-page `data-v0.7.0` package independently from the Tanzil text package.
+- The two package types remain separate: page-package visibility does not imply that the primary text package is installed, and the existing text-package removal action still targets only the text package.
+- This is a UI visibility correction only. No package data, download worker, installer, reader routing, or user preferences were changed. A dedicated Madinah package removal action is intentionally not added until worker-cancellation and installer-lock coordination are implemented and tested.
+- Commit: `0005f419ae2e6fcc53199baec91599ecbc8276e7`. Exact-head CI has not yet been verified. No APK, device test, merge, or main-branch update is claimed.
