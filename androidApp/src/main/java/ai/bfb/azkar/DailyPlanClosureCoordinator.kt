@@ -36,13 +36,15 @@ internal object DailyPlanClosureCoordinator {
         dailyDhikrProgress: Map<String, Int> = emptyMap(),
         dailyDhikrProgressAvailable: Boolean = false
     ): DailyPlanClosureSnapshot {
+        val hasDailyLedger = dailyDhikrProgressAvailable || date == today
         val items = tasks.map { task ->
             val progress = dailyPlanDateScopedTaskProgress(
-                task, date, today, counterProgress, counterTargets, quranProgress, prayerDay, dailyDhikrProgress
+                task, date, today, counterProgress, counterTargets, quranProgress, prayerDay,
+                dailyDhikrProgress, hasDailyLedger
             )
             val target = when {
                 task.dhikrIds.isNotEmpty() -> 1000
-                date == today -> (task.dhikrId?.let { counterTargets[it] } ?: task.target).coerceAtLeast(1)
+                hasDailyLedger -> (task.dhikrId?.let { counterTargets[it] } ?: task.target).coerceAtLeast(1)
                 else -> task.target.coerceAtLeast(1)
             }
             PlanItem(
@@ -142,6 +144,16 @@ internal object DailyPlanClosureCoordinator {
         }
     }.getOrNull()
 
+    fun closedDhikrCounterMap(progressSnapshotJson: String): Map<String, Int> = runCatching {
+        val counters = JSONObject(progressSnapshotJson).getJSONArray("dhikrCounters")
+        buildMap {
+            for (index in 0 until counters.length()) {
+                val item = counters.getJSONObject(index)
+                put(item.getString("contentId"), item.getInt("count").coerceAtLeast(0))
+            }
+        }
+    }.getOrDefault(emptyMap())
+
     fun closedDhikrCounterValues(progressSnapshotJson: String, contentId: String): Pair<Int, Int>? = runCatching {
         val counters = JSONObject(progressSnapshotJson).getJSONArray("dhikrCounters")
         (0 until counters.length()).firstNotNullOfOrNull { index ->
@@ -208,7 +220,8 @@ internal object DailyPlanClosureCoordinator {
                 else -> task.target.coerceAtLeast(1)
             }
             val progress = dailyPlanDateScopedTaskProgress(
-                task, date, today, counterProgress, counterTargets, quranProgress, prayerDay, dailyDhikrProgress
+                task, date, today, counterProgress, counterTargets, quranProgress, prayerDay,
+                dailyDhikrProgress, hasDailyLedger
             ).coerceIn(0f, 1f)
             val completedUnits = (progress * target).roundToInt().coerceIn(0, target)
             itemSnapshots.put(JSONObject()
