@@ -105,3 +105,29 @@ Before marking a screen complete:
 4. Continue with Tasbih, Favorites/Collections, Statistics, Widget Studio, Settings and Content Review.
 5. Keep Mushaf redesign separate from this nine-screen reference unless the user supplies the corresponding Mushaf frames; preserve its current content/provenance work.
 6. Record every batch in project state, changelog, roadmap and handover. Do not build APKs unless separately authorized.
+
+## 9. Follow-up source-code audit — current main
+
+The following findings come from direct inspection of the current-main Kotlin files, not from the screenshot:
+
+### Theme/token architecture
+- `AzkarVisualTokens.kt` currently contains a 30-entry light palette catalog and a corresponding dark palette catalog.
+- The same file also defines a separate `Colors` token family: `aLight/aDark` (teal/blue) and `light/dark` (purple/magenta), plus `paletteA()` and `palette()`. This is a second visual-token path alongside the user-selectable `palettes` / `darkPalettes` catalog.
+- The primary hard-coded Aurora token sets are visibly different from the supplied screenshot's evergreen / ivory / champagne-gold appearance. For example, `aLight.primary` is teal `#0E9F8E`, while `light.primary` is purple `#6D4AFF`; the screenshot's evergreen/gold is therefore not yet proven to be the app-wide active theme.
+- `AzkarDesignTokens.kt` currently centralizes only a small subset of shared measurements (standard card radius, section spacing and horizontal padding), while `AzkarVisualTokens.kt` contains most other visual measurements. Consolidation should be planned carefully to avoid two competing token authorities.
+
+### Typography
+- `AzkarFonts.kt` already bundles offline font assets and supports Readex Pro, Amiri Quran, IBM Plex Sans Arabic, Noto Naskh Arabic and Noto Kufi Arabic.
+- IBM Plex Arabic declares Normal, Medium, SemiBold and Bold weights. The other loaded families are currently created as single-family entries in this loader; do not assume that every font choice exposes the same weight range.
+- `FontFamilyChoice.SYSTEM` and `SANS` currently resolve to Readex Pro in `forChoice()`; this behavior should be reflected accurately in the Settings Studio labels and preview.
+
+### Navigation
+- `AzkarBottomNavigation.kt` currently defines five destinations: Home, Adhkar, Prayer, Quran and Settings.
+- The supplied screenshot depicts four bottom destinations: Home, Favorites, Tasbih and Settings. This is a real information-architecture difference, not merely a color or spacing mismatch. Do not remove Prayer/Quran entry points to imitate the screenshot blindly; reconcile the global navigation with the app's full feature set and use contextual/secondary navigation for high-value destinations only after reviewing the complete routes.
+
+### Implementation decision before visual refactoring
+- Do not replace the existing token catalog or navigation in one broad sweep.
+- First trace which palette provider and navigation destinations are actually active at the app root, then map every consumer of the two token families.
+- Establish one canonical token model with explicit semantic roles (background, surface, elevated surface, primary, gold accent, text, muted, border, success, warning, error), and derive light/dark variants from the same selected brand palette.
+- Keep user-selectable palettes as presets, but make the screenshot's evergreen/ivory/gold preset an explicit candidate. Exact values must come from Figma variables when extraction becomes available; screenshot sampling remains provisional.
+- Keep typography controls independent from color/theme selection. Preserve the existing font assets and add controls only after confirming the current settings model and line-height/letter-spacing propagation.
