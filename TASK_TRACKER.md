@@ -521,3 +521,14 @@ No migration writes, live V2 switch, APK, device test or merge in this batch.
 - [x] Display both measures in the selected-date achievement overview and progress dialog.
 - [x] Add tests for grouped + individual Dhikr, live counter values, frozen historical counters and unavailable legacy repetition history.
 - [ ] Exact-head CI and full UI/device acceptance remain open.
+
+
+## Daily Plan — exact-head compile repair (2026-12-13)
+
+- [x] Inspect exact-head CI failure `49158453022`; stable Debug-keystore verification passed and APK assembly remained skipped.
+- [x] Identify Kotlin compile failure: attempted `add` calls occurred in `apply` on the immutable Set returned by `buildSet`.
+- [x] Repair date inventory so task/Quran, prayer-accountability and closure keys are all added inside the mutable `buildSet` builder. Commit: `9e2c8c6358644332dd7ec3263dea5154fb0d1622`.
+- [ ] Confirm exact-head CI on the repaired commit (and any docs-only follow-up head); no passing run is claimed yet.
+- [ ] Continue Dhikr counter-source and grouped-completion parity audit.
+- [ ] Then implement deterministic migration journal, source re-fingerprint, idempotent staging, readback, interrupted-run recovery and rollback.
+- V1 remains authoritative. No migration writes, V2 dashboard switch, APK, device acceptance or merge.
