@@ -291,3 +291,12 @@ The initial CI run identified a missing import for the queued-work state classif
 - Prayer settings UI remains embedded in `SettingsDialog` in `MainActivity.kt`; extraction is not yet implemented. Before extraction, map state ownership, time-zone clock lifecycle, resolver errors, repository reload behavior, navigation callbacks, and the Widget Studio/Prayer Dashboard entry points. Keep stored preference keys and data unchanged.
 - No device-level prayer or Quran update-in-place acceptance is implied by CI. PR #124 remains Draft/open; `main@189c471dcf6932bc8c57a896dddc6657093b8651` is unchanged.
 
+
+
+## Daily Plan V1 → V2 migration audit — 2026-12-13
+
+| Candidate | Pass A technical review | Pass B data/integration review | Disposition | Evidence / notes |
+|---|---|---|---|---|
+| Legacy `DailyPlanTask` / `DailyPlanStore` → V2 `PlanItem` / rule bundle | V1 date-keyed JSON includes grouped Dhikr membership and member completion, prayer identity/subtask, Quran target types and separate visited-page progress, reminders, priority, day offset and metadata | Current V2 `PlanItem` cannot represent all legacy fields; rule store is definitions-only and separate from progress/closure stores | **BLOCKED — EXTEND V2 CONTRACT FIRST** | `docs/rebuild/DAILY_PLAN_V1_V2_MIGRATION_GAP_2026-12-13.md`. No user-device data accessed; no migration or destructive mutation. |
+
+Migration acceptance requires typed payload parity, golden fixtures for all legacy task kinds, dry-run diagnostics, date-by-date progress parity, idempotent journaled writes, exact readback and unchanged immutable closure snapshots. Keep V1 raw values for rollback until explicit acceptance.
