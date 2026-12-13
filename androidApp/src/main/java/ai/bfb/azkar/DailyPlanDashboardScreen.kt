@@ -1022,7 +1022,11 @@ internal fun DailyPlanDashboardScreen(
     val dailyDhikrProgress = dailyDhikrProgressLoad.getOrDefault(emptyMap())
     val dailyDhikrProgressError = dailyDhikrProgressLoad.exceptionOrNull()?.message
 
-    LaunchedEffect(selectedDate, today, adhkarOptions, counterProgress, counterTargets, schedulePreferences, planReloadToken, dailyDhikrProgress) {
+    LaunchedEffect(dailyDhikrProgressError) {
+        dailyDhikrProgressError?.let { notice = it }
+    }
+    LaunchedEffect(selectedDate, today, adhkarOptions, counterProgress, counterTargets, schedulePreferences, planReloadToken, dailyDhikrProgress, dailyDhikrProgressError) {
+        if (dailyDhikrProgressError != null) return@LaunchedEffect
         if (!shouldSeedDailyPlanDate(selectedDate, today)) return@LaunchedEffect
         if (runCatching { closureStore.isClosed(selectedDate) }.getOrDefault(true)) return@LaunchedEffect
         if (schedulePreferencesLoad.isFailure) return@LaunchedEffect
@@ -1493,8 +1497,8 @@ internal fun DailyPlanDashboardScreen(
                 } else {
                     Button(
                         enabled = selectedDate <= today && selectedClosureLoad.isSuccess &&
-                            selectedPlanLoad.isSuccess && quranProgressError == null && prayerDayLoad.isSuccess &&
-                            eidDatesLoad.isSuccess && hijriOffsetLoad.isSuccess,
+                            selectedPlanLoad.isSuccess && quranProgressError == null && dailyDhikrProgressError == null &&
+                            prayerDayLoad.isSuccess && eidDatesLoad.isSuccess && hijriOffsetLoad.isSuccess,
                         onClick = {
                             runCatching {
                                 DailyPlanClosureCoordinator.closeDay(
