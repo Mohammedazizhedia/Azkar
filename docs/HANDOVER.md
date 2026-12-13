@@ -1448,3 +1448,10 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Figma MCP is currently blocked by the Starter-plan monthly call limit. Do not repeatedly retry until the limit resets or access changes.
 - Current main checkpoint: PR #89 merged as `189c471dcf6932bc8c57a896dddc6657093b8651`; exact-head CI run `48457869061` succeeded on `71ff76c95813d5a4dd5052ecbbddc28b204599a7`.
 - No APK, physical-device acceptance, app-source modification or version/build/signing change occurred in this documentation batch.
+
+## Native UI source audit follow-up — 2026-12-13
+
+- Current-main theme sources have parallel palette paths: a 30-preset light/dark catalog and separate Aurora A teal/blue plus Aurora B purple/magenta token sets. Trace active app-root provider and consumers before consolidating.
+- Existing offline fonts: Readex Pro, Amiri Quran, IBM Plex Sans Arabic, Noto Naskh Arabic and Noto Kufi Arabic. IBM Plex loader explicitly maps Normal/Medium/SemiBold/Bold; other family weight coverage must not be assumed.
+- Current bottom navigation is Home/Adhkar/Prayer/Quran/Settings; screenshot shows Home/Favorites/Tasbih/Settings. Reconcile routes globally; do not blindly remove important destinations.
+- Details and safe implementation gates are in `FIGMA_VISUAL_AUDIT_2026-12-13.md`. No source code changed and no build/APK was produced.
