@@ -1800,3 +1800,14 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - [ ] Add focused regression coverage for the main Settings global-target Save & Close fan-out, including a large adhkar set and unchanged current progress.
 - [ ] Reproduce on the user's Android/Huawei device and inspect Logcat/ANR evidence. CI success is not proof that the reported app closure is fixed.
 - No new APK was produced, no physical-device test was performed, and PR #124 remains Draft/open and unmerged.
+
+
+## Main Settings bulk-target work — 2026-12-13 (continued)
+- [x] Move the global repetition target fan-out out of the Settings button callback: large-list filtering and target-map construction now run on `Dispatchers.Default`; the immutable settings snapshot is persisted on `Dispatchers.IO`.
+- [x] Serialize consecutive global-target recalculations with a dedicated `Mutex`, then publish one merged target map on the UI dispatcher.
+- [x] Move daily-plan completion lookup/map construction for the affected Dhikr IDs to `Dispatchers.Default`; JSON/store persistence remains on `Dispatchers.IO` and serialized by the existing daily-plan mutex.
+- [x] Preserve the existing target precedence: custom per-dhikr targets remain untouched; normal category/subgroup overrides remain protected when ijtihadi counts are off; ijtihadi subgroup/section overrides retain their original precedence when enabled.
+- [ ] Exact-head CI for source commit `292e81de12983d6c3dea207c0efe9daeab69a253` is pending (workflow #2828: [Actions](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49109892526)).
+- [ ] Add deterministic regression coverage for rapid global-target changes, large adhkar collections and preservation of current progress; inspect exact-head CI results before proceeding.
+- [ ] Reproduce the user's reported app closure on device and inspect Logcat/ANR evidence. No root cause or device-level fix is claimed.
+- No APK was produced; PR #124 remains Draft/open and unmerged; `main` is unchanged.
