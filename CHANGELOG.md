@@ -1845,3 +1845,13 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 
 ### Current gate
 - The branch has foundations and migration diagnostics, not a complete Daily Plan. The next code batch is V1 source-contract/parity work; do not switch live reads or write migrated user data before the migration gates above pass.
+
+
+## 2026-12-13 — Daily Plan migration and counter-source audit
+
+- Repaired the migration dry-run date inventory compile error by collecting all date namespaces inside the mutable `buildSet` builder (code commit `9e2c8c6358644332dd7ec3263dea5154fb0d1622`).
+- Exact-head run `49158453022` failed before the repair; the stable Debug-keystore check passed and APK assembly was skipped. Revalidation is pending; do not claim CI success.
+- Audited Dhikr counters: current counter keys are global per placement, V1 plan JSON stores completion flags but not partial daily repetitions, and analytics events are bounded. Current/frozen global counts are not valid daily repetition totals.
+- The dual-unit achievement helper is provisional and must be corrected. Next gate is a durable date-scoped Daily Plan progress source connected to every counter action route, with legacy historical repetitions unavailable when unsupported.
+- Updated `ROADMAP.md`, `TASK_TRACKER.md`, and `docs/rebuild/DAILY_PLAN_V1_SOURCE_CONTRACT_AUDIT_2026-12-13.md`; Issue #126 comment added.
+- PR #124 remains Draft/open/unmerged. V1 remains authoritative. No migration writes, live V2 switch, APK, device acceptance or Release occurred.
