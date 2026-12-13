@@ -2833,3 +2833,12 @@ The three modes are Midnight→midnight, Fajr→next Fajr, and Maghrib→next Ma
 - Recorded the lossless migration contract and staged sequence in `docs/rebuild/DAILY_PLAN_V1_V2_MIGRATION_GAP_2026-12-13.md`.
 - **No migration executed; no real-device preferences read or changed; no V1 key deleted; no closure snapshot rewritten; no V2 read-path switch; no APK/build/CI/device acceptance claimed.**
 - Next: extend typed V2 payloads and progress references, then implement dry-run mapping, parity tests, journaled/idempotent migration and verified readback while retaining V1 rollback data.
+
+
+## Daily Plan V2 typed legacy payload slice — 2026-12-13
+
+- Added platform-neutral `LegacyDailyPlanTaskPayload` to retain V1 task kind/detail, individual and grouped Dhikr IDs, per-member completion references, reminder lead, benefit/source, priority, prayer identity/subtask and schedule-day offset.
+- Attached the optional typed payload to V2 `PlanItem`; the rule store now serializes/deserializes it while continuing to force rule-definition completion to zero.
+- Added a separate validated `LegacyQuranPageProgress` contract for date-scoped page ranges and visited pages; it is intentionally not stored as part of a recurring rule.
+- Added domain tests for metadata preservation through projection, independent completion reset, valid Quran page progress and invalid membership/page rejection.
+- Exact-head CI is required. No V1-to-V2 migration, real-device preference access, Quran progress transfer, dashboard read-path switch, APK or device acceptance is claimed. The legacy payload is a compatibility slice, not yet the complete migration adapter.
