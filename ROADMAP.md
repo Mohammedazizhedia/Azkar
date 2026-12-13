@@ -1,3 +1,13 @@
+## 2026-12-13 — Main Settings save-path hardening
+
+- [x] Trace settings global-target callback through plan storage and alarm scheduling.
+- [x] Move settings-triggered plan reconciliation and reminder scheduling to serialized background work.
+- [x] Contain closed-day/corrupt-plan failures at the Settings callback boundary.
+- [x] Add grouped/individual completion and closed-day regression coverage.
+- [ ] Exact-head CI for `194bab4dfb150914723bc8390e0c3a5d9da5edc8` — pending.
+- [ ] Device reproduction/Logcat validation and confirmation that saving Settings no longer closes the app.
+- [ ] Debug-only APK only after CI success and when needed for device validation; no Release output.
+
 # Azkar — Clean Rebuild Roadmap
 
 **Last updated:** 2026-12-11 (Egypt time)  
