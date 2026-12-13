@@ -2823,3 +2823,13 @@ The three modes are Midnight→midnight, Fajr→next Fajr, and Maghrib→next Ma
 - Group views now preserve the user's explicit member order and subgroup order. Selecting a root yields its direct members followed by its subgroups in their configured positions; selecting a subgroup yields only its own ordered members.
 - Overlapping memberships are de-duplicated while preserving first occurrence. The group view does not pass through category-level reorder rules, so user-defined group ordering is not silently replaced.
 - Added domain tests for root/subgroup order and stable de-duplication. Exact-head CI will validate the combined group-navigation, personal-library search and ordering changes.
+
+
+## Daily Plan V1 → V2 compatibility audit — 2026-12-13
+
+- Audited the legacy date-keyed `DailyPlanTask` / `DailyPlanStore`, current V2 `PlanItem`, rule projection contracts and `DailyPlanRuleStore` on the rebuild branch.
+- Found a blocking schema gap: V1 grouped Dhikr membership/per-member completion, prayer identity/subtask, Quran target kind/range/page progress, reminder lead, priority, schedule-day offset and source/benefit metadata cannot all be represented by the current generic V2 `PlanItem`.
+- The new rule store stores definitions only; it does not migrate legacy date-keyed progress, Quran page progress or closure snapshots.
+- Recorded the lossless migration contract and staged sequence in `docs/rebuild/DAILY_PLAN_V1_V2_MIGRATION_GAP_2026-12-13.md`.
+- **No migration executed; no real-device preferences read or changed; no V1 key deleted; no closure snapshot rewritten; no V2 read-path switch; no APK/build/CI/device acceptance claimed.**
+- Next: extend typed V2 payloads and progress references, then implement dry-run mapping, parity tests, journaled/idempotent migration and verified readback while retaining V1 rollback data.
