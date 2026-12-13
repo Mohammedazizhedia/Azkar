@@ -24,7 +24,7 @@ class DailyPlanRuleStoreTest {
             routines = listOf(
                 RoutineTemplateRule(
                     id = "daily-morning", revision = 2, placement = PlanPlacement.MORNING,
-                    items = listOf(PlanItem("dhikr-1", PlanAxis.ADHKAR, "ذكر الصباح", "catalogue-1", target = 3, completed = 2))
+                    items = listOf(PlanItem("dhikr-1", PlanAxis.ADHKAR, "ذكر الصباح", "catalogue-1", target = 3, completed = 2, legacyPayload = LegacyDailyPlanTaskPayload(legacyKind = "COLLECTION", detail = "مجموعة أصلية", dhikrIds = listOf("d1", "d2"), completedDhikrIds = setOf("d1"), reminderMinutes = 7, benefit = "فضل", source = "مصدر", priority = true, prayerName = "FAJR", prayerSubtask = "RAWATIB_BEFORE", scheduleDayOffset = 1, legacyTaskCompleted = false, legacyTaskTarget = 2, quranTargetKind = "PAGES", quranTargetReference = "من 10 إلى 12")))
                 )
             ),
             scheduledRules = listOf(
@@ -56,6 +56,16 @@ class DailyPlanRuleStoreTest {
             assertEquals(bundle.scheduledRules, restored.scheduledRules)
             assertEquals(bundle.dateOverrides, restored.dateOverrides)
             assertEquals(0, restored.routines.single().items.single().completed)
+            val legacy = restored.routines.single().items.single().legacyPayload!!
+            assertEquals(setOf("d1"), legacy.completedDhikrIds)
+            assertEquals(7, legacy.reminderMinutes)
+            assertTrue(legacy.priority)
+            assertEquals("FAJR", legacy.prayerName)
+            assertEquals("RAWATIB_BEFORE", legacy.prayerSubtask)
+            assertEquals(1, legacy.scheduleDayOffset)
+            assertEquals(2, legacy.legacyTaskTarget)
+            assertEquals("PAGES", legacy.quranTargetKind)
+            assertEquals("من 10 إلى 12", legacy.quranTargetReference)
         } finally {
             val editor = prefs.edit()
             if (original == null) editor.remove("rule_bundle_v1") else editor.putString("rule_bundle_v1", original)
