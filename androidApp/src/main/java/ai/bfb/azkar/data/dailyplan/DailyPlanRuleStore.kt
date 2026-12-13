@@ -162,8 +162,8 @@ class DailyPlanRuleStore(
 
     private fun encodeOverride(value: PlanDateOverride) = JSONObject().apply {
         put("date", value.date.toString())
-        put("disabledRuleIds", JSONArray().apply { value.disabledRuleIds.sorted().forEach(::put) })
-        put("removedItemIds", JSONArray().apply { value.removedItemIds.sorted().forEach(::put) })
+        put("disabledRuleIds", JSONArray().apply { value.disabledRuleIds.sorted().forEach { put(it) } })
+        put("removedItemIds", JSONArray().apply { value.removedItemIds.sorted().forEach { put(it) } })
         put("additions", encodeItems(value.additions))
     }
 
