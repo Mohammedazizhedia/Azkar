@@ -64,6 +64,34 @@ class DailyPlanMigrationDryRunTest {
         }
     }
 
+
+    @Test fun invalidQuranRangesAreReportedWithoutCountingProgressAsMigratable() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val prefs = context.getSharedPreferences("test_daily_plan_migration_invalid_quran", Context.MODE_PRIVATE)
+        val date = LocalDate.of(2098, 8, 11)
+        val key = "quran_progress_$date"
+        val original = prefs.getString(key, null)
+        val invalidPayloads = listOf(
+            """{"bad-first":{"first":0,"last":2,"visited":[1]}}""",
+            """{"reversed":{"first":12,"last":10,"visited":[]}}""",
+            """{"outside":{"first":10,"last":12,"visited":[9]}}""",
+            """{"outside-end":{"first":10,"last":12,"visited":[13]}}"""
+        )
+        try {
+            invalidPayloads.forEach { payload ->
+                prefs.edit().putString(key, payload).commit()
+                val report = DailyPlanMigrationDryRun(context, prefs).run()
+                val diagnostic = report.dates.single()
+                assertEquals(0, diagnostic.quranProgressCount)
+                assertFalse(diagnostic.isLosslesslyMappable)
+                assertTrue(diagnostic.errors.any { it.startsWith("quran[") })
+                assertEquals(payload, prefs.getString(key, null))
+            }
+        } finally {
+            restore(prefs, key, original)
+        }
+    }
+
     private fun restore(prefs: android.content.SharedPreferences, key: String, value: String?) {
         val editor = prefs.edit()
         if (value == null) editor.remove(key) else editor.putString(key, value)
