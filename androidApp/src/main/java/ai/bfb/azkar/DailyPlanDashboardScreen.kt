@@ -595,6 +595,82 @@ internal fun summarizeDailyPlanProgress(
     return DailyPlanProgressSummary(completed, partial, notStarted, missed, percent)
 }
 
+internal data class DailyPlanAdhkarAchievement(
+    val completedCards: Int,
+    val totalCards: Int,
+    val completedRepetitions: Int?,
+    val targetRepetitions: Int?
+) {
+    val hasRepetitionHistory: Boolean
+        get() = completedRepetitions != null && targetRepetitions != null
+}
+
+/**
+ * Keeps the two Adhkar achievement units independent:
+ * - cards are distinct Dhikr identities completed to their target;
+ * - repetitions are the sum of actual counter values and per-Dhikr targets.
+ *
+ * Historical repetition totals are available only from an immutable closure snapshot.
+ * A historical V1 completion flag is enough for card counts, never a fabricated count.
+ */
+internal fun summarizeDailyPlanAdhkarAchievement(
+    tasks: List<DailyPlanTask>,
+    planDate: LocalDate,
+    today: LocalDate,
+    counterProgress: Map<String, Int>,
+    counterTargets: Map<String, Int>,
+    closedProgressSnapshotJson: String? = null
+): DailyPlanAdhkarAchievement {
+    val adhkarKinds = setOf(
+        DailyTaskKind.MORNING, DailyTaskKind.EVENING,
+        DailyTaskKind.COLLECTION, DailyTaskKind.FREE_DHIKR
+    )
+    val owners = linkedMapOf<String, DailyPlanTask>()
+    tasks.filter { it.kind in adhkarKinds }.forEach { task ->
+        (task.dhikrIds + listOfNotNull(task.dhikrId)).forEach { id ->
+            if (id.isNotBlank()) owners.putIfAbsent(id, task)
+        }
+    }
+    val ids = owners.keys.toList()
+    if (ids.isEmpty()) return DailyPlanAdhkarAchievement(0, 0, 0, 0)
+
+    val closedValues = closedProgressSnapshotJson?.let { raw ->
+        ids.map { id -> id to DailyPlanClosureCoordinator.closedDhikrCounterValues(raw, id) }.toMap()
+    }
+    val repetitionValues: Map<String, Pair<Int, Int>>? = when {
+        closedProgressSnapshotJson != null -> {
+            if (closedValues!!.values.any { it == null }) null
+            else closedValues.mapValues { (_, value) -> value!! }
+        }
+        planDate == today -> ids.associateWith { id ->
+            val owner = owners.getValue(id)
+            val target = (counterTargets[id] ?: if (owner.dhikrId == id) owner.target else 1).coerceAtLeast(1)
+            (counterProgress[id] ?: 0).coerceAtLeast(0).coerceAtMost(target) to target
+        }
+        else -> null
+    }
+
+    val completedCards = if (repetitionValues != null) {
+        ids.count { id ->
+            val (count, target) = repetitionValues.getValue(id)
+            count >= target
+        }
+    } else {
+        ids.count { id ->
+            val owner = owners.getValue(id)
+            id in owner.completedDhikrIds ||
+                (owner.dhikrId == id && owner.completed) ||
+                (owner.dhikrIds.isNotEmpty() && owner.completed)
+        }
+    }
+    return DailyPlanAdhkarAchievement(
+        completedCards = completedCards,
+        totalCards = ids.size,
+        completedRepetitions = repetitionValues?.values?.sumOf { it.first },
+        targetRepetitions = repetitionValues?.values?.sumOf { it.second }
+    )
+}
+
 internal fun prayerDailyPlanProgressValues(day: PrayerAccountabilityDay): List<Float> {
     // Unrecorded and "not yet" fards are neutral: they do not lower the
     // plan percentage until the user records a final outcome.
