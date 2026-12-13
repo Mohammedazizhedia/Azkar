@@ -610,6 +610,42 @@ class DailyPlanTaskProgressTest {
         assertTrue(summary.completedRepetitions == null)
     }
 
+    @Test fun liveAdhkarAchievementSeparatesCompletedCardsFromRepetitions() {
+        val today = LocalDate.of(2026, 12, 13)
+        val grouped = task(dhikrId = null).copy(
+            id = "morning",
+            kind = DailyTaskKind.MORNING,
+            dhikrIds = listOf("d1", "d2"),
+            completedDhikrIds = emptySet()
+        )
+        val individual = task(target = 20, dhikrId = "d3").copy(id = "single")
+        val summary = summarizeDailyPlanAdhkarAchievement(
+            tasks = listOf(grouped, individual),
+            date = today,
+            today = today,
+            dailyDhikrProgress = mapOf("d1" to 5, "d2" to 10, "d3" to 20),
+            counterTargets = mapOf("d1" to 5, "d2" to 10, "d3" to 20),
+            repetitionHistoryAvailable = true
+        )
+        assertEquals(2, summary.completedCards)
+        assertEquals(3, summary.totalCards)
+        assertEquals(35, summary.completedRepetitions)
+        assertEquals(35, summary.targetRepetitions)
+    }
+
+    @Test fun futureRoutineStartsWithIndependentZeroProgressDespiteGlobalCounters() {
+        val tomorrow = LocalDate.of(2026, 12, 14)
+        val item = Dhikr("d1", "ذكر", "نص", "", "", 5, categoryLabel = "أذكار الصباح", canonicalDhikrId = "canonical-d1")
+        val tasks = createDefaultDailyPlanDhikrTasks(
+            tomorrow,
+            listOf(item),
+            counterProgress = mapOf("d1" to 5),
+            counterTargets = mapOf("d1" to 5),
+            preferences = DailyPlanSchedulePreferences()
+        )
+        assertTrue(tasks.single().completedDhikrIds.isEmpty())
+    }
+
     @Test fun historicalAdhkarWithoutClosureReportsOnlyStoredCompletionFlags() {
         val grouped = task(dhikrId = null).copy(
             id = "morning",
