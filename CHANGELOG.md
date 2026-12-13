@@ -1794,3 +1794,10 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Reconciled the P0 roadmap against Issue #126 and current source. Existing V1 Daily Plan, Dhikr personal library/Mushaf export, V2 rule engine/store and typed legacy payload were already present and must not be rebuilt.
 - Confirmed V2 rule/projection components are not yet wired into the live dashboard; the current landing panel routes to legacy dialogs/list and a generic date picker rather than complete Build/Run/Progress/Calendar workspaces.
 - V1→V2 migration remains unexecuted and blocked on complete typed mapping, Quran page-progress storage, dry-run, parity, journal, readback and rollback.
+
+
+## 2026-12-13 — Daily Plan exhaustive V1 task compatibility
+- Added `LegacyDailyPlanTaskMapper` for all 18 persisted V1 task kinds; unsupported/unknown values fail closed.
+- Preserved grouped Dhikr membership and member completion, task-level completion/target metadata, prayer identity/subtask, Quran target kind/reference, schedule time, reminder lead, priority, benefit/source and day offset.
+- Expanded `DailyPlanRuleStore` codec and Android instrumentation round-trip coverage; added pure mapping tests.
+- No V1 data migration, Quran page-progress transfer, dashboard switch, APK, Release or merge.
