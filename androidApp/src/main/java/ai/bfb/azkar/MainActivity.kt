@@ -3635,6 +3635,7 @@ private fun AzkarApp(
                     val adhkarSnapshot = allAdhkar
                     val categoryTargetsSnapshot = categoryTargets
                     val subgroupTargetsSnapshot = subgroupTargets
+                    val ijtihadiGroupTargetsSnapshot = ijtihadiGroupTargets
                     val customTargetsSnapshot = customTargets
                     val useIjtihadiCounts = nextSettings.useIjtihadiCounts
                     scope.launch {
@@ -3650,8 +3651,8 @@ private fun AzkarApp(
                                         null
                                     } else {
                                         val target = if (useIjtihadiCounts) {
-                                            (item.subgroupId?.let { subgroupTargetsSnapshot["ijtihadi_group_target_subgroup:$it"] }
-                                                ?: subgroupTargetsSnapshot["ijtihadi_group_target_section:${item.categoryId}"]
+                                            (item.subgroupId?.let { ijtihadiGroupTargetsSnapshot["subgroup:$it"] }
+                                                ?: ijtihadiGroupTargetsSnapshot["section:${item.categoryId}"]
                                                 ?: item.ijtihadiTarget).coerceAtLeast(1)
                                         } else {
                                             newValue
