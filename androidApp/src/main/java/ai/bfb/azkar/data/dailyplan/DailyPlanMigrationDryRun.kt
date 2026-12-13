@@ -157,7 +157,7 @@ class DailyPlanMigrationDryRun(
                 require(snapshot.planJson == (planRaw ?: "[]")) {
                     "Closed snapshot plan JSON differs from the date-keyed V1 plan."
                 }
-                validateClosureProgressSnapshot(date, snapshot.progressSnapshotJson, prayerRaw)
+                validateClosureProgressSnapshot(date, snapshot.progressSnapshotJson, prayerRaw, quranRaw)
                 hasClosure = true
             } catch (failure: Exception) {
                 errors += "closure: ${failure.message ?: failure.javaClass.simpleName}"
@@ -193,7 +193,8 @@ class DailyPlanMigrationDryRun(
     private fun validateClosureProgressSnapshot(
         date: LocalDate,
         raw: String,
-        prayerRaw: String?
+        prayerRaw: String?,
+        quranRaw: String?
     ) {
         val root = JSONObject(raw)
         require(root.optString("date") == date.toString()) {
@@ -203,6 +204,34 @@ class DailyPlanMigrationDryRun(
         require(root.optJSONArray("dhikrCounters") != null) { "Frozen Dhikr counters array is missing." }
         require(root.optJSONArray("quranPageProgress") != null) { "Frozen Quran progress array is missing." }
         require(root.optJSONArray("implicitPrayerProgress") != null) { "Frozen prayer progress array is missing." }
+
+        val frozenQuran = root.getJSONArray("quranPageProgress")
+        val frozenQuranByTask = (0 until frozenQuran.length()).associate { index ->
+            val item = frozenQuran.getJSONObject(index)
+            item.getString("taskId") to item
+        }
+        require(frozenQuranByTask.size == frozenQuran.length()) {
+            "Frozen Quran progress contains duplicate task IDs."
+        }
+        val currentQuran = quranRaw?.let(::JSONObject) ?: JSONObject()
+        val currentQuranIds = currentQuran.keys().asSequence().toSet()
+        require(frozenQuranByTask.keys == currentQuranIds) {
+            "Frozen Quran task identities differ from the date-keyed Quran progress source."
+        }
+        currentQuranIds.forEach { taskId ->
+            val current = currentQuran.getJSONObject(taskId)
+            val frozen = frozenQuranByTask.getValue(taskId)
+            val currentVisited = current.getJSONArray("visited").let { pages ->
+                (0 until pages.length()).map { pages.getInt(it) }.toSet()
+            }
+            val frozenVisited = frozen.getJSONArray("visitedPages").let { pages ->
+                (0 until pages.length()).map { pages.getInt(it) }.toSet()
+            }
+            require(frozen.getInt("firstPage") == current.getInt("first") &&
+                frozen.getInt("lastPage") == current.getInt("last") &&
+                frozenVisited == currentVisited
+            ) { "Frozen Quran progress differs from the date-keyed source: $taskId." }
+        }
 
         val frozenPrayer = root.opt("prayerDay")
         if (frozenPrayer == null || frozenPrayer == JSONObject.NULL) {
