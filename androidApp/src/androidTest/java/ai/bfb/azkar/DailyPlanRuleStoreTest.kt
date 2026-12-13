@@ -1,0 +1,87 @@
+package ai.bfb.azkar
+
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import ai.bfb.azkar.data.dailyplan.DailyPlanRuleBundle
+import ai.bfb.azkar.data.dailyplan.DailyPlanRuleStore
+import ai.bfb.azkar.domain.dailyplan.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.time.DayOfWeek
+import java.time.LocalDate
+
+@RunWith(AndroidJUnit4::class)
+class DailyPlanRuleStoreTest {
+    @Test fun routineScheduledRulesAndDateOverridesRoundTripAcrossStoreInstances() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val prefs = context.getSharedPreferences("azkar_daily_plan_rules_v1", Context.MODE_PRIVATE)
+        val original = prefs.getString("rule_bundle_v1", null)
+        val date = LocalDate.of(2026, 12, 18)
+        val bundle = DailyPlanRuleBundle(
+            routines = listOf(
+                RoutineTemplateRule(
+                    id = "daily-morning", revision = 2, placement = PlanPlacement.MORNING,
+                    items = listOf(PlanItem("dhikr-1", PlanAxis.ADHKAR, "ذكر الصباح", "catalogue-1", target = 3, completed = 2))
+                )
+            ),
+            scheduledRules = listOf(
+                ScheduledPlanRule(
+                    id = "friday-kahf", placement = PlanPlacement.QURAN,
+                    items = listOf(PlanItem("kahf", PlanAxis.QURAN, "سورة الكهف")),
+                    recurrence = PlanRecurrence.Weekly(date, setOf(DayOfWeek.FRIDAY), 2)
+                ),
+                ScheduledPlanRule(
+                    id = "monthly-task", placement = PlanPlacement.PRAYER,
+                    items = listOf(PlanItem("extra", PlanAxis.PRAYER, "مهمة شهرية")),
+                    recurrence = PlanRecurrence.Monthly(date, 18, 1)
+                )
+            ),
+            dateOverrides = listOf(
+                PlanDateOverride(
+                    date, disabledRuleIds = setOf("monthly-task"),
+                    removedItemIds = setOf("dhikr-1"),
+                    additions = listOf(PlanItem("personal", PlanAxis.ADHKAR, "ذكر شخصي"))
+                )
+            )
+        )
+        try {
+            DailyPlanRuleStore(context).save(bundle)
+            val restored = DailyPlanRuleStore(context).load()
+            assertEquals(bundle.routines, restored.routines.map { rule ->
+                rule.copy(items = rule.items.map { it.copy(completed = 2) })
+            })
+            assertEquals(bundle.scheduledRules, restored.scheduledRules)
+            assertEquals(bundle.dateOverrides, restored.dateOverrides)
+            assertEquals(0, restored.routines.single().items.single().completed)
+        } finally {
+            val editor = prefs.edit()
+            if (original == null) editor.remove("rule_bundle_v1") else editor.putString("rule_bundle_v1", original)
+            editor.commit()
+        }
+    }
+
+    @Test fun corruptRuleBundleIsNeverSilentlyReplacedBySave() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val prefs = context.getSharedPreferences("azkar_daily_plan_rules_v1", Context.MODE_PRIVATE)
+        val original = prefs.getString("rule_bundle_v1", null)
+        val corrupt = """{"schemaVersion":999,"routines":[]}"""
+        try {
+            prefs.edit().putString("rule_bundle_v1", corrupt).commit()
+            val store = DailyPlanRuleStore(context)
+            var readFailed = false
+            try { store.load() } catch (_: IllegalStateException) { readFailed = true }
+            assertTrue(readFailed)
+            var writeFailed = false
+            try { store.save(DailyPlanRuleBundle()) } catch (_: IllegalStateException) { writeFailed = true }
+            assertTrue(writeFailed)
+            assertEquals(corrupt, store.rawBundle())
+        } finally {
+            val editor = prefs.edit()
+            if (original == null) editor.remove("rule_bundle_v1") else editor.putString("rule_bundle_v1", original)
+            editor.commit()
+        }
+    }
+}
