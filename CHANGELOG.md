@@ -1764,3 +1764,11 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Identified data that the current generic V2 item cannot represent losslessly: grouped Dhikr membership and per-member completion, prayer identity/subtask, Quran target/range and visited pages, plus reminders, priority and schedule-day offset.
 - Documented the blocking gap and safe migration sequence in `docs/rebuild/DAILY_PLAN_V1_V2_MIGRATION_GAP_2026-12-13.md`.
 - Documentation-only checkpoint. No user preferences were read or changed; no migration, key deletion, closure rewrite, read-path switch, APK, build, CI pass, merge or device acceptance.
+
+
+## 2026-12-13 — Daily Plan V2 typed compatibility payload
+
+- Added typed legacy metadata to V2 plan items for Dhikr membership/member completion, prayer identity/subtask, reminders, priority, schedule offset and source/benefit.
+- Extended the rule-store codec to round-trip the optional metadata while resetting daily completion on rule definitions.
+- Added a separate validated contract for date-scoped Quran page progress and focused domain tests.
+- Exact-head CI remains required. No user data migration, dashboard read-path switch, APK, Release or device acceptance.
