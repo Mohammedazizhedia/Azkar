@@ -294,3 +294,23 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - [x] Exact-head CI passed on `c0c498bc94383a0887b71b1e1cd10829f756d94c` in workflow #2829. [CI details](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49111722291).
 - [ ] Verify on the actual device, including Logcat/ANR capture if the closure persists.
 - **Current acceptance:** Patch and CI gates pass; task is still In Verify, not Done. No APK was built; PR #124 remains Draft/open and unmerged.
+
+
+## P0 — Daily Plan full redesign (Issue #126)
+
+**Status:** Specification captured; implementation not started. **Branch:** `rebuild/clean-application-2026-12-11`.
+
+- [x] Consolidate requirements in `docs/DAILY_PLAN_REDESIGN_TARGET_2026-12-13.md`.
+- [x] Create tracking issue: https://github.com/Mohammedazizhedia/Azkar/issues/126.
+- [ ] Audit domain engine, dashboard UI, stores, closure snapshots, recurrence, prayer/Quran/adhkar integrations and navigation context.
+- [ ] Resolve day-boundary semantics (Maghrib→Maghrib; Fajr→Isha with post-Isha interval unresolved; midnight→midnight; compare prior decisions).
+- [ ] Define backward-compatible persistence/migration; preserve closed-day snapshots and user data.
+- [ ] Implement routine templates, scheduled rules, recurrence and date projection.
+- [ ] Implement setup for adhkar (morning/evening/during-day + personal adhkar), Quran and prayer.
+- [ ] Implement execution views with existing sessions/readers/prayer flows and exact Back restoration.
+- [ ] Implement accountability with separate adhkar-card and repetition metrics plus Quran/prayer breakdown.
+- [ ] Implement dedicated calendar and recurrence editing.
+- [ ] Unit/integration/storage/navigation/RTL/accessibility/performance tests; exact-head CI.
+- [ ] User acceptance on MatePad 2023 and Android phone. APK only after explicit request; no Release.
+
+Treat all sub-items as one integrated initiative. Do not close Issue #126 or call the feature Done until every acceptance gate is met.
