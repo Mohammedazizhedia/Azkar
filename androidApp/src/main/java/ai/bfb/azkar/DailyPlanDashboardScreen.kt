@@ -9,6 +9,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.Instant
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -63,7 +64,11 @@ import ai.bfb.azkar.domain.prayer.PrayerOutcome
 import ai.bfb.azkar.domain.widget.prayerTimesFor
 import ai.bfb.azkar.data.dailyplan.DailyPlanClosureStore
 import ai.bfb.azkar.data.dailyplan.DailyPlanDhikrProgressStore
+import ai.bfb.azkar.data.dailyplan.DailyPlanOperationalDayPreferences
+import ai.bfb.azkar.data.dailyplan.DailyPlanOperationalDayPreferencesStore
 import ai.bfb.azkar.domain.dailyplan.PlanDayKind
+import ai.bfb.azkar.domain.dailyplan.OperationalDayMode
+import ai.bfb.azkar.domain.dailyplan.OperationalDayResolver
 import ai.bfb.azkar.domain.calendar.IslamicCalendarEngine
 import ai.bfb.azkar.domain.calendar.IslamicCalendarEvent
 import ai.bfb.azkar.data.calendar.IslamicCalendarPreferencesStore
@@ -72,6 +77,19 @@ import ai.bfb.azkar.data.widget.SharedPreferencesPrayerDashboardRepository
 import ai.bfb.azkar.domain.prayer.*
 import ai.bfb.azkar.domain.widget.PrayerTimesDay
 import ai.bfb.azkar.domain.settings.TimeFormatPreference
+
+internal fun resolveDailyPlanOperationalDate(
+    instant: Instant,
+    mode: OperationalDayMode,
+    zone: ZoneId,
+    prayerTimesForDate: (LocalDate) -> PrayerTimesDay
+): LocalDate = OperationalDayResolver.operationalDateAt(
+    instant = instant,
+    mode = mode,
+    zone = zone,
+    fajrAt = { date -> ZonedDateTime.of(date, prayerTimesForDate(date).fajr, zone).toInstant() },
+    maghribAt = { date -> ZonedDateTime.of(date, prayerTimesForDate(date).maghrib, zone).toInstant() }
+)
 
 internal enum class DailyTaskKind(val label: String) {
     MORNING("أذكار الصباح"), EVENING("أذكار المساء"), COLLECTION("مجموعة أذكار"),
