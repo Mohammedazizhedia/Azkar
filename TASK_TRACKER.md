@@ -499,3 +499,15 @@ No migration writes, live V2 switch, APK, device test or merge in this batch.
 - Source audit confirmed prayer accountability is stored separately under `azkar_prayer_accountability_v1` (per-date `day_<date>` records) and must remain a separate source of truth, not be flattened into V2 task counters.
 - Closure snapshots use schema 3 and preserve exact plan JSON plus frozen progress JSON. They remain immutable and are not regenerated from current rules.
 - This batch remains read-only; no migration journal or V1/V2 write has been introduced.
+
+## Daily Plan — full source integrity batch (2026-12-13)
+
+- [x] Extend dry-run date inventory to include separate prayer-accountability and closure namespaces.
+- [x] Include task, Quran, prayer and closure raw payloads in the per-date SHA-256 fingerprint.
+- [x] Validate all five prayer identities and date semantics through the existing prayer domain/repository.
+- [x] Validate immutable closure payload structure and exact frozen task JSON.
+- [x] Compare frozen Quran page progress and frozen prayer/subtask/night records with their date-keyed source records; flag drift instead of silently accepting it.
+- [x] Add instrumentation tests for source discovery, stable fingerprints, frozen prayer drift and malformed source preservation.
+- [ ] Exact-head CI must pass; current run is not yet confirmed.
+- [ ] Next: audit Dhikr counter-source keys and grouped completion parity; then deterministic migration journal, idempotent staging, readback, recovery and rollback.
+- No V1→V2 writes, live V2 switch, APK, device test or merge in this batch.
