@@ -555,6 +555,17 @@ private fun AzkarApp(
     }
     var selectedCollection by remember { mutableStateOf("morning") }
     var selectedSubgroupId by remember { mutableStateOf<String?>(null) }
+    var userGroupTreeRevision by remember { mutableIntStateOf(0) }
+    val initialUserGroupTreeLoad = remember(context) {
+        runCatching { ai.bfb.azkar.data.groups.SharedPreferencesUserDhikrGroupRepository(context.applicationContext).loadTree() }
+    }
+    var userDhikrGroupTree by remember(context) { mutableStateOf(initialUserGroupTreeLoad.getOrNull()) }
+    var userGroupTreeError by remember(context) { mutableStateOf(initialUserGroupTreeLoad.exceptionOrNull()?.message) }
+    LaunchedEffect(userGroupTreeRevision) {
+        runCatching { ai.bfb.azkar.data.groups.SharedPreferencesUserDhikrGroupRepository(context.applicationContext).loadTree() }
+            .onSuccess { userDhikrGroupTree = it; userGroupTreeError = null }
+            .onFailure { userGroupTreeError = it.message ?: "تعذر تحديث مجموعات الأذكار" }
+    }
     var openLeafGroupsDirectly by remember { mutableStateOf(prefs.getBoolean("open_leaf_groups_directly", false)) }
     var adhkarBrowseLevel by remember { mutableIntStateOf(0) }
     var expandedCategoryIds by remember { mutableStateOf<Set<String>>(emptySet()) }
@@ -862,6 +873,8 @@ private fun AzkarApp(
             planSessionIds.distinct().mapNotNull { byId[it] }
         } else if (selectedCollection == "favorites") {
             allAdhkar.filter { it.id in favoriteIds }
+        } else if (selectedCollection.startsWith("custom:")) {
+            allAdhkar.filter { it.id in selectedUserGroupDhikrIds }
         } else {
             allAdhkar.filter { it.categoryId == selectedCollection &&
                 (selectedSubgroupId == null || it.subgroupId == selectedSubgroupId) }
@@ -886,12 +899,23 @@ private fun AzkarApp(
                 (appSettings.completionBehavior in setOf(CompletionBehavior.HIDE_WITH_UNDO, CompletionBehavior.HIDE_ON_SWIPE) && item.id in hiddenCompletedIds)
         }
     }
+    val selectedUserGroupDhikrIds = remember(userDhikrGroupTree, selectedCollection) {
+        if (selectedCollection.startsWith("custom:")) {
+            val groupId = selectedCollection.removePrefix("custom:")
+            userDhikrGroupTree?.let { tree ->
+                ai.bfb.azkar.domain.groups.UserDhikrGroupTreeSelection.resolveDhikrIds(tree, setOf(groupId))
+            }.orEmpty()
+        } else emptySet()
+    }
     val latestVisibleAdhkar by rememberUpdatedState(visibleAdhkar)
     val currentCollectionPlacementIds = remember(allAdhkar, selectedCollection, selectedSubgroupId, favoriteIds, dailyPlanSessionDhikrIds) {
         dailyPlanSessionDhikrIds?.toSet() ?: allAdhkar.filter { item ->
-            if (selectedCollection == "favorites") item.id in favoriteIds
-            else item.categoryId == selectedCollection &&
-                (selectedSubgroupId == null || item.subgroupId == selectedSubgroupId)
+            when {
+                selectedCollection == "favorites" -> item.id in favoriteIds
+                selectedCollection.startsWith("custom:") -> item.id in selectedUserGroupDhikrIds
+                else -> item.categoryId == selectedCollection &&
+                    (selectedSubgroupId == null || item.subgroupId == selectedSubgroupId)
+            }
         }.map { it.id }.toSet()
     }
     val hiddenInCurrentCollection = if (dailyPlanSessionDhikrIds != null) {
@@ -949,10 +973,10 @@ private fun AzkarApp(
         mutableStateOf(counterProgressRepository.loadAll(allAdhkar.map { it.id }))
     }
     val collectionItemsForProgress = remember(allAdhkar, selectedCollection, selectedSubgroupId, favoriteIds, hiddenDhikrIds) {
-        val selectedItems = if (selectedCollection == "favorites") {
-            allAdhkar.filter { it.id in favoriteIds }
-        } else {
-            allAdhkar.filter { it.categoryId == selectedCollection &&
+        val selectedItems = when {
+            selectedCollection == "favorites" -> allAdhkar.filter { it.id in favoriteIds }
+            selectedCollection.startsWith("custom:") -> allAdhkar.filter { it.id in selectedUserGroupDhikrIds }
+            else -> allAdhkar.filter { it.categoryId == selectedCollection &&
                 (selectedSubgroupId == null || it.subgroupId == selectedSubgroupId) }
         }
         selectedItems.filterNot { it.id in hiddenDhikrIds }
@@ -965,7 +989,16 @@ private fun AzkarApp(
 
     var collectionsLeftSinceLastVisit by remember { mutableStateOf<Set<String>>(emptySet()) }
     fun restoreHiddenForCollection(collectionId: String) {
-        val placementIds = (if (collectionId == "favorites") allAdhkar.filter { it.id in favoriteIds } else allAdhkar.filter { it.categoryId == collectionId }).map { it.id }.toSet()
+        val placementIds = when {
+            collectionId == "favorites" -> allAdhkar.filter { it.id in favoriteIds }.map { it.id }.toSet()
+            collectionId.startsWith("custom:") -> {
+                val groupId = collectionId.removePrefix("custom:")
+                userDhikrGroupTree?.let { tree ->
+                    ai.bfb.azkar.domain.groups.UserDhikrGroupTreeSelection.resolveDhikrIds(tree, setOf(groupId))
+                }.orEmpty()
+            }
+            else -> allAdhkar.filter { it.categoryId == collectionId }.map { it.id }.toSet()
+        }
         val affected = (hiddenCompletedIds + dismissedCompletedIds).intersect(placementIds)
         if (affected.isEmpty()) return
         if (persistVisibilityOperation(
@@ -995,7 +1028,11 @@ private fun AzkarApp(
         dailyPlanSessionDhikrIds = null
         val previousCollectionId = selectedCollection
         if (nextCollectionId != previousCollectionId) {
-            val previousItems = (if (previousCollectionId == "favorites") allAdhkar.filter { it.id in favoriteIds } else allAdhkar.filter { it.categoryId == previousCollectionId }).filterNot { it.id in hiddenDhikrIds }
+            val previousItems = when {
+                previousCollectionId == "favorites" -> allAdhkar.filter { it.id in favoriteIds }
+                previousCollectionId.startsWith("custom:") -> allAdhkar.filter { it.id in selectedUserGroupDhikrIds }
+                else -> allAdhkar.filter { it.categoryId == previousCollectionId }
+            }.filterNot { it.id in hiddenDhikrIds }
             val previousCollectionComplete = previousItems.isNotEmpty() && previousItems.all { item ->
                 (progress[item.id] ?: 0) >= (targets[item.id] ?: item.initialTarget).coerceAtLeast(1)
             }
@@ -1603,6 +1640,36 @@ private fun AzkarApp(
                             }
                         }
                         }
+                        val drawerUserGroups = userDhikrGroupTree?.let { ai.bfb.azkar.domain.groups.UserDhikrGroupTreeValidator.ordered(it.groups) }.orEmpty()
+                        if (drawerUserGroups.isNotEmpty() || userGroupTreeError != null) {
+                            HorizontalDivider(color = palette.accent.copy(alpha = .2f))
+                            Text("مجموعاتي", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                            if (userGroupTreeError != null) {
+                                Text("تعذر تحديث المجموعات الشخصية. احتفظنا بالبيانات الحالية.", color = MaterialTheme.colorScheme.error, fontSize = 10.sp)
+                            }
+                            drawerUserGroups.forEach { group ->
+                                val groupKey = "custom:${group.id}"
+                                Row(Modifier.fillMaxWidth().padding(start = if (group.parentId == null) 0.dp else 18.dp)) {
+                                    CurtainActionCard(
+                                        title = (if (group.parentId == null) "" else "↳ ") + group.name,
+                                        icon = if (group.parentId == null) Icons.Default.Folder else Icons.Default.FolderOpen,
+                                        accent = palette.accent,
+                                        textColor = palette.text,
+                                        muted = palette.muted,
+                                        surface = palette.surface,
+                                        selected = selectedCollection == groupKey,
+                                        showIcon = curtainPreferences.showIcons,
+                                        showLabel = curtainPreferences.showLabels
+                                    ) {
+                                        handleAdhkarCollectionChange(groupKey)
+                                        selectedCollection = groupKey
+                                        selectedSubgroupId = null
+                                        adhkarBrowseLevel = 2
+                                        scope.launch { drawerState.close() }
+                                    }
+                                }
+                            }
+                        }
                         val drawerSubgroups = remember(allAdhkar, selectedCollection, subgroupOrderRevision) {
                             val savedOrder = prefs.getString("adhkar_subgroup_order_$selectedCollection", null)
                                 ?.split("|")?.filter { it.isNotBlank() }.orEmpty()
@@ -1898,6 +1965,7 @@ private fun AzkarApp(
                                 dailyPlanSessionDhikrIds != null -> "جلسة أذكار الخطة"
                                 adhkarBrowseLevel == 0 -> "الأذكار"
                                 selectedCollection == "favorites" -> "الأذكار المفضلة"
+                                selectedCollection.startsWith("custom:") -> userDhikrGroupTree?.groups?.firstOrNull { it.id == selectedCollection.removePrefix("custom:") }?.name ?: "مجموعة شخصية"
                                 else -> allAdhkar.firstOrNull { it.categoryId == selectedCollection }?.let { item -> prefs.getString("adhkar_category_alias_${item.categoryId}", null)?.trim()?.takeIf { it.isNotEmpty() } ?: item.categoryLabel } ?: "الأذكار"
                             },
                             color = palette.text, fontSize = 18.sp, fontWeight = FontWeight.Bold
@@ -1906,6 +1974,7 @@ private fun AzkarApp(
                             when {
                                 dailyPlanSessionDhikrIds != null -> "${visibleAdhkar.size} ذكر من خطة هذا اليوم"
                                 adhkarBrowseLevel == 0 -> "${allAdhkar.map { it.categoryId }.distinct().size} مجموعات رئيسية"
+                                selectedCollection.startsWith("custom:") -> "${visibleAdhkar.size} ذكر داخل المجموعة"
                                 adhkarBrowseLevel == 1 -> "${allAdhkar.count { it.categoryId == selectedCollection && it.subgroupId != null }.let { count -> if (count == 0) visibleAdhkar.size else allAdhkar.filter { it.categoryId == selectedCollection && it.subgroupId != null }.mapNotNull { it.subgroupId }.distinct().size }} تصنيفات فرعية"
                                 else -> "${visibleAdhkar.size} ذكر"
                             },
@@ -3697,6 +3766,7 @@ private fun AzkarApp(
                                 )
                                 userDhikrGroupRepository.saveTree(updated)
                             }.onSuccess {
+                                userGroupTreeRevision++
                                 android.widget.Toast.makeText(context, "تمت إضافة الذكر إلى المجموعة المختارة.", android.widget.Toast.LENGTH_LONG).show()
                             }.onFailure { failure ->
                                 android.widget.Toast.makeText(context, failure.message ?: "تم حفظ الذكر في المكتبة العامة، لكن تعذرت إضافته للمجموعة.", android.widget.Toast.LENGTH_LONG).show()
@@ -5828,6 +5898,7 @@ private fun SettingsDialog(
                         HorizontalDivider(color = palette.accent.copy(alpha = .16f))
                         ai.bfb.azkar.ui.groups.UserDhikrGroupManagementPanel(
                             dhikrOptions = remember(adhkar) { adhkar.map { item -> item.id to item.title } },
+                            onTreeChanged = { userGroupTreeRevision++ },
                             modifier = Modifier.fillMaxWidth()
                         )
                     }

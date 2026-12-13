@@ -66,6 +66,7 @@ import java.util.UUID
 @Composable
 fun UserDhikrGroupManagementPanel(
     dhikrOptions: List<Pair<String, String>>,
+    onTreeChanged: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -95,12 +96,12 @@ fun UserDhikrGroupManagementPanel(
 
     fun refresh() {
         runCatching { controller.load() }
-            .onSuccess { tree = it; error = null }
+            .onSuccess { tree = it; error = null; onTreeChanged() }
             .onFailure { error = it.message ?: "تعذرت قراءة مجموعات الأذكار" }
     }
     fun mutate(action: () -> UserDhikrGroupTree) {
         runCatching(action)
-            .onSuccess { tree = it; error = null }
+            .onSuccess { tree = it; error = null; onTreeChanged() }
             .onFailure {
                 error = it.message ?: "تعذر حفظ التغيير"
                 Toast.makeText(context, error, Toast.LENGTH_LONG).show()
