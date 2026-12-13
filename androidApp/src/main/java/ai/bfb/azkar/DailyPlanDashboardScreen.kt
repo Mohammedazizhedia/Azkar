@@ -628,7 +628,7 @@ internal fun summarizeDailyPlanAdhkarAchievement(
     val owners = linkedMapOf<String, DailyPlanTask>()
     tasks.filter { it.kind in adhkarKinds }.forEach { task ->
         (task.dhikrIds + listOfNotNull(task.dhikrId)).forEach { id ->
-            if (id.isNotBlank()) owners.putIfAbsent(id, task)
+            if (id.isNotBlank() && id !in owners) owners[id] = task
         }
     }
     val ids = owners.keys.toList()
@@ -645,18 +645,20 @@ internal fun summarizeDailyPlanAdhkarAchievement(
         planDate == today -> ids.associateWith { id ->
             val owner = owners.getValue(id)
             val target = (counterTargets[id] ?: if (owner.dhikrId == id) owner.target else 1).coerceAtLeast(1)
-            (counterProgress[id] ?: 0).coerceAtLeast(0).coerceAtMost(target) to target
+            (counterProgress[id] ?: 0).coerceAtLeast(0) to target
         }
         else -> null
     }
 
-    val completedCards = if (repetitionValues != null) {
-        ids.count { id ->
+    val completedCards = when {
+        closedProgressSnapshotJson != null -> ids.count { id ->
+            closedValues?.get(id)?.let { (count, target) -> count >= target } == true
+        }
+        repetitionValues != null -> ids.count { id ->
             val (count, target) = repetitionValues.getValue(id)
             count >= target
         }
-    } else {
-        ids.count { id ->
+        else -> ids.count { id ->
             val owner = owners.getValue(id)
             id in owner.completedDhikrIds ||
                 (owner.dhikrId == id && owner.completed) ||
