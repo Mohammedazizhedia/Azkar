@@ -532,3 +532,14 @@ No migration writes, live V2 switch, APK, device test or merge in this batch.
 - [ ] Continue Dhikr counter-source and grouped-completion parity audit.
 - [ ] Then implement deterministic migration journal, source re-fingerprint, idempotent staging, readback, interrupted-run recovery and rollback.
 - V1 remains authoritative. No migration writes, V2 dashboard switch, APK, device acceptance or merge.
+
+
+## Daily Plan — Dhikr daily-progress parity blocker (2026-12-13)
+
+- [x] Audit the existing counter source: `azkar_preferences/progress_<placementId>` is global, not date-scoped.
+- [x] Confirm V1 plan JSON has completion flags/member IDs but no partial per-date repetition counts; the current date-progress staging store covers Quran only.
+- [x] Confirm analytics events are bounded (20,000) and delta-limited; they are not a lossless migration source for daily repetitions.
+- [ ] Correct the current achievement helper: global counter values and frozen global counter snapshots must not be represented as daily repetition totals.
+- [ ] Design one date-scoped Daily Plan Dhikr progress ledger, wired through every supported counter mutation route, without replacing the existing global counter state.
+- [ ] Add tests for operational-day boundaries, increment/decrement/reset/undo, future-day independence, historical unavailability and immutable closure snapshots.
+- [ ] Keep historical V1 daily repetition totals unavailable when no trustworthy source exists; do not infer/backfill them.
