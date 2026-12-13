@@ -406,7 +406,8 @@ Treat all sub-items as one integrated initiative. Do not close Issue #126 or cal
 - [x] Pure V1→V2 mapper for all 17 persisted task kinds with fail-closed unknown values and lossless compatibility metadata tests.
 - [x] Date-scoped Quran page-progress staging persistence with validation, corruption protection and closed-date write guard.
 - [x] Read-only projection coordinator returns V2 projection for open dates and immutable closure snapshot for closed dates.
-- [ ] V1 data dry-run/parity/journal/readback/rollback migration and exact-head CI.
+- [x] Read-only V1 dry-run inventory with source hashes, mapping diagnostics and closure checks.
+- [ ] V2 migration writes, deterministic journal, date parity/readback/rollback and exact-head CI.
 
 
 ## Daily Plan — reconciled state (2026-12-13)
@@ -441,3 +442,9 @@ Treat all sub-items as one integrated initiative. Do not close Issue #126 or cal
 - [x] Add date-scoped Quran progress staging store; do not migrate real user data yet.
 - [x] Add projection coordinator with closed-date protection.
 - [ ] Connect coordinator to dashboard only after migration parity gates; build Setup/Run/Progress/Calendar workspaces.
+
+
+### Latest implementation slice — read-only migration diagnostics
+- [x] Inventory V1 plan/Quran records by date without mutation.
+- [x] Report unmappable task values and closure-read failures; fingerprint source payloads.
+- [ ] Add migration journal and parity/readback; do not switch live reads yet.
