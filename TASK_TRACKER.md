@@ -1,3 +1,15 @@
+## Main Settings save-path implementation batch — 2026-12-13
+
+- [x] Trace global repetition save path through daily-plan persistence and reminder rescheduling.
+- [x] Move plan reconciliation, JSON persistence and reminder rescheduling off the UI thread.
+- [x] Serialize queued settings-driven plan reconciliations and contain closed-day/corrupt-plan exceptions at the UI boundary.
+- [x] Replace repeated per-Dhikr Compose map updates with one target-map publication.
+- [x] Add JVM tests for individual/group completion state, partial completion, reopening a group member and preservation of task metadata.
+- [x] Extend Android store regression coverage to reject grouped completion writes against a closed day.
+- [ ] Exact-head Actions run [#49096580908](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49096580908) must complete successfully on source head `194bab4dfb150914723bc8390e0c3a5d9da5edc8`; pending at last check.
+- [ ] Reproduce on device and inspect Logcat/ANR evidence; confirm the reported Settings closure is resolved.
+- [ ] No APK produced in this batch; do not claim device acceptance or merge PR #124.
+
 # Azkar Clean Rebuild — Task Tracker
 
 Updated: 2026-12-11 (Egypt time)  
