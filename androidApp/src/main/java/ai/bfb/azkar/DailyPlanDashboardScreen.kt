@@ -860,10 +860,13 @@ internal fun DailyPlanDashboardScreen(
     onOpenPrayerAccountability: (String?) -> Unit = {},
     initialDate: LocalDate = LocalDate.now(),
     quranWirdConfig: QuranWirdScheduleConfig = QuranWirdScheduleConfig(),
-    timeFormatPreference: TimeFormatPreference
+    timeFormatPreference: TimeFormatPreference,
+    sessionDhikrProgress: Map<String, Int> = emptyMap(),
+    sessionDhikrProgressDate: LocalDate? = null
 ) {
     val context = LocalContext.current
     val store = remember(context) { DailyPlanStore(context) }
+    val dailyDhikrProgressStore = remember(context) { DailyPlanDhikrProgressStore(context.applicationContext) }
     val schedulePreferencesStore = remember(context) { DailyPlanSchedulePreferencesStore(context) }
     var schedulePreferencesLoad by remember(schedulePreferencesStore) { mutableStateOf(runCatching { schedulePreferencesStore.load() }) }
     var schedulePreferences by remember(schedulePreferencesStore) { mutableStateOf(schedulePreferencesLoad.getOrDefault(DailyPlanSchedulePreferences())) }
@@ -888,6 +891,7 @@ internal fun DailyPlanDashboardScreen(
     val latestToday by rememberUpdatedState(today)
     val latestSelectedDate by rememberUpdatedState(selectedDate)
     var prayerReloadToken by remember(selectedDate) { mutableIntStateOf(0) }
+    var dailyDhikrProgressReloadToken by remember(selectedDate) { mutableIntStateOf(0) }
     // Tomorrow's date-keyed plan becomes today's at midnight without copying,
     // deleting, or resetting progress. ON_RESUME catches sleep through midnight.
     LaunchedEffect(Unit) {
@@ -909,6 +913,7 @@ internal fun DailyPlanDashboardScreen(
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 prayerReloadToken += 1
+                dailyDhikrProgressReloadToken += 1
                 val newToday = LocalDate.now(ZoneId.systemDefault())
                 if (newToday != latestToday) {
                     val previousToday = latestToday
@@ -994,7 +999,17 @@ internal fun DailyPlanDashboardScreen(
 
     // Create the recurring morning/evening/sleep routine automatically once per date.
     // Existing custom tasks are preserved; canonical V11 IDs prevent cross-section duplicates.
-    LaunchedEffect(selectedDate, today, adhkarOptions, counterProgress, counterTargets, schedulePreferences, planReloadToken) {
+    val dailyDhikrProgressLoad = remember(dailyDhikrProgressStore, selectedDate, dailyDhikrProgressReloadToken, sessionDhikrProgress, sessionDhikrProgressDate) {
+        if (sessionDhikrProgressDate == selectedDate) {
+            runCatching { sessionDhikrProgress }
+        } else {
+            runCatching { dailyDhikrProgressStore.load(selectedDate).counts }
+        }
+    }
+    val dailyDhikrProgress = dailyDhikrProgressLoad.getOrDefault(emptyMap())
+    val dailyDhikrProgressError = dailyDhikrProgressLoad.exceptionOrNull()?.message
+
+    LaunchedEffect(selectedDate, today, adhkarOptions, counterProgress, counterTargets, schedulePreferences, planReloadToken, dailyDhikrProgress) {
         if (!shouldSeedDailyPlanDate(selectedDate, today)) return@LaunchedEffect
         if (runCatching { closureStore.isClosed(selectedDate) }.getOrDefault(true)) return@LaunchedEffect
         if (schedulePreferencesLoad.isFailure) return@LaunchedEffect
@@ -1009,7 +1024,8 @@ internal fun DailyPlanDashboardScreen(
             .mapNotNull { canonicalByPlacement[it] }
             .toSet()
         val generated = createDefaultDailyPlanDhikrTasks(
-            selectedDate, adhkarOptions, counterProgress, counterTargets, schedulePreferences, excludedCanonicalIds
+            selectedDate, adhkarOptions, counterProgress, counterTargets, schedulePreferences,
+            excludedCanonicalIds, dailyDhikrProgress
         )
         if (generated.isEmpty()) {
             if (adhkarOptions.any { it.categoryLabel in setOf("أذكار الصباح", "أذكار المساء", "الأوراد اليومية", "الأحزاب الكبرى", "أذكار النوم") }) {
@@ -1117,14 +1133,23 @@ internal fun DailyPlanDashboardScreen(
     }
     val progressSummary = summarizeDailyPlanProgressIncludingPrayer(
         tasks, counterProgress, counterTargets, quranProgress, selectedDate, today,
-        LocalDateTime.now(), prayerDay
+        LocalDateTime.now(), prayerDay, dailyDhikrProgress
     )
     val missedTasks = findMissedDailyPlanTasks(
-        tasks, counterProgress, counterTargets, quranProgress, selectedDate, today, LocalDateTime.now(), prayerDay
+        tasks, counterProgress, counterTargets, quranProgress, selectedDate, today, LocalDateTime.now(), prayerDay,
+        dailyDhikrProgress
     )
     val completedCount = progressSummary.completed
     val percent = selectedClosure?.let { (it.overallScore * 100).toInt() } ?: progressSummary.percent
-    val adhkarAchievement = summarizeDailyPlanAdhkarAchievement(tasks)
+    val adhkarAchievement = summarizeDailyPlanAdhkarAchievement(
+        tasks = tasks,
+        date = selectedDate,
+        today = today,
+        dailyDhikrProgress = dailyDhikrProgress,
+        counterTargets = counterTargets,
+        repetitionHistoryAvailable = !selectedDate.isBefore(today) || selectedClosure?.progressSnapshotJson
+            ?.let { runCatching { JSONObject(it).optInt("dhikrProgressSourceVersion", 0) >= 1 }.getOrDefault(false) } == true
+    )
     val adhkarAchievementLabel = buildString {
         append("الأذكار: ${adhkarAchievement.completedCards}/${adhkarAchievement.totalCards} ذكر مكتمل")
         if (adhkarAchievement.hasRepetitionHistory) {
@@ -1467,6 +1492,7 @@ internal fun DailyPlanDashboardScreen(
                                     rawPlanJson = store.rawPlan(selectedDate),
                                     counterProgress = counterProgress,
                                     counterTargets = counterTargets,
+                                    dailyDhikrProgress = dailyDhikrProgress,
                                     quranProgress = quranProgress,
                                     prayerDay = prayerDay,
                                     eidDates = eidDates
