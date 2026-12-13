@@ -393,3 +393,14 @@ Treat all sub-items as one integrated initiative. Do not close Issue #126 or cal
 - [x] Preserve first occurrence for overlapping membership IDs.
 - [x] Add tests for group and member ordering.
 - [ ] Exact-head CI; confirm reorder UX on phone/tablet. No APK.
+
+
+## Daily Plan P0 — 2026-12-13
+- [x] Canonical functional target documented and linked to Issue #126.
+- [x] End-to-end UX / visual design specification added.
+- [x] Landing panel refreshed with responsive layout and honest empty state.
+- [ ] Build workspace and routine/scheduled editors.
+- [ ] Run workspace and existing Adhkar/Quran/Prayer deep links.
+- [ ] Progress dashboard with separate adhkar-card/repetition units and historical ranges.
+- [ ] Dedicated plan calendar with projected rules, source labels and date overrides.
+- [ ] Lossless legacy daily progress + Quran page progress migration, tests and exact-head CI.
