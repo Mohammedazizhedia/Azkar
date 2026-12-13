@@ -2762,3 +2762,11 @@ The first exact-head verification run failed because the new WorkManager waiting
 ## Daily Plan boundary decision — confirmed 2026-12-13
 
 The three modes are Midnight→midnight, Fajr→next Fajr, and Maghrib→next Maghrib. In Fajr mode, after-Isha time remains in the same operational day until next Fajr. The earlier ambiguity is resolved. Canonical specification and Issue #126 were updated. Implementation remains pending.
+
+
+## Daily Plan implementation checkpoint — 2026-12-13
+- First UI implementation commit: `f27ea6f339c8c610f69dd7de6329044d83e85ca3` on `rebuild/clean-application-2026-12-11`.
+- Added `DailyPlanLaunchPanel.kt` with adaptive three-card layout and a separate Calendar section; integrated it into `DailyPlanDashboardScreen.kt`.
+- Setup opens the existing add-task dialog; Progress reads existing selected-date summary/closure values; Calendar selects a date. No parallel progress engine or storage introduced.
+- Status: initial UI slice only. Existing Today/Tomorrow and per-date storage remain and are not yet replaced by routine/scheduled rules. Personal adhkar authoring, operational-day engine, calendar projection, execution return-state, dual adhkar metrics and comprehensive tests are outstanding.
+- Workflow run `49128275823` was created for this commit; exact-head result must be checked before claiming validation. No APK, Release, merge, or device test.

@@ -1613,3 +1613,10 @@ The user replaced the previous Today/Tomorrow-oriented plan concept with persist
 ## Boundary semantics resolved — 2026-12-13
 
 The user confirmed three fixed modes: Midnight→midnight; Fajr→next Fajr (the after-Isha interval remains in the same day until next Fajr); and Maghrib→next Maghrib. Do not close at Isha. The canonical spec and Issue #126 now reflect this; engine implementation and tests are still pending.
+
+
+## Daily Plan — implementation handover checkpoint (2026-12-13)
+
+The first source-code slice is committed on the isolated PR branch at `f27ea6f339c8c610f69dd7de6329044d83e85ca3`. `DailyPlanLaunchPanel.kt` provides an adaptive Setup / View / Progress entry panel and separate Calendar entry, integrated into the existing dashboard. Setup delegates to the existing task-add flow; Progress reads existing summary/closure data; Calendar selects a date. Existing counters and repositories remain the sources of truth.
+
+This is a visual/navigation starting point, not the requested full Daily Plan redesign. The legacy Today/Tomorrow behavior and per-date task storage are still present. Next work: audit and model persistent routine rules, scheduled rules, date overrides and daily projection; add personal adhkar creation and flexible morning/evening/during-day membership; preserve adhkar/Quran return navigation; connect prayer subtasks to existing accountability; separate adhkar-card counts from repetition counts; implement operational-day boundaries and safe migration; then test exact-head CI. No APK/Release, merge, or device acceptance is claimed.

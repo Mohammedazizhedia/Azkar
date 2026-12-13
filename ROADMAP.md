@@ -1838,3 +1838,14 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 ### Boundary semantics confirmed — 2026-12-13
 
 - [x] User confirmed Midnight→midnight, Fajr→next Fajr (after Isha remains within the same day), and Maghrib→next Maghrib. Implement and test all three against local prayer times/timezone.
+
+
+### Daily Plan — first implementation slice (2026-12-13)
+- [x] Add adaptive entry panel for Setup / View / Progress with a separate Calendar entry.
+- [x] Wire the first entry actions to existing add-task flow, selected-date progress/closure data, and date selection.
+- [ ] Replace Today/Tomorrow copying with persistent routine rules, scheduled rules, date overrides and a date-driven calendar projection.
+- [ ] Add personal adhkar creation and flexible period membership (morning/evening/during-day).
+- [ ] Preserve same adhkar session and Quran reader return state; connect prayer subtasks to original accountability records.
+- [ ] Implement independent adhkar-card and repetition metrics, active-axis normalized weights, and immutable closure behavior.
+- [ ] Implement and test Midnight/Fajr/Maghrib operational-day boundaries; add migration, corruption and regression tests.
+- [ ] Complete exact-head CI and acceptance gates. No APK build requested or authorized.

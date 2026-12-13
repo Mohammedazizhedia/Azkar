@@ -1714,3 +1714,9 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Created canonical full redesign specification at `docs/DAILY_PLAN_REDESIGN_TARGET_2026-12-13.md` and tracking Issue #126.
 - Captured setup, execution/display, progress and dedicated calendar; persistent routine templates and date/weekday recurrence; adhkar morning/evening/during-day periods; personal adhkar authoring; Quran reader return flow; prayer hierarchy; separate adhkar-card and repetition totals; historical accountability; and operational-day boundary options.
 - Documentation/issue only: no app source/UI behavior changed, no APK/build, no Release, and no PR merge.
+
+
+## 2026-12-13 — Daily Plan first UI slice
+- Added the first adaptive four-area Daily Plan launch surface: Setup, View, Progress, and a dedicated Calendar entry.
+- Connected Setup to the existing task-add flow, Progress to existing date progress/closure data, and Calendar to date selection. Existing counters and repositories remain authoritative.
+- This is an initial presentation slice only; recurring/scheduled rule model, custom adhkar authoring, full calendar projection, period-specific execution and acceptance tests remain pending. No APK/Release build or merge.

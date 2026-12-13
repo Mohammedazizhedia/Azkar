@@ -319,3 +319,13 @@ Treat all sub-items as one integrated initiative. Do not close Issue #126 or cal
 ### Confirmed boundary decision (2026-12-13)
 
 - [x] User confirmed Midnight→midnight, Fajr→next Fajr (including after Isha until next Fajr), and Maghrib→next Maghrib. The ambiguity is resolved; implementation and tests remain pending.
+
+
+### Daily Plan implementation batch 1 — 2026-12-13
+- [x] `f27ea6f339c8c610f69dd7de6329044d83e85ca3`: add adaptive launch panel with Setup / View / Progress and separate Calendar entry.
+- [x] Connect Setup to existing task addition; Progress to existing date summary/closure; Calendar to selected-date navigation.
+- [ ] Complete domain model for routine/scheduled rules, date overrides and daily projection.
+- [ ] Add custom adhkar authoring and unrestricted adhkar selection across periods.
+- [ ] Replace Today/Tomorrow semantics and implement the three confirmed operational-day modes.
+- [ ] Finish Quran/prayer adapters, session/reader return-state, separate dhikr-card/repetition totals and immutable progress history.
+- [ ] Verify exact-head CI and all acceptance tests. This batch is not feature-complete; no APK/Release or merge.
