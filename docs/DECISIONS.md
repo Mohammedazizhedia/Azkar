@@ -565,3 +565,19 @@ The QVP page installer uses uniquely named staging and backup directories. Recov
 ## QVP recovery concurrency — 2026-12-12
 
 QVP recovery must use a process-wide lock because page-store readers may instantiate separate installer objects concurrently. Instance-level synchronization alone is insufficient to prevent two readers racing to rename the same backup directory. Regression coverage must include concurrent reader initialization.
+
+
+## ADR — Daily Plan routine/calendar redesign target (2026-12-13)
+
+**Status:** Product target accepted; persistence and boundary implementation pending.  
+**Tracking:** [Issue #126](https://github.com/Mohammedazizhedia/Azkar/issues/126).
+
+1. Replace manual Today/Tomorrow generation as the primary mental model with a persistent routine template projected automatically onto each operational date.
+2. Separate routine rules from non-routine date/recurrence rules; do not copy yesterday's tasks or progress to tomorrow.
+3. Organize Daily Plan around setup, execution/display, progress/accountability and a dedicated calendar.
+4. Setup includes adhkar, Quran and prayer. Adhkar routine has morning, evening and during-day periods; users can select groups, subgroups or individual adhkar and create personal adhkar without editing V11.
+5. Execution reuses existing adhkar counters/session, Quran reader/QuranWirdEngine and prayer accountability; no duplicate progress stores.
+6. Accountability reports adhkar-card counts and repetition counts separately, plus prayer and Quran progress.
+7. Routine edits affect future/open dates only; closed-day snapshots remain immutable. Calendar recurrence edits distinguish a single date from future occurrences.
+8. Boundary semantics remain unresolved: Maghrib→Maghrib and midnight→midnight are clear; latest wording says Fajr→Isha, while prior accepted context names Fajr as a day-start option and an earlier preference was Isha→next-Maghrib. Resolve post-Isha attribution before coding.
+9. No APK/build in this phase; no Release or merge; preserve app identity, signing, VERSION, BUILD_NUMBER and user data.
