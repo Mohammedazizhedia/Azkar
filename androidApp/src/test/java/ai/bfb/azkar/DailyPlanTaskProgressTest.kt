@@ -1,6 +1,7 @@
 package ai.bfb.azkar
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -556,8 +557,8 @@ class DailyPlanTaskProgressTest {
         )
         assertEquals(2, summary.completedCards)
         assertEquals(3, summary.totalCards)
-        assertEquals(32, summary.completedRepetitions)
-        assertEquals(35, summary.targetRepetitions)
+        assertEquals(32, summary.completedRepetitions ?: -1)
+        assertEquals(35, summary.targetRepetitions ?: -1)
     }
 
     @Test fun historicalAdhkarUsesFrozenCountersAndNeverCurrentLiveCounters() {
@@ -583,8 +584,8 @@ class DailyPlanTaskProgressTest {
         )
         assertEquals(1, summary.completedCards)
         assertEquals(2, summary.totalCards)
-        assertEquals(12, summary.completedRepetitions)
-        assertEquals(15, summary.targetRepetitions)
+        assertEquals(12, summary.completedRepetitions ?: -1)
+        assertEquals(15, summary.targetRepetitions ?: -1)
     }
 
     @Test fun historicalAdhkarWithoutClosureReportsCardsButDoesNotInventRepetitionHistory() {
@@ -604,8 +605,8 @@ class DailyPlanTaskProgressTest {
         )
         assertEquals(2, summary.completedCards)
         assertEquals(3, summary.totalCards)
-        assertEquals(null, summary.completedRepetitions)
-        assertEquals(null, summary.targetRepetitions)
+        assertTrue(summary.completedRepetitions == null)
+        assertTrue(summary.targetRepetitions == null)
         assertEquals(false, summary.hasRepetitionHistory)
     }
 
