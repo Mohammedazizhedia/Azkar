@@ -92,6 +92,29 @@ class DailyPlanClosureCoordinatorTest {
         )
         assertEquals(1.0, snapshot.axisScores.first { it.axis == PlanAxis.ADHKAR }.score, 0.0001)
     }
+    @Test fun historicalLedgerBackedClosureUsesItsOwnRepetitionCounts() {
+        val today = LocalDate.of(2026, 12, 13)
+        val historical = today.minusDays(1)
+        val task = DailyPlanTask(
+            "dhikr-historical-ledger", DailyTaskKind.EVENING, "ذكر المساء", "المساء",
+            3, false, dhikrId = "evening-ledger"
+        )
+        val snapshot = DailyPlanClosureCoordinator.createSnapshot(
+            historical, today, listOf(task), "[]",
+            counterProgress = mapOf("evening-ledger" to 99),
+            counterTargets = mapOf("evening-ledger" to 3),
+            quranProgress = emptyMap(), prayerDay = null,
+            timezoneId = "Africa/Cairo", closedAtEpochMillis = 1_797_000_000_250,
+            dailyDhikrProgress = mapOf("evening-ledger" to 2),
+            dailyDhikrProgressAvailable = true
+        )
+        assertEquals(2.0 / 3.0, snapshot.axisScores.first { it.axis == PlanAxis.ADHKAR }.score, 0.001)
+        val frozen = JSONObject(snapshot.progressSnapshotJson)
+        assertEquals(1, frozen.getInt("dhikrProgressSourceVersion"))
+        assertEquals(2, frozen.getJSONArray("dhikrCounters").getJSONObject(0).getInt("count"))
+        assertEquals(2, DailyPlanClosureCoordinator.closedDhikrCounterMap(snapshot.progressSnapshotJson)["evening-ledger"])
+    }
+
     @Test fun inferredHijriEidClassificationIsFrozenIntoClosedSnapshot() {
         val date = LocalDate.ofEpochDay(
             java.time.chrono.HijrahChronology.INSTANCE.date(1448, 10, 1).toEpochDay()
