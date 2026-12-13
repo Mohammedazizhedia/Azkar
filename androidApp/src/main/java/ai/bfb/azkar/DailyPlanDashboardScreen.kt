@@ -207,9 +207,7 @@ internal fun createDefaultDailyPlanDhikrTasks(
             .filterNot { it.canonicalDhikrId in excludedCanonicalIds }
         val ids = members.map { it.id }.distinct()
         if (ids.isEmpty()) return null
-        val completedIds = members.filter { item ->
-            (dailyDhikrProgress[item.id] ?: 0) >= (counterTargets[item.id] ?: item.initialTarget).coerceAtLeast(1)
-        }.map { it.id }.toSet()
+        // Projection creates fresh day tasks only. Daily completion is read from the ledger at runtime.
         return DailyPlanTask(
             id = "default_${date}_${period}",
             kind = kind,
@@ -220,11 +218,11 @@ internal fun createDefaultDailyPlanDhikrTasks(
                 else -> "قبل النوم"
             },
             target = ids.size,
-            completed = completedIds.containsAll(ids),
+            completed = false,
             scheduledTime = time,
             reminderMinutes = reminderMinutes,
             dhikrIds = ids,
-            completedDhikrIds = completedIds,
+            completedDhikrIds = emptySet(),
             scheduleDayOffset = dayOffset
         )
     }
@@ -1041,7 +1039,7 @@ internal fun DailyPlanDashboardScreen(
     LaunchedEffect(dailyDhikrProgressError) {
         dailyDhikrProgressError?.let { notice = it }
     }
-    LaunchedEffect(selectedDate, today, adhkarOptions, counterProgress, counterTargets, schedulePreferences, planReloadToken, dailyDhikrProgress, dailyDhikrProgressError) {
+    LaunchedEffect(selectedDate, today, adhkarOptions, counterProgress, counterTargets, schedulePreferences, planReloadToken, dailyDhikrProgressError) {
         if (dailyDhikrProgressError != null) return@LaunchedEffect
         if (!shouldSeedDailyPlanDate(selectedDate, today)) return@LaunchedEffect
         if (runCatching { closureStore.isClosed(selectedDate) }.getOrDefault(true)) return@LaunchedEffect
@@ -1058,7 +1056,7 @@ internal fun DailyPlanDashboardScreen(
             .toSet()
         val generated = createDefaultDailyPlanDhikrTasks(
             selectedDate, adhkarOptions, counterProgress, counterTargets, schedulePreferences,
-            excludedCanonicalIds, dailyDhikrProgress
+            excludedCanonicalIds
         )
         if (generated.isEmpty()) {
             if (adhkarOptions.any { it.categoryLabel in setOf("أذكار الصباح", "أذكار المساء", "الأوراد اليومية", "الأحزاب الكبرى", "أذكار النوم") }) {
