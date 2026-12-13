@@ -23,8 +23,8 @@ import ai.bfb.azkar.domain.dailyplan.OperationalDayMode
 import ai.bfb.azkar.domain.widget.prayerTimesFor
 
 /**
- * Local reminders for the user's saved daily plan. Only today and tomorrow are
- * scheduled; saving a plan replaces the previous pending reminders.
+ * Local reminders for the user's saved daily plan. The rolling next two
+ * operational dates are scheduled; saving a plan replaces pending reminders.
  */
 internal fun shouldDeliverDailyPlanReminder(
     taskExists: Boolean,
