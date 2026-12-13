@@ -1393,3 +1393,9 @@ Quran metadata provenance audit
 - Figma source-layer extraction remains blocked by the connected Starter-plan monthly MCP call limit; screenshot review is not represented as a complete Figma export.
 - Confirmed PR #89 merged as `189c471dcf6932bc8c57a896dddc6657093b8651`; exact-head CI run `48457869061` succeeded. No APK or physical-device acceptance is claimed.
 - Documentation-only update; no app source, app identity, version/build or signing changes.
+
+## 2026-12-13 — Native UI source audit follow-up
+
+- Inspected current-main theme tokens, font loader and bottom navigation against the supplied Figma composite.
+- Documented two parallel visual token paths, the existing offline Arabic font families/weight coverage, and the difference between current five-item navigation and the screenshot's four-item navigation.
+- Added a safe reconciliation sequence to the Figma audit document. Documentation only; no Kotlin source, build, APK, app identity or version changes.
