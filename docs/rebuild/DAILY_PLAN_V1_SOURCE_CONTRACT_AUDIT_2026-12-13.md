@@ -48,3 +48,11 @@ Complete the source-contract tests and migration parity report first. Then integ
 - Added instrumentation coverage for first page below 1, reversed ranges, visited page below range and visited page above range. Invalid records are now diagnostics, not counted as migratable.
 - This is validation hardening only. It does not migrate, stage, rewrite or delete user data.
 - Tests have been authored but not yet confirmed by a completed CI run on the current head.
+
+## Follow-up batch — duplicate identity protection (2026-12-13)
+
+- Dry-run now tracks task IDs per date and reports duplicate IDs as migration errors; it does not silently map ambiguous task identities.
+- Added an instrumentation test proving duplicate task IDs are rejected and the original V1 JSON remains byte-identical.
+- Source audit confirmed prayer accountability is stored separately under `azkar_prayer_accountability_v1` (per-date `day_<date>` records) and must remain a separate source of truth, not be flattened into V2 task counters.
+- Closure snapshots use schema 3 and preserve exact plan JSON plus frozen progress JSON. They remain immutable and are not regenerated from current rules.
+- This batch remains read-only; no migration journal or V1/V2 write has been introduced.
