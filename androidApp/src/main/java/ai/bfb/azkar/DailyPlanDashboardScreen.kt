@@ -13,7 +13,6 @@ import java.time.Instant
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
-import java.time.Duration
 import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.delay
 import java.util.Locale
@@ -1158,10 +1157,14 @@ internal fun DailyPlanDashboardScreen(
         }
     }
 
-    // Generate missing Quran tasks for today/tomorrow only. Existing tasks and progress
-    // are never rewritten, so user edits and completed page history remain intact.
+    // The legacy Quran cursor still covers only the current and next operational date.
+    // Do not reuse the same cursor for farther dates; V2 recurrence projection remains a migration gate.
     LaunchedEffect(selectedDate, today, quranWirdConfig, planReloadToken) {
-        if (!quranWirdConfig.enabled || selectedDate < today || selectedDate > today.plusDays(1)) return@LaunchedEffect
+        if (!quranWirdConfig.enabled || selectedDate < today) return@LaunchedEffect
+        if (selectedDate > today.plusDays(1)) {
+            notice = "إسقاط الورد القرآني لهذا التاريخ الأبعد ما زال قيد استكمال محرك التكرار؛ لم نكرر صفحات سابقة."
+            return@LaunchedEffect
+        }
         if (runCatching { closureStore.isClosed(selectedDate) }.getOrDefault(true)) return@LaunchedEffect
         val cursorAdvancedForToday = context.getSharedPreferences("azkar_preferences", Context.MODE_PRIVATE)
             .getBoolean("quran_wird_cursor_advanced_$today", false)
