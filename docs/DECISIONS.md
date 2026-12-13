@@ -581,3 +581,8 @@ QVP recovery must use a process-wide lock because page-store readers may instant
 7. Routine edits affect future/open dates only; closed-day snapshots remain immutable. Calendar recurrence edits distinguish a single date from future occurrences.
 8. Boundary semantics remain unresolved: Maghrib→Maghrib and midnight→midnight are clear; latest wording says Fajr→Isha, while prior accepted context names Fajr as a day-start option and an earlier preference was Isha→next-Maghrib. Resolve post-Isha attribution before coding.
 9. No APK/build in this phase; no Release or merge; preserve app identity, signing, VERSION, BUILD_NUMBER and user data.
+
+
+## Daily Plan boundary clarification — 2026-12-13 (confirmed)
+
+The user confirmed the three selectable operational-day modes: **Midnight→midnight**, **Fajr→next Fajr**, and **Maghrib→next Maghrib**. In Fajr mode, the period after Isha through the next Fajr remains within the same operational day; Isha is not a closing boundary. This resolves the earlier ambiguity. Use local saved prayer times/timezone for Fajr and Maghrib modes.
