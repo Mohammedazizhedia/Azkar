@@ -56,3 +56,13 @@ Complete the source-contract tests and migration parity report first. Then integ
 - Source audit confirmed prayer accountability is stored separately under `azkar_prayer_accountability_v1` (per-date `day_<date>` records) and must remain a separate source of truth, not be flattened into V2 task counters.
 - Closure snapshots use schema 3 and preserve exact plan JSON plus frozen progress JSON. They remain immutable and are not regenerated from current rules.
 - This batch remains read-only; no migration journal or V1/V2 write has been introduced.
+
+## Follow-up batch — full date-source and closure parity (2026-12-13)
+
+- Extended the read-only dry run to discover dates from the separate prayer namespace (`azkar_prayer_accountability_v1/day_<date>`) and closure namespace (`azkar_daily_plan_closures_v1/closed_<date>`), not only the task/Quran namespace.
+- The per-date SHA-256 now covers raw V1 task JSON, Quran progress, prayer accountability and immutable closure snapshot payloads.
+- Prayer records are loaded through the existing repository contract; all five obligatory prayers and date identity are validated by the domain model.
+- Closure validation now checks the frozen date, required progress arrays, exact task JSON, all five prayer identities, prayer subtask values, night prayer values, and frozen Quran page ranges/visited pages against their date-keyed sources.
+- Added tests for stable fingerprints, prayer/closure discovery, source drift after closure, malformed prayer/closure records and source preservation.
+- A source mismatch makes that date non-migratable; it is never auto-corrected. This is diagnostics only: no user data is staged, migrated, rewritten or deleted.
+- Exact-head CI is still required before treating this batch as verified.
