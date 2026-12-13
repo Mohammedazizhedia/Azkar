@@ -1595,3 +1595,16 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Eight planner tests cover global/category target precedence, custom overrides, ijtihadi precedence, completion boundaries, unchanged progress, empty/unknown IDs and a 10,000-item list.
 - Next required action: build a Debug APK from this exact branch/head with the pinned Debug key, install as an update without uninstalling the existing app, reproduce Main Settings → Save & Close on the user's device, and collect Logcat/ANR evidence if it still exits.
 - Workflow #2829 did not build an APK; its Debug APK job was skipped. No device test is claimed. Keep PR #124 Draft/open; do not merge without approval.
+
+
+## 2026-12-13 — Daily Plan redesign handover
+
+**Tracking:** [Issue #126](https://github.com/Mohammedazizhedia/Azkar/issues/126)  
+**Canonical target:** `docs/DAILY_PLAN_REDESIGN_TARGET_2026-12-13.md`  
+**Branch:** `rebuild/clean-application-2026-12-11`
+
+The user replaced the previous Today/Tomorrow-oriented plan concept with persistent routine templates and a date-driven calendar. The landing page has three primary cards (setup, display/execute, progress) and a dedicated calendar below. Setup has adhkar, Quran and prayer; each supports routine and non-routine scheduling. Adhkar routine has morning, evening and during-day periods. Personal adhkar must be creatable/editable without mutating V11. Execution reuses existing adhkar sessions, Quran reader and prayer flows. Quran Back restores the same date/task list. Progress reports both adhkar-card completion and total repetition completion, with prayer/Quran breakdowns. Calendar combines routine rules, scheduled rules and date overrides, including weekday recurrence such as Al-Kahf every Friday.
+
+**Critical unresolved decision:** latest wording specifies Fajr→Isha, but earlier 2026-12-10 context confirmed midnight/Fajr/Maghrib as the three day-start modes; a separate earlier preference was Isha→next-Maghrib. The interval after Isha until midnight must be assigned explicitly. Do not implement boundary logic until semantics are reconciled.
+
+**Current status:** specification and issue created only. No code implementation, CI, build, APK, merge or device test has been performed for Issue #126. Continue with read-only audit first; preserve data/keys/closure snapshots and protected app invariants.
