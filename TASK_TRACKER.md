@@ -404,7 +404,9 @@ Treat all sub-items as one integrated initiative. Do not close Issue #126 or cal
 - [ ] Progress dashboard with separate adhkar-card/repetition units and historical ranges.
 - [ ] Dedicated plan calendar with projected rules, source labels and date overrides.
 - [x] Pure V1→V2 mapper for all 17 persisted task kinds with fail-closed unknown values and lossless compatibility metadata tests.
-- [ ] Date-scoped Quran page-progress persistence; dry-run/parity/journal/readback/rollback migration and exact-head CI.
+- [x] Date-scoped Quran page-progress staging persistence with validation, corruption protection and closed-date write guard.
+- [x] Read-only projection coordinator returns V2 projection for open dates and immutable closure snapshot for closed dates.
+- [ ] V1 data dry-run/parity/journal/readback/rollback migration and exact-head CI.
 
 
 ## Daily Plan — reconciled state (2026-12-13)
@@ -433,3 +435,9 @@ Treat all sub-items as one integrated initiative. Do not close Issue #126 or cal
 - [x] Preserve grouped Dhikr membership/completion, task-level completion metadata, prayer linkage, Quran target type/reference and behavioral metadata.
 - [x] Add mapper unit tests and rule-store codec round-trip coverage.
 - [ ] Implement date-scoped Quran progress storage and dry-run migration coordinator.
+
+
+### Latest implementation slice — 2026-12-13
+- [x] Add date-scoped Quran progress staging store; do not migrate real user data yet.
+- [x] Add projection coordinator with closed-date protection.
+- [ ] Connect coordinator to dashboard only after migration parity gates; build Setup/Run/Progress/Calendar workspaces.
