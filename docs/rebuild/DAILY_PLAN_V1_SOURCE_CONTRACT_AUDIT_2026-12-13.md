@@ -66,3 +66,11 @@ Complete the source-contract tests and migration parity report first. Then integ
 - Added tests for stable fingerprints, prayer/closure discovery, source drift after closure, malformed prayer/closure records and source preservation.
 - A source mismatch makes that date non-migratable; it is never auto-corrected. This is diagnostics only: no user data is staged, migrated, rewritten or deleted.
 - Exact-head CI is still required before treating this batch as verified.
+
+
+## Exact-head compile repair — 2026-12-13
+
+- Exact-head run `49158453022` on `009b9ea507d967677e70a3c8b848592b7fbb0108` failed in both Debug and Release Kotlin compilation.
+- Root cause: prayer and closure date keys were appended in `apply { ... }` after `buildSet` had returned an immutable `Set`; Kotlin correctly rejected the unresolved `add` calls at lines 63 and 66.
+- Repair commit `9e2c8c6358644332dd7ec3263dea5154fb0d1622` moves all three date namespaces into the `buildSet` builder, keeping the dry run read-only.
+- Revalidation for the repaired head is required. No pass is claimed; no migration writes, dashboard switch, APK, device test or merge occurred.
