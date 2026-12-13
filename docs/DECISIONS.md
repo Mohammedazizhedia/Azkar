@@ -1,3 +1,18 @@
+## Decision RB-DP-002 — date-scoped Daily Plan Dhikr progress and operational-day boundary — 2026-12-13
+
+**Status: IMPLEMENTED IN SOURCE; exact-head CI pending**
+
+1. Ordinary Adhkar browsing retains the existing global counter as its source of truth.
+2. A Daily Plan session uses a date-keyed repetition ledger so previous-day/global counts cannot seed or cap a new plan day. It reuses the same Dhikr card UI and action semantics; it is not a second global counter.
+3. The ledger supports increment/decrement/reset/exact restoration, rejects writes after closure, and is frozen atomically into the closure snapshot. Historical dates without trustworthy ledger evidence are not backfilled.
+4. Completed Dhikr cards and repetition totals are separate metrics.
+5. Operational-day options are fixed: midnight→midnight; Fajr→next Fajr; Maghrib→next Maghrib. Fajr/Maghrib use the saved local prayer timetable. The interval after Isha and before the next Fajr remains in the same Fajr-based day.
+6. V1 remains authoritative until migration parity, idempotency, readback, recovery and rollback gates pass. No V2 live switch or migration write is authorized by this implementation batch.
+
+**Evidence:** `DailyPlanDhikrProgressStore`, `DailyPlanOperationalDayPreferencesStore`, `DailyPlanClosureCoordinator`, `DailyPlanDashboardScreen`, `DailyPlanAlarmScheduler`, and associated tests.
+
+---
+
 ## Decision RB-001 — clean rebuild and source protection (2026-12-11)
 
 **Status: APPROVED**
