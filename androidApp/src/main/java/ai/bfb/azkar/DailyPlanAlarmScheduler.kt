@@ -15,6 +15,12 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
+import java.time.Instant
+import java.time.ZonedDateTime
+import ai.bfb.azkar.data.dailyplan.DailyPlanOperationalDayPreferencesStore
+import ai.bfb.azkar.data.widget.SharedPreferencesPrayerDashboardRepository
+import ai.bfb.azkar.domain.dailyplan.OperationalDayMode
+import ai.bfb.azkar.domain.widget.prayerTimesFor
 
 /**
  * Local reminders for the user's saved daily plan. Only today and tomorrow are
@@ -144,12 +150,27 @@ internal object DailyPlanAlarmScheduler {
             return
         }
         val now = System.currentTimeMillis()
-        val zone = ZoneId.systemDefault()
+        val operationalPreferences = runCatching {
+            DailyPlanOperationalDayPreferencesStore(app).load()
+        }.getOrDefault(ai.bfb.azkar.data.dailyplan.DailyPlanOperationalDayPreferences())
+        val prayerPreferences = runCatching {
+            SharedPreferencesPrayerDashboardRepository(app).load()
+        }.getOrNull()
+        val zone = prayerPreferences?.let { runCatching { ZoneId.of(it.timeZoneId) }.getOrNull() }
+            ?: ZoneId.systemDefault()
+        val mode = operationalPreferences.mode
+        val operationalToday = runCatching {
+            if (mode == OperationalDayMode.MIDNIGHT_TO_MIDNIGHT) Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
+            else {
+                val config = requireNotNull(prayerPreferences)
+                resolveDailyPlanOperationalDate(Instant.ofEpochMilli(now), mode, zone) { date -> prayerTimesFor(config, date) }
+            }
+        }.getOrDefault(Instant.ofEpochMilli(now).atZone(zone).toLocalDate())
         val missedRemindersEnabled = app.getSharedPreferences("azkar_preferences", Context.MODE_PRIVATE)
             .getBoolean("missed_dhikr_reminders_enabled", false)
         val scheduledIds = mutableSetOf<String>()
         for (offset in 0..1) {
-            val date = LocalDate.now(zone).plusDays(offset.toLong())
+            val date = operationalToday.plusDays(offset.toLong())
             val raw = app.getSharedPreferences(PLAN_PREFS, Context.MODE_PRIVATE).getString(date.toString(), null) ?: continue
             val tasks = runCatching { JSONArray(raw) }.getOrNull() ?: continue
             for (index in 0 until tasks.length()) {
@@ -228,10 +249,24 @@ internal object DailyPlanAlarmScheduler {
                 }
             }
         if (scheduledIds.isNotEmpty()) {
-            // One midnight refresh advances the two-day window without cancelling
-            // other tasks that may have reminders scheduled for the same minute.
-            val refreshDate = LocalDate.now(zone).plusDays(1)
-            val refreshAt = refreshDate.atStartOfDay(zone).toInstant().toEpochMilli()
+            // Refresh the rolling two-day window at the configured operational boundary.
+            val refreshAtInstant = runCatching {
+                when (mode) {
+                    OperationalDayMode.MIDNIGHT_TO_MIDNIGHT ->
+                        operationalToday.plusDays(1).atStartOfDay(zone).toInstant()
+                    OperationalDayMode.FAJR_TO_FAJR -> {
+                        val config = requireNotNull(prayerPreferences)
+                        val date = operationalToday.plusDays(1)
+                        ZonedDateTime.of(date, prayerTimesFor(config, date).fajr, zone).toInstant()
+                    }
+                    OperationalDayMode.MAGHRIB_TO_MAGHRIB -> {
+                        val config = requireNotNull(prayerPreferences)
+                        ZonedDateTime.of(operationalToday, prayerTimesFor(config, operationalToday).maghrib, zone).toInstant()
+                    }
+                }
+            }.getOrDefault(operationalToday.plusDays(1).atStartOfDay(zone).toInstant())
+            val refreshDate = operationalToday.plusDays(1)
+            val refreshAt = refreshAtInstant.toEpochMilli()
             val refreshId = ("window-refresh:$refreshDate").hashCode() and 0x7fffffff
             val refreshIntent = Intent(app, DailyPlanAlarmReceiver::class.java)
                 .setAction(ACTION)
