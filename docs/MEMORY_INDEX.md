@@ -72,3 +72,10 @@ Dropbox remains the original location for the V10 workbook, V11 source JSON, leg
 ## 8. Evidence boundary
 
 This is a documentation-only refresh. No app source, package ID, version/build identity or signing material is changed. No APK/build or physical-device test is performed. The original #74 branch remains unmerged and unchanged.
+
+## 9. Figma visual audit — 2026-12-13
+
+- User supplied a 3×3 composite from the Azkar Figma design file. Nine visible screens are recorded in `docs/FIGMA_VISUAL_AUDIT_2026-12-13.md`.
+- The audit is preliminary and screenshot-grounded. Exact Figma source extraction is blocked by the Starter-plan monthly MCP call limit; do not claim full design import.
+- PR #89 is merged as `189c471dcf6932bc8c57a896dddc6657093b8651`; exact-head CI run `48457869061` succeeded on `71ff76c95813d5a4dd5052ecbbddc28b204599a7`.
+- No app source, APK, physical-device acceptance, app identity, version/build or signing change was made in the visual-audit documentation batch.
