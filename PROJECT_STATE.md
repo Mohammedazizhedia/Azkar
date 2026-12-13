@@ -2794,3 +2794,14 @@ The three modes are Midnight→midnight, Fajr→next Fajr, and Maghrib→next Ma
 - New work required: durable personal Dhikr content records in a separate versioned repository, stable identity and source provenance, unified resolution alongside immutable V11 records, and safe group/plan/trash references.
 - New Mushaf flow: select one or more ayat and add them to an existing or newly created Adhkar group. For multiple ayat, user chooses one record per ayah or one combined record. Preserve exact verified Uthmani text, order, surah/ayah identity and package attribution; imported Quran wording is read-only and V11/Quran package remain unchanged.
 - This is a product/architecture decision only at this checkpoint; no personal-content repository, Mushaf export UI, tests, build, APK, device validation or CI pass is claimed. Next: audit current Dhikr model/catalog resolver, group membership resolution, counter identity, trash/recovery and Mushaf selection state before schema/code changes.
+
+
+## Personal Dhikr authoring and Quran export checkpoint — 2026-12-13
+
+- Added durable user-owned PersonalDhikrLibrary with strict schema-v1 JSON codec and AtomicFile persistence under app-private files. Corrupt/unknown-schema data is surfaced and cannot be silently replaced by an empty library. Fixed the canonical storage path to avoid a duplicated directory segment.
+- Added Settings UI to create/edit manual and external-source Dhikr, including source/locator, notes/authentication metadata and default count. Quran-derived records are shown read-only for exact wording; title, notes and target remain editable.
+- Integrated personal records into the unified Adhkar list under "أذكاري", with their stable IDs and counters. Existing packaged V11 records and data remain separate and unchanged.
+- Added explicit multi-ayah selection in the Mushaf. Selected ayat can be exported as one personal Dhikr record using exact ordered text from the installed verified package and full package/source/license provenance. Existing share long-press and word-study gestures are preserved.
+- Added destination selection after export: existing personal group or general personal library. Group assignment references the same record ID; failed group assignment leaves the record safely in the library.
+- Domain/instrumentation tests cover round-trip, source metadata, selected-ayah ordering, text mismatch, unknown schema and corrupt storage. CI for the initial persistence slice passed; CI for the full UI/export commit is still pending.
+- Remaining: first-class user-group destinations in the main drawer; edit/reorder/soft-delete lifecycle and reconciliation with trash/favorites/notes; manual group selection and cross-screen state refresh tests; phone/tablet RTL/accessibility tests. No APK, Release, merge or device acceptance.

@@ -359,3 +359,17 @@ Treat all sub-items as one integrated initiative. Do not close Issue #126 or cal
 - [ ] Implement Mushaf selection → destination group (existing/new) → import flow with exact source validation and reader-state restoration.
 - [ ] Integrate records with global Adhkar search/session/counters, Daily Plan selection, widgets where supported, and safe delete/recovery/reference handling.
 - [ ] Add domain/storage/instrumentation/UI/RTL/offline/corruption tests and exact-head CI. No APK/Release or merge.
+
+
+### Personal Dhikr and Quran export — 2026-12-13
+- [x] Add a separate personal Dhikr domain library and strict versioned persistence.
+- [x] Add AtomicFile-backed storage and refuse to overwrite corrupt or unknown-schema content.
+- [x] Add manual/external Dhikr create/edit UI with source, locator, notes, authentication note and default count.
+- [x] Surface personal records in the unified "أذكاري" collection with stable IDs and existing counter plumbing.
+- [x] Add explicit multi-ayah selection mode in Mushaf without replacing share or word-study gestures.
+- [x] Export exact ordered Uthmani ayat with package/source/license provenance and read-only Quran wording.
+- [x] Offer an existing personal group or general library as export destination; preserve the record if group assignment fails.
+- [ ] Validate exact-head CI for the integrated UI/export commit.
+- [ ] Expose user-created groups as first-class main drawer destinations and test group edits/refresh across screens.
+- [ ] Complete personal-record lifecycle (safe archive/delete, restore, reorder) and reconcile favorites, notes, trash, targets and progress.
+- [ ] Run phone/tablet RTL, TalkBack, accessibility, offline and regression acceptance. No APK/Release or merge.

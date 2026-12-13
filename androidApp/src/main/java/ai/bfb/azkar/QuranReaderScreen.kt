@@ -1174,7 +1174,7 @@ private fun QuranAyahInteractionCard(
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text("سورة ${display.ayah.surahNumber} • آية ${display.ayah.ayahNumber}", color = accent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.weight(1f))
-            if (selectionMode) TextButton(onClick = onSelectionToggle, contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)) { Text(if (isSelected) "محددة ✓" else "تحديد", color = if (isSelected) accent else text, fontSize = 10.sp) }
+            if (selectionMode) TextButton(onClick = onSelectionToggle, contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)) { Text(if (isSelected) "محددة ✓" else "تحديد", color = if (isSelected) accent else textColor, fontSize = 10.sp) }
             TextButton(onClick = onBookmark, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)) {
                 Text(if (isBookmarked) "محفوظة" else "حفظ", color = accent, fontSize = 10.sp)
             }

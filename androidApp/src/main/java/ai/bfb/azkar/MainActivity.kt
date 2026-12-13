@@ -591,6 +591,14 @@ private fun AzkarApp(
     val initialPersonalDhikrLoad = remember(personalDhikrLibraryStore) { runCatching { personalDhikrLibraryStore.load() } }
     var personalDhikrLibrary by remember(personalDhikrLibraryStore) { mutableStateOf(initialPersonalDhikrLoad.getOrNull() ?: PersonalDhikrLibrary(emptyList())) }
     var personalDhikrStorageError by remember(personalDhikrLibraryStore) { mutableStateOf(initialPersonalDhikrLoad.exceptionOrNull()?.message) }
+    val userDhikrGroupRepository = remember(context) {
+        ai.bfb.azkar.data.groups.SharedPreferencesUserDhikrGroupRepository(context.applicationContext)
+    }
+    var showQuranExportDestinationDialog by remember { mutableStateOf(false) }
+    var pendingQuranExportRecord by remember { mutableStateOf<PersonalDhikrRecord?>(null) }
+    var quranExportDestinationGroups by remember { mutableStateOf<List<ai.bfb.azkar.domain.groups.UserDhikrGroup>>(emptyList()) }
+    var selectedQuranExportGroupId by remember { mutableStateOf<String?>(null) }
+    var quranExportGroupLoadError by remember { mutableStateOf<String?>(null) }
     val personalizationRepository = remember(context) { SharedPreferencesDhikrPersonalizationRepository(context.applicationContext) }
     var personalizationRevision by remember { mutableIntStateOf(0) }
     val allAdhkar = remember(contentPackages, personalizationRevision, personalDhikrLibrary) {
@@ -613,9 +621,9 @@ private fun AzkarApp(
                 canonicalDhikrId = record.id
             )
         }
-        val immutableQuranIds = personalDhikrLibrary.records.filter { it.sourceKind == PersonalDhikrSourceKind.QURAN }.map { it.id }.toSet()
+        val personalRecordIds = personalDhikrLibrary.records.map { it.id }.toSet()
         (packaged + personal).distinctBy { it.id }.map { item ->
-            if (item.id in immutableQuranIds) item else personalizationRepository.apply(item)
+            if (item.id in personalRecordIds) item else personalizationRepository.apply(item)
         }
     }
     var adhkarCategoryOrder by remember(context) {
@@ -3049,11 +3057,12 @@ private fun AzkarApp(
                                 customTargets = customTargets + (record.id to true)
                                 prefs.edit().putInt("target_" + record.id, 1).putBoolean("custom_" + record.id, true).apply()
                                 if (progress[record.id] == null) progress = progress + (record.id to 0)
-                                android.widget.Toast.makeText(
-                                    context,
-                                    "تمت إضافة " + source.ayahs.size + " آية إلى أذكاري. يمكنك الآن وضع الذكر في أي مجموعة.",
-                                    android.widget.Toast.LENGTH_LONG
-                                ).show()
+                                val groupLoad = runCatching { userDhikrGroupRepository.loadTree().groups }
+                                quranExportDestinationGroups = groupLoad.getOrDefault(emptyList())
+                                quranExportGroupLoadError = groupLoad.exceptionOrNull()?.message
+                                selectedQuranExportGroupId = null
+                                pendingQuranExportRecord = record
+                                showQuranExportDestinationDialog = true
                             }.onFailure { failure ->
                                 personalDhikrStorageError = failure.message ?: "تعذر تصدير الآيات إلى الأذكار."
                                 android.widget.Toast.makeText(context, personalDhikrStorageError, android.widget.Toast.LENGTH_LONG).show()
@@ -3631,6 +3640,84 @@ private fun AzkarApp(
             }
         }
 
+        if (showQuranExportDestinationDialog) {
+            val exportedRecord = pendingQuranExportRecord
+            AlertDialog(
+                onDismissRequest = {
+                    showQuranExportDestinationDialog = false
+                    pendingQuranExportRecord = null
+                },
+                title = { Text("إضافة الآيات إلى مجموعة") },
+                text = {
+                    Column(
+                        Modifier.fillMaxWidth().heightIn(max = 360.dp).verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(7.dp)
+                    ) {
+                        Text(
+                            "تم حفظ الآيات في مكتبة أذكاري. اختر المجموعة التي تريد وضعها فيها، أو اتركها في المكتبة العامة.",
+                            color = palette.muted,
+                            fontSize = 11.sp,
+                            lineHeight = 17.sp
+                        )
+                        if (quranExportGroupLoadError != null) {
+                            Text(
+                                "تعذر تحميل المجموعات: " + quranExportGroupLoadError + ". يمكنك الاحتفاظ بالذكر في المكتبة العامة.",
+                                color = palette.muted,
+                                fontSize = 10.sp
+                            )
+                        }
+                        Row(
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { selectedQuranExportGroupId = null }.padding(7.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            RadioButton(selected = selectedQuranExportGroupId == null, onClick = { selectedQuranExportGroupId = null })
+                            Text("مكتبتي العامة — بدون مجموعة", color = palette.text, fontSize = 12.sp)
+                        }
+                        ai.bfb.azkar.domain.groups.UserDhikrGroupTreeValidator.ordered(quranExportDestinationGroups).forEach { group ->
+                            Row(
+                                Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
+                                    .clickable { selectedQuranExportGroupId = group.id }.padding(start = if (group.parentId == null) 7.dp else 22.dp, end = 7.dp, top = 5.dp, bottom = 5.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                RadioButton(selected = selectedQuranExportGroupId == group.id, onClick = { selectedQuranExportGroupId = group.id })
+                                Text((if (group.parentId == null) "▣ " else "↳ ") + group.name, color = palette.text, fontSize = 12.sp)
+                            }
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        val record = exportedRecord
+                        val groupId = selectedQuranExportGroupId
+                        if (record != null && groupId != null) {
+                            runCatching {
+                                val tree = userDhikrGroupRepository.loadTree()
+                                val updated = ai.bfb.azkar.domain.groups.UserDhikrGroupOperations.addDhikr(
+                                    tree, groupId, record.id, System.currentTimeMillis()
+                                )
+                                userDhikrGroupRepository.saveTree(updated)
+                            }.onSuccess {
+                                android.widget.Toast.makeText(context, "تمت إضافة الذكر إلى المجموعة المختارة.", android.widget.Toast.LENGTH_LONG).show()
+                            }.onFailure { failure ->
+                                android.widget.Toast.makeText(context, failure.message ?: "تم حفظ الذكر في المكتبة العامة، لكن تعذرت إضافته للمجموعة.", android.widget.Toast.LENGTH_LONG).show()
+                            }
+                        } else if (record != null) {
+                            android.widget.Toast.makeText(context, "تم حفظ الذكر في مكتبة أذكاري العامة.", android.widget.Toast.LENGTH_LONG).show()
+                        }
+                        showQuranExportDestinationDialog = false
+                        pendingQuranExportRecord = null
+                    }) { Text("تأكيد") }
+                },
+                dismissButton = {
+                    TextButton(onClick = {
+                        showQuranExportDestinationDialog = false
+                        pendingQuranExportRecord = null
+                    }) { Text("لاحقًا") }
+                },
+                containerColor = palette.surface
+            )
+        }
+
         if (showSettings && !showContentManagement && !showWidgetStudio && !showQuranReader) {
             AzkarAppearanceProvider(
                 fontScale = appSettings.accessibility.fontScale,
@@ -3813,7 +3900,7 @@ private fun AzkarApp(
                 onSavePersonalDhikr = { record ->
                     val nextLibrary = PersonalDhikrLibrary(personalDhikrLibrary.records.filterNot { it.id == record.id } + record)
                     runCatching { personalDhikrLibraryStore.save(nextLibrary) }
-                        .onSuccess {
+                        .map {
                             personalDhikrLibrary = nextLibrary
                             personalDhikrStorageError = null
                             targets = targets + (record.id to record.defaultRepetitionCount)

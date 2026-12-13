@@ -1643,3 +1643,12 @@ User clarification: personal Dhikr creation is global Adhkar-library functionali
 Mushaf export target: select one/multiple ayat, choose an existing or newly created root/subgroup, then save each ayah as a separate Dhikr or combine the selected ayat into one record. Preserve exact verified Uthmani text, selection order, surah/ayah references and Quran package/source attribution. Imported Quran wording is read-only; title/benefit/notes/count are user metadata. Reject missing/mismatched source text rather than falling back. Return to the same Mushaf page/position after saving.
 
 Next audit before coding: Dhikr class and all catalogue construction/lookup callsites; group-member resolution; counter/personalization/trash repositories; Quran package ayah identity and current selection/gesture state; Daily Plan task adapters. Then design migration and tests. This checkpoint records requirements only: no implementation, build, APK, CI pass or device acceptance is claimed.
+
+
+## Personal Dhikr + Quran export handover — 2026-12-13
+
+Latest code checkpoint adds a durable personal Dhikr library, manual/external create/edit panel, unified "أذكاري" collection, explicit multi-ayah selection in the Mushaf, exact Uthmani export with package/source/license metadata, and a destination dialog for an existing user group or the general library. Quran-derived text is immutable while title/notes/count are editable. Existing ayah long-press share and word-study gestures remain intact.
+
+Storage is AtomicFile-backed in app-private files with strict schema-v1 codec; corrupt/newer data is not silently replaced. Group membership references the personal record's stable ID. The V11 encyclopedia source package is not modified. The initial persistence CI run passed; exact-head CI for the integrated UI/export changes is pending.
+
+Remaining work: first-class user group browsing in the main drawer; safe archive/delete/restore/reorder lifecycle; favorites/notes/trash/target/progress integration; cross-screen refresh and group assignment tests; phone/tablet RTL and accessibility acceptance. Do not build APK/Release or merge.

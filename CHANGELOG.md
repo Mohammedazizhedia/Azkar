@@ -1738,3 +1738,10 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Reuse the existing user-owned group hierarchy. Personal content must be separately versioned and must not modify packaged V11.
 - Specified Mushaf export of one/multiple ayat into existing/new groups, with separate or combined record choice, exact verified Uthmani text and surah/ayah/package provenance.
 - Documentation/decision checkpoint only; implementation and validation remain pending. No APK, Release, or merge.
+
+
+## 2026-12-13 — Personal Dhikr authoring and Quran export
+- Added a separate user-owned personal Dhikr library with local versioned persistence and corruption protection.
+- Added manual/external Dhikr create/edit UI and a unified "أذكاري" collection.
+- Added Mushaf multi-ayah selection and export with exact Uthmani text and package/source/license provenance, plus destination choice for a personal group or the general library.
+- Preserved existing Mushaf share/study gestures and the immutable V11 source package. Integrated UI/export CI remains pending; no APK, Release or merge.

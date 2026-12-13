@@ -596,3 +596,13 @@ The user confirmed the three selectable operational-day modes: **Midnight→midn
 - Mushaf supports exporting one or multiple selected ayat into an existing or newly created Adhkar group. Multiple ayat can become separate Dhikr records or one combined record, preserving exact order, Uthmani text and Quran source/package/surah/ayah provenance.
 - Quran-derived text remains immutable within the imported record; optional title, benefit/notes and repetition target are user metadata. Missing/unverified source text must fail closed; never fabricate or normalize Quran text.
 - Imported personal Dhikr must flow through the same search, selection, counter/session and Daily Plan adapters as other library records, with no duplicate counters or Quran reading progress.
+
+
+## Technical decision — personal Dhikr library and Quran export (2026-12-13)
+
+- User-created Dhikr records live in a separate versioned local library, not inside or as edits to the immutable V11 source package.
+- Each personal record has one stable ID used by the unified Adhkar list and group membership. Group placement references this ID; do not clone content or counters per group.
+- Quran export uses exact ayah text and source metadata from the checksum-validated installed Quran package. Preserve selection in Mushaf order; never normalize or manually reconstruct Quran text. Quran-derived text is immutable in the personal editor.
+- Multi-ayah export is a separate explicit selection mode. Preserve existing long-press share and word-study gestures.
+- Export first persists the personal record, then optionally adds its ID to a selected group. If group assignment fails, the saved record remains in the general personal library; do not roll back or discard it.
+- Current integration checkpoint: "أذكاري" is a normal Adhkar collection; group manager can include personal records. Exposing every user group in the main drawer and adding safe archive/delete controls remain follow-up work.

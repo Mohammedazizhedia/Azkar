@@ -126,3 +126,14 @@ Three fixed choices:
 3. **Maghrib → next Maghrib:** starts after today's Maghrib and ends at the following Maghrib. The Maghrib-to-Isha interval belongs to the new operational day.
 Use the app's local saved/calculated prayer timetable and timezone; handle timetable recalculation and timezone changes without duplicate closure or lost tasks.
 
+
+
+## Personal Dhikr library and Quran export implementation — 2026-12-13
+
+- Personal Dhikr is a global user-owned library, independent from the immutable V11 encyclopedia package. Users can author a manual Dhikr or enter an external source and locator, benefit/notes, authentication note, and default repetition count; they can edit their records later.
+- Personal records are surfaced as a unified "أذكاري" collection and are available to the existing group-management selector. Group membership references the stable personal record ID, so a record can be referenced by more than one group without duplicating its content or counter.
+- Mushaf has a separate explicit multi-ayah selection mode. Tap/select multiple ayat across pages, then export as one personal Dhikr record. Existing ayah long-press share and word-study gestures remain intact.
+- Quran export is built only from the installed checksum-validated offline Quran package; preserves exact Uthmani strings, ordered ayah references, riwaya, package ID/version, source and license attribution, and payload SHA-256. Quran-derived wording is read-only; title, notes and repetition target can be edited.
+- After export, choose an existing user group or leave the record in the general personal library. If the group store cannot be read, the record remains safely in the general library and the error is shown.
+- No personal-record delete/archive UI yet. User-created groups are currently managed from Settings and are not yet all exposed as first-class drawer destinations; this remains an integration item.
+- The existing encyclopedia and its source package remain untouched. No counter is cloned when a record is placed in multiple groups.

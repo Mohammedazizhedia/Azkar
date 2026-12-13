@@ -1877,3 +1877,14 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - [ ] Implement versioned personal Dhikr repository/model and a unified resolver that merges packaged canonical content with user-owned records without mutating either source.
 - [ ] Add Mushaf selection/export UI, exact Uthmani text/provenance validation, destination group picker and return-state restoration.
 - [ ] Integrate personal Dhikr with search, normal session/counters, Daily Plan selection and deletion-reference safety; add migration/storage/domain/UI tests.
+
+
+### Personal Dhikr library and Quran export — 2026-12-13
+- [x] Separate user-owned library and durable versioned local storage.
+- [x] Create/edit manual and external-source Dhikr with provenance and default repetition.
+- [x] Unified "أذكاري" collection with stable identity and existing counter plumbing.
+- [x] Explicit Mushaf multi-ayah selection and exact-provenance export.
+- [x] Select existing group or general library as export destination.
+- [ ] First-class group browsing in the main drawer.
+- [ ] Complete safe record lifecycle and favorites/notes/trash/target integration.
+- [ ] Exact-head CI and phone/tablet RTL/accessibility acceptance.
