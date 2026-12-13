@@ -403,7 +403,8 @@ Treat all sub-items as one integrated initiative. Do not close Issue #126 or cal
 - [ ] Run workspace and existing Adhkar/Quran/Prayer deep links.
 - [ ] Progress dashboard with separate adhkar-card/repetition units and historical ranges.
 - [ ] Dedicated plan calendar with projected rules, source labels and date overrides.
-- [ ] Lossless legacy daily progress + Quran page progress migration, tests and exact-head CI.
+- [x] Pure V1→V2 mapper for all 18 persisted task kinds with fail-closed unknown values and lossless compatibility metadata tests.
+- [ ] Date-scoped Quran page-progress persistence; dry-run/parity/journal/readback/rollback migration and exact-head CI.
 
 
 ## Daily Plan — reconciled state (2026-12-13)
@@ -418,10 +419,17 @@ Treat all sub-items as one integrated initiative. Do not close Issue #126 or cal
 
 ### Still open
 - [ ] Wire rule store/projection into the live selected-date flow (currently no production call sites from dashboard).
-- [ ] Complete typed V1 mapping, Quran page progress persistence, dry-run, parity, idempotent journal, readback and rollback.
+- [x] Complete typed V1 task-kind mapping and metadata round-trip; [ ] Quran page progress persistence, dry-run, parity, idempotent journal, readback and rollback.
 - [ ] Actual Setup, Run, Progress and dedicated Calendar workspaces; current launch actions are shortcuts/dialogs only.
 - [ ] Full Adhkar period editor, Quran target editor, prayer hierarchy, recurrence/exception editor.
 - [ ] Correct dual-unit progress (Dhikr cards vs repetitions) with historical day/week/month/year views.
 - [ ] Operational-day preference + local prayer timetable integration and closure transition tests.
 - [ ] Personal Dhikr delete/trash/reference safeguards and supported Hijri recurrence.
 - [ ] Exact-head CI, unit/integration/storage failure tests, then device acceptance when authorized.
+
+
+### Latest execution batch — 2026-12-13
+- [x] Map every persisted V1 task kind to the correct V2 axis; reject unknown kinds.
+- [x] Preserve grouped Dhikr membership/completion, task-level completion metadata, prayer linkage, Quran target type/reference and behavioral metadata.
+- [x] Add mapper unit tests and rule-store codec round-trip coverage.
+- [ ] Implement date-scoped Quran progress storage and dry-run migration coordinator.
