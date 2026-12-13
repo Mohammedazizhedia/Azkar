@@ -1700,3 +1700,10 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Added a deterministic latch-based test proving the reader blocks while the package lock is held and resumes after release.
 - Commits: `5b03deb`, `d4f6152`, `1b5d397`. Exact-head CI for `1b5d397` is pending/not yet visible; previous run #2802 passed only on parent `b817793` and did not build an APK.
 - PR #124 remains Draft/open; no merge, Release build, APK or device acceptance is claimed.
+
+
+## Main Settings stability — 2026-12-13 (single task checkpoint)
+- Moved typed settings persistence to serialized IO work; moved global/category target fan-out and Daily Plan completion-map preparation off the UI thread; moved individual/bulk Daily Plan writes and reminder rescheduling to IO.
+- Added eight unit tests for target precedence, custom overrides, unchanged counter progress, Daily Plan completion boundaries, and large collections (10,000 Dhikr).
+- Exact-head CI passed on `c0c498bc94383a0887b71b1e1cd10829f756d94c` (workflow #2829): [Actions](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49111722291).
+- This is not device acceptance: no APK was produced in this run; physical-device reproduction remains the final acceptance gate. PR #124 remains Draft/open and unmerged.
