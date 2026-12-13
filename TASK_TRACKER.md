@@ -256,3 +256,10 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - The `onSetGlobal` callback in `MainActivity.kt` updates `globalTarget`, copies the new value into `AppSettings`, synchronously calls `persistAppSettings()`, recalculates targets for the affected adhkar across `allAdhkar`, then calls `syncDailyPlanDhikrTargets(changedItems.map { it.id })`.
 - `syncDailyPlanDhikrTargets()` constructs a completion-update map for the changed items and calls `DailyPlanStore.setDhikrCompletions(...)` on the caller thread. Thus the Save & Close path does more than save one preference: it performs a potentially broad, synchronous daily-plan reconciliation on the UI callback. This is a concrete performance/crash investigation lead, but the implementation of `DailyPlanStore` and a device stack trace are still needed before attributing the closure to it.
 - Do not change target/progress semantics. Next implementation should isolate persistence/reconciliation safely, preserve current progress, and add tests for large adhkar sets and daily-plan completion consistency before shipping.
+
+
+## Main Settings save responsiveness — 2026-12-13
+- Commit `e78dcce9b6a189ff2f318dbab12a435225a1fa09` moves `SharedPreferencesSettingsRepository.save()` off the Compose main thread using the existing coroutine dispatcher, and serializes rapid snapshots with a `Mutex` so an older write cannot overtake a newer one.
+- The existing `runCatching` error path is retained; this change reduces synchronous UI blocking but does **not** prove the reported app closure is fixed or identify its root cause.
+- `syncDailyPlanDhikrTargets()` already performs the JSON/store reconciliation on `Dispatchers.IO`; its affected-item filtering and snapshot construction still happen on the UI callback. Do not describe the whole operation as synchronous disk I/O.
+- [ ] Exact-head CI, instrumentation/unit tests, and physical-device reproduction are pending. No new APK or device acceptance is claimed.
