@@ -1066,9 +1066,7 @@ internal fun DailyPlanDashboardScreen(
             .onSuccess {
                 tasks = next
                 DailyPlanAlarmScheduler.scheduleUpcoming(context)
-                notice = if (selectedDate == today.plusDays(1)) {
-                    "تم حفظ خطة الغد؛ ستصبح خطة اليوم تلقائيًا بعد منتصف الليل."
-                } else "تم حفظ خطة اليوم"
+                notice = "تم حفظ خطة التاريخ المحدد"
             }
             .onFailure { notice = it.message ?: "تعذر حفظ الخطة" }
     }
@@ -1512,31 +1510,9 @@ internal fun DailyPlanDashboardScreen(
             }
         }
 
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(selected = selectedDate == today, onClick = { selectedDate = today }, label = { Text("اليوم") })
-            FilterChip(selected = selectedDate == today.plusDays(1), onClick = { selectedDate = today.plusDays(1) }, label = { Text("خطة الغد") })
-            Spacer(Modifier.weight(1f))
-            TextButton(onClick = {
-                if (selectedDate == today.plusDays(1)) {
-                    runCatching {
-                        val source = store.load(today)
-                        val targetAutomaticTasks = store.load(selectedDate).filter {
-                            it.id.startsWith("default_${selectedDate}_") || it.kind.name.startsWith("QURAN_")
-                        }
-                        copyDailyPlanCustomTasksToNextDate(
-                            sourceTasks = source,
-                            targetAutomaticTasks = targetAutomaticTasks,
-                            sourceDate = today,
-                            canonicalByPlacement = adhkarOptions.associate { it.id to it.canonicalDhikrId }
-                        )
-                    }.onSuccess { copied -> save(copied) }
-                        .onFailure { notice = it.message ?: "تعذر قراءة خطة اليوم؛ لم يتم نسخها" }
-                } else notice = "اختر خطة الغد أولاً لنسخ خطة اليوم إليها"
-            }) { Icon(Icons.Default.ContentCopy, contentDescription = null); Text("نسخ اليوم") }
-        }
-
         PrayerDailyPlanSummaryCard(
             date = selectedDate,
+            today = today,
             day = prayerDay,
             loadError = prayerDayLoad.exceptionOrNull()?.message,
             schedule = prayerSchedule,
@@ -2171,7 +2147,7 @@ private fun AddDailyPlanTaskDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (planDate == LocalDate.now()) "إضافة إلى خطة اليوم" else "إضافة إلى خطة الغد", color = palette.text, fontWeight = FontWeight.Bold) },
+        title = { Text("إضافة إلى خطة " + planDate.format(DateTimeFormatter.ofPattern("d MMMM", Locale("ar", "EG"))), color = palette.text, fontWeight = FontWeight.Bold) },
         text = {
             Column(
                 Modifier.fillMaxWidth().heightIn(max = 520.dp).verticalScroll(rememberScrollState()),
@@ -2457,18 +2433,14 @@ private fun AddPrayerDailyPlanTasksDialog(
 @Composable
 private fun PrayerDailyPlanSummaryCard(
     date: LocalDate,
+    today: LocalDate,
     day: ai.bfb.azkar.domain.prayer.PrayerAccountabilityDay?,
     loadError: String?,
     schedule: PrayerTimesDay?,
     palette: Palette,
     onOpenAccountability: () -> Unit
 ) {
-    val today = LocalDate.now()
-    val dateLabel = when (date) {
-        today -> "اليوم"
-        today.plusDays(1) -> "خطة الغد"
-        else -> date.format(DateTimeFormatter.ofPattern("d MMMM", Locale("ar", "EG")))
-    }
+    val dateLabel = if (date == today) "اليوم" else date.format(DateTimeFormatter.ofPattern("d MMMM", Locale("ar", "EG")))
     fun statusLabel(outcome: PrayerOutcome): String = when (outcome) {
         PrayerOutcome.IN_JAMAAH -> "جماعة"
         PrayerOutcome.ON_TIME -> "في الوقت"
