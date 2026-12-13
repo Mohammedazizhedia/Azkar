@@ -1215,7 +1215,7 @@ internal fun DailyPlanDashboardScreen(
             notice = failure.message ?: "تعذر حفظ تاريخ العيد"
         }
     }
-    val weeklyPlans = remember(selectedDate, tasks, today, counterProgress, counterTargets, prayerAccountabilityRepository, closureReloadToken) {
+    val weeklyPlans = remember(selectedDate, tasks, today, counterProgress, counterTargets, prayerAccountabilityRepository, closureReloadToken, dailyDhikrProgressStore, sessionDhikrProgress) {
         (6 downTo 0).map { offset ->
             val date = selectedDate.minusDays(offset.toLong())
             val closedDayLoad = runCatching { closureStore.load(date) }
@@ -1223,11 +1223,17 @@ internal fun DailyPlanDashboardScreen(
             val dayTasks = runCatching { store.load(date) }
             val dayQuranProgress = runCatching { store.loadQuranProgress(date) }.getOrDefault(emptyMap())
             val dayPrayer = runCatching { prayerAccountabilityRepository.loadDay(date) }.getOrNull()
+            val frozenLedger = closedDay?.takeIf {
+                runCatching { JSONObject(it.progressSnapshotJson).optInt("dhikrProgressSourceVersion", 0) >= 1 }.getOrDefault(false)
+            }?.let { DailyPlanClosureCoordinator.closedDhikrCounterMap(it.progressSnapshotJson) }
+            val dayDhikrProgress = frozenLedger ?: runCatching { dailyDhikrProgressStore.load(date).counts }.getOrDefault(emptyMap())
+            val dayHasLedger = date >= today || frozenLedger != null ||
+                runCatching { dailyDhikrProgressStore.rawDate(date) != null }.getOrDefault(false)
             val loadedTasks = dayTasks.getOrDefault(emptyList())
             val values = if (loadedTasks.any { it.prayerName != null }) {
-                loadedTasks.map { dailyPlanDateScopedTaskProgress(it, date, today, counterProgress, counterTargets, dayQuranProgress, dayPrayer) }
+                loadedTasks.map { dailyPlanDateScopedTaskProgress(it, date, today, counterProgress, counterTargets, dayQuranProgress, dayPrayer, dayDhikrProgress, dayHasLedger) }
             } else {
-                loadedTasks.map { dailyPlanDateScopedTaskProgress(it, date, today, counterProgress, counterTargets, dayQuranProgress, dayPrayer) } +
+                loadedTasks.map { dailyPlanDateScopedTaskProgress(it, date, today, counterProgress, counterTargets, dayQuranProgress, dayPrayer, dayDhikrProgress, dayHasLedger) } +
                     (dayPrayer?.let(::prayerDailyPlanProgressValues) ?: emptyList())
             }
             val ratio = if (values.isEmpty()) 0f else values.average().toFloat()
@@ -1578,7 +1584,8 @@ internal fun DailyPlanDashboardScreen(
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             missedTasks.forEach { missedTask ->
                                 val fraction = dailyPlanDateScopedTaskProgress(
-                                    missedTask, selectedDate, today, counterProgress, counterTargets, quranProgress, prayerDay
+                                    missedTask, selectedDate, today, counterProgress, counterTargets, quranProgress, prayerDay,
+                                    dailyDhikrProgress, dailyDhikrProgressAvailable
                                 )
                                 Row(
                                     modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
@@ -1627,7 +1634,7 @@ internal fun DailyPlanDashboardScreen(
                 val groupDone = selectedClosure?.let {
                     DailyPlanClosureCoordinator.closedDhikrGroupCompletedCount(it.progressSnapshotJson, groupTasks)
                 } ?: groupTasks.count {
-                    dailyPlanDateScopedTaskProgress(it, selectedDate, today, counterProgress, counterTargets, quranProgress) >= 1f
+                    dailyPlanDateScopedTaskProgress(it, selectedDate, today, counterProgress, counterTargets, quranProgress, prayerDay, dailyDhikrProgress, dailyDhikrProgressAvailable) >= 1f
                 }
                 Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(13.dp), color = palette.surface) {
                     Column(Modifier.padding(horizontal = 8.dp, vertical = 7.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -1715,13 +1722,15 @@ internal fun DailyPlanDashboardScreen(
                             val taskProgressForCheckbox = selectedClosure?.let {
                                 DailyPlanClosureCoordinator.closedTaskProgress(it.progressSnapshotJson, task.id) ?: 0f
                             } ?: dailyPlanDateScopedTaskProgress(
-                                task, selectedDate, today, counterProgress, counterTargets, quranProgress, prayerDay
+                                task, selectedDate, today, counterProgress, counterTargets, quranProgress, prayerDay,
+                                dailyDhikrProgress, dailyDhikrProgressAvailable
                             )
                             Checkbox(
                                 checked = when {
                                     isQuranTask -> taskProgressForCheckbox >= 1f
                                     prayerRecordManaged -> taskProgressForCheckbox >= 1f
                                     selectedClosure != null -> taskProgressForCheckbox >= 1f
+                                    task.dhikrId != null -> taskProgressForCheckbox >= 1f
                                     else -> task.completed
                                 },
                                 enabled = !isQuranTask && !prayerRecordManaged && task.dhikrIds.isEmpty() &&
@@ -1768,7 +1777,7 @@ internal fun DailyPlanDashboardScreen(
                                 }
                                 val taskProgress = selectedClosure?.let {
                                     DailyPlanClosureCoordinator.closedTaskProgress(it.progressSnapshotJson, task.id) ?: 0f
-                                } ?: dailyPlanDateScopedTaskProgress(task, selectedDate, today, counterProgress, counterTargets, quranProgress, prayerDay)
+                                } ?: dailyPlanDateScopedTaskProgress(task, selectedDate, today, counterProgress, counterTargets, quranProgress, prayerDay, dailyDhikrProgress, dailyDhikrProgressAvailable)
                                 if (isPrayerTask) {
                                     Text(
                                         "مرتبطة بسجل الصلاة • ${(taskProgress * 100).toInt()}٪",
@@ -1798,7 +1807,7 @@ internal fun DailyPlanDashboardScreen(
                                         DailyPlanClosureCoordinator.closedDhikrCounterValues(it.progressSnapshotJson, task.dhikrId)
                                             ?: (0 to task.target)
                                     }
-                                    val current = frozenCounter?.first ?: (counterProgress[task.dhikrId] ?: 0).coerceAtLeast(0)
+                                    val current = frozenCounter?.first ?: (dailyDhikrProgress[task.dhikrId] ?: 0).coerceAtLeast(0)
                                     val target = frozenCounter?.second ?: (counterTargets[task.dhikrId] ?: task.target)
                                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                         Text("الإنجاز $current / $target", color = palette.accent, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
