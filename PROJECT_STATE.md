@@ -2875,3 +2875,10 @@ The prior short checkpoint understated already implemented work. This reconciled
 **Migration status:** no V1→V2 migration, dry-run, parity report, journal, Quran page-progress transfer, readback or V2 read-path switch. The typed compatibility payload is only a first schema slice. Keep V1 and closure snapshots untouched.
 
 **Next execution order:** production projection coordinator → complete typed V1 mapping and Quran progress storage → dry-run/parity/journaled migration → Setup → Run → Progress → dedicated Plan Calendar → operational-boundary integration → exact-head CI and acceptance. No APK, Release, merge or device acceptance in this phase.
+
+
+## 2026-12-13 — Daily Plan V1 compatibility mapping batch
+- Added pure `LegacyDailyPlanTaskMapper` for all 18 V1 `DailyTaskKind` values (4 Adhkar, 4 Quran, 9 prayer, plus complete 18 total; mapping is exhaustive against the serialized enum). Unknown values fail closed.
+- Preserved grouped Dhikr IDs/member completion, task-level completion/target as metadata distinct from V2 completion, prayer identity/subtask, Quran target discriminator/reference, scheduled time, reminders, priority, benefit/source and day offset.
+- Expanded rule-store codec and instrumentation round-trip test for the new metadata; added domain tests for all task-kind mappings, grouped completion, Quran/prayer preservation and invalid/unknown inputs.
+- This remains a compatibility adapter only: no V1 data was read or migrated, no Quran page progress was transferred, and no dashboard read-path changed.
