@@ -153,7 +153,11 @@ class DailyPlanMigrationDryRun(
         if (closureRaw != null) {
             try {
                 val snapshot = closureStore.load(date)
-                require(snapshot != null) { "Closure record disappeared during inspection." }
+                    ?: error("Closure record disappeared during inspection.")
+                require(snapshot.planJson == (planRaw ?: "[]")) {
+                    "Closed snapshot plan JSON differs from the date-keyed V1 plan."
+                }
+                validateClosureProgressSnapshot(date, snapshot.progressSnapshotJson, prayerRaw)
                 hasClosure = true
             } catch (failure: Exception) {
                 errors += "closure: ${failure.message ?: failure.javaClass.simpleName}"
@@ -184,6 +188,68 @@ class DailyPlanMigrationDryRun(
             prayerRecordCount = prayerCount,
             hasClosureSnapshot = hasClosure
         )
+    }
+
+    private fun validateClosureProgressSnapshot(
+        date: LocalDate,
+        raw: String,
+        prayerRaw: String?
+    ) {
+        val root = JSONObject(raw)
+        require(root.optString("date") == date.toString()) {
+            "Frozen progress date does not match the closure key."
+        }
+        require(root.optJSONArray("items") != null) { "Frozen task progress array is missing." }
+        require(root.optJSONArray("dhikrCounters") != null) { "Frozen Dhikr counters array is missing." }
+        require(root.optJSONArray("quranPageProgress") != null) { "Frozen Quran progress array is missing." }
+        require(root.optJSONArray("implicitPrayerProgress") != null) { "Frozen prayer progress array is missing." }
+
+        val frozenPrayer = root.opt("prayerDay")
+        if (frozenPrayer == null || frozenPrayer == JSONObject.NULL) {
+            require(prayerRaw == null) {
+                "Current prayer records exist but the closed snapshot has no frozen prayer day."
+            }
+            return
+        }
+        val frozen = frozenPrayer as? JSONObject
+            ?: error("Frozen prayer day must be an object or null.")
+        require(frozen.optString("date") == date.toString()) {
+            "Frozen prayer date does not match the closure date."
+        }
+        val prayers = frozen.optJSONArray("prayers")
+            ?: error("Frozen prayer records are missing.")
+        val names = (0 until prayers.length()).map { prayers.getJSONObject(it).getString("prayer") }
+        require(names.size == ai.bfb.azkar.domain.prayer.FardPrayer.entries.size &&
+            names.toSet().size == names.size &&
+            names.toSet() == ai.bfb.azkar.domain.prayer.FardPrayer.entries.map { it.name }.toSet()
+        ) { "Frozen prayer snapshot must contain each obligatory prayer exactly once." }
+        require(frozen.optJSONObject("night") != null) { "Frozen night-prayer snapshot is missing." }
+        require(prayerRaw != null) {
+            "Closed snapshot contains frozen prayer records but the current prayer source is missing."
+        }
+        val current = prayerRepository().loadDay(date)
+        val frozenByPrayer = (0 until prayers.length()).associate { index ->
+            val item = prayers.getJSONObject(index)
+            item.getString("prayer") to item
+        }
+        current.prayers.forEach { record ->
+            val item = frozenByPrayer.getValue(record.prayer.name)
+            require(item.getString("outcome") == record.outcome.name &&
+                item.optNullableString("missedReason") == record.missedReason?.name &&
+                item.optBoolean("makeupCompleted") == record.makeupCompleted &&
+                item.optInt("rawatibBeforeCompleted") == record.rawatibBeforeCompleted &&
+                item.optInt("rawatibAfterCompleted") == record.rawatibAfterCompleted &&
+                item.optInt("additionalNawafilRakaat") == record.additionalNawafilRakaat &&
+                item.optBoolean("adhanResponseCompleted") == record.adhanResponseCompleted &&
+                item.optBoolean("duaAfterAdhanCompleted") == record.duaAfterAdhanCompleted &&
+                item.optBoolean("firstJamaahCompleted") == record.firstJamaahCompleted &&
+                item.optBoolean("postPrayerAdhkarCompleted") == record.postPrayerAdhkarCompleted
+            ) { "Frozen prayer record differs from the date-keyed prayer source: ${record.prayer}." }
+        }
+        val frozenNight = frozen.getJSONObject("night")
+        require(frozenNight.optInt("shafAndWitrRakaat") == current.night.shafAndWitrRakaat &&
+            frozenNight.optInt("qiyamRakaat") == current.night.qiyamRakaat
+        ) { "Frozen night-prayer progress differs from the date-keyed prayer source." }
     }
 
     private fun decodeTask(item: JSONObject): LegacyDailyPlanTaskRecord {
