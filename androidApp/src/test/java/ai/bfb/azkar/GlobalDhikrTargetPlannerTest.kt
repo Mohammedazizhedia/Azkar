@@ -76,6 +76,52 @@ class GlobalDhikrTargetPlannerTest {
     }
 
     @Test
+    fun categoryTargetUpdatesRespectSubgroupAndCustomOverrides() {
+        val items = listOf(
+            dhikr("category", categoryId = "section-a", initialTarget = 3),
+            dhikr("subgroup", categoryId = "section-a", subgroupId = "sub-a", initialTarget = 4),
+            dhikr("custom", categoryId = "section-a", initialTarget = 5),
+            dhikr("other", categoryId = "section-b", initialTarget = 6)
+        )
+
+        val result = GlobalDhikrTargetPlanner.buildCategoryTargetUpdates(
+            adhkar = items,
+            categoryId = "section-a",
+            categoryTargets = mapOf("section-a" to 9),
+            subgroupTargets = mapOf("sub-a" to 10),
+            ijtihadiGroupTargets = emptyMap(),
+            customTargets = mapOf("custom" to true),
+            useIjtihadiCounts = false
+        )
+
+        assertEquals(mapOf("category" to 9, "subgroup" to 10), result)
+    }
+
+    @Test
+    fun categoryIjtihadiUpdateUsesSubgroupThenSectionAndLeavesCustomTargetAlone() {
+        val items = listOf(
+            dhikr("subgroup", categoryId = "section-a", subgroupId = "sub-a", ijtihadiTarget = 4),
+            dhikr("section", categoryId = "section-a", ijtihadiTarget = 5),
+            dhikr("custom", categoryId = "section-a", ijtihadiTarget = 6)
+        )
+
+        val result = GlobalDhikrTargetPlanner.buildCategoryTargetUpdates(
+            adhkar = items,
+            categoryId = "section-a",
+            categoryTargets = emptyMap(),
+            subgroupTargets = emptyMap(),
+            ijtihadiGroupTargets = mapOf(
+                "subgroup:sub-a" to 12,
+                "section:section-a" to 14
+            ),
+            customTargets = mapOf("custom" to true),
+            useIjtihadiCounts = true
+        )
+
+        assertEquals(mapOf("subgroup" to 12, "section" to 14), result)
+    }
+
+    @Test
     fun dailyPlanCompletionUsesTargetBoundaryAndDoesNotMutateProgress() {
         val items = listOf(
             dhikr("done", initialTarget = 3),
