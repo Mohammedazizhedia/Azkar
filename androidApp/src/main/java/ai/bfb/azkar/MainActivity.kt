@@ -1034,6 +1034,8 @@ private fun AzkarApp(
     val scope = rememberCoroutineScope()
     // Serialize plan reconciliation jobs so rapid settings changes cannot apply stale completion snapshots out of order.
     val dailyPlanSyncMutex = remember { Mutex() }
+    // Alarm replacement parses saved plans and must not block Settings interactions.
+    val dailyPlanAlarmSyncMutex = remember { Mutex() }
     // Serialize global target recalculations so rapid edits cannot apply stale target maps.
     val globalTargetUpdateMutex = remember { Mutex() }
     val drawerState = rememberDrawerState(DrawerValue.Closed)
@@ -1083,7 +1085,43 @@ private fun AzkarApp(
     var pendingPlanDhikrId by remember { mutableStateOf(initialPlanDhikrId) }
     LaunchedEffect(selectedCollection, selectedSubgroupId, visibleAdhkar.size) { focusIndex = 0 }
     fun syncDailyPlanDhikr(dhikrId: String, completed: Boolean) {
-        DailyPlanStore(context).setDhikrCompleted(activePlanDhikrDate ?: LocalDate.now(), dhikrId, completed)
+        val planDate = activePlanDhikrDate ?: LocalDate.now()
+        scope.launch {
+            dailyPlanSyncMutex.withLock {
+                runCatching {
+                    withContext(Dispatchers.IO) {
+                        DailyPlanStore(context.applicationContext).setDhikrCompleted(
+                            planDate,
+                            dhikrId,
+                            completed
+                        )
+                    }
+                }.onFailure { failure ->
+                    android.util.Log.e(
+                        "AzkarDailyPlan",
+                        "Unable to synchronize a Dhikr completion",
+                        failure
+                    )
+                }
+            }
+        }
+    }
+    fun rescheduleDailyPlanAlarmsOffMainThread() {
+        scope.launch {
+            dailyPlanAlarmSyncMutex.withLock {
+                runCatching {
+                    withContext(Dispatchers.IO) {
+                        DailyPlanAlarmScheduler.scheduleUpcoming(context.applicationContext)
+                    }
+                }.onFailure { failure ->
+                    android.util.Log.e(
+                        "AzkarDailyPlan",
+                        "Unable to reschedule daily-plan reminders",
+                        failure
+                    )
+                }
+            }
+        }
     }
     fun syncDailyPlanDhikrTargets(dhikrIds: Iterable<String>) {
         val requestedIds = dhikrIds.toList()
@@ -3615,13 +3653,13 @@ private fun AzkarApp(
                 onSetDailyPlanRemindersEnabled = { enabled ->
                     dailyPlanRemindersEnabled = enabled
                     prefs.edit().putBoolean("daily_plan_reminders_enabled", enabled).apply()
-                    DailyPlanAlarmScheduler.scheduleUpcoming(context)
+                    rescheduleDailyPlanAlarmsOffMainThread()
                 },
                 missedDhikrRemindersEnabled = missedDhikrRemindersEnabled,
                 onSetMissedDhikrRemindersEnabled = { enabled ->
                     missedDhikrRemindersEnabled = enabled
                     prefs.edit().putBoolean("missed_dhikr_reminders_enabled", enabled).apply()
-                    DailyPlanAlarmScheduler.scheduleUpcoming(context)
+                    rescheduleDailyPlanAlarmsOffMainThread()
                 },
                 onSetGlobal = { newValue ->
                     globalTarget = newValue
