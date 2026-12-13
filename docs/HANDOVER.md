@@ -1455,3 +1455,10 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Existing offline fonts: Readex Pro, Amiri Quran, IBM Plex Sans Arabic, Noto Naskh Arabic and Noto Kufi Arabic. IBM Plex loader explicitly maps Normal/Medium/SemiBold/Bold; other family weight coverage must not be assumed.
 - Current bottom navigation is Home/Adhkar/Prayer/Quran/Settings; screenshot shows Home/Favorites/Tasbih/Settings. Reconcile routes globally; do not blindly remove important destinations.
 - Details and safe implementation gates are in `FIGMA_VISUAL_AUDIT_2026-12-13.md`. No source code changed and no build/APK was produced.
+
+## Active theme pipeline follow-up — 2026-12-13
+
+- `AppSettings.themeId` defaults to `EMERALD_SANCTUARY`; `MainActivity` selects `palettes` or `darkPalettes` by appearance mode and theme ordinal.
+- Dark Emerald Sanctuary already contains the screenshot's core green/gold/ivory colors (`#102A27`, `#D6B779`, `#F7F4EC`). Do not create a duplicate preset; compare actual light/dark screen/card composition when exact Figma frames are available.
+- Existing models already persist global/adhkar/Quran font controls and home font weight, line-height, letter spacing, separate theme mode, background and per-card overrides. Verify UI wiring/consumers before extending the schema.
+- Trace secondary Aurora A/B token consumers before consolidating. Details are in `FIGMA_VISUAL_AUDIT_2026-12-13.md`.
