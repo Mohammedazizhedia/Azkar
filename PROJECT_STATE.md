@@ -2744,3 +2744,16 @@ The first exact-head verification run failed because the new WorkManager waiting
 - [ ] Device verification remains open: reproduce the original Main Settings Save & Close action on the user's Android/Huawei device and inspect Logcat/ANR if it still closes. CI success alone is not device acceptance or proof of root cause.
 - No APK was built: workflow #2829's APK job was skipped because it was a verification run, not a Debug-build dispatch. No Release build was made.
 - PR #124 remains Draft/open and unmerged; `main` is unchanged. Do not mark this task Done until device verification is complete.
+
+
+## Daily Plan redesign target — 2026-12-13
+
+- User approved a complete redesign as one integrated initiative: **إعداد الخطة / عرض الخطة / الإنجاز**, plus dedicated **تقويم الخطة** beneath the three primary cards.
+- Canonical specification: `docs/DAILY_PLAN_REDESIGN_TARGET_2026-12-13.md`; tracking: [Issue #126](https://github.com/Mohammedazizhedia/Azkar/issues/126).
+- Core model: persistent routine templates project automatically onto every operational day; non-routine entries are scheduled for selected dates, weekdays or recurrence rules. The old Today/Tomorrow manual-plan paradigm is superseded by a date-driven calendar projection.
+- Setup axes: adhkar, Quran and prayer. Routine adhkar has three configurable periods (morning, evening, during the day), with user-selected groups/subgroups/individual items and reminders. Personal adhkar remains user-owned and must not mutate V11.
+- Execution reuses existing adhkar sessions/counters, Quran reader/QuranWirdEngine and prayer accountability; preserve exact return context. Progress reports number of adhkar cards and total repetitions as separate units.
+- Calendar composes routine rules + scheduled rules + date overrides, including recurrence such as Al-Kahf every Friday. Closed-day history is immutable.
+- Boundary modes recorded as Maghrib→Maghrib, Fajr→Isha (latest wording; post-Isha-to-midnight attribution unresolved), and midnight→midnight. Prior 2026-12-10 decision named midnight/Fajr/Maghrib; do not silently implement ambiguous semantics.
+- This is currently a product specification/documentation checkpoint only. No app source/UI has yet changed for Issue #126; no APK/build was requested or run; no PR merge.
+- Next: audit DailyPlanEngine, dashboard, DailyPlanStore, closure snapshots, prayer repository, QuranWirdEngine and preference keys; design additive/versioned migration before implementation.
