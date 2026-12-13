@@ -1944,3 +1944,33 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - [ ] Implement dedicated Calendar with rule projection and date overrides.
 - [ ] Complete lossless V1 daily-plan progress/Quran-page migration and exact-head verification.
 - Do not resume Quran UI work until this P0 initiative reaches its acceptance gates. No APK or merge in this phase.
+
+
+## 2026-12-13 — Daily Plan status reconciliation (supersedes earlier abbreviated checkpoints)
+
+This is the reconciled status against Issue #126, the canonical functional target, the current PR source, and the implementation comments. Do not treat the landing-panel work as the start of the Daily Plan feature.
+
+### Already implemented / present in the existing product path
+- [x] Legacy date-keyed Daily Plan remains functional: selected-date tasks, Today/Tomorrow handling, adhkar task/group selection, editing/reordering, reminders and priority, existing Quran wird generation, prayer task/accountability links, and date-scoped completion/progress.
+- [x] Existing source-of-truth integrations are present in the legacy dashboard: Dhikr counter state, PrayerAccountabilityRepository, QuranWird schedule/reader route and separate date-keyed Quran page progress.
+- [x] Closure snapshot protections and read-failure safeguards exist in the legacy path; closed dates are not editable through its save path.
+- [x] Personal Dhikr global library, separate versioned user-owned persistence, unified “أذكاري”, existing group-tree integration, and Mushaf multi-ayah export with exact Uthmani/provenance handling have implementation commits. This is shared Adhkar infrastructure, not work to recreate inside Daily Plan.
+- [x] V2 domain foundations: routine/scheduled rules, one-off/weekly/biweekly/monthly recurrence, date overrides, deterministic date projection and timezone-aware Midnight/Fajr/Maghrib resolver.
+- [x] Separate versioned rule store with corrupt/unknown-schema fail-closed behavior and instrumentation tests.
+- [x] First typed V1 compatibility payload on V2 PlanItem, rule-codec round-trip and validated Quran page-progress value contract. This is not a migration.
+- [x] Product decision confirmed: Fajr→next Fajr; post-Isha time remains within the same operational day. Midnight→midnight and Maghrib→next Maghrib are also confirmed.
+- [x] Landing panel presentation refresh only; its current callbacks are still placeholders/shortcuts into the legacy UI, not complete destination workspaces.
+
+### Actual open work — ordered execution gates
+1. [ ] Connect DailyPlanRuleStore + DailyPlanProjectionEngine to a production coordinator and selected-date dashboard, preserving source provenance and closed-date semantics.
+2. [ ] Complete V2 compatibility contract and golden mapping for every legacy DailyTaskKind, grouped Dhikr member completion, prayer identity/subtasks, Quran target types, reminders, priority, day offsets and date-scoped Quran page progress.
+3. [ ] Implement dry-run diagnostics, deterministic IDs, idempotent journaled migration, date-by-date parity/readback, rollback retention and immutable-closure verification. Do not switch V1 reads until all gates pass.
+4. [ ] Build the actual Setup workspace: routine vs scheduled, three axes, Adhkar morning/evening/during-day placements, Quran target editor, prayer hierarchy, recurrence and date exceptions.
+5. [ ] Build the actual Run workspace and restore the same date/period/Quran target/list position on return. Reuse existing Adhkar, Quran and Prayer flows.
+6. [ ] Build the detailed Progress workspace: adhkar cards and repetitions as separate units, period breakdown, prayer/Quran source progress, day/week/month/year history and active-axis normalized weights.
+7. [ ] Build the dedicated Plan Calendar; the current generic DatePickerDialog and Hijri calendar are not this feature. Show routine + scheduled + override sources and edit-one-date vs future-rule semantics.
+8. [ ] Integrate operational-day preference with the saved local prayer timetable/timezone; verify recalculation/timezone transitions and single immutable closure.
+9. [ ] Complete personal-library delete/trash/reference safeguards, Hijri recurrence only when a verified date source exists, and all accessibility/RTL/tablet acceptance.
+10. [ ] Run exact-head CI and all unit/integration/storage-failure tests; then user-authorized real-device acceptance. No APK/Release/merge is authorized in this phase.
+
+**Current stop:** rule engine and rule store exist but are not referenced by DailyPlanDashboardScreen.kt; the legacy dashboard does not import or call DailyPlanRuleStore, DailyPlanProjectionEngine or OperationalDayResolver. The current landing panel's “View” callback only announces that tasks are below, “Progress” opens a summary dialog, and “Calendar” opens a generic date picker. These are not the four completed workspaces.
