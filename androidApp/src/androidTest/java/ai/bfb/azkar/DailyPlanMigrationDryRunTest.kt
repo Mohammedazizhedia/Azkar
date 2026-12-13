@@ -92,6 +92,27 @@ class DailyPlanMigrationDryRunTest {
         }
     }
 
+
+    @Test fun duplicateTaskIdsAreReportedAsNonMigratable() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val prefs = context.getSharedPreferences("test_daily_plan_migration_duplicate_ids", Context.MODE_PRIVATE)
+        val date = LocalDate.of(2098, 8, 12)
+        val plan = """[{"id":"same","kind":"QURAN_PAGES","title":"ورد أول","target":1},{"id":"same","kind":"QURAN_JUZ","title":"ورد ثان","target":1}]"""
+        val original = prefs.getString(date.toString(), null)
+        try {
+            prefs.edit().putString(date.toString(), plan).commit()
+            val report = DailyPlanMigrationDryRun(context, prefs).run()
+            val diagnostic = report.dates.single()
+            assertEquals(2, diagnostic.legacyTaskCount)
+            assertEquals(1, diagnostic.mappedTaskCount)
+            assertFalse(diagnostic.isLosslesslyMappable)
+            assertTrue(diagnostic.errors.any { it.contains("Duplicate legacy task ID") })
+            assertEquals(plan, prefs.getString(date.toString(), null))
+        } finally {
+            restore(prefs, date.toString(), original)
+        }
+    }
+
     private fun restore(prefs: android.content.SharedPreferences, key: String, value: String?) {
         val editor = prefs.edit()
         if (value == null) editor.remove(key) else editor.putString(key, value)
