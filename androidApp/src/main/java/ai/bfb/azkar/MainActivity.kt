@@ -148,6 +148,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 internal data class Dhikr(
     val id: String,
@@ -1016,6 +1018,8 @@ private fun AzkarApp(
         muted = ensureContrast(requestedPalette.muted, listOf(requestedPalette.background, effectiveGlassSurface))
     )
     val scope = rememberCoroutineScope()
+    // Serialize plan reconciliation jobs so rapid settings changes cannot apply stale completion snapshots out of order.
+    val dailyPlanSyncMutex = remember { Mutex() }
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     var bubblePreferences by remember(experiencePreferencesRepository) {
         mutableStateOf(runCatching { experiencePreferencesRepository.loadBubble() }.getOrDefault(ai.bfb.azkar.domain.experience.DhikrBubblePreferences()))
@@ -1066,13 +1070,35 @@ private fun AzkarApp(
         DailyPlanStore(context).setDhikrCompleted(activePlanDhikrDate ?: LocalDate.now(), dhikrId, completed)
     }
     fun syncDailyPlanDhikrTargets(dhikrIds: Iterable<String>) {
-        val completionUpdates = dhikrIds.distinct().mapNotNull { id ->
-            val item = allAdhkar.firstOrNull { it.id == id } ?: return@mapNotNull null
-            val target = (targets[id] ?: item.initialTarget).coerceAtLeast(1)
-            id to ((progress[id] ?: 0).coerceAtLeast(0) >= target)
+        val ids = dhikrIds.toSet()
+        if (ids.isEmpty()) return
+        val itemsById = allAdhkar.associateBy { it.id }
+        val targetSnapshot = targets
+        val progressSnapshot = progress
+        val completionUpdates = ids.mapNotNull { id ->
+            val item = itemsById[id] ?: return@mapNotNull null
+            val target = (targetSnapshot[id] ?: item.initialTarget).coerceAtLeast(1)
+            id to ((progressSnapshot[id] ?: 0).coerceAtLeast(0) >= target)
         }.toMap()
-        if (completionUpdates.isNotEmpty()) {
-            DailyPlanStore(context).setDhikrCompletions(activePlanDhikrDate ?: LocalDate.now(), completionUpdates)
+        if (completionUpdates.isEmpty()) return
+
+        // Keep JSON parsing, persistence, closure checks and alarm scheduling off the UI thread.
+        // The mutex preserves the order of rapid consecutive settings changes.
+        val planDate = activePlanDhikrDate ?: LocalDate.now()
+        scope.launch {
+            dailyPlanSyncMutex.withLock {
+                runCatching {
+                    withContext(Dispatchers.IO) {
+                        DailyPlanStore(context).setDhikrCompletions(planDate, completionUpdates)
+                    }
+                }.onFailure { failure ->
+                    android.widget.Toast.makeText(
+                        context,
+                        failure.message ?: "تعذر مزامنة إنجاز الأذكار مع الخطة اليومية",
+                        android.widget.Toast.LENGTH_LONG
+                    ).show()
+                }
+            }
         }
     }
     fun recordCounterEvent(dhikrId: String, delta: Int, resultingCount: Int, target: Int) {
@@ -3584,9 +3610,11 @@ private fun AzkarApp(
                         val hasNormalGroupOverride = categoryTargets[item.categoryId] != null || item.subgroupId?.let { subgroupTargets[it] } != null
                         customTargets[item.id] != true && (appSettings.useIjtihadiCounts || !hasNormalGroupOverride)
                     }
+                    val updatedTargets = targets.toMutableMap()
                     changedItems.forEach { item ->
-                        targets = targets + (item.id to if (appSettings.useIjtihadiCounts) ijtihadiDefaultTarget(item) else newValue)
+                        updatedTargets[item.id] = if (appSettings.useIjtihadiCounts) ijtihadiDefaultTarget(item) else newValue
                     }
+                    targets = updatedTargets
                     syncDailyPlanDhikrTargets(changedItems.map { it.id })
                 },
                 onSetCategory = { categoryId, value ->
