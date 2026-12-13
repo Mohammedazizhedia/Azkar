@@ -901,6 +901,33 @@ internal fun DailyPlanDashboardScreen(
     val context = LocalContext.current
     val store = remember(context) { DailyPlanStore(context) }
     val dailyDhikrProgressStore = remember(context) { DailyPlanDhikrProgressStore(context.applicationContext) }
+    val operationalDayPreferencesStore = remember(context) { DailyPlanOperationalDayPreferencesStore(context.applicationContext) }
+    var operationalDayPreferencesLoad by remember(operationalDayPreferencesStore) {
+        mutableStateOf(runCatching { operationalDayPreferencesStore.load() })
+    }
+    var operationalDayPreferences by remember(operationalDayPreferencesStore) {
+        mutableStateOf(operationalDayPreferencesLoad.getOrDefault(DailyPlanOperationalDayPreferences()))
+    }
+    val prayerDashboardRepository = remember(context) {
+        SharedPreferencesPrayerDashboardRepository(context.applicationContext)
+    }
+    var operationalDayResolutionError by remember { mutableStateOf<String?>(null) }
+    fun resolveCurrentOperationalDate(instant: Instant = Instant.now()): LocalDate {
+        val config = prayerDashboardRepository.load()
+        val zone = config?.let { ZoneId.of(it.timeZoneId) } ?: ZoneId.systemDefault()
+        if (operationalDayPreferences.mode == OperationalDayMode.MIDNIGHT_TO_MIDNIGHT) {
+            return instant.atZone(zone).toLocalDate()
+        }
+        val savedPrayerConfig = requireNotNull(config) {
+            "اضبط مواقيت الصلاة أولاً لاستخدام حد الفجر أو المغرب."
+        }
+        return resolveDailyPlanOperationalDate(
+            instant = instant,
+            mode = operationalDayPreferences.mode,
+            zone = zone,
+            prayerTimesForDate = { date -> prayerTimesFor(savedPrayerConfig, date) }
+        )
+    }
     val schedulePreferencesStore = remember(context) { DailyPlanSchedulePreferencesStore(context) }
     var schedulePreferencesLoad by remember(schedulePreferencesStore) { mutableStateOf(runCatching { schedulePreferencesStore.load() }) }
     var schedulePreferences by remember(schedulePreferencesStore) { mutableStateOf(schedulePreferencesLoad.getOrDefault(DailyPlanSchedulePreferences())) }
@@ -916,7 +943,7 @@ internal fun DailyPlanDashboardScreen(
     var showIslamicCalendar by remember { mutableStateOf(false) }
     var pendingEidDate by remember { mutableStateOf<LocalDate?>(null) }
     var showEidKindDialog by remember { mutableStateOf(false) }
-    var today by remember { mutableStateOf(LocalDate.now()) }
+    var today by remember { mutableStateOf(runCatching { resolveCurrentOperationalDate() }.getOrDefault(LocalDate.now())) }
     var selectedDate by remember { mutableStateOf(initialDate) }
     val eidDates = remember(manualEidDates, selectedDate, hijriOffsetDays) {
         mergeDailyPlanEidDates(selectedDate, manualEidDates, hijriOffsetDays)
@@ -926,21 +953,30 @@ internal fun DailyPlanDashboardScreen(
     val latestSelectedDate by rememberUpdatedState(selectedDate)
     var prayerReloadToken by remember(selectedDate) { mutableIntStateOf(0) }
     var dailyDhikrProgressReloadToken by remember(selectedDate) { mutableIntStateOf(0) }
-    // Tomorrow's date-keyed plan becomes today's at midnight without copying,
-    // deleting, or resetting progress. ON_RESUME catches sleep through midnight.
+    LaunchedEffect(operationalDayPreferences, operationalDayPreferencesLoad.isFailure) {
+        runCatching { resolveCurrentOperationalDate() }
+            .onSuccess { resolved ->
+                val previous = today
+                today = resolved
+                if (selectedDate == previous || selectedDate == LocalDate.now()) selectedDate = resolved
+                operationalDayResolutionError = null
+            }
+            .onFailure { operationalDayResolutionError = it.message ?: "تعذر تحديد اليوم التشغيلي" }
+    }
+    // Re-evaluate the configured boundary frequently; the next day may begin at Fajr or Maghrib.
     LaunchedEffect(Unit) {
         while (true) {
-            val zone = ZoneId.systemDefault()
-            val now = ZonedDateTime.now(zone)
-            val nextMidnight = now.toLocalDate().plusDays(1).atStartOfDay(zone)
-            val untilMidnight = Duration.between(now, nextMidnight).toMillis().coerceAtLeast(1_000L)
-            delay(minOf(untilMidnight, 60_000L))
-            val newToday = LocalDate.now(ZoneId.systemDefault())
-            if (newToday != today) {
-                val previousToday = today
-                today = newToday
-                if (selectedDate == previousToday) selectedDate = newToday
-            }
+            delay(60_000L)
+            runCatching { resolveCurrentOperationalDate() }
+                .onSuccess { resolved ->
+                    if (resolved != today) {
+                        val previous = today
+                        today = resolved
+                        if (selectedDate == previous) selectedDate = resolved
+                    }
+                    operationalDayResolutionError = null
+                }
+                .onFailure { operationalDayResolutionError = it.message ?: "تعذر تحديد اليوم التشغيلي" }
         }
     }
     DisposableEffect(lifecycleOwner) {
@@ -948,12 +984,16 @@ internal fun DailyPlanDashboardScreen(
             if (event == Lifecycle.Event.ON_RESUME) {
                 prayerReloadToken += 1
                 dailyDhikrProgressReloadToken += 1
-                val newToday = LocalDate.now(ZoneId.systemDefault())
-                if (newToday != latestToday) {
-                    val previousToday = latestToday
-                    today = newToday
-                    if (latestSelectedDate == previousToday) selectedDate = newToday
-                }
+                runCatching { resolveCurrentOperationalDate() }
+                    .onSuccess { newToday ->
+                        if (newToday != latestToday) {
+                            val previousToday = latestToday
+                            today = newToday
+                            if (latestSelectedDate == previousToday) selectedDate = newToday
+                        }
+                        operationalDayResolutionError = null
+                    }
+                    .onFailure { operationalDayResolutionError = it.message ?: "تعذر تحديد اليوم التشغيلي" }
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -974,6 +1014,8 @@ internal fun DailyPlanDashboardScreen(
     var scheduleDraft by remember { mutableStateOf(schedulePreferences) }
     var showMissedDetails by remember(selectedDate) { mutableStateOf(false) }
     var showAddPrayerTasks by remember { mutableStateOf(false) }
+    var showOperationalDaySettings by remember { mutableStateOf(false) }
+    var operationalDayDraft by remember { mutableStateOf(operationalDayPreferences.mode) }
     var editingGroupName by remember { mutableStateOf<String?>(null) }
     var groupNameDraft by remember { mutableStateOf("") }
     var editingTask by remember { mutableStateOf<DailyPlanTask?>(null) }
@@ -1174,9 +1216,6 @@ internal fun DailyPlanDashboardScreen(
         runCatching { prayerAccountabilityRepository.loadDay(selectedDate) }
     }
     val prayerDay = prayerDayLoad.getOrNull()
-    val prayerDashboardRepository = remember(context) {
-        SharedPreferencesPrayerDashboardRepository(context.applicationContext)
-    }
     val prayerSchedule = remember(prayerDashboardRepository, selectedDate) {
         runCatching { prayerDashboardRepository.load()?.let { config -> prayerTimesFor(config, selectedDate) } }.getOrNull()
     }
