@@ -17,11 +17,19 @@ data class LegacyDailyPlanTaskPayload(
     val priority: Boolean = false,
     val prayerName: String? = null,
     val prayerSubtask: String? = null,
-    val scheduleDayOffset: Int = 0
+    val scheduleDayOffset: Int = 0,
+    /** V1 task-level completion is distinct from Dhikr member/counter completion. */
+    val legacyTaskCompleted: Boolean = false,
+    val legacyTaskTarget: Int = 1,
+    /** Exact V1 Quran target discriminator and its original reference/detail. */
+    val quranTargetKind: String? = null,
+    val quranTargetReference: String? = null
 ) {
     init {
         require(legacyKind.isNotBlank())
         require(reminderMinutes >= 0)
+        require(legacyTaskTarget > 0)
+        require(quranTargetKind == null || quranTargetKind in setOf("SURAH", "JUZ", "HIZB", "PAGES"))
         require(dhikrIds.distinct().size == dhikrIds.size)
         require(completedDhikrIds.all { it in dhikrIds }) {
             "Completed Dhikr IDs must belong to the task membership."
