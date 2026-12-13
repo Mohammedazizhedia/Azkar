@@ -313,7 +313,9 @@ class DailyPlanTaskProgressTest {
             emptyMap(),
             date,
             date,
-            LocalDateTime.of(date, java.time.LocalTime.of(9, 0))
+            LocalDateTime.of(date, java.time.LocalTime.of(9, 0)),
+            dailyDhikrProgress = mapOf("done" to 4, "partial" to 2, "waiting" to 0, "missed" to 0),
+            dailyDhikrProgressAvailable = true
         )
         assertEquals(1, summary.completed)
         assertEquals(1, summary.partial)
@@ -616,13 +618,13 @@ class DailyPlanTaskProgressTest {
             tasks = listOf(grouped, individual),
             date = today,
             today = today,
-            dailyDhikrProgress = mapOf("d1" to 5, "d2" to 10, "d3" to 20),
+            dailyDhikrProgress = mapOf("d1" to 5, "d2" to 9, "d3" to 20),
             counterTargets = mapOf("d1" to 5, "d2" to 10, "d3" to 20),
             repetitionHistoryAvailable = true
         )
         assertEquals(2, summary.completedCards)
         assertEquals(3, summary.totalCards)
-        assertEquals(35, summary.completedRepetitions)
+        assertEquals(34, summary.completedRepetitions)
         assertEquals(35, summary.targetRepetitions)
     }
 
