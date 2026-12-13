@@ -606,70 +606,37 @@ internal data class DailyPlanAdhkarAchievement(
 }
 
 /**
- * Keeps the two Adhkar achievement units independent:
- * - cards are distinct Dhikr identities completed to their target;
- * - repetitions are the sum of actual counter values and per-Dhikr targets.
- *
- * Historical repetition totals are available only from an immutable closure snapshot.
- * A historical V1 completion flag is enough for card counts, never a fabricated count.
+ * Counts distinct Dhikr cards from the selected date's own completion flags.
+ * Global counter preferences and closure counter copies are not date-scoped and
+ * therefore must never be presented as that day's repetition totals.
+ * Repetition values remain unavailable until the date-scoped progress ledger exists.
  */
 internal fun summarizeDailyPlanAdhkarAchievement(
-    tasks: List<DailyPlanTask>,
-    planDate: LocalDate,
-    today: LocalDate,
-    counterProgress: Map<String, Int>,
-    counterTargets: Map<String, Int>,
-    closedProgressSnapshotJson: String? = null
+    tasks: List<DailyPlanTask>
 ): DailyPlanAdhkarAchievement {
     val adhkarKinds = setOf(
         DailyTaskKind.MORNING, DailyTaskKind.EVENING,
         DailyTaskKind.COLLECTION, DailyTaskKind.FREE_DHIKR
     )
-    val owners = linkedMapOf<String, DailyPlanTask>()
+    val owners = linkedMapOf<String, MutableList<DailyPlanTask>>()
     tasks.filter { it.kind in adhkarKinds }.forEach { task ->
         (task.dhikrIds + listOfNotNull(task.dhikrId)).forEach { id ->
-            if (id.isNotBlank() && id !in owners) owners[id] = task
+            if (id.isNotBlank()) owners.getOrPut(id) { mutableListOf() }.add(task)
         }
     }
     val ids = owners.keys.toList()
-    if (ids.isEmpty()) return DailyPlanAdhkarAchievement(0, 0, 0, 0)
-
-    val closedValues = closedProgressSnapshotJson?.let { raw ->
-        ids.map { id -> id to DailyPlanClosureCoordinator.closedDhikrCounterValues(raw, id) }.toMap()
-    }
-    val repetitionValues: Map<String, Pair<Int, Int>>? = when {
-        closedProgressSnapshotJson != null -> {
-            if (closedValues!!.values.any { it == null }) null
-            else closedValues.mapValues { (_, value) -> value!! }
-        }
-        planDate == today -> ids.associateWith { id ->
-            val owner = owners.getValue(id)
-            val target = (counterTargets[id] ?: if (owner.dhikrId == id) owner.target else 1).coerceAtLeast(1)
-            (counterProgress[id] ?: 0).coerceAtLeast(0) to target
-        }
-        else -> null
-    }
-
-    val completedCards = when {
-        closedProgressSnapshotJson != null -> ids.count { id ->
-            closedValues?.get(id)?.let { (count, target) -> count >= target } == true
-        }
-        repetitionValues != null -> ids.count { id ->
-            val (count, target) = repetitionValues.getValue(id)
-            count >= target
-        }
-        else -> ids.count { id ->
-            val owner = owners.getValue(id)
-            id in owner.completedDhikrIds ||
-                (owner.dhikrId == id && owner.completed) ||
-                (owner.dhikrIds.isNotEmpty() && owner.completed)
+    val completedCards = ids.count { id ->
+        owners.getValue(id).any { task ->
+            id in task.completedDhikrIds ||
+                (task.dhikrId == id && task.completed) ||
+                (task.dhikrIds.isNotEmpty() && task.completed)
         }
     }
     return DailyPlanAdhkarAchievement(
         completedCards = completedCards,
         totalCards = ids.size,
-        completedRepetitions = repetitionValues?.values?.sumOf { it.first },
-        targetRepetitions = repetitionValues?.values?.sumOf { it.second }
+        completedRepetitions = null,
+        targetRepetitions = null
     )
 }
 
@@ -1141,14 +1108,7 @@ internal fun DailyPlanDashboardScreen(
     )
     val completedCount = progressSummary.completed
     val percent = selectedClosure?.let { (it.overallScore * 100).toInt() } ?: progressSummary.percent
-    val adhkarAchievement = summarizeDailyPlanAdhkarAchievement(
-        tasks = tasks,
-        planDate = selectedDate,
-        today = today,
-        counterProgress = counterProgress,
-        counterTargets = counterTargets,
-        closedProgressSnapshotJson = selectedClosure?.progressSnapshotJson
-    )
+    val adhkarAchievement = summarizeDailyPlanAdhkarAchievement(tasks)
     val adhkarAchievementLabel = buildString {
         append("الأذكار: ${adhkarAchievement.completedCards}/${adhkarAchievement.totalCards} ذكر مكتمل")
         if (adhkarAchievement.hasRepetitionHistory) {
