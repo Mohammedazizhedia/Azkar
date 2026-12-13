@@ -139,6 +139,56 @@ class QuranWsMadinahPagesInstallerTest {
     }
 
     @Test
+    fun pageReaderWaitsForPackageReplacementLock() {
+        val archive = createValidArchive()
+        val output = File(temp.root, "installed/pages")
+        val hash = sha256(archive)
+        val installer = QuranWsMadinahPagesInstaller(
+            output,
+            expectedReleaseSizeBytes = archive.length(),
+            expectedReleaseSha256 = hash
+        )
+        installer.install(archive, archive.length(), hash)
+        val lockHeld = java.util.concurrent.CountDownLatch(1)
+        val releaseLock = java.util.concurrent.CountDownLatch(1)
+        val readerStarted = java.util.concurrent.CountDownLatch(1)
+        val readerFinished = java.util.concurrent.CountDownLatch(1)
+        val failures = java.util.Collections.synchronizedList(mutableListOf<Throwable>())
+
+        val lockOwner = Thread {
+            installer.withPackageLock {
+                lockHeld.countDown()
+                check(releaseLock.await(5, java.util.concurrent.TimeUnit.SECONDS))
+            }
+        }
+        val reader = Thread {
+            try {
+                readerStarted.countDown()
+                assertTrue(QuranWsPageStore(output).readPageBytes(1).isNotEmpty())
+            } catch (failure: Throwable) {
+                failures.add(failure)
+            } finally {
+                readerFinished.countDown()
+            }
+        }
+
+        lockOwner.start()
+        assertTrue(lockHeld.await(5, java.util.concurrent.TimeUnit.SECONDS))
+        reader.start()
+        assertTrue(readerStarted.await(5, java.util.concurrent.TimeUnit.SECONDS))
+        assertFalse("Reader must wait while package replacement lock is held", readerFinished.await(
+            150, java.util.concurrent.TimeUnit.MILLISECONDS
+        ))
+        releaseLock.countDown()
+        lockOwner.join(5_000)
+        reader.join(5_000)
+
+        assertFalse("Lock owner did not finish", lockOwner.isAlive)
+        assertFalse("Reader did not finish after lock release", reader.isAlive)
+        assertTrue("Reader failed: $failures", failures.isEmpty())
+    }
+
+    @Test
     fun concurrentInstallersSerializePackageReplacementAcrossInstances() {
         val archive = createValidArchive()
         val output = File(temp.root, "installed/pages")
