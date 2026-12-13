@@ -1756,3 +1756,11 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 ## 2026-12-13 — Preserve custom group member order
 - Custom group browsing now follows saved group/subgroup positions and each group's member order, with duplicate IDs removed without changing first-seen order.
 - Added domain regression tests. Exact-head CI pending; no APK or merge.
+
+
+## 2026-12-13 — Daily Plan V1 → V2 migration compatibility audit
+
+- Inspected legacy date-keyed tasks and the current V2 plan/rule contracts.
+- Identified data that the current generic V2 item cannot represent losslessly: grouped Dhikr membership and per-member completion, prayer identity/subtask, Quran target/range and visited pages, plus reminders, priority and schedule-day offset.
+- Documented the blocking gap and safe migration sequence in `docs/rebuild/DAILY_PLAN_V1_V2_MIGRATION_GAP_2026-12-13.md`.
+- Documentation-only checkpoint. No user preferences were read or changed; no migration, key deletion, closure rewrite, read-path switch, APK, build, CI pass, merge or device acceptance.
