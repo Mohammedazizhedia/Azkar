@@ -220,3 +220,13 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - [ ] End-to-end Quran package download/install/offline reader, prayer behavior, RTL/accessibility, responsive phone/tablet UX and import/backup recovery acceptance remain open.
 - [ ] Continue full baseline parity inventory, remaining architecture/domain migration and visible UX redesign; this successful APK is an engineering checkpoint, not project completion.
 - PR #124 remains Draft/open and unmerged; `main` remains unchanged. No Release build was produced.
+
+## User acceptance findings — Build 10 Quran/settings blockers (2026-12-13)
+- [x] Logged the user's five reported blockers in GitHub Issue [#125](https://github.com/Mohammedazizhedia/Azkar/issues/125).
+- [x] Initial source audit: reader has no horizontal page-swipe gesture; tafsir UI is an informational placeholder; currently enabled signed catalog categories are Quran text and Madinah page artwork only.
+- [ ] Fix and verify dark-mode contrast in both text and image-page reader paths without modifying authoritative Quran content/artwork.
+- [ ] Complete Mushaf formatting and responsive phone/tablet review.
+- [ ] Implement licensed, source-attributed tafsir and word-meaning data delivery, installation, search and ayah/word linking; do not expose nonfunctional placeholder downloads.
+- [ ] Implement RTL-aware horizontal page swipes for both reader modes with regression tests.
+- [ ] Reproduce settings-save app closure from a device stack trace, repair the root cause, and add regression coverage. Static inspection of SharedPreferences commit handling is not sufficient to identify the crash.
+- [ ] Exact-head CI and physical-device acceptance remain required. No source fix or new APK is claimed in this documentation checkpoint.
