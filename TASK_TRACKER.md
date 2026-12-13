@@ -404,3 +404,24 @@ Treat all sub-items as one integrated initiative. Do not close Issue #126 or cal
 - [ ] Progress dashboard with separate adhkar-card/repetition units and historical ranges.
 - [ ] Dedicated plan calendar with projected rules, source labels and date overrides.
 - [ ] Lossless legacy daily progress + Quran page progress migration, tests and exact-head CI.
+
+
+## Daily Plan — reconciled state (2026-12-13)
+
+### Already done (do not repeat)
+- [x] Existing V1 Daily Plan task/session/reminder/prayer/Quran/closure paths retained.
+- [x] Global personal Dhikr library, unified “أذكاري”, group-tree integration and Mushaf exact-ayah export implementation.
+- [x] V2 rule/projection domain and separate versioned rule store foundations.
+- [x] Initial typed V1 compatibility payload and Quran page-progress contract.
+- [x] Confirmed operational-day options and Fajr→Fajr semantics.
+- [x] Landing panel visual refresh.
+
+### Still open
+- [ ] Wire rule store/projection into the live selected-date flow (currently no production call sites from dashboard).
+- [ ] Complete typed V1 mapping, Quran page progress persistence, dry-run, parity, idempotent journal, readback and rollback.
+- [ ] Actual Setup, Run, Progress and dedicated Calendar workspaces; current launch actions are shortcuts/dialogs only.
+- [ ] Full Adhkar period editor, Quran target editor, prayer hierarchy, recurrence/exception editor.
+- [ ] Correct dual-unit progress (Dhikr cards vs repetitions) with historical day/week/month/year views.
+- [ ] Operational-day preference + local prayer timetable integration and closure transition tests.
+- [ ] Personal Dhikr delete/trash/reference safeguards and supported Hijri recurrence.
+- [ ] Exact-head CI, unit/integration/storage failure tests, then device acceptance when authorized.
