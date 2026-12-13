@@ -1914,3 +1914,13 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - [ ] Add golden legacy fixtures and deterministic mapping tests for every task kind; reject/report unknown or ambiguous values without discarding raw V1.
 - [ ] Implement dry-run diagnostics, per-date parity checks, idempotent journaled migration and verified readback.
 - [ ] Preserve V1 raw values and immutable closure snapshots through rollback window; switch dashboard reads only after acceptance.
+
+
+### Daily Plan V2 typed compatibility payload — 2026-12-13
+
+- [x] Define typed V1 task compatibility metadata for grouped Dhikr/member completion, prayer linkage, reminders, priority, day offset and source/benefit fields.
+- [x] Carry the optional metadata on V2 `PlanItem` and persist it in the V2 rule codec without transferring daily completion into rule definitions.
+- [x] Define a separate validated date-scoped Quran page-progress contract.
+- [x] Add focused domain tests for preservation/reset and invalid references.
+- [ ] Validate exact-head CI; add date-keyed Quran-progress storage/migration journal and golden V1 fixtures.
+- [ ] Complete migration mapping, dry-run, parity/readback and reversible dashboard integration.
