@@ -2757,3 +2757,8 @@ The first exact-head verification run failed because the new WorkManager waiting
 - Boundary modes recorded as Maghrib→Maghrib, Fajr→Isha (latest wording; post-Isha-to-midnight attribution unresolved), and midnight→midnight. Prior 2026-12-10 decision named midnight/Fajr/Maghrib; do not silently implement ambiguous semantics.
 - This is currently a product specification/documentation checkpoint only. No app source/UI has yet changed for Issue #126; no APK/build was requested or run; no PR merge.
 - Next: audit DailyPlanEngine, dashboard, DailyPlanStore, closure snapshots, prayer repository, QuranWirdEngine and preference keys; design additive/versioned migration before implementation.
+
+
+## Daily Plan boundary decision — confirmed 2026-12-13
+
+The three modes are Midnight→midnight, Fajr→next Fajr, and Maghrib→next Maghrib. In Fajr mode, after-Isha time remains in the same operational day until next Fajr. The earlier ambiguity is resolved. Canonical specification and Issue #126 were updated. Implementation remains pending.
