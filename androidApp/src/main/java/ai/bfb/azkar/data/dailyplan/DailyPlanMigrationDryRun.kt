@@ -17,7 +17,9 @@ data class DailyPlanDateMigrationDiagnostic(
     val quranProgressCount: Int,
     val isClosed: Boolean,
     val sourceSha256: String,
-    val errors: List<String>
+    val errors: List<String>,
+    val prayerRecordCount: Int = 0,
+    val hasClosureSnapshot: Boolean = false
 ) {
     val isLosslesslyMappable: Boolean get() = errors.isEmpty() && mappedTaskCount == legacyTaskCount
 }
@@ -38,9 +40,14 @@ data class DailyPlanMigrationDryRunReport(
  */
 class DailyPlanMigrationDryRun(
     context: Context,
-    private val legacyPreferences: SharedPreferences = context.applicationContext
+    private val applicationContext: Context = context.applicationContext,
+    private val legacyPreferences: SharedPreferences = applicationContext
         .getSharedPreferences(LEGACY_PREFERENCES_NAME, Context.MODE_PRIVATE),
-    private val closureStore: DailyPlanClosureStore = DailyPlanClosureStore(context.applicationContext)
+    private val closureStore: DailyPlanClosureStore = DailyPlanClosureStore(context.applicationContext),
+    private val prayerPreferences: SharedPreferences = context.applicationContext
+        .getSharedPreferences(PRAYER_PREFERENCES_NAME, Context.MODE_PRIVATE),
+    private val closurePreferences: SharedPreferences = context.applicationContext
+        .getSharedPreferences(CLOSURE_PREFERENCES_NAME, Context.MODE_PRIVATE)
 ) {
     fun run(): DailyPlanMigrationDryRunReport {
         val all = legacyPreferences.all
@@ -50,6 +57,13 @@ class DailyPlanMigrationDryRun(
                     key.startsWith(QURAN_PROGRESS_PREFIX) -> parseDate(key.removePrefix(QURAN_PROGRESS_PREFIX))?.let(::add)
                     else -> parseDate(key)?.let(::add)
                 }
+            }
+        }.apply {
+            prayerPreferences.all.keys.forEach { key ->
+                if (key.startsWith(PRAYER_DAY_PREFIX)) parseDate(key.removePrefix(PRAYER_DAY_PREFIX))?.let(::add)
+            }
+            closurePreferences.all.keys.forEach { key ->
+                if (key.startsWith(CLOSURE_DAY_PREFIX)) parseDate(key.removePrefix(CLOSURE_DAY_PREFIX))?.let(::add)
             }
         }.sorted()
         return DailyPlanMigrationDryRunReport(dates.map { date -> inspectDate(date, all) })
@@ -62,6 +76,10 @@ class DailyPlanMigrationDryRun(
         var taskCount = 0
         var mappedCount = 0
         var quranCount = 0
+        var prayerCount = 0
+        var hasClosure = false
+        val prayerRaw = prayerPreferences.getString("$PRAYER_DAY_PREFIX$date", null)
+        val closureRaw = closurePreferences.getString("$CLOSURE_DAY_PREFIX$date", null)
 
         if (planRaw != null) {
             try {
@@ -120,16 +138,40 @@ class DailyPlanMigrationDryRun(
             }
         }
 
+        if (prayerRaw != null) {
+            try {
+                val prayerDay = prayerRepository().loadDay(date)
+                prayerCount = prayerDay.prayers.size
+                require(prayerDay.prayers.map { it.prayer }.distinct().size == prayerDay.prayers.size) {
+                    "Prayer records contain duplicate prayer identities."
+                }
+            } catch (failure: Exception) {
+                errors += "prayer: ${failure.message ?: failure.javaClass.simpleName}"
+            }
+        }
+
+        if (closureRaw != null) {
+            try {
+                val snapshot = closureStore.load(date)
+                require(snapshot != null) { "Closure record disappeared during inspection." }
+                hasClosure = true
+            } catch (failure: Exception) {
+                errors += "closure: ${failure.message ?: failure.javaClass.simpleName}"
+            }
+        }
+
         val closed = try {
             closureStore.isClosed(date)
         } catch (failure: Exception) {
-            errors += "closure: ${failure.message ?: failure.javaClass.simpleName}"
+            errors += "closure-state: ${failure.message ?: failure.javaClass.simpleName}"
             true // Fail closed: unreadable closure state must never be treated as open.
         }
         val hashInput = buildString {
             append("date=").append(date).append('\n')
             append("plan=").append(planRaw ?: "<absent>").append('\n')
-            append("quran=").append(quranRaw ?: "<absent>")
+            append("quran=").append(quranRaw ?: "<absent>").append('\n')
+            append("prayer=").append(prayerRaw ?: "<absent>").append('\n')
+            append("closure=").append(closureRaw ?: "<absent>")
         }
         return DailyPlanDateMigrationDiagnostic(
             date = date,
@@ -138,7 +180,9 @@ class DailyPlanMigrationDryRun(
             quranProgressCount = quranCount,
             isClosed = closed,
             sourceSha256 = sha256(hashInput),
-            errors = errors
+            errors = errors,
+            prayerRecordCount = prayerCount,
+            hasClosureSnapshot = hasClosure
         )
     }
 
@@ -170,6 +214,15 @@ class DailyPlanMigrationDryRun(
         )
     }
 
+    private fun prayerRepository() = ai.bfb.azkar.data.prayer.SharedPreferencesPrayerAccountabilityRepository(
+        context = contextForRepository(),
+        preferences = prayerPreferences
+    )
+
+    private fun contextForRepository(): Context = appContext
+
+    private val appContext: Context by lazy { applicationContext }
+
     private fun parseDate(value: String): LocalDate? =
         runCatching { LocalDate.parse(value) }.getOrNull()
 
@@ -181,5 +234,9 @@ class DailyPlanMigrationDryRun(
     private companion object {
         const val LEGACY_PREFERENCES_NAME = "azkar_daily_plans_v1"
         const val QURAN_PROGRESS_PREFIX = "quran_progress_"
+        const val PRAYER_PREFERENCES_NAME = "azkar_prayer_accountability_v1"
+        const val PRAYER_DAY_PREFIX = "day_"
+        const val CLOSURE_PREFERENCES_NAME = "azkar_daily_plan_closures_v1"
+        const val CLOSURE_DAY_PREFIX = "closed_"
     }
 }
