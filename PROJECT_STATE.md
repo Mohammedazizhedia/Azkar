@@ -2889,3 +2889,9 @@ The prior short checkpoint understated already implemented work. This reconciled
 - Added `DailyPlanProjectionCoordinator`: composes the V2 rule bundle for an open selected date; for a closed date it returns the immutable closure snapshot rather than recomputing from current rules.
 - Added instrumentation tests for date isolation, corrupt-data preservation, projection resolution and closed-date immutability.
 - Dashboard remains on V1. No V1 progress was copied, no migration journal/dry-run/parity has run, and no UI workspace has been switched to V2.
+
+
+## 2026-12-13 — Daily Plan read-only migration dry-run
+- Added `DailyPlanMigrationDryRun` to enumerate all date keys in the legacy V1 preferences, validate/map task payloads, validate Quran visited-page records, inspect closure state and report per-date counts/errors plus a stable SHA-256 source fingerprint.
+- The dry-run is read-only; instrumentation tests verify the source preference values remain byte-for-byte unchanged, repeated fingerprints remain stable, and unknown task kinds are surfaced as errors.
+- No V2 migration writes, journal, parity/readback or rollback occurred. V1 remains the production path.
