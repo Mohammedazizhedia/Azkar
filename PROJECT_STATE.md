@@ -2878,7 +2878,7 @@ The prior short checkpoint understated already implemented work. This reconciled
 
 
 ## 2026-12-13 — Daily Plan V1 compatibility mapping batch
-- Added pure `LegacyDailyPlanTaskMapper` for all 18 V1 `DailyTaskKind` values (4 Adhkar, 4 Quran, 9 prayer, plus complete 18 total; mapping is exhaustive against the serialized enum). Unknown values fail closed.
+- Added pure `LegacyDailyPlanTaskMapper` for all 17 V1 `DailyTaskKind` values (4 Adhkar, 4 Quran and 9 prayer task kinds (17 total); mapping is exhaustive against the serialized enum). Unknown values fail closed.
 - Preserved grouped Dhikr IDs/member completion, task-level completion/target as metadata distinct from V2 completion, prayer identity/subtask, Quran target discriminator/reference, scheduled time, reminders, priority, benefit/source and day offset.
 - Expanded rule-store codec and instrumentation round-trip test for the new metadata; added domain tests for all task-kind mappings, grouped completion, Quran/prayer preservation and invalid/unknown inputs.
 - This remains a compatibility adapter only: no V1 data was read or migrated, no Quran page progress was transferred, and no dashboard read-path changed.
