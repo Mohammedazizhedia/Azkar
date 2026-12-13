@@ -89,3 +89,11 @@ Rule persistence stores routine/scheduled definitions and date overrides separat
 - V1 task completion and target are retained as compatibility metadata, not converted into V2 `completed`/counter values. Grouped Dhikr completion remains per-member. Prayer identity/subtask and Quran target kind/reference remain machine-readable.
 - `DailyPlanRuleStore` JSON codec now round-trips the expanded metadata. Added domain tests for all task kinds and failure cases, plus Android instrumentation coverage for metadata persistence.
 - No migration, user preference access, Quran page-progress transfer, read-path switch, APK, merge or device test occurred.
+
+
+## Follow-up implementation slice — date progress store and coordinator (2026-12-13)
+
+- Added `DailyPlanDateProgressStore`, a versioned per-date store for Quran visited-page migration staging. It validates task IDs/page ranges, rejects duplicate task IDs, preserves corrupt raw values and blocks writes to closed dates through the closure guard.
+- Added `DailyPlanProjectionCoordinator`: open dates are projected from `DailyPlanRuleStore`; closed dates return the existing immutable `DailyPlanClosureSnapshot` and are not recomputed from current rules.
+- Added Android instrumentation tests for date isolation, corrupt payload preservation, open-date projection and closed-date handling.
+- These are additive foundations only. No V1 page-progress record was copied, no dry-run/parity/journal/readback/rollback has been run, and the live dashboard still uses V1.
