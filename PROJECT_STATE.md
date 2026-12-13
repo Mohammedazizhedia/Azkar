@@ -2256,3 +2256,11 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Existing native landmarks include `AzkarDesignTokens.kt`, `AzkarVisualTokens.kt`, `AzkarFonts.kt`, `AzkarBottomNavigation.kt`, `PrayerDashboardScreen.kt`, `DailyPlanDashboardScreen.kt`, `QuranReaderScreen.kt`, and `WidgetStudioScreen.kt`.
 - PR #89 is merged as `189c471dcf6932bc8c57a896dddc6657093b8651`; exact-head CI run `48457869061` succeeded on PR head `71ff76c95813d5a4dd5052ecbbddc28b204599a7`. No physical-device acceptance or APK delivery is claimed.
 - Documentation-only branch: `docs/figma-visual-audit-2026-12-13`; no app source, package ID, version/build, signing identity or build artifact changed.
+
+## Follow-up native UI source audit — 2026-12-13
+
+- Inspected current-main `AzkarVisualTokens.kt`, `AzkarDesignTokens.kt`, `AzkarFonts.kt` and `AzkarBottomNavigation.kt` against the screenshot audit.
+- Found parallel theme-token paths: a 30-preset light/dark palette catalog plus separate Aurora A teal/blue and Aurora B purple/magenta `Colors` token sets. The supplied evergreen/ivory/gold design is not yet established as the active app-wide theme.
+- Existing offline Arabic fonts include Readex Pro, Amiri Quran, IBM Plex Sans Arabic, Noto Naskh Arabic and Noto Kufi Arabic; IBM Plex explicitly provides four weights in the loader.
+- Existing bottom navigation has five destinations (Home, Adhkar, Prayer, Quran, Settings), while the screenshot shows Home, Favorites, Tasbih, Settings. This needs whole-app information-architecture reconciliation, not blind replacement.
+- Added these findings and safe refactoring gates to `docs/FIGMA_VISUAL_AUDIT_2026-12-13.md` on the documentation branch. No Kotlin source changed; no build or APK produced.
