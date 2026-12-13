@@ -92,6 +92,15 @@ internal fun QuranDownloadCenterDialog(
     var refreshToken by remember { mutableIntStateOf(0) }
     var allowMetered by remember { mutableStateOf(preferences.getBoolean("allow_metered_downloads", false)) }
     var confirmRemove by remember { mutableStateOf(false) }
+    var madinahPagesInstalled by remember { mutableStateOf(false) }
+
+    LaunchedEffect(selectedTab, refreshToken) {
+        if (selectedTab == 1) {
+            madinahPagesInstalled = withContext(Dispatchers.IO) {
+                repository.isMadinahPagesInstalled()
+            }
+        }
+    }
 
     LaunchedEffect(activeCatalogUrl, refreshToken) {
         if (activeCatalogUrl.isBlank()) {
@@ -254,11 +263,28 @@ internal fun QuranDownloadCenterDialog(
                         Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        if (installedPackage == null) {
+                        if (installedPackage == null && !madinahPagesInstalled) {
                             Icon(Icons.Default.Inventory2, contentDescription = null, tint = muted, modifier = Modifier.align(Alignment.CenterHorizontally))
-                            Text("لا توجد حزمة قرآن مثبتة حاليًا.", color = text, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-                            Text("يمكنك استيراد ملف ZIP موثّق من الجهاز أو تثبيت حزمة نص قرآني من كتالوج موثوق.", color = muted, textAlign = TextAlign.Center, fontSize = 12.sp)
-                        } else {
+                            Text("لا توجد حزم قرآن مثبتة حاليًا.", color = text, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                            Text("يمكنك استيراد ملف ZIP موثّق أو تثبيت النص القرآني وصفحات المصحف من الكتالوج الموقّع.", color = muted, textAlign = TextAlign.Center, fontSize = 12.sp)
+                        }
+                        if (madinahPagesInstalled) {
+                            Card(colors = CardDefaults.cardColors(containerColor = accent.copy(alpha = 0.08f))) {
+                                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Icon(Icons.Default.CheckCircle, contentDescription = null, tint = accent)
+                                        Text("صفحات مصحف المدينة", color = text, fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.padding(start = 8.dp))
+                                        Spacer(Modifier.weight(1f))
+                                        Text("مثبتة", color = accent, fontWeight = FontWeight.SemiBold, fontSize = 11.sp)
+                                    }
+                                    Text("المصدر: Quran.ws", color = muted, fontSize = 12.sp)
+                                    Text("الإصدار: data-v0.7.0 • رواية حفص عن عاصم", color = muted, fontSize = 12.sp)
+                                    Text("604 صفحة مصحف موثّقة مع ملفات بيانات الكلمات.", color = muted, fontSize = 12.sp)
+                                    Text("هذه حزمة صفحات مستقلة عن حزمة النص القرآني؛ لا تستبدل النص ولا تحذف علاماتك المرجعية أو سجل القراءة.", color = muted, fontSize = 11.sp, lineHeight = 17.sp)
+                                }
+                            }
+                        }
+                        if (installedPackage != null) {
                             val manifest = installedPackage.manifest
                             Card(colors = CardDefaults.cardColors(containerColor = accent.copy(alpha = 0.08f))) {
                                 Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -276,9 +302,9 @@ internal fun QuranDownloadCenterDialog(
                                     Text(manifest.sha256, color = muted, fontSize = 9.sp)
                                 }
                             }
-                            Text("هذه هي الحزمة الأساسية التي يستخدمها القارئ. حذفها يوقف عرض النص دون اتصال حتى تثبيت حزمة أخرى.", color = muted, fontSize = 11.sp, lineHeight = 17.sp)
+                            Text("هذه هي حزمة النص الأساسية التي يستخدمها القارئ. حذفها يوقف عرض النص دون اتصال حتى تثبيت حزمة أخرى.", color = muted, fontSize = 11.sp, lineHeight = 17.sp)
                             OutlinedButton(onClick = { confirmRemove = true }, modifier = Modifier.fillMaxWidth()) {
-                                Text("حذف الحزمة المثبتة")
+                                Text("حذف حزمة النص المثبتة")
                             }
                         }
                     }
