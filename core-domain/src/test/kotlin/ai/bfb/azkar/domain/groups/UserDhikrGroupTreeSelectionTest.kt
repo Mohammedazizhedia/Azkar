@@ -70,6 +70,31 @@ class UserDhikrGroupTreeSelectionTest {
         )
     }
 
+
+    @Test
+    fun preservesGroupPositionAndMemberOrderWhenResolvingRoot() {
+        val tree = UserDhikrGroupTree(
+            listOf(
+                group("root", null, 0, listOf("root-b", "root-a")),
+                group("later-child", "root", 1, listOf("child-b", "shared")),
+                group("first-child", "root", 0, listOf("child-a", "shared"))
+            )
+        )
+        assertEquals(
+            listOf("root-b", "root-a", "child-a", "shared", "child-b"),
+            UserDhikrGroupTreeSelection.resolveDhikrIdsInDisplayOrder(tree, setOf("root"))
+        )
+    }
+
+    @Test
+    fun selectingSubgroupPreservesItsMemberOrder() {
+        val tree = UserDhikrGroupTree(listOf(group("root", null, 0), group("child", "root", 0, listOf("second", "first"))))
+        assertEquals(
+            listOf("second", "first"),
+            UserDhikrGroupTreeSelection.resolveDhikrIdsInDisplayOrder(tree, setOf("child"))
+        )
+    }
+
     private fun group(
         id: String,
         parentId: String?,

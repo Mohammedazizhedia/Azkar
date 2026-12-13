@@ -866,14 +866,15 @@ private fun AzkarApp(
         completionUndoStack = emptyList()
         activePlanDhikrDate = null
     }
-    val selectedUserGroupDhikrIds = remember(userDhikrGroupTree, selectedCollection) {
+    val selectedUserGroupDhikrOrder = remember(userDhikrGroupTree, selectedCollection) {
         if (selectedCollection.startsWith("custom:")) {
             val groupId = selectedCollection.removePrefix("custom:")
             userDhikrGroupTree?.let { tree ->
-                ai.bfb.azkar.domain.groups.UserDhikrGroupTreeSelection.resolveDhikrIds(tree, setOf(groupId))
+                ai.bfb.azkar.domain.groups.UserDhikrGroupTreeSelection.resolveDhikrIdsInDisplayOrder(tree, setOf(groupId))
             }.orEmpty()
-        } else emptySet()
+        } else emptyList()
     }
+    val selectedUserGroupDhikrIds = remember(selectedUserGroupDhikrOrder) { selectedUserGroupDhikrOrder.toSet() }
     val visibleAdhkar = remember(allAdhkar, selectedCollection, selectedSubgroupId, selectedUserGroupDhikrIds, userDhikrGroupTree, favoriteIds, hiddenCompletedIds, dismissedCompletedIds, hiddenDhikrIds, showCompletedDhikr, appSettings.completionBehavior, personalizationRevision, prayerSessionDhikrIds, dailyPlanSessionDhikrIds) {
         val planSessionIds = dailyPlanSessionDhikrIds
         val selectedItems = if (planSessionIds != null) {
@@ -882,7 +883,8 @@ private fun AzkarApp(
         } else if (selectedCollection == "favorites") {
             allAdhkar.filter { it.id in favoriteIds }
         } else if (selectedCollection.startsWith("custom:")) {
-            allAdhkar.filter { it.id in selectedUserGroupDhikrIds }
+            val byId = allAdhkar.associateBy { it.id }
+            selectedUserGroupDhikrOrder.mapNotNull { byId[it] }
         } else {
             allAdhkar.filter { it.categoryId == selectedCollection &&
                 (selectedSubgroupId == null || it.subgroupId == selectedSubgroupId) }
@@ -891,7 +893,7 @@ private fun AzkarApp(
         }
         // Plan sessions preserve the explicit order saved by their task template;
         // they do not inherit category-local personalization or global catalogue order.
-        val orderedItems = if (planSessionIds != null) selectedItems else
+        val orderedItems = if (planSessionIds != null || selectedCollection.startsWith("custom:")) selectedItems else
             personalizationRepository.ordered(dhikrOrderScopeId(selectedCollection, selectedSubgroupId), selectedItems)
         val notTrashed = orderedItems.filterNot { it.id in hiddenDhikrIds }
         if (planSessionIds != null) {

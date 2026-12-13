@@ -8,22 +8,29 @@ package ai.bfb.azkar.domain.groups
  * Dhikr IDs and are de-duplicated when selections overlap.
  */
 object UserDhikrGroupTreeSelection {
-    fun resolveDhikrIds(
+    /**
+     * Returns group members in the exact user-defined order: group tree position,
+     * then each group's member order. Root selection includes its direct members
+     * followed by its subgroups. Duplicate membership is emitted only once.
+     */
+    fun resolveDhikrIdsInDisplayOrder(
         tree: UserDhikrGroupTree,
         selectedGroupIds: Set<String>
-    ): Set<String> {
-        if (selectedGroupIds.isEmpty()) return emptySet()
+    ): List<String> {
+        if (selectedGroupIds.isEmpty()) return emptyList()
         val selectedRoots = tree.groups.asSequence()
             .filter { it.parentId == null && it.id in selectedGroupIds }
             .map { it.id }
             .toSet()
-
-        return tree.groups.asSequence()
-            .filter { group ->
-                group.id in selectedGroupIds ||
-                    (group.parentId != null && group.parentId in selectedRoots)
-            }
-            .flatMap { it.dhikrIds.asSequence() }
-            .toSet()
+        val selectedGroups = UserDhikrGroupTreeValidator.ordered(tree.groups).filter { group ->
+            group.id in selectedGroupIds ||
+                (group.parentId != null && group.parentId in selectedRoots)
+        }
+        return selectedGroups.flatMap { it.dhikrIds }.distinct()
     }
+
+    fun resolveDhikrIds(
+        tree: UserDhikrGroupTree,
+        selectedGroupIds: Set<String>
+    ): Set<String> = resolveDhikrIdsInDisplayOrder(tree, selectedGroupIds).toSet()
 }
