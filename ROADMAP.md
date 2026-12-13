@@ -1904,3 +1904,13 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - [x] De-duplicate overlapping memberships without changing first-seen order.
 - [x] Add domain tests for root and subgroup display ordering.
 - [ ] Exact-head CI and manual phone/tablet ordering acceptance.
+
+
+### Daily Plan V1 → V2 migration compatibility gate — 2026-12-13
+
+- [x] Inspect legacy `DailyPlanTask` / `DailyPlanStore`, V2 `PlanItem`, projection contracts and versioned rule store.
+- [x] Identify fields that current V2 cannot represent losslessly; document the blocker and safe sequence in `docs/rebuild/DAILY_PLAN_V1_V2_MIGRATION_GAP_2026-12-13.md`.
+- [ ] Extend V2 with typed Dhikr membership/member progress references, prayer identity/subtask, Quran target/range/page-progress references, reminders, priority, day offset and required metadata.
+- [ ] Add golden legacy fixtures and deterministic mapping tests for every task kind; reject/report unknown or ambiguous values without discarding raw V1.
+- [ ] Implement dry-run diagnostics, per-date parity checks, idempotent journaled migration and verified readback.
+- [ ] Preserve V1 raw values and immutable closure snapshots through rollback window; switch dashboard reads only after acceptance.
