@@ -1722,3 +1722,9 @@ Tests cover metadata retention through projection, progress reset, valid page ra
 - `DailyPlanDateProgressStore` now provides additive date-scoped Quran visited-page persistence for migration staging. It validates page ranges, refuses corrupt-schema overwrite and blocks writes to closed dates. No V1 data has been copied into it.
 - `DailyPlanProjectionCoordinator` composes V2 rules for open dates and returns the immutable closure snapshot for closed dates. It is not yet wired to `DailyPlanDashboardScreen.kt`; V1 remains authoritative.
 - Instrumentation tests were added. Exact-head CI is pending; do not claim test pass until Actions reports it. Remaining gates: migration dry-run/parity/journal/readback/rollback, dashboard wiring after parity, and the four complete workspaces.
+
+
+## Daily Plan read-only dry-run batch — 2026-12-13
+- `DailyPlanMigrationDryRun` now scans V1 date keys, validates task mappings and Quran visited-page records, checks closure state, and returns per-date counts/errors plus SHA-256 fingerprints. It performs no writes.
+- Instrumentation tests confirm V1 preference values are unchanged and unknown task kinds fail closed. Exact-head CI is pending.
+- Still required: deterministic/idempotent migration journal, V2 date writes, per-date parity/readback, rollback retention, then gated dashboard integration. No live data migration has occurred.
