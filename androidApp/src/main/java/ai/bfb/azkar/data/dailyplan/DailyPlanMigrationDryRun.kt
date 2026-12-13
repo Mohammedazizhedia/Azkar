@@ -67,9 +67,14 @@ class DailyPlanMigrationDryRun(
             try {
                 val tasks = JSONArray(planRaw)
                 taskCount = tasks.length()
+                val seenTaskIds = mutableSetOf<String>()
                 for (index in 0 until tasks.length()) {
                     try {
-                        LegacyDailyPlanTaskMapper.toPlanItem(decodeTask(tasks.getJSONObject(index)))
+                        val record = decodeTask(tasks.getJSONObject(index))
+                        require(seenTaskIds.add(record.id)) {
+                            "Duplicate legacy task ID: ${record.id}"
+                        }
+                        LegacyDailyPlanTaskMapper.toPlanItem(record)
                         mappedCount++
                     } catch (failure: Exception) {
                         errors += "task[$index]: ${failure.message ?: failure.javaClass.simpleName}"
