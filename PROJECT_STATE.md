@@ -2662,3 +2662,13 @@ The first exact-head verification run failed because the new WorkManager waiting
 - Code commits: `5b03deb058f74dda6abb3555c5da596d52d082e9`, `d4f61527a742089554b9ea1436002cb2eff6b653`, `1b5d3978bc15d61f5f0c95bb9563b1ac96725708`. Current branch/PR head: `1b5d3978bc15d61f5f0c95bb9563b1ac96725708`.
 - Prior exact-head workflow #2802 passed on parent `b817793`; it does not validate these three new commits. Exact-head CI for the new read-lock change is pending/not yet visible. No APK was produced by #2802; its APK job was skipped.
 - PR #124 remains Draft/open and unmerged; `main` remains unchanged. No device test or APK is claimed.
+
+
+## Verified Debug build checkpoint — 2026-12-13
+
+- Current branch head: `42bc5ec978c7e95c18d426169bd34b7593621cba` on `rebuild/clean-application-2026-12-11`.
+- Exact-head GitHub Actions run [#2810](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49081892132) completed successfully: stable Debug keystore verification, Kotlin/unit tests, Android test compilation, Kotlin compilation, Lint, Quran source-package validation and Debug APK assembly.
+- Artifact: `azkar-debug-apk-2810`, artifact ID `16663301898`, expires 2026-12-27. APK identity: `ai.bfb.azkar.debug`; version `0.3.0-dev`; build 10; SHA-256 `cc099e0b9b8165a11591d5ce4181cfe50cf887fd0b489a719f4cd7d99bfeef87`.
+- APK signing certificate SHA-256: `57fd77f3d60faa95c362668b89c83cfe80a4ffd32f9f68edcf731d5b2064ce3c`, matching the pinned project Debug certificate.
+- This proves CI build/signing, not physical-device install/update acceptance. Device data preservation, Quran offline end-to-end, prayer UX, import/backup, RTL/accessibility, responsive layout and feature parity remain open.
+- PR #124 remains Draft/open and unmerged; `main` remains unchanged; no Release output was produced.
