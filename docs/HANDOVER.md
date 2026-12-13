@@ -1710,3 +1710,9 @@ Tests cover metadata retention through projection, progress reset, valid page ra
 - The compatibility payload is partial. No V1→V2 migration, Quran progress transfer, dry-run, parity, journal, readback or V2 read-path switch exists.
 - Landing panel callbacks: Setup opens existing add-task dialog; View leaves the legacy task list below; Progress opens a summary dialog; Calendar opens Android DatePickerDialog. Do not describe these as four finished workspaces.
 - Execute in order: wire projection/store → complete migration contract and journal → Setup/Run/Progress/Calendar → day-boundary integration → exact-head CI and acceptance. No APK/Release/merge/device claim.
+
+
+## Daily Plan compatibility batch — 2026-12-13
+- Latest code includes `LegacyDailyPlanTaskMapper` for all 18 V1 task kinds, with fail-closed unknown-kind handling and tests. The payload now separately retains V1 task completion/target and Quran target kind/reference; the rule-store codec round-trips these fields.
+- This closes the pure task-kind mapping slice only. Date-scoped Quran page-progress persistence, dry-run/parity/journal/readback/rollback and production projection wiring remain open. No migration or live dashboard switch has occurred.
+- Continue on the same branch/PR. Do not touch Quran feature work outside the Daily Plan target; no APK/build/release/merge.
