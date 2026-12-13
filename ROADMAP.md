@@ -2032,3 +2032,11 @@ This is the reconciled status against Issue #126, the canonical functional targe
 - Current branch head at this note: `5cf5097e21617da6e52e8116292699ad7b6e11ec`.
 - CI run `49157303630` for this exact head is Pending; no test pass is claimed.
 - Next: verify semantic parity of V1 task payloads and date-scoped progress, then implement journal/readback/recovery/rollback. V1 remains authoritative; no migration writes or dashboard switch.
+
+## Follow-up batch — duplicate identity protection (2026-12-13)
+
+- Dry-run now tracks task IDs per date and reports duplicate IDs as migration errors; it does not silently map ambiguous task identities.
+- Added an instrumentation test proving duplicate task IDs are rejected and the original V1 JSON remains byte-identical.
+- Source audit confirmed prayer accountability is stored separately under `azkar_prayer_accountability_v1` (per-date `day_<date>` records) and must remain a separate source of truth, not be flattened into V2 task counters.
+- Closure snapshots use schema 3 and preserve exact plan JSON plus frozen progress JSON. They remain immutable and are not regenerated from current rules.
+- This batch remains read-only; no migration journal or V1/V2 write has been introduced.
