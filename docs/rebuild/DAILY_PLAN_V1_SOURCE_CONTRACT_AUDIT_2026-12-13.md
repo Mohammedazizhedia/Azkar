@@ -94,3 +94,12 @@ Complete the source-contract tests and migration parity report first. Then integ
 - Updated unit tests for current/historical global-counter contamination and duplicate ownership.
 - Fixed the missing `DailyPlanClosureSnapshot` import in the migration instrumentation test. Commit: `dbbe59e557f273e7010e02a65feb00056add6fae`.
 - Exact-head verification for the test import was running as of the checkpoint; the later achievement correction/test commits require their own exact-head CI result. No passing run is claimed.
+
+## Addendum — Daily Plan Dhikr ledger and operational-day source — 2026-12-13
+
+- New date-scoped namespace: `azkar_daily_plan_dhikr_progress_v1`, key `day_<ISO LocalDate>`. Schema 1 stores non-negative counts by Dhikr placement ID and bounded recent applied event IDs.
+- The store shares `DailyPlanClosureStore.withOpenDate` locking, so a mutation cannot race a closure. Corrupt schema/date/count payloads are preserved and block writes.
+- The main Daily Plan session reads/writes this ledger; ordinary Adhkar browsing continues using `azkar_preferences/progress_<placementId>`. The old global values are never used to seed a fresh routine date or calculate daily repetition achievement.
+- Closure snapshots now include `dhikrProgressSourceVersion`; version 1 means ledger-backed repetitions. Older/legacy historical closures remain untrusted for repetition totals; no backfill from global counters or `CounterActivityEvent` is permitted.
+- Operational-day mode is persisted separately. Midnight uses the configured local zone; Fajr/Maghrib boundaries use `SharedPreferencesPrayerDashboardRepository` and `prayerTimesFor`. The reminder rolling window refreshes at the selected boundary.
+- This is additive source work only. V1 task storage remains authoritative; no migration writes or V2 live projection switch have been performed.
