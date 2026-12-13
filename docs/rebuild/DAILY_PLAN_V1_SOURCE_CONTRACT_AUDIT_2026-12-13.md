@@ -41,3 +41,10 @@
 
 ## Next implementation slice
 Complete the source-contract tests and migration parity report first. Then integrate the projection coordinator behind a reversible selected-date read gate. No migration writes or live V2 switch in this slice.
+
+## Follow-up implementation batch — 2026-12-13 22:05 Egypt
+
+- Updated `DailyPlanMigrationDryRun` to apply the same Quran page constraints as the live V1 reader: nonblank task ID; `1 <= first <= last <= 604`; and every visited page inside the stored range.
+- Added instrumentation coverage for first page below 1, reversed ranges, visited page below range and visited page above range. Invalid records are now diagnostics, not counted as migratable.
+- This is validation hardening only. It does not migrate, stage, rewrite or delete user data.
+- Tests have been authored but not yet confirmed by a completed CI run on the current head.
