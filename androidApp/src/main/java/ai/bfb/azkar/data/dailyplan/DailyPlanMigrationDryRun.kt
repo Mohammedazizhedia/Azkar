@@ -87,13 +87,23 @@ class DailyPlanMigrationDryRun(
                 while (keys.hasNext()) {
                     val taskId = keys.next()
                     try {
+                        require(taskId.isNotBlank()) { "Quran task ID is blank." }
                         val item = root.getJSONObject(taskId)
+                        val firstPage = item.getInt("first")
+                        val lastPage = item.getInt("last")
+                        require(firstPage in 1..604 && lastPage in firstPage..604) {
+                            "Quran page range must satisfy 1 <= first <= last <= 604."
+                        }
                         val pages = item.getJSONArray("visited")
+                        val visited = (0 until pages.length()).map { pages.getInt(it) }.toSet()
+                        require(visited.all { it in firstPage..lastPage }) {
+                            "Visited Quran pages must remain inside the stored task range."
+                        }
                         LegacyQuranPageProgress(
                             taskId = taskId,
-                            firstPage = item.getInt("first"),
-                            lastPage = item.getInt("last"),
-                            visitedPages = (0 until pages.length()).map { pages.getInt(it) }.toSet()
+                            firstPage = firstPage,
+                            lastPage = lastPage,
+                            visitedPages = visited
                         )
                         quranCount++
                     } catch (failure: Exception) {
