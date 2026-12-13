@@ -3689,6 +3689,8 @@ private fun AzkarApp(
                 counterProgress = progress,
                 counterTargets = targets,
                 timeFormatPreference = appSettings.timeFormatPreference,
+                sessionDhikrProgress = dailyPlanSessionProgress,
+                sessionDhikrProgressDate = planSessionStateDate,
                 onBack = {
                     showStatistics = false
                     openTomorrowPlan = false
