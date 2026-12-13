@@ -1784,3 +1784,10 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Initial code review confirms the reader has no page-swipe gesture; tafsir selection is a placeholder until licensed tafsir is installed; current signed catalog enables Quran text and Madinah page artwork, not tafsir/word-meaning datasets.
 - Required order: reproduce/repair contrast and settings crash; implement RTL page gestures with tests; finish layout; design separate licensed content delivery/search for tafsir and word meanings. Do not advertise missing content as downloadable.
 - No source changes, device crash reproduction, new APK, merge, or acceptance is claimed in this checkpoint.
+
+
+## Main Settings save stability — 2026-12-13
+- [x] Move typed app-settings persistence off the Compose main thread and serialize consecutive snapshots (`e78dcce9b6a189ff2f318dbab12a435225a1fa09`).
+- [ ] Verify the change on exact-head CI and add/extend regression coverage for rapid consecutive settings saves.
+- [ ] Reproduce the reported closure on the target device and inspect Logcat/ANR evidence; do not mark the crash fixed based only on the asynchronous persistence change.
+- [ ] Keep existing preferences, target counts, and progress unchanged; no data reset or package/signing change.
