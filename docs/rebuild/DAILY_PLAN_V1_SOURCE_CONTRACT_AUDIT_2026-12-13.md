@@ -1,0 +1,43 @@
+# Daily Plan V1 source-contract audit — 2026-12-13
+
+**Audited ref:** `be3d696212879c4bb3e86084d4234d13339d9cab`  
+**Purpose:** establish the exact legacy data contract before migration journaling or switching live reads. Read-only source inspection; no user data was accessed or modified.
+
+## Confirmed V1 contracts
+
+### Date-keyed plan tasks
+- Preference file: `azkar_daily_plans_v1`.
+- One plan JSON array per ISO `LocalDate` key.
+- Serialized task fields: `id`, `kind`, `title`, `detail`, `target`, `completed`, `dhikrId`, `scheduledTime`, `reminderMinutes`, `benefit`, `source`, `priority`, `prayerName`, `prayerSubtask`, `dhikrIds`, `completedDhikrIds`, `scheduleDayOffset`.
+- Read path rejects malformed JSON/required identity and does not silently return an empty plan. Writes check the date's closure guard and validate the existing payload first.
+
+### Quran page progress
+- Same V1 preference file, key `quran_progress_<ISO date>`.
+- JSON object keyed by exact task ID; each value contains `first`, `last`, `visited`.
+- Reader validates page range (1..604), visited-page membership and task identity before writing. It refuses to replace unreadable progress.
+- The current migration dry-run parses these fields but its validation must be proven equivalent to the reader's full range checks before parity is accepted.
+
+### Prayer accountability
+- Separate repository: `SharedPreferencesPrayerAccountabilityRepository`.
+- One date-scoped JSON record per day in its own preference namespace; prayer outcomes and subtasks are not stored inside the DailyPlan V1 task array.
+- Migration must not flatten or duplicate this repository. Achievement should read it as the source of truth.
+
+### Closed-day protection
+- DailyPlanStore wraps task and Quran-progress writes in `DailyPlanClosureStore.withOpenDate`.
+- The V2 projection coordinator returns a stored closure snapshot for closed dates and only projects rules for open dates.
+- Closed snapshots are immutable historical records; never regenerate them from current rules or current counters.
+
+## Important routine-generation finding
+- The current legacy Quran generator explicitly limits generation to today and the next date. This is legacy behavior, not the approved V2 product rule.
+- The approved V2 rule is persistent routine templates projected automatically to every applicable operational day, with independent progress per date. Do not preserve the V1 today/next-day limitation as a V2 requirement, and do not expose a separate Tomorrow feature.
+- Adhkar routine seeding is date-keyed and uses initialization markers; its complete eligibility/selection semantics still require a focused audit before replacing it.
+
+## Migration blockers (must close before any V1→V2 write)
+1. Compare the dry-run's Quran validation to V1 reader validation and add malformed-range fixtures.
+2. Verify every V1 task kind's full semantic payload and completion behavior against the live task consumers.
+3. Define parity over task identity/order, grouped member completion, targets, reminder/priority/source metadata, Quran pages, prayer records and closure snapshots.
+4. Add a deterministic journal with source fingerprints, staged-write identity, idempotency, per-date readback, interrupted-run recovery and rollback.
+5. Prove V1 source values remain byte-identical throughout dry-run/staging and preserve V1 as the live authority until all checks pass.
+
+## Next implementation slice
+Complete the source-contract tests and migration parity report first. Then integrate the projection coordinator behind a reversible selected-date read gate. No migration writes or live V2 switch in this slice.
