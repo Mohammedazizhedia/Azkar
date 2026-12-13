@@ -1684,3 +1684,12 @@ Detailed audit: `docs/rebuild/DAILY_PLAN_V1_V2_MIGRATION_GAP_2026-12-13.md`. Thi
 A first typed compatibility slice is now committed: `LegacyDailyPlanTaskPayload` carries the V1 task kind/detail, Dhikr IDs and per-member completion references, reminder lead, benefit/source, priority, prayer identity/subtask and day offset. V2 `PlanItem` can optionally carry it, and `DailyPlanRuleStore` round-trips the field while continuing to reset definition completion to zero. `LegacyQuranPageProgress` separately validates date-scoped first/last/visited pages; it is not embedded in a recurring rule.
 
 Tests cover metadata retention through projection, progress reset, valid page ranges and invalid references. Exact-head CI is required. This is not yet a migration adapter: no V1 data has been read or moved, no Quran page progress has been transferred, and the dashboard still must remain on its existing safe path until the complete migration and parity gates pass.
+
+
+## 2026-12-13 — Quran Download Center installed-package visibility
+
+- The Installed tab previously showed only the primary `quran_text` package, even when the separate Quran.ws Madinah page package was installed and already usable by the reader.
+- Updated `QuranDownloadCenterDialog.kt` to check the verified Madinah page store off the UI thread when the Installed tab opens/refreshes, and display the 604-page `data-v0.7.0` package independently from the Tanzil text package.
+- The two package types remain separate: page-package visibility does not imply that the primary text package is installed, and the existing text-package removal action still targets only the text package.
+- This is a UI visibility correction only. No package data, download worker, installer, reader routing, or user preferences were changed. A dedicated Madinah package removal action is intentionally not added until worker-cancellation and installer-lock coordination are implemented and tested.
+- Commit: `0005f419ae2e6fcc53199baec91599ecbc8276e7`. Exact-head CI has not yet been verified. No APK, device test, merge, or main-branch update is claimed.
