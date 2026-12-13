@@ -1716,3 +1716,9 @@ Tests cover metadata retention through projection, progress reset, valid page ra
 - Latest code includes `LegacyDailyPlanTaskMapper` for all 17 V1 task kinds, with fail-closed unknown-kind handling and tests. The payload now separately retains V1 task completion/target and Quran target kind/reference; the rule-store codec round-trips these fields.
 - This closes the pure task-kind mapping slice only. Date-scoped Quran page-progress persistence, dry-run/parity/journal/readback/rollback and production projection wiring remain open. No migration or live dashboard switch has occurred.
 - Continue on the same branch/PR. Do not touch Quran feature work outside the Daily Plan target; no APK/build/release/merge.
+
+
+## Daily Plan date-progress / projection batch — 2026-12-13
+- `DailyPlanDateProgressStore` now provides additive date-scoped Quran visited-page persistence for migration staging. It validates page ranges, refuses corrupt-schema overwrite and blocks writes to closed dates. No V1 data has been copied into it.
+- `DailyPlanProjectionCoordinator` composes V2 rules for open dates and returns the immutable closure snapshot for closed dates. It is not yet wired to `DailyPlanDashboardScreen.kt`; V1 remains authoritative.
+- Instrumentation tests were added. Exact-head CI is pending; do not claim test pass until Actions reports it. Remaining gates: migration dry-run/parity/journal/readback/rollback, dashboard wiring after parity, and the four complete workspaces.
