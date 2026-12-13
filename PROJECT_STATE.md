@@ -1,3 +1,16 @@
+## Main Settings crash-containment implementation — 2026-12-13
+
+- Active branch head at source batch: `194bab4dfb150914723bc8390e0c3a5d9da5edc8`; PR #124 remains Draft/open and unmerged; `main` is unchanged.
+- Source audit located the complete settings callback fan-out: global target update → per-item Compose map replacement → Dhikr lookup and completion derivation → DailyPlanStore JSON read/write → alarm cancellation/rescheduling.
+- Important failure path: `DailyPlanStore.setDhikrCompletions()` propagates closed-day and corrupt-plan failures. The Settings callback previously invoked it without a catch, allowing an exception to escape the UI callback. This is a credible crash path, not yet confirmed as the user's exact device failure.
+- Implemented: completion reconciliation now runs on `Dispatchers.IO`, is serialized by a coroutine Mutex to preserve rapid update ordering, catches errors and reports them to the user; item lookup is built once; global target map is published once.
+- Regression coverage added for individual/group completion updates, partial group state, reopening a group member, preserving metadata/unrelated tasks, and rejecting grouped writes to closed days.
+- Commits: `4e8bc4f377c6ec8f22cae273ab2b98871d024d50`, `2799b1741a4377bcba9fa5f6f770b184bedf6708`, `194bab4dfb150914723bc8390e0c3a5d9da5edc8`.
+- Exact-head Actions run [#49096580908](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49096580908) was pending at last check; no test/build pass is claimed. No APK or device test. Need Logcat/device reproduction before declaring root cause or acceptance.
+- Preserve progress semantics, closed-day immutability, corrupt payloads, settings keys, app identity and signing. Do not merge PR #124 without explicit approval.
+
+---
+
 ## Exact-head CI repair checkpoint — 2026-12-11
 
 - Run `48856758079` confirmed stable Debug-keystore verification and Quran source-package validation succeeded; Kotlin compile failed on two integration omissions: missing placement occasionTriggers wiring and missing `IslamicCalendarEngine.dayFor`.
