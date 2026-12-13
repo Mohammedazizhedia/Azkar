@@ -1787,3 +1787,10 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Added the complete Daily Plan UX design specification covering landing, Build, Run, Progress and Calendar.
 - Refined the landing panel for responsive phone/tablet layout and a non-misleading first-use state.
 - No behavior/data-source changes; remaining screens and migration are still in progress.
+
+
+## 2026-12-13 — Daily Plan status correction
+
+- Reconciled the P0 roadmap against Issue #126 and current source. Existing V1 Daily Plan, Dhikr personal library/Mushaf export, V2 rule engine/store and typed legacy payload were already present and must not be rebuilt.
+- Confirmed V2 rule/projection components are not yet wired into the live dashboard; the current landing panel routes to legacy dialogs/list and a generic date picker rather than complete Build/Run/Progress/Calendar workspaces.
+- V1→V2 migration remains unexecuted and blocked on complete typed mapping, Quran page-progress storage, dry-run, parity, journal, readback and rollback.
