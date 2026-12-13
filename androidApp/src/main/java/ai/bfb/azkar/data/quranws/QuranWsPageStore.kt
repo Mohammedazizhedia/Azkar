@@ -22,7 +22,11 @@ class QuranWsPageStore(installedPackageDirectory: File) {
         }
     }
 
-    fun readPageBytes(pageNumber: Int): ByteArray {
+    fun readPageBytes(pageNumber: Int): ByteArray = QuranWsMadinahPagesInstaller(root).withPackageLock {
+        readPageBytesLocked(pageNumber)
+    }
+
+    private fun readPageBytesLocked(pageNumber: Int): ByteArray {
         require(pageNumber in 1..PAGE_COUNT) {
             "Mushaf page must be between 1 and $PAGE_COUNT"
         }
