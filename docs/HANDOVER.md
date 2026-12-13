@@ -1700,3 +1700,13 @@ Tests cover metadata retention through projection, progress reset, valid page ra
 - Canonical functional requirements: `docs/DAILY_PLAN_REDESIGN_TARGET_2026-12-13.md`, Issue #126. Visual/interaction blueprint: `docs/DAILY_PLAN_UX_DESIGN_SPEC_2026-12-13.md`.
 - Latest design commit: `0a4b1da346fcd987571d18ef656ec365762bcd0d`; landing panel code commit: `425773f6a51468d4b6202683a6118d1fd67e7a4f`.
 - Landing panel is a presentation-only update. Do not report the Daily Plan complete: Build/Run/Progress/Calendar dedicated flows and lossless V1 progress migration are still outstanding. No APK, device test or merge.
+
+
+## Corrected Daily Plan handover — 2026-12-13
+
+- Canonical requirements remain Issue #126 and docs/DAILY_PLAN_REDESIGN_TARGET_2026-12-13.md. The UX design companion does not supersede the functional target.
+- Do not recreate existing legacy Daily Plan functionality or the global personal Dhikr/Mushaf export work. The current V1 dashboard already includes Dhikr/Quran/Prayer tasks, reminders, source progress and closure behavior.
+- V2 domain rules/projection/resolver and DailyPlanRuleStore exist, but source inspection confirms they are not called from DailyPlanDashboardScreen.kt. The production coordinator/wiring is the next real code gate.
+- The compatibility payload is partial. No V1→V2 migration, Quran progress transfer, dry-run, parity, journal, readback or V2 read-path switch exists.
+- Landing panel callbacks: Setup opens existing add-task dialog; View leaves the legacy task list below; Progress opens a summary dialog; Calendar opens Android DatePickerDialog. Do not describe these as four finished workspaces.
+- Execute in order: wire projection/store → complete migration contract and journal → Setup/Run/Progress/Calendar → day-boundary integration → exact-head CI and acceptance. No APK/Release/merge/device claim.
