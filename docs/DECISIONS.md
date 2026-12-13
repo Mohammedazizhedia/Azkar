@@ -629,3 +629,11 @@ The user confirmed the three selectable operational-day modes: **Midnight→midn
 - The four destinations are distinct: Build, Run, Progress, Calendar. The landing panel is only an overview and must not masquerade as the complete plan experience.
 - First-use state must not show fabricated/zero progress. Adhkar card completion and repetition completion remain separate units.
 - Preserve existing source-of-truth repositories; UI must not create parallel counters or prayer/Quran progress stores.
+
+
+## 2026-12-13 — Daily Plan status reconciliation
+
+- Existing V1 Daily Plan and global personal Dhikr/Mushaf export features are prior implementation, not new backlog to recreate.
+- V2 rule/projection domain and persistence are foundations only until the live dashboard uses them. No production UI may silently mix V1 and V2 writers.
+- Do not switch the dashboard from V1 until complete lossless mapping, date-scoped Quran progress persistence, dry-run/parity, journaled writes, verified readback and rollback safeguards are complete.
+- The launch panel's existing View/Progress/Calendar actions are not accepted as completed Run/Progress/Calendar workspaces.
