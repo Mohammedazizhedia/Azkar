@@ -2714,3 +2714,12 @@ The first exact-head verification run failed because the new WorkManager waiting
 - This addresses synchronous `SharedPreferences.commit()` blocking the UI. It is a responsiveness safeguard, **not a confirmed root-cause fix** for the user's report that saving closes the app.
 - Daily-plan completion persistence in `syncDailyPlanDhikrTargets()` was already dispatched to IO; target filtering/snapshot preparation still runs in the UI callback.
 - Validation status: no exact-head CI result, new APK, or physical-device reproduction has been confirmed yet. Keep the settings-closure acceptance gate open until logs and device testing establish the outcome.
+
+
+## Main Settings investigation checkpoint — 2026-12-13 (exact-head CI)
+- [x] Exact-head workflow #2825 passed on `2fddbe3407cc0444b56c9a5e5260f46d73933441`: stable Debug-signing verification, unit tests, Android test compilation, Kotlin compilation, lint and Quran source validation. [Actions run](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49100653401).
+- [x] Confirmed the main `SettingsDialog` “حفظ وإغلاق” action calls `onSetGlobal` before dismissing the dialog. That callback updates the global repetition default, recalculates non-custom adhkar targets across `allAdhkar`, then requests daily-plan completion reconciliation.
+- [x] Confirmed the typed `AppSettings` save is now dispatched to `Dispatchers.IO` and serialized with a `Mutex`. Also confirmed `syncDailyPlanDhikrTargets()` already performs `DailyPlanStore.setDhikrCompletions()` on `Dispatchers.IO`; only ID filtering, target/progress snapshot construction and completion-map preparation remain in the UI callback. This supersedes any earlier wording that described the DailyPlanStore disk operation itself as running on the caller/UI thread.
+- [ ] Add focused regression coverage for the main Settings global-target Save & Close fan-out, including a large adhkar set and unchanged current progress.
+- [ ] Reproduce on the user's Android/Huawei device and inspect Logcat/ANR evidence. CI success is not proof that the reported app closure is fixed.
+- No new APK was produced, no physical-device test was performed, and PR #124 remains Draft/open and unmerged.
