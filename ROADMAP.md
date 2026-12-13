@@ -1964,7 +1964,7 @@ This is the reconciled status against Issue #126, the canonical functional targe
 ### Actual open work — ordered execution gates
 1. [x] Add read-only DailyPlanProjectionCoordinator that composes selected-date V2 rules and returns immutable closure snapshots for closed dates. [ ] Wire it into the selected-date dashboard only after parity gates; keep V1 as the live path meanwhile.
 2. [x] Complete typed compatibility mapping for all 17 persisted V1 DailyTaskKind values and add separate date-scoped Quran page-progress staging persistence with corruption/closed-date safeguards. [ ] Add V1 migration fixtures, dry-run diagnostics and parity.
-3. [ ] Implement dry-run diagnostics, deterministic IDs, idempotent journaled migration, date-by-date parity/readback, rollback retention and immutable-closure verification. Do not switch V1 reads until all gates pass.
+3. [x] Add read-only V1 dry-run inventory with per-date task/Quran counts, SHA-256 source fingerprint, mapper diagnostics and closure-state check. [ ] Implement deterministic migration IDs, idempotent journal, date-by-date parity/readback, rollback retention and immutable-closure verification. Do not switch V1 reads until all gates pass.
 4. [ ] Build the actual Setup workspace: routine vs scheduled, three axes, Adhkar morning/evening/during-day placements, Quran target editor, prayer hierarchy, recurrence and date exceptions.
 5. [ ] Build the actual Run workspace and restore the same date/period/Quran target/list position on return. Reuse existing Adhkar, Quran and Prayer flows.
 6. [ ] Build the detailed Progress workspace: adhkar cards and repetitions as separate units, period breakdown, prayer/Quran source progress, day/week/month/year history and active-axis normalized weights.
@@ -1988,3 +1988,9 @@ This is the reconciled status against Issue #126, the canonical functional targe
 - Added `DailyPlanProjectionCoordinator`: open dates resolve through rules/projection; closed dates return the immutable closure snapshot without recomputing history.
 - Added Android instrumentation tests for date isolation, corruption preservation, open-date projection and closed-date handling.
 - No V1 data has been transferred. Dashboard wiring, dry-run/parity/journal/readback/rollback and the four actual workspaces remain open.
+
+
+### 2026-12-13 — Read-only migration dry-run
+- Added `DailyPlanMigrationDryRun`: inventories date-keyed V1 plan and Quran progress records without writing, maps every task through the strict compatibility mapper, reports errors/counts/closure state and emits a per-date SHA-256 fingerprint.
+- Added instrumentation tests proving source preferences remain unchanged, hashes are stable and unknown kinds are reported rather than silently migrated.
+- This is diagnostic only. No migration journal, V2 writes, parity/readback or rollback has been performed.
