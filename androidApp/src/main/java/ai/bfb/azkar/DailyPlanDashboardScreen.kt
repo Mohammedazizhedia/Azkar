@@ -646,7 +646,7 @@ internal fun summarizeDailyPlanAdhkarAchievement(
         }
     }
     val ids = owners.keys.toList()
-    val useDailyLedger = date != null && today != null && !date.isBefore(today)
+    val useDailyLedger = repetitionHistoryAvailable || (date != null && today != null && !date.isBefore(today))
     val completedCards = ids.count { id ->
         if (useDailyLedger) {
             (dailyDhikrProgress[id] ?: 0) >= (counterTargets[id] ?: 1).coerceAtLeast(1)
@@ -1506,6 +1506,7 @@ internal fun DailyPlanDashboardScreen(
                                     counterProgress = counterProgress,
                                     counterTargets = counterTargets,
                                     dailyDhikrProgress = dailyDhikrProgress,
+                                    dailyDhikrProgressStore = dailyDhikrProgressStore,
                                     quranProgress = quranProgress,
                                     prayerDay = prayerDay,
                                     eidDates = eidDates
