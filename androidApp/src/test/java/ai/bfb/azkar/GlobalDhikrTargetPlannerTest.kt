@@ -161,6 +161,27 @@ class GlobalDhikrTargetPlannerTest {
     }
 
     @Test
+    fun changingGlobalTargetDoesNotResetExistingCounterProgress() {
+        val items = listOf(
+            dhikr("first", initialTarget = 3),
+            dhikr("second", initialTarget = 5)
+        )
+        val currentProgress = mapOf("first" to 2, "second" to 4)
+        val progressBefore = currentProgress.toMap()
+
+        val firstUpdate = GlobalDhikrTargetPlanner.buildTargetUpdates(
+            items, 8, emptyMap(), emptyMap(), emptyMap(), emptyMap(), false
+        )
+        val secondUpdate = GlobalDhikrTargetPlanner.buildTargetUpdates(
+            items, 12, emptyMap(), emptyMap(), emptyMap(), emptyMap(), false
+        )
+
+        assertEquals(mapOf("first" to 8, "second" to 8), firstUpdate)
+        assertEquals(mapOf("first" to 12, "second" to 12), secondUpdate)
+        assertEquals(progressBefore, currentProgress)
+    }
+
+    @Test
     fun largeAdhkarCollectionProducesOneUpdatePerEligibleDhikr() {
         val items = (0 until 10_000).map { index ->
             dhikr("dhikr-$index", categoryId = "section-$index")
