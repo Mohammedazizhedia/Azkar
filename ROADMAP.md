@@ -1963,7 +1963,7 @@ This is the reconciled status against Issue #126, the canonical functional targe
 
 ### Actual open work — ordered execution gates
 1. [ ] Connect DailyPlanRuleStore + DailyPlanProjectionEngine to a production coordinator and selected-date dashboard, preserving source provenance and closed-date semantics.
-2. [ ] Complete V2 compatibility contract and golden mapping for every legacy DailyTaskKind, grouped Dhikr member completion, prayer identity/subtasks, Quran target types, reminders, priority, day offsets and date-scoped Quran page progress.
+2. [x] Complete typed compatibility mapping for all 18 persisted V1 DailyTaskKind values, grouped Dhikr member completion, prayer identity/subtasks, Quran target kind/reference, reminders, priority, day offsets and task-level completion metadata. [ ] Add date-scoped Quran page-progress persistence and migration fixtures.
 3. [ ] Implement dry-run diagnostics, deterministic IDs, idempotent journaled migration, date-by-date parity/readback, rollback retention and immutable-closure verification. Do not switch V1 reads until all gates pass.
 4. [ ] Build the actual Setup workspace: routine vs scheduled, three axes, Adhkar morning/evening/during-day placements, Quran target editor, prayer hierarchy, recurrence and date exceptions.
 5. [ ] Build the actual Run workspace and restore the same date/period/Quran target/list position on return. Reuse existing Adhkar, Quran and Prayer flows.
@@ -1974,3 +1974,10 @@ This is the reconciled status against Issue #126, the canonical functional targe
 10. [ ] Run exact-head CI and all unit/integration/storage-failure tests; then user-authorized real-device acceptance. No APK/Release/merge is authorized in this phase.
 
 **Current stop:** rule engine and rule store exist but are not referenced by DailyPlanDashboardScreen.kt; the legacy dashboard does not import or call DailyPlanRuleStore, DailyPlanProjectionEngine or OperationalDayResolver. The current landing panel's “View” callback only announces that tasks are below, “Progress” opens a summary dialog, and “Calendar” opens a generic date picker. These are not the four completed workspaces.
+
+
+### 2026-12-13 — V1 compatibility mapping implementation
+- Added `LegacyDailyPlanTaskMapper` covering all 18 persisted V1 task kinds; unknown kinds and invalid member references fail closed.
+- Expanded the typed payload to preserve legacy task completion/target separately from V2 progress and retain Quran target kind/reference.
+- Extended `DailyPlanRuleStore` serialization and round-trip instrumentation coverage for the added metadata.
+- Next: Quran page-progress persistence + migration dry-run/parity/journal; then production coordinator. V1 remains the live read/write path.
