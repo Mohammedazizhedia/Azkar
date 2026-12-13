@@ -622,3 +622,10 @@ The user confirmed the three selectable operational-day modes: **Midnight→midn
 - The user-managed group tree owns display order for custom group views: root/subgroup positions determine group sequence, and each group's member ID sequence determines member order.
 - Root selection includes direct members followed by subgroups; subgroup selection remains scoped to that subgroup. Duplicate member IDs are emitted once, at first occurrence.
 - Do not apply catalog/category reorder to custom group views; it must not override the explicit order saved in group management.
+
+
+## 2026-12-13 — Daily Plan UX structure
+- Adopt `docs/DAILY_PLAN_UX_DESIGN_SPEC_2026-12-13.md` as the visual/interaction companion to the canonical functional target.
+- The four destinations are distinct: Build, Run, Progress, Calendar. The landing panel is only an overview and must not masquerade as the complete plan experience.
+- First-use state must not show fabricated/zero progress. Adhkar card completion and repetition completion remain separate units.
+- Preserve existing source-of-truth repositories; UI must not create parallel counters or prayer/Quran progress stores.
