@@ -1380,6 +1380,9 @@ private fun AzkarApp(
         initialPlanDeepLinkConsumed = true
     }
     val snackbarHostState = remember { SnackbarHostState() }
+    LaunchedEffect(dailyPlanSessionProgressError) {
+        dailyPlanSessionProgressError?.let { snackbarHostState.showSnackbar(it) }
+    }
     BackHandler(enabled = showContentManagement) { showContentManagement = false }
     BackHandler(enabled = !showHomeDashboard && !showQuranReader && !showPrayerDashboard && !showWidgetStudio && !showSettings && !showContentManagement) {
         selectionMode = false
@@ -2814,10 +2817,10 @@ private fun AzkarApp(
                                         recordCounterEvent(dhikr.id, -1, 0, target)
                                         syncDailyPlanDhikr(dhikr.id, false)
                                     }
-                                    if (dailyPlanSessionDhikrIds != null) {
+                                    if (resetSaved && dailyPlanSessionDhikrIds != null) {
                                         planSessionHiddenIds = planSessionHiddenIds - dhikr.id
                                         planSessionDismissedIds = planSessionDismissedIds - dhikr.id
-                                    } else {
+                                    } else if (resetSaved) {
                                         val restoredAutoHidden = hiddenCompletedIds - dhikr.id
                                         prefs.edit().putStringSet(hiddenPreferenceKey, restoredAutoHidden).apply()
                                         hiddenCompletedIds = restoredAutoHidden
