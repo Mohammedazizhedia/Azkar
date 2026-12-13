@@ -383,11 +383,11 @@ class AzkarWidget : GlanceAppWidget() {
         val selectedTexts = config?.selectedContentIds.orEmpty()
             .mapNotNull { selectedId -> contentItems.firstOrNull { it.id == selectedId } }
         val linkedDhikr = if (DashboardWidgetElement.LINKED_COUNTER in elementsSafe(config)) loadLinkedDhikrWidgetData(context, config?.linkedDhikrPlacementId) else null
-        // Quran wird progress is read from the same date-keyed DailyPlanStore as the app.
-        // Use the device-local plan date, not the prayer-location timezone.
+        // Quran wird progress uses the same configured operational date as the Daily Plan screen.
         val quranWirdEnabled = DashboardWidgetElement.QURAN_WIRD_PROGRESS in elements
         val quranWirdResult = if (quranWirdEnabled) {
-            val planDate = LocalDate.now(ZoneId.systemDefault())
+            val planDate = runCatching { currentDailyPlanOperationalDate(context, Instant.now()) }
+                .getOrDefault(LocalDate.now(ZoneId.systemDefault()))
             val dailyPlanStore = DailyPlanStore(context.applicationContext)
             runCatching {
                 val tasks = dailyPlanStore.load(planDate)
