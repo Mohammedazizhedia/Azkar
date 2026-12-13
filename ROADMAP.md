@@ -1962,8 +1962,8 @@ This is the reconciled status against Issue #126, the canonical functional targe
 - [x] Landing panel presentation refresh only; its current callbacks are still placeholders/shortcuts into the legacy UI, not complete destination workspaces.
 
 ### Actual open work — ordered execution gates
-1. [ ] Connect DailyPlanRuleStore + DailyPlanProjectionEngine to a production coordinator and selected-date dashboard, preserving source provenance and closed-date semantics.
-2. [x] Complete typed compatibility mapping for all 17 persisted V1 DailyTaskKind values, grouped Dhikr member completion, prayer identity/subtasks, Quran target kind/reference, reminders, priority, day offsets and task-level completion metadata. [ ] Add date-scoped Quran page-progress persistence and migration fixtures.
+1. [x] Add read-only DailyPlanProjectionCoordinator that composes selected-date V2 rules and returns immutable closure snapshots for closed dates. [ ] Wire it into the selected-date dashboard only after parity gates; keep V1 as the live path meanwhile.
+2. [x] Complete typed compatibility mapping for all 17 persisted V1 DailyTaskKind values and add separate date-scoped Quran page-progress staging persistence with corruption/closed-date safeguards. [ ] Add V1 migration fixtures, dry-run diagnostics and parity.
 3. [ ] Implement dry-run diagnostics, deterministic IDs, idempotent journaled migration, date-by-date parity/readback, rollback retention and immutable-closure verification. Do not switch V1 reads until all gates pass.
 4. [ ] Build the actual Setup workspace: routine vs scheduled, three axes, Adhkar morning/evening/during-day placements, Quran target editor, prayer hierarchy, recurrence and date exceptions.
 5. [ ] Build the actual Run workspace and restore the same date/period/Quran target/list position on return. Reuse existing Adhkar, Quran and Prayer flows.
@@ -1981,3 +1981,10 @@ This is the reconciled status against Issue #126, the canonical functional targe
 - Expanded the typed payload to preserve legacy task completion/target separately from V2 progress and retain Quran target kind/reference.
 - Extended `DailyPlanRuleStore` serialization and round-trip instrumentation coverage for the added metadata.
 - Next: Quran page-progress persistence + migration dry-run/parity/journal; then production coordinator. V1 remains the live read/write path.
+
+
+### 2026-12-13 — Date progress store and projection coordinator
+- Added `DailyPlanDateProgressStore` for date-scoped Quran visited-page state; schema/version and range validation fail closed, and writes are blocked for closed dates. It is an additive staging store, not a live reader/counter replacement.
+- Added `DailyPlanProjectionCoordinator`: open dates resolve through rules/projection; closed dates return the immutable closure snapshot without recomputing history.
+- Added Android instrumentation tests for date isolation, corruption preservation, open-date projection and closed-date handling.
+- No V1 data has been transferred. Dashboard wiring, dry-run/parity/journal/readback/rollback and the four actual workspaces remain open.
