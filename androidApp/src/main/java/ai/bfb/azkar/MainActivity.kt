@@ -360,6 +360,9 @@ private fun AzkarApp(
     val settingsRepository = remember(context) {
         SharedPreferencesSettingsRepository(context.applicationContext)
     }
+    // Serialize settings writes and keep synchronous SharedPreferences.commit() off the UI thread.
+    val settingsSaveScope = rememberCoroutineScope()
+    val settingsSaveMutex = remember { Mutex() }
     val experiencePreferencesRepository = remember(context) {
         SharedPreferencesAdhkarExperiencePreferencesRepository(context.applicationContext)
     }
@@ -435,10 +438,21 @@ private fun AzkarApp(
     }
     fun persistAppSettings(settings: AppSettings) {
         if (appSettingsLoadError != null) return
-        runCatching { settingsRepository.save(settings) }
-            .onFailure {
-                appSettingsLoadError = it.message ?: "تعذر حفظ إعدادات التطبيق"
+        // Capture the immutable settings snapshot now; the mutex ensures rapid
+        // consecutive changes are persisted in the same order they were requested.
+        settingsSaveScope.launch {
+            settingsSaveMutex.withLock {
+                runCatching {
+                    withContext(Dispatchers.IO) {
+                        settingsRepository.save(settings)
+                    }
+                }.onSuccess {
+                    appSettingsLoadError = null
+                }.onFailure {
+                    appSettingsLoadError = it.message ?: "تعذر حفظ إعدادات التطبيق"
+                }
             }
+        }
     }
     DisposableEffect(view, showFocusMode, appSettings.keepScreenOnInFocusMode) {
         view.keepScreenOn = showFocusMode && appSettings.keepScreenOnInFocusMode
