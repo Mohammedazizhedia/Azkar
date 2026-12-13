@@ -235,7 +235,7 @@ internal object DailyPlanClosureCoordinator {
             val memberIds = task.dhikrIds.ifEmpty { listOfNotNull(task.dhikrId) }
             memberIds.forEach { dhikrId ->
                 if (seenDhikrIds.add(dhikrId)) {
-                    val memberTarget = if (hasDailyLedger) (counterTargets[dhikrId] ?: 1).coerceAtLeast(1) else 1
+                    val memberTarget = if (hasDailyLedger) (counterTargets[dhikrId] ?: task.target).coerceAtLeast(1) else 1
                     val count = if (hasDailyLedger) {
                         (dailyDhikrProgress[dhikrId] ?: 0).coerceAtLeast(0)
                     } else if (dhikrId in task.completedDhikrIds || (task.dhikrId == dhikrId && task.completed)) memberTarget else 0
