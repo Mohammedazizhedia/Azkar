@@ -64,7 +64,7 @@ class DailyPlanDateProgressStore(
                         .put("firstPage", progress.firstPage)
                         .put("lastPage", progress.lastPage)
                         .put("visitedPages", JSONArray().apply {
-                            progress.visitedPages.sorted().forEach(::put)
+                            progress.visitedPages.sorted().forEach { put(it) }
                         }))
                 }
             }
