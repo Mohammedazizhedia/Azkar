@@ -2672,3 +2672,11 @@ The first exact-head verification run failed because the new WorkManager waiting
 - APK signing certificate SHA-256: `57fd77f3d60faa95c362668b89c83cfe80a4ffd32f9f68edcf731d5b2064ce3c`, matching the pinned project Debug certificate.
 - This proves CI build/signing, not physical-device install/update acceptance. Device data preservation, Quran offline end-to-end, prayer UX, import/backup, RTL/accessibility, responsive layout and feature parity remain open.
 - PR #124 remains Draft/open and unmerged; `main` remains unchanged; no Release output was produced.
+
+## User acceptance checkpoint — Build 10 Quran and settings blockers (2026-12-13)
+
+- User reported: dark-mode Quran page and writing both appear dark/unreadable; Mushaf formatting is incomplete; tafsir and word-meaning downloads/search are unavailable; horizontal swipe cannot change pages; saving settings closes the app.
+- Created GitHub Issue [#125](https://github.com/Mohammedazizhedia/Azkar/issues/125) as the canonical acceptance blocker record.
+- Initial branch-source audit at `984e2a72f190c5d5bcca0c496b91dcbfea5aa472` found no horizontal page-swipe gesture in `QuranReaderScreen.kt`. Its tafsir dialog explicitly states licensed tafsir text is not installed. Current catalog/download implementation supports primary Quran text and Madinah page artwork; tafsir and word meanings are not yet downloadable categories.
+- Settings repository persists via `SharedPreferences.Editor.commit()` and the caller catches persistence exceptions; this does not prove the reported closure cause. A device stack trace/reproduction is required before making a root-cause claim.
+- No source fix or new APK has been made for these reports yet. PR #124 remains Draft/open; `main` remains unchanged. Keep app ID, version/build, signing, preference keys and user data protected. Device acceptance remains open.
