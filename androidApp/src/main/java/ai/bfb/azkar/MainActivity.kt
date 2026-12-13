@@ -1034,6 +1034,8 @@ private fun AzkarApp(
     val scope = rememberCoroutineScope()
     // Serialize plan reconciliation jobs so rapid settings changes cannot apply stale completion snapshots out of order.
     val dailyPlanSyncMutex = remember { Mutex() }
+    // Serialize global target recalculations so rapid edits cannot apply stale target maps.
+    val globalTargetUpdateMutex = remember { Mutex() }
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     var bubblePreferences by remember(experiencePreferencesRepository) {
         mutableStateOf(runCatching { experiencePreferencesRepository.loadBubble() }.getOrDefault(ai.bfb.azkar.domain.experience.DhikrBubblePreferences()))
@@ -1084,22 +1086,28 @@ private fun AzkarApp(
         DailyPlanStore(context).setDhikrCompleted(activePlanDhikrDate ?: LocalDate.now(), dhikrId, completed)
     }
     fun syncDailyPlanDhikrTargets(dhikrIds: Iterable<String>) {
-        val ids = dhikrIds.toSet()
-        if (ids.isEmpty()) return
-        val itemsById = allAdhkar.associateBy { it.id }
+        val requestedIds = dhikrIds.toList()
+        if (requestedIds.isEmpty()) return
+        // Capture immutable UI state immediately, then prepare the potentially broad
+        // lookup/completion snapshot away from the main thread.
+        val adhkarSnapshot = allAdhkar
         val targetSnapshot = targets
         val progressSnapshot = progress
-        val completionUpdates = ids.mapNotNull { id ->
-            val item = itemsById[id] ?: return@mapNotNull null
-            val target = (targetSnapshot[id] ?: item.initialTarget).coerceAtLeast(1)
-            id to ((progressSnapshot[id] ?: 0).coerceAtLeast(0) >= target)
-        }.toMap()
-        if (completionUpdates.isEmpty()) return
-
-        // Keep JSON parsing, persistence, closure checks and alarm scheduling off the UI thread.
-        // The mutex preserves the order of rapid consecutive settings changes.
         val planDate = activePlanDhikrDate ?: LocalDate.now()
         scope.launch {
+            val completionUpdates = withContext(Dispatchers.Default) {
+                val ids = requestedIds.toSet()
+                val itemsById = adhkarSnapshot.associateBy { it.id }
+                ids.mapNotNull { id ->
+                    val item = itemsById[id] ?: return@mapNotNull null
+                    val target = (targetSnapshot[id] ?: item.initialTarget).coerceAtLeast(1)
+                    id to ((progressSnapshot[id] ?: 0).coerceAtLeast(0) >= target)
+                }.toMap()
+            }
+            if (completionUpdates.isEmpty()) return@launch
+
+            // Keep JSON parsing, persistence, closure checks and alarm scheduling off the UI thread.
+            // The mutex preserves the order of rapid consecutive settings changes.
             dailyPlanSyncMutex.withLock {
                 runCatching {
                     withContext(Dispatchers.IO) {
@@ -3618,18 +3626,44 @@ private fun AzkarApp(
                 },
                 onSetGlobal = { newValue ->
                     globalTarget = newValue
-                    appSettings = appSettings.copy(globalRepetitionDefault = newValue)
-                    persistAppSettings(appSettings)
-                    val changedItems = allAdhkar.filter { item ->
-                        val hasNormalGroupOverride = categoryTargets[item.categoryId] != null || item.subgroupId?.let { subgroupTargets[it] } != null
-                        customTargets[item.id] != true && (appSettings.useIjtihadiCounts || !hasNormalGroupOverride)
+                    val nextSettings = appSettings.copy(globalRepetitionDefault = newValue)
+                    appSettings = nextSettings
+                    persistAppSettings(nextSettings)
+
+                    // Snapshot the inputs now; filter/map work for a large adhkar library
+                    // is performed on Default, not in the Settings button callback.
+                    val adhkarSnapshot = allAdhkar
+                    val categoryTargetsSnapshot = categoryTargets
+                    val subgroupTargetsSnapshot = subgroupTargets
+                    val customTargetsSnapshot = customTargets
+                    val useIjtihadiCounts = nextSettings.useIjtihadiCounts
+                    scope.launch {
+                        globalTargetUpdateMutex.withLock {
+                            val updatedTargets = withContext(Dispatchers.Default) {
+                                adhkarSnapshot.mapNotNull { item ->
+                                    val hasNormalGroupOverride =
+                                        categoryTargetsSnapshot[item.categoryId] != null ||
+                                            item.subgroupId?.let { subgroupTargetsSnapshot[it] } != null
+                                    if (customTargetsSnapshot[item.id] == true ||
+                                        (!useIjtihadiCounts && hasNormalGroupOverride)
+                                    ) {
+                                        null
+                                    } else {
+                                        val target = if (useIjtihadiCounts) {
+                                            (item.subgroupId?.let { subgroupTargetsSnapshot["ijtihadi_group_target_subgroup:$it"] }
+                                                ?: subgroupTargetsSnapshot["ijtihadi_group_target_section:${item.categoryId}"]
+                                                ?: item.ijtihadiTarget).coerceAtLeast(1)
+                                        } else {
+                                            newValue
+                                        }
+                                        item.id to target
+                                    }
+                                }.toMap()
+                            }
+                            targets = targets + updatedTargets
+                            syncDailyPlanDhikrTargets(updatedTargets.keys)
+                        }
                     }
-                    val updatedTargets = targets.toMutableMap()
-                    changedItems.forEach { item ->
-                        updatedTargets[item.id] = if (appSettings.useIjtihadiCounts) ijtihadiDefaultTarget(item) else newValue
-                    }
-                    targets = updatedTargets
-                    syncDailyPlanDhikrTargets(changedItems.map { it.id })
                 },
                 onSetCategory = { categoryId, value ->
                     val updated = categoryTargets.toMutableMap()
