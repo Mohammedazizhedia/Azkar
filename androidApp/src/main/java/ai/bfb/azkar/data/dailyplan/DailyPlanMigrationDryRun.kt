@@ -235,7 +235,7 @@ class DailyPlanMigrationDryRun(
         current.prayers.forEach { record ->
             val item = frozenByPrayer.getValue(record.prayer.name)
             require(item.getString("outcome") == record.outcome.name &&
-                item.optNullableString("missedReason") == record.missedReason?.name &&
+                (if (item.isNull("missedReason")) null else item.optString("missedReason")) == record.missedReason?.name &&
                 item.optBoolean("makeupCompleted") == record.makeupCompleted &&
                 item.optInt("rawatibBeforeCompleted") == record.rawatibBeforeCompleted &&
                 item.optInt("rawatibAfterCompleted") == record.rawatibAfterCompleted &&
