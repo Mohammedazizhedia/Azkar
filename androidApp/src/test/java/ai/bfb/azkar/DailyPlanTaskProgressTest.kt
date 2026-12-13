@@ -20,6 +20,49 @@ class DailyPlanTaskProgressTest {
         assertEquals(0.5f, dailyPlanTaskProgress(task(), mapOf("morning-1" to 50)), 0.001f)
     }
 
+    @Test fun dhikrCompletionUpdatesPreserveGroupedProgressAndUnrelatedTaskFields() {
+        val grouped = task(dhikrId = null).copy(
+            id = "group-task",
+            kind = DailyTaskKind.COLLECTION,
+            dhikrIds = listOf("a", "b", "c"),
+            completedDhikrIds = setOf("a"),
+            title = "ورد الصباح",
+            detail = "قبل الشروق",
+            scheduledTime = "06:00",
+            reminderMinutes = 15
+        )
+        val individual = task().copy(id = "single-task", dhikrId = "single", completed = false)
+        val unrelated = task().copy(id = "unrelated-task", dhikrId = "unrelated", completed = true)
+
+        val updated = applyDailyPlanDhikrCompletionUpdates(
+            listOf(grouped, individual, unrelated),
+            mapOf("b" to true, "single" to true)
+        )
+
+        assertEquals(setOf("a", "b"), updated[0].completedDhikrIds)
+        assertEquals(false, updated[0].completed)
+        assertEquals("ورد الصباح", updated[0].title)
+        assertEquals("قبل الشروق", updated[0].detail)
+        assertEquals("06:00", updated[0].scheduledTime)
+        assertEquals(15, updated[0].reminderMinutes)
+        assertEquals(true, updated[1].completed)
+        assertEquals(unrelated, updated[2])
+
+        val completed = applyDailyPlanDhikrCompletionUpdates(
+            updated,
+            mapOf("c" to true)
+        )
+        assertEquals(setOf("a", "b", "c"), completed[0].completedDhikrIds)
+        assertEquals(true, completed[0].completed)
+
+        val reopened = applyDailyPlanDhikrCompletionUpdates(
+            completed,
+            mapOf("b" to false)
+        )
+        assertEquals(setOf("a", "c"), reopened[0].completedDhikrIds)
+        assertEquals(false, reopened[0].completed)
+    }
+
     @Test fun resetCounterReturnsTaskProgressToZero() {
         assertEquals(0f, dailyPlanTaskProgress(task(completed = false), mapOf("morning-1" to 0)), 0.001f)
     }
