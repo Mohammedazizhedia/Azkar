@@ -543,3 +543,12 @@ No migration writes, live V2 switch, APK, device test or merge in this batch.
 - [ ] Design one date-scoped Daily Plan Dhikr progress ledger, wired through every supported counter mutation route, without replacing the existing global counter state.
 - [ ] Add tests for operational-day boundaries, increment/decrement/reset/undo, future-day independence, historical unavailability and immutable closure snapshots.
 - [ ] Keep historical V1 daily repetition totals unavailable when no trustworthy source exists; do not infer/backfill them.
+
+
+## Achievement correctness repair — 2026-12-13
+
+- Corrected `summarizeDailyPlanAdhkarAchievement`: completed-card counts now aggregate every owning task and use only that date's persisted `completedDhikrIds` / task completion flags. Duplicate Dhikr IDs across groups no longer depend on the first owner.
+- Removed use of current global `progress_<id>` values and frozen copies of those global values as daily repetition totals. Repetition and target totals remain explicitly unavailable until a date-scoped progress ledger is implemented and frozen at closure.
+- Updated unit tests for current/historical global-counter contamination and duplicate ownership.
+- Fixed the missing `DailyPlanClosureSnapshot` import in the migration instrumentation test. Commit: `dbbe59e557f273e7010e02a65feb00056add6fae`.
+- Exact-head verification for the test import was running as of the checkpoint; the later achievement correction/test commits require their own exact-head CI result. No passing run is claimed.
