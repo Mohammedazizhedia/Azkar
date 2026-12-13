@@ -188,7 +188,8 @@ internal fun createDefaultDailyPlanDhikrTasks(
     counterProgress: Map<String, Int>,
     counterTargets: Map<String, Int>,
     preferences: DailyPlanSchedulePreferences,
-    excludedCanonicalIds: Set<String> = emptySet()
+    excludedCanonicalIds: Set<String> = emptySet(),
+    dailyDhikrProgress: Map<String, Int> = emptyMap()
 ): List<DailyPlanTask> {
     fun createGroup(
         period: String,
@@ -205,7 +206,7 @@ internal fun createDefaultDailyPlanDhikrTasks(
         val ids = members.map { it.id }.distinct()
         if (ids.isEmpty()) return null
         val completedIds = members.filter { item ->
-            (counterProgress[item.id] ?: 0) >= (counterTargets[item.id] ?: item.initialTarget).coerceAtLeast(1)
+            (dailyDhikrProgress[item.id] ?: 0) >= (counterTargets[item.id] ?: item.initialTarget).coerceAtLeast(1)
         }.map { it.id }.toSet()
         return DailyPlanTask(
             id = "default_${date}_${period}",
@@ -544,12 +545,24 @@ internal fun dailyPlanDateScopedTaskProgress(
     counterProgress: Map<String, Int>,
     counterTargets: Map<String, Int>,
     quranProgress: Map<String, QuranTaskPageProgress>,
-    prayerDay: PrayerAccountabilityDay? = null
+    prayerDay: PrayerAccountabilityDay? = null,
+    dailyDhikrProgress: Map<String, Int> = emptyMap()
 ): Float {
-    // Dhikr counters are stored as the current user state, not date-scoped
-    // snapshots. Historical charts must use the completion flag saved for
-    // that plan date instead of today's counter value.
-    if ((task.dhikrId != null || task.dhikrIds.isNotEmpty()) && date != today) return if (task.completed) 1f else 0f
+    if (task.dhikrIds.isNotEmpty()) {
+        if (date != today) {
+            val completed = task.dhikrIds.count { id -> id in task.completedDhikrIds || task.completed }
+            return (completed.toFloat() / task.dhikrIds.size).coerceIn(0f, 1f)
+        }
+        return task.dhikrIds.map { id ->
+            val target = (counterTargets[id] ?: 1).coerceAtLeast(1)
+            ((dailyDhikrProgress[id] ?: 0).coerceAtLeast(0).toFloat() / target).coerceIn(0f, 1f)
+        }.average().toFloat().coerceIn(0f, 1f)
+    }
+    if (task.dhikrId != null) {
+        if (date != today) return if (task.completed) 1f else 0f
+        val target = (counterTargets[task.dhikrId] ?: task.target).coerceAtLeast(1)
+        return ((dailyDhikrProgress[task.dhikrId] ?: 0).coerceAtLeast(0).toFloat() / target).coerceIn(0f, 1f)
+    }
     return dailyPlanTaskProgress(task, counterProgress, counterTargets, quranProgress, prayerDay)
 }
 
@@ -567,11 +580,12 @@ internal fun findMissedDailyPlanTasks(
     planDate: LocalDate,
     today: LocalDate,
     now: LocalDateTime,
-    prayerDay: PrayerAccountabilityDay? = null
+    prayerDay: PrayerAccountabilityDay? = null,
+    dailyDhikrProgress: Map<String, Int> = emptyMap()
 ): List<DailyPlanTask> = tasks.mapNotNull { task ->
     val time = task.scheduledTime?.let { runCatching { LocalTime.parse(it) }.getOrNull() } ?: return@mapNotNull null
     val due = LocalDateTime.of(dailyPlanTaskDueDate(planDate, task.scheduleDayOffset), time)
-    val progress = dailyPlanDateScopedTaskProgress(task, planDate, today, counterProgress, counterTargets, quranProgress, prayerDay)
+    val progress = dailyPlanDateScopedTaskProgress(task, planDate, today, counterProgress, counterTargets, quranProgress, prayerDay, dailyDhikrProgress)
     task.takeIf { progress < 1f && !due.isAfter(now) }?.let { due to it }
 }.sortedBy { it.first }.map { it.second }
 
@@ -583,14 +597,15 @@ internal fun summarizeDailyPlanProgress(
     planDate: LocalDate,
     today: LocalDate,
     now: LocalDateTime,
-    prayerDay: PrayerAccountabilityDay? = null
+    prayerDay: PrayerAccountabilityDay? = null,
+    dailyDhikrProgress: Map<String, Int> = emptyMap()
 ): DailyPlanProgressSummary {
     if (tasks.isEmpty()) return DailyPlanProgressSummary(0, 0, 0, 0, 0)
-    val progress = tasks.map { dailyPlanDateScopedTaskProgress(it, planDate, today, counterProgress, counterTargets, quranProgress, prayerDay) }
+    val progress = tasks.map { dailyPlanDateScopedTaskProgress(it, planDate, today, counterProgress, counterTargets, quranProgress, prayerDay, dailyDhikrProgress) }
     val completed = progress.count { it >= 1f }
     val partial = progress.count { it > 0f && it < 1f }
     val notStarted = progress.count { it <= 0f }
-    val missed = findMissedDailyPlanTasks(tasks, counterProgress, counterTargets, quranProgress, planDate, today, now, prayerDay).size
+    val missed = findMissedDailyPlanTasks(tasks, counterProgress, counterTargets, quranProgress, planDate, today, now, prayerDay, dailyDhikrProgress).size
     val percent = (progress.average() * 100).toInt()
     return DailyPlanProgressSummary(completed, partial, notStarted, missed, percent)
 }
@@ -663,11 +678,12 @@ internal fun summarizeDailyPlanProgressIncludingPrayer(
     planDate: LocalDate,
     today: LocalDate,
     now: LocalDateTime,
-    prayerDay: PrayerAccountabilityDay?
+    prayerDay: PrayerAccountabilityDay?,
+    dailyDhikrProgress: Map<String, Int> = emptyMap()
 ): DailyPlanProgressSummary {
-    val base = summarizeDailyPlanProgress(tasks, counterProgress, counterTargets, quranProgress, planDate, today, now, prayerDay)
+    val base = summarizeDailyPlanProgress(tasks, counterProgress, counterTargets, quranProgress, planDate, today, now, prayerDay, dailyDhikrProgress)
     if (prayerDay == null || tasks.any { it.prayerName != null }) return base
-    val values = tasks.map { dailyPlanDateScopedTaskProgress(it, planDate, today, counterProgress, counterTargets, quranProgress, prayerDay) } +
+    val values = tasks.map { dailyPlanDateScopedTaskProgress(it, planDate, today, counterProgress, counterTargets, quranProgress, prayerDay, dailyDhikrProgress) } +
         prayerDailyPlanProgressValues(prayerDay)
     if (values.isEmpty()) return base
     val missedFards = prayerDay.prayers.count { it.outcome == PrayerOutcome.MISSED }
