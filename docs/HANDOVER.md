@@ -1608,3 +1608,8 @@ The user replaced the previous Today/Tomorrow-oriented plan concept with persist
 **Critical unresolved decision:** latest wording specifies Fajr→Isha, but earlier 2026-12-10 context confirmed midnight/Fajr/Maghrib as the three day-start modes; a separate earlier preference was Isha→next-Maghrib. The interval after Isha until midnight must be assigned explicitly. Do not implement boundary logic until semantics are reconciled.
 
 **Current status:** specification and issue created only. No code implementation, CI, build, APK, merge or device test has been performed for Issue #126. Continue with read-only audit first; preserve data/keys/closure snapshots and protected app invariants.
+
+
+## Boundary semantics resolved — 2026-12-13
+
+The user confirmed three fixed modes: Midnight→midnight; Fajr→next Fajr (the after-Isha interval remains in the same day until next Fajr); and Maghrib→next Maghrib. Do not close at Isha. The canonical spec and Issue #126 now reflect this; engine implementation and tests are still pending.
