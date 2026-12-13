@@ -1781,3 +1781,9 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - The two package types remain separate: page-package visibility does not imply that the primary text package is installed, and the existing text-package removal action still targets only the text package.
 - This is a UI visibility correction only. No package data, download worker, installer, reader routing, or user preferences were changed. A dedicated Madinah package removal action is intentionally not added until worker-cancellation and installer-lock coordination are implemented and tested.
 - Commit: `0005f419ae2e6fcc53199baec91599ecbc8276e7`. Exact-head CI has not yet been verified. No APK, device test, merge, or main-branch update is claimed.
+
+
+## 2026-12-13 — Daily Plan UX design
+- Added the complete Daily Plan UX design specification covering landing, Build, Run, Progress and Calendar.
+- Refined the landing panel for responsive phone/tablet layout and a non-misleading first-use state.
+- No behavior/data-source changes; remaining screens and migration are still in progress.
