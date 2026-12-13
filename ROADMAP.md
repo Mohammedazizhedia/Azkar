@@ -1833,3 +1833,8 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - [ ] Implement setup, execution, progress and calendar UI.
 - [ ] Add recurrence, dual-metric progress, boundary, closure, corruption and navigation tests.
 - [ ] Exact-head CI and user/device acceptance. No APK build requested or authorized in this phase.
+
+
+### Boundary semantics confirmed — 2026-12-13
+
+- [x] User confirmed Midnight→midnight, Fajr→next Fajr (after Isha remains within the same day), and Maghrib→next Maghrib. Implement and test all three against local prayer times/timezone.
