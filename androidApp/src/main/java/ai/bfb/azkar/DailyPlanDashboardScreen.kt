@@ -1119,7 +1119,7 @@ internal fun DailyPlanDashboardScreen(
             dateLabel = dateLabel,
             percent = percent,
             completedItems = completedCount,
-            totalItems = tasks.size,
+            totalItems = completedCount + progressSummary.partial + progressSummary.notStarted,
             palette = palette,
             onSetup = { showAdd = true },
             onView = { notice = "مهام $dateLabel معروضة أسفل لوحة الخطة." },

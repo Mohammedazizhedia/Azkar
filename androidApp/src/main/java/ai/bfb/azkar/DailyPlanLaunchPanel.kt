@@ -1,15 +1,14 @@
 package ai.bfb.azkar
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -20,7 +19,6 @@ import androidx.compose.material.icons.filled.Launch
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,9 +26,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.semantics.Role
 
 /**
  * First integrated entry-point surface for the four Daily Plan areas.
@@ -87,7 +85,7 @@ internal fun DailyPlanLaunchPanel(
 
             BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
                 val compact = maxWidth < 520.dp
-                val setup = @Composable {
+                val setup: @Composable () -> Unit = {
                     PlanLaunchCard(
                         title = "إعداد الخطة",
                         subtitle = "أنشئ روتينك وحدد ما تريد إدراجه",
@@ -96,7 +94,7 @@ internal fun DailyPlanLaunchPanel(
                         onClick = onSetup
                     )
                 }
-                val view = @Composable {
+                val view: @Composable () -> Unit = {
                     PlanLaunchCard(
                         title = "عرض الخطة",
                         subtitle = "ابدأ مهام التاريخ المحدد",
@@ -105,7 +103,7 @@ internal fun DailyPlanLaunchPanel(
                         onClick = onView
                     )
                 }
-                val progress = @Composable {
+                val progress: @Composable () -> Unit = {
                     PlanLaunchCard(
                         title = "الإنجاز",
                         subtitle = if (totalItems == 0) "لا توجد مهام مسجلة بعد" else "$completedItems من $totalItems مهمة مكتملة",
@@ -134,7 +132,7 @@ internal fun DailyPlanLaunchPanel(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(18.dp))
-                    .clickable(onClick = onCalendar),
+                    .clickable(role = Role.Button, onClick = onCalendar),
                 color = palette.background.copy(alpha = 0.72f),
                 shape = RoundedCornerShape(18.dp)
             ) {
@@ -167,9 +165,10 @@ private fun PlanLaunchCard(
     Surface(
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(min = 112.dp)
             .border(1.dp, palette.accent.copy(alpha = 0.16f), shape)
             .clip(shape)
-            .clickable(onClick = onClick),
+            .clickable(role = Role.Button, onClick = onClick),
         color = palette.background.copy(alpha = 0.48f),
         shape = shape
     ) {
