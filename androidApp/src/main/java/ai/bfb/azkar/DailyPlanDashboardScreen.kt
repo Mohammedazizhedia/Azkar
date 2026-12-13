@@ -869,6 +869,7 @@ internal fun DailyPlanDashboardScreen(
     var tasks by remember(selectedDate) { mutableStateOf(selectedPlanLoad.getOrDefault(emptyList())) }
     val selectedPlanError = selectedPlanLoad.exceptionOrNull()?.message
     var showAdd by remember { mutableStateOf(false) }
+    var showProgressOverview by remember { mutableStateOf(false) }
     var showScheduleSettings by remember { mutableStateOf(false) }
     var scheduleDraft by remember { mutableStateOf(schedulePreferences) }
     var showMissedDetails by remember(selectedDate) { mutableStateOf(false) }
@@ -1114,6 +1115,51 @@ internal fun DailyPlanDashboardScreen(
     val dhikrById = remember(adhkarOptions) { adhkarOptions.associateBy { it.id } }
 
     Column(Modifier.fillMaxSize().background(palette.background).verticalScroll(rememberScrollState()).padding(horizontal = 14.dp)) {
+        DailyPlanLaunchPanel(
+            dateLabel = dateLabel,
+            percent = percent,
+            completedItems = completedCount,
+            totalItems = tasks.size,
+            palette = palette,
+            onSetup = { showAdd = true },
+            onView = { notice = "مهام $dateLabel معروضة أسفل لوحة الخطة." },
+            onProgress = { showProgressOverview = true },
+            onCalendar = {
+                DatePickerDialog(
+                    context,
+                    { _, year, month, day -> selectedDate = LocalDate.of(year, month + 1, day) },
+                    selectedDate.year,
+                    selectedDate.monthValue - 1,
+                    selectedDate.dayOfMonth
+                ).show()
+            }
+        )
+        if (showProgressOverview) {
+            AlertDialog(
+                onDismissRequest = { showProgressOverview = false },
+                title = { Text("إنجاز $dateLabel", color = palette.text, fontWeight = FontWeight.Bold) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("$percent% إنجاز الخطة", color = palette.accent, fontWeight = FontWeight.Bold)
+                        LinearProgressIndicator(
+                            progress = { (percent / 100f).coerceIn(0f, 1f) },
+                            modifier = Modifier.fillMaxWidth(),
+                            color = palette.accent
+                        )
+                        Text("مكتمل: $completedCount • جزئي: ${progressSummary.partial} • لم يبدأ: ${progressSummary.notStarted}",
+                            color = palette.text)
+                        Text("عدد المهام في الخطة: ${tasks.size}", color = palette.muted)
+                        selectedClosure?.let {
+                            Text("هذا اليوم مغلق؛ تُعرض لقطة الإنجاز المحفوظة دون تعديل.", color = palette.muted)
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { showProgressOverview = false }) { Text("إغلاق") }
+                },
+                containerColor = palette.surface
+            )
+        }
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, contentDescription = "رجوع", tint = palette.text) }
             Column(Modifier.weight(1f)) {
