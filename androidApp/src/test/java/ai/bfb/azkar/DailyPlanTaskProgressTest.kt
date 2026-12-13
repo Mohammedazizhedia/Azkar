@@ -539,70 +539,58 @@ class DailyPlanTaskProgressTest {
 
 
 
-    @Test fun adhkarAchievementSeparatesCompletedCardsFromActualRepetitions() {
-        val date = LocalDate.of(2026, 12, 13)
+    @Test fun adhkarAchievementUsesDateScopedCompletionFlagsNotGlobalCounterValues() {
         val grouped = task(dhikrId = null).copy(
             id = "morning",
             kind = DailyTaskKind.MORNING,
             dhikrIds = listOf("d1", "d2"),
             completedDhikrIds = setOf("d1")
         )
-        val individual = task(target = 20, dhikrId = "d3").copy(id = "single")
-        val summary = summarizeDailyPlanAdhkarAchievement(
-            tasks = listOf(grouped, individual),
-            planDate = date,
-            today = date,
-            counterProgress = mapOf("d1" to 10, "d2" to 2, "d3" to 20),
-            counterTargets = mapOf("d1" to 10, "d2" to 5, "d3" to 20)
-        )
+        val individual = task(target = 20, dhikrId = "d3").copy(id = "single", completed = true)
+        val summary = summarizeDailyPlanAdhkarAchievement(listOf(grouped, individual))
         assertEquals(2, summary.completedCards)
         assertEquals(3, summary.totalCards)
-        assertEquals(32, summary.completedRepetitions ?: -1)
-        assertEquals(35, summary.targetRepetitions ?: -1)
+        assertTrue(summary.completedRepetitions == null)
+        assertTrue(summary.targetRepetitions == null)
+        assertEquals(false, summary.hasRepetitionHistory)
     }
 
-    @Test fun historicalAdhkarUsesFrozenCountersAndNeverCurrentLiveCounters() {
-        val date = LocalDate.of(2026, 12, 12)
+    @Test fun historicalAdhkarIgnoresFrozenGlobalCountersAndUsesPlanCompletionFlags() {
         val grouped = task(dhikrId = null).copy(
             id = "evening",
             kind = DailyTaskKind.EVENING,
             dhikrIds = listOf("d1", "d2"),
             completedDhikrIds = setOf("d1")
         )
-        val frozen = org.json.JSONObject()
-            .put("dhikrCounters", org.json.JSONArray()
-                .put(org.json.JSONObject().put("contentId", "d1").put("count", 10).put("target", 10))
-                .put(org.json.JSONObject().put("contentId", "d2").put("count", 2).put("target", 5)))
-            .toString()
-        val summary = summarizeDailyPlanAdhkarAchievement(
-            tasks = listOf(grouped),
-            planDate = date,
-            today = date.plusDays(1),
-            counterProgress = mapOf("d1" to 0, "d2" to 5),
-            counterTargets = mapOf("d1" to 10, "d2" to 5),
-            closedProgressSnapshotJson = frozen
-        )
+        val summary = summarizeDailyPlanAdhkarAchievement(listOf(grouped))
         assertEquals(1, summary.completedCards)
         assertEquals(2, summary.totalCards)
-        assertEquals(12, summary.completedRepetitions ?: -1)
-        assertEquals(15, summary.targetRepetitions ?: -1)
+        assertTrue(summary.completedRepetitions == null)
+        assertTrue(summary.targetRepetitions == null)
     }
 
-    @Test fun historicalAdhkarWithoutClosureReportsCardsButDoesNotInventRepetitionHistory() {
-        val date = LocalDate.of(2026, 12, 11)
+    @Test fun duplicateDhikrOwnersDoNotHideLaterDateScopedCompletion() {
+        val first = task(dhikrId = null).copy(
+            id = "first", kind = DailyTaskKind.MORNING, dhikrIds = listOf("shared")
+        )
+        val second = task(dhikrId = null).copy(
+            id = "second", kind = DailyTaskKind.EVENING, dhikrIds = listOf("shared"),
+            completedDhikrIds = setOf("shared")
+        )
+        val summary = summarizeDailyPlanAdhkarAchievement(listOf(first, second))
+        assertEquals(1, summary.completedCards)
+        assertEquals(1, summary.totalCards)
+        assertTrue(summary.completedRepetitions == null)
+    }
+
+    @Test fun historicalAdhkarWithoutClosureReportsOnlyStoredCompletionFlags() {
         val grouped = task(dhikrId = null).copy(
             id = "morning",
             kind = DailyTaskKind.MORNING,
             dhikrIds = listOf("d1", "d2", "d3"),
             completedDhikrIds = setOf("d1", "d3")
         )
-        val summary = summarizeDailyPlanAdhkarAchievement(
-            tasks = listOf(grouped),
-            planDate = date,
-            today = date.plusDays(2),
-            counterProgress = mapOf("d1" to 999, "d2" to 999, "d3" to 999),
-            counterTargets = mapOf("d1" to 10, "d2" to 10, "d3" to 10)
-        )
+        val summary = summarizeDailyPlanAdhkarAchievement(listOf(grouped))
         assertEquals(2, summary.completedCards)
         assertEquals(3, summary.totalCards)
         assertTrue(summary.completedRepetitions == null)
