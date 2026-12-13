@@ -283,3 +283,14 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - [ ] Add deterministic regression coverage for rapid global-target changes, large adhkar collections and preservation of current progress; inspect exact-head CI results before proceeding.
 - [ ] Reproduce the user's reported app closure on device and inspect Logcat/ANR evidence. No root cause or device-level fix is claimed.
 - No APK was produced; PR #124 remains Draft/open and unmerged; `main` is unchanged.
+
+
+## Closed-task workflow — Main Settings stability (single task)
+**Task → Plan → Patch → Test → Verify → Done**
+
+- [x] Plan and trace the Main Settings Save & Close callback and its persistence, target recalculation, and Daily Plan side effects.
+- [x] Patch the main-thread work: settings save IO; serialized global/category target recalculation on Default; Daily Plan map preparation on Default; individual/bulk plan writes and reminder rescheduling on IO.
+- [x] Add eight unit tests for target precedence, custom overrides, progress preservation, Daily Plan completion, unknown IDs, and a 10,000-item collection.
+- [x] Exact-head CI passed on `c0c498bc94383a0887b71b1e1cd10829f756d94c` in workflow #2829. [CI details](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49111722291).
+- [ ] Verify on the actual device, including Logcat/ANR capture if the closure persists.
+- **Current acceptance:** Patch and CI gates pass; task is still In Verify, not Done. No APK was built; PR #124 remains Draft/open and unmerged.
