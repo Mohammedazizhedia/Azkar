@@ -5791,7 +5791,7 @@ private fun SettingsDialog(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text("تنبيهات الخطة اليومية", color = palette.text, fontSize = 12.sp)
-                                Text("تحكم في تذكيرات مواعيد الأذكار المحفوظة في خطة اليوم والغد.", color = palette.muted, fontSize = 10.sp)
+                                Text("تحكم في تذكيرات مهام الخطة ضمن نافذة الأيام التشغيلية القادمة.", color = palette.muted, fontSize = 10.sp)
                             }
                             Switch(checked = dailyPlanRemindersEnabled, onCheckedChange = onSetDailyPlanRemindersEnabled)
                         }
@@ -5883,9 +5883,9 @@ private fun SettingsDialog(
                         OutlinedButton(onClick = onOpenQuranReader, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.Book, contentDescription = null); Spacer(Modifier.width(7.dp)); Text("فتح المصحف") }
                     }
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.background.copy(alpha = .48f)).border(1.dp, palette.accent.copy(alpha = .16f), RoundedCornerShape(16.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text("الورد القرآني وخطة اليوم والغد", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        Text("جدولة الورد القرآني", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) { Text("توليد الورد تلقائيًا", color = palette.text, fontSize = 12.sp); Text("تُضاف المهام الناقصة فقط إلى خطة اليوم أو الغد، ولا تُمس المهام الموجودة أو تقدمها.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp) }
+                            Column(Modifier.weight(1f)) { Text("توليد الورد تلقائيًا", color = palette.text, fontSize = 12.sp); Text("تُضاف المهام الناقصة فقط داخل نافذة الجدولة الحالية، ولا تُمس المهام الموجودة أو تقدمها.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp) }
                             Switch(checked = quranWirdScheduleConfig.enabled, onCheckedChange = { onUpdateQuranWirdScheduleConfig(quranWirdScheduleConfig.copy(enabled = it)) })
                         }
                         Text("وحدة الورد المتغير", color = palette.text, fontSize = 12.sp)
