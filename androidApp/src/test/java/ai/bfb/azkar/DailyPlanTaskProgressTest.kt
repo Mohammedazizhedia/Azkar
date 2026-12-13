@@ -347,14 +347,41 @@ class DailyPlanTaskProgressTest {
         )
     }
 
-    @Test fun currentDayChartUsesLiveDhikrCounterProgress() {
+    @Test fun currentDayChartUsesDateLedgerAndIgnoresGlobalCounter() {
         val today = LocalDate.of(2026, 12, 7)
         val current = task(completed = false).copy(dhikrId = "morning-1", target = 10)
         assertEquals(
-            0.5f,
-            dailyPlanDateScopedTaskProgress(current, today, today, mapOf("morning-1" to 5), emptyMap(), emptyMap()),
+            0f,
+            dailyPlanDateScopedTaskProgress(current, today, today, mapOf("morning-1" to 10), emptyMap(), emptyMap()),
             0.001f
         )
+        assertEquals(
+            0.5f,
+            dailyPlanDateScopedTaskProgress(
+                current, today, today, mapOf("morning-1" to 10), mapOf("morning-1" to 10), emptyMap(),
+                dailyDhikrProgress = mapOf("morning-1" to 5)
+            ),
+            0.001f
+        )
+    }
+
+    @Test fun defaultRoutineSeedingNeverCopiesGlobalCompletionIntoFreshDate() {
+        val item = Dhikr("m1", "صباح", "نص", "", "", 3, categoryLabel = "أذكار الصباح", canonicalDhikrId = "canonical-m")
+        val generated = createDefaultDailyPlanDhikrTasks(
+            LocalDate.of(2026, 12, 10), listOf(item),
+            counterProgress = mapOf("m1" to 3),
+            counterTargets = mapOf("m1" to 3),
+            preferences = DailyPlanSchedulePreferences()
+        )
+        assertTrue(generated.first().completedDhikrIds.isEmpty())
+        val fromDailyLedger = createDefaultDailyPlanDhikrTasks(
+            LocalDate.of(2026, 12, 11), listOf(item),
+            counterProgress = mapOf("m1" to 3),
+            counterTargets = mapOf("m1" to 3),
+            preferences = DailyPlanSchedulePreferences(),
+            dailyDhikrProgress = mapOf("m1" to 3)
+        )
+        assertEquals(setOf("m1"), fromDailyLedger.first().completedDhikrIds)
     }
 
     @Test fun defaultRoutineBuildsMorningEveningAndSleepInTheRequestedOrder() {
