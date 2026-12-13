@@ -153,4 +153,56 @@ class DailyPlanEngineTest {
         assertEquals("adhan", DailyPlanEngine.nextPrayerCoach(candidates, setOf("fajr"))?.itemId)
         assertEquals(null, DailyPlanEngine.nextPrayerCoach(candidates, setOf("fajr", "adhan")))
     }
+    @Test fun legacyGroupedDhikrMetadataSurvivesProjectionWhileDailyCompletionResets() {
+        val legacy = LegacyDailyPlanTaskPayload(
+            legacyKind = "MORNING",
+            detail = "أذكار الصباح",
+            dhikrIds = listOf("d1", "d2", "d3"),
+            completedDhikrIds = setOf("d1", "d3"),
+            reminderMinutes = 15,
+            benefit = "فضل الذكر",
+            source = "مصدر قديم",
+            priority = true,
+            scheduleDayOffset = 1
+        )
+        val template = PlanItem(
+            id = "legacy-morning",
+            axis = PlanAxis.ADHKAR,
+            title = "أذكار الصباح",
+            target = 3,
+            completed = 2,
+            legacyPayload = legacy
+        )
+        val projection = DailyPlanEngine.resolvePlan(
+            LocalDate.of(2026, 12, 14), null, listOf(template), 1
+        )
+        assertEquals(0, projection.items.single().completed)
+        assertEquals(legacy, projection.items.single().legacyPayload)
+        assertEquals(setOf("d1", "d3"), projection.items.single().legacyPayload?.completedDhikrIds)
+    }
+
+    @Test fun legacyQuranPageProgressRejectsPagesOutsideTheSavedRange() {
+        val valid = LegacyQuranPageProgress(
+            taskId = "quran-pages",
+            firstPage = 10,
+            lastPage = 14,
+            visitedPages = setOf(10, 12, 14)
+        )
+        assertEquals(setOf(10, 12, 14), valid.visitedPages)
+        assertFalse(runCatching {
+            LegacyQuranPageProgress("quran-pages", 10, 14, setOf(9))
+        }.isSuccess)
+    }
+
+    @Test fun legacyPayloadRejectsCompletedDhikrOutsideMembership() {
+        assertFalse(runCatching {
+            LegacyDailyPlanTaskPayload(
+                legacyKind = "COLLECTION",
+                detail = "مجموعة",
+                dhikrIds = listOf("d1"),
+                completedDhikrIds = setOf("d2")
+            )
+        }.isSuccess)
+    }
+
 }
