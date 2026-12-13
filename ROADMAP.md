@@ -2063,3 +2063,10 @@ The read-only migration audit now fingerprints all four date-scoped source domai
 - Exact-head revalidation is mandatory and remains open; do not advance the migration gate on the basis of this source edit alone.
 - Continue in order: confirm CI → audit Dhikr counter-source/group completion parity → deterministic migration journal and recovery/rollback → reversible V2 projection integration → complete the four Daily Plan stages using existing Calendar/Update work.
 - V1 remains the live authority. No user-data migration, dashboard switch, APK, device test or merge has occurred.
+
+
+## Daily Plan — Dhikr date-scoped progress gate (2026-12-13)
+
+The source audit found the existing Dhikr counter is global per placement ID, while V1 plan records only daily completion flags/member IDs. The bounded analytics event list is not a safe historical ledger. Therefore the current dual-unit achievement calculation is provisional and must not be treated as verified daily repetition totals.
+
+Next: replace that assumption with a date-scoped Daily Plan progress ledger connected to all supported counter mutations, retain the global counter repository as the existing counter UI state, preserve operational-day boundaries and immutable closures, and report legacy historical repetition totals as unavailable where no trustworthy data exists. Do not create fabricated history or enable V2 reads/writes before parity and CI gates pass.
