@@ -2264,3 +2264,10 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Existing offline Arabic fonts include Readex Pro, Amiri Quran, IBM Plex Sans Arabic, Noto Naskh Arabic and Noto Kufi Arabic; IBM Plex explicitly provides four weights in the loader.
 - Existing bottom navigation has five destinations (Home, Adhkar, Prayer, Quran, Settings), while the screenshot shows Home, Favorites, Tasbih, Settings. This needs whole-app information-architecture reconciliation, not blind replacement.
 - Added these findings and safe refactoring gates to `docs/FIGMA_VISUAL_AUDIT_2026-12-13.md` on the documentation branch. No Kotlin source changed; no build or APK produced.
+
+## Active theme pipeline verification — 2026-12-13
+
+- Deeper inspection of `MainActivity.kt` and `AppSettings.kt` refined the prior visual-token finding: `AppSettings.themeId` defaults to `EMERALD_SANCTUARY`, and `MainActivity` selects `palettes`/`darkPalettes` by appearance mode and theme ordinal.
+- The default Emerald Sanctuary dark preset already contains the screenshot's core deep green `#102A27`, gold `#D6B779` and ivory `#F7F4EC`. Do not add a duplicate green/gold theme. Verify light-mode composition and component/card styling separately.
+- Existing settings models already persist global/adhkar/Quran font preferences and line spacing; HomeAppearanceSettings additionally persists home font weight, line-height, letter spacing, separate theme, background and per-card overrides. Audit UI coverage and consumers before adding settings or schema fields.
+- `AzkarVisualTokens.Colors` / Aurora A/B remains a secondary token family to trace; main app base palette selection in MainActivity uses `palettes`/`darkPalettes`.
