@@ -2882,3 +2882,10 @@ The prior short checkpoint understated already implemented work. This reconciled
 - Preserved grouped Dhikr IDs/member completion, task-level completion/target as metadata distinct from V2 completion, prayer identity/subtask, Quran target discriminator/reference, scheduled time, reminders, priority, benefit/source and day offset.
 - Expanded rule-store codec and instrumentation round-trip test for the new metadata; added domain tests for all task-kind mappings, grouped completion, Quran/prayer preservation and invalid/unknown inputs.
 - This remains a compatibility adapter only: no V1 data was read or migrated, no Quran page progress was transferred, and no dashboard read-path changed.
+
+
+## 2026-12-13 — Daily Plan projection/progress foundation batch
+- Added `DailyPlanDateProgressStore`: versioned, date-keyed Quran visited-page staging persistence with page-range/duplicate validation, corruption fail-closed behavior and closed-date write guard. It does not replace the existing Quran reader progress source and has not received migrated user data.
+- Added `DailyPlanProjectionCoordinator`: composes the V2 rule bundle for an open selected date; for a closed date it returns the immutable closure snapshot rather than recomputing from current rules.
+- Added instrumentation tests for date isolation, corrupt-data preservation, projection resolution and closed-date immutability.
+- Dashboard remains on V1. No V1 progress was copied, no migration journal/dry-run/parity has run, and no UI workspace has been switched to V2.
