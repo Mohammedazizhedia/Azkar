@@ -208,3 +208,15 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - [ ] Improve Quran download diagnostics and test redirect/resume/failure paths.
 - [ ] Prayer dashboard visible redesign; countdown refresh changes alone do not satisfy the visual redesign request.
 - [ ] Phone/tablet RTL, accessibility, density and device acceptance.
+
+
+## Exact-head verification and Debug APK — 2026-12-13
+
+- [x] Latest exact-head workflow [#2810](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49081892132) completed successfully on `42bc5ec978c7e95c18d426169bd34b7593621cba`.
+- [x] Stable Debug signing verification, Kotlin/unit tests, Android test compilation, Kotlin compilation, Lint, Quran QVP/Tanzil source validation and Debug APK assembly all succeeded.
+- [x] Artifact `azkar-debug-apk-2810` was published (artifact ID `16663301898`; 29,785,552-byte ZIP; expires 2026-12-27).
+- [x] APK metadata verified from the artifact: application ID `ai.bfb.azkar.debug`, version `0.3.0-dev`, APK versionName `0.3.0-dev-debug`, build 10; APK SHA-256 `cc099e0b9b8165a11591d5ce4181cfe50cf887fd0b489a719f4cd7d99bfeef87`; signing certificate SHA-256 matches the pinned project Debug certificate `57fd77f3d60faa95c362668b89c83cfe80a4ffd32f9f68edcf731d5b2064ce3c`.
+- [ ] Install/update acceptance on Huawei MatePad 2023 and a supported Android phone with existing app data preserved; CI signature verification is not a substitute for device installation.
+- [ ] End-to-end Quran package download/install/offline reader, prayer behavior, RTL/accessibility, responsive phone/tablet UX and import/backup recovery acceptance remain open.
+- [ ] Continue full baseline parity inventory, remaining architecture/domain migration and visible UX redesign; this successful APK is an engineering checkpoint, not project completion.
+- PR #124 remains Draft/open and unmerged; `main` remains unchanged. No Release build was produced.
