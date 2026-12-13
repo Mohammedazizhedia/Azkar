@@ -584,7 +584,8 @@ internal fun findMissedDailyPlanTasks(
     today: LocalDate,
     now: LocalDateTime,
     prayerDay: PrayerAccountabilityDay? = null,
-    dailyDhikrProgress: Map<String, Int> = emptyMap()
+    dailyDhikrProgress: Map<String, Int> = emptyMap(),
+    dailyDhikrProgressAvailable: Boolean = false
 ): List<DailyPlanTask> = tasks.mapNotNull { task ->
     val time = task.scheduledTime?.let { runCatching { LocalTime.parse(it) }.getOrNull() } ?: return@mapNotNull null
     val due = LocalDateTime.of(dailyPlanTaskDueDate(planDate, task.scheduleDayOffset), time)
@@ -700,7 +701,7 @@ internal fun summarizeDailyPlanProgressIncludingPrayer(
 ): DailyPlanProgressSummary {
     val base = summarizeDailyPlanProgress(tasks, counterProgress, counterTargets, quranProgress, planDate, today, now, prayerDay, dailyDhikrProgress, dailyDhikrProgressAvailable)
     if (prayerDay == null || tasks.any { it.prayerName != null }) return base
-    val values = tasks.map { dailyPlanDateScopedTaskProgress(it, planDate, today, counterProgress, counterTargets, quranProgress, prayerDay, dailyDhikrProgress) } +
+    val values = tasks.map { dailyPlanDateScopedTaskProgress(it, planDate, today, counterProgress, counterTargets, quranProgress, prayerDay, dailyDhikrProgress, dailyDhikrProgressAvailable) } +
         prayerDailyPlanProgressValues(prayerDay)
     if (values.isEmpty()) return base
     val missedFards = prayerDay.prayers.count { it.outcome == PrayerOutcome.MISSED }
@@ -1024,6 +1025,11 @@ internal fun DailyPlanDashboardScreen(
         }
     }
     val dailyDhikrProgress = dailyDhikrProgressLoad.getOrDefault(emptyMap())
+    val dailyDhikrProgressAvailable = !selectedDate.isBefore(today) ||
+        runCatching { dailyDhikrProgressStore.rawDate(selectedDate) != null }.getOrDefault(false) ||
+        selectedClosure?.progressSnapshotJson?.let {
+            runCatching { JSONObject(it).optInt("dhikrProgressSourceVersion", 0) >= 1 }.getOrDefault(false)
+        } == true
     val dailyDhikrProgressError = dailyDhikrProgressLoad.exceptionOrNull()?.message
 
     LaunchedEffect(dailyDhikrProgressError) {
@@ -1154,11 +1160,11 @@ internal fun DailyPlanDashboardScreen(
     }
     val progressSummary = summarizeDailyPlanProgressIncludingPrayer(
         tasks, counterProgress, counterTargets, quranProgress, selectedDate, today,
-        LocalDateTime.now(), prayerDay, dailyDhikrProgress
+        LocalDateTime.now(), prayerDay, dailyDhikrProgress, dailyDhikrProgressAvailable
     )
     val missedTasks = findMissedDailyPlanTasks(
         tasks, counterProgress, counterTargets, quranProgress, selectedDate, today, LocalDateTime.now(), prayerDay,
-        dailyDhikrProgress
+        dailyDhikrProgress, dailyDhikrProgressAvailable
     )
     val completedCount = progressSummary.completed
     val percent = selectedClosure?.let { (it.overallScore * 100).toInt() } ?: progressSummary.percent
@@ -1168,7 +1174,7 @@ internal fun DailyPlanDashboardScreen(
         today = today,
         dailyDhikrProgress = dailyDhikrProgress,
         counterTargets = counterTargets,
-        repetitionHistoryAvailable = !selectedDate.isBefore(today) || selectedClosure?.progressSnapshotJson
+        repetitionHistoryAvailable = dailyDhikrProgressAvailable || selectedClosure?.progressSnapshotJson
             ?.let { runCatching { JSONObject(it).optInt("dhikrProgressSourceVersion", 0) >= 1 }.getOrDefault(false) } == true
     )
     val adhkarAchievementLabel = buildString {
