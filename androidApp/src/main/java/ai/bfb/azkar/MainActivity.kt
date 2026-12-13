@@ -3987,6 +3987,7 @@ private fun AzkarApp(
                             false
                         }
                 },
+                onUserGroupTreeChanged = { userGroupTreeRevision++ },
                 onOpenAppearance = {
                     showSettings = false
                     showAppearance = true
@@ -5536,6 +5537,7 @@ private fun SettingsDialog(
     personalDhikrRecords: List<PersonalDhikrRecord>,
     personalDhikrStorageError: String?,
     onSavePersonalDhikr: (PersonalDhikrRecord) -> Boolean,
+    onUserGroupTreeChanged: () -> Unit,
     onOpenAppearance: () -> Unit,
     onOpenWidgetStudio: () -> Unit,
     onOpenPrayerDashboard: () -> Unit,
@@ -5900,7 +5902,7 @@ private fun SettingsDialog(
                         HorizontalDivider(color = palette.accent.copy(alpha = .16f))
                         ai.bfb.azkar.ui.groups.UserDhikrGroupManagementPanel(
                             dhikrOptions = remember(adhkar) { adhkar.map { item -> item.id to item.title } },
-                            onTreeChanged = { userGroupTreeRevision++ },
+                            onTreeChanged = onUserGroupTreeChanged,
                             modifier = Modifier.fillMaxWidth()
                         )
                     }
