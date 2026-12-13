@@ -88,7 +88,9 @@ class QuranWsMadinahPagesInstaller(
         return parent.listFiles()?.any { it.isDirectory && it.name.startsWith(prefix) } == true
     }
 
-    internal fun recoverInterruptedInstall() = synchronized(PACKAGE_LOCK) {
+    internal fun <T> withPackageLock(block: () -> T): T = synchronized(PACKAGE_LOCK, block)
+
+    internal fun recoverInterruptedInstall() = withPackageLock {
         recoverInterruptedInstallLocked()
     }
 
