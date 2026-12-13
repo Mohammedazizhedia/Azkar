@@ -437,7 +437,9 @@ private fun AzkarApp(
             }
     }
     fun persistAppSettings(settings: AppSettings) {
-        if (appSettingsLoadError != null) return
+        // Block writes only while the initial settings snapshot is unavailable. A transient
+        // save failure must not permanently disable subsequent retry attempts.
+        if (initialAppSettingsLoad.isFailure && appSettingsLoadError != null) return
         // Capture the immutable settings snapshot now; the mutex ensures rapid
         // consecutive changes are persisted in the same order they were requested.
         settingsSaveScope.launch {
