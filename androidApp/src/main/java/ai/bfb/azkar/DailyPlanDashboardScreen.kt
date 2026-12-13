@@ -78,6 +78,24 @@ import ai.bfb.azkar.domain.prayer.*
 import ai.bfb.azkar.domain.widget.PrayerTimesDay
 import ai.bfb.azkar.domain.settings.TimeFormatPreference
 
+internal fun currentDailyPlanOperationalDate(
+    context: Context,
+    instant: Instant = Instant.now()
+): LocalDate {
+    val preferences = DailyPlanOperationalDayPreferencesStore(context.applicationContext).load()
+    val prayerConfig = SharedPreferencesPrayerDashboardRepository(context.applicationContext).load()
+    val zone = prayerConfig?.let { ZoneId.of(it.timeZoneId) } ?: ZoneId.systemDefault()
+    if (preferences.mode == OperationalDayMode.MIDNIGHT_TO_MIDNIGHT) {
+        return instant.atZone(zone).toLocalDate()
+    }
+    val config = requireNotNull(prayerConfig) {
+        "اضبط مواقيت الصلاة أولاً لاستخدام حد الفجر أو المغرب."
+    }
+    return resolveDailyPlanOperationalDate(instant, preferences.mode, zone) { date ->
+        prayerTimesFor(config, date)
+    }
+}
+
 internal fun resolveDailyPlanOperationalDate(
     instant: Instant,
     mode: OperationalDayMode,
@@ -912,22 +930,8 @@ internal fun DailyPlanDashboardScreen(
         SharedPreferencesPrayerDashboardRepository(context.applicationContext)
     }
     var operationalDayResolutionError by remember { mutableStateOf<String?>(null) }
-    fun resolveCurrentOperationalDate(instant: Instant = Instant.now()): LocalDate {
-        val config = prayerDashboardRepository.load()
-        val zone = config?.let { ZoneId.of(it.timeZoneId) } ?: ZoneId.systemDefault()
-        if (operationalDayPreferences.mode == OperationalDayMode.MIDNIGHT_TO_MIDNIGHT) {
-            return instant.atZone(zone).toLocalDate()
-        }
-        val savedPrayerConfig = requireNotNull(config) {
-            "اضبط مواقيت الصلاة أولاً لاستخدام حد الفجر أو المغرب."
-        }
-        return resolveDailyPlanOperationalDate(
-            instant = instant,
-            mode = operationalDayPreferences.mode,
-            zone = zone,
-            prayerTimesForDate = { date -> prayerTimesFor(savedPrayerConfig, date) }
-        )
-    }
+    fun resolveCurrentOperationalDate(instant: Instant = Instant.now()): LocalDate =
+        currentDailyPlanOperationalDate(context, instant)
     val schedulePreferencesStore = remember(context) { DailyPlanSchedulePreferencesStore(context) }
     var schedulePreferencesLoad by remember(schedulePreferencesStore) { mutableStateOf(runCatching { schedulePreferencesStore.load() }) }
     var schedulePreferences by remember(schedulePreferencesStore) { mutableStateOf(schedulePreferencesLoad.getOrDefault(DailyPlanSchedulePreferences())) }
