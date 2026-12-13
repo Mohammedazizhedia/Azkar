@@ -184,6 +184,22 @@ class DailyPlanRuleStore(
                 put("target", item.target)
                 put("scheduledAt", item.scheduledAt)
                 put("sourceTemplateId", item.sourceTemplateId)
+                item.legacyPayload?.let { legacy ->
+                    put("legacyPayload", JSONObject().apply {
+                        put("legacyKind", legacy.legacyKind)
+                        put("detail", legacy.detail)
+                        put("dhikrId", legacy.dhikrId)
+                        put("dhikrIds", JSONArray().also { ids -> legacy.dhikrIds.forEach(ids::put) })
+                        put("completedDhikrIds", JSONArray().also { ids -> legacy.completedDhikrIds.sorted().forEach(ids::put) })
+                        put("reminderMinutes", legacy.reminderMinutes)
+                        put("benefit", legacy.benefit)
+                        put("source", legacy.source)
+                        put("priority", legacy.priority)
+                        put("prayerName", legacy.prayerName)
+                        put("prayerSubtask", legacy.prayerSubtask)
+                        put("scheduleDayOffset", legacy.scheduleDayOffset)
+                    })
+                }
                 // Rule definitions never own daily progress.
                 put("completed", 0)
             })
@@ -201,9 +217,28 @@ class DailyPlanRuleStore(
                 target = item.getInt("target"),
                 completed = 0,
                 scheduledAt = item.optString("scheduledAt").takeIf { it.isNotBlank() && it != "null" },
-                sourceTemplateId = item.optString("sourceTemplateId").takeIf { it.isNotBlank() && it != "null" }
+                sourceTemplateId = item.optString("sourceTemplateId").takeIf { it.isNotBlank() && it != "null" },
+                legacyPayload = item.optJSONObject("legacyPayload")?.let { legacy ->
+                    LegacyDailyPlanTaskPayload(
+                        legacyKind = legacy.getString("legacyKind"),
+                        detail = legacy.getString("detail"),
+                        dhikrId = legacy.optString("dhikrId").takeIf { it.isNotBlank() && it != "null" },
+                        dhikrIds = legacy.optJSONArray("dhikrIds")?.toStringList().orEmpty(),
+                        completedDhikrIds = legacy.optJSONArray("completedDhikrIds")?.toStringSet().orEmpty(),
+                        reminderMinutes = legacy.optInt("reminderMinutes", 10),
+                        benefit = legacy.optString("benefit").takeIf { it.isNotBlank() && it != "null" },
+                        source = legacy.optString("source").takeIf { it.isNotBlank() && it != "null" },
+                        priority = legacy.optBoolean("priority", false),
+                        prayerName = legacy.optString("prayerName").takeIf { it.isNotBlank() && it != "null" },
+                        prayerSubtask = legacy.optString("prayerSubtask").takeIf { it.isNotBlank() && it != "null" },
+                        scheduleDayOffset = legacy.optInt("scheduleDayOffset", 0)
+                    )
+                }
             )
         }
+
+    private fun JSONArray.toStringList(): List<String> =
+        (0 until length()).map { getString(it) }
 
     private fun JSONArray.toStringSet(): Set<String> =
         (0 until length()).map { getString(it) }.toSet()
