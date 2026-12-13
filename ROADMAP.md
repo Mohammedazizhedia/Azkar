@@ -2054,3 +2054,12 @@ The read-only migration audit now fingerprints all four date-scoped source domai
 - [x] Display both measures in the selected-date achievement overview and progress dialog.
 - [x] Add tests for grouped + individual Dhikr, live counter values, frozen historical counters and unavailable legacy repetition history.
 - [ ] Exact-head CI and full UI/device acceptance remain open.
+
+
+## Daily Plan — compile repair checkpoint (2026-12-13)
+
+- The exact-head CI run `49158453022` exposed a Kotlin compile error in the read-only migration date inventory: additions were made after the mutable `buildSet` scope had ended.
+- Fixed in `9e2c8c6358644332dd7ec3263dea5154fb0d1622` by collecting task/Quran, prayer and closure dates within the builder.
+- Exact-head revalidation is mandatory and remains open; do not advance the migration gate on the basis of this source edit alone.
+- Continue in order: confirm CI → audit Dhikr counter-source/group completion parity → deterministic migration journal and recovery/rollback → reversible V2 projection integration → complete the four Daily Plan stages using existing Calendar/Update work.
+- V1 remains the live authority. No user-data migration, dashboard switch, APK, device test or merge has occurred.
