@@ -1341,3 +1341,13 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - [ ] Resolve all CI/compiler/lint issues; perform final diff review.
 - [ ] Merge only after successful checks and explicit user approval.
 - [ ] Physical-device acceptance on Huawei MatePad 2023 and Android phone remains separate; no APK build unless explicitly requested (Debug only).
+
+## Figma visual reconciliation — 2026-12-13
+
+- [x] Review the user-provided 3×3 composite and identify its nine visible screens.
+- [x] Record screenshot-grounded screen inventory, approximate visual language, current Android implementation landmarks and screen-to-native reconciliation gates in `docs/FIGMA_VISUAL_AUDIT_2026-12-13.md`.
+- [x] Confirm PR #89 merged to main as `189c471dcf6932bc8c57a896dddc6657093b8651`; exact-head CI run `48457869061` succeeded on `71ff76c95813d5a4dd5052ecbbddc28b204599a7`.
+- [ ] Extract exact Figma frames, component variants, variables, typography, effects and prototype interactions when the Figma MCP monthly call limit resets or access changes.
+- [ ] Compare Home, Adhkar categories and Dhikr reading native screens against their exact Figma frames.
+- [ ] Implement visual reconciliation in isolated batches; preserve all domain behavior and user data.
+- [ ] Verify RTL/LTR, phone/tablet, large text, accessibility and physical-device behavior. No APK build is authorized in this phase.
