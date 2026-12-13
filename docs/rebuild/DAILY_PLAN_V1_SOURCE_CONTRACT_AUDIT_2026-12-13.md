@@ -85,3 +85,12 @@ Complete the source-contract tests and migration parity report first. Then integ
 - Critical semantic consequence: a global counter value captured by `DailyPlanClosureCoordinator` is the counter's current state, not necessarily repetitions performed on that date. It must not be summed or presented as daily repetition achievement. For historical days, only date-keyed task completion/frozen plan progress is defensible; exact daily repetition totals are unavailable unless a trustworthy date-scoped source exists.
 - The newly added dual-unit achievement helper currently reads global live counter values for today and frozen global counter values for closed dates. This is not accepted as daily repetition parity and must be corrected before the Daily Plan achievement stage is considered complete.
 - Next implementation gate: define and test one authoritative date-scoped Daily Plan Dhikr progress ledger fed by every supported counter mutation path (increment, decrement, reset, undo, focus mode, bubble/widget actions as applicable), while keeping the existing global counter repository as the canonical counter UI state. Historical V1 dates without such data must remain explicitly unavailable; never backfill fabricated counts. Verify operational-day boundary/timezone behavior and closure immutability before enabling the ledger.
+
+
+## Achievement correctness repair — 2026-12-13
+
+- Corrected `summarizeDailyPlanAdhkarAchievement`: completed-card counts now aggregate every owning task and use only that date's persisted `completedDhikrIds` / task completion flags. Duplicate Dhikr IDs across groups no longer depend on the first owner.
+- Removed use of current global `progress_<id>` values and frozen copies of those global values as daily repetition totals. Repetition and target totals remain explicitly unavailable until a date-scoped progress ledger is implemented and frozen at closure.
+- Updated unit tests for current/historical global-counter contamination and duplicate ownership.
+- Fixed the missing `DailyPlanClosureSnapshot` import in the migration instrumentation test. Commit: `dbbe59e557f273e7010e02a65feb00056add6fae`.
+- Exact-head verification for the test import was running as of the checkpoint; the later achievement correction/test commits require their own exact-head CI result. No passing run is claimed.
