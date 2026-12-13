@@ -23,12 +23,11 @@ class QuranWsMadinahPagesInstaller(
     private val expectedReleaseSizeBytes: Long = ARCHIVE_SIZE_BYTES,
     private val expectedReleaseSha256: String = ARCHIVE_SHA256
 ) {
-    @Synchronized
     fun install(
         archiveFile: File,
         expectedSizeBytes: Long,
         expectedSha256: String
-    ): File {
+    ): File = synchronized(PACKAGE_LOCK) {
         require(expectedReleaseSizeBytes in 1..MAX_ARCHIVE_BYTES && expectedReleaseSha256.matches(SHA256)) {
             "Installer release pin is invalid."
         }
@@ -89,7 +88,7 @@ class QuranWsMadinahPagesInstaller(
         return parent.listFiles()?.any { it.isDirectory && it.name.startsWith(prefix) } == true
     }
 
-    internal fun recoverInterruptedInstall() = synchronized(RECOVERY_LOCK) {
+    internal fun recoverInterruptedInstall() = synchronized(PACKAGE_LOCK) {
         recoverInterruptedInstallLocked()
     }
 
@@ -309,7 +308,7 @@ class QuranWsMadinahPagesInstaller(
     private fun ByteArray.toHex(): String = joinToString("") { "%02x".format(it) }
 
     companion object {
-        private val RECOVERY_LOCK = Any()
+        private val PACKAGE_LOCK = Any()
         const val PAGE_COUNT = 604
         const val SURAH_NAME_COUNT = 114
         const val ARCHIVE_SIZE_BYTES = 51_834_293L

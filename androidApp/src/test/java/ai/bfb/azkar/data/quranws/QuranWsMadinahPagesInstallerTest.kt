@@ -139,6 +139,44 @@ class QuranWsMadinahPagesInstallerTest {
     }
 
     @Test
+    fun concurrentInstallersSerializePackageReplacementAcrossInstances() {
+        val archive = createValidArchive()
+        val output = File(temp.root, "installed/pages")
+        val hash = sha256(archive)
+        val installers = (1..2).map {
+            QuranWsMadinahPagesInstaller(
+                output,
+                expectedReleaseSizeBytes = archive.length(),
+                expectedReleaseSha256 = hash
+            )
+        }
+        val start = java.util.concurrent.CountDownLatch(1)
+        val failures = java.util.Collections.synchronizedList(mutableListOf<Throwable>())
+        val workers = installers.map { installer ->
+            Thread {
+                try {
+                    start.await()
+                    installer.install(archive, archive.length(), hash)
+                } catch (failure: Throwable) {
+                    failures.add(failure)
+                }
+            }
+        }
+
+        workers.forEach { it.start() }
+        start.countDown()
+        workers.forEach { it.join() }
+
+        assertTrue("Concurrent package installation failed: $failures", failures.isEmpty())
+        assertTrue(QuranWsPageStore(output).readPageBytes(1).isNotEmpty())
+        assertTrue(QuranWsPageStore(output).readPageBytes(604).isNotEmpty())
+        assertFalse(output.parentFile.listFiles().orEmpty().any {
+            it.name.startsWith(".${output.name}.staging-") ||
+                it.name.startsWith(".${output.name}.backup-")
+        })
+    }
+
+    @Test
     fun doesNotPromoteStagingWhenOnlyInvalidBackupExists() {
         val output = File(temp.root, "installed/pages")
         assertTrue(output.parentFile.mkdirs())
