@@ -2247,3 +2247,12 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Two reminder replay test fixtures now use a positive synthetic timestamp large enough to cover their 12-hour/6-hour look-back windows; production time validation was not relaxed.
 - Quran reader routing is preserved from main; no Mushaf redesign or PR #80 Quran publisher/workflow transplant.
 - **Status: integration branch only; exact-head CI and review pending. No merge, APK build, Release build, or device acceptance is claimed.**
+
+## Figma screenshot audit — 2026-12-13
+
+- Reviewed the user-supplied 3×3 Figma composite showing Home, Adhkar categories, Dhikr session, Tasbih, Favorites/collections, Statistics, Widget Studio, Settings and Content Review.
+- Added `docs/FIGMA_VISUAL_AUDIT_2026-12-13.md` as a screenshot-grounded preliminary screen map and native Compose reconciliation plan. It explicitly distinguishes screenshot observations from unverified Figma variables/components.
+- Figma MCP source extraction is blocked by the connected Starter-plan monthly call limit; no complete Figma layer/component export or code import is claimed.
+- Existing native landmarks include `AzkarDesignTokens.kt`, `AzkarVisualTokens.kt`, `AzkarFonts.kt`, `AzkarBottomNavigation.kt`, `PrayerDashboardScreen.kt`, `DailyPlanDashboardScreen.kt`, `QuranReaderScreen.kt`, and `WidgetStudioScreen.kt`.
+- PR #89 is merged as `189c471dcf6932bc8c57a896dddc6657093b8651`; exact-head CI run `48457869061` succeeded on PR head `71ff76c95813d5a4dd5052ecbbddc28b204599a7`. No physical-device acceptance or APK delivery is claimed.
+- Documentation-only branch: `docs/figma-visual-audit-2026-12-13`; no app source, package ID, version/build, signing identity or build artifact changed.
