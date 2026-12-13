@@ -1,0 +1,170 @@
+package ai.bfb.azkar.data.dailyplan
+
+import android.content.Context
+import android.content.SharedPreferences
+import ai.bfb.azkar.domain.dailyplan.LegacyDailyPlanTaskMapper
+import ai.bfb.azkar.domain.dailyplan.LegacyDailyPlanTaskRecord
+import ai.bfb.azkar.domain.dailyplan.LegacyQuranPageProgress
+import org.json.JSONArray
+import org.json.JSONObject
+import java.security.MessageDigest
+import java.time.LocalDate
+
+data class DailyPlanDateMigrationDiagnostic(
+    val date: LocalDate,
+    val legacyTaskCount: Int,
+    val mappedTaskCount: Int,
+    val quranProgressCount: Int,
+    val isClosed: Boolean,
+    val sourceSha256: String,
+    val errors: List<String>
+) {
+    val isLosslesslyMappable: Boolean get() = errors.isEmpty() && mappedTaskCount == legacyTaskCount
+}
+
+data class DailyPlanMigrationDryRunReport(
+    val dates: List<DailyPlanDateMigrationDiagnostic>
+) {
+    val totalLegacyTasks: Int get() = dates.sumOf { it.legacyTaskCount }
+    val totalMappedTasks: Int get() = dates.sumOf { it.mappedTaskCount }
+    val datesWithErrors: Int get() = dates.count { it.errors.isNotEmpty() }
+    val closedDates: Int get() = dates.count { it.isClosed }
+    val isLosslesslyMappable: Boolean get() = dates.all { it.isLosslesslyMappable }
+}
+
+/**
+ * Read-only inventory of the V1 date-keyed store. It never writes V1/V2 preferences,
+ * never alters closure snapshots, and reports a stable SHA-256 per date for later parity.
+ */
+class DailyPlanMigrationDryRun(
+    context: Context,
+    private val legacyPreferences: SharedPreferences = context.applicationContext
+        .getSharedPreferences(LEGACY_PREFERENCES_NAME, Context.MODE_PRIVATE),
+    private val closureStore: DailyPlanClosureStore = DailyPlanClosureStore(context.applicationContext)
+) {
+    fun run(): DailyPlanMigrationDryRunReport {
+        val all = legacyPreferences.all
+        val dates = buildSet {
+            all.keys.forEach { key ->
+                when {
+                    key.startsWith(QURAN_PROGRESS_PREFIX) -> parseDate(key.removePrefix(QURAN_PROGRESS_PREFIX))?.let(::add)
+                    else -> parseDate(key)?.let(::add)
+                }
+            }
+        }.sorted()
+        return DailyPlanMigrationDryRunReport(dates.map { date -> inspectDate(date, all) })
+    }
+
+    private fun inspectDate(date: LocalDate, all: Map<String, *>) : DailyPlanDateMigrationDiagnostic {
+        val planRaw = all[date.toString()] as? String
+        val quranRaw = all["$QURAN_PROGRESS_PREFIX$date"] as? String
+        val errors = mutableListOf<String>()
+        var taskCount = 0
+        var mappedCount = 0
+        var quranCount = 0
+
+        if (planRaw != null) {
+            try {
+                val tasks = JSONArray(planRaw)
+                taskCount = tasks.length()
+                for (index in 0 until tasks.length()) {
+                    try {
+                        LegacyDailyPlanTaskMapper.toPlanItem(decodeTask(tasks.getJSONObject(index)))
+                        mappedCount++
+                    } catch (failure: Exception) {
+                        errors += "task[$index]: ${failure.message ?: failure.javaClass.simpleName}"
+                    }
+                }
+            } catch (failure: Exception) {
+                errors += "plan-json: ${failure.message ?: failure.javaClass.simpleName}"
+            }
+        }
+
+        if (quranRaw != null) {
+            try {
+                val root = JSONObject(quranRaw)
+                val keys = root.keys()
+                while (keys.hasNext()) {
+                    val taskId = keys.next()
+                    try {
+                        val item = root.getJSONObject(taskId)
+                        val pages = item.getJSONArray("visited")
+                        LegacyQuranPageProgress(
+                            taskId = taskId,
+                            firstPage = item.getInt("first"),
+                            lastPage = item.getInt("last"),
+                            visitedPages = (0 until pages.length()).map { pages.getInt(it) }.toSet()
+                        )
+                        quranCount++
+                    } catch (failure: Exception) {
+                        errors += "quran[$taskId]: ${failure.message ?: failure.javaClass.simpleName}"
+                    }
+                }
+            } catch (failure: Exception) {
+                errors += "quran-json: ${failure.message ?: failure.javaClass.simpleName}"
+            }
+        }
+
+        val closed = try {
+            closureStore.isClosed(date)
+        } catch (failure: Exception) {
+            errors += "closure: ${failure.message ?: failure.javaClass.simpleName}"
+            true // Fail closed: unreadable closure state must never be treated as open.
+        }
+        val hashInput = buildString {
+            append("date=").append(date).append('\n')
+            append("plan=").append(planRaw ?: "<absent>").append('\n')
+            append("quran=").append(quranRaw ?: "<absent>")
+        }
+        return DailyPlanDateMigrationDiagnostic(
+            date = date,
+            legacyTaskCount = taskCount,
+            mappedTaskCount = mappedCount,
+            quranProgressCount = quranCount,
+            isClosed = closed,
+            sourceSha256 = sha256(hashInput),
+            errors = errors
+        )
+    }
+
+    private fun decodeTask(item: JSONObject): LegacyDailyPlanTaskRecord {
+        val ids = item.optJSONArray("dhikrIds")?.let { array ->
+            (0 until array.length()).map { array.getString(it) }.distinct()
+        }.orEmpty()
+        val completed = item.optJSONArray("completedDhikrIds")?.let { array ->
+            (0 until array.length()).map { array.getString(it) }.toSet()
+        }.orEmpty()
+        return LegacyDailyPlanTaskRecord(
+            id = item.getString("id"),
+            kind = item.getString("kind"),
+            title = item.getString("title"),
+            detail = item.optString("detail"),
+            target = item.optInt("target", 1).coerceAtLeast(1),
+            completed = item.optBoolean("completed"),
+            dhikrId = item.optString("dhikrId").takeIf { it.isNotBlank() && it != "null" },
+            dhikrIds = ids,
+            completedDhikrIds = completed,
+            scheduledTime = item.optString("scheduledTime").takeIf { it.matches(Regex("\\d{2}:\\d{2}")) },
+            reminderMinutes = item.optInt("reminderMinutes", 10).coerceIn(0, 60),
+            benefit = item.optString("benefit").takeIf { it.isNotBlank() && it != "null" },
+            source = item.optString("source").takeIf { it.isNotBlank() && it != "null" },
+            priority = item.optBoolean("priority", false),
+            prayerName = item.optString("prayerName").takeIf { it.isNotBlank() && it != "null" },
+            prayerSubtask = item.optString("prayerSubtask").takeIf { it.isNotBlank() && it != "null" },
+            scheduleDayOffset = item.optInt("scheduleDayOffset", 0).coerceIn(0, 1)
+        )
+    }
+
+    private fun parseDate(value: String): LocalDate? =
+        runCatching { LocalDate.parse(value) }.getOrNull()
+
+    private fun sha256(value: String): String =
+        MessageDigest.getInstance("SHA-256")
+            .digest(value.toByteArray(Charsets.UTF_8))
+            .joinToString("") { byte -> "%02x".format(byte) }
+
+    private companion object {
+        const val LEGACY_PREFERENCES_NAME = "azkar_daily_plans_v1"
+        const val QURAN_PROGRESS_PREFIX = "quran_progress_"
+    }
+}
