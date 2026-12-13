@@ -1767,3 +1767,10 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - [ ] Device installation/update test with existing app data preserved; no physical-device acceptance is inferred from CI.
 - [ ] Remaining end-to-end Quran, prayer, import/backup, accessibility/RTL, responsive layout and full feature-parity gates remain open.
 - PR #124 is still Draft/open; `main` is unchanged; no Release build was produced.
+
+## New acceptance gate — Quran reader and settings feedback (2026-12-13)
+- User-tested Debug Build 10 and reported five blockers: unreadable dark-mode Mushaf contrast, incomplete Mushaf formatting, no usable tafsir/word-meaning downloads or search, missing horizontal page-swipe navigation, and app closure when saving settings.
+- Tracked as GitHub Issue [#125](https://github.com/Mohammedazizhedia/Azkar/issues/125). These are release-blocking acceptance items, not cosmetic polish.
+- Initial code review confirms the reader has no page-swipe gesture; tafsir selection is a placeholder until licensed tafsir is installed; current signed catalog enables Quran text and Madinah page artwork, not tafsir/word-meaning datasets.
+- Required order: reproduce/repair contrast and settings crash; implement RTL page gestures with tests; finish layout; design separate licensed content delivery/search for tafsir and word meanings. Do not advertise missing content as downloadable.
+- No source changes, device crash reproduction, new APK, merge, or acceptance is claimed in this checkpoint.
