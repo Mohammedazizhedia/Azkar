@@ -2025,3 +2025,10 @@ This is the reconciled status against Issue #126, the canonical functional targe
 
 ### Current gate
 - The branch has foundations and migration diagnostics, not a complete Daily Plan. The next code batch is V1 source-contract/parity work; do not switch live reads or write migrated user data before the migration gates above pass.
+
+## Daily Plan execution update — 2026-12-13 22:07 Egypt
+
+- Completed the V1 Quran page-progress validation hardening in the read-only dry-run: exact V1 reader bounds and visited-page containment are enforced; instrumentation cases cover invalid ranges.
+- Current branch head at this note: `5cf5097e21617da6e52e8116292699ad7b6e11ec`.
+- CI run `49157303630` for this exact head is Pending; no test pass is claimed.
+- Next: verify semantic parity of V1 task payloads and date-scoped progress, then implement journal/readback/recovery/rollback. V1 remains authoritative; no migration writes or dashboard switch.
