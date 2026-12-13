@@ -127,6 +127,35 @@ class DailyPlanMigrationDryRunTest {
         try {
             ai.bfb.azkar.data.prayer.SharedPreferencesPrayerAccountabilityRepository(context, prayer)
                 .saveDay(ai.bfb.azkar.domain.prayer.PrayerAccountabilityDay.empty(date))
+            val emptyPrayerDay = ai.bfb.azkar.domain.prayer.PrayerAccountabilityDay.empty(date)
+            val frozenPrayerRecords = org.json.JSONArray().apply {
+                emptyPrayerDay.prayers.forEach { record ->
+                    put(org.json.JSONObject()
+                        .put("prayer", record.prayer.name)
+                        .put("outcome", record.outcome.name)
+                        .put("missedReason", org.json.JSONObject.NULL)
+                        .put("makeupCompleted", record.makeupCompleted)
+                        .put("rawatibBeforeCompleted", record.rawatibBeforeCompleted)
+                        .put("rawatibAfterCompleted", record.rawatibAfterCompleted)
+                        .put("additionalNawafilRakaat", record.additionalNawafilRakaat)
+                        .put("adhanResponseCompleted", record.adhanResponseCompleted)
+                        .put("duaAfterAdhanCompleted", record.duaAfterAdhanCompleted)
+                        .put("firstJamaahCompleted", record.firstJamaahCompleted)
+                        .put("postPrayerAdhkarCompleted", record.postPrayerAdhkarCompleted))
+                }
+            }
+            val frozenProgress = org.json.JSONObject()
+                .put("date", date.toString())
+                .put("items", org.json.JSONArray())
+                .put("dhikrCounters", org.json.JSONArray())
+                .put("quranPageProgress", org.json.JSONArray())
+                .put("implicitPrayerProgress", org.json.JSONArray())
+                .put("prayerDay", org.json.JSONObject()
+                    .put("date", date.toString())
+                    .put("prayers", frozenPrayerRecords)
+                    .put("night", org.json.JSONObject()
+                        .put("shafAndWitrRakaat", 0)
+                        .put("qiyamRakaat", 0)))
             val snapshot = DailyPlanClosureSnapshot(
                 date = date,
                 timezoneId = "Africa/Cairo",
@@ -135,7 +164,8 @@ class DailyPlanMigrationDryRunTest {
                 axisScores = emptyList(),
                 overallScore = 0.0,
                 recordedItemCount = 0,
-                totalItemCount = 0
+                totalItemCount = 0,
+                progressSnapshotJson = frozenProgress.toString()
             )
             DailyPlanClosureStore(context, closures).close(snapshot)
 
