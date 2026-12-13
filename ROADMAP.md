@@ -2044,3 +2044,13 @@ This is the reconciled status against Issue #126, the canonical functional targe
 ## Daily Plan integrity checkpoint — 2026-12-13
 
 The read-only migration audit now fingerprints all four date-scoped source domains: V1 task JSON, Quran page progress, separate prayer accountability and immutable closure snapshots. Frozen closure contents are checked against the corresponding date-keyed task/Quran/prayer sources. Any drift or malformed record blocks that date from migration; the tool does not repair or rewrite it. Remaining gates: Dhikr counter-source parity, exact-head CI, deterministic migration journal/readback/recovery/rollback, then reversible selected-date projection integration. V1 remains authoritative.
+
+## Daily Plan achievement integrity — separate Adhkar units (2026-12-13)
+
+- [x] Add a domain-level summary helper that counts completed Dhikr cards separately from actual repetitions and their targets.
+- [x] Current-day repetition metrics use the existing live counter repository values and per-Dhikr targets.
+- [x] Closed historical days use frozen `dhikrCounters` from the immutable closure snapshot, never today's counters.
+- [x] Historical days without a closure snapshot show completion-card counts but explicitly report repetition history as unavailable rather than fabricating values.
+- [x] Display both measures in the selected-date achievement overview and progress dialog.
+- [x] Add tests for grouped + individual Dhikr, live counter values, frozen historical counters and unavailable legacy repetition history.
+- [ ] Exact-head CI and full UI/device acceptance remain open.
