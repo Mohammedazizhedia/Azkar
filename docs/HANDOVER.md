@@ -1713,6 +1713,6 @@ Tests cover metadata retention through projection, progress reset, valid page ra
 
 
 ## Daily Plan compatibility batch — 2026-12-13
-- Latest code includes `LegacyDailyPlanTaskMapper` for all 18 V1 task kinds, with fail-closed unknown-kind handling and tests. The payload now separately retains V1 task completion/target and Quran target kind/reference; the rule-store codec round-trips these fields.
+- Latest code includes `LegacyDailyPlanTaskMapper` for all 17 V1 task kinds, with fail-closed unknown-kind handling and tests. The payload now separately retains V1 task completion/target and Quran target kind/reference; the rule-store codec round-trips these fields.
 - This closes the pure task-kind mapping slice only. Date-scoped Quran page-progress persistence, dry-run/parity/journal/readback/rollback and production projection wiring remain open. No migration or live dashboard switch has occurred.
 - Continue on the same branch/PR. Do not touch Quran feature work outside the Daily Plan target; no APK/build/release/merge.
