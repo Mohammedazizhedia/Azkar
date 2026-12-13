@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import ai.bfb.azkar.data.dailyplan.DailyPlanClosureStore
+import ai.bfb.azkar.data.dailyplan.DailyPlanClosureSnapshot
 import ai.bfb.azkar.data.dailyplan.DailyPlanMigrationDryRun
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
