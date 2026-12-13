@@ -83,6 +83,26 @@ class DailyPlanDhikrProgressStoreTest {
         }
     }
 
+    @Test fun exactCountRestoreSupportsCompletionUndoWithoutTouchingGlobalCounter() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val prefs = context.getSharedPreferences("azkar_daily_plan_dhikr_progress_v1", Context.MODE_PRIVATE)
+        val date = LocalDate.of(2099, 6, 7)
+        val key = "day_$date"
+        val original = prefs.getString(key, null)
+        try {
+            val store = DailyPlanDhikrProgressStore(context)
+            store.apply(date, "dhikr-5", "first", DailyPlanDhikrProgressStore.Action.INCREMENT)
+            store.apply(date, "dhikr-5", "second", DailyPlanDhikrProgressStore.Action.INCREMENT)
+            assertEquals(
+                1,
+                store.apply(date, "dhikr-5", "undo-completion", DailyPlanDhikrProgressStore.Action.SET, requestedCount = 1)
+            )
+            assertEquals(1, store.load(date).count("dhikr-5"))
+        } finally {
+            restore(prefs, key, original)
+        }
+    }
+
     @Test fun corruptLedgerIsNotOverwritten() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val prefs = context.getSharedPreferences("azkar_daily_plan_dhikr_progress_v1", Context.MODE_PRIVATE)
