@@ -1139,6 +1139,22 @@ internal fun DailyPlanDashboardScreen(
     )
     val completedCount = progressSummary.completed
     val percent = selectedClosure?.let { (it.overallScore * 100).toInt() } ?: progressSummary.percent
+    val adhkarAchievement = summarizeDailyPlanAdhkarAchievement(
+        tasks = tasks,
+        planDate = selectedDate,
+        today = today,
+        counterProgress = counterProgress,
+        counterTargets = counterTargets,
+        closedProgressSnapshotJson = selectedClosure?.progressSnapshotJson
+    )
+    val adhkarAchievementLabel = buildString {
+        append("الأذكار: ${adhkarAchievement.completedCards}/${adhkarAchievement.totalCards} ذكر مكتمل")
+        if (adhkarAchievement.hasRepetitionHistory) {
+            append(" • التكرارات: ${adhkarAchievement.completedRepetitions}/${adhkarAchievement.targetRepetitions}")
+        } else {
+            append(" • تفاصيل التكرارات التاريخية غير محفوظة")
+        }
+    }
     val dateLabel = selectedDate.format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale("ar", "EG")))
     val selectedEidKindLabel = when (eidDates[selectedDate]) {
         PlanDayKind.EID_FITR -> "عيد الفطر"
@@ -1224,6 +1240,7 @@ internal fun DailyPlanDashboardScreen(
                         )
                         Text("مكتمل: $completedCount • جزئي: ${progressSummary.partial} • لم يبدأ: ${progressSummary.notStarted}",
                             color = palette.text)
+                        Text(adhkarAchievementLabel, color = palette.text)
                         Text("عدد المهام في الخطة: ${tasks.size}", color = palette.muted)
                         selectedClosure?.let {
                             Text("هذا اليوم مغلق؛ تُعرض لقطة الإنجاز المحفوظة دون تعديل.", color = palette.muted)
@@ -1510,6 +1527,7 @@ internal fun DailyPlanDashboardScreen(
                     },
                     color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp
                 )
+                Text(adhkarAchievementLabel, color = palette.text, fontSize = 10.sp, lineHeight = 15.sp)
                 Text(
                     "يشمل المؤشر الفروض والرواتب المسجلة مع مهام الأذكار والورد القرآني. الشفع والوتر وقيام الليل يظهران كسجل ركعات دون افتراض هدف غير محدد.",
                     color = palette.muted, fontSize = 9.sp, lineHeight = 13.sp
