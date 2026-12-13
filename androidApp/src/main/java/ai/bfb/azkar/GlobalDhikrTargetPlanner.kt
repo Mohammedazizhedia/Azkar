@@ -35,6 +35,31 @@ internal object GlobalDhikrTargetPlanner {
         }
     }.toMap()
 
+    fun buildCategoryTargetUpdates(
+        adhkar: List<Dhikr>,
+        categoryId: String,
+        categoryTargets: Map<String, Int>,
+        subgroupTargets: Map<String, Int>,
+        ijtihadiGroupTargets: Map<String, Int>,
+        customTargets: Map<String, Boolean>,
+        useIjtihadiCounts: Boolean
+    ): Map<String, Int> = adhkar.mapNotNull { item ->
+        if (item.categoryId != categoryId || customTargets[item.id] == true) {
+            null
+        } else {
+            val target = if (useIjtihadiCounts) {
+                (item.subgroupId?.let { ijtihadiGroupTargets["subgroup:$it"] }
+                    ?: ijtihadiGroupTargets["section:${item.categoryId}"]
+                    ?: item.ijtihadiTarget).coerceAtLeast(1)
+            } else {
+                (item.subgroupId?.let { subgroupTargets[it] }
+                    ?: categoryTargets[item.categoryId]
+                    ?: item.initialTarget).coerceAtLeast(1)
+            }
+            item.id to target
+        }
+    }.toMap()
+
     fun buildDailyPlanCompletionUpdates(
         adhkar: List<Dhikr>,
         requestedIds: Set<String>,
