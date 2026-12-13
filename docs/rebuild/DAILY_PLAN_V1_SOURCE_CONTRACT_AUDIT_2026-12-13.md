@@ -74,3 +74,14 @@ Complete the source-contract tests and migration parity report first. Then integ
 - Root cause: prayer and closure date keys were appended in `apply { ... }` after `buildSet` had returned an immutable `Set`; Kotlin correctly rejected the unresolved `add` calls at lines 63 and 66.
 - Repair commit `9e2c8c6358644332dd7ec3263dea5154fb0d1622` moves all three date namespaces into the `buildSet` builder, keeping the dry run read-only.
 - Revalidation for the repaired head is required. No pass is claimed; no migration writes, dashboard switch, APK, device test or merge occurred.
+
+
+## Dhikr counter source-parity finding — 2026-12-13
+
+- The existing counter repository uses preference file `azkar_preferences` and global keys `progress_<placementId>`; values are not keyed by operational date.
+- Counter increment/decrement/reset and target edits update this same global value. There is no automatic date rollover/reset in the repository contract.
+- The V1 Daily Plan JSON stores task completion and grouped `completedDhikrIds`, but no per-date partial repetition count. The additive `DailyPlanDateProgressStore` currently stores Quran page progress only.
+- `CounterActivityEvent` is analytics history, capped at 20,000 events; its event delta is constrained to -1/0/+1, so it is not a durable, lossless per-date progress ledger and cannot safely reconstruct all historical daily repetitions.
+- Critical semantic consequence: a global counter value captured by `DailyPlanClosureCoordinator` is the counter's current state, not necessarily repetitions performed on that date. It must not be summed or presented as daily repetition achievement. For historical days, only date-keyed task completion/frozen plan progress is defensible; exact daily repetition totals are unavailable unless a trustworthy date-scoped source exists.
+- The newly added dual-unit achievement helper currently reads global live counter values for today and frozen global counter values for closed dates. This is not accepted as daily repetition parity and must be corrected before the Daily Plan achievement stage is considered complete.
+- Next implementation gate: define and test one authoritative date-scoped Daily Plan Dhikr progress ledger fed by every supported counter mutation path (increment, decrement, reset, undo, focus mode, bubble/widget actions as applicable), while keeping the existing global counter repository as the canonical counter UI state. Historical V1 dates without such data must remain explicitly unavailable; never backfill fabricated counts. Verify operational-day boundary/timezone behavior and closure immutability before enabling the ledger.
