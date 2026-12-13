@@ -131,3 +131,25 @@ The following findings come from direct inspection of the current-main Kotlin fi
 - Establish one canonical token model with explicit semantic roles (background, surface, elevated surface, primary, gold accent, text, muted, border, success, warning, error), and derive light/dark variants from the same selected brand palette.
 - Keep user-selectable palettes as presets, but make the screenshot's evergreen/ivory/gold preset an explicit candidate. Exact values must come from Figma variables when extraction becomes available; screenshot sampling remains provisional.
 - Keep typography controls independent from color/theme selection. Preserve the existing font assets and add controls only after confirming the current settings model and line-height/letter-spacing propagation.
+
+## 10. Active theme pipeline and existing personalization — verified follow-up
+
+A deeper read of `MainActivity.kt` and `AppSettings.kt` refines the earlier token audit:
+
+### Active app theme selection
+- `AppSettings.themeId` defaults to `ThemeId.EMERALD_SANCTUARY`.
+- `MainActivity.kt` selects `palettes` or `darkPalettes` by `AppearanceMode` and system dark mode, then indexes by `themeId.ordinal`.
+- The first `ملاذ الزمرد` palette is the app's default preset. Its dark variant already uses the screenshot's principal deep green `#102A27`, champagne accent `#D6B779`, and warm ivory text `#F7F4EC`. The light variant uses pale green/off-white surfaces and a deeper green accent. Therefore the earlier statement that the screenshot palette was not represented in the app was too broad: the dark Emerald Sanctuary preset already contains those core colors. The remaining question is whether individual cards and the light-mode screen composition match the screenshot.
+- The separate Aurora A/B colors in `AzkarVisualTokens.kt` are still a competing/legacy token family worth tracing, but they are not the source used by the main `basePalette` selection shown in `MainActivity.kt`.
+
+### Existing typography and home customization
+- `AccessibilitySettings` already persists global font scale, Quran font scale, font family, separate adhkar font family, adhkar letter spacing, line spacing and card corner radius.
+- `HomeAppearanceSettings` already persists home-specific font family/scale, weight (400–900 in 100 increments), line-height multiplier (0.9–1.6), letter spacing (-0.02–0.12em), separate home theme mode, opacity, background image positioning/fit, overlay, card dimensions and per-card overrides.
+- These are existing domain and persistence capabilities, not proof that every control is surfaced in the current settings UI or applied consistently to every screen. Before adding new fields, trace their settings UI bindings and actual typography consumers to avoid duplicate settings or migration risk.
+
+### Updated safe next step
+1. Preserve `ThemeId.EMERALD_SANCTUARY` as the current default; do not introduce a duplicate “evergreen” palette.
+2. Verify both light and dark Emerald Sanctuary screen compositions against the reference; the screenshot alone is not enough to dictate dark-only behavior.
+3. Trace and classify `AzkarVisualTokens.Colors`, `paletteA()` and `palette()` consumers. Remove or consolidate only after proving they are unused or migrating all call sites safely.
+4. Audit existing font and home customization controls for UI coverage and application before changing `AppSettings` or SharedPreferences serialization.
+5. Prioritize visual component/card-level matching and screen density; preserve the user's current saved settings and backwards-compatible persistence.
