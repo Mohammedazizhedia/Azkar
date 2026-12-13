@@ -1668,3 +1668,12 @@ Next: validate favorite/note/trash visibility and counter continuity for persona
 ## Custom group ordering handover — 2026-12-13
 
 Custom group views now resolve members in saved hierarchy/member order rather than catalog order. Root selection includes root members followed by its child groups according to saved positions; subgroup selection includes only its own members. Duplicate IDs are removed while preserving first occurrence. The main Adhkar view skips category-level reordering for custom groups so this ordering remains authoritative. Domain tests cover both root and subgroup ordering.
+
+
+## Daily Plan V1 → V2 migration gate — 2026-12-13
+
+The current V2 rule store is additive rule-definition persistence, not a migration of the legacy date-keyed task store. A source audit found that legacy `DailyPlanTask` carries grouped Dhikr IDs and per-member completion, prayer name/subtask, Quran target kinds and separate visited-page progress, reminders, priority, source/benefit and schedule-day offset. The current generic V2 `PlanItem` cannot represent all of these fields.
+
+**Do not wire a lossy adapter or switch the dashboard read path yet.** First extend the V2 contract with typed task payloads and explicit references to authoritative Dhikr counter, prayer-accountability and Quran page-progress stores. Then add golden mapping fixtures, dry-run diagnostics, date-by-date parity, idempotent journaled migration and verified readback. Keep raw V1 values and immutable closure snapshots untouched until rollback and acceptance gates pass.
+
+Detailed audit: `docs/rebuild/DAILY_PLAN_V1_V2_MIGRATION_GAP_2026-12-13.md`. This is a repository-source audit only; no real-device preferences were accessed or modified, no migration ran, and no APK/build/CI/device acceptance is claimed.
