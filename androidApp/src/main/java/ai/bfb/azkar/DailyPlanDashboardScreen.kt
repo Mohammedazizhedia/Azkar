@@ -520,7 +520,7 @@ internal fun dailyPlanTaskProgress(
 ): Float {
     if (task.dhikrIds.isNotEmpty()) {
         return task.dhikrIds.map { id ->
-            val target = (counterTargets[id] ?: 1).coerceAtLeast(1)
+            val target = (counterTargets[id] ?: task.target).coerceAtLeast(1)
             ((counterProgress[id] ?: 0).coerceAtLeast(0).toFloat() / target).coerceIn(0f, 1f)
         }.average().toFloat().coerceIn(0f, 1f)
     }
@@ -696,7 +696,9 @@ internal fun summarizeDailyPlanAdhkarAchievement(
         }
     }
     val completedRepetitions = if (repetitionHistoryAvailable) ids.sumOf { (dailyDhikrProgress[it] ?: 0).coerceAtLeast(0) } else null
-    val targetRepetitions = if (repetitionHistoryAvailable) ids.sumOf { (counterTargets[it] ?: 1).coerceAtLeast(1) } else null
+    val targetRepetitions = if (repetitionHistoryAvailable) ids.sumOf { id ->
+        (counterTargets[id] ?: owners.getValue(id).first().target).coerceAtLeast(1)
+    } else null
     return DailyPlanAdhkarAchievement(
         completedCards = completedCards,
         totalCards = ids.size,
