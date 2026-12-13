@@ -1808,3 +1808,9 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Added read-only `DailyPlanProjectionCoordinator` to resolve V2 rules for open dates and return immutable closure snapshots for closed dates.
 - Added Android instrumentation coverage for date isolation, corruption preservation and closed-date behavior.
 - No V1 migration, dashboard read-path switch, APK, Release or merge.
+
+
+## 2026-12-13 — Daily Plan read-only migration diagnostics
+- Added a V1 dry-run inventory that reports per-date plan/Quran counts, mapping errors, closure state and SHA-256 source fingerprints without writing any data.
+- Added instrumentation tests for read-only behavior, stable fingerprints and unknown-kind diagnostics.
+- Migration writes/journal/parity/readback/rollback remain unimplemented; V1 remains live.
