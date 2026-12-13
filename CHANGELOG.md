@@ -1385,3 +1385,11 @@ Quran metadata provenance audit
 - Fixed two reminder-window test fixtures that previously generated negative timestamps; production guards remain unchanged.
 - Preserved the current Quran reader/Mushaf path and excluded unrelated PR #80 publisher/workflow changes.
 - Pending exact-head CI and review. Not merged; no APK or device test.
+
+## 2026-12-13 — Figma screenshot audit and native UI mapping
+
+- Reviewed the supplied 3×3 Azkar design composite and documented the nine visible screens plus preliminary visual language.
+- Added `docs/FIGMA_VISUAL_AUDIT_2026-12-13.md`, mapping the reference screens to existing native Compose landmarks and defining implementation/acceptance gates.
+- Figma source-layer extraction remains blocked by the connected Starter-plan monthly MCP call limit; screenshot review is not represented as a complete Figma export.
+- Confirmed PR #89 merged as `189c471dcf6932bc8c57a896dddc6657093b8651`; exact-head CI run `48457869061` succeeded. No APK or physical-device acceptance is claimed.
+- Documentation-only update; no app source, app identity, version/build or signing changes.
