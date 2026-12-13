@@ -1797,7 +1797,7 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 
 
 ## 2026-12-13 — Daily Plan exhaustive V1 task compatibility
-- Added `LegacyDailyPlanTaskMapper` for all 18 persisted V1 task kinds; unsupported/unknown values fail closed.
+- Added `LegacyDailyPlanTaskMapper` for all 17 persisted V1 task kinds; unsupported/unknown values fail closed.
 - Preserved grouped Dhikr membership and member completion, task-level completion/target metadata, prayer identity/subtask, Quran target kind/reference, schedule time, reminder lead, priority, benefit/source and day offset.
 - Expanded `DailyPlanRuleStore` codec and Android instrumentation round-trip coverage; added pure mapping tests.
 - No V1 data migration, Quran page-progress transfer, dashboard switch, APK, Release or merge.
