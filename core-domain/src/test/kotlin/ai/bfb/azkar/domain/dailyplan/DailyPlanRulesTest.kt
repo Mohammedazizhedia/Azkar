@@ -30,7 +30,7 @@ class DailyPlanRulesTest {
         val first = DailyPlanProjectionEngine.project(base, listOf(rule), emptyList())
         val next = DailyPlanProjectionEngine.project(base.plusDays(1), listOf(rule), emptyList())
         assertEquals("morning-routine:subh", first.items.single().projectionId)
-        assertEquals(2, next.items.single().item.completed)
+        assertEquals(0, next.items.single().item.completed)
         assertEquals(PlanRuleOrigin.ROUTINE, next.items.single().origin)
     }
 

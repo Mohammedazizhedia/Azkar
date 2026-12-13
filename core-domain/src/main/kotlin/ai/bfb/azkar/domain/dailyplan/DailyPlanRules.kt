@@ -149,12 +149,12 @@ object DailyPlanProjectionEngine {
         val candidates = buildList {
             routines.filter { it.appliesOn(date) && it.id !in disabled }.forEach { rule ->
                 rule.items.forEach { item ->
-                    add(ProjectedPlanItem("${rule.id}:${item.id}", item, rule.placement, PlanRuleOrigin.ROUTINE, rule.id))
+                    add(ProjectedPlanItem("${rule.id}:${item.id}", item.copy(completed = 0), rule.placement, PlanRuleOrigin.ROUTINE, rule.id))
                 }
             }
             scheduledRules.filter { it.appliesOn(date) && it.id !in disabled }.forEach { rule ->
                 rule.items.forEach { item ->
-                    add(ProjectedPlanItem("${rule.id}:${item.id}", item, rule.placement, PlanRuleOrigin.SCHEDULED, rule.id))
+                    add(ProjectedPlanItem("${rule.id}:${item.id}", item.copy(completed = 0), rule.placement, PlanRuleOrigin.SCHEDULED, rule.id))
                 }
             }
         }.filterNot { it.item.id in override?.removedItemIds.orEmpty() }
@@ -162,20 +162,12 @@ object DailyPlanProjectionEngine {
         val withAdditions = candidates + override.orEmptyAdditions()
         val seenProjectionIds = HashSet<String>()
         val seenCanonicalPlacements = HashSet<String>()
-        val projected = withAdditions.filter { entry ->
-            if (!seenProjectionIds.add(entry.projectionId)) return@filter false
-            val canonical = entry.item.canonicalContentId
-            if (entry.item.axis == PlanAxis.ADHKAR && !canonical.isNullOrBlank()) {
-                seenCanonicalPlacements.add("${entry.item.axis}:${entry.placement}:$canonical")
-            } else true
-        }.let { uniqueByCanonical ->
-            val seen = HashSet<String>()
-            uniqueByCanonical.filter { entry ->
+        val projected = withAdditions.filter { seenProjectionIds.add(it.projectionId) }
+            .filter { entry ->
                 val canonical = entry.item.canonicalContentId
                 if (entry.item.axis != PlanAxis.ADHKAR || canonical.isNullOrBlank()) true
-                else seen.add("${entry.item.axis}:${entry.placement}:$canonical")
+                else seenCanonicalPlacements.add("${entry.item.axis}:${entry.placement}:$canonical")
             }
-        }
 
         return DailyPlanProjection(
             date = date,
@@ -185,10 +177,12 @@ object DailyPlanProjectionEngine {
         )
     }
 
-    private fun PlanDateOverride?.orEmptyAdditions(): List<ProjectedPlanItem> =
-        this?.additions.orEmpty().map { item ->
-            ProjectedPlanItem("date:${date}:${item.id}", item, PlanPlacement.UNSPECIFIED, PlanRuleOrigin.DATE_OVERRIDE, null)
+    private fun PlanDateOverride?.orEmptyAdditions(): List<ProjectedPlanItem> {
+        val overrideDate = this?.date ?: return emptyList()
+        return additions.map { item ->
+            ProjectedPlanItem("date:$overrideDate:${item.id}", item.copy(completed = 0), PlanPlacement.UNSPECIFIED, PlanRuleOrigin.DATE_OVERRIDE, null)
         }
+    }
 }
 
 enum class OperationalDayMode { MIDNIGHT_TO_MIDNIGHT, FAJR_TO_FAJR, MAGHRIB_TO_MAGHRIB }
