@@ -58,6 +58,47 @@ class DailyPlanMigrationJournalStoreTest {
         }
     }
 
+    @Test fun verifiedLookupRequiresExactDateFingerprintAndTerminallyReadableState() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val prefs = context.getSharedPreferences("azkar_daily_plan_migration_journal_v1", Context.MODE_PRIVATE)
+        val original = prefs.all
+        val date = LocalDate.of(2026, 12, 23)
+        val source = "e".repeat(64)
+        val otherSource = "f".repeat(64)
+        try {
+            val store = DailyPlanMigrationJournalStore(context)
+            val prepared = store.prepare(date, source)
+            assertNull(store.latestVerifiedForDate(date, source))
+            val staged = prepared.stage(source, "1".repeat(64))
+            store.save(staged)
+            assertNull(store.latestVerifiedForDate(date, source))
+            val verified = staged.verify(source, "1".repeat(64))
+            store.save(verified)
+
+            assertEquals(verified, store.latestVerifiedForDate(date, source))
+            assertNull(store.latestVerifiedForDate(date.plusDays(1), source))
+            assertNull(store.latestVerifiedForDate(date, otherSource))
+
+            val committed = verified.commit(source, "1".repeat(64))
+            store.save(committed)
+            assertEquals(committed, store.latestVerifiedForDate(date, source))
+        } finally {
+            prefs.edit().clear().commit()
+            val editor = prefs.edit()
+            original.forEach { (key, value) ->
+                when (value) {
+                    is String -> editor.putString(key, value)
+                    is Boolean -> editor.putBoolean(key, value)
+                    is Int -> editor.putInt(key, value)
+                    is Long -> editor.putLong(key, value)
+                    is Float -> editor.putFloat(key, value)
+                    is Set<*> -> editor.putStringSet(key, value.filterIsInstance<String>().toSet())
+                }
+            }
+            editor.commit()
+        }
+    }
+
     @Test fun corruptOrNewerJournalRecordIsPreservedAndNeverOverwritten() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val prefs = context.getSharedPreferences("azkar_daily_plan_migration_journal_v1", Context.MODE_PRIVATE)

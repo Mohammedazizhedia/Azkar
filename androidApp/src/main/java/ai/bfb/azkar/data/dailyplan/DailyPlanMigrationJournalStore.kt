@@ -50,6 +50,41 @@ class DailyPlanMigrationJournalStore(
         }
     }
 
+    /**
+     * Returns only a verified/committed attempt whose V1 source fingerprint still matches.
+     * In-progress and rolled-back records are never exposed as readable migration data.
+     */
+    fun latestVerifiedForDate(
+        date: LocalDate,
+        sourceFingerprint: String,
+        schemaVersion: Int = DEFAULT_MIGRATION_SCHEMA
+    ): DailyPlanMigrationJournalEntry? = DailyPlanMutationLock.withLock {
+        require(sourceFingerprint.matches(Regex("[0-9a-f]{64}"))) {
+            "Invalid source fingerprint."
+        }
+        preferences.all.entries
+            .filter { it.key.startsWith(RECORD_PREFIX) }
+            .map { entry ->
+                val raw = entry.value as? String
+                    ?: error("Migration journal record is not stored as text.")
+                decode(JSONObject(raw)).also {
+                    require(entry.key == recordKey(it.migrationId)) {
+                        "Migration journal record key does not match its identity."
+                    }
+                }
+            }
+            .filter {
+                it.date == date &&
+                    it.sourceFingerprint == sourceFingerprint &&
+                    it.schemaVersion == schemaVersion &&
+                    it.state in setOf(
+                        DailyPlanMigrationJournalEntry.State.VERIFIED,
+                        DailyPlanMigrationJournalEntry.State.COMMITTED
+                    )
+            }
+            .maxByOrNull { it.attemptNumber }
+    }
+
     fun load(migrationId: String): DailyPlanMigrationJournalEntry? {
         DailyPlanMutationLock.withLock {
         require(migrationId.matches(Regex("[0-9a-f]{64}"))) { "Invalid migration ID" }
