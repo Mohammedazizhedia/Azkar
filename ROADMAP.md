@@ -1,3 +1,14 @@
+## 2026-12-14 — Dhikr/task identity parity verified
+
+- [x] Validate frozen task IDs and canonical Dhikr IDs against the exact archived V1 plan.
+- [x] Reject duplicate task IDs and Dhikr counters outside archived group membership.
+- [x] Preserve Quran, prayer-accountability and immutable closure parity checks.
+- [x] Add regression test proving invalid frozen membership blocks migration without mutating source data.
+- [x] Exact-head CI on `82c94c1be814ca8d9b9dcab6c5c0cf377be8e81b`: run [#49235172625](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49235172625) **SUCCESS** at 07:43:46 UTC; Debug keystore and Kotlin/tests/Android test compilation/Lint/Quran validation passed.
+- [x] Confirm APK job skipped; no APK/Release generated.
+- [ ] Deterministic migration journal, source re-fingerprint, idempotent staging, readback verification, interrupted-run recovery and rollback tests.
+- [ ] Keep V1 authoritative; no V2 live switch until all migration gates pass.
+
 ## Daily Plan progress-ledger and operational-day batch — 2026-12-13
 
 **Branch:** `rebuild/clean-application-2026-12-11`  
