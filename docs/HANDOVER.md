@@ -1,3 +1,12 @@
+## Handover — exact-head parity verification — 2026-12-14
+
+- Current branch head: `82c94c1be814ca8d9b9dcab6c5c0cf377be8e81b`.
+- Exact-head Actions [#49235172625](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49235172625): **SUCCESS**, completed 07:43:46 UTC.
+- Stable Debug signing-certificate verification passed; Kotlin, unit tests, Android test compilation, Lint and Quran source-package validation passed.
+- Optional Debug APK job skipped. No APK/Release artifact.
+- Dhikr/task identity parity task is closed. Next: deterministic migration journal with source re-fingerprint, idempotent staging, readback, interrupted-run recovery and rollback.
+- Keep V1 authoritative; no migration write, V2 live switch, merge or device acceptance is claimed. PR #124 remains Draft/open.
+
 ## Daily Plan progress-ledger and operational-day batch — 2026-12-13
 
 **Branch:** `rebuild/clean-application-2026-12-11`  
