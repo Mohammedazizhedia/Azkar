@@ -27,7 +27,6 @@ class SharedPreferencesPrayerAccountabilityRepository(
         .getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
 ) : PrayerAccountabilityRepository {
 
-    @Synchronized
     override fun loadDay(date: LocalDate): PrayerAccountabilityDay {
         DailyPlanMutationLock.withLock {
         val raw = preferences.getString(dayKey(date), null) ?: return PrayerAccountabilityDay.empty(date)
@@ -37,7 +36,6 @@ class SharedPreferencesPrayerAccountabilityRepository(
         }
     }
 
-    @Synchronized
     override fun saveDay(day: PrayerAccountabilityDay) {
         DailyPlanMutationLock.withLock {
         if (preferences.contains(dayKey(day.date))) loadDay(day.date)
@@ -49,7 +47,6 @@ class SharedPreferencesPrayerAccountabilityRepository(
         }
     }
 
-    @Synchronized
     override fun loadRecordedDays(from: LocalDate, through: LocalDate): List<PrayerAccountabilityDay> {
         DailyPlanMutationLock.withLock {
         require(!through.isBefore(from))
@@ -65,7 +62,6 @@ class SharedPreferencesPrayerAccountabilityRepository(
         }
     }
 
-    @Synchronized
     override fun loadFollowUpConfig(): PostPrayerFollowUpConfig {
         DailyPlanMutationLock.withLock {
         val raw = preferences.getString(KEY_FOLLOW_UP, null) ?: return PostPrayerFollowUpConfig()
@@ -88,7 +84,6 @@ class SharedPreferencesPrayerAccountabilityRepository(
         }
     }
 
-    @Synchronized
     override fun saveFollowUpConfig(config: PostPrayerFollowUpConfig) {
         DailyPlanMutationLock.withLock {
         if (preferences.contains(KEY_FOLLOW_UP)) loadFollowUpConfig()
