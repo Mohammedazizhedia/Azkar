@@ -65,8 +65,8 @@ class DailyPlanClosureStore(
     private val preferences: SharedPreferences = context.applicationContext
         .getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
 ) {
+    @Synchronized
     fun load(date: LocalDate): DailyPlanClosureSnapshot? {
-        DailyPlanMutationLock.withLock {
         val raw = preferences.getString(key(date), null) ?: return null
         return try {
             decode(JSONObject(raw)).also { snapshot ->
@@ -78,8 +78,6 @@ class DailyPlanClosureStore(
                 failure
             )
         }
-    
-        }
     }
 
     /**
@@ -87,7 +85,7 @@ class DailyPlanClosureStore(
      * share this process-wide lock, so a write cannot pass the open check and race a close.
      * Corrupt/unreadable closure metadata propagates as a failure and therefore blocks writes.
      */
-    fun <T> withOpenDate(date: LocalDate, action: () -> T): T = DailyPlanMutationLock.withLock {
+    fun <T> withOpenDate(date: LocalDate, action: () -> T): T = synchronized(DAY_WRITE_LOCK) {
         check(load(date) == null) {
             "هذا اليوم مغلق ومحفوظ في سجل المحاسبة؛ لا يمكن تعديل بياناته."
         }
@@ -110,7 +108,8 @@ class DailyPlanClosureStore(
             snapshot
         }
 
-    fun isClosed(date: LocalDate): Boolean = DailyPlanMutationLock.withLock { load(date) != null }
+    @Synchronized
+    fun isClosed(date: LocalDate): Boolean = load(date) != null
 
     private fun encode(snapshot: DailyPlanClosureSnapshot) = JSONObject().apply {
         put("schemaVersion", SCHEMA_VERSION)
@@ -165,6 +164,7 @@ class DailyPlanClosureStore(
     private fun key(date: LocalDate) = "$DAY_PREFIX$date"
 
     private companion object {
+        val DAY_WRITE_LOCK = Any()
         const val PREFERENCES_NAME = "azkar_daily_plan_closures_v1"
         const val DAY_PREFIX = "closed_"
         const val SCHEMA_VERSION = 3
