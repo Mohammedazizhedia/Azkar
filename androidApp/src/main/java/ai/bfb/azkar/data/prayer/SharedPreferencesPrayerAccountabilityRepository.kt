@@ -3,6 +3,7 @@ package ai.bfb.azkar.data.prayer
 import android.content.Context
 import android.content.SharedPreferences
 import ai.bfb.azkar.domain.prayer.*
+import ai.bfb.azkar.data.dailyplan.DailyPlanMutationLock
 import java.time.LocalDate
 import org.json.JSONArray
 import org.json.JSONObject
@@ -25,6 +26,11 @@ class SharedPreferencesPrayerAccountabilityRepository(
     private val preferences: SharedPreferences = context.applicationContext
         .getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
 ) : PrayerAccountabilityRepository {
+        DailyPlanMutationLock.withLock {
+        DailyPlanMutationLock.withLock {
+        DailyPlanMutationLock.withLock {
+        DailyPlanMutationLock.withLock {
+        DailyPlanMutationLock.withLock {
 
     @Synchronized
     override fun loadDay(date: LocalDate): PrayerAccountabilityDay {
@@ -170,4 +176,14 @@ class SharedPreferencesPrayerAccountabilityRepository(
         const val KEY_FOLLOW_UP = "post_prayer_follow_up"
         const val SCHEMA_VERSION = 1
     }
-}
+
+        }
+    
+        }
+    
+        }
+    
+        }
+    
+        }
+    }
