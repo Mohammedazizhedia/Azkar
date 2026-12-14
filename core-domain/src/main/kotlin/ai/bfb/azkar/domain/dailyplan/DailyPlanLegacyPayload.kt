@@ -10,7 +10,6 @@ data class LegacyDailyPlanTaskPayload(
     val detail: String,
     val dhikrId: String? = null,
     val dhikrIds: List<String> = emptyList(),
-    val completedDhikrIds: Set<String> = emptySet(),
     val reminderMinutes: Int = 10,
     val benefit: String? = null,
     val source: String? = null,
@@ -18,8 +17,6 @@ data class LegacyDailyPlanTaskPayload(
     val prayerName: String? = null,
     val prayerSubtask: String? = null,
     val scheduleDayOffset: Int = 0,
-    /** V1 task-level completion is distinct from Dhikr member/counter completion. */
-    val legacyTaskCompleted: Boolean = false,
     val legacyTaskTarget: Int = 1,
     /** Exact V1 Quran target discriminator and its original reference/detail. */
     val quranTargetKind: String? = null,
@@ -31,12 +28,19 @@ data class LegacyDailyPlanTaskPayload(
         require(legacyTaskTarget > 0)
         require(quranTargetKind == null || quranTargetKind in setOf("SURAH", "JUZ", "HIZB", "PAGES"))
         require(dhikrIds.distinct().size == dhikrIds.size)
-        require(completedDhikrIds.all { it in dhikrIds }) {
-            "Completed Dhikr IDs must belong to the task membership."
-        }
         require(dhikrId == null || dhikrId.isNotBlank())
         require(dhikrIds.none(String::isBlank))
     }
+}
+
+/**
+ * Completion state belongs to an operational date, never to a reusable routine rule.
+ */
+data class LegacyDailyPlanTaskProgress(
+    val taskCompleted: Boolean = false,
+    val completedDhikrIds: Set<String> = emptySet()
+) {
+    init { require(completedDhikrIds.none(String::isBlank)) }
 }
 
 /**
