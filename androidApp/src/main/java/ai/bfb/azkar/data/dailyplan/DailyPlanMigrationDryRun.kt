@@ -329,29 +329,45 @@ class DailyPlanMigrationDryRun(
 
     private fun decodeTask(item: JSONObject): LegacyDailyPlanTaskRecord {
         val ids = item.optJSONArray("dhikrIds")?.let { array ->
-            (0 until array.length()).map { array.getString(it) }.distinct()
+            (0 until array.length()).map { array.getString(it) }
         }.orEmpty()
-        val completed = item.optJSONArray("completedDhikrIds")?.let { array ->
-            (0 until array.length()).map { array.getString(it) }.toSet()
+        val completedIds = item.optJSONArray("completedDhikrIds")?.let { array ->
+            (0 until array.length()).map { array.getString(it) }
         }.orEmpty()
+        require(completedIds.distinct().size == completedIds.size) {
+            "Duplicate completed Dhikr IDs in legacy task."
+        }
+
+        fun optionalString(key: String): String? {
+            if (!item.has(key) || item.isNull(key)) return null
+            return item.getString(key).takeUnless { it.isBlank() || it == "null" }
+        }
+
+        val scheduledTime = optionalString("scheduledTime")
+        if (scheduledTime != null) {
+            require(runCatching { java.time.LocalTime.parse(scheduledTime) }.isSuccess) {
+                "Invalid legacy scheduled time: $scheduledTime"
+            }
+        }
+
         return LegacyDailyPlanTaskRecord(
             id = item.getString("id"),
             kind = item.getString("kind"),
             title = item.getString("title"),
-            detail = item.optString("detail"),
-            target = item.optInt("target", 1).coerceAtLeast(1),
-            completed = item.optBoolean("completed"),
-            dhikrId = item.optString("dhikrId").takeIf { it.isNotBlank() && it != "null" },
+            detail = if (item.has("detail") && !item.isNull("detail")) item.getString("detail") else "",
+            target = if (item.has("target")) item.getInt("target") else 1,
+            completed = if (item.has("completed")) item.getBoolean("completed") else false,
+            dhikrId = optionalString("dhikrId"),
             dhikrIds = ids,
-            completedDhikrIds = completed,
-            scheduledTime = item.optString("scheduledTime").takeIf { it.matches(Regex("\\d{2}:\\d{2}")) },
-            reminderMinutes = item.optInt("reminderMinutes", 10).coerceIn(0, 60),
-            benefit = item.optString("benefit").takeIf { it.isNotBlank() && it != "null" },
-            source = item.optString("source").takeIf { it.isNotBlank() && it != "null" },
-            priority = item.optBoolean("priority", false),
-            prayerName = item.optString("prayerName").takeIf { it.isNotBlank() && it != "null" },
-            prayerSubtask = item.optString("prayerSubtask").takeIf { it.isNotBlank() && it != "null" },
-            scheduleDayOffset = item.optInt("scheduleDayOffset", 0).coerceIn(0, 1)
+            completedDhikrIds = completedIds.toSet(),
+            scheduledTime = scheduledTime,
+            reminderMinutes = if (item.has("reminderMinutes")) item.getInt("reminderMinutes") else 10,
+            benefit = optionalString("benefit"),
+            source = optionalString("source"),
+            priority = if (item.has("priority")) item.getBoolean("priority") else false,
+            prayerName = optionalString("prayerName"),
+            prayerSubtask = optionalString("prayerSubtask"),
+            scheduleDayOffset = if (item.has("scheduleDayOffset")) item.getInt("scheduleDayOffset") else 0
         )
     }
 
