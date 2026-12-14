@@ -20,6 +20,7 @@ class DailyPlanProjectionCoordinator(
 ) {
     @Synchronized
     fun resolve(date: LocalDate): DailyPlanDateResolution {
+        DailyPlanMutationLock.withLock {
         val closed = closureStore.load(date)
         if (closed != null) return DailyPlanDateResolution.Closed(closed)
 
@@ -33,5 +34,7 @@ class DailyPlanProjectionCoordinator(
                 override = override
             )
         )
+    
+        }
     }
 }
