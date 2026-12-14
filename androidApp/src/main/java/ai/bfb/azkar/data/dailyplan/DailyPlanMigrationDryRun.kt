@@ -156,7 +156,7 @@ class DailyPlanMigrationDryRun(
                 require(snapshot.planJson == (planRaw ?: "[]")) {
                     "Closed snapshot plan JSON differs from the date-keyed V1 plan."
                 }
-                validateClosureProgressSnapshot(date, snapshot.progressSnapshotJson, prayerRaw, quranRaw)
+                validateClosureProgressSnapshot(date, snapshot.planJson, snapshot.progressSnapshotJson, prayerRaw, quranRaw)
                 hasClosure = true
             } catch (failure: Exception) {
                 errors += "closure: ${failure.message ?: failure.javaClass.simpleName}"
@@ -191,6 +191,7 @@ class DailyPlanMigrationDryRun(
 
     private fun validateClosureProgressSnapshot(
         date: LocalDate,
+        planRaw: String,
         raw: String,
         prayerRaw: String?,
         quranRaw: String?
@@ -203,6 +204,49 @@ class DailyPlanMigrationDryRun(
         require(root.optJSONArray("dhikrCounters") != null) { "Frozen Dhikr counters array is missing." }
         require(root.optJSONArray("quranPageProgress") != null) { "Frozen Quran progress array is missing." }
         require(root.optJSONArray("implicitPrayerProgress") != null) { "Frozen prayer progress array is missing." }
+
+        // Verify frozen task and Dhikr identities against the exact plan archived for this date.
+        val legacyTasks = JSONArray(planRaw)
+        val expectedTaskIds = linkedSetOf<String>()
+        val expectedDhikrIds = linkedSetOf<String>()
+        val expectedCanonicalIds = mutableMapOf<String, String?>()
+        for (index in 0 until legacyTasks.length()) {
+            val record = decodeTask(legacyTasks.getJSONObject(index))
+            require(expectedTaskIds.add(record.id)) { "Closed plan contains duplicate task ID: ${record.id}." }
+            LegacyDailyPlanTaskMapper.toPlanItem(record)
+            expectedCanonicalIds[record.id] = record.dhikrId
+            expectedDhikrIds += record.dhikrIds.ifEmpty { listOfNotNull(record.dhikrId) }
+        }
+        val frozenItems = root.getJSONArray("items")
+        val frozenItemsById = (0 until frozenItems.length()).associate { index ->
+            val item = frozenItems.getJSONObject(index)
+            item.getString("taskId") to item
+        }
+        require(frozenItemsById.size == frozenItems.length() && frozenItemsById.keys == expectedTaskIds) {
+            "Frozen task identities differ from the archived plan."
+        }
+        expectedCanonicalIds.forEach { (taskId, contentId) ->
+            val frozenId = frozenItemsById.getValue(taskId).optString("canonicalContentId").takeIf {
+                it.isNotBlank() && it != "null"
+            }
+            require(frozenId == contentId) { "Frozen Dhikr task identity differs from the archived plan: $taskId." }
+        }
+
+        val frozenDhikr = root.getJSONArray("dhikrCounters")
+        val frozenDhikrById = (0 until frozenDhikr.length()).associate { index ->
+            val counter = frozenDhikr.getJSONObject(index)
+            val contentId = counter.getString("contentId")
+            require(counter.getInt("count") >= 0 && counter.getInt("target") > 0) {
+                "Frozen Dhikr counter has an invalid count or target: $contentId."
+            }
+            contentId to counter
+        }
+        require(frozenDhikrById.size == frozenDhikr.length()) {
+            "Frozen Dhikr progress contains duplicate content IDs."
+        }
+        require(frozenDhikrById.keys == expectedDhikrIds) {
+            "Frozen Dhikr identities differ from the archived plan membership."
+        }
 
         val frozenQuran = root.getJSONArray("quranPageProgress")
         val frozenQuranByTask = (0 until frozenQuran.length()).associate { index ->
