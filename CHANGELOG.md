@@ -1,3 +1,11 @@
+## 2026-12-14 — Dhikr/task identity parity verified
+
+- Exact-head CI run [#49235172625](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49235172625) passed on `82c94c1be814ca8d9b9dcab6c5c0cf377be8e81b` at 07:43:46 UTC.
+- Verified frozen task IDs/canonical Dhikr IDs and membership against archived V1 plan; duplicate identities and out-of-group frozen counters fail closed.
+- Quran, prayer and closure parity checks remain in the read-only dry run. New instrumentation regression verifies rejection without source mutation.
+- Debug APK job skipped; no APK or Release artifact. PR #124 remains Draft/open/unmerged; main unchanged.
+- Next: deterministic migration journal + re-fingerprint + idempotent staging/readback + interruption recovery/rollback. V1 remains authoritative.
+
 ## Daily Plan progress-ledger and operational-day batch — 2026-12-13
 
 **Branch:** `rebuild/clean-application-2026-12-11`  
