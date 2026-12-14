@@ -32,8 +32,7 @@ class LegacyDailyPlanTaskMapperTest {
         assertEquals(0, item.completed)
         assertEquals(4, item.target)
         val payload = item.legacyPayload!!
-        assertEquals(true, payload.legacyTaskCompleted)
-        assertEquals(setOf("a", "c"), payload.completedDhikrIds)
+        assertEquals(LegacyDailyPlanTaskProgress(true, setOf("a", "c")), LegacyDailyPlanTaskMapper.toProgress(LegacyDailyPlanTaskRecord(id = "progress", kind = "COLLECTION", title = "مجموعة", detail = "", target = 4, completed = true, dhikrIds = listOf("a", "b", "c", "d"), completedDhikrIds = setOf("a", "c"))))
         assertEquals(listOf("a", "b", "c", "d"), payload.dhikrIds)
         assertEquals(5, payload.reminderMinutes)
         assertEquals("06:00", item.scheduledAt)
@@ -77,7 +76,18 @@ class LegacyDailyPlanTaskMapperTest {
             sourceRuleId = "routine-1"
         )
 
-        assertEquals(original, LegacyDailyPlanTaskMapper.toLegacyRecord(projected))
+        assertEquals(original.copy(completed = false, completedDhikrIds = emptySet()), LegacyDailyPlanTaskMapper.toLegacyRecord(projected))
+        assertEquals(original, LegacyDailyPlanTaskMapper.toLegacyRecord(projected, LegacyDailyPlanTaskMapper.toProgress(original)))
+    }
+
+    @Test fun futureRoutineProjectionNeverInheritsPreviousDateCompletion() {
+        val original = LegacyDailyPlanTaskRecord(id = "routine", kind = "COLLECTION", title = "مجموعة", detail = "", target = 2, completed = true, dhikrIds = listOf("a", "b"), completedDhikrIds = setOf("a", "b"))
+        val item = LegacyDailyPlanTaskMapper.toPlanItem(original)
+        val projection = DailyPlanProjectionEngine.project(java.time.LocalDate.of(2026, 12, 15), routines = listOf(RoutineTemplateRule("routine", 1, PlanPlacement.MORNING, listOf(item))))
+        val projectedRecord = LegacyDailyPlanTaskMapper.toLegacyRecord(projection.items.single())
+        assertEquals(false, projectedRecord.completed)
+        assertEquals(emptySet<String>(), projectedRecord.completedDhikrIds)
+        assertEquals(original, LegacyDailyPlanTaskMapper.toLegacyRecord(projection.items.single(), LegacyDailyPlanTaskMapper.toProgress(original)))
     }
 
     @Test fun reverseMappingRejectsMissingPayloadAndProgressLeakage() {
