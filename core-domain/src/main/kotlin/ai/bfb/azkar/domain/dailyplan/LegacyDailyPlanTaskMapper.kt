@@ -71,7 +71,6 @@ object LegacyDailyPlanTaskMapper {
             detail = record.detail,
             dhikrId = record.dhikrId,
             dhikrIds = members,
-            completedDhikrIds = record.completedDhikrIds,
             reminderMinutes = record.reminderMinutes,
             benefit = record.benefit,
             source = record.source,
@@ -79,7 +78,6 @@ object LegacyDailyPlanTaskMapper {
             prayerName = record.prayerName,
             prayerSubtask = record.prayerSubtask,
             scheduleDayOffset = record.scheduleDayOffset,
-            legacyTaskCompleted = record.completed,
             legacyTaskTarget = record.target,
             quranTargetKind = quranTargetKind,
             quranTargetReference = record.detail.takeIf { quranTargetKind != null }
@@ -96,12 +94,19 @@ object LegacyDailyPlanTaskMapper {
         )
     }
 
-    /**
-     * Reconstructs the V1 task metadata from a V2 projection without transferring progress.
-     * V1 completion is restored only from the explicitly preserved compatibility payload;
-     * counter, Quran-page and prayer progress remain owned by their date-scoped stores.
-     */
-    fun toLegacyRecord(projected: ProjectedPlanItem): LegacyDailyPlanTaskRecord {
+    /** Extract completion into a date-scoped ledger, never into the reusable rule. */
+    fun toProgress(record: LegacyDailyPlanTaskRecord): LegacyDailyPlanTaskProgress {
+        require(record.completedDhikrIds.all { it in record.dhikrIds }) {
+            "Completed Dhikr IDs must belong to the task membership."
+        }
+        return LegacyDailyPlanTaskProgress(record.completed, record.completedDhikrIds)
+    }
+
+    /** Apply only progress explicitly loaded for the projected date. */
+    fun toLegacyRecord(
+        projected: ProjectedPlanItem,
+        progress: LegacyDailyPlanTaskProgress = LegacyDailyPlanTaskProgress()
+    ): LegacyDailyPlanTaskRecord {
         val item = projected.item
         val payload = requireNotNull(item.legacyPayload) {
             "Projected item has no V1 compatibility payload; refusing lossy conversion."
@@ -128,10 +133,10 @@ object LegacyDailyPlanTaskMapper {
             title = item.title,
             detail = payload.detail,
             target = payload.legacyTaskTarget,
-            completed = payload.legacyTaskCompleted,
+            completed = progress.taskCompleted,
             dhikrId = payload.dhikrId,
             dhikrIds = payload.dhikrIds,
-            completedDhikrIds = payload.completedDhikrIds,
+            completedDhikrIds = progress.completedDhikrIds,
             scheduledTime = item.scheduledAt,
             reminderMinutes = payload.reminderMinutes,
             benefit = payload.benefit,
