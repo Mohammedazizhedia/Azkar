@@ -204,6 +204,65 @@ class DailyPlanMigrationDryRunTest {
         }
     }
 
+    @Test fun dryRunRejectsFrozenDhikrIdentityOutsideArchivedGroupMembership() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val legacy = context.getSharedPreferences("test_daily_plan_migration_dhikr_membership", Context.MODE_PRIVATE)
+        val closures = context.getSharedPreferences("test_daily_plan_migration_dhikr_membership_closures", Context.MODE_PRIVATE)
+        val date = LocalDate.of(2098, 8, 15)
+        val closureKey = "closed_$date"
+        val plan = """[{"id":"group-task","kind":"COLLECTION","title":"مجموعة","detail":"","target":2,"completed":false,"dhikrIds":["member-a","member-b"],"completedDhikrIds":["member-a"]}]"""
+        val oldPlan = legacy.getString(date.toString(), null)
+        val oldClosure = closures.getString(closureKey, null)
+        try {
+            legacy.edit().putString(date.toString(), plan).commit()
+            val frozenProgress = org.json.JSONObject()
+                .put("date", date.toString())
+                .put("items", org.json.JSONArray().put(org.json.JSONObject()
+                    .put("taskId", "group-task")
+                    .put("axis", "ADHKAR")
+                    .put("targetUnits", 1000)
+                    .put("completedUnits", 0)
+                    .put("progress", 0.0)
+                    .put("canonicalContentId", org.json.JSONObject.NULL)))
+                .put("dhikrCounters", org.json.JSONArray().put(org.json.JSONObject()
+                    .put("contentId", "not-a-member")
+                    .put("count", 1)
+                    .put("target", 2)))
+                .put("quranPageProgress", org.json.JSONArray())
+                .put("implicitPrayerProgress", org.json.JSONArray())
+                .put("prayerDay", org.json.JSONObject.NULL)
+            val snapshot = DailyPlanClosureSnapshot(
+                date = date,
+                timezoneId = "Africa/Cairo",
+                closedAtEpochMillis = 1_797_000_000_015,
+                planJson = plan,
+                axisScores = emptyList(),
+                overallScore = 0.0,
+                recordedItemCount = 0,
+                totalItemCount = 1,
+                progressSnapshotJson = frozenProgress.toString()
+            )
+            DailyPlanClosureStore(context, closures).close(snapshot)
+
+            val diagnostic = DailyPlanMigrationDryRun(
+                context = context,
+                legacyPreferences = legacy,
+                closureStore = DailyPlanClosureStore(context, closures),
+                prayerPreferences = context.getSharedPreferences("test_daily_plan_migration_dhikr_prayer", Context.MODE_PRIVATE),
+                closurePreferences = closures
+            ).run().dates.single()
+
+            assertFalse(diagnostic.isLosslesslyMappable)
+            assertTrue(diagnostic.errors.any { it.contains("Frozen Dhikr identities differ") })
+            assertEquals(plan, legacy.getString(date.toString(), null))
+            assertEquals(snapshot.progressSnapshotJson, DailyPlanClosureStore(context, closures)
+                .load(date)?.progressSnapshotJson)
+        } finally {
+            restore(legacy, date.toString(), oldPlan)
+            restore(closures, closureKey, oldClosure)
+        }
+    }
+
     @Test fun malformedPrayerAndClosureSourcesFailClosedWithoutBeingOverwritten() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val legacy = context.getSharedPreferences("test_daily_plan_migration_corrupt_sources", Context.MODE_PRIVATE)
