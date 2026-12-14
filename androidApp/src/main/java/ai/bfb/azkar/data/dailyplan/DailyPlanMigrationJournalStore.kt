@@ -15,18 +15,20 @@ class DailyPlanMigrationJournalStore(
     private val preferences: SharedPreferences = context.applicationContext
         .getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
 ) {
-    @Synchronized
     fun prepare(
         date: LocalDate,
         sourceFingerprint: String,
         schemaVersion: Int = DEFAULT_MIGRATION_SCHEMA
     ): DailyPlanMigrationJournalEntry {
+        DailyPlanMutationLock.withLock {
         val prepared = DailyPlanMigrationJournalEntry.prepare(date, sourceFingerprint, schemaVersion)
         return load(prepared.migrationId) ?: prepared.also(::save)
+    
+        }
     }
 
-    @Synchronized
     fun load(migrationId: String): DailyPlanMigrationJournalEntry? {
+        DailyPlanMutationLock.withLock {
         require(migrationId.matches(Regex("[0-9a-f]{64}"))) { "Invalid migration ID" }
         val raw = preferences.getString(recordKey(migrationId), null) ?: return null
         return try {
@@ -39,11 +41,13 @@ class DailyPlanMigrationJournalStore(
                 failure
             )
         }
+    
+        }
     }
 
     /** Saves only valid forward state transitions; terminal states cannot be reopened. */
-    @Synchronized
     fun save(entry: DailyPlanMigrationJournalEntry) {
+        DailyPlanMutationLock.withLock {
         val key = recordKey(entry.migrationId)
         val existingRaw = preferences.getString(key, null)
         val existing = if (existingRaw == null) null else load(entry.migrationId)
@@ -52,9 +56,10 @@ class DailyPlanMigrationJournalStore(
         check(preferences.edit().putString(key, encoded).commit()) {
             "تعذر حفظ سجل ترحيل الخطة اليومية."
         }
+    
+        }
     }
 
-    @Synchronized
     fun rawRecord(migrationId: String): String? {
         require(migrationId.matches(Regex("[0-9a-f]{64}"))) { "Invalid migration ID" }
         return preferences.getString(recordKey(migrationId), null)
@@ -64,7 +69,7 @@ class DailyPlanMigrationJournalStore(
         current: DailyPlanMigrationJournalEntry,
         next: DailyPlanMigrationJournalEntry
     ) {
-        require(current.migrationId == next.migrationId &&
+        require(current.migrationId = DailyPlanMutationLock.withLock { = next.migrationId && }
             current.date == next.date &&
             current.sourceFingerprint == next.sourceFingerprint &&
             current.schemaVersion == next.schemaVersion
