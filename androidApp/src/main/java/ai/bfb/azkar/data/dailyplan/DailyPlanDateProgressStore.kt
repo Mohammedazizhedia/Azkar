@@ -17,8 +17,8 @@ class DailyPlanDateProgressStore(
         .getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE),
     private val closureStore: DailyPlanClosureStore = DailyPlanClosureStore(context.applicationContext)
 ) {
+    @Synchronized
     fun loadQuranPageProgress(date: LocalDate): List<LegacyQuranPageProgress> {
-        DailyPlanMutationLock.withLock {
         val raw = preferences.getString(date.toString(), null) ?: return emptyList()
         return try {
             val root = JSONObject(raw)
@@ -46,13 +46,11 @@ class DailyPlanDateProgressStore(
                 failure
             )
         }
-    
-        }
     }
 
     /** Explicit staging write; refuses closed dates and preserves all other dates. */
+    @Synchronized
     fun saveQuranPageProgress(date: LocalDate, values: List<LegacyQuranPageProgress>) {
-        DailyPlanMutationLock.withLock {
         require(values.map { it.taskId }.distinct().size == values.size) {
             "Duplicate Quran task IDs in date progress"
         }
@@ -79,11 +77,10 @@ class DailyPlanDateProgressStore(
                 "تعذر حفظ تقدم الخطة القرآني لتاريخ $date"
             }
         }
-    
-        }
     }
 
-    fun rawDate(date: LocalDate): String? = DailyPlanMutationLock.withLock { preferences.getString(date.toString(), null) }
+    @Synchronized
+    fun rawDate(date: LocalDate): String? = preferences.getString(date.toString(), null)
 
     private companion object {
         const val PREFERENCES_NAME = "azkar_daily_plan_date_progress_v1"
