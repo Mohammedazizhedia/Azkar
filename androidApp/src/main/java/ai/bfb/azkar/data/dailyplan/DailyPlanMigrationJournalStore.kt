@@ -15,6 +15,7 @@ class DailyPlanMigrationJournalStore(
     private val preferences: SharedPreferences = context.applicationContext
         .getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
 ) {
+    /** Reuses an active/committed attempt; a rolled-back identity always advances durably. */
     fun prepare(
         date: LocalDate,
         sourceFingerprint: String,
