@@ -29,22 +29,29 @@ class SharedPreferencesPrayerAccountabilityRepository(
 
     @Synchronized
     override fun loadDay(date: LocalDate): PrayerAccountabilityDay {
+        DailyPlanMutationLock.withLock {
         val raw = preferences.getString(dayKey(date), null) ?: return PrayerAccountabilityDay.empty(date)
         return runCatching { decodeDay(date, JSONObject(raw)) }
             .getOrElse { throw IllegalStateException("تعذر قراءة محاسبة الصلاة ليوم $date: ${it.message}", it) }
+    
+        }
     }
 
     @Synchronized
     override fun saveDay(day: PrayerAccountabilityDay) {
+        DailyPlanMutationLock.withLock {
         if (preferences.contains(dayKey(day.date))) loadDay(day.date)
         val raw = encodeDay(day).toString()
         check(preferences.edit().putString(dayKey(day.date), raw).commit()) {
             "تعذر حفظ محاسبة الصلاة ليوم ${day.date}"
         }
+    
+        }
     }
 
     @Synchronized
     override fun loadRecordedDays(from: LocalDate, through: LocalDate): List<PrayerAccountabilityDay> {
+        DailyPlanMutationLock.withLock {
         require(!through.isBefore(from))
         return preferences.all.keys
             .asSequence()
@@ -54,10 +61,13 @@ class SharedPreferencesPrayerAccountabilityRepository(
             .sorted()
             .map(::loadDay)
             .toList()
+    
+        }
     }
 
     @Synchronized
     override fun loadFollowUpConfig(): PostPrayerFollowUpConfig {
+        DailyPlanMutationLock.withLock {
         val raw = preferences.getString(KEY_FOLLOW_UP, null) ?: return PostPrayerFollowUpConfig()
         return runCatching {
             val json = JSONObject(raw)
@@ -74,10 +84,13 @@ class SharedPreferencesPrayerAccountabilityRepository(
                 disabledPrayers = disabled
             )
         }.getOrElse { throw IllegalStateException("تعذر قراءة إعدادات متابعة الصلاة: ${it.message}", it) }
+    
+        }
     }
 
     @Synchronized
     override fun saveFollowUpConfig(config: PostPrayerFollowUpConfig) {
+        DailyPlanMutationLock.withLock {
         if (preferences.contains(KEY_FOLLOW_UP)) loadFollowUpConfig()
         val delays = JSONObject().apply {
             config.perPrayerDelayMinutes.forEach { (prayer, minutes) -> put(prayer.name, minutes) }
@@ -90,6 +103,8 @@ class SharedPreferencesPrayerAccountabilityRepository(
             .put("disabledPrayers", disabled)
         check(preferences.edit().putString(KEY_FOLLOW_UP, json.toString()).commit()) {
             "تعذر حفظ إعدادات متابعة الصلاة"
+        }
+    
         }
     }
 
