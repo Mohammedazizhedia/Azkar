@@ -95,4 +95,28 @@ class DailyPlanRuleStoreTest {
             editor.commit()
         }
     }
+
+    @Test fun migrationOverrideIsIsolatedRetrySafeAndRemovable() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val prefs = context.getSharedPreferences("azkar_daily_plan_rules_v1", Context.MODE_PRIVATE)
+        val date = LocalDate.of(2097, 8, 19)
+        val migrationId = "a".repeat(64)
+        val key = "migration_stage_rule_${migrationId}_${date}"
+        val original = prefs.getString(key, null)
+        val liveOriginal = prefs.getString("rule_bundle_v1", null)
+        val override = PlanDateOverride(date, additions = listOf(PlanItem("legacy-1", PlanAxis.QURAN, "ورد")))
+        try {
+            val store = DailyPlanRuleStore(context)
+            store.stageMigrationOverride(migrationId, override)
+            store.stageMigrationOverride(migrationId, override)
+            assertEquals(override, DailyPlanRuleStore(context).loadStagedMigrationOverride(migrationId, date))
+            assertEquals(liveOriginal, DailyPlanRuleStore(context).rawBundle())
+            store.removeStagedMigrationOverride(migrationId, date)
+            assertEquals(null, store.loadStagedMigrationOverride(migrationId, date))
+        } finally {
+            val editor = prefs.edit()
+            if (original == null) editor.remove(key) else editor.putString(key, original)
+            editor.commit()
+        }
+    }
 }

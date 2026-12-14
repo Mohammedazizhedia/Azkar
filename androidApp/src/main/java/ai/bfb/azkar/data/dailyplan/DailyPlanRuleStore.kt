@@ -62,6 +62,40 @@ class DailyPlanRuleStore(
 
     fun rawBundle(): String? = DailyPlanMutationLock.withLock { preferences.getString(KEY_BUNDLE, null) }
 
+    /** Inert migration-only override; the live rule bundle is never changed. */
+    fun stageMigrationOverride(migrationId: String, override: PlanDateOverride) {
+        require(migrationId.matches(Regex("[a-f0-9]{64}"))) { "Invalid migration ID." }
+        DailyPlanMutationLock.withLock {
+            val key = "migration_stage_rule_${migrationId}_${override.date}"
+            val encoded = JSONObject().put("schemaVersion", SCHEMA_VERSION)
+                .put("date", override.date.toString()).put("override", encodeOverride(override)).toString()
+            val existing = preferences.getString(key, null)
+            if (existing != null) check(existing == encoded) { "Migration stage payload changed." }
+            else check(preferences.edit().putString(key, encoded).commit()) { "Unable to stage migration override." }
+        }
+    }
+
+    fun loadStagedMigrationOverride(migrationId: String, date: LocalDate): PlanDateOverride? {
+        require(migrationId.matches(Regex("[a-f0-9]{64}"))) { "Invalid migration ID." }
+        return DailyPlanMutationLock.withLock {
+            val raw = preferences.getString("migration_stage_rule_${migrationId}_${date}", null) ?: return@withLock null
+            try {
+                val root = JSONObject(raw)
+                require(root.getInt("schemaVersion") == SCHEMA_VERSION && root.getString("date") == date.toString())
+                decodeOverride(root.getJSONObject("override")).also { require(it.date == date) }
+            } catch (failure: Exception) {
+                throw IllegalStateException("Unable to read staged migration override.", failure)
+            }
+        }
+    }
+
+    fun removeStagedMigrationOverride(migrationId: String, date: LocalDate) {
+        require(migrationId.matches(Regex("[a-f0-9]{64}"))) { "Invalid migration ID." }
+        DailyPlanMutationLock.withLock {
+            check(preferences.edit().remove("migration_stage_rule_${migrationId}_${date}").commit())
+        }
+    }
+
     private fun encode(bundle: DailyPlanRuleBundle) = JSONObject().apply {
         put("schemaVersion", SCHEMA_VERSION)
         put("routines", JSONArray().apply { bundle.routines.forEach { put(encodeRoutine(it)) } })

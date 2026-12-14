@@ -62,31 +62,51 @@ class DailyPlanDateProgressStore(
     fun rawDate(date: LocalDate): String? =
         DailyPlanMutationLock.withLock { preferences.getString(date.toString(), null) }
 
-    private fun loadSnapshot(date: LocalDate): DateProgressSnapshot {
-        val raw = preferences.getString(date.toString(), null)
-            ?: return DateProgressSnapshot()
-        return try {
-            val root = JSONObject(raw)
-            require(root.getString("date") == date.toString()) {
-                "Stored date-progress date does not match its key."
-            }
-            when (root.getInt("schemaVersion")) {
-                LEGACY_SCHEMA_VERSION -> DateProgressSnapshot(
-                    quranPageProgress = decodeQuran(root.getJSONArray("quranPageProgress")),
-                    taskProgress = emptyMap()
-                )
-                SCHEMA_VERSION -> DateProgressSnapshot(
-                    quranPageProgress = decodeQuran(root.getJSONArray("quranPageProgress")),
-                    taskProgress = decodeTaskProgress(root.getJSONArray("taskProgress"))
-                )
-                else -> error("Unsupported daily-plan date progress schema")
-            }
-        } catch (failure: Exception) {
-            throw IllegalStateException(
-                "تعذر قراءة تقدم الخطة لتاريخ $date؛ لم نستبدل البيانات الأصلية.",
-                failure
-            )
+    /** Stores a retry-safe inert snapshot under a migration-only key. */
+    fun stageMigrationProgress(migrationId: String, date: LocalDate, quranValues: List<LegacyQuranPageProgress>, values: Map<String, LegacyDailyPlanTaskProgress>) {
+        require(migrationId.matches(Regex("[a-f0-9]{64}"))) { "Invalid migration ID." }
+        require(quranValues.map { it.taskId }.distinct().size == quranValues.size)
+        require(values.keys.none(String::isBlank))
+        values.forEach { (id, value) -> require(value.completedDhikrIds.none(String::isBlank)) }
+        DailyPlanMutationLock.withLock {
+            val staged = encodeSnapshot(date, DateProgressSnapshot(quranValues.sortedBy { it.taskId }, values.toSortedMap()))
+            val key = "migration_stage_progress_${migrationId}_${date}"
+            val existing = preferences.getString(key, null)
+            if (existing != null) check(existing == staged) { "Migration stage payload changed." }
+            else check(preferences.edit().putString(key, staged).commit()) { "Unable to stage migration progress." }
         }
+    }
+
+    fun loadStagedMigrationProgress(migrationId: String, date: LocalDate): Map<String, LegacyDailyPlanTaskProgress>? {
+        require(migrationId.matches(Regex("[a-f0-9]{64}"))) { "Invalid migration ID." }
+        return DailyPlanMutationLock.withLock {
+            val raw = preferences.getString("migration_stage_progress_${migrationId}_${date}", null) ?: return@withLock null
+            decodeSnapshot(date, raw).taskProgress
+        }
+    }
+
+    fun removeStagedMigrationProgress(migrationId: String, date: LocalDate) {
+        require(migrationId.matches(Regex("[a-f0-9]{64}"))) { "Invalid migration ID." }
+        DailyPlanMutationLock.withLock {
+            check(preferences.edit().remove("migration_stage_progress_${migrationId}_${date}").commit())
+        }
+    }
+
+    private fun loadSnapshot(date: LocalDate): DateProgressSnapshot {
+        val raw = preferences.getString(date.toString(), null) ?: return DateProgressSnapshot()
+        return decodeSnapshot(date, raw)
+    }
+
+    private fun decodeSnapshot(date: LocalDate, raw: String): DateProgressSnapshot = try {
+        val root = JSONObject(raw)
+        require(root.getString("date") == date.toString()) { "Stored date-progress date does not match its key." }
+        when (root.getInt("schemaVersion")) {
+            LEGACY_SCHEMA_VERSION -> DateProgressSnapshot(decodeQuran(root.getJSONArray("quranPageProgress")), emptyMap())
+            SCHEMA_VERSION -> DateProgressSnapshot(decodeQuran(root.getJSONArray("quranPageProgress")), decodeTaskProgress(root.getJSONArray("taskProgress")))
+            else -> error("Unsupported daily-plan date progress schema")
+        }
+    } catch (failure: Exception) {
+        throw IllegalStateException("تعذر قراءة تقدم الخطة لتاريخ $date؛ لم نستبدل البيانات الأصلية.", failure)
     }
 
     private fun decodeQuran(array: JSONArray): List<LegacyQuranPageProgress> {
@@ -151,15 +171,25 @@ class DailyPlanDateProgressStore(
                     }))
             }
         }
-        val encoded = JSONObject()
-            .put("schemaVersion", SCHEMA_VERSION)
-            .put("date", date.toString())
-            .put("quranPageProgress", quran)
-            .put("taskProgress", tasks)
-            .toString()
-        check(preferences.edit().putString(date.toString(), encoded).commit()) {
-            "تعذر حفظ تقدم الخطة لتاريخ $date"
+        val encoded = encodeSnapshot(date, snapshot)
+        check(preferences.edit().putString(date.toString(), encoded).commit()) { "تعذر حفظ تقدم الخطة لتاريخ $date" }
+    }
+
+    private fun encodeSnapshot(date: LocalDate, snapshot: DateProgressSnapshot): String {
+        val quran = JSONArray().apply {
+            snapshot.quranPageProgress.sortedBy { it.taskId }.forEach { progress ->
+                put(JSONObject().put("taskId", progress.taskId).put("firstPage", progress.firstPage)
+                    .put("lastPage", progress.lastPage).put("visitedPages", JSONArray().apply { progress.visitedPages.sorted().forEach { put(it) } }))
+            }
         }
+        val tasks = JSONArray().apply {
+            snapshot.taskProgress.toSortedMap().forEach { (taskId, progress) ->
+                put(JSONObject().put("taskId", taskId).put("taskCompleted", progress.taskCompleted)
+                    .put("completedDhikrIds", JSONArray().apply { progress.completedDhikrIds.sorted().forEach { put(it) } }))
+            }
+        }
+        return JSONObject().put("schemaVersion", SCHEMA_VERSION).put("date", date.toString())
+            .put("quranPageProgress", quran).put("taskProgress", tasks).toString()
     }
 
     private data class DateProgressSnapshot(

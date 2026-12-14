@@ -56,4 +56,29 @@ class DailyPlanDateProgressStoreTest {
         if (value == null) editor.remove(key) else editor.putString(key, value)
         editor.commit()
     }
+
+    @Test fun migrationProgressIsIsolatedRetrySafeAndRemovable() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val prefs = context.getSharedPreferences("azkar_daily_plan_date_progress_v1", Context.MODE_PRIVATE)
+        val date = LocalDate.of(2097, 9, 20)
+        val migrationId = "b".repeat(64)
+        val key = "migration_stage_progress_${migrationId}_${date}"
+        val original = prefs.getString(key, null)
+        val liveOriginal = prefs.getString(date.toString(), null)
+        val quran = listOf(LegacyQuranPageProgress("q1", 4, 8, setOf(4, 6)))
+        val tasks = mapOf("task-1" to LegacyDailyPlanTaskProgress(true, setOf("d1")))
+        try {
+            val store = DailyPlanDateProgressStore(context)
+            store.stageMigrationProgress(migrationId, date, quran, tasks)
+            store.stageMigrationProgress(migrationId, date, quran, tasks)
+            assertEquals(tasks, DailyPlanDateProgressStore(context).loadStagedMigrationProgress(migrationId, date))
+            assertEquals(liveOriginal, store.rawDate(date))
+            store.removeStagedMigrationProgress(migrationId, date)
+            assertEquals(null, store.loadStagedMigrationProgress(migrationId, date))
+        } finally {
+            val editor = prefs.edit()
+            if (original == null) editor.remove(key) else editor.putString(key, original)
+            editor.commit()
+        }
+    }
 }
