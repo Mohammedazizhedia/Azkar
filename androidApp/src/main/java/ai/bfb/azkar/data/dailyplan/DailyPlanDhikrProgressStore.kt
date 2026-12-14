@@ -27,8 +27,8 @@ class DailyPlanDhikrProgressStore(
         .getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE),
     private val closureStore: DailyPlanClosureStore = DailyPlanClosureStore(context.applicationContext)
 ) {
+    @Synchronized
     fun load(date: LocalDate): DailyPlanDhikrProgress {
-        DailyPlanMutationLock.withLock {
         val raw = preferences.getString(key(date), null) ?: return DailyPlanDhikrProgress(date, emptyMap(), emptySet())
         return try {
             val root = JSONObject(raw)
@@ -55,11 +55,10 @@ class DailyPlanDhikrProgressStore(
                 failure
             )
         }
-    
-        }
     }
 
     /** Apply exactly one counter action. Replayed event IDs are ignored safely. */
+    @Synchronized
     fun apply(
         date: LocalDate,
         dhikrId: String,
@@ -67,7 +66,6 @@ class DailyPlanDhikrProgressStore(
         action: Action,
         requestedCount: Int? = null
     ): Int {
-        DailyPlanMutationLock.withLock {
         require(dhikrId.isNotBlank())
         require(eventId.isNotBlank())
         if (action == Action.SET) require(requestedCount != null && requestedCount >= 0)
@@ -98,11 +96,10 @@ class DailyPlanDhikrProgressStore(
             }
             nextCount
         }
-    
-        }
     }
 
-    fun rawDate(date: LocalDate): String? = DailyPlanMutationLock.withLock { preferences.getString(key(date), null) }
+    @Synchronized
+    fun rawDate(date: LocalDate): String? = preferences.getString(key(date), null)
 
     enum class Action { INCREMENT, DECREMENT, RESET, SET }
 
