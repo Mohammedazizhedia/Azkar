@@ -2,6 +2,7 @@ package ai.bfb.azkar
 
 import ai.bfb.azkar.data.dailyplan.DailyPlanClosureSnapshot
 import ai.bfb.azkar.data.dailyplan.DailyPlanClosureStore
+import ai.bfb.azkar.data.dailyplan.DailyPlanMutationLock
 import ai.bfb.azkar.data.dailyplan.DailyPlanDhikrProgressStore
 import ai.bfb.azkar.data.dailyplan.ClosedPlanAxisScore
 import ai.bfb.azkar.domain.dailyplan.AccountabilitySummary
@@ -116,6 +117,7 @@ internal object DailyPlanClosureCoordinator {
         dailyDhikrProgressAvailable: Boolean = false,
         dailyDhikrProgressStore: DailyPlanDhikrProgressStore? = null
     ): DailyPlanClosureSnapshot {
+        DailyPlanMutationLock.withLock {
         // Repeated close requests return the immutable archived record.
         store.load(date)?.let { return it }
         // Lock counter writes while the ledger is read and the closure is committed.
@@ -131,6 +133,8 @@ internal object DailyPlanClosureCoordinator {
                     dailyDhikrProgressAvailable = hasDailyLedger
                 )
             )
+        }
+    
         }
     }
 
