@@ -45,6 +45,35 @@ class DailyPlanMigrationDryRunTest {
         }
     }
 
+    @Test fun lossyLegacyTaskNormalizationIsRejectedByDryRun() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val prefs = context.getSharedPreferences("test_daily_plan_migration_lossy_fields", Context.MODE_PRIVATE)
+        val date = LocalDate.of(2098, 8, 12)
+        val original = prefs.getString(date.toString(), null)
+        val invalidPlans = listOf(
+            """[{"id":"duplicate-members","kind":"MORNING","title":"ذكر","target":1,"dhikrIds":["a","a"]}]""",
+            """[{"id":"zero-target","kind":"QURAN_SURAH","title":"سورة","target":0}]""",
+            """[{"id":"high-reminder","kind":"QURAN_SURAH","title":"سورة","target":1,"reminderMinutes":90}]""",
+            """[{"id":"bad-offset","kind":"QURAN_SURAH","title":"سورة","target":1,"scheduleDayOffset":2}]""",
+            """[{"id":"bad-time","kind":"QURAN_SURAH","title":"سورة","target":1,"scheduledTime":"99:99"}]""",
+            """[{"id":"duplicate-completed","kind":"MORNING","title":"ذكر","target":1,"dhikrIds":["a"],"completedDhikrIds":["a","a"]}]"""
+        )
+        try {
+            invalidPlans.forEach { payload ->
+                prefs.edit().putString(date.toString(), payload).commit()
+                val diagnostic = DailyPlanMigrationDryRun(context, prefs).run().dates.single()
+                assertEquals(1, diagnostic.legacyTaskCount)
+                assertEquals(0, diagnostic.mappedTaskCount)
+                assertFalse(diagnostic.isLosslesslyMappable)
+                assertTrue(diagnostic.errors.isNotEmpty())
+                assertEquals(payload, prefs.getString(date.toString(), null))
+            }
+        } finally {
+            restore(prefs, date.toString(), original)
+        }
+    }
+
+
     @Test fun unknownTaskKindIsReportedAndDoesNotBecomeMappable() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val prefs = context.getSharedPreferences("test_daily_plan_migration_unknown", Context.MODE_PRIVATE)
