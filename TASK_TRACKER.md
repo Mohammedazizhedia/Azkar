@@ -1,14 +1,13 @@
-## Daily Plan — shared mutation lock and retry policy (2026-12-14 08:37 UTC)
+## Daily Plan — shared mutation lock and retry policy VERIFIED (2026-12-14 08:53 UTC)
 
-- **Source checkpoint:** `b3ceaeca0877fe005b81c1b9db28a20085580ec0` (implementation commits are on this branch).
-- **Previous verified gate:** exact-head CI [#49241347985](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49241347985) passed on `e2d39c5d`: unit tests, Kotlin compilation, Android test compilation, Lint, Quran package checks and Debug signing-certificate verification. No APK was produced.
-- **Shared lock:** introduced `DailyPlanMutationLock`; closure, date-scoped Quran progress, Dhikr progress, rule persistence and migration journal reads/writes now use the same reentrant process-wide lock. The lock is designed for a future migration coordinator to hold across a complete multi-store transaction.
-- **Concurrency regression:** added instrumentation coverage proving a rule-store write waits while a closure/open-date critical section holds the shared lock.
-- **Retry policy:** journal attempts now include a durable `attemptNumber` in the migration identity and schema-v2 record. A rolled-back attempt remains immutable; the next `prepare` creates attempt N+1. Active attempts are reused, committed attempts remain terminal, and malformed/unknown journal records fail closed.
-- **Added tests:** distinct attempt identity, durable retry after rollback, and cross-store lock serialization.
-- **Verification status:** implementation is committed; **exact-head CI for this source checkpoint is not yet confirmed**. Do not mark these tasks verified until that run passes.
-- **Safety limits:** no migration coordinator or V1→V2 staging/write has run; V1 remains authoritative; no V2 live-read switch, APK, device acceptance, Release output or merge. PR #124 remains Draft/open.
-- **Next closed task:** obtain exact-head CI for the shared-lock/retry batch. If green, implement the migration coordinator under this lock with source re-fingerprint, staged readback, restart recovery and rollback.
+- **Verified source head:** `99f923fa8433a217351b2dfb79106bb2c5da7d38`.
+- **Exact-head CI:** [#49246080862](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49246080862) — **SUCCESS**. Debug signing-certificate verification, Kotlin/unit tests, Android test compilation, Lint and all configured source-package checks passed.
+- **Shared serialization:** `DailyPlanMutationLock` now guards closure, date-scoped Quran progress, Dhikr progress, rule persistence and migration-journal operations. The monitor is reentrant for a future coordinator to hold across the complete stage/verify/commit/rollback sequence.
+- **Concurrency test:** verified that a rule-store write blocks while a closure/open-date critical section owns the shared lock.
+- **Durable retry policy:** each journal attempt has an `attemptNumber` included in its SHA-256 migration identity. Active attempts are reused; committed attempts remain terminal; after rollback, the next prepare persists attempt N+1 with a new ID and preserves the rolled-back record. Journal record schema is version 2; unknown/corrupt records fail closed.
+- **Regression tests:** retry after rollback, distinct attempt identity, and cross-store lock serialization all passed in exact-head CI.
+- **Safety limits:** the Debug APK job was **skipped**. No APK or Release artifact; no migration coordinator execution, V1→V2 data write, V2 live-read switch, device acceptance or merge. V1 remains authoritative; PR #124 remains Draft/open.
+- **Next closed task:** implement the migration coordinator under the shared lock: re-fingerprint V1 sources, stage into the existing stores, read back and verify, recover interrupted attempts, and roll back safely. Then prove V1 source bytes remain unchanged before any live-read gate.
 
 ---
 
