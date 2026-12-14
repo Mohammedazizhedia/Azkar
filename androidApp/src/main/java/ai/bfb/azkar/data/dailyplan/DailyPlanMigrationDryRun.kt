@@ -10,6 +10,11 @@ import org.json.JSONObject
 import java.security.MessageDigest
 import java.time.LocalDate
 
+data class DailyPlanLegacyDatePayload(
+    val tasks: List<LegacyDailyPlanTaskRecord>,
+    val quranPageProgress: List<LegacyQuranPageProgress>
+)
+
 data class DailyPlanDateMigrationDiagnostic(
     val date: LocalDate,
     val legacyTaskCount: Int,
@@ -72,6 +77,34 @@ class DailyPlanMigrationDryRun(
     
         }
     }
+
+    /** Decodes the exact legacy date payload after the read-only dry run has accepted it. */
+    fun readLegacyDatePayload(date: LocalDate): DailyPlanLegacyDatePayload =
+        DailyPlanMutationLock.withLock {
+            val planRaw = legacyPreferences.getString(date.toString(), null)
+            val tasks = planRaw?.let { raw ->
+                val array = JSONArray(raw)
+                (0 until array.length()).map { index -> decodeTask(array.getJSONObject(index)) }
+            }.orEmpty()
+            val quranRaw = legacyPreferences.getString("$QURAN_PROGRESS_PREFIX$date", null)
+            val quran = quranRaw?.let { raw ->
+                val root = JSONObject(raw)
+                val keys = root.keys().asSequence().toList().sorted()
+                keys.map { taskId ->
+                    val item = root.getJSONObject(taskId)
+                    val first = item.getInt("first")
+                    val last = item.getInt("last")
+                    val pages = item.getJSONArray("visited")
+                    LegacyQuranPageProgress(
+                        taskId = taskId,
+                        firstPage = first,
+                        lastPage = last,
+                        visitedPages = (0 until pages.length()).map { pages.getInt(it) }.toSet()
+                    )
+                }
+            }.orEmpty()
+            DailyPlanLegacyDatePayload(tasks, quran)
+        }
 
     private fun inspectDate(date: LocalDate, all: Map<String, *>) : DailyPlanDateMigrationDiagnostic {
         val planRaw = all[date.toString()] as? String
@@ -333,7 +366,7 @@ class DailyPlanMigrationDryRun(
         ) { "Frozen night-prayer progress differs from the date-keyed prayer source." }
     }
 
-    private fun decodeTask(item: JSONObject): LegacyDailyPlanTaskRecord {
+    internal fun decodeTask(item: JSONObject): LegacyDailyPlanTaskRecord {
         val ids = item.optJSONArray("dhikrIds")?.let { array ->
             (0 until array.length()).map { array.getString(it) }
         }.orEmpty()
