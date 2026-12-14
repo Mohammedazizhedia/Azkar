@@ -1,3 +1,16 @@
+## 2026-12-14 — Daily Plan migration safety checkpoint
+
+- [x] Shared process-wide mutation lock across closure, Quran date progress, Dhikr progress, rule store and migration journal.
+- [x] Cross-store concurrency regression: rule mutation waits for closure critical section.
+- [x] Durable migration attempt numbering and distinct retry identities after rollback.
+- [x] Preserve rolled-back journal records; active attempts reuse; committed attempts remain terminal; corrupt journal data fails closed.
+- [x] Exact-head CI [#49246080862](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49246080862) **SUCCESS** on `99f923fa8433a217351b2dfb79106bb2c5da7d38`.
+- [x] Debug APK job skipped; no APK/Release output.
+- [ ] Migration coordinator: source re-fingerprint, staged writes, readback verification, restart recovery and rollback under the shared lock.
+- [ ] Prove V1 bytes unchanged; only then consider reversible V2 live-read bridge.
+- [ ] Four Daily Plan workspaces, full UI/accessibility/navigation tests and device acceptance.
+- **Guardrails:** V1 authoritative; no live-read switch, migration write, device acceptance or merge. PR #124 remains Draft/open.
+
 ## 2026-12-14 — Dhikr/task identity parity verified
 
 - [x] Validate frozen task IDs and canonical Dhikr IDs against the exact archived V1 plan.
