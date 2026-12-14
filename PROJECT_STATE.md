@@ -1,3 +1,14 @@
+## Exact-head verification — Dhikr/task identity parity — 2026-12-14 07:43 UTC
+
+- **Status: COMPLETE / VERIFIED.** Latest source head: `82c94c1be814ca8d9b9dcab6c5c0cf377be8e81b`.
+- Exact-head GitHub Actions run [#49235172625](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49235172625) completed successfully at 07:43:46 UTC.
+- Both required jobs passed: stable user-provided Debug signing-certificate verification, and Kotlin/unit tests/Android test-source compilation/Lint/Quran catalog signing + QVP/Tanzil package validation.
+- The optional Debug APK job was **skipped**; no APK or Release artifact was produced.
+- Dry Run now validates archived task identity and canonical Dhikr identity, duplicate IDs, frozen Dhikr membership, count/target bounds, and the existing Quran/prayer/closure parity. Regression test rejects a frozen Dhikr outside archived group membership and verifies source immutability.
+- PR #124 remains Draft/open/unmerged; `main` is unchanged. V1 remains authoritative. No migration write, V2 live-read switch, device acceptance or merge occurred.
+- **Closed task:** exact-head CI gate for the Dhikr/task identity parity batch.
+- **Next bounded task:** implement a deterministic migration journal and staged readback/recovery protocol. Exit only when repeat/restart/rollback tests pass and V1 remains byte-for-byte unchanged. Do not create another progress store.
+
 ## Daily Plan progress-ledger and operational-day batch — 2026-12-13
 
 **Branch:** `rebuild/clean-application-2026-12-11`  
