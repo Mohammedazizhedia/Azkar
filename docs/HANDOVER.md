@@ -1,3 +1,17 @@
+## Daily Plan — shared mutation lock and retry policy (2026-12-14 08:37 UTC)
+
+- **Source checkpoint:** `b3ceaeca0877fe005b81c1b9db28a20085580ec0` (implementation commits are on this branch).
+- **Previous verified gate:** exact-head CI [#49241347985](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49241347985) passed on `e2d39c5d`: unit tests, Kotlin compilation, Android test compilation, Lint, Quran package checks and Debug signing-certificate verification. No APK was produced.
+- **Shared lock:** introduced `DailyPlanMutationLock`; closure, date-scoped Quran progress, Dhikr progress, rule persistence and migration journal reads/writes now use the same reentrant process-wide lock. The lock is designed for a future migration coordinator to hold across a complete multi-store transaction.
+- **Concurrency regression:** added instrumentation coverage proving a rule-store write waits while a closure/open-date critical section holds the shared lock.
+- **Retry policy:** journal attempts now include a durable `attemptNumber` in the migration identity and schema-v2 record. A rolled-back attempt remains immutable; the next `prepare` creates attempt N+1. Active attempts are reused, committed attempts remain terminal, and malformed/unknown journal records fail closed.
+- **Added tests:** distinct attempt identity, durable retry after rollback, and cross-store lock serialization.
+- **Verification status:** implementation is committed; **exact-head CI for this source checkpoint is not yet confirmed**. Do not mark these tasks verified until that run passes.
+- **Safety limits:** no migration coordinator or V1→V2 staging/write has run; V1 remains authoritative; no V2 live-read switch, APK, device acceptance, Release output or merge. PR #124 remains Draft/open.
+- **Next closed task:** obtain exact-head CI for the shared-lock/retry batch. If green, implement the migration coordinator under this lock with source re-fingerprint, staged readback, restart recovery and rollback.
+
+---
+
 ## Handover — exact-head parity verification — 2026-12-14
 
 - Current branch head: `82c94c1be814ca8d9b9dcab6c5c0cf377be8e81b`.
