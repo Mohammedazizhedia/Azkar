@@ -64,7 +64,7 @@ class DailyPlanRuleStoreTest {
             assertEquals(1, legacy.scheduleDayOffset)
             assertEquals("PAGES", legacy.quranTargetKind)
             assertEquals("من 10 إلى 12", legacy.quranTargetReference)
-            val raw = DailyPlanRuleStore(context).rawBundle()
+            val raw = requireNotNull(DailyPlanRuleStore(context).rawBundle())
             assertTrue(!raw.contains("completedDhikrIds"))
             assertTrue(!raw.contains("legacyTaskCompleted"))
         } finally {
