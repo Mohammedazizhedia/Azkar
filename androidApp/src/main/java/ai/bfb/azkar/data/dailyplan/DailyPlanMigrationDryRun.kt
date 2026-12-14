@@ -14,6 +14,7 @@ data class DailyPlanDateMigrationDiagnostic(
     val date: LocalDate,
     val legacyTaskCount: Int,
     val mappedTaskCount: Int,
+    val mappedTaskProgressCount: Int,
     val quranProgressCount: Int,
     val isClosed: Boolean,
     val sourceSha256: String,
@@ -21,7 +22,7 @@ data class DailyPlanDateMigrationDiagnostic(
     val prayerRecordCount: Int = 0,
     val hasClosureSnapshot: Boolean = false
 ) {
-    val isLosslesslyMappable: Boolean get() = errors.isEmpty() && mappedTaskCount == legacyTaskCount
+    val isLosslesslyMappable: Boolean get() = errors.isEmpty() && mappedTaskCount == legacyTaskCount && mappedTaskProgressCount == legacyTaskCount
 }
 
 data class DailyPlanMigrationDryRunReport(
@@ -29,6 +30,7 @@ data class DailyPlanMigrationDryRunReport(
 ) {
     val totalLegacyTasks: Int get() = dates.sumOf { it.legacyTaskCount }
     val totalMappedTasks: Int get() = dates.sumOf { it.mappedTaskCount }
+    val totalMappedTaskProgress: Int get() = dates.sumOf { it.mappedTaskProgressCount }
     val datesWithErrors: Int get() = dates.count { it.errors.isNotEmpty() }
     val closedDates: Int get() = dates.count { it.isClosed }
     val isLosslesslyMappable: Boolean get() = dates.all { it.isLosslesslyMappable }
@@ -77,6 +79,7 @@ class DailyPlanMigrationDryRun(
         val errors = mutableListOf<String>()
         var taskCount = 0
         var mappedCount = 0
+        var mappedProgressCount = 0
         var quranCount = 0
         var prayerCount = 0
         var hasClosure = false
@@ -95,7 +98,9 @@ class DailyPlanMigrationDryRun(
                             "Duplicate legacy task ID: ${record.id}"
                         }
                         LegacyDailyPlanTaskMapper.toPlanItem(record)
+                        LegacyDailyPlanTaskMapper.toProgress(record)
                         mappedCount++
+                        mappedProgressCount++
                     } catch (failure: Exception) {
                         errors += "task[$index]: ${failure.message ?: failure.javaClass.simpleName}"
                     }
@@ -183,6 +188,7 @@ class DailyPlanMigrationDryRun(
             date = date,
             legacyTaskCount = taskCount,
             mappedTaskCount = mappedCount,
+            mappedTaskProgressCount = mappedProgressCount,
             quranProgressCount = quranCount,
             isClosed = closed,
             sourceSha256 = sha256(hashInput),
