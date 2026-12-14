@@ -95,4 +95,51 @@ object LegacyDailyPlanTaskMapper {
             legacyPayload = payload
         )
     }
+
+    /**
+     * Reconstructs the V1 task metadata from a V2 projection without transferring progress.
+     * V1 completion is restored only from the explicitly preserved compatibility payload;
+     * counter, Quran-page and prayer progress remain owned by their date-scoped stores.
+     */
+    fun toLegacyRecord(projected: ProjectedPlanItem): LegacyDailyPlanTaskRecord {
+        val item = projected.item
+        val payload = requireNotNull(item.legacyPayload) {
+            "Projected item has no V1 compatibility payload; refusing lossy conversion."
+        }
+        require(item.completed == 0) {
+            "Projected rule items must not carry daily progress."
+        }
+        require(item.target == payload.legacyTaskTarget) {
+            "V2 target differs from the preserved V1 target."
+        }
+        val expectedAxis = when (payload.legacyKind) {
+            in adhkarKinds -> PlanAxis.ADHKAR
+            in quranKinds -> PlanAxis.QURAN
+            in prayerKinds -> PlanAxis.PRAYER
+            else -> error("Unknown legacy DailyTaskKind: ${payload.legacyKind}")
+        }
+        require(item.axis == expectedAxis) { "V2 axis differs from the preserved V1 kind." }
+        require(item.canonicalContentId == payload.dhikrId) {
+            "Canonical Dhikr identity differs from the preserved V1 identity."
+        }
+        return LegacyDailyPlanTaskRecord(
+            id = item.id,
+            kind = payload.legacyKind,
+            title = item.title,
+            detail = payload.detail,
+            target = payload.legacyTaskTarget,
+            completed = payload.legacyTaskCompleted,
+            dhikrId = payload.dhikrId,
+            dhikrIds = payload.dhikrIds,
+            completedDhikrIds = payload.completedDhikrIds,
+            scheduledTime = item.scheduledAt,
+            reminderMinutes = payload.reminderMinutes,
+            benefit = payload.benefit,
+            source = payload.source,
+            priority = payload.priority,
+            prayerName = payload.prayerName,
+            prayerSubtask = payload.prayerSubtask,
+            scheduleDayOffset = payload.scheduleDayOffset
+        )
+    }
 }
