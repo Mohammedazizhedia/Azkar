@@ -33,6 +33,8 @@ class DailyPlanMigrationDryRunTest {
             val diagnostic = first.dates.single()
             assertEquals(1, first.totalLegacyTasks)
             assertEquals(1, first.totalMappedTasks)
+            assertEquals(1, first.totalMappedTaskProgress)
+            assertEquals(1, diagnostic.mappedTaskProgressCount)
             assertEquals(1, diagnostic.quranProgressCount)
             assertTrue(diagnostic.isLosslesslyMappable)
             assertFalse(diagnostic.isClosed)
@@ -73,6 +75,26 @@ class DailyPlanMigrationDryRunTest {
         }
     }
 
+
+    @Test fun completedDhikrOutsideTaskMembershipIsRejectedByDryRun() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val prefs = context.getSharedPreferences("test_daily_plan_migration_invalid_completed_membership", Context.MODE_PRIVATE)
+        val date = LocalDate.of(2098, 8, 16)
+        val plan = """[{"id":"group-task","kind":"COLLECTION","title":"مجموعة","target":2,"dhikrIds":["member-a","member-b"],"completedDhikrIds":["not-a-member"]}]"""
+        val original = prefs.getString(date.toString(), null)
+        try {
+            prefs.edit().putString(date.toString(), plan).commit()
+            val diagnostic = DailyPlanMigrationDryRun(context, prefs).run().dates.single()
+            assertEquals(1, diagnostic.legacyTaskCount)
+            assertEquals(0, diagnostic.mappedTaskCount)
+            assertEquals(0, diagnostic.mappedTaskProgressCount)
+            assertFalse(diagnostic.isLosslesslyMappable)
+            assertTrue(diagnostic.errors.any { it.contains("Completed Dhikr IDs must belong") })
+            assertEquals(plan, prefs.getString(date.toString(), null))
+        } finally {
+            restore(prefs, date.toString(), original)
+        }
+    }
 
     @Test fun unknownTaskKindIsReportedAndDoesNotBecomeMappable() {
         val context = ApplicationProvider.getApplicationContext<Context>()
