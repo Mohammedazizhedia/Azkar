@@ -1,6 +1,7 @@
 package ai.bfb.azkar.domain.dailyplan
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -78,7 +79,22 @@ class DailyPlanRulesTest {
         assertTrue(projection.items.last().origin == PlanRuleOrigin.DATE_OVERRIDE)
     }
 
-    @Test fun canonicalDhikrDedupIsScopedToPlacementAndKeepsProvenance() {
+    @Test fun canonicalDhikrConflictWithinSamePlacementIsRejected() {
+        val morning = RoutineTemplateRule(
+            "morning", 1, PlanPlacement.MORNING,
+            listOf(PlanItem("a", PlanAxis.ADHKAR, "ذكر", "canonical"))
+        )
+        val duplicateMorning = ScheduledPlanRule(
+            "extra", PlanPlacement.MORNING,
+            listOf(PlanItem("c", PlanAxis.ADHKAR, "نسخة", "canonical")),
+            PlanRecurrence.Once(base)
+        )
+        assertThrows(IllegalArgumentException::class.java) {
+            DailyPlanProjectionEngine.project(base, listOf(morning), listOf(duplicateMorning))
+        }
+    }
+
+    @Test fun sameCanonicalDhikrIsAllowedAcrossDifferentPlacements() {
         val morning = RoutineTemplateRule(
             "morning", 1, PlanPlacement.MORNING,
             listOf(PlanItem("a", PlanAxis.ADHKAR, "ذكر", "canonical"))
@@ -87,15 +103,25 @@ class DailyPlanRulesTest {
             "evening", 1, PlanPlacement.EVENING,
             listOf(PlanItem("b", PlanAxis.ADHKAR, "ذكر", "canonical"))
         )
-        val duplicateMorning = ScheduledPlanRule(
-            "extra", PlanPlacement.MORNING,
-            listOf(PlanItem("c", PlanAxis.ADHKAR, "نسخة", "canonical")),
-            PlanRecurrence.Once(base)
-        )
-        val projection = DailyPlanProjectionEngine.project(base, listOf(morning, evening), listOf(duplicateMorning))
+        val projection = DailyPlanProjectionEngine.project(base, listOf(morning, evening), emptyList())
         assertEquals(listOf("a", "b"), projection.items.map { it.item.id })
         assertEquals(PlanRuleOrigin.ROUTINE, projection.items.first().origin)
         assertEquals("morning", projection.items.first().sourceRuleId)
+    }
+
+    @Test fun duplicateProjectionIdentityIsRejectedInsteadOfSilentlyDroppingAnItem() {
+        val first = RoutineTemplateRule(
+            "shared", 1, PlanPlacement.MORNING,
+            listOf(PlanItem("same", PlanAxis.ADHKAR, "ذكر أول"))
+        )
+        val second = ScheduledPlanRule(
+            "shared", PlanPlacement.EVENING,
+            listOf(PlanItem("same", PlanAxis.ADHKAR, "ذكر ثان")),
+            PlanRecurrence.Once(base)
+        )
+        assertThrows(IllegalArgumentException::class.java) {
+            DailyPlanProjectionEngine.project(base, listOf(first), listOf(second))
+        }
     }
 
     @Test fun fajrModeKeepsAfterIshaUntilNextFajrInsidePreviousOperationalDate() {

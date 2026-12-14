@@ -160,14 +160,28 @@ object DailyPlanProjectionEngine {
         }.filterNot { it.item.id in override?.removedItemIds.orEmpty() }
 
         val withAdditions = candidates + override.orEmptyAdditions()
-        val seenProjectionIds = HashSet<String>()
-        val seenCanonicalPlacements = HashSet<String>()
-        val projected = withAdditions.filter { seenProjectionIds.add(it.projectionId) }
-            .filter { entry ->
-                val canonical = entry.item.canonicalContentId
-                if (entry.item.axis != PlanAxis.ADHKAR || canonical.isNullOrBlank()) true
-                else seenCanonicalPlacements.add("${entry.item.axis}:${entry.placement}:$canonical")
-            }
+        val duplicateProjectionIds = withAdditions.groupBy { it.projectionId }
+            .filterValues { it.size > 1 }.keys
+        require(duplicateProjectionIds.isEmpty()) {
+            "تعارض معرّفات عناصر الإسقاط: ${duplicateProjectionIds.sorted().joinToString()}."
+        }
+
+        val duplicateCanonicalPlacements = withAdditions
+            .filter { it.item.axis == PlanAxis.ADHKAR && !it.item.canonicalContentId.isNullOrBlank() }
+            .groupBy { "${it.item.axis}:${it.placement}:${it.item.canonicalContentId}" }
+            .filterValues { it.size > 1 }.keys
+        require(duplicateCanonicalPlacements.isEmpty()) {
+            "تكرار محتوى ذكر موحّد داخل نفس موضع الخطة: ${duplicateCanonicalPlacements.sorted().joinToString()}."
+        }
+
+        val activeRuleIds = routines.filter { it.appliesOn(date) && it.id !in disabled }.map { it.id } +
+            scheduledRules.filter { it.appliesOn(date) && it.id !in disabled }.map { it.id }
+        val duplicateRuleIds = activeRuleIds.groupingBy { it }.eachCount().filterValues { it > 1 }.keys
+        require(duplicateRuleIds.isEmpty()) {
+            "تعارض معرّفات قواعد الخطة: ${duplicateRuleIds.sorted().joinToString()}."
+        }
+
+        val projected = withAdditions
 
         return DailyPlanProjection(
             date = date,
