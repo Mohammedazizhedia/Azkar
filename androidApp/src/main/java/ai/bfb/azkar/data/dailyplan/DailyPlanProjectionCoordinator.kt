@@ -18,7 +18,7 @@ class DailyPlanProjectionCoordinator(
     private val ruleStore: DailyPlanRuleStore,
     private val closureStore: DailyPlanClosureStore
 ) {
-    @Synchronized
+
     fun resolve(date: LocalDate): DailyPlanDateResolution {
         DailyPlanMutationLock.withLock {
         val closed = closureStore.load(date)
