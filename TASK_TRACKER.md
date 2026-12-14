@@ -1,3 +1,15 @@
+## Daily Plan — verified gate and next closed task (2026-12-14)
+
+| Task | Status | Evidence / exit |
+|---|---|---|
+| Frozen task/Dhikr identity parity | **DONE — VERIFIED** | Commit `82c94c1b`; exact-head CI #49235172625 SUCCESS |
+| Duplicate task/Dhikr membership rejection | **DONE — VERIFIED** | New instrumentation regression in the same exact-head run |
+| Deterministic migration journal | TODO | Repeat/restart/rollback tests pass |
+| V2 live projection bridge | LOCKED | Only after migration journal/readback/parity gates |
+| Four Daily Plan workspaces and full device acceptance | IN PROGRESS / NOT ACCEPTED | UI, navigation, RTL, device evidence still required |
+
+**No APK was produced** because the optional APK job was skipped. No V1 data was migrated or modified; no V2 live-read switch or merge occurred.
+
 ## Daily Plan progress-ledger and operational-day batch — 2026-12-13
 
 **Branch:** `rebuild/clean-application-2026-12-11`  
