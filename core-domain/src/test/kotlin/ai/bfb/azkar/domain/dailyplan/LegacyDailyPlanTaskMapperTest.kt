@@ -59,6 +59,61 @@ class LegacyDailyPlanTaskMapperTest {
         assertEquals("RAWATIB_BEFORE", item.legacyPayload?.prayerSubtask)
     }
 
+    @Test fun v1ToV2ProjectionToV1RoundTripPreservesMetadataAndDoesNotInventProgress() {
+        val original = LegacyDailyPlanTaskRecord(
+            id = "round-trip-group", kind = "COLLECTION", title = "مجموعة الصباح",
+            detail = "تفاصيل المجموعة", target = 7, completed = true,
+            dhikrId = "canonical-group", dhikrIds = listOf("a", "b", "c"),
+            completedDhikrIds = setOf("a", "c"), scheduledTime = "06:15",
+            reminderMinutes = 12, benefit = "فضل", source = "مصدر موثق",
+            priority = true, scheduleDayOffset = 1
+        )
+        val v2 = LegacyDailyPlanTaskMapper.toPlanItem(original)
+        val projected = ProjectedPlanItem(
+            projectionId = "routine-1:${v2.id}",
+            item = v2.copy(completed = 0),
+            placement = PlanPlacement.MORNING,
+            origin = PlanRuleOrigin.ROUTINE,
+            sourceRuleId = "routine-1"
+        )
+
+        assertEquals(original, LegacyDailyPlanTaskMapper.toLegacyRecord(projected))
+    }
+
+    @Test fun reverseMappingRejectsMissingPayloadAndProgressLeakage() {
+        val item = map("QURAN_PAGES")
+        val projected = ProjectedPlanItem(
+            projectionId = "rule:${item.id}", item = item.copy(legacyPayload = null),
+            placement = PlanPlacement.QURAN, origin = PlanRuleOrigin.ROUTINE, sourceRuleId = "rule"
+        )
+        assertThrows(IllegalArgumentException::class.java) {
+            LegacyDailyPlanTaskMapper.toLegacyRecord(projected)
+        }
+
+        val withProgress = projected.copy(item = item.copy(completed = 1))
+        assertThrows(IllegalArgumentException::class.java) {
+            LegacyDailyPlanTaskMapper.toLegacyRecord(withProgress)
+        }
+    }
+
+    @Test fun reverseMappingRejectsAxisOrTargetDrift() {
+        val item = map("QURAN_PAGES")
+        val wrongAxis = ProjectedPlanItem(
+            projectionId = "rule:${item.id}", item = item.copy(axis = PlanAxis.PRAYER),
+            placement = PlanPlacement.QURAN, origin = PlanRuleOrigin.ROUTINE, sourceRuleId = "rule"
+        )
+        assertThrows(IllegalArgumentException::class.java) {
+            LegacyDailyPlanTaskMapper.toLegacyRecord(wrongAxis)
+        }
+        val wrongTarget = ProjectedPlanItem(
+            projectionId = "rule:${item.id}", item = item.copy(target = 2),
+            placement = PlanPlacement.QURAN, origin = PlanRuleOrigin.ROUTINE, sourceRuleId = "rule"
+        )
+        assertThrows(IllegalArgumentException::class.java) {
+            LegacyDailyPlanTaskMapper.toLegacyRecord(wrongTarget)
+        }
+    }
+
     @Test fun unknownLegacyKindFailsClosed() {
         assertThrows(IllegalStateException::class.java) { map("FUTURE_UNKNOWN_KIND") }
     }
