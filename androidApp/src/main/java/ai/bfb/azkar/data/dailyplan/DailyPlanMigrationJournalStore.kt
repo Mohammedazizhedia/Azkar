@@ -23,8 +23,11 @@ class DailyPlanMigrationJournalStore(
         DailyPlanMutationLock.withLock {
         val existingEntries = preferences.all.entries
             .filter { it.key.startsWith(RECORD_PREFIX) }
-            .mapNotNull { it.value as? String }
-            .map { raw -> decode(JSONObject(raw)) }
+            .map { entry ->
+                val raw = entry.value as? String
+                    ?: error("Migration journal record is not stored as text.")
+                decode(JSONObject(raw))
+            }
         val matching = existingEntries.filter {
             it.date == date &&
                 it.sourceFingerprint == sourceFingerprint &&
