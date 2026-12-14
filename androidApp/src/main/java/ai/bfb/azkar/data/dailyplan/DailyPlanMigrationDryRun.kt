@@ -50,6 +50,7 @@ class DailyPlanMigrationDryRun(
     private val applicationContext: Context = context.applicationContext
 ) {
     fun run(): DailyPlanMigrationDryRunReport {
+        DailyPlanMutationLock.withLock {
         val all = legacyPreferences.all
         val dates = buildSet {
             all.keys.forEach { key ->
@@ -66,6 +67,8 @@ class DailyPlanMigrationDryRun(
             }
         }.sorted()
         return DailyPlanMigrationDryRunReport(dates.map { date -> inspectDate(date, all) })
+    
+        }
     }
 
     private fun inspectDate(date: LocalDate, all: Map<String, *>) : DailyPlanDateMigrationDiagnostic {
