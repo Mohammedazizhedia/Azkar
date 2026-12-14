@@ -190,7 +190,6 @@ class DailyPlanRuleStore(
                         put("detail", legacy.detail)
                         put("dhikrId", legacy.dhikrId)
                         put("dhikrIds", JSONArray().also { ids -> legacy.dhikrIds.forEach(ids::put) })
-                        put("completedDhikrIds", JSONArray().also { ids -> legacy.completedDhikrIds.sorted().forEach(ids::put) })
                         put("reminderMinutes", legacy.reminderMinutes)
                         put("benefit", legacy.benefit)
                         put("source", legacy.source)
@@ -198,7 +197,6 @@ class DailyPlanRuleStore(
                         put("prayerName", legacy.prayerName)
                         put("prayerSubtask", legacy.prayerSubtask)
                         put("scheduleDayOffset", legacy.scheduleDayOffset)
-                        put("legacyTaskCompleted", legacy.legacyTaskCompleted)
                         put("legacyTaskTarget", legacy.legacyTaskTarget)
                         put("quranTargetKind", legacy.quranTargetKind)
                         put("quranTargetReference", legacy.quranTargetReference)
@@ -228,7 +226,6 @@ class DailyPlanRuleStore(
                         detail = legacy.getString("detail"),
                         dhikrId = legacy.optString("dhikrId").takeIf { it.isNotBlank() && it != "null" },
                         dhikrIds = legacy.optJSONArray("dhikrIds")?.toStringList().orEmpty(),
-                        completedDhikrIds = legacy.optJSONArray("completedDhikrIds")?.toStringSet().orEmpty(),
                         reminderMinutes = legacy.optInt("reminderMinutes", 10),
                         benefit = legacy.optString("benefit").takeIf { it.isNotBlank() && it != "null" },
                         source = legacy.optString("source").takeIf { it.isNotBlank() && it != "null" },
@@ -236,7 +233,6 @@ class DailyPlanRuleStore(
                         prayerName = legacy.optString("prayerName").takeIf { it.isNotBlank() && it != "null" },
                         prayerSubtask = legacy.optString("prayerSubtask").takeIf { it.isNotBlank() && it != "null" },
                         scheduleDayOffset = legacy.optInt("scheduleDayOffset", 0),
-                        legacyTaskCompleted = legacy.optBoolean("legacyTaskCompleted", false),
                         legacyTaskTarget = legacy.optInt("legacyTaskTarget", 1).coerceAtLeast(1),
                         quranTargetKind = legacy.optString("quranTargetKind").takeIf { it.isNotBlank() && it != "null" },
                         quranTargetReference = legacy.optString("quranTargetReference").takeIf { it.isNotBlank() && it != "null" }
