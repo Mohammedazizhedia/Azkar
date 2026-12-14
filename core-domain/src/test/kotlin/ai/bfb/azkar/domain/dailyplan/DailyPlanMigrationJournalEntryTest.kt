@@ -17,6 +17,7 @@ class DailyPlanMigrationJournalEntryTest {
         assertEquals(first, retry)
         assertNotEquals(first.migrationId, DailyPlanMigrationJournalEntry.prepare(date.plusDays(1), source).migrationId)
         assertNotEquals(first.migrationId, DailyPlanMigrationJournalEntry.prepare(date, "c".repeat(64)).migrationId)
+        assertNotEquals(first.migrationId, DailyPlanMigrationJournalEntry.prepare(date, source, attemptNumber = 2).migrationId)
     }
 
     @Test fun stageVerifyCommitIsIdempotentAndRequiresExactReadback() {
