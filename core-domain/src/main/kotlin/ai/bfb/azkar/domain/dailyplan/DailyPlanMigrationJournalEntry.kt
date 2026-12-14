@@ -15,17 +15,19 @@ data class DailyPlanMigrationJournalEntry(
     val date: LocalDate,
     val sourceFingerprint: String,
     val schemaVersion: Int,
+    val attemptNumber: Int = 1,
     val state: State = State.PREPARED,
     val stagedFingerprint: String? = null
 ) {
     enum class State { PREPARED, STAGED, VERIFIED, COMMITTED, ROLLED_BACK }
 
     init {
-        require(migrationId == stableMigrationId(date, sourceFingerprint, schemaVersion)) {
+        require(migrationId == stableMigrationId(date, sourceFingerprint, schemaVersion, attemptNumber)) {
             "Migration ID does not match the source identity."
         }
         require(isSha256(sourceFingerprint)) { "Source fingerprint must be a lowercase SHA-256." }
         require(schemaVersion > 0)
+        require(attemptNumber > 0)
         require(stagedFingerprint == null || isSha256(stagedFingerprint)) {
             "Staged fingerprint must be a lowercase SHA-256."
         }
@@ -126,16 +128,17 @@ data class DailyPlanMigrationJournalEntry(
     }
 
     companion object {
-        fun prepare(date: LocalDate, sourceFingerprint: String, schemaVersion: Int = 1) =
+        fun prepare(date: LocalDate, sourceFingerprint: String, schemaVersion: Int = 1, attemptNumber: Int = 1) =
             DailyPlanMigrationJournalEntry(
-                migrationId = stableMigrationId(date, sourceFingerprint, schemaVersion),
+                migrationId = stableMigrationId(date, sourceFingerprint, schemaVersion, attemptNumber),
                 date = date,
                 sourceFingerprint = sourceFingerprint,
-                schemaVersion = schemaVersion
+                schemaVersion = schemaVersion,
+                attemptNumber = attemptNumber
             )
 
-        private fun stableMigrationId(date: LocalDate, sourceFingerprint: String, schemaVersion: Int): String {
-            val input = "azkar-daily-plan-migration|$schemaVersion|$date|$sourceFingerprint"
+        private fun stableMigrationId(date: LocalDate, sourceFingerprint: String, schemaVersion: Int, attemptNumber: Int): String {
+            val input = "azkar-daily-plan-migration|$schemaVersion|$date|$sourceFingerprint|attempt=$attemptNumber"
             return MessageDigest.getInstance("SHA-256")
                 .digest(input.toByteArray(Charsets.UTF_8))
                 .joinToString("") { "%02x".format(it) }
