@@ -1,3 +1,11 @@
+## 2026-12-14 — Daily Plan mutation serialization and migration retry identity
+
+- All Daily Plan V2 persistence boundaries (closure, Quran date progress, Dhikr progress, rule definitions and migration journal) use one process-wide reentrant mutation lock. Store methods must not introduce instance-level monitors around the shared lock.
+- A future migration coordinator must hold this same lock across source re-fingerprint, staging, readback, journal transitions and rollback so normal progress/rule writes and closure cannot interleave with migration.
+- Each migration attempt has a durable positive attempt number included in the SHA-256 identity. A rolled-back attempt is immutable; the next attempt increments the number and receives a distinct record. Active attempts are reused; committed attempts remain terminal.
+- Journal record schema version 2 persists the attempt number. Unknown, malformed or unsupported records fail closed and are never overwritten.
+- This is a safety foundation only: no V1→V2 write, live-read switch, APK, device acceptance or merge is authorized by this decision.
+
 ## Decision RB-DP-002 — date-scoped Daily Plan Dhikr progress and operational-day boundary — 2026-12-13
 
 **Status: IMPLEMENTED IN SOURCE; exact-head CI pending**
