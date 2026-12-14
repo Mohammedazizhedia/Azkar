@@ -127,6 +127,9 @@ object LegacyDailyPlanTaskMapper {
         require(item.canonicalContentId == payload.dhikrId) {
             "Canonical Dhikr identity differs from the preserved V1 identity."
         }
+        require(progress.completedDhikrIds.all { it in payload.dhikrIds }) {
+            "Completed Dhikr IDs must belong to the projected task membership."
+        }
         return LegacyDailyPlanTaskRecord(
             id = item.id,
             kind = payload.legacyKind,
