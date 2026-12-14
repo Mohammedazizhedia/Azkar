@@ -127,7 +127,8 @@ class DailyPlanMigrationDryRunTest {
             """{"bad-first":{"first":0,"last":2,"visited":[1]}}""",
             """{"reversed":{"first":12,"last":10,"visited":[]}}""",
             """{"outside":{"first":10,"last":12,"visited":[9]}}""",
-            """{"outside-end":{"first":10,"last":12,"visited":[13]}}"""
+            """{"outside-end":{"first":10,"last":12,"visited":[13]}}""",
+            """{"duplicate-page":{"first":10,"last":12,"visited":[10,10]}}"""
         )
         try {
             invalidPayloads.forEach { payload ->

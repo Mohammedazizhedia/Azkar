@@ -99,7 +99,11 @@ class DailyPlanMigrationDryRun(
                         taskId = taskId,
                         firstPage = first,
                         lastPage = last,
-                        visitedPages = (0 until pages.length()).map { pages.getInt(it) }.toSet()
+                        visitedPages = (0 until pages.length()).map { pages.getInt(it) }.also { visited ->
+                            require(visited.distinct().size == visited.size) {
+                                "Visited Quran pages must not contain duplicates."
+                            }
+                        }.toSet()
                     )
                 }
             }.orEmpty()
@@ -158,7 +162,11 @@ class DailyPlanMigrationDryRun(
                             "Quran page range must satisfy 1 <= first <= last <= 604."
                         }
                         val pages = item.getJSONArray("visited")
-                        val visited = (0 until pages.length()).map { pages.getInt(it) }.toSet()
+                        val visitedList = (0 until pages.length()).map { pages.getInt(it) }
+                        require(visitedList.distinct().size == visitedList.size) {
+                            "Visited Quran pages must not contain duplicates."
+                        }
+                        val visited = visitedList.toSet()
                         require(visited.all { it in firstPage..lastPage }) {
                             "Visited Quran pages must remain inside the stored task range."
                         }
