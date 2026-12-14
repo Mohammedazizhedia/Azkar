@@ -71,8 +71,20 @@ class DailyPlanDateProgressStoreTest {
             val store = DailyPlanDateProgressStore(context)
             store.stageMigrationProgress(migrationId, date, quran, tasks)
             store.stageMigrationProgress(migrationId, date, quran, tasks)
+            val staged = DailyPlanDateProgressStore(context).loadStagedMigrationProgressSnapshot(migrationId, date)
+            assertEquals(quran, staged?.quranPageProgress)
+            assertEquals(tasks, staged?.taskProgress)
             assertEquals(tasks, DailyPlanDateProgressStore(context).loadStagedMigrationProgress(migrationId, date))
             assertEquals(liveOriginal, store.rawDate(date))
+            assertTrue(store.loadQuranPageProgress(date).isEmpty())
+            assertTrue(store.loadTaskProgress(date).isEmpty())
+            var changedPayloadRejected = false
+            try {
+                store.stageMigrationProgress(migrationId, date, quran, tasks + ("task-2" to LegacyDailyPlanTaskProgress()))
+            } catch (_: IllegalStateException) {
+                changedPayloadRejected = true
+            }
+            assertTrue(changedPayloadRejected)
             store.removeStagedMigrationProgress(migrationId, date)
             assertEquals(null, store.loadStagedMigrationProgress(migrationId, date))
         } finally {

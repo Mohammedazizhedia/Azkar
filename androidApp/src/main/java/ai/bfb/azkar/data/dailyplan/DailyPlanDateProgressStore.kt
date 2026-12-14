@@ -8,6 +8,12 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.time.LocalDate
 
+/** Complete date-scoped progress payload read back from an inert migration stage. */
+data class DailyPlanStagedProgressSnapshot(
+    val quranPageProgress: List<LegacyQuranPageProgress>,
+    val taskProgress: Map<String, LegacyDailyPlanTaskProgress>
+)
+
 /**
  * Date-scoped V2 progress staging storage.
  *
@@ -77,11 +83,20 @@ class DailyPlanDateProgressStore(
         }
     }
 
-    fun loadStagedMigrationProgress(migrationId: String, date: LocalDate): Map<String, LegacyDailyPlanTaskProgress>? {
+    fun loadStagedMigrationProgress(migrationId: String, date: LocalDate): Map<String, LegacyDailyPlanTaskProgress>? =
+        loadStagedMigrationProgressSnapshot(migrationId, date)?.taskProgress
+
+    /** Reads both ledgers so verification cannot silently omit Quran progress. */
+    fun loadStagedMigrationProgressSnapshot(
+        migrationId: String,
+        date: LocalDate
+    ): DailyPlanStagedProgressSnapshot? {
         require(migrationId.matches(Regex("[a-f0-9]{64}"))) { "Invalid migration ID." }
         return DailyPlanMutationLock.withLock {
-            val raw = preferences.getString("migration_stage_progress_${migrationId}_${date}", null) ?: return@withLock null
-            decodeSnapshot(date, raw).taskProgress
+            val raw = preferences.getString("migration_stage_progress_${migrationId}_${date}", null)
+                ?: return@withLock null
+            val snapshot = decodeSnapshot(date, raw)
+            DailyPlanStagedProgressSnapshot(snapshot.quranPageProgress, snapshot.taskProgress)
         }
     }
 
@@ -150,29 +165,10 @@ class DailyPlanDateProgressStore(
     }
 
     private fun writeSnapshot(date: LocalDate, snapshot: DateProgressSnapshot) {
-        val quran = JSONArray().apply {
-            snapshot.quranPageProgress.sortedBy { it.taskId }.forEach { progress ->
-                put(JSONObject()
-                    .put("taskId", progress.taskId)
-                    .put("firstPage", progress.firstPage)
-                    .put("lastPage", progress.lastPage)
-                    .put("visitedPages", JSONArray().apply {
-                        progress.visitedPages.sorted().forEach { put(it) }
-                    }))
-            }
-        }
-        val tasks = JSONArray().apply {
-            snapshot.taskProgress.toSortedMap().forEach { (taskId, progress) ->
-                put(JSONObject()
-                    .put("taskId", taskId)
-                    .put("taskCompleted", progress.taskCompleted)
-                    .put("completedDhikrIds", JSONArray().apply {
-                        progress.completedDhikrIds.sorted().forEach { put(it) }
-                    }))
-            }
-        }
         val encoded = encodeSnapshot(date, snapshot)
-        check(preferences.edit().putString(date.toString(), encoded).commit()) { "تعذر حفظ تقدم الخطة لتاريخ $date" }
+        check(preferences.edit().putString(date.toString(), encoded).commit()) {
+            "تعذر حفظ تقدم الخطة لتاريخ $date"
+        }
     }
 
     private fun encodeSnapshot(date: LocalDate, snapshot: DateProgressSnapshot): String {
