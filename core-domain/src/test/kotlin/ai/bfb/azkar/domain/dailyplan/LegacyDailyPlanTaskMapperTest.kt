@@ -106,6 +106,26 @@ class LegacyDailyPlanTaskMapperTest {
         }
     }
 
+    @Test fun reverseMappingRejectsProgressForDhikrOutsideProjectedMembership() {
+        val item = LegacyDailyPlanTaskMapper.toPlanItem(
+            LegacyDailyPlanTaskRecord(
+                id = "group", kind = "COLLECTION", title = "مجموعة", detail = "",
+                target = 2, completed = false, dhikrIds = listOf("a", "b")
+            )
+        )
+        val projected = ProjectedPlanItem(
+            projectionId = "rule:group", item = item,
+            placement = PlanPlacement.MORNING, origin = PlanRuleOrigin.ROUTINE,
+            sourceRuleId = "rule"
+        )
+        assertThrows(IllegalArgumentException::class.java) {
+            LegacyDailyPlanTaskMapper.toLegacyRecord(
+                projected,
+                LegacyDailyPlanTaskProgress(taskCompleted = false, completedDhikrIds = setOf("outside"))
+            )
+        }
+    }
+
     @Test fun reverseMappingRejectsAxisOrTargetDrift() {
         val item = map("QURAN_PAGES")
         val wrongAxis = ProjectedPlanItem(
