@@ -26,18 +26,15 @@ class SharedPreferencesPrayerAccountabilityRepository(
     private val preferences: SharedPreferences = context.applicationContext
         .getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
 ) : PrayerAccountabilityRepository {
-        DailyPlanMutationLock.withLock {
-        DailyPlanMutationLock.withLock {
-        DailyPlanMutationLock.withLock {
-        DailyPlanMutationLock.withLock {
-        DailyPlanMutationLock.withLock {
 
+    @Synchronized
     override fun loadDay(date: LocalDate): PrayerAccountabilityDay {
         val raw = preferences.getString(dayKey(date), null) ?: return PrayerAccountabilityDay.empty(date)
         return runCatching { decodeDay(date, JSONObject(raw)) }
             .getOrElse { throw IllegalStateException("تعذر قراءة محاسبة الصلاة ليوم $date: ${it.message}", it) }
     }
 
+    @Synchronized
     override fun saveDay(day: PrayerAccountabilityDay) {
         if (preferences.contains(dayKey(day.date))) loadDay(day.date)
         val raw = encodeDay(day).toString()
@@ -46,6 +43,7 @@ class SharedPreferencesPrayerAccountabilityRepository(
         }
     }
 
+    @Synchronized
     override fun loadRecordedDays(from: LocalDate, through: LocalDate): List<PrayerAccountabilityDay> {
         require(!through.isBefore(from))
         return preferences.all.keys
@@ -58,6 +56,7 @@ class SharedPreferencesPrayerAccountabilityRepository(
             .toList()
     }
 
+    @Synchronized
     override fun loadFollowUpConfig(): PostPrayerFollowUpConfig {
         val raw = preferences.getString(KEY_FOLLOW_UP, null) ?: return PostPrayerFollowUpConfig()
         return runCatching {
@@ -77,6 +76,7 @@ class SharedPreferencesPrayerAccountabilityRepository(
         }.getOrElse { throw IllegalStateException("تعذر قراءة إعدادات متابعة الصلاة: ${it.message}", it) }
     }
 
+    @Synchronized
     override fun saveFollowUpConfig(config: PostPrayerFollowUpConfig) {
         if (preferences.contains(KEY_FOLLOW_UP)) loadFollowUpConfig()
         val delays = JSONObject().apply {
@@ -171,14 +171,4 @@ class SharedPreferencesPrayerAccountabilityRepository(
         const val KEY_FOLLOW_UP = "post_prayer_follow_up"
         const val SCHEMA_VERSION = 1
     }
-
-        }
-    
-        }
-    
-        }
-    
-        }
-    
-        }
-    }
+}
