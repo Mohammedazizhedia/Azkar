@@ -81,4 +81,39 @@ class DailyPlanMigrationJournalStoreTest {
             else prefs.edit().putString(key, original).commit()
         }
     }
+    @Test fun rollbackCreatesANewDurableAttemptWithoutReusingTheOldRecord() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val prefs = context.getSharedPreferences("azkar_daily_plan_migration_journal_v1", Context.MODE_PRIVATE)
+        val original = prefs.all
+        val date = LocalDate.of(2026, 12, 22)
+        val source = "d".repeat(64)
+        try {
+            val store = DailyPlanMigrationJournalStore(context)
+            val first = store.prepare(date, source)
+            val rolledBack = first.rollback(source)
+            store.save(rolledBack)
+
+            val retry = DailyPlanMigrationJournalStore(context).prepare(date, source)
+            assertEquals(2, retry.attemptNumber)
+            assertTrue(retry.migrationId != first.migrationId)
+            assertEquals(DailyPlanMigrationJournalEntry.State.ROLLED_BACK, store.load(first.migrationId)?.state)
+            assertEquals(DailyPlanMigrationJournalEntry.State.PREPARED, store.load(retry.migrationId)?.state)
+            assertEquals(retry, store.prepare(date, source))
+        } finally {
+            prefs.edit().clear().commit()
+            val editor = prefs.edit()
+            original.forEach { (key, value) ->
+                when (value) {
+                    is String -> editor.putString(key, value)
+                    is Boolean -> editor.putBoolean(key, value)
+                    is Int -> editor.putInt(key, value)
+                    is Long -> editor.putLong(key, value)
+                    is Float -> editor.putFloat(key, value)
+                    is Set<*> -> editor.putStringSet(key, value.filterIsInstance<String>().toSet())
+                }
+            }
+            editor.commit()
+        }
+    }
+
 }
