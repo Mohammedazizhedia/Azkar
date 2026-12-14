@@ -51,6 +51,7 @@ import ai.bfb.azkar.domain.visibility.DhikrVisibilityOperation
 import ai.bfb.azkar.domain.visibility.DhikrVisibilityOperationKind
 import ai.bfb.azkar.domain.trash.TrashEntry
 import ai.bfb.azkar.data.widget.SharedPreferencesPrayerDashboardRepository
+import ai.bfb.azkar.data.prayer.SharedPreferencesPrayerAccountabilityRepository
 import ai.bfb.azkar.data.quran.QuranOfflinePackageRepository
 import ai.bfb.azkar.data.quran.SharedPreferencesQuranReadingSettingsRepository
 import ai.bfb.azkar.domain.quran.QuranReadingPreferences
