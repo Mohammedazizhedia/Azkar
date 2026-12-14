@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import ai.bfb.azkar.data.dailyplan.DailyPlanDateProgressStore
+import ai.bfb.azkar.domain.dailyplan.LegacyDailyPlanTaskProgress
 import ai.bfb.azkar.domain.dailyplan.LegacyQuranPageProgress
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
