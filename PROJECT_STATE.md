@@ -1,3 +1,14 @@
+## Daily Plan — migration coordinator and duplicate-page guard VERIFIED (2026-12-14 19:46 UTC)
+
+- **Verified source head:** `522ca16e525ed1a237f4c8dbec8e3738cde69ed7`.
+- **Exact-head CI:** [#49374103802](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49374103802) — **SUCCESS**. Stable user-provided Debug signing-certificate check, Kotlin/unit tests, Android test compilation, Lint, Quran catalog signing, QVP and Tanzil source-package checks passed.
+- **Migration coordinator:** stages date-specific V1 task definitions, task progress and Quran page progress into isolated migration keys; reads both ledgers back; fingerprints the staged payload; and advances the journal through VERIFIED without committing or activating V2.
+- **Data-integrity correction:** duplicate visited Quran pages are now rejected before Set conversion in both dry-run validation and exact payload read; regression coverage is included.
+- **Safety limits:** Debug APK job skipped; no APK/Release output. No V1 source mutation, V2 live-read switch, device acceptance or PR merge. V1 remains authoritative; PR #124 remains Draft/open; main unchanged.
+- **Next closed task:** design and test a read-only projection bridge that combines recurring rules with verified staged legacy date overrides and date-scoped progress, while preserving closed-day snapshots and legacy fallback. Do not activate UI writes or migrate live data until parity tests pass.
+
+---
+
 ## Daily Plan — shared mutation lock and retry policy VERIFIED (2026-12-14 08:53 UTC)
 
 - **Verified source head:** `99f923fa8433a217351b2dfb79106bb2c5da7d38`.

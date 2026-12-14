@@ -1,3 +1,13 @@
+## 2026-12-14 — Daily Plan migration coordinator and Quran duplicate guard VERIFIED
+
+- Exact-head CI [#49374103802](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49374103802) passed on `522ca16e525ed1a237f4c8dbec8e3738cde69ed7`.
+- Staged coordinator reads V1 by date, stages task overrides + task/Quran progress into isolated keys, verifies readback fingerprints and journals VERIFIED state; it does not commit or switch live reads.
+- Duplicate Quran visited pages are rejected by dry-run and payload decoding; regression test added.
+- Debug APK job skipped. No APK/Release, V1 mutation, V2 activation, device acceptance or merge. PR #124 Draft/open; main unchanged.
+- Next: read-only projection bridge and recurrence/progress parity tests before any UI integration.
+
+---
+
 ## Daily Plan — shared mutation lock and retry policy VERIFIED (2026-12-14 08:53 UTC)
 
 - **Verified source head:** `99f923fa8433a217351b2dfb79106bb2c5da7d38`.

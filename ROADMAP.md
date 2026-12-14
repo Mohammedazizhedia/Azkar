@@ -1,3 +1,18 @@
+## 2026-12-14 — Daily Plan migration coordinator VERIFIED
+
+- [x] Exact-head CI [#49374103802](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49374103802) **SUCCESS** on `522ca16e525ed1a237f4c8dbec8e3738cde69ed7`.
+- [x] Migration coordinator stages per-date legacy task definitions and separate task/Quran progress in isolated migration keys.
+- [x] Readback verifies staged rule + both progress ledgers and persists VERIFIED journal state; no COMMITTED state or live-read switch.
+- [x] Duplicate Quran page IDs rejected before set normalization; regression test included.
+- [x] Stable Debug signing-certificate check, Kotlin/unit tests, Android test compilation, Lint and Quran/QVP/Tanzil package validation passed.
+- [x] Debug APK job skipped; no APK/Release output.
+- [ ] Read-only V2 projection bridge: recurring rules + verified staged date overrides + date-scoped progress.
+- [ ] Prove recurring and migrated items do not duplicate; closed dates resolve only immutable snapshots; preserve V1 fallback.
+- [ ] Integrate display/calendar after read parity; monthly/yearly achievement aggregation; full day-cycle and device acceptance.
+- **Guardrails:** V1 remains authoritative; no live data migration, V2 UI write switch, APK, device acceptance or merge. PR #124 Draft/open; main unchanged.
+
+---
+
 ## 2026-12-14 — Daily Plan migration safety checkpoint
 
 - [x] Shared process-wide mutation lock across closure, Quran date progress, Dhikr progress, rule store and migration journal.

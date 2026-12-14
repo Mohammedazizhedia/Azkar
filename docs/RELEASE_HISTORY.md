@@ -1,3 +1,12 @@
+## 2026-12-14 — Daily Plan migration coordinator verification (not a release)
+
+- Source head `522ca16e525ed1a237f4c8dbec8e3738cde69ed7`; exact-head Actions [#49374103802](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49374103802) **SUCCESS**.
+- Verified migration staging/readback fingerprints, journal VERIFIED state, duplicate Quran-page rejection, Kotlin/tests/Android test compilation/Lint, stable Debug signing certificate, and Quran/QVP/Tanzil source checks.
+- Debug APK job skipped; no APK or Release artifact. No V1 mutation, V2 live switch, device acceptance, or merge. Version remains 0.3.0-dev; build number remains 10.
+- Next: read-only V2 projection bridge and recurrence/progress parity tests. This is a source-validation milestone, not a release.
+
+---
+
 # Release History
 
 ## 0.2.0-dev (build 5) — 2026-12-04

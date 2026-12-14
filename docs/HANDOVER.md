@@ -1,3 +1,15 @@
+## Handover — Daily Plan migration coordinator VERIFIED (2026-12-14 19:46 UTC)
+
+- Branch: `rebuild/clean-application-2026-12-11`; PR #124 Draft/open/unmerged.
+- Verified head: `522ca16e525ed1a237f4c8dbec8e3738cde69ed7`; exact-head CI [#49374103802](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49374103802) **SUCCESS**.
+- Migration stages legacy date overrides + task and Quran progress into inert keys, reads them back, fingerprints and records VERIFIED. It does not commit or activate V2.
+- Duplicate Quran visited pages fail closed; regression test included.
+- Stable Debug certificate, Kotlin/unit tests, Android test compilation, Lint and Quran/QVP/Tanzil checks passed. APK job skipped; no APK/Release.
+- V1 remains authoritative; no live switch, device acceptance, or merge. Main unchanged.
+- **Next:** implement a read-only projection bridge that composes routine/scheduled rules with verified staged per-date overrides and progress; closed dates must resolve to immutable snapshots. Test duplicate suppression and V1 fallback before UI wiring.
+
+---
+
 ## Daily Plan — shared mutation lock and retry policy VERIFIED (2026-12-14 08:53 UTC)
 
 - **Verified source head:** `99f923fa8433a217351b2dfb79106bb2c5da7d38`.

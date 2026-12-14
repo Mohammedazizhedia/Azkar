@@ -1,3 +1,13 @@
+## 2026-12-14 — Migration coordinator verification and read-bridge guardrails
+
+- A successful stage/readback fingerprint and VERIFIED journal state are necessary but not sufficient to activate V2 reads.
+- The read bridge must accept only VERIFIED or COMMITTED migration entries whose source fingerprint still matches the current V1 date payload; staged keys alone are never authoritative.
+- Recurring rules and migrated date-specific V1 tasks must be composed without duplicate task identities. Similar titles are not proof of identity; use stable IDs/canonical IDs and explicit migration provenance.
+- Closed dates always resolve from immutable closure snapshots, never regenerated recurrence or mutable progress.
+- Until the read bridge and full write-operation parity are tested, V1 remains the dashboard source of truth and V2 is read-only/inert. No APK, device acceptance, or merge is implied.
+
+---
+
 ## 2026-12-14 — Daily Plan mutation serialization and migration retry identity
 
 - All Daily Plan V2 persistence boundaries (closure, Quran date progress, Dhikr progress, rule definitions and migration journal) use one process-wide reentrant mutation lock. Store methods must not introduce instance-level monitors around the shared lock.
