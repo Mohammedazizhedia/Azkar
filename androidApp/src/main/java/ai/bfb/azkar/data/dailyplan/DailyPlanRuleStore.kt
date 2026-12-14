@@ -32,8 +32,8 @@ class DailyPlanRuleStore(
     private val preferences: SharedPreferences = context.applicationContext
         .getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
 ) {
-    @Synchronized
     fun load(): DailyPlanRuleBundle {
+        DailyPlanMutationLock.withLock {
         val raw = preferences.getString(KEY_BUNDLE, null) ?: return DailyPlanRuleBundle()
         return try {
             decode(JSONObject(raw))
@@ -43,10 +43,12 @@ class DailyPlanRuleStore(
                 failure
             )
         }
+    
+        }
     }
 
-    @Synchronized
     fun save(bundle: DailyPlanRuleBundle) {
+        DailyPlanMutationLock.withLock {
         // Refuse to overwrite a corrupt or newer payload without an explicit recovery flow.
         val existing = preferences.getString(KEY_BUNDLE, null)
         if (existing != null) load()
@@ -54,10 +56,11 @@ class DailyPlanRuleStore(
         check(preferences.edit().putString(KEY_BUNDLE, encoded).commit()) {
             "تعذر حفظ قواعد الخطة اليومية."
         }
+    
+        }
     }
 
-    @Synchronized
-    fun rawBundle(): String? = preferences.getString(KEY_BUNDLE, null)
+    fun rawBundle(): String? = DailyPlanMutationLock.withLock { preferences.getString(KEY_BUNDLE, null) }
 
     private fun encode(bundle: DailyPlanRuleBundle) = JSONObject().apply {
         put("schemaVersion", SCHEMA_VERSION)
