@@ -21,8 +21,27 @@ class DailyPlanMigrationJournalStore(
         schemaVersion: Int = DEFAULT_MIGRATION_SCHEMA
     ): DailyPlanMigrationJournalEntry {
         DailyPlanMutationLock.withLock {
-        val prepared = DailyPlanMigrationJournalEntry.prepare(date, sourceFingerprint, schemaVersion)
-        return load(prepared.migrationId) ?: prepared.also(::save)
+        val existingEntries = preferences.all.entries
+            .filter { it.key.startsWith(RECORD_PREFIX) }
+            .mapNotNull { it.value as? String }
+            .map { raw -> decode(JSONObject(raw)) }
+        val matching = existingEntries.filter {
+            it.date == date &&
+                it.sourceFingerprint == sourceFingerprint &&
+                it.schemaVersion == schemaVersion
+        }
+        matching.firstOrNull { it.state == DailyPlanMigrationJournalEntry.State.COMMITTED }
+            ?.let { return it }
+        matching.filter { it.state != DailyPlanMigrationJournalEntry.State.ROLLED_BACK }
+            .maxByOrNull { it.attemptNumber }
+            ?.let { return it }
+
+        val nextAttempt = (matching.maxOfOrNull { it.attemptNumber } ?: 0) + 1
+        val prepared = DailyPlanMigrationJournalEntry.prepare(
+            date, sourceFingerprint, schemaVersion, nextAttempt
+        )
+        save(prepared)
+        return prepared
     
         }
     }
@@ -75,7 +94,8 @@ class DailyPlanMigrationJournalStore(
         require(current.migrationId == next.migrationId &&
             current.date == next.date &&
             current.sourceFingerprint == next.sourceFingerprint &&
-            current.schemaVersion == next.schemaVersion
+            current.schemaVersion == next.schemaVersion &&
+            current.attemptNumber == next.attemptNumber
         ) { "A journal record cannot change its source identity." }
 
         val allowed = when (current.state) {
@@ -112,6 +132,7 @@ class DailyPlanMigrationJournalStore(
         put("date", entry.date.toString())
         put("sourceFingerprint", entry.sourceFingerprint)
         put("migrationSchemaVersion", entry.schemaVersion)
+        put("attemptNumber", entry.attemptNumber)
         put("state", entry.state.name)
         put("stagedFingerprint", entry.stagedFingerprint)
     }
@@ -127,6 +148,7 @@ class DailyPlanMigrationJournalStore(
             date = LocalDate.parse(json.getString("date")),
             sourceFingerprint = json.getString("sourceFingerprint"),
             schemaVersion = json.getInt("migrationSchemaVersion"),
+            attemptNumber = json.getInt("attemptNumber"),
             state = DailyPlanMigrationJournalEntry.State.valueOf(json.getString("state")),
             stagedFingerprint = staged
         )
@@ -137,7 +159,7 @@ class DailyPlanMigrationJournalStore(
     private companion object {
         const val PREFERENCES_NAME = "azkar_daily_plan_migration_journal_v1"
         const val RECORD_PREFIX = "migration_"
-        const val RECORD_SCHEMA_VERSION = 1
+        const val RECORD_SCHEMA_VERSION = 2
         const val DEFAULT_MIGRATION_SCHEMA = 1
     }
 }
