@@ -151,3 +151,8 @@ The first ornamental-frame integration is now present in the rebuild branch: a s
 ## Follow-up implementation checkpoint — 2026-12-15
 
 A matching ayah-number medallion is now used in the text-card reader and follows the selected ornamental style, palette, and opacity. Frame opacity is adjustable and persisted (20–100%). Number ornaments embedded in the official Madinah page images are intentionally preserved unchanged; replacing them requires a verified re-rendering pipeline and must not be done by guessing coordinates. Structural source checks passed; CI/device acceptance remain pending.
+
+
+## Screenshot fixes — implementation checkpoint 2026-12-15
+
+The default reader now enters immersive focus mode, hides the app navigation bar, uses a compact revealable toolbar, fills the remaining viewport, and wires both page-turn directions to QVP's native `onSwipe` callback with previous/next controls. Reader text mode now exposes persistent font-scale and line-spacing controls. The frame and ayah ornament palette/opacity remain linked. Word-meaning color controls are discoverable before the licensed word-meaning package is installed; tafsir and recitation remain explicitly marked unavailable until verified packages and rights are in place. CI for the latest source head and device visual acceptance are pending.
