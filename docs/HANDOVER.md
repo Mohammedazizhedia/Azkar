@@ -1,3 +1,16 @@
+## Handover — user acceptance repair, 2026-12-15
+
+- Active branch: `rebuild/clean-application-2026-12-11`; PR #124 Draft/open/unmerged; `main` unchanged.
+- Latest code fix: `dc50a3799225293f2ed50d3957259cce61ab091f` changes `DailyPlanDashboardScreen.kt` task state key from selected date only to selected date + reload token. Reason: `selectedPlanLoad` refreshed on token changes but rendered `tasks` state did not, leaving stale UI after reload. Exact-head CI #3097 pending.
+- Quran download center audit: only Quran text and Madinah page packages have working enqueue paths. Tafsir/translation/tajweed entries are explicitly non-downloadable in `CatalogPackageCard`; repository `when(category)` has only the two install paths. Default signed catalog file `quran-content/catalog.json` is not present on branch.
+- Tafsir source candidate: QuranEnc publishes Arabic tafsir listings and endpoints for sura/ayah/range, and its site presents downloadable tafsir/translation resources. Validate source keys, database format and exact terms before coding a local installer. Do not claim offline support yet.
+- Tajweed: reader colors only supplied `tajweedRanges`; raster Mushaf page surface has no rule-color data. Need a verified matching data package and offsets.
+- Ornamental frame: current `QuranOrnamentalFrame.kt` is a procedural rectangle/circle/diamond placeholder, not the approved reference art. Replace, do not polish as if accepted. Reference image not stored in project files; use the prior approved visual description and request reference only if exact asset-level matching is needed.
+- Next order: close Daily Plan CI and functional regression; implement licensed tafsir offline package; integrate verified tajweed source; replace frame and visually validate; build Debug APK only after these pass. No merge, Release, or V2 activation without explicit approval and acceptance.
+- VERSION and BUILD_NUMBER unchanged.
+
+---
+
 ## Handover — 2026-12-15
 
 - Branch `rebuild/clean-application-2026-12-11`; previous code head `9725b547de69f2eb0b2dff2cd2251ea64d81197a`; PR #124 remains Draft/open.
