@@ -1,3 +1,15 @@
+## Quran repair checkpoint — 2026-12-15 23:20 Egypt
+- [x] Replace temporary geometric frame at runtime with the approved emerald/gold Library artwork as a transparent-center resource.
+- [x] Preserve Quran page as a separate content layer and keep overlay opacity/layout controls.
+- [ ] Validate sharpness, aspect ratio, text clearance, frame thickness/density/color controls on Huawei MatePad 2023 and phone.
+- [ ] Implement licensed tafsir package download, integrity validation, atomic install, and offline reader.
+- [ ] Integrate verified tajweed source data and render actual colored rules (not a toggle-only setting).
+- [ ] Exact-head CI and device acceptance before candidate Debug APK.
+- **CI note:** #3108 was cancelled on stale head `7768840d682059268f15069365d9ca9cc7b1424f`; new frame integration source commit `428dc676214a09eb12513235d7f7cac24a3f9f41` needs its own validation.
+- **Guardrails:** PR #124 remains Draft/open; main unchanged; no merge, Release APK, or V2 live switch.
+
+---
+
 ## Quran repair batch — frame rendering foundation (2026-12-15 23:15 Egypt)
 
 - Added a dedicated Compose image-overlay layer for the Mushaf frame; the Quran page/content remains a separate layer and the overlay has a transparent center.
