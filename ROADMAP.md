@@ -1,8 +1,10 @@
 ## Acceptance repair gate — 2026-12-15
 - [x] Correct Daily Plan reload-state key so refreshed storage data reaches the rendered task list (`dc50a3799225293f2ed50d3957259cce61ab091f`).
 - [ ] Pass exact-head CI #3097 and verify plan load/reload, empty-state, error-state, and returning-from-session flows.
-- [ ] Implement a real licensed tafsir download + local store + reader integration; candidate source review: QuranEnc exposes tafsir list/sura/aya/range APIs and downloadable resources, but package format, Arabic source keys, and applicable terms must be validated before install.
-- [ ] Implement a verified tajweed data source that maps rule ranges to the exact Quran text; do not color by guessed offsets or alter Quran text.
+- [ ] Register Azkar with Quran Foundation Developer Console; obtain app credentials without embedding secrets in APK.
+- [ ] Implement Quran Foundation Content Sync for `quran_core` + selected Arabic `tafsirs`, with authenticated sync, integrity/version checks, atomic local snapshots, offline reads, and required 7-day refresh when connected.
+- [ ] Render verified `text_uthmani_tajweed` rule markup in text mode; evaluate QCF V4 (`code_v2`, Mushaf 19) only if its exact fonts/assets and usage terms are integrated.
+- [ ] Keep QuranEnc tafsir API as a secondary candidate until offline redistribution permission/package format is confirmed.
 - [ ] Integrate the exact approved Library artwork `Ornate Green and Gold Islamic Manuscript Frame.png` as a transparent-center frame overlay; add matching ayah medallions and preserve thickness/density/opacity/color controls without covering Quran text.
 - [ ] Run exact-head CI, installable Debug APK, and visual/functional device acceptance on tablet and phone before merge.
 - **Guardrail:** no merge, Release build, or V2 live switch until acceptance gates pass.
