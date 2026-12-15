@@ -1,3 +1,10 @@
+## 2026-12-16 — Tafsir payload verification
+
+- Added `TafsirOfflinePackageDecoder`: decodes the manifest and `entries.json` bytes, verifies SHA-256 over the exact content bytes before parsing, and validates each surah/ayah entry through the domain model.
+- Added tests for valid decoding, tampered bytes, and invalid ayah references.
+- Expected archive members are documented in the decoder KDoc; this is not yet connected to a downloader, signed catalog category, local installer, or UI.
+- No tafsir edition is available until source, redistribution rights, and a publisher-signed catalog package are verified.
+
 ## 2026-12-16 — Tafsir domain contract groundwork
 
 - Added a platform-neutral `TafsirOfflinePackage` model in `:core-domain`, keyed by exact surah/ayah references and retaining the source commentary string independently from Quran text.
