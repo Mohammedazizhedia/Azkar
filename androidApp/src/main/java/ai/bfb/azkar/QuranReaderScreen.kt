@@ -254,26 +254,6 @@ internal fun QuranReaderScreen(
         ((ornamentalAyahAccent.green * 255).toInt() shl 16) or
         ((ornamentalAyahAccent.blue * 255).toInt() shl 8) or
         (ornamentalAyahAccent.alpha * 255).toInt()
-    val resolveNativeWordTap: (String) -> Boolean = { wordKey ->
-        val parts = wordKey.split(':')
-        val meaning = if (parts.size == 3) {
-            val surahNumber = parts[0].toIntOrNull()
-            val ayahNumber = parts[1].toIntOrNull()
-            val wordIndex = parts[2].toIntOrNull()
-            if (surahNumber != null && ayahNumber != null && wordIndex != null) {
-                activeWordMeanings[surahNumber to ayahNumber]?.words?.firstOrNull { it.wordIndex == wordIndex }
-            } else null
-        } else null
-        if (meaning != null) {
-            selectedMeaning = meaning
-            highlightDifficultWords && meaning.isDifficultWord
-        } else {
-            if (activeWordMeanings.isEmpty()) {
-                Toast.makeText(context, "ثبّت حزمة معاني الكلمات الموثقة لتفعيل شرح الكلمات الصعبة.", Toast.LENGTH_SHORT).show()
-            }
-            false
-        }
-    }
     val displayedPage = page.ifEmpty { activePackage?.page(selectedPage).orEmpty() }
     val displayedSharePayloads = if (sharePayloads.isNotEmpty()) sharePayloads else {
         activePackage?.let { pkg ->
@@ -299,6 +279,26 @@ internal fun QuranReaderScreen(
     var frameDraftOpacity by remember { mutableFloatStateOf(ornamentalFrameOpacity) }
     var showSurahPicker by remember { mutableStateOf(false) }
     var selectedMeaning by remember { mutableStateOf<QuranWordMeaning?>(null) }
+    val resolveNativeWordTap: (String) -> Boolean = { wordKey ->
+        val parts = wordKey.split(':')
+        val meaning = if (parts.size == 3) {
+            val surahNumber = parts[0].toIntOrNull()
+            val ayahNumber = parts[1].toIntOrNull()
+            val wordIndex = parts[2].toIntOrNull()
+            if (surahNumber != null && ayahNumber != null && wordIndex != null) {
+                activeWordMeanings[surahNumber to ayahNumber]?.words?.firstOrNull { it.wordIndex == wordIndex }
+            } else null
+        } else null
+        if (meaning != null) {
+            selectedMeaning = meaning
+            highlightDifficultWords && meaning.isDifficultWord
+        } else {
+            if (activeWordMeanings.isEmpty()) {
+                Toast.makeText(context, "ثبّت حزمة معاني الكلمات الموثقة لتفعيل شرح الكلمات الصعبة.", Toast.LENGTH_SHORT).show()
+            }
+            false
+        }
+    }
     var selectedWordMenu by remember { mutableStateOf<QuranWordMeaning?>(null) }
     var showTafsirChoices by remember { mutableStateOf(false) }
     var tafsirTargetWord by remember { mutableStateOf<QuranWordMeaning?>(null) }
