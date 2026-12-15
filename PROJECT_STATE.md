@@ -1,3 +1,14 @@
+## CI repair checkpoint — 2026-12-16
+
+- Exact-head workflow #3112 failed at Android Kotlin compilation, not at Quran source validation or signing. The compiler reported QuranOrnamentalFrame.kt:103:56 Unresolved reference 'rotate' in Debug and Release compilation.
+- Root cause: the Compose DrawScope.rotate extension was invoked as a fully qualified static function. Fixed by importing androidx.compose.ui.graphics.drawscope.rotate and calling the extension inside the Canvas draw scope.
+- Fix commit: a74e6654c786fdf8e383be86332503c0ac37cf42. A fresh exact-head CI run is required; no pass or APK is claimed yet.
+- Run #3112: https://github.com/Mohammedazizhedia/Azkar/actions/runs/49659697998 — failed; APK job skipped. The stable Debug signing-certificate check and Quran source-package checks passed.
+- PR #124 remains Draft/open/unmerged; main unchanged. No Release build, merge, or version/build-number change.
+- Tafsir offline installation and verified tajweed source/rendering remain open; no credentials or redistribution permission have been assumed.
+
+---
+
 ## Quran ornamental medallion refinement — 2026-12-16
 
 - Replaced the plain diamond ayah-number ornament with an eight-petal rosette, concentric outlines and a two-tone center to echo the approved emerald/gold manuscript frame.
