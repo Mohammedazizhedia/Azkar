@@ -71,3 +71,7 @@
 
 ## 2026-12-15 — CI #3052
 - Kotlin production compile and Quran package validation completed; Android instrumentation-test compilation failed on duplicate imports in `DailyPlanAchievementRepositoryTest`. No APK was produced. Repair is pending verification; version/build number unchanged.
+
+
+## 2026-12-15 — Grouped Dhikr achievement scoring
+- Grouped task closure scoring now uses unique canonical member items and per-content repetition targets rather than a synthetic target of 1000. Unequal-target fixture expects 4/7. CI pending; no APK, release, or version/build-number change.

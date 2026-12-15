@@ -1,5 +1,15 @@
 ## Handover — 2026-12-15
 
+- Branch `rebuild/clean-application-2026-12-11`; previous code head `9725b547de69f2eb0b2dff2cd2251ea64d81197a`; PR #124 remains Draft/open.
+- Duplicate imports in achievement instrumentation tests were fixed in `b245246`; CI #3053 was triggered for that head.
+- Grouped Dhikr closure scoring was then changed to expand unique canonical members into PlanItems using each member's own repetition target and date-scoped count. Synthetic target 1000 removed; task-level snapshot remains member-card based. Unequal-target test expects 4/7.
+- Current branch also contains documentation commits. Re-run/check CI for the latest exact head before accepting the scoring change. Inspect grouped target fallback and overlapping canonical IDs before production wiring.
+- No UI integration, V2 activation, APK, Release, device acceptance or merge. VERSION 0.3.0-dev and BUILD_NUMBER 10 unchanged.
+
+---
+
+## Handover — 2026-12-15
+
 - Branch: `rebuild/clean-application-2026-12-11`; previous head: `0cae2ec986e055e90df192b8bf90da204250de2f`; PR #124 remains Draft/open and must not be merged without approval.
 - CI #3052 failed only at `compileDebugAndroidTestKotlin` due to duplicate imports of `DailyPlanTask` and `DailyTaskKind`; the test file now keeps one of each.
 - Re-run exact-head CI. If green, inspect grouped Dhikr closure scoring: replace synthetic target 1000 with an internally consistent calculation based on member targets, including unequal-target tests.
