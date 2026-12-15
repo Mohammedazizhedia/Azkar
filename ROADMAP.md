@@ -2238,3 +2238,13 @@ Next: replace that assumption with a date-scoped Daily Plan progress ledger conn
 - [ ] Pass exact-head CI for `fc24d500981809de35585928b390d4c1dd6a926d` (run [49564849951](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49564849951), pending).
 - [ ] Run device-level acceptance across historical, today, future, month/year boundaries and Fajr/Maghrib operational-day boundaries.
 - [ ] Validate create → display → progress recording → close/archive → calendar refresh as one end-to-end cycle. No APK, Release, V2 activation, or merge before explicit approval.
+
+## 2026-12-15 — Quran reader and Story export redesign
+- [x] Record the user's installed-APK defects and the approved Madar reference scope in `docs/rebuild/QURAN_READER_REDESIGN_SPEC_2026-12-15.md`.
+- [x] Audit current reader source: manual focus mode currently gates bottom-navigation suppression; page image surface has previous/next buttons but no horizontal page-turn gesture in the inspected pointer-input path; current Story renderer supports one ayah in a 1080x1920 vertical template.
+- [ ] Produce actual editable Figma phone/tablet screens; Figma MCP rate limit blocked authoring in this session. Empty Figma file is not accepted as a design deliverable.
+- [ ] Make immersive reading the default while Quran reader is active; remove bottom navigation overlap and reduce header to compact revealable controls.
+- [ ] Implement RTL-aware horizontal page turning in both directions and verify zoom/selection gesture conflicts.
+- [ ] Verify and expose licensed tafsir and difficult-word meaning packages; keep unavailable states honest.
+- [ ] Complete multi-ayah selection, customizable Story/Post export editor, preview, save-to-device, share-sheet and copy-text flows; add Quran text-integrity and overflow tests.
+- [ ] Run exact-head CI, targeted tests, and phone/tablet device acceptance before the combined Debug APK gate. No PR merge, V2 activation, version/build change, or APK without the existing approvals.
