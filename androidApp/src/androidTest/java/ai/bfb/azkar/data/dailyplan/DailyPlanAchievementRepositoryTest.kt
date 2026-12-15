@@ -5,6 +5,8 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import ai.bfb.azkar.DailyPlanTask
 import ai.bfb.azkar.DailyTaskKind
+import ai.bfb.azkar.DailyPlanTask
+import ai.bfb.azkar.DailyTaskKind
 import ai.bfb.azkar.domain.dailyplan.AccountabilitySummary
 import ai.bfb.azkar.domain.dailyplan.AchievementPeriod
 import ai.bfb.azkar.domain.dailyplan.AxisScore
@@ -71,4 +73,78 @@ class DailyPlanAchievementRepositoryTest {
                 AchievementPeriod.DAY, today, live(today.minusDays(1), 1, 2))
         }.isFailure)
     }
+
+    @Test fun aggregateCurrentReadsTheDateScopedDhikrLedger() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val closurePrefs = context.getSharedPreferences("test_achievement_current_closure", Context.MODE_PRIVATE)
+        val ledgerPrefs = context.getSharedPreferences("test_achievement_current_ledger", Context.MODE_PRIVATE)
+        try {
+            closurePrefs.edit().clear().commit()
+            ledgerPrefs.edit().clear().commit()
+            val closureStore = DailyPlanClosureStore(context, closurePrefs)
+            val ledger = DailyPlanDhikrProgressStore(context, ledgerPrefs, closureStore)
+            ledger.apply(today, "dhikr-current", "event-1", DailyPlanDhikrProgressStore.Action.INCREMENT)
+            ledger.apply(today, "dhikr-current", "event-2", DailyPlanDhikrProgressStore.Action.INCREMENT)
+            val task = DailyPlanTask(
+                id = "task-current",
+                kind = DailyTaskKind.FREE_DHIKR,
+                title = "ذكر اليوم",
+                detail = "",
+                target = 3,
+                completed = false,
+                dhikrId = "dhikr-current"
+            )
+
+            val result = DailyPlanAchievementRepository(closureStore).aggregateCurrent(
+                period = AchievementPeriod.DAY,
+                asOfDate = today,
+                today = today,
+                tasks = listOf(task),
+                rawPlanJson = "[]",
+                counterProgress = emptyMap(),
+                counterTargets = mapOf("dhikr-current" to 3),
+                quranProgress = emptyMap(),
+                prayerDay = null,
+                dailyDhikrProgressStore = ledger,
+                timezoneId = "Africa/Cairo"
+            )
+
+            val adhkar = result.axes.single { it.axis == PlanAxis.ADHKAR }
+            assertEquals(1, result.includedDays)
+            assertEquals(0, result.closedDays)
+            assertEquals(2, adhkar.completedUnits)
+            assertEquals(3, adhkar.targetUnits)
+        } finally {
+            closurePrefs.edit().clear().commit()
+            ledgerPrefs.edit().clear().commit()
+        }
+    }
+
+    @Test fun aggregateCurrentRejectsNonCurrentOperationalDate() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val closurePrefs = context.getSharedPreferences("test_achievement_current_date_guard", Context.MODE_PRIVATE)
+        val ledgerPrefs = context.getSharedPreferences("test_achievement_current_date_ledger", Context.MODE_PRIVATE)
+        try {
+            val closureStore = DailyPlanClosureStore(context, closurePrefs)
+            val ledger = DailyPlanDhikrProgressStore(context, ledgerPrefs, closureStore)
+            check(runCatching {
+                DailyPlanAchievementRepository(closureStore).aggregateCurrent(
+                    period = AchievementPeriod.DAY,
+                    asOfDate = today.minusDays(1),
+                    today = today,
+                    tasks = emptyList(),
+                    rawPlanJson = "[]",
+                    counterProgress = emptyMap(),
+                    counterTargets = emptyMap(),
+                    quranProgress = emptyMap(),
+                    prayerDay = null,
+                    dailyDhikrProgressStore = ledger
+                )
+            }.isFailure)
+        } finally {
+            closurePrefs.edit().clear().commit()
+            ledgerPrefs.edit().clear().commit()
+        }
+    }
+
 }
