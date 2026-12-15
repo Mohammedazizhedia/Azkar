@@ -3076,3 +3076,10 @@ The prior short checkpoint understated already implemented work. This reconciled
 - Corrected future planned-item counting to count unique Dhikr members and non-Dhikr tasks without inventing six implicit prayer items. Added focused Android tests for both cases.
 - Today's provider now overlays active in-memory Dhikr session counts on the persisted daily ledger when the session date matches operational today.
 - Latest code head `fc24d500981809de35585928b390d4c1dd6a926d`; exact-head CI #3065 is pending (run `49564849951`). No UI/device acceptance is claimed until it passes. No APK, Release, V2 activation, version/build change, or merge.
+
+## 2026-12-15 — Quran reader redesign audit
+- The user's screenshot identifies a persistent bottom-navigation overlap, oversized reader header, excessive fixed UI, and missing usable page-swipe behavior in the installed APK.
+- The approved redesign contract is documented at `docs/rebuild/QURAN_READER_REDESIGN_SPEC_2026-12-15.md`, using Madar Software's Madinah Mushaf app as the interaction reference while retaining Azkar's own visual identity.
+- Current source audit: immersive mode is manually activated; bottom navigation is hidden only while immersive mode is true; the inspected Madinah page-surface pointer input does not implement horizontal page turning. The share renderer already has a single-ayah 1080x1920 Story template; multi-ayah export, full customization editor and save-to-device flow remain outstanding.
+- Actual Figma screen authoring is blocked by the Figma MCP Starter-plan rate limit; design is not complete. No Quran reader code changed in this documentation batch.
+- PR #124 remains draft/open/unmerged. No V2 activation, version/build change, APK, or device acceptance is claimed.
