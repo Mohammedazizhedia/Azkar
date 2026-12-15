@@ -39,18 +39,8 @@ internal object DailyPlanV1CalendarProviders {
 
         val live = DailyPlanLiveCalendarFactsProvider { date ->
             require(date == operationalToday) { "Live V1 provider accepts operational today only." }
-            val storedTasks = plans.load(date)
-            val generatedDefaults = createDefaultDailyPlanDhikrTasks(
-                date = date,
-                adhkarOptions = adhkarOptions,
-                counterProgress = counterProgress,
-                counterTargets = counterTargets,
-                preferences = schedule.load()
-            )
-            val tasks = mergeDailyPlanTasksByDhikrId(
-                existing = generatedDefaults,
-                incoming = storedTasks,
-                canonicalByPlacement = adhkarOptions.associate { it.id to it.canonicalDhikrId }
+            val tasks = loadProjectedV1Tasks(
+                appContext, plans, date, adhkarOptions, counterProgress, counterTargets, schedule
             )
             val dailyProgress = dhikrLedger.load(date).counts
             val quranProgress = plans.loadQuranProgress(date)
@@ -78,18 +68,8 @@ internal object DailyPlanV1CalendarProviders {
 
         val future = DailyPlanFutureCalendarPlanProvider { date ->
             require(date > operationalToday) { "Future V1 provider accepts future dates only." }
-            val storedTasks = plans.load(date)
-            val generatedDefaults = createDefaultDailyPlanDhikrTasks(
-                date = date,
-                adhkarOptions = adhkarOptions,
-                counterProgress = counterProgress,
-                counterTargets = counterTargets,
-                preferences = schedule.load()
-            )
-            var tasks = mergeDailyPlanTasksByDhikrId(
-                existing = generatedDefaults,
-                incoming = storedTasks,
-                canonicalByPlacement = adhkarOptions.associate { it.id to it.canonicalDhikrId }
+            var tasks = loadProjectedV1Tasks(
+                appContext, plans, date, adhkarOptions, counterProgress, counterTargets, schedule
             )
 
             // The legacy Quran cursor has an explicit two-day horizon. Project only
@@ -136,4 +116,39 @@ internal object DailyPlanV1CalendarProviders {
 
         return DailyPlanMonthCalendarDataSource(closures, live, future)
     }
+    private fun loadProjectedV1Tasks(
+        context: Context,
+        store: DailyPlanStore,
+        date: LocalDate,
+        adhkarOptions: List<Dhikr>,
+        counterProgress: Map<String, Int>,
+        counterTargets: Map<String, Int>,
+        scheduleStore: DailyPlanSchedulePreferencesStore
+    ): List<DailyPlanTask> {
+        val existing = store.load(date)
+        val markerPrefs = context.getSharedPreferences("azkar_daily_plan_defaults", Context.MODE_PRIVATE)
+        val initialized = markerPrefs.getBoolean("initialized_${date}", false)
+        val canonicalByPlacement = adhkarOptions.associate { it.id to it.canonicalDhikrId }
+        val excludedCanonicalIds = if (initialized) emptySet() else existing
+            .filterNot { it.id.startsWith("default_${date}_") }
+            .flatMap { it.dhikrIds + listOfNotNull(it.dhikrId) }
+            .mapNotNull { canonicalByPlacement[it] }
+            .toSet()
+        val generated = createDefaultDailyPlanDhikrTasks(
+            date, adhkarOptions, counterProgress, counterTargets, scheduleStore.load(),
+            excludedCanonicalIds
+        )
+        val existingDefaults = existing.filter { it.id.startsWith("default_${date}_") }.associateBy { it.id }
+        val mergedDefaults = generated.map { generatedTask ->
+            val previous = existingDefaults[generatedTask.id]
+            if (previous == null) generatedTask else generatedTask.copy(priority = previous.priority)
+        }
+        return if (initialized) {
+            val defaultsById = mergedDefaults.associateBy { it.id }
+            existing.map { task -> defaultsById[task.id] ?: task }
+        } else {
+            mergedDefaults + existing.filterNot { it.id.startsWith("default_${date}_") }
+        }
+    }
+
 }
