@@ -1,3 +1,12 @@
+## 2026-12-15 — User acceptance failures are release blockers
+
+- A passing Kotlin build is not sufficient acceptance for visible features. Daily Plan must visibly reload persisted tasks; Quran tafsir must actually download/install/open offline; tajweed must use verified rule ranges; frame must match the approved artwork rather than a generic geometric placeholder.
+- Quran content must not be scraped or cached outside a publisher-permitted offline mechanism. Candidate QuranEnc tafsir resources require review of exact download format, source/version attribution, update obligations and license before implementation. Quran Foundation Content Sync is a separate authenticated path with a seven-day refresh obligation when available.
+- Never infer tajweed rule offsets from rendered text. Only color ranges tied to the exact verified text edition may be applied.
+- No merge or release based solely on CI success; require device acceptance for the three user-reported failures.
+
+---
+
 ## 2026-12-14 — Migration coordinator verification and read-bridge guardrails
 
 - A successful stage/readback fingerprint and VERIFIED journal state are necessary but not sufficient to activate V2 reads.
