@@ -1013,7 +1013,7 @@ internal fun DailyPlanDashboardScreen(
     }
     val selectedClosure = selectedClosureLoad.getOrNull()
     val selectedPlanLoad = remember(store, selectedDate, planReloadToken) { runCatching { store.load(selectedDate) } }
-    var tasks by remember(selectedDate) { mutableStateOf(selectedPlanLoad.getOrDefault(emptyList())) }
+    var tasks by remember(selectedDate, planReloadToken) { mutableStateOf(selectedPlanLoad.getOrDefault(emptyList())) }
     val selectedPlanError = selectedPlanLoad.exceptionOrNull()?.message
     var showAdd by remember { mutableStateOf(false) }
     var showProgressOverview by remember { mutableStateOf(false) }
