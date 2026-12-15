@@ -1,3 +1,16 @@
+## Closed implementation batch — offline tafsir domain contract (2026-12-16)
+- [x] Add platform-neutral tafsir entry and package model, separate from Quran text.
+- [x] Validate source references, non-empty commentary, package completeness minimum, and duplicate ayah keys.
+- [x] Add focused unit tests for lookup, invalid references, missing entries, blank text and duplicate keys.
+- [ ] Verify exact-head Kotlin/tests/Lint in GitHub Actions.
+- [ ] Implement authenticated provider sync and a dedicated optional local package store after credentials and redistribution terms are verified.
+- [ ] Add signed catalog/download/install UI only after source/license approval and integrity tests.
+- [ ] Add verified Tajweed markup parsing and font-backed rendering; do not infer ranges.
+
+**Acceptance gate:** this batch is code groundwork only. No downloadable tafsir edition or offline availability is claimed.
+
+---
+
 ## Closed task — repair rosette Kotlin compilation (2026-12-16)
 - [x] Inspect exact failed workflow #3112 and isolate the compiler error to QuranOrnamentalFrame.kt:103:56.
 - [x] Replace invalid fully qualified rotate call with the imported Compose DrawScope.rotate extension.
