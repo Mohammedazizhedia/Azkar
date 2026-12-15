@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 import ws.quran.qvp.QvpPage
 import ws.quran.qvp.QvpPageView
+import ws.quran.qvp.QvpHighlightStyle
 
 /**
  * Hosts the Quran.ws native vector page renderer inside Compose.
@@ -21,12 +22,14 @@ import ws.quran.qvp.QvpPageView
 fun QuranWsPageSurface(
     pageBytes: ByteArray,
     modifier: Modifier = Modifier,
-    onWordTap: ((wordKey: String) -> Unit)? = null,
+    onWordTap: ((wordKey: String) -> Boolean)? = null,
+    highlightWordColorRgba: Int = 0xFFE1A3B8.toInt(),
     onPageSwipe: ((delta: Int) -> Unit)? = null
 ) {
     val page = remember(pageBytes) { QvpPage(pageBytes) }
     val viewRef = remember { mutableStateOf<QvpPageView?>(null) }
     val latestOnWordTap = rememberUpdatedState(onWordTap)
+    val latestHighlightWordColor = rememberUpdatedState(highlightWordColorRgba)
     val latestOnPageSwipe = rememberUpdatedState(onPageSwipe)
 
     AndroidView(
@@ -35,13 +38,35 @@ fun QuranWsPageSurface(
             QvpPageView(context).also { view ->
                 viewRef.value = view
                 view.page = page
-                view.onWordTap = { word, _ -> latestOnWordTap.value?.invoke(word.wordKey) }
+                view.onWordTap = { word, _ ->
+                    val shouldHighlight = latestOnWordTap.value?.invoke(word.wordKey) == true
+                    if (shouldHighlight) {
+                        runCatching {
+                            page.highlight(
+                                page.target(word.wordKey),
+                                QvpHighlightStyle(band = latestHighlightWordColor.value, transitionMs = 140)
+                            )
+                            view.invalidate()
+                        }
+                    }
+                }
                 view.onSwipe = { delta -> latestOnPageSwipe.value?.invoke(delta) }
             }
         },
         update = { view ->
             if (view.page !== page) view.page = page
-            view.onWordTap = { word, _ -> latestOnWordTap.value?.invoke(word.wordKey) }
+            view.onWordTap = { word, _ ->
+                val shouldHighlight = latestOnWordTap.value?.invoke(word.wordKey) == true
+                if (shouldHighlight) {
+                    runCatching {
+                        page.highlight(
+                            page.target(word.wordKey),
+                            QvpHighlightStyle(band = latestHighlightWordColor.value, transitionMs = 140)
+                        )
+                        view.invalidate()
+                    }
+                }
+            }
             view.onSwipe = { delta -> latestOnPageSwipe.value?.invoke(delta) }
         }
     )
