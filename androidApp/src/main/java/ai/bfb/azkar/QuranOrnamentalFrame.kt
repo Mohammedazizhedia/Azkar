@@ -79,18 +79,36 @@ internal fun QuranAyahVerseMedallion(
             val radius = size.minDimension * 0.42f
             drawCircle(primary, radius = radius, center = center, style = Stroke(1.25.dp.toPx()))
             drawCircle(secondary, radius = radius * 0.78f, center = center, style = Stroke(0.8.dp.toPx()))
-            val r = radius * if (styleIndex == 2 || styleIndex == 3) 0.9f else 0.72f
-            val diamond = Path().apply {
-                moveTo(center.x, center.y - r)
-                lineTo(center.x + r, center.y)
-                lineTo(center.x, center.y + r)
-                lineTo(center.x - r, center.y)
+            // Eight-petal rosette echoes the floral corner motifs of the
+            // approved emerald/gold page frame (instead of the old plain diamond).
+            val petalLength = radius * if (styleIndex == 2 || styleIndex == 3) 0.88f else 0.72f
+            val petalWidth = radius * 0.24f
+            val petal = Path().apply {
+                moveTo(center.x, center.y - radius * 0.12f)
+                quadraticTo(
+                    center.x - petalWidth,
+                    center.y - petalLength * 0.58f,
+                    center.x,
+                    center.y - petalLength
+                )
+                quadraticTo(
+                    center.x + petalWidth,
+                    center.y - petalLength * 0.58f,
+                    center.x,
+                    center.y - radius * 0.12f
+                )
                 close()
             }
-            drawPath(diamond, secondary, style = Stroke(0.85.dp.toPx()))
-            if (styleIndex == 1 || styleIndex == 3) {
-                drawCircle(secondary, radius = radius * 0.16f, center = center)
+            repeat(8) { index ->
+                androidx.compose.ui.graphics.drawscope.rotate(
+                    degrees = index * 45f,
+                    pivot = center
+                ) {
+                    drawPath(petal, secondary, style = Stroke(0.8.dp.toPx()))
+                }
             }
+            drawCircle(secondary, radius = radius * 0.18f, center = center)
+            drawCircle(primary, radius = radius * 0.075f, center = center)
         }
         Text(number.toString(), color = primary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
     }
