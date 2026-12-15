@@ -243,6 +243,18 @@ internal fun QuranReaderScreen(
         ((selectedWordHighlightColor.green * 255).toInt() shl 16) or
         ((selectedWordHighlightColor.blue * 255).toInt() shl 8) or
         (selectedWordHighlightColor.alpha * 255).toInt()
+    val ornamentalAyahAccent = when (ornamentalFrameColor) {
+        1 -> Color(0xFFE1C47F)
+        2 -> Color(0xFFB7D8C9)
+        3 -> Color(0xFFD6B779)
+        4 -> Color(0xFFE0B9A0)
+        else -> Color(0xFFD5B36A)
+    }
+    val nativeAyahMarkColorRgba =
+        ((ornamentalAyahAccent.red * 255).toInt() shl 24) or
+        ((ornamentalAyahAccent.green * 255).toInt() shl 16) or
+        ((ornamentalAyahAccent.blue * 255).toInt() shl 8) or
+        (ornamentalAyahAccent.alpha * 255).toInt()
     val resolveNativeWordTap: (String) -> Boolean = { wordKey ->
         val parts = wordKey.split(':')
         val meaning = if (parts.size == 3) {
@@ -474,6 +486,7 @@ internal fun QuranReaderScreen(
                             modifier = Modifier.fillMaxSize(),
                             onWordTap = resolveNativeWordTap,
                             highlightWordColorRgba = nativeWordHighlightColorRgba,
+                            ayahMarkColorRgba = nativeAyahMarkColorRgba,
                             onPageSwipe = { delta ->
                                 val nextPage = (selectedPage + delta).coerceIn(1, 604)
                                 if (nextPage != selectedPage) {
@@ -489,6 +502,7 @@ internal fun QuranReaderScreen(
                         modifier = Modifier.fillMaxSize(),
                         onWordTap = resolveNativeWordTap,
                         highlightWordColorRgba = nativeWordHighlightColorRgba,
+                        ayahMarkColorRgba = nativeAyahMarkColorRgba,
                         onPageSwipe = { delta ->
                             val nextPage = (selectedPage + delta).coerceIn(1, 604)
                             if (nextPage != selectedPage) {
