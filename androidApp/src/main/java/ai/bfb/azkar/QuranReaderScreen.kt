@@ -142,7 +142,6 @@ internal fun QuranReaderScreen(
     val libraryStore = remember(context) { QuranReaderLibraryStore(context.applicationContext) }
     var libraryBookmarks by remember(libraryStore) { mutableStateOf(libraryStore.bookmarks()) }
     var isFocusMode by remember { mutableStateOf(true) }
-    var showFocusControls by remember { mutableStateOf(true) }
     var showReaderToolsMenu by remember { mutableStateOf(false) }
     var showDownloadCenter by remember { mutableStateOf(false) }
     var studyTarget by remember { mutableStateOf<QuranAyahSharePayload?>(null) }
@@ -344,7 +343,7 @@ internal fun QuranReaderScreen(
         SideEffect { studyPaneAvailable = maxWidth >= 840.dp }
         Row(with(AzkarVisualTokens) { Modifier.fillMaxSize().auroraBackground(isDarkAppearance, background) }) {
             Column(Modifier.weight(if (showStudyPane) 0.64f else 1f).fillMaxHeight()) {
-        if (isFocusMode && showFocusControls) {
+        if (isFocusMode) {
             Row(
                 Modifier.fillMaxWidth().heightIn(min = 44.dp).padding(horizontal = 8.dp, vertical = 1.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -420,10 +419,8 @@ internal fun QuranReaderScreen(
                 }
             }
         }
-        if (!isFocusMode || showFocusControls) {
-            HorizontalDivider(color = accent.copy(alpha = .25f))
-        }
-        if ((!isFocusMode || showFocusControls) && (activePackage != null || madinahPagesInstalled)) {
+        HorizontalDivider(color = accent.copy(alpha = .25f))
+        if (activePackage != null || madinahPagesInstalled) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = { if (selectedPage > 1) { selectedPage--; prefs.edit().putInt("last_read_page", selectedPage).apply() } }, enabled = selectedPage > 1) {
                     Icon(Icons.Default.ChevronRight, contentDescription = "الصفحة السابقة", tint = accent)
@@ -462,7 +459,6 @@ internal fun QuranReaderScreen(
                 Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp), horizontalArrangement = Arrangement.End) {
                     TextButton(onClick = {
                         isFocusMode = true
-                        showFocusControls = false
                     }) {
                         Text("بدون مشتتات • وضع التركيز", color = accent, fontSize = 12.sp)
                     }
