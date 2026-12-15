@@ -767,3 +767,12 @@ The user confirmed the three selectable operational-day modes: **Midnight→midn
 - Today's calendar facts merge active in-memory Dhikr session counts over persisted daily-ledger values only when the session date equals operational today.
 - Future planned count is the number of unique Dhikr members across planned groups plus each non-Dhikr task. Do not add implicit prayer items unless a future-date source explicitly supplies them.
 - Calendar cells must distinguish historical closed, historical unavailable, today's live, and future planned-only states. Future dates never expose completion or achievement.
+
+## 2026-12-15 — Quran reader experience and share/export contract
+- The Quran reader opens in immersive reading mode by default; Azkar bottom navigation must not cover or consume the Mushaf reading canvas.
+- The reader's default visual state prioritizes the page. Dense controls, notices, and app navigation are hidden or revealed on demand.
+- Horizontal page turning must work in both directions with RTL-aware ordering, with accessible previous/next and direct page jump retained.
+- Difficult-word meaning highlighting and Tajweed coloring are separate systems with independent controls and verified data provenance.
+- Ayah sharing/export is a first-class feature: single or multiple ayahs, customizable Story 9:16 and square/feed templates, preview, save, share and copy. Preserve exact Quran text and attribution; never silently clip or modify it.
+- Existing single-ayah Story rendering is not equivalent to complete multi-ayah export/editor support. Feature status must reflect tested paths only.
+- The Madar app is the primary interaction reference; do not copy proprietary assets or code. Azkar retains its own design system and uses only assets/content with verified rights.
