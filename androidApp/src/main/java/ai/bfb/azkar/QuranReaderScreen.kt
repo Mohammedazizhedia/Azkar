@@ -237,6 +237,32 @@ internal fun QuranReaderScreen(
         }.orEmpty()
     }
     val activeWordMeanings = if (wordMeanings.isNotEmpty()) wordMeanings else activePackage?.wordMeanings.orEmpty()
+    val selectedWordHighlightColor = difficultWordColors[highlightColorIndex.coerceIn(difficultWordColors.indices)].value
+    val nativeWordHighlightColorRgba =
+        ((selectedWordHighlightColor.red * 255).toInt() shl 24) or
+        ((selectedWordHighlightColor.green * 255).toInt() shl 16) or
+        ((selectedWordHighlightColor.blue * 255).toInt() shl 8) or
+        (selectedWordHighlightColor.alpha * 255).toInt()
+    val resolveNativeWordTap: (String) -> Boolean = { wordKey ->
+        val parts = wordKey.split(':')
+        val meaning = if (parts.size == 3) {
+            val surahNumber = parts[0].toIntOrNull()
+            val ayahNumber = parts[1].toIntOrNull()
+            val wordIndex = parts[2].toIntOrNull()
+            if (surahNumber != null && ayahNumber != null && wordIndex != null) {
+                activeWordMeanings[surahNumber to ayahNumber]?.words?.firstOrNull { it.wordIndex == wordIndex }
+            } else null
+        } else null
+        if (meaning != null) {
+            selectedMeaning = meaning
+            highlightDifficultWords && meaning.isDifficultWord
+        } else {
+            if (activeWordMeanings.isEmpty()) {
+                Toast.makeText(context, "ثبّت حزمة معاني الكلمات الموثقة لتفعيل شرح الكلمات الصعبة.", Toast.LENGTH_SHORT).show()
+            }
+            false
+        }
+    }
     val displayedPage = page.ifEmpty { activePackage?.page(selectedPage).orEmpty() }
     val displayedSharePayloads = if (sharePayloads.isNotEmpty()) sharePayloads else {
         activePackage?.let { pkg ->
@@ -446,6 +472,8 @@ internal fun QuranReaderScreen(
                         QuranWsPageSurface(
                             pageBytes = madinahPageBytes!!,
                             modifier = Modifier.fillMaxSize(),
+                            onWordTap = resolveNativeWordTap,
+                            highlightWordColorRgba = nativeWordHighlightColorRgba,
                             onPageSwipe = { delta ->
                                 val nextPage = (selectedPage + delta).coerceIn(1, 604)
                                 if (nextPage != selectedPage) {
@@ -459,6 +487,8 @@ internal fun QuranReaderScreen(
                     QuranWsPageSurface(
                         pageBytes = madinahPageBytes!!,
                         modifier = Modifier.fillMaxSize(),
+                        onWordTap = resolveNativeWordTap,
+                        highlightWordColorRgba = nativeWordHighlightColorRgba,
                         onPageSwipe = { delta ->
                             val nextPage = (selectedPage + delta).coerceIn(1, 604)
                             if (nextPage != selectedPage) {
