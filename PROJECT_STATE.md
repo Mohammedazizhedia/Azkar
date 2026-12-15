@@ -1,3 +1,15 @@
+## Tafsir domain groundwork — 2026-12-16
+
+- Added `TafsirOfflinePackage` and `TafsirAyahEntry` in `:core-domain` as an isolated, source-preserving model, separate from Quran text.
+- Validation covers surah/ayah bounds, nonblank commentary, non-empty package, and duplicate ayah keys. Lookup and coverage count are exposed.
+- Added unit tests for lookup, missing entry, invalid references, blank commentary, and duplicates.
+- Commit: `4255d46107d166d97d131021ba7414f91575e10e`. Exact-head CI has not yet been observed; do not claim compile/test success until the matching run completes.
+- This is groundwork only: no commentary corpus, download worker, UI, catalog publication, or redistribution rights are present. Content Sync credentials and provider terms remain required before a real edition is downloadable.
+- Run #3116 remains pending on older head `5847b744a3698370dd957e4df1625f4e84df42fb`; older run #3113 still occupies the PR verification lane. Do not cancel it; wait for the queue.
+- PR #124 remains Draft/open/unmerged; main unchanged. No APK, Release build, merge, or version/build-number change.
+
+---
+
 ## CI repair checkpoint — 2026-12-16
 
 - Exact-head workflow #3112 failed at Android Kotlin compilation, not at Quran source validation or signing. The compiler reported QuranOrnamentalFrame.kt:103:56 Unresolved reference 'rotate' in Debug and Release compilation.
