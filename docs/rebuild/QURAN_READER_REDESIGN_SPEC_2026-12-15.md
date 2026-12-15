@@ -146,3 +146,8 @@ Current status: **direction approved; concept designs generated; production asse
 ## Implementation checkpoint — 2026-12-15
 
 The first ornamental-frame integration is now present in the rebuild branch: a scalable Compose-drawn overlay surrounds the installed Madinah page surface; four ornamental styles, five palettes, thickness/density controls, local persistence, and temporary preview/apply/cancel are wired in the reader. Quran page bytes and Quran text are not edited. CI and device visual acceptance remain pending.
+
+
+## Follow-up implementation checkpoint — 2026-12-15
+
+A matching ayah-number medallion is now used in the text-card reader and follows the selected ornamental style, palette, and opacity. Frame opacity is adjustable and persisted (20–100%). Number ornaments embedded in the official Madinah page images are intentionally preserved unchanged; replacing them requires a verified re-rendering pipeline and must not be done by guessing coordinates. Structural source checks passed; CI/device acceptance remain pending.
