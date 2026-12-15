@@ -3,6 +3,8 @@ package ai.bfb.azkar.data.dailyplan
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import ai.bfb.azkar.DailyPlanTask
+import ai.bfb.azkar.DailyTaskKind
 import ai.bfb.azkar.domain.dailyplan.AccountabilitySummary
 import ai.bfb.azkar.domain.dailyplan.AchievementPeriod
 import ai.bfb.azkar.domain.dailyplan.AxisScore
