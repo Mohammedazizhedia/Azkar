@@ -47,7 +47,7 @@ internal fun QuranOrnamentalFrame(
             content = content
         )
         Image(
-            painter = painterResource(id = ai.bfb.azkar.R.drawable.quran_ornamental_frame_overlay),
+            painter = painterResource(id = ai.bfb.azkar.R.drawable.quran_ornamental_frame_approved),
             contentDescription = "إطار إسلامي زخرفي زمردي وذهبي",
             modifier = Modifier.fillMaxSize(),
             contentScale = ContentScale.FillBounds,
