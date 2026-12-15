@@ -251,11 +251,13 @@ internal fun QuranReaderScreen(
     var ornamentalFrameColor by remember { mutableIntStateOf(prefs.getInt("ornamental_frame_color", 0).coerceIn(0, 4)) }
     var ornamentalFrameThickness by remember { mutableFloatStateOf(prefs.getFloat("ornamental_frame_thickness", 1f).coerceIn(0.65f, 1.8f)) }
     var ornamentalFrameDensity by remember { mutableFloatStateOf(prefs.getFloat("ornamental_frame_density", 1f).coerceIn(0.65f, 1.6f)) }
+    var ornamentalFrameOpacity by remember { mutableFloatStateOf(prefs.getFloat("ornamental_frame_opacity", 1f).coerceIn(0.2f, 1f)) }
     var frameDraftEnabled by remember { mutableStateOf(ornamentalFrameEnabled) }
     var frameDraftStyle by remember { mutableIntStateOf(ornamentalFrameStyle) }
     var frameDraftColor by remember { mutableIntStateOf(ornamentalFrameColor) }
     var frameDraftThickness by remember { mutableFloatStateOf(ornamentalFrameThickness) }
     var frameDraftDensity by remember { mutableFloatStateOf(ornamentalFrameDensity) }
+    var frameDraftOpacity by remember { mutableFloatStateOf(ornamentalFrameOpacity) }
     var showSurahPicker by remember { mutableStateOf(false) }
     var selectedMeaning by remember { mutableStateOf<QuranWordMeaning?>(null) }
     var selectedWordMenu by remember { mutableStateOf<QuranWordMeaning?>(null) }
@@ -359,6 +361,7 @@ internal fun QuranReaderScreen(
                     frameDraftColor = ornamentalFrameColor
                     frameDraftThickness = ornamentalFrameThickness
                     frameDraftDensity = ornamentalFrameDensity
+                    frameDraftOpacity = ornamentalFrameOpacity
                     showOrnamentalFrameSettings = true
                 }) {
                     Icon(Icons.Default.Palette, contentDescription = "إطار وزخارف المصحف", tint = accent)
@@ -425,7 +428,8 @@ internal fun QuranReaderScreen(
                     styleIndex = if (showOrnamentalFrameSettings) frameDraftStyle else ornamentalFrameStyle,
                     colorIndex = if (showOrnamentalFrameSettings) frameDraftColor else ornamentalFrameColor,
                     thickness = if (showOrnamentalFrameSettings) frameDraftThickness else ornamentalFrameThickness,
-                    density = if (showOrnamentalFrameSettings) frameDraftDensity else ornamentalFrameDensity
+                    density = if (showOrnamentalFrameSettings) frameDraftDensity else ornamentalFrameDensity,
+                    opacity = if (showOrnamentalFrameSettings) frameDraftOpacity else ornamentalFrameOpacity
                 ) {
                     QuranWsPageSurface(pageBytes = madinahPageBytes!!, modifier = Modifier.fillMaxSize())
                 }
@@ -483,6 +487,9 @@ internal fun QuranReaderScreen(
                         surfaceColor = surface,
                         textColor = text,
                         accent = accent,
+                        ornamentalStyleIndex = ornamentalFrameStyle,
+                        ornamentalColorIndex = ornamentalFrameColor,
+                        ornamentalOpacity = ornamentalFrameOpacity,
                         cardCornerRadius = cardCornerRadius,
                         lineSpacing = lineSpacing,
                         quranFontScale = quranFontScale,
@@ -1129,6 +1136,8 @@ internal fun QuranReaderScreen(
                     Slider(value = frameDraftThickness, onValueChange = { frameDraftThickness = it }, valueRange = 0.65f..1.8f)
                     Text("كثافة الزخارف: ${"%.1f".format(frameDraftDensity)}", color = text)
                     Slider(value = frameDraftDensity, onValueChange = { frameDraftDensity = it }, valueRange = 0.65f..1.6f)
+                    Text("شفافية الإطار: ${(frameDraftOpacity * 100).toInt()}%", color = text)
+                    Slider(value = frameDraftOpacity, onValueChange = { frameDraftOpacity = it }, valueRange = 0.2f..1f)
                     Text("تظهر المعاينة على صفحة المصحف خلف هذه النافذة، ولا تمس نص الصفحة الأصلي.", color = muted, fontSize = 11.sp)
                 }
             },
@@ -1139,12 +1148,14 @@ internal fun QuranReaderScreen(
                     ornamentalFrameColor = frameDraftColor
                     ornamentalFrameThickness = frameDraftThickness
                     ornamentalFrameDensity = frameDraftDensity
+                    ornamentalFrameOpacity = frameDraftOpacity
                     prefs.edit()
                         .putBoolean("ornamental_frame_enabled", ornamentalFrameEnabled)
                         .putInt("ornamental_frame_style", ornamentalFrameStyle)
                         .putInt("ornamental_frame_color", ornamentalFrameColor)
                         .putFloat("ornamental_frame_thickness", ornamentalFrameThickness)
                         .putFloat("ornamental_frame_density", ornamentalFrameDensity)
+                        .putFloat("ornamental_frame_opacity", ornamentalFrameOpacity)
                         .apply()
                     showOrnamentalFrameSettings = false
                 }) { Text("تطبيق") }
@@ -1209,6 +1220,9 @@ private fun QuranAyahInteractionCard(
     surfaceColor: Color,
     textColor: Color,
     accent: Color,
+    ornamentalStyleIndex: Int,
+    ornamentalColorIndex: Int,
+    ornamentalOpacity: Float,
     cardCornerRadius: Float,
     lineSpacing: Float,
     quranFontScale: Float,
@@ -1261,7 +1275,13 @@ private fun QuranAyahInteractionCard(
     ) {
         Column(Modifier.fillMaxWidth().padding(16.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("سورة ${display.ayah.surahNumber} • آية ${display.ayah.ayahNumber}", color = accent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            Text("سورة ${display.ayah.surahNumber}", color = accent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            QuranAyahVerseMedallion(
+                number = display.ayah.ayahNumber,
+                styleIndex = ornamentalStyleIndex,
+                colorIndex = ornamentalColorIndex,
+                opacity = ornamentalOpacity
+            )
             Spacer(Modifier.weight(1f))
             if (selectionMode) TextButton(onClick = onSelectionToggle, contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)) { Text(if (isSelected) "محددة ✓" else "تحديد", color = if (isSelected) accent else textColor, fontSize = 10.sp) }
             TextButton(onClick = onBookmark, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)) {
