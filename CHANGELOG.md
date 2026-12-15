@@ -1,3 +1,8 @@
+## Unreleased — 2026-12-15 — User acceptance repair
+- Fixed Daily Plan task-state invalidation: reload token now participates in the task state key so storage reloads refresh the visible task list. Exact-head CI pending.
+- Audited Quran download center: tafsir, translation and tajweed categories were labels only; no corresponding download/install worker existed. No false feature-completion claim.
+- Rejected current ornamental frame as not matching approved design; replacement remains pending.
+
 ## Unreleased — 2026-12-15
 - Replace the synthetic grouped Dhikr closure target with per-canonical-member PlanItems and each member's actual repetition target. Updated unequal-target scoring coverage; verification pending.
 
