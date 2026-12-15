@@ -144,6 +144,11 @@ internal fun QuranReaderScreen(
     var isFocusMode by remember { mutableStateOf(true) }
     var showCompactControls by remember { mutableStateOf(true) }
     var showReaderToolsMenu by remember { mutableStateOf(false) }
+    var showReaderAppearance by remember { mutableStateOf(false) }
+    var readerFontScale by remember { mutableFloatStateOf(prefs.getFloat("reader_font_scale", quranFontScale).coerceIn(0.8f, 1.6f)) }
+    var readerLineSpacing by remember { mutableFloatStateOf(prefs.getFloat("reader_line_spacing", lineSpacing).coerceIn(0.85f, 1.6f)) }
+    var draftReaderFontScale by remember { mutableFloatStateOf(readerFontScale) }
+    var draftReaderLineSpacing by remember { mutableFloatStateOf(readerLineSpacing) }
     var showDownloadCenter by remember { mutableStateOf(false) }
     var studyTarget by remember { mutableStateOf<QuranAyahSharePayload?>(null) }
     var studyPaneAvailable by remember { mutableStateOf(false) }
@@ -393,7 +398,18 @@ internal fun QuranReaderScreen(
                             enabled = activeWordMeanings.isNotEmpty(),
                             onClick = { showReaderToolsMenu = false; showColorOptions = true }
                         )
+                        DropdownMenuItem(text = { Text("مظهر القراءة والخط") }, onClick = {
+                            showReaderToolsMenu = false
+                            draftReaderFontScale = readerFontScale
+                            draftReaderLineSpacing = readerLineSpacing
+                            showReaderAppearance = true
+                        })
                         DropdownMenuItem(text = { Text("اختيار التفسير") }, onClick = { showReaderToolsMenu = false; showTafsirChoices = true })
+                        DropdownMenuItem(text = { Text("التلاوة الصوتية — الحزمة غير مثبتة") }, onClick = {
+                            showReaderToolsMenu = false
+                            readAloudTargetWord = null
+                            showReadAloudNotice = true
+                        })
                         DropdownMenuItem(text = { Text("عرض شريط الأدوات الكامل") }, onClick = { showReaderToolsMenu = false; isFocusMode = false })
                     }
                 }
@@ -583,8 +599,8 @@ internal fun QuranReaderScreen(
                         ornamentalColorIndex = ornamentalFrameColor,
                         ornamentalOpacity = ornamentalFrameOpacity,
                         cardCornerRadius = cardCornerRadius,
-                        lineSpacing = lineSpacing,
-                        quranFontScale = quranFontScale,
+                        lineSpacing = readerLineSpacing,
+                        quranFontScale = readerFontScale,
                         tajweedEnabled = tajweedEnabled,
                         highlightDifficultWords = highlightDifficultWords,
                         glassOpacity = glassOpacity,
@@ -643,8 +659,8 @@ internal fun QuranReaderScreen(
                             Text(
                                 studyAyahText,
                                 color = text,
-                                fontSize = (AzkarVisualTokens.QURAN_FONT_SIZE_SP * quranFontScale).sp,
-                                lineHeight = AzkarVisualTokens.QURAN_LINE_HEIGHT_SP.sp * lineSpacing.coerceIn(0.85f, 1.6f),
+                                fontSize = (AzkarVisualTokens.QURAN_FONT_SIZE_SP * readerFontScale).sp,
+                                lineHeight = AzkarVisualTokens.QURAN_LINE_HEIGHT_SP.sp * readerLineSpacing.coerceIn(0.85f, 1.6f),
                                 textAlign = TextAlign.Center,
                                 style = androidx.compose.ui.text.TextStyle(textDirection = TextDirection.Rtl)
                             )
@@ -857,6 +873,48 @@ internal fun QuranReaderScreen(
         )
     }
 
+    if (showReaderAppearance) {
+        AlertDialog(
+            onDismissRequest = { showReaderAppearance = false },
+            title = { Text("مظهر القراءة والخط", color = text) },
+            text = {
+                Column(
+                    Modifier.fillMaxWidth().heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text("حجم الخط: ${(draftReaderFontScale * 100).toInt()}%", color = accent, fontWeight = FontWeight.SemiBold)
+                    Slider(
+                        value = draftReaderFontScale,
+                        onValueChange = { draftReaderFontScale = it },
+                        valueRange = 0.8f..1.6f
+                    )
+                    Text("تباعد السطور: ${"%.2f".format(draftReaderLineSpacing)}", color = accent, fontWeight = FontWeight.SemiBold)
+                    Slider(
+                        value = draftReaderLineSpacing,
+                        onValueChange = { draftReaderLineSpacing = it },
+                        valueRange = 0.85f..1.6f
+                    )
+                    Text("تُطبّق هذه الخيارات على عرض الآيات النصي ولوحة الدراسة. صفحة مصحف المدينة المصوّرة تظل بأبعادها وخطها الأصليين.", color = muted, fontSize = 11.sp, lineHeight = 16.sp)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    readerFontScale = draftReaderFontScale.coerceIn(0.8f, 1.6f)
+                    readerLineSpacing = draftReaderLineSpacing.coerceIn(0.85f, 1.6f)
+                    prefs.edit()
+                        .putFloat("reader_font_scale", readerFontScale)
+                        .putFloat("reader_line_spacing", readerLineSpacing)
+                        .apply()
+                    showReaderAppearance = false
+                }) { Text("تطبيق") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showReaderAppearance = false }) { Text("إلغاء") }
+            },
+            containerColor = surface
+        )
+    }
+
     if (showColorOptions) {
         AlertDialog(
             onDismissRequest = { showColorOptions = false },
@@ -905,8 +963,8 @@ internal fun QuranReaderScreen(
                     Text(
                         studyAyahText,
                         color = text,
-                        fontSize = (AzkarVisualTokens.QURAN_FONT_SIZE_SP * quranFontScale).sp,
-                        lineHeight = AzkarVisualTokens.QURAN_LINE_HEIGHT_SP.sp * lineSpacing.coerceIn(0.85f, 1.6f),
+                        fontSize = (AzkarVisualTokens.QURAN_FONT_SIZE_SP * readerFontScale).sp,
+                        lineHeight = AzkarVisualTokens.QURAN_LINE_HEIGHT_SP.sp * readerLineSpacing.coerceIn(0.85f, 1.6f),
                         textAlign = TextAlign.Center,
                         style = androidx.compose.ui.text.TextStyle(textDirection = TextDirection.Rtl)
                     )
