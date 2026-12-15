@@ -1013,6 +1013,7 @@ internal fun DailyPlanDashboardScreen(
     }
     val selectedClosure = selectedClosureLoad.getOrNull()
     val selectedPlanLoad = remember(store, selectedDate, planReloadToken) { runCatching { store.load(selectedDate) } }
+    // Include the reload token: a storage reload must replace the task list, not leave stale remembered UI state.
     var tasks by remember(selectedDate, planReloadToken) { mutableStateOf(selectedPlanLoad.getOrDefault(emptyList())) }
     val selectedPlanError = selectedPlanLoad.exceptionOrNull()?.message
     var showAdd by remember { mutableStateOf(false) }
