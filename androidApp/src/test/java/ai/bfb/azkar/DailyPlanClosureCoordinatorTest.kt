@@ -149,7 +149,9 @@ class DailyPlanClosureCoordinatorTest {
             timezoneId = "Africa/Cairo", closedAtEpochMillis = 1_797_000_000_600,
             dailyDhikrProgress = mapOf("m1" to 3, "a1" to 1)
         )
-        assertEquals(0.625, snapshot.axisScores.first { it.axis == PlanAxis.ADHKAR }.score, 0.001)
+        assertEquals(4.0 / 7.0, snapshot.axisScores.first { it.axis == PlanAxis.ADHKAR }.score, 0.001)
+        assertEquals(4, snapshot.axisScores.first { it.axis == PlanAxis.ADHKAR }.completedUnits)
+        assertEquals(7, snapshot.axisScores.first { it.axis == PlanAxis.ADHKAR }.targetUnits)
         val counters = JSONObject(snapshot.progressSnapshotJson).getJSONArray("dhikrCounters")
         assertEquals(2, counters.length())
         assertEquals("m1", counters.getJSONObject(0).getString("contentId"))
