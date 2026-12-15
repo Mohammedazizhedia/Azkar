@@ -1,3 +1,14 @@
+## Acceptance repair gate — verification update 2026-12-15 21:02 UTC
+- [x] Exact-head CI #3103 passed on `935aa9b0111796649c05e728b8d4079b916eb036`: Kotlin/tests/Android test compilation/Lint/Quran source validation, stable Debug certificate verification, and Debug APK build.
+- [x] Debug artifact published as `azkar-debug-apk-3103`.
+- [ ] Install and verify Daily Plan load/reload, empty/error states, and return-from-session behavior on the target tablet and phone.
+- [ ] Integrate the exact approved emerald/gold frame artwork; current Canvas placeholder remains rejected.
+- [ ] Implement a real licensed tafsir/tajweed sync + offline-store path; current UI categories do not yet have downloader/installer support.
+- [ ] Re-run exact-head CI and physical-device acceptance after those source changes; only then issue a candidate APK for user acceptance.
+- **Guardrail:** PR #124 remains Draft/open; no merge, Release build, or V2 live switch.
+
+---
+
 ## Acceptance repair gate — 2026-12-15
 - [x] Correct Daily Plan reload-state key so refreshed storage data reaches the rendered task list (`dc50a3799225293f2ed50d3957259cce61ab091f`).
 - [ ] Pass exact-head CI #3097 and verify plan load/reload, empty-state, error-state, and returning-from-session flows.
