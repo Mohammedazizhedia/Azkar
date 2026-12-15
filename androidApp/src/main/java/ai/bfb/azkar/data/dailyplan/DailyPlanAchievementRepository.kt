@@ -22,7 +22,7 @@ import java.time.LocalDate
 class DailyPlanAchievementRepository(
     private val closureStore: DailyPlanClosureStore
 ) {
-    fun aggregateCurrent(
+    internal fun aggregateCurrent(
         period: AchievementPeriod,
         asOfDate: LocalDate,
         today: LocalDate,

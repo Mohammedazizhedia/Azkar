@@ -1,3 +1,12 @@
+## Handover — 2026-12-15
+
+- Start from branch `rebuild/clean-application-2026-12-11`, previous head `fdb055b3f1b0e6fd6b84b019f8b4d65288c6c9b2`, PR #124 (Draft/open; do not merge).
+- CI #3051 failed because `DailyPlanAchievementRepository.aggregateCurrent` was public while accepting internal `DailyPlanTask` and `QuranTaskPageProgress`. The fix changes only this method to `internal`.
+- Re-run exact-head CI. If green, close this compile-repair gate and inspect grouped Dhikr target semantics in `DailyPlanClosureCoordinator`; its current grouped-task target placeholder is 1000 and must not be wired into achievement production flow as-is.
+- Keep V1 authoritative; no UI integration, V2 activation, APK, Release, device acceptance or merge. Keep VERSION 0.3.0-dev and BUILD_NUMBER 10 unchanged.
+
+---
+
 ## Handover — Daily Plan migration coordinator VERIFIED (2026-12-14 19:46 UTC)
 
 - Branch: `rebuild/clean-application-2026-12-11`; PR #124 Draft/open/unmerged.

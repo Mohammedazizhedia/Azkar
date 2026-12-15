@@ -708,3 +708,8 @@ The user confirmed the three selectable operational-day modes: **Midnight→midn
 
 ### Current gate
 - The branch has foundations and migration diagnostics, not a complete Daily Plan. The next code batch is V1 source-contract/parity work; do not switch live reads or write migrated user data before the migration gates above pass.
+
+
+## 2026-12-15 — Live achievement bridge visibility
+- Decision: `aggregateCurrent` is `internal`, not public, because it accepts internal application task/progress types. Do not widen those types solely to expose this bridge.
+- Rationale: preserve the app-internal boundary and avoid leaking implementation-specific models into a public API.

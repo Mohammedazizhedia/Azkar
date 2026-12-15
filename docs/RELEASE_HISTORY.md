@@ -63,3 +63,7 @@
 - 151 JVM tests passed; instrumentation source compile passed; emulator execution skipped in fast push run; lint 0 errors / 33 warnings.
 - APK: `Azkar_v0.3.0-dev_build10_debug.apk`; package ZIP: `Azkar_v0.3.0-dev_build10_debug.zip`.
 - This is not a production release; Debug certificate differs from build 8 and requires stable signing-key planning before update continuity can be promised.
+
+
+## 2026-12-15 — Verification checkpoint
+- CI #3051 failed Kotlin compilation because the live achievement bridge exposed internal parameter types. Visibility repair is pending exact-head CI. No APK or release artifact was produced; no version/build-number change.

@@ -1,3 +1,9 @@
+## Current gate — 2026-12-15
+- [ ] Repair CI #3051 Kotlin visibility failure in `DailyPlanAchievementRepository.aggregateCurrent`.
+- [ ] Pass exact-head CI before closing the live achievement projection slice.
+- [ ] Audit grouped Dhikr target calculation (remove placeholder target 1000; use actual per-content targets) before production wiring.
+- [ ] Keep V1 dashboard authoritative until source parity and migration gates pass.
+
 ## 2026-12-14 — Daily Plan migration coordinator VERIFIED
 
 - [x] Exact-head CI [#49374103802](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49374103802) **SUCCESS** on `522ca16e525ed1a237f4c8dbec8e3738cde69ed7`.

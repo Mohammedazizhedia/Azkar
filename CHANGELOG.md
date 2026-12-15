@@ -1,3 +1,6 @@
+## Unreleased — 2026-12-15
+- Correct the visibility of the live achievement repository bridge to internal, matching its internal task/progress input types. Verification pending; no UI activation or APK.
+
 ## 2026-12-14 — Daily Plan migration coordinator and Quran duplicate guard VERIFIED
 
 - Exact-head CI [#49374103802](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49374103802) passed on `522ca16e525ed1a237f4c8dbec8e3738cde69ed7`.

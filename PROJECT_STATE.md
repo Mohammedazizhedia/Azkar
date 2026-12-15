@@ -1,3 +1,13 @@
+## Live achievement projection — CI compile repair in progress (2026-12-15)
+
+- Exact-head CI [#3051](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49497837427) failed on source head `fdb055b3f1b0e6fd6b84b019f8b4d65288c6c9b2` in both Debug and Release Kotlin compilation.
+- Root cause: public `aggregateCurrent` exposed internal parameter types `DailyPlanTask` and `QuranTaskPageProgress`. The method is an internal production bridge, so its visibility is corrected to `internal`; no domain contract or UI behavior changes.
+- Quran source-package validation and stable Debug signing-certificate check passed; the APK job was skipped. No APK was produced.
+- Live projection is **not accepted** until exact-head CI passes. V1 remains authoritative; no UI integration, V2 activation, APK, Release or merge.
+- Next gate: verify the visibility repair on exact-head CI, then inspect grouped Dhikr target semantics before any production wiring.
+
+---
+
 ## Daily Plan — migration coordinator and duplicate-page guard VERIFIED (2026-12-14 19:46 UTC)
 
 - **Verified source head:** `522ca16e525ed1a237f4c8dbec8e3738cde69ed7`.
