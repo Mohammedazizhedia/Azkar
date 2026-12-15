@@ -1,3 +1,13 @@
+## Closed task — repair rosette Kotlin compilation (2026-12-16)
+- [x] Inspect exact failed workflow #3112 and isolate the compiler error to QuranOrnamentalFrame.kt:103:56.
+- [x] Replace invalid fully qualified rotate call with the imported Compose DrawScope.rotate extension.
+- [ ] Run exact-head CI on fix commit and pass Kotlin, tests, Android test compilation, Lint and Quran source validation.
+- [ ] Only after CI passes, dispatch Debug APK build for device validation; no Release APK.
+- [ ] Then continue licensed offline tafsir and real tajweed data/rendering work.
+- **Gate:** no APK, merge, or V2 activation before exact-head verification and device acceptance.
+
+---
+
 ## Quran repair checkpoint — 2026-12-15 23:20 Egypt
 - [x] Replace temporary geometric frame at runtime with the approved emerald/gold Library artwork as a transparent-center resource.
 - [x] Preserve Quran page as a separate content layer and keep overlay opacity/layout controls.
