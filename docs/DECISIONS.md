@@ -723,3 +723,12 @@ The user confirmed the three selectable operational-day modes: **Midnight→midn
 - Grouped Dhikr tasks are expanded into unique canonical member PlanItems for closure axis scoring.
 - Each member uses its date-scoped count and own repetition target. The task-level target is not reused as a repetition target for every member; missing grouped-member targets default to 1.
 - Task progress snapshots remain card-count based, while axis achievement totals represent actual repetition units. This removes the synthetic 1000 denominator.
+
+
+
+## 2026-12-15 — Date-scoped ledger and grouped closure validation
+
+- MainActivity Daily Plan Dhikr sessions must read and persist through the operational-date ledger; ordinary global counters are not a substitute for daily history.
+- Current live achievement is valid only for the current operational date. If a closure exists, it is authoritative and no live summary is supplied for that date.
+- Grouped axis scoring counts each canonical Dhikr ID once across the plan, uses the member's own target, defaults a missing grouped-member target to 1, and clamps scored completion to that target. The frozen raw count remains available in the progress snapshot.
+- Regression tests explicitly cover missing targets, over-target counts and overlap between morning/evening groups.

@@ -2174,3 +2174,19 @@ Next: replace that assumption with a date-scoped Daily Plan progress ledger conn
 - No fourth progress store: the journal stores metadata/fingerprints only. A shared write lock must coordinate migration with progress edits and day closure across the existing stores.
 - PR #124 remains Draft/open/unmerged; V1 remains authoritative; no migration write, V2 live-read switch, APK, device acceptance or merge occurred.
 - **Next bounded task:** implement the Android persistent journal adapter using existing app-private persistence, canonical serialization and SHA-256; prove round-trip, corruption/version fail-closed behavior and deterministic record identity. Do not start live migration until coordinator/readback/recovery tests pass.
+
+
+
+## 2026-12-15 — Achievement ledger and closure gate update
+
+- [x] Confirmed date-scoped Dhikr ledger is read/written by Daily Plan Dhikr session entry and count-save routes in MainActivity.
+- [x] Confirmed current achievement projection reads the date ledger and enforces `asOfDate == operational today`.
+- [x] Confirmed immutable closure snapshots suppress live summaries for that date; historical aggregation reads archived snapshots only.
+- [x] Confirmed grouped Dhikr axis scoring uses unique canonical members, each member's target, fallback target 1, and score clamping.
+- [x] Exact-head CI #3057 passed on `e393eff99f977cf7256265e8f3a22481d5010a2c` (APK skipped).
+- [ ] New regression tests for missing grouped targets, over-target counts and shared canonical IDs across groups: authored, awaiting exact-head CI.
+
+### Next closed task
+1. Get exact-head CI green for the new regression tests; repair only failures shown by that run.
+2. If green, close the date-ledger/group-scoring integrity milestone.
+3. Start the next bounded feature: month calendar projection with Gregorian/Hijri dates, selected-date routine + scheduled-rule projection, and clear completion markers sourced from that date's live ledger or immutable historical closure. No V2 live switch or migration writes.

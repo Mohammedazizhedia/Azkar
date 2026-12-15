@@ -3027,3 +3027,15 @@ The prior short checkpoint understated already implemented work. This reconciled
 - No fourth progress store: the journal stores metadata/fingerprints only. A shared write lock must coordinate migration with progress edits and day closure across the existing stores.
 - PR #124 remains Draft/open/unmerged; V1 remains authoritative; no migration write, V2 live-read switch, APK, device acceptance or merge occurred.
 - **Next bounded task:** implement the Android persistent journal adapter using existing app-private persistence, canonical serialization and SHA-256; prove round-trip, corruption/version fail-closed behavior and deterministic record identity. Do not start live migration until coordinator/readback/recovery tests pass.
+
+
+
+## Verified checkpoint — date-scoped achievement and closure integrity — 2026-12-15
+
+- Exact-head CI run [#3057](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49513531399) passed on `e393eff99f977cf7256265e8f3a22481d5010a2c`: Kotlin/unit tests, Android test-source compilation, Lint, Quran source-package validation and stable Debug-keystore verification succeeded. The APK job was skipped; no APK/Release artifact was produced.
+- The date-scoped Dhikr ledger is connected to the Daily Plan session in MainActivity: session open reads the selected operational date; session count changes persist through `DailyPlanDhikrProgressStore.apply(SET)` with unique event IDs; session state updates only after persistence succeeds.
+- `DailyPlanAchievementRepository.aggregateCurrent` reads the same date ledger, rejects non-current operational dates, and does not supply a live summary when an immutable closure exists. Historical periods load immutable closure snapshots.
+- Grouped closure scoring expands unique canonical Dhikr IDs into per-member PlanItems, uses each member's repetition target, falls back to target 1 when a grouped member has no configured target, and clamps scored count to target. Repeated canonical IDs across groups contribute once to axis scoring.
+- Existing JVM tests cover unequal targets (4/7), current-day ledger projection, historical/global-counter isolation, archive precedence, date guards and grouped member snapshots. Additional regression tests for missing-target fallback/count clamping and overlapping groups were authored in the current batch; they are **pending exact-head CI**.
+- No V2 activation, migration writes, device acceptance, APK, Release or merge. PR #124 remains Draft/open; V1 remains the authoritative plan/task source. Version `0.3.0-dev`, build `10`.
+- Next closed gate: exact-head CI for the two new grouped-scoring regression tests. If green, close this scoring/ledger integrity slice and proceed to calendar-month projection and date-specific achievement markers. Do not wire new UI until ledger/archive semantics are verified.

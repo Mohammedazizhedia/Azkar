@@ -1940,3 +1940,13 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - No fourth progress store: the journal stores metadata/fingerprints only. A shared write lock must coordinate migration with progress edits and day closure across the existing stores.
 - PR #124 remains Draft/open/unmerged; V1 remains authoritative; no migration write, V2 live-read switch, APK, device acceptance or merge occurred.
 - **Next bounded task:** implement the Android persistent journal adapter using existing app-private persistence, canonical serialization and SHA-256; prove round-trip, corruption/version fail-closed behavior and deterministic record identity. Do not start live migration until coordinator/readback/recovery tests pass.
+
+
+
+## 2026-12-15 — Date-scoped achievement verification checkpoint
+
+- Confirmed MainActivity Daily Plan Dhikr sessions load and persist counts in the operational-date ledger; the global counter remains separate.
+- Confirmed current achievement aggregation reads the ledger, rejects non-current live dates, and yields to immutable closures. Historical aggregation uses archived snapshots.
+- Added regression coverage for missing grouped-member target fallback, score clamping, and canonical Dhikr shared by multiple groups.
+- Exact-head CI #3057 passed for the preceding code/docs head `e393eff99f977cf7256265e8f3a22481d5010a2c`; the newly authored regression tests await their own CI run.
+- No APK/Release output, V2 activation, migration writes, version/build-number change or merge.

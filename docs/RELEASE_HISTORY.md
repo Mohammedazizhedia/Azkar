@@ -75,3 +75,11 @@
 
 ## 2026-12-15 — Grouped Dhikr achievement scoring
 - Grouped task closure scoring now uses unique canonical member items and per-content repetition targets rather than a synthetic target of 1000. Unequal-target fixture expects 4/7. CI pending; no APK, release, or version/build-number change.
+
+
+
+## 2026-12-15 — Date-scoped achievement integrity (not a release)
+
+- Exact-head CI [#3057](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49513531399) passed on `e393eff99f977cf7256265e8f3a22481d5010a2c`; Kotlin/unit tests, Android test-source compilation, Lint, Quran source validation and stable Debug-keystore verification succeeded.
+- APK job skipped; no APK or Release artifact. Newly authored grouped-scoring regression tests are awaiting a new exact-head run.
+- Version remains 0.3.0-dev; build number remains 10. No V2 activation or merge.

@@ -11,7 +11,8 @@ import java.time.LocalDate
  *
  * This store is deliberately separate from the ordinary Adhkar counter repository:
  * a user's lifetime/global counter must never seed or cap progress for a new plan day.
- * It is additive groundwork; callers must explicitly route plan-session actions here.
+ * Daily Plan Dhikr sessions read and write this date-scoped ledger; the global counter
+ * remains independent and is not used to fabricate daily repetition history.
  */
 data class DailyPlanDhikrProgress(
     val date: LocalDate,

@@ -1876,3 +1876,13 @@ Tests cover metadata retention through projection, progress reset, valid page ra
 - No fourth progress store: the journal stores metadata/fingerprints only. A shared write lock must coordinate migration with progress edits and day closure across the existing stores.
 - PR #124 remains Draft/open/unmerged; V1 remains authoritative; no migration write, V2 live-read switch, APK, device acceptance or merge occurred.
 - **Next bounded task:** implement the Android persistent journal adapter using existing app-private persistence, canonical serialization and SHA-256; prove round-trip, corruption/version fail-closed behavior and deterministic record identity. Do not start live migration until coordinator/readback/recovery tests pass.
+
+
+
+## Handover — 2026-12-15 date-ledger integrity
+
+- Current branch: `rebuild/clean-application-2026-12-11`; verified head: `e393eff99f977cf7256265e8f3a22481d5010a2c`; PR #124 remains Draft/open/unmerged.
+- CI #3057 passed on that exact head. APK assembly was skipped; no APK/Release output.
+- MainActivity Daily Plan Dhikr session entry reads the selected date ledger; session count updates persist via `DailyPlanDhikrProgressStore.apply`. Current achievement reads this ledger; historical achievement reads immutable closure snapshots only.
+- Grouped closure scoring deduplicates canonical members, uses each member's target, defaults missing grouped targets to 1 and clamps score units. New JVM regression tests cover missing target, over-target count and overlapping groups; they are not yet validated by CI.
+- Next: inspect the new exact-head CI run; if green, close this milestone and proceed to selected-date month calendar projection and completion markers. Keep V1 authoritative; no V2 writes/activation, APK, Release or merge.
