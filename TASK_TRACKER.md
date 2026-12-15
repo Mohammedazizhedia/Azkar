@@ -1,3 +1,15 @@
+## User acceptance repair — verification update (2026-12-15 21:02 UTC)
+
+- [x] Exact-head CI #3103 passed on `935aa9b0111796649c05e728b8d4079b916eb036`.
+- [x] Stable Debug certificate check passed.
+- [x] Debug APK artifact published: `azkar-debug-apk-3103`.
+- [ ] Physical-device verification of Daily Plan reload behavior.
+- [ ] Replace rejected ornamental Canvas frame with the approved image asset.
+- [ ] Implement actual tafsir/tajweed download, integrity validation, local storage and offline reader integration.
+- **Not accepted as final:** the current APK predates those Quran fixes; no merge or Release build.
+
+---
+
 ## User acceptance repair — 2026-12-15
 
 - [x] Identify Daily Plan reload invalidation defect; fix state key in `dc50a3799225293f2ed50d3957259cce61ab091f`.
