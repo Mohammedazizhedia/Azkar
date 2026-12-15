@@ -372,7 +372,11 @@ internal fun QuranReaderScreen(
                             frameDraftOpacity = ornamentalFrameOpacity
                             showOrnamentalFrameSettings = true
                         })
-                        DropdownMenuItem(text = { Text("ألوان الكلمات الصعبة") }, onClick = { showReaderToolsMenu = false; showColorOptions = true })
+                        DropdownMenuItem(
+                            text = { Text(if (activeWordMeanings.isEmpty()) "معاني الكلمات — الحزمة غير مثبتة" else "معاني الكلمات وألوانها") },
+                            enabled = activeWordMeanings.isNotEmpty(),
+                            onClick = { showReaderToolsMenu = false; showColorOptions = true }
+                        )
                         DropdownMenuItem(text = { Text("اختيار التفسير") }, onClick = { showReaderToolsMenu = false; showTafsirChoices = true })
                         DropdownMenuItem(text = { Text("عرض شريط الأدوات الكامل") }, onClick = { showReaderToolsMenu = false; isFocusMode = false })
                     }
@@ -439,7 +443,7 @@ internal fun QuranReaderScreen(
                     Icon(Icons.Default.ChevronLeft, contentDescription = "الصفحة التالية", tint = accent)
                 }
             }
-            if (!isFocusMode && isAyahSelectionMode) {
+            if (isAyahSelectionMode) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("المحدد: " + selectedAyahKeys.size + " آية", color = accent, modifier = Modifier.weight(1f), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     TextButton(onClick = { selectedAyahKeys = emptySet() }, enabled = selectedAyahKeys.isNotEmpty()) { Text("مسح التحديد") }
