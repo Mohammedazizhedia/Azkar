@@ -1,4 +1,10 @@
 ## Current gate — 2026-12-15
+- [ ] Verify duplicate-import repair with exact-head CI.
+- [ ] Replace synthetic grouped-Dhikr target with a consistent calculation based on per-content targets and test unequal member targets.
+- [ ] Verify historical snapshots, current ledger, and closed-day precedence.
+- [ ] Keep V1 authoritative until parity and migration gates pass.
+
+## Current gate — 2026-12-15
 - [ ] Repair CI #3051 Kotlin visibility failure in `DailyPlanAchievementRepository.aggregateCurrent`.
 - [ ] Pass exact-head CI before closing the live achievement projection slice.
 - [ ] Audit grouped Dhikr target calculation (remove placeholder target 1000; use actual per-content targets) before production wiring.

@@ -713,3 +713,7 @@ The user confirmed the three selectable operational-day modes: **Midnight→midn
 ## 2026-12-15 — Live achievement bridge visibility
 - Decision: `aggregateCurrent` is `internal`, not public, because it accepts internal application task/progress types. Do not widen those types solely to expose this bridge.
 - Rationale: preserve the app-internal boundary and avoid leaking implementation-specific models into a public API.
+
+
+## 2026-12-15 — Android test import hygiene
+- Keep one import per type in `DailyPlanAchievementRepositoryTest`; the CI #3052 failure was caused by duplicated imports, not by widening production APIs.

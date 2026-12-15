@@ -1,4 +1,7 @@
 ## Unreleased — 2026-12-15
+- Remove duplicate Android instrumentation-test imports blocking compilation of the live achievement repository tests. Verification pending.
+
+## Unreleased — 2026-12-15
 - Correct the visibility of the live achievement repository bridge to internal, matching its internal task/progress input types. Verification pending; no UI activation or APK.
 
 ## 2026-12-14 — Daily Plan migration coordinator and Quran duplicate guard VERIFIED

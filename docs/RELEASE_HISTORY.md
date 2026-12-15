@@ -67,3 +67,7 @@
 
 ## 2026-12-15 — Verification checkpoint
 - CI #3051 failed Kotlin compilation because the live achievement bridge exposed internal parameter types. Visibility repair is pending exact-head CI. No APK or release artifact was produced; no version/build-number change.
+
+
+## 2026-12-15 — CI #3052
+- Kotlin production compile and Quran package validation completed; Android instrumentation-test compilation failed on duplicate imports in `DailyPlanAchievementRepositoryTest`. No APK was produced. Repair is pending verification; version/build number unchanged.

@@ -1,5 +1,14 @@
 ## Handover — 2026-12-15
 
+- Branch: `rebuild/clean-application-2026-12-11`; previous head: `0cae2ec986e055e90df192b8bf90da204250de2f`; PR #124 remains Draft/open and must not be merged without approval.
+- CI #3052 failed only at `compileDebugAndroidTestKotlin` due to duplicate imports of `DailyPlanTask` and `DailyTaskKind`; the test file now keeps one of each.
+- Re-run exact-head CI. If green, inspect grouped Dhikr closure scoring: replace synthetic target 1000 with an internally consistent calculation based on member targets, including unequal-target tests.
+- No UI integration, V2 activation, APK, Release or device acceptance. Keep VERSION 0.3.0-dev and BUILD_NUMBER 10 unchanged.
+
+---
+
+## Handover — 2026-12-15
+
 - Start from branch `rebuild/clean-application-2026-12-11`, previous head `fdb055b3f1b0e6fd6b84b019f8b4d65288c6c9b2`, PR #124 (Draft/open; do not merge).
 - CI #3051 failed because `DailyPlanAchievementRepository.aggregateCurrent` was public while accepting internal `DailyPlanTask` and `QuranTaskPageProgress`. The fix changes only this method to `internal`.
 - Re-run exact-head CI. If green, close this compile-repair gate and inspect grouped Dhikr target semantics in `DailyPlanClosureCoordinator`; its current grouped-task target placeholder is 1000 and must not be wired into achievement production flow as-is.

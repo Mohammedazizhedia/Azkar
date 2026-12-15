@@ -1,3 +1,13 @@
+## Live achievement projection — Android test compile repair (2026-12-15)
+
+- CI #3052 failed at `compileDebugAndroidTestKotlin`: `DailyPlanAchievementRepositoryTest.kt` imported `DailyPlanTask` and `DailyTaskKind` twice. This was a test-source import error, not a production Kotlin/API failure.
+- Removed only the duplicate imports. Exact-head CI must pass before accepting the live projection slice.
+- Quran source-package validation and pinned Debug keystore verification passed; APK job skipped; no APK produced.
+- Grouped Dhikr target semantics remain an open correctness gate: closure currently assigns a synthetic target of 1000 to a grouped task. Do not wire achievements into UI until replaced with a mathematically consistent calculation using member targets.
+- V1 remains authoritative. No UI integration, V2 activation, APK, Release or merge.
+
+---
+
 ## Live achievement projection — CI compile repair in progress (2026-12-15)
 
 - Exact-head CI [#3051](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49497837427) failed on source head `fdb055b3f1b0e6fd6b84b019f8b4d65288c6c9b2` in both Debug and Release Kotlin compilation.
