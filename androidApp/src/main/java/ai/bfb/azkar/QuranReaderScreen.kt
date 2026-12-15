@@ -38,6 +38,7 @@ import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.*
@@ -140,8 +141,9 @@ internal fun QuranReaderScreen(
     }
     val libraryStore = remember(context) { QuranReaderLibraryStore(context.applicationContext) }
     var libraryBookmarks by remember(libraryStore) { mutableStateOf(libraryStore.bookmarks()) }
-    var isFocusMode by remember { mutableStateOf(false) }
+    var isFocusMode by remember { mutableStateOf(true) }
     var showFocusControls by remember { mutableStateOf(true) }
+    var showReaderToolsMenu by remember { mutableStateOf(false) }
     var showDownloadCenter by remember { mutableStateOf(false) }
     var studyTarget by remember { mutableStateOf<QuranAyahSharePayload?>(null) }
     var studyPaneAvailable by remember { mutableStateOf(false) }
@@ -293,41 +295,50 @@ internal fun QuranReaderScreen(
             previewImage = null
         }
     }
-    LaunchedEffect(isFocusMode) { onImmersiveModeChange(isFocusMode) }
-    BackHandler(enabled = isFocusMode) {
-        isFocusMode = false
-        showFocusControls = true
+    DisposableEffect(Unit) {
+        onImmersiveModeChange(true)
+        onDispose { onImmersiveModeChange(false) }
     }
-    BackHandler(enabled = !isFocusMode, onBack = onBack)
+    BackHandler(enabled = true, onBack = onBack)
 
-    BoxWithConstraints(
-        Modifier.fillMaxSize().pointerInput(isFocusMode, madinahPagesInstalled) {
-            if (isFocusMode) {
-                detectTapGestures(onTap = { showFocusControls = !showFocusControls })
-            }
-        }
-    ) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
         val showStudyPane = maxWidth >= 840.dp && studyTarget != null
         SideEffect { studyPaneAvailable = maxWidth >= 840.dp }
         Row(with(AzkarVisualTokens) { Modifier.fillMaxSize().auroraBackground(isDarkAppearance, background) }) {
             Column(Modifier.weight(if (showStudyPane) 0.64f else 1f).fillMaxHeight()) {
         if (isFocusMode && showFocusControls) {
             Row(
-                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+                Modifier.fillMaxWidth().heightIn(min = 44.dp).padding(horizontal = 8.dp, vertical = 1.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = { isFocusMode = false }) {
-                    Icon(Icons.Default.ArrowBack, contentDescription = "إنهاء وضع التركيز", tint = text)
+                IconButton(onClick = onBack) {
+                    Icon(Icons.Default.ArrowBack, contentDescription = "إغلاق المصحف", tint = text)
                 }
-                Text(
-                    "وضع القراءة المركّزة",
-                    color = text,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.weight(1f),
-                    textAlign = TextAlign.Center
-                )
-                TextButton(onClick = { isFocusMode = false }) {
-                    Text("إنهاء", color = accent)
+                Text("المصحف الشريف", color = text, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                Box {
+                    IconButton(onClick = { showReaderToolsMenu = true }) {
+                        Icon(Icons.Default.MoreVert, contentDescription = "أدوات المصحف", tint = accent)
+                    }
+                    DropdownMenu(expanded = showReaderToolsMenu, onDismissRequest = { showReaderToolsMenu = false }) {
+                        DropdownMenuItem(text = { Text("البحث في القرآن") }, enabled = activePackage != null, onClick = { showReaderToolsMenu = false; showSearchDialog = true })
+                        DropdownMenuItem(text = { Text("العلامات المرجعية") }, enabled = activePackage != null, onClick = { showReaderToolsMenu = false; showBookmarksDialog = true })
+                        DropdownMenuItem(text = { Text("اختيار السورة") }, enabled = activePackage != null, onClick = { showReaderToolsMenu = false; showSurahPicker = true })
+                        DropdownMenuItem(text = { Text(if (isAyahSelectionMode) "إيقاف تحديد الآيات" else "تحديد الآيات") }, enabled = activePackage != null, onClick = { showReaderToolsMenu = false; isAyahSelectionMode = !isAyahSelectionMode; selectedAyahKeys = emptySet() })
+                        DropdownMenuItem(text = { Text("مركز تنزيلات المصحف") }, onClick = { showReaderToolsMenu = false; showDownloadCenter = true })
+                        DropdownMenuItem(text = { Text("الإطار والزخارف") }, onClick = {
+                            showReaderToolsMenu = false
+                            frameDraftEnabled = ornamentalFrameEnabled
+                            frameDraftStyle = ornamentalFrameStyle
+                            frameDraftColor = ornamentalFrameColor
+                            frameDraftThickness = ornamentalFrameThickness
+                            frameDraftDensity = ornamentalFrameDensity
+                            frameDraftOpacity = ornamentalFrameOpacity
+                            showOrnamentalFrameSettings = true
+                        })
+                        DropdownMenuItem(text = { Text("ألوان الكلمات الصعبة") }, onClick = { showReaderToolsMenu = false; showColorOptions = true })
+                        DropdownMenuItem(text = { Text("اختيار التفسير") }, onClick = { showReaderToolsMenu = false; showTafsirChoices = true })
+                        DropdownMenuItem(text = { Text("عرض شريط الأدوات الكامل") }, onClick = { showReaderToolsMenu = false; isFocusMode = false })
+                    }
                 }
             }
         } else if (!isFocusMode) {
@@ -422,26 +433,45 @@ internal fun QuranReaderScreen(
         }
         if (madinahPageBytes != null) {
             val frameEnabled = if (showOrnamentalFrameSettings) frameDraftEnabled else ornamentalFrameEnabled
-            if (frameEnabled) {
-                QuranOrnamentalFrame(
-                    modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 4.dp),
-                    styleIndex = if (showOrnamentalFrameSettings) frameDraftStyle else ornamentalFrameStyle,
-                    colorIndex = if (showOrnamentalFrameSettings) frameDraftColor else ornamentalFrameColor,
-                    thickness = if (showOrnamentalFrameSettings) frameDraftThickness else ornamentalFrameThickness,
-                    density = if (showOrnamentalFrameSettings) frameDraftDensity else ornamentalFrameDensity,
-                    opacity = if (showOrnamentalFrameSettings) frameDraftOpacity else ornamentalFrameOpacity
-                ) {
-                    QuranWsPageSurface(pageBytes = madinahPageBytes!!, modifier = Modifier.fillMaxSize())
+            Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 8.dp, vertical = 2.dp)) {
+                if (frameEnabled) {
+                    QuranOrnamentalFrame(
+                        modifier = Modifier.fillMaxSize(),
+                        styleIndex = if (showOrnamentalFrameSettings) frameDraftStyle else ornamentalFrameStyle,
+                        colorIndex = if (showOrnamentalFrameSettings) frameDraftColor else ornamentalFrameColor,
+                        thickness = if (showOrnamentalFrameSettings) frameDraftThickness else ornamentalFrameThickness,
+                        density = if (showOrnamentalFrameSettings) frameDraftDensity else ornamentalFrameDensity,
+                        opacity = if (showOrnamentalFrameSettings) frameDraftOpacity else ornamentalFrameOpacity
+                    ) {
+                        QuranWsPageSurface(
+                            pageBytes = madinahPageBytes!!,
+                            modifier = Modifier.fillMaxSize(),
+                            onPageSwipe = { delta ->
+                                val nextPage = (selectedPage + delta).coerceIn(1, 604)
+                                if (nextPage != selectedPage) {
+                                    selectedPage = nextPage
+                                    prefs.edit().putInt("last_read_page", nextPage).apply()
+                                }
+                            }
+                        )
+                    }
+                } else {
+                    QuranWsPageSurface(
+                        pageBytes = madinahPageBytes!!,
+                        modifier = Modifier.fillMaxSize(),
+                        onPageSwipe = { delta ->
+                            val nextPage = (selectedPage + delta).coerceIn(1, 604)
+                            if (nextPage != selectedPage) {
+                                selectedPage = nextPage
+                                prefs.edit().putInt("last_read_page", nextPage).apply()
+                            }
+                        }
+                    )
                 }
-            } else {
-                QuranWsPageSurface(
-                    pageBytes = madinahPageBytes!!,
-                    modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 4.dp)
-                )
             }
         } else if (displayedPage.isEmpty()) {
             Column(
-                Modifier.fillMaxSize().padding(28.dp),
+                Modifier.weight(1f).fillMaxWidth().padding(28.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
@@ -469,8 +499,8 @@ internal fun QuranReaderScreen(
             }
         } else {
             LazyColumn(
-                Modifier.fillMaxSize().padding(horizontal = 14.dp),
-                contentPadding = PaddingValues(top = if (isFocusMode) 8.dp else 16.dp, bottom = if (isFocusMode) 24.dp else 112.dp),
+                Modifier.weight(1f).fillMaxWidth().padding(horizontal = 14.dp),
+                contentPadding = PaddingValues(top = if (isFocusMode) 4.dp else 8.dp, bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 items(displayedPage) { display ->
