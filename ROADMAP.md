@@ -3,7 +3,7 @@
 - [ ] Pass exact-head CI #3097 and verify plan load/reload, empty-state, error-state, and returning-from-session flows.
 - [ ] Implement a real licensed tafsir download + local store + reader integration; candidate source review: QuranEnc exposes tafsir list/sura/aya/range APIs and downloadable resources, but package format, Arabic source keys, and applicable terms must be validated before install.
 - [ ] Implement a verified tajweed data source that maps rule ranges to the exact Quran text; do not color by guessed offsets or alter Quran text.
-- [ ] Replace rejected geometric placeholder frame with the previously approved emerald/ivory/gold ornamental design; add proper arabesque corners, repeated geometric border, matching ayah medallions, independent thickness/density/opacity/color controls, and preserve the actual page content area.
+- [ ] Integrate the exact approved Library artwork `Ornate Green and Gold Islamic Manuscript Frame.png` as a transparent-center frame overlay; add matching ayah medallions and preserve thickness/density/opacity/color controls without covering Quran text.
 - [ ] Run exact-head CI, installable Debug APK, and visual/functional device acceptance on tablet and phone before merge.
 - **Guardrail:** no merge, Release build, or V2 live switch until acceptance gates pass.
 
