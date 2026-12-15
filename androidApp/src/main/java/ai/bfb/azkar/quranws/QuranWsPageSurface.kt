@@ -10,6 +10,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import ws.quran.qvp.QvpPage
 import ws.quran.qvp.QvpPageView
 import ws.quran.qvp.QvpHighlightStyle
+import ws.quran.qvp.QvpTheme
 
 /**
  * Hosts the Quran.ws native vector page renderer inside Compose.
@@ -24,12 +25,14 @@ fun QuranWsPageSurface(
     modifier: Modifier = Modifier,
     onWordTap: ((wordKey: String) -> Boolean)? = null,
     highlightWordColorRgba: Int = 0xFFE1A3B8.toInt(),
+    ayahMarkColorRgba: Int = 0xFFD5B36AFF.toInt(),
     onPageSwipe: ((delta: Int) -> Unit)? = null
 ) {
     val page = remember(pageBytes) { QvpPage(pageBytes) }
     val viewRef = remember { mutableStateOf<QvpPageView?>(null) }
     val latestOnWordTap = rememberUpdatedState(onWordTap)
     val latestHighlightWordColor = rememberUpdatedState(highlightWordColorRgba)
+    val latestAyahMarkColor = rememberUpdatedState(ayahMarkColorRgba)
     val latestOnPageSwipe = rememberUpdatedState(onPageSwipe)
 
     AndroidView(
@@ -70,6 +73,11 @@ fun QuranWsPageSurface(
             view.onSwipe = { delta -> latestOnPageSwipe.value?.invoke(delta) }
         }
     )
+
+    LaunchedEffect(page, ayahMarkColorRgba) {
+        page.theme(QvpTheme(ayahMark = latestAyahMarkColor.value, numeral = latestAyahMarkColor.value))
+        viewRef.value?.invalidate()
+    }
 
     DisposableEffect(page) {
         onDispose {
