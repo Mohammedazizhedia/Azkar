@@ -94,3 +94,8 @@
 - Added a date-source adapter for immutable historical closures, explicit current-day live facts, and V1 future schedule counts. V2 rule storage remains excluded.
 - Calendar metric naming aligned to recorded-item counts.
 - Exact-head CI pending. No APK/Release artifact, device acceptance, version/build-number change, V2 activation or merge.
+
+
+## 2026-12-15 — Calendar adapter source tests (not a release)
+- Added Android instrumentation tests for closure precedence, unavailable history, current/future provider routing, and corrupt-archive preservation.
+- CI pending. No APK/Release artifact, device acceptance, version/build-number change, V2 activation or merge.

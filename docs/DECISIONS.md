@@ -748,3 +748,8 @@ The user confirmed the three selectable operational-day modes: **Midnight→midn
 - Operational today is supplied by a live provider backed by V1/current date-scoped ledgers. The adapter validates that the provider labels the result TODAY_LIVE.
 - Future planned counts are supplied by an explicit V1 schedule provider; they never include completion or achievement values.
 - The UI must not be wired until concrete V1 providers and their source-boundary tests pass.
+
+
+## 2026-12-15 — Calendar source-boundary regression gate
+- A corrupt historical closure is not equivalent to a missing closure: corrupt data must fail closed and remain byte-for-byte preserved.
+- Historical, current-day, and future providers must be invoked only for their respective date ranges. The calendar adapter must not fall back across source boundaries.

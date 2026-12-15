@@ -1901,3 +1901,9 @@ Tests cover metadata retention through projection, progress reset, valid page ra
 - Current batch adds `androidApp/src/main/java/ai/bfb/azkar/data/dailyplan/DailyPlanMonthCalendarDataSource.kt` and refines core marker naming to `recordedItemCount`.
 - Historical dates read closure snapshots only; missing archive is unavailable. Today and future plan counts use explicit provider interfaces that must be implemented from V1 stores. No V2 rule or staging reads are allowed.
 - This batch is authored but not yet CI-verified. Next: inspect exact-head CI; if green, implement concrete V1 providers and adapter source-boundary tests. Keep V1 authoritative; no UI integration, migration writes, V2 activation, APK, Release or merge.
+
+
+## Handover addendum — calendar adapter source tests
+- Added `androidApp/src/androidTest/java/ai/bfb/azkar/data/dailyplan/DailyPlanMonthCalendarDataSourceTest.kt`.
+- The test verifies historical closure precedence, missing archive unavailable state, exactly one live-today provider call, future-only provider calls, and fail-closed preservation of corrupt closure bytes.
+- Exact-head CI is pending. Concrete V1 providers remain the next implementation task; no V2 reads or UI wiring.

@@ -1964,3 +1964,8 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Added Android data-source adapter that reads past dates from immutable closure snapshots, delegates today's facts to an explicit live provider, and future planned counts to an explicit V1 schedule provider.
 - The adapter does not read V2 rule storage or migration staging. Concrete V1 providers and UI integration remain pending.
 - Exact-head CI for this batch is pending; no APK, Release, V2 activation, migration writes or merge.
+
+
+## 2026-12-15 — Calendar adapter regression tests
+- Added Android instrumentation coverage for date-source routing, immutable closure precedence, missing archive behavior, future planned-only markers, and corrupt-archive fail-closed preservation.
+- CI pending; no UI integration, APK, Release, V2 activation or merge.

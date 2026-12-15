@@ -3055,3 +3055,9 @@ The prior short checkpoint understated already implemented work. This reconciled
 - Added `DailyPlanMonthCalendarDataSource`: historical dates read immutable closure snapshots only; missing snapshots are unavailable; current date is delegated to an explicit live provider; future dates are delegated to an explicit V1 schedule provider.
 - The adapter intentionally does not read V2 rules or migration staging. Concrete V1 providers are not wired yet; do not claim end-to-end calendar data integration.
 - Exact-head CI for this adapter and the refined domain/tests is pending. No UI wiring, V2 activation, migration writes, APK, Release, device acceptance, version/build change, or merge.
+
+
+## 2026-12-15 — Calendar adapter source-boundary tests (CI pending)
+- Added Android instrumentation tests proving historical closure data wins, missing history stays unavailable, only operational today invokes the live provider, and future dates invoke the future-plan provider without progress markers.
+- Added a fail-closed regression: a corrupt historical closure must throw and preserve the original stored payload; it must not be downgraded to "unavailable".
+- The source adapter still requires concrete V1 provider implementations before end-to-end integration. No V2 reads, UI wiring, APK or merge.

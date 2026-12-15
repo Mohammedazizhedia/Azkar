@@ -2211,3 +2211,10 @@ Next: replace that assumption with a date-scoped Daily Plan progress ledger conn
 - [ ] Implement concrete V1 live/future providers from existing V1 plan, Dhikr, Quran and prayer stores; validate operational date is supplied by the configured resolver.
 - [ ] Add adapter tests for archive precedence, absent archive, provider invocation boundaries, month/year transitions and operational-day boundaries.
 - [ ] After data parity and approval, wire selected-date UI. No V2 live switch, migration writes, APK, Release or merge.
+
+
+### Calendar adapter regression coverage
+- [x] Instrumentation test for immutable historical closure, unavailable missing archive, live-today provider isolation, and future planned-only provider isolation.
+- [x] Corrupt historical archive test verifies fail-closed behavior and preservation of the original bytes.
+- [ ] Exact-head CI for the adapter plus these Android test sources.
+- [ ] Implement concrete V1 providers; do not wire UI before they are tested.
