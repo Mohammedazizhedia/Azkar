@@ -1,3 +1,13 @@
+## Grouped Dhikr achievement scoring — CI pending (2026-12-15)
+
+- Removed synthetic grouped-task target 1000 from closure axis scoring.
+- Grouped tasks now expand into one PlanItem per unique canonical Dhikr ID. Each member uses its own date-scoped count and individual repetition target; missing grouped-member target defaults to 1. Single Dhikr tasks keep their configured target.
+- Task-level snapshot remains card-count based; axis scoring is based on actual member repetition units. Unequal-target test now expects 4/7 for counts 3/3 and 1/4.
+- CI #3053 is running for the duplicate-import repair; this scoring change is on the newer head and requires its own CI.
+- No UI integration, V2 activation, APK, Release, or merge. V1 remains authoritative.
+
+---
+
 ## Live achievement projection — Android test compile repair (2026-12-15)
 
 - CI #3052 failed at `compileDebugAndroidTestKotlin`: `DailyPlanAchievementRepositoryTest.kt` imported `DailyPlanTask` and `DailyTaskKind` twice. This was a test-source import error, not a production Kotlin/API failure.

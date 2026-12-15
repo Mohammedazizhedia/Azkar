@@ -1,4 +1,12 @@
 ## Current gate — 2026-12-15
+- [ ] Pass CI #3053 for duplicate-import repair.
+- [ ] Pass exact-head CI for grouped Dhikr scoring using per-content targets (unequal-target and duplicate-member cases).
+- [ ] Verify immutable historical snapshots, current ledger projection, and closed-day precedence.
+- [ ] Keep V1 authoritative until migration and source parity gates pass.
+
+---
+
+## Current gate — 2026-12-15
 - [ ] Verify duplicate-import repair with exact-head CI.
 - [ ] Replace synthetic grouped-Dhikr target with a consistent calculation based on per-content targets and test unequal member targets.
 - [ ] Verify historical snapshots, current ledger, and closed-day precedence.
