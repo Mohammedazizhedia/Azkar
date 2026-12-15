@@ -4,7 +4,7 @@
 - Root cause — Daily Plan: `selectedPlanLoad` was keyed by `planReloadToken`, but displayed `tasks` state was keyed only by `selectedDate`; reloads could therefore load fresh data without refreshing the rendered list. Fixed by keying task state on both date and reload token in commit `dc50a3799225293f2ed50d3957259cce61ab091f`.
 - Quran download audit: the download card enables only `quran_text` and `madinah_pages`; `tafsir`, `translation`, and `tajweed_word_meanings` are listed but have no worker/store/install path. The configured `quran-content/catalog.json` is absent from this branch (404), so the default catalog cannot provide packages.
 - Tajweed audit: text rendering applies `QuranAyahDisplay.tajweedRanges`, but the active Mushaf page is a raster page and the current verified data path does not supply tajweed ranges; toggles alone cannot color the page.
-- Frame audit: `QuranOrnamentalFrame.kt` currently draws basic rectangles, circles, and diamonds; it is not the approved ornate artwork. Treat current frame as rejected; do not claim it matches the approved design.
+- Frame audit: `QuranOrnamentalFrame.kt` currently draws basic rectangles, circles, and diamonds; it is rejected. Exact approved source image was found in Library as `Ornate Green and Gold Islamic Manuscript Frame.png` (emerald/gold floral frame with ivory center); use that exact artwork as the overlay source.
 - Exact-head CI #3097 for the Daily Plan fix is pending. No new APK, merge, or V2 activation. `main` remains unchanged; V1 remains authoritative. VERSION and BUILD_NUMBER unchanged.
 
 ---
