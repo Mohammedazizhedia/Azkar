@@ -109,3 +109,9 @@
 ## 2026-12-15 — Concrete V1 calendar providers (not a release)
 - Added the read-only live-today and future-planned V1 provider bridge. New commit awaits exact-head CI and dedicated integration tests.
 - No APK/Release artifact, device acceptance, version/build-number change, V2 activation or merge.
+
+
+## 2026-12-15 — Calendar dashboard integration (not a release)
+- Provider commit `b8d83d73b73c4787d14638998dd49151796fc23b` passed exact-head CI [49553884307](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49553884307); APK job skipped.
+- Month calendar UI, future-count correction, focused tests, and active-session progress bridge are in subsequent commits. Exact-head CI for `fc24d500981809de35585928b390d4c1dd6a926d` is pending as run [49564849951](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49564849951).
+- No APK/Release artifact, device acceptance, version/build change, V2 activation or merge.

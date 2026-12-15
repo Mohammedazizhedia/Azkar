@@ -44,3 +44,11 @@ V1 remains authoritative. No migration writes, V2 read switch, APK, Release buil
 - Live today reads V1 tasks, the date-scoped Dhikr ledger, Quran page progress and prayer accountability. It reuses `DailyPlanClosureCoordinator.createSnapshot` for the exact existing scoring/count semantics and does not persist a closure.
 - Future dates combine persisted tasks with generated default adhkar without saving or reading progress. The legacy Quran recurrence is projected only for tomorrow; farther dates are not guessed.
 - Exact-head CI #3061 passed for the immediately preceding adapter/source-boundary batch. This provider implementation requires its own exact-head CI and dedicated instrumentation tests before UI integration.
+
+
+## Dashboard integration and V1 metric refinements (verification pending)
+- The Daily Plan dashboard now opens a month-grid dialog with month navigation and date selection; selecting a date returns to the existing selected-date plan view.
+- Cell states display historical immutable closure metrics, live operational-today metrics, unavailable-history marker, or future planned-only count.
+- Future planned count = unique Dhikr member IDs across tasks + each non-Dhikr task. No implicit prayer items are added without an authoritative future-date source.
+- Today's live facts overlay active in-memory session Dhikr counts over persisted daily counts only when the session date matches operational today.
+- Exact-head CI for current commit `fc24d500981809de35585928b390d4c1dd6a926d` is pending; device acceptance remains required.

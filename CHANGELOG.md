@@ -1975,3 +1975,10 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Added a read-only V1 calendar provider bridge. Today's facts use the date-scoped Dhikr ledger, persisted plan, Quran progress and prayer accountability, with scoring/count semantics delegated to `DailyPlanClosureCoordinator.createSnapshot` without persisting a closure.
 - Future planned counts combine persisted plan tasks with generated adhkar defaults. Legacy Quran recurrence is included only for tomorrow; no future completion data is read or exposed.
 - Exact-head CI for the preceding adapter batch #3061 passed; this new provider commit still requires its own CI and dedicated provider tests. No APK, Release, V2 activation or merge.
+
+
+## 2026-12-15 — Daily Plan month calendar integration (verification pending)
+- Added month navigation and date selection to the Daily Plan dashboard, displaying historical closure metrics, live-today progress, unavailable-history state, and future planned-only counts.
+- Corrected future planned counts to deduplicate Dhikr members across groups and count explicit non-Dhikr tasks without adding implicit prayer items unsupported by future records.
+- Included unsaved active Dhikr session counts in today's live calendar facts when session date matches operational today.
+- Focused provider tests added. Exact-head CI for `fc24d500981809de35585928b390d4c1dd6a926d` is pending; no device acceptance or APK claimed.

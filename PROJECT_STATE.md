@@ -3068,3 +3068,11 @@ The prior short checkpoint understated already implemented work. This reconciled
 - Added `DailyPlanV1CalendarProviders`: live today reads V1 plan, date-scoped Dhikr ledger, Quran page progress, and prayer accountability, then reuses `DailyPlanClosureCoordinator.createSnapshot` for metric parity without writing a closure.
 - Future projection is read-only, combines persisted V1 tasks with generated adhkar defaults, includes legacy Quran recurrence only for tomorrow, and exposes planned counts only. It never reads future progress.
 - This provider batch is authored but awaits exact-head CI and dedicated provider integration tests. Calendar UI is still not wired. V1 remains authoritative; no APK, Release, V2 activation, version/build change, or merge.
+
+
+## 2026-12-15 — Monthly calendar dashboard integration (CI pending)
+- Exact-head CI #3063 passed on provider commit `b8d83d73b73c4787d14638998dd49151796fc23b` ([run 49553884307](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49553884307)); Kotlin/unit tests, Android test compilation, Debug/Release compilation and lint, Quran source validation, and stable Debug-keystore verification passed. APK job skipped.
+- Added the month calendar dialog to the Daily Plan dashboard. It navigates months, selects a date, and displays date-source-specific metrics: immutable historical closure, today's live progress, unavailable history, and future planned-only counts. Selecting a day opens the existing selected-date dashboard flow.
+- Corrected future planned-item counting to count unique Dhikr members and non-Dhikr tasks without inventing six implicit prayer items. Added focused Android tests for both cases.
+- Today's provider now overlays active in-memory Dhikr session counts on the persisted daily ledger when the session date matches operational today.
+- Latest code head `fc24d500981809de35585928b390d4c1dd6a926d`; exact-head CI #3065 is pending (run `49564849951`). No UI/device acceptance is claimed until it passes. No APK, Release, V2 activation, version/build change, or merge.

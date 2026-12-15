@@ -1915,3 +1915,11 @@ Tests cover metadata retention through projection, progress reset, valid page ra
 - Live provider reads today's V1 tasks, date-scoped Dhikr ledger, Quran progress and prayer accountability, and reuses `DailyPlanClosureCoordinator.createSnapshot` without writing a closure.
 - Future provider reads persisted tasks and generates default adhkar without saving. It projects legacy Quran recurrence only for tomorrow; farther future Quran recurrence is deliberately not guessed.
 - This batch awaits exact-head CI and dedicated provider instrumentation tests. Next: test provider scoring/count parity and read-only behavior; then build selected-date detail model. Do not wire UI, activate V2, build APK, or merge.
+
+
+## Handover — 2026-12-15 month calendar dashboard
+- Exact-head CI passed for provider implementation `b8d83d73b73c4787d14638998dd49151796fc23b` ([49553884307](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49553884307)); APK job skipped.
+- Added `DailyPlanMonthCalendarDialog` to `DailyPlanDashboardScreen`: month navigation, selectable dates, and separate display for historical closure, unavailable history, live today, and future planned counts.
+- Fixed future count semantics (unique Dhikr members + non-Dhikr tasks; no synthetic six prayer entries) and added Android tests.
+- Today's provider merges active session Dhikr progress over persisted counts for the matching operational date.
+- Current head `fc24d500981809de35585928b390d4c1dd6a926d`; CI #3065 run `49564849951` pending. Next: inspect exact-head logs/results, repair only real failures, then run device acceptance and the full create/progress/closure/calendar refresh cycle. Do not produce APK, merge, activate V2 or change version/build without approval.

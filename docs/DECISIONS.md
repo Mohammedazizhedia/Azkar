@@ -760,3 +760,10 @@ The user confirmed the three selectable operational-day modes: **Midnight→midn
 - The live calendar provider reuses `DailyPlanClosureCoordinator.createSnapshot` as a pure calculation bridge to preserve V1 recorded/total-item and achievement semantics; it must not write a closure or advance any cursor.
 - Future projection may combine persisted V1 plan tasks and generated default adhkar. It must not read any future completion/progress ledger.
 - The legacy Quran recurrence source is only valid through tomorrow. Do not fabricate recurrence for later dates until a separate recurrence model is implemented.
+
+
+## 2026-12-15 — Calendar dashboard integration and planned-item counting
+- The month calendar is embedded in the Daily Plan dashboard. Month navigation is read-only; choosing a date hands off to the existing selected-date dashboard, preserving its task editing/progress flows.
+- Today's calendar facts merge active in-memory Dhikr session counts over persisted daily-ledger values only when the session date equals operational today.
+- Future planned count is the number of unique Dhikr members across planned groups plus each non-Dhikr task. Do not add implicit prayer items unless a future-date source explicitly supplies them.
+- Calendar cells must distinguish historical closed, historical unavailable, today's live, and future planned-only states. Future dates never expose completion or achievement.

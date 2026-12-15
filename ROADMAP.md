@@ -2228,3 +2228,13 @@ Next: replace that assumption with a date-scoped Daily Plan progress ledger conn
 - [ ] Add dedicated instrumentation tests for concrete provider parity, read-only behavior, and source isolation.
 - [ ] Pass exact-head CI for the concrete provider implementation.
 - [ ] Build selected-date detail model and then calendar UI only after provider parity and explicit approval. No APK, Release, V2 activation, or merge.
+
+
+## 2026-12-15 — Month calendar UI and provider parity
+- [x] Add concrete V1 live/future provider bridge and keep historical dates closure-only.
+- [x] Add month navigation and date selection to the Daily Plan dashboard; show source-specific progress/planned metrics.
+- [x] Count future Dhikr members uniquely; do not fabricate implicit prayer items. Add focused tests.
+- [x] Include active in-memory Dhikr session progress in today's live calendar facts.
+- [ ] Pass exact-head CI for `fc24d500981809de35585928b390d4c1dd6a926d` (run [49564849951](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49564849951), pending).
+- [ ] Run device-level acceptance across historical, today, future, month/year boundaries and Fajr/Maghrib operational-day boundaries.
+- [ ] Validate create → display → progress recording → close/archive → calendar refresh as one end-to-end cycle. No APK, Release, V2 activation, or merge before explicit approval.
