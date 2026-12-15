@@ -27,7 +27,8 @@ fun QuranWsPageSurface(
     onWordTap: ((wordKey: String) -> Boolean)? = null,
     highlightWordColorRgba: Int = 0xFFE1A3B8.toInt(),
     ayahMarkColorRgba: Int = 0xFFD5B36AFF.toInt(),
-    onPageSwipe: ((delta: Int) -> Unit)? = null
+    onPageSwipe: ((delta: Int) -> Unit)? = null,
+    onEmptyPageTap: (() -> Unit)? = null
 ) {
     val page = remember(pageBytes) { QvpPage(pageBytes) }
     val viewRef = remember { mutableStateOf<QvpPageView?>(null) }
@@ -35,6 +36,7 @@ fun QuranWsPageSurface(
     val latestHighlightWordColor = rememberUpdatedState(highlightWordColorRgba)
     val latestAyahMarkColor = rememberUpdatedState(ayahMarkColorRgba)
     val latestOnPageSwipe = rememberUpdatedState(onPageSwipe)
+    val latestOnEmptyPageTap = rememberUpdatedState(onEmptyPageTap)
 
     AndroidView(
         modifier = modifier,
@@ -55,6 +57,8 @@ fun QuranWsPageSurface(
                     }
                 }
                 view.onSwipe = { delta -> latestOnPageSwipe.value?.invoke(delta) }
+            view.onEmptyTap = { latestOnEmptyPageTap.value?.invoke() }
+                view.onEmptyTap = { latestOnEmptyPageTap.value?.invoke() }
             }
         },
         update = { view ->
