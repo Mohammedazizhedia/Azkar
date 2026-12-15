@@ -1923,3 +1923,10 @@ Tests cover metadata retention through projection, progress reset, valid page ra
 - Fixed future count semantics (unique Dhikr members + non-Dhikr tasks; no synthetic six prayer entries) and added Android tests.
 - Today's provider merges active session Dhikr progress over persisted counts for the matching operational date.
 - Current head `fc24d500981809de35585928b390d4c1dd6a926d`; CI #3065 run `49564849951` pending. Next: inspect exact-head logs/results, repair only real failures, then run device acceptance and the full create/progress/closure/calendar refresh cycle. Do not produce APK, merge, activate V2 or change version/build without approval.
+
+## Handover — 2026-12-15 Quran reader redesign audit
+- Branch: `rebuild/clean-application-2026-12-11`; documentation commit `ef6acc9a6d0476af4aba17f05003cdb94498aa62` added `docs/rebuild/QURAN_READER_REDESIGN_SPEC_2026-12-15.md`.
+- Reference inspected: Madar Software's [Mushaf al-Madinah Play listing](https://play.google.com/store/apps/details?id=com.madarsoft.quran). It describes Madinah Mushaf pages, offline reading/recitation, long-press tafsir (al-Muyassar, al-Sa'di, Ibn Kathir, al-Qurtubi, al-Tabari), text/background customization, bookmarks, portrait/landscape, and full Mushaf/list views.
+- Source audit: `QuranReaderScreen.kt` has page image rendering, page arrows and manual focus mode; inspected pointer-input path only toggles controls on tap, not horizontal page turns. `MainActivity.kt` suppresses bottom navigation only while immersive mode is active. Current share renderer has one-ayah templates including 1080x1920 Story; multi-ayah export and full customization/save flow are not yet verified.
+- Figma file was created but design authoring hit the Figma MCP Starter-plan rate limit. Do not call the Figma design complete; next design task is actual editable phone/tablet screens.
+- Next: finish Figma screens, then implement immersive default, gestures, verified tafsir/word packages, and multi-ayah Story export. Keep PR #124 draft/unmerged, V1/V2 gates unchanged, and do not produce APK until exact-head CI/device gates and user approval.
