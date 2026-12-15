@@ -6,35 +6,39 @@ import java.time.LocalDate
 
 /**
  * Production boundary for composing V2 rules for one selected date.
- * It is deliberately read-only and refuses to project over immutable closed-day history.
- * The legacy dashboard remains authoritative until a parity-verified migration is approved.
+ * Closed dates are immutable; an optional verified migration reader gates legacy dates.
+ * The legacy dashboard remains authoritative until the read gate is explicitly wired.
  */
 sealed interface DailyPlanDateResolution {
-    data class Open(val projection: DailyPlanProjection) : DailyPlanDateResolution
+    data class Open(
+        val projection: DailyPlanProjection,
+        val progress: DailyPlanStagedProgressSnapshot = DailyPlanStagedProgressSnapshot(emptyList(), emptyMap())
+    ) : DailyPlanDateResolution
     data class Closed(val snapshot: DailyPlanClosureSnapshot) : DailyPlanDateResolution
+    data class LegacyFallback(val reason: String) : DailyPlanDateResolution
 }
 
 class DailyPlanProjectionCoordinator(
     private val ruleStore: DailyPlanRuleStore,
-    private val closureStore: DailyPlanClosureStore
+    private val closureStore: DailyPlanClosureStore,
+    private val verifiedMigrationReader: DailyPlanVerifiedMigrationReader? = null
 ) {
-
     fun resolve(date: LocalDate): DailyPlanDateResolution {
         DailyPlanMutationLock.withLock {
-        val closed = closureStore.load(date)
-        if (closed != null) return DailyPlanDateResolution.Closed(closed)
+            if (verifiedMigrationReader != null) return verifiedMigrationReader.resolve(date)
+            val closed = closureStore.load(date)
+            if (closed != null) return DailyPlanDateResolution.Closed(closed)
 
-        val rules = ruleStore.load()
-        val override = rules.dateOverrides.singleOrNull { it.date == date }
-        return DailyPlanDateResolution.Open(
-            DailyPlanProjectionEngine.project(
-                date = date,
-                routines = rules.routines,
-                scheduledRules = rules.scheduledRules,
-                override = override
+            val rules = ruleStore.load()
+            val override = rules.dateOverrides.singleOrNull { it.date == date }
+            return DailyPlanDateResolution.Open(
+                DailyPlanProjectionEngine.project(
+                    date = date,
+                    routines = rules.routines,
+                    scheduledRules = rules.scheduledRules,
+                    override = override
+                )
             )
-        )
-    
         }
     }
 }
