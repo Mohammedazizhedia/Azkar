@@ -101,3 +101,43 @@ Include RTL variants, light/dark themes, accessibility contrast, typography scal
 - Do not introduce unlicensed Quran artwork/fonts/tafsir/translation/audio.
 - Do not merge PR #124, activate V2, change version/build, or generate APK without the existing explicit gates.
 - The current branch head's CI status and APK status must be checked separately; source presence is not proof of build inclusion or device behavior.
+
+
+## 8. Approved Quran ornament visual direction — 2026-12-15
+
+**Decision:** The user explicitly approved the generated emerald-and-gold Islamic ornamental frame as the primary visual direction and requested further coordinated designs. This approval is for the visual design direction and asset family; it does not mean the assets or controls are implemented in the Android app.
+
+### Design family
+Develop a coordinated Azkar-native collection, preserving the approved visual language:
+- Emerald-and-gold signature frame with ivory reading field.
+- Andalusian arch and arabesque floral frame.
+- Ottoman-inspired floral medallion and restrained vine frame.
+- Mamluk geometric star-rosette frame.
+- Mashrabiya lattice frame with a lighter, lower-density border.
+- Minimal reading frame for maximum page area and low visual distraction.
+
+### Customization controls
+The reader appearance studio must expose independent controls for:
+- Frame visibility, preset selection, thickness, inset/margin and ornament density.
+- Main frame color, secondary ornament color, metallic/accent color and inner-page/background color.
+- Per-layer opacity/transparency.
+- Ayah-number medallion shape, size, border thickness, fill, outline and ornament density, visually coordinated with the selected frame.
+- Save named presets; preview changes before Apply; Cancel discards pending changes; Restore defaults resets the selected scope.
+
+### Quran integrity and rendering constraints
+- Frame and ayah-number ornaments are independent decorative layers; they must never be baked into or alter licensed Mushaf page artwork.
+- Printed page images and Quran text remain sourced from verified packages with provenance and redistribution rights.
+- Ayah-number decorations must be drawn from verified ayah/page metadata, not generated image text and not guessed OCR.
+- Preserve exact Uthmani text, diacritics, ayah order and page geometry. No decorative layer may overlap or reduce the readable text area below tested safe bounds.
+- Support light/dark reader themes and responsive phone/tablet insets. The minimal frame must remain available as a low-distraction option.
+- Generated concept sheets are visual references only; production assets require clean vector/layered exports, scalable rendering, contrast review and asset licensing/provenance review.
+
+### Closed acceptance gate
+This design slice is complete only when:
+1. The coordinated frame and ayah-number ornament family is authored as production-ready scalable assets.
+2. The settings preview supports color, opacity, thickness, density and ayah-number controls with Apply/Cancel/Reset behavior.
+3. Phone and tablet layouts pass text-clearance, RTL, contrast and performance checks.
+4. Quran source text/page assets remain unchanged and verified.
+5. Exact-head CI and visual/device acceptance pass.
+
+Current status: **direction approved; concept designs generated; production asset preparation, Figma authoring, Android implementation and verification remain open.**
