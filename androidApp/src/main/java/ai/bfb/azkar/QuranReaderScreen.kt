@@ -236,24 +236,6 @@ internal fun QuranReaderScreen(
         }.orEmpty()
     }
     val activeWordMeanings = if (wordMeanings.isNotEmpty()) wordMeanings else activePackage?.wordMeanings.orEmpty()
-    val selectedWordHighlightColor = difficultWordColors[highlightColorIndex.coerceIn(difficultWordColors.indices)].value
-    val nativeWordHighlightColorRgba =
-        ((selectedWordHighlightColor.red * 255).toInt() shl 24) or
-        ((selectedWordHighlightColor.green * 255).toInt() shl 16) or
-        ((selectedWordHighlightColor.blue * 255).toInt() shl 8) or
-        (selectedWordHighlightColor.alpha * 255).toInt()
-    val ornamentalAyahAccent = when (ornamentalFrameColor) {
-        1 -> Color(0xFFE1C47F)
-        2 -> Color(0xFFB7D8C9)
-        3 -> Color(0xFFD6B779)
-        4 -> Color(0xFFE0B9A0)
-        else -> Color(0xFFD5B36A)
-    }
-    val nativeAyahMarkColorRgba =
-        ((ornamentalAyahAccent.red * 255).toInt() shl 24) or
-        ((ornamentalAyahAccent.green * 255).toInt() shl 16) or
-        ((ornamentalAyahAccent.blue * 255).toInt() shl 8) or
-        (ornamentalAyahAccent.alpha * 255).toInt()
     val displayedPage = page.ifEmpty { activePackage?.page(selectedPage).orEmpty() }
     val displayedSharePayloads = if (sharePayloads.isNotEmpty()) sharePayloads else {
         activePackage?.let { pkg ->
@@ -277,6 +259,26 @@ internal fun QuranReaderScreen(
     var frameDraftThickness by remember { mutableFloatStateOf(ornamentalFrameThickness) }
     var frameDraftDensity by remember { mutableFloatStateOf(ornamentalFrameDensity) }
     var frameDraftOpacity by remember { mutableFloatStateOf(ornamentalFrameOpacity) }
+    val selectedWordHighlightColor = difficultWordColors[highlightColorIndex.coerceIn(difficultWordColors.indices)].value
+    val nativeWordHighlightColorRgba =
+        ((selectedWordHighlightColor.red * 255).toInt() shl 24) or
+        ((selectedWordHighlightColor.green * 255).toInt() shl 16) or
+        ((selectedWordHighlightColor.blue * 255).toInt() shl 8) or
+        (selectedWordHighlightColor.alpha * 255).toInt()
+    val effectiveFrameColorIndex = if (showOrnamentalFrameSettings) frameDraftColor else ornamentalFrameColor
+    val effectiveFrameOpacity = if (showOrnamentalFrameSettings) frameDraftOpacity else ornamentalFrameOpacity
+    val ornamentalAyahAccent = when (effectiveFrameColorIndex) {
+        1 -> Color(0xFFE1C47F)
+        2 -> Color(0xFFB7D8C9)
+        3 -> Color(0xFFD6B779)
+        4 -> Color(0xFFE0B9A0)
+        else -> Color(0xFFD5B36A)
+    }.copy(alpha = effectiveFrameOpacity.coerceIn(0.2f, 1f))
+    val nativeAyahMarkColorRgba =
+        ((ornamentalAyahAccent.red * 255).toInt() shl 24) or
+        ((ornamentalAyahAccent.green * 255).toInt() shl 16) or
+        ((ornamentalAyahAccent.blue * 255).toInt() shl 8) or
+        (ornamentalAyahAccent.alpha * 255).toInt()
     var showSurahPicker by remember { mutableStateOf(false) }
     var selectedMeaning by remember { mutableStateOf<QuranWordMeaning?>(null) }
     val resolveNativeWordTap: (String) -> Boolean = { wordKey ->
