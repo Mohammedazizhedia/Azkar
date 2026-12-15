@@ -1,3 +1,12 @@
+## 2026-12-15 — User acceptance repair (not a release)
+
+- Commit `dc50a3799225293f2ed50d3957259cce61ab091f` fixes Daily Plan task-list state invalidation by keying rendered tasks on both selected date and plan reload token.
+- Exact-head Actions run #3097 is pending; no APK or release is claimed from this repair commit.
+- Quran audit found tafsir/tajweed categories were not installable and the default signed catalog path is absent. Frame implementation rejected by user; replacement and device acceptance pending.
+- No merge; `main` unchanged; VERSION/BUILD_NUMBER unchanged.
+
+---
+
 ## 2026-12-14 — Daily Plan migration coordinator verification (not a release)
 
 - Source head `522ca16e525ed1a237f4c8dbec8e3738cde69ed7`; exact-head Actions [#49374103802](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49374103802) **SUCCESS**.
