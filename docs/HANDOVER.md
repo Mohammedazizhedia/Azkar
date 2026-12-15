@@ -1,3 +1,15 @@
+## Handover update — 2026-12-15 21:02 UTC
+
+- Source verification head: `935aa9b0111796649c05e728b8d4079b916eb036`.
+- Exact-head Actions [#3103](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49642902791) **SUCCESS**. Kotlin/unit tests, Android test compilation, Lint, Quran source package checks, stable Debug signing-certificate verification and Debug APK build all passed.
+- Debug artifact: `azkar-debug-apk-3103` (not yet accepted as a user-facing candidate because the known Quran frame/tafsir/tajweed gaps remain).
+- Daily Plan reload state-key repair is covered by successful source validation; physical-device behavior still needs confirmation.
+- Quran gaps remain open: no working tafsir/tajweed package worker/store/installer; the active raster Mushaf page does not receive tajweed ranges; the approved Library frame artwork is not integrated.
+- Next execution order: integrate approved frame artwork without obscuring Quran page; implement licensed/authenticated Content Sync and offline snapshot storage; connect tajweed rendering; run exact-head CI and device acceptance; then build the next Debug candidate.
+- PR #124 remains Draft/open/unmerged; `main` unchanged; no Release build or V2 activation.
+
+---
+
 ## Handover — user acceptance repair, 2026-12-15
 
 - Active branch: `rebuild/clean-application-2026-12-11`; PR #124 Draft/open/unmerged; `main` unchanged.
