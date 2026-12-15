@@ -1982,3 +1982,8 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Corrected future planned counts to deduplicate Dhikr members across groups and count explicit non-Dhikr tasks without adding implicit prayer items unsupported by future records.
 - Included unsaved active Dhikr session counts in today's live calendar facts when session date matches operational today.
 - Focused provider tests added. Exact-head CI for `fc24d500981809de35585928b390d4c1dd6a926d` is pending; no device acceptance or APK claimed.
+
+## 2026-12-15 — Quran reader redesign scope and source audit
+- Added `docs/rebuild/QURAN_READER_REDESIGN_SPEC_2026-12-15.md`, recording the user's Madar reference, screenshot defects, reader acceptance criteria, and explicit ayah/Story export requirements.
+- Source audit: immersive mode is currently manually entered; app bottom navigation is hidden only while the immersive flag is true. The inspected page-surface input path has no horizontal page-turn gesture. The existing share renderer has a single-ayah vertical Story template (1080x1920); multi-ayah export and a full customization/save editor remain outstanding.
+- No reader code was changed in this documentation batch. Figma screen authoring was blocked by the Figma MCP Starter-plan call limit; design is not claimed complete. No CI, APK, device acceptance, V2 activation, or merge is claimed.
