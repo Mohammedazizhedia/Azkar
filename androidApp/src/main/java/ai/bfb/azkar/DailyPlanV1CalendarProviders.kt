@@ -109,13 +109,20 @@ internal object DailyPlanV1CalendarProviders {
                 tasks = tasks + quranTasks
             }
 
-            // Match V1 dashboard accounting: when no explicit prayer subtasks exist,
-            // the dashboard includes the six daily prayer-accountability items.
-            tasks.size + if (tasks.none { it.prayerName != null }) 6 else 0
+            countFuturePlannedItems(tasks)
         }
 
         return DailyPlanMonthCalendarDataSource(closures, live, future)
     }
+    internal fun countFuturePlannedItems(tasks: List<DailyPlanTask>): Int {
+        val seenDhikrIds = mutableSetOf<String>()
+        return tasks.sumOf { task ->
+            val memberIds = task.dhikrIds.ifEmpty { listOfNotNull(task.dhikrId) }
+            if (memberIds.isEmpty()) 1
+            else memberIds.count { seenDhikrIds.add(it) }
+        }
+    }
+
     private fun loadProjectedV1Tasks(
         context: Context,
         store: DailyPlanStore,
