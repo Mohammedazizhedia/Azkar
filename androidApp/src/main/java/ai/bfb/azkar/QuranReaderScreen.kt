@@ -394,8 +394,7 @@ internal fun QuranReaderScreen(
                             showOrnamentalFrameSettings = true
                         })
                         DropdownMenuItem(
-                            text = { Text(if (activeWordMeanings.isEmpty()) "معاني الكلمات — الحزمة غير مثبتة" else "معاني الكلمات وألوانها") },
-                            enabled = activeWordMeanings.isNotEmpty(),
+                            text = { Text(if (activeWordMeanings.isEmpty()) "ألوان الكلمات الصعبة — التفعيل بعد تثبيت الحزمة" else "معاني الكلمات وألوانها") },
                             onClick = { showReaderToolsMenu = false; showColorOptions = true }
                         )
                         DropdownMenuItem(text = { Text("مظهر القراءة والخط") }, onClick = {
@@ -922,6 +921,9 @@ internal fun QuranReaderScreen(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text("اختار لونًا واضحًا ومريحًا. اللون طبقة عرض فقط ولا يغيّر نص القرآن.", color = muted, fontSize = 12.sp)
+                    if (activeWordMeanings.isEmpty()) {
+                        Text("يمكنك تجهيز اللون الآن؛ تمييز الكلمات ومعانيها سيعمل بعد تثبيت حزمة موثقة. لا توجد معانٍ تقديرية داخل التطبيق.", color = muted, fontSize = 11.sp, lineHeight = 16.sp)
+                    }
                     difficultWordColors.forEachIndexed { index, item ->
                         Row(
                             Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
