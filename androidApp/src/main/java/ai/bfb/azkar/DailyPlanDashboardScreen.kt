@@ -1339,6 +1339,8 @@ internal fun DailyPlanDashboardScreen(
                 counterProgress = counterProgress,
                 counterTargets = counterTargets,
                 quranWirdConfig = quranWirdConfig,
+                sessionDhikrProgress = sessionDhikrProgress,
+                sessionDhikrProgressDate = sessionDhikrProgressDate,
                 hijriOffsetDays = hijriOffsetDays,
                 onMonthChange = { calendarMonth = it },
                 onDateSelected = {
@@ -2537,6 +2539,8 @@ private fun DailyPlanMonthCalendarDialog(
     counterProgress: Map<String, Int>,
     counterTargets: Map<String, Int>,
     quranWirdConfig: QuranWirdScheduleConfig,
+    sessionDhikrProgress: Map<String, Int>,
+    sessionDhikrProgressDate: LocalDate?,
     hijriOffsetDays: Int,
     onMonthChange: (YearMonth) -> Unit,
     onDateSelected: (LocalDate) -> Unit,
@@ -2553,12 +2557,14 @@ private fun DailyPlanMonthCalendarDialog(
     } else month.atDay(1)
     val projection = remember(
         context, month, projectionSelection, operationalToday, adhkarOptions,
-        counterProgress, counterTargets, quranWirdConfig, hijriOffsetDays, zoneId
+        counterProgress, counterTargets, quranWirdConfig, sessionDhikrProgress,
+        sessionDhikrProgressDate, hijriOffsetDays, zoneId
     ) {
         runCatching {
             DailyPlanV1CalendarProviders.create(
                 context, adhkarOptions, counterProgress, counterTargets,
-                operationalToday, quranWirdConfig
+                operationalToday, quranWirdConfig,
+                sessionDhikrProgress, sessionDhikrProgressDate
             ).project(
                 month = month,
                 selectedDate = projectionSelection,

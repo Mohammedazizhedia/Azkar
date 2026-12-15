@@ -28,7 +28,9 @@ internal object DailyPlanV1CalendarProviders {
         counterProgress: Map<String, Int>,
         counterTargets: Map<String, Int>,
         operationalToday: LocalDate,
-        quranWirdConfig: QuranWirdScheduleConfig
+        quranWirdConfig: QuranWirdScheduleConfig,
+        sessionDhikrProgress: Map<String, Int> = emptyMap(),
+        sessionDhikrProgressDate: LocalDate? = null
     ): DailyPlanMonthCalendarDataSource {
         val appContext = context.applicationContext
         val plans = DailyPlanStore(appContext)
@@ -42,7 +44,10 @@ internal object DailyPlanV1CalendarProviders {
             val tasks = loadProjectedV1Tasks(
                 appContext, plans, date, adhkarOptions, counterProgress, counterTargets, schedule
             )
-            val dailyProgress = dhikrLedger.load(date).counts
+            val storedDailyProgress = dhikrLedger.load(date).counts
+            val dailyProgress = if (sessionDhikrProgressDate == date) {
+                storedDailyProgress + sessionDhikrProgress
+            } else storedDailyProgress
             val quranProgress = plans.loadQuranProgress(date)
             val prayerDay = prayerLedger.loadDay(date)
             val snapshot = DailyPlanClosureCoordinator.createSnapshot(
