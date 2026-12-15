@@ -141,3 +141,8 @@ This design slice is complete only when:
 5. Exact-head CI and visual/device acceptance pass.
 
 Current status: **direction approved; concept designs generated; production asset preparation, Figma authoring, Android implementation and verification remain open.**
+
+
+## Implementation checkpoint — 2026-12-15
+
+The first ornamental-frame integration is now present in the rebuild branch: a scalable Compose-drawn overlay surrounds the installed Madinah page surface; four ornamental styles, five palettes, thickness/density controls, local persistence, and temporary preview/apply/cancel are wired in the reader. Quran page bytes and Quran text are not edited. CI and device visual acceptance remain pending.

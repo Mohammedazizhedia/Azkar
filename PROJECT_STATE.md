@@ -3083,3 +3083,14 @@ The prior short checkpoint understated already implemented work. This reconciled
 - Current source audit: immersive mode is manually activated; bottom navigation is hidden only while immersive mode is true; the inspected Madinah page-surface pointer input does not implement horizontal page turning. The share renderer already has a single-ayah 1080x1920 Story template; multi-ayah export, full customization editor and save-to-device flow remain outstanding.
 - Actual Figma screen authoring is blocked by the Figma MCP Starter-plan rate limit; design is not complete. No Quran reader code changed in this documentation batch.
 - PR #124 remains draft/open/unmerged. No V2 activation, version/build change, APK, or device acceptance is claimed.
+
+
+## 2026-12-15 — دمج الإطار الزخرفي في قارئ المصحف
+
+- أُضيف `QuranOrnamentalFrame.kt` كطبقة Compose مستقلة ترسم الإطار والزخارف هندسيًا، دون تعديل صورة صفحة المصحف أو نصها.
+- دُمجت الطبقة حول صفحات المدينة المثبتة مع إزاحة مساحة الصفحة للداخل لحماية النص من التغطية.
+- أُضيفت أربعة طرز (أندلسي، عثماني، مملوكي، مشربية) وخمس لوحات ألوان (زمردي/ذهبي، ذهبي، فيروزي، أزرق ملكي، عنابي).
+- أُضيف التحكم في إظهار الإطار، والسُمك، وكثافة الزخارف، مع معاينة مؤقتة وتطبيق/إلغاء وحفظ محلي للإعدادات.
+- ملفات التنفيذ: `androidApp/src/main/java/ai/bfb/azkar/QuranOrnamentalFrame.kt` و`QuranReaderScreen.kt`.
+- commit التنفيذ: `046b2c81dfbc24bbc7e11030de0f0a6afd8c4602`.
+- الحالة: الدمج البرمجي الأولي تم؛ التحقق الدقيق على CI وفحص العرض على الجهاز لم يكتمل بعد. لا APK ولا دمج PR ولا تغيير لـ`main` في هذه الدفعة.

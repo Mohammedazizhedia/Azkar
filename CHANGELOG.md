@@ -1987,3 +1987,14 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Added `docs/rebuild/QURAN_READER_REDESIGN_SPEC_2026-12-15.md`, recording the user's Madar reference, screenshot defects, reader acceptance criteria, and explicit ayah/Story export requirements.
 - Source audit: immersive mode is currently manually entered; app bottom navigation is hidden only while the immersive flag is true. The inspected page-surface input path has no horizontal page-turn gesture. The existing share renderer has a single-ayah vertical Story template (1080x1920); multi-ayah export and a full customization/save editor remain outstanding.
 - No reader code was changed in this documentation batch. Figma screen authoring was blocked by the Figma MCP Starter-plan call limit; design is not claimed complete. No CI, APK, device acceptance, V2 activation, or merge is claimed.
+
+
+## 2026-12-15 — دمج الإطار الزخرفي في قارئ المصحف
+
+- أُضيف `QuranOrnamentalFrame.kt` كطبقة Compose مستقلة ترسم الإطار والزخارف هندسيًا، دون تعديل صورة صفحة المصحف أو نصها.
+- دُمجت الطبقة حول صفحات المدينة المثبتة مع إزاحة مساحة الصفحة للداخل لحماية النص من التغطية.
+- أُضيفت أربعة طرز (أندلسي، عثماني، مملوكي، مشربية) وخمس لوحات ألوان (زمردي/ذهبي، ذهبي، فيروزي، أزرق ملكي، عنابي).
+- أُضيف التحكم في إظهار الإطار، والسُمك، وكثافة الزخارف، مع معاينة مؤقتة وتطبيق/إلغاء وحفظ محلي للإعدادات.
+- ملفات التنفيذ: `androidApp/src/main/java/ai/bfb/azkar/QuranOrnamentalFrame.kt` و`QuranReaderScreen.kt`.
+- commit التنفيذ: `046b2c81dfbc24bbc7e11030de0f0a6afd8c4602`.
+- الحالة: الدمج البرمجي الأولي تم؛ التحقق الدقيق على CI وفحص العرض على الجهاز لم يكتمل بعد. لا APK ولا دمج PR ولا تغيير لـ`main` في هذه الدفعة.

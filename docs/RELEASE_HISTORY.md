@@ -115,3 +115,14 @@
 - Provider commit `b8d83d73b73c4787d14638998dd49151796fc23b` passed exact-head CI [49553884307](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49553884307); APK job skipped.
 - Month calendar UI, future-count correction, focused tests, and active-session progress bridge are in subsequent commits. Exact-head CI for `fc24d500981809de35585928b390d4c1dd6a926d` is pending as run [49564849951](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49564849951).
 - No APK/Release artifact, device acceptance, version/build change, V2 activation or merge.
+
+
+## 2026-12-15 — دمج الإطار الزخرفي في قارئ المصحف
+
+- أُضيف `QuranOrnamentalFrame.kt` كطبقة Compose مستقلة ترسم الإطار والزخارف هندسيًا، دون تعديل صورة صفحة المصحف أو نصها.
+- دُمجت الطبقة حول صفحات المدينة المثبتة مع إزاحة مساحة الصفحة للداخل لحماية النص من التغطية.
+- أُضيفت أربعة طرز (أندلسي، عثماني، مملوكي، مشربية) وخمس لوحات ألوان (زمردي/ذهبي، ذهبي، فيروزي، أزرق ملكي، عنابي).
+- أُضيف التحكم في إظهار الإطار، والسُمك، وكثافة الزخارف، مع معاينة مؤقتة وتطبيق/إلغاء وحفظ محلي للإعدادات.
+- ملفات التنفيذ: `androidApp/src/main/java/ai/bfb/azkar/QuranOrnamentalFrame.kt` و`QuranReaderScreen.kt`.
+- commit التنفيذ: `046b2c81dfbc24bbc7e11030de0f0a6afd8c4602`.
+- الحالة: الدمج البرمجي الأولي تم؛ التحقق الدقيق على CI وفحص العرض على الجهاز لم يكتمل بعد. لا APK ولا دمج PR ولا تغيير لـ`main` في هذه الدفعة.
