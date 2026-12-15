@@ -1,4 +1,7 @@
 ## Unreleased — 2026-12-15
+- Replace the synthetic grouped Dhikr closure target with per-canonical-member PlanItems and each member's actual repetition target. Updated unequal-target scoring coverage; verification pending.
+
+## Unreleased — 2026-12-15
 - Remove duplicate Android instrumentation-test imports blocking compilation of the live achievement repository tests. Verification pending.
 
 ## Unreleased — 2026-12-15

@@ -717,3 +717,9 @@ The user confirmed the three selectable operational-day modes: **Midnight→midn
 
 ## 2026-12-15 — Android test import hygiene
 - Keep one import per type in `DailyPlanAchievementRepositoryTest`; the CI #3052 failure was caused by duplicated imports, not by widening production APIs.
+
+
+## 2026-12-15 — Grouped Dhikr achievement units
+- Grouped Dhikr tasks are expanded into unique canonical member PlanItems for closure axis scoring.
+- Each member uses its date-scoped count and own repetition target. The task-level target is not reused as a repetition target for every member; missing grouped-member targets default to 1.
+- Task progress snapshots remain card-count based, while axis achievement totals represent actual repetition units. This removes the synthetic 1000 denominator.
