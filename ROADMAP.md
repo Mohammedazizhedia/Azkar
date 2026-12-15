@@ -1,3 +1,14 @@
+## Acceptance repair gate — 2026-12-15
+- [x] Correct Daily Plan reload-state key so refreshed storage data reaches the rendered task list (`dc50a3799225293f2ed50d3957259cce61ab091f`).
+- [ ] Pass exact-head CI #3097 and verify plan load/reload, empty-state, error-state, and returning-from-session flows.
+- [ ] Implement a real licensed tafsir download + local store + reader integration; candidate source review: QuranEnc exposes tafsir list/sura/aya/range APIs and downloadable resources, but package format, Arabic source keys, and applicable terms must be validated before install.
+- [ ] Implement a verified tajweed data source that maps rule ranges to the exact Quran text; do not color by guessed offsets or alter Quran text.
+- [ ] Replace rejected geometric placeholder frame with the previously approved emerald/ivory/gold ornamental design; add proper arabesque corners, repeated geometric border, matching ayah medallions, independent thickness/density/opacity/color controls, and preserve the actual page content area.
+- [ ] Run exact-head CI, installable Debug APK, and visual/functional device acceptance on tablet and phone before merge.
+- **Guardrail:** no merge, Release build, or V2 live switch until acceptance gates pass.
+
+---
+
 ## Current gate — 2026-12-15
 - [ ] Pass CI #3053 for duplicate-import repair.
 - [ ] Pass exact-head CI for grouped Dhikr scoring using per-content targets (unequal-target and duplicate-member cases).
