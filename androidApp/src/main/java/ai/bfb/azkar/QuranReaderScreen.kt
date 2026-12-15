@@ -142,6 +142,7 @@ internal fun QuranReaderScreen(
     val libraryStore = remember(context) { QuranReaderLibraryStore(context.applicationContext) }
     var libraryBookmarks by remember(libraryStore) { mutableStateOf(libraryStore.bookmarks()) }
     var isFocusMode by remember { mutableStateOf(true) }
+    var showCompactControls by remember { mutableStateOf(true) }
     var showReaderToolsMenu by remember { mutableStateOf(false) }
     var showDownloadCenter by remember { mutableStateOf(false) }
     var studyTarget by remember { mutableStateOf<QuranAyahSharePayload?>(null) }
@@ -345,7 +346,7 @@ internal fun QuranReaderScreen(
         SideEffect { studyPaneAvailable = maxWidth >= 840.dp }
         Row(with(AzkarVisualTokens) { Modifier.fillMaxSize().auroraBackground(isDarkAppearance, background) }) {
             Column(Modifier.weight(if (showStudyPane) 0.64f else 1f).fillMaxHeight()) {
-        if (isFocusMode) {
+        if (isFocusMode && showCompactControls) {
             Row(
                 Modifier.fillMaxWidth().heightIn(min = 44.dp).padding(horizontal = 8.dp, vertical = 1.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -353,7 +354,20 @@ internal fun QuranReaderScreen(
                 IconButton(onClick = onBack) {
                     Icon(Icons.Default.ArrowBack, contentDescription = "إغلاق المصحف", tint = text)
                 }
-                Text("المصحف الشريف", color = text, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                Column(Modifier.weight(1f)) {
+                    Text("المصحف الشريف", color = text, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                    Text("صفحة $selectedPage من 604", color = muted, fontSize = 9.sp)
+                }
+                TextButton(
+                    onClick = { if (selectedPage > 1) { selectedPage -= 1; prefs.edit().putInt("last_read_page", selectedPage).apply() } },
+                    enabled = selectedPage > 1,
+                    contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp)
+                ) { Text("السابق", fontSize = 10.sp, color = accent) }
+                TextButton(
+                    onClick = { if (selectedPage < 604) { selectedPage += 1; prefs.edit().putInt("last_read_page", selectedPage).apply() } },
+                    enabled = selectedPage < 604,
+                    contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp)
+                ) { Text("التالي", fontSize = 10.sp, color = accent) }
                 Box {
                     IconButton(onClick = { showReaderToolsMenu = true }) {
                         Icon(Icons.Default.MoreVert, contentDescription = "أدوات المصحف", tint = accent)
@@ -489,6 +503,7 @@ internal fun QuranReaderScreen(
                             onWordTap = resolveNativeWordTap,
                             highlightWordColorRgba = nativeWordHighlightColorRgba,
                             ayahMarkColorRgba = nativeAyahMarkColorRgba,
+                            onEmptyPageTap = { showCompactControls = !showCompactControls },
                             onPageSwipe = { delta ->
                                 val nextPage = (selectedPage + delta).coerceIn(1, 604)
                                 if (nextPage != selectedPage) {
@@ -505,6 +520,7 @@ internal fun QuranReaderScreen(
                         onWordTap = resolveNativeWordTap,
                         highlightWordColorRgba = nativeWordHighlightColorRgba,
                         ayahMarkColorRgba = nativeAyahMarkColorRgba,
+                        onEmptyPageTap = { showCompactControls = !showCompactControls },
                         onPageSwipe = { delta ->
                             val nextPage = (selectedPage + delta).coerceIn(1, 604)
                             if (nextPage != selectedPage) {
