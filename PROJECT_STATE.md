@@ -1,3 +1,12 @@
+## Quran ornamental medallion refinement — 2026-12-16
+
+- Replaced the plain diamond ayah-number ornament with an eight-petal rosette, concentric outlines and a two-tone center to echo the approved emerald/gold manuscript frame.
+- Source commit: `a8ca6cef75a044bac68fe421c186d0b9574adf4c`. This is a code change only; visual acceptance and Kotlin/Android CI are still required.
+- Previous frame integration run #3110 was cancelled (not passed). No APK is available from that run.
+- Tafsir offline packages and real tajweed word-level data remain blocked on verified provider access, exact redistribution terms, and implementation of dedicated download/install/store paths. No fabricated source or nonfunctional download button will be shipped.
+
+---
+
 ## Quran frame integration — 2026-12-15 23:20 Egypt
 
 - **Integrated approved frame asset into Android resources:** `androidApp/src/main/res/drawable-nodpi/quran_ornamental_frame_approved.webp` (192×288 WebP, transparent center) generated from the exact Library source `Ornate Green and Gold Islamic Manuscript Frame.png` (2,592,106-byte original).
