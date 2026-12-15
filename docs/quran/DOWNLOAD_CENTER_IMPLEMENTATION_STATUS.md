@@ -1,3 +1,10 @@
+## 2026-12-16 — Tafsir domain contract groundwork
+
+- Added a platform-neutral `TafsirOfflinePackage` model in `:core-domain`, keyed by exact surah/ayah references and retaining the source commentary string independently from Quran text.
+- Added validation for valid surah/ayah bounds, non-empty content, non-empty editions, and duplicate ayah references, plus lookup and coverage-count APIs.
+- Added unit tests for lookup, missing entries, invalid verse references, blank commentary, and duplicate keys.
+- This is a domain contract only: no tafsir corpus, downloader, catalog publisher, UI download action, or redistribution permission is claimed. The app must not offer an edition until its exact publisher/source/license and signed package are verified.
+
 # حالة تنفيذ مركز تنزيلات المصحف
 
 **التاريخ:** 2026-12-08  
