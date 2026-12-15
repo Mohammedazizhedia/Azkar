@@ -753,3 +753,10 @@ The user confirmed the three selectable operational-day modes: **Midnight→midn
 ## 2026-12-15 — Calendar source-boundary regression gate
 - A corrupt historical closure is not equivalent to a missing closure: corrupt data must fail closed and remain byte-for-byte preserved.
 - Historical, current-day, and future providers must be invoked only for their respective date ranges. The calendar adapter must not fall back across source boundaries.
+
+
+## 2026-12-15 — Concrete V1 calendar provider behavior
+- Live operational-today facts must be read from V1 stores scoped to the supplied operational date: plan tasks, daily Dhikr ledger, Quran page ledger, and prayer-accountability day.
+- The live calendar provider reuses `DailyPlanClosureCoordinator.createSnapshot` as a pure calculation bridge to preserve V1 recorded/total-item and achievement semantics; it must not write a closure or advance any cursor.
+- Future projection may combine persisted V1 plan tasks and generated default adhkar. It must not read any future completion/progress ledger.
+- The legacy Quran recurrence source is only valid through tomorrow. Do not fabricate recurrence for later dates until a separate recurrence model is implemented.

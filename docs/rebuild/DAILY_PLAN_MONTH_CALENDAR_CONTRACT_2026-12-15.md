@@ -37,3 +37,10 @@ V1 remains authoritative. No migration writes, V2 read switch, APK, Release buil
 - Operational today uses `DailyPlanLiveCalendarFactsProvider`, which must be implemented from existing V1/date-scoped live stores.
 - Future dates use `DailyPlanFutureCalendarPlanProvider`, which must be implemented from the V1 plan schedule.
 - The adapter intentionally does not read V2 rule storage or inert migration staging. Do not wire UI until concrete V1 providers and tests pass.
+
+
+## Concrete V1 provider implementation (verification pending)
+- `DailyPlanV1CalendarProviders` supplies the adapter's live and future provider implementations.
+- Live today reads V1 tasks, the date-scoped Dhikr ledger, Quran page progress and prayer accountability. It reuses `DailyPlanClosureCoordinator.createSnapshot` for the exact existing scoring/count semantics and does not persist a closure.
+- Future dates combine persisted tasks with generated default adhkar without saving or reading progress. The legacy Quran recurrence is projected only for tomorrow; farther dates are not guessed.
+- Exact-head CI #3061 passed for the immediately preceding adapter/source-boundary batch. This provider implementation requires its own exact-head CI and dedicated instrumentation tests before UI integration.

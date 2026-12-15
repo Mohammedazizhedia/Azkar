@@ -3061,3 +3061,10 @@ The prior short checkpoint understated already implemented work. This reconciled
 - Added Android instrumentation tests proving historical closure data wins, missing history stays unavailable, only operational today invokes the live provider, and future dates invoke the future-plan provider without progress markers.
 - Added a fail-closed regression: a corrupt historical closure must throw and preserve the original stored payload; it must not be downgraded to "unavailable".
 - The source adapter still requires concrete V1 provider implementations before end-to-end integration. No V2 reads, UI wiring, APK or merge.
+
+
+## 2026-12-15 — Concrete V1 calendar providers (implementation batch)
+- Exact-head CI #3061 passed on `75380e4d9e4cb49814b10c1c94786fc8a3ab2690` ([run 49548801007](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49548801007)); stable Debug keystore verification, Kotlin/unit tests, Android test compilation, lint, and Quran source-package validation succeeded. APK job skipped.
+- Added `DailyPlanV1CalendarProviders`: live today reads V1 plan, date-scoped Dhikr ledger, Quran page progress, and prayer accountability, then reuses `DailyPlanClosureCoordinator.createSnapshot` for metric parity without writing a closure.
+- Future projection is read-only, combines persisted V1 tasks with generated adhkar defaults, includes legacy Quran recurrence only for tomorrow, and exposes planned counts only. It never reads future progress.
+- This provider batch is authored but awaits exact-head CI and dedicated provider integration tests. Calendar UI is still not wired. V1 remains authoritative; no APK, Release, V2 activation, version/build change, or merge.

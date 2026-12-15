@@ -99,3 +99,13 @@
 ## 2026-12-15 — Calendar adapter source tests (not a release)
 - Added Android instrumentation tests for closure precedence, unavailable history, current/future provider routing, and corrupt-archive preservation.
 - CI pending. No APK/Release artifact, device acceptance, version/build-number change, V2 activation or merge.
+
+
+## 2026-12-15 — CI #3061 (verification only, not a release)
+- Exact-head CI [#3061](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49548801007) passed on `75380e4d9e4cb49814b10c1c94786fc8a3ab2690`.
+- Stable Debug-keystore verification, Kotlin/unit tests, Android instrumentation-test compilation, Kotlin production compilation and Lint succeeded; Quran offline source package validation also succeeded.
+- APK job skipped. No APK/Release artifact, version/build-number change, V2 activation or merge.
+
+## 2026-12-15 — Concrete V1 calendar providers (not a release)
+- Added the read-only live-today and future-planned V1 provider bridge. New commit awaits exact-head CI and dedicated integration tests.
+- No APK/Release artifact, device acceptance, version/build-number change, V2 activation or merge.

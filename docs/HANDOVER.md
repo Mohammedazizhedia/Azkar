@@ -1907,3 +1907,11 @@ Tests cover metadata retention through projection, progress reset, valid page ra
 - Added `androidApp/src/androidTest/java/ai/bfb/azkar/data/dailyplan/DailyPlanMonthCalendarDataSourceTest.kt`.
 - The test verifies historical closure precedence, missing archive unavailable state, exactly one live-today provider call, future-only provider calls, and fail-closed preservation of corrupt closure bytes.
 - Exact-head CI is pending. Concrete V1 providers remain the next implementation task; no V2 reads or UI wiring.
+
+
+## Handover — 2026-12-15 concrete V1 calendar providers
+- Starting head `75380e4d9e4cb49814b10c1c94786fc8a3ab2690` passed exact-head CI #3061 ([49548801007](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49548801007)); APK job skipped.
+- New source: `androidApp/src/main/java/ai/bfb/azkar/DailyPlanV1CalendarProviders.kt`.
+- Live provider reads today's V1 tasks, date-scoped Dhikr ledger, Quran progress and prayer accountability, and reuses `DailyPlanClosureCoordinator.createSnapshot` without writing a closure.
+- Future provider reads persisted tasks and generates default adhkar without saving. It projects legacy Quran recurrence only for tomorrow; farther future Quran recurrence is deliberately not guessed.
+- This batch awaits exact-head CI and dedicated provider instrumentation tests. Next: test provider scoring/count parity and read-only behavior; then build selected-date detail model. Do not wire UI, activate V2, build APK, or merge.

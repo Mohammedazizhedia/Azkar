@@ -1969,3 +1969,9 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 ## 2026-12-15 — Calendar adapter regression tests
 - Added Android instrumentation coverage for date-source routing, immutable closure precedence, missing archive behavior, future planned-only markers, and corrupt-archive fail-closed preservation.
 - CI pending; no UI integration, APK, Release, V2 activation or merge.
+
+
+## 2026-12-15 — Concrete V1 calendar providers (verification pending)
+- Added a read-only V1 calendar provider bridge. Today's facts use the date-scoped Dhikr ledger, persisted plan, Quran progress and prayer accountability, with scoring/count semantics delegated to `DailyPlanClosureCoordinator.createSnapshot` without persisting a closure.
+- Future planned counts combine persisted plan tasks with generated adhkar defaults. Legacy Quran recurrence is included only for tomorrow; no future completion data is read or exposed.
+- Exact-head CI for the preceding adapter batch #3061 passed; this new provider commit still requires its own CI and dedicated provider tests. No APK, Release, V2 activation or merge.

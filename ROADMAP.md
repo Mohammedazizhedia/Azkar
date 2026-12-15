@@ -2218,3 +2218,13 @@ Next: replace that assumption with a date-scoped Daily Plan progress ledger conn
 - [x] Corrupt historical archive test verifies fail-closed behavior and preservation of the original bytes.
 - [ ] Exact-head CI for the adapter plus these Android test sources.
 - [ ] Implement concrete V1 providers; do not wire UI before they are tested.
+
+
+## 2026-12-15 — Concrete V1 month-calendar providers
+- [x] Exact-head CI #3061 passed for the preceding adapter/source-boundary batch on `75380e4d9e4cb49814b10c1c94786fc8a3ab2690` ([49548801007](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49548801007)); APK job skipped.
+- [x] Implement a read-only V1 live provider using the operational-date Dhikr ledger, V1 task plan, Quran progress, prayer accountability, and existing closure scoring semantics.
+- [x] Implement future plan projection from persisted tasks and generated default adhkar; keep progress/achievement absent.
+- [x] Keep legacy Quran recurrence projection bounded to tomorrow; farther future recurrence remains intentionally unprojected.
+- [ ] Add dedicated instrumentation tests for concrete provider parity, read-only behavior, and source isolation.
+- [ ] Pass exact-head CI for the concrete provider implementation.
+- [ ] Build selected-date detail model and then calendar UI only after provider parity and explicit approval. No APK, Release, V2 activation, or merge.
