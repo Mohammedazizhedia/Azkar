@@ -1,3 +1,13 @@
+## Quran frame integration — 2026-12-15 23:20 Egypt
+
+- **Integrated approved frame asset into Android resources:** `androidApp/src/main/res/drawable-nodpi/quran_ornamental_frame_approved.webp` (192×288 WebP, transparent center) generated from the exact Library source `Ornate Green and Gold Islamic Manuscript Frame.png` (2,592,106-byte original).
+- `QuranOrnamentalFrame.kt` now renders the approved artwork resource instead of the temporary geometric placeholder. The source Quran page remains a separate layer; frame opacity and layout controls remain active.
+- Visual review of the transparent-center composite confirms the green/gold floral border, arch, side medallions and footer are preserved. The compact asset is a first integrated pass; device-scale sharpness and all settings must still be verified on tablet and phone.
+- Previous CI #3108 was **cancelled**, not pending or successful. It ran against stale commit `7768840d682059268f15069365d9ca9cc7b1424f`; PR head had already advanced. New source commit: `428dc676214a09eb12513235d7f7cac24a3f9f41`. Exact-head CI has not yet been reported.
+- Tafsir download/offline storage and verified tajweed data/rendering remain open. No APK delivered, no merge, no Release build, and no V2 activation.
+
+---
+
 ## Quran repair batch — frame rendering foundation (2026-12-15 23:15 Egypt)
 
 - Added a dedicated Compose image-overlay layer for the Mushaf frame; the Quran page/content remains a separate layer and the overlay has a transparent center.
