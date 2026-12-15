@@ -740,3 +740,11 @@ The user confirmed the three selectable operational-day modes: **Midnight→midn
 - Historical completion/achievement markers may come only from immutable closure snapshots. If a historical snapshot is missing, the date is marked unavailable; never recalculate history from current mutable rules or today's counters.
 - Future dates may show projected plan items but cannot expose completion counts or achievement scores.
 - Hijri labels use Java's Hijrah chronology with a bounded -2..+2 day display adjustment. This is a calendar conversion, not a moon-sighting/religious ruling or a substitute for a verified local calendar provider.
+
+
+## 2026-12-15 — Calendar adapter source ownership
+- The calendar adapter must not read V2 rule storage or inert migration staging while V1 remains authoritative.
+- Historical days resolve from immutable closure snapshots only; a missing snapshot is explicitly unavailable.
+- Operational today is supplied by a live provider backed by V1/current date-scoped ledgers. The adapter validates that the provider labels the result TODAY_LIVE.
+- Future planned counts are supplied by an explicit V1 schedule provider; they never include completion or achievement values.
+- The UI must not be wired until concrete V1 providers and their source-boundary tests pass.

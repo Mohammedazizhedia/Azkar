@@ -1894,3 +1894,10 @@ Tests cover metadata retention through projection, progress reset, valid page ra
 - The domain contract separates today's live ledger, immutable historical closure/unavailable, and future planned-only data. Hijri labels use Java Hijrah chronology with a bounded display offset.
 - Current new batch is authored but not verified; run exact-head CI before closing it.
 - Next: Android month data adapter, with historical missing closure unavailable, today's live date ledgers only, and future rules projection only. Then boundary/source tests. Keep V1 authoritative; no migration writes, V2 activation, APK, Release or merge.
+
+
+## Handover — 2026-12-15 calendar source adapter
+- Foundation commit `c9bbb216de5de923a542c8e8cb3a9d3f1d6fb557` passed exact-head CI #3058 ([49544908994](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49544908994)); APK assembly was skipped.
+- Current batch adds `androidApp/src/main/java/ai/bfb/azkar/data/dailyplan/DailyPlanMonthCalendarDataSource.kt` and refines core marker naming to `recordedItemCount`.
+- Historical dates read closure snapshots only; missing archive is unavailable. Today and future plan counts use explicit provider interfaces that must be implemented from V1 stores. No V2 rule or staging reads are allowed.
+- This batch is authored but not yet CI-verified. Next: inspect exact-head CI; if green, implement concrete V1 providers and adapter source-boundary tests. Keep V1 authoritative; no UI integration, migration writes, V2 activation, APK, Release or merge.

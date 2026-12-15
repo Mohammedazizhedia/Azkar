@@ -3047,3 +3047,11 @@ The prior short checkpoint understated already implemented work. This reconciled
 - The domain engine requires the caller to supply operationalToday from the configured resolver; it does not infer the operational date from the device clock.
 - This is not yet a verified milestone: exact-head CI for the new files is pending. Android data adapter and UI wiring remain separate tasks.
 - V1 remains authoritative. No migration writes, V2 activation, APK, Release, device acceptance, version/build change, or merge.
+
+
+## 2026-12-15 — Calendar source adapter added (CI pending)
+- Exact-head CI #3058 passed on calendar-domain foundation commit `c9bbb216de5de923a542c8e8cb3a9d3f1d6fb557` (run [49544908994](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49544908994)); APK job skipped.
+- Refined calendar progress semantics to `recordedItemCount` (not "completed" count), matching the closure archive's recorded-item metric.
+- Added `DailyPlanMonthCalendarDataSource`: historical dates read immutable closure snapshots only; missing snapshots are unavailable; current date is delegated to an explicit live provider; future dates are delegated to an explicit V1 schedule provider.
+- The adapter intentionally does not read V2 rules or migration staging. Concrete V1 providers are not wired yet; do not claim end-to-end calendar data integration.
+- Exact-head CI for this adapter and the refined domain/tests is pending. No UI wiring, V2 activation, migration writes, APK, Release, device acceptance, version/build change, or merge.

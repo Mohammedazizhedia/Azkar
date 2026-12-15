@@ -22,8 +22,18 @@ Platform-neutral month projection contract only. This batch does not add UI, cha
 - [x] Historical closed/unavailable, today-live, and future-planned evidence are separated and validated.
 - [x] Future progress is rejected; historical live-ledger evidence is rejected.
 - [x] Hijri labels and bounded adjustment are covered by tests.
-- [ ] Exact-head CI must pass before this batch is marked verified.
-- [ ] Android data adapter must resolve facts from closure snapshots, today's Dhikr/Quran/task ledgers, and future rule projections; UI wiring remains a later gate.
+- [x] Domain foundation exact-head CI #3058 passed on commit `c9bbb216de5de923a542c8e8cb3a9d3f1d6fb557` (run [49544908994](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49544908994)); APK job skipped.
+- [x] Add an Android source adapter: immutable historical closure, explicit live-today provider, and explicit V1 future-schedule provider.
+- [ ] Exact-head CI must pass for the adapter and revised metric naming.
+- [ ] Implement concrete V1 providers and source-boundary tests; UI wiring remains a later gate.
 
 ## Guardrails
 V1 remains authoritative. No migration writes, V2 read switch, APK, Release build, device acceptance, or PR merge.
+
+
+## Data-source adapter boundary
+- `DailyPlanMonthCalendarDataSource` is a source-selection adapter, not yet a complete live integration.
+- Historical dates use `DailyPlanClosureStore`; a missing closure is unavailable.
+- Operational today uses `DailyPlanLiveCalendarFactsProvider`, which must be implemented from existing V1/date-scoped live stores.
+- Future dates use `DailyPlanFutureCalendarPlanProvider`, which must be implemented from the V1 plan schedule.
+- The adapter intentionally does not read V2 rule storage or inert migration staging. Do not wire UI until concrete V1 providers and tests pass.

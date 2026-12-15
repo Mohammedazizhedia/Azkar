@@ -88,3 +88,9 @@
 ## 2026-12-15 — Month calendar foundation (not a release)
 - Added core-domain calendar projection and JVM tests for Gregorian/Hijri date labels and strict historical/today/future evidence boundaries.
 - Exact-head CI pending. No APK, Release artifact, device acceptance, version/build-number change, V2 activation or merge.
+
+
+## 2026-12-15 — Calendar source adapter (not a release)
+- Added a date-source adapter for immutable historical closures, explicit current-day live facts, and V1 future schedule counts. V2 rule storage remains excluded.
+- Calendar metric naming aligned to recorded-item counts.
+- Exact-head CI pending. No APK/Release artifact, device acceptance, version/build-number change, V2 activation or merge.

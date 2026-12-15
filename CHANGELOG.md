@@ -1957,3 +1957,10 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Added strict date-evidence rules: today's live ledger, historical immutable closure/unavailable, and future planned-only. Historical live fallback and future achievement claims are rejected.
 - Added JVM tests for month length, selected date, Hijri labels, leap February, evidence isolation and bounded Hijri adjustment.
 - Exact-head CI for this new batch is pending. No UI, V2 activation, migration writes, APK, Release or merge.
+
+
+## 2026-12-15 — Calendar source adapter (verification pending)
+- Calendar marker metric is now `recordedItemCount`, matching persisted closure semantics.
+- Added Android data-source adapter that reads past dates from immutable closure snapshots, delegates today's facts to an explicit live provider, and future planned counts to an explicit V1 schedule provider.
+- The adapter does not read V2 rule storage or migration staging. Concrete V1 providers and UI integration remain pending.
+- Exact-head CI for this batch is pending; no APK, Release, V2 activation, migration writes or merge.

@@ -2200,3 +2200,14 @@ Next: replace that assumption with a date-scoped Daily Plan progress ledger conn
 - [ ] Add Android adapter resolving each date from closure store, today's date-scoped Dhikr/task/Quran ledgers, and future rule projection.
 - [ ] Test timezone/operational-day boundaries, month navigation across year boundaries, missing historical archives, and immutable closure precedence.
 - [ ] Only after data parity and approval, integrate selected-date calendar UI. V1 remains authoritative; no V2 live switch, migration write, APK, Release or merge.
+
+
+## 2026-12-15 — Calendar data-source adapter
+- [x] Exact-head CI #3058 passed for the domain foundation on `c9bbb216de5de923a542c8e8cb3a9d3f1d6fb557`; APK job skipped.
+- [x] Rename the calendar marker metric to `recordedItemCount` so it matches the archive's actual meaning.
+- [x] Add an explicit adapter boundary: historical = immutable closure only; missing archive = unavailable; today = live provider; future = V1 schedule provider.
+- [x] Keep V2 rules and inert migration staging out of this adapter while V1 remains authoritative.
+- [ ] Pass exact-head CI for the adapter and revised domain tests.
+- [ ] Implement concrete V1 live/future providers from existing V1 plan, Dhikr, Quran and prayer stores; validate operational date is supplied by the configured resolver.
+- [ ] Add adapter tests for archive precedence, absent archive, provider invocation boundaries, month/year transitions and operational-day boundaries.
+- [ ] After data parity and approval, wire selected-date UI. No V2 live switch, migration writes, APK, Release or merge.
