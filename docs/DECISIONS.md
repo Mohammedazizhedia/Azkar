@@ -1,3 +1,11 @@
+## 2026-12-15 — Quran content source selection
+
+- Prefer Quran Foundation Content Sync for the integrated offline Quran/Tajweed/tafsir pipeline: `quran_core` includes exact Uthmani text and word-level `text_uthmani_tajweed`; `tafsirs` are supported resource groups. The official font guide documents nested Tajweed markup and QCF V4 page rendering.
+- Content Sync app registration and credentials are required; private credentials must never be embedded in the APK. The local snapshot must follow the documented refresh requirement (at least every seven days when connected) and retain source/version/license metadata.
+- QuranEnc API is a secondary candidate for individual Arabic tafsir editions; do not assume the browse API grants offline redistribution rights.
+
+---
+
 ## 2026-12-15 — User acceptance failures are release blockers
 
 - A passing Kotlin build is not sufficient acceptance for visible features. Daily Plan must visibly reload persisted tasks; Quran tafsir must actually download/install/open offline; tajweed must use verified rule ranges; frame must match the approved artwork rather than a generic geometric placeholder.
