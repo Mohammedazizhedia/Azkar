@@ -2634,7 +2634,7 @@ private fun DailyPlanMonthCalendarDialog(
                                         val metric = when (day.source) {
                                             CalendarDaySource.TODAY_LIVE,
                                             CalendarDaySource.HISTORICAL_CLOSED ->
-                                                "${day.recordedItemCount}/${day.plannedItemCount}"
+                                                "${day.recordedItemCount}/${day.plannedItemCount} • ${((day.achievementScore ?: 0.0) * 100).toInt()}%"
                                             CalendarDaySource.HISTORICAL_UNAVAILABLE -> "—"
                                             CalendarDaySource.FUTURE_PLANNED -> "${day.plannedItemCount} مخطط"
                                         }
@@ -2653,9 +2653,7 @@ private fun DailyPlanMonthCalendarDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = {
-                onMonthChange(YearMonth.from(operationalToday))
-            }) { Text("اليوم") }
+            TextButton(onClick = { onDateSelected(operationalToday) }) { Text("اليوم") }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text("إغلاق") }
