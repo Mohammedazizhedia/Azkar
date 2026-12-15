@@ -1,3 +1,14 @@
+## User acceptance repair — 2026-12-15
+
+- [x] Identify Daily Plan reload invalidation defect; fix state key in `dc50a3799225293f2ed50d3957259cce61ab091f`.
+- [ ] Exact-head CI #3097 and device verification.
+- [ ] Quran tafsir download/store/offline reader: no worker/store currently exists for tafsir categories.
+- [ ] Tajweed verified data package and range mapping: current source path does not supply ranges to the raster Mushaf page.
+- [ ] Replace the rejected placeholder frame with the approved ornamental artwork.
+- **No APK, merge, release, or V2 live activation from this batch yet.**
+
+---
+
 ## Daily Plan — shared mutation lock and retry policy VERIFIED (2026-12-14 08:53 UTC)
 
 - **Verified source head:** `99f923fa8433a217351b2dfb79106bb2c5da7d38`.
