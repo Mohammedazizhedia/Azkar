@@ -1,3 +1,13 @@
+## Preferred integration source — Quran Foundation Content Sync (2026-12-15)
+
+- Official documentation: https://api-docs.quran.com/docs/tutorials/content-sync/getting-started/ and https://api-docs.quran.com/docs/tutorials/fonts/font-rendering/.
+- Content Sync supports `quran_core`, `tafsirs`, `translations`, and other Quran resources. The `quran_core:1` snapshot includes canonical Uthmani text and word-level `text_uthmani_tajweed`; the font-rendering guide documents nested Tajweed rule markup and QCF V4 Tajweed page rendering (`code_v2` with Mushaf 19).
+- This is the preferred technical path for a single verified source of Quran text + Tajweed + tafsir, with offline local storage and publisher version tracking. Content Sync requires app registration/credentials and must be refreshed at least every seven days when connectivity permits; no app credentials or local sync implementation are currently present in this repository.
+- Implementation gate: obtain/register the app credentials through Quran Foundation Developer Console, implement authenticated sync + encrypted/atomic local snapshots + version/checksum verification + offline reader, preserve exact source text, and comply with content/source terms. Do not embed private credentials in the APK.
+- QuranEnc remains a secondary candidate for specific tafsir editions because its API exposes Arabic tafsir listing/sura/ayah/range endpoints, but the exact offline redistribution permission and package format must be confirmed before caching/republication.
+
+---
+
 # Quran, Tafsir, and Recitation Data Governance
 
 Last reviewed: 2026-12-04
