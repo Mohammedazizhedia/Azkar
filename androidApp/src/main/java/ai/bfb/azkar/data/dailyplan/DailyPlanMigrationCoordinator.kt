@@ -4,7 +4,6 @@ import android.content.Context
 import ai.bfb.azkar.domain.dailyplan.DailyPlanMigrationJournalEntry
 import ai.bfb.azkar.domain.dailyplan.LegacyDailyPlanTaskMapper
 import ai.bfb.azkar.domain.dailyplan.PlanDateOverride
-import java.security.MessageDigest
 import java.time.LocalDate
 
 data class DailyPlanMigrationExecutionReport(
@@ -132,23 +131,5 @@ class DailyPlanMigrationCoordinator(
         date: LocalDate,
         override: PlanDateOverride,
         progress: DailyPlanStagedProgressSnapshot
-    ): String {
-        val taskState = progress.taskProgress.toSortedMap().entries.joinToString("|") { (id, value) ->
-            id + ":" + value.taskCompleted + ":" + value.completedDhikrIds.sorted().joinToString(",")
-        }
-        val quranState = progress.quranPageProgress.sortedBy { it.taskId }.joinToString("|") { value ->
-            value.taskId + ":" + value.firstPage + ":" + value.lastPage + ":" +
-                value.visitedPages.sorted().joinToString(",")
-        }
-        val canonical = buildString {
-            append(date).append('\n')
-            append(override.date).append('\n')
-            override.additions.forEach { append(it.toString()).append('\n') }
-            append("quran=").append(quranState).append('\n')
-            append("tasks=").append(taskState)
-        }
-        return MessageDigest.getInstance("SHA-256")
-            .digest(canonical.toByteArray(Charsets.UTF_8))
-            .joinToString("") { "%02x".format(it) }
-    }
+    ): String = DailyPlanStagedFingerprint.compute(date, override, progress)
 }
