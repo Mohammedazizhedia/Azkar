@@ -110,6 +110,19 @@ class DailyPlanClosureStore(
             snapshot
         }
 
+    /** Loads only persisted immutable snapshots inside the inclusive date range. */
+    fun loadRange(startDate: LocalDate, endDate: LocalDate): List<DailyPlanClosureSnapshot> =
+        DailyPlanMutationLock.withLock {
+            require(startDate <= endDate) { "Start date must not be after end date" }
+            buildList {
+                var date = startDate
+                while (date <= endDate) {
+                    load(date)?.let(::add)
+                    date = date.plusDays(1)
+                }
+            }
+        }
+
     fun isClosed(date: LocalDate): Boolean = DailyPlanMutationLock.withLock { load(date) != null }
 
     private fun encode(snapshot: DailyPlanClosureSnapshot) = JSONObject().apply {
