@@ -245,6 +245,17 @@ internal fun QuranReaderScreen(
     }
     var highlightColorIndex by remember(difficultWordColorIndex) { mutableIntStateOf(difficultWordColorIndex.coerceIn(difficultWordColors.indices)) }
     var showColorOptions by remember { mutableStateOf(false) }
+    var showOrnamentalFrameSettings by remember { mutableStateOf(false) }
+    var ornamentalFrameEnabled by remember { mutableStateOf(prefs.getBoolean("ornamental_frame_enabled", true)) }
+    var ornamentalFrameStyle by remember { mutableIntStateOf(prefs.getInt("ornamental_frame_style", 0).coerceIn(0, 3)) }
+    var ornamentalFrameColor by remember { mutableIntStateOf(prefs.getInt("ornamental_frame_color", 0).coerceIn(0, 4)) }
+    var ornamentalFrameThickness by remember { mutableFloatStateOf(prefs.getFloat("ornamental_frame_thickness", 1f).coerceIn(0.65f, 1.8f)) }
+    var ornamentalFrameDensity by remember { mutableFloatStateOf(prefs.getFloat("ornamental_frame_density", 1f).coerceIn(0.65f, 1.6f)) }
+    var frameDraftEnabled by remember { mutableStateOf(ornamentalFrameEnabled) }
+    var frameDraftStyle by remember { mutableIntStateOf(ornamentalFrameStyle) }
+    var frameDraftColor by remember { mutableIntStateOf(ornamentalFrameColor) }
+    var frameDraftThickness by remember { mutableFloatStateOf(ornamentalFrameThickness) }
+    var frameDraftDensity by remember { mutableFloatStateOf(ornamentalFrameDensity) }
     var showSurahPicker by remember { mutableStateOf(false) }
     var selectedMeaning by remember { mutableStateOf<QuranWordMeaning?>(null) }
     var selectedWordMenu by remember { mutableStateOf<QuranWordMeaning?>(null) }
@@ -342,6 +353,16 @@ internal fun QuranReaderScreen(
                 IconButton(onClick = { showDownloadCenter = true }) {
                     Icon(Icons.Default.Download, contentDescription = "مركز تنزيلات المصحف", tint = accent)
                 }
+                IconButton(onClick = {
+                    frameDraftEnabled = ornamentalFrameEnabled
+                    frameDraftStyle = ornamentalFrameStyle
+                    frameDraftColor = ornamentalFrameColor
+                    frameDraftThickness = ornamentalFrameThickness
+                    frameDraftDensity = ornamentalFrameDensity
+                    showOrnamentalFrameSettings = true
+                }) {
+                    Icon(Icons.Default.Palette, contentDescription = "إطار وزخارف المصحف", tint = accent)
+                }
                 IconButton(onClick = { showColorOptions = true }) {
                     Icon(Icons.Default.Palette, contentDescription = "لون الكلمات الصعبة", tint = accent)
                 }
@@ -397,10 +418,23 @@ internal fun QuranReaderScreen(
             }
         }
         if (madinahPageBytes != null) {
-            QuranWsPageSurface(
-                pageBytes = madinahPageBytes!!,
-                modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 4.dp)
-            )
+            val frameEnabled = if (showOrnamentalFrameSettings) frameDraftEnabled else ornamentalFrameEnabled
+            if (frameEnabled) {
+                QuranOrnamentalFrame(
+                    modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 4.dp),
+                    styleIndex = if (showOrnamentalFrameSettings) frameDraftStyle else ornamentalFrameStyle,
+                    colorIndex = if (showOrnamentalFrameSettings) frameDraftColor else ornamentalFrameColor,
+                    thickness = if (showOrnamentalFrameSettings) frameDraftThickness else ornamentalFrameThickness,
+                    density = if (showOrnamentalFrameSettings) frameDraftDensity else ornamentalFrameDensity
+                ) {
+                    QuranWsPageSurface(pageBytes = madinahPageBytes!!, modifier = Modifier.fillMaxSize())
+                }
+            } else {
+                QuranWsPageSurface(
+                    pageBytes = madinahPageBytes!!,
+                    modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 4.dp)
+                )
+            }
         } else if (displayedPage.isEmpty()) {
             Column(
                 Modifier.fillMaxSize().padding(28.dp),
@@ -1063,6 +1097,61 @@ internal fun QuranReaderScreen(
                 }) { Text("إنشاء ومشاركة الصورة") }
             },
             dismissButton = { TextButton(onClick = { showTemplates = false }) { Text("إلغاء") } },
+            containerColor = surface
+        )
+    }
+    if (showOrnamentalFrameSettings) {
+        AlertDialog(
+            onDismissRequest = { showOrnamentalFrameSettings = false },
+            title = { Text("زخارف وإطار المصحف") },
+            text = {
+                Column(
+                    Modifier.fillMaxWidth().heightIn(max = 520.dp).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("إظهار الإطار", modifier = Modifier.weight(1f), color = text)
+                        Switch(checked = frameDraftEnabled, onCheckedChange = { frameDraftEnabled = it })
+                    }
+                    Text("الطراز الزخرفي", color = accent, fontWeight = FontWeight.SemiBold)
+                    listOf("أندلسي", "عثماني", "مملوكي", "مشربية").forEachIndexed { index, label ->
+                        TextButton(onClick = { frameDraftStyle = index }) {
+                            Text(if (frameDraftStyle == index) "✓ $label" else label, color = if (frameDraftStyle == index) accent else text)
+                        }
+                    }
+                    Text("لون الإطار والزخارف", color = accent, fontWeight = FontWeight.SemiBold)
+                    listOf("زمردي وذهبي", "ذهبي", "فيروزي", "أزرق ملكي", "عنابي").forEachIndexed { index, label ->
+                        TextButton(onClick = { frameDraftColor = index }) {
+                            Text(if (frameDraftColor == index) "✓ $label" else label, color = if (frameDraftColor == index) accent else text)
+                        }
+                    }
+                    Text("سُمك الإطار: ${"%.1f".format(frameDraftThickness)}", color = text)
+                    Slider(value = frameDraftThickness, onValueChange = { frameDraftThickness = it }, valueRange = 0.65f..1.8f)
+                    Text("كثافة الزخارف: ${"%.1f".format(frameDraftDensity)}", color = text)
+                    Slider(value = frameDraftDensity, onValueChange = { frameDraftDensity = it }, valueRange = 0.65f..1.6f)
+                    Text("تظهر المعاينة على صفحة المصحف خلف هذه النافذة، ولا تمس نص الصفحة الأصلي.", color = muted, fontSize = 11.sp)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    ornamentalFrameEnabled = frameDraftEnabled
+                    ornamentalFrameStyle = frameDraftStyle
+                    ornamentalFrameColor = frameDraftColor
+                    ornamentalFrameThickness = frameDraftThickness
+                    ornamentalFrameDensity = frameDraftDensity
+                    prefs.edit()
+                        .putBoolean("ornamental_frame_enabled", ornamentalFrameEnabled)
+                        .putInt("ornamental_frame_style", ornamentalFrameStyle)
+                        .putInt("ornamental_frame_color", ornamentalFrameColor)
+                        .putFloat("ornamental_frame_thickness", ornamentalFrameThickness)
+                        .putFloat("ornamental_frame_density", ornamentalFrameDensity)
+                        .apply()
+                    showOrnamentalFrameSettings = false
+                }) { Text("تطبيق") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showOrnamentalFrameSettings = false }) { Text("إلغاء") }
+            },
             containerColor = surface
         )
     }
