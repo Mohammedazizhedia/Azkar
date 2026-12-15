@@ -1886,3 +1886,11 @@ Tests cover metadata retention through projection, progress reset, valid page ra
 - MainActivity Daily Plan Dhikr session entry reads the selected date ledger; session count updates persist via `DailyPlanDhikrProgressStore.apply`. Current achievement reads this ledger; historical achievement reads immutable closure snapshots only.
 - Grouped closure scoring deduplicates canonical members, uses each member's target, defaults missing grouped targets to 1 and clamps score units. New JVM regression tests cover missing target, over-target count and overlapping groups; they are not yet validated by CI.
 - Next: inspect the new exact-head CI run; if green, close this milestone and proceed to selected-date month calendar projection and completion markers. Keep V1 authoritative; no V2 writes/activation, APK, Release or merge.
+
+
+## Handover — 2026-12-15 month calendar foundation
+- Starting head: `c670704375aac1d5d1192439f4c98b4b24eef4c3`; CI #3058 passed on that exact head and APK assembly was skipped.
+- New files: `core-domain/src/main/kotlin/ai/bfb/azkar/domain/dailyplan/DailyPlanMonthCalendar.kt`, `core-domain/src/test/kotlin/ai/bfb/azkar/domain/dailyplan/DailyPlanMonthCalendarTest.kt`, and `docs/rebuild/DAILY_PLAN_MONTH_CALENDAR_CONTRACT_2026-12-15.md`.
+- The domain contract separates today's live ledger, immutable historical closure/unavailable, and future planned-only data. Hijri labels use Java Hijrah chronology with a bounded display offset.
+- Current new batch is authored but not verified; run exact-head CI before closing it.
+- Next: Android month data adapter, with historical missing closure unavailable, today's live date ledgers only, and future rules projection only. Then boundary/source tests. Keep V1 authoritative; no migration writes, V2 activation, APK, Release or merge.

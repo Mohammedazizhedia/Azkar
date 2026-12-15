@@ -83,3 +83,8 @@
 - Exact-head CI [#3057](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49513531399) passed on `e393eff99f977cf7256265e8f3a22481d5010a2c`; Kotlin/unit tests, Android test-source compilation, Lint, Quran source validation and stable Debug-keystore verification succeeded.
 - APK job skipped; no APK or Release artifact. Newly authored grouped-scoring regression tests are awaiting a new exact-head run.
 - Version remains 0.3.0-dev; build number remains 10. No V2 activation or merge.
+
+
+## 2026-12-15 — Month calendar foundation (not a release)
+- Added core-domain calendar projection and JVM tests for Gregorian/Hijri date labels and strict historical/today/future evidence boundaries.
+- Exact-head CI pending. No APK, Release artifact, device acceptance, version/build-number change, V2 activation or merge.

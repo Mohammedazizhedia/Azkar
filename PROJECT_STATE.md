@@ -3039,3 +3039,11 @@ The prior short checkpoint understated already implemented work. This reconciled
 - Existing JVM tests cover unequal targets (4/7), current-day ledger projection, historical/global-counter isolation, archive precedence, date guards and grouped member snapshots. Additional regression tests for missing-target fallback/count clamping and overlapping groups were authored in the current batch; they are **pending exact-head CI**.
 - No V2 activation, migration writes, device acceptance, APK, Release or merge. PR #124 remains Draft/open; V1 remains the authoritative plan/task source. Version `0.3.0-dev`, build `10`.
 - Next closed gate: exact-head CI for the two new grouped-scoring regression tests. If green, close this scoring/ledger integrity slice and proceed to calendar-month projection and date-specific achievement markers. Do not wire new UI until ledger/archive semantics are verified.
+
+
+## 2026-12-15 — Month calendar domain slice (implementation pending CI)
+- Exact-head CI #3058 passed on `c670704375aac1d5d1192439f4c98b4b24eef4c3`; Kotlin/tests, Android test compilation, lint, Quran validation and stable Debug signing verification passed. APK job was skipped.
+- Added a platform-neutral month calendar projection contract and JVM regression tests for Gregorian month coverage, Hijri labels, selected-date stability, historical closure/unavailable states, today-only live ledger, and future planned-only markers.
+- The domain engine requires the caller to supply operationalToday from the configured resolver; it does not infer the operational date from the device clock.
+- This is not yet a verified milestone: exact-head CI for the new files is pending. Android data adapter and UI wiring remain separate tasks.
+- V1 remains authoritative. No migration writes, V2 activation, APK, Release, device acceptance, version/build change, or merge.

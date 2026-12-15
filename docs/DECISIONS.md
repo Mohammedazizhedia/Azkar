@@ -732,3 +732,11 @@ The user confirmed the three selectable operational-day modes: **Midnight→midn
 - Current live achievement is valid only for the current operational date. If a closure exists, it is authoritative and no live summary is supplied for that date.
 - Grouped axis scoring counts each canonical Dhikr ID once across the plan, uses the member's own target, defaults a missing grouped-member target to 1, and clamps scored completion to that target. The frozen raw count remains available in the progress snapshot.
 - Regression tests explicitly cover missing targets, over-target counts and overlap between morning/evening groups.
+
+
+## 2026-12-15 — Month calendar evidence contract
+- The month calendar domain must receive the operational date from the configured operational-day resolver; it must not derive it from the device civil date.
+- Today's completion markers may come only from the current operational date-scoped ledgers.
+- Historical completion/achievement markers may come only from immutable closure snapshots. If a historical snapshot is missing, the date is marked unavailable; never recalculate history from current mutable rules or today's counters.
+- Future dates may show projected plan items but cannot expose completion counts or achievement scores.
+- Hijri labels use Java's Hijrah chronology with a bounded -2..+2 day display adjustment. This is a calendar conversion, not a moon-sighting/religious ruling or a substitute for a verified local calendar provider.

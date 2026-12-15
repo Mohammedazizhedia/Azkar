@@ -2190,3 +2190,13 @@ Next: replace that assumption with a date-scoped Daily Plan progress ledger conn
 1. Get exact-head CI green for the new regression tests; repair only failures shown by that run.
 2. If green, close the date-ledger/group-scoring integrity milestone.
 3. Start the next bounded feature: month calendar projection with Gregorian/Hijri dates, selected-date routine + scheduled-rule projection, and clear completion markers sourced from that date's live ledger or immutable historical closure. No V2 live switch or migration writes.
+
+
+## 2026-12-15 — Next slice: month calendar projection
+- [x] Exact-head CI #3058 passed on `c670704375aac1d5d1192439f4c98b4b24eef4c3`; APK job skipped.
+- [x] Add core month projection contract for Gregorian/Hijri labels and selected-date stability.
+- [x] Enforce source semantics: operational today = live date ledger; historical = immutable closure or explicitly unavailable; future = planned-only with no progress.
+- [ ] Pass exact-head CI for the month calendar domain/tests.
+- [ ] Add Android adapter resolving each date from closure store, today's date-scoped Dhikr/task/Quran ledgers, and future rule projection.
+- [ ] Test timezone/operational-day boundaries, month navigation across year boundaries, missing historical archives, and immutable closure precedence.
+- [ ] Only after data parity and approval, integrate selected-date calendar UI. V1 remains authoritative; no V2 live switch, migration write, APK, Release or merge.

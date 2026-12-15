@@ -1950,3 +1950,10 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Added regression coverage for missing grouped-member target fallback, score clamping, and canonical Dhikr shared by multiple groups.
 - Exact-head CI #3057 passed for the preceding code/docs head `e393eff99f977cf7256265e8f3a22481d5010a2c`; the newly authored regression tests await their own CI run.
 - No APK/Release output, V2 activation, migration writes, version/build-number change or merge.
+
+
+## 2026-12-15 — Month calendar projection foundation
+- Added a core-domain month calendar contract with Gregorian day numbers and Hijri year/month/day labels using the platform Hijrah chronology.
+- Added strict date-evidence rules: today's live ledger, historical immutable closure/unavailable, and future planned-only. Historical live fallback and future achievement claims are rejected.
+- Added JVM tests for month length, selected date, Hijri labels, leap February, evidence isolation and bounded Hijri adjustment.
+- Exact-head CI for this new batch is pending. No UI, V2 activation, migration writes, APK, Release or merge.
