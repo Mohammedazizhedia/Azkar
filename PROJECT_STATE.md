@@ -1,3 +1,11 @@
+## Quran repair batch — frame rendering foundation (2026-12-15 23:15 Egypt)
+
+- Added a dedicated Compose image-overlay layer for the Mushaf frame; the Quran page/content remains a separate layer and the overlay has a transparent center.
+- Added a scalable emerald/gold Android vector drawable as a temporary rendering resource and connected opacity, thickness and ornament-density settings to the overlay layout.
+- **Not accepted as final visual delivery:** this vector is only a temporary structural placeholder and does not reproduce the exact approved ornate reference artwork from Library. The exact emerald/gold floral asset still must replace it. Style/color selectors are not yet fully wired to distinct artwork variants and must not be marked complete.
+- Exact-head PR workflow [#3108](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49648984025) is pending on source commit `7768840d682059268f15069365d9ca9cc7b1424f`. No build/test pass is claimed yet.
+- Tafsir package download/offline storage and actual tajweed data/rendering remain open. No merge, Release APK or V2 activation.
+
 ## Verification update — 2026-12-15 21:02 UTC
 
 - Exact-head source: `935aa9b0111796649c05e728b8d4079b916eb036`.
