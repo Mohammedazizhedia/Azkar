@@ -8,6 +8,7 @@ import android.os.Build
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.LocalDate
+import java.time.YearMonth
 import java.time.LocalDateTime
 import java.time.Instant
 import java.time.LocalTime
@@ -66,6 +67,7 @@ import ai.bfb.azkar.data.dailyplan.DailyPlanDhikrProgressStore
 import ai.bfb.azkar.data.dailyplan.DailyPlanOperationalDayPreferences
 import ai.bfb.azkar.data.dailyplan.DailyPlanOperationalDayPreferencesStore
 import ai.bfb.azkar.domain.dailyplan.PlanDayKind
+import ai.bfb.azkar.domain.dailyplan.CalendarDaySource
 import ai.bfb.azkar.domain.dailyplan.OperationalDayMode
 import ai.bfb.azkar.domain.dailyplan.OperationalDayResolver
 import ai.bfb.azkar.domain.calendar.IslamicCalendarEngine
@@ -1015,6 +1017,8 @@ internal fun DailyPlanDashboardScreen(
     val selectedPlanError = selectedPlanLoad.exceptionOrNull()?.message
     var showAdd by remember { mutableStateOf(false) }
     var showProgressOverview by remember { mutableStateOf(false) }
+    var showMonthCalendar by remember { mutableStateOf(false) }
+    var calendarMonth by remember { mutableStateOf(YearMonth.from(initialDate)) }
     var showScheduleSettings by remember { mutableStateOf(false) }
     var scheduleDraft by remember { mutableStateOf(schedulePreferences) }
     var showMissedDetails by remember(selectedDate) { mutableStateOf(false) }
@@ -1321,15 +1325,29 @@ internal fun DailyPlanDashboardScreen(
             onView = { notice = "مهام $dateLabel معروضة أسفل لوحة الخطة." },
             onProgress = { showProgressOverview = true },
             onCalendar = {
-                DatePickerDialog(
-                    context,
-                    { _, year, month, day -> selectedDate = LocalDate.of(year, month + 1, day) },
-                    selectedDate.year,
-                    selectedDate.monthValue - 1,
-                    selectedDate.dayOfMonth
-                ).show()
+                calendarMonth = YearMonth.from(selectedDate)
+                showMonthCalendar = true
             }
         )
+        if (showMonthCalendar) {
+            DailyPlanMonthCalendarDialog(
+                context = context,
+                month = calendarMonth,
+                selectedDate = selectedDate,
+                operationalToday = today,
+                adhkarOptions = adhkarOptions,
+                counterProgress = counterProgress,
+                counterTargets = counterTargets,
+                quranWirdConfig = quranWirdConfig,
+                hijriOffsetDays = hijriOffsetDays,
+                onMonthChange = { calendarMonth = it },
+                onDateSelected = {
+                    selectedDate = it
+                    showMonthCalendar = false
+                },
+                onDismiss = { showMonthCalendar = false }
+            )
+        }
         if (showProgressOverview) {
             AlertDialog(
                 onDismissRequest = { showProgressOverview = false },
@@ -2508,3 +2526,134 @@ private fun PrayerDailyPlanSummaryCard(
         }
     }
 }
+
+@Composable
+private fun DailyPlanMonthCalendarDialog(
+    context: Context,
+    month: YearMonth,
+    selectedDate: LocalDate,
+    operationalToday: LocalDate,
+    adhkarOptions: List<Dhikr>,
+    counterProgress: Map<String, Int>,
+    counterTargets: Map<String, Int>,
+    quranWirdConfig: QuranWirdScheduleConfig,
+    hijriOffsetDays: Int,
+    onMonthChange: (YearMonth) -> Unit,
+    onDateSelected: (LocalDate) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val zoneId = remember(context) {
+        runCatching {
+            SharedPreferencesPrayerDashboardRepository(context.applicationContext).load()?.timeZoneId
+                ?.let(ZoneId::of) ?: ZoneId.systemDefault()
+        }.getOrDefault(ZoneId.systemDefault())
+    }
+    val projectionSelection = if (selectedDate.year == month.year && selectedDate.month == month.month) {
+        selectedDate
+    } else month.atDay(1)
+    val projection = remember(
+        context, month, projectionSelection, operationalToday, adhkarOptions,
+        counterProgress, counterTargets, quranWirdConfig, hijriOffsetDays, zoneId
+    ) {
+        runCatching {
+            DailyPlanV1CalendarProviders.create(
+                context, adhkarOptions, counterProgress, counterTargets,
+                operationalToday, quranWirdConfig
+            ).project(
+                month = month,
+                selectedDate = projectionSelection,
+                operationalToday = operationalToday,
+                zoneId = zoneId,
+                hijriOffsetDays = hijriOffsetDays
+            )
+        }
+    }
+    val days = projection.getOrNull()?.days.orEmpty()
+    val leadingCells = month.atDay(1).dayOfWeek.value - 1
+    val cells: List<ai.bfb.azkar.domain.dailyplan.DailyPlanCalendarDay?> =
+        List(leadingCells) { null } + days + List((7 - ((leadingCells + days.size) % 7)) % 7) { null }
+    val monthLabel = remember(month) {
+        month.atDay(1).format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale("ar", "EG")))
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("تقويم الخطة اليومية", fontWeight = FontWeight.Bold)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(onClick = { onMonthChange(month.minusMonths(1)) }) { Text("‹") }
+                    Text(monthLabel, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
+                    TextButton(onClick = { onMonthChange(month.plusMonths(1)) }) { Text("›") }
+                }
+            }
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Row {
+                    listOf("الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", "الأحد").forEach {
+                        Text(it.take(1), modifier = Modifier.weight(1f), textAlign = TextAlign.Center,
+                            fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    }
+                }
+                if (projection.isFailure) {
+                    Text(
+                        "تعذر تحميل بيانات التقويم: ${projection.exceptionOrNull()?.message ?: "خطأ غير معروف"}",
+                        color = MaterialTheme.colorScheme.error
+                    )
+                } else {
+                    cells.chunked(7).forEach { week ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                            week.forEach { day ->
+                                if (day == null) {
+                                    Spacer(Modifier.weight(1f).height(54.dp))
+                                } else {
+                                    val isSelected = day.date == selectedDate
+                                    val background = when {
+                                        isSelected -> MaterialTheme.colorScheme.primaryContainer
+                                        day.source == CalendarDaySource.TODAY_LIVE -> MaterialTheme.colorScheme.secondaryContainer
+                                        day.source == CalendarDaySource.HISTORICAL_CLOSED -> MaterialTheme.colorScheme.tertiaryContainer
+                                        else -> MaterialTheme.colorScheme.surfaceVariant
+                                    }
+                                    Column(
+                                        modifier = Modifier.weight(1f).height(54.dp)
+                                            .clip(RoundedCornerShape(9.dp))
+                                            .background(background)
+                                            .clickable { onDateSelected(day.date) }
+                                            .padding(vertical = 3.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.Center
+                                    ) {
+                                        Text(day.gregorianDay.toString(), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                        val metric = when (day.source) {
+                                            CalendarDaySource.TODAY_LIVE,
+                                            CalendarDaySource.HISTORICAL_CLOSED ->
+                                                "${day.recordedItemCount}/${day.plannedItemCount}"
+                                            CalendarDaySource.HISTORICAL_UNAVAILABLE -> "—"
+                                            CalendarDaySource.FUTURE_PLANNED -> "${day.plannedItemCount} مخطط"
+                                        }
+                                        Text(metric, fontSize = 8.sp, maxLines = 1)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                Text(
+                    "مكتمل: سجل محفوظ أو إنجاز اليوم • —: لا يوجد أرشيف • مخطط: مهام مستقبلية",
+                    fontSize = 10.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                onMonthChange(YearMonth.from(operationalToday))
+            }) { Text("اليوم") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("إغلاق") }
+        }
+    )
+}
+
