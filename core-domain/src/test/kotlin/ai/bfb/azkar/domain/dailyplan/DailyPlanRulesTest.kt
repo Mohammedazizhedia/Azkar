@@ -176,4 +176,57 @@ class DailyPlanRulesTest {
             window.endExclusive, OperationalDayMode.MIDNIGHT_TO_MIDNIGHT, zone, ::fajr, ::maghrib
         ))
     }
+    @Test fun dailyRoutineOccursOnEveryDateAfterItsActiveStart() {
+        val rule = RoutineTemplateRule(
+            id = "daily-quran", revision = 1, placement = PlanPlacement.QURAN,
+            items = listOf(PlanItem("daily-page", PlanAxis.QURAN, "ورد يومي")),
+            activeFrom = LocalDate.of(2026, 12, 14),
+            recurrence = PlanRecurrence.Daily
+        )
+        assertFalse(rule.appliesOn(LocalDate.of(2026, 12, 13)))
+        assertTrue(rule.appliesOn(LocalDate.of(2026, 12, 14)))
+        assertTrue(rule.appliesOn(LocalDate.of(2027, 1, 1)))
+    }
+
+    @Test fun weeklyRoutineSelectedWeekdaysRepeatEveryWeekAcrossMonthAndYear() {
+        val start = LocalDate.of(2026, 12, 16) // Wednesday
+        val rule = RoutineTemplateRule(
+            id = "monday-thursday", revision = 1, placement = PlanPlacement.QURAN,
+            items = listOf(PlanItem("surah", PlanAxis.QURAN, "ورد أسبوعي")),
+            activeFrom = start,
+            recurrence = PlanRecurrence.Weekly(
+                anchorDate = start,
+                daysOfWeek = setOf(DayOfWeek.MONDAY, DayOfWeek.THURSDAY)
+            )
+        )
+        assertFalse(rule.appliesOn(start))
+        assertTrue(rule.appliesOn(LocalDate.of(2026, 12, 17))) // Thursday
+        assertTrue(rule.appliesOn(LocalDate.of(2026, 12, 21))) // next Monday
+        assertTrue(rule.appliesOn(LocalDate.of(2026, 12, 24))) // next Thursday
+        assertTrue(rule.appliesOn(LocalDate.of(2027, 1, 4))) // Monday in next year
+        assertFalse(rule.appliesOn(LocalDate.of(2027, 1, 5)))
+    }
+
+    @Test fun yearlyRuleRepeatsOnMonthAndDayAndSkipsInvalidLeapDates() {
+        val leapDay = PlanRecurrence.Yearly(
+            anchorDate = LocalDate.of(2024, 2, 29),
+            month = 2,
+            dayOfMonth = 29
+        )
+        assertTrue(leapDay.occursOn(LocalDate.of(2024, 2, 29)))
+        assertFalse(leapDay.occursOn(LocalDate.of(2025, 2, 28)))
+        assertTrue(leapDay.occursOn(LocalDate.of(2028, 2, 29)))
+        assertFalse(leapDay.occursOn(LocalDate.of(2028, 3, 29)))
+    }
+
+    @Test fun routineRejectsOneTimeRecurrence() {
+        assertThrows(IllegalArgumentException::class.java) {
+            RoutineTemplateRule(
+                id = "invalid", revision = 1, placement = PlanPlacement.QURAN,
+                items = listOf(PlanItem("once", PlanAxis.QURAN, "مرة")),
+                recurrence = PlanRecurrence.Once(base)
+            )
+        }
+    }
+
 }
