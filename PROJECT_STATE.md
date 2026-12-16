@@ -3209,3 +3209,11 @@ The prior short checkpoint understated already implemented work. This reconciled
 - فحوص المصدر البنيوية لهذه الدفعة: موجودة (callbacks السحب/النقر، أزرار الصفحة، إخفاء الشريط، تفضيلات الخط، وقائمة الأدوات). فحص CI على أحدث رأس بعد الدفعة لم يُحسم بعد.
 - ما زال مطلوبًا قبل إغلاق العيوب بالكامل: توفير حزمة معاني كلمات عربية موثقة ومرخصة، حزم تفسير وتلاوة ذات حقوق توزيع مثبتة، ثم اختبار فعلي على الهاتف والتابلت للتحقق من المساحات والسحب في الاتجاهين.
 - لا APK في هذه الدفعة، ولا دمج PR، ولا تعديل لـ`main`.
+
+## 2026-12-16 — Native V2 Quran target model added; verification pending
+
+- Current active work remains on `rebuild/clean-application-2026-12-11` and PR #124. `main` and V1 remain untouched.
+- Native `QuranPlanTarget` metadata is now part of `PlanItem`; the existing V2 rule store persists it additively and can derive it from older legacy payloads on Quran-axis items.
+- Legacy mapper, V2 preview, and reader launch now prefer native metadata. Missing/blank references still fail closed.
+- Added mapper and rule-store round-trip assertions. No CI run for the exact latest head has yet been confirmed; no APK or device acceptance is claimed.
+- Next gate: run exact-head CI, fix any compile/test failures, then support native target entry in V2 authoring and validate the reader cycle on device.
