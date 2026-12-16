@@ -2417,3 +2417,11 @@ Next: replace that assumption with a date-scoped Daily Plan progress ledger conn
 - Gate 1 remains open until the unchecked verification items pass.
 
 - [ ] Add first-class native V2 Quran target metadata (rather than relying only on preserved V1 compatibility payload) before enabling reader launch for newly authored V2 Quran items.
+
+## 2026-12-16 — Native V2 Quran target model (implementation added; verification pending)
+
+- Added first-class `QuranPlanTarget` + `QuranPlanTargetKind` to the V2 domain model, with axis and nonblank-reference validation.
+- Extended the existing rule JSON additively; older schema-1 entries are still decoded and native targets are derived from legacy payload only for Quran-axis items.
+- Legacy mapper, V2 preview, and reader launch now use native target metadata first, with a safe legacy fallback.
+- Added unit/instrumentation assertions for mapping and persistence round-trip.
+- Remaining: exact-head CI, authoring/editor support for native targets, and device open/read/return/reopen acceptance. No APK or merge.
