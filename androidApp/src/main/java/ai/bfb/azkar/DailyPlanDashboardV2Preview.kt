@@ -10,6 +10,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,6 +26,7 @@ import ai.bfb.azkar.data.dailyplan.DailyPlanDashboardV2Presentation
 import ai.bfb.azkar.data.dailyplan.DailyPlanDateProgressStore
 import ai.bfb.azkar.data.dailyplan.DailyPlanStagedProgressSnapshot
 import ai.bfb.azkar.domain.dailyplan.PlanAxis
+import ai.bfb.azkar.domain.dailyplan.ProjectedPlanItem
 import ai.bfb.azkar.domain.dailyplan.PlanPlacement
 import ai.bfb.azkar.domain.dailyplan.PlanRuleOrigin
 import java.time.format.DateTimeFormatter
@@ -38,7 +40,8 @@ import java.util.Locale
 internal fun DailyPlanDashboardV2PreviewCard(
     source: DailyPlanDashboardSource?,
     palette: Palette,
-    loading: Boolean
+    loading: Boolean,
+    onOpenQuran: (ProjectedPlanItem, java.time.LocalDate) -> Unit = { _, _ -> }
 ) {
     val context = LocalContext.current
     val progressStore = remember(context) { DailyPlanDateProgressStore(context.applicationContext) }
@@ -115,7 +118,19 @@ internal fun DailyPlanDashboardV2PreviewCard(
                                                 }
                                                 Text("الهدف ${item.target}", color = palette.accent, fontSize = 10.sp)
                                             }
-                                            if (memberIds.isNotEmpty()) {
+                                            if (item.axis == PlanAxis.QURAN) {
+                                                Row(
+                                                    modifier = Modifier.fillMaxWidth(),
+                                                    horizontalArrangement = Arrangement.End
+                                                ) {
+                                                    TextButton(
+                                                        onClick = { onOpenQuran(projected, presentation.date) },
+                                                        enabled = !presentation.date.isBefore(java.time.LocalDate.now())
+                                                    ) {
+                                                        Text("فتح المصحف", fontSize = 10.sp)
+                                                    }
+                                                }
+                                            } else if (memberIds.isNotEmpty()) {
                                                 memberIds.forEach { dhikrId ->
                                                     val checked = dhikrId in saved?.completedDhikrIds.orEmpty()
                                                     Row(
