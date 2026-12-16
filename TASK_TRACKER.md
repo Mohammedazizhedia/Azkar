@@ -729,3 +729,15 @@ No migration writes, live V2 switch, APK, device test or merge in this batch.
 - [ ] Next bounded implementation: add an explicit immutable V2 Quran reader session context at the V2 launch boundary and test context validation + page-range binding before adding a V2 callback. Keep the existing V1 callback untouched.
 
 **Safety:** exact-head CI for the schema-3 ledger passed in #49843900790. CI compiled Android test sources but did not execute instrumentation on a physical device/emulator. No production V2 reader writes, data migration, APK, merge or `main` update occurred.
+
+
+## V2 Quran reader session identity boundary — implementation added (2026-12-16)
+
+- [x] Added platform-neutral immutable `QuranPlanSessionContext` carrying operational date, real V2 `projectionId`, source item ID and resolved inclusive page range.
+- [x] Context factory accepts only `ProjectedPlanItem` values on the Quran axis; it does not derive V2 identity from a V1 task ID.
+- [x] Added unit coverage for source/projection identity separation, duplicate canonical source in different placements, invalid axis, blank IDs and page-range validation.
+- [ ] Exact-head CI for commits `75fedab4dd14e00244764cf6fb4de148c5862f94` and `06e5164aecb4292d58c6feed93053345b30b76da` is pending.
+- [ ] Android reader launch still does not receive this context. The production V1 reader callback remains unchanged; do not route V2 page writes until the V2 dashboard launch path supplies the actual projected item.
+- [ ] Next: test the V2 launch/session adapter and then add a separate V2 reader callback. Preserve V1 writer and V1 fallback until per-date parity is accepted.
+
+**No device instrumentation, production cutover, data migration, APK, merge or main-branch update is claimed.**
