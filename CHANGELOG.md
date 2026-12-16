@@ -1,3 +1,13 @@
+## Unreleased — 2026-12-16 — Approved Daily Plan V2 product structure
+- Documented the three primary workspaces: Create, View, Achievement.
+- Create contains Adhkar, Quran and Prayer; each axis contains Routine and Non-routine modes.
+- Specified continuous recurrence: selecting Monday means every Monday, with support planned for Daily, selected weekdays, Monthly and Yearly schedules.
+- Documented axis-specific authoring, date-scoped progress, immutable closures, V2-only persistence and per-date V1 fallback.
+- Added the closed implementation roadmap and acceptance gates in `docs/daily-plan/V2_DAILY_PLAN_PRODUCT_SPEC.md`.
+- Documentation/specification only in this commit; recurrence engine, unified UI, exact-head CI, APK, device acceptance and production cutover are not claimed complete.
+
+---
+
 ## Unreleased — 2026-12-16 — V2 Quran editor Compose slice
 - Added a dedicated Arabic Compose dialog for creating a Quran target by Surah, Juz, Hizb or page, with numeric range validation.
 - Connected save directly to the V2 rule repository and closure guard; a one-time scheduled Quran rule is persisted and the dashboard source is refreshed.
