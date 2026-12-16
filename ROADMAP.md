@@ -2405,3 +2405,13 @@ Next: replace that assumption with a date-scoped Daily Plan progress ledger conn
 - [ ] Add a separate V2 reader session and page callback writing by date + projectionId + source item ID; never derive projection IDs from V1 task IDs.
 - [ ] Replace generic Quran completion checkbox in preview with actual page progress and verify reopen/closed-day behavior.
 - [ ] Run exact-head CI and device/emulator instrumentation before considering any production rollout. Keep V2 preview disabled by default and do not merge or build an APK without the relevant gate/approval.
+
+## V2 Gate 1 update — 2026-12-16 (verification pending)
+- [x] Add a separate V2 Quran launch callback carrying the real ProjectedPlanItem.
+- [x] Resolve page range from preserved target metadata and the installed verified Quran corpus.
+- [x] Persist viewed pages under projectionId using the V2 ledger; keep the V1 write path separate.
+- [x] Return to the plan and clear either active reader-session identity on exit.
+- [ ] Confirm Kotlin compilation, unit tests, and lint on the new branch head.
+- [ ] Validate open → read pages → return → reopen on a real Android device.
+- [ ] Verify preview progress readback and no V1 ledger mutation in an end-to-end run.
+- Gate 1 remains open until the unchecked verification items pass.
