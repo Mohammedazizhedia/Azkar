@@ -89,3 +89,16 @@ A package group may appear in the UI only when at least one signed, supported, i
 - Tanzil text and license: https://tanzil.net/download/ and https://tanzil.net/docs/text_license
 - King Fahd Complex digital Mushaf assets: https://qurancomplex.gov.sa/mushaf-printing and https://dm.qurancomplex.gov.sa/
 - Quran.ws pinned page archive: https://github.com/quran-ws/quran-engine/releases/tag/data-v0.7.0
+
+## Source preservation checkpoint — 2026-12-16
+
+The append-only source registry is maintained at [SOURCE_PRESERVATION_REGISTER_2026-12-16.md](SOURCE_PRESERVATION_REGISTER_2026-12-16.md). Preserve source URLs, immutable revisions, license notices, attribution, hashes, and supersession/withdrawal history there; do not silently replace or delete source records.
+
+The official Quranpedia manifest was inspected at `https://api.quranpedia.net/dumps/manifest.json`:
+- Version `2026-12-12`, generated `2026-12-12T06:00:45+00:00`.
+- It lists official separate datasets for Hafs, colored Tajweed, tafsir, i'rab, asbab al-nuzul, meanings, morphology, syntax, qira'at, translations, notes, topics and other services.
+- It records the provider's 2026-11-30 copyright withdrawal list. Exclude those book IDs from any new data package and honor the provider's required deletion from any stored content copy.
+- A catalogue entry or API response does not by itself prove that a particular modern edition may be republished as an offline download. Inspect the exact file's license/provenance before packaging.
+- No Quranpedia archive or Tafsir Center SQLite bytes were downloaded in this checkpoint. The pinned SQLite acquisition was blocked by DNS/network resolution in the current execution environment. The repository now contains a read-only audit script and manual GitHub Actions workflow to fetch the exact pinned revision, report the file hash/schema/coverage, and upload the report without retaining the database artifact.
+
+Audit workflow: `.github/workflows/audit-tafsir-source.yml`; script: `tools/audit_tafsir_sqlite.py`. Run manually from GitHub Actions when the workflow is available on the branch. This workflow does not build an APK, modify app data, publish a catalog, or activate any download.
