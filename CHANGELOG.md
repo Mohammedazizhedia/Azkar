@@ -1,3 +1,11 @@
+## Unreleased — 2026-12-16 — V2 Quran target resolution and page ranges
+- Fixed V2 Quran reader launch to resolve from the stable numeric target reference, not the user-authored display title.
+- Added validated page start/end entry (1–604); invalid or reversed ranges cannot be saved.
+- Kept the installed Quran corpus as the authority for the final resolved page range and retained the separate V2 projection progress session.
+- Parent CI passed on the preceding commit; exact-head CI for this repair is running. No APK, merge or V2 production cutover.
+
+---
+
 ## Unreleased — 2026-12-16 — Quran routine and non-routine UI connection
 - Extended the V2 Quran authoring dialog with Routine / Non-routine modes.
 - Routine schedules now expose Daily, Weekly selected weekdays, Monthly multiple selected days, and Yearly recurrence anchored to the selected plan date.
