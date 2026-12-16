@@ -2060,3 +2060,11 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - فحوص المصدر البنيوية لهذه الدفعة: موجودة (callbacks السحب/النقر، أزرار الصفحة، إخفاء الشريط، تفضيلات الخط، وقائمة الأدوات). فحص CI على أحدث رأس بعد الدفعة لم يُحسم بعد.
 - ما زال مطلوبًا قبل إغلاق العيوب بالكامل: توفير حزمة معاني كلمات عربية موثقة ومرخصة، حزم تفسير وتلاوة ذات حقوق توزيع مثبتة، ثم اختبار فعلي على الهاتف والتابلت للتحقق من المساحات والسحب في الاتجاهين.
 - لا APK في هذه الدفعة، ولا دمج PR، ولا تعديل لـ`main`.
+
+
+## 2026-12-16 — V2 Quran launch-path audit (no code change)
+- Confirmed the V2 dashboard is an opt-in, disabled-by-default preview and its Quran rows currently have no reader-launch callback.
+- Confirmed V2 projection identity and the separate projection-scoped page ledger are present, but are not connected to the Quran reader.
+- Confirmed the production reader launch and page callback remain V1-only (`DailyPlanTask` identity → `DailyPlanStore.recordQuranPage`).
+- Identified the next bounded implementation: carry the actual `ProjectedPlanItem` into a separate V2 launch/session path, resolve its page range from exact Quran target metadata and the installed verified corpus, then write through `recordProjectedQuranPage` without touching V1.
+- No source code changed in this audit; no CI dispatch, APK, device acceptance, V2 activation, merge or `main` update.
