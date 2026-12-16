@@ -2074,3 +2074,10 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Added projection-scoped page persistence through the V2 date progress ledger and progress readback in the V2 preview.
 - Added safe target resolution from retained Quran target metadata and the installed Quran corpus.
 - This change is committed on the V2 branch but is not yet confirmed by a workflow run or device test. No APK was produced.
+
+## 2026-12-16 — Native V2 Quran target metadata (verification pending)
+
+- Added a typed Quran target to V2 plan items and persisted it in the existing rule bundle as an optional additive field.
+- Preserved old schema-1 compatibility: legacy target metadata is promoted only for Quran-axis items; unrelated legacy payload fields remain untouched.
+- Legacy V1 mapping now populates the native target when a nonblank reference exists. V2 preview and reader launch prefer the native target and retain the compatibility fallback.
+- Added mapping and rule-store round-trip test coverage. Exact-head CI and device validation have not yet been confirmed. No APK or merge.
