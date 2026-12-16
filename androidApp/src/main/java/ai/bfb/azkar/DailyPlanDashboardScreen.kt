@@ -240,8 +240,8 @@ internal fun mergeGeneratedDailyPlanDhikrTask(
     if (previous == null) return generated
     val currentIds = generated.dhikrIds.toSet()
     val previouslyCompleted = when {
-        previous.completedDhikrIds.isNotEmpty() -> previous.completedDhikrIds
         previous.completed -> previous.dhikrIds.toSet()
+        previous.completedDhikrIds.isNotEmpty() -> previous.completedDhikrIds
         else -> emptySet()
     }
     val completedIds = previouslyCompleted.intersect(currentIds)
