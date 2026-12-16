@@ -136,16 +136,25 @@ internal fun DailyPlanDashboardV2PreviewCard(
                                                         fontSize = 9.sp
                                                     )
                                                 }
-                                                Row(
-                                                    modifier = Modifier.fillMaxWidth(),
-                                                    horizontalArrangement = Arrangement.End
-                                                ) {
-                                                    TextButton(
-                                                        onClick = { onOpenQuran(projected, presentation.date) },
-                                                        enabled = !presentation.date.isBefore(java.time.LocalDate.now())
+                                                val hasTrustedTarget = item.legacyPayload?.quranTargetKind in setOf("SURAH", "JUZ", "HIZB", "PAGES") &&
+                                                    !item.legacyPayload?.quranTargetReference.isNullOrBlank()
+                                                if (hasTrustedTarget) {
+                                                    Row(
+                                                        modifier = Modifier.fillMaxWidth(),
+                                                        horizontalArrangement = Arrangement.End
                                                     ) {
-                                                        Text("فتح المصحف", fontSize = 10.sp)
+                                                        TextButton(
+                                                            onClick = { onOpenQuran(projected, presentation.date) }
+                                                        ) {
+                                                            Text("فتح المصحف", fontSize = 10.sp)
+                                                        }
                                                     }
+                                                } else {
+                                                    Text(
+                                                        "بيانات موضع المصحف غير مكتملة لهذا العنصر.",
+                                                        color = palette.muted,
+                                                        fontSize = 9.sp
+                                                    )
                                                 }
                                             } else if (memberIds.isNotEmpty()) {
                                                 memberIds.forEach { dhikrId ->
