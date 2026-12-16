@@ -150,10 +150,10 @@ Use the already approved Azkar visual language:
 
 ## 7. Current implementation checkpoint (2026-12-16)
 
-- [x] Added Daily and Yearly recurrence variants to the shared recurrence domain.
+- [x] Added Daily, Weekly, single-day Monthly, multi-day Monthly, and Yearly recurrence variants to the shared recurrence domain.
 - [x] Added a recurrence field to routine rules; existing routine definitions default to Daily.
 - [x] Persisted routine recurrence in the existing schema-1 bundle; older schema-1 routine records without the field decode as Daily.
-- [x] Added domain tests for selected weekdays repeating every week across month/year boundaries, daily recurrence, yearly leap-day skipping, and rejection of Once for routines.
+- [x] Added domain tests for selected weekdays repeating every week across month/year boundaries, daily recurrence, multiple monthly days (skipping unavailable dates), yearly leap-day skipping, and rejection of Once for routines.
 - [x] Added Android store round-trip coverage for weekly routine + yearly scheduled recurrence and legacy schema-1 default behavior.
 - [ ] Exact-head CI run #3223 was queued/pending at the initial code checkpoint; latest docs/code head must be checked before claiming success.
 - [ ] Monthly multi-day patterns, recurrence UI, and device acceptance remain open.
