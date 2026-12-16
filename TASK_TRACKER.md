@@ -711,6 +711,7 @@ No migration writes, live V2 switch, APK, device test or merge in this batch.
 - [x] Extend the staged fingerprint for non-empty projected Quran state while preserving the prior canonical hash format when the new field is empty.
 - [x] Keep migration-stage retries compatible with existing schema-2 payloads by comparing decoded payload identity rather than raw JSON serialization.
 - [x] Add instrumentation coverage for two placements of the same Quran source item, idempotent page visits, range completion, source/range identity reuse rejection, closed-date rejection, legacy-ledger preservation and schema-2 upgrade.
+- [x] Add a regression case proving schema-2 migration-stage retries remain idempotent after the schema-3 upgrade without rewriting the original staged bytes.
 - [x] Add unit coverage that projected Quran page changes affect the staged fingerprint while map iteration order does not.
 - [ ] Exact-head CI is pending; the GitHub connector exposes read-only workflow inspection here and no workflow-dispatch action is available. Do not claim compilation or tests passed.
 - [ ] Device/emulator instrumentation execution remains pending.
