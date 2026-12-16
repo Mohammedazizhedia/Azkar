@@ -1,3 +1,12 @@
+## Unreleased — 2026-12-16 — Quran routine authoring foundation
+- Added a Quran-specific domain operation to create a recurring Quran routine with a native target, stable identity, active date range, and zeroed rule-level progress.
+- Added repository persistence for new Quran routines through the shared open-date closure guard; V1 stores remain untouched.
+- Added domain tests for weekly Friday recurrence and invalid one-time/range input, plus Android persistence coverage.
+- The existing Quran editor UI is still one-time-only; canonical Surah/Juz selection, page ranges, recurring/non-routine UI, and corpus validation remain open.
+- Exact-head CI has not yet verified this batch; no APK or production cutover is claimed.
+
+---
+
 ## Unreleased — 2026-12-16 — Multi-day monthly recurrence
 - Added a MonthlyDays recurrence rule supporting multiple selected calendar days per month; unavailable dates (for example, day 31 in February) are skipped rather than shifted.
 - Persisted the new recurrence kind and added domain/store test coverage.
