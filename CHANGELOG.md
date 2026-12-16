@@ -1,3 +1,10 @@
+## Unreleased — 2026-12-16 — User-approved V2 direction
+- Set Daily Plan V2 cutover as the active implementation priority, with lossless per-date migration and V1 fallback until each date is verified.
+- Deferred tafsir acquisition, offline package integration and reader merge; existing isolated domain groundwork is parked and is not a release dependency.
+- This is a scope/roadmap decision only. No live user data migration, production read/write switch, APK, merge or `main` change has occurred.
+
+---
+
 ## Unreleased — 2026-12-16 — Quran rosette compile repair
 - Fixed the Compose DrawScope.rotate extension import/call in QuranOrnamentalFrame.kt after exact-head CI #3112 exposed an unresolved reference at line 103.
 - Fix commit: a74e6654c786fdf8e383be86332503c0ac37cf42. Exact-head verification is pending; no APK or feature acceptance is claimed.
