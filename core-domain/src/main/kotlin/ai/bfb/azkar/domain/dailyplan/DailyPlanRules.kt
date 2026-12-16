@@ -67,6 +67,28 @@ sealed interface PlanRecurrence {
      * Repeats on the selected month/day every N years from anchorDate.
      * Dates such as 29 February simply do not occur in non-leap years.
      */
+    /** Repeats on one or more selected calendar days in each applicable month. */
+    data class MonthlyDays(
+        val anchorDate: LocalDate,
+        val daysOfMonth: Set<Int>,
+        val intervalMonths: Int = 1
+    ) : PlanRecurrence {
+        init {
+            require(daysOfMonth.isNotEmpty()) { "اختر يومًا واحدًا على الأقل من الشهر." }
+            require(daysOfMonth.all { it in 1..31 }) { "أيام الشهر يجب أن تكون بين 1 و31." }
+            require(intervalMonths >= 1)
+        }
+
+        override fun occursOn(date: LocalDate): Boolean {
+            if (date < anchorDate || date.dayOfMonth !in daysOfMonth) return false
+            val elapsedMonths = ChronoUnit.MONTHS.between(
+                YearMonth.from(anchorDate),
+                YearMonth.from(date)
+            )
+            return elapsedMonths >= 0 && elapsedMonths % intervalMonths == 0L
+        }
+    }
+
     data class Yearly(
         val anchorDate: LocalDate,
         val month: Int,
