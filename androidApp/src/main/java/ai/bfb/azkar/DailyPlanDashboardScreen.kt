@@ -74,6 +74,7 @@ import ai.bfb.azkar.data.dailyplan.DailyPlanDhikrProgressStore
 import ai.bfb.azkar.data.dailyplan.DailyPlanOperationalDayPreferences
 import ai.bfb.azkar.data.dailyplan.DailyPlanOperationalDayPreferencesStore
 import ai.bfb.azkar.domain.dailyplan.PlanDayKind
+import ai.bfb.azkar.domain.dailyplan.ProjectedPlanItem
 import ai.bfb.azkar.domain.dailyplan.CalendarDaySource
 import ai.bfb.azkar.domain.dailyplan.OperationalDayMode
 import ai.bfb.azkar.domain.dailyplan.OperationalDayResolver
@@ -944,6 +945,7 @@ internal fun DailyPlanDashboardScreen(
     onBack: () -> Unit,
     onOpenDhikrSession: (List<String>, LocalDate) -> Unit,
     onOpenQuran: (DailyPlanTask, LocalDate) -> Unit,
+    onOpenQuranV2: (ProjectedPlanItem, LocalDate) -> Unit = { _, _ -> },
     onOpenPrayerAccountability: (String?) -> Unit = {},
     initialDate: LocalDate = LocalDate.now(),
     quranWirdConfig: QuranWirdScheduleConfig = QuranWirdScheduleConfig(),
@@ -1480,7 +1482,8 @@ internal fun DailyPlanDashboardScreen(
             DailyPlanDashboardV2PreviewCard(
                 source = v2PreviewSource,
                 palette = palette,
-                loading = v2PreviewLoading
+                loading = v2PreviewLoading,
+                onOpenQuran = onOpenQuranV2
             )
             Spacer(Modifier.height(8.dp))
         }
