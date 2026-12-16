@@ -6,8 +6,8 @@ Specification: [V2_DAILY_PLAN_PRODUCT_SPEC.md](docs/daily-plan/V2_DAILY_PLAN_PRO
 |---|---|---|---|
 | DP2-001 | Approve product structure: Create / View / Achievement; three axes; Routine / Non-routine inside each axis | DONE — SPECIFIED | Product spec committed; no UI completion implied |
 | DP2-002 | Define continuous recurrence semantics: Daily / selected weekdays / Monthly / Yearly | DONE — SPECIFIED | Product spec; implementation still open |
-| DP2-003 | Extend routine rule domain and recurrence serialization compatibly | IN PROGRESS — CODE COMMITTED, CI PENDING | Daily/Yearly + routine recurrence field + schema-1 legacy Daily default; domain and Android store tests added; exact-head CI pending |
-| DP2-004 | Define monthly missing-day and yearly leap-day policies | TODO | Explicit deterministic policy + tests |
+| DP2-003 | Extend routine rule domain and recurrence serialization compatibly | IN PROGRESS — CODE COMMITTED, CI PENDING | Daily/Weekly/Monthly/MonthlyDays/Yearly; routine recurrence field; schema-1 legacy Daily default; domain and Android store tests added; exact-head CI pending |
+| DP2-004 | Define monthly missing-day and yearly leap-day policies | IN PROGRESS — POLICY + TESTS ADDED | Monthly selected dates absent in a month are skipped; Feb 29 yearly rules occur only in leap years; monthly multi-day tests added |
 | DP2-005 | Shared Create navigation and Routine / Non-routine entry for all axes | TODO | Compose navigation/state tests |
 | DP2-006 | V11 Adhkar selector, ordering, counts and duplicate protection | TODO | Canonical source integration tests |
 | DP2-007 | Quran Surah/Juz/Hizb/page-range selector and verified-corpus validation | IN PROGRESS — PARTIAL | One-time dialog exists; unified routine/non-routine editor and corpus validation remain open |
