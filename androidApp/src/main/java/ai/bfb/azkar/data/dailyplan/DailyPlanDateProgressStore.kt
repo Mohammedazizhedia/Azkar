@@ -175,11 +175,19 @@ class DailyPlanDateProgressStore(
         require(values.keys.none(String::isBlank))
         values.forEach { (id, value) -> require(value.completedDhikrIds.none(String::isBlank)) }
         DailyPlanMutationLock.withLock {
-            val staged = encodeSnapshot(date, DateProgressSnapshot(quranValues.sortedBy { it.taskId }, values.toSortedMap()))
+            val expected = DateProgressSnapshot(
+                quranPageProgress = quranValues.sortedBy { it.taskId },
+                taskProgress = values.toSortedMap()
+            )
+            val staged = encodeSnapshot(date, expected)
             val key = "migration_stage_progress_${migrationId}_${date}"
             val existing = preferences.getString(key, null)
-            if (existing != null) check(existing == staged) { "Migration stage payload changed." }
-            else check(preferences.edit().putString(key, staged).commit()) { "Unable to stage migration progress." }
+            if (existing != null) {
+                // Schema upgrades must not make a byte-compatible retry look like a changed payload.
+                check(decodeSnapshot(date, existing) == expected) { "Migration stage payload changed." }
+            } else {
+                check(preferences.edit().putString(key, staged).commit()) { "Unable to stage migration progress." }
+            }
         }
     }
 
