@@ -74,7 +74,7 @@ class DailyPlanRuleStoreTest {
             val raw = requireNotNull(DailyPlanRuleStore(context).rawBundle())
             assertTrue(!raw.contains("completedDhikrIds"))
             assertTrue(!raw.contains("legacyTaskCompleted"))
-            assertTrue(raw.contains("\\\"quranTarget\\\""))
+            assertTrue(raw.contains("\"quranTarget\""))
         } finally {
             val editor = prefs.edit()
             if (original == null) editor.remove("rule_bundle_v1") else editor.putString("rule_bundle_v1", original)
