@@ -1,0 +1,163 @@
+# Daily Plan V2 — Product Specification
+
+**Status:** Approved product direction; implementation in progress  
+**Repository:** `Mohammedazizhedia/Azkar`  
+**Integration branch:** `rebuild/clean-application-2026-12-11`  
+**Production boundary:** PR #124 remains Draft; `main` and V1 remain unchanged.
+
+## 1. Product structure
+
+The Daily Plan has exactly three primary destinations:
+
+1. **Create (إنشاء)**
+2. **View (عرض)**
+3. **Achievement (إنجاز)**
+
+The three worship axes are not top-level destinations. They appear inside the relevant workspace.
+
+### Create
+
+Create contains three independent axes:
+
+- Adhkar (الأذكار)
+- Quran (القرآن)
+- Prayer (الصلاة)
+
+Each axis contains the same two creation modes:
+
+- **Routine (روتيني):** a reusable rule that automatically projects an item into every applicable operational date.
+- **Non-routine (غير روتيني):** a dated/scheduled item that does not repeat unless the user explicitly creates a repeating schedule. One-time is the default.
+
+The hierarchy is always:
+
+`Create → Axis → Routine / Non-routine → Axis-specific editor`
+
+### View
+
+View displays three separate axis cards: Adhkar, Quran, Prayer. Selecting a card opens that axis's own read/display workspace. It must not launch the creation flow.
+
+### Achievement
+
+Achievement is a separate progress and history workspace across all three axes. It shows date-scoped progress, historical records, and summaries without confusing planned items with completed actions.
+
+## 2. Recurrence contract
+
+Routine recurrence is a general calendar rule, not a one-off date selection.
+
+Supported routine frequencies:
+
+- Daily: every applicable day.
+- Weekly: one or more selected weekdays, every week by default.
+- Monthly: selected day(s) or an explicitly chosen monthly pattern.
+- Yearly: selected month/day, with a documented policy for dates absent in some years.
+
+**Critical weekday semantics:** selecting Monday means every Monday, not only the next Monday or the Monday in the first selected week. Selecting Monday + Thursday means every Monday and every Thursday. The selected weekday set is evaluated continuously across calendar weeks. An optional start date controls when the rule begins; it must not turn the selected weekday into a one-time occurrence.
+
+Routine rules may also include an active-from/active-until range, enabled/disabled state, and relevant time-of-day period:
+- Morning
+- Evening
+- During the day
+- No specific period / Free (حر)
+
+Period is scheduling metadata. It is distinct from the source/content category of an Adhkar record.
+
+Non-routine scheduling supports a specific date and optional time/due-time metadata. It must not silently become a daily or weekly routine.
+
+## 3. Axis-specific authoring
+
+### Adhkar
+
+- Select Morning Adhkar, Evening Adhkar, or search/browse the complete canonical V11 encyclopedia.
+- Opening Morning/Evening reveals its contents; user may select individual records or all.
+- Preserve canonical source text, source identity, ordering, and provenance.
+- Support per-item repetitions/targets and ordering.
+- Prevent duplicate canonical records in the same effective placement/date.
+- Keep source/content classification separate from schedule period; Free (حر) is a schedule-period choice, not a new encyclopedia category.
+
+### Quran
+
+- Both Routine and Non-routine modes are available.
+- Routine examples: Surah Al-Kahf every Friday; another Surah every Monday and Thursday.
+- Choose Surah from the canonical list of 114; choose Juz from the canonical list of 30; support Hizb; or enter a start/end page range.
+- Use canonical target references. Validate target/page boundaries against the installed verified Quran corpus before opening the reader.
+- Each projected date receives independent progress. Editing a future rule must not rewrite a closed date or erase historical reading progress.
+
+### Prayer
+
+- Both Routine and Non-routine modes are available.
+- Support prayer-related actions/acts with applicable times, periods, and recurrence.
+- Keep creation of prayer routines distinct from the prayer-times/calendar workspace.
+- Reuse existing prayer accountability and time sources; do not invent prayer times or create a competing record store.
+
+## 4. Projection, identity, and history
+
+- Every applicable date gets its own projection and independent progress.
+- Routine projection is computed from the rule for the selected date; it is not copied from yesterday.
+- Overlapping rules must not silently duplicate the same canonical content in the same axis/placement. Conflicts must be detected or resolved by explicit policy.
+- Rule edits affect open/future projections only.
+- Closed-day snapshots are immutable and take precedence for historical display.
+- Date overrides are date-scoped and must not mutate source rules.
+- V1 remains the production fallback until per-date migration, parity, readback, recovery, and device acceptance gates pass.
+- Never convert a V2 item into a V1 `DailyPlanTask` merely to reuse a V1 editor.
+- Do not alter package ID, signing identity, VERSION, BUILD_NUMBER, or production `main` as part of this work.
+
+## 5. Visual and interaction direction
+
+Use the already approved Azkar visual language:
+- Emerald Sanctuary: deep matte black, subdued non-glossy gold, emerald accents, Islamic geometric ornaments.
+- Professional elevated/3D cards with restrained depth; no glossy excess or clutter.
+- RTL-first Arabic layouts; support both dark and light modes.
+- Routine cards use green as their identifying treatment; non-routine is visually distinct.
+- Simple defaults with advanced recurrence options available without overwhelming the main flow.
+- Preserve the previously approved visual references and screen hierarchy; do not substitute unrelated generic designs.
+
+## 6. Closed implementation roadmap
+
+### Phase A — Contract and engine
+- [ ] Add an explicit recurrence model to routine rules: Daily, Weekly(selected weekdays), Monthly, Yearly.
+- [ ] Preserve compatibility for existing stored rules with a safe default/migration.
+- [ ] Define yearly leap-day and monthly missing-day behavior.
+- [ ] Add exhaustive recurrence tests, including weekday continuity across month/year boundaries and start/end boundaries.
+- [ ] Verify serialization round trips and unknown/corrupt payload fail-closed behavior.
+
+### Phase B — Unified creation workspaces
+- [ ] Build Create → Adhkar/Quran/Prayer → Routine/Non-routine navigation.
+- [ ] Build shared recurrence editor and date/time editor.
+- [ ] Build V11-backed Adhkar selector and per-item ordering/count controls.
+- [ ] Build canonical Quran Surah/Juz/Hizb/page-range selectors.
+- [ ] Build Prayer-specific routine and scheduled-action editor.
+- [ ] Persist only to V2 rule/date-override stores through the closure guard.
+
+### Phase C — View and projection
+- [ ] Build three separate axis display workspaces.
+- [ ] Connect selected-date projection to routine and scheduled rules.
+- [ ] Deduplicate and validate projection identity without losing distinct placements.
+- [ ] Support rule edit/disable/delete and date-specific exceptions.
+
+### Phase D — Achievement and history
+- [ ] Connect date-scoped Adhkar, Quran and Prayer progress.
+- [ ] Add daily/weekly/monthly/yearly summaries and historical navigation.
+- [ ] Ensure closed snapshots are the sole historical source after closure.
+
+### Phase E — Verification and controlled activation
+- [ ] Unit tests for recurrence and projection.
+- [ ] Storage/serialization/closure regression tests.
+- [ ] Compose navigation, RTL, accessibility and state-restoration tests.
+- [ ] Exact-head GitHub Actions verification.
+- [ ] Huawei MatePad and Android phone acceptance.
+- [ ] Enable V2 per verified date only; retain V1 fallback for every unresolved date.
+- [ ] No merge or APK release until the corresponding gates are explicitly passed.
+
+## 7. Current verified starting point (2026-12-16)
+
+- Existing domain has `PlanAxis` with Adhkar/Quran/Prayer.
+- Existing `RoutineTemplateRule` projects every date in its active range; it currently has no weekday/frequency field.
+- Existing `PlanRecurrence` supports Once, Weekly, and Monthly for scheduled rules; it does not yet expose Daily or Yearly.
+- Existing V2 Quran one-time authoring UI exists as a limited slice; it does not complete the unified creation experience.
+- Existing V2 preview is not the production dashboard; V1 remains authoritative.
+- PR #124 is Draft/open/unmerged. Latest observed head at specification time: `42e3d7c11a52ceebf20c3c28ca094d1ca05cd9de`.
+- No claim is made here that the new unified UI, recurrence engine, exact-head CI, APK, or device acceptance is complete.
+
+## 8. Definition of done
+
+The Daily Plan V2 is complete only when a user can create, view, and track Adhkar, Quran, and Prayer through the three workspaces; routine schedules recur on every intended date; non-routine items remain date-bound; progress is independent per date; closed history is immutable; migration is lossless with V1 fallback; and exact-head CI plus real-device acceptance pass.
