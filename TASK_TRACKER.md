@@ -1,3 +1,13 @@
+## V2 Quran editor — persistence boundary added (2026-12-16)
+- [x] Added DailyPlanQuranRuleRepository for one-time rule creation and add/update/remove/reorder of Quran items in routine and scheduled V2 rules.
+- [x] Every repository mutation runs inside DailyPlanClosureStore.withOpenDate and the shared reentrant mutation lock; V1 stores are not read or written.
+- [x] Rule definitions persist through DailyPlanRuleStore; item progress is reset to zero and remains in the separate progress ledger.
+- [ ] User-facing V2 editor UI and Android persistence/closed-date regression tests remain pending.
+- [ ] Exact-head CI for editor commits is not yet visible. Prior CI #3206 passed; APK job skipped.
+- [ ] No APK, merge, or production V2 cutover.
+
+---
+
 ## V2 Quran rule editing core — implementation checkpoint (2026-12-16)
 - [x] Added immutable V2 domain operations for creating a one-time Quran rule and adding, updating, removing and reordering Quran items in routine/scheduled rules.
 - [x] Enforced Quran placement, Quran axis, native nonblank target metadata, stable item IDs, exact reorder permutations and zero progress in rule definitions.
