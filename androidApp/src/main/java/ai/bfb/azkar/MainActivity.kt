@@ -4,6 +4,7 @@ import ai.bfb.azkar.domain.CounterProgress
 import ai.bfb.azkar.domain.content.*
 import ai.bfb.azkar.data.counter.SharedPreferencesCounterProgressRepository
 import ai.bfb.azkar.data.dailyplan.DailyPlanDhikrProgressStore
+import ai.bfb.azkar.data.dailyplan.DailyPlanDateProgressStore
 import ai.bfb.azkar.data.dailyplan.DailyPlanMutationLock
 import ai.bfb.azkar.data.session.SharedPreferencesFocusSessionRepository
 import ai.bfb.azkar.data.user.SharedPreferencesFavoritesRepository
@@ -3763,6 +3764,7 @@ private fun AzkarApp(
                     showQuranReader = false
                 },
                 onOpenQuran = { task, taskDate ->
+                    activeQuranV2Session = null
                     val targetKind = when (task.kind) {
                         DailyTaskKind.QURAN_SURAH -> QuranWirdTargetKind.SURAH
                         DailyTaskKind.QURAN_JUZ -> QuranWirdTargetKind.JUZ
