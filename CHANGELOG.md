@@ -1,3 +1,10 @@
+## Unreleased — 2026-12-16 — V2 Quran target editor audit
+- Confirmed the native `QuranPlanTarget` contract and rule-store round-trip/migration test are present.
+- Confirmed V2 reader launch prefers native target metadata and retains the legacy fallback.
+- Identified that the visible add-task dialog remains V1-backed: Quran selections are currently represented as `DailyPlanTask`, not persisted as V2-native rules. A dedicated V2 editor remains required.
+- CI #3206 is still running at this checkpoint; only the stable Debug signing check and Quran source-package validation have completed successfully. No Kotlin/tests/Lint pass is claimed yet.
+- No APK, V2 production cutover, PR merge or main-branch change.
+
 ## Unreleased — 2026-12-16 — V2 Quran reader session identity boundary
 - Added immutable `QuranPlanSessionContext` to carry the operational date, actual projected-item ID, source item ID and validated Quran page range into a future reader session.
 - Added unit tests for projection-scoped identity, repeated source placements, Quran-axis enforcement, blank identity and page-range validation.
