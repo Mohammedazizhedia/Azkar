@@ -6,6 +6,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import ai.bfb.azkar.data.dailyplan.DailyPlanDateProgressStore
 import ai.bfb.azkar.data.dailyplan.DailyPlanClosureSnapshot
 import ai.bfb.azkar.data.dailyplan.DailyPlanClosureStore
+import ai.bfb.azkar.data.dailyplan.ProjectedQuranPageProgress
 import ai.bfb.azkar.domain.dailyplan.LegacyDailyPlanTaskProgress
 import ai.bfb.azkar.domain.dailyplan.LegacyQuranPageProgress
 import org.junit.Assert.assertEquals
@@ -121,6 +122,76 @@ class DailyPlanDateProgressStoreTest {
         }
     }
 
+    @Test fun projectedQuranProgressIsIndependentForRepeatedPlacementsAndPreservesLegacyLedgers() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val prefs = context.getSharedPreferences("azkar_daily_plan_date_progress_v1", Context.MODE_PRIVATE)
+        val date = LocalDate.of(2096, 7, 19)
+        val original = prefs.getString(date.toString(), null)
+        try {
+            val store = DailyPlanDateProgressStore(context)
+            val legacyQuran = listOf(LegacyQuranPageProgress("legacy-quran", 2, 4, setOf(2)))
+            val legacyTasks = mapOf("legacy-task" to LegacyDailyPlanTaskProgress(true, setOf("legacy-dhikr")))
+            store.saveQuranPageProgress(date, legacyQuran)
+            store.saveTaskProgress(date, legacyTasks)
+
+            val morning = store.recordProjectedQuranPage(
+                date, "routine:morning-quran", "same-quran-item", 10, 10, 11
+            )
+            assertEquals(setOf(10), morning.visitedPages)
+            assertTrue(!morning.isComplete)
+
+            val evening = store.recordProjectedQuranPage(
+                date, "routine:evening-quran", "same-quran-item", 11, 10, 11
+            )
+            assertEquals(setOf(11), evening.visitedPages)
+            assertTrue(!evening.isComplete)
+
+            val morningComplete = store.recordProjectedQuranPage(
+                date, "routine:morning-quran", "same-quran-item", 11, 10, 11
+            )
+            assertEquals(setOf(10, 11), morningComplete.visitedPages)
+            assertTrue(morningComplete.isComplete)
+            assertEquals(setOf(11), store.loadProjectedQuranPageProgress(date)
+                .getValue("routine:evening-quran").visitedPages)
+            assertEquals(legacyQuran, store.loadQuranPageProgress(date))
+            assertEquals(legacyTasks, store.loadTaskProgress(date))
+
+            val before = store.rawDate(date)
+            assertTrue(runCatching {
+                store.recordProjectedQuranPage(
+                    date, "routine:morning-quran", "different-source", 10, 10, 11
+                )
+            }.isFailure)
+            assertEquals(before, store.rawDate(date))
+        } finally {
+            restore(prefs, date.toString(), original)
+        }
+    }
+
+    @Test fun schemaTwoProgressUpgradesOnWriteWithoutLosingLegacyData() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val prefs = context.getSharedPreferences("azkar_daily_plan_date_progress_v1", Context.MODE_PRIVATE)
+        val date = LocalDate.of(2096, 8, 20)
+        val original = prefs.getString(date.toString(), null)
+        val schemaTwo = """{"schemaVersion":2,"date":"$date","quranPageProgress":[{"taskId":"legacy-quran","firstPage":1,"lastPage":2,"visitedPages":[1]}],"taskProgress":[{"taskId":"legacy-task","taskCompleted":true,"completedDhikrIds":["d1"]}]}"""
+        try {
+            prefs.edit().putString(date.toString(), schemaTwo).commit()
+            val store = DailyPlanDateProgressStore(context)
+            assertEquals(listOf(LegacyQuranPageProgress("legacy-quran", 1, 2, setOf(1))), store.loadQuranPageProgress(date))
+            assertEquals(mapOf("legacy-task" to LegacyDailyPlanTaskProgress(true, setOf("d1"))), store.loadTaskProgress(date))
+
+            store.recordProjectedQuranPage(date, "routine:quran", "source-quran", 2, 1, 2)
+
+            val upgraded = org.json.JSONObject(requireNotNull(store.rawDate(date)))
+            assertEquals(3, upgraded.getInt("schemaVersion"))
+            assertEquals(listOf(LegacyQuranPageProgress("legacy-quran", 1, 2, setOf(1))), store.loadQuranPageProgress(date))
+            assertEquals(mapOf("legacy-task" to LegacyDailyPlanTaskProgress(true, setOf("d1"))), store.loadTaskProgress(date))
+            assertEquals(setOf(2), store.loadProjectedQuranPageProgress(date).getValue("routine:quran").visitedPages)
+        } finally {
+            restore(prefs, date.toString(), original)
+        }
+    }
+
     @Test fun closedDateRejectsEveryV2ProgressMutationWithoutChangingStoredLedger() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val progressPreferences = context.getSharedPreferences("azkar_daily_plan_date_progress_v1", Context.MODE_PRIVATE)
@@ -134,6 +205,7 @@ class DailyPlanDateProgressStoreTest {
             val store = DailyPlanDateProgressStore(context)
             store.saveQuranPageProgress(date, listOf(LegacyQuranPageProgress("quran", 1, 3, setOf(1))))
             store.saveTaskProgress(date, mapOf("routine:adhkar" to LegacyDailyPlanTaskProgress(false, setOf("dhikr-1"))))
+            store.recordProjectedQuranPage(date, "routine:quran", "quran-item", 1, 1, 3)
             val beforeClosure = store.rawDate(date)
             DailyPlanClosureStore(context).close(
                 DailyPlanClosureSnapshot(
@@ -152,7 +224,11 @@ class DailyPlanDateProgressStoreTest {
             assertTrue(runCatching { store.setDhikrMemberCompleted(date, "routine:adhkar", "dhikr-2", true) }.isFailure)
             assertTrue(runCatching { store.saveQuranPageProgress(date, emptyList()) }.isFailure)
             assertTrue(runCatching { store.saveTaskProgress(date, emptyMap()) }.isFailure)
+            assertTrue(runCatching {
+                store.recordProjectedQuranPage(date, "routine:quran", "quran-item", 2, 1, 3)
+            }.isFailure)
             assertEquals(beforeClosure, store.rawDate(date))
+            assertEquals(setOf(1), store.loadProjectedQuranPageProgress(date).getValue("routine:quran").visitedPages)
             assertEquals(setOf("dhikr-1"), store.loadTaskProgress(date).getValue("routine:adhkar").completedDhikrIds)
             assertEquals(listOf(LegacyQuranPageProgress("quran", 1, 3, setOf(1))), store.loadQuranPageProgress(date))
         } finally {
