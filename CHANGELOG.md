@@ -1,3 +1,11 @@
+## Unreleased — 2026-12-16 — V2 date-scoped progress mutation foundation
+- Added exact task-completion and Dhikr-member completion/undo APIs to the V2 date-progress store.
+- Mutations are idempotent, serialized with day closure, reject closed dates, and preserve Quran progress in the shared snapshot.
+- Added Android instrumentation coverage for exact writes, undo, date isolation and ledger preservation. Exact-head CI has not yet been observed; no test pass is claimed.
+- No dashboard cutover or APK in this batch.
+
+---
+
 ## Unreleased — 2026-12-16 — User-approved V2 direction
 - Set Daily Plan V2 cutover as the active implementation priority, with lossless per-date migration and V1 fallback until each date is verified.
 - Deferred tafsir acquisition, offline package integration and reader merge; existing isolated domain groundwork is parked and is not a release dependency.
