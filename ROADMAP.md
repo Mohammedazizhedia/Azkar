@@ -1,3 +1,14 @@
+## V2 Quran target editor — next closed slice (2026-12-16)
+- [x] Native Quran target contract exists and is serialized by the V2 rule store.
+- [x] Legacy Quran target metadata is promoted on load and retained for compatibility.
+- [x] V2 preview opens only items with supported, nonblank target metadata; native target takes precedence.
+- [x] Source audit confirmed the current `AddDailyPlanTaskDialog` still writes V1 `DailyPlanTask` only. It is not a V2 editor and must not be relabelled as one.
+- [ ] Add a dedicated V2 editor flow that persists Quran items directly to the correct V2 rule type (routine, scheduled rule, or date override).
+- [ ] Support SURAH/JUZ/HIZB/PAGES with stable references; validate page ranges against the installed verified corpus before reader launch.
+- [ ] Add create/edit/reopen/delete/reorder tests and ensure closed dates cannot be modified.
+- [ ] Verify exact-head CI and device launch/read/return/reopen before declaring this slice closed.
+- **Safety:** do not mirror writes into V1 as a substitute for V2 persistence; do not turn on the V2 production renderer before migration/readback parity. No APK or merge in this slice.
+
 ## V2 Quran reader session identity — next implementation slice (2026-12-16)
 - [x] Define immutable context carrying date + actual V2 projectionId + source item ID + resolved page range.
 - [x] Add core unit tests for identity isolation, Quran-only admission and page-range validation.
