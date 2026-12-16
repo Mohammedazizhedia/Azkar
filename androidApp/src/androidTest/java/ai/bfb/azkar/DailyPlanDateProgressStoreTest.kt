@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import ai.bfb.azkar.data.dailyplan.DailyPlanDateProgressStore
+import ai.bfb.azkar.data.dailyplan.DailyPlanClosureSnapshot
+import ai.bfb.azkar.data.dailyplan.DailyPlanClosureStore
 import ai.bfb.azkar.domain.dailyplan.LegacyDailyPlanTaskProgress
 import ai.bfb.azkar.domain.dailyplan.LegacyQuranPageProgress
 import org.junit.Assert.assertEquals
@@ -86,6 +88,51 @@ class DailyPlanDateProgressStoreTest {
                 val value = originals[key]
                 if (value == null) prefs.edit().remove(key).commit() else prefs.edit().putString(key, value).commit()
             }
+        }
+    }
+
+
+    @Test fun closedDateRejectsEveryV2ProgressMutationWithoutChangingStoredLedger() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val progressPreferences = context.getSharedPreferences("azkar_daily_plan_date_progress_v1", Context.MODE_PRIVATE)
+        val closurePreferences = context.getSharedPreferences("azkar_daily_plan_closures_v1", Context.MODE_PRIVATE)
+        val date = LocalDate.now().plusDays(8_500)
+        val progressKey = date.toString()
+        val closureKey = "closed_$date"
+        val originalProgress = progressPreferences.getString(progressKey, null)
+        val originalClosure = closurePreferences.getString(closureKey, null)
+        try {
+            val store = DailyPlanDateProgressStore(context)
+            store.saveQuranPageProgress(date, listOf(LegacyQuranPageProgress("quran", 1, 3, setOf(1))))
+            store.saveTaskProgress(date, mapOf("routine:adhkar" to LegacyDailyPlanTaskProgress(false, setOf("dhikr-1"))))
+            val beforeClosure = store.rawDate(date)
+            DailyPlanClosureStore(context).close(
+                DailyPlanClosureSnapshot(
+                    date = date,
+                    timezoneId = "UTC",
+                    closedAtEpochMillis = 1_900_000_000_000,
+                    planJson = "[]",
+                    axisScores = emptyList(),
+                    overallScore = 0.0,
+                    recordedItemCount = 0,
+                    totalItemCount = 0
+                )
+            )
+
+            assertTrue(runCatching { store.setTaskCompleted(date, "routine:adhkar", true) }.isFailure)
+            assertTrue(runCatching { store.setDhikrMemberCompleted(date, "routine:adhkar", "dhikr-2", true) }.isFailure)
+            assertTrue(runCatching { store.saveQuranPageProgress(date, emptyList()) }.isFailure)
+            assertTrue(runCatching { store.saveTaskProgress(date, emptyMap()) }.isFailure)
+            assertEquals(beforeClosure, store.rawDate(date))
+            assertEquals(setOf("dhikr-1"), store.loadTaskProgress(date).getValue("routine:adhkar").completedDhikrIds)
+            assertEquals(listOf(LegacyQuranPageProgress("quran", 1, 3, setOf(1))), store.loadQuranPageProgress(date))
+        } finally {
+            val progressEditor = progressPreferences.edit()
+            if (originalProgress == null) progressEditor.remove(progressKey) else progressEditor.putString(progressKey, originalProgress)
+            progressEditor.commit()
+            val closureEditor = closurePreferences.edit()
+            if (originalClosure == null) closureEditor.remove(closureKey) else closureEditor.putString(closureKey, originalClosure)
+            closureEditor.commit()
         }
     }
 
