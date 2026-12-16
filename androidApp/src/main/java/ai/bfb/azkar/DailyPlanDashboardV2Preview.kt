@@ -97,7 +97,8 @@ internal fun DailyPlanDashboardV2PreviewCard(
                                     )
                                     section.items.forEach { projected ->
                                         val item = projected.item
-                                        val saved = progress?.taskProgress?.get(item.id)
+                                        val progressId = projected.projectionId
+                                        val saved = progress?.taskProgress?.get(progressId)
                                         val memberIds = item.legacyPayload?.dhikrIds.orEmpty().distinct()
                                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                             Row(
@@ -131,7 +132,7 @@ internal fun DailyPlanDashboardV2PreviewCard(
                                                             checked = checked,
                                                             onCheckedChange = { next ->
                                                                 runCatching {
-                                                                    progressStore.setDhikrMemberCompleted(presentation.date, item.id, dhikrId, next)
+                                                                    progressStore.setDhikrMemberCompleted(presentation.date, progressId, dhikrId, next)
                                                                     refreshProgress(presentation.date)
                                                                 }.onFailure { mutationError = it.message ?: "تعذر حفظ تقدم الذكر." }
                                                             }
@@ -148,7 +149,7 @@ internal fun DailyPlanDashboardV2PreviewCard(
                                                         checked = saved?.taskCompleted == true,
                                                         onCheckedChange = { next ->
                                                             runCatching {
-                                                                progressStore.setTaskCompleted(presentation.date, item.id, next)
+                                                                progressStore.setTaskCompleted(presentation.date, progressId, next)
                                                                 refreshProgress(presentation.date)
                                                             }.onFailure { mutationError = it.message ?: "تعذر حفظ تقدم المهمة." }
                                                         }
