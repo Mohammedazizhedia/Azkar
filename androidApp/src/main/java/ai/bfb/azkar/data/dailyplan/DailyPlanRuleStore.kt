@@ -184,7 +184,7 @@ class DailyPlanRuleStore(
             is PlanRecurrence.MonthlyDays -> {
                 put("type", "MONTHLY_DAYS")
                 put("anchorDate", value.anchorDate.toString())
-                put("daysOfMonth", JSONArray().apply { value.daysOfMonth.sorted().forEach(::put) })
+                put("daysOfMonth", JSONArray().apply { value.daysOfMonth.sorted().forEach { put(it) } })
                 put("intervalMonths", value.intervalMonths)
             }
             is PlanRecurrence.Yearly -> {
