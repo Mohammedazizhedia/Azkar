@@ -64,14 +64,14 @@ internal object GlobalDhikrTargetPlanner {
         adhkar: List<Dhikr>,
         requestedIds: Set<String>,
         targets: Map<String, Int>,
-        progress: Map<String, Int>
+        dateScopedProgress: Map<String, Int>
     ): Map<String, Boolean> {
         if (requestedIds.isEmpty()) return emptyMap()
         val itemsById = adhkar.associateBy { it.id }
         return requestedIds.mapNotNull { id ->
             val item = itemsById[id] ?: return@mapNotNull null
             val target = (targets[id] ?: item.initialTarget).coerceAtLeast(1)
-            id to ((progress[id] ?: 0).coerceAtLeast(0) >= target)
+            id to ((dateScopedProgress[id] ?: 0).coerceAtLeast(0) >= target)
         }.toMap()
     }
 }
