@@ -30,7 +30,12 @@ class DailyPlanRuleStoreTest {
             scheduledRules = listOf(
                 ScheduledPlanRule(
                     id = "friday-kahf", placement = PlanPlacement.QURAN,
-                    items = listOf(PlanItem("kahf", PlanAxis.QURAN, "سورة الكهف", quranTarget = QuranPlanTarget(QuranPlanTargetKind.SURAH, "الكهف"))),
+                    items = listOf(
+                        PlanItem("kahf", PlanAxis.QURAN, "سورة الكهف", quranTarget = QuranPlanTarget(QuranPlanTargetKind.SURAH, "الكهف")),
+                        PlanItem("legacy-kahf", PlanAxis.QURAN, "الكهف القديم", legacyPayload = LegacyDailyPlanTaskPayload(
+                            legacyKind = "QURAN_SURAH", detail = "الكهف", quranTargetKind = "SURAH", quranTargetReference = "الكهف"
+                        ))
+                    ),
                     recurrence = PlanRecurrence.Weekly(date, setOf(DayOfWeek.FRIDAY), 2)
                 ),
                 ScheduledPlanRule(
@@ -54,7 +59,8 @@ class DailyPlanRuleStoreTest {
                 rule.copy(items = rule.items.map { it.copy(completed = 2) })
             })
             assertEquals(bundle.scheduledRules, restored.scheduledRules)
-            assertEquals(QuranPlanTarget(QuranPlanTargetKind.SURAH, "الكهف"), restored.scheduledRules.first().items.single().quranTarget)
+            assertEquals(QuranPlanTarget(QuranPlanTargetKind.SURAH, "الكهف"), restored.scheduledRules.first().items[0].quranTarget)
+            assertEquals(QuranPlanTarget(QuranPlanTargetKind.SURAH, "الكهف"), restored.scheduledRules.first().items[1].quranTarget)
             assertEquals(bundle.dateOverrides, restored.dateOverrides)
             assertEquals(0, restored.routines.single().items.single().completed)
             val legacy = restored.routines.single().items.single().legacyPayload!!
