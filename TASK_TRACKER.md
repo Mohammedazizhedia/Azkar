@@ -6,7 +6,7 @@ Specification: [V2_DAILY_PLAN_PRODUCT_SPEC.md](docs/daily-plan/V2_DAILY_PLAN_PRO
 |---|---|---|---|
 | DP2-001 | Approve product structure: Create / View / Achievement; three axes; Routine / Non-routine inside each axis | DONE — SPECIFIED | Product spec committed; no UI completion implied |
 | DP2-002 | Define continuous recurrence semantics: Daily / selected weekdays / Monthly / Yearly | DONE — SPECIFIED | Product spec; implementation still open |
-| DP2-003 | Extend routine rule domain and recurrence serialization compatibly | TODO — NEXT | Domain tests + storage round-trip + legacy compatibility |
+| DP2-003 | Extend routine rule domain and recurrence serialization compatibly | IN PROGRESS — CODE COMMITTED, CI PENDING | Daily/Yearly + routine recurrence field + schema-1 legacy Daily default; domain and Android store tests added; exact-head CI pending |
 | DP2-004 | Define monthly missing-day and yearly leap-day policies | TODO | Explicit deterministic policy + tests |
 | DP2-005 | Shared Create navigation and Routine / Non-routine entry for all axes | TODO | Compose navigation/state tests |
 | DP2-006 | V11 Adhkar selector, ordering, counts and duplicate protection | TODO | Canonical source integration tests |
