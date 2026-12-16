@@ -102,3 +102,16 @@ The official Quranpedia manifest was inspected at `https://api.quranpedia.net/du
 - No Quranpedia archive or Tafsir Center SQLite bytes were downloaded in this checkpoint. The pinned SQLite acquisition was blocked by DNS/network resolution in the current execution environment. The repository now contains a read-only audit script and manual GitHub Actions workflow to fetch the exact pinned revision, report the file hash/schema/coverage, and upload the report without retaining the database artifact.
 
 Audit workflow: `.github/workflows/audit-tafsir-source.yml`; script: `tools/audit_tafsir_sqlite.py`. Run manually from GitHub Actions when the workflow is available on the branch. This workflow does not build an APK, modify app data, publish a catalog, or activate any download.
+
+
+### Quranpedia book-level candidate clarification — 2026-12-16
+
+The official 2026-12-12 catalogue lists:
+- Al-Baghawi, *Ma'alim al-Tanzil*: ID `2`, `tafsir-book-2.json.gz` (4.3 MB).
+- Al-Sa'di, *Taysir al-Karim al-Rahman*: ID `3`, `tafsir-book-3.json.gz` (3.9 MB).
+- Al-Tabari, *Jami' al-Bayan*: ID `4`, `tafsir-book-4.json.gz` (9.6 MB).
+- Multiple distinct Muyassar editions: IDs `32`, `2012`, and `27809`; they must not be merged or assumed to share the same rights.
+
+The official Quranpedia license permits app use and dataset republishing with source attribution plus dump version, but expressly leaves translations and contemporary works with their authors/publishers. Accordingly, the three classical-work entries are first candidates for file-level metadata/provenance/hash/coverage audit; each Muyassar edition remains a separate publisher-rights review. No candidate is cleared for signed offline distribution yet. The exact gzip file's embedded license metadata and manifest SHA-256 must be acquired and verified; the catalogue's listed size is not a checksum.
+
+See the append-only [source preservation register](SOURCE_PRESERVATION_REGISTER_2026-12-16.md) for exact file names, sizes, rights interpretation and audit decision. Third-party morphology/syntax licenses remain separate from Quranpedia's general dataset permission.
