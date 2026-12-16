@@ -1,3 +1,12 @@
+## V2 progress mutation foundation — 2026-12-16
+- Added `setTaskCompleted(date, taskId, completed)` and `setDhikrMemberCompleted(date, taskId, dhikrId, completed)` to `DailyPlanDateProgressStore`.
+- Both use the shared mutation lock and `closureStore.withOpenDate`; writes are exact/idempotent, date-scoped, and preserve Quran-page progress. Undoing a Dhikr member clears the parent task-completed flag.
+- Added instrumentation regression coverage for repeated writes, member undo, date isolation and Quran-ledger preservation.
+- Source commits: `4ef87996f6fcee8c0c7d8f837891977f1efabeb6`, `16860972a5bf13d96c9becbda3e7b56a5de01fbe`.
+- Exact-head CI for `16860972a5bf13d96c9becbda3e7b56a5de01fbe` has not yet appeared in the PR workflow query; no CI/test pass is claimed. This is a storage API foundation only, not dashboard integration or V2 activation.
+
+---
+
 ## User decision — V2 becomes the active Daily Plan target; tafsir deferred (2026-12-16)
 
 - User explicitly authorized moving the Daily Plan to V2 and postponing tafsir integration/merge.
