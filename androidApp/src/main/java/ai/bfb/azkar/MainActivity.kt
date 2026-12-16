@@ -1258,7 +1258,7 @@ private fun AzkarApp(
                                 adhkar = adhkarSnapshot,
                                 requestedIds = requestedIds.toSet(),
                                 targets = targetSnapshot,
-                                progress = dateProgressSnapshot
+                                dateScopedProgress = dateProgressSnapshot
                             )
                             if (completionUpdates.isNotEmpty()) {
                                 DailyPlanStore(context.applicationContext).setDhikrCompletions(
