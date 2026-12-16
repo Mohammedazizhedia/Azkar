@@ -1,0 +1,94 @@
+package ai.bfb.azkar.data.dailyplan
+
+import ai.bfb.azkar.domain.dailyplan.DailyPlanQuranRuleEditor
+import ai.bfb.azkar.domain.dailyplan.PlanItem
+import java.time.LocalDate
+
+/**
+ * Persistence boundary for Quran-only V2 rule edits.
+ * Every operation is serialized against day closure; V1 stores are never read or written.
+ */
+class DailyPlanQuranRuleRepository(
+    private val ruleStore: DailyPlanRuleStore,
+    private val closureStore: DailyPlanClosureStore
+) {
+    fun addOneTimeRule(ruleId: String, date: LocalDate, item: PlanItem): ScheduledPlanRuleResult =
+        mutateOpenDate(date) { bundle ->
+            val rule = DailyPlanQuranRuleEditor.createOneTimeRule(ruleId, date, item)
+            bundle.copy(scheduledRules = bundle.scheduledRules + rule) to rule
+        }
+
+    fun addToRoutine(date: LocalDate, ruleId: String, item: PlanItem): RoutinePlanRuleResult =
+        mutateOpenDate(date) { bundle ->
+            val index = bundle.routines.indexOfFirst { it.id == ruleId }
+            require(index >= 0) { "قاعدة ورد القرآن غير موجودة." }
+            val updated = DailyPlanQuranRuleEditor.addItem(bundle.routines[index], item)
+            bundle.copy(routines = bundle.routines.toMutableList().also { it[index] = updated }) to updated
+        }
+
+    fun addToScheduledRule(date: LocalDate, ruleId: String, item: PlanItem): ScheduledPlanRuleResult =
+        mutateOpenDate(date) { bundle ->
+            val index = bundle.scheduledRules.indexOfFirst { it.id == ruleId }
+            require(index >= 0) { "قاعدة القرآن المجدولة غير موجودة." }
+            val updated = DailyPlanQuranRuleEditor.addItem(bundle.scheduledRules[index], item)
+            bundle.copy(scheduledRules = bundle.scheduledRules.toMutableList().also { it[index] = updated }) to updated
+        }
+
+    fun updateRoutineItem(date: LocalDate, ruleId: String, itemId: String, replacement: PlanItem): RoutinePlanRuleResult =
+        mutateOpenDate(date) { bundle ->
+            val index = bundle.routines.indexOfFirst { it.id == ruleId }
+            require(index >= 0) { "قاعدة ورد القرآن غير موجودة." }
+            val updated = DailyPlanQuranRuleEditor.updateItem(bundle.routines[index], itemId, replacement)
+            bundle.copy(routines = bundle.routines.toMutableList().also { it[index] = updated }) to updated
+        }
+
+    fun updateScheduledItem(date: LocalDate, ruleId: String, itemId: String, replacement: PlanItem): ScheduledPlanRuleResult =
+        mutateOpenDate(date) { bundle ->
+            val index = bundle.scheduledRules.indexOfFirst { it.id == ruleId }
+            require(index >= 0) { "قاعدة القرآن المجدولة غير موجودة." }
+            val updated = DailyPlanQuranRuleEditor.updateItem(bundle.scheduledRules[index], itemId, replacement)
+            bundle.copy(scheduledRules = bundle.scheduledRules.toMutableList().also { it[index] = updated }) to updated
+        }
+
+    fun removeRoutineItem(date: LocalDate, ruleId: String, itemId: String): RoutinePlanRuleResult =
+        mutateOpenDate(date) { bundle ->
+            val index = bundle.routines.indexOfFirst { it.id == ruleId }
+            require(index >= 0) { "قاعدة ورد القرآن غير موجودة." }
+            val updated = DailyPlanQuranRuleEditor.removeItem(bundle.routines[index], itemId)
+            bundle.copy(routines = bundle.routines.toMutableList().also { it[index] = updated }) to updated
+        }
+
+    fun removeScheduledItem(date: LocalDate, ruleId: String, itemId: String): ScheduledPlanRuleResult =
+        mutateOpenDate(date) { bundle ->
+            val index = bundle.scheduledRules.indexOfFirst { it.id == ruleId }
+            require(index >= 0) { "قاعدة القرآن المجدولة غير موجودة." }
+            val updated = DailyPlanQuranRuleEditor.removeItem(bundle.scheduledRules[index], itemId)
+            bundle.copy(scheduledRules = bundle.scheduledRules.toMutableList().also { it[index] = updated }) to updated
+        }
+
+    fun reorderRoutineItems(date: LocalDate, ruleId: String, orderedIds: List<String>): RoutinePlanRuleResult =
+        mutateOpenDate(date) { bundle ->
+            val index = bundle.routines.indexOfFirst { it.id == ruleId }
+            require(index >= 0) { "قاعدة ورد القرآن غير موجودة." }
+            val updated = DailyPlanQuranRuleEditor.reorderItems(bundle.routines[index], orderedIds)
+            bundle.copy(routines = bundle.routines.toMutableList().also { it[index] = updated }) to updated
+        }
+
+    fun reorderScheduledItems(date: LocalDate, ruleId: String, orderedIds: List<String>): ScheduledPlanRuleResult =
+        mutateOpenDate(date) { bundle ->
+            val index = bundle.scheduledRules.indexOfFirst { it.id == ruleId }
+            require(index >= 0) { "قاعدة القرآن المجدولة غير موجودة." }
+            val updated = DailyPlanQuranRuleEditor.reorderItems(bundle.scheduledRules[index], orderedIds)
+            bundle.copy(scheduledRules = bundle.scheduledRules.toMutableList().also { it[index] = updated }) to updated
+        }
+
+    private fun <T> mutateOpenDate(date: LocalDate, operation: (DailyPlanRuleBundle) -> Pair<DailyPlanRuleBundle, T>): T =
+        closureStore.withOpenDate(date) {
+            val (updatedBundle, result) = operation(ruleStore.load())
+            ruleStore.save(updatedBundle)
+            result
+        }
+
+    data class RoutinePlanRuleResult(val value: ai.bfb.azkar.domain.dailyplan.RoutineTemplateRule)
+    data class ScheduledPlanRuleResult(val value: ai.bfb.azkar.domain.dailyplan.ScheduledPlanRule)
+}
