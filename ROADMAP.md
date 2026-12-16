@@ -1,3 +1,11 @@
+## V2 Quran editor — persistence foundation checkpoint (2026-12-16)
+- [x] Added closure-guarded persistence operations for one-time Quran rules and add/update/remove/reorder of Quran items in routine and scheduled rules.
+- [x] Mutations use DailyPlanRuleStore and the shared lock with DailyPlanClosureStore; they never touch V1 storage or closed snapshots.
+- [ ] Dedicated Compose editor UI, persistence instrumentation tests and reader/device acceptance remain open.
+- [ ] Exact-head CI for the new editor code is pending; prior #3206 quality run passed with APK skipped.
+
+---
+
 ## V2 Quran editor — core operations checkpoint (2026-12-16)
 - [x] Add immutable domain operations for one-time Quran rules and add/update/remove/reorder inside routine and scheduled Quran rules.
 - [x] Enforce native Quran target metadata, Quran-only placement, stable IDs, no rule-owned progress and exact reorder permutations.
