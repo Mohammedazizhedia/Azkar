@@ -8,6 +8,13 @@ enum class PlanDayKind { ORDINARY, FRIDAY, EID_FITR, EID_ADHA }
 
 enum class PlanAxis { PRAYER, ADHKAR, QURAN }
 
+/** First-class, lossless target metadata for a V2 Quran plan item. */
+enum class QuranPlanTargetKind { SURAH, JUZ, HIZB, PAGES }
+
+data class QuranPlanTarget(val kind: QuranPlanTargetKind, val reference: String) {
+    init { require(reference.isNotBlank()) { "Quran target reference must not be blank." } }
+}
+
 data class PlanWeights(
     val prayer: Double = 0.45,
     val adhkar: Double = 0.30,
@@ -37,7 +44,9 @@ data class PlanItem(
     val scheduledAt: String? = null,
     val sourceTemplateId: String? = null,
     /** Optional V1 compatibility details; recurring definitions never own completion. */
-    val legacyPayload: LegacyDailyPlanTaskPayload? = null
+    val legacyPayload: LegacyDailyPlanTaskPayload? = null,
+    /** Native V2 target; legacyPayload remains a migration/round-trip compatibility layer. */
+    val quranTarget: QuranPlanTarget? = null
 ) {
     init {
         require(id.isNotBlank())
@@ -45,6 +54,9 @@ data class PlanItem(
         require(target > 0)
         require(completed >= 0)
         require(canonicalContentId == null || canonicalContentId.isNotBlank())
+        require(quranTarget == null || axis == PlanAxis.QURAN) {
+            "Only Quran-axis plan items may carry a Quran target."
+        }
     }
 
     val progress: Double get() = (completed.toDouble() / target).coerceIn(0.0, 1.0)
