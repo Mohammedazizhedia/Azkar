@@ -1,3 +1,13 @@
+## 2026-12-17 — Canonical Surah selector (verification pending)
+- [x] Load the installed package's `surahArabicNames` map off the main thread in the V2 preview.
+- [x] Offer a searchable-scroll dropdown list of all 114 Surahs using the exact names shipped inside the verified Quran package; selection stores the stable Surah number, not a copied name.
+- [x] Preserve numeric fallback when no verified Quran package is installed; reader launch still fails closed until a valid package is installed.
+- [ ] Exact-head CI and Android UI acceptance for this change.
+- [ ] Juz/Hizb target picker polish, existing-rule edit/delete/reorder, then shared Create shell and Adhkar/Prayer.
+- No APK, merge or production V2 cutover.
+
+---
+
 ## 2026-12-16 — Quran target-to-reader repair (CI running)
 - [x] Fixed V2 reader launch to pass the stable numeric `QuranPlanTarget.reference` into the installed-corpus resolver; user-authored display titles no longer control target lookup.
 - [x] Added page start/end inputs with 1–604 bounds and end-at-or-after-start validation; persisted page targets use the resolver's supported two-number detail format.
@@ -21,7 +31,7 @@ Specification: [V2_DAILY_PLAN_PRODUCT_SPEC.md](docs/daily-plan/V2_DAILY_PLAN_PRO
 | DP2-004 | Define monthly missing-day and yearly leap-day policies | CODE + POLICY COMPLETE — CI PENDING | Missing monthly dates are skipped; Feb 29 occurs only in leap years; boundary tests added |
 | DP2-005 | Shared Create navigation and Routine / Non-routine entry for all axes | TODO | Compose navigation/state tests |
 | DP2-006 | V11 Adhkar selector, ordering, counts and duplicate protection | TODO | Canonical source integration tests |
-| DP2-007 | Quran target and schedule authoring | IN PROGRESS — TARGET + READER PATH CONNECTED; CI RUNNING | Routine/non-routine rules persist to V2; Surah/Juz/Hizb numeric target is now passed to the installed-corpus resolver; page ranges validate 1–604 and open through the V2 projection session; named canonical pickers and rule management remain open |
+| DP2-007 | Quran target and schedule authoring | IN PROGRESS — SURAH PICKER CONNECTED; CI RUNNING | Surah picker loads all 114 Arabic names from the checksum-verified installed Quran package; stored numeric IDs resolve through that same corpus; page ranges validate 1–604; Juz/Hizb selectors, rule management and device acceptance remain open |
 | DP2-008 | Prayer-specific authoring with both modes | TODO | Repository, time semantics and UI tests |
 | DP2-009 | Three independent View workspaces | TODO | Axis navigation and selected-date projection tests |
 | DP2-010 | Achievement/history across all axes | IN PROGRESS — FOUNDATION ONLY | Date-scoped progress foundations exist; unified workspace and acceptance remain open |
