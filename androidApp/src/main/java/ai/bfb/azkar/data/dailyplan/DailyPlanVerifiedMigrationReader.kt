@@ -85,7 +85,8 @@ class DailyPlanVerifiedMigrationReader(
 
             val liveProgress = DailyPlanStagedProgressSnapshot(
                 quranPageProgress = progressStore.loadQuranPageProgress(date),
-                taskProgress = progressStore.loadTaskProgress(date)
+                taskProgress = progressStore.loadTaskProgress(date),
+                projectedQuranPageProgress = progressStore.loadProjectedQuranPageProgress(date)
             )
             val mergedProgress = mergeProgress(stagedProgress, liveProgress)
             val projection = DailyPlanProjectionEngine.project(
@@ -130,9 +131,13 @@ class DailyPlanVerifiedMigrationReader(
         require(stagedQuranIds.intersect(liveQuranIds).isEmpty()) {
             "تعارض معرّفات تقدم القرآن بين الترحيل والتقدم الحالي."
         }
+        require(staged.projectedQuranPageProgress.keys.intersect(live.projectedQuranPageProgress.keys).isEmpty()) {
+            "تعارض هويات مواضع تقدم القرآن بين الترحيل والتقدم الحالي."
+        }
         return DailyPlanStagedProgressSnapshot(
             quranPageProgress = (staged.quranPageProgress + live.quranPageProgress).sortedBy { it.taskId },
-            taskProgress = (staged.taskProgress + live.taskProgress).toSortedMap()
+            taskProgress = (staged.taskProgress + live.taskProgress).toSortedMap(),
+            projectedQuranPageProgress = (staged.projectedQuranPageProgress + live.projectedQuranPageProgress).toSortedMap()
         )
     }
 
