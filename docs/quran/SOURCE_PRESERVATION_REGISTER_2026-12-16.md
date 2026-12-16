@@ -69,3 +69,22 @@ Official dump catalogue exposes, among other things:
 - Tanzil download/license: https://tanzil.net/download/ ; https://tanzil.net/docs/text_license
 - Quran.ws pinned QVP release: https://github.com/quran-ws/quran-engine/releases/tag/data-v0.7.0
 - King Fahd Complex: https://qurancomplex.gov.sa/mushaf-printing ; https://dm.qurancomplex.gov.sa/
+
+
+## Quranpedia per-book candidate checkpoint — 2026-12-16
+
+The official catalogue page was reviewed directly at https://api.quranpedia.net/dumps?lang=en and the official data license at https://api.quranpedia.net/dumps/LICENSE.md.
+
+Exact candidate entries shown by the 2026-12-12 catalogue:
+- Al-Baghawi, *Ma'alim al-Tanzil*: book ID `2`, file `tafsir-book-2.json.gz`, listed size 4.3 MB.
+- Al-Sa'di, *Taysir al-Karim al-Rahman*: book ID `3`, file `tafsir-book-3.json.gz`, listed size 3.9 MB.
+- Al-Tabari, *Jami' al-Bayan fi Ta'wil Ay al-Qur'an*: book ID `4`, file `tafsir-book-4.json.gz`, listed size 9.6 MB.
+- The catalogue lists multiple editions titled `التفسير الميسر`, including IDs `32` (596 KB), `2012` (616 KB), and `27809` (918 KB). These are separate edition candidates, not interchangeable copies.
+
+Rights interpretation:
+- Quranpedia's 2026-12-12 license expressly allows app use and permits republishing downloadable datasets with Quranpedia.net attribution and the dump version. It also says classical works are shared heritage while Quranpedia's digitization, structuring, verification, dabt and metadata are its work.
+- The same license says translations and contemporary works remain the intellectual property of their authors/publishers. Therefore the title `التفسير الميسر` alone does not establish redistribution rights; identify the exact publisher/edition and its embedded `license` metadata before offline packaging.
+- The catalogue itself is not the checksum authority. Capture each exact file's SHA-256 from the versioned manifest and verify the downloaded bytes before parsing. No per-file hash or local acquisition is claimed in this checkpoint.
+- Third-party morphology and syntax remain separately licensed (Quranic Arabic Corpus GPL and Quranic Treebank MIT); do not treat them as covered by the general Quranpedia dataset permission.
+
+Operational decision: retain IDs 2, 3 and 4 as first classical-work audit candidates; retain the three Muyassar IDs as separate rights-review candidates. None is approved for the app's signed offline catalog until the exact file metadata, source/edition, SHA-256, coverage and package tests have passed. The 2026-11-30 withdrawn ID list above remains excluded.
