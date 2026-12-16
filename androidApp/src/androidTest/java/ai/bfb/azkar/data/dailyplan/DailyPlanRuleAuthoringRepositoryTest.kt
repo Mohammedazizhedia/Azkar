@@ -43,10 +43,10 @@ class DailyPlanRuleAuthoringRepositoryTest {
             val restored = DailyPlanRuleStore(context).load()
             assertEquals(PlanPlacement.MORNING, restored.routines.single { it.id == morning.id }.placement)
             assertEquals(setOf(DayOfWeek.MONDAY, DayOfWeek.THURSDAY),
-                (restored.routines.single().recurrence as PlanRecurrence.Weekly).daysOfWeek)
+                (restored.routines.single { it.id == morning.id }.recurrence as PlanRecurrence.Weekly).daysOfWeek)
             assertEquals(PlanRecurrence.Once(date), restored.scheduledRules.single { it.id == prayer.id }.recurrence)
-            assertEquals(0, restored.routines.single().items.single().completed)
-            assertEquals(0, restored.scheduledRules.single().items.single().completed)
+            assertEquals(0, restored.routines.single { it.id == morning.id }.items.single().completed)
+            assertEquals(0, restored.scheduledRules.single { it.id == prayer.id }.items.single().completed)
         } finally {
             if (original == null) rules.edit().remove("rule_bundle_v1").commit()
             else rules.edit().putString("rule_bundle_v1", original).commit()
