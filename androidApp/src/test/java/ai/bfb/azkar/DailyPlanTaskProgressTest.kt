@@ -74,6 +74,25 @@ class DailyPlanTaskProgressTest {
         assertEquals(true, merged.completed)
     }
 
+    @Test fun completedDefaultGroupRemainsCompletedWhenStoredMemberSetIsStale() {
+        val generated = task(dhikrId = null).copy(
+            id = "default_today_MORNING",
+            dhikrIds = listOf("a", "b", "c"),
+            completedDhikrIds = emptySet(),
+            completed = false
+        )
+        val previous = generated.copy(
+            dhikrIds = listOf("a", "b"),
+            completedDhikrIds = setOf("a"),
+            completed = true
+        )
+
+        val merged = mergeGeneratedDailyPlanDhikrTask(generated, previous)
+
+        assertEquals(setOf("a", "b"), merged.completedDhikrIds)
+        assertEquals(false, merged.completed)
+    }
+
     @Test fun dhikrTaskShowsPartialLiveCounterProgress() {
         assertEquals(0.5f, dailyPlanTaskProgress(task(), mapOf("morning-1" to 50)), 0.001f)
     }
