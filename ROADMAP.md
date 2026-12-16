@@ -2415,3 +2415,5 @@ Next: replace that assumption with a date-scoped Daily Plan progress ledger conn
 - [ ] Validate open → read pages → return → reopen on a real Android device.
 - [ ] Verify preview progress readback and no V1 ledger mutation in an end-to-end run.
 - Gate 1 remains open until the unchecked verification items pass.
+
+- [ ] Add first-class native V2 Quran target metadata (rather than relying only on preserved V1 compatibility payload) before enabling reader launch for newly authored V2 Quran items.
