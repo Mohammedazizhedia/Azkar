@@ -3803,7 +3803,10 @@ private fun AzkarApp(
                 },
                 onOpenQuranV2 = { projected, taskDate ->
                     val payload = projected.item.legacyPayload
-                    val targetKind = when (payload?.quranTargetKind) {
+                    val nativeTarget = projected.item.quranTarget
+                    val targetKindName = nativeTarget?.kind?.name ?: payload?.quranTargetKind
+                    val targetReference = nativeTarget?.reference ?: payload?.quranTargetReference
+                    val targetKind = when (targetKindName) {
                         "SURAH" -> QuranWirdTargetKind.SURAH
                         "JUZ" -> QuranWirdTargetKind.JUZ
                         "HIZB" -> QuranWirdTargetKind.HIZB
@@ -3811,7 +3814,7 @@ private fun AzkarApp(
                         else -> null
                     }
                     val resolvedRange = runCatching {
-                        requireNotNull(payload) { "عنصر القرآن لا يحمل بيانات هدف موثوقة." }
+                        requireNotNull(targetReference) { "عنصر القرآن لا يحمل بيانات هدف موثوقة." }
                         requireNotNull(targetKind) { "نوع هدف القرآن غير مدعوم في هذا العنصر." }
                         val installed = requireNotNull(QuranOfflinePackageRepository(context.applicationContext).load()) {
                             "ثبّت حزمة المصحف دون إنترنت أولاً حتى نفتح موضع الورد الصحيح."
@@ -3821,7 +3824,7 @@ private fun AzkarApp(
                             surahArabicNames = installed.surahArabicNames,
                             kind = targetKind,
                             title = projected.item.title,
-                            detail = payload.quranTargetReference ?: payload.detail
+                            detail = targetReference
                         )
                     }
                     resolvedRange.onSuccess { range ->
