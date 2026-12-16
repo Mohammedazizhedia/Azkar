@@ -1,3 +1,13 @@
+## V2 Quran target editor — implementation boundary audit (2026-12-16)
+- [x] Confirm first-class `QuranPlanTarget` / `QuranPlanTargetKind` exists in the V2 `PlanItem` model, with Quran-axis validation and nonblank reference validation.
+- [x] Confirm `DailyPlanRuleStoreTest` covers native target round-trip and legacy payload migration into the native target field.
+- [x] Confirm the existing add-task dialog still creates V1 `DailyPlanTask` values only; its Quran inputs (kind/title/detail) do not persist to `DailyPlanRuleStore` as V2-native items.
+- [x] Confirm V2 preview launch resolves native target first and falls back to legacy target metadata.
+- [ ] Build a V2-native editor path for create/edit/remove/reorder of Quran plan items, writing `RoutineTemplateRule`, `ScheduledPlanRule` or `PlanDateOverride` without routing the item through `DailyPlanTask`.
+- [ ] Preserve date-closure guard, stable item identity, recurrence/placement, target kind/reference and reader resolver validation in that editor.
+- [ ] Exact-head CI #3206 is running on the current docs checkpoint; stable Debug signing check and Quran source-package validations passed, Kotlin/tests/lint job still in progress.
+- [ ] No APK, merge, V1 mutation or V2 cutover is claimed. PR #124 remains Draft/open.
+
 ## V2 progress write API — implementation checkpoint (2026-12-16)
 - [x] Add exact V2 date-scoped task-completion mutation to `DailyPlanDateProgressStore`.
 - [x] Add exact Dhikr-member completion/undo mutation; repeated writes are idempotent and unchecking clears the parent completion flag.
