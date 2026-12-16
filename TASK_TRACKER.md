@@ -1,3 +1,14 @@
+## 2026-12-16 — Quran target-to-reader repair (CI running)
+- [x] Fixed V2 reader launch to pass the stable numeric `QuranPlanTarget.reference` into the installed-corpus resolver; user-authored display titles no longer control target lookup.
+- [x] Added page start/end inputs with 1–604 bounds and end-at-or-after-start validation; persisted page targets use the resolver's supported two-number detail format.
+- [x] Preserved V2-only projection-scoped reader session and V1 reader path.
+- [x] Exact-head CI for the parent commit `23d0ba5` passed: [run #49905309399](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49905309399). This does not verify the new repair.
+- [ ] Exact-head CI for `58b2d500fd5996135ecf9cace38edcb8f7194f16` is running: [run #49911348424](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49911348424).
+- [ ] Canonical named target pickers, rule edit/delete/reorder UI, and device open/read/return/reopen acceptance remain open.
+- No APK, merge, V2 production cutover, package-ID or signing change.
+
+---
+
 ## Daily Plan V2 — unified workspaces execution tracker (2026-12-16)
 
 Specification: [V2_DAILY_PLAN_PRODUCT_SPEC.md](docs/daily-plan/V2_DAILY_PLAN_PRODUCT_SPEC.md)
@@ -10,14 +21,14 @@ Specification: [V2_DAILY_PLAN_PRODUCT_SPEC.md](docs/daily-plan/V2_DAILY_PLAN_PRO
 | DP2-004 | Define monthly missing-day and yearly leap-day policies | CODE + POLICY COMPLETE — CI PENDING | Missing monthly dates are skipped; Feb 29 occurs only in leap years; boundary tests added |
 | DP2-005 | Shared Create navigation and Routine / Non-routine entry for all axes | TODO | Compose navigation/state tests |
 | DP2-006 | V11 Adhkar selector, ordering, counts and duplicate protection | TODO | Canonical source integration tests |
-| DP2-007 | Quran target and schedule authoring | IN PROGRESS — ROUTINE UI CONNECTED | Dialog now supports one-time and Daily/Weekly/Monthly-multi-day/Yearly rules; weekly weekdays repeat continuously; V2 repository writes are closure-guarded; canonical named lists, page ranges and installed-corpus validation remain open |
+| DP2-007 | Quran target and schedule authoring | IN PROGRESS — TARGET + READER PATH CONNECTED; CI RUNNING | Routine/non-routine rules persist to V2; Surah/Juz/Hizb numeric target is now passed to the installed-corpus resolver; page ranges validate 1–604 and open through the V2 projection session; named canonical pickers and rule management remain open |
 | DP2-008 | Prayer-specific authoring with both modes | TODO | Repository, time semantics and UI tests |
 | DP2-009 | Three independent View workspaces | TODO | Axis navigation and selected-date projection tests |
 | DP2-010 | Achievement/history across all axes | IN PROGRESS — FOUNDATION ONLY | Date-scoped progress foundations exist; unified workspace and acceptance remain open |
 | DP2-011 | Closure immutability, migration parity, V1 fallback | IN PROGRESS — SAFETY GATE | Existing foundations; full per-date device verification still required |
 | DP2-012 | Exact-head CI and Huawei tablet/phone acceptance | TODO | Passing exact-head workflow and recorded device checklist |
 
-**Next closed task:** finish Quran target fidelity: canonical Surah/Juz/Hizb choices, page start/end range, installed-corpus resolution, and edit/delete/reorder/readback tests. Then build the shared Create shell and port the same Routine/Non-routine recurrence contract to Adhkar and Prayer. Exact-head CI is pending; V1 remains production-authoritative.
+**Next closed task:** finish canonical Surah/Juz/Hizb pickers and Quran rule edit/delete/reorder/readback. The page-range editor and numeric-target reader resolver are now connected; exact-head CI for this repair is running. Then build the shared Create shell and port Routine/Non-routine to Adhkar and Prayer. V1 remains production-authoritative.
 
 ---
 
