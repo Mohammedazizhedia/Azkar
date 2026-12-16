@@ -1,3 +1,15 @@
+## V2 Quran editor — first Compose authoring flow (2026-12-16)
+- [x] Added a dedicated Arabic V2 Quran target dialog with Surah/Juz/Hizb/Pages selection and numeric range validation.
+- [x] Connected one-time Quran rule creation directly to DailyPlanQuranRuleRepository and DailyPlanRuleStore; no V1 task conversion.
+- [x] Guarded persistence through the selected date's DailyPlanClosureStore open-date boundary.
+- [x] Refreshes the V2 source after successful creation; creation is currently limited to one-time rules.
+- [ ] Complete existing-rule edit/delete/reorder UI and recurring-rule selection.
+- [ ] Add Android persistence/closed-date regression tests and verify exact-head CI; no workflow run has appeared for the latest UI commits yet.
+- [ ] Reader launch must still resolve each target against the installed verified Quran corpus; range input validation alone is not corpus verification.
+- No APK, merge or production V2 cutover.
+
+---
+
 ## V2 Quran editor — persistence boundary added (2026-12-16)
 - [x] Added DailyPlanQuranRuleRepository for one-time rule creation and add/update/remove/reorder of Quran items in routine and scheduled V2 rules.
 - [x] Every repository mutation runs inside DailyPlanClosureStore.withOpenDate and the shared reentrant mutation lock; V1 stores are not read or written.
