@@ -97,6 +97,27 @@ class DailyPlanStagedFingerprintTest {
         )
     }
 
+    @Test fun projectedQuranProgressChangesFingerprintAndIgnoresMapIterationOrder() {
+        val first = DailyPlanStagedProgressSnapshot(
+            quranPageProgress = emptyList(),
+            taskProgress = emptyMap(),
+            projectedQuranPageProgress = linkedMapOf(
+                "routine:morning" to ProjectedQuranPageProgress("routine:morning", "quran-item", 1, 3, setOf(1, 2)),
+                "routine:evening" to ProjectedQuranPageProgress("routine:evening", "quran-item", 10, 11, setOf(10))
+            )
+        )
+        val reordered = first.copy(projectedQuranPageProgress = linkedMapOf(
+            "routine:evening" to ProjectedQuranPageProgress("routine:evening", "quran-item", 10, 11, setOf(10)),
+            "routine:morning" to ProjectedQuranPageProgress("routine:morning", "quran-item", 1, 3, setOf(2, 1))
+        ))
+        val baseline = DailyPlanStagedFingerprint.compute(date, override(), first)
+        assertEquals(baseline, DailyPlanStagedFingerprint.compute(date, override(), reordered))
+
+        val changed = first.copy(projectedQuranPageProgress = first.projectedQuranPageProgress +
+            ("routine:morning" to ProjectedQuranPageProgress("routine:morning", "quran-item", 1, 3, setOf(1, 2, 3))))
+        assertNotEquals(baseline, DailyPlanStagedFingerprint.compute(date, override(), changed))
+    }
+
     @Test fun changingOverrideContentOrOrderChangesFingerprint() {
         val baseline = DailyPlanStagedFingerprint.compute(date, override(), progress())
         assertNotEquals(
