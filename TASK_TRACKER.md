@@ -768,3 +768,17 @@ No migration writes, live V2 switch, APK, device test or merge in this batch.
 - Verification boundary: Run #3188 passed before these code commits; no workflow run has yet been observed for head 49b48460d31c169b75c4e1cb22be301b17f86d9e. Do not count the new wiring as compiled or device-tested. No APK, merge, or V1 cutover.
 
 - Follow-up guard: the V2 preview now exposes the reader action only when a supported Quran target kind and nonblank target reference are present. Native V2 Quran target metadata is still a separate model task; incomplete targets are intentionally not opened.
+
+## Native V2 Quran target metadata — implementation added (2026-12-16; verification pending)
+
+- [x] Added `QuranPlanTargetKind` and `QuranPlanTarget` to the platform-neutral V2 domain model.
+- [x] Added optional `PlanItem.quranTarget`; validation rejects targets on non-Quran axes and blank references.
+- [x] Legacy V1 Quran records map into the native V2 target when the original reference is nonblank; legacy payload remains intact for lossless round-trip.
+- [x] DailyPlanRuleStore writes native target metadata and reads older schema-1 records by deriving it from the legacy payload only for Quran-axis items. No schema bump is required because the field is optional and additive.
+- [x] V2 preview and reader launch prefer native target metadata and retain the legacy fallback.
+- [x] Added mapper assertion and rule-store native-target round-trip coverage.
+- [ ] Exact-head CI: Kotlin compile, unit tests, Android test compilation and lint.
+- [ ] Device/emulator validation: open → read → return → reopen; verify V2 progress readback and no V1 ledger mutation.
+- [ ] Add authoring/editor support so newly created V2 Quran items can supply the typed target directly; items without a target remain fail-closed.
+
+**No APK, merge, V2 production cutover, device acceptance or `main` update is claimed.**
