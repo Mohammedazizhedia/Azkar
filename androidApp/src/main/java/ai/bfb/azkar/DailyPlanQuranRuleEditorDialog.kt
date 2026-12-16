@@ -34,6 +34,7 @@ internal fun DailyPlanQuranRuleEditorDialog(
     var title by remember { mutableStateOf("") }
     var kind by remember { mutableStateOf(QuranPlanTargetKind.SURAH) }
     var reference by remember { mutableStateOf("") }
+    var pageEndReference by remember { mutableStateOf("") }
     var routine by remember { mutableStateOf(false) }
     var scheduleKind by remember { mutableStateOf(QuranScheduleKind.WEEKLY) }
     var weekdays by remember { mutableStateOf(setOf(DayOfWeek.FRIDAY)) }
@@ -46,7 +47,12 @@ internal fun DailyPlanQuranRuleEditorDialog(
         QuranPlanTargetKind.HIZB -> 1..60
         QuranPlanTargetKind.PAGES -> 1..604
     }
-    val validTarget = title.isNotBlank() && numericReference != null && numericReference in range
+    val numericPageEnd = pageEndReference.toIntOrNull()
+    val validTarget = title.isNotBlank() && when (kind) {
+        QuranPlanTargetKind.PAGES -> numericReference != null && numericPageEnd != null &&
+            numericReference in 1..604 && numericPageEnd in numericReference..604
+        else -> numericReference != null && numericReference in range
+    }
     val monthTokens = monthDays.split(',', '،', ' ')
     val parsedMonthDays = monthTokens.mapNotNull { it.trim().toIntOrNull() }.toSet()
     val validSchedule = !routine || when (scheduleKind) {
@@ -91,10 +97,22 @@ internal fun DailyPlanQuranRuleEditorDialog(
                         QuranPlanTargetKind.SURAH -> "رقم السورة (1–114)"
                         QuranPlanTargetKind.JUZ -> "رقم الجزء (1–30)"
                         QuranPlanTargetKind.HIZB -> "رقم الحزب (1–60)"
-                        QuranPlanTargetKind.PAGES -> "رقم الصفحة (1–604)"
+                        QuranPlanTargetKind.PAGES -> "صفحة البداية (1–604)"
                     }) },
                     isError = reference.isNotBlank() && (numericReference == null || numericReference !in range)
                 )
+                if (kind == QuranPlanTargetKind.PAGES) {
+                    OutlinedTextField(
+                        value = pageEndReference,
+                        onValueChange = { pageEndReference = it.filter(Char::isDigit).take(3) },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        label = { Text("صفحة النهاية (لا تقل عن البداية)") },
+                        isError = pageEndReference.isNotBlank() &&
+                            (numericPageEnd == null || numericReference == null ||
+                                numericPageEnd !in numericReference..604)
+                    )
+                }
                 Text("طريقة الإضافة", style = MaterialTheme.typography.labelLarge)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     FilterChip(selected = !routine, onClick = { routine = false }, label = { Text("غير روتيني") })
@@ -144,12 +162,22 @@ internal fun DailyPlanQuranRuleEditorDialog(
                 } else {
                     Text("يُضاف لهذا التاريخ فقط، دون تكرار تلقائي.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                if (reference.isNotBlank() && !validTarget) Text("أدخل رقمًا داخل النطاق الصحيح.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                if ((reference.isNotBlank() || pageEndReference.isNotBlank()) && !validTarget) {
+                    Text(
+                        if (kind == QuranPlanTargetKind.PAGES) "أدخل نطاق صفحات صحيحًا من 1 إلى 604، واجعل النهاية مساوية للبداية أو بعدها."
+                        else "أدخل رقمًا داخل النطاق الصحيح.",
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
             }
         },
         confirmButton = {
             TextButton(enabled = valid && (!routine || recurrence != null), onClick = {
-                onSave(title.trim(), kind, requireNotNull(numericReference).toString(), recurrence)
+                val savedReference = if (kind == QuranPlanTargetKind.PAGES) {
+                    "${requireNotNull(numericReference)}-${requireNotNull(numericPageEnd)}"
+                } else requireNotNull(numericReference).toString()
+                onSave(title.trim(), kind, savedReference, recurrence)
             }) { Text("حفظ الورد") }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("إلغاء") } }
