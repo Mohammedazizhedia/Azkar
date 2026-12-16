@@ -15,6 +15,11 @@ enum class PlanRuleOrigin { ROUTINE, SCHEDULED, DATE_OVERRIDE }
 sealed interface PlanRecurrence {
     fun occursOn(date: LocalDate): Boolean
 
+    /** Every calendar date on/after the rule's active start. */
+    data object Daily : PlanRecurrence {
+        override fun occursOn(date: LocalDate): Boolean = true
+    }
+
     data class Once(val date: LocalDate) : PlanRecurrence {
         override fun occursOn(date: LocalDate): Boolean = date == this.date
     }
@@ -57,6 +62,29 @@ sealed interface PlanRecurrence {
             return elapsedMonths >= 0 && elapsedMonths % intervalMonths == 0L
         }
     }
+
+    /**
+     * Repeats on the selected month/day every N years from anchorDate.
+     * Dates such as 29 February simply do not occur in non-leap years.
+     */
+    data class Yearly(
+        val anchorDate: LocalDate,
+        val month: Int,
+        val dayOfMonth: Int,
+        val intervalYears: Int = 1
+    ) : PlanRecurrence {
+        init {
+            require(month in 1..12)
+            require(dayOfMonth in 1..31)
+            require(intervalYears >= 1)
+        }
+
+        override fun occursOn(date: LocalDate): Boolean {
+            if (date < anchorDate || date.monthValue != month || date.dayOfMonth != dayOfMonth) return false
+            val elapsedYears = date.year - anchorDate.year
+            return elapsedYears >= 0 && elapsedYears % intervalYears == 0
+        }
+    }
 }
 
 data class RoutineTemplateRule(
@@ -66,18 +94,21 @@ data class RoutineTemplateRule(
     val items: List<PlanItem>,
     val activeFrom: LocalDate? = null,
     val activeUntil: LocalDate? = null,
-    val enabled: Boolean = true
+    val enabled: Boolean = true,
+    /** Routine recurrence is continuous; legacy rules default to every day. */
+    val recurrence: PlanRecurrence = PlanRecurrence.Daily
 ) {
     init {
         require(id.isNotBlank())
         require(revision >= 0)
         require(items.map { it.id }.distinct().size == items.size)
         require(activeFrom == null || activeUntil == null || activeFrom <= activeUntil)
+        require(recurrence !is PlanRecurrence.Once) { "Routine rules cannot use one-time recurrence." }
     }
 
     fun appliesOn(date: LocalDate): Boolean =
         enabled && (activeFrom == null || date >= activeFrom) &&
-            (activeUntil == null || date <= activeUntil)
+            (activeUntil == null || date <= activeUntil) && recurrence.occursOn(date)
 }
 
 data class ScheduledPlanRule(
