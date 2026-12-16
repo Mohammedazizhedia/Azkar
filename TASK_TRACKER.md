@@ -1,3 +1,13 @@
+## 2026-12-17 — Shared V2 authoring boundary (verification pending)
+- [x] Added `DailyPlanRuleAuthoringRepository` for one-time and recurring definitions across all three axes.
+- [x] Added axis/placement validation: Adhkar supports morning/evening/throughout-day/free; Quran requires a native target and QURAN placement; Prayer requires PRAYER placement.
+- [x] Writes are guarded by the shared mutation lock and immutable date-closure check; rule IDs are unique across routines and scheduled rules; progress is reset to zero.
+- [x] Added Android persistence/closure/validation tests for Adhkar and Prayer authoring.
+- [ ] Exact-head CI and device acceptance. The V2 Compose creation shell and V11 content selector are not yet connected to this repository.
+- No V1 writes, APK, merge or production cutover.
+
+---
+
 ## 2026-12-17 — Canonical Surah selector (verification pending)
 - [x] Load the installed package's `surahArabicNames` map off the main thread in the V2 preview.
 - [x] Offer a searchable-scroll dropdown list of all 114 Surahs using the exact names shipped inside the verified Quran package; selection stores the stable Surah number, not a copied name.
@@ -29,10 +39,10 @@ Specification: [V2_DAILY_PLAN_PRODUCT_SPEC.md](docs/daily-plan/V2_DAILY_PLAN_PRO
 | DP2-002 | Define continuous recurrence semantics: Daily / selected weekdays / Monthly / Yearly | DONE — SPECIFIED | Product spec; implementation still open |
 | DP2-003 | Extend routine rule domain and recurrence serialization compatibly | CODE COMPLETE — EXACT-HEAD CI PENDING | Daily/Weekly/Monthly/MonthlyDays/Yearly; routine recurrence field; schema-1 legacy Daily default; domain and Android store tests added |
 | DP2-004 | Define monthly missing-day and yearly leap-day policies | CODE + POLICY COMPLETE — CI PENDING | Missing monthly dates are skipped; Feb 29 occurs only in leap years; boundary tests added |
-| DP2-005 | Shared Create navigation and Routine / Non-routine entry for all axes | TODO | Compose navigation/state tests |
+| DP2-005 | Shared Create navigation and Routine / Non-routine entry for all axes | IN PROGRESS — SHARED V2 WRITE BOUNDARY ADDED | Generic closure-guarded repository now creates Adhkar/Prayer/Quran one-time and routine rules; Compose shell and axis-specific editors remain open |
 | DP2-006 | V11 Adhkar selector, ordering, counts and duplicate protection | TODO | Canonical source integration tests |
 | DP2-007 | Quran target and schedule authoring | IN PROGRESS — SURAH PICKER CONNECTED; CI RUNNING | Surah picker loads all 114 Arabic names from the checksum-verified installed Quran package; stored numeric IDs resolve through that same corpus; page ranges validate 1–604; Juz/Hizb selectors, rule management and device acceptance remain open |
-| DP2-008 | Prayer-specific authoring with both modes | TODO | Repository, time semantics and UI tests |
+| DP2-008 | Prayer-specific authoring with both modes | IN PROGRESS — SHARED REPOSITORY FOUNDATION | Generic V2 authoring repository enforces PRAYER placement and supports one-time/routine recurrence; prayer-specific fields and UI remain open |
 | DP2-009 | Three independent View workspaces | TODO | Axis navigation and selected-date projection tests |
 | DP2-010 | Achievement/history across all axes | IN PROGRESS — FOUNDATION ONLY | Date-scoped progress foundations exist; unified workspace and acceptance remain open |
 | DP2-011 | Closure immutability, migration parity, V1 fallback | IN PROGRESS — SAFETY GATE | Existing foundations; full per-date device verification still required |
