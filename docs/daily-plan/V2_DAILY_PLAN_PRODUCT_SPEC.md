@@ -148,7 +148,17 @@ Use the already approved Azkar visual language:
 - [ ] Enable V2 per verified date only; retain V1 fallback for every unresolved date.
 - [ ] No merge or APK release until the corresponding gates are explicitly passed.
 
-## 7. Current verified starting point (2026-12-16)
+## 7. Current implementation checkpoint (2026-12-16)
+
+- [x] Added Daily and Yearly recurrence variants to the shared recurrence domain.
+- [x] Added a recurrence field to routine rules; existing routine definitions default to Daily.
+- [x] Persisted routine recurrence in the existing schema-1 bundle; older schema-1 routine records without the field decode as Daily.
+- [x] Added domain tests for selected weekdays repeating every week across month/year boundaries, daily recurrence, yearly leap-day skipping, and rejection of Once for routines.
+- [x] Added Android store round-trip coverage for weekly routine + yearly scheduled recurrence and legacy schema-1 default behavior.
+- [ ] Exact-head CI run #3223 was queued/pending at the initial code checkpoint; latest docs/code head must be checked before claiming success.
+- [ ] Monthly multi-day patterns, recurrence UI, and device acceptance remain open.
+
+## 8. Previous verified starting point (2026-12-16)
 
 - Existing domain has `PlanAxis` with Adhkar/Quran/Prayer.
 - Existing `RoutineTemplateRule` projects every date in its active range; it currently has no weekday/frequency field.
@@ -158,6 +168,6 @@ Use the already approved Azkar visual language:
 - PR #124 is Draft/open/unmerged. Latest observed head at specification time: `42e3d7c11a52ceebf20c3c28ca094d1ca05cd9de`.
 - No claim is made here that the new unified UI, recurrence engine, exact-head CI, APK, or device acceptance is complete.
 
-## 8. Definition of done
+## 9. Definition of done
 
 The Daily Plan V2 is complete only when a user can create, view, and track Adhkar, Quran, and Prayer through the three workspaces; routine schedules recur on every intended date; non-routine items remain date-bound; progress is independent per date; closed history is immutable; migration is lossless with V1 fallback; and exact-head CI plus real-device acceptance pass.
