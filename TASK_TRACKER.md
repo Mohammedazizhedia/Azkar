@@ -2,9 +2,11 @@
 - [x] Add exact V2 date-scoped task-completion mutation to `DailyPlanDateProgressStore`.
 - [x] Add exact Dhikr-member completion/undo mutation; repeated writes are idempotent and unchecking clears the parent completion flag.
 - [x] Mutations share `DailyPlanMutationLock`, reject closed dates through `closureStore.withOpenDate`, and preserve the other progress ledger (including Quran pages).
-- [x] Add Android instrumentation regression for idempotence, undo, cross-date isolation and Quran-ledger preservation.
-- [ ] Exact-head CI and instrumentation execution; not yet observed.
-- [ ] Wire these mutations to the V2-native dashboard controls and Dhikr session callbacks. This commit does not activate V2 UI or change V1 production writes.
+- [x] Add Android instrumentation regressions for idempotence, undo, cross-date isolation, Quran-ledger preservation, and rejection of every progress mutation after closure.
+- [x] Exact-head CI #49789350901 passed on source head `c191f797020a8983ffc00654215eb55ebdbd61d2`; Kotlin/unit tests, Android test compilation, Lint, Quran source-package checks and stable Debug certificate verification all succeeded. APK job was skipped.
+- [x] Add a further regression proving the same canonical Dhikr placed in morning and evening has independent progress under its distinct `projectionId`.
+- [ ] Exact-head CI for the new projection-placement isolation regression; latest test commit is `f083b7f2123132c23bf8f83f80f00eb313192ec0`.
+- [ ] Connect V2 progress mutations to the V2-native dashboard and Dhikr/Quran session callbacks only after defining count/target semantics and preserving V1 fallback. V1 remains the production writer; no live cutover.
 
 ---
 
