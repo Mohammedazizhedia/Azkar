@@ -6,16 +6,24 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ai.bfb.azkar.data.dailyplan.DailyPlanDashboardSource
 import ai.bfb.azkar.data.dailyplan.DailyPlanDashboardV2Presentation
+import ai.bfb.azkar.data.dailyplan.DailyPlanDateProgressStore
+import ai.bfb.azkar.data.dailyplan.DailyPlanStagedProgressSnapshot
 import ai.bfb.azkar.domain.dailyplan.PlanAxis
 import ai.bfb.azkar.domain.dailyplan.PlanPlacement
 import ai.bfb.azkar.domain.dailyplan.PlanRuleOrigin
@@ -23,8 +31,8 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 /**
- * Explicitly gated, read-only V2 preview. It never writes V1 or V2 progress
- * and never converts projected items into legacy DailyPlanTask instances.
+ * Gated V2 acceptance surface. Mutations go only to the date-scoped V2 progress
+ * ledger; the legacy V1 plan store is never written from this preview.
  */
 @Composable
 internal fun DailyPlanDashboardV2PreviewCard(
@@ -32,6 +40,18 @@ internal fun DailyPlanDashboardV2PreviewCard(
     palette: Palette,
     loading: Boolean
 ) {
+    val context = LocalContext.current
+    val progressStore = remember(context) { DailyPlanDateProgressStore(context.applicationContext) }
+    var progress by remember(source) {
+        mutableStateOf((source as? DailyPlanDashboardSource.OpenV2)?.progress)
+    }
+    var mutationError by remember(source) { mutableStateOf<String?>(null) }
+
+    fun refreshProgress(date: java.time.LocalDate) {
+        val previous = progress ?: DailyPlanStagedProgressSnapshot(emptyList(), emptyMap())
+        progress = previous.copy(taskProgress = progressStore.loadTaskProgress(date))
+    }
+
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
@@ -42,13 +62,13 @@ internal fun DailyPlanDashboardV2PreviewCard(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
-                "معاينة خطة اليوم V2",
+                "معاينة V2 التفاعلية — اختبار التقدم",
                 color = palette.text,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Bold
             )
             Text(
-                "عرض تجريبي للقراءة فقط؛ التعديل والجلسات والحفظ ما زالت على المسار المستقر.",
+                "التغييرات هنا تُحفظ في سجل V2 الخاص بالتاريخ المحدد. هذه ما زالت بيئة اختبار وليست تحويلًا نهائيًا للتطبيق.",
                 color = palette.muted,
                 fontSize = 10.sp
             )
@@ -76,27 +96,76 @@ internal fun DailyPlanDashboardV2PreviewCard(
                                         fontWeight = FontWeight.Bold
                                     )
                                     section.items.forEach { projected ->
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.SpaceBetween
-                                        ) {
-                                            Column(modifier = Modifier.fillMaxWidth(0.78f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                                Text(projected.item.title, color = palette.text, fontSize = 11.sp, fontWeight = FontWeight.Medium)
-                                                Text(
-                                                    "${axisLabel(projected.item.axis)} • ${originLabel(projected.origin)}",
-                                                    color = palette.muted,
-                                                    fontSize = 9.sp
-                                                )
+                                        val item = projected.item
+                                        val saved = progress?.taskProgress?.get(item.id)
+                                        val memberIds = item.legacyPayload?.dhikrIds.orEmpty().distinct()
+                                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.SpaceBetween
+                                            ) {
+                                                Column(modifier = Modifier.fillMaxWidth(0.78f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                                    Text(item.title, color = palette.text, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                                                    Text(
+                                                        "${axisLabel(item.axis)} • ${originLabel(projected.origin)}",
+                                                        color = palette.muted,
+                                                        fontSize = 9.sp
+                                                    )
+                                                }
+                                                Text("الهدف ${item.target}", color = palette.accent, fontSize = 10.sp)
                                             }
-                                            Text("الهدف ${projected.item.target}", color = palette.accent, fontSize = 10.sp)
+                                            if (memberIds.isNotEmpty()) {
+                                                memberIds.forEach { dhikrId ->
+                                                    val checked = dhikrId in saved?.completedDhikrIds.orEmpty()
+                                                    Row(
+                                                        modifier = Modifier.fillMaxWidth(),
+                                                        horizontalArrangement = Arrangement.SpaceBetween
+                                                    ) {
+                                                        Text(
+                                                            "ذكر: $dhikrId",
+                                                            color = palette.muted,
+                                                            fontSize = 9.sp,
+                                                            modifier = Modifier.weight(1f).padding(top = 10.dp)
+                                                        )
+                                                        Checkbox(
+                                                            checked = checked,
+                                                            onCheckedChange = { next ->
+                                                                runCatching {
+                                                                    progressStore.setDhikrMemberCompleted(presentation.date, item.id, dhikrId, next)
+                                                                    refreshProgress(presentation.date)
+                                                                }.onFailure { mutationError = it.message ?: "تعذر حفظ تقدم الذكر." }
+                                                            }
+                                                        )
+                                                    }
+                                                }
+                                            } else {
+                                                Row(
+                                                    modifier = Modifier.fillMaxWidth(),
+                                                    horizontalArrangement = Arrangement.SpaceBetween
+                                                ) {
+                                                    Text("إنجاز المهمة", color = palette.muted, fontSize = 9.sp, modifier = Modifier.padding(top = 10.dp))
+                                                    Checkbox(
+                                                        checked = saved?.taskCompleted == true,
+                                                        onCheckedChange = { next ->
+                                                            runCatching {
+                                                                progressStore.setTaskCompleted(presentation.date, item.id, next)
+                                                                refreshProgress(presentation.date)
+                                                            }.onFailure { mutationError = it.message ?: "تعذر حفظ تقدم المهمة." }
+                                                        }
+                                                    )
+                                                }
+                                            }
                                         }
                                     }
                                 }
                             }
                         }
+                        mutationError?.let {
+                            Text(it, color = androidx.compose.material3.MaterialTheme.colorScheme.error, fontSize = 10.sp)
+                        }
                     }
                     is DailyPlanDashboardV2Presentation.Closed -> {
-                        Text("اليوم مغلق — سجل ثابت لا يُعاد احتسابه.", color = palette.accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                        Text("اليوم مغلق — سجل ثابت لا يُعاد احتسابه ولا يقبل التعديل.", color = palette.accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                         Text(
                             "${presentation.snapshot.recordedItemCount} من ${presentation.snapshot.totalItemCount} عنصر مسجل • ${(presentation.snapshot.overallScore * 100).toInt()}% إنجاز",
                             color = palette.text,
