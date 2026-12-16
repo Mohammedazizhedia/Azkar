@@ -1,3 +1,14 @@
+## User decision — V2 becomes the active Daily Plan target; tafsir deferred (2026-12-16)
+
+- User explicitly authorized moving the Daily Plan to V2 and postponing tafsir integration/merge.
+- Active scope is now V2 Daily Plan cutover: lossless V1 migration, V2-native dashboard/read path, V2-native edits and progress/session writes, calendar/date navigation, and immutable closure, with per-date V1 fallback whenever verification is incomplete.
+- V1 data remains preserved as rollback source. No device-local data has been migrated by this GitHub work; staging code is not proof of user-device migration.
+- Tafsir corpus acquisition, offline package integration and reader UI are parked. Existing isolated domain groundwork may remain on the branch but must not block the Daily Plan V2 batch or be represented as a downloadable feature. PR #124 must not be merged until the tafsir scope is explicitly separated or excluded.
+- Do not turn the current read-only preview into the production dashboard: it does not support V2 writes, editing, session callbacks or closure. The cutover must use a V2-native path and retain explicit LegacyFallback.
+- `main`, app ID, signing, VERSION and BUILD_NUMBER remain unchanged. No APK unless requested/needed for acceptance.
+
+---
+
 ## Tafsir domain groundwork — 2026-12-16
 
 - Added `TafsirOfflinePackage` and `TafsirAyahEntry` in `:core-domain` as an isolated, source-preserving model, separate from Quran text.
