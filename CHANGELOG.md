@@ -1,3 +1,13 @@
+## Unreleased — 2026-12-16 — Quran routine and non-routine UI connection
+- Extended the V2 Quran authoring dialog with Routine / Non-routine modes.
+- Routine schedules now expose Daily, Weekly selected weekdays, Monthly multiple selected days, and Yearly recurrence anchored to the selected plan date.
+- Connected routine saves to the closure-guarded V2 Quran repository; one-time saves continue through the same V2-only persistence boundary.
+- Weekly selections repeat every matching weekday; unavailable monthly dates are skipped by the domain recurrence engine.
+- This remains a first UI slice: named canonical Surah/Juz/Hizb selection, page start/end ranges, installed-corpus resolution, rule edit/delete/reorder, and exact-head CI remain open.
+- No APK, merge, V1 production cutover, or device acceptance is claimed.
+
+---
+
 ## Unreleased — 2026-12-16 — Quran routine authoring foundation
 - Added a Quran-specific domain operation to create a recurring Quran routine with a native target, stable identity, active date range, and zeroed rule-level progress.
 - Added repository persistence for new Quran routines through the shared open-date closure guard; V1 stores remain untouched.
