@@ -1,30 +1,31 @@
 package ai.bfb.azkar
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
-import androidx.compose.material3.Text
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.min
 
 /**
- * Scalable ornamental overlay for the verified Mushaf page surface.
- * The page remains an untouched source image; content is inset so the frame
- * never paints over Quran text.
+ * Resolution-independent emerald/gold frame. Quran page pixels are kept in a
+ * separately inset layer; the ornament is drawn from vector paths and is never
+ * stretched from a raster asset over the page text.
  */
 @Composable
 internal fun QuranOrnamentalFrame(
@@ -36,24 +37,99 @@ internal fun QuranOrnamentalFrame(
     opacity: Float,
     content: @Composable BoxScope.() -> Unit
 ) {
-    // Exact approved emerald-and-gold manuscript artwork. The PNG/WebP has a
-    // transparent page center, so the authentic Quran page remains untouched.
-    // Settings are applied as layout/opacity controls without flattening the
-    // two-tone gold filigree into a single tint.
-    val inset = (2.5f / thickness.coerceIn(0.65f, 1.8f)).coerceIn(1.4f, 4.5f)
-    val ornamentScale = density.coerceIn(0.65f, 1.6f)
-    Box(modifier = modifier) {
-        Box(
-            Modifier.fillMaxSize().padding((inset * ornamentScale).dp),
-            content = content
-        )
-        Image(
-            painter = painterResource(id = ai.bfb.azkar.R.drawable.quran_ornamental_frame_approved),
-            contentDescription = "إطار إسلامي زخرفي زمردي وذهبي",
-            modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.FillBounds,
-            alpha = opacity.coerceIn(0.2f, 1f)
-        )
+    val palette = when (colorIndex.coerceIn(0, 4)) {
+        1 -> Color(0xFFB88B3D) to Color(0xFFE1C47F)
+        2 -> Color(0xFF167C72) to Color(0xFFB7D8C9)
+        3 -> Color(0xFF315B86) to Color(0xFFD6B779)
+        4 -> Color(0xFF7A3546) to Color(0xFFE0B9A0)
+        else -> Color(0xFF0D5948) to Color(0xFFD5B36A)
+    }
+    val primary = palette.first.copy(alpha = opacity.coerceIn(0.2f, 1f))
+    val gold = palette.second.copy(alpha = opacity.coerceIn(0.2f, 1f))
+    val strokeScale = thickness.coerceIn(0.65f, 1.8f)
+    val detailScale = density.coerceIn(0.65f, 1.6f)
+
+    BoxWithConstraints(modifier = modifier) {
+        // Base the safe area on the shorter page dimension so portrait and
+        // landscape/tablet pages retain the same visual proportions.
+        val shortSide = min(maxWidth.value, maxHeight.value)
+        val safeInset = (shortSide * 0.075f).coerceIn(18f, 34f).dp
+        Box(Modifier.fillMaxSize().padding(safeInset), content = content)
+        Canvas(Modifier.fillMaxSize()) {
+            val short = size.minDimension
+            val edge = short * 0.025f
+            val inner = short * 0.052f
+            val outerStroke = (short * 0.0022f * strokeScale).coerceIn(1.1.dp.toPx(), 3.2.dp.toPx())
+            val innerStroke = (outerStroke * 0.58f).coerceAtLeast(0.8.dp.toPx())
+            val corner = short * 0.045f
+
+            // Two independent borders keep the page silhouette crisp without
+            // scaling the artwork to the page's aspect ratio.
+            drawRoundRect(
+                color = primary,
+                topLeft = Offset(edge, edge),
+                size = androidx.compose.ui.geometry.Size(size.width - edge * 2f, size.height - edge * 2f),
+                cornerRadius = CornerRadius(corner, corner),
+                style = Stroke(outerStroke)
+            )
+            drawRoundRect(
+                color = gold,
+                topLeft = Offset(inner, inner),
+                size = androidx.compose.ui.geometry.Size(size.width - inner * 2f, size.height - inner * 2f),
+                cornerRadius = CornerRadius(corner * 0.72f, corner * 0.72f),
+                style = Stroke(innerStroke)
+            )
+
+            val arm = short * 0.105f * detailScale
+            val pad = short * 0.075f
+            val corners = listOf(
+                Offset(pad, pad) to 0f,
+                Offset(size.width - pad, pad) to 90f,
+                Offset(size.width - pad, size.height - pad) to 180f,
+                Offset(pad, size.height - pad) to 270f
+            )
+            corners.forEach { (origin, angle) ->
+                rotate(angle, pivot = origin) {
+                    val flourish = Path().apply {
+                        moveTo(origin.x, origin.y + arm)
+                        cubicTo(origin.x + arm * 0.05f, origin.y + arm * 0.35f,
+                            origin.x + arm * 0.35f, origin.y + arm * 0.05f,
+                            origin.x + arm, origin.y)
+                        cubicTo(origin.x + arm * 0.68f, origin.y + arm * 0.08f,
+                            origin.x + arm * 0.45f, origin.y + arm * 0.28f,
+                            origin.x + arm * 0.32f, origin.y + arm * 0.52f)
+                    }
+                    drawPath(flourish, gold, style = Stroke(outerStroke, cap = androidx.compose.ui.graphics.StrokeCap.Round))
+                    drawCircle(primary, radius = short * 0.008f * detailScale,
+                        center = Offset(origin.x + arm * 0.12f, origin.y + arm * 0.12f))
+                    if (styleIndex.coerceIn(0, 3) != 3) {
+                        val rosette = Path().apply {
+                            moveTo(origin.x + arm * 0.55f, origin.y + arm * 0.15f)
+                            quadraticTo(origin.x + arm * 0.78f, origin.y + arm * 0.02f,
+                                origin.x + arm * 0.82f, origin.y + arm * 0.28f)
+                            quadraticTo(origin.x + arm * 0.75f, origin.y + arm * 0.52f,
+                                origin.x + arm * 0.55f, origin.y + arm * 0.15f)
+                            close()
+                        }
+                        drawPath(rosette, primary, style = Stroke(innerStroke))
+                        if (styleIndex == 2) {
+                            drawCircle(gold, radius = short * 0.009f * detailScale,
+                                center = Offset(origin.x + arm * 0.72f, origin.y + arm * 0.32f))
+                        }
+                    }
+                }
+            }
+
+            if (styleIndex == 1 || styleIndex == 2) {
+                val spacing = (short * 0.055f / detailScale).coerceAtLeast(12.dp.toPx())
+                var x = size.width * 0.28f
+                while (x < size.width * 0.72f) {
+                    drawCircle(gold, radius = innerStroke * 1.25f, center = Offset(x, inner))
+                    drawCircle(gold, radius = innerStroke * 1.25f, center = Offset(x, size.height - inner))
+                    x += spacing
+                }
+            }
+        }
     }
 }
 
@@ -76,35 +152,22 @@ internal fun QuranAyahVerseMedallion(
     val secondary = palette[1].copy(alpha = opacity.coerceIn(0.2f, 1f))
     Box(Modifier.size(38.dp), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
-            val center = androidx.compose.ui.geometry.Offset(size.width / 2f, size.height / 2f)
+            val center = Offset(size.width / 2f, size.height / 2f)
             val radius = size.minDimension * 0.42f
             drawCircle(primary, radius = radius, center = center, style = Stroke(1.25.dp.toPx()))
             drawCircle(secondary, radius = radius * 0.78f, center = center, style = Stroke(0.8.dp.toPx()))
-            // Eight-petal rosette echoes the floral corner motifs of the
-            // approved emerald/gold page frame (instead of the old plain diamond).
             val petalLength = radius * if (styleIndex == 2 || styleIndex == 3) 0.88f else 0.72f
             val petalWidth = radius * 0.24f
             val petal = Path().apply {
                 moveTo(center.x, center.y - radius * 0.12f)
-                quadraticTo(
-                    center.x - petalWidth,
-                    center.y - petalLength * 0.58f,
-                    center.x,
-                    center.y - petalLength
-                )
-                quadraticTo(
-                    center.x + petalWidth,
-                    center.y - petalLength * 0.58f,
-                    center.x,
-                    center.y - radius * 0.12f
-                )
+                quadraticTo(center.x - petalWidth, center.y - petalLength * 0.58f,
+                    center.x, center.y - petalLength)
+                quadraticTo(center.x + petalWidth, center.y - petalLength * 0.58f,
+                    center.x, center.y - radius * 0.12f)
                 close()
             }
             repeat(8) { index ->
-                rotate(
-                    degrees = index * 45f,
-                    pivot = center
-                ) {
+                rotate(index * 45f, pivot = center) {
                     drawPath(petal, secondary, style = Stroke(0.8.dp.toPx()))
                 }
             }
