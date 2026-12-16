@@ -29,6 +29,7 @@ import ai.bfb.azkar.data.dailyplan.DailyPlanRuleStore
 import ai.bfb.azkar.data.dailyplan.DailyPlanClosureStore
 import ai.bfb.azkar.data.dailyplan.DailyPlanStagedProgressSnapshot
 import ai.bfb.azkar.domain.dailyplan.PlanAxis
+import ai.bfb.azkar.domain.dailyplan.PlanRecurrence
 import ai.bfb.azkar.domain.dailyplan.PlanItem
 import ai.bfb.azkar.domain.dailyplan.QuranPlanTarget
 import ai.bfb.azkar.domain.dailyplan.QuranPlanTargetKind
@@ -233,8 +234,9 @@ internal fun DailyPlanDashboardV2PreviewCard(
                         }
                         if (showQuranEditor) {
                             DailyPlanQuranRuleEditorDialog(
+                                activeDate = presentation.date,
                                 onDismiss = { showQuranEditor = false },
-                                onSave = { title, kind, reference ->
+                                onSave = { title, kind, reference, recurrence ->
                                     runCatching {
                                         val item = PlanItem(
                                             id = UUID.randomUUID().toString(),
@@ -242,14 +244,27 @@ internal fun DailyPlanDashboardV2PreviewCard(
                                             title = title,
                                             quranTarget = QuranPlanTarget(kind, reference)
                                         )
-                                        quranRuleRepository.addOneTimeRule(
-                                            ruleId = "quran-once-${UUID.randomUUID()}",
-                                            date = presentation.date,
-                                            item = item
-                                        )
+                                        if (recurrence == null) {
+                                            quranRuleRepository.addOneTimeRule(
+                                                ruleId = "quran-once-${UUID.randomUUID()}",
+                                                date = presentation.date,
+                                                item = item
+                                            )
+                                        } else {
+                                            quranRuleRepository.createRoutineRule(
+                                                date = presentation.date,
+                                                ruleId = "quran-routine-${UUID.randomUUID()}",
+                                                item = item,
+                                                recurrence = recurrence
+                                            )
+                                        }
                                     }.onSuccess {
                                         showQuranEditor = false
-                                        mutationError = "تم حفظ الورد في قواعد V2 لهذا التاريخ."
+                                        mutationError = if (recurrence == null) {
+                                            "تم حفظ الورد المجدول في قواعد V2."
+                                        } else {
+                                            "تم حفظ الورد الروتيني في قواعد V2."
+                                        }
                                         onQuranRuleChanged()
                                     }.onFailure {
                                         mutationError = it.message ?: "تعذر حفظ الورد القرآني."
