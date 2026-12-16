@@ -4,6 +4,7 @@ import ai.bfb.azkar.domain.CounterProgress
 import ai.bfb.azkar.domain.content.*
 import ai.bfb.azkar.data.counter.SharedPreferencesCounterProgressRepository
 import ai.bfb.azkar.data.dailyplan.DailyPlanDhikrProgressStore
+import ai.bfb.azkar.data.dailyplan.DailyPlanMutationLock
 import ai.bfb.azkar.data.session.SharedPreferencesFocusSessionRepository
 import ai.bfb.azkar.data.user.SharedPreferencesFavoritesRepository
 import ai.bfb.azkar.data.user.SharedPreferencesNotesRepository
@@ -1240,29 +1241,32 @@ private fun AzkarApp(
     fun syncDailyPlanDhikrTargets(dhikrIds: Iterable<String>) {
         val requestedIds = dhikrIds.toList()
         if (requestedIds.isEmpty()) return
-        // Capture immutable UI state immediately, then prepare the potentially broad
-        // lookup/completion snapshot away from the main thread.
+        // Capture immutable UI state immediately. Completion is derived from this plan
+        // date's ledger, never from the unrelated lifetime/global counter map.
         val adhkarSnapshot = allAdhkar
         val targetSnapshot = targets
-        val progressSnapshot = progress
         val planDate = activePlanDhikrDate ?: LocalDate.now()
         scope.launch {
-            val completionUpdates = withContext(Dispatchers.Default) {
-                GlobalDhikrTargetPlanner.buildDailyPlanCompletionUpdates(
-                    adhkar = adhkarSnapshot,
-                    requestedIds = requestedIds.toSet(),
-                    targets = targetSnapshot,
-                    progress = progressSnapshot
-                )
-            }
-            if (completionUpdates.isEmpty()) return@launch
-
-            // Keep JSON parsing, persistence, closure checks and alarm scheduling off the UI thread.
-            // The mutex preserves the order of rapid consecutive settings changes.
             dailyPlanSyncMutex.withLock {
                 runCatching {
+                    // Keep the date-ledger read and task-completion write in one shared
+                    // mutation section so a counter tap or day closure cannot interleave.
                     withContext(Dispatchers.IO) {
-                        DailyPlanStore(context).setDhikrCompletions(planDate, completionUpdates)
+                        DailyPlanMutationLock.withLock {
+                            val dateProgressSnapshot = dailyPlanDhikrProgressStore.load(planDate).counts
+                            val completionUpdates = GlobalDhikrTargetPlanner.buildDailyPlanCompletionUpdates(
+                                adhkar = adhkarSnapshot,
+                                requestedIds = requestedIds.toSet(),
+                                targets = targetSnapshot,
+                                progress = dateProgressSnapshot
+                            )
+                            if (completionUpdates.isNotEmpty()) {
+                                DailyPlanStore(context.applicationContext).setDhikrCompletions(
+                                    planDate,
+                                    completionUpdates
+                                )
+                            }
+                        }
                     }
                 }.onFailure { failure ->
                     android.widget.Toast.makeText(
