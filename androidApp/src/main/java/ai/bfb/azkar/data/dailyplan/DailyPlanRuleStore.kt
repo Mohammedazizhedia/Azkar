@@ -181,6 +181,12 @@ class DailyPlanRuleStore(
                 put("dayOfMonth", value.dayOfMonth)
                 put("intervalMonths", value.intervalMonths)
             }
+            is PlanRecurrence.MonthlyDays -> {
+                put("type", "MONTHLY_DAYS")
+                put("anchorDate", value.anchorDate.toString())
+                put("daysOfMonth", JSONArray().apply { value.daysOfMonth.sorted().forEach(::put) })
+                put("intervalMonths", value.intervalMonths)
+            }
             is PlanRecurrence.Yearly -> {
                 put("type", "YEARLY")
                 put("anchorDate", value.anchorDate.toString())
@@ -208,6 +214,14 @@ class DailyPlanRuleStore(
                 dayOfMonth = json.getInt("dayOfMonth"),
                 intervalMonths = json.getInt("intervalMonths")
             )
+            "MONTHLY_DAYS" -> {
+                val days = json.getJSONArray("daysOfMonth")
+                PlanRecurrence.MonthlyDays(
+                    anchorDate = LocalDate.parse(json.getString("anchorDate")),
+                    daysOfMonth = (0 until days.length()).map(days::getInt).toSet(),
+                    intervalMonths = json.getInt("intervalMonths")
+                )
+            }
             "YEARLY" -> PlanRecurrence.Yearly(
                 anchorDate = LocalDate.parse(json.getString("anchorDate")),
                 month = json.getInt("month"),
