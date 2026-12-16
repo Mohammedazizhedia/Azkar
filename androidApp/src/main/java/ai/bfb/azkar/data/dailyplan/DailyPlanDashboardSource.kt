@@ -1,0 +1,101 @@
+package ai.bfb.azkar.data.dailyplan
+
+import ai.bfb.azkar.domain.dailyplan.DailyPlanProjection
+import ai.bfb.azkar.domain.dailyplan.PlanDateOverride
+import java.time.LocalDate
+
+/**
+ * Lossless boundary between the V2 resolver and the dashboard.
+ *
+ * This deliberately does not convert V2 items into V1 DailyPlanTask values:
+ * V1 task details, grouped Dhikr membership, prayer subtasks and Quran targets
+ * cannot be reconstructed from a PlanItem without dropping information.
+ *
+ * The dashboard may render OpenV2 only when this adapter returns it. For every
+ * fallback it must keep using its existing V1 store and preserve the reason for
+ * diagnostics. Closed dates expose only their immutable closure snapshot.
+ */
+sealed interface DailyPlanDashboardSource {
+    val date: LocalDate
+
+    data class OpenV2(
+        override val date: LocalDate,
+        val projection: DailyPlanProjection,
+        val progress: DailyPlanStagedProgressSnapshot
+    ) : DailyPlanDashboardSource {
+        init {
+            require(projection.date == date) { "V2 projection date does not match dashboard date." }
+        }
+    }
+
+    data class Closed(
+        override val date: LocalDate,
+        val snapshot: DailyPlanClosureSnapshot
+    ) : DailyPlanDashboardSource {
+        init {
+            require(snapshot.date == date) { "Closure snapshot date does not match dashboard date." }
+        }
+    }
+
+    data class LegacyFallback(
+        override val date: LocalDate,
+        val reason: String
+    ) : DailyPlanDashboardSource {
+        init {
+            require(reason.isNotBlank())
+        }
+    }
+}
+
+/**
+ * Resolves the exact selected date without mutating either store.
+ * Any exception or explicit migration fallback remains a V1 fallback; it is
+ * never represented as an empty V2 plan.
+ */
+class DailyPlanDashboardSourceResolver(
+    private val coordinator: DailyPlanProjectionCoordinator
+) {
+    fun resolve(date: LocalDate): DailyPlanDashboardSource =
+        runCatching { coordinator.resolve(date) }
+            .fold(
+                onSuccess = { resolution ->
+                    when (resolution) {
+                        is DailyPlanDateResolution.Open ->
+                            if (resolution.projection.date == date) {
+                                DailyPlanDashboardSource.OpenV2(
+                                    date = date,
+                                    projection = resolution.projection,
+                                    progress = resolution.progress
+                                )
+                            } else {
+                                DailyPlanDashboardSource.LegacyFallback(
+                                    date,
+                                    "تاريخ إسقاط V2 لا يطابق التاريخ المحدد."
+                                )
+                            }
+
+                        is DailyPlanDateResolution.Closed ->
+                            if (resolution.snapshot.date == date) {
+                                DailyPlanDashboardSource.Closed(date, resolution.snapshot)
+                            } else {
+                                DailyPlanDashboardSource.LegacyFallback(
+                                    date,
+                                    "تاريخ سجل الإغلاق لا يطابق التاريخ المحدد."
+                                )
+                            }
+
+                        is DailyPlanDateResolution.LegacyFallback ->
+                            DailyPlanDashboardSource.LegacyFallback(
+                                date,
+                                resolution.reason.ifBlank { "تعذر التحقق من بيانات V2." }
+                            )
+                    }
+                },
+                onFailure = { failure ->
+                    DailyPlanDashboardSource.LegacyFallback(
+                        date,
+                        failure.message ?: failure.javaClass.simpleName
+                    )
+                }
+            )
+}
