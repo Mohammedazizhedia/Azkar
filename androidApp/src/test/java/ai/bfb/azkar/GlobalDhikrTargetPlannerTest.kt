@@ -135,7 +135,7 @@ class GlobalDhikrTargetPlannerTest {
             adhkar = items,
             requestedIds = setOf("done", "incomplete", "custom-target", "missing"),
             targets = mapOf("custom-target" to 4),
-            progress = progress
+            dateScopedProgress = progress
         )
 
         assertEquals(
@@ -143,6 +143,23 @@ class GlobalDhikrTargetPlannerTest {
             result
         )
         assertEquals(progressBefore, progress)
+    }
+
+    @Test
+    fun dailyPlanTargetReconciliationUsesDateScopedCountsNotLifetimeCounts() {
+        val items = listOf(dhikr("shared-dhikr", initialTarget = 3))
+        val dateScopedProgress = mapOf("shared-dhikr" to 1)
+        val unrelatedLifetimeProgress = mapOf("shared-dhikr" to 99)
+
+        val result = GlobalDhikrTargetPlanner.buildDailyPlanCompletionUpdates(
+            adhkar = items,
+            requestedIds = setOf("shared-dhikr"),
+            targets = emptyMap(),
+            dateScopedProgress = dateScopedProgress
+        )
+
+        assertEquals(99, unrelatedLifetimeProgress["shared-dhikr"])
+        assertEquals(mapOf("shared-dhikr" to false), result)
     }
 
     @Test
