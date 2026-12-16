@@ -659,3 +659,15 @@ No migration writes, live V2 switch, APK, device test or merge in this batch.
 - No fourth progress store: the journal stores metadata/fingerprints only. A shared write lock must coordinate migration with progress edits and day closure across the existing stores.
 - PR #124 remains Draft/open/unmerged; V1 remains authoritative; no migration write, V2 live-read switch, APK, device acceptance or merge occurred.
 - **Next bounded task:** implement the Android persistent journal adapter using existing app-private persistence, canonical serialization and SHA-256; prove round-trip, corruption/version fail-closed behavior and deterministic record identity. Do not start live migration until coordinator/readback/recovery tests pass.
+
+
+## Daily Plan V2 — interactive progress preview (2026-12-16)
+
+- [x] Add date-scoped task completion controls to the gated V2 preview.
+- [x] Add per-member Dhikr completion controls for grouped V2 items.
+- [x] Key progress by projected item identity (rule + item), avoiding collisions when a source item appears through multiple rules.
+- [x] Keep closed-day presentation immutable and preserve V1 fallback routing.
+- [ ] Exact-head CI for `74376932516d33d41e9558a6dc7aa005751f8f10` is pending; do not mark compile/tests verified until final result.
+- [ ] Add focused regression tests for projected-item identity and mutation refusal on closed dates.
+- [ ] Port V2 progress controls into production dashboard and Dhikr/Quran session lifecycle; production V1 remains authoritative until parity and migration gates pass.
+- Preview remains explicitly gated and is not a production cutover. No APK, merge, or `main` change.
