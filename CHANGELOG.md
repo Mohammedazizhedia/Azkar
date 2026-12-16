@@ -1,3 +1,12 @@
+## Unreleased — 2026-12-16 — Daily Plan V2 recurrence engine foundation
+- Added Daily and Yearly recurrence variants alongside existing Weekly and Monthly rules.
+- Routine rules now carry a recurrence; legacy schema-1 routine records without a recurrence field safely retain their prior every-day behavior.
+- Persisted routine recurrence and added tests for selected weekdays repeating every week across month/year boundaries, yearly leap-day skipping, daily projection, and legacy store compatibility.
+- Android store round-trip coverage now includes weekly routine and yearly scheduled rules.
+- Exact-head CI is pending for this implementation batch; no UI, APK, device acceptance, V2 activation or merge is claimed.
+
+---
+
 ## Unreleased — 2026-12-16 — Approved Daily Plan V2 product structure
 - Documented the three primary workspaces: Create, View, Achievement.
 - Create contains Adhkar, Quran and Prayer; each axis contains Routine and Non-routine modes.
