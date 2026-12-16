@@ -31,6 +31,15 @@ object DailyPlanStagedFingerprint {
             override.additions.forEach { append(it.toString()).append('\n') }
             append("quran=").append(quranState).append('\n')
             append("tasks=").append(taskState)
+            // Preserve byte-for-byte compatibility for existing verified journals when empty.
+            if (progress.projectedQuranPageProgress.isNotEmpty()) {
+                val projectedQuranState = progress.projectedQuranPageProgress.toSortedMap()
+                    .entries.joinToString("|") { (projectionId, value) ->
+                        projectionId + ":" + value.sourceItemId + ":" + value.firstPage + ":" +
+                            value.lastPage + ":" + value.visitedPages.sorted().joinToString(",")
+                    }
+                append('\n').append("projectedQuran=").append(projectedQuranState)
+            }
         }
         return MessageDigest.getInstance("SHA-256")
             .digest(canonical.toByteArray(Charsets.UTF_8))
