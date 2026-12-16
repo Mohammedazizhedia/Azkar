@@ -8,18 +8,38 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.time.LocalDate
 
+/** V2 Quran progress owned by one projected placement, not only by its source task ID. */
+data class ProjectedQuranPageProgress(
+    val projectionId: String,
+    val sourceItemId: String,
+    val firstPage: Int,
+    val lastPage: Int,
+    val visitedPages: Set<Int>
+) {
+    init {
+        require(projectionId.isNotBlank())
+        require(sourceItemId.isNotBlank())
+        require(firstPage in 1..604 && lastPage in firstPage..604)
+        require(visitedPages.all { it in firstPage..lastPage })
+    }
+
+    val isComplete: Boolean
+        get() = visitedPages.size == lastPage - firstPage + 1
+}
+
 /** Complete date-scoped progress payload read back from an inert migration stage. */
 data class DailyPlanStagedProgressSnapshot(
     val quranPageProgress: List<LegacyQuranPageProgress>,
-    val taskProgress: Map<String, LegacyDailyPlanTaskProgress>
+    val taskProgress: Map<String, LegacyDailyPlanTaskProgress>,
+    val projectedQuranPageProgress: Map<String, ProjectedQuranPageProgress> = emptyMap()
 )
 
 /**
  * Date-scoped V2 progress staging storage.
  *
- * Quran page progress and legacy task completion share one versioned record so
- * independent updates cannot erase each other's state. V1 schema-1 Quran-only
- * records remain readable and are upgraded only when an explicit write occurs.
+ * Legacy Quran page progress remains readable under its original task identity.
+ * V2 Quran progress is stored separately by projectionId, so two projections of
+ * one source item cannot overwrite each other's visited-page state.
  */
 class DailyPlanDateProgressStore(
     context: Context,
@@ -30,8 +50,48 @@ class DailyPlanDateProgressStore(
     fun loadQuranPageProgress(date: LocalDate): List<LegacyQuranPageProgress> =
         DailyPlanMutationLock.withLock { loadSnapshot(date).quranPageProgress }
 
+    fun loadProjectedQuranPageProgress(date: LocalDate): Map<String, ProjectedQuranPageProgress> =
+        DailyPlanMutationLock.withLock { loadSnapshot(date).projectedQuranPageProgress }
+
     fun loadTaskProgress(date: LocalDate): Map<String, LegacyDailyPlanTaskProgress> =
         DailyPlanMutationLock.withLock { loadSnapshot(date).taskProgress }
+
+    /**
+     * Records one visited page for a V2 projected Quran item.
+     * The projection identity and resolved page range are immutable once created.
+     */
+    fun recordProjectedQuranPage(
+        date: LocalDate,
+        projectionId: String,
+        sourceItemId: String,
+        page: Int,
+        firstPage: Int,
+        lastPage: Int
+    ): ProjectedQuranPageProgress {
+        require(projectionId.isNotBlank()) { "Quran projection ID must not be blank." }
+        require(sourceItemId.isNotBlank()) { "Quran source item ID must not be blank." }
+        require(firstPage in 1..604 && lastPage in firstPage..604)
+        require(page in firstPage..lastPage) { "Visited page is outside the resolved Quran target." }
+        return DailyPlanMutationLock.withLock {
+            closureStore.withOpenDate(date) {
+                val current = loadSnapshot(date)
+                val existing = current.projectedQuranPageProgress[projectionId]
+                if (existing != null) {
+                    require(existing.sourceItemId == sourceItemId &&
+                        existing.firstPage == firstPage && existing.lastPage == lastPage
+                    ) { "Quran projection identity cannot be reused for a different source or page range." }
+                }
+                val next = (existing ?: ProjectedQuranPageProgress(
+                    projectionId, sourceItemId, firstPage, lastPage, emptySet()
+                )).copy(visitedPages = (existing?.visitedPages.orEmpty() + page))
+                writeSnapshot(
+                    date,
+                    current.copy(projectedQuranPageProgress = current.projectedQuranPageProgress + (projectionId to next))
+                )
+                next
+            }
+        }
+    }
 
     /**
      * V2-native exact task completion mutation.
@@ -86,7 +146,7 @@ class DailyPlanDateProgressStore(
         }
     }
 
-    /** Explicit staging write; preserves Quran pages and refuses closed dates. */
+    /** Explicit staging write; preserves both Quran ledgers and refuses closed dates. */
     fun saveTaskProgress(
         date: LocalDate,
         values: Map<String, LegacyDailyPlanTaskProgress>
@@ -126,7 +186,7 @@ class DailyPlanDateProgressStore(
     fun loadStagedMigrationProgress(migrationId: String, date: LocalDate): Map<String, LegacyDailyPlanTaskProgress>? =
         loadStagedMigrationProgressSnapshot(migrationId, date)?.taskProgress
 
-    /** Reads both ledgers so verification cannot silently omit Quran progress. */
+    /** Reads both legacy and V2 Quran progress so verification cannot silently omit either ledger. */
     fun loadStagedMigrationProgressSnapshot(
         migrationId: String,
         date: LocalDate
@@ -136,7 +196,11 @@ class DailyPlanDateProgressStore(
             val raw = preferences.getString("migration_stage_progress_${migrationId}_${date}", null)
                 ?: return@withLock null
             val snapshot = decodeSnapshot(date, raw)
-            DailyPlanStagedProgressSnapshot(snapshot.quranPageProgress, snapshot.taskProgress)
+            DailyPlanStagedProgressSnapshot(
+                snapshot.quranPageProgress,
+                snapshot.taskProgress,
+                snapshot.projectedQuranPageProgress
+            )
         }
     }
 
@@ -157,7 +221,15 @@ class DailyPlanDateProgressStore(
         require(root.getString("date") == date.toString()) { "Stored date-progress date does not match its key." }
         when (root.getInt("schemaVersion")) {
             LEGACY_SCHEMA_VERSION -> DateProgressSnapshot(decodeQuran(root.getJSONArray("quranPageProgress")), emptyMap())
-            SCHEMA_VERSION -> DateProgressSnapshot(decodeQuran(root.getJSONArray("quranPageProgress")), decodeTaskProgress(root.getJSONArray("taskProgress")))
+            PREVIOUS_SCHEMA_VERSION -> DateProgressSnapshot(
+                decodeQuran(root.getJSONArray("quranPageProgress")),
+                decodeTaskProgress(root.getJSONArray("taskProgress"))
+            )
+            SCHEMA_VERSION -> DateProgressSnapshot(
+                decodeQuran(root.getJSONArray("quranPageProgress")),
+                decodeTaskProgress(root.getJSONArray("taskProgress")),
+                decodeProjectedQuran(root.getJSONArray("projectedQuranPageProgress"))
+            )
             else -> error("Unsupported daily-plan date progress schema")
         }
     } catch (failure: Exception) {
@@ -204,6 +276,28 @@ class DailyPlanDateProgressStore(
         return values.toSortedMap()
     }
 
+    private fun decodeProjectedQuran(array: JSONArray): Map<String, ProjectedQuranPageProgress> {
+        val values = linkedMapOf<String, ProjectedQuranPageProgress>()
+        for (index in 0 until array.length()) {
+            val item = array.getJSONObject(index)
+            val projectionId = item.getString("projectionId")
+            require(projectionId.isNotBlank() && projectionId !in values) {
+                "Blank or duplicate projected Quran progress identity."
+            }
+            val visited = item.getJSONArray("visitedPages")
+            val pages = (0 until visited.length()).map { visited.getInt(it) }
+            require(pages.distinct().size == pages.size) { "Duplicate projected Quran visited pages." }
+            values[projectionId] = ProjectedQuranPageProgress(
+                projectionId = projectionId,
+                sourceItemId = item.getString("sourceItemId"),
+                firstPage = item.getInt("firstPage"),
+                lastPage = item.getInt("lastPage"),
+                visitedPages = pages.toSet()
+            )
+        }
+        return values.toSortedMap()
+    }
+
     private fun writeSnapshot(date: LocalDate, snapshot: DateProgressSnapshot) {
         val encoded = encodeSnapshot(date, snapshot)
         check(preferences.edit().putString(date.toString(), encoded).commit()) {
@@ -224,18 +318,28 @@ class DailyPlanDateProgressStore(
                     .put("completedDhikrIds", JSONArray().apply { progress.completedDhikrIds.sorted().forEach { put(it) } }))
             }
         }
+        val projectedQuran = JSONArray().apply {
+            snapshot.projectedQuranPageProgress.toSortedMap().forEach { (projectionId, progress) ->
+                put(JSONObject().put("projectionId", projectionId).put("sourceItemId", progress.sourceItemId)
+                    .put("firstPage", progress.firstPage).put("lastPage", progress.lastPage)
+                    .put("visitedPages", JSONArray().apply { progress.visitedPages.sorted().forEach { put(it) } }))
+            }
+        }
         return JSONObject().put("schemaVersion", SCHEMA_VERSION).put("date", date.toString())
-            .put("quranPageProgress", quran).put("taskProgress", tasks).toString()
+            .put("quranPageProgress", quran).put("taskProgress", tasks)
+            .put("projectedQuranPageProgress", projectedQuran).toString()
     }
 
     private data class DateProgressSnapshot(
         val quranPageProgress: List<LegacyQuranPageProgress> = emptyList(),
-        val taskProgress: Map<String, LegacyDailyPlanTaskProgress> = emptyMap()
+        val taskProgress: Map<String, LegacyDailyPlanTaskProgress> = emptyMap(),
+        val projectedQuranPageProgress: Map<String, ProjectedQuranPageProgress> = emptyMap()
     )
 
     private companion object {
         const val PREFERENCES_NAME = "azkar_daily_plan_date_progress_v1"
         const val LEGACY_SCHEMA_VERSION = 1
-        const val SCHEMA_VERSION = 2
+        const val PREVIOUS_SCHEMA_VERSION = 2
+        const val SCHEMA_VERSION = 3
     }
 }
