@@ -1,3 +1,9 @@
+## Unreleased — 2026-12-16 — V2 Quran reader session identity boundary
+- Added immutable `QuranPlanSessionContext` to carry the operational date, actual projected-item ID, source item ID and validated Quran page range into a future reader session.
+- Added unit tests for projection-scoped identity, repeated source placements, Quran-axis enforcement, blank identity and page-range validation.
+- This is a domain contract only. The current production Quran reader still uses the V1 task-keyed callback; no V2 callback or live write routing was connected.
+- Exact-head CI pending. No APK, device acceptance, migration, merge or V2 production cutover.
+
 -
 
 ## Unreleased — 2026-12-16 — V2 projected Quran progress schema-3 verification
