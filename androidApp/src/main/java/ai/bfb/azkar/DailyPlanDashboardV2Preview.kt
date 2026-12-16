@@ -80,7 +80,7 @@ internal fun DailyPlanDashboardV2PreviewCard(
                                             modifier = Modifier.fillMaxWidth(),
                                             horizontalArrangement = Arrangement.SpaceBetween
                                         ) {
-                                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                            Column(modifier = Modifier.fillMaxWidth(0.78f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                                 Text(projected.item.title, color = palette.text, fontSize = 11.sp, fontWeight = FontWeight.Medium)
                                                 Text(
                                                     "${axisLabel(projected.item.axis)} • ${originLabel(projected.origin)}",
