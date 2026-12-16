@@ -671,3 +671,12 @@ No migration writes, live V2 switch, APK, device test or merge in this batch.
 - [ ] Add focused regression tests for projected-item identity and mutation refusal on closed dates.
 - [ ] Port V2 progress controls into production dashboard and Dhikr/Quran session lifecycle; production V1 remains authoritative until parity and migration gates pass.
 - Preview remains explicitly gated and is not a production cutover. No APK, merge, or `main` change.
+
+
+## Requested APK validation — 2026-12-16
+
+- User explicitly requested an APK containing the latest branch updates.
+- The Android workflow was temporarily adjusted so the PR validation run also builds the update-compatible Debug APK, gated behind the same stable signing-certificate verification and full verification job.
+- The APK build must still prove application ID, version/build, and signing certificate; if any gate fails, do not publish an APK or use a replacement key.
+- This is a temporary build path for the requested artifact; restore manual-only APK builds after the artifact is produced.
+- No APK is available until the workflow uploads the verified artifact. The earlier run for commit `f9cb3f9` predates the build-path change and does not satisfy this request.
