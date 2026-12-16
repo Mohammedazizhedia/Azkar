@@ -1,3 +1,12 @@
+## Unreleased — 2026-12-16 — V2 Quran rule persistence boundary
+- Added DailyPlanQuranRuleRepository for V2 Quran rule creation and item add/update/remove/reorder operations.
+- Every write is guarded by the selected date's immutable closure check and serialized with the shared mutation lock; V1 stores are untouched.
+- Domain operations and tests are present. The Compose editor UI and Android persistence/closed-date regression tests remain pending.
+- Exact-head CI for these commits is not yet visible. Prior run #3206 passed Kotlin/tests/Lint/Quran validation/stable Debug signing; APK skipped.
+- No APK, merge or V2 production cutover.
+
+---
+
 ## Unreleased — 2026-12-16 — V2 Quran rule editing core
 - Added immutable V2 domain operations for one-time Quran rules and add/update/remove/reorder of Quran items in routine and scheduled rules.
 - Enforced Quran axis/placement, native target metadata, stable item identity, exact reorder permutations and reset-to-zero progress in rule definitions.
