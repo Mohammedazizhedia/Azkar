@@ -713,8 +713,19 @@ No migration writes, live V2 switch, APK, device test or merge in this batch.
 - [x] Add instrumentation coverage for two placements of the same Quran source item, idempotent page visits, range completion, source/range identity reuse rejection, closed-date rejection, legacy-ledger preservation and schema-2 upgrade.
 - [x] Add a regression case proving schema-2 migration-stage retries remain idempotent after the schema-3 upgrade without rewriting the original staged bytes.
 - [x] Add unit coverage that projected Quran page changes affect the staged fingerprint while map iteration order does not.
-- [ ] Exact-head CI is pending; the GitHub connector exposes read-only workflow inspection here and no workflow-dispatch action is available. Do not claim compilation or tests passed.
+- [x] Exact-head CI #49843900790 passed on `2100c6f1103d348e21782eac6f85cf8ae0ce9a12`: stable Debug certificate verification, Kotlin/unit tests, Android test compilation, Lint, Quran catalog/signing checks, Quran.ws Hafs QVP validation and Tanzil source-package validation all succeeded. Debug APK job was skipped.
 - [ ] Device/emulator instrumentation execution remains pending.
-- [ ] Next: expose this ledger to the Quran reader through an explicit V2 session context (date + projectionId + source item + resolved range), then verify reopen/readback and closure snapshot freezing before any production routing.
+- [ ] Next: define how a V2 `projectionId` is carried from the V2 projected-plan item into Quran reader launch. Current production launch still supplies a V1 `DailyPlanTask` ID only; do not synthesize a V2 projection ID from that legacy ID. Then add explicit V2 reader session context (date + projectionId + source item + resolved range), verify reopen/readback and closure snapshot freezing, and only then plan reversible routing.
   
 **Boundary:** This is a V2 data-layer slice only. The Quran reader callback and V1 production write path are unchanged; no live V2 switch, migration writes, APK, device acceptance, merge, or `main` update occurred.
+
+
+## Quran reader callback boundary audit — 2026-12-16
+
+- [x] Confirmed `QuranReaderScreen` currently accepts `activeQuranTaskId` and an `onQuranPageViewed(page)` callback, without a V2 projection identity.
+- [x] Confirmed `MainActivity` production callback writes visited pages through `DailyPlanStore.recordQuranPage(date, task.id, page, firstPage, lastPage)` (V1).
+- [x] Confirmed Daily Plan Quran launch currently stores a legacy `DailyPlanTask`, date and resolved range; no V2 `ProjectedPlanItem` identity is carried to the reader.
+- [ ] Do not wire `recordProjectedQuranPage` until the projection identity is supplied by the V2 dashboard/session launch. A fabricated ID derived from a V1 task ID would collapse the V1/V2 identity boundary and could merge distinct placements.
+- [ ] Next bounded implementation: add an explicit immutable V2 Quran reader session context at the V2 launch boundary and test context validation + page-range binding before adding a V2 callback. Keep the existing V1 callback untouched.
+
+**Safety:** exact-head CI for the schema-3 ledger passed in #49843900790. CI compiled Android test sources but did not execute instrumentation on a physical device/emulator. No production V2 reader writes, data migration, APK, merge or `main` update occurred.
