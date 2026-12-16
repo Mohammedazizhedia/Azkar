@@ -24,13 +24,20 @@ import androidx.compose.ui.unit.sp
 import ai.bfb.azkar.data.dailyplan.DailyPlanDashboardSource
 import ai.bfb.azkar.data.dailyplan.DailyPlanDashboardV2Presentation
 import ai.bfb.azkar.data.dailyplan.DailyPlanDateProgressStore
+import ai.bfb.azkar.data.dailyplan.DailyPlanQuranRuleRepository
+import ai.bfb.azkar.data.dailyplan.DailyPlanRuleStore
+import ai.bfb.azkar.data.dailyplan.DailyPlanClosureStore
 import ai.bfb.azkar.data.dailyplan.DailyPlanStagedProgressSnapshot
 import ai.bfb.azkar.domain.dailyplan.PlanAxis
+import ai.bfb.azkar.domain.dailyplan.PlanItem
+import ai.bfb.azkar.domain.dailyplan.QuranPlanTarget
+import ai.bfb.azkar.domain.dailyplan.QuranPlanTargetKind
 import ai.bfb.azkar.domain.dailyplan.ProjectedPlanItem
 import ai.bfb.azkar.domain.dailyplan.PlanPlacement
 import ai.bfb.azkar.domain.dailyplan.PlanRuleOrigin
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import java.util.UUID
 
 /**
  * Gated V2 acceptance surface. Mutations go only to the date-scoped V2 progress
@@ -41,10 +48,18 @@ internal fun DailyPlanDashboardV2PreviewCard(
     source: DailyPlanDashboardSource?,
     palette: Palette,
     loading: Boolean,
-    onOpenQuran: (ProjectedPlanItem, java.time.LocalDate) -> Unit = { _, _ -> }
+    onOpenQuran: (ProjectedPlanItem, java.time.LocalDate) -> Unit = { _, _ -> },
+    onQuranRuleChanged: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val progressStore = remember(context) { DailyPlanDateProgressStore(context.applicationContext) }
+    val quranRuleRepository = remember(context) {
+        DailyPlanQuranRuleRepository(
+            DailyPlanRuleStore(context.applicationContext),
+            DailyPlanClosureStore(context.applicationContext)
+        )
+    }
+    var showQuranEditor by remember { mutableStateOf(false) }
     var progress by remember(source) {
         mutableStateOf((source as? DailyPlanDashboardSource.OpenV2)?.progress?.let { snapshot ->
             val date = (source as DailyPlanDashboardSource.OpenV2).date
@@ -96,6 +111,14 @@ internal fun DailyPlanDashboardV2PreviewCard(
                             fontSize = 10.sp,
                             fontWeight = FontWeight.SemiBold
                         )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.End
+                        ) {
+                            TextButton(onClick = { showQuranEditor = true }) {
+                                Text("إضافة ورد قرآني +", fontSize = 10.sp)
+                            }
+                        }
                         if (presentation.sections.isEmpty()) {
                             Text("لا توجد قواعد V2 تنطبق على هذا التاريخ.", color = palette.muted, fontSize = 11.sp)
                         } else {
@@ -207,6 +230,32 @@ internal fun DailyPlanDashboardV2PreviewCard(
                         }
                         mutationError?.let {
                             Text(it, color = androidx.compose.material3.MaterialTheme.colorScheme.error, fontSize = 10.sp)
+                        }
+                        if (showQuranEditor) {
+                            DailyPlanQuranRuleEditorDialog(
+                                onDismiss = { showQuranEditor = false },
+                                onSave = { title, kind, reference ->
+                                    runCatching {
+                                        val item = PlanItem(
+                                            id = UUID.randomUUID().toString(),
+                                            axis = PlanAxis.QURAN,
+                                            title = title,
+                                            quranTarget = QuranPlanTarget(kind, reference)
+                                        )
+                                        quranRuleRepository.addOneTimeRule(
+                                            ruleId = "quran-once-${UUID.randomUUID()}",
+                                            date = presentation.date,
+                                            item = item
+                                        )
+                                    }.onSuccess {
+                                        showQuranEditor = false
+                                        mutationError = "تم حفظ الورد في قواعد V2 لهذا التاريخ."
+                                        onQuranRuleChanged()
+                                    }.onFailure {
+                                        mutationError = it.message ?: "تعذر حفظ الورد القرآني."
+                                    }
+                                }
+                            )
                         }
                     }
                     is DailyPlanDashboardV2Presentation.Closed -> {
