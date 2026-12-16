@@ -229,4 +229,27 @@ class DailyPlanRulesTest {
         }
     }
 
+    @Test fun monthlyRoutineSupportsSeveralSelectedDaysAndSkipsMissingCalendarDates() {
+        val recurrence = PlanRecurrence.MonthlyDays(
+            anchorDate = LocalDate.of(2026, 1, 1),
+            daysOfMonth = setOf(1, 15, 31)
+        )
+        assertTrue(recurrence.occursOn(LocalDate.of(2026, 1, 1)))
+        assertTrue(recurrence.occursOn(LocalDate.of(2026, 1, 15)))
+        assertTrue(recurrence.occursOn(LocalDate.of(2026, 1, 31)))
+        assertTrue(recurrence.occursOn(LocalDate.of(2026, 2, 1)))
+        assertTrue(recurrence.occursOn(LocalDate.of(2026, 2, 15)))
+        assertFalse(recurrence.occursOn(LocalDate.of(2026, 2, 28)))
+        assertTrue(recurrence.occursOn(LocalDate.of(2026, 3, 31)))
+    }
+
+    @Test fun monthlyMultiDayRuleRejectsEmptyOrOutOfRangeSelection() {
+        assertThrows(IllegalArgumentException::class.java) {
+            PlanRecurrence.MonthlyDays(LocalDate.of(2026, 1, 1), emptySet())
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            PlanRecurrence.MonthlyDays(LocalDate.of(2026, 1, 1), setOf(0, 32))
+        }
+    }
+
 }
