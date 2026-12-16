@@ -46,13 +46,22 @@ internal fun DailyPlanDashboardV2PreviewCard(
     val context = LocalContext.current
     val progressStore = remember(context) { DailyPlanDateProgressStore(context.applicationContext) }
     var progress by remember(source) {
-        mutableStateOf((source as? DailyPlanDashboardSource.OpenV2)?.progress)
+        mutableStateOf((source as? DailyPlanDashboardSource.OpenV2)?.progress?.let { snapshot ->
+            val date = (source as DailyPlanDashboardSource.OpenV2).date
+            snapshot.copy(
+                taskProgress = progressStore.loadTaskProgress(date),
+                projectedQuranPageProgress = progressStore.loadProjectedQuranPageProgress(date)
+            )
+        })
     }
     var mutationError by remember(source) { mutableStateOf<String?>(null) }
 
     fun refreshProgress(date: java.time.LocalDate) {
         val previous = progress ?: DailyPlanStagedProgressSnapshot(emptyList(), emptyMap())
-        progress = previous.copy(taskProgress = progressStore.loadTaskProgress(date))
+        progress = previous.copy(
+            taskProgress = progressStore.loadTaskProgress(date),
+            projectedQuranPageProgress = progressStore.loadProjectedQuranPageProgress(date)
+        )
     }
 
     Surface(
@@ -119,6 +128,14 @@ internal fun DailyPlanDashboardV2PreviewCard(
                                                 Text("الهدف ${item.target}", color = palette.accent, fontSize = 10.sp)
                                             }
                                             if (item.axis == PlanAxis.QURAN) {
+                                                val quranProgress = progress?.projectedQuranPageProgress?.get(progressId)
+                                                if (quranProgress != null) {
+                                                    Text(
+                                                        "الصفحات المقروءة ${quranProgress.visitedPages.size} من ${quranProgress.lastPage - quranProgress.firstPage + 1}",
+                                                        color = palette.muted,
+                                                        fontSize = 9.sp
+                                                    )
+                                                }
                                                 Row(
                                                     modifier = Modifier.fillMaxWidth(),
                                                     horizontalArrangement = Arrangement.End
