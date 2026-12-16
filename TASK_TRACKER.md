@@ -1,3 +1,16 @@
+## User-approved V2 cutover — active batch (2026-12-16)
+
+- [ ] Replace the optional read-only V2 preview with a V2-native production dashboard for verified dates.
+- [ ] Keep per-date V1 fallback for prayer records, unmappable payloads, missing migration journals, fingerprint drift and any unsupported legacy field.
+- [ ] Add V2-native write operations and connect Dhikr/Quran session lifecycle; do not route V2 items through `DailyPlanTask` conversion.
+- [ ] Execute and verify staged migration on actual device data; preserve original V1 values and immutable closed snapshots.
+- [ ] Complete calendar, date switching, rollover and closure parity.
+- [ ] Pass exact-head CI and device acceptance before declaring V2 active for all dates.
+- **Tafsir:** postponed; no corpus/package/reader integration in this batch. Existing domain groundwork remains parked and must be excluded from any merge intended to close V2 unless explicitly separated.
+- **Current limitation:** existing `DailyPlanDashboardV2Preview` is read-only and still coexists with V1 as the production writer; it is not the requested cutover.
+
+---
+
 ## User acceptance repair — verification update (2026-12-15 21:02 UTC)
 
 - [x] Exact-head CI #3103 passed on `935aa9b0111796649c05e728b8d4079b916eb036`.
