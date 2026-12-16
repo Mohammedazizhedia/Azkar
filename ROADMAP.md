@@ -2,7 +2,8 @@
 - [x] Implement exact date-scoped V2 task-completion and Dhikr-member completion/undo writes.
 - [x] Serialize writes with closure and preserve Quran page progress.
 - [x] Add Android instrumentation regression for idempotence, undo and date isolation.
-- [ ] Exact-head CI / instrumentation pass.
+- [x] Exact-head CI #49843900790 passed on `2100c6f1103d348e21782eac6f85cf8ae0ce9a12` (Kotlin/tests, Android test compilation, Lint, Quran validation, stable Debug signing); APK skipped.
+- [ ] Execute instrumentation on device/emulator.
 - [ ] Connect dashboard controls and session callbacks to the V2 write API.
 - [ ] Complete V2-native edit operations and then enable the verified-date renderer; keep V1 fallback until parity.
 
@@ -14,7 +15,7 @@
 
 1. [ ] Build the V2-native production dashboard renderer and date resolver; show V2 only for verified dates and route `LegacyFallback` dates to the intact V1 screen.
 2. [ ] Complete V2-native mutations (create/edit/remove/reorder/target changes) without flattening grouped Dhikr, canonical placement, prayer subtask or Quran target metadata.
-3. [ ] Connect Dhikr/Quran session launch, return, partial/full completion and date-scoped progress to V2; preserve existing prayer-accountability repository records.
+3. [ ] Connect Dhikr/Quran session launch, return, partial/full completion and date-scoped progress to V2; preserve existing prayer-accountability repository records. Quran reader callback is still V1-only and needs an explicit `projectionId` context from the V2 launch path.
 4. [ ] Run the per-date V1 dry-run/stage/readback migration on device, verify source fingerprints and parity, and keep raw V1 keys untouched for rollback.
 5. [ ] Connect calendar/date changes, daily rollover and immutable close-day snapshots to the V2-native path.
 6. [ ] Add integration tests for Open/Closed/LegacyFallback, repeated migration, interrupted migration, session return, date switching, grouped completion, Quran page progress and closure.
@@ -2378,3 +2379,11 @@ Next: replace that assumption with a date-scoped Daily Plan progress ledger conn
 - فحوص المصدر البنيوية لهذه الدفعة: موجودة (callbacks السحب/النقر، أزرار الصفحة، إخفاء الشريط، تفضيلات الخط، وقائمة الأدوات). فحص CI على أحدث رأس بعد الدفعة لم يُحسم بعد.
 - ما زال مطلوبًا قبل إغلاق العيوب بالكامل: توفير حزمة معاني كلمات عربية موثقة ومرخصة، حزم تفسير وتلاوة ذات حقوق توزيع مثبتة، ثم اختبار فعلي على الهاتف والتابلت للتحقق من المساحات والسحب في الاتجاهين.
 - لا APK في هذه الدفعة، ولا دمج PR، ولا تعديل لـ`main`.
+
+
+## Quran projected-progress schema-3 — exact-head CI verified (2026-12-16)
+- [x] Schema-3 date-progress ledger supports projection-scoped Quran pages and keeps legacy task-keyed progress separate.
+- [x] Schema-1/schema-2 decode compatibility and migration-stage retry compatibility are covered.
+- [x] Exact-head CI #49843900790 passed; APK job skipped.
+- [ ] Device/emulator instrumentation execution remains pending.
+- [ ] Carry a real V2 `projectionId` from projected plan selection into Quran reader launch; current V1 launch/callback is not sufficient and must remain unchanged until that context exists.
