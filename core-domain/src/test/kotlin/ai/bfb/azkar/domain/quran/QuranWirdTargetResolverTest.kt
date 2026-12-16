@@ -28,6 +28,10 @@ class QuranWirdTargetResolverTest {
         assertEquals(QuranWirdPageRange(3, 4), resolve(QuranWirdTargetKind.PAGES, "ورد الصفحات", "٣ إلى ٤"))
     }
 
+    @Test fun resolvesEditorStoredAsciiPageRange() {
+        assertEquals(QuranWirdPageRange(3, 4), resolve(QuranWirdTargetKind.PAGES, "ورد الصفحات", "3-4"))
+    }
+
     @Test fun rejectsUnknownTargetsInsteadOfReturningPageOne() {
         assertThrows(IllegalStateException::class.java) { resolve(QuranWirdTargetKind.SURAH, "سورة غير موجودة") }
         assertThrows(IllegalArgumentException::class.java) { resolve(QuranWirdTargetKind.JUZ, "30") }
