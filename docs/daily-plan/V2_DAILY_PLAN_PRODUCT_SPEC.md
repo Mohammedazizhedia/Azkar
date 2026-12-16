@@ -156,7 +156,8 @@ Use the already approved Azkar visual language:
 - [x] Added domain tests for selected weekdays repeating every week across month/year boundaries, daily recurrence, multiple monthly days (skipping unavailable dates), yearly leap-day skipping, and rejection of Once for routines.
 - [x] Added Android store round-trip coverage for weekly routine + yearly scheduled recurrence and legacy schema-1 default behavior.
 - [ ] Exact-head CI run #3223 was queued/pending at the initial code checkpoint; latest docs/code head must be checked before claiming success.
-- [ ] Monthly multi-day patterns, recurrence UI, and device acceptance remain open.
+- [x] Added Quran-specific domain and repository operations to create a recurring Quran routine under the closure guard, plus domain and Android persistence tests.
+- [ ] Unified recurrence UI, canonical Surah/Juz lists, page-range selection, edit/delete/reorder UI, and device acceptance remain open.
 
 ## 8. Previous verified starting point (2026-12-16)
 
