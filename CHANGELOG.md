@@ -1,3 +1,12 @@
+## Unreleased — 2026-12-16 — V2 Quran editor Compose slice
+- Added a dedicated Arabic Compose dialog for creating a Quran target by Surah, Juz, Hizb or page, with numeric range validation.
+- Connected save directly to the V2 rule repository and closure guard; a one-time scheduled Quran rule is persisted and the dashboard source is refreshed.
+- Existing V2 items are not yet editable/deletable/reorderable from the UI; recurring scheduling and Android persistence tests remain pending.
+- Target numbers are basic input validation only; reader launch must still resolve them against the installed verified Quran corpus.
+- No APK, merge or production cutover; exact-head CI for the latest UI commits is pending.
+
+---
+
 ## Unreleased — 2026-12-16 — V2 Quran rule persistence boundary
 - Added DailyPlanQuranRuleRepository for V2 Quran rule creation and item add/update/remove/reorder operations.
 - Every write is guarded by the selected date's immutable closure check and serialized with the shared mutation lock; V1 stores are untouched.
