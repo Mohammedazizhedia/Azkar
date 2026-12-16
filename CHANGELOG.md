@@ -2068,3 +2068,9 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Confirmed the production reader launch and page callback remain V1-only (`DailyPlanTask` identity → `DailyPlanStore.recordQuranPage`).
 - Identified the next bounded implementation: carry the actual `ProjectedPlanItem` into a separate V2 launch/session path, resolve its page range from exact Quran target metadata and the installed verified corpus, then write through `recordProjectedQuranPage` without touching V1.
 - No source code changed in this audit; no CI dispatch, APK, device acceptance, V2 activation, merge or `main` update.
+
+## 2026-12-16 — Unverified V2 Quran reader integration
+- Added a V2-only launch path from projected Quran items to the reader, preserving V1 task launch semantics.
+- Added projection-scoped page persistence through the V2 date progress ledger and progress readback in the V2 preview.
+- Added safe target resolution from retained Quran target metadata and the installed Quran corpus.
+- This change is committed on the V2 branch but is not yet confirmed by a workflow run or device test. No APK was produced.
