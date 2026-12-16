@@ -73,4 +73,35 @@ class DailyPlanQuranRuleEditorTest {
             DailyPlanQuranRuleEditor.addItem(rule, item("q"))
         }
     }
+    @Test fun createsWeeklyQuranRoutineThatRepeatsEverySelectedWeekday() {
+        val rule = DailyPlanQuranRuleEditor.createRoutineRule(
+            ruleId = "kahf-every-friday",
+            activeFrom = date,
+            item = item("kahf", "سورة الكهف"),
+            recurrence = PlanRecurrence.Weekly(
+                anchorDate = date,
+                daysOfWeek = setOf(java.time.DayOfWeek.FRIDAY)
+            )
+        )
+        assertEquals(PlanPlacement.QURAN, rule.placement)
+        assertEquals(PlanRecurrence.Weekly(date, setOf(java.time.DayOfWeek.FRIDAY)), rule.recurrence)
+        assertEquals(0, rule.items.single().completed)
+        assertEquals(true, rule.appliesOn(LocalDate.of(2026, 12, 18)))
+        assertEquals(true, rule.appliesOn(LocalDate.of(2026, 12, 25)))
+        assertEquals(false, rule.appliesOn(LocalDate.of(2026, 12, 24)))
+    }
+
+    @Test fun routineCreationRejectsOnceAndInvalidActiveRange() {
+        assertThrows(IllegalArgumentException::class.java) {
+            DailyPlanQuranRuleEditor.createRoutineRule(
+                "not-routine", date, item("q"), PlanRecurrence.Once(date)
+            )
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            DailyPlanQuranRuleEditor.createRoutineRule(
+                "bad-range", date, item("q"), PlanRecurrence.Daily, activeUntil = date.minusDays(1)
+            )
+        }
+    }
+
 }
