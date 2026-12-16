@@ -1483,7 +1483,8 @@ internal fun DailyPlanDashboardScreen(
                 source = v2PreviewSource,
                 palette = palette,
                 loading = v2PreviewLoading,
-                onOpenQuran = onOpenQuranV2
+                onOpenQuran = onOpenQuranV2,
+                onQuranRuleChanged = { planReloadToken++ }
             )
             Spacer(Modifier.height(8.dp))
         }
