@@ -2395,3 +2395,13 @@ Next: replace that assumption with a date-scoped Daily Plan progress ledger conn
 - [x] Exact-head CI #49843900790 passed; APK job skipped.
 - [ ] Device/emulator instrumentation execution remains pending.
 - [ ] Carry a real V2 `projectionId` from projected plan selection into Quran reader launch; current V1 launch/callback is not sufficient and must remain unchanged until that context exists.
+
+
+## 2026-12-16 — V2 Quran reader integration gap
+- [x] Audit V2 preview and confirm Quran items are currently display-only; no reader launch callback exists.
+- [x] Audit V1 production path and confirm it remains isolated from V2 projection identity and V2 page ledger.
+- [ ] Add opt-in V2-only Quran launch callback carrying the exact `ProjectedPlanItem`.
+- [ ] Resolve inclusive page range from preserved target metadata against the installed verified Quran corpus; fail closed when metadata is incomplete or ambiguous.
+- [ ] Add a separate V2 reader session and page callback writing by date + projectionId + source item ID; never derive projection IDs from V1 task IDs.
+- [ ] Replace generic Quran completion checkbox in preview with actual page progress and verify reopen/closed-day behavior.
+- [ ] Run exact-head CI and device/emulator instrumentation before considering any production rollout. Keep V2 preview disabled by default and do not merge or build an APK without the relevant gate/approval.
