@@ -136,10 +136,11 @@ internal fun DailyPlanDashboardV2PreviewCard(
                                                         fontSize = 9.sp
                                                     )
                                                 }
-                                                val hasTrustedTarget = item.legacyPayload?.let { payload ->
-                                                    payload.quranTargetKind in setOf("SURAH", "JUZ", "HIZB", "PAGES") &&
-                                                        !payload.quranTargetReference.isNullOrBlank()
-                                                } == true
+                                                val hasTrustedTarget = item.quranTarget != null ||
+                                                    item.legacyPayload?.let { payload ->
+                                                        payload.quranTargetKind in setOf("SURAH", "JUZ", "HIZB", "PAGES") &&
+                                                            !payload.quranTargetReference.isNullOrBlank()
+                                                    } == true
                                                 if (hasTrustedTarget) {
                                                     Row(
                                                         modifier = Modifier.fillMaxWidth(),
