@@ -33,6 +33,46 @@ class DailyPlanDateProgressStore(
     fun loadTaskProgress(date: LocalDate): Map<String, LegacyDailyPlanTaskProgress> =
         DailyPlanMutationLock.withLock { loadSnapshot(date).taskProgress }
 
+    /**
+     * V2-native exact task completion mutation.
+     * Uses the date-scoped ledger and the shared closure lock; repeated writes are idempotent.
+     */
+    fun setTaskCompleted(date: LocalDate, taskId: String, completed: Boolean) {
+        require(taskId.isNotBlank()) { "Task progress ID must not be blank." }
+        DailyPlanMutationLock.withLock {
+            closureStore.withOpenDate(date) {
+                val current = loadSnapshot(date)
+                val existing = current.taskProgress[taskId] ?: LegacyDailyPlanTaskProgress()
+                writeSnapshot(
+                    date,
+                    current.copy(taskProgress = current.taskProgress + (taskId to existing.copy(taskCompleted = completed)))
+                )
+            }
+        }
+    }
+
+    /**
+     * V2-native exact Dhikr-member completion mutation.
+     * Unchecking a member also clears its parent task-completed flag; checking is idempotent.
+     */
+    fun setDhikrMemberCompleted(date: LocalDate, taskId: String, dhikrId: String, completed: Boolean) {
+        require(taskId.isNotBlank()) { "Task progress ID must not be blank." }
+        require(dhikrId.isNotBlank()) { "Dhikr progress ID must not be blank." }
+        DailyPlanMutationLock.withLock {
+            closureStore.withOpenDate(date) {
+                val current = loadSnapshot(date)
+                val existing = current.taskProgress[taskId] ?: LegacyDailyPlanTaskProgress()
+                val members = existing.completedDhikrIds.toMutableSet()
+                if (completed) members += dhikrId else members -= dhikrId
+                val next = existing.copy(
+                    taskCompleted = existing.taskCompleted && completed,
+                    completedDhikrIds = members
+                )
+                writeSnapshot(date, current.copy(taskProgress = current.taskProgress + (taskId to next)))
+            }
+        }
+    }
+
     /** Explicit staging write; preserves task completion and refuses closed dates. */
     fun saveQuranPageProgress(date: LocalDate, values: List<LegacyQuranPageProgress>) {
         require(values.map { it.taskId }.distinct().size == values.size) {
