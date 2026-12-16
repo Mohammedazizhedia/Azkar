@@ -17,6 +17,63 @@ class DailyPlanTaskProgressTest {
         dhikrId = dhikrId
     )
 
+    @Test fun regeneratedDefaultGroupPreservesExistingMemberCompletions() {
+        val generated = task(dhikrId = null).copy(
+            id = "default_today_MORNING",
+            dhikrIds = listOf("a", "b", "c"),
+            completedDhikrIds = emptySet(),
+            completed = false
+        )
+        val previous = generated.copy(
+            completedDhikrIds = setOf("a", "b"),
+            completed = false,
+            priority = true
+        )
+
+        val merged = mergeGeneratedDailyPlanDhikrTask(generated, previous)
+
+        assertEquals(setOf("a", "b"), merged.completedDhikrIds)
+        assertEquals(false, merged.completed)
+        assertEquals(true, merged.priority)
+    }
+
+    @Test fun regeneratedDefaultGroupDropsRemovedMembersAndRecomputesCompletion() {
+        val generated = task(dhikrId = null).copy(
+            id = "default_today_MORNING",
+            dhikrIds = listOf("a", "c"),
+            completedDhikrIds = emptySet(),
+            completed = false
+        )
+        val previous = generated.copy(
+            dhikrIds = listOf("a", "b", "c"),
+            completedDhikrIds = setOf("a", "b"),
+            completed = false
+        )
+
+        val merged = mergeGeneratedDailyPlanDhikrTask(generated, previous)
+
+        assertEquals(setOf("a"), merged.completedDhikrIds)
+        assertEquals(false, merged.completed)
+    }
+
+    @Test fun legacyCompletedDefaultGroupPreservesCompletionForSurvivingMembers() {
+        val generated = task(dhikrId = null).copy(
+            id = "default_today_MORNING",
+            dhikrIds = listOf("a", "b"),
+            completedDhikrIds = emptySet(),
+            completed = false
+        )
+        val previous = generated.copy(
+            completedDhikrIds = emptySet(),
+            completed = true
+        )
+
+        val merged = mergeGeneratedDailyPlanDhikrTask(generated, previous)
+
+        assertEquals(setOf("a", "b"), merged.completedDhikrIds)
+        assertEquals(true, merged.completed)
+    }
+
     @Test fun dhikrTaskShowsPartialLiveCounterProgress() {
         assertEquals(0.5f, dailyPlanTaskProgress(task(), mapOf("morning-1" to 50)), 0.001f)
     }
