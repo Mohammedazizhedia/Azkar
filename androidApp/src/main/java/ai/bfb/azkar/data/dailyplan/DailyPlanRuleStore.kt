@@ -221,6 +221,12 @@ class DailyPlanRuleStore(
                 put("target", item.target)
                 put("scheduledAt", item.scheduledAt)
                 put("sourceTemplateId", item.sourceTemplateId)
+                item.quranTarget?.let { target ->
+                    put("quranTarget", JSONObject().apply {
+                        put("kind", target.kind.name)
+                        put("reference", target.reference)
+                    })
+                }
                 item.legacyPayload?.let { legacy ->
                     put("legacyPayload", JSONObject().apply {
                         put("legacyKind", legacy.legacyKind)
@@ -257,6 +263,16 @@ class DailyPlanRuleStore(
                 completed = 0,
                 scheduledAt = item.optString("scheduledAt").takeIf { it.isNotBlank() && it != "null" },
                 sourceTemplateId = item.optString("sourceTemplateId").takeIf { it.isNotBlank() && it != "null" },
+                quranTarget = item.optJSONObject("quranTarget")?.let { target ->
+                    QuranPlanTarget(
+                        kind = QuranPlanTargetKind.valueOf(target.getString("kind")),
+                        reference = target.getString("reference")
+                    )
+                } ?: item.optJSONObject("legacyPayload")?.let { legacy ->
+                    val kind = legacy.optString("quranTargetKind").takeIf { it.isNotBlank() && it != "null" }
+                    val reference = legacy.optString("quranTargetReference").takeIf { it.isNotBlank() && it != "null" }
+                    if (kind != null && reference != null) QuranPlanTarget(QuranPlanTargetKind.valueOf(kind), reference) else null
+                },
                 legacyPayload = item.optJSONObject("legacyPayload")?.let { legacy ->
                     LegacyDailyPlanTaskPayload(
                         legacyKind = legacy.getString("legacyKind"),
