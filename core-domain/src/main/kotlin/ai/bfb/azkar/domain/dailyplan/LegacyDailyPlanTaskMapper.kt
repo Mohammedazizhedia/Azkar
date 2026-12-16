@@ -82,6 +82,12 @@ object LegacyDailyPlanTaskMapper {
             quranTargetKind = quranTargetKind,
             quranTargetReference = record.detail.takeIf { quranTargetKind != null }
         )
+        val nativeQuranTarget = quranTargetKind?.let { kind ->
+            QuranPlanTarget(
+                kind = QuranPlanTargetKind.valueOf(kind),
+                reference = requireNotNull(payload.quranTargetReference)
+            )
+        }
         return PlanItem(
             id = record.id,
             axis = axis,
@@ -90,7 +96,8 @@ object LegacyDailyPlanTaskMapper {
             target = record.target,
             completed = 0,
             scheduledAt = record.scheduledTime,
-            legacyPayload = payload
+            legacyPayload = payload,
+            quranTarget = nativeQuranTarget
         )
     }
 
