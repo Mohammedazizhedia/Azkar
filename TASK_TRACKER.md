@@ -5,7 +5,8 @@
 - [x] Add Android instrumentation regressions for idempotence, undo, cross-date isolation, Quran-ledger preservation, and rejection of every progress mutation after closure.
 - [x] Exact-head CI #49789350901 passed on source head `c191f797020a8983ffc00654215eb55ebdbd61d2`; Kotlin/unit tests, Android test compilation, Lint, Quran source-package checks and stable Debug certificate verification all succeeded. APK job was skipped.
 - [x] Add a further regression proving the same canonical Dhikr placed in morning and evening has independent progress under its distinct `projectionId`.
-- [ ] Exact-head CI for the new projection-placement isolation regression; latest test commit is `f083b7f2123132c23bf8f83f80f00eb313192ec0`.
+- [x] Exact-head CI #49814714023 passed on head `141841bb7bfb4d213266479ad87ea3e36722e4d1`, including the projection-placement test commit `f083b7f2123132c23bf8f83f80f00eb313192ec0`; Kotlin/unit tests, Android test-source compilation, Lint, Quran source-package checks and stable Debug certificate verification succeeded. APK job was skipped.
+- [ ] Physical Android instrumentation execution and device acceptance remain pending; this CI compiled Android test sources but did not run them on a device/emulator.
 - [ ] Connect V2 progress mutations to the V2-native dashboard and Dhikr/Quran session callbacks only after defining count/target semantics and preserving V1 fallback. V1 remains the production writer; no live cutover.
 
 ---
