@@ -1,3 +1,13 @@
+## V2 cutover — progress mutation API foundation (2026-12-16)
+- [x] Implement exact date-scoped V2 task-completion and Dhikr-member completion/undo writes.
+- [x] Serialize writes with closure and preserve Quran page progress.
+- [x] Add Android instrumentation regression for idempotence, undo and date isolation.
+- [ ] Exact-head CI / instrumentation pass.
+- [ ] Connect dashboard controls and session callbacks to the V2 write API.
+- [ ] Complete V2-native edit operations and then enable the verified-date renderer; keep V1 fallback until parity.
+
+---
+
 ## Active priority — Daily Plan V2 cutover (user-approved 2026-12-16)
 
 **Tafsir integration/merge is deferred** and is not a dependency for this batch.
