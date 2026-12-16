@@ -5,6 +5,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import ai.bfb.azkar.data.dailyplan.DailyPlanRuleBundle
 import ai.bfb.azkar.data.dailyplan.DailyPlanRuleStore
+import ai.bfb.azkar.data.dailyplan.DailyPlanQuranRuleRepository
 import ai.bfb.azkar.domain.dailyplan.*
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -148,6 +149,40 @@ class DailyPlanRuleStoreTest {
             val restored = DailyPlanRuleStore(context).load()
             assertEquals(PlanRecurrence.Daily, restored.routines.single().recurrence)
             assertTrue(restored.routines.single().appliesOn(LocalDate.of(2030, 1, 1)))
+        } finally {
+            val editor = prefs.edit()
+            if (original == null) editor.remove("rule_bundle_v1") else editor.putString("rule_bundle_v1", original)
+            editor.commit()
+        }
+    }
+
+    @Test fun repositoryPersistsWeeklyQuranRoutineWithoutTouchingV1Stores() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val prefs = context.getSharedPreferences("azkar_daily_plan_rules_v1", Context.MODE_PRIVATE)
+        val original = prefs.getString("rule_bundle_v1", null)
+        val date = LocalDate.of(2120, 12, 13)
+        val item = PlanItem(
+            id = "kahf-weekly",
+            axis = PlanAxis.QURAN,
+            title = "سورة الكهف",
+            quranTarget = QuranPlanTarget(QuranPlanTargetKind.SURAH, "18")
+        )
+        try {
+            val repository = DailyPlanQuranRuleRepository(
+                DailyPlanRuleStore(context),
+                ai.bfb.azkar.data.dailyplan.DailyPlanClosureStore(context)
+            )
+            val created = repository.createRoutineRule(
+                date = date,
+                ruleId = "kahf-every-friday",
+                item = item,
+                recurrence = PlanRecurrence.Weekly(date, setOf(DayOfWeek.FRIDAY))
+            )
+            assertEquals(PlanPlacement.QURAN, created.placement)
+            assertEquals(PlanRecurrence.Weekly(date, setOf(DayOfWeek.FRIDAY)), created.recurrence)
+            val restored = DailyPlanRuleStore(context).load().routines.single { it.id == created.id }
+            assertEquals(created, restored)
+            assertEquals(QuranPlanTarget(QuranPlanTargetKind.SURAH, "18"), restored.items.single().quranTarget)
         } finally {
             val editor = prefs.edit()
             if (original == null) editor.remove("rule_bundle_v1") else editor.putString("rule_bundle_v1", original)
