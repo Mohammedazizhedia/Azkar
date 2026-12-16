@@ -870,7 +870,9 @@ private fun AzkarApp(
         planSessionDismissedIds = emptySet()
     }
     fun saveDailyPlanSessionCount(dhikrId: String, count: Int): Boolean {
-        val date = planSessionStateDate ?: activePlanDhikrDate ?: return false
+        // Session writes must use the date captured when the session began.
+        // Falling back to the dashboard date could redirect a late callback after session exit.
+        val date = planSessionStateDate ?: return false
         if (dailyPlanSessionProgressError != null) return false
         return runCatching {
             dailyPlanDhikrProgressStore.apply(
@@ -1200,7 +1202,11 @@ private fun AzkarApp(
     fun syncDailyPlanDhikr(dhikrId: String, completed: Boolean) {
         // Never redirect a late counter callback to the device's current date.
         // Daily-plan synchronization is valid only while a plan date is explicitly active.
-        val planDate = planSessionStateDate ?: activePlanDhikrDate ?: return
+        val planDate = if (dailyPlanSessionDhikrIds != null) {
+            planSessionStateDate ?: return
+        } else {
+            activePlanDhikrDate ?: return
+        }
         scope.launch {
             dailyPlanSyncMutex.withLock {
                 runCatching {
