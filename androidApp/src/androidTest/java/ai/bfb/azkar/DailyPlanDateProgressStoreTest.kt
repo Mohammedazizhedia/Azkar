@@ -92,6 +92,35 @@ class DailyPlanDateProgressStoreTest {
     }
 
 
+    @Test fun sameCanonicalDhikrInDifferentProjectionPlacementsKeepsProgressIndependent() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val prefs = context.getSharedPreferences("azkar_daily_plan_date_progress_v1", Context.MODE_PRIVATE)
+        val date = LocalDate.of(2096, 6, 18)
+        val placementA = "projection:morning:shared-dhikr"
+        val placementB = "projection:evening:shared-dhikr"
+        val original = prefs.getString(date.toString(), null)
+        try {
+            val store = DailyPlanDateProgressStore(context)
+
+            // The same canonical catalogue Dhikr may appear in more than one placement.
+            // Completion belongs to the projected placement, not to the catalogue ID alone.
+            store.setDhikrMemberCompleted(date, placementA, "shared-dhikr", true)
+            assertEquals(setOf("shared-dhikr"), store.loadTaskProgress(date).getValue(placementA).completedDhikrIds)
+            assertTrue(store.loadTaskProgress(date)[placementB]?.completedDhikrIds.orEmpty().isEmpty())
+
+            store.setDhikrMemberCompleted(date, placementB, "shared-dhikr", true)
+            store.setTaskCompleted(date, placementA, true)
+            store.setDhikrMemberCompleted(date, placementA, "shared-dhikr", false)
+
+            val progress = store.loadTaskProgress(date)
+            assertTrue(progress.getValue(placementA).completedDhikrIds.isEmpty())
+            assertTrue(!progress.getValue(placementA).taskCompleted)
+            assertEquals(setOf("shared-dhikr"), progress.getValue(placementB).completedDhikrIds)
+        } finally {
+            restore(prefs, date.toString(), original)
+        }
+    }
+
     @Test fun closedDateRejectsEveryV2ProgressMutationWithoutChangingStoredLedger() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val progressPreferences = context.getSharedPreferences("azkar_daily_plan_date_progress_v1", Context.MODE_PRIVATE)
