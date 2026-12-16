@@ -247,6 +247,30 @@ class DailyPlanDateProgressStoreTest {
         editor.commit()
     }
 
+    @Test fun schemaTwoMigrationStageRetryRemainsIdempotentAfterSchemaUpgrade() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val prefs = context.getSharedPreferences("azkar_daily_plan_date_progress_v1", Context.MODE_PRIVATE)
+        val date = LocalDate.of(2097, 10, 21)
+        val migrationId = "c".repeat(64)
+        val key = "migration_stage_progress_${migrationId}_${date}"
+        val original = prefs.getString(key, null)
+        val quran = listOf(LegacyQuranPageProgress("legacy-quran", 4, 6, setOf(4, 6)))
+        val tasks = mapOf("legacy-task" to LegacyDailyPlanTaskProgress(true, setOf("d1")))
+        val schemaTwo = """{"schemaVersion":2,"date":"$date","quranPageProgress":[{"taskId":"legacy-quran","firstPage":4,"lastPage":6,"visitedPages":[4,6]}],"taskProgress":[{"taskId":"legacy-task","taskCompleted":true,"completedDhikrIds":["d1"]}]}"""
+        try {
+            prefs.edit().putString(key, schemaTwo).commit()
+            val store = DailyPlanDateProgressStore(context)
+            store.stageMigrationProgress(migrationId, date, quran, tasks)
+            assertEquals(schemaTwo, prefs.getString(key, null))
+            val loaded = requireNotNull(store.loadStagedMigrationProgressSnapshot(migrationId, date))
+            assertEquals(quran, loaded.quranPageProgress)
+            assertEquals(tasks, loaded.taskProgress)
+            assertTrue(loaded.projectedQuranPageProgress.isEmpty())
+        } finally {
+            restore(prefs, key, original)
+        }
+    }
+
     @Test fun migrationProgressIsIsolatedRetrySafeAndRemovable() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val prefs = context.getSharedPreferences("azkar_daily_plan_date_progress_v1", Context.MODE_PRIVATE)
