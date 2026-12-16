@@ -1,3 +1,11 @@
+-
+
+## Unreleased — 2026-12-16 — V2 projected Quran progress schema-3 verification
+- Added projection-scoped Quran page progress while retaining the legacy V1 task-keyed ledger and schema-1/schema-2 readers.
+- Preserved staged migration fingerprint compatibility and schema-2 retry identity without rewriting staged bytes.
+- Exact-head CI [#49843900790](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49843900790) passed on `2100c6f1103d348e21782eac6f85cf8ae0ce9a12`: Kotlin/unit tests, Android test compilation, Lint, Quran source validation and stable Debug certificate verification succeeded. APK job skipped.
+- Android instrumentation was compiled but not executed on a device/emulator. Quran reader remains V1-wired; V2 projection identity is not yet passed into reader launch. No live V2 write routing, migration, APK or merge.
+
 ## Unreleased — 2026-12-16 — V2 date-scoped progress mutation foundation
 - Added exact task-completion and Dhikr-member completion/undo APIs to the V2 date-progress store.
 - Mutations are idempotent, serialized with day closure, reject closed dates, and preserve Quran progress in the shared snapshot.
