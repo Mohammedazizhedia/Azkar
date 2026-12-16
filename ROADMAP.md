@@ -1,3 +1,12 @@
+## 2026-12-17 — Shared V2 rule authoring foundation (verification pending)
+- [x] Added one shared closure-guarded authoring repository for Adhkar, Quran and Prayer, supporting one-time and recurring rules.
+- [x] Enforced axis/placement contracts and globally unique rule IDs; rule progress is always reset on creation.
+- [x] Added Android tests for Adhkar routine persistence, Prayer one-time persistence, invalid placement, duplicate IDs and closed-date rejection.
+- [ ] Exact-head CI; next: V11 Adhkar content selector/editor, Prayer-specific fields, shared Create navigation, then View and Achievement.
+- No APK, merge or V2 production cutover.
+
+---
+
 ## 2026-12-17 — Canonical Quran Surah picker (implementation added; verification pending)
 - [x] The V2 Quran editor now loads Surah Arabic names from the installed, integrity-checked offline Quran package on an IO dispatcher.
 - [x] The selector lists all 114 Surahs from the package metadata and stores the selected numeric Surah ID; it does not maintain a second hand-written name list.
