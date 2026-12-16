@@ -1,3 +1,26 @@
+## Daily Plan V2 — unified workspaces execution tracker (2026-12-16)
+
+Specification: [V2_DAILY_PLAN_PRODUCT_SPEC.md](docs/daily-plan/V2_DAILY_PLAN_PRODUCT_SPEC.md)
+
+| ID | Task | Status | Exit evidence |
+|---|---|---|---|
+| DP2-001 | Approve product structure: Create / View / Achievement; three axes; Routine / Non-routine inside each axis | DONE — SPECIFIED | Product spec committed; no UI completion implied |
+| DP2-002 | Define continuous recurrence semantics: Daily / selected weekdays / Monthly / Yearly | DONE — SPECIFIED | Product spec; implementation still open |
+| DP2-003 | Extend routine rule domain and recurrence serialization compatibly | TODO — NEXT | Domain tests + storage round-trip + legacy compatibility |
+| DP2-004 | Define monthly missing-day and yearly leap-day policies | TODO | Explicit deterministic policy + tests |
+| DP2-005 | Shared Create navigation and Routine / Non-routine entry for all axes | TODO | Compose navigation/state tests |
+| DP2-006 | V11 Adhkar selector, ordering, counts and duplicate protection | TODO | Canonical source integration tests |
+| DP2-007 | Quran Surah/Juz/Hizb/page-range selector and verified-corpus validation | IN PROGRESS — PARTIAL | One-time dialog exists; unified routine/non-routine editor and corpus validation remain open |
+| DP2-008 | Prayer-specific authoring with both modes | TODO | Repository, time semantics and UI tests |
+| DP2-009 | Three independent View workspaces | TODO | Axis navigation and selected-date projection tests |
+| DP2-010 | Achievement/history across all axes | IN PROGRESS — FOUNDATION ONLY | Date-scoped progress foundations exist; unified workspace and acceptance remain open |
+| DP2-011 | Closure immutability, migration parity, V1 fallback | IN PROGRESS — SAFETY GATE | Existing foundations; full per-date device verification still required |
+| DP2-012 | Exact-head CI and Huawei tablet/phone acceptance | TODO | Passing exact-head workflow and recorded device checklist |
+
+**Next closed task:** DP2-003. Do not implement the recurrence editor before the domain model, serialization compatibility, and boundary semantics are tested. Do not switch V1 production reads/writes or merge PR #124 as part of documentation work.
+
+---
+
 ## V2 Quran editor — first Compose authoring flow (2026-12-16)
 - [x] Added a dedicated Arabic V2 Quran target dialog with Surah/Juz/Hizb/Pages selection and numeric range validation.
 - [x] Connected one-time Quran rule creation directly to DailyPlanQuranRuleRepository and DailyPlanRuleStore; no V1 task conversion.
