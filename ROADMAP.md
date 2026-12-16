@@ -1,3 +1,14 @@
+## 2026-12-16 — Quran target resolver repair (latest code checkpoint)
+- [x] V2 Quran authoring supports Routine / Non-routine and Daily / Weekly / Monthly selected-days / Yearly recurrence.
+- [x] Page target editor now captures a validated start/end range (1–604).
+- [x] V2 reader launch resolves Surah/Juz/Hizb/PAGES from the stable stored target reference against the installed verified Quran corpus; display titles are not used as lookup keys.
+- [x] Parent exact-head CI passed on `23d0ba5` ([#49905309399](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49905309399)).
+- [ ] Repair exact-head CI is running on `58b2d500fd5996135ecf9cace38edcb8f7194f16` ([#49911348424](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49911348424)).
+- [ ] Canonical named selectors and existing-rule edit/delete/reorder remain open; then shared Create shell → Adhkar/Prayer editors → View → Achievement.
+- V1 remains production-authoritative; no APK or merge.
+
+---
+
 ## Approved Daily Plan V2 — unified Create / View / Achievement (2026-12-16)
 
 **Full product specification:** [docs/daily-plan/V2_DAILY_PLAN_PRODUCT_SPEC.md](docs/daily-plan/V2_DAILY_PLAN_PRODUCT_SPEC.md)
