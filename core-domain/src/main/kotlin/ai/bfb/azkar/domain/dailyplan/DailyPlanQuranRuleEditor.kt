@@ -24,6 +24,30 @@ object DailyPlanQuranRuleEditor {
         )
     }
 
+    fun createRoutineRule(
+        ruleId: String,
+        activeFrom: LocalDate,
+        item: PlanItem,
+        recurrence: PlanRecurrence,
+        activeUntil: LocalDate? = null
+    ): RoutineTemplateRule {
+        require(ruleId.isNotBlank()) { "معرّف قاعدة القرآن مطلوب." }
+        requireQuranItem(item)
+        require(recurrence !is PlanRecurrence.Once) { "الورد الروتيني لا يقبل موعدًا لمرة واحدة." }
+        require(activeUntil == null || activeUntil >= activeFrom) {
+            "تاريخ نهاية الورد يجب ألا يسبق تاريخ بدايته."
+        }
+        return RoutineTemplateRule(
+            id = ruleId,
+            revision = 1,
+            placement = PlanPlacement.QURAN,
+            items = listOf(item.copy(completed = 0)),
+            activeFrom = activeFrom,
+            activeUntil = activeUntil,
+            recurrence = recurrence
+        )
+    }
+
     fun addItem(rule: RoutineTemplateRule, item: PlanItem): RoutineTemplateRule {
         requireQuranRule(rule.placement)
         requireQuranItem(item)
