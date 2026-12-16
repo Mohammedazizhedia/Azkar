@@ -1,3 +1,21 @@
+## Active priority — Daily Plan V2 cutover (user-approved 2026-12-16)
+
+**Tafsir integration/merge is deferred** and is not a dependency for this batch.
+
+1. [ ] Build the V2-native production dashboard renderer and date resolver; show V2 only for verified dates and route `LegacyFallback` dates to the intact V1 screen.
+2. [ ] Complete V2-native mutations (create/edit/remove/reorder/target changes) without flattening grouped Dhikr, canonical placement, prayer subtask or Quran target metadata.
+3. [ ] Connect Dhikr/Quran session launch, return, partial/full completion and date-scoped progress to V2; preserve existing prayer-accountability repository records.
+4. [ ] Run the per-date V1 dry-run/stage/readback migration on device, verify source fingerprints and parity, and keep raw V1 keys untouched for rollback.
+5. [ ] Connect calendar/date changes, daily rollover and immutable close-day snapshots to the V2-native path.
+6. [ ] Add integration tests for Open/Closed/LegacyFallback, repeated migration, interrupted migration, session return, date switching, grouped completion, Quran page progress and closure.
+7. [ ] Exact-head CI, then Huawei MatePad and phone walkthrough. Only then remove the preview label and declare V2 operational.
+
+**Cutover rule:** V2 is the destination and active implementation path; V1 remains a per-date safety fallback until that date passes lossless migration and all required write paths. Never replace an unresolved date with an empty V2 plan. No global preference-key replacement or V1 deletion.
+
+**Tafsir parking:** retain source records and isolated decoder groundwork, but do not acquire, package, merge into the reader, or make tafsir a release gate in this V2 batch.
+
+---
+
 ## Closed implementation batch — offline tafsir domain contract (2026-12-16)
 - [x] Add platform-neutral tafsir entry and package model, separate from Quran text.
 - [x] Validate source references, non-empty commentary, package completeness minimum, and duplicate ayah keys.
