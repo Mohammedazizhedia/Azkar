@@ -44,6 +44,7 @@ class LegacyDailyPlanTaskMapperTest {
         val item = map("QURAN_PAGES")
         assertEquals("PAGES", item.legacyPayload?.quranTargetKind)
         assertEquals("صفحات الأصل", item.legacyPayload?.quranTargetReference)
+        assertEquals(QuranPlanTarget(QuranPlanTargetKind.PAGES, "صفحات الأصل"), item.quranTarget)
     }
 
     @Test fun prayerIdentityAndSubtaskRemainAvailable() {
