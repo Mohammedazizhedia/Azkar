@@ -1,3 +1,11 @@
+## V2 Quran reader session identity — next implementation slice (2026-12-16)
+- [x] Define immutable context carrying date + actual V2 projectionId + source item ID + resolved page range.
+- [x] Add core unit tests for identity isolation, Quran-only admission and page-range validation.
+- [ ] Exact-head CI for the new context and tests.
+- [ ] Carry the real projected item from V2 dashboard launch to the reader; never synthesize projectionId from V1 task ID.
+- [ ] Add a separate V2 reader callback writing only to projection-scoped progress; retain V1 callback for V1/fallback dates.
+- [ ] Verify reopen/readback, closed-day rejection and device acceptance before any per-date cutover.
+
 ## V2 cutover — progress mutation API foundation (2026-12-16)
 - [x] Implement exact date-scoped V2 task-completion and Dhikr-member completion/undo writes.
 - [x] Serialize writes with closure and preserve Quran page progress.
