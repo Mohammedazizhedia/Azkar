@@ -74,7 +74,7 @@ class DailyPlanTaskProgressTest {
         assertEquals(true, merged.completed)
     }
 
-    @Test fun completedDefaultGroupRemainsCompletedWhenStoredMemberSetIsStale() {
+    @Test fun preservesAllPreviouslyCompletedMembersWhenRegeneratedGroupAddsMember() {
         val generated = task(dhikrId = null).copy(
             id = "default_today_MORNING",
             dhikrIds = listOf("a", "b", "c"),
