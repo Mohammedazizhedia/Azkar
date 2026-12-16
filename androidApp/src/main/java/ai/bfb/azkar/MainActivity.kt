@@ -1194,7 +1194,9 @@ private fun AzkarApp(
     var pendingPlanDhikrId by remember { mutableStateOf(initialPlanDhikrId) }
     LaunchedEffect(selectedCollection, selectedSubgroupId, visibleAdhkar.size) { focusIndex = 0 }
     fun syncDailyPlanDhikr(dhikrId: String, completed: Boolean) {
-        val planDate = activePlanDhikrDate ?: LocalDate.now()
+        // Never redirect a late counter callback to the device's current date.
+        // Daily-plan synchronization is valid only while a plan date is explicitly active.
+        val planDate = planSessionStateDate ?: activePlanDhikrDate ?: return
         scope.launch {
             dailyPlanSyncMutex.withLock {
                 runCatching {
