@@ -741,3 +741,18 @@ No migration writes, live V2 switch, APK, device test or merge in this batch.
 - [ ] Next: test the V2 launch/session adapter and then add a separate V2 reader callback. Preserve V1 writer and V1 fallback until per-date parity is accepted.
 
 **No device instrumentation, production cutover, data migration, APK, merge or main-branch update is claimed.**
+
+
+## V2 Quran launch-path audit — 2026-12-16 (continued)
+
+- [x] Confirmed the V2 dashboard is an opt-in preview (`azkar_daily_plan_v2_preview`, default disabled), not the production dashboard path.
+- [x] Confirmed `DailyPlanDashboardV2PreviewCard` renders projected Quran items as text plus a generic completion checkbox; it has no Quran launch callback and cannot enter the reader.
+- [x] Confirmed `ProjectedPlanItem` contains the real `projectionId`, `PlanItem`, placement and origin. `PlanItem.legacyPayload` can preserve exact V1 Quran target kind/reference/detail when supplied; target range must still be resolved against the installed verified Quran corpus.
+- [x] Confirmed `DailyPlanDateProgressStore.recordProjectedQuranPage(date, projectionId, sourceItemId, page, firstPage, lastPage)` already rejects out-of-range pages, identity/range reuse and writes to closed dates.
+- [x] Confirmed the existing production `DailyPlanDashboardScreen.onOpenQuran` and `MainActivity` reader callback are V1-only. They pass a `DailyPlanTask` ID and write via `DailyPlanStore.recordQuranPage`; these paths must remain unchanged.
+- [ ] Implement the missing opt-in preview launch callback from `ProjectedPlanItem` through `DailyPlanDashboardScreen` to `MainActivity`; resolve only from exact typed Quran target metadata and the installed verified corpus.
+- [ ] Add separate `QuranPlanSessionContext` state and a separate reader page callback that writes only to `recordProjectedQuranPage`; keep V1 callback independent.
+- [ ] Remove the generic task-completion checkbox for Quran preview items once page-range progress is connected; display visited/target pages and completion from the projection-scoped ledger.
+- [ ] Add Android instrumentation for launch → initial page → page visit → dashboard readback → close/reopen, plus closed-date rejection and duplicate projections.
+
+**Verification:** Source audit only. No production code changed in this continuation; no exact-head CI run was triggered, no APK/device test, no V2 cutover, no merge, and no `main` update. GitHub connector exposes no workflow-dispatch action in this session, so do not report a CI run as started.
