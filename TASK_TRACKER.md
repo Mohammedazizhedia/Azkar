@@ -701,3 +701,19 @@ No migration writes, live V2 switch, APK, device test or merge in this batch.
 - [ ] Only after the above passes, route one reversible production slice through V2 while retaining V1 fallback and an explicit rollback path.
 
 **Boundary decision:** Do not change `MainActivity` session writes or the Quran reader callback in this audit batch. Dhikr session progress is already date-scoped; Quran remains V1-backed. No V1 data was migrated or rewritten, no V2 production switch, APK, device acceptance, merge, or `main` update occurred.
+
+## Daily Plan V2 — projection-scoped Quran progress ledger (2026-12-16)
+
+- [x] Add a V2 Quran page-progress record keyed by `projectionId`, retaining the source item ID and immutable resolved page range.
+- [x] Keep legacy V1 task-keyed Quran progress readable and separate; do not merge two placements of the same Quran item.
+- [x] Upgrade the shared date-progress JSON record from schema 2 to schema 3 while retaining schema-1 and schema-2 readers; existing data is upgraded only on an explicit write.
+- [x] Preserve projected Quran progress through the V2 verified-read merge boundary and reject identity collisions rather than overwrite.
+- [x] Extend the staged fingerprint for non-empty projected Quran state while preserving the prior canonical hash format when the new field is empty.
+- [x] Keep migration-stage retries compatible with existing schema-2 payloads by comparing decoded payload identity rather than raw JSON serialization.
+- [x] Add instrumentation coverage for two placements of the same Quran source item, idempotent page visits, range completion, source/range identity reuse rejection, closed-date rejection, legacy-ledger preservation and schema-2 upgrade.
+- [x] Add unit coverage that projected Quran page changes affect the staged fingerprint while map iteration order does not.
+- [ ] Exact-head CI is pending; the GitHub connector exposes read-only workflow inspection here and no workflow-dispatch action is available. Do not claim compilation or tests passed.
+- [ ] Device/emulator instrumentation execution remains pending.
+- [ ] Next: expose this ledger to the Quran reader through an explicit V2 session context (date + projectionId + source item + resolved range), then verify reopen/readback and closure snapshot freezing before any production routing.
+  
+**Boundary:** This is a V2 data-layer slice only. The Quran reader callback and V1 production write path are unchanged; no live V2 switch, migration writes, APK, device acceptance, merge, or `main` update occurred.
