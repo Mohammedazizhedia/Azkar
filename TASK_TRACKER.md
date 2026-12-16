@@ -675,8 +675,11 @@ No migration writes, live V2 switch, APK, device test or merge in this batch.
 
 ## Requested APK validation — 2026-12-16
 
-- User explicitly requested an APK containing the latest branch updates.
-- The Android workflow was temporarily adjusted so the PR validation run also builds the update-compatible Debug APK, gated behind the same stable signing-certificate verification and full verification job.
-- The APK build must still prove application ID, version/build, and signing certificate; if any gate fails, do not publish an APK or use a replacement key.
-- This is a temporary build path for the requested artifact; restore manual-only APK builds after the artifact is produced.
-- No APK is available until the workflow uploads the verified artifact. The earlier run for commit `f9cb3f9` predates the build-path change and does not satisfy this request.
+- [x] Exact-head workflow run [#49762646884](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49762646884) completed successfully for commit `c88d819938eb3989de41efb2300ed1f5834cce2b`.
+- [x] Stable user-provided Debug keystore and pinned certificate verification passed.
+- [x] Quran source package checks, Kotlin compilation, unit tests, Android test compilation, and Debug/Release lint passed.
+- [x] Update-compatible Debug APK assembled; APK identity/version/signing certificate verification passed.
+- [x] Artifact uploaded as `azkar-debug-apk-3169` (GitHub Actions artifact ID `16982369661`; expires 2026-12-30).
+- APK is a Debug validation build, not a production release; device acceptance remains outstanding.
+- [x] Restored the APK job to explicit manual-only dispatch after producing the requested artifact. Commit: `25f708f75029f7a85d118a89644660e64e89e6d4`.
+- PR #124 remains Draft/open/unmerged. `main` is unchanged. V1 remains authoritative; V2 production cutover and device migration are not claimed.
