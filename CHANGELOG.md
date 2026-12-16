@@ -1,3 +1,11 @@
+## Unreleased — 2026-12-17 — Shared V2 rule authoring foundation
+- Added a shared repository for one-time and recurring Adhkar, Quran and Prayer rule creation.
+- Enforced valid axis/placement combinations, unique rule IDs and zeroed rule progress.
+- All writes remain behind the V2 date-closure guard and shared mutation lock; V1 remains untouched.
+- Added Android tests for persistence, recurrence, invalid placements, duplicate IDs and closed-date write rejection. Exact-head CI pending.
+
+---
+
 ## Unreleased — 2026-12-17 — V2 Quran Surah picker
 - Added a 114-Surah Arabic dropdown sourced directly from the installed checksum-verified Quran package metadata.
 - Package metadata is loaded off the UI thread; the editor stores stable numeric Surah references so reader resolution is consistent with the same installed corpus.
