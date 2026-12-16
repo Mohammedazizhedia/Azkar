@@ -1,3 +1,12 @@
+## 2026-12-17 — Canonical Quran Surah picker (implementation added; verification pending)
+- [x] The V2 Quran editor now loads Surah Arabic names from the installed, integrity-checked offline Quran package on an IO dispatcher.
+- [x] The selector lists all 114 Surahs from the package metadata and stores the selected numeric Surah ID; it does not maintain a second hand-written name list.
+- [x] The reader resolver remains authoritative and resolves the numeric ID against the same installed package.
+- [ ] Exact-head CI and device UI acceptance; Juz/Hizb selection polish and rule management remain open.
+- No APK, merge or V2 production cutover.
+
+---
+
 ## 2026-12-16 — Quran target resolver repair (latest code checkpoint)
 - [x] V2 Quran authoring supports Routine / Non-routine and Daily / Weekly / Monthly selected-days / Yearly recurrence.
 - [x] Page target editor now captures a validated start/end range (1–604).
