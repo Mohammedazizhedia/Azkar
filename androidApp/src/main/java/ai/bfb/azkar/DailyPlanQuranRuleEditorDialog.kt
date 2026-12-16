@@ -138,7 +138,7 @@ internal fun DailyPlanQuranRuleEditorDialog(
                             isError = monthDays.isNotBlank() && !validSchedule
                         )
                         QuranScheduleKind.DAILY -> Text("يتكرر كل يوم من تاريخ البداية.", style = MaterialTheme.typography.bodySmall)
-                        QuranScheduleKind.YEARLY -> Text("يتكرر سنويًا في \${activeDate.dayOfMonth}/\${activeDate.monthValue}.", style = MaterialTheme.typography.bodySmall)
+                        QuranScheduleKind.YEARLY -> Text("يتكرر سنويًا في " + activeDate.dayOfMonth + "/" + activeDate.monthValue + ".", style = MaterialTheme.typography.bodySmall)
                     }
                     Text("تاريخ البداية: $activeDate. الأيام غير الموجودة في الشهر يتم تخطيها دون نقلها.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 } else {
