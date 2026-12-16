@@ -766,3 +766,5 @@ No migration writes, live V2 switch, APK, device test or merge in this batch.
 - Existing instrumentation coverage exercises independent projected Quran placements, legacy ledger preservation, schema upgrade, and closed-date mutation rejection. The app-level open/read/return/reopen path still requires CI compilation and device validation.
 - Code commits: cf42e6199004212e9c5141a1685186e80630de67, 48ebf249723e47d5069ee6aa2842d0883d5e9ba6, 6bcbf5591f9e182ecb60c4607bb64ee22686cce5, 22d595acb6af796772b3455770663a11eb6d7b1a, 49b48460d31c169b75c4e1cb22be301b17f86d9e.
 - Verification boundary: Run #3188 passed before these code commits; no workflow run has yet been observed for head 49b48460d31c169b75c4e1cb22be301b17f86d9e. Do not count the new wiring as compiled or device-tested. No APK, merge, or V1 cutover.
+
+- Follow-up guard: the V2 preview now exposes the reader action only when a supported Quran target kind and nonblank target reference are present. Native V2 Quran target metadata is still a separate model task; incomplete targets are intentionally not opened.
