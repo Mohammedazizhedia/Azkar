@@ -227,6 +227,31 @@ internal class DailyPlanSchedulePreferencesStore(context: Context) {
     }
 }
 
+/**
+ * Reconcile a freshly generated default group with the user's persisted completion
+ * selections. Keep only completions whose stable placement IDs still belong to the
+ * regenerated group; if an older record marked the whole group complete without
+ * member IDs, preserve that meaning for the members that still exist.
+ */
+internal fun mergeGeneratedDailyPlanDhikrTask(
+    generated: DailyPlanTask,
+    previous: DailyPlanTask?
+): DailyPlanTask {
+    if (previous == null) return generated
+    val currentIds = generated.dhikrIds.toSet()
+    val previouslyCompleted = when {
+        previous.completedDhikrIds.isNotEmpty() -> previous.completedDhikrIds
+        previous.completed -> previous.dhikrIds.toSet()
+        else -> emptySet()
+    }
+    val completedIds = previouslyCompleted.intersect(currentIds)
+    return generated.copy(
+        completedDhikrIds = completedIds,
+        completed = currentIds.isNotEmpty() && completedIds.containsAll(currentIds),
+        priority = previous.priority
+    )
+}
+
 internal fun createDefaultDailyPlanDhikrTasks(
     date: LocalDate,
     adhkarOptions: List<Dhikr>,
@@ -1170,15 +1195,7 @@ internal fun DailyPlanDashboardScreen(
         }
         val existingDefaults = existing.filter { it.id.startsWith("default_${selectedDate}_") }.associateBy { it.id }
         val mergedDefaults = generated.map { generatedTask ->
-            val previous = existingDefaults[generatedTask.id]
-            if (previous == null) generatedTask else {
-                val completedIds = generatedTask.completedDhikrIds.intersect(generatedTask.dhikrIds.toSet())
-                generatedTask.copy(
-                    completedDhikrIds = completedIds,
-                    completed = completedIds.containsAll(generatedTask.dhikrIds),
-                    priority = previous.priority
-                )
-            }
+            mergeGeneratedDailyPlanDhikrTask(generatedTask, existingDefaults[generatedTask.id])
         }
         val updated = if (initialized) {
             val defaultsById = mergedDefaults.associateBy { it.id }
