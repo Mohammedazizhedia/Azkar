@@ -1,3 +1,20 @@
+## Approved Daily Plan V2 — unified Create / View / Achievement (2026-12-16)
+
+**Full product specification:** [docs/daily-plan/V2_DAILY_PLAN_PRODUCT_SPEC.md](docs/daily-plan/V2_DAILY_PLAN_PRODUCT_SPEC.md)
+
+- [ ] Create: Adhkar / Quran / Prayer; inside each axis: Routine / Non-routine.
+- [ ] Routine recurrence: Daily, Weekly (selected weekdays repeat every matching weekday continuously), Monthly, Yearly; active date bounds and relevant period metadata.
+- [ ] Non-routine: date/time-bound by default; no implicit recurrence.
+- [ ] Quran routine examples include Surah Al-Kahf every Friday and other Surahs on every selected weekday; canonical Surah/Juz/Hizb/page-range targets.
+- [ ] Adhkar selector backed by canonical V11; preserve text, identity, count, provenance and ordering.
+- [ ] Prayer uses the same Routine/Non-routine structure with prayer-specific time/action fields.
+- [ ] View: three separate axis display workspaces. Achievement: independent progress and history across all axes.
+- [ ] Immutable closed dates, per-date progress, conflict/deduplication checks, closure-guarded V2 writes, and per-date V1 fallback remain mandatory.
+
+**Execution order:** recurrence contract + storage compatibility → shared creation shell/editors → axis display workspaces → achievement/history → exact-head CI and device acceptance. PR #124 remains Draft; no production cutover or merge is implied.
+
+---
+
 ## V2 Quran editor — Compose authoring slice (2026-12-16)
 - [x] Added Arabic Compose dialog for creating a Quran target (Surah/Juz/Hizb/Pages) with basic numeric range validation.
 - [x] Persists a one-time V2 ScheduledPlanRule through the guarded repository; dashboard reloads after save.
