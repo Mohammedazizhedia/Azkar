@@ -3823,7 +3823,9 @@ private fun AzkarApp(
                             corpus = installed.ayahs,
                             surahArabicNames = installed.surahArabicNames,
                             kind = targetKind,
-                            title = projected.item.title,
+                            // The resolver consumes the stable numeric target reference;
+                            // the display title is user-authored and must never drive lookup.
+                            title = targetReference,
                             detail = targetReference
                         )
                     }
