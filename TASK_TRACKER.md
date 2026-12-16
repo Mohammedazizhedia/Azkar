@@ -686,3 +686,18 @@ No migration writes, live V2 switch, APK, device test or merge in this batch.
 - APK is a Debug validation build, not a production release; device acceptance remains outstanding.
 - [x] Restored the APK job to explicit manual-only dispatch after producing the requested artifact. Commit: `25f708f75029f7a85d118a89644660e64e89e6d4`.
 - PR #124 remains Draft/open/unmerged. `main` is unchanged. V1 remains authoritative; V2 production cutover and device migration are not claimed.
+
+## Daily Plan V2 — session write-path boundary audit (2026-12-16)
+
+- [x] Trace the production Dhikr-session entry point: dashboard `onOpenDhikrSession` calls `beginDailyPlanDhikrSession(date, orderedSessionIds)`.
+- [x] Confirm the session counter reads from `DailyPlanDhikrProgressStore` and writes through `saveDailyPlanSessionCount`, using the captured session date; it does not seed from or overwrite the ordinary lifetime counter map.
+- [x] Confirm the date-scoped Dhikr ledger rejects writes to closed dates through `DailyPlanClosureStore.withOpenDate`, serializes mutations under `DailyPlanMutationLock`, and records idempotency event IDs.
+- [x] Trace Quran task entry and reader callbacks: production currently opens the verified page range and writes visited pages through `DailyPlanStore.recordQuranPage(date, taskId, page, firstPage, lastPage)` (V1).
+- [x] Confirm the V2 staged progress store has separate date-scoped task/member and Quran-page mutation APIs, but production Quran reader callbacks do not yet write to that store. The V2 preview therefore does not yet represent complete production session parity.
+- [x] Confirm the projection source adapter intentionally preserves full V2 `PlanItem` / `ProjectedPlanItem` identity and does not flatten it into V1 `DailyPlanTask`.
+- [ ] Define a lossless V2 progress adapter for Dhikr and Quran that keys state by selected date + `projectionId` + source item/member identity; preserve multiple projections of one canonical Dhikr as independent placements.
+- [ ] Define exact V1 compatibility/read-through behavior for existing open dates, closed snapshots, Quran range progress, grouped Dhikr members, and LegacyFallback before any production write routing changes.
+- [ ] Add instrumentation coverage for end-to-end session entry → progress mutation → dashboard readback → reopen, including duplicate projections, closed-date rejection, Quran page range completion, and date switching.
+- [ ] Only after the above passes, route one reversible production slice through V2 while retaining V1 fallback and an explicit rollback path.
+
+**Boundary decision:** Do not change `MainActivity` session writes or the Quran reader callback in this audit batch. Dhikr session progress is already date-scoped; Quran remains V1-backed. No V1 data was migrated or rewritten, no V2 production switch, APK, device acceptance, merge, or `main` update occurred.
