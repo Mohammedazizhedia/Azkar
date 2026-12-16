@@ -18,6 +18,26 @@ import java.time.LocalDate
 sealed interface DailyPlanDashboardSource {
     val date: LocalDate
 
+    companion object {
+        fun fromResolution(date: LocalDate, resolution: DailyPlanDateResolution): DailyPlanDashboardSource =
+            when (resolution) {
+                is DailyPlanDateResolution.Open ->
+                    if (resolution.projection.date == date) {
+                        OpenV2(date, resolution.projection, resolution.progress)
+                    } else {
+                        LegacyFallback(date, "تاريخ إسقاط V2 لا يطابق التاريخ المحدد.")
+                    }
+                is DailyPlanDateResolution.Closed ->
+                    if (resolution.snapshot.date == date) {
+                        Closed(date, resolution.snapshot)
+                    } else {
+                        LegacyFallback(date, "تاريخ سجل الإغلاق لا يطابق التاريخ المحدد.")
+                    }
+                is DailyPlanDateResolution.LegacyFallback ->
+                    LegacyFallback(date, resolution.reason.ifBlank { "تعذر التحقق من بيانات V2." })
+            }
+    }
+
     data class OpenV2(
         override val date: LocalDate,
         val projection: DailyPlanProjection,
@@ -59,37 +79,7 @@ class DailyPlanDashboardSourceResolver(
         runCatching { coordinator.resolve(date) }
             .fold(
                 onSuccess = { resolution ->
-                    when (resolution) {
-                        is DailyPlanDateResolution.Open ->
-                            if (resolution.projection.date == date) {
-                                DailyPlanDashboardSource.OpenV2(
-                                    date = date,
-                                    projection = resolution.projection,
-                                    progress = resolution.progress
-                                )
-                            } else {
-                                DailyPlanDashboardSource.LegacyFallback(
-                                    date,
-                                    "تاريخ إسقاط V2 لا يطابق التاريخ المحدد."
-                                )
-                            }
-
-                        is DailyPlanDateResolution.Closed ->
-                            if (resolution.snapshot.date == date) {
-                                DailyPlanDashboardSource.Closed(date, resolution.snapshot)
-                            } else {
-                                DailyPlanDashboardSource.LegacyFallback(
-                                    date,
-                                    "تاريخ سجل الإغلاق لا يطابق التاريخ المحدد."
-                                )
-                            }
-
-                        is DailyPlanDateResolution.LegacyFallback ->
-                            DailyPlanDashboardSource.LegacyFallback(
-                                date,
-                                resolution.reason.ifBlank { "تعذر التحقق من بيانات V2." }
-                            )
-                    }
+                    DailyPlanDashboardSource.fromResolution(date, resolution)
                 },
                 onFailure = { failure ->
                     DailyPlanDashboardSource.LegacyFallback(
