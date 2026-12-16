@@ -18,6 +18,25 @@ class DailyPlanQuranRuleRepository(
             bundle.copy(scheduledRules = bundle.scheduledRules + rule) to rule
         }
 
+    fun createRoutineRule(
+        date: LocalDate,
+        ruleId: String,
+        item: PlanItem,
+        recurrence: ai.bfb.azkar.domain.dailyplan.PlanRecurrence,
+        activeUntil: LocalDate? = null
+    ): ai.bfb.azkar.domain.dailyplan.RoutineTemplateRule =
+        mutateOpenDate(date) { bundle ->
+            require(bundle.routines.none { it.id == ruleId }) { "معرّف قاعدة ورد القرآن مستخدم بالفعل." }
+            val rule = DailyPlanQuranRuleEditor.createRoutineRule(
+                ruleId = ruleId,
+                activeFrom = date,
+                item = item,
+                recurrence = recurrence,
+                activeUntil = activeUntil
+            )
+            bundle.copy(routines = bundle.routines + rule) to rule
+        }
+
     fun addToRoutine(date: LocalDate, ruleId: String, item: PlanItem): ai.bfb.azkar.domain.dailyplan.RoutineTemplateRule =
         mutateOpenDate(date) { bundle ->
             val index = bundle.routines.indexOfFirst { it.id == ruleId }
