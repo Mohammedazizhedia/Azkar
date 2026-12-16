@@ -30,7 +30,7 @@ class DailyPlanRuleStoreTest {
             scheduledRules = listOf(
                 ScheduledPlanRule(
                     id = "friday-kahf", placement = PlanPlacement.QURAN,
-                    items = listOf(PlanItem("kahf", PlanAxis.QURAN, "سورة الكهف")),
+                    items = listOf(PlanItem("kahf", PlanAxis.QURAN, "سورة الكهف", quranTarget = QuranPlanTarget(QuranPlanTargetKind.SURAH, "الكهف"))),
                     recurrence = PlanRecurrence.Weekly(date, setOf(DayOfWeek.FRIDAY), 2)
                 ),
                 ScheduledPlanRule(
@@ -54,6 +54,7 @@ class DailyPlanRuleStoreTest {
                 rule.copy(items = rule.items.map { it.copy(completed = 2) })
             })
             assertEquals(bundle.scheduledRules, restored.scheduledRules)
+            assertEquals(QuranPlanTarget(QuranPlanTargetKind.SURAH, "الكهف"), restored.scheduledRules.first().items.single().quranTarget)
             assertEquals(bundle.dateOverrides, restored.dateOverrides)
             assertEquals(0, restored.routines.single().items.single().completed)
             val legacy = restored.routines.single().items.single().legacyPayload!!
@@ -67,6 +68,7 @@ class DailyPlanRuleStoreTest {
             val raw = requireNotNull(DailyPlanRuleStore(context).rawBundle())
             assertTrue(!raw.contains("completedDhikrIds"))
             assertTrue(!raw.contains("legacyTaskCompleted"))
+            assertTrue(raw.contains("\\\"quranTarget\\\""))
         } finally {
             val editor = prefs.edit()
             if (original == null) editor.remove("rule_bundle_v1") else editor.putString("rule_bundle_v1", original)
