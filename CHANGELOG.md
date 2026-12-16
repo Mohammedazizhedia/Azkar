@@ -1,3 +1,11 @@
+## Unreleased — 2026-12-17 — V2 Quran Surah picker
+- Added a 114-Surah Arabic dropdown sourced directly from the installed checksum-verified Quran package metadata.
+- Package metadata is loaded off the UI thread; the editor stores stable numeric Surah references so reader resolution is consistent with the same installed corpus.
+- Numeric fallback remains available when the package is absent; opening the Quran target continues to require a verified installed corpus.
+- Exact-head CI and device UI acceptance are pending. No APK or merge.
+
+---
+
 ## Unreleased — 2026-12-16 — V2 Quran target resolution and page ranges
 - Fixed V2 Quran reader launch to resolve from the stable numeric target reference, not the user-authored display title.
 - Added validated page start/end entry (1–604); invalid or reversed ranges cannot be saved.
