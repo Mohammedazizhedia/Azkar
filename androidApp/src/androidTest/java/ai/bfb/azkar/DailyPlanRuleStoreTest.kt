@@ -24,7 +24,8 @@ class DailyPlanRuleStoreTest {
             routines = listOf(
                 RoutineTemplateRule(
                     id = "daily-morning", revision = 2, placement = PlanPlacement.MORNING,
-                    items = listOf(PlanItem("dhikr-1", PlanAxis.ADHKAR, "ذكر الصباح", "catalogue-1", target = 3, completed = 2, legacyPayload = LegacyDailyPlanTaskPayload(legacyKind = "COLLECTION", detail = "مجموعة أصلية", dhikrIds = listOf("d1", "d2"), reminderMinutes = 7, benefit = "فضل", source = "مصدر", priority = true, prayerName = "FAJR", prayerSubtask = "RAWATIB_BEFORE", scheduleDayOffset = 1, legacyTaskTarget = 2, quranTargetKind = "PAGES", quranTargetReference = "من 10 إلى 12")))
+                    items = listOf(PlanItem("dhikr-1", PlanAxis.ADHKAR, "ذكر الصباح", "catalogue-1", target = 3, completed = 2, legacyPayload = LegacyDailyPlanTaskPayload(legacyKind = "COLLECTION", detail = "مجموعة أصلية", dhikrIds = listOf("d1", "d2"), reminderMinutes = 7, benefit = "فضل", source = "مصدر", priority = true, prayerName = "FAJR", prayerSubtask = "RAWATIB_BEFORE", scheduleDayOffset = 1, legacyTaskTarget = 2, quranTargetKind = "PAGES", quranTargetReference = "من 10 إلى 12"))),
+                    recurrence = PlanRecurrence.Weekly(date, setOf(DayOfWeek.MONDAY, DayOfWeek.THURSDAY))
                 )
             ),
             scheduledRules = listOf(
@@ -42,6 +43,11 @@ class DailyPlanRuleStoreTest {
                     id = "monthly-task", placement = PlanPlacement.PRAYER,
                     items = listOf(PlanItem("extra", PlanAxis.PRAYER, "مهمة شهرية")),
                     recurrence = PlanRecurrence.Monthly(date, 18, 1)
+                ),
+                ScheduledPlanRule(
+                    id = "yearly-task", placement = PlanPlacement.QURAN,
+                    items = listOf(PlanItem("annual", PlanAxis.QURAN, "ورد سنوي")),
+                    recurrence = PlanRecurrence.Yearly(date, month = 12, dayOfMonth = 18)
                 )
             ),
             dateOverrides = listOf(
@@ -127,4 +133,21 @@ class DailyPlanRuleStoreTest {
             editor.commit()
         }
     }
+    @Test fun legacyRoutineWithoutRecurrenceLoadsAsDaily() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val prefs = context.getSharedPreferences("azkar_daily_plan_rules_v1", Context.MODE_PRIVATE)
+        val original = prefs.getString("rule_bundle_v1", null)
+        val legacy = """{"schemaVersion":1,"routines":[{"id":"legacy-daily","revision":0,"placement":"QURAN","activeFrom":null,"activeUntil":null,"enabled":true,"items":[{"id":"legacy-item","axis":"QURAN","title":"ورد قديم","target":1,"completed":0}]}],"scheduledRules":[],"dateOverrides":[]}"""
+        try {
+            prefs.edit().putString("rule_bundle_v1", legacy).commit()
+            val restored = DailyPlanRuleStore(context).load()
+            assertEquals(PlanRecurrence.Daily, restored.routines.single().recurrence)
+            assertTrue(restored.routines.single().appliesOn(LocalDate.of(2030, 1, 1)))
+        } finally {
+            val editor = prefs.edit()
+            if (original == null) editor.remove("rule_bundle_v1") else editor.putString("rule_bundle_v1", original)
+            editor.commit()
+        }
+    }
+
 }
