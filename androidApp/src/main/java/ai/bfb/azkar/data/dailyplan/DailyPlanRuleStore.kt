@@ -124,6 +124,7 @@ class DailyPlanRuleStore(
         put("activeFrom", rule.activeFrom?.toString())
         put("activeUntil", rule.activeUntil?.toString())
         put("enabled", rule.enabled)
+        put("recurrence", encodeRecurrence(rule.recurrence))
         put("items", encodeItems(rule.items))
     }
 
@@ -134,7 +135,9 @@ class DailyPlanRuleStore(
         items = decodeItems(json.getJSONArray("items")),
         activeFrom = json.optString("activeFrom").takeIf { it.isNotBlank() && it != "null" }?.let(LocalDate::parse),
         activeUntil = json.optString("activeUntil").takeIf { it.isNotBlank() && it != "null" }?.let(LocalDate::parse),
-        enabled = json.getBoolean("enabled")
+        enabled = json.getBoolean("enabled"),
+        // Older schema-1 routine records had no recurrence field and mean every day.
+        recurrence = json.optJSONObject("recurrence")?.let(::decodeRecurrence) ?: PlanRecurrence.Daily
     )
 
     private fun encodeScheduled(rule: ScheduledPlanRule) = JSONObject().apply {
@@ -159,6 +162,9 @@ class DailyPlanRuleStore(
 
     private fun encodeRecurrence(value: PlanRecurrence) = JSONObject().apply {
         when (value) {
+            PlanRecurrence.Daily -> {
+                put("type", "DAILY")
+            }
             is PlanRecurrence.Once -> {
                 put("type", "ONCE")
                 put("date", value.date.toString())
@@ -175,11 +181,19 @@ class DailyPlanRuleStore(
                 put("dayOfMonth", value.dayOfMonth)
                 put("intervalMonths", value.intervalMonths)
             }
+            is PlanRecurrence.Yearly -> {
+                put("type", "YEARLY")
+                put("anchorDate", value.anchorDate.toString())
+                put("month", value.month)
+                put("dayOfMonth", value.dayOfMonth)
+                put("intervalYears", value.intervalYears)
+            }
         }
     }
 
     private fun decodeRecurrence(json: JSONObject): PlanRecurrence =
         when (json.getString("type")) {
+            "DAILY" -> PlanRecurrence.Daily
             "ONCE" -> PlanRecurrence.Once(LocalDate.parse(json.getString("date")))
             "WEEKLY" -> {
                 val days = json.getJSONArray("daysOfWeek")
@@ -193,6 +207,12 @@ class DailyPlanRuleStore(
                 anchorDate = LocalDate.parse(json.getString("anchorDate")),
                 dayOfMonth = json.getInt("dayOfMonth"),
                 intervalMonths = json.getInt("intervalMonths")
+            )
+            "YEARLY" -> PlanRecurrence.Yearly(
+                anchorDate = LocalDate.parse(json.getString("anchorDate")),
+                month = json.getInt("month"),
+                dayOfMonth = json.getInt("dayOfMonth"),
+                intervalYears = json.getInt("intervalYears")
             )
             else -> error("Unknown daily-plan recurrence type")
         }
