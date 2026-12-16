@@ -3,7 +3,7 @@
 **Full product specification:** [docs/daily-plan/V2_DAILY_PLAN_PRODUCT_SPEC.md](docs/daily-plan/V2_DAILY_PLAN_PRODUCT_SPEC.md)
 
 - [ ] Create: Adhkar / Quran / Prayer; inside each axis: Routine / Non-routine.
-- [ ] Routine recurrence: Daily, Weekly (selected weekdays repeat every matching weekday continuously), Monthly, Yearly; active date bounds and relevant period metadata.
+- [x] Routine recurrence engine + Quran editor controls: Daily, Weekly (selected weekdays repeat every matching weekday continuously), Monthly (multiple selected days; missing dates skipped), Yearly (Feb 29 only in leap years). Domain/store tests and closure-guarded Quran routine persistence are committed; exact-head CI pending.
 - [ ] Non-routine: date/time-bound by default; no implicit recurrence.
 - [ ] Quran routine examples include Surah Al-Kahf every Friday and other Surahs on every selected weekday; canonical Surah/Juz/Hizb/page-range targets.
 - [ ] Adhkar selector backed by canonical V11; preserve text, identity, count, provenance and ordering.
@@ -11,7 +11,7 @@
 - [ ] View: three separate axis display workspaces. Achievement: independent progress and history across all axes.
 - [ ] Immutable closed dates, per-date progress, conflict/deduplication checks, closure-guarded V2 writes, and per-date V1 fallback remain mandatory.
 
-**Execution order:** recurrence contract + storage compatibility → shared creation shell/editors → axis display workspaces → achievement/history → exact-head CI and device acceptance. PR #124 remains Draft; no production cutover or merge is implied.
+**Execution order:** recurrence contract/storage + first Quran recurrence controls are implemented; next close Quran target fidelity (canonical lists, page ranges, verified-corpus resolution, rule management), then shared Create shell and Adhkar/Prayer editors → View workspaces → Achievement/history → exact-head CI and device acceptance. PR #124 remains Draft; no production cutover or merge is implied.
 
 ---
 
