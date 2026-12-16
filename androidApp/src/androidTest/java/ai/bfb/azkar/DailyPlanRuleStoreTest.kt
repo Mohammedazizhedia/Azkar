@@ -48,6 +48,11 @@ class DailyPlanRuleStoreTest {
                     id = "yearly-task", placement = PlanPlacement.QURAN,
                     items = listOf(PlanItem("annual", PlanAxis.QURAN, "ورد سنوي")),
                     recurrence = PlanRecurrence.Yearly(date, month = 12, dayOfMonth = 18)
+                ),
+                ScheduledPlanRule(
+                    id = "monthly-multi-day", placement = PlanPlacement.QURAN,
+                    items = listOf(PlanItem("monthly-days", PlanAxis.QURAN, "ورد أيام الشهر")),
+                    recurrence = PlanRecurrence.MonthlyDays(date, setOf(1, 10, 20, 30))
                 )
             ),
             dateOverrides = listOf(
