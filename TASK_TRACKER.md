@@ -1,3 +1,13 @@
+## V2 progress write API — implementation checkpoint (2026-12-16)
+- [x] Add exact V2 date-scoped task-completion mutation to `DailyPlanDateProgressStore`.
+- [x] Add exact Dhikr-member completion/undo mutation; repeated writes are idempotent and unchecking clears the parent completion flag.
+- [x] Mutations share `DailyPlanMutationLock`, reject closed dates through `closureStore.withOpenDate`, and preserve the other progress ledger (including Quran pages).
+- [x] Add Android instrumentation regression for idempotence, undo, cross-date isolation and Quran-ledger preservation.
+- [ ] Exact-head CI and instrumentation execution; not yet observed.
+- [ ] Wire these mutations to the V2-native dashboard controls and Dhikr session callbacks. This commit does not activate V2 UI or change V1 production writes.
+
+---
+
 ## User-approved V2 cutover — active batch (2026-12-16)
 
 - [ ] Replace the optional read-only V2 preview with a V2-native production dashboard for verified dates.
