@@ -1086,7 +1086,7 @@ internal fun DailyPlanDashboardScreen(
         if (granted) DailyPlanAlarmScheduler.scheduleUpcoming(context)
     }
     LaunchedEffect(selectedDate) { DailyPlanAlarmScheduler.scheduleUpcoming(context) }
-    LaunchedEffect(v2PreviewEnabled, selectedDate, planReloadToken, closureReloadToken) {
+    LaunchedEffect(v2PreviewEnabled, selectedDate, planReloadToken, closureReloadToken, prayerReloadToken, dailyDhikrProgressReloadToken) {
         if (v2PreviewEnabled) {
             v2PreviewLoading = true
             v2PreviewSource = withContext(Dispatchers.IO) {
