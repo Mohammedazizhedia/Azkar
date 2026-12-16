@@ -889,6 +889,7 @@ private fun AzkarApp(
         dailyPlanSessionDhikrIds = null
         returnToDailyPlanAfterDhikr = false
         activePlanDhikrDate = null
+        planSessionStateDate = null
     }
     var initialPlanDeepLinkConsumed by remember { mutableStateOf(false) }
     // Assigned below, after progress/targets are available. The callback runs only from user navigation.
@@ -896,6 +897,7 @@ private fun AzkarApp(
     fun restoreHiddenAdhkarWhenReturningHome() {
         completionUndoStack = emptyList()
         activePlanDhikrDate = null
+        planSessionStateDate = null
     }
     val selectedUserGroupDhikrOrder = remember(userDhikrGroupTree, selectedCollection) {
         if (selectedCollection.startsWith("custom:")) {
@@ -1057,6 +1059,7 @@ private fun AzkarApp(
         if (dailyPlanSessionDhikrIds != null) {
             returnToDailyPlanAfterDhikr = false
             activePlanDhikrDate = null
+            planSessionStateDate = null
         }
         dailyPlanSessionDhikrIds = null
         val previousCollectionId = selectedCollection
