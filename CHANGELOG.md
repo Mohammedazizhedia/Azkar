@@ -1,3 +1,10 @@
+## Unreleased — 2026-12-16 — Multi-day monthly recurrence
+- Added a MonthlyDays recurrence rule supporting multiple selected calendar days per month; unavailable dates (for example, day 31 in February) are skipped rather than shifted.
+- Persisted the new recurrence kind and added domain/store test coverage.
+- Exact-head CI and UI integration remain pending.
+
+---
+
 ## Unreleased — 2026-12-16 — Daily Plan V2 recurrence engine foundation
 - Added Daily and Yearly recurrence variants alongside existing Weekly and Monthly rules.
 - Routine rules now carry a recurrence; legacy schema-1 routine records without a recurrence field safely retain their prior every-day behavior.
