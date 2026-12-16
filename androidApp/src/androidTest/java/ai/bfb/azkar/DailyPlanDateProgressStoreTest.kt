@@ -51,6 +51,44 @@ class DailyPlanDateProgressStoreTest {
         }
     }
 
+
+    @Test fun v2ExactProgressMutationsAreIdempotentDateScopedAndPreserveQuranLedger() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val prefs = context.getSharedPreferences("azkar_daily_plan_date_progress_v1", Context.MODE_PRIVATE)
+        val dateA = LocalDate.of(2096, 2, 10)
+        val dateB = dateA.plusDays(1)
+        val keys = listOf(dateA.toString(), dateB.toString())
+        val originals = keys.associateWith { prefs.getString(it, null) }
+        try {
+            val store = DailyPlanDateProgressStore(context)
+            val quran = listOf(LegacyQuranPageProgress("quran-1", 1, 5, setOf(1, 3)))
+            store.saveQuranPageProgress(dateA, quran)
+
+            store.setDhikrMemberCompleted(dateA, "group-1", "dhikr-a", true)
+            store.setDhikrMemberCompleted(dateA, "group-1", "dhikr-a", true)
+            assertEquals(setOf("dhikr-a"), store.loadTaskProgress(dateA)["group-1"]?.completedDhikrIds)
+            assertEquals(quran, store.loadQuranPageProgress(dateA))
+
+            store.setTaskCompleted(dateA, "group-1", true)
+            store.setDhikrMemberCompleted(dateA, "group-1", "dhikr-b", true)
+            assertTrue(store.loadTaskProgress(dateA)["group-1"]?.taskCompleted == true)
+
+            store.setDhikrMemberCompleted(dateA, "group-1", "dhikr-a", false)
+            val undone = store.loadTaskProgress(dateA).getValue("group-1")
+            assertTrue(!undone.taskCompleted)
+            assertEquals(setOf("dhikr-b"), undone.completedDhikrIds)
+
+            store.setTaskCompleted(dateB, "group-1", true)
+            assertEquals(setOf("dhikr-b"), store.loadTaskProgress(dateA).getValue("group-1").completedDhikrIds)
+            assertTrue(store.loadTaskProgress(dateB).getValue("group-1").taskCompleted)
+        } finally {
+            keys.forEach { key ->
+                val value = originals[key]
+                if (value == null) prefs.edit().remove(key).commit() else prefs.edit().putString(key, value).commit()
+            }
+        }
+    }
+
     private fun restore(prefs: android.content.SharedPreferences, key: String, value: String?) {
         val editor = prefs.edit()
         if (value == null) editor.remove(key) else editor.putString(key, value)
