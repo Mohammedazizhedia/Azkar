@@ -64,6 +64,8 @@ import ai.bfb.azkar.domain.quran.QuranWirdPlanGenerator
 import ai.bfb.azkar.domain.quran.QuranWirdTargetKind
 import ai.bfb.azkar.domain.quran.QuranWirdPageRange
 import ai.bfb.azkar.domain.quran.QuranWirdTargetResolver
+import ai.bfb.azkar.domain.dailyplan.ProjectedPlanItem
+import ai.bfb.azkar.domain.dailyplan.QuranPlanSessionContext
 import ai.bfb.azkar.domain.widget.PrayerDashboardPreferences
 import ai.bfb.azkar.domain.widget.prayerTimesFor
 import ai.bfb.azkar.domain.widget.PrayerTimeSource
@@ -530,6 +532,7 @@ private fun AzkarApp(
     var activeQuranTask by remember { mutableStateOf<DailyPlanTask?>(null) }
     var activeQuranTaskDate by remember { mutableStateOf<LocalDate?>(null) }
     var activeQuranPageRange by remember { mutableStateOf<QuranWirdPageRange?>(null) }
+    var activeQuranV2Session by remember { mutableStateOf<QuranPlanSessionContext?>(null) }
     var selectedDhikrIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     var showGroupSelection by remember { mutableStateOf(false) }
     var selectedGroupsForBatch by remember { mutableStateOf<Set<String>>(emptySet()) }
@@ -3223,9 +3226,10 @@ private fun AzkarApp(
                             // A reader opened from a Daily Plan task must return to that
                             // plan so its persisted page progress is visible immediately.
                             // A reader opened from Home still returns to Home as before.
-                            val returnToDailyPlan = activeQuranTask != null
+                            val returnToDailyPlan = activeQuranTask != null || activeQuranV2Session != null
                             pendingQuranPage = null
                             activeQuranTask = null
+                            activeQuranV2Session = null
                             activeQuranTaskDate = null
                             activeQuranPageRange = null
                             showQuranReader = false
@@ -3233,8 +3237,24 @@ private fun AzkarApp(
                             showHomeDashboard = !returnToDailyPlan
                         },
                         initialPage = pendingQuranPage,
-                        activeQuranTaskId = activeQuranTask?.id,
+                        activeQuranTaskId = activeQuranTask?.id ?: activeQuranV2Session?.projectionId,
                         onQuranPageViewed = { page ->
+                            val v2Session = activeQuranV2Session
+                            if (v2Session != null) {
+                                runCatching {
+                                    v2Session.requirePageInRange(page)
+                                    DailyPlanDateProgressStore(context.applicationContext).recordProjectedQuranPage(
+                                        date = v2Session.date,
+                                        projectionId = v2Session.projectionId,
+                                        sourceItemId = v2Session.sourceItemId,
+                                        page = page,
+                                        firstPage = v2Session.firstPage,
+                                        lastPage = v2Session.lastPage
+                                    )
+                                }.onFailure { error ->
+                                    android.widget.Toast.makeText(context, error.message ?: "تعذر حفظ تقدم القرآن في V2.", android.widget.Toast.LENGTH_LONG).show()
+                                }
+                            }
                             val task = activeQuranTask
                             val date = activeQuranTaskDate
                             val range = activeQuranPageRange
@@ -3767,6 +3787,51 @@ private fun AzkarApp(
                         activeQuranTask = task
                         activeQuranTaskDate = taskDate
                         activeQuranPageRange = range
+                        pendingQuranPage = range.firstPage
+                        showStatistics = false
+                        showHomeDashboard = false
+                        showQuranReader = true
+                    }.onFailure { error ->
+                        android.widget.Toast.makeText(
+                            context,
+                            error.message ?: "تعذر تحديد موضع الورد في المصحف المثبت.",
+                            android.widget.Toast.LENGTH_LONG
+                        ).show()
+                    }
+                },
+                onOpenQuranV2 = { projected, taskDate ->
+                    val payload = projected.item.legacyPayload
+                    val targetKind = when (payload?.quranTargetKind) {
+                        "SURAH" -> QuranWirdTargetKind.SURAH
+                        "JUZ" -> QuranWirdTargetKind.JUZ
+                        "HIZB" -> QuranWirdTargetKind.HIZB
+                        "PAGES" -> QuranWirdTargetKind.PAGES
+                        else -> null
+                    }
+                    val resolvedRange = runCatching {
+                        requireNotNull(payload) { "عنصر القرآن لا يحمل بيانات هدف موثوقة." }
+                        requireNotNull(targetKind) { "نوع هدف القرآن غير مدعوم في هذا العنصر." }
+                        val installed = requireNotNull(QuranOfflinePackageRepository(context.applicationContext).load()) {
+                            "ثبّت حزمة المصحف دون إنترنت أولاً حتى نفتح موضع الورد الصحيح."
+                        }
+                        QuranWirdTargetResolver.resolvePageRange(
+                            corpus = installed.ayahs,
+                            surahArabicNames = installed.surahArabicNames,
+                            kind = targetKind,
+                            title = projected.item.title,
+                            detail = payload.quranTargetReference ?: payload.detail
+                        )
+                    }
+                    resolvedRange.onSuccess { range ->
+                        activeQuranTask = null
+                        activeQuranTaskDate = null
+                        activeQuranPageRange = null
+                        activeQuranV2Session = QuranPlanSessionContext.fromProjection(
+                            date = taskDate,
+                            projected = projected,
+                            firstPage = range.firstPage,
+                            lastPage = range.lastPage
+                        )
                         pendingQuranPage = range.firstPage
                         showStatistics = false
                         showHomeDashboard = false
