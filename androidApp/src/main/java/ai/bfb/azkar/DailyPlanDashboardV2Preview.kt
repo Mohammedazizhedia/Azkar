@@ -12,6 +12,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -25,6 +26,7 @@ import ai.bfb.azkar.data.dailyplan.DailyPlanDashboardSource
 import ai.bfb.azkar.data.dailyplan.DailyPlanDashboardV2Presentation
 import ai.bfb.azkar.data.dailyplan.DailyPlanDateProgressStore
 import ai.bfb.azkar.data.dailyplan.DailyPlanQuranRuleRepository
+import ai.bfb.azkar.data.quran.QuranOfflinePackageRepository
 import ai.bfb.azkar.data.dailyplan.DailyPlanRuleStore
 import ai.bfb.azkar.data.dailyplan.DailyPlanClosureStore
 import ai.bfb.azkar.data.dailyplan.DailyPlanStagedProgressSnapshot
@@ -39,6 +41,8 @@ import ai.bfb.azkar.domain.dailyplan.PlanRuleOrigin
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import java.util.UUID
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * Gated V2 acceptance surface. Mutations go only to the date-scoped V2 progress
@@ -53,6 +57,14 @@ internal fun DailyPlanDashboardV2PreviewCard(
     onQuranRuleChanged: () -> Unit = {}
 ) {
     val context = LocalContext.current
+    var installedSurahNames by remember(context) { mutableStateOf<Map<Int, String>>(emptyMap()) }
+    LaunchedEffect(context) {
+        installedSurahNames = withContext(Dispatchers.IO) {
+            runCatching {
+                QuranOfflinePackageRepository(context.applicationContext).load()?.surahArabicNames.orEmpty()
+            }.getOrDefault(emptyMap())
+        }
+    }
     val progressStore = remember(context) { DailyPlanDateProgressStore(context.applicationContext) }
     val quranRuleRepository = remember(context) {
         DailyPlanQuranRuleRepository(
@@ -235,6 +247,7 @@ internal fun DailyPlanDashboardV2PreviewCard(
                         if (showQuranEditor) {
                             DailyPlanQuranRuleEditorDialog(
                                 activeDate = presentation.date,
+                                surahNames = installedSurahNames,
                                 onDismiss = { showQuranEditor = false },
                                 onSave = { title, kind, reference, recurrence ->
                                     runCatching {
