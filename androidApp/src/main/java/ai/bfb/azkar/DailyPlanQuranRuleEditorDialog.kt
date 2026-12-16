@@ -2,11 +2,17 @@ package ai.bfb.azkar
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -28,6 +34,7 @@ private enum class QuranScheduleKind { DAILY, WEEKLY, MONTHLY, YEARLY }
 @Composable
 internal fun DailyPlanQuranRuleEditorDialog(
     activeDate: LocalDate,
+    surahNames: Map<Int, String>,
     onDismiss: () -> Unit,
     onSave: (title: String, kind: QuranPlanTargetKind, reference: String, recurrence: PlanRecurrence?) -> Unit
 ) {
@@ -35,6 +42,7 @@ internal fun DailyPlanQuranRuleEditorDialog(
     var kind by remember { mutableStateOf(QuranPlanTargetKind.SURAH) }
     var reference by remember { mutableStateOf("") }
     var pageEndReference by remember { mutableStateOf("") }
+    var surahMenuExpanded by remember { mutableStateOf(false) }
     var routine by remember { mutableStateOf(false) }
     var scheduleKind by remember { mutableStateOf(QuranScheduleKind.WEEKLY) }
     var weekdays by remember { mutableStateOf(setOf(DayOfWeek.FRIDAY)) }
@@ -88,19 +96,53 @@ internal fun DailyPlanQuranRuleEditorDialog(
                         targetChip("صفحات", QuranPlanTargetKind.PAGES, kind) { kind = it }
                     }
                 }
-                OutlinedTextField(
-                    value = reference,
-                    onValueChange = { reference = it.filter(Char::isDigit).take(3) },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                    label = { Text(when (kind) {
-                        QuranPlanTargetKind.SURAH -> "رقم السورة (1–114)"
-                        QuranPlanTargetKind.JUZ -> "رقم الجزء (1–30)"
-                        QuranPlanTargetKind.HIZB -> "رقم الحزب (1–60)"
-                        QuranPlanTargetKind.PAGES -> "صفحة البداية (1–604)"
-                    }) },
-                    isError = reference.isNotBlank() && (numericReference == null || numericReference !in range)
-                )
+                if (kind == QuranPlanTargetKind.SURAH && surahNames.keys == (1..114).toSet()) {
+                    Box(modifier = Modifier.fillMaxWidth()) {
+                        OutlinedTextField(
+                            value = numericReference?.let { surahNames[it] } ?: "",
+                            onValueChange = {},
+                            modifier = Modifier.fillMaxWidth(),
+                            readOnly = true,
+                            singleLine = true,
+                            label = { Text("اختر السورة من فهرس المصحف المثبت") },
+                            placeholder = { Text("114 سورة — مصدرها حزمة المصحف") },
+                            trailingIcon = {
+                                TextButton(onClick = { surahMenuExpanded = true }) { Text("اختيار") }
+                            }
+                        )
+                        DropdownMenu(
+                            expanded = surahMenuExpanded,
+                            onDismissRequest = { surahMenuExpanded = false },
+                            modifier = Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState())
+                        ) {
+                            (1..114).forEach { number ->
+                                val name = surahNames.getValue(number)
+                                DropdownMenuItem(
+                                    text = { Text("$number. $name") },
+                                    onClick = {
+                                        reference = number.toString()
+                                        if (title.isBlank()) title = name
+                                        surahMenuExpanded = false
+                                    }
+                                )
+                            }
+                        }
+                    }
+                } else {
+                    OutlinedTextField(
+                        value = reference,
+                        onValueChange = { reference = it.filter(Char::isDigit).take(3) },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        label = { Text(when (kind) {
+                            QuranPlanTargetKind.SURAH -> "رقم السورة (1–114) — ثبّت المصحف لعرض الأسماء"
+                            QuranPlanTargetKind.JUZ -> "رقم الجزء (1–30)"
+                            QuranPlanTargetKind.HIZB -> "رقم الحزب (1–60)"
+                            QuranPlanTargetKind.PAGES -> "صفحة البداية (1–604)"
+                        }) },
+                        isError = reference.isNotBlank() && (numericReference == null || numericReference !in range)
+                    )
+                }
                 if (kind == QuranPlanTargetKind.PAGES) {
                     OutlinedTextField(
                         value = pageEndReference,
