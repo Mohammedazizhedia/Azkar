@@ -2185,3 +2185,11 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Preserved old schema-1 compatibility: legacy target metadata is promoted only for Quran-axis items; unrelated legacy payload fields remain untouched.
 - Legacy V1 mapping now populates the native target when a nonblank reference exists. V2 preview and reader launch prefer the native target and retain the compatibility fallback.
 - Added mapping and rule-store round-trip test coverage. Exact-head CI and device validation have not yet been confirmed. No APK or merge.
+
+## Unreleased — 2026-12-17 — Prayer axis approved and timing contract
+- Added the user-approved Prayer Axis product specification, separating Daily Plan prayer tasks/accountability from the prayer-times/notification service.
+- Approved default recurring prayer categories, configurable visibility/enablement, custom one-time/routine goals, and reminder policies.
+- Changed the new-install pre-prayer reminder default from 10 to 15 minutes while preserving explicit existing preference values.
+- Added a pure domain policy for accountability reminder offsets at 30/60/120 minutes, filtering events that have passed or cross the next-prayer boundary, and suppressing reminders after a recorded outcome.
+- Added domain and Android repository tests for the new default and reminder timing contract. Exact-head CI is pending; Android alarm integration and post-prayer adhkar timing are not yet implemented.
+- No APK, migration, production V2 activation or merge.
