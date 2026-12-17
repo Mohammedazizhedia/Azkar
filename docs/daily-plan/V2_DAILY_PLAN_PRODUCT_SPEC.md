@@ -172,3 +172,16 @@ Use the already approved Azkar visual language:
 ## 9. Definition of done
 
 The Daily Plan V2 is complete only when a user can create, view, and track Adhkar, Quran, and Prayer through the three workspaces; routine schedules recur on every intended date; non-routine items remain date-bound; progress is independent per date; closed history is immutable; migration is lossless with V1 fallback; and exact-head CI plus real-device acceptance pass.
+
+## Prayer Axis — user-approved extension (2026-12-17)
+
+Detailed specification: [PRAYER_AXIS_SPEC.md](PRAYER_AXIS_SPEC.md).
+
+- Prayer in Daily Plan is the user's devotional plan and accountability workspace; prayer times/notifications remain a separate connected service.
+- Routine defaults: five obligatory prayers, applicable Sunnah Rawatib, repeating the adhan and dua after it, Duha, Qiyam, Shaf/Witr, and post-prayer adhkar. Categories and individual prayer entries can be shown/hidden or enabled/disabled in settings.
+- Custom prayer goals support one-time or recurring schedules, rakaat targets, and optional verified Quran targets.
+- Pre-prayer reminder default is 15 minutes.
+- Prayer accountability reminder offsets are 30/60/120 minutes after prayer time and stop on a recorded outcome or the next prayer.
+- Post-prayer adhkar reminders begin only after the user records the prayer, default to 30 minutes after that record, and stop when adhkar are completed or the next prayer begins.
+- Initial domain contract and tests for the 15-minute default and 30/60/120-minute accountability offsets have been added. Android scheduling/UI integration and post-prayer adhkar event timing remain open.
+- No production activation, migration, APK, or merge.
