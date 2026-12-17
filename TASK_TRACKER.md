@@ -993,3 +993,17 @@ No migration writes, live V2 switch, APK, device test or merge in this batch.
 | V2-ACH-001 | Aggregate V2 achievement from closed snapshots + current open projection | TODO | Closed history is read only from immutable V2 snapshots; never reconstruct missing history or use V1 `DailyPlanAchievementRepository.aggregateCurrent`. |
 
 **Next closed task:** implement the V2 date read model and immutable closure contract. Do not connect the V1 `DailyPlanAchievementRepository` or `DailyPlanClosureCoordinator` to V2; they consume legacy task/counter/Quran/prayer stores and do not snapshot the V2 projection ledger. No production activation, migration, APK, or merge.
+
+
+
+## 2026-12-17 — V1→V2 migration path audit correction
+
+**Status: PARTIAL PATH EXISTS; NOT A PRODUCTION CUTOVER.**
+- `LegacyDailyPlanTaskMapper` maps all 17 persisted V1 task kinds to V2 axes and preserves compatibility metadata; completion is extracted separately into date-scoped progress.
+- `DailyPlanMigrationDryRun` inventories V1 task/Quran/prayer/closure dates, validates mappability and computes per-date source fingerprints without writing V1.
+- `DailyPlanMigrationCoordinator.stageAndVerifyAll()` stages task overrides and task/Quran progress under separate migration IDs, then verifies readback fingerprints using a durable journal. It leaves V1 values untouched. It reaches `VERIFIED` in the observed flow; this method does not perform a production commit/cutover.
+- `DailyPlanVerifiedMigrationReader` is wired through `DailyPlanProjectionCoordinator` into `DailyPlanDashboardScreen` **only behind the opt-in V2 preview toggle**. Unverified/mismatched data falls back to V1.
+- **Not covered by this bridge yet:** prayer-day records (reader explicitly falls back when prayer records exist), migration of immutable V1 closure snapshots into a V2 archive, full V2 Achievement history, and production read-path activation. The normal dashboard remains V1; V2 preview defaults off.
+- Tests exist for stage/readback with V1 unchanged, verified read-only projection, and fallback without a verified journal. Exact-head CI and real-device acceptance remain required.
+
+**Next:** close the missing prayer/closure/history mappings and verify the entire V2 Create→View→Achievement loop before considering any read-path switch. Do not rerun or duplicate a completed migration path; extend the existing coordinator, journal, staged stores and verified reader.
