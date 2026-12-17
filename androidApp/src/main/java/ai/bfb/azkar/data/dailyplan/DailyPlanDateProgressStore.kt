@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import ai.bfb.azkar.domain.dailyplan.LegacyDailyPlanTaskProgress
 import ai.bfb.azkar.domain.dailyplan.LegacyQuranPageProgress
+import ai.bfb.azkar.domain.prayer.PrayerAccountabilityDay
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.LocalDate
@@ -31,7 +32,8 @@ data class ProjectedQuranPageProgress(
 data class DailyPlanStagedProgressSnapshot(
     val quranPageProgress: List<LegacyQuranPageProgress>,
     val taskProgress: Map<String, LegacyDailyPlanTaskProgress>,
-    val projectedQuranPageProgress: Map<String, ProjectedQuranPageProgress> = emptyMap()
+    val projectedQuranPageProgress: Map<String, ProjectedQuranPageProgress> = emptyMap(),
+    val prayerDay: PrayerAccountabilityDay? = null
 )
 
 /**
