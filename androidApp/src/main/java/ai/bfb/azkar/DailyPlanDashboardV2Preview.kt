@@ -39,7 +39,6 @@ import ai.bfb.azkar.data.dailyplan.DailyPlanStagedProgressSnapshot
 import ai.bfb.azkar.data.prayer.DailyPlanPrayerRoutineRepository
 import ai.bfb.azkar.data.prayer.SharedPreferencesPrayerRoutinePreferencesRepository
 import ai.bfb.azkar.domain.prayer.PrayerRoutinePreferences
-import ai.bfb.azkar.domain.quran.QuranOfflinePackage
 import ai.bfb.azkar.domain.dailyplan.PlanAxis
 import ai.bfb.azkar.domain.dailyplan.PlanRecurrence
 import ai.bfb.azkar.domain.dailyplan.PlanItem
