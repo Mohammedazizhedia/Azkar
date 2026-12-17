@@ -339,7 +339,7 @@ internal fun DailyPlanDashboardV2PreviewCard(
                                 palette = palette,
                                 surahNames = installedSurahNames,
                                 onDismiss = { showPrayerGoalEditor = false },
-                                onSave = { title, goal, recurrence ->
+                                onSave = { title, goal, recurrence, activeUntil ->
                                     runCatching {
                                         val item = PlanItem(
                                             id = UUID.randomUUID().toString(),
@@ -355,7 +355,8 @@ internal fun DailyPlanDashboardV2PreviewCard(
                                                     ruleId = "prayer-goal-${UUID.randomUUID()}",
                                                     placement = PlanPlacement.PRAYER,
                                                     item = item,
-                                                    recurrence = recurrence
+                                                    recurrence = recurrence,
+                                                    activeUntil = activeUntil
                                                 )
                                             )
                                         )
