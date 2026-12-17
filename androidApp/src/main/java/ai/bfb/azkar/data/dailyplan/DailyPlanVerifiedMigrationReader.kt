@@ -16,7 +16,7 @@ class DailyPlanVerifiedMigrationReader(
     private val progressStore: DailyPlanDateProgressStore,
     private val journalStore: DailyPlanMigrationJournalStore,
     private val closureStore: DailyPlanClosureStore,
-    private val prayerStageStore: DailyPlanPrayerMigrationStageStore
+    private val prayerStageStore: DailyPlanPrayerMigrationStageStore? = null
 ) {
     constructor(context: Context) : this(
         DailyPlanMigrationDryRun(context.applicationContext),
@@ -54,9 +54,13 @@ class DailyPlanVerifiedMigrationReader(
                     ?: return@withLock fallback("بيانات الاستثناء المرحّلة غير مكتملة.")
                 val stagedBase = progressStore.loadStagedMigrationProgressSnapshot(journal.migrationId, date)
                     ?: return@withLock fallback("سجل تقدم الأذكار والقرآن المرحّل غير مكتمل.")
-                val stagedPrayer = prayerStageStore.load(journal.migrationId, date)
+                val stagedPrayer = prayerStageStore?.load(journal.migrationId, date)
                 val sourcePrayer = dryRun.readLegacyDatePayload(date).prayerDay
-                check(stagedPrayer == sourcePrayer) {
+                check((stagedPrayer == null && sourcePrayer == null) ||
+                    (stagedPrayer != null && sourcePrayer != null &&
+                        PrayerAccountabilityCanonical.serialize(stagedPrayer) ==
+                        PrayerAccountabilityCanonical.serialize(sourcePrayer))
+                ) {
                     "بيانات الصلاة المرحّلة لا تطابق سجل V1 الحالي."
                 }
                 val staged = stagedBase.copy(prayerDay = stagedPrayer)
