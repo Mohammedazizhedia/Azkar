@@ -1,3 +1,10 @@
+## V2 route follow-up — operational-day boundary
+
+- [x] Preserve the legacy route's operational-day rollover behavior in the standalone V2 destination with a minute-based boundary recheck.
+- [ ] Verify this behavior on exact-head CI and on device, including Fajr/Maghrib day boundaries and manual date selection.
+
+---
+
 ## 2026-12-17 — V2 standalone destination split (verification pending)
 
 - [x] Create an independent V2 Daily Plan destination with its own date state, projection resolver and refresh lifecycle.
