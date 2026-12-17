@@ -333,7 +333,7 @@ internal fun DailyPlanDashboardV2PreviewCard(
                                                 }
                                             }
                                         }
-                                }
+                                    }
                                 }
                             }
                         }
