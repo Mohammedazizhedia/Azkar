@@ -2,7 +2,7 @@
 
 Date: 2026-12-17  
 Audit base: `ee5768fc69b97bae9e88caf9096ad7789ddb76f0`  
-Status: archive storage/gate foundation committed; live typed prayer ledger, coordinator, scoring, and Achievement integration remain open.
+Status: archive storage/gate, live typed prayer ledger, closure coordinator, axis scoring, and data-layer Achievement aggregation implemented on the work branch; exact-head CI and expanded/device acceptance remain open.
 
 ## Verified existing building blocks
 
@@ -16,11 +16,11 @@ Status: archive storage/gate foundation committed; live typed prayer ledger, coo
 
 ## Critical integration gaps
 
-- A V2 immutable snapshot/store foundation now exists, but no V2-native closure coordinator yet.
-- The live V2 date-progress schema does not persist `PrayerAccountabilityDay`; the `prayerDay` property on `DailyPlanStagedProgressSnapshot` is only a read-model field for migration staging.
+- The V2 immutable snapshot/store and V2-native closure coordinator are now implemented.
+- The live V2 typed prayer-accountability ledger now persists `PrayerAccountabilityDay` separately from the migration-only staging store; its full payload is included in the V2 closure archive.
 - The shared closure gate now checks both V1 and V2 closure keys; V2 archive corruption fails closed. This gate still needs integration tests across every mutation store and concurrency coverage.
-- V2 achievement history must read only V2 immutable snapshots for V2-closed dates; it must not synthesize closed history from live rules or V1 summaries.
-- Scores cannot be calculated by treating every item as a checkbox. Dhikr repetition counts, Quran visited pages/ranges, numeric prayer-goal units and ordinary prayer task completion need axis-specific projection-to-progress mapping.
+- `DailyPlanV2AchievementRepository` now reads V2 immutable snapshots for V2-closed dates and the current open V2 projection only; it does not synthesize historical V2 days from V1 summaries.
+- Axis-specific scoring is now implemented for Dhikr repetition counts, Quran visited pages/ranges, numeric prayer-goal units, ordinary prayer task completion, and typed default-prayer records (fard, rawatib, adhan response/dua, post-prayer adhkar, qiyam and shaf/witr). Exact UI/runtime parity still needs acceptance.
 
 ## Storage and lock decision
 
@@ -30,11 +30,11 @@ This avoids a cross-file two-phase commit and ensures existing V2 progress/rule 
 
 ## Required implementation sequence
 
-1. Add a live, date-scoped typed prayer-accountability ledger with strict full-field encode/decode, backward-compatible reads, and closure-guarded writes. Keep migration staging isolated.
-2. Build the V2 closure coordinator around the new archive primitive. It must hold the shared mutation lock across projection + all progress reads + snapshot persistence, reject a date closed in either archive, and prevent any mutation between snapshot capture and commit.
-3. Add one versioned V2 scoring function used for both live Achievement and archive closure. Persist the scoring algorithm version in every snapshot.
-4. Connect V2 Achievement to live current-day projections and immutable V2 archives only. Preserve existing V1 Achievement behavior until an explicit, separately gated migration/cutover.
-5. Add Android instrumentation coverage for all progress types, typed prayer fields, deterministic digest, changed retry, closed-date write rejection across every store, concurrent close/write, timezone, and V1 regression.
+1. [x] Add a live, date-scoped typed prayer-accountability ledger with strict full-field encode/decode and closure-guarded writes. Migration staging remains isolated.
+2. [x] Build the V2 closure coordinator around the archive primitive; hold the shared mutation lock across projection, all progress reads, scoring and snapshot persistence.
+3. [x] Add versioned axis-specific V2 scoring and persist the scoring algorithm version in every snapshot.
+4. [x] Add a V2 Achievement data repository reading current open projections and immutable V2 archives only. Existing V1 Achievement remains unchanged.
+5. [ ] Expand instrumentation coverage for concurrent close/write, corrupted archive preservation, timezone transitions, all progress subtypes, and V1 closure regression; pass exact-head CI and device acceptance.
 
 ## Acceptance gates
 
@@ -51,3 +51,16 @@ This avoids a cross-file two-phase commit and ensures existing V2 progress/rule 
 - `DailyPlanClosureStore.withOpenDate` now rejects a valid V2 archive marker and fails closed on a corrupt one. V1 and V2 close operations reject conflicting records for the same date.
 - Android instrumentation tests cover archive round-trip, idempotency, digest mismatch, V2 closure mutation blocking, and corrupt-marker preservation.
 - This checkpoint is only the archive/gate foundation. No coordinator, typed live prayer ledger, scoring adapter, or Achievement wiring is claimed complete.
+
+
+## Implementation update — 2026-12-17 (supersedes the earlier open-gap notes)
+
+- Added `DailyPlanV2PrayerProgressStore` as a live, date-scoped typed prayer ledger. It is not the migration staging store and every write uses the shared closure gate.
+- Added archive-facing read access to the existing V2 date-progress store without changing its schema.
+- Added `DailyPlanV2ClosureCoordinator`. It holds `DailyPlanMutationLock` across rule projection, date progress, Dhikr counts/events, typed prayer reads, axis scoring, and immutable archive persistence.
+- The snapshot retains ordered projected placements and source identities, native Quran/prayer targets, legacy source metadata, all progress ledgers, full typed prayer JSON, per-axis totals, scoring version, timezone, close instant, and SHA-256 digest.
+- Prayer scoring maps the approved stable default item IDs to typed fard outcomes, Rawatib, adhan response, post-adhan dua, post-prayer adhkar, qiyam, and shaf/witr records. Custom prayer goals continue to use bounded numeric task progress.
+- Added `DailyPlanV2AchievementRepository`; it aggregates V2 archives and only the current open V2 projection. It never backfills missing historical dates from V1.
+- `DailyPlanProjectionCoordinator` now returns a V2 closed result before attempting live projection or legacy migration fallback.
+- Added instrumentation tests for typed prayer round-trip, typed prayer scoring, archive idempotency, Achievement aggregation, and rejecting date-progress/Dhikr/prayer writes after closure.
+- Exact-head CI is still running/pending on the latest branch commits. No CI pass or device acceptance is claimed yet. V1 remains authoritative; no merge, APK, or production V2 activation.
