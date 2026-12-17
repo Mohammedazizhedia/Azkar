@@ -3319,3 +3319,13 @@ A partial V1→V2 bridge already exists on this branch; this supersedes earlier 
 - The protocol preserves the complete typed V1 prayer-accountability day as an independent migration payload; it explicitly forbids flattening outcomes, missed reasons, makeup, Rawatib, Adhan/dua, Jamaah, post-prayer adhkar, Nawafil, Qiyam, and Shaf/Witr into generic task completion.
 - This is a design/contract checkpoint, not code migration. Prayer dates still fall back to V1 until staged storage, fingerprint/readback, and recovery tests are implemented.
 - V1 remains authoritative; PR #124 remains Draft/unmerged. No APK produced.
+
+## 2026-12-17 — Typed prayer migration integration checkpoint
+The typed prayer migration stage is now connected to the existing V1→V2 migration bridge:
+- V1 dry-run reads the full `PrayerAccountabilityDay` only when a persisted day key exists.
+- A separate migration-scoped SharedPreferences store holds the typed day; it does not write the V1 prayer repository or live V2 progress ledger.
+- The staged fingerprint includes all per-prayer fields and night-prayer counts. When prayer is absent, the old fingerprint byte sequence is unchanged.
+- The coordinator stages and reads back the prayer payload, explicitly compares the typed canonical value with V1, and removes only the current migration's prayer stage on safe rollback.
+- The verified reader rejects absent or tampered stages and exposes verified prayer data separately on the open V2 read model.
+- Instrumentation test source was added for full-field parity, read projection, tamper rejection, and V1 preservation.
+**Status: implementation present, exact-head CI pending.** V1 remains authoritative. No production read switch, closure archive migration, Achievement cutover, APK, or merge.
