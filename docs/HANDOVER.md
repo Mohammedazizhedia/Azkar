@@ -2062,3 +2062,6 @@ Continue from branch `work/v2-closure-archive-audit-2026-12-17`. The live V2 typ
 
 ### Latest closure scoring note
 Use `projectionId` as the date-progress key when scoring each projected item; the V2 preview and Quran reader persist progress under that identity. The closure scorer now handles Adhkar member checkmarks, Quran visited pages, typed default prayer records, and custom numeric prayer goals. MISSED/NOT_YET Fard outcomes must remain incomplete. Tests cover the close/write race, V1/V2 archive isolation, changed retries, and live/closed Achievement. Continue with exact-head CI, remaining recovery/timezone regression coverage, and device acceptance; keep V1 authoritative.
+
+### V2 closed-day display bridge
+The selected-date resolver returns `ClosedV2` before V1 migration fallback. Dashboard source and presentation adapters preserve the exact V2 snapshot, and the opt-in preview renders the frozen V2 score read-only. Keep this preview-only; do not enable production V2 or merge before the remaining CI and device gates.
