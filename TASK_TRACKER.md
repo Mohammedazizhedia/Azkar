@@ -920,3 +920,13 @@ No migration writes, live V2 switch, APK, device test or merge in this batch.
 | PR2-012 | Exact-head CI and Huawei/Android device acceptance | TODO | Passing exact-head workflow and device checklist |
 
 **Next closed task:** add persistence/readback for PrayerRoutinePreferences and create the V2-native prayer default rule set behind the closure guard; then implement the custom Prayer Routine/Non-routine editor. Do not migrate or write V1.
+
+
+## 2026-12-17 — Prayer routine preferences persistence
+- [x] Added strict SharedPreferences persistence for PrayerRoutinePreferences (category + per-prayer visibility and enablement).
+- [x] Missing settings return all approved categories/prayers visible and enabled.
+- [x] Visibility and enabled state round-trip independently.
+- [x] Unsupported/corrupt preferences fail closed and are not overwritten.
+- [ ] Connect saved preferences to V2 default-rule projection and settings UI.
+- [ ] Exact-head CI for current head `c078e2b2cf6ea3f711684a88eb33c1074ebaf0c9` is pending.
+- [ ] Prayer alarm scheduling, post-prayer adhkar timestamps, Create/View/Achievement and device acceptance remain open.

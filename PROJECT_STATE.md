@@ -3239,3 +3239,13 @@ The prior short checkpoint understated already implemented work. This reconciled
 - Added PrayerRoutineDefaults.kt: 28 stable default entries with Rawatib targets sourced from existing FardPrayer values; all approved categories and per-prayer visibility/enablement default on. This is a domain contract only, not yet stored or projected into the daily plan.
 - The pre-prayer default is 15 minutes; explicit existing preferences are preserved. The pure accountability reminder schedule is 30/60/120 minutes with outcome/next-prayer filtering.
 - Current exact-head CI must be checked before claiming compilation/tests. No runtime scheduler integration, V2 production activation, migration, APK, or merge.
+
+
+## Prayer axis — persisted settings checkpoint (2026-12-17)
+
+- Added `SharedPreferencesPrayerRoutinePreferencesRepository` for the approved default prayer routine settings.
+- Stores category-level and per-prayer visibility separately from enablement; new installs default all approved items on.
+- Strict schema validation protects existing preferences from accidental overwrite; corrupt or unsupported data fails closed.
+- Added Android instrumentation tests for defaults, independent toggle round-trip and corruption preservation.
+- Current PR head: `c078e2b2cf6ea3f711684a88eb33c1074ebaf0c9`; exact-head workflow run #3270 is pending. No test/compile pass is claimed yet.
+- Still open: connect settings to V2 default rule projection and UI; implement prayer-specific V2 metadata/editor/view/history; wire reminder alarms and post-prayer adhkar timestamps; device acceptance.

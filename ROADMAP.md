@@ -2526,3 +2526,10 @@ Next: replace that assumption with a date-scoped Daily Plan progress ledger conn
 - Added a V2 domain starter template of 28 stable entries: five Fard, applicable Rawatib, adhan response, dua after adhan, post-prayer adhkar, Duha, Qiyam, and Shaf/Witr.
 - Added independent visibility and enablement contracts for category-level and per-prayer controls. Persistence and projection remain open.
 - Exact-head CI is pending; no runtime behavior or device acceptance is claimed.
+
+
+## Prayer axis implementation update — 2026-12-17
+- V1 prayer task/accountability inventory and compatibility matrix are committed.
+- V2 domain default template now defines 28 stable entries and independent visibility/enablement semantics.
+- Prayer routine visibility/enablement now has a strict, isolated SharedPreferences repository with schema validation, default-on behavior and corruption-preserving failure semantics.
+- Exact-head CI for the current implementation commit is pending. No Android UI, V2 rule projection, alarm integration or device acceptance is claimed.

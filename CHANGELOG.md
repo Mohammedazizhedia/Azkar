@@ -2201,3 +2201,10 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Added a V2 domain starter template with 28 stable default prayer routine entries, including Fard, applicable Rawatib, adhan response, dua after adhan, post-prayer adhkar, Duha, Qiyam and Shaf/Witr.
 - Added independent category/per-prayer visibility and enablement policy; Android persistence and actual V2 projection remain open.
 - Added/updated tests for stable identities, Rawatib targets and visibility-vs-enablement semantics. Exact-head CI pending; no APK or migration.
+
+
+## Unreleased — 2026-12-17 — Prayer routine preferences persistence
+- Added strict local persistence for Prayer routine category/per-prayer visibility and enablement.
+- New installations default all approved routine categories and prayer slots to visible and enabled.
+- Added round-trip tests proving hide/show and enable/disable are independent; corrupt/unknown schema payloads fail closed without overwrite.
+- Exact-head CI pending. Settings UI and V2 routine projection remain open.
