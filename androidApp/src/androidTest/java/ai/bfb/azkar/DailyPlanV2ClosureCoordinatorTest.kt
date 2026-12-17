@@ -62,7 +62,7 @@ class DailyPlanV2ClosureCoordinatorTest {
         dateProgress.recordProjectedQuranPage(
             date, "v2-test-rule:quran-item", "quran-item", 1, 1, 2
         )
-        dateProgress.setTaskProgress(date, "prayer-item", 1, 2)
+        dateProgress.setTaskProgress(date, "v2-test-rule:prayer-item", 1, 2)
         val typedPrayer = PrayerAccountabilityDay.empty(date).copy(
             prayers = PrayerAccountabilityDay.empty(date).prayers.map { record ->
                 if (record.prayer == FardPrayer.FAJR) record.copy(
@@ -104,7 +104,7 @@ class DailyPlanV2ClosureCoordinatorTest {
         assertFalse(achievement.overallScore.isNaN())
 
         assertTrue(runCatching {
-            dateProgress.setTaskCompleted(date, "prayer-item", false)
+            dateProgress.setTaskCompleted(date, "v2-test-rule:prayer-item", false)
         }.isFailure)
         assertTrue(runCatching {
             dhikrProgress.apply(date, "canonical-dhikr", "event-2", DailyPlanDhikrProgressStore.Action.INCREMENT)
@@ -148,7 +148,7 @@ class DailyPlanV2ClosureCoordinatorTest {
         try {
             val write = pool.submit<Boolean> {
                 start.await()
-                runCatching { progressStore.setTaskCompleted(date, "race-task", true) }.isSuccess
+                runCatching { progressStore.setTaskCompleted(date, "race-rule:race-task", true) }.isSuccess
             }
             val close = pool.submit<DailyPlanV2ClosureSnapshot> {
                 start.await()
@@ -163,7 +163,7 @@ class DailyPlanV2ClosureCoordinatorTest {
                 else taskProgress.getJSONObject(0).getBoolean("taskCompleted")
             assertEquals(writeSucceeded, archivedCompleted)
             assertTrue(runCatching {
-                progressStore.setTaskCompleted(date, "race-task", false)
+                progressStore.setTaskCompleted(date, "race-rule:race-task", false)
             }.isFailure)
         } finally {
             pool.shutdownNow()
