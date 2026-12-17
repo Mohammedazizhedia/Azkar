@@ -7,12 +7,17 @@ import ai.bfb.azkar.data.dailyplan.DailyPlanRuleBundle
 import ai.bfb.azkar.data.dailyplan.DailyPlanRuleStore
 import ai.bfb.azkar.data.dailyplan.DailyPlanQuranRuleRepository
 import ai.bfb.azkar.domain.dailyplan.*
+import ai.bfb.azkar.domain.prayer.FardPrayer
+import ai.bfb.azkar.domain.prayer.PrayerPlanGoal
+import ai.bfb.azkar.domain.prayer.PrayerPlanGoalType
+import ai.bfb.azkar.domain.prayer.PrayerPlanQuranPassage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.LocalTime
 
 @RunWith(AndroidJUnit4::class)
 class DailyPlanRuleStoreTest {
@@ -42,7 +47,22 @@ class DailyPlanRuleStoreTest {
                 ),
                 ScheduledPlanRule(
                     id = "monthly-task", placement = PlanPlacement.PRAYER,
-                    items = listOf(PlanItem("extra", PlanAxis.PRAYER, "مهمة شهرية")),
+                    items = listOf(
+                        PlanItem(
+                            id = "extra",
+                            axis = PlanAxis.PRAYER,
+                            title = "قيام الليل",
+                            target = 8,
+                            prayerGoal = PrayerPlanGoal(
+                                type = PrayerPlanGoalType.QIYAM,
+                                rakaatTarget = 8,
+                                associatedPrayer = FardPrayer.ISHA,
+                                quranPassage = PrayerPlanQuranPassage(18, 1, 10),
+                                executionTime = LocalTime.of(1, 30),
+                                notes = "ورد ليلي"
+                            )
+                        )
+                    ),
                     recurrence = PlanRecurrence.Monthly(date, 18, 1)
                 ),
                 ScheduledPlanRule(
@@ -71,6 +91,17 @@ class DailyPlanRuleStoreTest {
                 rule.copy(items = rule.items.map { it.copy(completed = 2) })
             })
             assertEquals(bundle.scheduledRules, restored.scheduledRules)
+            assertEquals(
+                PrayerPlanGoal(
+                    type = PrayerPlanGoalType.QIYAM,
+                    rakaatTarget = 8,
+                    associatedPrayer = FardPrayer.ISHA,
+                    quranPassage = PrayerPlanQuranPassage(18, 1, 10),
+                    executionTime = LocalTime.of(1, 30),
+                    notes = "ورد ليلي"
+                ),
+                restored.scheduledRules.single { it.id == "monthly-task" }.items.single().prayerGoal
+            )
             assertEquals(QuranPlanTarget(QuranPlanTargetKind.SURAH, "الكهف"), restored.scheduledRules.first().items[0].quranTarget)
             assertEquals(QuranPlanTarget(QuranPlanTargetKind.SURAH, "الكهف"), restored.scheduledRules.first().items[1].quranTarget)
             assertEquals(bundle.dateOverrides, restored.dateOverrides)
