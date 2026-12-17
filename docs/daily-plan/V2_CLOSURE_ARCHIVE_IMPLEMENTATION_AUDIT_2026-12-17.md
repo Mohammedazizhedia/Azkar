@@ -70,3 +70,6 @@ This avoids a cross-file two-phase commit and ensures existing V2 progress/rule 
 - Adhkar member selections, Quran visited pages, custom prayer numeric units, and typed prayer defaults feed the axis score. MISSED/NOT_YET obligatory prayers are not treated as complete.
 - Added coverage for close/write concurrency, V1/V2 closure conflict, changed archive retry rejection, and both live and archived Achievement summaries.
 - The branch's exact-head CI is the next gate. Remaining acceptance includes corrupt-archive/recovery edge cases, timezone boundary tests, and actual device workflow validation.
+
+### Closed-day read path update
+V2 archive reads are now carried through `DailyPlanDateResolution.ClosedV2` → `DailyPlanDashboardSource.ClosedV2` → `DailyPlanDashboardV2Presentation.ClosedV2`. The opt-in preview displays frozen V2 totals/score read-only. Adapter tests verify the exact snapshot is preserved; full destination navigation and device acceptance remain open.
