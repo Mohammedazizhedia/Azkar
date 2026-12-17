@@ -1,3 +1,11 @@
+## Prayer routine settings UI — gated preview checkpoint (2026-12-17)
+- Added `PrayerRoutineSettingsDialog.kt`: Arabic RTL settings grouped into worship categories and five prayer associations, with independent Show and Enable controls.
+- Connected `DailyPlanDashboardV2Preview.kt` to seed the approved defaults for an open V2 date, load preferences, save dated enablement changes, and filter hidden default items from the preview.
+- This is still the opt-in V2 preview, not the production Daily Plan dashboard. No V1 writes or production cutover.
+- Exact-head CI and visual acceptance remain pending. Custom prayer-goal fields, reminder state machine integration, Prayer View and Achievement remain open.
+
+---
+
 ## V2 progress mutation foundation — 2026-12-16
 - Added `setTaskCompleted(date, taskId, completed)` and `setDhikrMemberCompleted(date, taskId, dhikrId, completed)` to `DailyPlanDateProgressStore`.
 - Both use the shared mutation lock and `closureStore.withOpenDate`; writes are exact/idempotent, date-scoped, and preserve Quran-page progress. Undoing a Dhikr member clears the parent task-completed flag.
