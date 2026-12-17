@@ -31,7 +31,7 @@ class DailyPlanRuleAuthoringRepositoryTest {
                 date = date,
                 ruleId = "adhkar-morning-test",
                 placement = PlanPlacement.MORNING,
-                item = PlanItem("subh-test", PlanAxis.ADHKAR, "ذكر الصباح", canonicalContentId = "v11:1"),
+                item = PlanItem("subh-test", PlanAxis.ADHKAR, "ذكر الصباح", canonicalContentId = "v11:1", sourcePlacementId = "v11:1--morning"),
                 recurrence = PlanRecurrence.Weekly(date, setOf(DayOfWeek.MONDAY, DayOfWeek.THURSDAY))
             )
             val prayer = repository.addOneTimeRule(
@@ -45,6 +45,7 @@ class DailyPlanRuleAuthoringRepositoryTest {
             assertEquals(setOf(DayOfWeek.MONDAY, DayOfWeek.THURSDAY),
                 (restored.routines.single { it.id == morning.id }.recurrence as PlanRecurrence.Weekly).daysOfWeek)
             assertEquals(PlanRecurrence.Once(date), restored.scheduledRules.single { it.id == prayer.id }.recurrence)
+            assertEquals("v11:1--morning", restored.routines.single { it.id == morning.id }.items.single().sourcePlacementId)
             assertEquals(0, restored.routines.single { it.id == morning.id }.items.single().completed)
             assertEquals(0, restored.scheduledRules.single { it.id == prayer.id }.items.single().completed)
         } finally {
