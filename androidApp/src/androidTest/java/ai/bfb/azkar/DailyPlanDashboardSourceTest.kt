@@ -1,6 +1,7 @@
 package ai.bfb.azkar
 
 import ai.bfb.azkar.data.dailyplan.DailyPlanClosureSnapshot
+import ai.bfb.azkar.data.dailyplan.DailyPlanV2ClosureSnapshot
 import ai.bfb.azkar.data.dailyplan.DailyPlanDashboardSource
 import ai.bfb.azkar.data.dailyplan.DailyPlanDateResolution
 import ai.bfb.azkar.data.dailyplan.DailyPlanStagedProgressSnapshot
@@ -74,6 +75,26 @@ class DailyPlanDashboardSourceTest {
 
         assertTrue(source is DailyPlanDashboardSource.Closed)
         assertSame(snapshot, (source as DailyPlanDashboardSource.Closed).snapshot)
+    }
+
+
+    @Test fun v2ClosedResolutionRetainsTheExactImmutableSnapshot() {
+        val snapshot = DailyPlanV2ClosureSnapshot(
+            date = date,
+            timezoneId = "Africa/Cairo",
+            closedAtEpochMillis = 4_000_000_000_100,
+            projectionJson = "[]",
+            progressJson = "{}",
+            prayerAccountabilityJson = "{}",
+            axisScoresJson = "[]",
+            overallScore = 0.0,
+            recordedItemCount = 0,
+            totalItemCount = 0,
+            scoringAlgorithmVersion = 1
+        )
+        val source = DailyPlanDashboardSource.fromResolution(date, DailyPlanDateResolution.ClosedV2(snapshot))
+        assertTrue(source is DailyPlanDashboardSource.ClosedV2)
+        assertSame(snapshot, (source as DailyPlanDashboardSource.ClosedV2).snapshot)
     }
 
     @Test fun explicitFallbackNeverBecomesAnEmptyV2Plan() {
