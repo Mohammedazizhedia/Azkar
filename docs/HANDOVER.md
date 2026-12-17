@@ -1,3 +1,13 @@
+## Handover — Prayer compile repair and integrated UI batch (2026-12-17)
+
+- PR #124 active branch was fast-forwarded from `b14bfed183c7caf0cd2a8847c1c6f2df89685560` to `7ca279de76311ba6a381b848f5436452a9609dbf`.
+- CI #3275 failed at Kotlin compilation with two cross-module smart-cast errors: `DailyPlanRuleStore.kt:27` and `DailyPlanPrayerRoutineRepository.kt:113`. Stable Debug signing check passed; APK job skipped.
+- Fixed both expressions by storing nullable date properties in local vals before comparison.
+- The integrated batch includes the prayer routine settings dialog, custom prayer goal model/editor, V2 rule-store serialization/readback tests, and docs. This integrated head has not yet passed CI.
+- PR #124 remains Draft/unmerged; main unchanged. No APK, merge or production cutover.
+
+---
+
 ## Handover — Typed prayer goal editor (2026-12-17)
 
 - Work branch: `work/prayer-routine-ui-2026-12-17`, based on PR #124 head `b14bfed183c7caf0cd2a8847c1c6f2df89685560`.
