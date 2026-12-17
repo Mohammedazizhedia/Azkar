@@ -14,8 +14,8 @@ import ai.bfb.azkar.domain.prayer.PrayerRoutinePreferences
 import java.time.LocalDate
 
 /**
- * Seeds the approved Prayer-axis starter routine once, behind the same date-closure
- * guard as every other V2 authoring operation. It never touches V1 or closed snapshots.
+ * Seeds and versions the approved Prayer-axis starter routine.
+ * Stable logical rule IDs preserve projection IDs and per-date progress across revisions.
  */
 class DailyPlanPrayerRoutineRepository(
     private val ruleStore: DailyPlanRuleStore,
@@ -33,7 +33,9 @@ class DailyPlanPrayerRoutineRepository(
                 check(existingIds == expectedIds) {
                     "قواعد الصلاة الافتراضية غير مكتملة أو تحتوي إصدارًا غير معروف؛ لم نعدّلها."
                 }
-                return@withOpenDate existing
+                val (updated, active) = reconcileEnabledState(bundle, date, preferencesStore.load())
+                if (updated != bundle) ruleStore.save(updated)
+                return@withOpenDate active
             }
 
             val occupiedIds = (bundle.routines.map { it.id } + bundle.scheduledRules.map { it.id }).toSet()
@@ -55,8 +57,76 @@ class DailyPlanPrayerRoutineRepository(
             seeded
         }
 
+    /**
+     * Saves user preferences first, then applies enablement as a dated rule revision.
+     * If the rule write is interrupted, ensureDefaults() safely reconciles from saved preferences.
+     * Visibility remains presentation-only and never deletes or disables a rule.
+     */
+    fun updatePreferences(date: LocalDate, value: PrayerRoutinePreferences): List<RoutineTemplateRule> =
+        closureStore.withOpenDate(date) {
+            preferencesStore.save(value)
+            val bundle = ruleStore.load()
+            val expectedIds = PrayerRoutineDefaults.items().map { ruleId(it.id) }.toSet()
+            val existingIds = bundle.routines.filter { it.id.startsWith(RULE_PREFIX) }.map { it.id }.toSet()
+            check(existingIds == expectedIds) {
+                "يجب تهيئة مجموعة الصلاة الافتراضية كاملة قبل تحديث إعداداتها."
+            }
+            val (updated, active) = reconcileEnabledState(bundle, date, value)
+            if (updated != bundle) ruleStore.save(updated)
+            active
+        }
+
     fun visibleDefaultItems(preferences: PrayerRoutinePreferences = preferencesStore.load()): List<PrayerRoutineDefaultItem> =
         PrayerRoutineDefaults.items().filter(preferences::isVisible)
+
+    private fun reconcileEnabledState(
+        bundle: ai.bfb.azkar.data.dailyplan.DailyPlanRuleBundle,
+        date: LocalDate,
+        preferences: PrayerRoutinePreferences
+    ): Pair<ai.bfb.azkar.data.dailyplan.DailyPlanRuleBundle, List<RoutineTemplateRule>> {
+        val expected = PrayerRoutineDefaults.items()
+        val rules = bundle.routines.toMutableList()
+        expected.forEach { item ->
+            val id = ruleId(item.id)
+            val versions = rules.filter { it.id == id }
+            check(versions.isNotEmpty()) { "قاعدة الصلاة الافتراضية مفقودة: $id" }
+            val current = versions.singleOrNull { version ->
+                (version.activeFrom == null || date >= version.activeFrom) &&
+                    (version.activeUntil == null || date <= version.activeUntil)
+            } ?: return@forEach
+            val desiredEnabled = preferences.isEnabled(item)
+            if (current.enabled == desiredEnabled) return@forEach
+
+            val nextRevision = (versions.maxOf { it.revision }) + 1
+            val next = current.copy(
+                revision = nextRevision,
+                activeFrom = date,
+                activeUntil = current.activeUntil,
+                enabled = desiredEnabled
+            )
+            val index = rules.indexOf(current)
+            if (current.activeFrom == date) {
+                // Same-day edits replace the not-yet-historical revision without creating
+                // zero-length or overlapping date windows.
+                rules[index] = next
+            } else {
+                check(current.activeFrom == null || current.activeFrom < date) {
+                    "لا يمكن إصدار تعديل قبل بداية القاعدة الحالية."
+                }
+                rules[index] = current.copy(activeUntil = date.minusDays(1))
+                rules.add(next)
+            }
+        }
+        val updated = bundle.copy(routines = rules)
+        val active = expected.mapNotNull { item ->
+            rules.singleOrNull { rule ->
+                rule.id == ruleId(item.id) &&
+                    (rule.activeFrom == null || date >= rule.activeFrom) &&
+                    (rule.activeUntil == null || date <= rule.activeUntil)
+            }
+        }
+        return updated to active
+    }
 
     private fun ruleId(itemId: String): String = RULE_PREFIX + itemId
 
