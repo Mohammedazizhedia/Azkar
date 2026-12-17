@@ -101,6 +101,7 @@ internal fun DailyPlanDashboardV2PreviewCard(
     }
     var prayerDefaultsReadyDate by remember { mutableStateOf<LocalDate?>(null) }
     var showPrayerSettings by remember { mutableStateOf(false) }
+    var mutationError by remember(source) { mutableStateOf<String?>(null) }
     val openV2Date = (source as? DailyPlanDashboardSource.OpenV2)?.date
     LaunchedEffect(openV2Date) {
         if (openV2Date != null) {
@@ -143,8 +144,6 @@ internal fun DailyPlanDashboardV2PreviewCard(
             )
         })
     }
-    var mutationError by remember(source) { mutableStateOf<String?>(null) }
-
     fun refreshProgress(date: java.time.LocalDate) {
         val previous = progress ?: DailyPlanStagedProgressSnapshot(emptyList(), emptyMap())
         progress = previous.copy(
