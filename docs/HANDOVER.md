@@ -1,3 +1,17 @@
+## 2026-12-17 — Standalone V2 Daily Plan destination split (verification pending)
+
+- Active branch: `rebuild/clean-application-2026-12-11`.
+- Current head: `efac42c3d70949819ba8dd97c49092e6898e3df9`.
+- Added independent `DailyPlanDashboardV2Screen` in `DailyPlanDashboardV2Preview.kt` (the component has been renamed to `DailyPlanDashboardV2Content`; file rename is still cosmetic follow-up). The route owns operational date selection, projection resolver/loading and refresh.
+- Home and notification entry now open V2. V1 no longer renders the V2 card. V1 remains reachable through the explicit fallback button.
+- V2 Quran opening sets a return flag; the reader's Back action restores the V2 route instead of dropping to Home/V1.
+- Exact-head workflow [#50143585020](https://github.com/Mohammedazizhedia/Azkar/actions/runs/50143585020) is pending. Do not claim compilation/tests until it completes.
+- Still incomplete: full Create/View/Achievement authoring and display coverage, interaction stability/root-cause confirmation, prayer reminder runtime, migration parity/recovery and device acceptance.
+- No APK, merge, V1 mutation, data migration, package-ID or signing change.
+- Next: inspect exact-head CI, repair any failures, then finish workspace flows before requesting device validation.
+
+---
+
 ## 2026-12-17 — V2 closure verification handoff
 
 - Active branch: `work/v2-closure-archive-audit-2026-12-17`.
