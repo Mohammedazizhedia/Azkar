@@ -2,7 +2,7 @@
 
 - Added optional end-date fields to Adhkar and Quran routine editors, with validation against the selected start date.
 - Routed the date through the existing V2 authoring repositories and persisted rule model; extended repository instrumentation coverage for readback.
-- Exact-head CI #3375 is queued behind #3374. No compile/test/lint success, APK, merge or device acceptance is claimed.
+- Exact-head CI #3375 was cancelled before jobs started; parent run #3374 remains in progress on the earlier commit. Fresh exact-head CI is required. No compile/test/lint success, APK, merge or device acceptance is claimed.
 - Intraday time windows remain a schema-level follow-up, not a UI-only option.
 
 ---
