@@ -43,7 +43,18 @@
 - **Default visibility/enablement:** V1 selection is passed into createPrayerDailyPlanTasks; it does not provide the approved V2 category/per-prayer visibility and enabled policy. V2 needs its own persisted preferences.
 - **Reminder semantics:** existing alarm code schedules one +30-minute accountability follow-up from the prayer timetable. It does not implement the approved +30/+60/+120 sequence, and it must not be reused as the post-prayer adhkar reminder sequence.
 
-## 4. Migration invariants
+## 4. V2-native custom prayer goal metadata
+
+PlanItem.prayerGoal is V2-only and has no lossless V1 field equivalent. It stores:
+- Goal type: NAFL / QIYAM / WITR / CUSTOM.
+- Required rakaat target (1–200).
+- Optional associated Fard prayer.
+- Optional canonical Surah number and ayah range.
+- Optional local execution time and notes.
+
+Do not encode this metadata into V1 DailyPlanTask detail strings. Keep the typed V2 object intact through rule-store round trips. Validate Surah/ayah bounds against the installed verified Quran corpus before opening a reader. Legacy items without this field remain valid and load with prayerGoal = null.
+
+## 5. Migration invariants
 
 - Keep all nine V1 task kinds and every V1 prayer accountability field readable.
 - Preserve stable task IDs, prayerName/prayerSubtask, targets, schedule metadata and date-specific progress.
