@@ -172,34 +172,41 @@ internal fun PrayerPlanGoalEditorDialog(
                     )
                 }
                 if (includeQuran) {
-                    Box(modifier = Modifier.fillMaxWidth()) {
-                        OutlinedTextField(
-                            value = surah?.let { surahNames[it] ?: it.toString() } ?: "",
-                            onValueChange = {},
-                            modifier = Modifier.fillMaxWidth(),
-                            readOnly = true,
-                            singleLine = true,
-                            label = { Text("السورة") },
-                            trailingIcon = {
-                                TextButton(onClick = { surahMenuExpanded = true }) { Text("اختيار") }
-                            }
-                        )
-                        DropdownMenu(
-                            expanded = surahMenuExpanded,
-                            onDismissRequest = { surahMenuExpanded = false },
-                            modifier = Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState())
-                        ) {
-                            if (surahNames.keys == (1..114).toSet()) {
+                    if (surahNames.keys == (1..114).toSet()) {
+                        Box(modifier = Modifier.fillMaxWidth()) {
+                            OutlinedTextField(
+                                value = surah?.let { surahNames[it] } ?: "",
+                                onValueChange = {},
+                                modifier = Modifier.fillMaxWidth(),
+                                readOnly = true,
+                                singleLine = true,
+                                label = { Text("السورة من فهرس المصحف المثبت") },
+                                trailingIcon = {
+                                    TextButton(onClick = { surahMenuExpanded = true }) { Text("اختيار") }
+                                }
+                            )
+                            DropdownMenu(
+                                expanded = surahMenuExpanded,
+                                onDismissRequest = { surahMenuExpanded = false },
+                                modifier = Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState())
+                            ) {
                                 (1..114).forEach { number ->
                                     DropdownMenuItem(
                                         text = { Text("$number. ${surahNames.getValue(number)}") },
                                         onClick = { surahNumber = number.toString(); surahMenuExpanded = false }
                                     )
                                 }
-                            } else {
-                                Text("ثبّت حزمة المصحف الموثوقة لعرض فهرس السور.", modifier = Modifier.padding(12.dp), color = palette.muted)
                             }
                         }
+                    } else {
+                        OutlinedTextField(
+                            value = surahNumber,
+                            onValueChange = { surahNumber = it.filter(Char::isDigit).take(3) },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            label = { Text("رقم السورة (1–114) — يلزم تثبيت المصحف قبل القراءة") },
+                            isError = surah != null && surah !in 1..114
+                        )
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedTextField(
