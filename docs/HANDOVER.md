@@ -1,3 +1,14 @@
+## Handover — V2 routine end-date authoring (2026-12-17)
+
+- Active branch: `rebuild/clean-application-2026-12-11`; latest head `e7cf3c78542707016e373c258204d3b52104e54d`.
+- Added optional ISO end-date entry and validation in Adhkar and Quran routine editors. The selected plan date remains the start date; end date is passed to existing V2 persistence and projection rules.
+- Extended `DailyPlanRuleAuthoringRepositoryTest` to verify the persisted end date is read back.
+- Exact-head workflow #3375 is queued behind #3374; neither compilation nor tests for this exact head are confirmed yet. Parent workflow #3374 remains in progress.
+- Remaining: intraday time-window schema + projection + persistence + UI/tests; runtime diagnosis of the reported continuous text movement; full V2 device acceptance.
+- No APK generated; PR #124 remains Draft/open/unmerged; no V1 mutation or production migration.
+
+---
+
 ## V2 route follow-up — operational-day rollover
 
 - Follow-up source commit: `1ad994e40cabb4c4185d7b37a31c2b6b5a69cc0a`.
