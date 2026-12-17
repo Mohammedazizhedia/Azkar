@@ -1,0 +1,89 @@
+package ai.bfb.azkar.data.dailyplan
+
+import ai.bfb.azkar.domain.content.ContentProvenance
+import ai.bfb.azkar.domain.content.DhikrCollection
+import ai.bfb.azkar.domain.content.DhikrContent
+import ai.bfb.azkar.domain.content.DhikrPlacement
+import ai.bfb.azkar.domain.content.EditorialStatus
+import ai.bfb.azkar.domain.content.ProvenanceKind
+import ai.bfb.azkar.domain.content.RepetitionDefinition
+import ai.bfb.azkar.domain.content.CountSelectionPolicy
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
+import org.junit.Test
+
+class AdhkarPlanItemFactoryTest {
+    private val content = DhikrContent(
+        id = "encyclopedia-v11-001",
+        titleAr = "ذكر الاختبار",
+        bodyAr = "النص الأصلي للذكر",
+        virtueAr = "الفضل كما ورد",
+        referenceText = "صحيح البخاري",
+        editorialStatus = EditorialStatus.USER_SUBMITTED_UNVERIFIED,
+        provenance = ContentProvenance(ProvenanceKind.USER_FILE, "v11")
+    )
+
+    @Test
+    fun preservesCanonicalIdentityTextBenefitSourceAndOriginalCountWording() {
+        val placement = DhikrPlacement(
+            id = "placement-1",
+            dhikrId = content.id,
+            collection = DhikrCollection.MORNING,
+            position = 1,
+            repetition = RepetitionDefinition(
+                defaultCount = 3,
+                selectionPolicy = CountSelectionPolicy.FIXED,
+                sourceTextAr = "ثَلَاثَ مَرَّاتٍ"
+            )
+        )
+
+        val item = AdhkarPlanItemFactory.fromCanonical(content, placement, "plan-item-1")
+
+        assertEquals(content.id, item.canonicalContentId)
+        assertEquals(content.titleAr, item.title)
+        assertEquals(3, item.target)
+        assertEquals(content.id, item.legacyPayload?.dhikrId)
+        assertEquals(listOf(content.id), item.legacyPayload?.dhikrIds)
+        assertEquals(content.virtueAr, item.legacyPayload?.benefit)
+        assertEquals(content.referenceText, item.legacyPayload?.source)
+        assertEquals(true, item.legacyPayload?.detail?.contains(content.bodyAr))
+        assertEquals(true, item.legacyPayload?.detail?.contains("ثَلَاثَ مَرَّاتٍ"))
+    }
+
+    @Test
+    fun nonNumericSourceCountUsesNeutralProgressUnitWithoutLosingSourceWording() {
+        val placement = DhikrPlacement(
+            id = "placement-2",
+            dhikrId = content.id,
+            collection = DhikrCollection.GENERAL,
+            position = 2,
+            repetition = RepetitionDefinition(
+                defaultCount = null,
+                selectionPolicy = CountSelectionPolicy.EDITORIAL_REVIEW_REQUIRED,
+                sourceTextAr = "مَا تَيَسَّرَ"
+            )
+        )
+
+        val item = AdhkarPlanItemFactory.fromCanonical(content, placement, "plan-item-2")
+
+        assertEquals(1, item.target)
+        assertEquals(true, item.legacyPayload?.detail?.contains("مَا تَيَسَّرَ"))
+    }
+
+    @Test
+    fun rejectsPlacementThatReferencesAnotherCanonicalRecord() {
+        val placement = DhikrPlacement(
+            id = "placement-wrong",
+            dhikrId = "encyclopedia-v11-999",
+            collection = DhikrCollection.MORNING,
+            position = 1,
+            repetition = RepetitionDefinition(
+                defaultCount = 1,
+                selectionPolicy = CountSelectionPolicy.FIXED
+            )
+        )
+        assertThrows(IllegalArgumentException::class.java) {
+            AdhkarPlanItemFactory.fromCanonical(content, placement, "plan-item-3")
+        }
+    }
+}
