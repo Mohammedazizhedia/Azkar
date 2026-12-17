@@ -2608,3 +2608,14 @@ Scoring now uses the exact stable projection IDs written by the V2 preview and Q
 
 ### V2 immutable closed-day display
 V2 closed archives now travel through date resolution → dashboard source → V2 presentation and render as a read-only frozen day in the opt-in preview. The preview does not expose mutation controls for a V2-closed date. Tests assert that the exact stored V2 snapshot survives the source and presentation adapters. The broader Create/View/Achievement navigation and device acceptance remain separate gates.
+
+
+## 2026-12-17 — V2 closure/achievement data-layer gate
+
+Implementation status: complete; CI checkpoint passed; current exact-head run pending.
+- V2 typed live prayer progress, immutable closure archive, lock-spanning coordinator, SHA-256 readback, projection-scoped axis scoring, V2 Achievement aggregation and V2 closed-day presentation are implemented.
+- Expanded test sources cover concurrency, archive integrity/corruption, V1/V2 conflict, typed prayer, retries and Achievement.
+- CI #50067735268 passed on 824291c; current-head CI #50070665013 for c3e90b2 is pending.
+- Remaining acceptance: physical Huawei/phone workflow and timezone/date-boundary validation.
+- Remaining product work: shared Create/View/Achievement destinations, prayer reminder runtime integration, migration of eligible V1 history with parity/recovery, and production cutover gates.
+- V1 remains authoritative; no APK, merge or V2 production activation.
