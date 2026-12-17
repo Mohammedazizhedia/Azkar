@@ -110,6 +110,67 @@ class DailyPlanV2ClosureCoordinatorTest {
         listOf(closurePrefs, rulesPrefs, datePrefs, dhikrPrefs, prayerPrefs).forEach { it.edit().clear().commit() }
     }
 
+
+    @Test fun prayerAxisScoringUsesTypedFardRawatibAdhanAndNightRecords() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val date = LocalDate.of(2099, 8, 19)
+        val closurePrefs = context.getSharedPreferences("test_v2_prayer_score_closure", Context.MODE_PRIVATE)
+        val rulesPrefs = context.getSharedPreferences("test_v2_prayer_score_rules", Context.MODE_PRIVATE)
+        val prayerPrefs = context.getSharedPreferences("test_v2_prayer_score_progress", Context.MODE_PRIVATE)
+        listOf(closurePrefs, rulesPrefs, prayerPrefs).forEach { it.edit().clear().commit() }
+        val closureStore = DailyPlanClosureStore(context, closurePrefs)
+        val ruleStore = DailyPlanRuleStore(context, rulesPrefs)
+        val items = listOf(
+            PlanItem("prayer-default-fard-fajr", PlanAxis.PRAYER, "الفجر"),
+            PlanItem("prayer-default-rawatib-before-fajr", PlanAxis.PRAYER, "سنة الفجر", target = 2),
+            PlanItem("prayer-default-adhan-response-fajr", PlanAxis.PRAYER, "ترديد الأذان"),
+            PlanItem("prayer-default-adhan-dua-fajr", PlanAxis.PRAYER, "دعاء الأذان"),
+            PlanItem("prayer-default-post-adhkar-fajr", PlanAxis.PRAYER, "أذكار الصلاة"),
+            PlanItem("prayer-default-qiyam", PlanAxis.PRAYER, "قيام الليل"),
+            PlanItem("prayer-default-shaf-witr", PlanAxis.PRAYER, "الشفع والوتر")
+        )
+        ruleStore.save(
+            DailyPlanRuleBundle(
+                routines = listOf(
+                    RoutineTemplateRule(
+                        id = "prayer-default:test", revision = 1, placement = PlanPlacement.PRAYER,
+                        items = items, activeFrom = date
+                    )
+                )
+            )
+        )
+        val prayerStore = DailyPlanV2PrayerProgressStore(
+            context, prayerPrefs, closureStore
+        )
+        val day = PrayerAccountabilityDay.empty(date).copy(
+            prayers = PrayerAccountabilityDay.empty(date).prayers.map { record ->
+                if (record.prayer == FardPrayer.FAJR) record.copy(
+                    outcome = PrayerOutcome.ON_TIME,
+                    rawatibBeforeCompleted = 2,
+                    adhanResponseCompleted = true,
+                    duaAfterAdhanCompleted = true,
+                    postPrayerAdhkarCompleted = true
+                ) else record
+            },
+            night = NightPrayerRecord(date, shafAndWitrRakaat = 3, qiyamRakaat = 4)
+        )
+        prayerStore.save(day)
+        val coordinator = DailyPlanV2ClosureCoordinator(
+            context,
+            ruleStore = ruleStore,
+            closureStore = closureStore,
+            prayerProgressStore = prayerStore
+        )
+        val closed = coordinator.close(date, "Africa/Cairo", 4_100_000_000_200L)
+        val scores = org.json.JSONArray(closed.axisScoresJson)
+        val prayerScore = (0 until scores.length()).map { scores.getJSONObject(it) }
+            .single { it.getString("axis") == "PRAYER" }
+        assertEquals(7, prayerScore.getInt("completedUnits"))
+        assertEquals(7, prayerScore.getInt("targetUnits"))
+        listOf(closurePrefs, rulesPrefs, prayerPrefs).forEach { it.edit().clear().commit() }
+    }
+
+
     @Test fun typedPrayerLedgerRoundTripsAllFivePrayersAndNightFields() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val date = LocalDate.of(2099, 8, 18)
