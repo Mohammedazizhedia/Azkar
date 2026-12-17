@@ -70,6 +70,15 @@ internal fun DailyPlanDashboardV2PreviewCard(
                 QuranOfflinePackageRepository(context.applicationContext).load()?.surahArabicNames.orEmpty()
             }.getOrDefault(emptyMap())
         }
+        v11ContentPackage = withContext(Dispatchers.IO) {
+            runCatching {
+                val repository = LocalContentRepository(context.applicationContext)
+                val current = repository.current()?.takeIf { it.contentVersion == "encyclopedia-matrix-draft" }
+                current ?: repository.stagedRevisions()
+                    .filter { it.contentVersion == "encyclopedia-matrix-draft" }
+                    .maxByOrNull { it.batch.revision }
+            }.getOrNull()
+        }
     }
     val progressStore = remember(context) { DailyPlanDateProgressStore(context.applicationContext) }
     val quranRuleRepository = remember(context) {
