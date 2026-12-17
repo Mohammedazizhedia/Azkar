@@ -64,3 +64,9 @@ This avoids a cross-file two-phase commit and ensures existing V2 progress/rule 
 - `DailyPlanProjectionCoordinator` now returns a V2 closed result before attempting live projection or legacy migration fallback.
 - Added instrumentation tests for typed prayer round-trip, typed prayer scoring, archive idempotency, Achievement aggregation, and rejecting date-progress/Dhikr/prayer writes after closure.
 - Exact-head CI is still running/pending on the latest branch commits. No CI pass or device acceptance is claimed yet. V1 remains authoritative; no merge, APK, or production V2 activation.
+
+### Final refinement checkpoint — 2026-12-17
+- Progress is scored by stable projection identity, matching the V2 preview and reader writes.
+- Adhkar member selections, Quran visited pages, custom prayer numeric units, and typed prayer defaults feed the axis score. MISSED/NOT_YET obligatory prayers are not treated as complete.
+- Added coverage for close/write concurrency, V1/V2 closure conflict, changed archive retry rejection, and both live and archived Achievement summaries.
+- The branch's exact-head CI is the next gate. Remaining acceptance includes corrupt-archive/recovery edge cases, timezone boundary tests, and actual device workflow validation.
