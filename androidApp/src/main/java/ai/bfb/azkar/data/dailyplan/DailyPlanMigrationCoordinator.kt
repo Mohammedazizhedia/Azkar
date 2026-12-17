@@ -13,7 +13,7 @@ data class DailyPlanMigrationExecutionReport(
 
 /**
  * Stages and verifies one legacy operational date at a time.
- * Staging keys are inert: no live V2 key, V1 source, prayer record, closure snapshot,
+ * Staging keys are inert: no live V2 key, V1 source, closure snapshot,
  * or application read path is changed by this coordinator.
  */
 class DailyPlanMigrationCoordinator(
@@ -81,6 +81,11 @@ class DailyPlanMigrationCoordinator(
                         "V1 source changed during staging " + date + "."
                     }
                     val readBack = readBack(journal.migrationId, date)
+                    check((payload.prayerDay == null && readBack.second.prayerDay == null) ||
+                        (payload.prayerDay != null && readBack.second.prayerDay != null &&
+                            PrayerAccountabilityCanonical.serialize(payload.prayerDay) ==
+                            PrayerAccountabilityCanonical.serialize(readBack.second.prayerDay))
+                    ) { "Typed prayer migration readback differs from the V1 source for $date." }
                     val readBackFingerprint = fingerprint(date, readBack.first, readBack.second)
                     val currentJournal = journalStore.load(journal.migrationId)
                         ?: error("Migration journal disappeared for " + date + ".")
