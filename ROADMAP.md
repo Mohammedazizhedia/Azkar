@@ -1,3 +1,9 @@
+## 2026-12-17 — Prayer rule-version compile repair
+- [x] Corrected both Kotlin smart-cast errors reported by CI #3275 in `DailyPlanRuleStore` and `DailyPlanPrayerRoutineRepository`.
+- [ ] Exact-head CI for the integrated prayer settings/custom-goal UI batch remains required.
+
+---
+
 ## 2026-12-17 — Special prayer goal model/editor (verification pending)
 - [x] Added typed prayer goal metadata: goal kind, rakaat target, optional associated Fard prayer, optional Surah/ayah passage, execution time and notes.
 - [x] Added V2 rule-store serialization/readback coverage while preserving old records without prayer metadata.
