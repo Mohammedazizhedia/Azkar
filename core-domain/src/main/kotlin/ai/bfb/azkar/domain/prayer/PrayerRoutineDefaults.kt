@@ -68,7 +68,7 @@ data class PrayerRoutinePreferences(
 }
 
 object PrayerRoutineDefaults {
-    /** Complete approved starter template. The list is descriptive until V2 persistence/projection is wired. */
+    /** Complete approved starter template consumed by the V2 prayer routine repository. */
     fun items(): List<PrayerRoutineDefaultItem> = buildList {
         FardPrayer.entries.forEach { prayer ->
             add(PrayerRoutineDefaultItem("prayer-default-fard-${prayer.name.lowercase()}", PrayerRoutineCategory.OBLIGATORY, prayer))
