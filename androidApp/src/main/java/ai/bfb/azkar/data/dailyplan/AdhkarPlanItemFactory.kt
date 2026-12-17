@@ -54,6 +54,7 @@ object AdhkarPlanItemFactory {
             axis = PlanAxis.ADHKAR,
             title = content.titleAr,
             canonicalContentId = content.id,
+            sourcePlacementId = placement.id,
             target = target,
             legacyPayload = LegacyDailyPlanTaskPayload(
                 legacyKind = "ADHKAR",
