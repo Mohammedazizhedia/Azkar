@@ -1025,3 +1025,15 @@ No migration writes, live V2 switch, APK, device test or merge in this batch.
 - [x] Added Android instrumentation coverage for all prayer fields, typed readback, reader projection, tamper rejection, and V1-source preservation.
 - [ ] Exact-head CI and device instrumentation execution. Do not call this migration verified until CI succeeds.
 - No migration cutover, V1 mutation, APK, PR merge, or production activation.
+
+## 2026-12-17 — V2 immutable closure implementation slice
+- [x] Add a separate live typed V2 PrayerAccountabilityDay ledger; migration staging remains isolated.
+- [x] Expose a complete V2 date-progress read model and archive JSON without changing the existing progress schema.
+- [x] Add V2 closure coordination that holds the shared mutation lock across projection, progress reads, scoring, and immutable archive write.
+- [x] Preserve exact projected item identity/placement/targets and typed prayer payload in the V2 archive; archive uses SHA-256 integrity validation.
+- [x] Resolve V2 closed dates before live projection and make the shared closure gate recognize V2 archives.
+- [x] Add Android instrumentation coverage for archive retry, achievement aggregation, typed prayer round-trip, and post-close write rejection.
+- [ ] Exact-head CI for the complete implementation branch; no compile/test/lint success claimed yet.
+- [ ] Expand tests for concurrent close-vs-write, corrupted archive preservation, timezone transitions, every progress subtype, and V1 closure regression.
+- [ ] Connect the V2 Achievement repository to the Create/View/Achievement destination UI after data-layer gates pass.
+- [ ] Device acceptance for create → view → progress → close → history; no APK, merge, or production cutover before gates and approval.
