@@ -689,7 +689,7 @@ internal fun DailyPlanDashboardV2Content(
                                 activeDate = presentation.date,
                                 sourcePackage = v11ContentPackage,
                                 onDismiss = { showAdhkarEditor = false },
-                                onSave = { selections, recurrence ->
+                                onSave = { selections, recurrence, activeUntil ->
                                     runCatching {
                                         val drafts = selections.map { selection ->
                                             val item = AdhkarPlanItemFactory.fromCanonical(
@@ -708,7 +708,8 @@ internal fun DailyPlanDashboardV2Content(
                                                 ruleId = "adhkar-" + UUID.randomUUID(),
                                                 placement = planPlacement,
                                                 item = item,
-                                                recurrence = recurrence
+                                                recurrence = recurrence,
+                                                activeUntil = activeUntil
                                             )
                                         }
                                         adhkarAuthoringRepository.addRules(presentation.date, drafts)
@@ -727,7 +728,7 @@ internal fun DailyPlanDashboardV2Content(
                                 activeDate = presentation.date,
                                 surahNames = installedSurahNames,
                                 onDismiss = { showQuranEditor = false },
-                                onSave = { title, kind, reference, recurrence ->
+                                onSave = { title, kind, reference, recurrence, activeUntil ->
                                     runCatching {
                                         val item = PlanItem(
                                             id = UUID.randomUUID().toString(),
@@ -746,7 +747,8 @@ internal fun DailyPlanDashboardV2Content(
                                                 date = presentation.date,
                                                 ruleId = "quran-routine-${UUID.randomUUID()}",
                                                 item = item,
-                                                recurrence = recurrence
+                                                recurrence = recurrence,
+                                                activeUntil = activeUntil
                                             )
                                         }
                                     }.onSuccess {
