@@ -2065,3 +2065,12 @@ Use `projectionId` as the date-progress key when scoring each projected item; th
 
 ### V2 closed-day display bridge
 The selected-date resolver returns `ClosedV2` before V1 migration fallback. Dashboard source and presentation adapters preserve the exact V2 snapshot, and the opt-in preview renders the frozen V2 score read-only. Keep this preview-only; do not enable production V2 or merge before the remaining CI and device gates.
+
+
+## 2026-12-17 — V2 closure data-layer handover update
+
+Continue from work/v2-closure-archive-audit-2026-12-17, current head c3e90b28c84d311417033a2bd5b2c2fad997aba4, PR #128 Draft/open. The V2 closure/achievement data layer is present: DailyPlanV2PrayerProgressStore, DailyPlanV2ClosureCoordinator, DailyPlanV2ClosureArchiveStore, DailyPlanV2AchievementRepository, and the ClosedV2 resolution/presentation path. The shared mutation lock spans projection + progress reads + archive persistence; V2 archive digest/readback is validated. Expanded tests cover close/write concurrency, V1/V2 archive conflict, typed prayer fields/scoring, digest/corrupt marker, retries, Achievement and post-close write rejection.
+
+CI #50067735268 passed on 824291c (stable signing certificate, Quran package, Kotlin/unit tests, Android test compilation, lint; APK skipped). Exact-head CI #50070665013 for current head c3e90b2 is pending. Do not report current-head success until it completes.
+
+Next: close exact-head CI; then run device acceptance for date switching, progress, closure, reopening/history and timezone boundaries. Separately finish the user-facing Create/View/Achievement destinations, prayer reminder runtime scheduling, and V1→V2 historical migration parity/recovery. Keep V1 authoritative; no APK, merge or production V2 activation without gates and explicit approval.
