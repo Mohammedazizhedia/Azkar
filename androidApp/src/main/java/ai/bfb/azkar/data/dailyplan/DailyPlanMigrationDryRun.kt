@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import ai.bfb.azkar.domain.dailyplan.LegacyDailyPlanTaskMapper
 import ai.bfb.azkar.domain.dailyplan.LegacyDailyPlanTaskRecord
 import ai.bfb.azkar.domain.dailyplan.LegacyQuranPageProgress
+import ai.bfb.azkar.domain.prayer.PrayerAccountabilityDay
 import org.json.JSONArray
 import org.json.JSONObject
 import java.security.MessageDigest
@@ -12,7 +13,8 @@ import java.time.LocalDate
 
 data class DailyPlanLegacyDatePayload(
     val tasks: List<LegacyDailyPlanTaskRecord>,
-    val quranPageProgress: List<LegacyQuranPageProgress>
+    val quranPageProgress: List<LegacyQuranPageProgress>,
+    val prayerDay: PrayerAccountabilityDay? = null
 )
 
 data class DailyPlanDateMigrationDiagnostic(
@@ -107,7 +109,10 @@ class DailyPlanMigrationDryRun(
                     )
                 }
             }.orEmpty()
-            DailyPlanLegacyDatePayload(tasks, quran)
+            val prayerDay = if (prayerPreferences.contains("$PRAYER_DAY_PREFIX$date")) {
+                prayerRepository().loadDay(date)
+            } else null
+            DailyPlanLegacyDatePayload(tasks, quran, prayerDay)
         }
 
     private fun inspectDate(date: LocalDate, all: Map<String, *>) : DailyPlanDateMigrationDiagnostic {
