@@ -1,3 +1,12 @@
+## 2026-12-17 — Latest V2 closure verification
+- PR #128 head `4ca868e5119d7644d680eb03b060ea20066dace2` passed exact-head GitHub Actions run #50076067058. Both workflow jobs passed: stable Debug certificate verification and the Kotlin/unit-test/Android-test-compilation/lint/Quran-package validation job.
+- Earlier corrected-head run #50074864207 also passed. The previous missing-import failure is therefore repaired and verified.
+- APK job was skipped; no APK was built. No merge, V1 write, package-ID change, signing change or production V2 switch occurred.
+- Current boundary: V2 closure/archive/Achievement data layer and read-only closed-day preview are implemented and CI-verified. The full Create/View/Achievement destination navigation is still not implemented; preview remains gated and V1 remains authoritative.
+- Next task: implement the shared destination shell and wire V2 Create/View/Achievement incrementally with V2-only persistence, stable date/projection identity, readback tests and LegacyFallback. Follow with prayer reminder runtime, migration parity/recovery and physical-device acceptance.
+
+---
+
 ## Prayer V2 compile repair — 2026-12-17
 - CI #3275 failed at Kotlin compilation on two smart-cast expressions (`DailyPlanRuleStore.kt` and `DailyPlanPrayerRoutineRepository.kt`), not on signing or Quran package validation.
 - Both expressions now bind nullable date properties to local values before comparison.
