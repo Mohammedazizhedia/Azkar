@@ -1,3 +1,15 @@
+## 2026-12-17 — V2 closure verification handoff
+
+- Active branch: `work/v2-closure-archive-audit-2026-12-17`.
+- PR #128: Draft/open/unmerged; latest head `4ca868e5119d7644d680eb03b060ea20066dace2`.
+- Exact-head CI #50076067058 passed: stable Debug certificate, Quran source package, unit tests, Android test compilation, Kotlin compilation and lint. Corrected predecessor #50074864207 also passed.
+- APK job was skipped. No APK, merge, production V2 activation, V1 mutation, package-ID change or signing-key change.
+- Implemented/verified slice: live typed V2 prayer progress, immutable V2 closure archive with SHA-256 verification, shared close/write guard, V2 Achievement aggregation, closed-date resolution and read-only closed-day preview.
+- Still open: full Create → View → Achievement destination navigation and end-to-end write/read; device acceptance; prayer reminder runtime integration; V1→V2 history parity/recovery.
+- Next action: inspect MainActivity's existing Daily Plan entry and introduce a separate V2 destination shell behind the existing opt-in gate. Keep V1 routing untouched; wire each axis through the shared V2 authoring boundary and V2 projection/progress stores. Do not promote the preview or enable production routing until acceptance gates pass.
+
+---
+
 ## Handover — Prayer compile repair and integrated UI batch (2026-12-17)
 
 - PR #124 active branch was fast-forwarded from `b14bfed183c7caf0cd2a8847c1c6f2df89685560` to `7ca279de76311ba6a381b848f5436452a9609dbf`.
