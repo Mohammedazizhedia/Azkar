@@ -1,3 +1,13 @@
+## 2026-12-17 — Prayer routine preferences UI (preview; verification pending)
+- [x] Added a structured Arabic settings dialog separating item visibility from schedule enablement.
+- [x] Added group-level controls for obligatory prayers, Rawatib, adhan response/dua, post-prayer adhkar, Duha, Qiyam and Shaf/Witr; added per-prayer visibility/enablement controls.
+- [x] Connected the gated V2 preview to default seeding, preference persistence, dated rule revisions and visibility filtering.
+- [ ] Exact-head CI and visual acceptance on Huawei tablet and Android phone.
+- [ ] Special prayer goals with typed metadata and both one-time/recurring authoring; then Prayer View and Achievement/history.
+- V1 remains authoritative; preview is not production cutover. No APK or merge.
+
+---
+
 ## 2026-12-17 — Shared V2 rule authoring foundation (verification pending)
 - [x] Added one shared closure-guarded authoring repository for Adhkar, Quran and Prayer, supporting one-time and recurring rules.
 - [x] Enforced axis/placement contracts and globally unique rule IDs; rule progress is always reset on creation.
