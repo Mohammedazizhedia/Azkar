@@ -2576,3 +2576,11 @@ Next: replace that assumption with a date-scoped Daily Plan progress ledger conn
 - **Next implementation sequence:** (1) V2 date read model combining `DailyPlanProjectionCoordinator` and `DailyPlanDateProgressStore`; (2) V2 immutable close snapshot and coordinator, atomically freezing projection plus all V2 progress; (3) V2 Achievement aggregation from closed snapshots and current open projection; (4) wire the separate Create/View/Achievement destinations.
 - Do not reuse V1 `DailyPlanAchievementRepository.aggregateCurrent` or `DailyPlanClosureCoordinator` for V2. Their inputs are legacy `DailyPlanTask`, counters, legacy Quran progress and prayer accountability, not V2 projected placement progress. Keep V1 closure schema and behavior backward compatible.
 - No APK, merge, production activation, migration, or device acceptance is claimed.
+
+
+
+## 2026-12-17 — V1→V2 migration status correction
+
+The branch already contains a **partial, preview-gated V1→V2 bridge**: exhaustive task-kind mapper, read-only dry run with source hashes, migration journal, staged task/Quran progress stores, stage/readback verification coordinator, and a verified read-only V2 projection reader. The normal dashboard remains V1; the V2 reader is invoked only inside the opt-in preview path.
+
+Remaining bridge gates: migrate/map prayer-day accountability without loss; define and verify V2 immutable historical closure archive; connect V2 Achievement to those snapshots; complete end-to-end parity and recovery tests; obtain exact-head CI and device acceptance. Do not duplicate existing mapper/coordinator/journal work or enable a production V2 read path before these gates.
