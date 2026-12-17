@@ -1,3 +1,11 @@
+## Unreleased — 2026-12-17 — Confirmed V2 day closure action
+- Added an explicit confirmation step before a selected open V2 day is frozen into the immutable archive.
+- The action is enabled only after the date's approved prayer defaults have finished initializing; on success the dashboard reloads into the read-only closed-day presentation.
+- Closing continues to use the shared lock-spanning V2 coordinator. V1 closure history and production routing remain unchanged.
+- Exact-head CI for the preview action and test-import repair is pending; no APK or merge.
+
+---
+
 ## Unreleased — 2026-12-17 — Prayer rule-version compile repair
 - Fixed cross-module nullable date smart-cast errors in routine rule revision validation. CI #3275 exposed the errors; a fresh exact-head verification is pending.
 
