@@ -3357,3 +3357,10 @@ Verification:
 - Exact-head CI [#50070665013](https://github.com/Mohammedazizhedia/Azkar/actions/runs/50070665013) is pending for c3e90b28c84d311417033a2bd5b2c2fad997aba4.
 
 This closes the data-layer implementation slice, not V2 product acceptance. Full Create/View/Achievement navigation, prayer alarm runtime integration, V1→V2 historical parity/recovery, and Huawei/phone device acceptance remain open. V1 remains authoritative. PR #128 is Draft/open; PR #124 remains separate and unmerged. No APK or production activation.
+
+
+## 2026-12-17 — V2 closure exact-head correction
+- Verified on `work/v2-closure-archive-audit-2026-12-17`: live typed prayer ledger, V2 immutable archive, shared close/write lock, SHA-256 validation, V2 Achievement aggregator, closed-day resolution and read-only preview presentation exist in code.
+- CI run #50071212824 failed only at Android instrumentation Kotlin compilation because the migration test omitted the import for `PrayerAccountabilityCanonical`; source log identified unresolved references at lines 150–161.
+- Fix committed as `dbd057691738e6b5d41fc6bc93b32882eefae1d1`; tracker correction committed as `5ba8a7b251112d877dec871adaf89a366d9c63bd`. Exact-head CI must verify the corrected tree.
+- Product status remains incomplete: Create/View/Achievement destination navigation, real-device acceptance, reminder runtime integration and V1→V2 history parity/recovery remain open. V1 remains production-authoritative. No APK or merge.
