@@ -2605,3 +2605,6 @@ The exact implementation contract is now recorded in `docs/daily-plan/V1_V2_PRAY
 
 ### V2 closure data-layer refinement — 2026-12-17
 Scoring now uses the exact stable projection IDs written by the V2 preview and Quran reader. Adhkar member checkmarks contribute to Adhkar progress. Prayer defaults read typed Fard/Rawatib/adhan/dua/post-prayer/night fields, while custom goals use bounded numeric task progress; MISSED and NOT_YET Fard outcomes are not counted as completed. Tests now cover current/live Achievement, closed archive Achievement, concurrent close/write, V1/V2 conflict, and changed archive retries. Exact-head CI and device acceptance remain open.
+
+### V2 immutable closed-day display
+V2 closed archives now travel through date resolution → dashboard source → V2 presentation and render as a read-only frozen day in the opt-in preview. The preview does not expose mutation controls for a V2-closed date. Tests assert that the exact stored V2 snapshot survives the source and presentation adapters. The broader Create/View/Achievement navigation and device acceptance remain separate gates.
