@@ -1007,3 +1007,11 @@ No migration writes, live V2 switch, APK, device test or merge in this batch.
 - Tests exist for stage/readback with V1 unchanged, verified read-only projection, and fallback without a verified journal. Exact-head CI and real-device acceptance remain required.
 
 **Next:** close the missing prayer/closure/history mappings and verify the entire V2 Create→View→Achievement loop before considering any read-path switch. Do not rerun or duplicate a completed migration path; extend the existing coordinator, journal, staged stores and verified reader.
+
+## 2026-12-17 — Lossless Prayer migration protocol locked
+- [x] Added `docs/daily-plan/V1_V2_PRAYER_MIGRATION_PROTOCOL.md` to specify the exact extension to the existing V1→V2 bridge.
+- [x] Locked the decision to stage the typed `PrayerAccountabilityDay` independently; do not flatten prayer accountability into generic task progress.
+- [x] Defined source/staged fingerprint coverage, readback, rollback, backward compatibility for no-prayer journal entries, and fail-closed fallback behavior.
+- [ ] Implement the migration-only prayer staging store and typed read model.
+- [ ] Add tamper/source-drift/retry/rollback instrumentation tests; retain V1 unchanged.
+- [ ] Only then allow verified reader to serve dates with prayer records. No production cutover.
