@@ -146,7 +146,22 @@ class DailyPlanClosureStore(
             }
         }
 
-    fun isClosed(date: LocalDate): Boolean = DailyPlanMutationLock.withLock { load(date) != null }
+    fun loadV2Snapshot(date: LocalDate): DailyPlanV2ClosureSnapshot? =
+        DailyPlanMutationLock.withLock {
+            val raw = preferences.getString(v2Key(date), null) ?: return@withLock null
+            try {
+                DailyPlanV2ClosureArchiveStore.decodeAndVerify(date, raw)
+            } catch (failure: Exception) {
+                throw IllegalStateException(
+                    "تعذر قراءة أرشيف V2 ليوم $date؛ احتفظنا بالبيانات الأصلية ولم نغيّرها.",
+                    failure
+                )
+            }
+        }
+
+    fun isClosed(date: LocalDate): Boolean = DailyPlanMutationLock.withLock {
+        load(date) != null || isV2ClosedLocked(date)
+    }
 
     private fun encode(snapshot: DailyPlanClosureSnapshot) = JSONObject().apply {
         put("schemaVersion", SCHEMA_VERSION)
