@@ -144,7 +144,7 @@ internal fun DailyPlanDashboardV2Screen(
                 Icon(Icons.Default.ChevronLeft, contentDescription = "اليوم التالي", tint = palette.text)
             }
         }
-        DailyPlanDashboardV2PreviewCard(
+        DailyPlanDashboardV2Content(
             source = source,
             palette = palette,
             loading = loading,
@@ -157,11 +157,11 @@ internal fun DailyPlanDashboardV2Screen(
 private enum class DailyPlanV2Workspace { CREATE, VIEW, ACHIEVEMENT }
 
 /**
- * Gated V2 acceptance surface. Mutations go only to the date-scoped V2 progress
- * ledger; the legacy V1 plan store is never written from this preview.
+ * V2 workspace content. Mutations go only to the date-scoped V2 progress
+ * ledger; the legacy V1 plan store is never written from this screen.
  */
 @Composable
-internal fun DailyPlanDashboardV2PreviewCard(
+internal fun DailyPlanDashboardV2Content(
     source: DailyPlanDashboardSource?,
     palette: Palette,
     loading: Boolean,
