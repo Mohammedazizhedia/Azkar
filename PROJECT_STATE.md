@@ -3343,3 +3343,6 @@ The typed prayer migration stage is now connected to the existing V1→V2 migrat
 - MISSED and NOT_YET Fard outcomes do not count as completed.
 - Instrumentation now includes concurrent close/write serialization, V1/V2 closure conflict, changed archive retry rejection, live Achievement, and immutable archived Achievement.
 - Latest exact-head verification is pending; no merge, APK, or V2 production activation.
+
+### V2 closed-day presentation
+The immutable V2 archive now flows through `DailyPlanDateResolution.ClosedV2`, `DailyPlanDashboardSource.ClosedV2`, and `DailyPlanDashboardV2Presentation.ClosedV2`. The opt-in preview renders the frozen totals and score without edit controls. Source and presentation adapter tests cover exact snapshot retention. Full destination navigation and device acceptance remain open; V1 remains production-authoritative.
