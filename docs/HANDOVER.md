@@ -2046,3 +2046,13 @@ Tests cover metadata retention through projection, progress reset, valid page ra
 
 ## 2026-12-17 — Prayer migration handover
 Continue the existing migration bridge; do not rebuild it. The new `docs/daily-plan/V1_V2_PRAYER_MIGRATION_PROTOCOL.md` locks the next implementation slice: add a migration-scoped store for the full typed `PrayerAccountabilityDay`, include all prayer/night fields in the staged fingerprint, verify full readback, and carry the typed day independently through the V2 read model. Keep `LegacyFallback` for every prayer date until the staged record is complete and verified. Preserve backward compatibility for no-prayer migration journal fingerprints. Never write V1 or flatten prayer accountability into generic tasks. After prayer staging, proceed to the independent V2 immutable closure archive and V2 Achievement. No production cutover, merge, or APK without gates/approval.
+
+## Handover — typed prayer migration staging integration (2026-12-17)
+- Continue from PR #124 branch `rebuild/clean-application-2026-12-11`; do not rebuild the migration bridge.
+- Added `DailyPlanPrayerMigrationStageStore` and top-level `PrayerAccountabilityCanonical` serializer. Store is migrationId/date scoped and keeps the typed day independent of V1 and generic V2 progress.
+- `DailyPlanLegacyDatePayload` now includes nullable `prayerDay`, populated only when the V1 `day_<date>` key exists. Dry-run errors still fail closed.
+- `DailyPlanStagedProgressSnapshot` carries nullable typed prayer data. `DailyPlanStagedFingerprint` adds canonical prayer serialization only when present, preserving the previous bytes for dates without prayer data.
+- Coordinator stages the prayer day, reads it back, compares every typed field canonically before journal VERIFIED, and rolls back only the current migration's prayer key when source is unchanged.
+- Verified reader requires staged prayer data to match the current V1 day and journal fingerprint; otherwise it returns LegacyFallback. The Open V2 progress read model carries the typed day separately.
+- Added instrumentation test coverage for all five prayers, missed reason/makeup, rawatib, nawafil, adhan response/dua, first jamaah, post-prayer adhkar, night counts, reader projection, tamper rejection, and unchanged V1 source.
+- **Not yet verified:** exact-head CI and physical device instrumentation. Keep V1 authoritative and keep closed-date prayer snapshots on existing V1 history path. Next after CI/device acceptance: separate V2 immutable closure archive, then V2 Achievement. No APK, merge, or cutover.
