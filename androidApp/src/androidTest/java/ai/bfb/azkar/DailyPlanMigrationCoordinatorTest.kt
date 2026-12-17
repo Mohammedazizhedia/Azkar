@@ -10,6 +10,7 @@ import ai.bfb.azkar.data.dailyplan.DailyPlanMigrationJournalStore
 import ai.bfb.azkar.data.dailyplan.DailyPlanRuleStore
 import ai.bfb.azkar.data.dailyplan.DailyPlanClosureStore
 import ai.bfb.azkar.data.dailyplan.DailyPlanPrayerMigrationStageStore
+import ai.bfb.azkar.data.dailyplan.PrayerAccountabilityCanonical
 import ai.bfb.azkar.data.prayer.SharedPreferencesPrayerAccountabilityRepository
 import ai.bfb.azkar.domain.prayer.*
 import org.junit.Assert.assertEquals
