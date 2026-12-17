@@ -1,3 +1,12 @@
+## 2026-12-17 — V2 closure exact-head verification passed
+- [x] Exact PR-head CI #50076067058 passed on `4ca868e5119d7644d680eb03b060ea20066dace2` (Kotlin, unit tests, Android test compilation, lint, Quran source package and stable Debug certificate checks).
+- [x] APK build skipped by workflow policy; no APK generated.
+- [ ] Next: shared Create → View → Achievement destination shell and end-to-end V2-only routing. Preserve V1 as production fallback; do not turn the opt-in preview into the production dashboard.
+- [ ] Then: axis-specific Create/View flows and persistence readback; prayer reminder state machine; migration parity/recovery; Huawei tablet and Android phone acceptance.
+- PR #128 remains Draft/open; no merge or production cutover.
+
+---
+
 ## 2026-12-17 — Prayer rule-version compile repair
 - [x] Corrected both Kotlin smart-cast errors reported by CI #3275 in `DailyPlanRuleStore` and `DailyPlanPrayerRoutineRepository`.
 - [ ] Exact-head CI for the integrated prayer settings/custom-goal UI batch remains required.
