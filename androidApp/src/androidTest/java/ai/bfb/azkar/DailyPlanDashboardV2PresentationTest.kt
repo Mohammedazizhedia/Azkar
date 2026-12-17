@@ -1,6 +1,7 @@
 package ai.bfb.azkar
 
 import ai.bfb.azkar.data.dailyplan.DailyPlanClosureSnapshot
+import ai.bfb.azkar.data.dailyplan.DailyPlanV2ClosureSnapshot
 import ai.bfb.azkar.data.dailyplan.DailyPlanDashboardSource
 import ai.bfb.azkar.data.dailyplan.DailyPlanDashboardV2Presentation
 import ai.bfb.azkar.data.dailyplan.DailyPlanStagedProgressSnapshot
@@ -59,6 +60,28 @@ class DailyPlanDashboardV2PresentationTest {
         )
         assertTrue(presentation is DailyPlanDashboardV2Presentation.Closed)
         assertSame(snapshot, (presentation as DailyPlanDashboardV2Presentation.Closed).snapshot)
+    }
+
+
+    @Test fun v2ClosedPresentationKeepsTheExactFrozenSnapshot() {
+        val snapshot = DailyPlanV2ClosureSnapshot(
+            date = date,
+            timezoneId = "Africa/Cairo",
+            closedAtEpochMillis = 4_000_000_000_200,
+            projectionJson = "[]",
+            progressJson = "{}",
+            prayerAccountabilityJson = "{}",
+            axisScoresJson = "[]",
+            overallScore = 0.0,
+            recordedItemCount = 0,
+            totalItemCount = 0,
+            scoringAlgorithmVersion = 1
+        )
+        val presentation = DailyPlanDashboardV2Presentation.from(
+            DailyPlanDashboardSource.ClosedV2(date, snapshot)
+        )
+        assertTrue(presentation is DailyPlanDashboardV2Presentation.ClosedV2)
+        assertSame(snapshot, (presentation as DailyPlanDashboardV2Presentation.ClosedV2).snapshot)
     }
 
     @Test fun fallbackRemainsExplicitAndNeverAppearsAsAnEmptyOpenPlan() {
