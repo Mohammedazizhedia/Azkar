@@ -31,7 +31,10 @@ object DailyPlanStagedFingerprint {
             override.additions.forEach { append(it.toString()).append('\n') }
             append("quran=").append(quranState).append('\n')
             append("tasks=").append(taskState)
-            // Preserve byte-for-byte compatibility for existing verified journals when empty.
+            // Preserve byte-for-byte compatibility for existing journals without prayer data.
+            progress.prayerDay?.let { prayer ->
+                append('\n').append("prayer=").append(PrayerAccountabilityCanonical.serialize(prayer))
+            }
             if (progress.projectedQuranPageProgress.isNotEmpty()) {
                 val projectedQuranState = progress.projectedQuranPageProgress.toSortedMap()
                     .entries.joinToString("|") { (projectionId, value) ->
