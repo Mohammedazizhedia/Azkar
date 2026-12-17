@@ -82,7 +82,7 @@ internal class PrayerAutomationRepository(context: Context) {
             fridayQuietMinutesBefore = prefs.getInt("friday_quiet_before", 20).coerceIn(0, 60),
             fridaySilentDurationMinutes = prefs.getInt("friday_silent_duration", 90).coerceIn(30, 180),
             silentDurationMinutes = prefs.getInt("silent_duration_minutes", 15).coerceIn(5, 120),
-            reminderMinutesBefore = prefs.getInt("reminder_minutes_before", 10).coerceIn(0, 60),
+            reminderMinutesBefore = prefs.getInt("reminder_minutes_before", 15).coerceIn(0, 60),
             adhanEnabled = prefs.getBoolean("adhan_enabled", false),
             adhanPrayers = prefs.getStringSet("adhan_prayers", null)
                 ?.mapNotNull { runCatching { PrayerName.valueOf(it) }.getOrNull() }?.toSet()
