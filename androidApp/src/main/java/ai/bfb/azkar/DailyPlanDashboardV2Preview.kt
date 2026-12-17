@@ -26,7 +26,12 @@ import ai.bfb.azkar.data.dailyplan.DailyPlanDashboardSource
 import ai.bfb.azkar.data.dailyplan.DailyPlanDashboardV2Presentation
 import ai.bfb.azkar.data.dailyplan.DailyPlanDateProgressStore
 import ai.bfb.azkar.data.dailyplan.DailyPlanQuranRuleRepository
+import ai.bfb.azkar.data.dailyplan.DailyPlanRuleAuthoringRepository
+import ai.bfb.azkar.data.dailyplan.AdhkarPlanItemFactory
 import ai.bfb.azkar.data.quran.QuranOfflinePackageRepository
+import ai.bfb.azkar.domain.content.ContentPackage
+import ai.bfb.azkar.domain.content.DhikrCollection
+import ai.bfb.azkar.domain.content.LocalContentRepository
 import ai.bfb.azkar.data.dailyplan.DailyPlanRuleStore
 import ai.bfb.azkar.data.dailyplan.DailyPlanClosureStore
 import ai.bfb.azkar.data.dailyplan.DailyPlanStagedProgressSnapshot
@@ -58,6 +63,7 @@ internal fun DailyPlanDashboardV2PreviewCard(
 ) {
     val context = LocalContext.current
     var installedSurahNames by remember(context) { mutableStateOf<Map<Int, String>>(emptyMap()) }
+    var v11ContentPackage by remember(context) { mutableStateOf<ContentPackage?>(null) }
     LaunchedEffect(context) {
         installedSurahNames = withContext(Dispatchers.IO) {
             runCatching {
@@ -73,6 +79,13 @@ internal fun DailyPlanDashboardV2PreviewCard(
         )
     }
     var showQuranEditor by remember { mutableStateOf(false) }
+    var showAdhkarEditor by remember { mutableStateOf(false) }
+    val adhkarAuthoringRepository = remember(context) {
+        DailyPlanRuleAuthoringRepository(
+            DailyPlanRuleStore(context.applicationContext),
+            DailyPlanClosureStore(context.applicationContext)
+        )
+    }
     var progress by remember(source) {
         mutableStateOf((source as? DailyPlanDashboardSource.OpenV2)?.progress?.let { snapshot ->
             val date = (source as DailyPlanDashboardSource.OpenV2).date
@@ -128,6 +141,9 @@ internal fun DailyPlanDashboardV2PreviewCard(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.End
                         ) {
+                            TextButton(onClick = { showAdhkarEditor = true }) {
+                                Text("إضافة أذكار +", fontSize = 10.sp)
+                            }
                             TextButton(onClick = { showQuranEditor = true }) {
                                 Text("إضافة ورد قرآني +", fontSize = 10.sp)
                             }
@@ -243,6 +259,53 @@ internal fun DailyPlanDashboardV2PreviewCard(
                         }
                         mutationError?.let {
                             Text(it, color = androidx.compose.material3.MaterialTheme.colorScheme.error, fontSize = 10.sp)
+                        }
+                        if (showAdhkarEditor) {
+                            DailyPlanAdhkarRuleEditorDialog(
+                                activeDate = presentation.date,
+                                sourcePackage = v11ContentPackage,
+                                onDismiss = { showAdhkarEditor = false },
+                                onSave = { selections, recurrence ->
+                                    runCatching {
+                                        selections.forEach { selection ->
+                                            val item = AdhkarPlanItemFactory.fromCanonical(
+                                                content = selection.content,
+                                                placement = selection.placement,
+                                                planItemId = selection.placement.id,
+                                                targetCountOverride = selection.targetCountOverride
+                                            )
+                                            val planPlacement = when (selection.placement.collection) {
+                                                DhikrCollection.MORNING -> PlanPlacement.MORNING
+                                                DhikrCollection.EVENING -> PlanPlacement.EVENING
+                                                DhikrCollection.AFTER_PRAYER,
+                                                DhikrCollection.GENERAL -> PlanPlacement.UNSPECIFIED
+                                            }
+                                            if (recurrence == null) {
+                                                adhkarAuthoringRepository.addOneTimeRule(
+                                                    date = presentation.date,
+                                                    ruleId = "adhkar-once-" + UUID.randomUUID(),
+                                                    placement = planPlacement,
+                                                    item = item
+                                                )
+                                            } else {
+                                                adhkarAuthoringRepository.createRoutineRule(
+                                                    date = presentation.date,
+                                                    ruleId = "adhkar-routine-" + UUID.randomUUID(),
+                                                    placement = planPlacement,
+                                                    item = item,
+                                                    recurrence = recurrence
+                                                )
+                                            }
+                                        }
+                                    }.onSuccess {
+                                        showAdhkarEditor = false
+                                        mutationError = "تم حفظ " + selections.size + " موضع ذكر في قواعد V2."
+                                        onQuranRuleChanged()
+                                    }.onFailure {
+                                        mutationError = it.message ?: "تعذر حفظ الأذكار المحددة."
+                                    }
+                                }
+                            )
                         }
                         if (showQuranEditor) {
                             DailyPlanQuranRuleEditorDialog(
