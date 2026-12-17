@@ -62,7 +62,7 @@ class DailyPlanPrayerMigrationStageStore(
     }
 
     /** Stable serialization used by the coordinator's staged SHA-256 fingerprint. */
-    fun canonical(day: PrayerAccountabilityDay): String = encode(day).toString()
+    fun canonical(day: PrayerAccountabilityDay): String = PrayerAccountabilityCanonical.serialize(day)
 
     private fun encode(day: PrayerAccountabilityDay) = JSONObject().apply {
         put("schemaVersion", SCHEMA_VERSION)
@@ -145,4 +145,26 @@ class DailyPlanPrayerMigrationStageStore(
         const val PREFERENCES_NAME = "azkar_daily_plan_prayer_migration_stage_v1"
         const val SCHEMA_VERSION = 1
     }
+
+/** Deterministic full-field representation shared by stage storage and SHA-256 fingerprints. */
+internal object PrayerAccountabilityCanonical {
+    fun serialize(day: PrayerAccountabilityDay): String = buildString {
+        append("date=").append(day.date).append('\n')
+        day.prayers.sortedBy { it.prayer.ordinal }.forEach { record ->
+            append("prayer=").append(record.prayer.name).append('|')
+                .append(record.outcome.name).append('|')
+                .append(record.missedReason?.name ?: "<null>").append('|')
+                .append(record.makeupCompleted).append('|')
+                .append(record.rawatibBeforeCompleted).append('|')
+                .append(record.rawatibAfterCompleted).append('|')
+                .append(record.additionalNawafilRakaat).append('|')
+                .append(record.adhanResponseCompleted).append('|')
+                .append(record.duaAfterAdhanCompleted).append('|')
+                .append(record.firstJamaahCompleted).append('|')
+                .append(record.postPrayerAdhkarCompleted).append('\n')
+        }
+        append("night=").append(day.night.shafAndWitrRakaat).append('|')
+            .append(day.night.qiyamRakaat)
+    }
+}
 }
