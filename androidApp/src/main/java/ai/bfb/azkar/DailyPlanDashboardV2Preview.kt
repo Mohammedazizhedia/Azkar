@@ -231,108 +231,108 @@ internal fun DailyPlanDashboardV2PreviewCard(
                                         item.id in visiblePrayerItemIds
                                 }
                                 if (visibleSectionItems.isNotEmpty()) {
-                                Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                    Text(
-                                        placementLabel(section.placement),
-                                        color = palette.accent,
-                                        fontSize = 11.sp,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                    visibleSectionItems.forEach { projected ->
-                                        val item = projected.item
-                                        val progressId = projected.projectionId
-                                        val saved = progress?.taskProgress?.get(progressId)
-                                        val memberIds = item.legacyPayload?.dhikrIds.orEmpty().distinct()
-                                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                            Row(
-                                                modifier = Modifier.fillMaxWidth(),
-                                                horizontalArrangement = Arrangement.SpaceBetween
-                                            ) {
-                                                Column(modifier = Modifier.fillMaxWidth(0.78f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                                    Text(item.title, color = palette.text, fontSize = 11.sp, fontWeight = FontWeight.Medium)
-                                                    Text(
-                                                        "${axisLabel(item.axis)} • ${originLabel(projected.origin)}",
-                                                        color = palette.muted,
-                                                        fontSize = 9.sp
-                                                    )
-                                                }
-                                                Text("الهدف ${item.target}", color = palette.accent, fontSize = 10.sp)
-                                            }
-                                            if (item.axis == PlanAxis.QURAN) {
-                                                val quranProgress = progress?.projectedQuranPageProgress?.get(progressId)
-                                                if (quranProgress != null) {
-                                                    Text(
-                                                        "الصفحات المقروءة ${quranProgress.visitedPages.size} من ${quranProgress.lastPage - quranProgress.firstPage + 1}",
-                                                        color = palette.muted,
-                                                        fontSize = 9.sp
-                                                    )
-                                                }
-                                                val hasTrustedTarget = item.quranTarget != null ||
-                                                    item.legacyPayload?.let { payload ->
-                                                        payload.quranTargetKind in setOf("SURAH", "JUZ", "HIZB", "PAGES") &&
-                                                            !payload.quranTargetReference.isNullOrBlank()
-                                                    } == true
-                                                if (hasTrustedTarget) {
-                                                    Row(
-                                                        modifier = Modifier.fillMaxWidth(),
-                                                        horizontalArrangement = Arrangement.End
-                                                    ) {
-                                                        TextButton(
-                                                            onClick = { onOpenQuran(projected, presentation.date) }
-                                                        ) {
-                                                            Text("فتح المصحف", fontSize = 10.sp)
-                                                        }
-                                                    }
-                                                } else {
-                                                    Text(
-                                                        "بيانات موضع المصحف غير مكتملة لهذا العنصر.",
-                                                        color = palette.muted,
-                                                        fontSize = 9.sp
-                                                    )
-                                                }
-                                            } else if (memberIds.isNotEmpty()) {
-                                                memberIds.forEach { dhikrId ->
-                                                    val checked = dhikrId in saved?.completedDhikrIds.orEmpty()
-                                                    Row(
-                                                        modifier = Modifier.fillMaxWidth(),
-                                                        horizontalArrangement = Arrangement.SpaceBetween
-                                                    ) {
-                                                        Text(
-                                                            "ذكر: $dhikrId",
-                                                            color = palette.muted,
-                                                            fontSize = 9.sp,
-                                                            modifier = Modifier.weight(1f).padding(top = 10.dp)
-                                                        )
-                                                        Checkbox(
-                                                            checked = checked,
-                                                            onCheckedChange = { next ->
-                                                                runCatching {
-                                                                    progressStore.setDhikrMemberCompleted(presentation.date, progressId, dhikrId, next)
-                                                                    refreshProgress(presentation.date)
-                                                                }.onFailure { mutationError = it.message ?: "تعذر حفظ تقدم الذكر." }
-                                                            }
-                                                        )
-                                                    }
-                                                }
-                                            } else {
+                                    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                        Text(
+                                            placementLabel(section.placement),
+                                            color = palette.accent,
+                                            fontSize = 11.sp,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                        visibleSectionItems.forEach { projected ->
+                                            val item = projected.item
+                                            val progressId = projected.projectionId
+                                            val saved = progress?.taskProgress?.get(progressId)
+                                            val memberIds = item.legacyPayload?.dhikrIds.orEmpty().distinct()
+                                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                                 Row(
                                                     modifier = Modifier.fillMaxWidth(),
                                                     horizontalArrangement = Arrangement.SpaceBetween
                                                 ) {
-                                                    Text("إنجاز المهمة", color = palette.muted, fontSize = 9.sp, modifier = Modifier.padding(top = 10.dp))
-                                                    Checkbox(
-                                                        checked = saved?.taskCompleted == true,
-                                                        onCheckedChange = { next ->
-                                                            runCatching {
-                                                                progressStore.setTaskCompleted(presentation.date, progressId, next)
-                                                                refreshProgress(presentation.date)
-                                                            }.onFailure { mutationError = it.message ?: "تعذر حفظ تقدم المهمة." }
+                                                    Column(modifier = Modifier.fillMaxWidth(0.78f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                                        Text(item.title, color = palette.text, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                                                        Text(
+                                                            "${axisLabel(item.axis)} • ${originLabel(projected.origin)}",
+                                                            color = palette.muted,
+                                                            fontSize = 9.sp
+                                                        )
+                                                    }
+                                                    Text("الهدف ${item.target}", color = palette.accent, fontSize = 10.sp)
+                                                }
+                                                if (item.axis == PlanAxis.QURAN) {
+                                                    val quranProgress = progress?.projectedQuranPageProgress?.get(progressId)
+                                                    if (quranProgress != null) {
+                                                        Text(
+                                                            "الصفحات المقروءة ${quranProgress.visitedPages.size} من ${quranProgress.lastPage - quranProgress.firstPage + 1}",
+                                                            color = palette.muted,
+                                                            fontSize = 9.sp
+                                                        )
+                                                    }
+                                                    val hasTrustedTarget = item.quranTarget != null ||
+                                                        item.legacyPayload?.let { payload ->
+                                                            payload.quranTargetKind in setOf("SURAH", "JUZ", "HIZB", "PAGES") &&
+                                                                !payload.quranTargetReference.isNullOrBlank()
+                                                        } == true
+                                                    if (hasTrustedTarget) {
+                                                        Row(
+                                                            modifier = Modifier.fillMaxWidth(),
+                                                            horizontalArrangement = Arrangement.End
+                                                        ) {
+                                                            TextButton(
+                                                                onClick = { onOpenQuran(projected, presentation.date) }
+                                                            ) {
+                                                                Text("فتح المصحف", fontSize = 10.sp)
+                                                            }
                                                         }
-                                                    )
+                                                    } else {
+                                                        Text(
+                                                            "بيانات موضع المصحف غير مكتملة لهذا العنصر.",
+                                                            color = palette.muted,
+                                                            fontSize = 9.sp
+                                                        )
+                                                    }
+                                                } else if (memberIds.isNotEmpty()) {
+                                                    memberIds.forEach { dhikrId ->
+                                                        val checked = dhikrId in saved?.completedDhikrIds.orEmpty()
+                                                        Row(
+                                                            modifier = Modifier.fillMaxWidth(),
+                                                            horizontalArrangement = Arrangement.SpaceBetween
+                                                        ) {
+                                                            Text(
+                                                                "ذكر: $dhikrId",
+                                                                color = palette.muted,
+                                                                fontSize = 9.sp,
+                                                                modifier = Modifier.weight(1f).padding(top = 10.dp)
+                                                            )
+                                                            Checkbox(
+                                                                checked = checked,
+                                                                onCheckedChange = { next ->
+                                                                    runCatching {
+                                                                        progressStore.setDhikrMemberCompleted(presentation.date, progressId, dhikrId, next)
+                                                                        refreshProgress(presentation.date)
+                                                                    }.onFailure { mutationError = it.message ?: "تعذر حفظ تقدم الذكر." }
+                                                                }
+                                                            )
+                                                        }
+                                                    }
+                                                } else {
+                                                    Row(
+                                                        modifier = Modifier.fillMaxWidth(),
+                                                        horizontalArrangement = Arrangement.SpaceBetween
+                                                    ) {
+                                                        Text("إنجاز المهمة", color = palette.muted, fontSize = 9.sp, modifier = Modifier.padding(top = 10.dp))
+                                                        Checkbox(
+                                                            checked = saved?.taskCompleted == true,
+                                                            onCheckedChange = { next ->
+                                                                runCatching {
+                                                                    progressStore.setTaskCompleted(presentation.date, progressId, next)
+                                                                    refreshProgress(presentation.date)
+                                                                }.onFailure { mutationError = it.message ?: "تعذر حفظ تقدم المهمة." }
+                                                            }
+                                                        )
+                                                    }
                                                 }
                                             }
                                         }
-                                    }
                                 }
                                 }
                             }
