@@ -5,6 +5,9 @@ import ai.bfb.azkar.domain.dailyplan.LegacyQuranPageProgress
 import ai.bfb.azkar.domain.dailyplan.PlanAxis
 import ai.bfb.azkar.domain.dailyplan.PlanDateOverride
 import ai.bfb.azkar.domain.dailyplan.PlanItem
+import ai.bfb.azkar.domain.prayer.FardPrayer
+import ai.bfb.azkar.domain.prayer.PrayerAccountabilityDay
+import ai.bfb.azkar.domain.prayer.PrayerOutcome
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
@@ -147,4 +150,52 @@ class DailyPlanStagedFingerprintTest {
             )
         )
     }
+
+    @Test fun prayerAndNightFieldsContributeToStagedFingerprint() {
+        val baseDay = PrayerAccountabilityDay.empty(date)
+        val recordedDay = baseDay.copy(
+            prayers = baseDay.prayers.map { record ->
+                if (record.prayer == FardPrayer.FAJR) {
+                    record.copy(
+                        outcome = PrayerOutcome.ON_TIME,
+                        adhanResponseCompleted = true,
+                        duaAfterAdhanCompleted = true
+                    )
+                } else record
+            }
+        )
+        val baseline = DailyPlanStagedFingerprint.compute(
+            date, override(), progress().copy(prayerDay = recordedDay)
+        )
+        val changedPrayer = recordedDay.copy(
+            prayers = recordedDay.prayers.map { record ->
+                if (record.prayer == FardPrayer.FAJR) record.copy(duaAfterAdhanCompleted = false)
+                else record
+            }
+        )
+        assertNotEquals(
+            baseline,
+            DailyPlanStagedFingerprint.compute(
+                date, override(), progress().copy(prayerDay = changedPrayer)
+            )
+        )
+        val changedNight = recordedDay.copy(
+            night = recordedDay.night.copy(qiyamRakaat = 1)
+        )
+        assertNotEquals(
+            baseline,
+            DailyPlanStagedFingerprint.compute(
+                date, override(), progress().copy(prayerDay = changedNight)
+            )
+        )
+    }
+
+    @Test fun absentPrayerPayloadDoesNotChangeLegacyFingerprint() {
+        val withoutPrayer = progress()
+        assertEquals(
+            DailyPlanStagedFingerprint.compute(date, override(), withoutPrayer),
+            DailyPlanStagedFingerprint.compute(date, override(), withoutPrayer.copy(prayerDay = null))
+        )
+    }
+
 }
