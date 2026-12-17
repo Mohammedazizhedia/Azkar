@@ -2247,3 +2247,8 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Connected prayer scoring to typed accountability fields and excluded missed/pending obligatory prayers from completion.
 - Expanded tests for concurrent closure, V1/V2 isolation, changed retries, and live-versus-archived Achievement.
 - Verification remains pending; no APK or production activation.
+
+### V2 closed-day presentation — 2026-12-17
+- Added an explicit V2-closed dashboard source/presentation state and a read-only frozen-score rendering in the opt-in preview.
+- Added adapter tests that preserve the exact immutable V2 snapshot.
+- Production V2 remains disabled; no APK or merge.
