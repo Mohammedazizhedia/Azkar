@@ -2602,3 +2602,6 @@ The exact implementation contract is now recorded in `docs/daily-plan/V1_V2_PRAY
 - V2 closed dates are recognized by the common write guard and returned before live projection. A V2 Achievement aggregation repository now reads V2 archives plus the current open V2 projection only.
 - Android instrumentation tests were added for archive idempotency, typed prayer round-trip, Achievement inclusion, and rejection of writes after closure.
 - Status: implementation slice committed; exact-head CI and expanded concurrency/corruption/timezone/V1-regression tests remain open. This is not a production cutover; V1 remains authoritative.
+
+### V2 closure data-layer refinement — 2026-12-17
+Scoring now uses the exact stable projection IDs written by the V2 preview and Quran reader. Adhkar member checkmarks contribute to Adhkar progress. Prayer defaults read typed Fard/Rawatib/adhan/dua/post-prayer/night fields, while custom goals use bounded numeric task progress; MISSED and NOT_YET Fard outcomes are not counted as completed. Tests now cover current/live Achievement, closed archive Achievement, concurrent close/write, V1/V2 conflict, and changed archive retries. Exact-head CI and device acceptance remain open.
