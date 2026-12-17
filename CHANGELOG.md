@@ -1,3 +1,10 @@
+## Unreleased — 2026-12-17 — V2 operational-day refresh
+
+- The standalone V2 route rechecks the configured operational date every minute and advances only when the user was viewing the prior current day; manually selected dates remain selected.
+- Verification pending.
+
+---
+
 ## Unreleased — 2026-12-17 — Daily Plan V2 route separation
 
 - Added a standalone V2 Daily Plan screen with independent operational-date selection and V2 projection refresh.
