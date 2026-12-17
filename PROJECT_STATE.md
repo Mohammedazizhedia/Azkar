@@ -1,3 +1,16 @@
+## 2026-12-17 — V2 separated from V1 dashboard (verification pending)
+
+- Active branch: `rebuild/clean-application-2026-12-11`; exact source head at this checkpoint: `efac42c3d70949819ba8dd97c49092e6898e3df9`.
+- Added a standalone `DailyPlanDashboardV2Screen` destination. It owns selected operational date, V2 projection loading/refresh, and its own header/date navigation.
+- Home Daily Plan entry and notification entry now route to V2. The old V1 dashboard no longer embeds the V2 preview card or its preview preference toggle.
+- V1 remains available through an explicit `V1` fallback entry. V2 Quran launch now returns to the V2 workspace and retains its date/projection session context.
+- The standalone workspace is vertically scrollable. The V2 component has been renamed from preview-card terminology to workspace-content terminology.
+- This is a routing/layout separation, **not feature-complete V2 acceptance**: axis authoring, full Create/View/Achievement behavior, reminder integration, migration parity/recovery, stable interaction diagnosis and device acceptance remain open.
+- Exact-head Android verification run [#50143585020](https://github.com/Mohammedazizhedia/Azkar/actions/runs/50143585020) is pending. No APK was built; no merge, V1 data mutation, package-ID/signing change, or production migration is claimed.
+- Next: wait for exact-head CI; fix reported compile/test issues. Then complete the three workspace flows and validate interaction stability before any APK/device acceptance.
+
+---
+
 ## 2026-12-17 — Latest V2 closure verification
 - PR #128 head `4ca868e5119d7644d680eb03b060ea20066dace2` passed exact-head GitHub Actions run #50076067058. Both workflow jobs passed: stable Debug certificate verification and the Kotlin/unit-test/Android-test-compilation/lint/Quran-package validation job.
 - Earlier corrected-head run #50074864207 also passed. The previous missing-import failure is therefore repaired and verified.
