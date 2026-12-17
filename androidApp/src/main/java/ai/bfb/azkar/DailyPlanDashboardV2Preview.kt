@@ -104,7 +104,7 @@ internal fun DailyPlanDashboardV2PreviewCard(
     var showPrayerSettings by remember { mutableStateOf(false) }
     var showPrayerGoalEditor by remember { mutableStateOf(false) }
     var mutationError by remember(source) { mutableStateOf<String?>(null) }
-    val openV2Date = (source as? DailyPlanDashboardSource.OpenV2)?.date
+    val openV2Date = if (loading) null else (source as? DailyPlanDashboardSource.OpenV2)?.date
     LaunchedEffect(openV2Date) {
         if (openV2Date != null) {
             runCatching {
