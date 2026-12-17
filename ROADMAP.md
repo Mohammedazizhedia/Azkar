@@ -2509,3 +2509,11 @@ Next: replace that assumption with a date-scoped Daily Plan progress ledger conn
 - Legacy mapper, V2 preview, and reader launch now use native target metadata first, with a safe legacy fallback.
 - Added unit/instrumentation assertions for mapping and persistence round-trip.
 - Remaining: exact-head CI, authoring/editor support for native targets, and device open/read/return/reopen acceptance. No APK or merge.
+
+## 2026-12-17 — Prayer axis decisions approved
+
+- Added the user-approved Prayer Axis specification at `docs/daily-plan/PRAYER_AXIS_SPEC.md`.
+- Closed the distinction between Daily Plan Prayer (devotional tasks/accountability) and the separate prayer-times/notification service.
+- Approved default routine categories, settings visibility/enablement, custom one-time/routine prayer goals, and reminder stop boundaries.
+- Current code slice: 15-minute pre-prayer default and a tested pure 30/60/120-minute accountability reminder timing contract. Runtime scheduling, per-category settings, custom prayer editor, and post-prayer adhkar reminder integration remain open.
+- PR #124 remains Draft/unmerged; V1 remains production-authoritative; no APK or migration.
