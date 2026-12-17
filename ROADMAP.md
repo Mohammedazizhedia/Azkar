@@ -1,3 +1,15 @@
+## 2026-12-17 — Routine end-date fields
+
+- [x] Add optional end date to Adhkar routine authoring.
+- [x] Add optional end date to Quran routine authoring.
+- [x] Validate ISO date and reject end dates earlier than the selected start date.
+- [x] Pass end date into V2 persistence; add readback assertion in repository instrumentation test.
+- [ ] Exact-head CI #3375: queued behind #3374; compilation/tests/lint not yet verified.
+- [ ] Add intraday time-window support end-to-end (domain schema, persistence, projection semantics, authoring UI and tests). Current schema has no such field.
+- [ ] Diagnose continuous text movement at runtime and complete device acceptance. No APK or merge before release gates.
+
+---
+
 ## V2 route follow-up — operational-day boundary
 
 - [x] Preserve the legacy route's operational-day rollover behavior in the standalone V2 destination with a minute-based boundary recheck.
