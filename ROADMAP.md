@@ -1,3 +1,12 @@
+## 2026-12-17 — Special prayer goal model/editor (verification pending)
+- [x] Added typed prayer goal metadata: goal kind, rakaat target, optional associated Fard prayer, optional Surah/ayah passage, execution time and notes.
+- [x] Added V2 rule-store serialization/readback coverage while preserving old records without prayer metadata.
+- [x] Added gated preview authoring for one-time and recurring goals (Daily/Weekly/Monthly selected days/Yearly).
+- [ ] Exact-head CI and device acceptance; verify selected ayah range against the installed Quran corpus before any reader launch.
+- [ ] Connect typed prayer progress to View and Achievement; implement reminder state machine separately.
+
+---
+
 ## 2026-12-17 — Prayer routine preferences UI (preview; verification pending)
 - [x] Added a structured Arabic settings dialog separating item visibility from schedule enablement.
 - [x] Added group-level controls for obligatory prayers, Rawatib, adhan response/dua, post-prayer adhkar, Duha, Qiyam and Shaf/Witr; added per-prayer visibility/enablement controls.
