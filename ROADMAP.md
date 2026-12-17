@@ -2587,3 +2587,11 @@ Remaining bridge gates: migrate/map prayer-day accountability without loss; defi
 
 ## 2026-12-17 — Prayer migration protocol checkpoint
 The exact implementation contract is now recorded in `docs/daily-plan/V1_V2_PRAYER_MIGRATION_PROTOCOL.md`. The bridge must stage the complete typed `PrayerAccountabilityDay` independently, include every field in its staged fingerprint, verify readback, and expose it separately in the V2 date read model. No generic-task flattening, no V1 writes, and no removal of `LegacyFallback` until the complete staged record is verified. Existing no-prayer migration fingerprints must remain compatible. Next: implement the isolated prayer staging store, coordinator/readback integration, typed read model, and tamper/recovery tests. No V2 production activation, APK, or merge.
+
+## 2026-12-17 — V1→V2 typed prayer migration slice
+- **Implementation added; verification pending:** prayer accountability now has its own migration-scoped stage store, deterministic full-field fingerprint contribution, coordinator readback/rollback integration, and verified-reader parity gate.
+- The V2 read model carries `PrayerAccountabilityDay?` independently from generic task completion and Quran page progress.
+- No-prayer dates retain the previous staged fingerprint serialization, preserving existing verified journal compatibility.
+- Missing, malformed, tampered, or source-drifted prayer data stays on V1 fallback.
+- **Next gate:** exact-head CI, then inspect/fix real failures and execute instrumentation/device acceptance. Only after this stage is accepted should work proceed to the independent V2 immutable closure archive and V2 Achievement.
+- No production cutover, APK, merge, or V1 data deletion.
