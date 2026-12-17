@@ -1,3 +1,11 @@
+## V2 route follow-up — operational-day rollover
+
+- Source follow-up commit: `1ad994e40cabb4c4185d7b37a31c2b6b5a69cc0a`.
+- Standalone V2 route now re-evaluates the configured operational-day boundary every 60 seconds. If the user is still viewing the previously current day, the route advances to the newly resolved operational date; manually selected historical/future dates are preserved.
+- This is source-level implementation only. Exact-head CI and device behavior remain unverified.
+
+---
+
 ## 2026-12-17 — V2 separated from V1 dashboard (verification pending)
 
 - Active branch: `rebuild/clean-application-2026-12-11`; exact source head at this checkpoint: `efac42c3d70949819ba8dd97c49092e6898e3df9`.
