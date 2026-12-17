@@ -530,6 +530,19 @@ internal fun DailyPlanDashboardV2PreviewCard(
                             color = palette.accent
                         )
                     }
+                    is DailyPlanDashboardV2Presentation.ClosedV2 -> {
+                        Text("اليوم مغلق في أرشيف V2 — سجل ثابت لا يُعاد احتسابه ولا يقبل التعديل.", color = palette.accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                        Text(
+                            "${presentation.snapshot.recordedItemCount} من ${presentation.snapshot.totalItemCount} عنصر مسجل • ${(presentation.snapshot.overallScore * 100).toInt()}% إنجاز",
+                            color = palette.text,
+                            fontSize = 11.sp
+                        )
+                        LinearProgressIndicator(
+                            progress = { presentation.snapshot.overallScore.toFloat().coerceIn(0f, 1f) },
+                            modifier = Modifier.fillMaxWidth(),
+                            color = palette.accent
+                        )
+                    }
                     is DailyPlanDashboardV2Presentation.LegacyFallback -> {
                         Text("لم يتم اجتياز بوابة التحقق لهذا التاريخ؛ أبقينا V1 كما هو.", color = palette.accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                         Text(presentation.reason, color = palette.muted, fontSize = 10.sp)
