@@ -36,7 +36,7 @@ internal fun DailyPlanQuranRuleEditorDialog(
     activeDate: LocalDate,
     surahNames: Map<Int, String>,
     onDismiss: () -> Unit,
-    onSave: (title: String, kind: QuranPlanTargetKind, reference: String, recurrence: PlanRecurrence?) -> Unit
+    onSave: (title: String, kind: QuranPlanTargetKind, reference: String, recurrence: PlanRecurrence?, activeUntil: LocalDate?) -> Unit
 ) {
     var title by remember { mutableStateOf("") }
     var kind by remember { mutableStateOf(QuranPlanTargetKind.SURAH) }
@@ -47,6 +47,7 @@ internal fun DailyPlanQuranRuleEditorDialog(
     var scheduleKind by remember { mutableStateOf(QuranScheduleKind.WEEKLY) }
     var weekdays by remember { mutableStateOf(setOf(DayOfWeek.FRIDAY)) }
     var monthDays by remember { mutableStateOf(activeDate.dayOfMonth.toString()) }
+    var activeUntilText by remember { mutableStateOf("") }
 
     val numericReference = reference.toIntOrNull()
     val range = when (kind) {
@@ -70,6 +71,8 @@ internal fun DailyPlanQuranRuleEditorDialog(
             monthTokens.all { it.isBlank() || it.trim().toIntOrNull() != null }
     }
     val valid = validTarget && validSchedule
+    val activeUntil = activeUntilText.trim().takeIf { it.isNotEmpty() }?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+    val activeUntilValid = !routine || activeUntilText.isBlank() || (activeUntil != null && activeUntil >= activeDate)
     val recurrence = if (!routine) null else when (scheduleKind) {
         QuranScheduleKind.DAILY -> PlanRecurrence.Daily
         QuranScheduleKind.WEEKLY -> if (weekdays.isNotEmpty()) PlanRecurrence.Weekly(activeDate, weekdays) else null
@@ -161,6 +164,15 @@ internal fun DailyPlanQuranRuleEditorDialog(
                     FilterChip(selected = routine, onClick = { routine = true }, label = { Text("روتيني") })
                 }
                 if (routine) {
+                    OutlinedTextField(
+                        value = activeUntilText,
+                        onValueChange = { activeUntilText = it.take(10) },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        label = { Text("تاريخ نهاية الروتين (اختياري، YYYY-MM-DD)") },
+                        isError = !activeUntilValid
+                    )
+                    if (!activeUntilValid) Text("تاريخ النهاية يجب أن يكون صحيحًا ولا يسبق تاريخ البداية.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                     Text("التكرار", style = MaterialTheme.typography.labelLarge)
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -215,11 +227,11 @@ internal fun DailyPlanQuranRuleEditorDialog(
             }
         },
         confirmButton = {
-            TextButton(enabled = valid && (!routine || recurrence != null), onClick = {
+            TextButton(enabled = valid && (!routine || recurrence != null) && activeUntilValid, onClick = {
                 val savedReference = if (kind == QuranPlanTargetKind.PAGES) {
                     "${requireNotNull(numericReference)}-${requireNotNull(numericPageEnd)}"
                 } else requireNotNull(numericReference).toString()
-                onSave(title.trim(), kind, savedReference, recurrence)
+                onSave(title.trim(), kind, savedReference, recurrence, activeUntil)
             }) { Text("حفظ الورد") }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("إلغاء") } }
