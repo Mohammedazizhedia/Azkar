@@ -2,6 +2,9 @@ package ai.bfb.azkar.data.dailyplan
 
 import android.content.Context
 import ai.bfb.azkar.domain.dailyplan.*
+import ai.bfb.azkar.domain.prayer.FardPrayer
+import ai.bfb.azkar.domain.prayer.PrayerAccountabilityDay
+import ai.bfb.azkar.domain.prayer.PrayerOutcome
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.LocalDate
@@ -66,7 +69,7 @@ class DailyPlanV2ClosureCoordinator(
 
         val axisTotals = PlanAxis.entries.associateWith { axis ->
             projection.items.filter { it.item.axis == axis }.fold(0 to 0) { total, projected ->
-                val (completed, target) = itemProgress(projected, progress, dhikr.counts)
+                val (completed, target) = itemProgress(projected, progress, dhikr.counts, prayer)
                 (total.first + completed) to (total.second + target)
             }
         }
@@ -94,7 +97,7 @@ class DailyPlanV2ClosureCoordinator(
             } / activeWeight
 
         val perItemProgress = projection.items.map { item ->
-            val (completed, target) = itemProgress(item, progress, dhikr.counts)
+            val (completed, target) = itemProgress(item, progress, dhikr.counts, prayer)
             completed to target
         }
         val recorded = perItemProgress.count { it.first > 0 }
@@ -129,7 +132,8 @@ class DailyPlanV2ClosureCoordinator(
     private fun itemProgress(
         projected: ProjectedPlanItem,
         progress: DailyPlanStagedProgressSnapshot,
-        dhikrCounts: Map<String, Int>
+        dhikrCounts: Map<String, Int>,
+        prayerDay: PrayerAccountabilityDay
     ): Pair<Int, Int> {
         val item = projected.item
         return when (item.axis) {
@@ -159,13 +163,54 @@ class DailyPlanV2ClosureCoordinator(
                     }
                 }
             }
-            PlanAxis.PRAYER -> {
-                val task = progress.taskProgress[item.id]
-                val target = item.prayerGoal?.rakaatTarget ?: item.target
-                (task?.completedUnits ?: if (task?.taskCompleted == true) target else 0)
-                    .coerceIn(0, target) to target
-            }
+            PlanAxis.PRAYER -> prayerItemProgress(item, progress, prayerDay)
+
         }
+    }
+
+    private fun prayerItemProgress(
+        item: PlanItem,
+        progress: DailyPlanStagedProgressSnapshot,
+        prayerDay: PrayerAccountabilityDay
+    ): Pair<Int, Int> {
+        val task = progress.taskProgress[item.id]
+        val id = item.id
+        val prayerName = when {
+            id.startsWith("prayer-default-fard-") -> id.removePrefix("prayer-default-fard-")
+            id.startsWith("prayer-default-rawatib-before-") -> id.removePrefix("prayer-default-rawatib-before-")
+            id.startsWith("prayer-default-rawatib-after-") -> id.removePrefix("prayer-default-rawatib-after-")
+            id.startsWith("prayer-default-adhan-response-") -> id.removePrefix("prayer-default-adhan-response-")
+            id.startsWith("prayer-default-adhan-dua-") -> id.removePrefix("prayer-default-adhan-dua-")
+            id.startsWith("prayer-default-post-adhkar-") -> id.removePrefix("prayer-default-post-adhkar-")
+            else -> null
+        }?.uppercase()?.let { runCatching { FardPrayer.valueOf(it) }.getOrNull() }
+
+        if (prayerName != null) {
+            val record = prayerDay.record(prayerName)
+            val completed = when {
+                id.startsWith("prayer-default-fard-") ->
+                    if (record.outcome == PrayerOutcome.ON_TIME || record.outcome == PrayerOutcome.IN_JAMAAH) 1 else 0
+                id.startsWith("prayer-default-rawatib-before-") -> record.rawatibBeforeCompleted
+                id.startsWith("prayer-default-rawatib-after-") -> record.rawatibAfterCompleted
+                id.startsWith("prayer-default-adhan-response-") -> if (record.adhanResponseCompleted) 1 else 0
+                id.startsWith("prayer-default-adhan-dua-") -> if (record.duaAfterAdhanCompleted) 1 else 0
+                else -> if (record.postPrayerAdhkarCompleted) 1 else 0
+            }
+            return completed.coerceIn(0, item.target) to item.target
+        }
+
+        val typedNightUnits = when (id) {
+            "prayer-default-qiyam" -> prayerDay.night.qiyamRakaat
+            "prayer-default-shaf-witr" -> prayerDay.night.shafAndWitrRakaat
+            else -> null
+        }
+        if (typedNightUnits != null) {
+            return (if (typedNightUnits > 0) item.target else 0) to item.target
+        }
+
+        val target = item.prayerGoal?.rakaatTarget ?: item.target
+        val completed = task?.completedUnits ?: if (task?.taskCompleted == true) target else 0
+        return completed.coerceIn(0, target) to target
     }
 
     private fun encodeProjection(projection: DailyPlanProjection): String =
