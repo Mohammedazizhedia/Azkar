@@ -1,3 +1,13 @@
+## 2026-12-17 — Typed prayer goals and V2 editor (verification pending)
+- [x] Added `PrayerPlanGoal` with type (Nafl/Qiyam/Witr/Custom), rak'ah target, optional associated prayer, optional Surah/ayah passage, execution time and notes.
+- [x] Added `PlanItem.prayerGoal` with Prayer-axis-only validation and backward-compatible V2 rule-store serialization.
+- [x] Added domain validation and Android rule-store round-trip coverage.
+- [x] Added a V2 preview editor for one-time or Daily/Weekly/Monthly/Yearly prayer goals; Quran passage selection uses the installed 114-Surah index when available and numeric fallback otherwise.
+- [ ] Exact-head CI; corpus-specific ayah bound validation before reader launch; device acceptance.
+- No V1 writes, APK, merge or production cutover.
+
+---
+
 ## 2026-12-17 — Prayer routine preferences UI (preview integration; verification pending)
 - [x] Added an Arabic RTL settings dialog with separate visibility and enablement controls for the nine approved worship categories and the five prayer associations.
 - [x] Connected the gated V2 preview to seed the 28 approved daily prayer rules, load saved preferences, apply dated enablement revisions, and filter hidden default items from the preview.
