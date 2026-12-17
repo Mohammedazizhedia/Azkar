@@ -2234,3 +2234,10 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Honors the stored enabled state when seeding; preserves independent visibility settings for presentation.
 - Idempotent and fail-closed if an incomplete/unknown default set is found; closed dates cannot be seeded; no V1 writes.
 - Added Android instrumentation tests. Exact-head CI pending/not yet visible.
+
+## Unreleased — 2026-12-17 (V2 closure archive)
+- Added a dedicated live V2 typed prayer-accountability ledger.
+- Added V2 immutable closure coordination, full projected-item/progress snapshot payloads, and SHA-256 integrity checks.
+- Added V2 Achievement aggregation from immutable V2 archives and the current open projection.
+- Added closure-aware V2 date resolution and instrumentation tests for retry safety, typed prayer persistence, and closed-day mutation rejection.
+- Verification pending; no APK or production activation.
