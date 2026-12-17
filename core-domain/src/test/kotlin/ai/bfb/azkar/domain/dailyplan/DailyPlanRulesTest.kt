@@ -94,6 +94,34 @@ class DailyPlanRulesTest {
         }
     }
 
+    @Test fun sameCanonicalDhikrCanKeepDistinctSourceMembershipsWithinOnePeriod() {
+        val first = RoutineTemplateRule(
+            "morning-group-a", 1, PlanPlacement.MORNING,
+            listOf(PlanItem("placement-a", PlanAxis.ADHKAR, "ذكر", "canonical", sourcePlacementId = "v11-placement-a"))
+        )
+        val second = RoutineTemplateRule(
+            "morning-group-b", 1, PlanPlacement.MORNING,
+            listOf(PlanItem("placement-b", PlanAxis.ADHKAR, "ذكر", "canonical", sourcePlacementId = "v11-placement-b"))
+        )
+        val projection = DailyPlanProjectionEngine.project(base, listOf(first, second), emptyList())
+        assertEquals(listOf("placement-a", "placement-b"), projection.items.map { it.item.id })
+    }
+
+    @Test fun duplicateSameSourceMembershipStillRejectedWithinOnePeriod() {
+        val first = RoutineTemplateRule(
+            "morning-a", 1, PlanPlacement.MORNING,
+            listOf(PlanItem("placement-a", PlanAxis.ADHKAR, "ذكر", "canonical", sourcePlacementId = "v11-placement-a"))
+        )
+        val duplicate = ScheduledPlanRule(
+            "morning-b", PlanPlacement.MORNING,
+            listOf(PlanItem("placement-b", PlanAxis.ADHKAR, "ذكر", "canonical", sourcePlacementId = "v11-placement-a")),
+            PlanRecurrence.Once(base)
+        )
+        assertThrows(IllegalArgumentException::class.java) {
+            DailyPlanProjectionEngine.project(base, listOf(first), listOf(duplicate))
+        }
+    }
+
     @Test fun sameCanonicalDhikrIsAllowedAcrossDifferentPlacements() {
         val morning = RoutineTemplateRule(
             "morning", 1, PlanPlacement.MORNING,
