@@ -55,21 +55,35 @@ class DailyPlanV2AchievementRepository(
 
     private fun DailyPlanV2ClosureSnapshot.toSummary(isClosed: Boolean): AccountabilitySummary {
         val encodedScores = JSONArray(axisScoresJson)
+        require(encodedScores.length() == PlanAxis.entries.size) {
+            "V2 achievement archive must contain exactly one score for each plan axis."
+        }
         val parsed = buildMap {
             for (index in 0 until encodedScores.length()) {
                 val row = encodedScores.getJSONObject(index)
                 val axis = PlanAxis.valueOf(row.getString("axis"))
-                require(put(axis, AxisScore(
-                    axis = axis,
-                    completedUnits = row.getInt("completedUnits"),
-                    targetUnits = row.getInt("targetUnits"),
-                    score = row.getDouble("score")
-                )) == null) { "Duplicate V2 achievement axis: $axis" }
+                val completed = row.getInt("completedUnits")
+                val target = row.getInt("targetUnits")
+                val score = row.getDouble("score")
+                require(completed >= 0 && target >= completed) {
+                    "Invalid V2 achievement units for axis $axis."
+                }
+                require(score.isFinite() && score in 0.0..1.0) {
+                    "Invalid V2 achievement score for axis $axis."
+                }
+                val expectedScore = if (target == 0) 0.0 else completed.toDouble() / target
+                require(kotlin.math.abs(score - expectedScore) <= 0.000000001) {
+                    "V2 achievement score does not match its units for axis $axis."
+                }
+                require(put(axis, AxisScore(axis, completed, target, score)) == null) {
+                    "Duplicate V2 achievement axis: $axis"
+                }
             }
         }
-        val axes = PlanAxis.entries.map { axis ->
-            parsed[axis] ?: AxisScore(axis, 0, 0, 0.0)
+        require(parsed.keys == PlanAxis.entries.toSet()) {
+            "V2 achievement archive is missing one or more plan axes."
         }
+        val axes = PlanAxis.entries.map { axis -> parsed.getValue(axis) }
         return AccountabilitySummary(
             date = date,
             axes = axes,
