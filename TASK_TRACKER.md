@@ -1,3 +1,10 @@
+## 2026-12-17 — Prayer implementation compile repair
+- [x] CI #3275 identified two cross-module Kotlin smart-cast errors in routine-version date validation.
+- [x] Replaced unstable property smart casts with local nullable date values.
+- [ ] Re-run exact-head CI on the integrated branch head; then fix any remaining failures.
+
+---
+
 ## 2026-12-17 — Typed prayer goals and V2 editor (verification pending)
 - [x] Added `PrayerPlanGoal` with type (Nafl/Qiyam/Witr/Custom), rak'ah target, optional associated prayer, optional Surah/ayah passage, execution time and notes.
 - [x] Added `PlanItem.prayerGoal` with Prayer-axis-only validation and backward-compatible V2 rule-store serialization.
