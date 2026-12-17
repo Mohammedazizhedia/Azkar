@@ -1,3 +1,10 @@
+## Unreleased — 2026-12-17 — V2 custom prayer goals
+- Added typed prayer-goal metadata for Nafl, Qiyam, Witr and custom goals, including rakaat target, optional associated prayer, optional Quran passage, execution time and notes.
+- Added backward-compatible rule-store serialization and Android round-trip coverage.
+- Added one-time and recurring authoring controls to the gated V2 preview. Exact-head CI, corpus-specific ayah verification and device acceptance remain pending; no APK or merge.
+
+---
+
 ## Unreleased — 2026-12-17 — V2 prayer routine settings preview
 - Added an Arabic RTL prayer routine settings dialog with independent visibility and enablement controls for worship categories and associated prayers.
 - Connected the gated V2 preview to seed approved defaults, persist preferences, apply dated enablement revisions, and hide presentation-only items without deleting their rules.
