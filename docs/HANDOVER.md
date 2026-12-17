@@ -1,3 +1,14 @@
+## Handover — Typed prayer goal editor (2026-12-17)
+
+- Work branch: `work/prayer-routine-ui-2026-12-17`, based on PR #124 head `b14bfed183c7caf0cd2a8847c1c6f2df89685560`.
+- Added typed `PrayerPlanGoal` and `PrayerPlanQuranPassage`, attached as optional `PlanItem.prayerGoal` for Prayer-axis items only. V2 rule-store encode/decode is backward-compatible and an Android round-trip test covers all metadata fields.
+- Added preview-only authoring for Nafl/Qiyam/Witr/Custom goals with rakaat, optional associated prayer, optional Surah/ayah range, optional HH:mm execution time, notes, and Non-routine or Daily/Weekly/Monthly/Yearly recurrence.
+- Surah names use the installed Quran package index when present; numeric fallback is allowed, but reader launch must validate actual ayah count against the installed corpus.
+- This batch remains on the work branch and has not been CI-verified or merged into PR #124. No V1 writes, APK or production cutover.
+- Next: finish exact-head CI on PR #124; then integrate the staged UI/model batch, run CI on the new PR head, fix failures, and connect prayer View/achievement plus the reminder state machine.
+
+---
+
 ## Handover — Prayer routine settings preview (2026-12-17)
 
 - Work branch: `work/prayer-routine-ui-2026-12-17`, based on PR #124 head `b14bfed183c7caf0cd2a8847c1c6f2df89685560`.
