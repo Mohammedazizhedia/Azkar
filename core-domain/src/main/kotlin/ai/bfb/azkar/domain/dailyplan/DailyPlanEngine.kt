@@ -1,5 +1,6 @@
 package ai.bfb.azkar.domain.dailyplan
 
+import ai.bfb.azkar.domain.prayer.PrayerPlanGoal
 import java.time.DayOfWeek
 import java.time.LocalDate
 
