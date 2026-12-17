@@ -973,23 +973,6 @@ internal fun DailyPlanDashboardScreen(
     var schedulePreferencesLoad by remember(schedulePreferencesStore) { mutableStateOf(runCatching { schedulePreferencesStore.load() }) }
     var schedulePreferences by remember(schedulePreferencesStore) { mutableStateOf(schedulePreferencesLoad.getOrDefault(DailyPlanSchedulePreferences())) }
     val closureStore = remember(context) { DailyPlanClosureStore(context) }
-    val v2DashboardResolver = remember(context, closureStore) {
-        DailyPlanDashboardSourceResolver(
-            DailyPlanProjectionCoordinator(
-                ruleStore = DailyPlanRuleStore(context.applicationContext),
-                closureStore = closureStore,
-                verifiedMigrationReader = DailyPlanVerifiedMigrationReader(context.applicationContext)
-            )
-        )
-    }
-    val v2PreviewPreferences = remember(context) {
-        context.getSharedPreferences("azkar_daily_plan_v2_preview", Context.MODE_PRIVATE)
-    }
-    var v2PreviewEnabled by remember(v2PreviewPreferences) {
-        mutableStateOf(v2PreviewPreferences.getBoolean("enabled", false))
-    }
-    var v2PreviewLoading by remember { mutableStateOf(false) }
-    var v2PreviewSource by remember { mutableStateOf<DailyPlanDashboardSource?>(null) }
     val specialDateStore = remember(context) { DailyPlanSpecialDateStore(context.applicationContext) }
     var eidDatesLoad by remember(specialDateStore) { mutableStateOf(runCatching { specialDateStore.load() }) }
     val manualEidDates = eidDatesLoad.getOrDefault(emptyMap())
@@ -1113,19 +1096,6 @@ internal fun DailyPlanDashboardScreen(
         if (granted) DailyPlanAlarmScheduler.scheduleUpcoming(context)
     }
     LaunchedEffect(selectedDate) { DailyPlanAlarmScheduler.scheduleUpcoming(context) }
-    LaunchedEffect(v2PreviewEnabled, selectedDate, planReloadToken, closureReloadToken, prayerReloadToken, dailyDhikrProgressReloadToken) {
-        if (v2PreviewEnabled) {
-            v2PreviewLoading = true
-            v2PreviewSource = withContext(Dispatchers.IO) {
-                v2DashboardResolver.resolve(selectedDate)
-            }
-            v2PreviewLoading = false
-        } else {
-            v2PreviewSource = null
-            v2PreviewLoading = false
-        }
-    }
-
     fun save(next: List<DailyPlanTask>) {
         if (selectedClosureLoad.isFailure) {
             notice = "تعذر التحقق من سجل إغلاق هذا اليوم؛ أوقفنا التعديل حفاظاً على البيانات."
@@ -1464,29 +1434,6 @@ internal fun DailyPlanDashboardScreen(
                     selectedDate.dayOfMonth
                 ).show()
             }) { Text("تحديد العيد", fontSize = 11.sp) }
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.End,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            TextButton(onClick = {
-                val next = !v2PreviewEnabled
-                v2PreviewPreferences.edit().putBoolean("enabled", next).apply()
-                v2PreviewEnabled = next
-            }) {
-                Text(if (v2PreviewEnabled) "إخفاء معاينة V2" else "معاينة V2 التجريبية", fontSize = 10.sp)
-            }
-        }
-        if (v2PreviewEnabled) {
-            DailyPlanDashboardV2PreviewCard(
-                source = v2PreviewSource,
-                palette = palette,
-                loading = v2PreviewLoading,
-                onOpenQuran = onOpenQuranV2,
-                onQuranRuleChanged = { planReloadToken++ }
-            )
-            Spacer(Modifier.height(8.dp))
         }
         if (showIslamicCalendar) {
             IslamicCalendarDialog(
