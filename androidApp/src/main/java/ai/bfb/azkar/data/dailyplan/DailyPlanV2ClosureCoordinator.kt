@@ -93,11 +93,11 @@ class DailyPlanV2ClosureCoordinator(
                 (completed.toDouble() / target) * axisWeights.getValue(axis)
             } / activeWeight
 
-        val itemProgress = projection.items.map { item ->
+        val perItemProgress = projection.items.map { item ->
             val (completed, target) = itemProgress(item, progress, dhikr.counts)
             completed to target
         }
-        val recorded = itemProgress.count { it.first > 0 }
+        val recorded = perItemProgress.count { it.first > 0 }
         val total = projection.items.size
         val projectionJson = encodeProjection(projection)
         val progressJson = JSONObject()
