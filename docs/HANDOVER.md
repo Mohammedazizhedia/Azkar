@@ -2022,3 +2022,14 @@ Tests cover metadata retention through projection, progress reset, valid page ra
 - فحوص المصدر البنيوية لهذه الدفعة: موجودة (callbacks السحب/النقر، أزرار الصفحة، إخفاء الشريط، تفضيلات الخط، وقائمة الأدوات). فحص CI على أحدث رأس بعد الدفعة لم يُحسم بعد.
 - ما زال مطلوبًا قبل إغلاق العيوب بالكامل: توفير حزمة معاني كلمات عربية موثقة ومرخصة، حزم تفسير وتلاوة ذات حقوق توزيع مثبتة، ثم اختبار فعلي على الهاتف والتابلت للتحقق من المساحات والسحب في الاتجاهين.
 - لا APK في هذه الدفعة، ولا دمج PR، ولا تعديل لـ`main`.
+
+
+## Handover — V2 Prayer numeric progress and next architecture boundary (2026-12-17)
+
+- Numeric progress for typed Prayer goals is now date-scoped in `DailyPlanDateProgressStore`: `completedUnits` is bounded by target, completion is derived from the target, and writes are blocked after date closure. The progress JSON schema is 4; schema 2/3 decode paths remain available.
+- `DailyPlanDashboardV2Preview` shows a rakaat stepper for `PrayerPlanGoal` items. The preview remains opt-in and is not the production dashboard.
+- A nullable cross-module smart-cast compile issue was fixed in commit `cf49af5` by storing `item.prayerGoal` in a local variable.
+- CI: [50048848482](https://github.com/Mohammedazizhedia/Azkar/actions/runs/50048848482) is testing `cf49af5`; signing check passed, Kotlin/tests/lint was still running at handover. [50048913944](https://github.com/Mohammedazizhedia/Azkar/actions/runs/50048913944) is queued for the current PR head `63c275c`.
+- Important architecture finding: `DailyPlanAchievementRepository.aggregateCurrent` and `DailyPlanClosureCoordinator` are V1-only. They consume legacy tasks, counters, legacy Quran progress and prayer accountability; they do not snapshot V2 projected placements or `DailyPlanDateProgressStore`. Do not reuse them for V2.
+- Next implementation: V2 date read model (Open/Closed/LegacyFallback), V2 atomic immutable closure snapshot covering projected items + task/member/numeric progress + projected Quran page visits, then V2 Achievement aggregation and the separate View/Achievement destinations. Preserve the existing schema-3 V1 archive and legacy behavior.
+- PR #124 remains Draft/unmerged; `main` unchanged. No APK, migration, or production activation.
