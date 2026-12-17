@@ -13,6 +13,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.time.LocalDate
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
 
 @RunWith(AndroidJUnit4::class)
 class DailyPlanV2ClosureCoordinatorTest {
@@ -108,6 +110,82 @@ class DailyPlanV2ClosureCoordinatorTest {
         }.isFailure)
 
         listOf(closurePrefs, rulesPrefs, datePrefs, dhikrPrefs, prayerPrefs).forEach { it.edit().clear().commit() }
+    }
+
+
+
+    @Test fun concurrentCloseAndProgressWriteCannotSplitTheArchiveBoundary() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val date = LocalDate.of(2099, 8, 20)
+        val closurePrefs = context.getSharedPreferences("test_v2_race_closure", Context.MODE_PRIVATE)
+        val rulesPrefs = context.getSharedPreferences("test_v2_race_rules", Context.MODE_PRIVATE)
+        val progressPrefs = context.getSharedPreferences("test_v2_race_progress", Context.MODE_PRIVATE)
+        listOf(closurePrefs, rulesPrefs, progressPrefs).forEach { it.edit().clear().commit() }
+        val closureStore = DailyPlanClosureStore(context, closurePrefs)
+        val ruleStore = DailyPlanRuleStore(context, rulesPrefs)
+        val progressStore = DailyPlanDateProgressStore(context, progressPrefs, closureStore)
+        ruleStore.save(
+            DailyPlanRuleBundle(
+                routines = listOf(
+                    RoutineTemplateRule(
+                        id = "race-rule", revision = 1, placement = PlanPlacement.PRAYER,
+                        items = listOf(PlanItem("race-task", PlanAxis.PRAYER, "مهمة")),
+                        activeFrom = date
+                    )
+                )
+            )
+        )
+        val coordinator = DailyPlanV2ClosureCoordinator(
+            context, ruleStore = ruleStore, closureStore = closureStore,
+            dateProgressStore = progressStore
+        )
+        val start = CountDownLatch(1)
+        val pool = Executors.newFixedThreadPool(2)
+        try {
+            val write = pool.submit<Boolean> {
+                start.await()
+                runCatching { progressStore.setTaskCompleted(date, "race-task", true) }.isSuccess
+            }
+            val close = pool.submit<DailyPlanV2ClosureSnapshot> {
+                start.await()
+                coordinator.close(date, "UTC", 4_100_000_000_300L)
+            }
+            start.countDown()
+            val writeSucceeded = write.get()
+            val snapshot = close.get()
+            val taskProgress = org.json.JSONObject(snapshot.progressJson)
+                .getJSONObject("dateProgress").getJSONArray("taskProgress")
+            val archivedCompleted = if (taskProgress.length() == 0) false
+                else taskProgress.getJSONObject(0).getBoolean("taskCompleted")
+            assertEquals(writeSucceeded, archivedCompleted)
+            assertTrue(runCatching {
+                progressStore.setTaskCompleted(date, "race-task", false)
+            }.isFailure)
+        } finally {
+            pool.shutdownNow()
+            listOf(closurePrefs, rulesPrefs, progressPrefs).forEach { it.edit().clear().commit() }
+        }
+    }
+
+    @Test fun v1ClosedDateCannotBeReplacedByV2Archive() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val date = LocalDate.of(2099, 8, 21)
+        val closurePrefs = context.getSharedPreferences("test_v2_v1_conflict_closure", Context.MODE_PRIVATE)
+        val rulesPrefs = context.getSharedPreferences("test_v2_v1_conflict_rules", Context.MODE_PRIVATE)
+        listOf(closurePrefs, rulesPrefs).forEach { it.edit().clear().commit() }
+        val closureStore = DailyPlanClosureStore(context, closurePrefs)
+        val legacySnapshot = DailyPlanClosureSnapshot(
+            date = date, timezoneId = "UTC", closedAtEpochMillis = 4_100_000_000_400L,
+            planJson = "[]", axisScores = emptyList(), overallScore = 0.0,
+            recordedItemCount = 0, totalItemCount = 0
+        )
+        closureStore.close(legacySnapshot)
+        val coordinator = DailyPlanV2ClosureCoordinator(
+            context, ruleStore = DailyPlanRuleStore(context, rulesPrefs), closureStore = closureStore
+        )
+        assertTrue(runCatching { coordinator.close(date, "UTC", 4_100_000_000_500L) }.isFailure)
+        assertEquals(legacySnapshot, closureStore.load(date))
+        listOf(closurePrefs, rulesPrefs).forEach { it.edit().clear().commit() }
     }
 
 
