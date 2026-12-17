@@ -2252,3 +2252,12 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Added an explicit V2-closed dashboard source/presentation state and a read-only frozen-score rendering in the opt-in preview.
 - Added adapter tests that preserve the exact immutable V2 snapshot.
 - Production V2 remains disabled; no APK or merge.
+
+
+## 2026-12-17 — V2 closure/achievement data layer (CI checkpoint)
+
+- Completed the typed live V2 prayer ledger, immutable archive coordinator, shared closure gate, SHA-256 snapshot verification, projection-aware axis scoring and V2 Achievement aggregation.
+- Added V2 closed-date resolution and read-only frozen-score presentation in the opt-in preview.
+- Expanded Android instrumentation coverage for archive corruption/digest, concurrent close/write, V1/V2 conflicts, typed prayer scoring, Achievement and mutation rejection after closure.
+- CI [#50067735268](https://github.com/Mohammedazizhedia/Azkar/actions/runs/50067735268) passed on 824291c; exact-head CI [#50070665013](https://github.com/Mohammedazizhedia/Azkar/actions/runs/50070665013) is pending on c3e90b2.
+- No APK, merge, V1 mutation or V2 production cutover. Device acceptance and full Create/View/Achievement destination wiring remain open.
