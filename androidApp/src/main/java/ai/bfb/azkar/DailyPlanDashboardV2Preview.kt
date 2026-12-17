@@ -101,6 +101,7 @@ internal fun DailyPlanDashboardV2PreviewCard(
     }
     var prayerDefaultsReadyDate by remember { mutableStateOf<LocalDate?>(null) }
     var showPrayerSettings by remember { mutableStateOf(false) }
+    var showPrayerGoalEditor by remember { mutableStateOf(false) }
     var mutationError by remember(source) { mutableStateOf<String?>(null) }
     val openV2Date = (source as? DailyPlanDashboardSource.OpenV2)?.date
     LaunchedEffect(openV2Date) {
@@ -191,21 +192,31 @@ internal fun DailyPlanDashboardV2PreviewCard(
                             fontSize = 10.sp,
                             fontWeight = FontWeight.SemiBold
                         )
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.End
-                        ) {
-                            TextButton(onClick = { showAdhkarEditor = true }) {
-                                Text("إضافة أذكار +", fontSize = 10.sp)
-                            }
-                            TextButton(onClick = { showQuranEditor = true }) {
-                                Text("إضافة ورد قرآني +", fontSize = 10.sp)
-                            }
-                            TextButton(
-                                enabled = prayerDefaultsReadyDate == presentation.date,
-                                onClick = { showPrayerSettings = true }
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceEvenly
                             ) {
-                                Text("تنظيم الصلاة", fontSize = 10.sp)
+                                TextButton(onClick = { showAdhkarEditor = true }) {
+                                    Text("إضافة أذكار +", fontSize = 10.sp)
+                                }
+                                TextButton(onClick = { showQuranEditor = true }) {
+                                    Text("إضافة ورد قرآني +", fontSize = 10.sp)
+                                }
+                            }
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceEvenly
+                            ) {
+                                TextButton(onClick = { showPrayerGoalEditor = true }) {
+                                    Text("هدف صلاة خاص +", fontSize = 10.sp)
+                                }
+                                TextButton(
+                                    enabled = prayerDefaultsReadyDate == presentation.date,
+                                    onClick = { showPrayerSettings = true }
+                                ) {
+                                    Text("تنظيم الصلاة", fontSize = 10.sp)
+                                }
                             }
                         }
                         if (presentation.sections.isEmpty()) {
@@ -321,6 +332,46 @@ internal fun DailyPlanDashboardV2PreviewCard(
                                     }
                                 }
                             }
+                        }
+                        if (showPrayerGoalEditor) {
+                            PrayerPlanGoalEditorDialog(
+                                activeDate = presentation.date,
+                                palette = palette,
+                                surahNames = installedSurahNames,
+                                onDismiss = { showPrayerGoalEditor = false },
+                                onSave = { title, goal, recurrence ->
+                                    runCatching {
+                                        val item = PlanItem(
+                                            id = UUID.randomUUID().toString(),
+                                            axis = PlanAxis.PRAYER,
+                                            title = title,
+                                            target = goal.rakaatTarget,
+                                            prayerGoal = goal
+                                        )
+                                        adhkarAuthoringRepository.addRules(
+                                            presentation.date,
+                                            listOf(
+                                                DailyPlanRuleDraft(
+                                                    ruleId = "prayer-goal-${UUID.randomUUID()}",
+                                                    placement = PlanPlacement.PRAYER,
+                                                    item = item,
+                                                    recurrence = recurrence
+                                                )
+                                            )
+                                        )
+                                    }.onSuccess {
+                                        showPrayerGoalEditor = false
+                                        mutationError = if (recurrence == null) {
+                                            "تم حفظ هدف الصلاة لهذا التاريخ فقط."
+                                        } else {
+                                            "تم حفظ هدف الصلاة ضمن الروتين المتكرر."
+                                        }
+                                        onQuranRuleChanged()
+                                    }.onFailure {
+                                        mutationError = it.message ?: "تعذر حفظ هدف الصلاة."
+                                    }
+                                }
+                            )
                         }
                         if (showPrayerSettings) {
                             PrayerRoutineSettingsDialog(
