@@ -39,8 +39,6 @@ data class PlanItem(
     val axis: PlanAxis,
     val title: String,
     val canonicalContentId: String? = null,
-    /** Stable source matrix placement ID; distinguishes valid memberships of one canonical record. */
-    val sourcePlacementId: String? = null,
     val target: Int = 1,
     val completed: Int = 0,
     val scheduledAt: String? = null,
@@ -48,7 +46,9 @@ data class PlanItem(
     /** Optional V1 compatibility details; recurring definitions never own completion. */
     val legacyPayload: LegacyDailyPlanTaskPayload? = null,
     /** Native V2 target; legacyPayload remains a migration/round-trip compatibility layer. */
-    val quranTarget: QuranPlanTarget? = null
+    val quranTarget: QuranPlanTarget? = null,
+    /** Stable source matrix placement ID; distinguishes valid memberships of one canonical record. */
+    val sourcePlacementId: String? = null
 ) {
     init {
         require(id.isNotBlank())
