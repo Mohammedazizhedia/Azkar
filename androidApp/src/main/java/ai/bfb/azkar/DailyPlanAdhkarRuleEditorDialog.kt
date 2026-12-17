@@ -87,11 +87,13 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
         AdhkarRoutineKind.MONTHLY -> if (validMonthDays) PlanRecurrence.MonthlyDays(activeDate, parsedMonthDays) else null
         AdhkarRoutineKind.YEARLY -> PlanRecurrence.Yearly(activeDate, activeDate.monthValue, activeDate.dayOfMonth)
     }
-    val chosen = placements.filter { selected[it.id] == true }
+    val chosen = sourcePackage?.placements.orEmpty().filter { selected[it.id] == true }
     val canSave = sourcePackage != null && chosen.isNotEmpty() && (!routine || recurrence != null) &&
         chosen.all { placement ->
             val raw = countOverrides[placement.id]?.trim()
-            raw.isNullOrEmpty() || (raw.toIntOrNull() ?: 0) > 0
+            val overrideCount = raw?.toIntOrNull()
+            if (placement.repetition.defaultCount == null) overrideCount != null && overrideCount > 0
+            else raw.isNullOrEmpty() || (overrideCount != null && overrideCount > 0)
         }
 
     AlertDialog(
