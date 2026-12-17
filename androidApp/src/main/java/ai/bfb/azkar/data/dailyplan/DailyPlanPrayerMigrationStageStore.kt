@@ -26,7 +26,9 @@ class DailyPlanPrayerMigrationStageStore(
             val encoded = encode(day).toString()
             val existing = preferences.getString(key, null)
             if (existing != null) {
-                check(decode(day.date, JSONObject(existing)) == day) {
+                check(PrayerAccountabilityCanonical.serialize(decode(day.date, JSONObject(existing))) ==
+                    PrayerAccountabilityCanonical.serialize(day)
+                ) {
                     "Prayer migration stage changed for ${day.date}."
                 }
             } else {
