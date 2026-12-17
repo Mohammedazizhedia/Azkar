@@ -88,11 +88,31 @@ class DailyPlanClosureStore(
      * Corrupt/unreadable closure metadata propagates as a failure and therefore blocks writes.
      */
     fun <T> withOpenDate(date: LocalDate, action: () -> T): T = DailyPlanMutationLock.withLock {
-        check(load(date) == null) {
+        check(load(date) == null && !isV2ClosedLocked(date)) {
             "هذا اليوم مغلق ومحفوظ في سجل المحاسبة؛ لا يمكن تعديل بياناته."
         }
         action()
     }
+
+    /** V2 closure marker is stored beside the V1 archive in the same atomic preferences file. */
+    internal fun isV2ClosedLocked(date: LocalDate): Boolean {
+        val raw = preferences.getString(v2Key(date), null) ?: return false
+        try {
+            DailyPlanV2ClosureArchiveStore.decodeAndVerify(date, raw)
+            return true
+        } catch (failure: Exception) {
+            throw IllegalStateException(
+                "تعذر التحقق من أرشيف V2 ليوم $date؛ أوقفنا التعديل حفاظًا على السجل.",
+                failure
+            )
+        }
+    }
+
+    internal fun v2Preferences(): SharedPreferences = preferences
+
+    internal fun v2ArchiveKey(date: LocalDate): String = v2Key(date)
+
+    private fun v2Key(date: LocalDate) = "$V2_DAY_PREFIX$date"
 
     fun close(snapshot: DailyPlanClosureSnapshot): DailyPlanClosureSnapshot =
         DailyPlanMutationLock.withLock {
@@ -180,6 +200,7 @@ class DailyPlanClosureStore(
     private companion object {
         const val PREFERENCES_NAME = "azkar_daily_plan_closures_v1"
         const val DAY_PREFIX = "closed_"
+        private const val V2_DAY_PREFIX = "closed_v2_"
         const val SCHEMA_VERSION = 3
     }
 }
