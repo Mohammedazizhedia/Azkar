@@ -73,3 +73,12 @@ This avoids a cross-file two-phase commit and ensures existing V2 progress/rule 
 
 ### Closed-day read path update
 V2 archive reads are now carried through `DailyPlanDateResolution.ClosedV2` → `DailyPlanDashboardSource.ClosedV2` → `DailyPlanDashboardV2Presentation.ClosedV2`. The opt-in preview displays frozen V2 totals/score read-only. Adapter tests verify the exact snapshot is preserved; full destination navigation and device acceptance remain open.
+
+
+## 2026-12-17 — implementation and CI status superseding initial audit
+
+The implementation checklist items 1–4 are complete: live typed prayer ledger, immutable V2 archive, lock-spanning closure coordinator, versioned axis scoring and V2 Achievement aggregation. The expanded instrumentation test source covers concurrent close/write, corrupt archive marker preservation, digest mismatch, typed prayer round-trip/scoring, V1 closure conflict, changed retry, post-close writes, and live/closed Achievement.
+
+- Passed CI: [#50067735268](https://github.com/Mohammedazizhedia/Azkar/actions/runs/50067735268) on 824291c66fa97f2f813054cc14ed61568296fd3b.
+- Current exact-head CI: [#50070665013](https://github.com/Mohammedazizhedia/Azkar/actions/runs/50070665013) on c3e90b28c84d311417033a2bd5b2c2fad997aba4 is pending.
+- Device acceptance and complete Create/View/Achievement UI wiring remain open. No production V2 activation or V1 history migration is claimed.
