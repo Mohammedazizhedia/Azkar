@@ -78,6 +78,11 @@ class DailyPlanV2ClosureCoordinatorTest {
         val coordinator = DailyPlanV2ClosureCoordinator(
             context, ruleStore, closureStore, dateProgress, dhikrProgress, prayerProgress, archiveStore
         )
+        val achievementRepository = DailyPlanV2AchievementRepository(closureStore, coordinator, archiveStore)
+        val liveAchievement = achievementRepository.aggregate(AchievementPeriod.DAY, date, "UTC")
+        assertEquals(0, liveAchievement.closedDays)
+        assertEquals(3, liveAchievement.totalItems)
+
         val closed = coordinator.close(date, "UTC", 4_100_000_000_000L)
         assertEquals(3, closed.totalItemCount)
         assertEquals(3, closed.recordedItemCount)
@@ -93,8 +98,7 @@ class DailyPlanV2ClosureCoordinatorTest {
         val projectionCoordinator = DailyPlanProjectionCoordinator(ruleStore, closureStore)
         assertTrue(projectionCoordinator.resolve(date) is DailyPlanDateResolution.ClosedV2)
 
-        val achievement = DailyPlanV2AchievementRepository(closureStore, coordinator, archiveStore)
-            .aggregate(AchievementPeriod.DAY, date, "UTC")
+        val achievement = achievementRepository.aggregate(AchievementPeriod.DAY, date, "UTC")
         assertEquals(1, achievement.closedDays)
         assertEquals(3, achievement.totalItems)
         assertFalse(achievement.overallScore.isNaN())
