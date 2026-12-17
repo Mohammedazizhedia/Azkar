@@ -81,10 +81,12 @@ class DailyPlanMigrationCoordinator(
                         "V1 source changed during staging " + date + "."
                     }
                     val readBack = readBack(journal.migrationId, date)
-                    check((payload.prayerDay == null && readBack.second.prayerDay == null) ||
-                        (payload.prayerDay != null && readBack.second.prayerDay != null &&
-                            PrayerAccountabilityCanonical.serialize(payload.prayerDay) ==
-                            PrayerAccountabilityCanonical.serialize(readBack.second.prayerDay))
+                    val sourcePrayerDay = payload.prayerDay
+                    val stagedPrayerDay = readBack.second.prayerDay
+                    check((sourcePrayerDay == null && stagedPrayerDay == null) ||
+                        (sourcePrayerDay != null && stagedPrayerDay != null &&
+                            PrayerAccountabilityCanonical.serialize(sourcePrayerDay) ==
+                            PrayerAccountabilityCanonical.serialize(stagedPrayerDay))
                     ) { "Typed prayer migration readback differs from the V1 source for $date." }
                     val readBackFingerprint = fingerprint(date, readBack.first, readBack.second)
                     val currentJournal = journalStore.load(journal.migrationId)
