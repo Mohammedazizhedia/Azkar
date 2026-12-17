@@ -2033,3 +2033,13 @@ Tests cover metadata retention through projection, progress reset, valid page ra
 - Important architecture finding: `DailyPlanAchievementRepository.aggregateCurrent` and `DailyPlanClosureCoordinator` are V1-only. They consume legacy tasks, counters, legacy Quran progress and prayer accountability; they do not snapshot V2 projected placements or `DailyPlanDateProgressStore`. Do not reuse them for V2.
 - Next implementation: V2 date read model (Open/Closed/LegacyFallback), V2 atomic immutable closure snapshot covering projected items + task/member/numeric progress + projected Quran page visits, then V2 Achievement aggregation and the separate View/Achievement destinations. Preserve the existing schema-3 V1 archive and legacy behavior.
 - PR #124 remains Draft/unmerged; `main` unchanged. No APK, migration, or production activation.
+
+
+
+## Handover — V1→V2 bridge audit correction (2026-12-17)
+
+- Confirmed an existing partial V1→V2 bridge in the active branch. Components: `LegacyDailyPlanTaskMapper`, `DailyPlanMigrationDryRun`, `DailyPlanMigrationJournalStore`, `DailyPlanMigrationCoordinator`, `DailyPlanVerifiedMigrationReader`, staged methods in `DailyPlanRuleStore` and `DailyPlanDateProgressStore`.
+- Coordinator performs per-date staging and readback fingerprint verification while retaining V1 source values. The verified reader requires the live V1 source fingerprint and verified journal/staged fingerprint to match. Instrumentation tests cover V1 unchanged, verified projection readback, and fallback when no verified journal exists.
+- `DailyPlanDashboardScreen` constructs the reader but calls it only when the explicit V2 preview toggle is enabled. The ordinary dashboard remains V1-authoritative; this is not a production migration/cutover.
+- Gaps: prayer-day records explicitly fall back to V1; closure snapshots are not migrated into a V2 immutable archive; Achievement/history is not yet V2-native; no production read-path activation or full device acceptance.
+- Continue the existing bridge; do not recreate it. Preserve the V1 source and closed history until parity, recovery, and acceptance gates pass.
