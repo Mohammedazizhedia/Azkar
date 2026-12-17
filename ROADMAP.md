@@ -2566,3 +2566,13 @@ Next: replace that assumption with a date-scoped Daily Plan progress ledger conn
 - Seeding is idempotent and fail-closed for partial/unknown existing sets. It is protected by the day-closure guard and never writes V1.
 - Instrumentation tests added for seeding, stable identity, Rawatib targets, preferences and closed-date protection. Exact-head CI has not yet been observed for this commit.
 - Open: versioned updates for future preference changes; connect visibility filter to V2 display; custom Prayer editor; reminders and post-prayer adhkar timestamps.
+
+
+## 2026-12-17 — V2 Prayer progress and View/Achievement sequence
+
+- Added date-scoped bounded numeric progress for typed prayer goals. `completedUnits` is stored in the V2 date progress payload; completion is derived from the configured rakaat target. The progress payload schema is now 4 and retains schema-2/3 decode compatibility.
+- V2 preview displays a rakaat stepper for typed prayer goals; generic plan items keep their checkbox.
+- Verification is pending: workflow [50048848482](https://github.com/Mohammedazizhedia/Azkar/actions/runs/50048848482) is running on code commit `cf49af5`; signing verification passed, Kotlin/tests/lint remains in progress. Latest PR-head run [50048913944](https://github.com/Mohammedazizhedia/Azkar/actions/runs/50048913944) targets `63c275c` and is queued.
+- **Next implementation sequence:** (1) V2 date read model combining `DailyPlanProjectionCoordinator` and `DailyPlanDateProgressStore`; (2) V2 immutable close snapshot and coordinator, atomically freezing projection plus all V2 progress; (3) V2 Achievement aggregation from closed snapshots and current open projection; (4) wire the separate Create/View/Achievement destinations.
+- Do not reuse V1 `DailyPlanAchievementRepository.aggregateCurrent` or `DailyPlanClosureCoordinator` for V2. Their inputs are legacy `DailyPlanTask`, counters, legacy Quran progress and prayer accountability, not V2 projected placement progress. Keep V1 closure schema and behavior backward compatible.
+- No APK, merge, production activation, migration, or device acceptance is claimed.
