@@ -1,3 +1,13 @@
+## Implementation checkpoint — 2026-12-17 (gated preview; verification pending)
+
+- Prayer routine defaults are modeled as 28 stable daily V2 rules and have a separate strict preferences repository.
+- Category and per-prayer visibility/enablement controls are connected to the opt-in V2 preview. Visibility filters presentation only; enablement is applied through dated rule revisions.
+- `PrayerPlanGoal` now models Nafl/Qiyam/Witr/Custom, rakaat target, optional associated Fard prayer, optional Surah/ayah passage, optional local execution time and notes. V2 rule-store serialization and Android round-trip tests were added.
+- The preview editor supports one-time or Daily/Weekly/Monthly selected-days/Yearly goals, optional active-until date, and installed-corpus Surah/ayah validation when the verified Quran package is available.
+- This remains a gated preview, not the production dashboard. Exact-head CI and device visual acceptance are pending. No APK, merge or V2 cutover.
+
+---
+
 # Prayer Axis — Approved Product Specification
 
 **Status:** User-approved requirements (2026-12-17); implementation not yet complete.  
