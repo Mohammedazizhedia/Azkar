@@ -38,9 +38,14 @@ data class LegacyDailyPlanTaskPayload(
  */
 data class LegacyDailyPlanTaskProgress(
     val taskCompleted: Boolean = false,
-    val completedDhikrIds: Set<String> = emptySet()
+    val completedDhikrIds: Set<String> = emptySet(),
+    /** Numeric completion units for typed goals such as prayer rak'ahs. */
+    val completedUnits: Int = 0
 ) {
-    init { require(completedDhikrIds.none(String::isBlank)) }
+    init {
+        require(completedDhikrIds.none(String::isBlank))
+        require(completedUnits >= 0)
+    }
 }
 
 /**

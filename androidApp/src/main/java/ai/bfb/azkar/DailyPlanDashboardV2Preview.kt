@@ -17,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -312,6 +313,40 @@ internal fun DailyPlanDashboardV2PreviewCard(
                                                                     }.onFailure { mutationError = it.message ?: "تعذر حفظ تقدم الذكر." }
                                                                 }
                                                             )
+                                                        }
+                                                    }
+                                                } else if (item.prayerGoal != null) {
+                                                    val targetRakats = item.prayerGoal.rakaatTarget
+                                                    val completedRakats = (saved?.completedUnits ?: 0).coerceIn(0, targetRakats)
+                                                    Row(
+                                                        modifier = Modifier.fillMaxWidth(),
+                                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                                        verticalAlignment = Alignment.CenterVertically
+                                                    ) {
+                                                        Text(
+                                                            "الركعات المنجزة: $completedRakats / $targetRakats",
+                                                            color = palette.muted,
+                                                            fontSize = 9.sp
+                                                        )
+                                                        Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                                                            TextButton(
+                                                                enabled = completedRakats > 0,
+                                                                onClick = {
+                                                                    runCatching {
+                                                                        progressStore.setTaskProgress(presentation.date, progressId, completedRakats - 1, targetRakats)
+                                                                        refreshProgress(presentation.date)
+                                                                    }.onFailure { mutationError = it.message ?: "تعذر تحديث عدد الركعات." }
+                                                                }
+                                                            ) { Text("−", fontSize = 14.sp) }
+                                                            TextButton(
+                                                                enabled = completedRakats < targetRakats,
+                                                                onClick = {
+                                                                    runCatching {
+                                                                        progressStore.setTaskProgress(presentation.date, progressId, completedRakats + 1, targetRakats)
+                                                                        refreshProgress(presentation.date)
+                                                                    }.onFailure { mutationError = it.message ?: "تعذر تحديث عدد الركعات." }
+                                                                }
+                                                            ) { Text("+", fontSize = 14.sp) }
                                                         }
                                                     }
                                                 } else {

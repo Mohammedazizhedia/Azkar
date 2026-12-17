@@ -221,6 +221,7 @@ class DailyPlanDateProgressStoreTest {
             )
 
             assertTrue(runCatching { store.setTaskCompleted(date, "routine:adhkar", true) }.isFailure)
+            assertTrue(runCatching { store.setTaskProgress(date, "prayer-goal", 1, 2) }.isFailure)
             assertTrue(runCatching { store.setDhikrMemberCompleted(date, "routine:adhkar", "dhikr-2", true) }.isFailure)
             assertTrue(runCatching { store.saveQuranPageProgress(date, emptyList()) }.isFailure)
             assertTrue(runCatching { store.saveTaskProgress(date, emptyMap()) }.isFailure)
@@ -238,6 +239,32 @@ class DailyPlanDateProgressStoreTest {
             val closureEditor = closurePreferences.edit()
             if (originalClosure == null) closureEditor.remove(closureKey) else closureEditor.putString(closureKey, originalClosure)
             closureEditor.commit()
+        }
+    }
+
+    @Test fun numericPrayerGoalProgressIsBoundedDateScopedAndDerivesCompletion() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val prefs = context.getSharedPreferences("azkar_daily_plan_date_progress_v1", Context.MODE_PRIVATE)
+        val dateA = LocalDate.of(2098, 9, 3)
+        val dateB = dateA.plusDays(1)
+        val keys = listOf(dateA.toString(), dateB.toString())
+        val originals = keys.associateWith { prefs.getString(it, null) }
+        try {
+            val store = DailyPlanDateProgressStore(context)
+            val partial = store.setTaskProgress(dateA, "prayer-goal", 3, 8)
+            assertEquals(3, partial.completedUnits)
+            assertTrue(!partial.taskCompleted)
+            assertEquals(3, store.loadTaskProgress(dateA).getValue("prayer-goal").completedUnits)
+            val complete = store.setTaskProgress(dateA, "prayer-goal", 8, 8)
+            assertTrue(complete.taskCompleted)
+            assertEquals(8, complete.completedUnits)
+            assertEquals(0, store.loadTaskProgress(dateB)["prayer-goal"]?.completedUnits ?: 0)
+            assertTrue(runCatching { store.setTaskProgress(dateA, "prayer-goal", 9, 8) }.isFailure)
+            assertTrue(runCatching { store.setTaskProgress(dateA, "prayer-goal", -1, 8) }.isFailure)
+            assertTrue(runCatching { store.setTaskProgress(dateA, "prayer-goal", 0, 0) }.isFailure)
+            assertEquals(8, store.loadTaskProgress(dateA).getValue("prayer-goal").completedUnits)
+        } finally {
+            keys.forEach { key -> restore(prefs, key, originals[key]) }
         }
     }
 

@@ -112,6 +112,25 @@ class DailyPlanDateProgressStore(
     }
 
     /**
+     * Records bounded numeric progress for a typed V2 goal (for example, completed rak'ahs).
+     * Completion is derived from the target, and the write is scoped to an open operational date.
+     */
+    fun setTaskProgress(date: LocalDate, taskId: String, completedUnits: Int, targetUnits: Int): LegacyDailyPlanTaskProgress {
+        require(taskId.isNotBlank()) { "Task progress ID must not be blank." }
+        require(targetUnits > 0) { "Task progress target must be positive." }
+        require(completedUnits in 0..targetUnits) { "Completed units must be within the task target." }
+        return DailyPlanMutationLock.withLock {
+            closureStore.withOpenDate(date) {
+                val current = loadSnapshot(date)
+                val existing = current.taskProgress[taskId] ?: LegacyDailyPlanTaskProgress()
+                val next = existing.copy(taskCompleted = completedUnits == targetUnits, completedUnits = completedUnits)
+                writeSnapshot(date, current.copy(taskProgress = current.taskProgress + (taskId to next)))
+                next
+            }
+        }
+    }
+
+    /**
      * V2-native exact Dhikr-member completion mutation.
      * Unchecking a member also clears its parent task-completed flag; checking is idempotent.
      */
@@ -156,6 +175,7 @@ class DailyPlanDateProgressStore(
             require(progress.completedDhikrIds.none(String::isBlank)) {
                 "Completed Dhikr IDs must not be blank for task $taskId."
             }
+            require(progress.completedUnits >= 0) { "Completed units must not be negative for task $taskId." }
         }
         DailyPlanMutationLock.withLock {
             closureStore.withOpenDate(date) {
@@ -233,6 +253,11 @@ class DailyPlanDateProgressStore(
                 decodeQuran(root.getJSONArray("quranPageProgress")),
                 decodeTaskProgress(root.getJSONArray("taskProgress"))
             )
+            PROJECTED_QURAN_SCHEMA_VERSION -> DateProgressSnapshot(
+                decodeQuran(root.getJSONArray("quranPageProgress")),
+                decodeTaskProgress(root.getJSONArray("taskProgress")),
+                decodeProjectedQuran(root.getJSONArray("projectedQuranPageProgress"))
+            )
             SCHEMA_VERSION -> DateProgressSnapshot(
                 decodeQuran(root.getJSONArray("quranPageProgress")),
                 decodeTaskProgress(root.getJSONArray("taskProgress")),
@@ -278,7 +303,8 @@ class DailyPlanDateProgressStore(
             }
             values[taskId] = LegacyDailyPlanTaskProgress(
                 taskCompleted = item.getBoolean("taskCompleted"),
-                completedDhikrIds = completedIds.toSet()
+                completedDhikrIds = completedIds.toSet(),
+                completedUnits = item.optInt("completedUnits", 0)
             )
         }
         return values.toSortedMap()
@@ -323,7 +349,8 @@ class DailyPlanDateProgressStore(
         val tasks = JSONArray().apply {
             snapshot.taskProgress.toSortedMap().forEach { (taskId, progress) ->
                 put(JSONObject().put("taskId", taskId).put("taskCompleted", progress.taskCompleted)
-                    .put("completedDhikrIds", JSONArray().apply { progress.completedDhikrIds.sorted().forEach { put(it) } }))
+                    .put("completedDhikrIds", JSONArray().apply { progress.completedDhikrIds.sorted().forEach { put(it) } })
+                    .put("completedUnits", progress.completedUnits))
             }
         }
         val projectedQuran = JSONArray().apply {
@@ -348,6 +375,7 @@ class DailyPlanDateProgressStore(
         const val PREFERENCES_NAME = "azkar_daily_plan_date_progress_v1"
         const val LEGACY_SCHEMA_VERSION = 1
         const val PREVIOUS_SCHEMA_VERSION = 2
-        const val SCHEMA_VERSION = 3
+        const val PROJECTED_QURAN_SCHEMA_VERSION = 3
+        const val SCHEMA_VERSION = 4
     }
 }
