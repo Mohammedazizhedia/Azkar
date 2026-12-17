@@ -1,3 +1,12 @@
+## Typed prayer goal authoring — gated V2 preview checkpoint (2026-12-17)
+- Added `PrayerPlanGoal` / `PrayerPlanQuranPassage` and optional `PlanItem.prayerGoal`, restricted to Prayer-axis items.
+- V2 rule-store schema remains backward-compatible: old items without `prayerGoal` load unchanged; new metadata serializes type, rakaat target, associated prayer, Surah/ayah range, execution time and notes.
+- Added domain validation and Android round-trip coverage.
+- Added a gated preview dialog for one-time and recurring prayer goals. Ayah bounds are structurally checked (including the general 286 maximum) but must still be checked against the exact installed Surah metadata before reader launch.
+- Exact-head CI and device acceptance pending. No V1 writes, production cutover, APK or merge.
+
+---
+
 ## Prayer routine settings UI — gated preview checkpoint (2026-12-17)
 - Added `PrayerRoutineSettingsDialog.kt`: Arabic RTL settings grouped into worship categories and five prayer associations, with independent Show and Enable controls.
 - Connected `DailyPlanDashboardV2Preview.kt` to seed the approved defaults for an open V2 date, load preferences, save dated enablement changes, and filter hidden default items from the preview.
