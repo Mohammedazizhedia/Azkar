@@ -3336,3 +3336,10 @@ The typed prayer migration stage is now connected to the existing V1→V2 migrat
 - The V2 archive preserves projection identity, placement, item targets/metadata, date progress, adhkar event/count ledger, and full typed prayer payload. SHA-256 is checked on read.
 - V2 archive marker shares the existing closure preferences file; the common open-date gate rejects V1-closed and V2-closed dates.
 - Exact-head CI is pending. V1 remains production-authoritative; no merge, APK, package/signing change, or V2 production switch.
+
+### Latest V2 closure refinements
+- Progress scoring reads the same stable `projectionId` used by the V2 preview and Quran reader, preventing silent zero-progress archives caused by source-ID mismatches.
+- Adhkar member checkmarks, typed Fard/Rawatib/adhan/dua/post-prayer/night prayer records, and custom numeric prayer goals have axis-specific scoring.
+- MISSED and NOT_YET Fard outcomes do not count as completed.
+- Instrumentation now includes concurrent close/write serialization, V1/V2 closure conflict, changed archive retry rejection, live Achievement, and immutable archived Achievement.
+- Latest exact-head verification is pending; no merge, APK, or V2 production activation.
