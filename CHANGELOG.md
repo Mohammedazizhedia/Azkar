@@ -1,3 +1,10 @@
+## Unreleased — 2026-12-17 — V2 prayer routine settings preview
+- Added an Arabic RTL prayer routine settings dialog with independent visibility and enablement controls for worship categories and associated prayers.
+- Connected the gated V2 preview to seed approved defaults, persist preferences, apply dated enablement revisions, and hide presentation-only items without deleting their rules.
+- Closed-day protection and V1 isolation remain in force. Exact-head CI and device visual acceptance are pending; no APK or merge.
+
+---
+
 ## Unreleased — 2026-12-17 — Shared V2 rule authoring foundation
 - Added a shared repository for one-time and recurring Adhkar, Quran and Prayer rule creation.
 - Enforced valid axis/placement combinations, unique rule IDs and zeroed rule progress.
