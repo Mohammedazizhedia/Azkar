@@ -3,7 +3,7 @@
 - Active branch head: `e7cf3c78542707016e373c258204d3b52104e54d`.
 - Added optional end-date entry and validation to the Adhkar and Quran routine editors; selected plan date remains the start date.
 - Passed `activeUntil` through the V2 dashboard callbacks into the existing closure-guarded authoring/persistence boundary. Extended repository instrumentation coverage to assert the date survives persistence.
-- Exact-head workflow #3375 is queued behind #3374; no Kotlin/test/lint pass is claimed yet. Run #3374 is still in progress on parent commit `d041ee37`.
+- Exact-head workflow #3375 for this code head was cancelled before jobs started. Parent run #3374 remains in progress on `d041ee37`; it does not validate these later changes. A fresh exact-head run is still required.
 - Intraday time windows remain unsupported by the current rule schema and are still open; no fake UI field was added. Continuous text movement root cause and device acceptance remain open.
 - No APK generated; PR #124 remains Draft/open/unmerged; V1 and user data untouched.
 
