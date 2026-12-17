@@ -244,6 +244,7 @@ internal fun DailyPlanDashboardV2PreviewCard(
                                             val progressId = projected.projectionId
                                             val saved = progress?.taskProgress?.get(progressId)
                                             val memberIds = item.legacyPayload?.dhikrIds.orEmpty().distinct()
+                                            val prayerGoal = item.prayerGoal
                                             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                                 Row(
                                                     modifier = Modifier.fillMaxWidth(),
@@ -315,8 +316,8 @@ internal fun DailyPlanDashboardV2PreviewCard(
                                                             )
                                                         }
                                                     }
-                                                } else if (item.prayerGoal != null) {
-                                                    val targetRakats = item.prayerGoal.rakaatTarget
+                                                } else if (prayerGoal != null) {
+                                                    val targetRakats = prayerGoal.rakaatTarget
                                                     val completedRakats = (saved?.completedUnits ?: 0).coerceIn(0, targetRakats)
                                                     Row(
                                                         modifier = Modifier.fillMaxWidth(),
