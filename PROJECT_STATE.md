@@ -3329,3 +3329,10 @@ The typed prayer migration stage is now connected to the existing V1→V2 migrat
 - The verified reader rejects absent or tampered stages and exposes verified prayer data separately on the open V2 read model.
 - Instrumentation test source was added for full-field parity, read projection, tamper rejection, and V1 preservation.
 **Status: implementation present, exact-head CI pending.** V1 remains authoritative. No production read switch, closure archive migration, Achievement cutover, APK, or merge.
+
+## V2 Closure / Achievement checkpoint — 2026-12-17
+- Implementation branch: `work/v2-closure-archive-audit-2026-12-17`.
+- Added live typed V2 prayer progress, closure coordinator, immutable archive composition, V2 Achievement aggregation, and V2 closed-date resolution.
+- The V2 archive preserves projection identity, placement, item targets/metadata, date progress, adhkar event/count ledger, and full typed prayer payload. SHA-256 is checked on read.
+- V2 archive marker shares the existing closure preferences file; the common open-date gate rejects V1-closed and V2-closed dates.
+- Exact-head CI is pending. V1 remains production-authoritative; no merge, APK, package/signing change, or V2 production switch.
