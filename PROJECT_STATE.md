@@ -3313,3 +3313,9 @@ A partial V1→V2 bridge already exists on this branch; this supersedes earlier 
 - Known gaps: prayer-day records cause explicit V1 fallback; V1 closed snapshots are returned as legacy immutable closure records rather than migrated V2 closure archives; V2 Achievement/history is not bridged; no production read-path switch or migration commit/cutover.
 
 **Do not rebuild the bridge from scratch.** Continue from these existing components and close the missing data domains and acceptance gates before any production activation.
+
+## 2026-12-17 — Latest migration work checkpoint
+- Added `docs/daily-plan/V1_V2_PRAYER_MIGRATION_PROTOCOL.md` on the active rebuild branch.
+- The protocol preserves the complete typed V1 prayer-accountability day as an independent migration payload; it explicitly forbids flattening outcomes, missed reasons, makeup, Rawatib, Adhan/dua, Jamaah, post-prayer adhkar, Nawafil, Qiyam, and Shaf/Witr into generic task completion.
+- This is a design/contract checkpoint, not code migration. Prayer dates still fall back to V1 until staged storage, fingerprint/readback, and recovery tests are implemented.
+- V1 remains authoritative; PR #124 remains Draft/unmerged. No APK produced.
