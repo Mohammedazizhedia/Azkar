@@ -1015,3 +1015,13 @@ No migration writes, live V2 switch, APK, device test or merge in this batch.
 - [ ] Implement the migration-only prayer staging store and typed read model.
 - [ ] Add tamper/source-drift/retry/rollback instrumentation tests; retain V1 unchanged.
 - [ ] Only then allow verified reader to serve dates with prayer records. No production cutover.
+
+## 2026-12-17 — Typed prayer migration staging integration (CI pending)
+- [x] Added a dedicated migration-scoped store for the complete typed `PrayerAccountabilityDay`; V1 prayer preferences and live V2 progress remain separate.
+- [x] Extended the read-only V1 payload to expose prayer data only when the original day key exists; malformed data remains a dry-run error.
+- [x] Extended staged SHA-256 fingerprinting with every prayer record field and night-prayer counts. The canonical format is omitted when prayer data is absent, preserving old no-prayer fingerprints.
+- [x] Integrated stage, readback, explicit typed-value comparison, and migration-scoped rollback into `DailyPlanMigrationCoordinator`.
+- [x] The verified reader now requires the staged prayer day to match the current V1 typed day and carries it independently as `DailyPlanStagedProgressSnapshot.prayerDay`; missing/tampered/mismatched data remains `LegacyFallback`.
+- [x] Added Android instrumentation coverage for all prayer fields, typed readback, reader projection, tamper rejection, and V1-source preservation.
+- [ ] Exact-head CI and device instrumentation execution. Do not call this migration verified until CI succeeds.
+- No migration cutover, V1 mutation, APK, PR merge, or production activation.
