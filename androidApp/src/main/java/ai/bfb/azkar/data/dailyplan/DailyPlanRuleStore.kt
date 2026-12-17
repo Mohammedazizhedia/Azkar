@@ -3,10 +3,15 @@ package ai.bfb.azkar.data.dailyplan
 import android.content.Context
 import android.content.SharedPreferences
 import ai.bfb.azkar.domain.dailyplan.*
+import ai.bfb.azkar.domain.prayer.FardPrayer
+import ai.bfb.azkar.domain.prayer.PrayerPlanGoal
+import ai.bfb.azkar.domain.prayer.PrayerPlanGoalType
+import ai.bfb.azkar.domain.prayer.PrayerPlanQuranPassage
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.LocalTime
 
 /** Versioned persistence for rule definitions. Daily progress remains in DailyPlanStore. */
 data class DailyPlanRuleBundle(
@@ -279,6 +284,22 @@ class DailyPlanRuleStore(
                         put("reference", target.reference)
                     })
                 }
+                item.prayerGoal?.let { goal ->
+                    put("prayerGoal", JSONObject().apply {
+                        put("type", goal.type.name)
+                        put("rakaatTarget", goal.rakaatTarget)
+                        put("associatedPrayer", goal.associatedPrayer?.name)
+                        goal.quranPassage?.let { passage ->
+                            put("quranPassage", JSONObject().apply {
+                                put("surahNumber", passage.surahNumber)
+                                put("startAyah", passage.startAyah)
+                                put("endAyah", passage.endAyah)
+                            })
+                        }
+                        put("executionTime", goal.executionTime?.toString())
+                        put("notes", goal.notes)
+                    })
+                }
                 item.legacyPayload?.let { legacy ->
                     put("legacyPayload", JSONObject().apply {
                         put("legacyKind", legacy.legacyKind)
@@ -328,6 +349,24 @@ class DailyPlanRuleStore(
                         if (kind != null && reference != null) QuranPlanTarget(QuranPlanTargetKind.valueOf(kind), reference) else null
                     }
                 } else null,
+                prayerGoal = item.optJSONObject("prayerGoal")?.let { goal ->
+                    PrayerPlanGoal(
+                        type = PrayerPlanGoalType.valueOf(goal.getString("type")),
+                        rakaatTarget = goal.getInt("rakaatTarget"),
+                        associatedPrayer = goal.optString("associatedPrayer")
+                            .takeIf { it.isNotBlank() && it != "null" }?.let(FardPrayer::valueOf),
+                        quranPassage = goal.optJSONObject("quranPassage")?.let { passage ->
+                            PrayerPlanQuranPassage(
+                                surahNumber = passage.getInt("surahNumber"),
+                                startAyah = if (passage.isNull("startAyah")) null else passage.getInt("startAyah"),
+                                endAyah = if (passage.isNull("endAyah")) null else passage.getInt("endAyah")
+                            )
+                        },
+                        executionTime = goal.optString("executionTime")
+                            .takeIf { it.isNotBlank() && it != "null" }?.let(LocalTime::parse),
+                        notes = goal.optString("notes").takeIf { it.isNotBlank() && it != "null" }
+                    )
+                },
                 legacyPayload = item.optJSONObject("legacyPayload")?.let { legacy ->
                     LegacyDailyPlanTaskPayload(
                         legacyKind = legacy.getString("legacyKind"),
