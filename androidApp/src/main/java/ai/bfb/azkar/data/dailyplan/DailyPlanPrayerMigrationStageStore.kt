@@ -147,6 +147,7 @@ class DailyPlanPrayerMigrationStageStore(
         const val PREFERENCES_NAME = "azkar_daily_plan_prayer_migration_stage_v1"
         const val SCHEMA_VERSION = 1
     }
+}
 
 /** Deterministic full-field representation shared by stage storage and SHA-256 fingerprints. */
 internal object PrayerAccountabilityCanonical {
@@ -168,5 +169,4 @@ internal object PrayerAccountabilityCanonical {
         append("night=").append(day.night.shafAndWitrRakaat).append('|')
             .append(day.night.qiyamRakaat)
     }
-}
 }
