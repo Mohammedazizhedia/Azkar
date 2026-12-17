@@ -187,7 +187,8 @@ class DailyPlanV2ClosureCoordinator(
 
         if (prayerName != null) {
             val record = prayerDay.record(prayerName)
-            val completed = when {
+            val taskUnits = task?.completedUnits ?: if (task?.taskCompleted == true) item.target else 0
+            val typedCompleted = when {
                 id.startsWith("prayer-default-fard-") ->
                     if (record.outcome == PrayerOutcome.ON_TIME || record.outcome == PrayerOutcome.IN_JAMAAH) 1 else 0
                 id.startsWith("prayer-default-rawatib-before-") -> record.rawatibBeforeCompleted
@@ -196,6 +197,8 @@ class DailyPlanV2ClosureCoordinator(
                 id.startsWith("prayer-default-adhan-dua-") -> if (record.duaAfterAdhanCompleted) 1 else 0
                 else -> if (record.postPrayerAdhkarCompleted) 1 else 0
             }
+            val typedHasValue = record != PrayerAccountabilityDay.empty(prayerDay.date).record(prayerName)
+            val completed = if (typedHasValue) maxOf(typedCompleted, taskUnits) else taskUnits
             return completed.coerceIn(0, item.target) to item.target
         }
 
@@ -205,7 +208,15 @@ class DailyPlanV2ClosureCoordinator(
             else -> null
         }
         if (typedNightUnits != null) {
-            return (if (typedNightUnits > 0) item.target else 0) to item.target
+            val taskUnits = task?.completedUnits ?: if (task?.taskCompleted == true) item.target else 0
+            val typedHasValue = if (id == "prayer-default-qiyam") {
+                prayerDay.night.qiyamRakaat > 0
+            } else {
+                prayerDay.night.shafAndWitrRakaat > 0
+            }
+            val completed = if (typedHasValue) maxOf(if (typedNightUnits > 0) item.target else 0, taskUnits)
+                else taskUnits
+            return completed.coerceIn(0, item.target) to item.target
         }
 
         val target = item.prayerGoal?.rakaatTarget ?: item.target
