@@ -2193,3 +2193,11 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Added a pure domain policy for accountability reminder offsets at 30/60/120 minutes, filtering events that have passed or cross the next-prayer boundary, and suppressing reminders after a recorded outcome.
 - Added domain and Android repository tests for the new default and reminder timing contract. Exact-head CI is pending; Android alarm integration and post-prayer adhkar timing are not yet implemented.
 - No APK, migration, production V2 activation or merge.
+
+
+## Unreleased — 2026-12-17 — Prayer V1 inventory and V2 routine-default contract
+- Audited all nine V1 Prayer DailyTaskKind values and the separate prayer-accountability record fields; documented lossless mapping requirements.
+- Confirmed Duha is not a V1 task kind and must be introduced natively in V2.
+- Added a V2 domain starter template with 28 stable default prayer routine entries, including Fard, applicable Rawatib, adhan response, dua after adhan, post-prayer adhkar, Duha, Qiyam and Shaf/Witr.
+- Added independent category/per-prayer visibility and enablement policy; Android persistence and actual V2 projection remain open.
+- Added/updated tests for stable identities, Rawatib targets and visibility-vs-enablement semantics. Exact-head CI pending; no APK or migration.

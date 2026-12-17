@@ -3229,3 +3229,13 @@ The prior short checkpoint understated already implemented work. This reconciled
 - Added a pure domain reminder timing resolver for +30/+60/+120-minute accountability reminders, with filtering for past events, recorded outcomes and the next-prayer boundary; added unit tests and a repository default test.
 - **Not yet implemented:** Android alarm wiring for the 30/60/120 sequence; post-prayer adhkar reminder timestamps/cadence; V2 prayer defaults/editor/view/achievement; lossless V1 prayer subtask mapping. Exact-head CI is required before claiming the code slice verified.
 - PR #124 remains Draft/unmerged; `main`, package ID, signing identity, VERSION and BUILD_NUMBER unchanged. No APK or device migration.
+
+
+## Prayer axis — compatibility inventory and V2 default template (2026-12-17)
+
+- Audited V1 DailyTaskKind: PRAYER_FARD, PRAYER_ADHAN_RESPONSE, PRAYER_WASILA_DUA, PRAYER_FIRST_JAMAAH, PRAYER_RAWATIB_BEFORE, PRAYER_RAWATIB_AFTER, PRAYER_POST_ADHKAR, PRAYER_QIYAM, PRAYER_SHAF_WITR.
+- Audited V1 prayer accountability fields: outcome/missed reason/makeup, Rawatib before/after counts, additional Nawafil rakaat, adhan response, dua after adhan, first-Jamaah and post-prayer adhkar; NightPrayerRecord stores Qiyam and Shaf/Witr rakaat.
+- V2 legacy mapping preserves the original task kind, prayerName/prayerSubtask, target and other task metadata. Duha is absent from V1 and is specified as a V2-native default/custom item.
+- Added PrayerRoutineDefaults.kt: 28 stable default entries with Rawatib targets sourced from existing FardPrayer values; all approved categories and per-prayer visibility/enablement default on. This is a domain contract only, not yet stored or projected into the daily plan.
+- The pre-prayer default is 15 minutes; explicit existing preferences are preserved. The pure accountability reminder schedule is 30/60/120 minutes with outcome/next-prayer filtering.
+- Current exact-head CI must be checked before claiming compilation/tests. No runtime scheduler integration, V2 production activation, migration, APK, or merge.

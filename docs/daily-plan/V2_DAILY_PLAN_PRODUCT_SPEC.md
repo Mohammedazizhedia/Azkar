@@ -185,3 +185,15 @@ Detailed specification: [PRAYER_AXIS_SPEC.md](PRAYER_AXIS_SPEC.md).
 - Post-prayer adhkar reminders begin only after the user records the prayer, default to 30 minutes after that record, and stop when adhkar are completed or the next prayer begins.
 - Initial domain contract and tests for the 15-minute default and 30/60/120-minute accountability offsets have been added. Android scheduling/UI integration and post-prayer adhkar event timing remain open.
 - No production activation, migration, APK, or merge.
+
+
+## Prayer Axis — compatibility and approved defaults (2026-12-17)
+
+Detailed user-approved contract: [PRAYER_AXIS_SPEC.md](PRAYER_AXIS_SPEC.md). V1 inventory and mapping: [PRAYER_V1_COMPATIBILITY_MATRIX.md](PRAYER_V1_COMPATIBILITY_MATRIX.md).
+
+- The V1 task model has nine prayer kinds; V2's compatibility payload retains the legacy kind, prayer name/subtask, title/detail, target, schedule, reminder, benefit/source and other metadata.
+- The V1 prayer-accountability record separately owns prayer outcome, Rawatib counts, additional Nawafil rakaat, adhan response, dua after adhan, first-Jamaah, post-prayer adhkar, and NightPrayerRecord Qiyam/Shaf-Witr counts.
+- Duha is not a V1 DailyTaskKind and therefore must be introduced as a V2-native default/custom action, not fabricated during migration.
+- The first V2 domain slice defines 28 stable default routine entries, preserving existing Rawatib targets, plus independent category/prayer visibility and enablement policy. It is not yet persisted or projected.
+- New-install pre-prayer reminder default is 15 minutes; existing explicit values are preserved. Pure accountability timing contract covers +30/+60/+120 minutes and next-prayer/outcome suppression.
+- Runtime alarm wiring, persisted settings, Prayer editor/View/Achievement, and post-prayer adhkar event timestamp remain open.

@@ -2517,3 +2517,12 @@ Next: replace that assumption with a date-scoped Daily Plan progress ledger conn
 - Approved default routine categories, settings visibility/enablement, custom one-time/routine prayer goals, and reminder stop boundaries.
 - Current code slice: 15-minute pre-prayer default and a tested pure 30/60/120-minute accountability reminder timing contract. Runtime scheduling, per-category settings, custom prayer editor, and post-prayer adhkar reminder integration remain open.
 - PR #124 remains Draft/unmerged; V1 remains production-authoritative; no APK or migration.
+
+
+## 2026-12-17 — Prayer axis: V1 inventory and V2 defaults
+- Audited V1 prayer task kinds and accountability storage against the immutable production `main` branch.
+- Added a V1→V2 compatibility matrix. All nine V1 prayer task kinds remain represented in the V2 legacy mapper; the mapper retains prayerName/prayerSubtask and target metadata.
+- Confirmed Duha is absent from V1 task kinds; it will be a V2-native default, not a synthetic migrated V1 task.
+- Added a V2 domain starter template of 28 stable entries: five Fard, applicable Rawatib, adhan response, dua after adhan, post-prayer adhkar, Duha, Qiyam, and Shaf/Witr.
+- Added independent visibility and enablement contracts for category-level and per-prayer controls. Persistence and projection remain open.
+- Exact-head CI is pending; no runtime behavior or device acceptance is claimed.

@@ -900,3 +900,23 @@ No migration writes, live V2 switch, APK, device test or merge in this batch.
 | PR2-012 | Exact-head CI and Huawei/Android device acceptance | TODO | Passing exact-head workflow and device checklist |
 
 **Next closed task:** inspect the exact V1 prayer task/subtask representation and build a lossless V1→V2 mapping matrix before implementing the Prayer editor or default projection. No V1 mutation or migration.
+
+
+## 2026-12-17 — Prayer V1 compatibility and defaults
+
+| ID | Task | Status | Exit evidence |
+|---|---|---|---|
+| PR2-001 | Approve Prayer axis scope and separate prayer-time service | DONE — SPECIFIED | `docs/daily-plan/PRAYER_AXIS_SPEC.md` |
+| PR2-002 | Define routine defaults and settings visibility/enablement | DOMAIN CONTRACT CODED — CI PENDING | `PrayerRoutineDefaults.kt` defines 28 stable items and independent visibility/enabled policy; persistence/projection open |
+| PR2-003 | Define custom one-time/routine prayer goals | DONE — SPECIFIED | Prayer spec: rakaat and optional verified Quran target |
+| PR2-004 | Set pre-prayer reminder default to 15 minutes | CODED — CI PENDING | Domain default + Android repository fallback; explicit saved values preserved |
+| PR2-005 | Define accountability reminders at +30/+60/+120 minutes and stop conditions | DOMAIN CONTRACT CODED — CI PENDING | Pure domain resolver + tests; Android alarms not wired |
+| PR2-006 | Start post-prayer adhkar reminders only after recorded prayer | SPECIFIED — NOT CODED | Needs performed-at timestamp and separate adhkar reminder state |
+| PR2-007 | Inventory V1 prayer task/subtask and accountability fields | DONE — INVENTORY | `PRAYER_V1_COMPATIBILITY_MATRIX.md`; all nine V1 task kinds and record fields identified |
+| PR2-008 | V2 default routine generation and settings persistence/projection | IN PROGRESS — DOMAIN TEMPLATE | 28 stable domain items and visibility/enablement model; Android store and projection remain open |
+| PR2-009 | Prayer Create editor (Routine/Non-routine/custom goals) | TODO | Compose UI + authoring/readback tests |
+| PR2-010 | Prayer View and Achievement/history integration | TODO | Per-date progress and immutable closure tests |
+| PR2-011 | Alarm scheduling, notification actions, reboot/timezone/next-prayer cancellation | TODO | Android alarm receiver/instrumentation tests |
+| PR2-012 | Exact-head CI and Huawei/Android device acceptance | TODO | Passing exact-head workflow and device checklist |
+
+**Next closed task:** add persistence/readback for PrayerRoutinePreferences and create the V2-native prayer default rule set behind the closure guard; then implement the custom Prayer Routine/Non-routine editor. Do not migrate or write V1.
