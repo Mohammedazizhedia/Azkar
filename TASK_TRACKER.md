@@ -881,3 +881,22 @@ No migration writes, live V2 switch, APK, device test or merge in this batch.
 - [ ] Add authoring/editor support so newly created V2 Quran items can supply the typed target directly; items without a target remain fail-closed.
 
 **No APK, merge, V2 production cutover, device acceptance or `main` update is claimed.**
+
+## 2026-12-17 — Prayer axis execution tracker
+
+| ID | Task | Status | Exit evidence |
+|---|---|---|---|
+| PR2-001 | Approve Prayer axis scope and separate prayer-time service | DONE — SPECIFIED | `docs/daily-plan/PRAYER_AXIS_SPEC.md` |
+| PR2-002 | Define routine defaults and settings visibility/enablement | DONE — SPECIFIED | Approved categories in Prayer spec; runtime preferences remain open |
+| PR2-003 | Define custom one-time/routine prayer goals | DONE — SPECIFIED | Rakaat and optional verified Quran target in Prayer spec |
+| PR2-004 | Set pre-prayer reminder default to 15 minutes | CODED — CI PENDING | Domain default + Android repository fallback changed; existing explicit stored values preserved |
+| PR2-005 | Define accountability reminders at +30/+60/+120 minutes and stop conditions | DOMAIN CONTRACT CODED — CI PENDING | Pure domain schedule resolver and tests; Android alarms not yet wired |
+| PR2-006 | Start post-prayer adhkar reminders only after recorded prayer | SPECIFIED — NOT CODED | Requires recorded-at timestamp and independent adhkar reminder state |
+| PR2-007 | Inventory V1 prayer subtasks and map losslessly to V2 | TODO | Mapping matrix + compatibility tests |
+| PR2-008 | V2 default routine generation and settings persistence | TODO | Store round-trip and projection tests |
+| PR2-009 | Prayer Create editor (Routine/Non-routine/custom goals) | TODO | Compose UI + authoring/readback tests |
+| PR2-010 | Prayer View and Achievement/history integration | TODO | Per-date progress and immutable closure tests |
+| PR2-011 | Alarm scheduling, notification actions, reboot/timezone/next-prayer cancellation | TODO | Android alarm receiver/instrumentation tests |
+| PR2-012 | Exact-head CI and Huawei/Android device acceptance | TODO | Passing exact-head workflow and device checklist |
+
+**Next closed task:** inspect the exact V1 prayer task/subtask representation and build a lossless V1→V2 mapping matrix before implementing the Prayer editor or default projection. No V1 mutation or migration.
