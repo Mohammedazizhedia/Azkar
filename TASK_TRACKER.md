@@ -1,3 +1,13 @@
+## 2026-12-17 — V2 closure exact-head CI passed
+- [x] Exact-head workflow #50076067058 passed on `4ca868e5119d7644d680eb03b060ea20066dace2`: stable Debug certificate verification, Quran source package validation, unit tests, Android test compilation, Kotlin compilation and lint all succeeded.
+- [x] Earlier corrected-head workflow #50074864207 also passed after the missing `PrayerAccountabilityCanonical` import was added.
+- [x] APK job was skipped in both runs; no APK was produced.
+- [ ] Next closed slice: inspect and implement the shared Create → View → Achievement destination shell without changing V1 routing. Wire one axis at a time through V2-only repositories, then add date/projection/readback and navigation tests.
+- [ ] Follow with physical-device acceptance, prayer reminder runtime integration, and V1 history parity/recovery. No production cutover until every gate passes.
+- PR #128 remains Draft/open/unmerged; `main`, package ID and signing remain unchanged.
+
+---
+
 ## 2026-12-17 — Prayer implementation compile repair
 - [x] CI #3275 identified two cross-module Kotlin smart-cast errors in routine-version date validation.
 - [x] Replaced unstable property smart casts with local nullable date values.
