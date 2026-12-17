@@ -118,6 +118,12 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                             sourcePackage.placements.size + " موضعًا • " + chosen.size + " محدد",
                         style = MaterialTheme.typography.labelMedium
                     )
+                    Text(
+                        "حالة المصدر: " + sourcePackage.batch.status + " — " + sourcePackage.batch.sourceDescription,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 2
+                    )
                     Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                         FilterChip(selected = filter == AdhkarBrowseFilter.MORNING, onClick = { filter = AdhkarBrowseFilter.MORNING }, label = { Text("الصباح") })
                         FilterChip(selected = filter == AdhkarBrowseFilter.EVENING, onClick = { filter = AdhkarBrowseFilter.EVENING }, label = { Text("المساء") })
@@ -160,6 +166,21 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                                     )
                                 }
                                 Text(item.bodyAr, modifier = Modifier.padding(start = 44.dp), style = MaterialTheme.typography.bodySmall, maxLines = 3)
+                                val sourceCountText = placement.repetition.sourceTextAr ?: placement.repetition.noteAr
+                                if (!sourceCountText.isNullOrBlank()) {
+                                    Text(
+                                        "صياغة العدد في المصدر: " + sourceCountText,
+                                        modifier = Modifier.padding(start = 44.dp),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                Text(
+                                    editorialStatusLabel(item.editorialStatus),
+                                    modifier = Modifier.padding(start = 44.dp),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
                                 if (selected[placement.id] == true) {
                                     OutlinedTextField(
                                         value = countOverrides[placement.id].orEmpty(),
@@ -241,6 +262,15 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("إلغاء") } }
     )
+}
+
+
+private fun editorialStatusLabel(status: ai.bfb.azkar.domain.content.EditorialStatus): String = when (status) {
+    ai.bfb.azkar.domain.content.EditorialStatus.VERIFIED -> "الحالة التحريرية: موثّق"
+    ai.bfb.azkar.domain.content.EditorialStatus.UNDER_REVIEW -> "الحالة التحريرية: قيد المراجعة"
+    ai.bfb.azkar.domain.content.EditorialStatus.IJTIHAD -> "الحالة التحريرية: اجتهادي"
+    ai.bfb.azkar.domain.content.EditorialStatus.REJECTED -> "الحالة التحريرية: مرفوض"
+    ai.bfb.azkar.domain.content.EditorialStatus.USER_SUBMITTED_UNVERIFIED -> "الحالة التحريرية: غير متحقق منه"
 }
 
 private fun adhkarDayLabel(day: DayOfWeek): String = when (day) {
