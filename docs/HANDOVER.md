@@ -2059,3 +2059,6 @@ Continue the existing migration bridge; do not rebuild it. The new `docs/daily-p
 
 ## 2026-12-17 — V2 closure/achievement handover
 Continue from branch `work/v2-closure-archive-audit-2026-12-17`. The live V2 typed prayer ledger, V2 closure coordinator, immutable archive composition, V2 Achievement aggregator, and V2 closed-date projection resolution have been added. Archive integrity uses SHA-256; closure composition is serialized by `DailyPlanMutationLock`. Instrumentation coverage has been added, but exact-head CI and expanded concurrency/corruption/timezone/V1 regression tests are still required. Do not merge, build an APK, change package/signing, or enable production V2 until verification and device acceptance pass.
+
+### Latest closure scoring note
+Use `projectionId` as the date-progress key when scoring each projected item; the V2 preview and Quran reader persist progress under that identity. The closure scorer now handles Adhkar member checkmarks, Quran visited pages, typed default prayer records, and custom numeric prayer goals. MISSED/NOT_YET Fard outcomes must remain incomplete. Tests cover the close/write race, V1/V2 archive isolation, changed retries, and live/closed Achievement. Continue with exact-head CI, remaining recovery/timezone regression coverage, and device acceptance; keep V1 authoritative.
