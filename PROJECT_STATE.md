@@ -3364,3 +3364,9 @@ This closes the data-layer implementation slice, not V2 product acceptance. Full
 - CI run #50071212824 failed only at Android instrumentation Kotlin compilation because the migration test omitted the import for `PrayerAccountabilityCanonical`; source log identified unresolved references at lines 150–161.
 - Fix committed as `dbd057691738e6b5d41fc6bc93b32882eefae1d1`; tracker correction committed as `5ba8a7b251112d877dec871adaf89a366d9c63bd`. Exact-head CI must verify the corrected tree.
 - Product status remains incomplete: Create/View/Achievement destination navigation, real-device acceptance, reminder runtime integration and V1→V2 history parity/recovery remain open. V1 remains production-authoritative. No APK or merge.
+
+
+## 2026-12-17 — Confirmed V2 closure UI
+- Added a user-confirmed close action to the gated V2 preview. It is disabled until approved prayer defaults for the selected date are initialized; successful close reloads the selected date into the immutable read-only state.
+- Changelog and task tracker updated.
+- PR #128 remains Draft/open against the rebuild branch. Exact-head CI #50075786246 is pending after the superseded run was cancelled. No APK, merge, or production V2 activation.
