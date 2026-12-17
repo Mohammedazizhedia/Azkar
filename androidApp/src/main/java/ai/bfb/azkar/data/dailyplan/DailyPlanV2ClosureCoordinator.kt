@@ -141,7 +141,7 @@ class DailyPlanV2ClosureCoordinator(
                 val target = item.target
                 val id = item.canonicalContentId ?: item.id
                 val count = dhikrCounts[id] ?: 0
-                val task = progress.taskProgress[item.id]
+                val task = progress.taskProgress[projected.projectionId]
                 val fallback = task?.completedUnits ?: if (task?.taskCompleted == true) target else 0
                 maxOf(count, fallback).coerceIn(0, target) to target
             }
@@ -156,24 +156,25 @@ class DailyPlanV2ClosureCoordinator(
                         legacy.visitedPages.size.coerceAtMost(legacy.lastPage - legacy.firstPage + 1) to
                             (legacy.lastPage - legacy.firstPage + 1)
                     } else {
-                        val task = progress.taskProgress[item.id]
+                        val task = progress.taskProgress[projected.projectionId]
                         val target = item.target
                         (task?.completedUnits ?: if (task?.taskCompleted == true) target else 0)
                             .coerceIn(0, target) to target
                     }
                 }
             }
-            PlanAxis.PRAYER -> prayerItemProgress(item, progress, prayerDay)
+            PlanAxis.PRAYER -> prayerItemProgress(item, projected.projectionId, progress, prayerDay)
 
         }
     }
 
     private fun prayerItemProgress(
         item: PlanItem,
+        projectionId: String,
         progress: DailyPlanStagedProgressSnapshot,
         prayerDay: PrayerAccountabilityDay
     ): Pair<Int, Int> {
-        val task = progress.taskProgress[item.id]
+        val task = progress.taskProgress[projectionId]
         val id = item.id
         val prayerName = when {
             id.startsWith("prayer-default-fard-") -> id.removePrefix("prayer-default-fard-")
