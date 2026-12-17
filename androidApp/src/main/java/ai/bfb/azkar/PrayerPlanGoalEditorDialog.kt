@@ -79,8 +79,8 @@ internal fun PrayerPlanGoalEditorDialog(
         )
     val time = if (executionTimeText.isBlank()) null else runCatching { LocalTime.parse(executionTimeText) }.getOrNull()
     val timeValid = executionTimeText.isBlank() || time != null
-    val activeUntil = if (activeUntilText.isBlank()) null else runCatching { LocalDate.parse(activeUntilText) }.getOrNull()
-    val activeUntilValid = activeUntilText.isBlank() || (activeUntil != null && activeUntil >= activeDate)
+    val activeUntil = if (!routine || activeUntilText.isBlank()) null else runCatching { LocalDate.parse(activeUntilText) }.getOrNull()
+    val activeUntilValid = !routine || activeUntilText.isBlank() || (activeUntil != null && activeUntil >= activeDate)
     val monthTokens = monthDays.split(',', '،', ' ')
     val parsedMonthDays = monthTokens.mapNotNull { it.trim().toIntOrNull() }.toSet()
     val scheduleValid = !routine || when (scheduleKind) {
