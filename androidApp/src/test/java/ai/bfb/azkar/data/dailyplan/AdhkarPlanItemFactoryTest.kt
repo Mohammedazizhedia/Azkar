@@ -51,7 +51,7 @@ class AdhkarPlanItemFactoryTest {
     }
 
     @Test
-    fun nonNumericSourceCountUsesNeutralProgressUnitWithoutLosingSourceWording() {
+    fun missingSourceCountRequiresExplicitPositiveOverride() {
         val placement = DhikrPlacement(
             id = "placement-2",
             dhikrId = content.id,
@@ -64,10 +64,42 @@ class AdhkarPlanItemFactoryTest {
             )
         )
 
-        val item = AdhkarPlanItemFactory.fromCanonical(content, placement, "plan-item-2")
+        assertThrows(IllegalArgumentException::class.java) {
+            AdhkarPlanItemFactory.fromCanonical(content, placement, "plan-item-2")
+        }
 
-        assertEquals(1, item.target)
+        val item = AdhkarPlanItemFactory.fromCanonical(
+            content,
+            placement,
+            "plan-item-2-explicit",
+            targetCountOverride = 7
+        )
+
+        assertEquals(7, item.target)
         assertEquals(true, item.legacyPayload?.detail?.contains("مَا تَيَسَّرَ"))
+        assertEquals(true, item.legacyPayload?.detail?.contains("عدد التكرار المعتمد لهذه الخطة: 7"))
+    }
+
+    @Test
+    fun rejectsNonPositiveCountOverride() {
+        val placement = DhikrPlacement(
+            id = "placement-3",
+            dhikrId = content.id,
+            collection = DhikrCollection.MORNING,
+            position = 3,
+            repetition = RepetitionDefinition(
+                defaultCount = 3,
+                selectionPolicy = CountSelectionPolicy.FIXED
+            )
+        )
+        assertThrows(IllegalArgumentException::class.java) {
+            AdhkarPlanItemFactory.fromCanonical(
+                content,
+                placement,
+                "plan-item-3",
+                targetCountOverride = 0
+            )
+        }
     }
 
     @Test
@@ -83,7 +115,7 @@ class AdhkarPlanItemFactoryTest {
             )
         )
         assertThrows(IllegalArgumentException::class.java) {
-            AdhkarPlanItemFactory.fromCanonical(content, placement, "plan-item-3")
+            AdhkarPlanItemFactory.fromCanonical(content, placement, "plan-item-4")
         }
     }
 }
