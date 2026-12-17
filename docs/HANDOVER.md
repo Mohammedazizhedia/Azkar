@@ -1,3 +1,13 @@
+## Handover — Prayer routine settings preview (2026-12-17)
+
+- Work branch: `work/prayer-routine-ui-2026-12-17`, based on PR #124 head `b14bfed183c7caf0cd2a8847c1c6f2df89685560`.
+- Added an Arabic RTL dialog for category-level and per-prayer visibility/enablement. Connected it only to the gated V2 preview; preview seeds the 28 approved daily prayer defaults for an open date and applies preference changes as dated rule revisions.
+- Hidden items are filtered from preview presentation only; they are not deleted or disabled. Enablement changes are closure-guarded and preserve prior date versions. V1 remains untouched.
+- This work is not yet on PR #124 and has not been CI-verified. PR #124 remains Draft/unmerged; do not merge or activate V2. No APK.
+- Next: wait for PR #124 exact-head CI; then integrate this UI batch into the working branch, run exact-head CI, and inspect any compile/test failures. Follow with typed special prayer goals and separate reminder automation integration.
+
+---
+
 ## Handover update — 2026-12-15 21:02 UTC
 
 - Source verification head: `935aa9b0111796649c05e728b8d4079b916eb036`.
