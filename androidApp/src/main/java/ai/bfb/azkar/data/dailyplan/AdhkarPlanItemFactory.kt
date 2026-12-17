@@ -14,21 +14,34 @@ object AdhkarPlanItemFactory {
     fun fromCanonical(
         content: DhikrContent,
         placement: DhikrPlacement,
-        planItemId: String
+        planItemId: String,
+        targetCountOverride: Int? = null
     ): PlanItem {
         require(planItemId.isNotBlank()) { "معرّف عنصر الخطة مطلوب." }
         require(placement.dhikrId == content.id) {
             "موضع الموسوعة لا يشير إلى سجل الذكر المحدد."
         }
+        require(targetCountOverride == null || targetCountOverride > 0) {
+            "عدد التكرار المخصص يجب أن يكون أكبر من صفر."
+        }
 
+        val sourceDefault = placement.repetition.defaultCount
+        require(sourceDefault != null || targetCountOverride != null) {
+            "هذا الذكر لا يملك عددًا رقميًا معتمدًا؛ حدّد العدد صراحةً قبل إضافته."
+        }
+
+        val target = targetCountOverride ?: requireNotNull(sourceDefault)
         val sourceCountText = placement.repetition.sourceTextAr
             ?: placement.repetition.noteAr
-        val target = placement.repetition.defaultCount ?: 1
         val detail = buildString {
             append(content.bodyAr)
             if (!sourceCountText.isNullOrBlank()) {
                 append("\n\nعدد التكرار كما ورد في المصدر: ")
                 append(sourceCountText)
+            }
+            if (targetCountOverride != null && targetCountOverride != sourceDefault) {
+                append("\n\nعدد التكرار المعتمد لهذه الخطة: ")
+                append(targetCountOverride)
             }
             if (!placement.timingNoteAr.isNullOrBlank()) {
                 append("\n\nالتوقيت كما ورد في المصدر: ")
