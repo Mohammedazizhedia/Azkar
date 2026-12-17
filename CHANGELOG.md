@@ -1,3 +1,12 @@
+## Unreleased — 2026-12-17 — V2 routine end-date authoring
+
+- Added optional end-date fields to Adhkar and Quran routine editors, with validation against the selected start date.
+- Routed the date through the existing V2 authoring repositories and persisted rule model; extended repository instrumentation coverage for readback.
+- Exact-head CI #3375 is queued behind #3374. No compile/test/lint success, APK, merge or device acceptance is claimed.
+- Intraday time windows remain a schema-level follow-up, not a UI-only option.
+
+---
+
 ## Unreleased — 2026-12-17 — V2 operational-day refresh
 
 - The standalone V2 route rechecks the configured operational date every minute and advances only when the user was viewing the prior current day; manually selected dates remain selected.
