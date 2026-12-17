@@ -3289,3 +3289,13 @@ The prior short checkpoint understated already implemented work. This reconciled
 - Numeric prayer-goal progress was added in commit `d69ee98` (date-scoped completed units, bounded by target, and backward-compatible progress schema).
 - CI run [50047560830](https://github.com/Mohammedazizhedia/Azkar/actions/runs/50047560830) verified Quran source packaging and stable signing, but Kotlin compilation failed because the Compose preview smart-cast a nullable cross-module `PrayerPlanGoal` property.
 - Fixed by capturing `item.prayerGoal` into a local value before branching in commit `cf49af5`. Re-verification is required; do not treat numeric progress as CI-approved until that run passes.
+
+
+## Latest V2 Prayer progress checkpoint — 2026-12-17
+
+- Commit `d69ee98` added date-scoped bounded numeric task progress (`completedUnits`) and schema-4 encoding with backward-compatible schema-2/3 decoding; the V2 preview renders typed prayer rakaat goals with +/− controls.
+- Commit `cf49af5` fixes a Kotlin nullable cross-module smart-cast issue by capturing `item.prayerGoal` locally before branching.
+- Current PR head: `63c275c8ab2555124892994ebfb53fee1b2a6852`. Workflow [50048848482](https://github.com/Mohammedazizhedia/Azkar/actions/runs/50048848482) is testing code commit `cf49af5`; stable Debug keystore verification passed, Kotlin/tests/lint is still running. Latest head workflow [50048913944](https://github.com/Mohammedazizhedia/Azkar/actions/runs/50048913944) is queued for `63c275c`.
+- Audit boundary: V1 `DailyPlanAchievementRepository` and `DailyPlanClosureCoordinator` are not V2-compatible; they read legacy task/counter/Quran/prayer-accountability sources and cannot freeze V2 projection IDs or V2 date progress. Do not wire them into V2.
+- Next: implement a V2 date read model, then a V2 immutable closure snapshot/coordinator, then V2 achievement aggregation and the separate View/Achievement screens. Closed dates must read only frozen V2 snapshots; open dates may project current rules + date progress. Preserve the existing V1 closure schema and behavior.
+- PR #124 remains Draft/unmerged; `main` unchanged. No APK, migration, production activation, or device acceptance.
