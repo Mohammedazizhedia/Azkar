@@ -107,6 +107,9 @@ class DailyPlanV2ClosureArchiveStore(
     /** Identical retries are safe; a different payload can never replace a closed day. */
     fun close(snapshot: DailyPlanV2ClosureSnapshot): DailyPlanV2ClosureSnapshot =
         DailyPlanMutationLock.withLock {
+            check(closureStore.load(snapshot.date) == null) {
+                "هذا اليوم مغلق بالفعل في أرشيف V1؛ لا يمكن إنشاء سجل V2 بديل."
+            }
             val existing = load(snapshot.date)
             if (existing != null) {
                 check(existing == snapshot) {
