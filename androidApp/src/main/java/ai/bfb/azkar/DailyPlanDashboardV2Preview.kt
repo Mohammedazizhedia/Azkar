@@ -36,6 +36,9 @@ import ai.bfb.azkar.domain.content.LocalContentRepository
 import ai.bfb.azkar.data.dailyplan.DailyPlanRuleStore
 import ai.bfb.azkar.data.dailyplan.DailyPlanClosureStore
 import ai.bfb.azkar.data.dailyplan.DailyPlanStagedProgressSnapshot
+import ai.bfb.azkar.data.prayer.DailyPlanPrayerRoutineRepository
+import ai.bfb.azkar.data.prayer.SharedPreferencesPrayerRoutinePreferencesRepository
+import ai.bfb.azkar.domain.prayer.PrayerRoutinePreferences
 import ai.bfb.azkar.domain.dailyplan.PlanAxis
 import ai.bfb.azkar.domain.dailyplan.PlanRecurrence
 import ai.bfb.azkar.domain.dailyplan.PlanItem
@@ -44,6 +47,7 @@ import ai.bfb.azkar.domain.dailyplan.QuranPlanTargetKind
 import ai.bfb.azkar.domain.dailyplan.ProjectedPlanItem
 import ai.bfb.azkar.domain.dailyplan.PlanPlacement
 import ai.bfb.azkar.domain.dailyplan.PlanRuleOrigin
+import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import java.util.UUID
@@ -82,6 +86,40 @@ internal fun DailyPlanDashboardV2PreviewCard(
         }
     }
     val progressStore = remember(context) { DailyPlanDateProgressStore(context.applicationContext) }
+    val prayerPreferencesRepository = remember(context) {
+        SharedPreferencesPrayerRoutinePreferencesRepository(context.applicationContext)
+    }
+    val prayerRoutineRepository = remember(context) {
+        DailyPlanPrayerRoutineRepository(
+            DailyPlanRuleStore(context.applicationContext),
+            DailyPlanClosureStore(context.applicationContext),
+            prayerPreferencesRepository
+        )
+    }
+    var prayerPreferences by remember(context) {
+        mutableStateOf(runCatching { prayerPreferencesRepository.load() }.getOrDefault(PrayerRoutinePreferences()))
+    }
+    var prayerDefaultsReadyDate by remember { mutableStateOf<LocalDate?>(null) }
+    var showPrayerSettings by remember { mutableStateOf(false) }
+    val openV2Date = (source as? DailyPlanDashboardSource.OpenV2)?.date
+    LaunchedEffect(openV2Date) {
+        if (openV2Date != null) {
+            runCatching {
+                withContext(Dispatchers.IO) { prayerRoutineRepository.ensureDefaults(openV2Date) }
+            }.onSuccess {
+                prayerPreferences = prayerPreferencesRepository.load()
+                prayerDefaultsReadyDate = openV2Date
+                onQuranRuleChanged()
+            }.onFailure {
+                mutationError = it.message ?: "تعذر تهيئة مهام الصلاة الافتراضية."
+            }
+        } else {
+            prayerDefaultsReadyDate = null
+        }
+    }
+    val visiblePrayerItemIds = remember(prayerPreferences) {
+        prayerRoutineRepository.visibleDefaultItems(prayerPreferences).map { it.id }.toSet()
+    }
     val quranRuleRepository = remember(context) {
         DailyPlanQuranRuleRepository(
             DailyPlanRuleStore(context.applicationContext),
@@ -157,6 +195,12 @@ internal fun DailyPlanDashboardV2PreviewCard(
                             TextButton(onClick = { showQuranEditor = true }) {
                                 Text("إضافة ورد قرآني +", fontSize = 10.sp)
                             }
+                            TextButton(
+                                enabled = prayerDefaultsReadyDate == presentation.date,
+                                onClick = { showPrayerSettings = true }
+                            ) {
+                                Text("تنظيم الصلاة", fontSize = 10.sp)
+                            }
                         }
                         if (presentation.sections.isEmpty()) {
                             Text("لا توجد قواعد V2 تنطبق على هذا التاريخ.", color = palette.muted, fontSize = 11.sp)
@@ -171,6 +215,10 @@ internal fun DailyPlanDashboardV2PreviewCard(
                                     )
                                     section.items.forEach { projected ->
                                         val item = projected.item
+                                        if (item.axis != PlanAxis.PRAYER ||
+                                            !item.id.startsWith("prayer-default-") ||
+                                            item.id in visiblePrayerItemIds
+                                        ) {
                                         val progressId = projected.projectionId
                                         val saved = progress?.taskProgress?.get(progressId)
                                         val memberIds = item.legacyPayload?.dhikrIds.orEmpty().distinct()
@@ -263,9 +311,29 @@ internal fun DailyPlanDashboardV2PreviewCard(
                                                 }
                                             }
                                         }
+                                        }
                                     }
                                 }
                             }
+                        }
+                        if (showPrayerSettings) {
+                            PrayerRoutineSettingsDialog(
+                                palette = palette,
+                                initial = prayerPreferences,
+                                onDismiss = { showPrayerSettings = false },
+                                onSave = { updated ->
+                                    runCatching {
+                                        prayerRoutineRepository.updatePreferences(presentation.date, updated)
+                                    }.onSuccess {
+                                        prayerPreferences = updated
+                                        showPrayerSettings = false
+                                        mutationError = "تم حفظ إعدادات الصلاة من التاريخ المحدد فصاعدًا."
+                                        onQuranRuleChanged()
+                                    }.onFailure {
+                                        mutationError = it.message ?: "تعذر حفظ إعدادات الصلاة."
+                                    }
+                                }
+                            )
                         }
                         mutationError?.let {
                             Text(it, color = androidx.compose.material3.MaterialTheme.colorScheme.error, fontSize = 10.sp)
