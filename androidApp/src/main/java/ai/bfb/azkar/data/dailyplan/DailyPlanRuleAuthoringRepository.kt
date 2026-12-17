@@ -3,6 +3,15 @@ package ai.bfb.azkar.data.dailyplan
 import ai.bfb.azkar.domain.dailyplan.*
 import java.time.LocalDate
 
+data class DailyPlanRuleDraft(
+    val ruleId: String,
+    val placement: PlanPlacement,
+    val item: PlanItem,
+    /** Null means a one-time rule on the selected date. */
+    val recurrence: PlanRecurrence? = null,
+    val activeUntil: LocalDate? = null
+)
+
 /**
  * Shared V2 authoring boundary for Adhkar, Quran and Prayer.
  * All writes are serialized with closure and remain isolated from V1 stores.
@@ -11,6 +20,44 @@ class DailyPlanRuleAuthoringRepository(
     private val ruleStore: DailyPlanRuleStore,
     private val closureStore: DailyPlanClosureStore
 ) {
+    /** Saves a complete multi-item authoring action in one closure-guarded transaction. */
+    fun addRules(date: LocalDate, drafts: List<DailyPlanRuleDraft>) {
+        require(drafts.isNotEmpty()) { "اختر عنصرًا واحدًا على الأقل قبل الحفظ." }
+        mutateOpenDate(date) { initial ->
+            var updated = initial
+            drafts.forEach { draft ->
+                validate(draft.ruleId, draft.placement, draft.item, updated)
+                if (draft.recurrence == null) {
+                    val rule = ScheduledPlanRule(
+                        id = draft.ruleId,
+                        placement = draft.placement,
+                        items = listOf(draft.item.copy(completed = 0)),
+                        recurrence = PlanRecurrence.Once(date)
+                    )
+                    updated = updated.copy(scheduledRules = updated.scheduledRules + rule)
+                } else {
+                    require(draft.recurrence !is PlanRecurrence.Once) {
+                        "العنصر الروتيني يحتاج تكرارًا مستمرًا، وليس موعدًا لمرة واحدة."
+                    }
+                    require(draft.activeUntil == null || draft.activeUntil >= date) {
+                        "تاريخ نهاية القاعدة يجب ألا يسبق تاريخ بدايتها."
+                    }
+                    val rule = RoutineTemplateRule(
+                        id = draft.ruleId,
+                        revision = 1,
+                        placement = draft.placement,
+                        items = listOf(draft.item.copy(completed = 0)),
+                        activeFrom = date,
+                        activeUntil = draft.activeUntil,
+                        recurrence = draft.recurrence
+                    )
+                    updated = updated.copy(routines = updated.routines + rule)
+                }
+            }
+            updated to Unit
+        }
+    }
+
     fun addOneTimeRule(
         date: LocalDate,
         ruleId: String,
