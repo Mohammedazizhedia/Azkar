@@ -363,7 +363,7 @@ class DailyPlanRuleStore(
                             )
                         },
                         executionTime = goal.optString("executionTime")
-                            .takeIf { it.isNotBlank() && it != "null" }?.let(LocalTime::parse),
+                            .takeIf { it.isNotBlank() && it != "null" }?.let { LocalTime.parse(it) },
                         notes = goal.optString("notes").takeIf { it.isNotBlank() && it != "null" }
                     )
                 },
