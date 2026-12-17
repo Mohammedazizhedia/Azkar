@@ -2595,3 +2595,10 @@ The exact implementation contract is now recorded in `docs/daily-plan/V1_V2_PRAY
 - Missing, malformed, tampered, or source-drifted prayer data stays on V1 fallback.
 - **Next gate:** exact-head CI, then inspect/fix real failures and execute instrumentation/device acceptance. Only after this stage is accepted should work proceed to the independent V2 immutable closure archive and V2 Achievement.
 - No production cutover, APK, merge, or V1 data deletion.
+
+## V2 Closure & Achievement — implementation in progress (2026-12-17)
+- Live typed V2 prayer-accountability storage is now separate from V1 and migration staging.
+- V2 closure coordinator composes the selected-date projection with adhkar, Quran, task, and typed prayer progress under the shared mutation lock, then writes a SHA-256-verified immutable archive.
+- V2 closed dates are recognized by the common write guard and returned before live projection. A V2 Achievement aggregation repository now reads V2 archives plus the current open V2 projection only.
+- Android instrumentation tests were added for archive idempotency, typed prayer round-trip, Achievement inclusion, and rejection of writes after closure.
+- Status: implementation slice committed; exact-head CI and expanded concurrency/corruption/timezone/V1-regression tests remain open. This is not a production cutover; V1 remains authoritative.
