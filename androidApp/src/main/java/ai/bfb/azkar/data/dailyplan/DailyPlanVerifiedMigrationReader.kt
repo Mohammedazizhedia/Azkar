@@ -15,14 +15,16 @@ class DailyPlanVerifiedMigrationReader(
     private val ruleStore: DailyPlanRuleStore,
     private val progressStore: DailyPlanDateProgressStore,
     private val journalStore: DailyPlanMigrationJournalStore,
-    private val closureStore: DailyPlanClosureStore
+    private val closureStore: DailyPlanClosureStore,
+    private val prayerStageStore: DailyPlanPrayerMigrationStageStore
 ) {
     constructor(context: Context) : this(
         DailyPlanMigrationDryRun(context.applicationContext),
         DailyPlanRuleStore(context.applicationContext),
         DailyPlanDateProgressStore(context.applicationContext),
         DailyPlanMigrationJournalStore(context.applicationContext),
-        DailyPlanClosureStore(context.applicationContext)
+        DailyPlanClosureStore(context.applicationContext),
+        DailyPlanPrayerMigrationStageStore(context.applicationContext)
     )
 
     fun resolve(date: LocalDate): DailyPlanDateResolution = DailyPlanMutationLock.withLock {
@@ -37,12 +39,8 @@ class DailyPlanVerifiedMigrationReader(
             if (diagnostic != null && diagnostic.errors.isNotEmpty()) {
                 return@withLock fallback("فشل فحص بيانات V1: ${diagnostic.errors.joinToString("; ")}")
             }
-            if (diagnostic != null && diagnostic.prayerRecordCount > 0) {
-                return@withLock fallback("بيانات الصلاة لهذا اليوم لم تدخل مسار الترحيل بعد.")
-            }
-
             val hasLegacyPayload = diagnostic != null &&
-                (diagnostic.legacyTaskCount > 0 || diagnostic.quranProgressCount > 0)
+                (diagnostic.legacyTaskCount > 0 || diagnostic.quranProgressCount > 0 || diagnostic.prayerRecordCount > 0)
             val rules = ruleStore.load()
             val currentOverride = rules.dateOverrides.singleOrNull { it.date == date }
             var stagedProgress = DailyPlanStagedProgressSnapshot(emptyList(), emptyMap())
@@ -54,8 +52,14 @@ class DailyPlanVerifiedMigrationReader(
                     ?: return@withLock fallback("لا يوجد سجل ترحيل موثّق يطابق بصمة بيانات V1 لهذا اليوم.")
                 val stagedOverride = ruleStore.loadStagedMigrationOverride(journal.migrationId, date)
                     ?: return@withLock fallback("بيانات الاستثناء المرحّلة غير مكتملة.")
-                val staged = progressStore.loadStagedMigrationProgressSnapshot(journal.migrationId, date)
+                val stagedBase = progressStore.loadStagedMigrationProgressSnapshot(journal.migrationId, date)
                     ?: return@withLock fallback("سجل تقدم الأذكار والقرآن المرحّل غير مكتمل.")
+                val stagedPrayer = prayerStageStore.load(journal.migrationId, date)
+                val sourcePrayer = dryRun.readLegacyDatePayload(date).prayerDay
+                check(stagedPrayer == sourcePrayer) {
+                    "بيانات الصلاة المرحّلة لا تطابق سجل V1 الحالي."
+                }
+                val staged = stagedBase.copy(prayerDay = stagedPrayer)
 
                 check(stagedOverride.date == date) { "تاريخ الاستثناء المرحّل غير مطابق." }
                 val actualFingerprint = DailyPlanStagedFingerprint.compute(date, stagedOverride, staged)
@@ -137,7 +141,8 @@ class DailyPlanVerifiedMigrationReader(
         return DailyPlanStagedProgressSnapshot(
             quranPageProgress = (staged.quranPageProgress + live.quranPageProgress).sortedBy { it.taskId },
             taskProgress = (staged.taskProgress + live.taskProgress).toSortedMap(),
-            projectedQuranPageProgress = (staged.projectedQuranPageProgress + live.projectedQuranPageProgress).toSortedMap()
+            projectedQuranPageProgress = (staged.projectedQuranPageProgress + live.projectedQuranPageProgress).toSortedMap(),
+            prayerDay = staged.prayerDay ?: live.prayerDay
         )
     }
 
