@@ -7,6 +7,7 @@ import ai.bfb.azkar.data.dailyplan.DailyPlanClosureSnapshot
 import ai.bfb.azkar.data.dailyplan.DailyPlanClosureStore
 import ai.bfb.azkar.data.dailyplan.DailyPlanRuleStore
 import ai.bfb.azkar.domain.dailyplan.PlanAxis
+import ai.bfb.azkar.domain.dailyplan.DailyPlanProjectionEngine
 import ai.bfb.azkar.domain.dailyplan.PlanPlacement
 import ai.bfb.azkar.domain.dailyplan.PlanRecurrence
 import ai.bfb.azkar.domain.prayer.PrayerRoutineCategory
@@ -60,6 +61,66 @@ class DailyPlanPrayerRoutineRepositoryTest {
             assertFalse(qiyam.enabled)
             assertFalse(repository.visibleDefaultItems().any { it.id == "prayer-default-duha" })
             assertTrue(rules.load().routines.any { it.id == duha.id })
+        }
+    }
+
+    @Test
+    fun enablementChangesCreateDatedRevisionsAndKeepStableProjectionIdentity() {
+        val start = LocalDate.now().plusDays(6110)
+        val changeDate = start.plusDays(2)
+        val reenableDate = start.plusDays(4)
+        withIsolatedStores(start) { rules, closures, prefs ->
+            val repository = DailyPlanPrayerRoutineRepository(rules, closures, prefs)
+            repository.ensureDefaults(start)
+
+            val disabled = PrayerRoutinePreferences(
+                enabledCategories = PrayerRoutineCategory.entries.toSet() - PrayerRoutineCategory.QIYAM
+            )
+            repository.updatePreferences(changeDate, disabled)
+            val afterDisable = rules.load().routines
+            val qiyamVersions = afterDisable.filter { it.id == "prayer-default:prayer-default-qiyam" }
+            assertEquals(2, qiyamVersions.size)
+            assertEquals(start, qiyamVersions[0].activeFrom)
+            assertEquals(changeDate.minusDays(1), qiyamVersions[0].activeUntil)
+            assertEquals(changeDate, qiyamVersions[1].activeFrom)
+            assertFalse(qiyamVersions[1].enabled)
+
+            val oldProjection = DailyPlanProjectionEngine.project(start.plusDays(1), afterDisable, emptyList())
+            val disabledProjection = DailyPlanProjectionEngine.project(changeDate, afterDisable, emptyList())
+            assertTrue(oldProjection.items.any { it.item.id == "prayer-default-qiyam" })
+            assertFalse(disabledProjection.items.any { it.item.id == "prayer-default-qiyam" })
+
+            val enabledAgain = PrayerRoutinePreferences()
+            repository.updatePreferences(reenableDate, enabledAgain)
+            val finalRules = rules.load().routines
+            val qiyamFinalVersions = finalRules.filter { it.id == "prayer-default:prayer-default-qiyam" }
+            assertEquals(3, qiyamFinalVersions.size)
+            assertEquals(reenableDate.minusDays(1), qiyamFinalVersions[1].activeUntil)
+            assertEquals(reenableDate, qiyamFinalVersions[2].activeFrom)
+            assertTrue(qiyamFinalVersions[2].enabled)
+
+            val beforeReenable = DailyPlanProjectionEngine.project(changeDate, finalRules, emptyList())
+            val afterReenable = DailyPlanProjectionEngine.project(reenableDate, finalRules, emptyList())
+            val stableId = "prayer-default:prayer-default-fard-fajr:prayer-default-fard-fajr"
+            assertTrue(beforeReenable.items.any { it.projectionId == stableId })
+            assertTrue(afterReenable.items.any { it.projectionId == stableId })
+            assertEquals(enabledAgain, prefs.load())
+        }
+    }
+
+    @Test
+    fun visibilityOnlyPreferenceChangesDoNotRewriteRoutineRules() {
+        val date = LocalDate.now().plusDays(6111)
+        withIsolatedStores(date) { rules, closures, prefs ->
+            val repository = DailyPlanPrayerRoutineRepository(rules, closures, prefs)
+            repository.ensureDefaults(date)
+            val before = rules.rawBundle()
+            val changedVisibility = PrayerRoutinePreferences(
+                visibleCategories = PrayerRoutineCategory.entries.toSet() - PrayerRoutineCategory.QIYAM
+            )
+            repository.updatePreferences(date.plusDays(1), changedVisibility)
+            assertEquals(before, rules.rawBundle())
+            assertFalse(repository.visibleDefaultItems().any { it.id == "prayer-default-qiyam" })
         }
     }
 
