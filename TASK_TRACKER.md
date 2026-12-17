@@ -965,3 +965,17 @@ No migration writes, live V2 switch, APK, device test or merge in this batch.
 - [x] Added Android instrumentation tests for all 28 defaults, stable/idempotent seeding, Rawatib targets, independent visibility vs enablement, partial-set protection, and closed-date rejection.
 - [ ] Settings changes still need a versioned rule update path so they affect open/future dates without rewriting prior open-date projections; visible filtering must be connected to the V2 display.
 - [ ] Current exact-head CI for `bd8822ffa27c6c8bf75cd98578278dbe71e2850a` has not yet appeared in the workflow-run query; do not treat this commit as verified until it does.
+
+
+## 2026-12-17 — V2 prayer progress and verification checkpoint
+
+| ID | Task | Status | Exit evidence |
+|---|---|---|---|
+| PR2-013 | Persist bounded numeric progress for typed prayer goals | CODED — CI PENDING | `DailyPlanDateProgressStore.setTaskProgress` stores completed units by operational date, enforces 0..target, derives completion, and uses the shared closure guard; schema-4 reader retains schema-2/3 compatibility. |
+| PR2-014 | Render typed rakaat progress in V2 preview | CODED — CI PENDING | Prayer goals use bounded +/− controls; other items retain checkbox behavior. |
+| PR2-015 | Exact-head verification for numeric prayer progress | IN PROGRESS | Run [50048848482](https://github.com/Mohammedazizhedia/Azkar/actions/runs/50048848482) is running against code commit `cf49af5`; stable Debug signing job passed; Kotlin/tests/lint job has not completed. Latest PR-head run [50048913944](https://github.com/Mohammedazizhedia/Azkar/actions/runs/50048913944) targets `63c275c` and is queued. |
+| V2- VIEW-001 | Build a V2-only date read model for Create/View/Achievement | TODO — NEXT | Must compose projection + date-scoped progress and distinguish Open, Closed, and LegacyFallback without V1 repository calls. |
+| V2- CLOSE-001 | Add immutable V2 closure snapshot and coordinator | TODO | Snapshot exact projection/rules and V2 task + Quran page progress atomically under `DailyPlanMutationLock`; preserve schema-3 V1 closure payload/readers unchanged or use a separate V2 archive. |
+| V2- ACH-001 | Aggregate V2 achievement from closed snapshots + current open projection | TODO | Closed history is read only from immutable V2 snapshots; never reconstruct missing history or use `DailyPlanAchievementRepository.aggregateCurrent` (V1). |
+
+**Next closed task:** implement the V2 date read model and immutable closure contract. Do not connect the V1 `DailyPlanAchievementRepository` or `DailyPlanClosureCoordinator` to V2; they consume legacy task/counter/Quran/prayer stores and do not snapshot the V2 projection ledger. No production activation, migration, APK, or merge.
