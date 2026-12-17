@@ -43,6 +43,7 @@ internal fun PrayerPlanGoalEditorDialog(
     activeDate: LocalDate,
     palette: Palette,
     surahNames: Map<Int, String>,
+    ayahCounts: Map<Int, Int>,
     onDismiss: () -> Unit,
     onSave: (title: String, goal: PrayerPlanGoal, recurrence: PlanRecurrence?, activeUntil: LocalDate?) -> Unit
 ) {
@@ -68,10 +69,13 @@ internal fun PrayerPlanGoalEditorDialog(
     val surah = surahNumber.toIntOrNull()
     val startAyah = startAyahText.toIntOrNull()
     val endAyah = endAyahText.toIntOrNull()
+    val passageMaxAyah = surah?.let(ayahCounts::get)
     val passageValid = !includeQuran || (
         surah != null && surah in 1..114 &&
             ((startAyahText.isBlank() && endAyahText.isBlank()) ||
-                (startAyah != null && endAyah != null && startAyah >= 1 && endAyah >= startAyah && endAyah <= 286))
+                (startAyah != null && endAyah != null && startAyah >= 1 &&
+                    endAyah >= startAyah && endAyah <= 286 &&
+                    (passageMaxAyah == null || endAyah <= passageMaxAyah)))
         )
     val time = if (executionTimeText.isBlank()) null else runCatching { LocalTime.parse(executionTimeText) }.getOrNull()
     val timeValid = executionTimeText.isBlank() || time != null
@@ -230,7 +234,7 @@ internal fun PrayerPlanGoalEditorDialog(
                     if (!passageValid) {
                         Text("راجع رقم السورة ونطاق الآيات؛ يجب تحديد البداية والنهاية معًا.", color = androidx.compose.material3.MaterialTheme.colorScheme.error, fontSize = 10.sp)
                     }
-                    Text("سيُتحقق من عدد آيات السورة من حزمة المصحف المثبتة قبل فتح القراءة.", color = palette.muted, fontSize = 10.sp)
+                    Text(if (passageMaxAyah != null) "عدد آيات السورة تم التحقق منه من حزمة المصحف المثبتة." else "سيُتحقق من عدد آيات السورة من حزمة المصحف المثبتة قبل فتح القراءة.", color = palette.muted, fontSize = 10.sp)
                 }
                 OutlinedTextField(
                     value = executionTimeText,
