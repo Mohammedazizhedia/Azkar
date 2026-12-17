@@ -97,10 +97,20 @@ internal fun DailyPlanDashboardV2Screen(
             )
         )
     }
-    var selectedDate by remember {
+    var operationalToday by remember {
         mutableStateOf(runCatching { currentDailyPlanOperationalDate(context) }.getOrDefault(LocalDate.now()))
     }
+    var selectedDate by remember { mutableStateOf(operationalToday) }
     var refreshToken by remember { mutableIntStateOf(0) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            kotlinx.coroutines.delay(60_000L)
+            val resolved = runCatching { currentDailyPlanOperationalDate(context) }.getOrDefault(LocalDate.now())
+            if (selectedDate == operationalToday) selectedDate = resolved
+            operationalToday = resolved
+            refreshToken++
+        }
+    }
     var source by remember { mutableStateOf<DailyPlanDashboardSource?>(null) }
     var loading by remember { mutableStateOf(true) }
     LaunchedEffect(selectedDate, refreshToken) {
