@@ -930,3 +930,11 @@ No migration writes, live V2 switch, APK, device test or merge in this batch.
 - [ ] Connect saved preferences to V2 default-rule projection and settings UI.
 - [ ] Exact-head CI for current head `c078e2b2cf6ea3f711684a88eb33c1074ebaf0c9` is pending.
 - [ ] Prayer alarm scheduling, post-prayer adhkar timestamps, Create/View/Achievement and device acceptance remain open.
+
+
+- [x] Added `DailyPlanPrayerRoutineRepository.ensureDefaults(date)`: creates the 28 approved daily Prayer-axis routine rules exactly once in the V2 rule store, using stable IDs, `PlanPlacement.PRAYER`, date activation, and the saved enabled preferences.
+- [x] Existing complete default sets are idempotent; partial/unknown sets fail closed without overwrite.
+- [x] Seeding is guarded by `DailyPlanClosureStore.withOpenDate`; closed dates reject seeding and V1 remains untouched.
+- [x] Added Android instrumentation tests for all 28 defaults, stable/idempotent seeding, Rawatib targets, independent visibility vs enablement, partial-set protection, and closed-date rejection.
+- [ ] Settings changes still need a versioned rule update path so they affect open/future dates without rewriting prior open-date projections; visible filtering must be connected to the V2 display.
+- [ ] Current exact-head CI for `bd8822ffa27c6c8bf75cd98578278dbe71e2850a` has not yet appeared in the workflow-run query; do not treat this commit as verified until it does.

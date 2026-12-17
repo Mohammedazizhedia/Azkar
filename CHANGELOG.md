@@ -2208,3 +2208,10 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - New installations default all approved routine categories and prayer slots to visible and enabled.
 - Added round-trip tests proving hide/show and enable/disable are independent; corrupt/unknown schema payloads fail closed without overwrite.
 - Exact-head CI pending. Settings UI and V2 routine projection remain open.
+
+
+## Unreleased — 2026-12-17 — V2 Prayer default rules
+- Added `DailyPlanPrayerRoutineRepository` to seed the 28 approved Prayer-axis defaults into the V2 rule store as daily recurring rules.
+- Honors the stored enabled state when seeding; preserves independent visibility settings for presentation.
+- Idempotent and fail-closed if an incomplete/unknown default set is found; closed dates cannot be seeded; no V1 writes.
+- Added Android instrumentation tests. Exact-head CI pending/not yet visible.

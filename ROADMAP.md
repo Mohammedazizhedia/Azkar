@@ -2533,3 +2533,11 @@ Next: replace that assumption with a date-scoped Daily Plan progress ledger conn
 - V2 domain default template now defines 28 stable entries and independent visibility/enablement semantics.
 - Prayer routine visibility/enablement now has a strict, isolated SharedPreferences repository with schema validation, default-on behavior and corruption-preserving failure semantics.
 - Exact-head CI for the current implementation commit is pending. No Android UI, V2 rule projection, alarm integration or device acceptance is claimed.
+
+
+## 2026-12-17 — Prayer default rules seeding
+- Added a V2 repository that seeds the approved 28 Prayer routine defaults as daily rules with stable IDs.
+- New default rules honor saved enabled/disabled preferences at creation time; visibility remains independent and is exposed as a presentation filter.
+- Seeding is idempotent and fail-closed for partial/unknown existing sets. It is protected by the day-closure guard and never writes V1.
+- Instrumentation tests added for seeding, stable identity, Rawatib targets, preferences and closed-date protection. Exact-head CI has not yet been observed for this commit.
+- Open: versioned updates for future preference changes; connect visibility filter to V2 display; custom Prayer editor; reminders and post-prayer adhkar timestamps.

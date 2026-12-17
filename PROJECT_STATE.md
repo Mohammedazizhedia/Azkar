@@ -3249,3 +3249,13 @@ The prior short checkpoint understated already implemented work. This reconciled
 - Added Android instrumentation tests for defaults, independent toggle round-trip and corruption preservation.
 - Current PR head: `c078e2b2cf6ea3f711684a88eb33c1074ebaf0c9`; exact-head workflow run #3270 is pending. No test/compile pass is claimed yet.
 - Still open: connect settings to V2 default rule projection and UI; implement prayer-specific V2 metadata/editor/view/history; wire reminder alarms and post-prayer adhkar timestamps; device acceptance.
+
+
+## Prayer axis — V2 rule-seeding checkpoint (2026-12-17)
+
+- Current implementation commit: `bd8822ffa27c6c8bf75cd98578278dbe71e2850a`.
+- Added `DailyPlanPrayerRoutineRepository.ensureDefaults(date)` to create the approved 28 default daily rules in the V2 rule store, with stable IDs and Rawatib rakaat targets.
+- Seeding honors saved enabled preferences; category/prayer visibility remains a separate presentation concern.
+- Repeat calls are idempotent; a partial/unknown default set fails closed; seeding is blocked for closed dates. No V1 mutation.
+- Android instrumentation tests added. Exact-head Actions run has not yet appeared in the workflow-run query; compilation and tests are not claimed as passing.
+- Remaining: versioned preference changes for open/future dates, display visibility filtering, Prayer custom-goal editor, View/Achievement integration, alarm wiring, post-prayer adhkar timing.
