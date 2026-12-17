@@ -15,8 +15,25 @@ data class DailyPlanRuleBundle(
     val dateOverrides: List<PlanDateOverride> = emptyList()
 ) {
     init {
-        val ids = routines.map { it.id } + scheduledRules.map { it.id }
-        require(ids.distinct().size == ids.size) { "معرّفات قواعد الخطة يجب أن تكون فريدة." }
+        // A routine may have multiple non-overlapping revisions under one stable logical ID.
+        // Stable IDs keep projection IDs (and therefore per-date progress keys) unchanged.
+        routines.groupBy { it.id }.values.forEach { versions ->
+            require(versions.map { it.revision }.distinct().size == versions.size) {
+                "إصدارات قاعدة الروتين يجب أن تكون فريدة."
+            }
+            val ordered = versions.sortedBy { it.activeFrom ?: LocalDate.MIN }
+            ordered.zipWithNext().forEach { (previous, next) ->
+                require(previous.activeUntil != null && next.activeFrom != null &&
+                    previous.activeUntil < next.activeFrom) {
+                    "إصدارات قاعدة الروتين الواحدة لا يجوز أن تتداخل."
+                }
+            }
+        }
+        val routineIds = routines.map { it.id }.toSet()
+        val scheduledIds = scheduledRules.map { it.id }
+        require(scheduledIds.distinct().size == scheduledIds.size && scheduledIds.none { it in routineIds }) {
+            "معرّفات القواعد المجدولة والروتينية يجب أن تكون منفصلة."
+        }
         require(dateOverrides.map { it.date }.distinct().size == dateOverrides.size) {
             "لا يمكن حفظ أكثر من استثناء واحد للتاريخ نفسه."
         }
