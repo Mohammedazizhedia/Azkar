@@ -1,0 +1,252 @@
+package ai.bfb.azkar
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import ai.bfb.azkar.domain.content.ContentPackage
+import ai.bfb.azkar.domain.content.DhikrCollection
+import ai.bfb.azkar.domain.content.DhikrContent
+import ai.bfb.azkar.domain.content.DhikrPlacement
+import ai.bfb.azkar.domain.dailyplan.PlanRecurrence
+import java.time.DayOfWeek
+import java.time.LocalDate
+
+internal data class SelectedAdhkarPlacement(
+    val content: DhikrContent,
+    val placement: DhikrPlacement,
+    val targetCountOverride: Int?
+)
+
+private enum class AdhkarBrowseFilter { MORNING, EVENING, ALL }
+private enum class AdhkarRoutineKind { DAILY, WEEKLY, MONTHLY, YEARLY }
+
+@Composable
+internal fun DailyPlanAdhkarRuleEditorDialog(
+    activeDate: LocalDate,
+    sourcePackage: ContentPackage?,
+    onDismiss: () -> Unit,
+    onSave: (List<SelectedAdhkarPlacement>, PlanRecurrence?) -> Unit
+) {
+    var filter by remember { mutableStateOf(AdhkarBrowseFilter.MORNING) }
+    var query by remember { mutableStateOf("") }
+    var routine by remember { mutableStateOf(true) }
+    var routineKind by remember { mutableStateOf(AdhkarRoutineKind.DAILY) }
+    var weekdays by remember { mutableStateOf(setOf(activeDate.dayOfWeek)) }
+    var monthDays by remember { mutableStateOf(activeDate.dayOfMonth.toString()) }
+    val selected = remember { mutableStateMapOf<String, Boolean>() }
+    val countOverrides = remember { mutableStateMapOf<String, String>() }
+
+    val canonical = sourcePackage?.dhikr?.associateBy { it.id }.orEmpty()
+    val placements = sourcePackage?.placements.orEmpty()
+        .filter { placement ->
+            when (filter) {
+                AdhkarBrowseFilter.MORNING -> placement.collection == DhikrCollection.MORNING
+                AdhkarBrowseFilter.EVENING -> placement.collection == DhikrCollection.EVENING
+                AdhkarBrowseFilter.ALL -> true
+            }
+        }
+        .filter { placement ->
+            val item = canonical[placement.dhikrId] ?: return@filter false
+            query.isBlank() || item.titleAr.contains(query, true) ||
+                item.bodyAr.contains(query, true) ||
+                placement.sectionTitleAr.orEmpty().contains(query, true) ||
+                placement.subgroupTitleAr.orEmpty().contains(query, true)
+        }
+        .sortedWith(compareBy<DhikrPlacement>({ it.sectionTitleAr.orEmpty() }, { it.subgroupTitleAr.orEmpty() }, { it.position }))
+
+    val monthTokens = monthDays.split(',', '،', ' ')
+    val parsedMonthDays = monthTokens.mapNotNull { it.trim().toIntOrNull() }.toSet()
+    val validMonthDays = parsedMonthDays.isNotEmpty() &&
+        parsedMonthDays.all { it in 1..31 } &&
+        monthTokens.all { it.isBlank() || it.trim().toIntOrNull() != null }
+    val recurrence = if (!routine) null else when (routineKind) {
+        AdhkarRoutineKind.DAILY -> PlanRecurrence.Daily
+        AdhkarRoutineKind.WEEKLY -> weekdays.takeIf { it.isNotEmpty() }?.let { PlanRecurrence.Weekly(activeDate, it) }
+        AdhkarRoutineKind.MONTHLY -> if (validMonthDays) PlanRecurrence.MonthlyDays(activeDate, parsedMonthDays) else null
+        AdhkarRoutineKind.YEARLY -> PlanRecurrence.Yearly(activeDate, activeDate.monthValue, activeDate.dayOfMonth)
+    }
+    val chosen = placements.filter { selected[it.id] == true }
+    val canSave = sourcePackage != null && chosen.isNotEmpty() && (!routine || recurrence != null) &&
+        chosen.all { placement ->
+            val raw = countOverrides[placement.id]?.trim()
+            raw.isNullOrEmpty() || (raw.toIntOrNull() ?: 0) > 0
+        }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        shape = RoundedCornerShape(24.dp),
+        title = { Text("اختيار الأذكار من موسوعة V11") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    "اختَر مواضع الموسوعة كما هي. كل موضع يحتفظ بمعرّفه ومجموعته ونص العدد الأصلي.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                if (sourcePackage == null) {
+                    Text(
+                        "لم أعثر على حزمة V11 المصفوفية المحفوظة على الجهاز. لن أستخدم قائمة بديلة أو بيانات تخمينية.",
+                        color = MaterialTheme.colorScheme.error
+                    )
+                } else {
+                    Text(
+                        sourcePackage.dhikr.size.toString() + " سجلًا أصليًا • " +
+                            sourcePackage.placements.size + " موضعًا • " + chosen.size + " محدد",
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                        FilterChip(selected = filter == AdhkarBrowseFilter.MORNING, onClick = { filter = AdhkarBrowseFilter.MORNING }, label = { Text("الصباح") })
+                        FilterChip(selected = filter == AdhkarBrowseFilter.EVENING, onClick = { filter = AdhkarBrowseFilter.EVENING }, label = { Text("المساء") })
+                        FilterChip(selected = filter == AdhkarBrowseFilter.ALL, onClick = { filter = AdhkarBrowseFilter.ALL }, label = { Text("تصفح الكل") })
+                    }
+                    OutlinedTextField(
+                        value = query,
+                        onValueChange = { query = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        label = { Text("بحث بالذكر أو المجموعة") }
+                    )
+                    LazyColumn(
+                        modifier = Modifier.fillMaxWidth().heightIn(max = 330.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        items(placements, key = { it.id }) { placement ->
+                            val item = canonical[placement.dhikrId] ?: return@items
+                            Column(
+                                modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
+                                verticalArrangement = Arrangement.spacedBy(3.dp)
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Checkbox(
+                                        checked = selected[placement.id] == true,
+                                        onCheckedChange = { checked -> selected[placement.id] = checked }
+                                    )
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(item.titleAr, style = MaterialTheme.typography.bodyMedium)
+                                        Text(
+                                            listOfNotNull(placement.sectionTitleAr, placement.subgroupTitleAr).joinToString(" • ").ifBlank { "عام" },
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                    Text(
+                                        placement.repetition.defaultCount?.let { "×" + it } ?: "العدد يحتاج تحديدًا",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                }
+                                Text(item.bodyAr, modifier = Modifier.padding(start = 44.dp), style = MaterialTheme.typography.bodySmall, maxLines = 3)
+                                if (selected[placement.id] == true) {
+                                    OutlinedTextField(
+                                        value = countOverrides[placement.id].orEmpty(),
+                                        onValueChange = { value -> countOverrides[placement.id] = value.filter(Char::isDigit).take(4) },
+                                        modifier = Modifier.fillMaxWidth().padding(start = 44.dp),
+                                        singleLine = true,
+                                        label = {
+                                            Text(
+                                                if (placement.repetition.defaultCount == null)
+                                                    "العدد مطلوب (المصدر لا يحدد رقمًا)"
+                                                else "تجاوز العدد الافتراضي (اختياري)"
+                                            )
+                                        },
+                                        placeholder = { Text(placement.repetition.defaultCount?.toString() ?: "أدخل العدد") },
+                                        isError = !countOverrides[placement.id].isNullOrBlank() &&
+                                            (countOverrides[placement.id]?.toIntOrNull() ?: 0) <= 0
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    Text("طريقة الإضافة", style = MaterialTheme.typography.labelLarge)
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        FilterChip(selected = routine, onClick = { routine = true }, label = { Text("روتيني") })
+                        FilterChip(selected = !routine, onClick = { routine = false }, label = { Text("غير روتيني") })
+                    }
+                    if (routine) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                            FilterChip(selected = routineKind == AdhkarRoutineKind.DAILY, onClick = { routineKind = AdhkarRoutineKind.DAILY }, label = { Text("يومي") })
+                            FilterChip(selected = routineKind == AdhkarRoutineKind.WEEKLY, onClick = { routineKind = AdhkarRoutineKind.WEEKLY }, label = { Text("أسبوعي") })
+                            FilterChip(selected = routineKind == AdhkarRoutineKind.MONTHLY, onClick = { routineKind = AdhkarRoutineKind.MONTHLY }, label = { Text("شهري") })
+                            FilterChip(selected = routineKind == AdhkarRoutineKind.YEARLY, onClick = { routineKind = AdhkarRoutineKind.YEARLY }, label = { Text("سنوي") })
+                        }
+                        when (routineKind) {
+                            AdhkarRoutineKind.DAILY -> Text("يتكرر يوميًا ابتداءً من " + activeDate + ".", style = MaterialTheme.typography.bodySmall)
+                            AdhkarRoutineKind.WEEKLY -> Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                                listOf(
+                                    DayOfWeek.SATURDAY, DayOfWeek.SUNDAY, DayOfWeek.MONDAY,
+                                    DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY,
+                                    DayOfWeek.FRIDAY
+                                ).forEach { day ->
+                                    FilterChip(
+                                        selected = day in weekdays,
+                                        onClick = { weekdays = if (day in weekdays) weekdays - day else weekdays + day },
+                                        label = { Text(adhkarDayLabel(day)) }
+                                    )
+                                }
+                            }
+                            AdhkarRoutineKind.MONTHLY -> OutlinedTextField(
+                                value = monthDays,
+                                onValueChange = { monthDays = it.filter { c -> c.isDigit() || c == ',' || c == '،' || c.isWhitespace() }.take(40) },
+                                modifier = Modifier.fillMaxWidth(),
+                                singleLine = true,
+                                label = { Text("أيام الشهر: 1، 15، 30") },
+                                isError = monthDays.isNotBlank() && !validMonthDays
+                            )
+                            AdhkarRoutineKind.YEARLY -> Text(
+                                "يتكرر سنويًا في " + activeDate.dayOfMonth + "/" + activeDate.monthValue + ".",
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                    } else {
+                        Text("يُضاف لهذا التاريخ فقط دون تكرار تلقائي.", style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(enabled = canSave, onClick = {
+                val result = chosen.map { placement ->
+                    SelectedAdhkarPlacement(
+                        content = canonical.getValue(placement.dhikrId),
+                        placement = placement,
+                        targetCountOverride = countOverrides[placement.id]?.trim()?.takeIf { it.isNotEmpty() }?.toInt()
+                    )
+                }
+                onSave(result, recurrence)
+            }) { Text("حفظ الأذكار المحددة") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("إلغاء") } }
+    )
+}
+
+private fun adhkarDayLabel(day: DayOfWeek): String = when (day) {
+    DayOfWeek.SATURDAY -> "سبت"
+    DayOfWeek.SUNDAY -> "أحد"
+    DayOfWeek.MONDAY -> "إثن"
+    DayOfWeek.TUESDAY -> "ثلا"
+    DayOfWeek.WEDNESDAY -> "أرب"
+    DayOfWeek.THURSDAY -> "خمي"
+    DayOfWeek.FRIDAY -> "جمع"
+}
