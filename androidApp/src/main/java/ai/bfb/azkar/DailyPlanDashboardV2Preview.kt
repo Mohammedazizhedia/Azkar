@@ -37,6 +37,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ai.bfb.azkar.data.dailyplan.DailyPlanDashboardSource
+import ai.bfb.azkar.data.dailyplan.DailyPlanDashboardSourceResolver
+import ai.bfb.azkar.data.dailyplan.DailyPlanProjectionCoordinator
+import ai.bfb.azkar.data.dailyplan.DailyPlanVerifiedMigrationReader
 import ai.bfb.azkar.data.dailyplan.DailyPlanDashboardV2Presentation
 import ai.bfb.azkar.data.dailyplan.DailyPlanDateProgressStore
 import ai.bfb.azkar.data.dailyplan.DailyPlanQuranRuleRepository
