@@ -1,3 +1,12 @@
+## Unreleased — 2026-12-17 — Daily Plan V2 route separation
+
+- Added a standalone V2 Daily Plan screen with independent operational-date selection and V2 projection refresh.
+- Home and notification Daily Plan entries now open V2; the V1 screen no longer contains the embedded V2 preview.
+- Kept V1 available as an explicit fallback. Returning from a Quran task opened by V2 now restores the V2 workspace.
+- Exact-head CI is pending; no APK or production cutover is included.
+
+---
+
 ## Unreleased — 2026-12-17 — Confirmed V2 day closure action
 - Added an explicit confirmation step before a selected open V2 day is frozen into the immutable archive.
 - The action is enabled only after the date's approved prayer defaults have finished initializing; on success the dashboard reloads into the read-only closed-day presentation.
