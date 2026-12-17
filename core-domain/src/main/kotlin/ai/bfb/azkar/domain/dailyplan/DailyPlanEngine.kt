@@ -48,7 +48,9 @@ data class PlanItem(
     /** Native V2 target; legacyPayload remains a migration/round-trip compatibility layer. */
     val quranTarget: QuranPlanTarget? = null,
     /** Stable source matrix placement ID; distinguishes valid memberships of one canonical record. */
-    val sourcePlacementId: String? = null
+    val sourcePlacementId: String? = null,
+    /** Typed metadata for a user-authored Prayer-axis goal. */
+    val prayerGoal: PrayerPlanGoal? = null
 ) {
     init {
         require(id.isNotBlank())
@@ -59,6 +61,9 @@ data class PlanItem(
         require(sourcePlacementId == null || sourcePlacementId.isNotBlank())
         require(quranTarget == null || axis == PlanAxis.QURAN) {
             "Only Quran-axis plan items may carry a Quran target."
+        }
+        require(prayerGoal == null || axis == PlanAxis.PRAYER) {
+            "Only Prayer-axis plan items may carry prayer-goal metadata."
         }
     }
 
