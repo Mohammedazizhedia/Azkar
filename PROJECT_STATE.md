@@ -1,3 +1,14 @@
+## 2026-12-17 — Adhkar/Quran routine end-date authoring (CI pending)
+
+- Active branch head: `e7cf3c78542707016e373c258204d3b52104e54d`.
+- Added optional end-date entry and validation to the Adhkar and Quran routine editors; selected plan date remains the start date.
+- Passed `activeUntil` through the V2 dashboard callbacks into the existing closure-guarded authoring/persistence boundary. Extended repository instrumentation coverage to assert the date survives persistence.
+- Exact-head workflow #3375 is queued behind #3374; no Kotlin/test/lint pass is claimed yet. Run #3374 is still in progress on parent commit `d041ee37`.
+- Intraday time windows remain unsupported by the current rule schema and are still open; no fake UI field was added. Continuous text movement root cause and device acceptance remain open.
+- No APK generated; PR #124 remains Draft/open/unmerged; V1 and user data untouched.
+
+---
+
 ## V2 route follow-up — operational-day rollover
 
 - Source follow-up commit: `1ad994e40cabb4c4185d7b37a31c2b6b5a69cc0a`.
