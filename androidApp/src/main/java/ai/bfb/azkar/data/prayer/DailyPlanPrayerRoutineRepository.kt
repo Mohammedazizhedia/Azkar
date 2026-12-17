@@ -110,7 +110,8 @@ class DailyPlanPrayerRoutineRepository(
                 // zero-length or overlapping date windows.
                 rules[index] = next
             } else {
-                check(current.activeFrom == null || current.activeFrom < date) {
+                val currentActiveFrom = current.activeFrom
+                check(currentActiveFrom == null || currentActiveFrom < date) {
                     "لا يمكن إصدار تعديل قبل بداية القاعدة الحالية."
                 }
                 rules[index] = current.copy(activeUntil = date.minusDays(1))
