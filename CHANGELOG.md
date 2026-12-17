@@ -2241,3 +2241,9 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Added V2 Achievement aggregation from immutable V2 archives and the current open projection.
 - Added closure-aware V2 date resolution and instrumentation tests for retry safety, typed prayer persistence, and closed-day mutation rejection.
 - Verification pending; no APK or production activation.
+
+### V2 closure scoring refinement — 2026-12-17
+- Corrected V2 scoring to consume projection-scoped progress identities, including Quran pages and Dhikr-member checkmarks.
+- Connected prayer scoring to typed accountability fields and excluded missed/pending obligatory prayers from completion.
+- Expanded tests for concurrent closure, V1/V2 isolation, changed retries, and live-versus-archived Achievement.
+- Verification remains pending; no APK or production activation.
