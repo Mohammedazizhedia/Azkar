@@ -221,7 +221,7 @@ object DailyPlanProjectionEngine {
 
         val duplicateCanonicalPlacements = withAdditions
             .filter { it.item.axis == PlanAxis.ADHKAR && !it.item.canonicalContentId.isNullOrBlank() }
-            .groupBy { "${it.item.axis}:${it.placement}:${it.item.canonicalContentId}" }
+            .groupBy { "${it.item.axis}:${it.placement}:${it.item.canonicalContentId}:${it.item.sourcePlacementId ?: "canonical"}" }
             .filterValues { it.size > 1 }.keys
         require(duplicateCanonicalPlacements.isEmpty()) {
             "تكرار محتوى ذكر موحّد داخل نفس موضع الخطة: ${duplicateCanonicalPlacements.sorted().joinToString()}."
