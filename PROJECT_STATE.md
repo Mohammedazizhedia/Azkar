@@ -3283,3 +3283,9 @@ The prior short checkpoint understated already implemented work. This reconciled
 - Repeat calls are idempotent; a partial/unknown default set fails closed; seeding is blocked for closed dates. No V1 mutation.
 - Android instrumentation tests added. Exact-head Actions run has not yet appeared in the workflow-run query; compilation and tests are not claimed as passing.
 - Remaining: versioned preference changes for open/future dates, display visibility filtering, Prayer custom-goal editor, View/Achievement integration, alarm wiring, post-prayer adhkar timing.
+
+
+## Latest verification follow-up
+- Numeric prayer-goal progress was added in commit `d69ee98` (date-scoped completed units, bounded by target, and backward-compatible progress schema).
+- CI run [50047560830](https://github.com/Mohammedazizhedia/Azkar/actions/runs/50047560830) verified Quran source packaging and stable signing, but Kotlin compilation failed because the Compose preview smart-cast a nullable cross-module `PrayerPlanGoal` property.
+- Fixed by capturing `item.prayerGoal` into a local value before branching in commit `cf49af5`. Re-verification is required; do not treat numeric progress as CI-approved until that run passes.
