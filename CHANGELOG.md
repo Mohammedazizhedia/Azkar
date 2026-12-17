@@ -1,3 +1,8 @@
+## Unreleased — 2026-12-17 — Prayer rule-version compile repair
+- Fixed cross-module nullable date smart-cast errors in routine rule revision validation. CI #3275 exposed the errors; a fresh exact-head verification is pending.
+
+---
+
 ## Unreleased — 2026-12-17 — V2 custom prayer goals
 - Added typed prayer-goal metadata for Nafl, Qiyam, Witr and custom goals, including rakaat target, optional associated prayer, optional Quran passage, execution time and notes.
 - Added backward-compatible rule-store serialization and Android round-trip coverage.
