@@ -1,3 +1,11 @@
+## V2 route follow-up — operational-day rollover
+
+- Follow-up source commit: `1ad994e40cabb4c4185d7b37a31c2b6b5a69cc0a`.
+- Added a 60-second operational-date recheck to the standalone V2 route. It advances the selected date only when it still equals the previously resolved operational day, preserving deliberate historical/future navigation.
+- Exact-head CI/device validation still pending.
+
+---
+
 ## 2026-12-17 — Standalone V2 Daily Plan destination split (verification pending)
 
 - Active branch: `rebuild/clean-application-2026-12-11`.
