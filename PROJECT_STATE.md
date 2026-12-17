@@ -3299,3 +3299,17 @@ The prior short checkpoint understated already implemented work. This reconciled
 - Audit boundary: V1 `DailyPlanAchievementRepository` and `DailyPlanClosureCoordinator` are not V2-compatible; they read legacy task/counter/Quran/prayer-accountability sources and cannot freeze V2 projection IDs or V2 date progress. Do not wire them into V2.
 - Next: implement a V2 date read model, then a V2 immutable closure snapshot/coordinator, then V2 achievement aggregation and the separate View/Achievement screens. Closed dates must read only frozen V2 snapshots; open dates may project current rules + date progress. Preserve the existing V1 closure schema and behavior.
 - PR #124 remains Draft/unmerged; `main` unchanged. No APK, migration, production activation, or device acceptance.
+
+
+
+## V1→V2 migration audit — corrected status (2026-12-17)
+
+A partial V1→V2 bridge already exists on this branch; this supersedes earlier notes that described migration as entirely unimplemented:
+- `LegacyDailyPlanTaskMapper` maps 17 V1 task kinds and retains grouped Dhikr membership/completion references, prayer identity/subtask, Quran target metadata, schedule/reminder/source metadata. Task completion is kept out of reusable V2 rule definitions and transferred separately as date-scoped progress.
+- `DailyPlanMigrationDryRun` is read-only and fingerprints source data per date.
+- `DailyPlanMigrationCoordinator.stageAndVerifyAll()` stages V1 task overrides and Quran/task progress under migration-scoped keys, checks source stability, reads the staged values back, and records a verified fingerprint. Tests assert V1 source values remain unchanged. The coordinator currently stages/verifies; no production cutover is performed.
+- `DailyPlanVerifiedMigrationReader` checks current V1 source fingerprint + verified journal + staged fingerprint before returning a V2 projection; otherwise it returns `LegacyFallback`.
+- The reader is instantiated by the production dashboard code but called only when the explicit `v2PreviewEnabled` toggle is true. Thus the existing dashboard remains V1-authoritative and the V2 path is preview-only/off by default.
+- Known gaps: prayer-day records cause explicit V1 fallback; V1 closed snapshots are returned as legacy immutable closure records rather than migrated V2 closure archives; V2 Achievement/history is not bridged; no production read-path switch or migration commit/cutover.
+
+**Do not rebuild the bridge from scratch.** Continue from these existing components and close the missing data domains and acceptance gates before any production activation.
