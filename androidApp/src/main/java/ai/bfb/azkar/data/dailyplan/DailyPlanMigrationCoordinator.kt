@@ -21,7 +21,8 @@ class DailyPlanMigrationCoordinator(
     private val dryRun: DailyPlanMigrationDryRun = DailyPlanMigrationDryRun(context.applicationContext),
     private val ruleStore: DailyPlanRuleStore = DailyPlanRuleStore(context.applicationContext),
     private val progressStore: DailyPlanDateProgressStore = DailyPlanDateProgressStore(context.applicationContext),
-    private val journalStore: DailyPlanMigrationJournalStore = DailyPlanMigrationJournalStore(context.applicationContext)
+    private val journalStore: DailyPlanMigrationJournalStore = DailyPlanMigrationJournalStore(context.applicationContext),
+    private val prayerStageStore: DailyPlanPrayerMigrationStageStore = DailyPlanPrayerMigrationStageStore(context.applicationContext)
 ) {
     fun stageAndVerifyAll(): DailyPlanMigrationExecutionReport =
         DailyPlanMutationLock.withLock {
@@ -63,9 +64,14 @@ class DailyPlanMigrationCoordinator(
                         progressStore.stageMigrationProgress(
                             journal.migrationId, date, payload.quranPageProgress, taskProgress
                         )
+                        payload.prayerDay?.let { prayerStageStore.stage(journal.migrationId, it) }
                         val stagedFingerprint = fingerprint(
                             date, override,
-                            DailyPlanStagedProgressSnapshot(payload.quranPageProgress, taskProgress)
+                            DailyPlanStagedProgressSnapshot(
+                        quranPageProgress = payload.quranPageProgress,
+                        taskProgress = taskProgress,
+                        prayerDay = payload.prayerDay
+                    )
                         )
                         journalStore.save(journal.stage(current.sourceSha256, stagedFingerprint))
                     }
@@ -95,6 +101,7 @@ class DailyPlanMigrationCoordinator(
                     if (unchanged) {
                         runCatching { ruleStore.removeStagedMigrationOverride(journal.migrationId, date) }
                         runCatching { progressStore.removeStagedMigrationProgress(journal.migrationId, date) }
+                        runCatching { prayerStageStore.remove(journal.migrationId, date) }
                         val latest = runCatching { journalStore.load(journal.migrationId) }.getOrNull()
                         if (latest != null && latest.state in setOf(
                                 DailyPlanMigrationJournalEntry.State.PREPARED,
@@ -124,7 +131,8 @@ class DailyPlanMigrationCoordinator(
             ?: error("Staged rule override is missing for " + date + ".")
         val progress = progressStore.loadStagedMigrationProgressSnapshot(migrationId, date)
             ?: error("Staged progress snapshot is missing for " + date + ".")
-        return override to progress
+        val prayerDay = prayerStageStore.load(migrationId, date)
+        return override to progress.copy(prayerDay = prayerDay)
     }
 
     private fun fingerprint(
