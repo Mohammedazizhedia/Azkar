@@ -124,4 +124,41 @@ class DailyPlanRuleAuthoringRepositoryTest {
             else rules.edit().putString("rule_bundle_v1", original).commit()
         }
     }
+
+    @Test fun bulkAuthoringIsAtomicWhenAnySelectedPlacementIsInvalid() {
+        val date = LocalDate.now().plusDays(6003)
+        val rules = context.getSharedPreferences("azkar_daily_plan_rules_v1", Context.MODE_PRIVATE)
+        val closures = context.getSharedPreferences("azkar_daily_plan_closures_v1", Context.MODE_PRIVATE)
+        val original = rules.getString("rule_bundle_v1", null)
+        val closureKey = "closed_$date"
+        val originalClosure = closures.getString(closureKey, null)
+        try {
+            val repository = DailyPlanRuleAuthoringRepository(
+                DailyPlanRuleStore(context), DailyPlanClosureStore(context)
+            )
+            assertThrows(IllegalArgumentException::class.java) {
+                repository.addRules(
+                    date,
+                    listOf(
+                        DailyPlanRuleDraft(
+                            "bulk-duplicate-id", PlanPlacement.MORNING,
+                            PlanItem("bulk-first-item", PlanAxis.ADHKAR, "ذكر أول")
+                        ),
+                        DailyPlanRuleDraft(
+                            "bulk-duplicate-id", PlanPlacement.EVENING,
+                            PlanItem("bulk-second-item", PlanAxis.ADHKAR, "ذكر ثان")
+                        )
+                    )
+                )
+            }
+            val restored = DailyPlanRuleStore(context).load()
+            assertFalse(restored.routines.any { it.id == "bulk-duplicate-id" })
+            assertFalse(restored.scheduledRules.any { it.id == "bulk-duplicate-id" })
+        } finally {
+            if (original == null) rules.edit().remove("rule_bundle_v1").commit()
+            else rules.edit().putString("rule_bundle_v1", original).commit()
+            if (originalClosure == null) closures.edit().remove(closureKey).commit()
+            else closures.edit().putString(closureKey, originalClosure).commit()
+        }
+    }
 }
