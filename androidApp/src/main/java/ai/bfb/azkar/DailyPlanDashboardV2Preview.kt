@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Surface
@@ -131,6 +132,8 @@ internal fun DailyPlanDashboardV2PreviewCard(
         )
     }
     var showQuranEditor by remember { mutableStateOf(false) }
+    var showCloseConfirmation by remember { mutableStateOf(false) }
+    val v2ClosureCoordinator = remember(context) { ai.bfb.azkar.data.dailyplan.DailyPlanV2ClosureCoordinator(context.applicationContext) }
     var showAdhkarEditor by remember { mutableStateOf(false) }
     val adhkarAuthoringRepository = remember(context) {
         DailyPlanRuleAuthoringRepository(
@@ -434,8 +437,51 @@ internal fun DailyPlanDashboardV2PreviewCard(
                                 }
                             )
                         }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.End
+                        ) {
+                            TextButton(
+                                enabled = prayerDefaultsReadyDate == presentation.date,
+                                onClick = { showCloseConfirmation = true }
+                            ) {
+                                Text("إنهاء اليوم وحفظ سجله", fontSize = 10.sp)
+                            }
+                        }
                         mutationError?.let {
                             Text(it, color = androidx.compose.material3.MaterialTheme.colorScheme.error, fontSize = 10.sp)
+                        }
+                        if (showCloseConfirmation) {
+                            AlertDialog(
+                                onDismissRequest = { showCloseConfirmation = false },
+                                title = { Text("تأكيد إغلاق اليوم") },
+                                text = {
+                                    Text("سيتم تثبيت عناصر اليوم وتقدم الأذكار والقرآن والصلاة في سجل غير قابل للتعديل. هل تريد المتابعة؟")
+                                },
+                                confirmButton = {
+                                    TextButton(
+                                        onClick = {
+                                            runCatching {
+                                                v2ClosureCoordinator.close(
+                                                    presentation.date,
+                                                    java.time.ZoneId.systemDefault().id
+                                                )
+                                            }.onSuccess {
+                                                showCloseConfirmation = false
+                                                mutationError = "تم حفظ سجل اليوم وإغلاقه. أصبح العرض للقراءة فقط."
+                                                onQuranRuleChanged()
+                                            }.onFailure {
+                                                mutationError = it.message ?: "تعذر إغلاق اليوم؛ لم نغيّر السجل."
+                                            }
+                                        }
+                                    ) { Text("تأكيد الإغلاق") }
+                                },
+                                dismissButton = {
+                                    TextButton(onClick = { showCloseConfirmation = false }) {
+                                        Text("رجوع")
+                                    }
+                                }
+                            )
                         }
                         if (showAdhkarEditor) {
                             DailyPlanAdhkarRuleEditorDialog(
