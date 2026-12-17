@@ -47,7 +47,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     activeDate: LocalDate,
     sourcePackage: ContentPackage?,
     onDismiss: () -> Unit,
-    onSave: (List<SelectedAdhkarPlacement>, PlanRecurrence?) -> Unit
+    onSave: (List<SelectedAdhkarPlacement>, PlanRecurrence?, LocalDate?) -> Unit
 ) {
     var filter by remember { mutableStateOf(AdhkarBrowseFilter.MORNING) }
     var query by remember { mutableStateOf("") }
@@ -55,6 +55,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     var routineKind by remember { mutableStateOf(AdhkarRoutineKind.DAILY) }
     var weekdays by remember { mutableStateOf(setOf(activeDate.dayOfWeek)) }
     var monthDays by remember { mutableStateOf(activeDate.dayOfMonth.toString()) }
+    var activeUntilText by remember { mutableStateOf("") }
     val selected = remember { mutableStateMapOf<String, Boolean>() }
     val countOverrides = remember { mutableStateMapOf<String, String>() }
 
@@ -88,7 +89,9 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
         AdhkarRoutineKind.YEARLY -> PlanRecurrence.Yearly(activeDate, activeDate.monthValue, activeDate.dayOfMonth)
     }
     val chosen = sourcePackage?.placements.orEmpty().filter { selected[it.id] == true }
-    val canSave = sourcePackage != null && chosen.isNotEmpty() && (!routine || recurrence != null) &&
+    val activeUntil = activeUntilText.trim().takeIf { it.isNotEmpty() }?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+    val activeUntilValid = !routine || activeUntilText.isBlank() || (activeUntil != null && activeUntil >= activeDate)
+    val canSave = sourcePackage != null && chosen.isNotEmpty() && (!routine || recurrence != null) && activeUntilValid &&
         chosen.all { placement ->
             val raw = countOverrides[placement.id]?.trim()
             val overrideCount = raw?.toIntOrNull()
@@ -208,6 +211,15 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                         FilterChip(selected = !routine, onClick = { routine = false }, label = { Text("غير روتيني") })
                     }
                     if (routine) {
+                        OutlinedTextField(
+                            value = activeUntilText,
+                            onValueChange = { activeUntilText = it.take(10) },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            label = { Text("تاريخ نهاية الروتين (اختياري، YYYY-MM-DD)") },
+                            isError = !activeUntilValid
+                        )
+                        if (!activeUntilValid) Text("تاريخ النهاية يجب أن يكون صحيحًا ولا يسبق تاريخ البداية.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                         Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                             FilterChip(selected = routineKind == AdhkarRoutineKind.DAILY, onClick = { routineKind = AdhkarRoutineKind.DAILY }, label = { Text("يومي") })
                             FilterChip(selected = routineKind == AdhkarRoutineKind.WEEKLY, onClick = { routineKind = AdhkarRoutineKind.WEEKLY }, label = { Text("أسبوعي") })
@@ -257,7 +269,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                         targetCountOverride = countOverrides[placement.id]?.trim()?.takeIf { it.isNotEmpty() }?.toInt()
                     )
                 }
-                onSave(result, recurrence)
+                onSave(result, recurrence, activeUntil)
             }) { Text("حفظ الأذكار المحددة") }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("إلغاء") } }
