@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -107,7 +109,7 @@ internal fun DailyPlanDashboardV2Screen(
         loading = false
     }
     Column(
-        modifier = Modifier.fillMaxSize().background(palette.background).padding(horizontal = 12.dp, vertical = 8.dp),
+        modifier = Modifier.fillMaxSize().background(palette.background).verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Row(
@@ -280,7 +282,7 @@ internal fun DailyPlanDashboardV2Content(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
-                "معاينة V2 التفاعلية — اختبار التقدم",
+                "مساحة العمل V2",
                 color = palette.text,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Bold
