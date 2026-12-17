@@ -1075,3 +1075,11 @@ Status boundary: V2 closure/achievement data layer is implemented and passed one
 - CI run [#50071212824](https://github.com/Mohammedazizhedia/Azkar/actions/runs/50071212824) reached Kotlin/Android-test compilation; it failed because `DailyPlanMigrationCoordinatorTest.kt` referenced the internal canonical prayer serializer without importing it.
 - Corrective commit: `dbd057691738e6b5d41fc6bc93b32882eefae1d1` adds the missing import only. Exact-head CI must rerun and pass before marking the batch verified.
 - No APK was built; V1 remains authoritative and no merge/cutover occurred.
+
+
+### Confirmed V2 day-close action — 2026-12-17
+- [x] Added an explicit confirmation dialog before freezing an open V2 date; the action is enabled only after prayer defaults finish initializing.
+- [x] On success, the existing lock-spanning coordinator persists the immutable archive and the dashboard reloads to the read-only V2-closed presentation.
+- [x] Added the behavior to CHANGELOG.md.
+- [ ] Exact-head PR CI run [#50075786246](https://github.com/Mohammedazizhedia/Azkar/actions/runs/50075786246) is pending; prior run #50075354499 was cancelled when superseded.
+- [ ] Full Create/View/Achievement destinations and device acceptance remain open. No production cutover, merge or APK.
