@@ -198,7 +198,16 @@ class DailyPlanV2ClosureCoordinator(
                 else -> if (record.postPrayerAdhkarCompleted) 1 else 0
             }
             val typedHasValue = record != PrayerAccountabilityDay.empty(prayerDay.date).record(prayerName)
-            val completed = if (typedHasValue) maxOf(typedCompleted, taskUnits) else taskUnits
+            val completed = when {
+                id.startsWith("prayer-default-fard-") &&
+                    record.outcome == PrayerOutcome.MISSED -> 0
+                id.startsWith("prayer-default-fard-") &&
+                    record.outcome == PrayerOutcome.NOT_YET -> 0
+                id.startsWith("prayer-default-fard-") &&
+                    (record.outcome == PrayerOutcome.ON_TIME || record.outcome == PrayerOutcome.IN_JAMAAH) -> 1
+                typedHasValue -> maxOf(typedCompleted, taskUnits)
+                else -> taskUnits
+            }
             return completed.coerceIn(0, item.target) to item.target
         }
 
