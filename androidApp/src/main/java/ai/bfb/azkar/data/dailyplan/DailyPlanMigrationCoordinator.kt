@@ -68,10 +68,10 @@ class DailyPlanMigrationCoordinator(
                         val stagedFingerprint = fingerprint(
                             date, override,
                             DailyPlanStagedProgressSnapshot(
-                        quranPageProgress = payload.quranPageProgress,
-                        taskProgress = taskProgress,
-                        prayerDay = payload.prayerDay
-                    )
+                                quranPageProgress = payload.quranPageProgress,
+                                taskProgress = taskProgress,
+                                prayerDay = payload.prayerDay
+                            )
                         )
                         journalStore.save(journal.stage(current.sourceSha256, stagedFingerprint))
                     }
