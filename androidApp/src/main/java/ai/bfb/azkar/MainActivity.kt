@@ -513,8 +513,10 @@ private fun AzkarApp(
     }
     var showSettings by remember { mutableStateOf(false) }
     val openPlanFromNotification = openDailyPlan
-    var showStatistics by remember { mutableStateOf(openPlanFromNotification) }
-    var returnHomeAfterStatistics by remember { mutableStateOf(openPlanFromNotification) }
+    var showStatistics by remember { mutableStateOf(false) }
+    var returnHomeAfterStatistics by remember { mutableStateOf(false) }
+    var showDailyPlanV2 by remember { mutableStateOf(openPlanFromNotification) }
+    var returnToV2PlanAfterQuran by remember { mutableStateOf(false) }
     var showTrashDialog by remember { mutableStateOf(false) }
     var showContentManagement by remember { mutableStateOf(false) }
     var contentRevision by remember { mutableIntStateOf(0) }
@@ -1176,7 +1178,7 @@ private fun AzkarApp(
         }
     }
     val isAdhkarExperienceRoute = !showHomeDashboard && !showPrayerDashboard && !showQuranReader &&
-        !showSettings && !showWidgetStudio && !showContentManagement && !showStatistics &&
+        !showSettings && !showWidgetStudio && !showContentManagement && !showStatistics && !showDailyPlanV2 &&
         !showAppearance && !showFocusMode
     LaunchedEffect(isAdhkarExperienceRoute, showHomeDashboard, showPrayerDashboard, showQuranReader) {
         if (!isAdhkarExperienceRoute) drawerState.close()
@@ -1400,7 +1402,11 @@ private fun AzkarApp(
         dailyPlanSessionProgressError?.let { snackbarHostState.showSnackbar(it) }
     }
     BackHandler(enabled = showContentManagement) { showContentManagement = false }
-    BackHandler(enabled = !showHomeDashboard && !showQuranReader && !showPrayerDashboard && !showWidgetStudio && !showSettings && !showContentManagement) {
+    BackHandler(enabled = showDailyPlanV2) {
+        showDailyPlanV2 = false
+        showHomeDashboard = true
+    }
+    BackHandler(enabled = !showHomeDashboard && !showQuranReader && !showPrayerDashboard && !showWidgetStudio && !showSettings && !showContentManagement && !showDailyPlanV2) {
         selectionMode = false
         selectedDhikrIds = emptySet()
         val shouldReturnToDailyPlan = returnToDailyPlanAfterDhikr
@@ -2956,7 +2962,7 @@ private fun AzkarApp(
                     onOpenPrayer = { returnToDailyPlanAfterPrayerDashboard = false; showHomeDashboard = false; showPrayerDashboard = true },
                     onOpenWidgets = { returnToPrayerAfterWidgetStudio = false; showHomeDashboard = false; showWidgetStudio = true },
                     onOpenSettings = { showHomeDashboard = false; showSettings = true },
-                    onOpenDailyPlan = { returnToDailyPlanAfterDhikr = false; returnHomeAfterStatistics = true; showHomeDashboard = false; showStatistics = true },
+                    onOpenDailyPlan = { returnToDailyPlanAfterDhikr = false; returnHomeAfterStatistics = false; showStatistics = false; showDailyPlanV2 = true; showHomeDashboard = false },
                     )
                 }
             }
@@ -3228,13 +3234,16 @@ private fun AzkarApp(
                             // plan so its persisted page progress is visible immediately.
                             // A reader opened from Home still returns to Home as before.
                             val returnToDailyPlan = activeQuranTask != null || activeQuranV2Session != null
+                            val returnToV2Plan = returnToV2PlanAfterQuran
+                            returnToV2PlanAfterQuran = false
                             pendingQuranPage = null
                             activeQuranTask = null
                             activeQuranV2Session = null
                             activeQuranTaskDate = null
                             activeQuranPageRange = null
                             showQuranReader = false
-                            showStatistics = returnToDailyPlan
+                            showDailyPlanV2 = returnToV2Plan
+                            showStatistics = returnToDailyPlan && !returnToV2Plan
                             showHomeDashboard = !returnToDailyPlan
                         },
                         initialPage = pendingQuranPage,
@@ -3332,7 +3341,7 @@ private fun AzkarApp(
                     modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 84.dp)
                 )
             }
-            if (!isQuranImmersiveMode && !showSettings && !showWidgetStudio && !showContentManagement) {
+            if (!isQuranImmersiveMode && !showSettings && !showWidgetStudio && !showContentManagement && !showDailyPlanV2) {
                 AzkarAppearanceProvider(
                     fontScale = appSettings.accessibility.fontScale,
                     fontFamilyChoice = appSettings.accessibility.fontFamily
@@ -3710,6 +3719,70 @@ private fun AzkarApp(
                     hiddenDhikrIds = trashRepository.hiddenIds()
                 },
                 onDismiss = { showTrashDialog = false }
+            )
+        }
+
+        if (showDailyPlanV2 && !showContentManagement && !showWidgetStudio && !showQuranReader && !showPrayerDashboard) {
+            DailyPlanDashboardV2Screen(
+                palette = palette,
+                onBack = {
+                    showDailyPlanV2 = false
+                    showHomeDashboard = true
+                },
+                onOpenLegacy = {
+                    showDailyPlanV2 = false
+                    returnHomeAfterStatistics = true
+                    showStatistics = true
+                },
+                onOpenQuran = { projected, taskDate ->
+                    val payload = projected.item.legacyPayload
+                    val nativeTarget = projected.item.quranTarget
+                    val targetKindName = nativeTarget?.kind?.name ?: payload?.quranTargetKind
+                    val targetReference = nativeTarget?.reference ?: payload?.quranTargetReference
+                    val targetKind = when (targetKindName) {
+                        "SURAH" -> QuranWirdTargetKind.SURAH
+                        "JUZ" -> QuranWirdTargetKind.JUZ
+                        "HIZB" -> QuranWirdTargetKind.HIZB
+                        "PAGES" -> QuranWirdTargetKind.PAGES
+                        else -> null
+                    }
+                    val resolvedRange = runCatching {
+                        requireNotNull(targetReference) { "عنصر القرآن لا يحمل بيانات هدف موثوقة." }
+                        requireNotNull(targetKind) { "نوع هدف القرآن غير مدعوم في هذا العنصر." }
+                        val installed = requireNotNull(QuranOfflinePackageRepository(context.applicationContext).load()) {
+                            "ثبّت حزمة المصحف دون إنترنت أولاً حتى نفتح موضع الورد الصحيح."
+                        }
+                        QuranWirdTargetResolver.resolvePageRange(
+                            corpus = installed.ayahs,
+                            surahArabicNames = installed.surahArabicNames,
+                            kind = targetKind,
+                            title = targetReference,
+                            detail = targetReference
+                        )
+                    }
+                    resolvedRange.onSuccess { range ->
+                        activeQuranTask = null
+                        activeQuranTaskDate = null
+                        activeQuranPageRange = null
+                        activeQuranV2Session = QuranPlanSessionContext.fromProjection(
+                            date = taskDate,
+                            projected = projected,
+                            firstPage = range.firstPage,
+                            lastPage = range.lastPage
+                        )
+                        pendingQuranPage = range.firstPage
+                        returnToV2PlanAfterQuran = true
+                        showDailyPlanV2 = false
+                        showHomeDashboard = false
+                        showQuranReader = true
+                    }.onFailure { error ->
+                        android.widget.Toast.makeText(
+                            context,
+                            error.message ?: "تعذر تحديد موضع الورد في المصحف المثبت.",
+                            android.widget.Toast.LENGTH_LONG
+                        ).show()
+                    }
+                }
             )
         }
 
