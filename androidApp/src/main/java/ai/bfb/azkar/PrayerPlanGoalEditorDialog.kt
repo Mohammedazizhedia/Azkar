@@ -44,7 +44,7 @@ internal fun PrayerPlanGoalEditorDialog(
     palette: Palette,
     surahNames: Map<Int, String>,
     onDismiss: () -> Unit,
-    onSave: (title: String, goal: PrayerPlanGoal, recurrence: PlanRecurrence?) -> Unit
+    onSave: (title: String, goal: PrayerPlanGoal, recurrence: PlanRecurrence?, activeUntil: LocalDate?) -> Unit
 ) {
     var title by remember { mutableStateOf("") }
     var goalType by remember { mutableStateOf(PrayerPlanGoalType.NAFL) }
@@ -62,6 +62,7 @@ internal fun PrayerPlanGoalEditorDialog(
     var scheduleKind by remember { mutableStateOf(PrayerGoalScheduleKind.WEEKLY) }
     var weekdays by remember { mutableStateOf(setOf(DayOfWeek.FRIDAY)) }
     var monthDays by remember { mutableStateOf(activeDate.dayOfMonth.toString()) }
+    var activeUntilText by remember { mutableStateOf("") }
 
     val rakaat = rakaatText.toIntOrNull()
     val surah = surahNumber.toIntOrNull()
@@ -74,6 +75,8 @@ internal fun PrayerPlanGoalEditorDialog(
         )
     val time = if (executionTimeText.isBlank()) null else runCatching { LocalTime.parse(executionTimeText) }.getOrNull()
     val timeValid = executionTimeText.isBlank() || time != null
+    val activeUntil = if (activeUntilText.isBlank()) null else runCatching { LocalDate.parse(activeUntilText) }.getOrNull()
+    val activeUntilValid = activeUntilText.isBlank() || (activeUntil != null && activeUntil >= activeDate)
     val monthTokens = monthDays.split(',', '،', ' ')
     val parsedMonthDays = monthTokens.mapNotNull { it.trim().toIntOrNull() }.toSet()
     val scheduleValid = !routine || when (scheduleKind) {
@@ -89,7 +92,7 @@ internal fun PrayerPlanGoalEditorDialog(
         PrayerGoalScheduleKind.YEARLY -> PlanRecurrence.Yearly(activeDate, activeDate.monthValue, activeDate.dayOfMonth)
     }
     val valid = title.isNotBlank() && rakaat != null && rakaat in 1..200 && passageValid && timeValid &&
-        scheduleValid && (!routine || recurrence != null)
+        activeUntilValid && scheduleValid && (!routine || recurrence != null)
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -250,6 +253,15 @@ internal fun PrayerPlanGoalEditorDialog(
                     FilterChip(selected = routine, onClick = { routine = true }, label = { Text("روتيني") })
                 }
                 if (routine) {
+                    OutlinedTextField(
+                        value = activeUntilText,
+                        onValueChange = { activeUntilText = it.take(10) },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        label = { Text("نهاية الروتين (اختياري: YYYY-MM-DD)") },
+                        placeholder = { Text("اتركه فارغًا للاستمرار") },
+                        isError = !activeUntilValid
+                    )
                     Text("التكرار المستمر", color = palette.muted, fontSize = 11.sp)
                     listOf(
                         listOf(PrayerGoalScheduleKind.DAILY, PrayerGoalScheduleKind.WEEKLY),
@@ -316,7 +328,7 @@ internal fun PrayerPlanGoalEditorDialog(
                         executionTime = time,
                         notes = notes.ifBlank { null }
                     )
-                    onSave(title.trim(), goal, recurrence)
+                    onSave(title.trim(), goal, recurrence, activeUntil)
                 }
             ) { Text("حفظ الهدف", color = palette.accent) }
         },
