@@ -204,6 +204,7 @@ class DailyPlanV2ClosureCoordinatorTest {
         val ruleStore = DailyPlanRuleStore(context, rulesPrefs)
         val items = listOf(
             PlanItem("prayer-default-fard-fajr", PlanAxis.PRAYER, "الفجر"),
+            PlanItem("prayer-default-fard-dhuhr", PlanAxis.PRAYER, "الظهر"),
             PlanItem("prayer-default-rawatib-before-fajr", PlanAxis.PRAYER, "سنة الفجر", target = 2),
             PlanItem("prayer-default-adhan-response-fajr", PlanAxis.PRAYER, "ترديد الأذان"),
             PlanItem("prayer-default-adhan-dua-fajr", PlanAxis.PRAYER, "دعاء الأذان"),
@@ -226,13 +227,17 @@ class DailyPlanV2ClosureCoordinatorTest {
         )
         val day = PrayerAccountabilityDay.empty(date).copy(
             prayers = PrayerAccountabilityDay.empty(date).prayers.map { record ->
-                if (record.prayer == FardPrayer.FAJR) record.copy(
-                    outcome = PrayerOutcome.ON_TIME,
-                    rawatibBeforeCompleted = 2,
-                    adhanResponseCompleted = true,
-                    duaAfterAdhanCompleted = true,
-                    postPrayerAdhkarCompleted = true
-                ) else record
+                when (record.prayer) {
+                    FardPrayer.FAJR -> record.copy(
+                        outcome = PrayerOutcome.ON_TIME,
+                        rawatibBeforeCompleted = 2,
+                        adhanResponseCompleted = true,
+                        duaAfterAdhanCompleted = true,
+                        postPrayerAdhkarCompleted = true
+                    )
+                    FardPrayer.DHUHR -> record.copy(outcome = PrayerOutcome.MISSED)
+                    else -> record
+                }
             },
             night = NightPrayerRecord(date, shafAndWitrRakaat = 3, qiyamRakaat = 4)
         )
@@ -248,7 +253,7 @@ class DailyPlanV2ClosureCoordinatorTest {
         val prayerScore = (0 until scores.length()).map { scores.getJSONObject(it) }
             .single { it.getString("axis") == "PRAYER" }
         assertEquals(7, prayerScore.getInt("completedUnits"))
-        assertEquals(7, prayerScore.getInt("targetUnits"))
+        assertEquals(8, prayerScore.getInt("targetUnits"))
         listOf(closurePrefs, rulesPrefs, prayerPrefs).forEach { it.edit().clear().commit() }
     }
 
