@@ -1,3 +1,17 @@
+## 2026-12-17 — V2 standalone destination split (verification pending)
+
+- [x] Create an independent V2 Daily Plan destination with its own date state, projection resolver and refresh lifecycle.
+- [x] Route the Home Daily Plan entry and notification entry to V2.
+- [x] Remove the embedded V2 preview card and preview toggle from the V1 dashboard.
+- [x] Preserve V1 as an explicit fallback entry; V2 Quran reader return restores the V2 workspace.
+- [x] Make the standalone workspace vertically scrollable and remove preview-only component naming.
+- [ ] Exact-head CI [#50143585020](https://github.com/Mohammedazizhedia/Azkar/actions/runs/50143585020) is pending; do not mark the code verified until it completes.
+- [ ] Complete all Adhkar/Quran/Prayer authoring, View and Achievement paths; test persistence readback, closed-date guards, stable interaction and operational-day boundaries.
+- [ ] Prayer reminder runtime, V1→V2 migration parity/recovery and Huawei tablet/Android phone acceptance remain release gates.
+- No APK, merge or data migration in this batch.
+
+---
+
 ## 2026-12-17 — V2 closure exact-head verification passed
 - [x] Exact PR-head CI #50076067058 passed on `4ca868e5119d7644d680eb03b060ea20066dace2` (Kotlin, unit tests, Android test compilation, lint, Quran source package and stable Debug certificate checks).
 - [x] APK build skipped by workflow policy; no APK generated.
