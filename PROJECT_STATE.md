@@ -3346,3 +3346,14 @@ The typed prayer migration stage is now connected to the existing V1→V2 migrat
 
 ### V2 closed-day presentation
 The immutable V2 archive now flows through `DailyPlanDateResolution.ClosedV2`, `DailyPlanDashboardSource.ClosedV2`, and `DailyPlanDashboardV2Presentation.ClosedV2`. The opt-in preview renders the frozen totals and score without edit controls. Source and presentation adapter tests cover exact snapshot retention. Full destination navigation and device acceptance remain open; V1 remains production-authoritative.
+
+
+## 2026-12-17 — V2 closure data-layer status correction
+
+The V2 closure and Achievement data layer is implemented on work/v2-closure-archive-audit-2026-12-17: typed live prayer progress, immutable V2 archive with SHA-256, shared close/write boundary, projection-scoped axis scoring, V2 Achievement aggregation, V2-closed date resolution and read-only closed-day preview presentation. The expanded instrumentation source covers concurrency, archive corruption/digest, V1/V2 conflicts, changed retries, typed prayer scoring, and Achievement.
+
+Verification:
+- CI [#50067735268](https://github.com/Mohammedazizhedia/Azkar/actions/runs/50067735268) passed on 824291c66fa97f2f813054cc14ed61568296fd3b for stable Debug certificate, Quran source package, Kotlin/unit tests, Android test compilation and lint. APK build was skipped.
+- Exact-head CI [#50070665013](https://github.com/Mohammedazizhedia/Azkar/actions/runs/50070665013) is pending for c3e90b28c84d311417033a2bd5b2c2fad997aba4.
+
+This closes the data-layer implementation slice, not V2 product acceptance. Full Create/View/Achievement navigation, prayer alarm runtime integration, V1→V2 historical parity/recovery, and Huawei/phone device acceptance remain open. V1 remains authoritative. PR #128 is Draft/open; PR #124 remains separate and unmerged. No APK or production activation.
