@@ -66,12 +66,6 @@ class DailyPlanPrayerMigrationStageStore(
     /** Stable serialization used by the coordinator's staged SHA-256 fingerprint. */
     fun canonical(day: PrayerAccountabilityDay): String = PrayerAccountabilityCanonical.serialize(day)
 
-    /** Shared strict codec for the live V2 ledger; storage remains separate from migration staging. */
-    internal fun encodeLivePayload(day: PrayerAccountabilityDay): String = encode(day).toString()
-
-    internal fun decodeLivePayload(date: LocalDate, raw: String): PrayerAccountabilityDay =
-        decode(date, JSONObject(raw))
-
     private fun encode(day: PrayerAccountabilityDay) = JSONObject().apply {
         put("schemaVersion", SCHEMA_VERSION)
         put("date", day.date.toString())
