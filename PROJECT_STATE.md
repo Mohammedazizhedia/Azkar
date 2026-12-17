@@ -1,3 +1,10 @@
+## Prayer V2 compile repair — 2026-12-17
+- CI #3275 failed at Kotlin compilation on two smart-cast expressions (`DailyPlanRuleStore.kt` and `DailyPlanPrayerRoutineRepository.kt`), not on signing or Quran package validation.
+- Both expressions now bind nullable date properties to local values before comparison.
+- Integrated prayer settings and custom-goal editor work is now on the active PR #124 branch. Fresh exact-head CI is required; do not claim success until it completes.
+
+---
+
 ## Typed prayer goal authoring — gated V2 preview checkpoint (2026-12-17)
 - Added `PrayerPlanGoal` / `PrayerPlanQuranPassage` and optional `PlanItem.prayerGoal`, restricted to Prayer-axis items.
 - V2 rule-store schema remains backward-compatible: old items without `prayerGoal` load unchanged; new metadata serializes type, rakaat target, associated prayer, Surah/ayah range, execution time and notes.
