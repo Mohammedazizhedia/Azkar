@@ -142,7 +142,11 @@ class DailyPlanV2ClosureCoordinator(
                 val id = item.canonicalContentId ?: item.id
                 val count = dhikrCounts[id] ?: 0
                 val task = progress.taskProgress[projected.projectionId]
-                val fallback = task?.completedUnits ?: if (task?.taskCompleted == true) target else 0
+                val fallback = maxOf(
+                    task?.completedUnits ?: 0,
+                    task?.completedDhikrIds?.size ?: 0,
+                    if (task?.taskCompleted == true) target else 0
+                )
                 maxOf(count, fallback).coerceIn(0, target) to target
             }
             PlanAxis.QURAN -> {
