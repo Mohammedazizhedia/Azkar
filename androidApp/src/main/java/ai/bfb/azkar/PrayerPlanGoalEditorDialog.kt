@@ -68,7 +68,7 @@ internal fun PrayerPlanGoalEditorDialog(
     val startAyah = startAyahText.toIntOrNull()
     val endAyah = endAyahText.toIntOrNull()
     val passageValid = !includeQuran || (
-        surah in 1..114 &&
+        surah != null && surah in 1..114 &&
             ((startAyahText.isBlank() && endAyahText.isBlank()) ||
                 (startAyah != null && endAyah != null && startAyah >= 1 && endAyah >= startAyah && endAyah <= 286))
         )
@@ -88,7 +88,7 @@ internal fun PrayerPlanGoalEditorDialog(
         PrayerGoalScheduleKind.MONTHLY -> if (scheduleValid) PlanRecurrence.MonthlyDays(activeDate, parsedMonthDays) else null
         PrayerGoalScheduleKind.YEARLY -> PlanRecurrence.Yearly(activeDate, activeDate.monthValue, activeDate.dayOfMonth)
     }
-    val valid = title.isNotBlank() && rakaat in 1..200 && passageValid && timeValid &&
+    val valid = title.isNotBlank() && rakaat != null && rakaat in 1..200 && passageValid && timeValid &&
         scheduleValid && (!routine || recurrence != null)
 
     AlertDialog(
@@ -162,7 +162,7 @@ internal fun PrayerPlanGoalEditorDialog(
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     label = { Text("عدد الركعات (1–200)") },
-                    isError = rakaatText.isNotBlank() && rakaat !in 1..200
+                    isError = rakaatText.isNotBlank() && (rakaat == null || rakaat !in 1..200)
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     FilterChip(
