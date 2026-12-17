@@ -58,6 +58,22 @@ class DailyPlanDateProgressStore(
     fun loadTaskProgress(date: LocalDate): Map<String, LegacyDailyPlanTaskProgress> =
         DailyPlanMutationLock.withLock { loadSnapshot(date).taskProgress }
 
+    /** Complete V2 date-progress read model used only while composing a closure snapshot. */
+    fun loadForArchive(date: LocalDate): DailyPlanStagedProgressSnapshot =
+        DailyPlanMutationLock.withLock {
+            val snapshot = loadSnapshot(date)
+            DailyPlanStagedProgressSnapshot(
+                quranPageProgress = snapshot.quranPageProgress,
+                taskProgress = snapshot.taskProgress,
+                projectedQuranPageProgress = snapshot.projectedQuranPageProgress
+            )
+        }
+
+    /** Stable, schema-tagged JSON copy for the immutable archive. */
+    fun archiveJson(date: LocalDate): String = DailyPlanMutationLock.withLock {
+        encodeSnapshot(date, loadSnapshot(date))
+    }
+
     /**
      * Records one visited page for a V2 projected Quran item.
      * The projection identity and resolved page range are immutable once created.
