@@ -1,3 +1,15 @@
+## 2026-12-17 — V2 closure verification handoff
+
+- Active branch: `work/v2-closure-archive-audit-2026-12-17`.
+- PR #128: Draft/open/unmerged; latest head `4ca868e5119d7644d680eb03b060ea20066dace2`.
+- Exact-head CI #50076067058 passed: stable Debug certificate, Quran source package, unit tests, Android test compilation, Kotlin compilation and lint. Corrected predecessor #50074864207 also passed.
+- APK job was skipped. No APK, merge, production V2 activation, V1 mutation, package-ID change or signing-key change.
+- Implemented/verified slice: live typed V2 prayer progress, immutable V2 closure archive with SHA-256 verification, shared close/write guard, V2 Achievement aggregation, closed-date resolution and read-only closed-day preview.
+- Still open: full Create → View → Achievement destination navigation and end-to-end write/read; device acceptance; prayer reminder runtime integration; V1→V2 history parity/recovery.
+- Next action: inspect MainActivity's existing Daily Plan entry and introduce a separate V2 destination shell behind the existing opt-in gate. Keep V1 routing untouched; wire each axis through the shared V2 authoring boundary and V2 projection/progress stores. Do not promote the preview or enable production routing until acceptance gates pass.
+
+---
+
 ## Handover — Prayer compile repair and integrated UI batch (2026-12-17)
 
 - PR #124 active branch was fast-forwarded from `b14bfed183c7caf0cd2a8847c1c6f2df89685560` to `7ca279de76311ba6a381b848f5436452a9609dbf`.
@@ -2056,3 +2068,21 @@ Continue the existing migration bridge; do not rebuild it. The new `docs/daily-p
 - Verified reader requires staged prayer data to match the current V1 day and journal fingerprint; otherwise it returns LegacyFallback. The Open V2 progress read model carries the typed day separately.
 - Added instrumentation test coverage for all five prayers, missed reason/makeup, rawatib, nawafil, adhan response/dua, first jamaah, post-prayer adhkar, night counts, reader projection, tamper rejection, and unchanged V1 source.
 - **Not yet verified:** exact-head CI and physical device instrumentation. Keep V1 authoritative and keep closed-date prayer snapshots on existing V1 history path. Next after CI/device acceptance: separate V2 immutable closure archive, then V2 Achievement. No APK, merge, or cutover.
+
+## 2026-12-17 — V2 closure/achievement handover
+Continue from branch `work/v2-closure-archive-audit-2026-12-17`. The live V2 typed prayer ledger, V2 closure coordinator, immutable archive composition, V2 Achievement aggregator, and V2 closed-date projection resolution have been added. Archive integrity uses SHA-256; closure composition is serialized by `DailyPlanMutationLock`. Instrumentation coverage has been added, but exact-head CI and expanded concurrency/corruption/timezone/V1 regression tests are still required. Do not merge, build an APK, change package/signing, or enable production V2 until verification and device acceptance pass.
+
+### Latest closure scoring note
+Use `projectionId` as the date-progress key when scoring each projected item; the V2 preview and Quran reader persist progress under that identity. The closure scorer now handles Adhkar member checkmarks, Quran visited pages, typed default prayer records, and custom numeric prayer goals. MISSED/NOT_YET Fard outcomes must remain incomplete. Tests cover the close/write race, V1/V2 archive isolation, changed retries, and live/closed Achievement. Continue with exact-head CI, remaining recovery/timezone regression coverage, and device acceptance; keep V1 authoritative.
+
+### V2 closed-day display bridge
+The selected-date resolver returns `ClosedV2` before V1 migration fallback. Dashboard source and presentation adapters preserve the exact V2 snapshot, and the opt-in preview renders the frozen V2 score read-only. Keep this preview-only; do not enable production V2 or merge before the remaining CI and device gates.
+
+
+## 2026-12-17 — V2 closure data-layer handover update
+
+Continue from work/v2-closure-archive-audit-2026-12-17, current head c3e90b28c84d311417033a2bd5b2c2fad997aba4, PR #128 Draft/open. The V2 closure/achievement data layer is present: DailyPlanV2PrayerProgressStore, DailyPlanV2ClosureCoordinator, DailyPlanV2ClosureArchiveStore, DailyPlanV2AchievementRepository, and the ClosedV2 resolution/presentation path. The shared mutation lock spans projection + progress reads + archive persistence; V2 archive digest/readback is validated. Expanded tests cover close/write concurrency, V1/V2 archive conflict, typed prayer fields/scoring, digest/corrupt marker, retries, Achievement and post-close write rejection.
+
+CI #50067735268 passed on 824291c (stable signing certificate, Quran package, Kotlin/unit tests, Android test compilation, lint; APK skipped). Exact-head CI #50070665013 for current head c3e90b2 is pending. Do not report current-head success until it completes.
+
+Next: close exact-head CI; then run device acceptance for date switching, progress, closure, reopening/history and timezone boundaries. Separately finish the user-facing Create/View/Achievement destinations, prayer reminder runtime scheduling, and V1→V2 historical migration parity/recovery. Keep V1 authoritative; no APK, merge or production V2 activation without gates and explicit approval.

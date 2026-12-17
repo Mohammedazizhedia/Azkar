@@ -1,3 +1,12 @@
+## 2026-12-17 — V2 closure exact-head verification passed
+- [x] Exact PR-head CI #50076067058 passed on `4ca868e5119d7644d680eb03b060ea20066dace2` (Kotlin, unit tests, Android test compilation, lint, Quran source package and stable Debug certificate checks).
+- [x] APK build skipped by workflow policy; no APK generated.
+- [ ] Next: shared Create → View → Achievement destination shell and end-to-end V2-only routing. Preserve V1 as production fallback; do not turn the opt-in preview into the production dashboard.
+- [ ] Then: axis-specific Create/View flows and persistence readback; prayer reminder state machine; migration parity/recovery; Huawei tablet and Android phone acceptance.
+- PR #128 remains Draft/open; no merge or production cutover.
+
+---
+
 ## 2026-12-17 — Prayer rule-version compile repair
 - [x] Corrected both Kotlin smart-cast errors reported by CI #3275 in `DailyPlanRuleStore` and `DailyPlanPrayerRoutineRepository`.
 - [ ] Exact-head CI for the integrated prayer settings/custom-goal UI batch remains required.
@@ -2595,3 +2604,18 @@ The exact implementation contract is now recorded in `docs/daily-plan/V1_V2_PRAY
 - Missing, malformed, tampered, or source-drifted prayer data stays on V1 fallback.
 - **Next gate:** exact-head CI, then inspect/fix real failures and execute instrumentation/device acceptance. Only after this stage is accepted should work proceed to the independent V2 immutable closure archive and V2 Achievement.
 - No production cutover, APK, merge, or V1 data deletion.
+
+## V2 Closure & Achievement — data layer implemented; UI/device gates open (2026-12-17)
+- Live typed V2 prayer-accountability storage is separate from V1 and migration staging.
+- V2 closure coordinator composes the selected-date projection with adhkar, Quran, task, and typed prayer progress under the shared mutation lock, then writes a SHA-256-verified immutable archive.
+- V2 closed dates are recognized by the common write guard and returned before live projection. V2 Achievement reads V2 archives plus the current open V2 projection only.
+- Android instrumentation source covers archive idempotency, typed prayer round-trip/scoring, Achievement inclusion, post-close write rejection, concurrent close/write, corruption/digest, V1/V2 conflict and changed retries.
+- Closed V2 archives travel through date resolution → dashboard source → presentation and render read-only in the opt-in preview.
+- Data-layer implementation is complete. Exact-head CI is being corrected; no passing claim until the new head run succeeds.
+
+### Remaining closed gates
+1. Complete the shared Create → View → Achievement destination navigation and connect the existing V2 data layer end-to-end.
+2. Complete exact-head CI and run emulator/device acceptance (Huawei MatePad + phone), including timezone/date-boundary checks.
+3. Integrate prayer reminder runtime behavior and test stop/repeat boundaries.
+4. Complete V1→V2 history parity/recovery and migration eligibility checks.
+5. Only after all gates and explicit approval consider production V2 cutover. V1 remains authoritative; no APK or merge.

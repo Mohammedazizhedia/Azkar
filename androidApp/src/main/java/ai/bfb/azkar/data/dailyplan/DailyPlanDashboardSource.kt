@@ -33,6 +33,12 @@ sealed interface DailyPlanDashboardSource {
                     } else {
                         LegacyFallback(date, "تاريخ سجل الإغلاق لا يطابق التاريخ المحدد.")
                     }
+                is DailyPlanDateResolution.ClosedV2 ->
+                    if (resolution.snapshot.date == date) {
+                        ClosedV2(date, resolution.snapshot)
+                    } else {
+                        LegacyFallback(date, "تاريخ سجل إغلاق V2 لا يطابق التاريخ المحدد.")
+                    }
                 is DailyPlanDateResolution.LegacyFallback ->
                     LegacyFallback(date, resolution.reason.ifBlank { "تعذر التحقق من بيانات V2." })
             }
@@ -54,6 +60,15 @@ sealed interface DailyPlanDashboardSource {
     ) : DailyPlanDashboardSource {
         init {
             require(snapshot.date == date) { "Closure snapshot date does not match dashboard date." }
+        }
+    }
+
+    data class ClosedV2(
+        override val date: LocalDate,
+        val snapshot: DailyPlanV2ClosureSnapshot
+    ) : DailyPlanDashboardSource {
+        init {
+            require(snapshot.date == date) { "V2 closure snapshot date does not match dashboard date." }
         }
     }
 

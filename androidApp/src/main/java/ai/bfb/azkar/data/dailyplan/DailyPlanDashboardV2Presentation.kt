@@ -28,6 +28,11 @@ sealed interface DailyPlanDashboardV2Presentation {
         val snapshot: DailyPlanClosureSnapshot
     ) : DailyPlanDashboardV2Presentation
 
+    data class ClosedV2(
+        override val date: LocalDate,
+        val snapshot: DailyPlanV2ClosureSnapshot
+    ) : DailyPlanDashboardV2Presentation
+
     data class LegacyFallback(
         override val date: LocalDate,
         val reason: String
@@ -68,6 +73,8 @@ sealed interface DailyPlanDashboardV2Presentation {
                 }
                 is DailyPlanDashboardSource.Closed ->
                     Closed(source.date, source.snapshot)
+                is DailyPlanDashboardSource.ClosedV2 ->
+                    ClosedV2(source.date, source.snapshot)
                 is DailyPlanDashboardSource.LegacyFallback ->
                     LegacyFallback(source.date, source.reason)
             }

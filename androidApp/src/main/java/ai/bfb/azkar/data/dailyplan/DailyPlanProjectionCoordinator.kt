@@ -15,6 +15,7 @@ sealed interface DailyPlanDateResolution {
         val progress: DailyPlanStagedProgressSnapshot = DailyPlanStagedProgressSnapshot(emptyList(), emptyMap())
     ) : DailyPlanDateResolution
     data class Closed(val snapshot: DailyPlanClosureSnapshot) : DailyPlanDateResolution
+    data class ClosedV2(val snapshot: DailyPlanV2ClosureSnapshot) : DailyPlanDateResolution
     data class LegacyFallback(val reason: String) : DailyPlanDateResolution
 }
 
@@ -25,9 +26,12 @@ class DailyPlanProjectionCoordinator(
 ) {
     fun resolve(date: LocalDate): DailyPlanDateResolution {
         DailyPlanMutationLock.withLock {
-            if (verifiedMigrationReader != null) return verifiedMigrationReader.resolve(date)
+            closureStore.loadV2Snapshot(date)?.let {
+                return DailyPlanDateResolution.ClosedV2(it)
+            }
             val closed = closureStore.load(date)
             if (closed != null) return DailyPlanDateResolution.Closed(closed)
+            if (verifiedMigrationReader != null) return verifiedMigrationReader.resolve(date)
 
             val rules = ruleStore.load()
             val override = rules.dateOverrides.singleOrNull { it.date == date }

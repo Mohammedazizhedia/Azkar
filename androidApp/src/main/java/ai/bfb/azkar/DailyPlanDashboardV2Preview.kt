@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Surface
@@ -37,10 +38,15 @@ import ai.bfb.azkar.domain.content.LocalContentRepository
 import ai.bfb.azkar.data.dailyplan.DailyPlanRuleStore
 import ai.bfb.azkar.data.dailyplan.DailyPlanClosureStore
 import ai.bfb.azkar.data.dailyplan.DailyPlanStagedProgressSnapshot
+import ai.bfb.azkar.data.dailyplan.DailyPlanV2AchievementRepository
+import ai.bfb.azkar.data.dailyplan.DailyPlanV2ClosureArchiveStore
+import ai.bfb.azkar.data.dailyplan.DailyPlanV2ClosureCoordinator
 import ai.bfb.azkar.data.prayer.DailyPlanPrayerRoutineRepository
 import ai.bfb.azkar.data.prayer.SharedPreferencesPrayerRoutinePreferencesRepository
 import ai.bfb.azkar.domain.prayer.PrayerRoutinePreferences
 import ai.bfb.azkar.domain.dailyplan.PlanAxis
+import ai.bfb.azkar.domain.dailyplan.AchievementPeriod
+import ai.bfb.azkar.domain.dailyplan.AchievementPeriodSummary
 import ai.bfb.azkar.domain.dailyplan.PlanRecurrence
 import ai.bfb.azkar.domain.dailyplan.PlanItem
 import ai.bfb.azkar.domain.dailyplan.QuranPlanTarget
@@ -49,11 +55,14 @@ import ai.bfb.azkar.domain.dailyplan.ProjectedPlanItem
 import ai.bfb.azkar.domain.dailyplan.PlanPlacement
 import ai.bfb.azkar.domain.dailyplan.PlanRuleOrigin
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+
+private enum class DailyPlanV2Workspace { CREATE, VIEW, ACHIEVEMENT }
 
 /**
  * Gated V2 acceptance surface. Mutations go only to the date-scoped V2 progress
@@ -68,6 +77,18 @@ internal fun DailyPlanDashboardV2PreviewCard(
     onQuranRuleChanged: () -> Unit = {}
 ) {
     val context = LocalContext.current
+    var selectedWorkspace by remember { mutableStateOf(DailyPlanV2Workspace.CREATE) }
+    var achievementSummary by remember(source) { mutableStateOf<AchievementPeriodSummary?>(null) }
+    val closureStore = remember(context) { DailyPlanClosureStore(context.applicationContext) }
+    val archiveStore = remember(context) {
+        DailyPlanV2ClosureArchiveStore(context.applicationContext, closureStore)
+    }
+    val closureCoordinator = remember(context) {
+        DailyPlanV2ClosureCoordinator(context.applicationContext, closureStore = closureStore)
+    }
+    val achievementRepository = remember(context) {
+        DailyPlanV2AchievementRepository(closureStore, closureCoordinator, archiveStore)
+    }
     var installedSurahNames by remember(context) { mutableStateOf<Map<Int, String>>(emptyMap()) }
     var installedAyahCounts by remember(context) { mutableStateOf<Map<Int, Int>>(emptyMap()) }
     var v11ContentPackage by remember(context) { mutableStateOf<ContentPackage?>(null) }
@@ -131,6 +152,8 @@ internal fun DailyPlanDashboardV2PreviewCard(
         )
     }
     var showQuranEditor by remember { mutableStateOf(false) }
+    var showCloseConfirmation by remember { mutableStateOf(false) }
+    val v2ClosureCoordinator = remember(context) { ai.bfb.azkar.data.dailyplan.DailyPlanV2ClosureCoordinator(context.applicationContext) }
     var showAdhkarEditor by remember { mutableStateOf(false) }
     val adhkarAuthoringRepository = remember(context) {
         DailyPlanRuleAuthoringRepository(
@@ -194,12 +217,45 @@ internal fun DailyPlanDashboardV2PreviewCard(
                             fontSize = 10.sp,
                             fontWeight = FontWeight.SemiBold
                         )
-                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceEvenly
-                            ) {
-                                TextButton(onClick = { showAdhkarEditor = true }) {
+                        LaunchedEffect(presentation.date, selectedWorkspace) {
+                            achievementSummary = if (selectedWorkspace == DailyPlanV2Workspace.ACHIEVEMENT) {
+                                withContext(Dispatchers.IO) {
+                                    runCatching {
+                                        achievementRepository.aggregate(
+                                            AchievementPeriod.DAY,
+                                            presentation.date,
+                                            ZoneId.systemDefault().id
+                                        )
+                                    }.getOrNull()
+                                }
+                            } else null
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceEvenly
+                        ) {
+                            listOf(
+                                DailyPlanV2Workspace.CREATE to "إنشاء",
+                                DailyPlanV2Workspace.VIEW to "عرض",
+                                DailyPlanV2Workspace.ACHIEVEMENT to "إنجاز"
+                            ).forEach { (workspace, label) ->
+                                TextButton(onClick = { selectedWorkspace = workspace }) {
+                                    Text(
+                                        label,
+                                        color = if (selectedWorkspace == workspace) palette.accent else palette.muted,
+                                        fontSize = 11.sp,
+                                        fontWeight = if (selectedWorkspace == workspace) FontWeight.Bold else FontWeight.Normal
+                                    )
+                                }
+                            }
+                        }
+                        if (selectedWorkspace == DailyPlanV2Workspace.CREATE) {
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceEvenly
+                                ) {
+                                    TextButton(onClick = { showAdhkarEditor = true }) {
                                     Text("إضافة أذكار +", fontSize = 10.sp)
                                 }
                                 TextButton(onClick = { showQuranEditor = true }) {
@@ -221,7 +277,9 @@ internal fun DailyPlanDashboardV2PreviewCard(
                                 }
                             }
                         }
-                        if (itemCount == 0) {
+                        }
+                        if (selectedWorkspace == DailyPlanV2Workspace.VIEW) {
+                            if (itemCount == 0) {
                             Text("لا توجد قواعد V2 تنطبق على هذا التاريخ.", color = palette.muted, fontSize = 11.sp)
                         } else {
                             presentation.sections.forEach { section ->
@@ -372,6 +430,45 @@ internal fun DailyPlanDashboardV2PreviewCard(
                                     }
                                 }
                             }
+                            }
+                        }
+                        if (selectedWorkspace == DailyPlanV2Workspace.ACHIEVEMENT) {
+                            val summary = achievementSummary
+                            if (summary == null) {
+                                Text("جارٍ تجهيز ملخص الإنجاز لهذا اليوم…", color = palette.muted, fontSize = 10.sp)
+                            } else {
+                                Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                                    Text(
+                                        "${summary.completedItems} من ${summary.totalItems} عنصر • ${(summary.overallScore * 100).toInt()}% إنجاز",
+                                        color = palette.accent,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                    LinearProgressIndicator(
+                                        progress = { summary.overallScore.toFloat().coerceIn(0f, 1f) },
+                                        modifier = Modifier.fillMaxWidth(),
+                                        color = palette.accent
+                                    )
+                                    summary.axes.forEach { axis ->
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.SpaceBetween
+                                        ) {
+                                            Text(axisLabel(axis.axis), color = palette.text, fontSize = 10.sp)
+                                            Text(
+                                                "${axis.completedUnits} / ${axis.targetUnits}",
+                                                color = palette.muted,
+                                                fontSize = 10.sp
+                                            )
+                                        }
+                                    }
+                                    Text(
+                                        "الملخص مباشر لليوم المفتوح، ويُقرأ من الأرشيف الثابت بعد إغلاق اليوم.",
+                                        color = palette.muted,
+                                        fontSize = 9.sp
+                                    )
+                                }
+                            }
                         }
                         if (showPrayerGoalEditor) {
                             PrayerPlanGoalEditorDialog(
@@ -434,8 +531,51 @@ internal fun DailyPlanDashboardV2PreviewCard(
                                 }
                             )
                         }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.End
+                        ) {
+                            TextButton(
+                                enabled = prayerDefaultsReadyDate == presentation.date,
+                                onClick = { showCloseConfirmation = true }
+                            ) {
+                                Text("إنهاء اليوم وحفظ سجله", fontSize = 10.sp)
+                            }
+                        }
                         mutationError?.let {
                             Text(it, color = androidx.compose.material3.MaterialTheme.colorScheme.error, fontSize = 10.sp)
+                        }
+                        if (showCloseConfirmation) {
+                            AlertDialog(
+                                onDismissRequest = { showCloseConfirmation = false },
+                                title = { Text("تأكيد إغلاق اليوم") },
+                                text = {
+                                    Text("سيتم تثبيت عناصر اليوم وتقدم الأذكار والقرآن والصلاة في سجل غير قابل للتعديل. هل تريد المتابعة؟")
+                                },
+                                confirmButton = {
+                                    TextButton(
+                                        onClick = {
+                                            runCatching {
+                                                v2ClosureCoordinator.close(
+                                                    presentation.date,
+                                                    java.time.ZoneId.systemDefault().id
+                                                )
+                                            }.onSuccess {
+                                                showCloseConfirmation = false
+                                                mutationError = "تم حفظ سجل اليوم وإغلاقه. أصبح العرض للقراءة فقط."
+                                                onQuranRuleChanged()
+                                            }.onFailure {
+                                                mutationError = it.message ?: "تعذر إغلاق اليوم؛ لم نغيّر السجل."
+                                            }
+                                        }
+                                    ) { Text("تأكيد الإغلاق") }
+                                },
+                                dismissButton = {
+                                    TextButton(onClick = { showCloseConfirmation = false }) {
+                                        Text("رجوع")
+                                    }
+                                }
+                            )
                         }
                         if (showAdhkarEditor) {
                             DailyPlanAdhkarRuleEditorDialog(
@@ -519,6 +659,19 @@ internal fun DailyPlanDashboardV2PreviewCard(
                     }
                     is DailyPlanDashboardV2Presentation.Closed -> {
                         Text("اليوم مغلق — سجل ثابت لا يُعاد احتسابه ولا يقبل التعديل.", color = palette.accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                        Text(
+                            "${presentation.snapshot.recordedItemCount} من ${presentation.snapshot.totalItemCount} عنصر مسجل • ${(presentation.snapshot.overallScore * 100).toInt()}% إنجاز",
+                            color = palette.text,
+                            fontSize = 11.sp
+                        )
+                        LinearProgressIndicator(
+                            progress = { presentation.snapshot.overallScore.toFloat().coerceIn(0f, 1f) },
+                            modifier = Modifier.fillMaxWidth(),
+                            color = palette.accent
+                        )
+                    }
+                    is DailyPlanDashboardV2Presentation.ClosedV2 -> {
+                        Text("اليوم مغلق في أرشيف V2 — سجل ثابت لا يُعاد احتسابه ولا يقبل التعديل.", color = palette.accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                         Text(
                             "${presentation.snapshot.recordedItemCount} من ${presentation.snapshot.totalItemCount} عنصر مسجل • ${(presentation.snapshot.overallScore * 100).toInt()}% إنجاز",
                             color = palette.text,

@@ -1,3 +1,11 @@
+## Unreleased — 2026-12-17 — Confirmed V2 day closure action
+- Added an explicit confirmation step before a selected open V2 day is frozen into the immutable archive.
+- The action is enabled only after the date's approved prayer defaults have finished initializing; on success the dashboard reloads into the read-only closed-day presentation.
+- Closing continues to use the shared lock-spanning V2 coordinator. V1 closure history and production routing remain unchanged.
+- Exact-head CI for the preview action and test-import repair is pending; no APK or merge.
+
+---
+
 ## Unreleased — 2026-12-17 — Prayer rule-version compile repair
 - Fixed cross-module nullable date smart-cast errors in routine rule revision validation. CI #3275 exposed the errors; a fresh exact-head verification is pending.
 
@@ -2234,3 +2242,30 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Honors the stored enabled state when seeding; preserves independent visibility settings for presentation.
 - Idempotent and fail-closed if an incomplete/unknown default set is found; closed dates cannot be seeded; no V1 writes.
 - Added Android instrumentation tests. Exact-head CI pending/not yet visible.
+
+## Unreleased — 2026-12-17 (V2 closure archive)
+- Added a dedicated live V2 typed prayer-accountability ledger.
+- Added V2 immutable closure coordination, full projected-item/progress snapshot payloads, and SHA-256 integrity checks.
+- Added V2 Achievement aggregation from immutable V2 archives and the current open projection.
+- Added closure-aware V2 date resolution and instrumentation tests for retry safety, typed prayer persistence, and closed-day mutation rejection.
+- Verification pending; no APK or production activation.
+
+### V2 closure scoring refinement — 2026-12-17
+- Corrected V2 scoring to consume projection-scoped progress identities, including Quran pages and Dhikr-member checkmarks.
+- Connected prayer scoring to typed accountability fields and excluded missed/pending obligatory prayers from completion.
+- Expanded tests for concurrent closure, V1/V2 isolation, changed retries, and live-versus-archived Achievement.
+- Verification remains pending; no APK or production activation.
+
+### V2 closed-day presentation — 2026-12-17
+- Added an explicit V2-closed dashboard source/presentation state and a read-only frozen-score rendering in the opt-in preview.
+- Added adapter tests that preserve the exact immutable V2 snapshot.
+- Production V2 remains disabled; no APK or merge.
+
+
+## 2026-12-17 — V2 closure/achievement data layer (CI checkpoint)
+
+- Completed the typed live V2 prayer ledger, immutable archive coordinator, shared closure gate, SHA-256 snapshot verification, projection-aware axis scoring and V2 Achievement aggregation.
+- Added V2 closed-date resolution and read-only frozen-score presentation in the opt-in preview.
+- Expanded Android instrumentation coverage for archive corruption/digest, concurrent close/write, V1/V2 conflicts, typed prayer scoring, Achievement and mutation rejection after closure.
+- CI [#50067735268](https://github.com/Mohammedazizhedia/Azkar/actions/runs/50067735268) passed on 824291c; exact-head CI [#50070665013](https://github.com/Mohammedazizhedia/Azkar/actions/runs/50070665013) is pending on c3e90b2.
+- No APK, merge, V1 mutation or V2 production cutover. Device acceptance and full Create/View/Achievement destination wiring remain open.
