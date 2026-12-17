@@ -220,10 +220,17 @@ internal fun DailyPlanDashboardV2PreviewCard(
                                 }
                             }
                         }
-                        if (presentation.sections.isEmpty()) {
+                        if (itemCount == 0) {
                             Text("لا توجد قواعد V2 تنطبق على هذا التاريخ.", color = palette.muted, fontSize = 11.sp)
                         } else {
                             presentation.sections.forEach { section ->
+                                val visibleSectionItems = section.items.filter { projected ->
+                                    val item = projected.item
+                                    item.axis != PlanAxis.PRAYER ||
+                                        !item.id.startsWith("prayer-default-") ||
+                                        item.id in visiblePrayerItemIds
+                                }
+                                if (visibleSectionItems.isNotEmpty()) {
                                 Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                     Text(
                                         placementLabel(section.placement),
@@ -231,12 +238,8 @@ internal fun DailyPlanDashboardV2PreviewCard(
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.Bold
                                     )
-                                    section.items.forEach { projected ->
+                                    visibleSectionItems.forEach { projected ->
                                         val item = projected.item
-                                        if (item.axis != PlanAxis.PRAYER ||
-                                            !item.id.startsWith("prayer-default-") ||
-                                            item.id in visiblePrayerItemIds
-                                        ) {
                                         val progressId = projected.projectionId
                                         val saved = progress?.taskProgress?.get(progressId)
                                         val memberIds = item.legacyPayload?.dhikrIds.orEmpty().distinct()
@@ -329,8 +332,8 @@ internal fun DailyPlanDashboardV2PreviewCard(
                                                 }
                                             }
                                         }
-                                        }
                                     }
+                                }
                                 }
                             }
                         }
