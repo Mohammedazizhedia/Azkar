@@ -2,7 +2,7 @@
 
 Date: 2026-12-17  
 Audit base: `ee5768fc69b97bae9e88caf9096ad7789ddb76f0`  
-Status: implementation prerequisites verified; archive code not yet added.
+Status: archive storage/gate foundation committed; live typed prayer ledger, coordinator, scoring, and Achievement integration remain open.
 
 ## Verified existing building blocks
 
@@ -16,9 +16,9 @@ Status: implementation prerequisites verified; archive code not yet added.
 
 ## Critical integration gaps
 
-- No V2-native immutable closure snapshot/store/coordinator exists yet.
+- A V2 immutable snapshot/store foundation now exists, but no V2-native closure coordinator yet.
 - The live V2 date-progress schema does not persist `PrayerAccountabilityDay`; the `prayerDay` property on `DailyPlanStagedProgressSnapshot` is only a read-model field for migration staging.
-- The current closure gate checks only legacy closure keys. A V2 closure marker must also block every existing V2 mutation path.
+- The shared closure gate now checks both V1 and V2 closure keys; V2 archive corruption fails closed. This gate still needs integration tests across every mutation store and concurrency coverage.
 - V2 achievement history must read only V2 immutable snapshots for V2-closed dates; it must not synthesize closed history from live rules or V1 summaries.
 - Scores cannot be calculated by treating every item as a checkbox. Dhikr repetition counts, Quran visited pages/ranges, numeric prayer-goal units and ordinary prayer task completion need axis-specific projection-to-progress mapping.
 
@@ -30,13 +30,11 @@ This avoids a cross-file two-phase commit and ensures existing V2 progress/rule 
 
 ## Required implementation sequence
 
-1. Add a live, date-scoped typed prayer-accountability ledger (or extend date-progress schema to the next version) with strict full-field encode/decode, backward-compatible reads, and closure-guarded writes. Keep migration staging isolated.
-2. Add `V2DailyPlanClosureSnapshot` with date, timezone, closure instant, schema/score algorithm versions, exact projected items and stable identities, full per-date progress payload, typed prayer accountability, per-axis scores, overall score, item counts, and deterministic SHA-256 digest.
-3. Add `V2DailyPlanClosureStore` with strict validation, atomic write, readback, immutable idempotent retry, changed-payload rejection, corruption fail-closed behavior and date-range reads.
-4. Add `V2DailyPlanClosureCoordinator` that holds the shared mutation lock across projection + all progress reads + snapshot persistence. It must reject a date already closed in either archive, and no mutation may slip between the read snapshot and closure commit.
-5. Add one versioned V2 scoring function used for both live Achievement and archive closure. Persist the scoring algorithm version in every snapshot.
-6. Connect V2 Achievement to live current-day projections and immutable V2 archives only. Preserve existing V1 Achievement behavior until an explicit, separately gated migration/cutover.
-7. Add Android instrumentation coverage for full round-trip, all progress types, typed prayer fields, deterministic digest, idempotency, changed retry, corruption, closed-date write rejection across every store, concurrent close/write, timezone, and V1 regression.
+1. Add a live, date-scoped typed prayer-accountability ledger with strict full-field encode/decode, backward-compatible reads, and closure-guarded writes. Keep migration staging isolated.
+2. Build the V2 closure coordinator around the new archive primitive. It must hold the shared mutation lock across projection + all progress reads + snapshot persistence, reject a date closed in either archive, and prevent any mutation between snapshot capture and commit.
+3. Add one versioned V2 scoring function used for both live Achievement and archive closure. Persist the scoring algorithm version in every snapshot.
+4. Connect V2 Achievement to live current-day projections and immutable V2 archives only. Preserve existing V1 Achievement behavior until an explicit, separately gated migration/cutover.
+5. Add Android instrumentation coverage for all progress types, typed prayer fields, deterministic digest, changed retry, closed-date write rejection across every store, concurrent close/write, timezone, and V1 regression.
 
 ## Acceptance gates
 
@@ -44,3 +42,12 @@ This avoids a cross-file two-phase commit and ensures existing V2 progress/rule 
 - Device verification on Huawei MatePad confirms closure, reopening, date switching, and immutable historical rendering.
 - Achievement/history uses only the accepted V2 archive for V2-closed dates.
 - No V1 schema change, V1 data deletion, migration cutover, production V2 activation, APK build, package-ID change, or signing-key change is part of this batch.
+
+
+## Implemented foundation checkpoint — 2026-12-17
+
+- `DailyPlanV2ClosureArchiveStore` and `DailyPlanV2ClosureSnapshot` are now present on the work branch. They store V2 archives under `closed_v2_<date>` in the same SharedPreferences file as the V1 closure archive.
+- Snapshot payloads carry schema and scoring algorithm versions, exact projection/progress/prayer/score JSON payloads, item totals, and a deterministic SHA-256 digest. Writes are synchronous, read back, and verified; identical retries are idempotent and changed retries are rejected.
+- `DailyPlanClosureStore.withOpenDate` now rejects a valid V2 archive marker and fails closed on a corrupt one. V1 and V2 close operations reject conflicting records for the same date.
+- Android instrumentation tests cover archive round-trip, idempotency, digest mismatch, V2 closure mutation blocking, and corrupt-marker preservation.
+- This checkpoint is only the archive/gate foundation. No coordinator, typed live prayer ledger, scoring adapter, or Achievement wiring is claimed complete.
