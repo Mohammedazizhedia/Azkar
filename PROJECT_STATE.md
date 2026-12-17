@@ -3217,3 +3217,15 @@ The prior short checkpoint understated already implemented work. This reconciled
 - Legacy mapper, V2 preview, and reader launch now prefer native metadata. Missing/blank references still fail closed.
 - Added mapper and rule-store round-trip assertions. No CI run for the exact latest head has yet been confirmed; no APK or device acceptance is claimed.
 - Next gate: run exact-head CI, fix any compile/test failures, then support native target entry in V2 authoring and validate the reader cycle on device.
+
+
+## Prayer Axis — approved requirements and first implementation slice (2026-12-17)
+
+- User approved the Prayer Axis scope: default routine categories include the five obligatory prayers, applicable Rawatib, adhan response/dua, Duha, Qiyam, Shaf/Witr and post-prayer adhkar; settings must allow each category/item to be shown/hidden or enabled/disabled.
+- User approved custom one-time and recurring prayer goals, including rakaat counts and optional Surah/ayah targets.
+- User approved pre-prayer notification at 15 minutes by default; accountability reminders at +30/+60/+120 minutes, stopping on a recorded outcome or the next prayer; post-prayer adhkar reminders starting after a recorded prayer with a 30-minute first delay and stopping on completion or the next prayer.
+- Added `docs/daily-plan/PRAYER_AXIS_SPEC.md` and linked the approved requirements into the V2 product spec and execution tracker.
+- First code slice: `PrayerAutomationPreferences.reminderMinutesBefore` and the missing-preference fallback now default to 15. Existing explicit preference values are preserved.
+- Added a pure domain reminder timing resolver for +30/+60/+120-minute accountability reminders, with filtering for past events, recorded outcomes and the next-prayer boundary; added unit tests and a repository default test.
+- **Not yet implemented:** Android alarm wiring for the 30/60/120 sequence; post-prayer adhkar reminder timestamps/cadence; V2 prayer defaults/editor/view/achievement; lossless V1 prayer subtask mapping. Exact-head CI is required before claiming the code slice verified.
+- PR #124 remains Draft/unmerged; `main`, package ID, signing identity, VERSION and BUILD_NUMBER unchanged. No APK or device migration.
