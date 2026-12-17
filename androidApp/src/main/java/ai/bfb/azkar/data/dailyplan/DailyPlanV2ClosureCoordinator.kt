@@ -13,6 +13,7 @@ import java.time.ZoneId
 /**
  * Creates the V2 close snapshot while holding the process-wide mutation lock across
  * rule projection, all date-ledger reads, scoring, and the atomic archive write.
+ * This lock scope is the closure consistency boundary; do not move any ledger read outside it.
  */
 class DailyPlanV2ClosureCoordinator(
     context: Context,
