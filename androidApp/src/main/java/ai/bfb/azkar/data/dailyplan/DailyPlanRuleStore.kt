@@ -28,8 +28,9 @@ data class DailyPlanRuleBundle(
             }
             val ordered = versions.sortedBy { it.activeFrom ?: LocalDate.MIN }
             ordered.zipWithNext().forEach { (previous, next) ->
-                require(previous.activeUntil != null && next.activeFrom != null &&
-                    previous.activeUntil < next.activeFrom) {
+                val previousUntil = previous.activeUntil
+                val nextFrom = next.activeFrom
+                require(previousUntil != null && nextFrom != null && previousUntil < nextFrom) {
                     "إصدارات قاعدة الروتين الواحدة لا يجوز أن تتداخل."
                 }
             }
