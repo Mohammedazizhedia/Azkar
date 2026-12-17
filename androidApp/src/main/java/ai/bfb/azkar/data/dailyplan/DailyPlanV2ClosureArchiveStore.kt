@@ -121,7 +121,10 @@ class DailyPlanV2ClosureArchiveStore(
             check(preferences.edit().putString(closureStore.v2ArchiveKey(snapshot.date), encoded).commit()) {
                 "تعذر حفظ أرشيف V2 ليوم ${snapshot.date}"
             }
-            snapshot
+            val readBack = load(snapshot.date)
+                ?: error("تعذر التحقق من أرشيف V2 بعد الحفظ.")
+            check(readBack == snapshot) { "أرشيف V2 بعد الحفظ لا يطابق البيانات الأصلية." }
+            readBack
         }
 
     fun isClosed(date: LocalDate): Boolean = DailyPlanMutationLock.withLock {
