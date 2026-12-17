@@ -1044,3 +1044,10 @@ No migration writes, live V2 switch, APK, device test or merge in this batch.
 - [x] Map typed prayer defaults to full prayer-accountability fields and prevent MISSED/NOT_YET Fard records from counting as completed.
 - [x] Add tests for current-open Achievement, archived Achievement, typed prayer scoring, missed-prayer scoring, concurrent close-vs-write serialization, V1/V2 archive conflict, and changed archive retry rejection.
 - [ ] Exact-head CI and emulator/device execution remain the final engineering gates for this data-layer batch.
+
+### V2 closed-day presentation bridge — 2026-12-17
+- [x] Extend the selected-date resolution and dashboard source model with an explicit immutable V2-closed state.
+- [x] Carry the exact V2 archive snapshot through the dashboard presentation model.
+- [x] Render V2 closed-day totals and frozen score in the opt-in V2 preview without enabling edits.
+- [x] Add source/presentation tests for exact V2 snapshot retention.
+- [ ] Keep full Create/View/Achievement destination wiring and device acceptance as separate rollout gates; V1 remains authoritative.
