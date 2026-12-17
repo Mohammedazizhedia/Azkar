@@ -9,6 +9,9 @@ import ai.bfb.azkar.data.dailyplan.DailyPlanMigrationDryRun
 import ai.bfb.azkar.data.dailyplan.DailyPlanMigrationJournalStore
 import ai.bfb.azkar.data.dailyplan.DailyPlanRuleStore
 import ai.bfb.azkar.data.dailyplan.DailyPlanClosureStore
+import ai.bfb.azkar.data.dailyplan.DailyPlanPrayerMigrationStageStore
+import ai.bfb.azkar.data.prayer.SharedPreferencesPrayerAccountabilityRepository
+import ai.bfb.azkar.domain.prayer.*
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -68,6 +71,100 @@ class DailyPlanMigrationCoordinatorTest {
             restore(legacy, date.toString(), oldPlan)
             restore(legacy, "quran_progress_$date", oldQuran)
             listOf(rules, progress, journal).forEach { it.edit().clear().commit() }
+        }
+    }
+
+
+    @Test fun prayerDayIsStagedAsTypedPayloadAndVerifiedReaderReturnsEveryField() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val date = LocalDate.of(2099, 4, 5)
+        val legacy = context.getSharedPreferences("test_prayer_migration_legacy", Context.MODE_PRIVATE)
+        val prayer = context.getSharedPreferences("test_prayer_migration_source", Context.MODE_PRIVATE)
+        val closures = context.getSharedPreferences("test_prayer_migration_closures", Context.MODE_PRIVATE)
+        val rules = context.getSharedPreferences("test_prayer_migration_rules", Context.MODE_PRIVATE)
+        val progress = context.getSharedPreferences("test_prayer_migration_progress", Context.MODE_PRIVATE)
+        val journal = context.getSharedPreferences("test_prayer_migration_journal", Context.MODE_PRIVATE)
+        val stagePrefs = context.getSharedPreferences("test_prayer_migration_stage", Context.MODE_PRIVATE)
+        val closureStore = DailyPlanClosureStore(context, closures)
+        val ruleStore = DailyPlanRuleStore(context, rules)
+        val progressStore = DailyPlanDateProgressStore(context, progress, closureStore)
+        val journalStore = DailyPlanMigrationJournalStore(context, journal)
+        val stageStore = DailyPlanPrayerMigrationStageStore(context, stagePrefs)
+        val dryRun = DailyPlanMigrationDryRun(context, legacy, closureStore, prayer, closures)
+        val sourceDay = PrayerAccountabilityDay.empty(date).copy(
+            prayers = PrayerAccountabilityDay.empty(date).prayers.map { record ->
+                when (record.prayer) {
+                    FardPrayer.FAJR -> record.copy(
+                        outcome = PrayerOutcome.IN_JAMAAH,
+                        rawatibBeforeCompleted = 2,
+                        adhanResponseCompleted = true,
+                        duaAfterAdhanCompleted = true,
+                        firstJamaahCompleted = true
+                    )
+                    FardPrayer.DHUHR -> record.copy(
+                        outcome = PrayerOutcome.MISSED,
+                        missedReason = MissedPrayerReason.DELAY,
+                        makeupCompleted = true,
+                        rawatibBeforeCompleted = 4,
+                        rawatibAfterCompleted = 2
+                    )
+                    FardPrayer.ASR -> record.copy(
+                        outcome = PrayerOutcome.ON_TIME,
+                        additionalNawafilRakaat = 4,
+                        adhanResponseCompleted = true
+                    )
+                    FardPrayer.MAGHRIB -> record.copy(
+                        outcome = PrayerOutcome.NOT_YET,
+                        rawatibAfterCompleted = 2
+                    )
+                    FardPrayer.ISHA -> record.copy(
+                        outcome = PrayerOutcome.ON_TIME,
+                        postPrayerAdhkarCompleted = true
+                    )
+                }
+            },
+            night = NightPrayerRecord(date, shafAndWitrRakaat = 5, qiyamRakaat = 8)
+        )
+        try {
+            SharedPreferencesPrayerAccountabilityRepository(context, prayer).saveDay(sourceDay)
+            val migration = DailyPlanMigrationCoordinator(
+                context, dryRun, ruleStore, progressStore, journalStore, stageStore
+            )
+            val report = migration.stageAndVerifyAll()
+            assertEquals(listOf(date), report.verifiedDates)
+            val entry = journal.all.values.map { org.json.JSONObject(it as String) }.single()
+            val migrationId = entry.getString("migrationId")
+            val staged = stageStore.load(migrationId, date)
+            assertEquals(
+                PrayerAccountabilityCanonical.serialize(sourceDay),
+                PrayerAccountabilityCanonical.serialize(staged!!)
+            )
+
+            val reader = ai.bfb.azkar.data.dailyplan.DailyPlanVerifiedMigrationReader(
+                dryRun, ruleStore, progressStore, journalStore, closureStore, stageStore
+            )
+            val resolution = reader.resolve(date)
+            assertTrue(resolution is ai.bfb.azkar.data.dailyplan.DailyPlanDateResolution.Open)
+            val open = resolution as ai.bfb.azkar.data.dailyplan.DailyPlanDateResolution.Open
+            assertEquals(
+                PrayerAccountabilityCanonical.serialize(sourceDay),
+                PrayerAccountabilityCanonical.serialize(open.progress.prayerDay!!)
+            )
+
+            val stageKey = "prayer_stage_${migrationId}_$date"
+            val tampered = org.json.JSONObject(stagePrefs.getString(stageKey, null)!!)
+            tampered.getJSONArray("prayers").getJSONObject(0).put("additionalNawafilRakaat", 7)
+            stagePrefs.edit().putString(stageKey, tampered.toString()).commit()
+            assertTrue(reader.resolve(date) is ai.bfb.azkar.data.dailyplan.DailyPlanDateResolution.LegacyFallback)
+            assertEquals(
+                PrayerAccountabilityCanonical.serialize(sourceDay),
+                PrayerAccountabilityCanonical.serialize(
+                    SharedPreferencesPrayerAccountabilityRepository(context, prayer).loadDay(date)
+                )
+            )
+        } finally {
+            listOf(legacy, prayer, closures, rules, progress, journal, stagePrefs)
+                .forEach { it.edit().clear().commit() }
         }
     }
 
