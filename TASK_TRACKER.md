@@ -1,3 +1,13 @@
+## 2026-12-17 — Prayer routine preferences UI (preview integration; verification pending)
+- [x] Added an Arabic RTL settings dialog with separate visibility and enablement controls for the nine approved worship categories and the five prayer associations.
+- [x] Connected the gated V2 preview to seed the 28 approved daily prayer rules, load saved preferences, apply dated enablement revisions, and filter hidden default items from the preview.
+- [x] Visibility remains presentation-only; enablement creates non-overlapping dated rule revisions; closed dates remain guarded and V1 is untouched.
+- [ ] Exact-head CI, preview/device visual acceptance, and persistence readback.
+- [ ] Custom prayer-goal editor (nafl/qiyam/witr, rak'ah target, optional surah/ayah range and execution time), then View/Achievement integration.
+- This remains gated preview work; no production dashboard cutover, APK or merge.
+
+---
+
 ## 2026-12-17 — Shared V2 authoring boundary (verification pending)
 - [x] Added `DailyPlanRuleAuthoringRepository` for one-time and recurring definitions across all three axes.
 - [x] Added axis/placement validation: Adhkar supports morning/evening/throughout-day/free; Quran requires a native target and QURAN placement; Prayer requires PRAYER placement.
