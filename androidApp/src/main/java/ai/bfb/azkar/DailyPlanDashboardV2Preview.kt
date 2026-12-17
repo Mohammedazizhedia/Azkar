@@ -274,6 +274,7 @@ internal fun DailyPlanDashboardV2PreviewCard(
                                 }
                             }
                         }
+                        }
                         if (selectedWorkspace == DailyPlanV2Workspace.VIEW) {
                             if (itemCount == 0) {
                             Text("لا توجد قواعد V2 تنطبق على هذا التاريخ.", color = palette.muted, fontSize = 11.sp)
