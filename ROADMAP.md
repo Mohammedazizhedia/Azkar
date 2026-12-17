@@ -4,7 +4,7 @@
 - [x] Add optional end date to Quran routine authoring.
 - [x] Validate ISO date and reject end dates earlier than the selected start date.
 - [x] Pass end date into V2 persistence; add readback assertion in repository instrumentation test.
-- [ ] Exact-head CI #3375: queued behind #3374; compilation/tests/lint not yet verified.
+- [ ] Exact-head CI #3375 was cancelled before jobs started; #3374 is still in progress on the parent commit and cannot verify these changes. Fresh exact-head CI is required.
 - [ ] Add intraday time-window support end-to-end (domain schema, persistence, projection semantics, authoring UI and tests). Current schema has no such field.
 - [ ] Diagnose continuous text movement at runtime and complete device acceptance. No APK or merge before release gates.
 
