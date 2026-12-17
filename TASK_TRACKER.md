@@ -979,3 +979,17 @@ No migration writes, live V2 switch, APK, device test or merge in this batch.
 | V2- ACH-001 | Aggregate V2 achievement from closed snapshots + current open projection | TODO | Closed history is read only from immutable V2 snapshots; never reconstruct missing history or use `DailyPlanAchievementRepository.aggregateCurrent` (V1). |
 
 **Next closed task:** implement the V2 date read model and immutable closure contract. Do not connect the V1 `DailyPlanAchievementRepository` or `DailyPlanClosureCoordinator` to V2; they consume legacy task/counter/Quran/prayer stores and do not snapshot the V2 projection ledger. No production activation, migration, APK, or merge.
+
+
+## 2026-12-17 — V2 Prayer progress and verification checkpoint
+
+| ID | Task | Status | Exit evidence |
+|---|---|---|---|
+| PR2-013 | Persist bounded numeric progress for typed prayer goals | CODED — CI PENDING | `DailyPlanDateProgressStore.setTaskProgress` stores completed units by operational date, enforces 0..target, derives completion, and uses the shared closure guard; schema-4 reader retains schema-2/3 compatibility. |
+| PR2-014 | Render typed rakaat progress in V2 preview | CODED — CI PENDING | Prayer goals use bounded +/− controls; other items retain checkbox behavior. |
+| PR2-015 | Exact-head verification for numeric prayer progress | IN PROGRESS | Run [50048848482](https://github.com/Mohammedazizhedia/Azkar/actions/runs/50048848482) is running against code commit `cf49af5`; stable Debug signing job passed; Kotlin/tests/lint job has not completed. Latest PR-head run [50048913944](https://github.com/Mohammedazizhedia/Azkar/actions/runs/50048913944) targets `63c275c` and is queued. |
+| V2-VIEW-001 | Build a V2-only date read model for Create/View/Achievement | TODO — NEXT | Compose projection + date-scoped progress and distinguish Open, Closed, and LegacyFallback without V1 repository calls. |
+| V2-CLOSE-001 | Add immutable V2 closure snapshot and coordinator | TODO | Snapshot exact projection/rules and V2 task + Quran page progress atomically under `DailyPlanMutationLock`; preserve schema-3 V1 closure payload/readers unchanged or use a separate V2 archive. |
+| V2-ACH-001 | Aggregate V2 achievement from closed snapshots + current open projection | TODO | Closed history is read only from immutable V2 snapshots; never reconstruct missing history or use V1 `DailyPlanAchievementRepository.aggregateCurrent`. |
+
+**Next closed task:** implement the V2 date read model and immutable closure contract. Do not connect the V1 `DailyPlanAchievementRepository` or `DailyPlanClosureCoordinator` to V2; they consume legacy task/counter/Quran/prayer stores and do not snapshot the V2 projection ledger. No production activation, migration, APK, or merge.
