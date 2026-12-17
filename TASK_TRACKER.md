@@ -1051,3 +1051,20 @@ No migration writes, live V2 switch, APK, device test or merge in this batch.
 - [x] Render V2 closed-day totals and frozen score in the opt-in V2 preview without enabling edits.
 - [x] Add source/presentation tests for exact V2 snapshot retention.
 - [ ] Keep full Create/View/Achievement destination wiring and device acceptance as separate rollout gates; V1 remains authoritative.
+
+
+## 2026-12-17 — V2 closure/archive data layer: verification checkpoint
+
+- [x] Live typed V2 prayer ledger remains separate from V1 preferences and migration staging (DailyPlanV2PrayerProgressStore).
+- [x] Immutable V2 archive, atomic date marker, fail-closed corruption handling, SHA-256 integrity, idempotent close and changed-retry rejection.
+- [x] Closure coordinator holds DailyPlanMutationLock across projection, all date-scoped progress reads, typed prayer read, axis scoring and archive write.
+- [x] Axis-specific scoring consumes projection IDs, Adhkar counters/member selections, Quran page visits, numeric prayer goals and typed Fard/Rawatib/adhan/dua/post-prayer/night accountability.
+- [x] V2 Achievement repository reads V2 immutable archives plus the current open V2 projection; it does not reconstruct missing history from V1.
+- [x] Closed V2 dates resolve before live projection and render read-only in the opt-in preview.
+- [x] Expanded instrumentation sources cover typed prayer round-trip/scoring, archive idempotency/digest mismatch/corrupt marker, concurrent close-vs-write, V1/V2 archive conflict, changed retry, live/closed Achievement, and post-close mutation rejection.
+- [x] CI run [#50067735268](https://github.com/Mohammedazizhedia/Azkar/actions/runs/50067735268) passed on code head 824291c66fa97f2f813054cc14ed61568296fd3b: stable Debug certificate verification, Quran package validation, Kotlin/unit tests, Android test compilation and lint. APK job skipped.
+- [ ] Exact-head CI for current branch head c3e90b28c84d311417033a2bd5b2c2fad997aba4 is pending: [run #50070665013](https://github.com/Mohammedazizhedia/Azkar/actions/runs/50070665013).
+- [ ] Device acceptance on Huawei MatePad and phone: create → view → progress → close → history; confirm timezone/date rollover and frozen display.
+- [ ] Full Create/View/Achievement destination wiring, V2 production cutover and V1 migration parity remain separate open tasks.
+
+Status boundary: V2 closure/achievement data layer is implemented and passed one CI run. The current exact-head CI is pending; physical device acceptance and UI destination integration are not complete. V1 remains production-authoritative. No merge, APK, package-ID or signing change.
