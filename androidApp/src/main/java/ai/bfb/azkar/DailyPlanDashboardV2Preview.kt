@@ -177,7 +177,14 @@ internal fun DailyPlanDashboardV2PreviewCard(
                 source == null -> Text("لم تكتمل قراءة مصدر الخطة بعد.", color = palette.muted, fontSize = 11.sp)
                 else -> when (val presentation = DailyPlanDashboardV2Presentation.from(source)) {
                     is DailyPlanDashboardV2Presentation.Open -> {
-                        val itemCount = presentation.sections.sumOf { it.items.size }
+                        val itemCount = presentation.sections.sumOf { section ->
+                            section.items.count { projected ->
+                                val item = projected.item
+                                item.axis != PlanAxis.PRAYER ||
+                                    !item.id.startsWith("prayer-default-") ||
+                                    item.id in visiblePrayerItemIds
+                            }
+                        }
                         Text(
                             "${presentation.date.format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale("ar", "EG")))} • $itemCount عنصر • ${presentation.routineRuleIds.size} قاعدة متكررة • ${presentation.scheduledRuleIds.size} قاعدة مجدولة",
                             color = palette.accent,
