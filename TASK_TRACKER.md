@@ -1037,3 +1037,10 @@ No migration writes, live V2 switch, APK, device test or merge in this batch.
 - [ ] Expand tests for concurrent close-vs-write, corrupted archive preservation, timezone transitions, every progress subtype, and V1 closure regression.
 - [ ] Connect the V2 Achievement repository to the Create/View/Achievement destination UI after data-layer gates pass.
 - [ ] Device acceptance for create → view → progress → close → history; no APK, merge, or production cutover before gates and approval.
+
+### V2 closure final data-layer test expansion — 2026-12-17
+- [x] Score progress by the stable `projectionId` used by the V2 preview/reader, not by source item ID.
+- [x] Include completed Dhikr-member selections in Adhkar scoring.
+- [x] Map typed prayer defaults to full prayer-accountability fields and prevent MISSED/NOT_YET Fard records from counting as completed.
+- [x] Add tests for current-open Achievement, archived Achievement, typed prayer scoring, missed-prayer scoring, concurrent close-vs-write serialization, V1/V2 archive conflict, and changed archive retry rejection.
+- [ ] Exact-head CI and emulator/device execution remain the final engineering gates for this data-layer batch.
