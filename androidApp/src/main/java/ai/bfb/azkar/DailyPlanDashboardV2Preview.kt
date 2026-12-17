@@ -39,6 +39,7 @@ import ai.bfb.azkar.data.dailyplan.DailyPlanStagedProgressSnapshot
 import ai.bfb.azkar.data.prayer.DailyPlanPrayerRoutineRepository
 import ai.bfb.azkar.data.prayer.SharedPreferencesPrayerRoutinePreferencesRepository
 import ai.bfb.azkar.domain.prayer.PrayerRoutinePreferences
+import ai.bfb.azkar.domain.quran.QuranOfflinePackage
 import ai.bfb.azkar.domain.dailyplan.PlanAxis
 import ai.bfb.azkar.domain.dailyplan.PlanRecurrence
 import ai.bfb.azkar.domain.dailyplan.PlanItem
@@ -68,13 +69,14 @@ internal fun DailyPlanDashboardV2PreviewCard(
 ) {
     val context = LocalContext.current
     var installedSurahNames by remember(context) { mutableStateOf<Map<Int, String>>(emptyMap()) }
+    var installedAyahCounts by remember(context) { mutableStateOf<Map<Int, Int>>(emptyMap()) }
     var v11ContentPackage by remember(context) { mutableStateOf<ContentPackage?>(null) }
     LaunchedEffect(context) {
-        installedSurahNames = withContext(Dispatchers.IO) {
-            runCatching {
-                QuranOfflinePackageRepository(context.applicationContext).load()?.surahArabicNames.orEmpty()
-            }.getOrDefault(emptyMap())
+        val installedQuran = withContext(Dispatchers.IO) {
+            runCatching { QuranOfflinePackageRepository(context.applicationContext).load() }.getOrNull()
         }
+        installedSurahNames = installedQuran?.surahArabicNames.orEmpty()
+        installedAyahCounts = installedQuran?.ayahs?.groupingBy { it.surahNumber }?.eachCount().orEmpty()
         v11ContentPackage = withContext(Dispatchers.IO) {
             runCatching {
                 val repository = LocalContentRepository(context.applicationContext)
@@ -338,6 +340,7 @@ internal fun DailyPlanDashboardV2PreviewCard(
                                 activeDate = presentation.date,
                                 palette = palette,
                                 surahNames = installedSurahNames,
+                                ayahCounts = installedAyahCounts,
                                 onDismiss = { showPrayerGoalEditor = false },
                                 onSave = { title, goal, recurrence, activeUntil ->
                                     runCatching {
