@@ -27,6 +27,7 @@ import ai.bfb.azkar.data.dailyplan.DailyPlanDashboardV2Presentation
 import ai.bfb.azkar.data.dailyplan.DailyPlanDateProgressStore
 import ai.bfb.azkar.data.dailyplan.DailyPlanQuranRuleRepository
 import ai.bfb.azkar.data.dailyplan.DailyPlanRuleAuthoringRepository
+import ai.bfb.azkar.data.dailyplan.DailyPlanRuleDraft
 import ai.bfb.azkar.data.dailyplan.AdhkarPlanItemFactory
 import ai.bfb.azkar.data.quran.QuranOfflinePackageRepository
 import ai.bfb.azkar.domain.content.ContentPackage
@@ -276,7 +277,7 @@ internal fun DailyPlanDashboardV2PreviewCard(
                                 onDismiss = { showAdhkarEditor = false },
                                 onSave = { selections, recurrence ->
                                     runCatching {
-                                        selections.forEach { selection ->
+                                        val drafts = selections.map { selection ->
                                             val item = AdhkarPlanItemFactory.fromCanonical(
                                                 content = selection.content,
                                                 placement = selection.placement,
@@ -289,23 +290,14 @@ internal fun DailyPlanDashboardV2PreviewCard(
                                                 DhikrCollection.AFTER_PRAYER,
                                                 DhikrCollection.GENERAL -> PlanPlacement.UNSPECIFIED
                                             }
-                                            if (recurrence == null) {
-                                                adhkarAuthoringRepository.addOneTimeRule(
-                                                    date = presentation.date,
-                                                    ruleId = "adhkar-once-" + UUID.randomUUID(),
-                                                    placement = planPlacement,
-                                                    item = item
-                                                )
-                                            } else {
-                                                adhkarAuthoringRepository.createRoutineRule(
-                                                    date = presentation.date,
-                                                    ruleId = "adhkar-routine-" + UUID.randomUUID(),
-                                                    placement = planPlacement,
-                                                    item = item,
-                                                    recurrence = recurrence
-                                                )
-                                            }
+                                            DailyPlanRuleDraft(
+                                                ruleId = "adhkar-" + UUID.randomUUID(),
+                                                placement = planPlacement,
+                                                item = item,
+                                                recurrence = recurrence
+                                            )
                                         }
+                                        adhkarAuthoringRepository.addRules(presentation.date, drafts)
                                     }.onSuccess {
                                         showAdhkarEditor = false
                                         mutationError = "تم حفظ " + selections.size + " موضع ذكر في قواعد V2."
