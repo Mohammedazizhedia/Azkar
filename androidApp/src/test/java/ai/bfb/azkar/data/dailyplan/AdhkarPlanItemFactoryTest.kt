@@ -40,6 +40,7 @@ class AdhkarPlanItemFactoryTest {
         val item = AdhkarPlanItemFactory.fromCanonical(content, placement, "plan-item-1")
 
         assertEquals(content.id, item.canonicalContentId)
+        assertEquals(placement.id, item.sourcePlacementId)
         assertEquals(content.titleAr, item.title)
         assertEquals(3, item.target)
         assertEquals(content.id, item.legacyPayload?.dhikrId)
