@@ -12,11 +12,11 @@ import java.time.LocalDate
 
 @RunWith(AndroidJUnit4::class)
 class DailyPlanV2ClosureArchiveStoreTest {
-    private fun snapshot(date: LocalDate, projectionJson: String = """[{\\"projectionId\\":\\"p-1\\",\\"axis\\":\\"PRAYER\\"}]""") = DailyPlanV2ClosureSnapshot(
+    private fun snapshot(date: LocalDate, projectionJson: String = """[{"projectionId":"p-1","axis":"PRAYER"}]""") = DailyPlanV2ClosureSnapshot(
         date = date,
         timezoneId = "Africa/Cairo",
         closedAtEpochMillis = 1_797_000_000_100,
-        projectionJson = """[{"projectionId":"p-1","axis":"PRAYER"}]""",
+        projectionJson = projectionJson,
         progressJson = """{"taskProgress":[]}""",
         prayerAccountabilityJson = """{"prayers":[],"night":{}}""",
         axisScoresJson = """[{"axis":"PRAYER","completed":1,"target":1,"score":1.0}]""",
@@ -39,7 +39,7 @@ class DailyPlanV2ClosureArchiveStoreTest {
             assertEquals(expected, DailyPlanV2ClosureArchiveStore(context).load(date))
             assertTrue(store.isClosed(date))
             assertEquals(expected, store.close(expected))
-            val changed = snapshot(date, """[{\\"projectionId\\":\\"different\\"}]""")
+            val changed = snapshot(date, """[{"projectionId":"different"}]""")
             assertFalse(runCatching { store.close(changed) }.isSuccess)
         } finally {
             if (original == null) prefs.edit().remove(key).commit()
