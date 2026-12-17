@@ -64,13 +64,13 @@ class DailyPlanPrayerRoutineRepository(
      */
     fun updatePreferences(date: LocalDate, value: PrayerRoutinePreferences): List<RoutineTemplateRule> =
         closureStore.withOpenDate(date) {
-            preferencesStore.save(value)
             val bundle = ruleStore.load()
             val expectedIds = PrayerRoutineDefaults.items().map { ruleId(it.id) }.toSet()
             val existingIds = bundle.routines.filter { it.id.startsWith(RULE_PREFIX) }.map { it.id }.toSet()
             check(existingIds == expectedIds) {
                 "يجب تهيئة مجموعة الصلاة الافتراضية كاملة قبل تحديث إعداداتها."
             }
+            preferencesStore.save(value)
             val (updated, active) = reconcileEnabledState(bundle, date, value)
             if (updated != bundle) ruleStore.save(updated)
             active
