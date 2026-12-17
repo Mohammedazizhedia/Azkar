@@ -39,6 +39,8 @@ data class PlanItem(
     val axis: PlanAxis,
     val title: String,
     val canonicalContentId: String? = null,
+    /** Stable source matrix placement ID; distinguishes valid memberships of one canonical record. */
+    val sourcePlacementId: String? = null,
     val target: Int = 1,
     val completed: Int = 0,
     val scheduledAt: String? = null,
@@ -54,6 +56,7 @@ data class PlanItem(
         require(target > 0)
         require(completed >= 0)
         require(canonicalContentId == null || canonicalContentId.isNotBlank())
+        require(sourcePlacementId == null || sourcePlacementId.isNotBlank())
         require(quranTarget == null || axis == PlanAxis.QURAN) {
             "Only Quran-axis plan items may carry a Quran target."
         }
