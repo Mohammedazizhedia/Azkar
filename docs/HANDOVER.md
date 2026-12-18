@@ -1,3 +1,17 @@
+## Handover — V2 scheduled authoring and reminder integration (2026-12-18)
+
+- Active branch: `rebuild/clean-application-2026-12-11`.
+- Latest code head: `ab614845e2ccc4ab4dea8268f7b8fb611dc5fb5a`.
+- Reused existing `PlanItem.scheduledAt`; no duplicate clock-time model or schema migration. Adhkar and Quran V2 editors accept optional HH:mm. Prayer goal `executionTime` is mirrored into the shared item field.
+- Adhkar period selector is independent of V11 source collection: Morning / Evening / Throughout day / Flexible. V2 View shows scheduled time.
+- Shared Adhkar/Prayer authoring and Quran repository validate HH:mm. Android tests cover persistence/readback, invalid time rejection, and completion gates for Dhikr counter/member checkboxes, Quran projected pages, and Prayer task progress.
+- V2 reminder scheduler reads open V2 projections and uses the existing AlarmManager. Receiver re-resolves the V2 item and checks identity/time, V2 completion ledgers and closure state before notification. Deferred notifications retain V2 marker. V2 changes trigger rescheduling.
+- V1 reminder store and validation path unchanged. Workflow runs on intermediate commits were cancelled while the PR head advanced; exact-head CI still required. No APK generated.
+- Remaining: device verification of OEM restrictions, exact-alarm permissions, reboot, timezone/DST and duplicate suppression; exact start/end time windows if required; diagnose continuous text movement; device acceptance. PR #124 remains Draft/open/unmerged.
+  
+---
+
+
 ## Handover — V2 scheduled time and Adhkar period authoring (2026-12-18)
 
 - Active branch: `rebuild/clean-application-2026-12-11`.
