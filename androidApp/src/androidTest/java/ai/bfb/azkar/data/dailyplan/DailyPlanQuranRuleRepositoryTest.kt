@@ -47,7 +47,7 @@ class DailyPlanQuranRuleRepositoryTest {
         }
     }
 
-    @Test fun routineRuleRemovalIsClosureGuarded() {
+    @Test fun routineRuleCanBeRemoved() {
         val date = LocalDate.now().plusDays(7001)
         val rules = context.getSharedPreferences("azkar_daily_plan_rules_v1", Context.MODE_PRIVATE)
         val closures = context.getSharedPreferences("azkar_daily_plan_closures_v1", Context.MODE_PRIVATE)
