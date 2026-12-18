@@ -1,3 +1,10 @@
+## 2026-12-19 — Visual frame cleanup
+- [x] Remove the perimeter frame from the V2 Daily Plan workspace.
+- [x] Establish a clearer Daily Plan header and consistent semantic icon identity for Adhkar, Quran and Prayer sections.
+- [x] Make zero-width glass borders truly borderless, covering Prayer dashboard surfaces configured with `borderWidth = 0.dp`.
+- [ ] Verify latest exact-head CI after the visual changes.
+- [ ] Validate Daily Plan and Prayer on Huawei tablet/phone, portrait/landscape, light/dark; inspect screenshots for any remaining parent-level frame.
+
 ## 2026-12-18 — V2 archive detail exact-head gate
 - [x] Implemented immutable per-item archive details and axis filters for Adhkar, Quran and Prayer.
 - [x] Restored frozen target/progress values, including unread Quran page ranges and typed Prayer metadata/accountability.
