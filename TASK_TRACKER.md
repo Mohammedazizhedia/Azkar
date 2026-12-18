@@ -1,3 +1,11 @@
+## 2026-12-18 — Repair V2 dashboard compile errors
+- [x] Read exact-head CI #3424 logs and isolate the Kotlin compiler errors.
+- [x] Replace unstable cross-module `sourceRuleId` smart casts with a local nullable value used by both reorder callbacks.
+- [x] Remove the inaccessible private editorial-status formatter call.
+- [ ] Pass a fresh exact-head CI run for `a690c447bf16abe274fd803ea114f2081e8934b8`.
+- [ ] Add real Compose interaction tests for Adhkar/Quran/Prayer View paths where the test seam can be isolated safely.
+- [ ] Complete phone/tablet and light/dark device acceptance; no APK/merge/cutover before gates pass.
+
 ## 2026-12-18 — V2 View canonical-content binding
 - [x] Resolve Adhkar View member IDs against the installed canonical content package.
 - [x] Display canonical Arabic title and placement hierarchy; reveal full dhikr text, source count wording and editorial status on demand.
