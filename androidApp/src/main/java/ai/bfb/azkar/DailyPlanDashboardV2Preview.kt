@@ -504,6 +504,24 @@ internal fun DailyPlanDashboardV2Content(
                                                 ) {
                                                     Column(modifier = Modifier.fillMaxWidth(0.78f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                                         Text(item.title, color = palette.text, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                                                        if (item.axis == PlanAxis.QURAN) {
+                                                            val targetKind = item.quranTarget?.kind?.name ?: item.legacyPayload?.quranTargetKind
+                                                            val targetReference = item.quranTarget?.reference ?: item.legacyPayload?.quranTargetReference
+                                                            val targetDescription = when (targetKind) {
+                                                                "SURAH" -> {
+                                                                    val number = targetReference?.toIntOrNull()
+                                                                    val name = number?.let(installedSurahNames::get)
+                                                                    if (name != null) "سورة $name" else "السورة ${targetReference.orEmpty()}"
+                                                                }
+                                                                "JUZ" -> "الجزء ${targetReference.orEmpty()}"
+                                                                "HIZB" -> "الحزب ${targetReference.orEmpty()}"
+                                                                "PAGES" -> "الصفحات ${targetReference.orEmpty().replace("-", "–")}"
+                                                                else -> null
+                                                            }
+                                                            targetDescription?.let {
+                                                                Text("موضع المصحف: $it", color = palette.accent, fontSize = 9.sp)
+                                                            }
+                                                        }
                                                         Text(
                                                             "${axisLabel(item.axis)} • ${originLabel(projected.origin)}",
                                                             color = palette.muted,
@@ -668,6 +686,31 @@ internal fun DailyPlanDashboardV2Content(
                                                         }
                                                     }
                                                 } else if (prayerGoal != null) {
+                                                    val goalTypeLabel = when (prayerGoal.type.name) {
+                                                        "NAFL" -> "نافلة"
+                                                        "QIYAM" -> "قيام الليل"
+                                                        "WITR" -> "الوتر"
+                                                        else -> "هدف مخصص"
+                                                    }
+                                                    Text("نوع العبادة: $goalTypeLabel", color = palette.muted, fontSize = 9.sp)
+                                                    prayerGoal.associatedPrayer?.let { prayer ->
+                                                        Text("مرتبط بصلاة ${prayer.arabicLabel}", color = palette.muted, fontSize = 9.sp)
+                                                    }
+                                                    prayerGoal.quranPassage?.let { passage ->
+                                                        val surahLabel = installedSurahNames[passage.surahNumber]
+                                                            ?: "السورة ${passage.surahNumber}"
+                                                        val ayahRange = when {
+                                                            passage.startAyah != null && passage.endAyah != null ->
+                                                                " • الآيات ${passage.startAyah}–${passage.endAyah}"
+                                                            passage.startAyah != null -> " • من الآية ${passage.startAyah}"
+                                                            passage.endAyah != null -> " • حتى الآية ${passage.endAyah}"
+                                                            else -> ""
+                                                        }
+                                                        Text("موضع القرآن: $surahLabel$ayahRange", color = palette.muted, fontSize = 9.sp)
+                                                    }
+                                                    prayerGoal.notes?.takeIf { it.isNotBlank() }?.let { notes ->
+                                                        Text("ملاحظات: $notes", color = palette.muted, fontSize = 9.sp)
+                                                    }
                                                     val targetRakats = prayerGoal.rakaatTarget
                                                     val completedRakats = (saved?.completedUnits ?: 0).coerceIn(0, targetRakats)
                                                     Row(
