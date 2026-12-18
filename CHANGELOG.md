@@ -1,3 +1,8 @@
+## Unreleased — 2026-12-19 — Quran paper and V2 verification build
+- Set Quran.ws Mushaf page paper to opaque pure white (`#FFFFFF`) regardless of app theme.
+- Fixed the missing Compose `size` extension import in the V2 Daily Plan preview, found by the previous CI run.
+- Enabled explicit `[build]` commits on the active V2 branch to produce the pinned-key, update-compatible Debug APK. Build must pass exact verification and signing checks before artifact publication.
+
 ## Unreleased — 2026-12-19 — CI compile fix
 - Fixed the missing `androidx.compose.foundation.layout.size` import reported by Android Kotlin compilation in the V2 Daily Plan preview.
 - Exact-head CI and APK build are pending.
