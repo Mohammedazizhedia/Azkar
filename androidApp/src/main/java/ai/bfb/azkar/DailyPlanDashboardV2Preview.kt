@@ -475,6 +475,24 @@ internal fun DailyPlanDashboardV2Content(
                                             }
                                         }
                                 }
+                                val hasVisibleAxisItems = presentation.sections.any { section ->
+                                    section.items.any { projected ->
+                                        val item = projected.item
+                                        (item.axis != PlanAxis.PRAYER ||
+                                            !item.id.startsWith("prayer-default-") ||
+                                            item.id in visiblePrayerItemIds) &&
+                                            (selectedViewAxis == null || item.axis == selectedViewAxis)
+                                    }
+                                }
+                                if (!hasVisibleAxisItems) {
+                                    val axisName = when (selectedViewAxis) {
+                                        PlanAxis.ADHKAR -> "الأذكار"
+                                        PlanAxis.QURAN -> "القرآن"
+                                        PlanAxis.PRAYER -> "الصلاة"
+                                        null -> "الخطة"
+                                    }
+                                    Text("لا توجد عناصر ظاهرة في محور $axisName لهذا التاريخ.", color = palette.muted, fontSize = 11.sp)
+                                }
                                 presentation.sections.forEach { section ->
                                 val visibleSectionItems = section.items.filter { projected ->
                                     val item = projected.item
@@ -752,6 +770,13 @@ internal fun DailyPlanDashboardV2Content(
                                                         Text("إنجاز المهمة", color = palette.muted, fontSize = 9.sp, modifier = Modifier.padding(top = 10.dp))
                                                         Checkbox(
                                                             checked = saved?.taskCompleted == true,
+                                                            modifier = Modifier.semantics {
+                                                                contentDescription = if (saved?.taskCompleted == true) {
+                                                                    "إلغاء إتمام: ${item.title}"
+                                                                } else {
+                                                                    "إتمام: ${item.title}"
+                                                                }
+                                                            },
                                                             onCheckedChange = { next ->
                                                                 runCatching {
                                                                     progressStore.setTaskCompleted(presentation.date, progressId, next)
