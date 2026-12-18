@@ -411,9 +411,9 @@ object AzkarEncyclopediaJsonImporter {
         explicitIjtihadiCount: Int? = null,
         sourceIjtihadiTextAr: String? = null
     ): RepetitionDefinition {
-        // User policy: initialize from the source default only for 4, 7, or 100; otherwise 7.
-        // Any workbook-supplied ijtihadi value is retained as audit text, not used as the active value.
-        val ijtihadi = suggestedIjtihadiCount(extractSimpleCount(sourceText))
+        // Never synthesize an ijtihadi count from the normal source count.
+        // Only an explicitly supplied, valid ijtihadi value is active; its source text remains auditable.
+        val ijtihadi = explicitIjtihadiCount?.takeIf { it in 1..100_000 }
         val preservedIjtihadiText = sourceIjtihadiTextAr ?: explicitIjtihadiCount?.toString()
         val normalizedSource = normalizeCountText(sourceText)
         val numericSourceCount = normalizedSource
@@ -430,7 +430,7 @@ object AzkarEncyclopediaJsonImporter {
                 selectionPolicy = CountSelectionPolicy.FIXED,
                 noteAr = sourceText,
                 sourceTextAr = sourceText,
-                ijtihadiCount = suggestedIjtihadiCount(numericSourceCount),
+                ijtihadiCount = ijtihadi,
                 sourceIjtihadiTextAr = preservedIjtihadiText
             )
         }
@@ -523,7 +523,7 @@ object AzkarEncyclopediaJsonImporter {
 
     private fun unresolvedRepetition(
         sourceText: String,
-        ijtihadiCount: Int = suggestedIjtihadiCount(null),
+        ijtihadiCount: Int? = null,
         sourceIjtihadiTextAr: String? = null
     ) = RepetitionDefinition(
         defaultCount = null,
