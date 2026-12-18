@@ -1,3 +1,11 @@
+## 2026-12-19 — Quran meanings and tafsir integration
+- [x] Embed official Quranpedia live ayah content inside the reader for word meanings and tafsir.
+- [x] Connect Mushaf word tap to its ayah study panel and QVP selected-word highlight when local meaning metadata is absent.
+- [x] Map the selected tafsir preference to a Quranpedia book ID and add an in-reader tafsir action.
+- [ ] Verify automatic difficult-word classification and whole-page pre-highlighting against exact quran.ws word IDs; tap highlight is not a substitute.
+- [ ] Implement checksum-verified offline meaning/tafsir download and installation, or clearly keep online-only behavior.
+- [ ] Run exact-head CI, device validation and pinned-key APK build.
+
 ## 2026-12-19 — Quran words and tafsir follow-up
 - [x] Add visible official source download links for word-meaning data and individually identified tafsir editions.
 - [ ] Acquire and audit the exact word-meaning file; verify its schema and per-word alignment against the canonical Hafs text.
