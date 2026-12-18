@@ -10,6 +10,7 @@ import ai.bfb.azkar.data.session.SharedPreferencesFocusSessionRepository
 import ai.bfb.azkar.data.user.SharedPreferencesFavoritesRepository
 import ai.bfb.azkar.data.user.SharedPreferencesNotesRepository
 import ai.bfb.azkar.data.user.SharedPreferencesDhikrPersonalizationRepository
+import ai.bfb.azkar.data.user.SharedPreferencesIjtihadiCountRulesRepository
 import ai.bfb.azkar.data.user.PersonalDhikrLibraryStore
 import ai.bfb.azkar.domain.personal.PersonalDhikrLibrary
 import ai.bfb.azkar.domain.personal.PersonalDhikrRecord
@@ -198,6 +199,7 @@ private fun ContentPackage.toDisplayAdhkar(): List<Dhikr> {
                 initialTarget = placement.repetition.defaultCount
                     ?: placement.repetition.options.firstOrNull() ?: 1,
                 sourceDefaultCount = placement.repetition.defaultCount,
+                timingNoteAr = placement.timingNoteAr,
                 ijtihadiTarget = placement.repetition.ijtihadiCount,
                 targetOptions = if (placement.repetition.selectionPolicy == CountSelectionPolicy.USER_SELECTABLE) {
                     placement.repetition.options.distinct()
@@ -220,7 +222,6 @@ private fun ContentPackage.toDisplayAdhkar(): List<Dhikr> {
                 repetitionNeedsReview = placement.repetition.selectionPolicy == CountSelectionPolicy.EDITORIAL_REVIEW_REQUIRED,
                 editorialStatus = item.editorialStatus,
                 canonicalDhikrId = item.id,
-                timingNoteAr = placement.timingNoteAr,
                 occasionTriggers = placement.occasionTriggers
             )
         }
