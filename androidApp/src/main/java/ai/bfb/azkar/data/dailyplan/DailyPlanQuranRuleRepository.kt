@@ -150,7 +150,7 @@ class DailyPlanQuranRuleRepository(
                     bundle.routines[i].items.isNotEmpty() &&
                     bundle.routines[i].items.all { it.axis == ai.bfb.azkar.domain.dailyplan.PlanAxis.QURAN }
             }
-            val target = peers.firstOrNull { if (direction < 0) it < index else it > index }
+            val target = if (direction < 0) peers.lastOrNull { it < index } else peers.firstOrNull { it > index }
             if (target == null) bundle to Unit else {
                 val next = bundle.routines.toMutableList()
                 val moved = next.removeAt(index)
