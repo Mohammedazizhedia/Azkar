@@ -1024,12 +1024,16 @@ private fun AzkarApp(
                 placementId = item.id,
                 sourceFileIjtihadiCount = item.sourceIjtihadiCount,
                 placementGroupDepths = groupDepths
-            ).effectiveCount
+            )
         }.getOrNull()
-        return (resolved
-            ?: item.subgroupId?.let { ijtihadiGroupTargets["subgroup:$it"] }
+        val legacyGroupTarget = item.subgroupId?.let { ijtihadiGroupTargets["subgroup:$it"] }
             ?: ijtihadiGroupTargets["section:${item.categoryId}"]
-            ?: item.ijtihadiTarget).coerceAtLeast(1)
+        val effective = when (resolved?.origin) {
+            DhikrCountOrigin.PLACEMENT_OVERRIDE, DhikrCountOrigin.IJTIHADI_RULE -> resolved.effectiveCount
+            DhikrCountOrigin.SOURCE_FILE_IJTIHADI, DhikrCountOrigin.SOURCE -> legacyGroupTarget ?: resolved.effectiveCount
+            null -> legacyGroupTarget ?: item.ijtihadiTarget
+        }
+        return (effective ?: item.ijtihadiTarget).coerceAtLeast(1)
     }
     fun effectiveDefaultTarget(item: Dhikr): Int =
         if (appSettings.useIjtihadiCounts) ijtihadiDefaultTarget(item) else normalDefaultTarget(item)
