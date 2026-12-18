@@ -2,6 +2,7 @@ package ai.bfb.azkar.data.dailyplan
 
 import ai.bfb.azkar.domain.dailyplan.*
 import java.time.LocalDate
+import java.time.LocalTime
 
 data class DailyPlanRuleDraft(
     val ruleId: String,
@@ -107,6 +108,9 @@ class DailyPlanRuleAuthoringRepository(
         item: PlanItem,
         bundle: DailyPlanRuleBundle
     ) {
+        require(item.scheduledAt == null || runCatching { LocalTime.parse(item.scheduledAt) }.isSuccess) {
+            "وقت تنفيذ العنصر غير صالح؛ استخدم صيغة HH:mm بنظام 24 ساعة."
+        }
         require(ruleId.isNotBlank()) { "معرّف قاعدة الخطة مطلوب." }
         require((bundle.routines.map { it.id } + bundle.scheduledRules.map { it.id }).none { it == ruleId }) {
             "معرّف قاعدة الخطة مستخدم بالفعل."
