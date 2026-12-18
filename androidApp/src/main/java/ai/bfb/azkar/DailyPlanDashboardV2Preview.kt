@@ -657,15 +657,9 @@ internal fun DailyPlanDashboardV2Content(
                                                                         fontSize = 9.sp
                                                                     )
                                                                 }
-                                                                Checkbox(
+                                                                DailyPlanV2TaskCompletionControl(
+                                                                    title = canonicalDhikr?.titleAr ?: dhikrId,
                                                                     checked = checked,
-                                                                    modifier = Modifier.semantics {
-                                                                        contentDescription = if (checked) {
-                                                                            "إلغاء إتمام: ${canonicalDhikr?.titleAr ?: dhikrId}"
-                                                                        } else {
-                                                                            "إتمام: ${canonicalDhikr?.titleAr ?: dhikrId}"
-                                                                        }
-                                                                    },
                                                                     onCheckedChange = { next ->
                                                                         runCatching {
                                                                             progressStore.setDhikrMemberCompleted(presentation.date, progressId, dhikrId, next)
@@ -731,52 +725,28 @@ internal fun DailyPlanDashboardV2Content(
                                                     }
                                                     val targetRakats = prayerGoal.rakaatTarget
                                                     val completedRakats = (saved?.completedUnits ?: 0).coerceIn(0, targetRakats)
-                                                    Row(
-                                                        modifier = Modifier.fillMaxWidth(),
-                                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                                        verticalAlignment = Alignment.CenterVertically
-                                                    ) {
-                                                        Text(
-                                                            "الركعات المنجزة: $completedRakats / $targetRakats",
-                                                            color = palette.muted,
-                                                            fontSize = 9.sp
-                                                        )
-                                                        Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                                                            TextButton(
-                                                                enabled = completedRakats > 0,
-                                                                onClick = {
-                                                                    runCatching {
-                                                                        progressStore.setTaskProgress(presentation.date, progressId, completedRakats - 1, targetRakats)
-                                                                        refreshProgress(presentation.date)
-                                                                    }.onFailure { mutationError = it.message ?: "تعذر تحديث عدد الركعات." }
-                                                                }
-                                                            ) { Text("−", fontSize = 14.sp) }
-                                                            TextButton(
-                                                                enabled = completedRakats < targetRakats,
-                                                                onClick = {
-                                                                    runCatching {
-                                                                        progressStore.setTaskProgress(presentation.date, progressId, completedRakats + 1, targetRakats)
-                                                                        refreshProgress(presentation.date)
-                                                                    }.onFailure { mutationError = it.message ?: "تعذر تحديث عدد الركعات." }
-                                                                }
-                                                            ) { Text("+", fontSize = 14.sp) }
+                                                    DailyPlanV2UnitProgressControl(
+                                                        completed = completedRakats,
+                                                        target = targetRakats,
+                                                        label = "الركعات المنجزة",
+                                                        labelColor = palette.muted,
+                                                        accentColor = palette.accent,
+                                                        onChange = { next ->
+                                                            runCatching {
+                                                                progressStore.setTaskProgress(presentation.date, progressId, next, targetRakats)
+                                                                refreshProgress(presentation.date)
+                                                            }.onFailure { mutationError = it.message ?: "تعذر تحديث عدد الركعات." }
                                                         }
-                                                    }
+                                                    )
                                                 } else {
                                                     Row(
                                                         modifier = Modifier.fillMaxWidth(),
                                                         horizontalArrangement = Arrangement.SpaceBetween
                                                     ) {
                                                         Text("إنجاز المهمة", color = palette.muted, fontSize = 9.sp, modifier = Modifier.padding(top = 10.dp))
-                                                        Checkbox(
+                                                        DailyPlanV2TaskCompletionControl(
+                                                            title = item.title,
                                                             checked = saved?.taskCompleted == true,
-                                                            modifier = Modifier.semantics {
-                                                                contentDescription = if (saved?.taskCompleted == true) {
-                                                                    "إلغاء إتمام: ${item.title}"
-                                                                } else {
-                                                                    "إتمام: ${item.title}"
-                                                                }
-                                                            },
                                                             onCheckedChange = { next ->
                                                                 runCatching {
                                                                     progressStore.setTaskCompleted(presentation.date, progressId, next)
