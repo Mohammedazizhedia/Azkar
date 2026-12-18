@@ -437,10 +437,10 @@ object AzkarEncyclopediaJsonImporter {
         explicitIjtihadiCount: Int? = null,
         sourceIjtihadiTextAr: String? = null
     ): RepetitionDefinition {
-        // User policy: initialize from the source default only for 4, 7, or 100; otherwise 7.
-        // Any workbook-supplied ijtihadi value is retained as audit text, not used as the active value.
-        val ijtihadi = suggestedIjtihadiCount(extractSimpleCount(sourceText))
+        // Never invent an ijtihadi target. Only a value explicitly supplied by
+        // the source workbook/JSON becomes active; preserve its original wording.
         val preservedIjtihadiText = sourceIjtihadiTextAr ?: explicitIjtihadiCount?.toString()
+        val ijtihadi = explicitIjtihadiCount ?: sourceIjtihadiTextAr?.let(::parseExplicitIjtihadiCount)
         val normalizedSource = normalizeCountText(sourceText)
         val numericSourceCount = normalizedSource
             .replace('٠', '0').replace('١', '1').replace('٢', '2').replace('٣', '3')
@@ -456,7 +456,7 @@ object AzkarEncyclopediaJsonImporter {
                 selectionPolicy = CountSelectionPolicy.FIXED,
                 noteAr = sourceText,
                 sourceTextAr = sourceText,
-                ijtihadiCount = suggestedIjtihadiCount(numericSourceCount),
+                ijtihadiCount = ijtihadi,
                 sourceIjtihadiTextAr = preservedIjtihadiText
             )
         }
@@ -521,6 +521,20 @@ object AzkarEncyclopediaJsonImporter {
             .replace('ى', 'ي')
             .lowercase()
 
+
+    private fun parseExplicitIjtihadiCount(sourceText: String): Int? {
+        val normalizedDigits = sourceText
+            .replace('٠', '0').replace('١', '1').replace('٢', '2').replace('٣', '3')
+            .replace('٤', '4').replace('٥', '5').replace('٦', '6').replace('٧', '7')
+            .replace('٨', '8').replace('٩', '9')
+            .replace('۰', '0').replace('۱', '1').replace('۲', '2').replace('۳', '3')
+            .replace('۴', '4').replace('۵', '5').replace('۶', '6').replace('۷', '7')
+            .replace('۸', '8').replace('۹', '9')
+            .trim()
+        Regex("^([0-9]{1,6})(?:\\s*(?:مرة|مرات))?$").matchEntire(normalizedDigits)
+            ?.groupValues?.get(1)?.toIntOrNull()?.takeIf { it > 0 }?.let { return it }
+        return extractSimpleCount(sourceText)
+    }
 
     private fun extractSimpleCount(sourceText: String): Int? {
         val normalized = normalizeCountText(sourceText)
