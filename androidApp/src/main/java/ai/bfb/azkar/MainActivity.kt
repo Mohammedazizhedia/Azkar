@@ -7683,9 +7683,22 @@ private fun ContentManagementScreen(
                             .putString("staged_batch_id", revised.batch.id)
                             .putInt("staged_revision", revised.batch.revision)
                             .apply()
+                        // Saving the matrix is an explicit user request to apply the new
+                        // membership/order to this device. Keep the revision DRAFT; never
+                        // imply that its religious text has been reviewed or approved.
+                        val applied = withContext(Dispatchers.IO) {
+                            repository.activateDraftForPersonalUse(revised.batch.id, revised.batch.revision)
+                        }
+                        require(applied.batch.id == revised.batch.id &&
+                            applied.batch.revision == revised.batch.revision &&
+                            applied.placements == revised.placements &&
+                            applied.dhikr == revised.dhikr
+                        ) { "تم حفظ المراجعة لكن تعذر التحقق من تطبيقها على الإصدار النشط." }
+                        current = applied
+                        onContentChanged()
                         refreshRevisionHistory()
                         preview = null
-                        infoMessage = "تم حفظ التوزيع في مراجعة جديدة. النقل يحافظ على معرّف الموضع والتقدم؛ النسخ ينشئ موضعًا مستقلًا ويحفظ عدده الفعلي من المصدر المحدد."
+                        infoMessage = "تم حفظ التوزيع وتطبيقه على هذا الجهاز فورًا كمسودة. لم تُعتمد النصوص دينيًا؛ النقل يحافظ على معرّف الموضع والتقدم، والنسخ ينشئ موضعًا مستقلًا."
                         errorMessage = null
                         showMembershipMatrix = false
                     }
