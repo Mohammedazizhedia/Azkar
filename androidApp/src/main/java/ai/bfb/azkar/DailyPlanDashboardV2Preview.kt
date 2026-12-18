@@ -467,9 +467,9 @@ internal fun DailyPlanDashboardV2Content(
                                                                 TextButton(onClick = {
                                                                     runCatching {
                                                                         if (projected.origin == PlanRuleOrigin.ROUTINE) {
-                                                                            quranRuleRepository.moveRoutineRule(presentation.date, projected.sourceRuleId, -1)
+                                                                            quranRuleRepository.moveRoutineItemOrRule(presentation.date, projected.sourceRuleId, item.id, -1)
                                                                         } else {
-                                                                            quranRuleRepository.moveScheduledRule(presentation.date, projected.sourceRuleId, -1)
+                                                                            quranRuleRepository.moveScheduledItemOrRule(presentation.date, projected.sourceRuleId, item.id, -1)
                                                                         }
                                                                     }.onSuccess {
                                                                         mutationError = "تم تقديم الورد في ترتيب المجموعة."
@@ -481,9 +481,9 @@ internal fun DailyPlanDashboardV2Content(
                                                                 TextButton(onClick = {
                                                                     runCatching {
                                                                         if (projected.origin == PlanRuleOrigin.ROUTINE) {
-                                                                            quranRuleRepository.moveRoutineRule(presentation.date, projected.sourceRuleId, 1)
+                                                                            quranRuleRepository.moveRoutineItemOrRule(presentation.date, projected.sourceRuleId, item.id, 1)
                                                                         } else {
-                                                                            quranRuleRepository.moveScheduledRule(presentation.date, projected.sourceRuleId, 1)
+                                                                            quranRuleRepository.moveScheduledItemOrRule(presentation.date, projected.sourceRuleId, item.id, 1)
                                                                         }
                                                                     }.onSuccess {
                                                                         mutationError = "تم تأخير الورد في ترتيب المجموعة."
@@ -709,16 +709,16 @@ internal fun DailyPlanDashboardV2Content(
                                 onDismissRequest = { pendingDeleteQuranRule = null },
                                 title = { Text("حذف الورد القرآني؟") },
                                 text = {
-                                    Text(if (pending.origin == PlanRuleOrigin.ROUTINE) "سيُحذف ${pending.item.title} من القاعدة المتكررة وكل مرات ظهورها في الأيام المفتوحة. السجلات المغلقة تظل محفوظة." else "سيُحذف ${pending.item.title} من قواعد هذا التاريخ فقط.")
+                                    Text(if (pending.origin == PlanRuleOrigin.ROUTINE) "سيُحذف هذا العنصر فقط من القاعدة المتكررة، بما يشمل مرات ظهوره في الأيام المفتوحة. بقية عناصر القاعدة والسجلات المغلقة تظل محفوظة." else "سيُحذف هذا العنصر فقط من قاعدة هذا التاريخ.")
                                 },
                                 confirmButton = {
                                     TextButton(onClick = {
                                         runCatching {
                                             val ruleId = requireNotNull(pending.sourceRuleId)
                                             if (pending.origin == PlanRuleOrigin.ROUTINE) {
-                                                quranRuleRepository.removeRoutineRule(presentation.date, ruleId)
+                                                quranRuleRepository.removeRoutineItem(presentation.date, ruleId, pending.item.id)
                                             } else {
-                                                quranRuleRepository.removeScheduledRule(presentation.date, ruleId)
+                                                quranRuleRepository.removeScheduledItem(presentation.date, ruleId, pending.item.id)
                                             }
                                         }.onSuccess {
                                             pendingDeleteQuranRule = null
