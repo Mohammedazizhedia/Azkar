@@ -7129,8 +7129,7 @@ private fun ContentManagementScreen(
                     subgroupTitle = subgroupTitle,
                     collection = first.collection
                 )
-            }.distinctBy { it.key }
-                .sortedWith(compareBy<ContentMatrixGroupOption>({ it.sectionTitle }, { it.subgroupTitle.orEmpty() })) +
+            }.distinctBy { it.key } + // Preserve the first-seen source order when no saved groupOrder exists.
                 ContentMatrixGroupOption(
                     key = "collection:general",
                     sectionId = null,
