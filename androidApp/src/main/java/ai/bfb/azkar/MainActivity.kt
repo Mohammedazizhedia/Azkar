@@ -7442,11 +7442,29 @@ private fun ContentManagementScreen(
                         val groupOrderSnapshot = matrixGroupOrder.toList()
                         val revised = withContext(Dispatchers.IO) {
                                         val pendingCountSnapshots = mutableListOf<Pair<String, Int>>()
+                                        fun groupKeyForPlacement(placement: DhikrPlacement): String? = when {
+                                            placement.sectionId == null && placement.collection == DhikrCollection.GENERAL -> "collection:general"
+                                            placement.sectionId == null -> null
+                                            placement.subgroupId == null -> "section:${placement.sectionId}"
+                                            else -> "subgroup:${placement.sectionId}:${placement.subgroupId}"
+                                        }
+                                        // A checked destination plus an unchecked source is a move:
+                                        // transfer the original placement ID so progress/favorites/notes stay attached.
+                                        val removedPlacementsByDhikr = matrixPackage.placements
+                                            .filter { placement ->
+                                                val key = groupKeyForPlacement(placement)
+                                                key != null && key in membershipSnapshot &&
+                                                    placement.dhikrId !in membershipSnapshot[key].orEmpty()
+                                            }
+                                            .groupBy { it.dhikrId }
+                                            .mapValues { (_, values) -> values.toMutableList() }
+                                            .toMutableMap()
                                         val updatedPlacements = buildList {
                                             matrixGroups.forEach { group ->
                                                 val members = membershipSnapshot[group.key].orEmpty()
                                                 val existing = matrixPlacementsByScope[group.sectionId to group.subgroupId]
-                                                    .orEmpty().filter { it.dhikrId in members }
+                                                    .orEmpty()
+                                                    .filter { it.dhikrId in members && (group.sectionId != null || it.collection == group.collection) }
                                                 val existingByDhikrId = existing.associateBy { it.dhikrId }
                                                 val requestedOrder = orderSnapshot[group.key].orEmpty()
                                                     .filter { it in members }.distinct()
@@ -7456,22 +7474,33 @@ private fun ContentManagementScreen(
                                                 }
                                                 val combined = (requestedOrder + missingFromOrder).mapNotNull { dhikrId ->
                                                     existingByDhikrId[dhikrId] ?: run {
-                                                        val source = matrixPlacementById[matrixCountSourceByDhikr[dhikrId]]
-                                                            ?.takeIf { it.dhikrId == dhikrId }
-                                                            ?: matrixPlacementsByDhikr[dhikrId]?.firstOrNull()
-                                                        source?.let {
-                                                            val newId = "placement-copy-${java.util.UUID.randomUUID()}"
-                                                            val copied = it.copy(
-                                                                id = newId,
+                                                        val moved = removedPlacementsByDhikr[dhikrId]?.removeFirstOrNull()
+                                                        if (moved != null) {
+                                                            moved.copy(
                                                                 collection = group.collection,
                                                                 sectionId = group.sectionId,
                                                                 sectionTitleAr = group.sectionId?.let { group.sectionTitle },
                                                                 subgroupId = group.subgroupId,
                                                                 subgroupTitleAr = group.subgroupTitle
                                                             )
-                                                            val effectiveCount = resolvePlacementEffectiveCount(it)
-                                                            if (effectiveCount != null) pendingCountSnapshots += newId to effectiveCount
-                                                            copied
+                                                        } else {
+                                                            val source = matrixPlacementById[matrixCountSourceByDhikr[dhikrId]]
+                                                                ?.takeIf { it.dhikrId == dhikrId }
+                                                                ?: matrixPlacementsByDhikr[dhikrId]?.firstOrNull()
+                                                            source?.let {
+                                                                val newId = "placement-copy-${java.util.UUID.randomUUID()}"
+                                                                val copied = it.copy(
+                                                                    id = newId,
+                                                                    collection = group.collection,
+                                                                    sectionId = group.sectionId,
+                                                                    sectionTitleAr = group.sectionId?.let { group.sectionTitle },
+                                                                    subgroupId = group.subgroupId,
+                                                                    subgroupTitleAr = group.subgroupTitle
+                                                                )
+                                                                val effectiveCount = resolvePlacementEffectiveCount(it)
+                                                                if (effectiveCount != null) pendingCountSnapshots += newId to effectiveCount
+                                                                copied
+                                                            }
                                                         }
                                                     }
                                                 }
@@ -7538,7 +7567,7 @@ private fun ContentManagementScreen(
                             .apply()
                         refreshRevisionHistory()
                         preview = null
-                        infoMessage = "تم حفظ توزيع الأذكار في مراجعة جديدة. أُنشئ لكل ظهور مضاف موضع مستقل، وحُفظ عدده الفعلي من قائمة المصدر المحددة؛ أما المواضع الموجودة فلم تتغير."
+                        infoMessage = "تم حفظ التوزيع في مراجعة جديدة. النقل يحافظ على معرّف الموضع والتقدم؛ النسخ ينشئ موضعًا مستقلًا ويحفظ عدده الفعلي من المصدر المحدد."
                         errorMessage = null
                         showMembershipMatrix = false
                     }
