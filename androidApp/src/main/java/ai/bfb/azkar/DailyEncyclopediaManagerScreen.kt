@@ -2,11 +2,14 @@ package ai.bfb.azkar
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -186,7 +189,7 @@ internal fun DailyEncyclopediaManagerScreen(
                             if (expandedItemId == item.id) {
                                 if (item.virtue.isNotBlank()) Text("الفائدة: ${item.virtue}", fontSize = 11.sp)
                                 if (item.source.isNotBlank()) Text("المصدر: ${item.source}", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                Text("العدد الحالي: ${item.initialTarget} • العدد الأصلي: ${item.sourceDefaultCount ?: "غير محدد"}", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text("عدد المصدر: ${item.initialTarget} • العدد الاجتهادي المقترح: ${item.ijtihadiTarget}", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
                     }
