@@ -4298,6 +4298,11 @@ private fun AzkarApp(
                     showSettings = false
                     showDailyEncyclopediaManager = true
                 },
+                onOpenContentManagement = {
+                    showSettings = false
+                    showHomeDashboard = false
+                    showContentManagement = true
+                },
                 onOpenWidgetStudio = {
                     showSettings = false
                     returnToPrayerAfterWidgetStudio = false
@@ -5851,6 +5856,7 @@ private fun SettingsDialog(
     onUserGroupTreeChanged: () -> Unit,
     onOpenAppearance: () -> Unit,
     onOpenDailyEncyclopediaManager: () -> Unit,
+    onOpenContentManagement: () -> Unit,
     onOpenWidgetStudio: () -> Unit,
     onOpenPrayerDashboard: () -> Unit,
     onOpenQuranReader: () -> Unit,
@@ -5985,6 +5991,11 @@ private fun SettingsDialog(
                             Icon(Icons.Default.MenuBook, contentDescription = null)
                             Spacer(Modifier.width(7.dp))
                             Text("مركز إدارة الأذكار اليومية")
+                        }
+                        OutlinedButton(onClick = onOpenContentManagement, modifier = Modifier.fillMaxWidth()) {
+                            Icon(Icons.Default.FolderOpen, contentDescription = null)
+                            Spacer(Modifier.width(7.dp))
+                            Text("مركز الموسوعة والمجموعات ومصفوفة التوزيع")
                         }
                     }
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.background.copy(alpha = .48f)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -7832,6 +7843,9 @@ private fun ContentDiffSummary(diff: ContentPackageDiff, palette: Palette) {
     ) {
         Text("ملخص الفروقات", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 13.sp)
         Text("جديد: $added  •  معدل: $modified  •  محذوف: $removed  •  دون تغيير: $unchanged", color = palette.muted, fontSize = 11.sp)
+        if (diff.groupOrderChanged) {
+            Text("تغيّر ترتيب المجموعات؛ راجع ترتيب الأعمدة قبل اعتماد النسخة.", color = palette.accent, fontSize = 10.sp)
+        }
         if (diff.removedPlacementIds.isNotEmpty()) {
             Spacer(Modifier.height(8.dp))
             Text(
