@@ -1,3 +1,10 @@
+## 2026-12-19 — Official Quranpedia download entry points added
+
+- The reader now exposes a direct download link to the official meanings.json.gz file for Gharib al-Quran / word meanings and direct links to the official per-book dumps for Al-Baghawi (book 2), Al-Sa'di (book 3), Al-Tabari (book 4), and one identified Muyassar edition (book 2012), as well as the official Arabic catalogue page.
+- Provider's current dump page identifies version 2026-12-16, gives each file's SHA-256/license metadata, and requires Quranpedia attribution/version when republishing downloadable datasets. Links open the provider's own files; Azkar does not mirror or republish them.
+- NOT COMPLETE: opening a .gz download in the browser does not install it in Azkar. TafsirOfflinePackageDecoder remains disconnected from catalog/worker/installer/UI. Difficult-word highlights still need a verified dataset-to-canonical-ayah span mapper and local package store. Do not claim either feature is activated by these links.
+- Official source: https://api.quranpedia.net/dumps?lang=ar ; API usage and download policy: https://api.quranpedia.net/.
+
 ## 2026-12-16 — Tafsir payload verification
 
 - Added `TafsirOfflinePackageDecoder`: decodes the manifest and `entries.json` bytes, verifies SHA-256 over the exact content bytes before parsing, and validates each surah/ayah entry through the domain model.
