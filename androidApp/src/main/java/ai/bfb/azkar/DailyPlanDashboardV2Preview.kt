@@ -92,6 +92,7 @@ import kotlinx.coroutines.withContext
 @Composable
 internal fun DailyPlanDashboardV2Screen(
     palette: Palette,
+    contentRevision: Int,
     onBack: () -> Unit,
     onOpenQuran: (ProjectedPlanItem, LocalDate) -> Unit
 ) {
@@ -280,7 +281,7 @@ internal fun DailyPlanDashboardV2Content(
     var installedSurahNames by remember(context) { mutableStateOf<Map<Int, String>>(emptyMap()) }
     var installedAyahCounts by remember(context) { mutableStateOf<Map<Int, Int>>(emptyMap()) }
     var v11ContentPackage by remember(context) { mutableStateOf<ContentPackage?>(null) }
-    LaunchedEffect(context) {
+    LaunchedEffect(context, contentRevision) {
         val installedQuran = withContext(Dispatchers.IO) {
             runCatching { QuranOfflinePackageRepository(context.applicationContext).load() }.getOrNull()
         }
