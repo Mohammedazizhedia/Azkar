@@ -1,3 +1,16 @@
+## 2026-12-18 — Quran V2 rule management (exact-head CI pending)
+
+- [x] Connected edit, delete, and reorder actions to Quran items in the V2 View workspace.
+- [x] Edits retain the stable PlanItem ID and date-scoped progress; changing the Quran target is blocked after page progress exists.
+- [x] Routine edits/deletions explain their effect on open-date occurrences; immutable closed-day archives remain unchanged.
+- [x] Delete removes only the selected item; an empty rule is removed automatically, while sibling items remain.
+- [x] Reorder moves items within multi-item Quran rules, or moves a single-item rule among Quran peers in the same placement.
+- [x] Added Android repository tests for ordering, item deletion, sibling preservation and rule removal.
+- [ ] Exact-head CI for the final management batch is pending. Earlier parent run #50220329270 passed on aec30ee; it does not validate these changes.
+- [ ] Device acceptance remains open. No APK, merge, or V2 production cutover.
+
+---
+
 ## 2026-12-17 — V2 closure exact-head CI passed
 - [x] Exact-head workflow #50076067058 passed on `4ca868e5119d7644d680eb03b060ea20066dace2`: stable Debug certificate verification, Quran source package validation, unit tests, Android test compilation, Kotlin compilation and lint all succeeded.
 - [x] Earlier corrected-head workflow #50074864207 also passed after the missing `PrayerAccountabilityCanonical` import was added.
