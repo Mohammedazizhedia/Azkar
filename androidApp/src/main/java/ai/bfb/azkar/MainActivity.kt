@@ -10,6 +10,7 @@ import ai.bfb.azkar.data.session.SharedPreferencesFocusSessionRepository
 import ai.bfb.azkar.data.user.SharedPreferencesFavoritesRepository
 import ai.bfb.azkar.data.user.SharedPreferencesNotesRepository
 import ai.bfb.azkar.data.user.SharedPreferencesDhikrPersonalizationRepository
+import ai.bfb.azkar.data.user.SharedPreferencesIjtihadiCountRulesRepository
 import ai.bfb.azkar.data.user.PersonalDhikrLibraryStore
 import ai.bfb.azkar.domain.personal.PersonalDhikrLibrary
 import ai.bfb.azkar.domain.personal.PersonalDhikrRecord
