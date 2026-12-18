@@ -31,7 +31,7 @@ class DailyPlanRuleAuthoringRepositoryTest {
                 date = date,
                 ruleId = "adhkar-morning-test",
                 placement = PlanPlacement.MORNING,
-                item = PlanItem("subh-test", PlanAxis.ADHKAR, "ذكر الصباح", canonicalContentId = "v11:1", sourcePlacementId = "v11:1--morning"),
+                item = PlanItem("subh-test", PlanAxis.ADHKAR, "ذكر الصباح", canonicalContentId = "v11:1", scheduledAt = "07:15", sourcePlacementId = "v11:1--morning"),
                 recurrence = PlanRecurrence.Weekly(date, setOf(DayOfWeek.MONDAY, DayOfWeek.THURSDAY)),
                 activeUntil = date.plusDays(20)
             )
@@ -48,6 +48,7 @@ class DailyPlanRuleAuthoringRepositoryTest {
             assertEquals(date.plusDays(20), restored.routines.single { it.id == morning.id }.activeUntil)
             assertEquals(PlanRecurrence.Once(date), restored.scheduledRules.single { it.id == prayer.id }.recurrence)
             assertEquals("v11:1--morning", restored.routines.single { it.id == morning.id }.items.single().sourcePlacementId)
+            assertEquals("07:15", restored.routines.single { it.id == morning.id }.items.single().scheduledAt)
             assertEquals(0, restored.routines.single { it.id == morning.id }.items.single().completed)
             assertEquals(0, restored.scheduledRules.single { it.id == prayer.id }.items.single().completed)
         } finally {
@@ -55,6 +56,27 @@ class DailyPlanRuleAuthoringRepositoryTest {
             else rules.edit().putString("rule_bundle_v1", original).commit()
             if (originalClosure == null) closures.edit().remove(closureKey).commit()
             else closures.edit().putString(closureKey, originalClosure).commit()
+        }
+    }
+
+    @Test fun rejectsInvalidScheduledAtWithoutWritingAnyRule() {
+        val date = LocalDate.now().plusDays(6004)
+        val rules = context.getSharedPreferences("azkar_daily_plan_rules_v1", Context.MODE_PRIVATE)
+        val original = rules.getString("rule_bundle_v1", null)
+        try {
+            val repository = DailyPlanRuleAuthoringRepository(
+                DailyPlanRuleStore(context), DailyPlanClosureStore(context)
+            )
+            assertThrows(IllegalArgumentException::class.java) {
+                repository.addOneTimeRule(
+                    date, "invalid-time", PlanPlacement.MORNING,
+                    PlanItem("invalid-time-item", PlanAxis.ADHKAR, "ذكر", scheduledAt = "25:90")
+                )
+            }
+            assertFalse(DailyPlanRuleStore(context).load().scheduledRules.any { it.id == "invalid-time" })
+        } finally {
+            if (original == null) rules.edit().remove("rule_bundle_v1").commit()
+            else rules.edit().putString("rule_bundle_v1", original).commit()
         }
     }
 
