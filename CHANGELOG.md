@@ -1,3 +1,7 @@
+## Unreleased — 2026-12-19 — CI compile fix
+- Fixed the missing `androidx.compose.foundation.layout.size` import reported by Android Kotlin compilation in the V2 Daily Plan preview.
+- Exact-head CI and APK build are pending.
+
 ## Unreleased — 2026-12-19 — Pure-white Quran paper
 - Quran.ws Mushaf pages now render on an opaque pure-white (`#FFFFFF`) paper surface regardless of app theme; the surrounding reader UI and ornamental frame remain independent.
 - Exact-head CI, APK signing/build and device acceptance are pending.
