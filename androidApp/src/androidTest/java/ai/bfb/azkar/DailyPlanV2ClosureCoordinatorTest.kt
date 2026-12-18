@@ -163,6 +163,48 @@ class DailyPlanV2ClosureCoordinatorTest {
         }
     }
 
+    @Test fun prayerTaskCheckboxCountsWhenTypedOutcomeHasNotBeenRecorded() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val date = LocalDate.of(2099, 8, 18)
+        val closurePrefs = context.getSharedPreferences("test_v2_prayer_checkbox_closure", Context.MODE_PRIVATE)
+        val rulesPrefs = context.getSharedPreferences("test_v2_prayer_checkbox_rules", Context.MODE_PRIVATE)
+        val datePrefs = context.getSharedPreferences("test_v2_prayer_checkbox_progress", Context.MODE_PRIVATE)
+        val prayerPrefs = context.getSharedPreferences("test_v2_prayer_checkbox_typed", Context.MODE_PRIVATE)
+        listOf(closurePrefs, rulesPrefs, datePrefs, prayerPrefs).forEach { it.edit().clear().commit() }
+        try {
+            val closure = DailyPlanClosureStore(context, closurePrefs)
+            val rules = DailyPlanRuleStore(context, rulesPrefs)
+            val progress = DailyPlanDateProgressStore(context, datePrefs, closure)
+            val prayer = DailyPlanV2PrayerProgressStore(context, prayerPrefs, closure)
+            rules.save(DailyPlanRuleBundle(routines = listOf(
+                RoutineTemplateRule(
+                    id = "prayer-default-fard-fajr-rule", revision = 1,
+                    placement = PlanPlacement.PRAYER,
+                    items = listOf(PlanItem("prayer-default-fard-fajr", PlanAxis.PRAYER, "صلاة الفجر")),
+                    activeFrom = date
+                )
+            )))
+            progress.setTaskCompleted(date, "prayer-default-fard-fajr-rule:prayer-default-fard-fajr", true)
+            val archive = DailyPlanV2ClosureArchiveStore(context, closure)
+            val coordinator = DailyPlanV2ClosureCoordinator(
+                context, rules, closure, progress,
+                DailyPlanDhikrProgressStore(context, context.getSharedPreferences("test_v2_prayer_checkbox_dhikr", Context.MODE_PRIVATE), closure),
+                prayer, archive
+            )
+            val snapshot = coordinator.close(date, "UTC", 4_100_000_000_201L)
+            val axes = org.json.JSONArray(snapshot.axisScoresJson)
+            val prayerScore = (0 until axes.length()).map { axes.getJSONObject(it) }
+                .single { it.getString("axis") == "PRAYER" }
+            assertEquals(1, prayerScore.getInt("completedUnits"))
+            assertEquals(1, prayerScore.getInt("targetUnits"))
+            assertEquals(1.0, prayerScore.getDouble("score"), 0.0)
+        } finally {
+            listOf(closurePrefs, rulesPrefs, datePrefs, prayerPrefs,
+                context.getSharedPreferences("test_v2_prayer_checkbox_dhikr", Context.MODE_PRIVATE)
+            ).forEach { it.edit().clear().commit() }
+        }
+    }
+
     @Test fun concurrentCloseAndProgressWriteCannotSplitTheArchiveBoundary() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val date = LocalDate.of(2099, 8, 20)
