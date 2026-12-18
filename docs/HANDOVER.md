@@ -1,3 +1,16 @@
+## Handover — Quran V2 rule management (2026-12-18)
+
+- Active PR: #124, Draft/open; active branch: `rebuild/clean-application-2026-12-11`.
+- The V2 View workspace now offers edit, item-scoped delete and reorder for Quran rules.
+- Stable item IDs are preserved during edits. Reading progress stays in its separate date-scoped ledger; changing a target after progress exists is rejected.
+- Delete removes only the selected Quran item, retains sibling items, and removes the rule only when it becomes empty.
+- Reorder moves an item within a multi-item rule, or moves a single-item rule among Quran rules in the same placement.
+- Routine changes affect open-date projections; immutable closed-day archives remain unchanged. All writes use the selected-date closure guard.
+- Android tests were added for ordering and item deletion. Parent CI #50220329270 passed on `aec30ee`, but does not cover this batch. Exact-head CI for the final code commit is pending.
+- No APK, merge, production V2 activation, or device acceptance. V1 remains authoritative.
+
+---
+
 ## Handover — V2 scheduled authoring and reminder integration (2026-12-18)
 
 - Active branch: `rebuild/clean-application-2026-12-11`.
