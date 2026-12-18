@@ -51,11 +51,12 @@ internal fun IjtihadiCountRulesScreen(
 ) {
     val context = LocalContext.current
     val repository = remember(context) { SharedPreferencesIjtihadiCountRulesRepository(context.applicationContext) }
-    var rules by remember(repository) { mutableStateOf(runCatching { repository.loadRules() }.getOrDefault(emptyList())) }
+    val initialRulesLoad = remember(repository) { runCatching { repository.loadRules() } }
+    var rules by remember(repository) { mutableStateOf(initialRulesLoad.getOrDefault(emptyList())) }
     var sourceCountText by remember { mutableStateOf("") }
     var targetCountText by remember { mutableStateOf("") }
     var selectedGroupIds by remember { mutableStateOf<Set<String>>(emptySet()) }
-    var error by remember { mutableStateOf<String?>(null) }
+    var error by remember { mutableStateOf(initialRulesLoad.exceptionOrNull()?.message) }
     var info by remember { mutableStateOf<String?>(null) }
     val groups = remember(adhkar) {
         buildList {
