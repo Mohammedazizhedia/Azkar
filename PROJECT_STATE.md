@@ -1,3 +1,9 @@
+## 2026-12-18 — V2 interaction follow-up
+- Latest code commit: `f10af682eb038a947d24f0608cd92b5fb528b5ed`.
+- V2 Adhkar View now resolves member IDs against the installed canonical content package and shows title, full text on demand, placement hierarchy, source count wording, and editorial status. Date-scoped completion checkboxes still write to the V2 progress store.
+- The change is source-reviewed only at this checkpoint. Exact-head CI, Android runtime interaction tests, phone/tablet responsive checks, and closed-day archive acceptance remain pending.
+- PR #124 remains Draft/open and unmerged; V1 and `main` remain untouched. No APK, production activation, or migration.
+
 ## 2026-12-18 — V2 category-to-mode wiring
 
 - Create now connects all three axes to both authoring modes:
