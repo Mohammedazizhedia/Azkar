@@ -396,4 +396,55 @@ class AzkarEncyclopediaJsonImporterTest {
         assertEquals(BatchStatus.DRAFT, imported.batch.status)
     }
 
+    @Test
+    fun importerPreservesWhenToSayAndStructuredOccasionTriggersForLegacyPackages() {
+        val source = """
+            {
+              "title": "اختبار المناسبات",
+              "total": 1,
+              "sheets": [{
+                "sheet": "قسم مخصص",
+                "total": 1,
+                "groups": [{
+                  "group": null,
+                  "items": [{
+                    "id": 1, "text": "ذكر الجمعة", "count": "مَرَّةً وَاحِدَةً",
+                    "benefit": "فائدة", "source": "مصدر",
+                    "whenToSay": "يوم الجمعة",
+                    "occasionTriggers": [{"id":"friday","type":"weekday","weekdayIso":5,"labelAr":"الجمعة"}]
+                  }]
+                }]
+              }]
+            }
+        """.trimIndent()
+        val placement = AzkarEncyclopediaJsonImporter.importDraft(source, "occasion-legacy-import-test").placements.single()
+        assertEquals("يوم الجمعة", placement.timingNoteAr)
+        assertEquals(1, placement.occasionTriggers.size)
+        assertEquals(HijriOccasionTriggerType.WEEKDAY, placement.occasionTriggers.single().type)
+        assertEquals(5, placement.occasionTriggers.single().weekdayIso)
+    }
+
+    @Test
+    fun matrixImportPreservesWhenToSayAndStructuredOccasionTriggers() {
+        val source = """
+            {
+              "title": "اختبار مناسبات V11",
+              "total_unique_items": 1,
+              "sheets": ["الشيت المجمع الشامل", "أذكار الجمعة"],
+              "master_items": [{
+                "id": 1, "text": "ذكر الجمعة", "default_count": "مَرَّةً وَاحِدَةً",
+                "custom_count": "", "benefit": "فائدة", "source": "مصدر",
+                "reliability": "غير متحقق", "note": "",
+                "when_to_say": "يوم الجمعة",
+                "occasion_triggers": [{"id":"friday","type":"weekday","weekdayIso":5,"labelAr":"الجمعة"}],
+                "groups": ["أذكار الجمعة"]
+              }],
+              "by_sheet": {}
+            }
+        """.trimIndent()
+        val placement = AzkarEncyclopediaJsonImporter.importDraft(source, "occasion-v11-import-test").placements.single()
+        assertEquals("يوم الجمعة", placement.timingNoteAr)
+        assertEquals(HijriOccasionTriggerType.WEEKDAY, placement.occasionTriggers.single().type)
+    }
+
 }
