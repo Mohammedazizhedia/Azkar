@@ -1,3 +1,10 @@
+## 2026-12-18 — Latest V2 progress-control and verification checkpoint
+- Latest app-code commit: `079b6a5d8a93a83cef3b1a7bd6df26c2a4155453` (Compose BOM alignment for Android UI tests); preceding code/test commits add Quran target display, typed Prayer goal details, axis empty state, reusable progress controls and Compose interaction tests.
+- Exact app-code validation: workflow #3439 is pending for this head. Run #3424 failed with the diagnosed nullable cross-module smart-cast and private helper errors. Repair commit `a690c447bf16abe274fd803ea114f2081e8934b8` addressed those compiler errors; run #3425 on that earlier repair commit remains in progress. Run #3438 was cancelled when superseded.
+- UI tests cover task completion accessibility/toggling and bounded progress counter behavior, including clamping. CI must still compile/run the new test sources before they count as verified.
+- V2 ClosedV2 currently shows immutable aggregate counts/score; detailed read-only axis/item archive rendering remains open.
+- PR #124 remains Draft/open/unmerged. No APK, migration, V2 production activation, or V1/main/package/signing/version change.
+
 ## 2026-12-18 — V2 axis detail and UI interaction tests
 - Added Quran target details to View using the persisted typed target or legacy payload; Surah names are resolved only from the installed index.
 - Added Prayer typed-goal details (goal category, associated prayer, optional Quran passage, notes) and retained date-scoped rakaat progress updates.
