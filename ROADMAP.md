@@ -2820,3 +2820,14 @@ The exact implementation contract is now recorded in `docs/daily-plan/V1_V2_PRAY
 - [ ] Split Dhikr management into clearly scoped operations: (A) personal daily-plan visibility/selection and per-user overrides; (B) canonical V11 encyclopedia/membership matrix revisions. For B, implement explicit review → commit/apply → active-package reload → readback; prove that save changes the actual consumer, not only a draft or preview.
 - [ ] Add end-to-end tests for group selection, time picker, management save/apply/readback, V2-only navigation and V1 isolation. Exact-head CI and device acceptance required.
 - [ ] Only after all gates pass: promote V2 to primary production route and retain V1 as isolated fallback. No V1 deletion, data migration, package/signing/version change or PR merge without the established gates.
+
+
+## 2026-12-19 — V2 UX stability batch implementation
+- [x] Implement nested group/subgroup accordion selection with select-all and per-dhikr overrides in the daily-plan adhkar editor.
+- [x] Replace manually typed schedule times with clock pickers in adhkar and Quran editors.
+- [x] Add defensive validation and stable item keys to Quran surah navigation; device reproduction/root-cause validation remains open.
+- [x] Make matrix save apply the saved revision to the active device package as DRAFT and verify exact readback before reporting success.
+- [x] Clarify personal customization versus canonical encyclopedia/matrix management.
+- [ ] Pass exact-head CI on PR #139; fix any compile/test/lint failures.
+- [ ] Verify daily-plan stability and Quran index selection on physical devices with logs; confirm matrix changes are visible in the daily plan after save/reopen.
+- [ ] Complete V1/V2 route and persistence isolation audit; do not delete V1 or merge until all acceptance gates pass.
