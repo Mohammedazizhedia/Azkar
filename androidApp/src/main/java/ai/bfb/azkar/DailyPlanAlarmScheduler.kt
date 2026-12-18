@@ -377,7 +377,9 @@ internal object DailyPlanAlarmScheduler {
                     task?.taskCompleted == true || (task?.completedUnits ?: 0) >= item.target
                 } else {
                     val counts = dhikrProgressStore.load(date)
-                    ids.all { counts.count(it) >= item.target }
+                    task?.taskCompleted == true || ids.all { id ->
+                        id in task?.completedDhikrIds.orEmpty() || counts.count(id) >= item.target
+                    }
                 }
             }
             PlanAxis.QURAN -> {
