@@ -1,8 +1,6 @@
 package ai.bfb.azkar.data.dailyplan
 
 import ai.bfb.azkar.domain.dailyplan.PlanAxis
-import ai.bfb.azkar.domain.dailyplan.PlanItem
-import ai.bfb.azkar.domain.dailyplan.PlanPlacement
 import java.time.LocalDate
 
 /**
@@ -37,7 +35,7 @@ class DailyPlanAdhkarRuleRepository(
                         bundle.routines[i].items.isNotEmpty() &&
                         bundle.routines[i].items.all { it.axis == PlanAxis.ADHKAR }
                 }
-                val target = peers.getOrNull(if (direction < 0) peers.indexOfFirst { it < index } else peers.indexOfFirst { it > index })
+                val target = peers.getOrNull(if (direction < 0) peers.indexOfLast { it < index } else peers.indexOfFirst { it > index })
                     ?: return@mutateOpenDate bundle to Unit
                 val next = bundle.routines.toMutableList()
                 val moved = next.removeAt(index)
@@ -106,8 +104,9 @@ class DailyPlanAdhkarRuleRepository(
         date: LocalDate,
         operation: (DailyPlanRuleBundle) -> Pair<DailyPlanRuleBundle, T>
     ): T = closureStore.withOpenDate(date) {
-        val (updated, result) = operation(ruleStore.load())
-        if (updated != ruleStore.load()) ruleStore.save(updated)
+        val original = ruleStore.load()
+        val (updated, result) = operation(original)
+        if (updated != original) ruleStore.save(updated)
         result
     }
 }
