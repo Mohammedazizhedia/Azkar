@@ -12,7 +12,9 @@ data class ContentPackage(
     val contentVersion: String,
     val batch: ContentBatch,
     val dhikr: List<DhikrContent>,
-    val placements: List<DhikrPlacement>
+    val placements: List<DhikrPlacement>,
+    /** Stable user-defined order of group and subgroup keys; empty means source order. */
+    val groupOrder: List<String> = emptyList()
 ) {
     init {
         require(schemaVersion == CURRENT_SCHEMA_VERSION) {
@@ -26,6 +28,9 @@ data class ContentPackage(
             "Placement IDs must be unique within a package"
         }
         val canonicalIds = dhikr.mapTo(mutableSetOf()) { it.id }
+        require(groupOrder.all { it.isNotBlank() } && groupOrder.distinct().size == groupOrder.size) {
+            "Group order keys must be non-blank and unique"
+        }
         require(placements.all { it.dhikrId in canonicalIds }) {
             "Every placement must reference an existing canonical dhikr"
         }

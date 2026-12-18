@@ -254,7 +254,8 @@ class LocalContentPackageStore(context: Context) {
     fun reviseStagedPlacements(
         batchId: String,
         revision: Int,
-        updatedPlacements: List<DhikrPlacement>
+        updatedPlacements: List<DhikrPlacement>,
+        groupOrder: List<String> = emptyList()
     ): ContentPackage {
         val current = readStaged(batchId, revision)
             ?: error("Staged content revision was not found")
@@ -276,7 +277,8 @@ class LocalContentPackageStore(context: Context) {
                 supersedesRevision = revision,
                 changeSummary = "تم تحديث عضويات مجموعات الأذكار من مصفوفة التوزيع؛ النصوص والمصادر والتكرارات لم تتغير."
             ),
-            placements = updatedPlacements
+            placements = updatedPlacements,
+            groupOrder = groupOrder
         )
         stage(next)
         val superseded = current.copy(batch = current.batch.copy(status = BatchStatus.SUPERSEDED))

@@ -142,7 +142,10 @@ class LocalContentPackageStoreTest {
             sectionId = "new-group",
             sectionTitleAr = "مجموعة جديدة"
         )
-        val revised = store.reviseStagedPlacements("batch-a", 1, listOf(updatedPlacement))
+        val revised = store.reviseStagedPlacements(
+            "batch-a", 1, listOf(updatedPlacement), listOf("section:new-group")
+        )
+        assertEquals(listOf("section:new-group"), revised.groupOrder)
         assertEquals(2, revised.batch.revision)
         assertEquals(BatchStatus.DRAFT, revised.batch.status)
         assertEquals(original.dhikr, revised.dhikr)

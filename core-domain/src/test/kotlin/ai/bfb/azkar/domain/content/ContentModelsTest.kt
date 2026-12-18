@@ -76,6 +76,16 @@ class ContentModelsTest {
     }
 
     @Test
+    fun packageRejectsDuplicateGroupOrderKeys() {
+        assertThrows(IllegalArgumentException::class.java) {
+            ContentPackage(
+                1, "1.0.0", batch(), listOf(canonical()), listOf(placement()),
+                groupOrder = listOf("section:morning", "section:morning")
+            )
+        }
+    }
+
+    @Test
     fun fixedCountRequiresOneDefaultAndNoAlternatives() {
         assertThrows(IllegalArgumentException::class.java) {
             RepetitionDefinition(10, listOf(10, 100), CountSelectionPolicy.FIXED)
