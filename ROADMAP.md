@@ -1,3 +1,10 @@
+## 2026-12-18 — V2 archive detail exact-head gate
+- [x] Implemented immutable per-item archive details and axis filters for Adhkar, Quran and Prayer.
+- [x] Restored frozen target/progress values, including unread Quran page ranges and typed Prayer metadata/accountability.
+- [x] Added archive decoder coverage for Adhkar counts, started/unread Quran ranges, and Prayer goal details/progress.
+- [ ] Exact-head Android Verification for the current PR branch head is pending; do not count tests as passed until the latest run completes.
+- [ ] Device acceptance remains open. No APK, merge, migration or V2 production cutover.
+
 ## 2026-12-18 — Archive detail final verification checkpoint
 - [x] Corrected Quran page-range targets in the immutable archive, including unread ranges with zero progress and ranges whose page ledger is present.
 - [x] Corrected the archive test fixture to distinguish multiple Quran items in the same closed day.
