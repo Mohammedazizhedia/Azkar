@@ -157,6 +157,7 @@ internal fun QuranReaderScreen(
     var studyAyahText by remember { mutableStateOf("") }
     var studyPageNumber by remember { mutableIntStateOf(1) }
     var studyWordMeanings by remember { mutableStateOf<List<QuranWordMeaning>>(emptyList()) }
+    var studyContentSection by remember { mutableStateOf("meanings") }
     val reflectionRepository = remember(context) { SharedPreferencesQuranAyahReflectionRepository(context.applicationContext) }
     var showReflectionEditor by remember { mutableStateOf(false) }
     var reflectionTarget by remember { mutableStateOf<QuranAyahSharePayload?>(null) }
@@ -303,10 +304,29 @@ internal fun QuranReaderScreen(
             selectedMeaning = meaning
             highlightDifficultWords && meaning.isDifficultWord
         } else {
-            if (activeWordMeanings.isEmpty()) {
-                Toast.makeText(context, "ثبّت حزمة معاني الكلمات الموثقة لتفعيل شرح الكلمات الصعبة.", Toast.LENGTH_SHORT).show()
+            val surahNumber = parts.getOrNull(0)?.toIntOrNull()
+            val ayahNumber = parts.getOrNull(1)?.toIntOrNull()
+            val ayahDisplay = if (surahNumber != null && ayahNumber != null) {
+                displayedPage.firstOrNull {
+                    it.ayah.surahNumber == surahNumber && it.ayah.ayahNumber == ayahNumber
+                }
+            } else null
+            val payload = if (surahNumber != null && ayahNumber != null) {
+                displayedSharePayloads[surahNumber to ayahNumber]
+            } else null
+            if (ayahDisplay != null && payload != null) {
+                studyTarget = payload
+                studyAyahText = ayahDisplay.ayah.text
+                studyPageNumber = ayahDisplay.ayah.pageNumber
+                studyWordMeanings = activeWordMeanings[surahNumber to ayahNumber]?.words.orEmpty()
+                studyContentSection = "meanings"
+                true
+            } else {
+                if (activeWordMeanings.isEmpty()) {
+                    Toast.makeText(context, "معاني الآية تُفتح من Quranpedia عند توفر بيانات نص الآية المثبتة.", Toast.LENGTH_SHORT).show()
+                }
+                false
             }
-            false
         }
     }
     var selectedWordMenu by remember { mutableStateOf<QuranWordMeaning?>(null) }
@@ -665,11 +685,29 @@ internal fun QuranReaderScreen(
                                 textAlign = TextAlign.Center,
                                 style = androidx.compose.ui.text.TextStyle(textDirection = TextDirection.Rtl)
                             )
-                            HorizontalDivider(color = accent.copy(alpha = .25f))
-                            Text("معاني الكلمات المتاحة", color = accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                            if (studyWordMeanings.isEmpty()) {
-                                Text("لا توجد حزمة معاني كلمات موثقة ومثبتة لهذه الآية حاليًا. لن نعرض معاني تقديرية.", color = muted, fontSize = 12.sp)
-                            } else {
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                FilterChip(
+                                    selected = studyContentSection == "meanings",
+                                    onClick = { studyContentSection = "meanings" },
+                                    label = { Text("معاني الكلمات") }
+                                )
+                                FilterChip(
+                                    selected = studyContentSection == "tafsir",
+                                    onClick = { studyContentSection = "tafsir" },
+                                    label = { Text("التفسير") }
+                                )
+                            }
+                            QuranpediaAyahContent(
+                                surahNumber = payload.surahNumber,
+                                ayahNumber = payload.ayahNumber,
+                                section = studyContentSection,
+                                bookId = if (studyContentSection == "tafsir") tafsirBookId(selectedTafsirId) else null,
+                                height = 390.dp
+                            )
+                            Text("المصدر المباشر: الموسوعة القرآنية Quranpedia. يحتاج الاتصال بالإنترنت، ولا يغيّر نص المصحف أو يخلطه بالتفسير.", color = muted, fontSize = 10.sp, lineHeight = 15.sp)
+                            if (studyWordMeanings.isNotEmpty()) {
+                                HorizontalDivider(color = accent.copy(alpha = .25f))
+                                Text("المعاني المثبتة محليًا", color = accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                                 studyWordMeanings.forEach { word ->
                                     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                         Text(word.exactWord, color = accent, fontWeight = FontWeight.SemiBold)
@@ -678,8 +716,6 @@ internal fun QuranReaderScreen(
                                     }
                                 }
                             }
-                            HorizontalDivider(color = accent.copy(alpha = .25f))
-                            Text("التفسير والتلاوة والترجمات لا تظهر إلا عند تثبيت حزمها والتحقق من مصادرها وتراخيصها.", color = muted, fontSize = 10.sp)
                             Button(
                                 modifier = Modifier.fillMaxWidth(),
                                 onClick = {
@@ -993,15 +1029,29 @@ internal fun QuranReaderScreen(
                         textAlign = TextAlign.Center,
                         style = androidx.compose.ui.text.TextStyle(textDirection = TextDirection.Rtl)
                     )
-                    HorizontalDivider(color = accent.copy(alpha = .25f))
-                    Text("معاني الكلمات المتاحة", color = accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                    if (studyWordMeanings.isEmpty()) {
-                        Text(
-                            "لا توجد حزمة معاني كلمات موثقة ومثبتة لهذه الآية حاليًا. لن نعرض معاني تقديرية.",
-                            color = muted,
-                            fontSize = 12.sp
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(
+                            selected = studyContentSection == "meanings",
+                            onClick = { studyContentSection = "meanings" },
+                            label = { Text("معاني الكلمات") }
                         )
-                    } else {
+                        FilterChip(
+                            selected = studyContentSection == "tafsir",
+                            onClick = { studyContentSection = "tafsir" },
+                            label = { Text("التفسير") }
+                        )
+                    }
+                    QuranpediaAyahContent(
+                        surahNumber = payload.surahNumber,
+                        ayahNumber = payload.ayahNumber,
+                        section = studyContentSection,
+                        bookId = if (studyContentSection == "tafsir") tafsirBookId(selectedTafsirId) else null,
+                        height = 340.dp
+                    )
+                    Text("المصدر المباشر: الموسوعة القرآنية Quranpedia. يحتاج الاتصال بالإنترنت.", color = muted, fontSize = 10.sp)
+                    if (studyWordMeanings.isNotEmpty()) {
+                        HorizontalDivider(color = accent.copy(alpha = .25f))
+                        Text("المعاني المثبتة محليًا", color = accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         studyWordMeanings.take(8).forEach { word ->
                             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                 Text(word.exactWord, color = accent, fontWeight = FontWeight.SemiBold)
@@ -1009,16 +1059,7 @@ internal fun QuranReaderScreen(
                                 Text("المصدر: ${word.sourceName} • ${word.edition}", color = muted, fontSize = 9.sp)
                             }
                         }
-                        if (studyWordMeanings.size > 8) {
-                            Text("توجد ${studyWordMeanings.size - 8} كلمات أخرى؛ افتح الكلمة من نص الآية لعرض تفاصيلها.", color = muted, fontSize = 10.sp)
-                        }
                     }
-                    HorizontalDivider(color = accent.copy(alpha = .25f))
-                    Text(
-                        "التفسير والتلاوة والترجمات لا تظهر إلا عند تثبيت حزمها والتحقق من مصادرها وتراخيصها.",
-                        color = muted,
-                        fontSize = 10.sp
-                    )
                 }
             },
             confirmButton = {
