@@ -546,6 +546,7 @@ private fun AzkarApp(
     var showAzkarManagementCenter by remember { mutableStateOf(false) }
     var showHijriOccasions by remember { mutableStateOf(false) }
     var showIjtihadiCountRules by remember { mutableStateOf(false) }
+    var returnToManagementCenterAfterSettings by remember { mutableStateOf(false) }
     var hijriDateOffsetDays by remember { mutableIntStateOf(prefs.getInt("hijri_date_offset_days", 0).coerceIn(-2, 2)) }
     var contentRevision by remember { mutableIntStateOf(0) }
     var showWidgetStudio by remember { mutableStateOf(false) }
@@ -3026,7 +3027,7 @@ private fun AzkarApp(
                         onOpenEncyclopedia = { showAzkarManagementCenter = false; showContentManagement = true },
                         onOpenOccasions = { showAzkarManagementCenter = false; showHijriOccasions = true },
                         onOpenCountRules = { showAzkarManagementCenter = false; showIjtihadiCountRules = true },
-                        onOpenSettings = { showAzkarManagementCenter = false; showSettings = true }
+                        onOpenSettings = { showAzkarManagementCenter = false; returnToManagementCenterAfterSettings = true; showSettings = true }
                     )
                 }
             }
@@ -3039,8 +3040,9 @@ private fun AzkarApp(
                         adhkar = allAdhkar,
                         onBack = { showDailyEncyclopediaManager = false; showAzkarManagementCenter = true },
                         onSavePersonalEdit = { updated ->
-                            personalizationRepository.save(updated)
-                            personalizationRevision++
+                            runCatching { personalizationRepository.save(updated) }
+                                .onSuccess { personalizationRevision++ }
+                                .onFailure { failure -> android.widget.Toast.makeText(context, failure.message ?: "تعذر حفظ التعديل الشخصي.", android.widget.Toast.LENGTH_LONG).show() }
                         }
                     )
                 }
@@ -4397,7 +4399,13 @@ private fun AzkarApp(
                         .onSuccess { quranWirdScheduleConfig = value }
                         .onFailure { android.widget.Toast.makeText(context, it.message ?: "تعذر حفظ إعدادات الورد", android.widget.Toast.LENGTH_SHORT).show() }
                 },
-                onDismiss = { showSettings = false }
+                onDismiss = {
+                    showSettings = false
+                    if (returnToManagementCenterAfterSettings) {
+                        returnToManagementCenterAfterSettings = false
+                        showAzkarManagementCenter = true
+                    }
+                }
             )
             }
         }
