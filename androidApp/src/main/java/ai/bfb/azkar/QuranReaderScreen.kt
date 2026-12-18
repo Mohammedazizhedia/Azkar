@@ -60,6 +60,7 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalView
 import android.widget.Toast
 import android.graphics.BitmapFactory
@@ -125,6 +126,7 @@ internal fun QuranReaderScreen(
     onExportSelectedAyahs: (List<Pair<Int, Int>>) -> Unit = {}
 ) {
     val context = LocalContext.current
+    val uriHandler = LocalUriHandler.current
     val prefs = remember(context) { context.getSharedPreferences("azkar_quran_reader", android.content.Context.MODE_PRIVATE) }
     val packageRepository = remember(context) { QuranOfflinePackageRepository(context.applicationContext) }
     val madinahPageDirectory = remember(context) { File(context.filesDir, "quran-ws/madinah-pages-data-v0.7.0") }
@@ -933,7 +935,17 @@ internal fun QuranReaderScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text("اختار لونًا واضحًا ومريحًا. اللون طبقة عرض فقط ولا يغيّر نص القرآن.", color = muted, fontSize = 12.sp)
                     if (activeWordMeanings.isEmpty()) {
-                        Text("يمكنك تجهيز اللون الآن؛ تمييز الكلمات ومعانيها سيعمل بعد تثبيت حزمة موثقة. لا توجد معانٍ تقديرية داخل التطبيق.", color = muted, fontSize = 11.sp, lineHeight = 16.sp)
+                        Text("لا توجد حزمة معاني كلمات مثبتة بعد؛ لذلك لن تظهر ألوان على الآيات حتى يتم ربط البيانات بالعارض. لا نلوّن كلمات بالتخمين.", color = muted, fontSize = 11.sp, lineHeight = 16.sp)
+                        TextButton(onClick = {
+                            uriHandler.openUri("https://api.quranpedia.net/dumps/meanings.json.gz")
+                        }) {
+                            Icon(Icons.Default.Download, contentDescription = null)
+                            Spacer(Modifier.width(6.dp))
+                            Text("تنزيل ملف معاني الكلمات من Quranpedia")
+                        }
+                        TextButton(onClick = {
+                            uriHandler.openUri("https://api.quranpedia.net/dumps?lang=ar")
+                        }) { Text("عرض المصدر الرسمي والترخيص والإصدار") }
                     }
                     difficultWordColors.forEachIndexed { index, item ->
                         Row(
@@ -1087,16 +1099,30 @@ internal fun QuranReaderScreen(
                         "ar.saddi" -> "تفسير السعدي"
                         else -> "التفسير الميسر"
                     }, color = accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-                    Text("اختر الطبعة التي تريد الرجوع إليها من إعدادات المصحف. لا يظهر نص تفسير حتى تُثبت نسخته المرخّصة.", color = muted, fontSize = 12.sp)
-                    listOf("تفسير ابن كثير", "تفسير الطبري", "تفسير السعدي", "التفسير الميسر").forEach { edition ->
+                    Text("روابط تنزيل رسمية لملفات Quranpedia المضغوطة. التنزيل الخارجي لا يثبت التفسير تلقائيًا داخل التطبيق؛ التثبيت الداخلي يحتاج حزمة ومثبتًا معتمدين.", color = muted, fontSize = 12.sp, lineHeight = 17.sp)
+                    listOf(
+                        Triple("تفسير البغوي — معالم التنزيل", "https://api.quranpedia.net/dumps/tafsir-book-2.json.gz", "4.3 MB"),
+                        Triple("تفسير السعدي — تيسير الكريم الرحمن", "https://api.quranpedia.net/dumps/tafsir-book-3.json.gz", "3.9 MB"),
+                        Triple("تفسير الطبري — جامع البيان", "https://api.quranpedia.net/dumps/tafsir-book-4.json.gz", "9.6 MB"),
+                        Triple("التفسير الميسر — إصدار 2012", "https://api.quranpedia.net/dumps/tafsir-book-2012.json.gz", "616 KB")
+                    ).forEach { (edition, downloadUrl, size) ->
                         Row(
-                            Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(surface).padding(10.dp),
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(surface).padding(horizontal = 10.dp, vertical = 7.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(edition, color = text, modifier = Modifier.weight(1f))
-                            Text("غير مثبت", color = muted, fontSize = 10.sp)
+                            Column(Modifier.weight(1f)) {
+                                Text(edition, color = text, fontSize = 12.sp)
+                                Text(size, color = muted, fontSize = 10.sp)
+                            }
+                            TextButton(onClick = { uriHandler.openUri(downloadUrl) }) {
+                                Icon(Icons.Default.Download, contentDescription = null)
+                                Text("تنزيل")
+                            }
                         }
                     }
+                    TextButton(onClick = {
+                        uriHandler.openUri("https://api.quranpedia.net/dumps?lang=ar")
+                    }) { Text("عرض مكتبة التفاسير الكاملة والطبعات الأخرى") }
                 }
             },
             confirmButton = { TextButton(onClick = { showTafsirChoices = false; tafsirTargetWord = null }) { Text("إغلاق") } },
