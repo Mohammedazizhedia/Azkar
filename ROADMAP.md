@@ -1,3 +1,19 @@
+## 2026-12-18 — V2 scheduled time and Adhkar period authoring
+
+- [x] Reuse `PlanItem.scheduledAt` for optional 24-hour execution time in Adhkar and Quran editors.
+- [x] Reuse Prayer `executionTime` and mirror it into the common item schedule field.
+- [x] Separate V11 source collection from Adhkar plan period: Morning / Evening / Throughout day / Flexible.
+- [x] Display scheduled time in V2 View; validate at authoring boundaries.
+- [x] Add Android persistence/readback and invalid-time test coverage.
+- [ ] Exact-head CI for head `44331e08b449985b29fa1b226b1161e2b48b5b4e` (run #50217879333) is pending.
+- [ ] Integrate V2 rules/progress/closure with existing local alarm scheduler and receiver; test cancellation, stale/closed tasks, timezone/DST and no duplicate delivery. Do not change V1 behavior.
+- [ ] Add explicit start/end time-window support only if still required beyond a single execution time and broad plan period.
+- [ ] Diagnose continuous V2 text movement at runtime; complete Huawei tablet and Android phone acceptance before APK/merge gates.
+- No APK, merge, V1 mutation or production cutover in this batch.
+
+---
+
+
 ## 2026-12-17 — Routine end-date fields
 
 - [x] Add optional end date to Adhkar routine authoring.
