@@ -1,3 +1,9 @@
+## Unreleased — 2026-12-18 — V2 progress interaction tests and verification
+- Added reusable completion and bounded unit-progress controls across V2 task rows.
+- Added Compose UI tests for completion semantics/toggling, bounded increment/decrement and clamping invalid stored progress; aligned test dependencies with the existing Compose BOM.
+- The exact app-code head is queued in workflow #3439. No successful CI or device acceptance is claimed yet.
+- V2 closed-day archive remains read-only and immutable; expanded per-axis/item archive details remain a follow-up.
+
 ## Unreleased — 2026-12-18 — V2 axis detail and progress controls
 - V2 Quran View now displays the stored Surah/Juz/Hizb/page target, resolving Surah names from the installed Quran index when available.
 - V2 Prayer goal View now displays goal type, associated prayer, optional Quran passage and notes in addition to progress.
