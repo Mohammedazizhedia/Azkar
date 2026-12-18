@@ -3561,3 +3561,11 @@ This closes the data-layer implementation slice, not V2 product acceptance. Full
 - Quran Surah-index crash is a release-blocking defect reported on device. The inspected selector uses a dropdown over 1..114; the crash source is not yet isolated. Reproduce and trace the full V2 launch → target selection → Quran package/index → reader route before changing code; do not guess at the cause.
 - Management-center behavior is not accepted as complete until each edit has an explicit scope (personal override vs canonical staged revision), save/readback, active-package application, and UI refresh test. No silent success state.
 - Active work branch: `fix/v2-primary-ux-stability-2026-12-19`, created from PR #138 head `b8bc23e51742afca063d0eb4bb655e396de4fc86`. PR #138 remains Draft/open/unmerged. This checkpoint records the defects and acceptance contract; it does not claim these fixes are implemented or verified.
+
+
+## 2026-12-19 — V2 UX implementation checkpoint (PR #139)
+- Implemented nested section/subgroup accordions in the daily-plan adhkar selector. Parent and subgroup checkboxes select/deselect all descendants; individual dhikr selection and count overrides remain available after expansion.
+- Replaced free-text `HH:mm` fields in adhkar and Quran plan editors with tappable Android clock dialogs, including clear-time action.
+- Hardened Quran surah selection: filters invalid index entries, uses stable keys, validates destination page and page content before changing reader state, and shows a recoverable message when metadata is incomplete. This is defensive hardening; the exact device crash root cause still requires reproduction/logcat.
+- Matrix save now creates a new staged revision, applies that exact revision to the active on-device package as DRAFT, verifies readback (batch/revision/dhikr/placements), refreshes active consumers, and explicitly preserves unapproved status. The management center labels personal edits separately from canonical encyclopedia/matrix changes.
+- PR #139 opened as Draft against `rebuild/clean-application-2026-12-11`: https://github.com/Mohammedazizhedia/Azkar/pull/139. Exact-head CI run #50404321128 is queued/in progress. No merge or APK yet.
