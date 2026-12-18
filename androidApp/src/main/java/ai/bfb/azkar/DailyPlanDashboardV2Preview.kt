@@ -811,7 +811,7 @@ private fun placementLabel(value: PlanPlacement): String = when (value) {
     PlanPlacement.THROUGHOUT_DAY -> "على مدار اليوم"
     PlanPlacement.QURAN -> "القرآن الكريم"
     PlanPlacement.PRAYER -> "الصلاة"
-    PlanPlacement.UNSPECIFIED -> "عناصر أخرى"
+    PlanPlacement.UNSPECIFIED -> "أذكار بفترة حرة"
 }
 
 private fun axisLabel(value: PlanAxis): String = when (value) {
