@@ -3535,3 +3535,12 @@ This closes the data-layer implementation slice, not V2 product acceptance. Full
 - Added a user-confirmed close action to the gated V2 preview. It is disabled until approved prayer defaults for the selected date are initialized; successful close reloads the selected date into the immutable read-only state.
 - Changelog and task tracker updated.
 - PR #128 remains Draft/open against the rebuild branch. Exact-head CI #50075786246 is pending after the superseded run was cancelled. No APK, merge, or production V2 activation.
+
+
+## 2026-12-18 — Daily Plan V2 Calendar implementation checkpoint
+- The month calendar is wired into the opt-in V2 destination rather than reusing the V1 calendar provider.
+- Calendar date selection changes the V2 dashboard's selected date; month paging does not mutate the selected plan date until a day is tapped.
+- V2 facts are source-gated: immutable V2 archive for past dates, lock-consistent V2 preview for today, V2 projection count for future dates. Missing V2 evidence is rendered as unavailable.
+- Gregorian and estimated Hijri day labels are shown; the domain contract retains bounded Hijri adjustment support. The screen currently uses the default zero-day offset pending connection to the existing user adjustment setting.
+- The prior CI failure in `DailyPlanV2ProgressControlsTest` was addressed by using `assertIsDisplayed` instead of the unresolved `assertExists` import.
+- Exact-head CI and device acceptance are pending. V1 remains authoritative; PR #124 remains Draft/open/unmerged. No APK, migration, cutover, or package/signing/version change.
