@@ -87,7 +87,9 @@ class DailyPlanQuranRuleRepository(
             val index = bundle.routines.indexOfFirst { it.id == ruleId }
             require(index >= 0) { "قاعدة ورد القرآن غير موجودة." }
             val updated = DailyPlanQuranRuleEditor.removeItem(bundle.routines[index], itemId)
-            bundle.copy(routines = bundle.routines.toMutableList().also { it[index] = updated }) to updated
+            val next = bundle.routines.toMutableList()
+            if (updated.items.isEmpty()) next.removeAt(index) else next[index] = updated
+            bundle.copy(routines = next) to updated
         }
 
     fun removeScheduledItem(date: LocalDate, ruleId: String, itemId: String): ai.bfb.azkar.domain.dailyplan.ScheduledPlanRule =
@@ -95,7 +97,9 @@ class DailyPlanQuranRuleRepository(
             val index = bundle.scheduledRules.indexOfFirst { it.id == ruleId }
             require(index >= 0) { "قاعدة القرآن المجدولة غير موجودة." }
             val updated = DailyPlanQuranRuleEditor.removeItem(bundle.scheduledRules[index], itemId)
-            bundle.copy(scheduledRules = bundle.scheduledRules.toMutableList().also { it[index] = updated }) to updated
+            val next = bundle.scheduledRules.toMutableList()
+            if (updated.items.isEmpty()) next.removeAt(index) else next[index] = updated
+            bundle.copy(scheduledRules = next) to updated
         }
 
     fun reorderRoutineItems(date: LocalDate, ruleId: String, orderedIds: List<String>): ai.bfb.azkar.domain.dailyplan.RoutineTemplateRule =
@@ -113,6 +117,85 @@ class DailyPlanQuranRuleRepository(
             val updated = DailyPlanQuranRuleEditor.reorderItems(bundle.scheduledRules[index], orderedIds)
             bundle.copy(scheduledRules = bundle.scheduledRules.toMutableList().also { it[index] = updated }) to updated
         }
+
+    /** Moves an item inside a multi-item rule, or moves a single-item rule among Quran peers. */
+    fun moveRoutineItemOrRule(date: LocalDate, ruleId: String, itemId: String, direction: Int) {
+        require(direction == -1 || direction == 1)
+        mutateOpenDate(date) { bundle ->
+            val index = bundle.routines.indexOfFirst { it.id == ruleId }
+            require(index >= 0) { "قاعدة ورد القرآن غير موجودة." }
+            val current = bundle.routines[index]
+            require(current.placement == ai.bfb.azkar.domain.dailyplan.PlanPlacement.QURAN &&
+                current.items.all { it.axis == ai.bfb.azkar.domain.dailyplan.PlanAxis.QURAN })
+            if (current.items.size > 1) {
+                val itemIndex = current.items.indexOfFirst { it.id == itemId }
+                require(itemIndex >= 0) { "عنصر القرآن المطلوب غير موجود." }
+                val target = itemIndex + direction
+                if (target !in current.items.indices) bundle to Unit else {
+                    val ordered = current.items.map { it.id }.toMutableList()
+                    java.util.Collections.swap(ordered, itemIndex, target)
+                    val updated = DailyPlanQuranRuleEditor.reorderItems(current, ordered)
+                    bundle.copy(routines = bundle.routines.toMutableList().also { it[index] = updated }) to Unit
+                }
+            } else {
+                moveRoutineRuleWithinBundle(bundle, index, direction)
+            }
+        }
+    }
+
+    fun moveScheduledItemOrRule(date: LocalDate, ruleId: String, itemId: String, direction: Int) {
+        require(direction == -1 || direction == 1)
+        mutateOpenDate(date) { bundle ->
+            val index = bundle.scheduledRules.indexOfFirst { it.id == ruleId }
+            require(index >= 0) { "قاعدة القرآن المجدولة غير موجودة." }
+            val current = bundle.scheduledRules[index]
+            require(current.placement == ai.bfb.azkar.domain.dailyplan.PlanPlacement.QURAN &&
+                current.items.all { it.axis == ai.bfb.azkar.domain.dailyplan.PlanAxis.QURAN })
+            if (current.items.size > 1) {
+                val itemIndex = current.items.indexOfFirst { it.id == itemId }
+                require(itemIndex >= 0) { "عنصر القرآن المطلوب غير موجود." }
+                val target = itemIndex + direction
+                if (target !in current.items.indices) bundle to Unit else {
+                    val ordered = current.items.map { it.id }.toMutableList()
+                    java.util.Collections.swap(ordered, itemIndex, target)
+                    val updated = DailyPlanQuranRuleEditor.reorderItems(current, ordered)
+                    bundle.copy(scheduledRules = bundle.scheduledRules.toMutableList().also { it[index] = updated }) to Unit
+                }
+            } else {
+                moveScheduledRuleWithinBundle(bundle, index, direction)
+            }
+        }
+    }
+
+    private fun moveRoutineRuleWithinBundle(bundle: DailyPlanRuleBundle, index: Int, direction: Int): Pair<DailyPlanRuleBundle, Unit> {
+        val current = bundle.routines[index]
+        val peers = bundle.routines.indices.filter { i ->
+            i != index && bundle.routines[i].placement == current.placement &&
+                bundle.routines[i].items.isNotEmpty() &&
+                bundle.routines[i].items.all { it.axis == ai.bfb.azkar.domain.dailyplan.PlanAxis.QURAN }
+        }
+        val target = if (direction < 0) peers.lastOrNull { it < index } else peers.firstOrNull { it > index }
+        if (target == null) return bundle to Unit
+        val next = bundle.routines.toMutableList()
+        val moved = next.removeAt(index)
+        next.add(target, moved)
+        return bundle.copy(routines = next) to Unit
+    }
+
+    private fun moveScheduledRuleWithinBundle(bundle: DailyPlanRuleBundle, index: Int, direction: Int): Pair<DailyPlanRuleBundle, Unit> {
+        val current = bundle.scheduledRules[index]
+        val peers = bundle.scheduledRules.indices.filter { i ->
+            i != index && bundle.scheduledRules[i].placement == current.placement &&
+                bundle.scheduledRules[i].items.isNotEmpty() &&
+                bundle.scheduledRules[i].items.all { it.axis == ai.bfb.azkar.domain.dailyplan.PlanAxis.QURAN }
+        }
+        val target = if (direction < 0) peers.lastOrNull { it < index } else peers.firstOrNull { it > index }
+        if (target == null) return bundle to Unit
+        val next = bundle.scheduledRules.toMutableList()
+        val moved = next.removeAt(index)
+        next.add(target, moved)
+        return bundle.copy(scheduledRules = next) to Unit
+    }
 
     /** Removes a complete Quran rule without touching date-scoped reading progress. */
     fun removeRoutineRule(date: LocalDate, ruleId: String) {
