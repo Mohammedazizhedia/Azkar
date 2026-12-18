@@ -1282,21 +1282,32 @@ internal fun QuranReaderScreen(
                         border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFB99A5B).copy(alpha = .45f))
                     ) {
                         Box(Modifier.fillMaxWidth().height(124.dp)) {
-                            QuranOrnamentalFrame(
-                                modifier = Modifier.fillMaxSize().padding(5.dp),
-                                styleIndex = frameDraftStyle,
-                                colorIndex = frameDraftColor,
-                                thickness = frameDraftThickness,
-                                density = frameDraftDensity,
-                                opacity = frameDraftOpacity
-                            ) {
+                            if (frameDraftEnabled) {
+                                QuranOrnamentalFrame(
+                                    modifier = Modifier.fillMaxSize().padding(5.dp),
+                                    styleIndex = frameDraftStyle,
+                                    colorIndex = frameDraftColor,
+                                    thickness = frameDraftThickness,
+                                    density = frameDraftDensity,
+                                    opacity = frameDraftOpacity
+                                ) {
+                                    Column(
+                                        Modifier.align(Alignment.Center),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                                    ) {
+                                        Text("معاينة الإطار", color = Color(0xFF123D32), fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                                        Text("زخرفة مستقلة عن نص المصحف", color = Color(0xFF76684F), fontSize = 9.sp)
+                                    }
+                                }
+                            } else {
                                 Column(
                                     Modifier.align(Alignment.Center),
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
-                                    Text("معاينة الإطار", color = Color(0xFF123D32), fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                                    Text("زخرفة مستقلة عن نص المصحف", color = Color(0xFF76684F), fontSize = 9.sp)
+                                    Text("بدون زخارف", color = text, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                                    Text("صفحة المصحف الأصلية دون إطار إضافي", color = muted, fontSize = 9.sp)
                                 }
                             }
                         }
@@ -1374,7 +1385,7 @@ internal fun QuranReaderScreen(
                                         Box(
                                             Modifier.size(20.dp).clip(RoundedCornerShape(50))
                                                 .background(item.second)
-                                                .border(1.dp, gold.copy(alpha = .8f), RoundedCornerShape(50))
+                                                .border(1.dp, Color(0xFFB99A5B).copy(alpha = .8f), RoundedCornerShape(50))
                                         )
                                         Text(item.first, color = text, fontSize = 9.sp, maxLines = 1)
                                     }
