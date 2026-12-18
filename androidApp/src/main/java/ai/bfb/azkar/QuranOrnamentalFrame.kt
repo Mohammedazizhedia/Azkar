@@ -42,7 +42,7 @@ internal fun QuranOrnamentalFrame(
         2 -> Color(0xFF167C72) to Color(0xFFB7D8C9)
         3 -> Color(0xFF315B86) to Color(0xFFD6B779)
         4 -> Color(0xFF7A3546) to Color(0xFFE0B9A0)
-        else -> Color(0xFF0D5948) to Color(0xFFD5B36A)
+        else -> Color(0xFF123D32) to Color(0xFFB99A5B)
     }
     val primary = palette.first.copy(alpha = opacity.coerceIn(0.2f, 1f))
     val gold = palette.second.copy(alpha = opacity.coerceIn(0.2f, 1f))
@@ -146,7 +146,7 @@ internal fun QuranAyahVerseMedallion(
         2 -> listOf(Color(0xFF167C72), Color(0xFFB7D8C9))
         3 -> listOf(Color(0xFF315B86), Color(0xFFD6B779))
         4 -> listOf(Color(0xFF7A3546), Color(0xFFE0B9A0))
-        else -> listOf(Color(0xFF0D5948), Color(0xFFD5B36A))
+        else -> listOf(Color(0xFF123D32), Color(0xFFB99A5B))
     }
     val primary = palette[0].copy(alpha = opacity.coerceIn(0.2f, 1f))
     val secondary = palette[1].copy(alpha = opacity.coerceIn(0.2f, 1f))
