@@ -1,3 +1,11 @@
+## 2026-12-18 — V2 visual implementation slice 1
+
+- Applied the first approved visual slice to `DailyPlanDashboardV2Preview.kt`: centered responsive content width (max 1080dp), adaptive margins, 26dp elevated workspace card and subtle theme-aware border.
+- The change is limited to the standalone V2 destination; no V1 route/store/data behavior was changed.
+- Exact-head CI has not appeared for code commit `b30c9f3b8d13f2c4695003fa14e2aeae83c7d515`; no compile/test pass is claimed.
+- Remaining visual work: reusable V2 components, workspace and axis hierarchy, separate View destinations, Achievement periods, all 8 phone/tablet × orientation × theme checks.
+- PR #124 remains open and Draft; V1/main remain unchanged. No APK, merge, migration, cutover, package/signing change, VERSION or BUILD_NUMBER change.
+
 ## 2026-12-18 — Approved V2 visual direction adopted
 
 - User approved the generated Azkar V2 visual concept and authorized its use as the application design reference.
