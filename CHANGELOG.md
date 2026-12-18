@@ -1,3 +1,8 @@
+## Unreleased — 2026-12-18 — Archive verification refinement
+- Closed archive now resolves PAGES target totals even when no page has yet been visited, and reports completed ranges against the actual archived page count.
+- Corrected the archive decoder test to select the intended Quran item when a snapshot contains multiple Quran entries.
+- Exact-head workflow #3451 is pending; no successful CI claim yet.
+
 ## Unreleased — 2026-12-18 — V2 closed archive details
 - Added read-only per-item details to the V2 closed-day archive, including axis filters, frozen item titles and origins, progress, Quran targets/page progress, and typed Prayer goal metadata/progress.
 - Added an archive-decoder instrumented test for Adhkar, Quran and Prayer snapshots.
