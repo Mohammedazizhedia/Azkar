@@ -1102,6 +1102,11 @@ internal fun DailyPlanDashboardV2Content(
                             modifier = Modifier.fillMaxWidth(),
                             color = palette.accent
                         )
+                        DailyPlanV2ClosedArchiveDetails(
+                            snapshot = presentation.snapshot,
+                            palette = palette,
+                            surahNames = installedSurahNames
+                        )
                     }
                     is DailyPlanDashboardV2Presentation.LegacyFallback -> {
                         Text("لم يتم اجتياز بوابة التحقق لهذا التاريخ؛ أبقينا V1 كما هو.", color = palette.accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
