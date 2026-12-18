@@ -1,3 +1,13 @@
+## 2026-12-18 — Approved V2 visual direction adopted
+
+- User approved the generated Azkar V2 visual concept and authorized its use as the application design reference.
+- Design contract: `docs/daily-plan/V2_VISUAL_DESIGN_APPROVAL.md`.
+- Scope is V2 Daily Plan only. Apply the Emerald Sanctuary language and responsive behavior across phone/tablet portrait/landscape and light/dark.
+- Implementation is not yet complete. The current V2 Compose destination remains a functional staging surface, not a visually accepted final UI.
+- Figma MCP write calls remain rate-limited; no editable Figma screen set is claimed.
+- Active branch remains `rebuild/clean-application-2026-12-11`; PR #124 remains Draft/open/unmerged. V1 and `main` remain unchanged.
+- No APK, data migration, production cutover, package/signing change, VERSION or BUILD_NUMBER change.
+
 ## 2026-12-18 — Quran V2 rule management (CI pending)
 
 - Active PR: #124 (Draft/open); active branch: `rebuild/clean-application-2026-12-11`.
