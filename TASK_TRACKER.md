@@ -1,3 +1,11 @@
+## 2026-12-18 — V2 approved detail work
+- [x] Quran target details and navigation to the exact offline Quran range.
+- [x] Prayer typed-goal details and saved progress in View.
+- [x] Immutable V2 archive per-item details with axis filters, frozen metadata and snapshot-backed progress.
+- [x] Archive decoder test for Adhkar, Quran (read/unread ranges) and Prayer.
+- [ ] Pass exact-head Android Verification on the latest PR branch head.
+- [ ] Complete physical-device acceptance and responsive/theme matrix; no APK/merge/cutover before gates pass.
+
 ## 2026-12-18 — Final archive detail verification gate
 - [x] Restore Quran target page counts for both read and unread archived ranges.
 - [x] Cover read and unread Quran archive ranges in the decoder test; retain Adhkar and Prayer detail assertions.
