@@ -7135,6 +7135,25 @@ private fun ContentManagementScreen(
                     collection = first.collection
                 )
             }.distinctBy { it.key } + // Preserve the first-seen source order when no saved groupOrder exists.
+                matrixPackage.placements.asSequence()
+                    .filter { it.sectionId == null && it.collection != DhikrCollection.GENERAL }
+                    .map { it.collection }
+                    .distinct()
+                    .map { collection ->
+                        ContentMatrixGroupOption(
+                            key = "collection:${collection.name.lowercase()}",
+                            sectionId = null,
+                            sectionTitle = when (collection) {
+                                DhikrCollection.MORNING -> "أذكار الصباح"
+                                DhikrCollection.EVENING -> "أذكار المساء"
+                                DhikrCollection.AFTER_PRAYER -> "أذكار الصلاة"
+                                DhikrCollection.GENERAL -> "المجموعة العامة"
+                            },
+                            subgroupId = null,
+                            subgroupTitle = null,
+                            collection = collection
+                        )
+                    }.toList() +
                 ContentMatrixGroupOption(
                     key = "collection:general",
                     sectionId = null,
@@ -7163,7 +7182,7 @@ private fun ContentManagementScreen(
             }
         }
         val matrixGroupByScope = remember(matrixGroups) {
-            matrixGroups.associateBy { it.sectionId to it.subgroupId }
+            matrixGroups.filter { it.sectionId != null }.associateBy { it.sectionId to it.subgroupId }
         }
         var showAddMatrixGroup by remember { mutableStateOf(false) }
         var showRenameMatrixGroup by remember { mutableStateOf(false) }
@@ -7181,13 +7200,15 @@ private fun ContentManagementScreen(
         var matrixMembership by remember(matrixPackage.batch.id, matrixPackage.batch.revision) {
             mutableStateOf(matrixGroups.associate { group ->
                 group.key to matrixPlacementsByScope[group.sectionId to group.subgroupId]
-                    .orEmpty().map { it.dhikrId }.toSet()
+                    .orEmpty().filter { group.sectionId != null || it.collection == group.collection }
+                    .map { it.dhikrId }.toSet()
             })
         }
         var matrixOrderByGroup by remember(matrixPackage.batch.id, matrixPackage.batch.revision) {
             mutableStateOf(matrixGroups.associate { group ->
                 group.key to matrixPlacementsByScope[group.sectionId to group.subgroupId]
-                    .orEmpty().sortedBy { it.position }.map { it.dhikrId }
+                    .orEmpty().filter { group.sectionId != null || it.collection == group.collection }
+                    .sortedBy { it.position }.map { it.dhikrId }
             })
         }
         var matrixGroupCenters by remember { mutableStateOf(emptyMap<String, Float>()) }
@@ -7197,7 +7218,14 @@ private fun ContentManagementScreen(
             val target = matrixGroups.firstOrNull { it.key == targetKey } ?: return
             val reordered = matrixGroups.toMutableList()
             when {
-                source.subgroupId == null && target.subgroupId == null -> {
+                source.sectionId == null && target.sectionId == null -> {
+                    reordered.removeAll { it.key == sourceKey }
+                    val targetIndex = reordered.indexOfFirst { it.key == targetKey }
+                    if (targetIndex < 0) return
+                    reordered.add(targetIndex, source)
+                }
+                source.sectionId != null && target.sectionId != null &&
+                    source.subgroupId == null && target.subgroupId == null -> {
                     val sourceBlock = reordered.filter { it.sectionId == source.sectionId }
                     if (sourceBlock.isEmpty()) return
                     reordered.removeAll(sourceBlock.toSet())
@@ -7447,8 +7475,7 @@ private fun ContentManagementScreen(
                         val revised = withContext(Dispatchers.IO) {
                                         val pendingCountSnapshots = mutableListOf<Pair<String, Int>>()
                                         fun groupKeyForPlacement(placement: DhikrPlacement): String? = when {
-                                            placement.sectionId == null && placement.collection == DhikrCollection.GENERAL -> "collection:general"
-                                            placement.sectionId == null -> null
+                                            placement.sectionId == null -> "collection:${placement.collection.name.lowercase()}"
                                             placement.subgroupId == null -> "section:${placement.sectionId}"
                                             else -> "subgroup:${placement.sectionId}:${placement.subgroupId}"
                                         }
