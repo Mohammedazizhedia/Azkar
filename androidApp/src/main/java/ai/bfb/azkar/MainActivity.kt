@@ -178,7 +178,8 @@ internal data class Dhikr(
     val repetitionDescription: String? = null,
     val repetitionNeedsReview: Boolean = false,
     val editorialStatus: ai.bfb.azkar.domain.content.EditorialStatus = ai.bfb.azkar.domain.content.EditorialStatus.USER_SUBMITTED_UNVERIFIED,
-    val canonicalDhikrId: String = id
+    val canonicalDhikrId: String = id,
+    val sourceDefaultCount: Int? = initialTarget
 )
 
 private fun ContentPackage.toDisplayAdhkar(): List<Dhikr> {
@@ -194,6 +195,7 @@ private fun ContentPackage.toDisplayAdhkar(): List<Dhikr> {
                 source = item.referenceText ?: "لم يُدرج مصدر لهذا الذكر في الحزمة.",
                 initialTarget = placement.repetition.defaultCount
                     ?: placement.repetition.options.firstOrNull() ?: 1,
+                sourceDefaultCount = placement.repetition.defaultCount,
                 ijtihadiTarget = placement.repetition.ijtihadiCount
                     ?: suggestedIjtihadiCount(placement.repetition.defaultCount),
                 targetOptions = if (placement.repetition.selectionPolicy == CountSelectionPolicy.USER_SELECTABLE) {
