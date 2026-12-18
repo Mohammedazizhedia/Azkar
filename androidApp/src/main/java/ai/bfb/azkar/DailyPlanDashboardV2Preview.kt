@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material.icons.Icons
@@ -46,6 +47,7 @@ import ai.bfb.azkar.data.dailyplan.DailyPlanVerifiedMigrationReader
 import ai.bfb.azkar.data.dailyplan.DailyPlanDashboardV2Presentation
 import ai.bfb.azkar.data.dailyplan.DailyPlanDateProgressStore
 import ai.bfb.azkar.data.dailyplan.DailyPlanQuranRuleRepository
+import ai.bfb.azkar.data.dailyplan.DailyPlanPrayerGoalRuleRepository
 import ai.bfb.azkar.data.dailyplan.DailyPlanRuleAuthoringRepository
 import ai.bfb.azkar.data.dailyplan.DailyPlanRuleDraft
 import ai.bfb.azkar.data.dailyplan.AdhkarPlanItemFactory
@@ -314,6 +316,11 @@ internal fun DailyPlanDashboardV2Content(
     var showPrayerSettings by remember { mutableStateOf(false) }
     var showPrayerGoalEditor by remember { mutableStateOf(false) }
     var prayerGoalInitialRoutine by remember { mutableStateOf(false) }
+    var pendingDeletePrayerGoal by remember { mutableStateOf<ProjectedPlanItem?>(null) }
+    var editingPrayerGoal by remember { mutableStateOf<ProjectedPlanItem?>(null) }
+    val prayerGoalRuleRepository = remember(context) {
+        DailyPlanPrayerGoalRuleRepository(DailyPlanRuleStore(context.applicationContext), DailyPlanClosureStore(context.applicationContext))
+    }
     var mutationError by remember(source) { mutableStateOf<String?>(null) }
     val openV2Date = if (loading) null else (source as? DailyPlanDashboardSource.OpenV2)?.date
     LaunchedEffect(openV2Date) {
@@ -627,6 +634,24 @@ internal fun DailyPlanDashboardV2Content(
                                                         }
                                                     }
                                                     Text("الهدف ${item.target}", color = palette.accent, fontSize = 10.sp)
+                                                }
+                                                if (prayerGoal != null && projected.origin != PlanRuleOrigin.DATE_OVERRIDE && projected.sourceRuleId != null) {
+                                                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                                                        TextButton(onClick = {
+                                                            runCatching { prayerGoalRuleRepository.moveItem(presentation.date, requireNotNull(projected.sourceRuleId), item.id, -1) }
+                                                                .onSuccess { mutationError = "تم تقديم هدف الصلاة."; onQuranRuleChanged() }
+                                                                .onFailure { mutationError = it.message ?: "تعذر ترتيب هدف الصلاة." }
+                                                        }) { Text("↑") }
+                                                        TextButton(onClick = {
+                                                            runCatching { prayerGoalRuleRepository.moveItem(presentation.date, requireNotNull(projected.sourceRuleId), item.id, 1) }
+                                                                .onSuccess { mutationError = "تم تأخير هدف الصلاة."; onQuranRuleChanged() }
+                                                                .onFailure { mutationError = it.message ?: "تعذر ترتيب هدف الصلاة." }
+                                                        }) { Text("↓") }
+                                                        TextButton(onClick = { editingPrayerGoal = projected }) { Text("تعديل") }
+                                                        TextButton(onClick = { pendingDeletePrayerGoal = projected }) {
+                                                            Text("حذف", color = androidx.compose.material3.MaterialTheme.colorScheme.error)
+                                                        }
+                                                    }
                                                 }
                                                 if (item.axis == PlanAxis.QURAN) {
                                                     val quranProgress = progress?.projectedQuranPageProgress?.get(progressId)
@@ -993,6 +1018,83 @@ internal fun DailyPlanDashboardV2Content(
                                         mutationError = it.message ?: "تعذر حفظ هدف الصلاة."
                                     }
                                 }
+                            )
+                        }
+                        editingPrayerGoal?.let { editing ->
+                            val current = editing.item
+                            val currentGoal = requireNotNull(current.prayerGoal)
+                            var titleText by remember(editing.projectionId) { mutableStateOf(current.title) }
+                            var rakaatText by remember(editing.projectionId) { mutableStateOf(currentGoal.rakaatTarget.toString()) }
+                            val parsedRakaat = rakaatText.toIntOrNull()
+                            AlertDialog(
+                                onDismissRequest = { editingPrayerGoal = null },
+                                title = { Text("تعديل هدف الصلاة") },
+                                text = {
+                                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        OutlinedTextField(value = titleText, onValueChange = { titleText = it }, label = { Text("اسم الهدف") }, singleLine = true)
+                                        OutlinedTextField(
+                                            value = rakaatText,
+                                            onValueChange = { rakaatText = it.filter(Char::isDigit).take(3) },
+                                            label = { Text("عدد الركعات (1–200)") },
+                                            singleLine = true,
+                                            isError = parsedRakaat == null || parsedRakaat !in 1..200
+                                        )
+                                        Text("باقي تفاصيل الهدف وموعده وتكراره محفوظة كما هي.", color = palette.muted, fontSize = 10.sp)
+                                    }
+                                },
+                                confirmButton = {
+                                    TextButton(
+                                        enabled = titleText.isNotBlank() && parsedRakaat != null && parsedRakaat in 1..200,
+                                        onClick = {
+                                            val replacementGoal = currentGoal.copy(rakaatTarget = requireNotNull(parsedRakaat))
+                                            val replacement = current.copy(
+                                                title = titleText.trim(),
+                                                target = replacementGoal.rakaatTarget,
+                                                prayerGoal = replacementGoal
+                                            )
+                                            runCatching {
+                                                prayerGoalRuleRepository.updateItem(
+                                                    presentation.date,
+                                                    requireNotNull(editing.sourceRuleId),
+                                                    current.id,
+                                                    replacement
+                                                )
+                                            }.onSuccess {
+                                                editingPrayerGoal = null
+                                                mutationError = "تم تعديل هدف الصلاة مع الحفاظ على التكرار والتقدم المؤرشف."
+                                                onQuranRuleChanged()
+                                            }.onFailure {
+                                                mutationError = it.message ?: "تعذر تعديل هدف الصلاة."
+                                            }
+                                        }
+                                    ) { Text("حفظ") }
+                                },
+                                dismissButton = { TextButton(onClick = { editingPrayerGoal = null }) { Text("إلغاء") } }
+                            )
+                        }
+                        pendingDeletePrayerGoal?.let { pending ->
+                            AlertDialog(
+                                onDismissRequest = { pendingDeletePrayerGoal = null },
+                                title = { Text("حذف هدف الصلاة؟") },
+                                text = { Text("سيُحذف الهدف من القاعدة الحالية والأيام المفتوحة فقط. السجلات المغلقة وتقدمها يظلان محفوظين.") },
+                                confirmButton = {
+                                    TextButton(onClick = {
+                                        runCatching {
+                                            prayerGoalRuleRepository.removeItem(
+                                                presentation.date,
+                                                requireNotNull(pending.sourceRuleId),
+                                                pending.item.id
+                                            )
+                                        }.onSuccess {
+                                            pendingDeletePrayerGoal = null
+                                            mutationError = "تم حذف هدف الصلاة."
+                                            onQuranRuleChanged()
+                                        }.onFailure {
+                                            mutationError = it.message ?: "تعذر حذف هدف الصلاة."
+                                        }
+                                    }) { Text("حذف") }
+                                },
+                                dismissButton = { TextButton(onClick = { pendingDeletePrayerGoal = null }) { Text("إلغاء") } }
                             )
                         }
                         if (showPrayerSettings) {
