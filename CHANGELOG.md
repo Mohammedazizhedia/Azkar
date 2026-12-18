@@ -1,3 +1,8 @@
+## 2026-12-18 — V2 Adhkar View binding
+- Replaced opaque dhikr-ID-only labels in V2 View with canonical V11 title/body and placement metadata when the installed source package contains the referenced record.
+- Added expand/collapse details for the full text, source count wording, and editorial status. Missing canonical records fail visibly without inventing text.
+- Exact-head CI and device interaction validation are pending.
+
 ## Unreleased — 2026-12-18 — V2 category routine routing and visual alignment
 
 - Added separate Routine / Non-routine entry actions to the Adhkar, Quran and Prayer Create cards.
