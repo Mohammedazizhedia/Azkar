@@ -94,7 +94,7 @@ internal fun DailyPlanQuranRuleEditorDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("حدد الهدف وطريقة إضافته. سيُراجع موضع المصحف المثبت قبل فتح القراءة.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                if (isRoutineEdit) Text("هذا ورد متكرر؛ تعديل بياناته ينعكس على مرات ظهوره المستقبلية أيضًا.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                if (isRoutineEdit) Text("هذا ورد متكرر؛ تعديل القاعدة ينعكس على مرات ظهورها في الأيام المفتوحة. السجلات المغلقة لا تتغير.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
                 OutlinedTextField(value = title, onValueChange = { title = it }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("اسم الورد") }, placeholder = { Text("مثال: سورة الكهف") })
                 Text("نوع الهدف", style = MaterialTheme.typography.labelLarge)
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
