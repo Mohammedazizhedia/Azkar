@@ -1,3 +1,7 @@
+## Unreleased — 2026-12-19 — Quran source download links
+- Added direct official Quranpedia download links for word meanings and four individually named tafsir files in the reader UI, plus the complete official catalogue.
+- External downloads are not yet app installation. Word highlighting and offline tafsir remain gated on verified package import/storage/reader integration.
+
 ## Unreleased — 2026-12-19 — Quran paper and V2 verification build
 - Set Quran.ws Mushaf page paper to opaque pure white (`#FFFFFF`) regardless of app theme.
 - Fixed the missing Compose `size` extension import in the V2 Daily Plan preview, found by the previous CI run.
