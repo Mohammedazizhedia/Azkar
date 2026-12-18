@@ -1,3 +1,15 @@
+## 2026-12-18 — V2 authoring time/period parity (CI pending)
+
+- Active branch: `rebuild/clean-application-2026-12-11`; implementation commits: `9e73d533c883e692303748a23438d41ee52a4f22`, `c5a23842236855dd066d70bd5c4df2c77f45c58a`, `4f07634984376ca886daaa75536adb274107cd02`, `455e8a424e42c147d33d916dbd7fd5b9f1a68646`, `70a88dffe77746d86d16023529f054b3356220dd`, `ac8d84faa8c0e105da3b42d55d2ce60437659b03`, `71cc8f9c02263de00c66053237fb91d43189bfbe`, `44331e08b449985b29fa1b226b1161e2b48b5b4e`.
+- Reused existing `PlanItem.scheduledAt` rather than adding another time model. Adhkar and Quran V2 editors now accept optional 24-hour HH:mm; Prayer's existing `PrayerPlanGoal.executionTime` is copied into the same item-level field.
+- Adhkar authoring now separates source collection/category from plan scheduling period (Morning / Evening / Throughout day / Flexible). The selected period controls V2 placement; canonical V11 content and source placement IDs remain unchanged.
+- V2 View displays valid item scheduled time, including Prayer goal execution time fallback.
+- Added validation at both shared Adhkar/Prayer authoring and Quran repository boundaries; added persistence/readback and invalid-time tests.
+- Confirmed V2 projection carries the original `PlanItem`, including `scheduledAt`; no new projection field or schema migration is needed.
+- Exact-head PR workflow #50217879333 is pending for head `44331e08b449985b29fa1b226b1161e2b48b5b4e`; no pass is claimed yet. APK build remains skipped.
+- Still open: connect V2 rule projections and V2 progress/closure validation to the existing alarm scheduler/receiver; add reminder delivery tests for one-time/routine items, cancellation, timezone/DST and closed dates. Exact start/end time windows (distinct from one scheduled time or a broad period) are not implemented. Runtime diagnosis of continuous text movement and physical-device acceptance remain open.
+- V1 reminder store and V1 behavior were not modified. No APK generated; PR #124 remains Draft/open/unmerged.
+
 ## 2026-12-17 — Adhkar/Quran routine end-date authoring (CI pending)
 
 - Active branch head: `e7cf3c78542707016e373c258204d3b52104e54d`.
