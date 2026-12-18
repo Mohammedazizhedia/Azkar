@@ -355,6 +355,7 @@ internal fun DailyPlanDashboardV2Content(
     val v2ClosureCoordinator = remember(context) { ai.bfb.azkar.data.dailyplan.DailyPlanV2ClosureCoordinator(context.applicationContext) }
     var showAdhkarEditor by remember { mutableStateOf(false) }
     var pendingDeleteAdhkar by remember { mutableStateOf<ProjectedPlanItem?>(null) }
+    var editingAdhkar by remember { mutableStateOf<ProjectedPlanItem?>(null) }
     var adhkarInitialRoutine by remember { mutableStateOf(true) }
     val adhkarRuleRepository = remember(context) {
         DailyPlanAdhkarRuleRepository(DailyPlanRuleStore(context.applicationContext), DailyPlanClosureStore(context.applicationContext))
@@ -763,6 +764,14 @@ internal fun DailyPlanDashboardV2Content(
                                                                     mutationError = it.message ?: "تعذر تغيير ترتيب الذكر."
                                                                 }
                                                             }) { Text("↓", fontSize = 12.sp) }
+                                                            TextButton(onClick = {
+                                                                val placementId = item.sourcePlacementId
+                                                                val contentId = item.canonicalContentId
+                                                                val placement = v11ContentPackage?.placements?.firstOrNull { it.id == placementId }
+                                                                val content = v11ContentPackage?.dhikr?.firstOrNull { it.id == contentId }
+                                                                if (placement != null && content != null) editingAdhkar = projected
+                                                                else mutationError = "تعذر فتح التعديل: موضع V11 الأصلي غير متاح."
+                                                            }) { Text("تعديل", fontSize = 10.sp) }
                                                             TextButton(onClick = { pendingDeleteAdhkar = projected }) {
                                                                 Text("حذف", color = androidx.compose.material3.MaterialTheme.colorScheme.error, fontSize = 10.sp)
                                                             }
@@ -1222,33 +1231,67 @@ internal fun DailyPlanDashboardV2Content(
                                 }
                             )
                         }
-                        if (showAdhkarEditor) {
+                        if (showAdhkarEditor || editingAdhkar != null) {
+                            val editing = editingAdhkar
+                            val initialSelection = editing?.item?.let { item ->
+                                val placement = v11ContentPackage?.placements?.firstOrNull { it.id == item.sourcePlacementId }
+                                val content = v11ContentPackage?.dhikr?.firstOrNull { it.id == item.canonicalContentId }
+                                if (placement != null && content != null) {
+                                    listOf(SelectedAdhkarPlacement(content, placement, item.target.takeIf { it != placement.repetition.defaultCount }))
+                                } else emptyList()
+                            }.orEmpty()
                             DailyPlanAdhkarRuleEditorDialog(
                                 activeDate = presentation.date,
                                 sourcePackage = v11ContentPackage,
-                                initialRoutine = adhkarInitialRoutine,
-                                onDismiss = { showAdhkarEditor = false },
+                                initialRoutine = editing?.origin == PlanRuleOrigin.ROUTINE || (editing == null && adhkarInitialRoutine),
+                                initialSelection = initialSelection,
+                                initialSchedulePlacement = editing?.let { projected ->
+                                    when (projected.placement) {
+                                        PlanPlacement.MORNING, PlanPlacement.EVENING, PlanPlacement.THROUGHOUT_DAY -> projected.placement
+                                        else -> PlanPlacement.MORNING
+                                    }
+                                } ?: PlanPlacement.MORNING,
+                                initialScheduledAt = editing?.item?.scheduledAt,
+                                onDismiss = { showAdhkarEditor = false; editingAdhkar = null },
                                 onSave = { selections, schedulePlacement, scheduledAt, recurrence, activeUntil ->
                                     runCatching {
-                                        val drafts = selections.map { selection ->
-                                            val item = AdhkarPlanItemFactory.fromCanonical(
+                                        if (editing != null) {
+                                            require(selections.size == 1) { "تعديل الموضع الحالي يقبل موضعًا واحدًا فقط." }
+                                            val selection = selections.single()
+                                            val replacement = AdhkarPlanItemFactory.fromCanonical(
                                                 content = selection.content,
                                                 placement = selection.placement,
-                                                planItemId = selection.placement.id,
+                                                planItemId = editing.item.id,
                                                 targetCountOverride = selection.targetCountOverride
-                                            ).copy(scheduledAt = scheduledAt)
-                                            DailyPlanRuleDraft(
-                                                ruleId = "adhkar-" + UUID.randomUUID(),
-                                                placement = schedulePlacement,
-                                                item = item,
-                                                recurrence = recurrence,
-                                                activeUntil = activeUntil
+                                            ).copy(id = editing.item.id, scheduledAt = scheduledAt)
+                                            adhkarRuleRepository.updateItem(
+                                                presentation.date,
+                                                requireNotNull(editing.sourceRuleId),
+                                                editing.item.id,
+                                                replacement
                                             )
+                                        } else {
+                                            val drafts = selections.map { selection ->
+                                                val item = AdhkarPlanItemFactory.fromCanonical(
+                                                    content = selection.content,
+                                                    placement = selection.placement,
+                                                    planItemId = selection.placement.id,
+                                                    targetCountOverride = selection.targetCountOverride
+                                                ).copy(scheduledAt = scheduledAt)
+                                                DailyPlanRuleDraft(
+                                                    ruleId = "adhkar-" + UUID.randomUUID(),
+                                                    placement = schedulePlacement,
+                                                    item = item,
+                                                    recurrence = recurrence,
+                                                    activeUntil = activeUntil
+                                                )
+                                            }
+                                            adhkarAuthoringRepository.addRules(presentation.date, drafts)
                                         }
-                                        adhkarAuthoringRepository.addRules(presentation.date, drafts)
                                     }.onSuccess {
                                         showAdhkarEditor = false
-                                        mutationError = "تم حفظ " + selections.size + " موضع ذكر في قواعد V2."
+                                        editingAdhkar = null
+                                        mutationError = if (editing != null) "تم تعديل الذكر مع الحفاظ على قاعدة التكرار." else "تم حفظ " + selections.size + " موضع ذكر في قواعد V2."
                                         onQuranRuleChanged()
                                     }.onFailure {
                                         mutationError = it.message ?: "تعذر حفظ الأذكار المحددة."
