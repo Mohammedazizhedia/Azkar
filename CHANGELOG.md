@@ -2401,3 +2401,10 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Expanded Android instrumentation coverage for archive corruption/digest, concurrent close/write, V1/V2 conflicts, typed prayer scoring, Achievement and mutation rejection after closure.
 - CI [#50067735268](https://github.com/Mohammedazizhedia/Azkar/actions/runs/50067735268) passed on 824291c; exact-head CI [#50070665013](https://github.com/Mohammedazizhedia/Azkar/actions/runs/50070665013) is pending on c3e90b2.
 - No APK, merge, V1 mutation or V2 production cutover. Device acceptance and full Create/View/Achievement destination wiring remain open.
+
+
+## 2026-12-18 — Daily Plan V2 calendar
+- Added an integrated month calendar to the V2 daily-plan screen with month paging and day selection.
+- Added V2-only day facts for immutable history, today's live preview, and future planned counts; unavailable days do not invent progress.
+- Added Gregorian/Hijri day labels and selected/current-day highlighting.
+- Repaired the progress-controls Compose test assertion API import; exact-head CI pending.
