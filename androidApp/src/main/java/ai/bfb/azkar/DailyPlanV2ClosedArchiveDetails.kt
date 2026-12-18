@@ -215,7 +215,11 @@ internal fun decodeClosedArchiveItems(
                     displayTarget = pageTarget
                     extra += "الصفحات المقروءة: $visited / $pageTarget"
                     visited.coerceAtMost(pageTarget)
-                } else completedFromTask.coerceIn(0, target)
+                } else {
+                    val completedUnits = task?.optInt("completedUnits", 0) ?: 0
+                    if (task?.optBoolean("taskCompleted", false) == true) displayTarget
+                    else completedUnits.coerceIn(0, displayTarget)
+                }
             }
             PlanAxis.PRAYER -> {
                 val goal = item.optJSONObject("prayerGoal")
