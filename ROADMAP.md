@@ -1,3 +1,10 @@
+## 2026-12-19 — Quran words and tafsir follow-up
+- [x] Add visible official source download links for word-meaning data and individually identified tafsir editions.
+- [ ] Acquire and audit the exact word-meaning file; verify its schema and per-word alignment against the canonical Hafs text.
+- [ ] Implement a signed, checksummed word-meaning package, local installer/store and verified span-to-ayah mapping before enabling highlights.
+- [ ] Implement signed tafsir package downloads, installation, update/removal, and ayah/word tafsir rendering. Do not mark external browser downloads as installed.
+- [ ] Run exact-head CI and device tests after integration.
+
 ## 2026-12-19 — Verification correction
 - [x] Fix the missing Compose `size` extension import identified by the previous failed Kotlin compilation.
 - [ ] Re-run exact-head Kotlin/tests/lint and verify the signed APK build.
