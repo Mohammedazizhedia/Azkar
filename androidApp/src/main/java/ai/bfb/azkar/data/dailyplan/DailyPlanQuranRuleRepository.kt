@@ -114,6 +114,74 @@ class DailyPlanQuranRuleRepository(
             bundle.copy(scheduledRules = bundle.scheduledRules.toMutableList().also { it[index] = updated }) to updated
         }
 
+    /** Removes a complete Quran rule without touching date-scoped reading progress. */
+    fun removeRoutineRule(date: LocalDate, ruleId: String) {
+        mutateOpenDate(date) { bundle ->
+            val rule = bundle.routines.firstOrNull { it.id == ruleId }
+                ?: throw IllegalArgumentException("قاعدة ورد القرآن غير موجودة.")
+            require(rule.items.isNotEmpty() && rule.items.all { it.axis == ai.bfb.azkar.domain.dailyplan.PlanAxis.QURAN }) {
+                "لا يمكن حذف قاعدة تحتوي محاور أخرى."
+            }
+            bundle.copy(routines = bundle.routines.filterNot { it.id == ruleId }) to Unit
+        }
+    }
+
+    fun removeScheduledRule(date: LocalDate, ruleId: String) {
+        mutateOpenDate(date) { bundle ->
+            val rule = bundle.scheduledRules.firstOrNull { it.id == ruleId }
+                ?: throw IllegalArgumentException("قاعدة القرآن المجدولة غير موجودة.")
+            require(rule.items.isNotEmpty() && rule.items.all { it.axis == ai.bfb.azkar.domain.dailyplan.PlanAxis.QURAN }) {
+                "لا يمكن حذف قاعدة تحتوي محاور أخرى."
+            }
+            bundle.copy(scheduledRules = bundle.scheduledRules.filterNot { it.id == ruleId }) to Unit
+        }
+    }
+
+    /** Moves a Quran rule one position among Quran rules of the same placement. */
+    fun moveRoutineRule(date: LocalDate, ruleId: String, direction: Int) {
+        require(direction == -1 || direction == 1)
+        mutateOpenDate(date) { bundle ->
+            val index = bundle.routines.indexOfFirst { it.id == ruleId }
+            require(index >= 0) { "قاعدة ورد القرآن غير موجودة." }
+            val current = bundle.routines[index]
+            require(current.items.all { it.axis == ai.bfb.azkar.domain.dailyplan.PlanAxis.QURAN })
+            val peers = bundle.routines.indices.filter { i ->
+                i != index && bundle.routines[i].placement == current.placement &&
+                    bundle.routines[i].items.isNotEmpty() &&
+                    bundle.routines[i].items.all { it.axis == ai.bfb.azkar.domain.dailyplan.PlanAxis.QURAN }
+            }
+            val target = peers.firstOrNull { if (direction < 0) it < index else it > index }
+            if (target == null) bundle to Unit else {
+                val next = bundle.routines.toMutableList()
+                val moved = next.removeAt(index)
+                next.add(target, moved)
+                bundle.copy(routines = next) to Unit
+            }
+        }
+    }
+
+    fun moveScheduledRule(date: LocalDate, ruleId: String, direction: Int) {
+        require(direction == -1 || direction == 1)
+        mutateOpenDate(date) { bundle ->
+            val index = bundle.scheduledRules.indexOfFirst { it.id == ruleId }
+            require(index >= 0) { "قاعدة القرآن المجدولة غير موجودة." }
+            val current = bundle.scheduledRules[index]
+            require(current.items.all { it.axis == ai.bfb.azkar.domain.dailyplan.PlanAxis.QURAN })
+            val peers = bundle.scheduledRules.indices.filter { i ->
+                i != index && bundle.scheduledRules[i].placement == current.placement &&
+                    bundle.scheduledRules[i].items.isNotEmpty() &&
+                    bundle.scheduledRules[i].items.all { it.axis == ai.bfb.azkar.domain.dailyplan.PlanAxis.QURAN }
+            }
+            val target = peers.firstOrNull { if (direction < 0) it < index else it > index }
+            if (target == null) bundle to Unit else {
+                val next = bundle.scheduledRules.toMutableList()
+                val moved = next.removeAt(index)
+                next.add(target, moved)
+                bundle.copy(scheduledRules = next) to Unit
+            }
+        }
+    }
+
     private fun requireValidScheduledTime(item: PlanItem) {
         require(item.scheduledAt == null || runCatching { LocalTime.parse(item.scheduledAt) }.isSuccess) {
             "وقت تنفيذ الورد القرآني غير صالح؛ استخدم صيغة HH:mm بنظام 24 ساعة."
