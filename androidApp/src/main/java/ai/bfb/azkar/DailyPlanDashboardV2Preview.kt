@@ -422,6 +422,11 @@ internal fun DailyPlanDashboardV2Content(
                                                             color = palette.muted,
                                                             fontSize = 9.sp
                                                         )
+                                                        (item.scheduledAt ?: prayerGoal?.executionTime?.toString())?.let { rawTime ->
+                                                            runCatching { java.time.LocalTime.parse(rawTime) }.getOrNull()?.let { time ->
+                                                                Text("وقت التنفيذ: ${time.format(DateTimeFormatter.ofPattern("HH:mm"))}", color = palette.accent, fontSize = 9.sp)
+                                                            }
+                                                        }
                                                     }
                                                     Text("الهدف ${item.target}", color = palette.accent, fontSize = 10.sp)
                                                 }
@@ -591,6 +596,7 @@ internal fun DailyPlanDashboardV2Content(
                                             axis = PlanAxis.PRAYER,
                                             title = title,
                                             target = goal.rakaatTarget,
+                                            scheduledAt = goal.executionTime?.toString(),
                                             prayerGoal = goal
                                         )
                                         adhkarAuthoringRepository.addRules(
@@ -689,7 +695,7 @@ internal fun DailyPlanDashboardV2Content(
                                 activeDate = presentation.date,
                                 sourcePackage = v11ContentPackage,
                                 onDismiss = { showAdhkarEditor = false },
-                                onSave = { selections, recurrence, activeUntil ->
+                                onSave = { selections, schedulePlacement, scheduledAt, recurrence, activeUntil ->
                                     runCatching {
                                         val drafts = selections.map { selection ->
                                             val item = AdhkarPlanItemFactory.fromCanonical(
@@ -697,16 +703,10 @@ internal fun DailyPlanDashboardV2Content(
                                                 placement = selection.placement,
                                                 planItemId = selection.placement.id,
                                                 targetCountOverride = selection.targetCountOverride
-                                            )
-                                            val planPlacement = when (selection.placement.collection) {
-                                                DhikrCollection.MORNING -> PlanPlacement.MORNING
-                                                DhikrCollection.EVENING -> PlanPlacement.EVENING
-                                                DhikrCollection.AFTER_PRAYER,
-                                                DhikrCollection.GENERAL -> PlanPlacement.UNSPECIFIED
-                                            }
+                                            ).copy(scheduledAt = scheduledAt)
                                             DailyPlanRuleDraft(
                                                 ruleId = "adhkar-" + UUID.randomUUID(),
-                                                placement = planPlacement,
+                                                placement = schedulePlacement,
                                                 item = item,
                                                 recurrence = recurrence,
                                                 activeUntil = activeUntil
@@ -728,12 +728,13 @@ internal fun DailyPlanDashboardV2Content(
                                 activeDate = presentation.date,
                                 surahNames = installedSurahNames,
                                 onDismiss = { showQuranEditor = false },
-                                onSave = { title, kind, reference, recurrence, activeUntil ->
+                                onSave = { title, kind, reference, scheduledAt, recurrence, activeUntil ->
                                     runCatching {
                                         val item = PlanItem(
                                             id = UUID.randomUUID().toString(),
                                             axis = PlanAxis.QURAN,
                                             title = title,
+                                            scheduledAt = scheduledAt,
                                             quranTarget = QuranPlanTarget(kind, reference)
                                         )
                                         if (recurrence == null) {
