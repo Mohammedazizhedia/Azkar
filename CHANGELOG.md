@@ -1,3 +1,8 @@
+## Unreleased — 2026-12-19 — Daily Plan visual identity and frame cleanup
+- Removed the large enclosing outline from the V2 Daily Plan workspace and refined its heading and section identity with semantic icons.
+- Fixed the shared glass surface to omit border drawing entirely when `borderWidth` is zero, eliminating unintended hairline outlines on borderless Prayer cards.
+- Exact-head CI and device visual acceptance are pending; no APK or merge.
+
 ## Unreleased — 2026-12-18 — V2 archive detail verification
 - Archive detail rendering and decoder tests now cover frozen Adhkar, Quran and Prayer item metadata/progress, including unread Quran page ranges.
 - Exact-head CI for the latest PR branch head is pending; no successful CI claim yet.
