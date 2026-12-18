@@ -154,6 +154,18 @@ class LocalContentPackageStoreTest {
     }
 
     @Test
+    fun placementRevisionWithoutAnExplicitGroupOrderPreservesTheSavedOrder() {
+        val original = draft().copy(groupOrder = listOf("section:morning", "subgroup:morning:daily"))
+        store.stage(original)
+        val revised = store.reviseStagedPlacements(
+            original.batch.id,
+            original.batch.revision,
+            original.placements.map { it.copy(position = 2) }
+        )
+        assertEquals(original.groupOrder, revised.groupOrder)
+    }
+
+    @Test
     fun draftMustEnterReviewBeforeDiffAndApproval() {
         store.stage(draft())
         assertThrows(IllegalArgumentException::class.java) {
