@@ -190,7 +190,9 @@ internal fun DailyPlanDashboardV2Content(
 ) {
     val context = LocalContext.current
     var selectedWorkspace by remember { mutableStateOf(DailyPlanV2Workspace.CREATE) }
-    var achievementSummary by remember(source) { mutableStateOf<AchievementPeriodSummary?>(null) }
+    var selectedViewAxis by remember { mutableStateOf<PlanAxis?>(null) }
+    var achievementPeriod by remember { mutableStateOf(AchievementPeriod.DAY) }
+    var achievementSummary by remember(source, achievementPeriod) { mutableStateOf<AchievementPeriodSummary?>(null) }
     val closureStore = remember(context) { DailyPlanClosureStore(context.applicationContext) }
     val archiveStore = remember(context) {
         DailyPlanV2ClosureArchiveStore(context.applicationContext, closureStore)
@@ -306,15 +308,15 @@ internal fun DailyPlanDashboardV2Content(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
-                "مساحة العمل V2",
+                "خطتك اليومية",
                 color = palette.text,
-                fontSize = 13.sp,
+                fontSize = 16.sp,
                 fontWeight = FontWeight.Bold
             )
             Text(
-                "التغييرات هنا تُحفظ في سجل V2 الخاص بالتاريخ المحدد. هذه ما زالت بيئة اختبار وليست تحويلًا نهائيًا للتطبيق.",
+                "أنشئ خطتك، تابع تفاصيلها، وراجع إنجازك لكل يوم.",
                 color = palette.muted,
-                fontSize = 10.sp
+                fontSize = 11.sp
             )
             when {
                 loading -> Text("جارٍ التحقق من بيانات التاريخ المحدد…", color = palette.muted, fontSize = 11.sp)
@@ -335,12 +337,12 @@ internal fun DailyPlanDashboardV2Content(
                             fontSize = 10.sp,
                             fontWeight = FontWeight.SemiBold
                         )
-                        LaunchedEffect(presentation.date, selectedWorkspace) {
+                        LaunchedEffect(presentation.date, selectedWorkspace, achievementPeriod) {
                             achievementSummary = if (selectedWorkspace == DailyPlanV2Workspace.ACHIEVEMENT) {
                                 withContext(Dispatchers.IO) {
                                     runCatching {
                                         achievementRepository.aggregate(
-                                            AchievementPeriod.DAY,
+                                            achievementPeriod,
                                             presentation.date,
                                             ZoneId.systemDefault().id
                                         )
@@ -398,14 +400,31 @@ internal fun DailyPlanDashboardV2Content(
                         }
                         if (selectedWorkspace == DailyPlanV2Workspace.VIEW) {
                             if (itemCount == 0) {
-                            Text("لا توجد قواعد V2 تنطبق على هذا التاريخ.", color = palette.muted, fontSize = 11.sp)
-                        } else {
-                            presentation.sections.forEach { section ->
+                                Text("لا توجد قواعد V2 تنطبق على هذا التاريخ.", color = palette.muted, fontSize = 11.sp)
+                            } else {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally)
+                                ) {
+                                    listOf(null to "الكل", PlanAxis.ADHKAR to "الأذكار", PlanAxis.QURAN to "القرآن", PlanAxis.PRAYER to "الصلاة")
+                                        .forEach { (axis, label) ->
+                                            TextButton(onClick = { selectedViewAxis = axis }) {
+                                                Text(
+                                                    label,
+                                                    color = if (selectedViewAxis == axis) palette.accent else palette.muted,
+                                                    fontSize = 10.sp,
+                                                    fontWeight = if (selectedViewAxis == axis) FontWeight.Bold else FontWeight.Normal
+                                                )
+                                            }
+                                        }
+                                }
+                                presentation.sections.forEach { section ->
                                 val visibleSectionItems = section.items.filter { projected ->
                                     val item = projected.item
-                                    item.axis != PlanAxis.PRAYER ||
+                                    (item.axis != PlanAxis.PRAYER ||
                                         !item.id.startsWith("prayer-default-") ||
-                                        item.id in visiblePrayerItemIds
+                                        item.id in visiblePrayerItemIds) &&
+                                        (selectedViewAxis == null || item.axis == selectedViewAxis)
                                 }
                                 if (visibleSectionItems.isNotEmpty()) {
                                     Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -598,16 +617,52 @@ internal fun DailyPlanDashboardV2Content(
                             }
                         }
                         if (selectedWorkspace == DailyPlanV2Workspace.ACHIEVEMENT) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterHorizontally)
+                            ) {
+                                listOf(
+                                    AchievementPeriod.DAY to "يومي",
+                                    AchievementPeriod.WEEK to "أسبوعي",
+                                    AchievementPeriod.MONTH to "شهري",
+                                    AchievementPeriod.YEAR to "سنوي"
+                                ).forEach { (period, label) ->
+                                    TextButton(onClick = { achievementPeriod = period }) {
+                                        Text(
+                                            label,
+                                            color = if (achievementPeriod == period) palette.accent else palette.muted,
+                                            fontSize = 10.sp,
+                                            fontWeight = if (achievementPeriod == period) FontWeight.Bold else FontWeight.Normal
+                                        )
+                                    }
+                                }
+                            }
                             val summary = achievementSummary
                             if (summary == null) {
                                 Text("جارٍ تجهيز ملخص الإنجاز لهذا اليوم…", color = palette.muted, fontSize = 10.sp)
                             } else {
                                 Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                                     Text(
+                                        when (summary.period) {
+                                            AchievementPeriod.DAY -> "إنجاز اليوم"
+                                            AchievementPeriod.WEEK -> "إنجاز الأسبوع"
+                                            AchievementPeriod.MONTH -> "إنجاز الشهر"
+                                            AchievementPeriod.YEAR -> "إنجاز السنة"
+                                        },
+                                        color = palette.text,
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                    Text(
                                         "${summary.completedItems} من ${summary.totalItems} عنصر • ${(summary.overallScore * 100).toInt()}% إنجاز",
                                         color = palette.accent,
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.Bold
+                                    )
+                                    Text(
+                                        "${summary.startDate.format(DateTimeFormatter.ofPattern("d MMM", Locale("ar", "EG")))} – ${summary.endDate.format(DateTimeFormatter.ofPattern("d MMM yyyy", Locale("ar", "EG")))} • ${summary.closedDays} يوم مغلق من ${summary.includedDays}",
+                                        color = palette.muted,
+                                        fontSize = 9.sp
                                     )
                                     LinearProgressIndicator(
                                         progress = { summary.overallScore.toFloat().coerceIn(0f, 1f) },
