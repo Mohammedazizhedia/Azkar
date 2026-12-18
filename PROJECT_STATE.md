@@ -1,3 +1,9 @@
+## 2026-12-19 — Daily Plan and Prayer frame cleanup
+- Removed the enclosing outlined frame from the V2 Daily Plan workspace; the screen now relies on the app surface and spacing rather than a large perimeter stroke.
+- Refined the Daily Plan identity with a dedicated semantic plan icon, clearer title/subtitle hierarchy, and matching semantic icons for Adhkar, Quran and Prayer creation sections.
+- Corrected the shared glass surface primitive so `borderWidth = 0.dp` truly omits the border modifier. This applies to Prayer dashboard cards that explicitly request borderless surfaces and removes accidental hairline outlines.
+- Source change only at this checkpoint. Exact-head CI and visual acceptance on tablet/phone, light/dark remain pending; PR #139 is open Draft and unmerged. No APK generated.
+
 ## 2026-12-18 — V2 archive detail latest checkpoint
 - Added read-only per-item archive cards and axis filters. The archive view decodes only the immutable V2 snapshot, including date-scoped progress, Quran page ranges/visited pages, and Prayer goal/accountability metadata.
 - The decoder test covers Adhkar counts, Quran with and without visited pages, and Prayer goal progress/metadata. The live Quran action resolves stored target types against the installed offline corpus and opens the resolved range.
