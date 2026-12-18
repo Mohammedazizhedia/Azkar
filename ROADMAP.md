@@ -1,3 +1,12 @@
+## 2026-12-18 — V2 axis detail and progress interaction slice
+- [x] V2 Quran View now displays the selected target (Surah name when the installed index resolves it, Juz, Hizb, or page range) from the persisted typed target or legacy payload.
+- [x] V2 Prayer goal View now exposes typed goal category, associated prayer, optional Quran passage and notes alongside rakaat progress.
+- [x] Added an explicit empty-state message when the selected View axis has no visible items.
+- [x] Extracted reusable task-completion and unit-progress controls; added Compose UI tests for accessible checkbox toggling and bounded increment/decrement behavior.
+- [ ] Fresh exact-head CI for the current branch head must pass before this code is considered verified.
+- [ ] Full Create → View → progress → Achievement → close/archive runtime acceptance and phone/tablet × portrait/landscape × light/dark checks remain open.
+- No APK, merge, migration or V2 production cutover.
+
 ## 2026-12-18 — V2 compile repair checkpoint
 - [x] Diagnosed exact-head CI #3424 failure: cross-module nullable smart casts of `ProjectedPlanItem.sourceRuleId` in Quran reorder callbacks, plus a call to a file-private editorial-status formatter from another file.
 - [x] Replaced unstable property smart casts with a local nullable snapshot and displayed the canonical editorial-status value without crossing the private helper boundary.
