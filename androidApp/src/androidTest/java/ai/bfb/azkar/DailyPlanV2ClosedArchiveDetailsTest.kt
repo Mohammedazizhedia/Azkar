@@ -109,7 +109,7 @@ class DailyPlanV2ClosedArchiveDetailsTest {
 
         val items = decodeClosedArchiveItems(snapshot, mapOf(1 to "الفاتحة"))
         val adhkar = items.single { it.axis == PlanAxis.ADHKAR }
-        val quran = items.single { it.axis == PlanAxis.QURAN }
+        val quran = items.single { it.id == "quran-item" }
         val prayer = items.single { it.axis == PlanAxis.PRAYER }
 
         assertEquals("ذكر الصباح", adhkar.title)
