@@ -1,3 +1,7 @@
+## 2026-12-19 — Quran word-meaning and tafsir source links
+- Added visible official Quranpedia source download actions in the Quran reader for the word-meaning dump and individually identified tafsir dumps (Al-Baghawi #2, Al-Sa'di #3, Al-Tabari #4, and one named Muyassar edition #2012), plus the official full catalogue.
+- Important boundary: these actions open the provider's external .gz files in the browser; they do not install them into Azkar. Difficult-word highlighting remains inactive until a licensed word-span dataset, importer, verified offset mapping and local store are integrated. Tafsir remains unavailable offline until its signed package installer and reader path are connected.
+
 ## 2026-12-19 — CI compile fix
 - Diagnosed the previous Android verification failure: `DailyPlanDashboardV2Preview.kt` used `Modifier.size(...)` without importing `androidx.compose.foundation.layout.size`.
 - Added the missing Compose import. The pure-white Quran page renderer change is in the same active V2 branch.
