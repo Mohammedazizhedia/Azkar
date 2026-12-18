@@ -13,20 +13,21 @@ class DailyPlanQuranRuleRepository(
     private val ruleStore: DailyPlanRuleStore,
     private val closureStore: DailyPlanClosureStore
 ) {
-    fun addOneTimeRule(ruleId: String, date: LocalDate, item: PlanItem): ai.bfb.azkar.domain.dailyplan.ScheduledPlanRule =
+    fun addOneTimeRule(ruleId: String, date: LocalDate, item: PlanItem): ai.bfb.azkar.domain.dailyplan.ScheduledPlanRule = run {
         requireValidScheduledTime(item)
         mutateOpenDate(date) { bundle ->
             val rule = DailyPlanQuranRuleEditor.createOneTimeRule(ruleId, date, item)
             bundle.copy(scheduledRules = bundle.scheduledRules + rule) to rule
         }
 
+    }
     fun createRoutineRule(
         date: LocalDate,
         ruleId: String,
         item: PlanItem,
         recurrence: ai.bfb.azkar.domain.dailyplan.PlanRecurrence,
         activeUntil: LocalDate? = null
-    ): ai.bfb.azkar.domain.dailyplan.RoutineTemplateRule =
+    ): ai.bfb.azkar.domain.dailyplan.RoutineTemplateRule = run {
         requireValidScheduledTime(item)
         mutateOpenDate(date) { bundle ->
             require(bundle.routines.none { it.id == ruleId }) { "معرّف قاعدة ورد القرآن مستخدم بالفعل." }
@@ -40,7 +41,8 @@ class DailyPlanQuranRuleRepository(
             bundle.copy(routines = bundle.routines + rule) to rule
         }
 
-    fun addToRoutine(date: LocalDate, ruleId: String, item: PlanItem): ai.bfb.azkar.domain.dailyplan.RoutineTemplateRule =
+    }
+    fun addToRoutine(date: LocalDate, ruleId: String, item: PlanItem): ai.bfb.azkar.domain.dailyplan.RoutineTemplateRule = run {
         requireValidScheduledTime(item)
         mutateOpenDate(date) { bundle ->
             val index = bundle.routines.indexOfFirst { it.id == ruleId }
@@ -49,7 +51,8 @@ class DailyPlanQuranRuleRepository(
             bundle.copy(routines = bundle.routines.toMutableList().also { it[index] = updated }) to updated
         }
 
-    fun addToScheduledRule(date: LocalDate, ruleId: String, item: PlanItem): ai.bfb.azkar.domain.dailyplan.ScheduledPlanRule =
+    }
+    fun addToScheduledRule(date: LocalDate, ruleId: String, item: PlanItem): ai.bfb.azkar.domain.dailyplan.ScheduledPlanRule = run {
         requireValidScheduledTime(item)
         mutateOpenDate(date) { bundle ->
             val index = bundle.scheduledRules.indexOfFirst { it.id == ruleId }
@@ -58,7 +61,8 @@ class DailyPlanQuranRuleRepository(
             bundle.copy(scheduledRules = bundle.scheduledRules.toMutableList().also { it[index] = updated }) to updated
         }
 
-    fun updateRoutineItem(date: LocalDate, ruleId: String, itemId: String, replacement: PlanItem): ai.bfb.azkar.domain.dailyplan.RoutineTemplateRule =
+    }
+    fun updateRoutineItem(date: LocalDate, ruleId: String, itemId: String, replacement: PlanItem): ai.bfb.azkar.domain.dailyplan.RoutineTemplateRule = run {
         requireValidScheduledTime(replacement)
         mutateOpenDate(date) { bundle ->
             val index = bundle.routines.indexOfFirst { it.id == ruleId }
@@ -67,7 +71,8 @@ class DailyPlanQuranRuleRepository(
             bundle.copy(routines = bundle.routines.toMutableList().also { it[index] = updated }) to updated
         }
 
-    fun updateScheduledItem(date: LocalDate, ruleId: String, itemId: String, replacement: PlanItem): ai.bfb.azkar.domain.dailyplan.ScheduledPlanRule =
+    }
+    fun updateScheduledItem(date: LocalDate, ruleId: String, itemId: String, replacement: PlanItem): ai.bfb.azkar.domain.dailyplan.ScheduledPlanRule = run {
         requireValidScheduledTime(replacement)
         mutateOpenDate(date) { bundle ->
             val index = bundle.scheduledRules.indexOfFirst { it.id == ruleId }
@@ -76,6 +81,7 @@ class DailyPlanQuranRuleRepository(
             bundle.copy(scheduledRules = bundle.scheduledRules.toMutableList().also { it[index] = updated }) to updated
         }
 
+    }
     fun removeRoutineItem(date: LocalDate, ruleId: String, itemId: String): ai.bfb.azkar.domain.dailyplan.RoutineTemplateRule =
         mutateOpenDate(date) { bundle ->
             val index = bundle.routines.indexOfFirst { it.id == ruleId }
