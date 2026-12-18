@@ -2661,7 +2661,9 @@ private fun DailyPlanMonthCalendarDialog(
                                             CalendarDaySource.TODAY_LIVE,
                                             CalendarDaySource.HISTORICAL_CLOSED ->
                                                 "${day.recordedItemCount}/${day.plannedItemCount} • ${((day.achievementScore ?: 0.0) * 100).toInt()}%"
-                                            CalendarDaySource.HISTORICAL_UNAVAILABLE -> "—"
+                                            CalendarDaySource.HISTORICAL_UNAVAILABLE,
+                                            CalendarDaySource.TODAY_UNAVAILABLE,
+                                            CalendarDaySource.FUTURE_UNAVAILABLE -> "—"
                                             CalendarDaySource.FUTURE_PLANNED -> "${day.plannedItemCount} مخطط"
                                         }
                                         Text(metric, fontSize = 8.sp, maxLines = 1)
