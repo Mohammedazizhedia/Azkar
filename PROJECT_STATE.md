@@ -3569,3 +3569,7 @@ This closes the data-layer implementation slice, not V2 product acceptance. Full
 - Hardened Quran surah selection: filters invalid index entries, uses stable keys, validates destination page and page content before changing reader state, and shows a recoverable message when metadata is incomplete. This is defensive hardening; the exact device crash root cause still requires reproduction/logcat.
 - Matrix save now creates a new staged revision, applies that exact revision to the active on-device package as DRAFT, verifies readback (batch/revision/dhikr/placements), refreshes active consumers, and explicitly preserves unapproved status. The management center labels personal edits separately from canonical encyclopedia/matrix changes.
 - PR #139 opened as Draft against `rebuild/clean-application-2026-12-11`: https://github.com/Mohammedazizhedia/Azkar/pull/139. Exact-head CI run #50404321128 is queued/in progress. No merge or APK yet.
+
+- V1/V2 UI boundary: removed the legacy V1 shortcut from the V2 dashboard header. V1 implementation and stored data remain preserved as a fallback; no destructive migration or deletion was performed.
+- Group accordion keys now use source collection/section/subgroup IDs rather than display labels, preventing same-named groups from collapsing into one selector group.
+- Latest source head: `2118f867dec71b46a33e30d4afd763cd0bf76c71`. Latest exact-head PR CI run: #50404593604 (pending at last check).
