@@ -39,7 +39,8 @@ internal fun DailyPlanQuranRuleEditorDialog(
     surahNames: Map<Int, String>,
     onDismiss: () -> Unit,
     onSave: (title: String, kind: QuranPlanTargetKind, reference: String, scheduledAt: String?, recurrence: PlanRecurrence?, activeUntil: LocalDate?) -> Unit,
-    initialItem: PlanItem? = null
+    initialItem: PlanItem? = null,
+    isRoutineEdit: Boolean = false
 ) {
     var title by remember(initialItem?.id) { mutableStateOf(initialItem?.title.orEmpty()) }
     var kind by remember(initialItem?.id) { mutableStateOf(initialItem?.quranTarget?.kind ?: QuranPlanTargetKind.SURAH) }
@@ -93,6 +94,7 @@ internal fun DailyPlanQuranRuleEditorDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("حدد الهدف وطريقة إضافته. سيُراجع موضع المصحف المثبت قبل فتح القراءة.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (isRoutineEdit) Text("هذا ورد متكرر؛ تعديل بياناته ينعكس على مرات ظهوره المستقبلية أيضًا.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
                 OutlinedTextField(value = title, onValueChange = { title = it }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("اسم الورد") }, placeholder = { Text("مثال: سورة الكهف") })
                 Text("نوع الهدف", style = MaterialTheme.typography.labelLarge)
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
