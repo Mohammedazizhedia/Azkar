@@ -1,3 +1,8 @@
+## Unreleased — 2026-12-19 — Live Quranpedia reader panel
+- Added an in-app Quranpedia ayah panel for meanings and tafsir, available from both tablet study pane and phone study dialog.
+- A tap on a Mushaf word opens its ayah's meanings panel and highlights the selected word. This does not yet auto-classify and pre-highlight all difficult words; that still requires a verified word-ID-to-meaning mapping.
+- Tafsir/meanings panel requires internet. Offline dataset installation remains separate and pending.
+
 ## Unreleased — 2026-12-19 — Quran source download links
 - Added direct official Quranpedia download links for word meanings and four individually named tafsir files in the reader UI, plus the complete official catalogue.
 - External downloads are not yet app installation. Word highlighting and offline tafsir remain gated on verified package import/storage/reader integration.
