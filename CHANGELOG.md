@@ -2408,3 +2408,9 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Added V2-only day facts for immutable history, today's live preview, and future planned counts; unavailable days do not invent progress.
 - Added Gregorian/Hijri day labels and selected/current-day highlighting.
 - Repaired the progress-controls Compose test assertion API import; exact-head CI pending.
+
+## Unreleased — 2026-12-18 (V2 Dhikr management center)
+- Expanded the encyclopedia membership matrix with hierarchical group/subgroup authoring, renaming, drag ordering, independent membership and copy/move placement behavior.
+- Added backward-compatible persisted group order and included order-only changes in content review fingerprints.
+- Added device-local editing/persistence for source timing notes in the daily encyclopedia manager.
+- Kept V11 canonical source content and existing counter progress separate from user-authored placements and overrides. Verification pending; no APK or merge yet.
