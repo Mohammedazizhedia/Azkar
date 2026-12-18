@@ -12,6 +12,7 @@ on:
     branches:
       - main
       - rebuild/clean-application-2026-12-11
+      - fix/v2-primary-ux-stability-2026-12-19
   pull_request:
 
 # Never cancel an in-progress verification/build because another commit was pushed.
