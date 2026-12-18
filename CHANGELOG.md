@@ -2423,3 +2423,7 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Hardened Quran surah index navigation against invalid/missing destination data.
 - Matrix save now applies the exact staged revision to the active on-device package as an unapproved DRAFT and verifies readback; clarified personal edits vs encyclopedia management.
 - PR #139 is open as Draft; exact-head CI is pending. Device acceptance and merge remain open.
+
+- Removed the V1 shortcut from the V2 plan header while preserving V1 code and stored data as a legacy fallback.
+- Keyed nested adhkar selector groups by stable source IDs to avoid merging groups that share a display label.
+- Latest exact-head CI run #50404593604 pending; no merge or APK yet.
