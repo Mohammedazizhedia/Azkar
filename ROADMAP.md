@@ -1,3 +1,16 @@
+## 2026-12-18 — Quran V2 rule management
+
+- [x] Add edit controls for existing Quran items while preserving stable IDs and separate progress.
+- [x] Block Quran target changes once page-reading progress exists.
+- [x] Add item-scoped deletion with automatic removal of empty rules and preservation of siblings.
+- [x] Add reorder controls for multi-item rules and single-item Quran rules.
+- [x] Keep all writes behind the existing selected-date closure guard.
+- [x] Add Android persistence tests for ordering and deletion behavior.
+- [ ] Exact-head CI for the final management batch; parent CI is not sufficient.
+- [ ] Huawei MatePad/Android phone visual and interaction acceptance, including closed-day read-only behavior.
+
+---
+
 ## 2026-12-18 — V2 scheduled authoring and reminder integration
 
 - [x] Reuse `PlanItem.scheduledAt` for optional HH:mm in Adhkar and Quran editors.
