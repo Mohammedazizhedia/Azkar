@@ -49,6 +49,9 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     activeDate: LocalDate,
     sourcePackage: ContentPackage?,
     initialRoutine: Boolean = true,
+    initialSelection: List<SelectedAdhkarPlacement> = emptyList(),
+    initialSchedulePlacement: PlanPlacement = PlanPlacement.MORNING,
+    initialScheduledAt: String? = null,
     onDismiss: () -> Unit,
     onSave: (List<SelectedAdhkarPlacement>, PlanPlacement, String?, PlanRecurrence?, LocalDate?) -> Unit
 ) {
@@ -59,10 +62,10 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     var weekdays by remember { mutableStateOf(setOf(activeDate.dayOfWeek)) }
     var monthDays by remember { mutableStateOf(activeDate.dayOfMonth.toString()) }
     var activeUntilText by remember { mutableStateOf("") }
-    var schedulePlacement by remember { mutableStateOf(PlanPlacement.MORNING) }
-    var scheduledAtText by remember { mutableStateOf("") }
-    val selected = remember { mutableStateMapOf<String, Boolean>() }
-    val countOverrides = remember { mutableStateMapOf<String, String>() }
+    var schedulePlacement by remember(initialSchedulePlacement) { mutableStateOf(initialSchedulePlacement) }
+    var scheduledAtText by remember(initialScheduledAt) { mutableStateOf(initialScheduledAt.orEmpty()) }
+    val selected = remember(initialSelection) { mutableStateMapOf<String, Boolean>().apply { initialSelection.forEach { put(it.placement.id, true) } } }
+    val countOverrides = remember(initialSelection) { mutableStateMapOf<String, String>().apply { initialSelection.forEach { it.targetCountOverride?.let { count -> put(it.placement.id, count.toString()) } } } }
 
     val canonical = sourcePackage?.dhikr?.associateBy { it.id }.orEmpty()
     val placements = sourcePackage?.placements.orEmpty()
