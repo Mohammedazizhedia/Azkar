@@ -30,6 +30,8 @@ import ai.bfb.azkar.domain.content.DhikrCollection
 import ai.bfb.azkar.domain.content.DhikrContent
 import ai.bfb.azkar.domain.content.DhikrPlacement
 import ai.bfb.azkar.domain.dailyplan.PlanRecurrence
+import ai.bfb.azkar.domain.dailyplan.PlanPlacement
+import java.time.LocalTime
 import java.time.DayOfWeek
 import java.time.LocalDate
 
@@ -47,7 +49,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     activeDate: LocalDate,
     sourcePackage: ContentPackage?,
     onDismiss: () -> Unit,
-    onSave: (List<SelectedAdhkarPlacement>, PlanRecurrence?, LocalDate?) -> Unit
+    onSave: (List<SelectedAdhkarPlacement>, PlanPlacement, String?, PlanRecurrence?, LocalDate?) -> Unit
 ) {
     var filter by remember { mutableStateOf(AdhkarBrowseFilter.MORNING) }
     var query by remember { mutableStateOf("") }
@@ -56,6 +58,8 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     var weekdays by remember { mutableStateOf(setOf(activeDate.dayOfWeek)) }
     var monthDays by remember { mutableStateOf(activeDate.dayOfMonth.toString()) }
     var activeUntilText by remember { mutableStateOf("") }
+    var schedulePlacement by remember { mutableStateOf(PlanPlacement.MORNING) }
+    var scheduledAtText by remember { mutableStateOf("") }
     val selected = remember { mutableStateMapOf<String, Boolean>() }
     val countOverrides = remember { mutableStateMapOf<String, String>() }
 
@@ -91,7 +95,9 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     val chosen = sourcePackage?.placements.orEmpty().filter { selected[it.id] == true }
     val activeUntil = activeUntilText.trim().takeIf { it.isNotEmpty() }?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
     val activeUntilValid = !routine || activeUntilText.isBlank() || (activeUntil != null && activeUntil >= activeDate)
-    val canSave = sourcePackage != null && chosen.isNotEmpty() && (!routine || recurrence != null) && activeUntilValid &&
+    val scheduledAt = scheduledAtText.trim().takeIf { it.isNotEmpty() }
+    val scheduledAtValid = scheduledAt == null || runCatching { LocalTime.parse(scheduledAt) }.isSuccess
+    val canSave = sourcePackage != null && chosen.isNotEmpty() && (!routine || recurrence != null) && activeUntilValid && scheduledAtValid &&
         chosen.all { placement ->
             val raw = countOverrides[placement.id]?.trim()
             val overrideCount = raw?.toIntOrNull()
@@ -205,6 +211,25 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                             }
                         }
                     }
+                    Text("فترة تنفيذ الذكر — مستقلة عن تصنيف الذكر في الموسوعة", style = MaterialTheme.typography.labelLarge)
+                    Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                        FilterChip(selected = schedulePlacement == PlanPlacement.MORNING, onClick = { schedulePlacement = PlanPlacement.MORNING }, label = { Text("صباحًا") })
+                        FilterChip(selected = schedulePlacement == PlanPlacement.EVENING, onClick = { schedulePlacement = PlanPlacement.EVENING }, label = { Text("مساءً") })
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                        FilterChip(selected = schedulePlacement == PlanPlacement.THROUGHOUT_DAY, onClick = { schedulePlacement = PlanPlacement.THROUGHOUT_DAY }, label = { Text("خلال اليوم") })
+                        FilterChip(selected = schedulePlacement == PlanPlacement.UNSPECIFIED, onClick = { schedulePlacement = PlanPlacement.UNSPECIFIED }, label = { Text("حر") })
+                    }
+                    OutlinedTextField(
+                        value = scheduledAtText,
+                        onValueChange = { scheduledAtText = it.take(5) },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        label = { Text("وقت محدد اختياري (HH:mm)") },
+                        placeholder = { Text("07:30") },
+                        isError = !scheduledAtValid
+                    )
+                    if (!scheduledAtValid) Text("أدخل الوقت بصيغة 24 ساعة مثل 07:30.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                     Text("طريقة الإضافة", style = MaterialTheme.typography.labelLarge)
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         FilterChip(selected = routine, onClick = { routine = true }, label = { Text("روتيني") })
@@ -269,7 +294,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                         targetCountOverride = countOverrides[placement.id]?.trim()?.takeIf { it.isNotEmpty() }?.toInt()
                     )
                 }
-                onSave(result, recurrence, activeUntil)
+                onSave(result, schedulePlacement, scheduledAt, recurrence, activeUntil)
             }) { Text("حفظ الأذكار المحددة") }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("إلغاء") } }
