@@ -1,3 +1,15 @@
+## 2026-12-18 — V2 scheduled authoring and reminder integration (CI pending)
+
+- Active branch: `rebuild/clean-application-2026-12-11`; code head: `ab614845e2ccc4ab4dea8268f7b8fb611dc5fb5a`.
+- Reused existing `PlanItem.scheduledAt`: Adhkar and Quran V2 editors accept optional validated HH:mm; Prayer goal `executionTime` is mirrored into the common item schedule field.
+- Adhkar plan period is now independently selectable (Morning / Evening / Throughout day / Flexible), separate from V11 source collection and placement. V2 View displays scheduled time and the free-period label.
+- Shared Adhkar/Prayer authoring and Quran repository boundaries validate time strings. Added Android persistence/readback, invalid-time, and V2 reminder-progress tests.
+- Existing projection already carries the original `PlanItem`, including `scheduledAt`; no new time model or schema migration was introduced.
+- V2 reminders now resolve open V2 projections, schedule timed items through the existing AlarmManager, and revalidate projection identity, schedule time, completion, and closure at delivery. Completion checks use V2 Dhikr member/count, Quran page/task, and Prayer task ledgers. Deferred notifications retain the V2 marker. V2 workspace changes reschedule alarms.
+- V1 reminder storage and receiver validation remain unchanged. No V1 data mutation, APK, signing change, package-ID change, merge or production migration.
+- CI has not yet passed for this batch. Workflow runs on earlier intermediate commits were cancelled as the PR head advanced; latest code head must receive a fresh exact-head verification.
+- Still open: runtime device verification of alarms/reboot/OEM restrictions/permission/timezone-DST; exact start/end time windows distinct from one scheduled time or a broad period; runtime diagnosis of continuous text movement; device acceptance before PR #124 merge.
+
 ## 2026-12-18 — V2 authoring time/period parity (CI pending)
 
 - Active branch: `rebuild/clean-application-2026-12-11`; implementation commits: `9e73d533c883e692303748a23438d41ee52a4f22`, `c5a23842236855dd066d70bd5c4df2c77f45c58a`, `4f07634984376ca886daaa75536adb274107cd02`, `455e8a424e42c147d33d916dbd7fd5b9f1a68646`, `70a88dffe77746d86d16023529f054b3356220dd`, `ac8d84faa8c0e105da3b42d55d2ce60437659b03`, `71cc8f9c02263de00c66053237fb91d43189bfbe`, `44331e08b449985b29fa1b226b1161e2b48b5b4e`.
