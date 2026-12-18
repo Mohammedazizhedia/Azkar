@@ -191,6 +191,7 @@ internal fun DailyPlanDashboardV2Content(
     val context = LocalContext.current
     var selectedWorkspace by remember { mutableStateOf(DailyPlanV2Workspace.CREATE) }
     var selectedViewAxis by remember { mutableStateOf<PlanAxis?>(null) }
+    val expandedAdhkarDetails = remember { androidx.compose.runtime.mutableStateMapOf<String, Boolean>() }
     var achievementPeriod by remember { mutableStateOf(AchievementPeriod.DAY) }
     var achievementSummary by remember(source, achievementPeriod) { mutableStateOf<AchievementPeriodSummary?>(null) }
     val closureStore = remember(context) { DailyPlanClosureStore(context.applicationContext) }
@@ -591,25 +592,69 @@ internal fun DailyPlanDashboardV2Content(
                                                 } else if (memberIds.isNotEmpty()) {
                                                     memberIds.forEach { dhikrId ->
                                                         val checked = dhikrId in saved?.completedDhikrIds.orEmpty()
-                                                        Row(
-                                                            modifier = Modifier.fillMaxWidth(),
-                                                            horizontalArrangement = Arrangement.SpaceBetween
+                                                        val canonicalDhikr = v11ContentPackage?.dhikr?.firstOrNull { it.id == dhikrId }
+                                                        val canonicalPlacement = v11ContentPackage?.placements?.firstOrNull { it.dhikrId == dhikrId }
+                                                        Column(
+                                                            modifier = Modifier.fillMaxWidth().padding(start = 8.dp, top = 4.dp),
+                                                            verticalArrangement = Arrangement.spacedBy(3.dp)
                                                         ) {
-                                                            Text(
-                                                                "ذكر: $dhikrId",
-                                                                color = palette.muted,
-                                                                fontSize = 9.sp,
-                                                                modifier = Modifier.weight(1f).padding(top = 10.dp)
-                                                            )
-                                                            Checkbox(
-                                                                checked = checked,
-                                                                onCheckedChange = { next ->
-                                                                    runCatching {
-                                                                        progressStore.setDhikrMemberCompleted(presentation.date, progressId, dhikrId, next)
-                                                                        refreshProgress(presentation.date)
-                                                                    }.onFailure { mutationError = it.message ?: "تعذر حفظ تقدم الذكر." }
+                                                            Row(
+                                                                modifier = Modifier.fillMaxWidth(),
+                                                                horizontalArrangement = Arrangement.SpaceBetween,
+                                                                verticalAlignment = Alignment.CenterVertically
+                                                            ) {
+                                                                Column(modifier = Modifier.weight(1f)) {
+                                                                    Text(
+                                                                        canonicalDhikr?.titleAr ?: "ذكر غير متاح في نسخة الموسوعة المثبتة",
+                                                                        color = palette.text,
+                                                                        fontSize = 10.sp,
+                                                                        fontWeight = FontWeight.Medium
+                                                                    )
+                                                                    Text(
+                                                                        canonicalPlacement?.let { placement ->
+                                                                            listOfNotNull(placement.sectionTitleAr, placement.subgroupTitleAr).joinToString(" • ")
+                                                                        }?.ifBlank { null } ?: "موضع الموسوعة غير متاح",
+                                                                        color = palette.muted,
+                                                                        fontSize = 9.sp
+                                                                    )
                                                                 }
-                                                            )
+                                                                Checkbox(
+                                                                    checked = checked,
+                                                                    onCheckedChange = { next ->
+                                                                        runCatching {
+                                                                            progressStore.setDhikrMemberCompleted(presentation.date, progressId, dhikrId, next)
+                                                                            refreshProgress(presentation.date)
+                                                                        }.onFailure { mutationError = it.message ?: "تعذر حفظ تقدم الذكر." }
+                                                                    }
+                                                                )
+                                                            }
+                                                            if (canonicalDhikr != null) {
+                                                                TextButton(
+                                                                    onClick = {
+                                                                        expandedAdhkarDetails[progressId + ":" + dhikrId] =
+                                                                            expandedAdhkarDetails[progressId + ":" + dhikrId] != true
+                                                                    }
+                                                                ) {
+                                                                    Text(
+                                                                        if (expandedAdhkarDetails[progressId + ":" + dhikrId] == true) "إخفاء التفاصيل" else "عرض الذكر ومصدره",
+                                                                        fontSize = 9.sp
+                                                                    )
+                                                                }
+                                                                if (expandedAdhkarDetails[progressId + ":" + dhikrId] == true) {
+                                                                    Text(canonicalDhikr.bodyAr, color = palette.text, fontSize = 11.sp, textAlign = TextAlign.Start)
+                                                                    canonicalPlacement?.let { placement ->
+                                                                        val sourceCount = placement.repetition.sourceTextAr ?: placement.repetition.noteAr
+                                                                        if (!sourceCount.isNullOrBlank()) {
+                                                                            Text("العدد في المصدر: $sourceCount", color = palette.muted, fontSize = 9.sp)
+                                                                        }
+                                                                    }
+                                                                    Text(
+                                                                        editorialStatusLabel(canonicalDhikr.editorialStatus),
+                                                                        color = palette.muted,
+                                                                        fontSize = 9.sp
+                                                                    )
+                                                                }
+                                                            }
                                                         }
                                                     }
                                                 } else if (prayerGoal != null) {
