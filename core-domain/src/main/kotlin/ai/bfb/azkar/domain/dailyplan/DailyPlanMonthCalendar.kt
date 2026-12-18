@@ -6,7 +6,7 @@ import java.time.ZoneId
 import java.time.chrono.HijrahChronology
 import java.time.temporal.ChronoField
 
-enum class CalendarDaySource { TODAY_LIVE, HISTORICAL_CLOSED, HISTORICAL_UNAVAILABLE, FUTURE_PLANNED }
+enum class CalendarDaySource { TODAY_LIVE, TODAY_UNAVAILABLE, HISTORICAL_CLOSED, HISTORICAL_UNAVAILABLE, FUTURE_PLANNED, FUTURE_UNAVAILABLE }
 
 data class CalendarDayFacts(
     val source: CalendarDaySource,
@@ -21,9 +21,10 @@ data class CalendarDayFacts(
         when (source) {
             CalendarDaySource.TODAY_LIVE, CalendarDaySource.HISTORICAL_CLOSED ->
                 require(recordedItemCount != null) { "Verified day progress is required." }
-            CalendarDaySource.HISTORICAL_UNAVAILABLE, CalendarDaySource.FUTURE_PLANNED ->
+            CalendarDaySource.TODAY_UNAVAILABLE, CalendarDaySource.HISTORICAL_UNAVAILABLE,
+            CalendarDaySource.FUTURE_PLANNED, CalendarDaySource.FUTURE_UNAVAILABLE ->
                 require(recordedItemCount == null && achievementScore == null) {
-                    "Unverified or future dates must not expose progress or achievements."
+                    "Unavailable or future dates must not expose progress or achievements."
                 }
         }
     }
@@ -75,16 +76,18 @@ object DailyPlanMonthCalendarEngine {
             val date = month.atDay(day)
             val facts = factsForDate(date)
             when {
-                date == operationalToday -> require(facts.source == CalendarDaySource.TODAY_LIVE) {
-                    "Operational today must use its live date-scoped ledger."
-                }
+                date == operationalToday -> require(
+                    facts.source == CalendarDaySource.TODAY_LIVE ||
+                        facts.source == CalendarDaySource.TODAY_UNAVAILABLE
+                ) { "Operational today requires its live date-scoped ledger or an unavailable state." }
                 date < operationalToday -> require(
                     facts.source == CalendarDaySource.HISTORICAL_CLOSED ||
                         facts.source == CalendarDaySource.HISTORICAL_UNAVAILABLE
                 ) { "Historical dates require an immutable closure or an unavailable state." }
-                else -> require(facts.source == CalendarDaySource.FUTURE_PLANNED) {
-                    "Future dates may expose planned items only."
-                }
+                else -> require(
+                    facts.source == CalendarDaySource.FUTURE_PLANNED ||
+                        facts.source == CalendarDaySource.FUTURE_UNAVAILABLE
+                ) { "Future dates may expose planned items only, or be explicitly unavailable." }
             }
             val hijri = HijrahChronology.INSTANCE.date(date.plusDays(hijriOffsetDays.toLong()))
             DailyPlanCalendarDay(
