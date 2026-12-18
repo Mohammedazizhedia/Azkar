@@ -239,6 +239,7 @@ internal fun DailyPlanDashboardV2Content(
     var prayerDefaultsReadyDate by remember { mutableStateOf<LocalDate?>(null) }
     var showPrayerSettings by remember { mutableStateOf(false) }
     var showPrayerGoalEditor by remember { mutableStateOf(false) }
+    var prayerGoalInitialRoutine by remember { mutableStateOf(false) }
     var mutationError by remember(source) { mutableStateOf<String?>(null) }
     val openV2Date = if (loading) null else (source as? DailyPlanDashboardSource.OpenV2)?.date
     LaunchedEffect(openV2Date) {
@@ -266,11 +267,13 @@ internal fun DailyPlanDashboardV2Content(
         )
     }
     var showQuranEditor by remember { mutableStateOf(false) }
+    var quranInitialRoutine by remember { mutableStateOf(false) }
     var editingQuranItem by remember { mutableStateOf<ProjectedPlanItem?>(null) }
     var pendingDeleteQuranRule by remember { mutableStateOf<ProjectedPlanItem?>(null) }
     var showCloseConfirmation by remember { mutableStateOf(false) }
     val v2ClosureCoordinator = remember(context) { ai.bfb.azkar.data.dailyplan.DailyPlanV2ClosureCoordinator(context.applicationContext) }
     var showAdhkarEditor by remember { mutableStateOf(false) }
+    var adhkarInitialRoutine by remember { mutableStateOf(true) }
     val adhkarAuthoringRepository = remember(context) {
         DailyPlanRuleAuthoringRepository(
             DailyPlanRuleStore(context.applicationContext),
@@ -385,8 +388,13 @@ internal fun DailyPlanDashboardV2Content(
                                             Text("الأذكار", color = palette.text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                                             Text("اختيار من موسوعة V11 وإنشاء روتين أو مهمة", color = palette.muted, fontSize = 9.sp)
                                         }
-                                        TextButton(onClick = { showAdhkarEditor = true }) {
-                                            Text("إضافة +", color = palette.accent, fontSize = 10.sp)
+                                        Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                                            TextButton(onClick = { adhkarInitialRoutine = true; showAdhkarEditor = true }) {
+                                                Text("روتيني", color = palette.accent, fontSize = 10.sp)
+                                            }
+                                            TextButton(onClick = { adhkarInitialRoutine = false; showAdhkarEditor = true }) {
+                                                Text("غير روتيني", color = palette.muted, fontSize = 10.sp)
+                                            }
                                         }
                                     }
                                 }
@@ -404,8 +412,13 @@ internal fun DailyPlanDashboardV2Content(
                                             Text("القرآن الكريم", color = palette.text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                                             Text("سورة أو جزء أو حزب أو نطاق صفحات", color = palette.muted, fontSize = 9.sp)
                                         }
-                                        TextButton(onClick = { showQuranEditor = true }) {
-                                            Text("إضافة +", color = palette.accent, fontSize = 10.sp)
+                                        Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                                            TextButton(onClick = { quranInitialRoutine = true; showQuranEditor = true }) {
+                                                Text("روتيني", color = palette.accent, fontSize = 10.sp)
+                                            }
+                                            TextButton(onClick = { quranInitialRoutine = false; showQuranEditor = true }) {
+                                                Text("غير روتيني", color = palette.muted, fontSize = 10.sp)
+                                            }
                                         }
                                     }
                                 }
@@ -420,16 +433,19 @@ internal fun DailyPlanDashboardV2Content(
                                     ) {
                                         Text("الصلاة", color = palette.text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                                         Text("الأهداف الخاصة وتنظيم الفروض والسنن", color = palette.muted, fontSize = 9.sp)
-                                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                            TextButton(onClick = { showPrayerGoalEditor = true }) {
-                                                Text("هدف صلاة خاص +", color = palette.accent, fontSize = 10.sp)
+                                        Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                                            TextButton(onClick = { prayerGoalInitialRoutine = true; showPrayerGoalEditor = true }) {
+                                                Text("هدف روتيني", color = palette.accent, fontSize = 10.sp)
                                             }
-                                            TextButton(
-                                                enabled = prayerDefaultsReadyDate == presentation.date,
-                                                onClick = { showPrayerSettings = true }
-                                            ) {
-                                                Text("تنظيم الصلاة", color = palette.accent, fontSize = 10.sp)
+                                            TextButton(onClick = { prayerGoalInitialRoutine = false; showPrayerGoalEditor = true }) {
+                                                Text("هدف غير روتيني", color = palette.muted, fontSize = 10.sp)
                                             }
+                                        }
+                                        TextButton(
+                                            enabled = prayerDefaultsReadyDate == presentation.date,
+                                            onClick = { showPrayerSettings = true }
+                                        ) {
+                                            Text("تنظيم الفروض والسنن", color = palette.accent, fontSize = 10.sp)
                                         }
                                     }
                                 }
@@ -733,6 +749,7 @@ internal fun DailyPlanDashboardV2Content(
                                 palette = palette,
                                 surahNames = installedSurahNames,
                                 ayahCounts = installedAyahCounts,
+                                initialRoutine = prayerGoalInitialRoutine,
                                 onDismiss = { showPrayerGoalEditor = false },
                                 onSave = { title, goal, recurrence, activeUntil ->
                                     runCatching {
@@ -869,6 +886,7 @@ internal fun DailyPlanDashboardV2Content(
                             DailyPlanAdhkarRuleEditorDialog(
                                 activeDate = presentation.date,
                                 sourcePackage = v11ContentPackage,
+                                initialRoutine = adhkarInitialRoutine,
                                 onDismiss = { showAdhkarEditor = false },
                                 onSave = { selections, schedulePlacement, scheduledAt, recurrence, activeUntil ->
                                     runCatching {
@@ -902,6 +920,7 @@ internal fun DailyPlanDashboardV2Content(
                             DailyPlanQuranRuleEditorDialog(
                                 activeDate = presentation.date,
                                 initialItem = editingQuranItem?.item,
+                                initialRoutine = quranInitialRoutine,
                                 isRoutineEdit = editingQuranItem?.origin == PlanRuleOrigin.ROUTINE,
                                 surahNames = installedSurahNames,
                                 onDismiss = { showQuranEditor = false; editingQuranItem = null },
