@@ -1,3 +1,15 @@
+## 2026-12-18 — Approved V2 visual design adopted
+
+- [x] User approved the generated Azkar V2 visual concept and authorized its use as the app's visual reference.
+- [x] Recorded the implementation contract, responsive acceptance matrix (phone/tablet × portrait/landscape × light/dark), component rules and release boundaries in [V2_VISUAL_DESIGN_APPROVAL.md](docs/daily-plan/V2_VISUAL_DESIGN_APPROVAL.md).
+- [ ] Implement the visual system in V2 Compose screens; documentation approval is not implementation completion.
+- [ ] Validate all 8 responsive/theme configurations, RTL, overflow, touch targets and state variants.
+- [ ] Exact-head CI and Huawei MatePad/Android phone visual acceptance.
+- Figma MCP write access is currently rate-limited; no editable Figma screen completion is claimed. The approved visual concept remains the design direction.
+- V1, production routing, user data, package identity, signing, VERSION and BUILD_NUMBER remain unchanged. No APK, merge or cutover.
+
+---
+
 ## 2026-12-18 — Quran V2 rule management
 
 - [x] Add edit controls for existing Quran items while preserving stable IDs and separate progress.
