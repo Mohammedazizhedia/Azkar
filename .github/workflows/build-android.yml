@@ -11,6 +11,7 @@ on:
   push:
     branches:
       - main
+      - rebuild/clean-application-2026-12-11
   pull_request:
 
 # Never cancel an in-progress verification/build because another commit was pushed.
@@ -155,7 +156,7 @@ jobs:
           echo "Stable Azkar Debug keystore, alias, and certificate fingerprint verified. No APK was built."
 
   build-debug:
-    if: github.event_name == 'workflow_dispatch' && inputs.build_debug_apk
+    if: (github.event_name == 'workflow_dispatch' && inputs.build_debug_apk) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build]'))
     needs: verify
     name: Build update-compatible Debug APK (pinned signing certificate)
     runs-on: ubuntu-latest
