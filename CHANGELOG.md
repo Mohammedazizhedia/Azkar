@@ -1,3 +1,7 @@
+## Unreleased — 2026-12-19 — Pure-white Quran paper
+- Quran.ws Mushaf pages now render on an opaque pure-white (`#FFFFFF`) paper surface regardless of app theme; the surrounding reader UI and ornamental frame remain independent.
+- Exact-head CI, APK signing/build and device acceptance are pending.
+
 ## Unreleased — 2026-12-19 — Daily Plan visual identity and frame cleanup
 - Removed the large enclosing outline from the V2 Daily Plan workspace and refined its heading and section identity with semantic icons.
 - Fixed the shared glass surface to omit border drawing entirely when `borderWidth` is zero, eliminating unintended hairline outlines on borderless Prayer cards.
