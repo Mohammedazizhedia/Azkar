@@ -261,6 +261,7 @@ internal fun DailyPlanDashboardV2Content(
         )
     }
     var showQuranEditor by remember { mutableStateOf(false) }
+    var editingQuranItem by remember { mutableStateOf<ProjectedPlanItem?>(null) }
     var pendingDeleteQuranRule by remember { mutableStateOf<ProjectedPlanItem?>(null) }
     var showCloseConfirmation by remember { mutableStateOf(false) }
     val v2ClosureCoordinator = remember(context) { ai.bfb.azkar.data.dailyplan.DailyPlanV2ClosureCoordinator(context.applicationContext) }
@@ -491,6 +492,10 @@ internal fun DailyPlanDashboardV2Content(
                                                                         mutationError = it.message ?: "تعذر تغيير ترتيب الورد."
                                                                     }
                                                                 }) { Text("↓", fontSize = 12.sp) }
+                                                                TextButton(onClick = {
+                                                                    editingQuranItem = projected
+                                                                    showQuranEditor = true
+                                                                }) { Text("تعديل", fontSize = 10.sp) }
                                                                 TextButton(onClick = { pendingDeleteQuranRule = projected }) {
                                                                     Text("حذف", color = androidx.compose.material3.MaterialTheme.colorScheme.error, fontSize = 10.sp)
                                                                 }
@@ -797,39 +802,63 @@ internal fun DailyPlanDashboardV2Content(
                         if (showQuranEditor) {
                             DailyPlanQuranRuleEditorDialog(
                                 activeDate = presentation.date,
+                                initialItem = editingQuranItem?.item,
                                 surahNames = installedSurahNames,
-                                onDismiss = { showQuranEditor = false },
+                                onDismiss = { showQuranEditor = false; editingQuranItem = null },
                                 onSave = { title, kind, reference, scheduledAt, recurrence, activeUntil ->
                                     runCatching {
-                                        val item = PlanItem(
-                                            id = UUID.randomUUID().toString(),
-                                            axis = PlanAxis.QURAN,
-                                            title = title,
-                                            scheduledAt = scheduledAt,
-                                            quranTarget = QuranPlanTarget(kind, reference)
-                                        )
-                                        if (recurrence == null) {
-                                            quranRuleRepository.addOneTimeRule(
-                                                ruleId = "quran-once-${UUID.randomUUID()}",
-                                                date = presentation.date,
-                                                item = item
+                                        val editing = editingQuranItem
+                                        if (editing != null) {
+                                            val ruleId = requireNotNull(editing.sourceRuleId)
+                                            val replacement = editing.item.copy(
+                                                title = title,
+                                                scheduledAt = scheduledAt,
+                                                quranTarget = QuranPlanTarget(kind, reference)
                                             )
+                                            val hasReadingProgress = progress?.projectedQuranPageProgress
+                                                ?.get(editing.projectionId)?.visitedPages?.isNotEmpty() == true
+                                            require(!hasReadingProgress || editing.item.quranTarget == replacement.quranTarget) {
+                                                "لا يمكن تغيير موضع المصحف بعد بدء تسجيل القراءة؛ يمكنك تعديل الاسم والوقت فقط."
+                                            }
+                                            if (editing.origin == PlanRuleOrigin.ROUTINE) {
+                                                quranRuleRepository.updateRoutineItem(presentation.date, ruleId, editing.item.id, replacement)
+                                            } else {
+                                                quranRuleRepository.updateScheduledItem(presentation.date, ruleId, editing.item.id, replacement)
+                                            }
                                         } else {
-                                            quranRuleRepository.createRoutineRule(
-                                                date = presentation.date,
-                                                ruleId = "quran-routine-${UUID.randomUUID()}",
-                                                item = item,
-                                                recurrence = recurrence,
-                                                activeUntil = activeUntil
+                                            val item = PlanItem(
+                                                id = UUID.randomUUID().toString(),
+                                                axis = PlanAxis.QURAN,
+                                                title = title,
+                                                scheduledAt = scheduledAt,
+                                                quranTarget = QuranPlanTarget(kind, reference)
                                             )
+                                            if (recurrence == null) {
+                                                quranRuleRepository.addOneTimeRule(
+                                                    ruleId = "quran-once-${UUID.randomUUID()}",
+                                                    date = presentation.date,
+                                                    item = item
+                                                )
+                                            } else {
+                                                quranRuleRepository.createRoutineRule(
+                                                    date = presentation.date,
+                                                    ruleId = "quran-routine-${UUID.randomUUID()}",
+                                                    item = item,
+                                                    recurrence = recurrence,
+                                                    activeUntil = activeUntil
+                                                )
+                                            }
                                         }
                                     }.onSuccess {
                                         showQuranEditor = false
-                                        mutationError = if (recurrence == null) {
+                                        mutationError = if (editingQuranItem != null) {
+                                            "تم تحديث الورد مع الحفاظ على هويته وتقدمه."
+                                        } else if (recurrence == null) {
                                             "تم حفظ الورد المجدول في قواعد V2."
                                         } else {
                                             "تم حفظ الورد الروتيني في قواعد V2."
                                         }
+                                        editingQuranItem = null
                                         onQuranRuleChanged()
                                     }.onFailure {
                                         mutationError = it.message ?: "تعذر حفظ الورد القرآني."
