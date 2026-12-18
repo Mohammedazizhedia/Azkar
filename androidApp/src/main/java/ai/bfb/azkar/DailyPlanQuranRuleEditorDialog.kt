@@ -36,6 +36,7 @@ private enum class QuranScheduleKind { DAILY, WEEKLY, MONTHLY, YEARLY }
 @Composable
 internal fun DailyPlanQuranRuleEditorDialog(
     activeDate: LocalDate,
+    initialRoutine: Boolean = false,
     surahNames: Map<Int, String>,
     onDismiss: () -> Unit,
     onSave: (title: String, kind: QuranPlanTargetKind, reference: String, scheduledAt: String?, recurrence: PlanRecurrence?, activeUntil: LocalDate?) -> Unit,
@@ -47,7 +48,7 @@ internal fun DailyPlanQuranRuleEditorDialog(
     var reference by remember(initialItem?.id) { mutableStateOf(initialItem?.quranTarget?.reference?.substringBefore('-').orEmpty()) }
     var pageEndReference by remember(initialItem?.id) { mutableStateOf(initialItem?.quranTarget?.reference?.substringAfter('-', "").orEmpty()) }
     var targetMenuExpanded by remember { mutableStateOf(false) }
-    var routine by remember { mutableStateOf(false) }
+    var routine by remember(initialItem?.id, initialRoutine) { mutableStateOf(initialRoutine) }
     var scheduleKind by remember { mutableStateOf(QuranScheduleKind.WEEKLY) }
     var weekdays by remember { mutableStateOf(setOf(DayOfWeek.FRIDAY)) }
     var monthDays by remember { mutableStateOf(activeDate.dayOfMonth.toString()) }
