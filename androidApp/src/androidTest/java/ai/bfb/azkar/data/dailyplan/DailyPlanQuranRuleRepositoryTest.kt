@@ -71,4 +71,37 @@ class DailyPlanQuranRuleRepositoryTest {
             else closures.edit().putString("closed_$date", originalClosure).commit()
         }
     }
+
+    @Test fun multiItemRoutineCanReorderAndRemoveOneQuranItemWithoutAffectingSiblings() {
+        val date = LocalDate.now().plusDays(7002)
+        val rules = context.getSharedPreferences("azkar_daily_plan_rules_v1", Context.MODE_PRIVATE)
+        val closures = context.getSharedPreferences("azkar_daily_plan_closures_v1", Context.MODE_PRIVATE)
+        val originalRules = rules.getString("rule_bundle_v1", null)
+        val originalClosure = closures.getString("closed_$date", null)
+        try {
+            val repository = DailyPlanQuranRuleRepository(DailyPlanRuleStore(context), DailyPlanClosureStore(context))
+            fun item(id: String, surah: String) = PlanItem(
+                id = id,
+                axis = PlanAxis.QURAN,
+                title = "ورد $id",
+                quranTarget = QuranPlanTarget(QuranPlanTargetKind.SURAH, surah)
+            )
+            repository.createRoutineRule(date, "multi-quran", item("multi-a", "18"), PlanRecurrence.Daily)
+            repository.addToRoutine(date, "multi-quran", item("multi-b", "36"))
+            repository.addToRoutine(date, "multi-quran", item("multi-c", "67"))
+
+            repository.moveRoutineItemOrRule(date, "multi-quran", "multi-c", -1)
+            var restored = DailyPlanRuleStore(context).load().routines.single { it.id == "multi-quran" }
+            assertEquals(listOf("multi-a", "multi-c", "multi-b"), restored.items.map { it.id })
+
+            repository.removeRoutineItem(date, "multi-quran", "multi-c")
+            restored = DailyPlanRuleStore(context).load().routines.single { it.id == "multi-quran" }
+            assertEquals(listOf("multi-a", "multi-b"), restored.items.map { it.id })
+        } finally {
+            if (originalRules == null) rules.edit().remove("rule_bundle_v1").commit()
+            else rules.edit().putString("rule_bundle_v1", originalRules).commit()
+            if (originalClosure == null) closures.edit().remove("closed_$date").commit()
+            else closures.edit().putString("closed_$date", originalClosure).commit()
+        }
+    }
 }
