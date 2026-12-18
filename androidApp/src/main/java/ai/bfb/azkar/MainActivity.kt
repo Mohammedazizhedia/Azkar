@@ -6384,7 +6384,7 @@ private fun SettingsDialog(
                                 }
                             }
                         }
-                        Text("اختيار التفسير يُحفظ كتفضيل فقط؛ ملفات التفاسير نفسها لم تُحمّل بعد لعدم وجود حزم موثقة في ملفات Dropbox المتاحة.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
+                        Text("اختيار التفسير يُحفظ كتفضيل. روابط التنزيل الرسمية متاحة من نافذة اختيار التفسير داخل المصحف؛ أما التثبيت والعمل دون إنترنت فما زالا قيد التنفيذ.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
                         Text("بطاقات فضل السورة: مؤجلة حتى تتوفر قاعدة فضائل موثقة بمصادر وتراخيص واضحة؛ لن نعرض نصوصًا مولدة.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) { Text("إكمال الورد تلقائيًا عند قراءة نطاقه كاملًا", color = palette.text, fontSize = 12.sp); Text("يتقدم موضع الورد المتغير بعد اكتمال جميع وحداته في خطة ذلك اليوم.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp) }
