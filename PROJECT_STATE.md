@@ -1,3 +1,16 @@
+## 2026-12-18 — Quran V2 rule management (CI pending)
+
+- Active PR: #124 (Draft/open); active branch: `rebuild/clean-application-2026-12-11`.
+- Quran V2 View now exposes edit, delete and reorder actions for existing Quran items.
+- Editing preserves the stable item ID and separate progress ledger. If page progress exists, the Quran target cannot be changed; title/time remain editable.
+- Deletion is item-scoped, removes an empty parent rule automatically, and preserves sibling items. All mutations pass through the existing open-date closure guard.
+- Ordering handles both multi-item rules and single-item Quran rules without reordering other axes.
+- Added Android instrumentation coverage for single-item and multi-item rule ordering/removal.
+- Parent exact-head run #50220329270 passed on `aec30ee`; it predates this batch. Exact-head CI for the current final code head is pending; do not treat parent CI as validation.
+- V1 remains production-authoritative. PR #124 remains Draft and unmerged. No APK or device acceptance is claimed.
+
+---
+
 ## 2026-12-18 — V2 scheduled authoring and reminder integration (CI pending)
 
 - Active branch: `rebuild/clean-application-2026-12-11`; code head: `ab614845e2ccc4ab4dea8268f7b8fb611dc5fb5a`.
