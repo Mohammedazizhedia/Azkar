@@ -1,5 +1,6 @@
 package ai.bfb.azkar
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -64,6 +65,9 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     var activeUntilText by remember { mutableStateOf("") }
     var schedulePlacement by remember(initialSchedulePlacement) { mutableStateOf(initialSchedulePlacement) }
     var scheduledAtText by remember(initialScheduledAt) { mutableStateOf(initialScheduledAt.orEmpty()) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val expandedSections = remember { mutableStateMapOf<String, Boolean>() }
+    val expandedSubgroups = remember { mutableStateMapOf<String, Boolean>() }
     val selected = remember(initialSelection) { mutableStateMapOf<String, Boolean>().apply { initialSelection.forEach { put(it.placement.id, true) } } }
     val countOverrides = remember(initialSelection) { mutableStateMapOf<String, String>().apply { initialSelection.forEach { it.targetCountOverride?.let { count -> put(it.placement.id, count.toString()) } } } }
 
@@ -151,66 +155,95 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                     )
                     LazyColumn(
                         modifier = Modifier.fillMaxWidth().heightIn(max = 330.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                        verticalArrangement = Arrangement.spacedBy(7.dp)
                     ) {
-                        items(placements, key = { it.id }) { placement ->
-                            val item = canonical[placement.dhikrId] ?: return@items
-                            Column(
-                                modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
-                                verticalArrangement = Arrangement.spacedBy(3.dp)
-                            ) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Checkbox(
-                                        checked = selected[placement.id] == true,
-                                        onCheckedChange = { checked -> selected[placement.id] = checked }
-                                    )
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(item.titleAr, style = MaterialTheme.typography.bodyMedium)
-                                        Text(
-                                            listOfNotNull(placement.sectionTitleAr, placement.subgroupTitleAr).joinToString(" • ").ifBlank { "عام" },
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        val sectionGroups = placements.groupBy { it.sectionTitleAr?.takeIf(String::isNotBlank) ?: "أذكار عامة" }
+                        sectionGroups.forEach { (sectionTitle, sectionPlacements) ->
+                            item(key = "section:$sectionTitle") {
+                                val allSectionSelected = sectionPlacements.all { selected[it.id] == true }
+                                val sectionExpanded = expandedSections[sectionTitle] == true
+                                Column(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalArrangement = Arrangement.spacedBy(5.dp)
+                                ) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Checkbox(
+                                            checked = allSectionSelected,
+                                            onCheckedChange = { checked ->
+                                                sectionPlacements.forEach { selected[it.id] = checked }
+                                            }
                                         )
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(sectionTitle, style = MaterialTheme.typography.titleSmall)
+                                            Text("${sectionPlacements.size} ذكرًا • ${sectionPlacements.count { selected[it.id] == true }} محدد", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        }
+                                        TextButton(onClick = { expandedSections[sectionTitle] = !sectionExpanded }) {
+                                            Text(if (sectionExpanded) "طي المجموعة" else "فتح المجموعة")
+                                        }
                                     }
-                                    Text(
-                                        placement.repetition.defaultCount?.let { "×" + it } ?: "العدد يحتاج تحديدًا",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.primary
-                                    )
-                                }
-                                Text(item.bodyAr, modifier = Modifier.padding(start = 44.dp), style = MaterialTheme.typography.bodySmall, maxLines = 3)
-                                val sourceCountText = placement.repetition.sourceTextAr ?: placement.repetition.noteAr
-                                if (!sourceCountText.isNullOrBlank()) {
-                                    Text(
-                                        "صياغة العدد في المصدر: " + sourceCountText,
-                                        modifier = Modifier.padding(start = 44.dp),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                                Text(
-                                    editorialStatusLabel(item.editorialStatus),
-                                    modifier = Modifier.padding(start = 44.dp),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                if (selected[placement.id] == true) {
-                                    OutlinedTextField(
-                                        value = countOverrides[placement.id].orEmpty(),
-                                        onValueChange = { value -> countOverrides[placement.id] = value.filter(Char::isDigit).take(4) },
-                                        modifier = Modifier.fillMaxWidth().padding(start = 44.dp),
-                                        singleLine = true,
-                                        label = {
-                                            Text(
-                                                if (placement.repetition.defaultCount == null)
-                                                    "العدد مطلوب (المصدر لا يحدد رقمًا)"
-                                                else "تجاوز العدد الافتراضي (اختياري)"
-                                            )
-                                        },
-                                        placeholder = { Text(placement.repetition.defaultCount?.toString() ?: "أدخل العدد") },
-                                        isError = !countOverrides[placement.id].isNullOrBlank() &&
-                                            (countOverrides[placement.id]?.toIntOrNull() ?: 0) <= 0
-                                    )
+                                    if (sectionExpanded) {
+                                        val subgroupGroups = sectionPlacements.groupBy { it.subgroupTitleAr?.takeIf(String::isNotBlank) ?: "أذكار المجموعة" }
+                                        subgroupGroups.forEach { (subgroupTitle, subgroupPlacements) ->
+                                            val subgroupKey = "$sectionTitle::$subgroupTitle"
+                                            val subgroupExpanded = expandedSubgroups[subgroupKey] == true
+                                            val allSubgroupSelected = subgroupPlacements.all { selected[it.id] == true }
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth().padding(start = 18.dp),
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Checkbox(
+                                                    checked = allSubgroupSelected,
+                                                    onCheckedChange = { checked ->
+                                                        subgroupPlacements.forEach { selected[it.id] = checked }
+                                                    }
+                                                )
+                                                Column(modifier = Modifier.weight(1f)) {
+                                                    Text(subgroupTitle, style = MaterialTheme.typography.bodyMedium)
+                                                    Text("${subgroupPlacements.size} ذكر • ${subgroupPlacements.count { selected[it.id] == true }} محدد", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                                }
+                                                TextButton(onClick = { expandedSubgroups[subgroupKey] = !subgroupExpanded }) {
+                                                    Text(if (subgroupExpanded) "طي" else "فتح")
+                                                }
+                                            }
+                                            if (subgroupExpanded) {
+                                                subgroupPlacements.forEach { placement ->
+                                                    val item = canonical[placement.dhikrId] ?: return@forEach
+                                                    Column(
+                                                        modifier = Modifier.fillMaxWidth().padding(start = 36.dp, top = 3.dp, bottom = 5.dp),
+                                                        verticalArrangement = Arrangement.spacedBy(3.dp)
+                                                    ) {
+                                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                                            Checkbox(
+                                                                checked = selected[placement.id] == true,
+                                                                onCheckedChange = { checked -> selected[placement.id] = checked }
+                                                            )
+                                                            Column(modifier = Modifier.weight(1f)) {
+                                                                Text(item.titleAr, style = MaterialTheme.typography.bodyMedium)
+                                                                Text(placement.repetition.defaultCount?.let { "العدد الافتراضي ×$it" } ?: "العدد يحتاج تحديدًا", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                                                            }
+                                                        }
+                                                        Text(item.bodyAr, modifier = Modifier.padding(start = 44.dp), style = MaterialTheme.typography.bodySmall, maxLines = 3)
+                                                        val sourceCountText = placement.repetition.sourceTextAr ?: placement.repetition.noteAr
+                                                        if (!sourceCountText.isNullOrBlank()) {
+                                                            Text("صياغة العدد في المصدر: $sourceCountText", modifier = Modifier.padding(start = 44.dp), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                                        }
+                                                        Text(editorialStatusLabel(item.editorialStatus), modifier = Modifier.padding(start = 44.dp), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                                        if (selected[placement.id] == true) {
+                                                            OutlinedTextField(
+                                                                value = countOverrides[placement.id].orEmpty(),
+                                                                onValueChange = { value -> countOverrides[placement.id] = value.filter(Char::isDigit).take(4) },
+                                                                modifier = Modifier.fillMaxWidth().padding(start = 44.dp),
+                                                                singleLine = true,
+                                                                label = { Text(if (placement.repetition.defaultCount == null) "العدد مطلوب (المصدر لا يحدد رقمًا)" else "تجاوز العدد الافتراضي (اختياري)") },
+                                                                placeholder = { Text(placement.repetition.defaultCount?.toString() ?: "أدخل العدد") },
+                                                                isError = !countOverrides[placement.id].isNullOrBlank() && (countOverrides[placement.id]?.toIntOrNull() ?: 0) <= 0
+                                                            )
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -226,14 +259,25 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                     }
                     OutlinedTextField(
                         value = scheduledAtText,
-                        onValueChange = { scheduledAtText = it.take(5) },
-                        modifier = Modifier.fillMaxWidth(),
+                        onValueChange = {},
+                        readOnly = true,
+                        modifier = Modifier.fillMaxWidth().clickable {
+                            val initial = runCatching { LocalTime.parse(scheduledAtText) }.getOrDefault(LocalTime.of(7, 30))
+                            android.app.TimePickerDialog(
+                                context,
+                                { _, hour, minute -> scheduledAtText = "%02d:%02d".format(hour, minute) },
+                                initial.hour,
+                                initial.minute,
+                                true
+                            ).show()
+                        },
                         singleLine = true,
-                        label = { Text("وقت محدد اختياري (HH:mm)") },
-                        placeholder = { Text("07:30") },
+                        label = { Text("وقت التنفيذ") },
+                        placeholder = { Text("اضغط لاختيار الساعة") },
+                        trailingIcon = { TextButton(onClick = { scheduledAtText = "" }) { Text("مسح") } },
                         isError = !scheduledAtValid
                     )
-                    if (!scheduledAtValid) Text("أدخل الوقت بصيغة 24 ساعة مثل 07:30.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                    if (!scheduledAtValid) Text("الوقت المحفوظ غير صالح؛ اختره من الساعة مرة أخرى.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                     Text("طريقة الإضافة", style = MaterialTheme.typography.labelLarge)
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         FilterChip(selected = routine, onClick = { routine = true }, label = { Text("روتيني") })
