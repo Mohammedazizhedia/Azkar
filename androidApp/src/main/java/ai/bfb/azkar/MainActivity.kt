@@ -169,7 +169,7 @@ internal data class Dhikr(
     val virtue: String,
     val source: String,
     val initialTarget: Int,
-    val ijtihadiTarget: Int = suggestedIjtihadiCount(initialTarget),
+    val ijtihadiTarget: Int = initialTarget,
     val targetOptions: List<Int> = emptyList(),
     val categoryId: String = "sample",
     val categoryLabel: String = "أذكار",
@@ -178,6 +178,7 @@ internal data class Dhikr(
     val repetitionDescription: String? = null,
     val repetitionNeedsReview: Boolean = false,
     val sourceDefaultCount: Int? = null,
+    val sourceIjtihadiCount: Int? = null,
     val timingNoteAr: String? = null,
     val occasionTriggers: List<HijriOccasionTrigger> = emptyList(),
     val editorialStatus: ai.bfb.azkar.domain.content.EditorialStatus = ai.bfb.azkar.domain.content.EditorialStatus.USER_SUBMITTED_UNVERIFIED,
@@ -197,8 +198,7 @@ private fun ContentPackage.toDisplayAdhkar(): List<Dhikr> {
                 source = item.referenceText ?: "لم يُدرج مصدر لهذا الذكر في الحزمة.",
                 initialTarget = placement.repetition.defaultCount
                     ?: placement.repetition.options.firstOrNull() ?: 1,
-                ijtihadiTarget = placement.repetition.ijtihadiCount
-                    ?: suggestedIjtihadiCount(placement.repetition.defaultCount),
+                ijtihadiTarget = placement.repetition.ijtihadiCount ?: placement.repetition.defaultCount ?: 1,
                 targetOptions = if (placement.repetition.selectionPolicy == CountSelectionPolicy.USER_SELECTABLE) {
                     placement.repetition.options.distinct()
                 } else emptyList(),
@@ -219,6 +219,7 @@ private fun ContentPackage.toDisplayAdhkar(): List<Dhikr> {
                 repetitionDescription = placement.repetition.sourceTextAr ?: placement.repetition.noteAr,
                 repetitionNeedsReview = placement.repetition.selectionPolicy == CountSelectionPolicy.EDITORIAL_REVIEW_REQUIRED,
                 sourceDefaultCount = placement.repetition.defaultCount,
+                sourceIjtihadiCount = placement.repetition.ijtihadiCount,
                 timingNoteAr = placement.timingNoteAr,
                 occasionTriggers = placement.occasionTriggers,
                 editorialStatus = item.editorialStatus,
@@ -528,6 +529,7 @@ private fun AzkarApp(
     var showAzkarManagementCenter by remember { mutableStateOf(false) }
     var showDailyEncyclopediaManager by remember { mutableStateOf(false) }
     var showHijriOccasions by remember { mutableStateOf(false) }
+    var showIjtihadiCountRules by remember { mutableStateOf(false) }
     var hijriDateOffsetDays by remember { mutableIntStateOf(prefs.getInt("hijri_date_offset_days", 0).coerceIn(-2, 2)) }
     var contentRevision by remember { mutableIntStateOf(0) }
     var showWidgetStudio by remember { mutableStateOf(false) }
@@ -1001,12 +1003,34 @@ private fun AzkarApp(
             if (key.startsWith("ijtihadi_group_target_") && value is Int && value > 0) key.removePrefix("ijtihadi_group_target_") to value else null
         }.toMap())
     }
+    val ijtihadiCountRulesRepository = remember(context) {
+        ai.bfb.azkar.data.user.SharedPreferencesIjtihadiCountRulesRepository(context.applicationContext)
+    }
     fun normalDefaultTarget(item: Dhikr): Int =
         (item.subgroupId?.let { subgroupTargets[it] } ?: categoryTargets[item.categoryId] ?: item.initialTarget).coerceAtLeast(1)
-    fun ijtihadiDefaultTarget(item: Dhikr): Int =
-        (item.subgroupId?.let { ijtihadiGroupTargets["subgroup:$it"] }
+    fun ijtihadiDefaultTarget(item: Dhikr): Int {
+        val placementGroups = buildSet {
+            add(item.categoryId)
+            item.subgroupId?.let(::add)
+        }
+        val groupDepths = buildMap {
+            put(item.categoryId, 1)
+            item.subgroupId?.let { put(it, 2) }
+        }
+        val resolved = runCatching {
+            ijtihadiCountRulesRepository.resolve(
+                sourceCount = item.sourceDefaultCount,
+                placementGroupIds = placementGroups,
+                placementId = item.id,
+                sourceFileIjtihadiCount = item.sourceIjtihadiCount,
+                placementGroupDepths = groupDepths
+            ).effectiveCount
+        }.getOrNull()
+        return (resolved
+            ?: item.subgroupId?.let { ijtihadiGroupTargets["subgroup:$it"] }
             ?: ijtihadiGroupTargets["section:${item.categoryId}"]
             ?: item.ijtihadiTarget).coerceAtLeast(1)
+    }
     fun effectiveDefaultTarget(item: Dhikr): Int =
         if (appSettings.useIjtihadiCounts) ijtihadiDefaultTarget(item) else normalDefaultTarget(item)
     var showGroupTargetDialog by remember { mutableStateOf(false) }
@@ -1189,7 +1213,7 @@ private fun AzkarApp(
     }
     val isAdhkarExperienceRoute = !showHomeDashboard && !showPrayerDashboard && !showQuranReader &&
         !showSettings && !showWidgetStudio && !showContentManagement && !showAzkarManagementCenter &&
-        !showDailyEncyclopediaManager && !showHijriOccasions && !showStatistics && !showDailyPlanV2 &&
+        !showDailyEncyclopediaManager && !showHijriOccasions && !showIjtihadiCountRules && !showStatistics && !showDailyPlanV2 &&
         !showAppearance && !showFocusMode
     LaunchedEffect(isAdhkarExperienceRoute, showHomeDashboard, showPrayerDashboard, showQuranReader, showAzkarManagementCenter, showDailyEncyclopediaManager, showHijriOccasions) {
         if (!isAdhkarExperienceRoute) drawerState.close()
@@ -1414,12 +1438,13 @@ private fun AzkarApp(
     }
     BackHandler(enabled = showContentManagement) { showContentManagement = false; showAzkarManagementCenter = true }
     BackHandler(enabled = showHijriOccasions) { showHijriOccasions = false; showAzkarManagementCenter = true }
+    BackHandler(enabled = showIjtihadiCountRules) { showIjtihadiCountRules = false; showAzkarManagementCenter = true }
     BackHandler(enabled = showAzkarManagementCenter) { showAzkarManagementCenter = false; showHomeDashboard = true }
     BackHandler(enabled = showDailyPlanV2) {
         showDailyPlanV2 = false
         showHomeDashboard = true
     }
-    BackHandler(enabled = !showHomeDashboard && !showQuranReader && !showPrayerDashboard && !showWidgetStudio && !showSettings && !showContentManagement && !showAzkarManagementCenter && !showDailyEncyclopediaManager && !showHijriOccasions && !showDailyPlanV2) {
+    BackHandler(enabled = !showHomeDashboard && !showQuranReader && !showPrayerDashboard && !showWidgetStudio && !showSettings && !showContentManagement && !showAzkarManagementCenter && !showDailyEncyclopediaManager && !showHijriOccasions && !showIjtihadiCountRules && !showDailyPlanV2) {
         selectionMode = false
         selectedDhikrIds = emptySet()
         val shouldReturnToDailyPlan = returnToDailyPlanAfterDhikr
@@ -2990,6 +3015,7 @@ private fun AzkarApp(
                         onOpenDailyManager = { showAzkarManagementCenter = false; showDailyEncyclopediaManager = true },
                         onOpenEncyclopedia = { showAzkarManagementCenter = false; showContentManagement = true },
                         onOpenOccasions = { showAzkarManagementCenter = false; showHijriOccasions = true },
+                        onOpenCountRules = { showAzkarManagementCenter = false; showIjtihadiCountRules = true },
                         onOpenSettings = { showAzkarManagementCenter = false; showSettings = true }
                     )
                 }
@@ -3008,6 +3034,25 @@ private fun AzkarApp(
                                 .onFailure { failure ->
                                     android.widget.Toast.makeText(context, failure.message ?: "تعذر حفظ التعديل الشخصي.", android.widget.Toast.LENGTH_LONG).show()
                                 }
+                        }
+                    )
+                }
+            }
+            if (showIjtihadiCountRules) {
+                AzkarAppearanceProvider(
+                    fontScale = appSettings.accessibility.fontScale,
+                    fontFamilyChoice = appSettings.accessibility.fontFamily
+                ) {
+                    IjtihadiCountRulesScreen(
+                        adhkar = allAdhkar,
+                        onBack = { showIjtihadiCountRules = false; showAzkarManagementCenter = true },
+                        onRulesChanged = {
+                            val changed = allAdhkar.filter { customTargets[it.id] != true }
+                            changed.forEach { item ->
+                                val nextTarget = if (appSettings.useIjtihadiCounts) ijtihadiDefaultTarget(item) else normalDefaultTarget(item)
+                                targets = targets + (item.id to nextTarget)
+                            }
+                            syncDailyPlanDhikrTargets(changed.map { it.id })
                         }
                     )
                 }
@@ -3403,7 +3448,7 @@ private fun AzkarApp(
                     modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 84.dp)
                 )
             }
-            if (!isQuranImmersiveMode && !showSettings && !showWidgetStudio && !showContentManagement && !showDailyPlanV2) {
+            if (!isQuranImmersiveMode && !showSettings && !showWidgetStudio && !showContentManagement && !showAzkarManagementCenter && !showDailyEncyclopediaManager && !showHijriOccasions && !showIjtihadiCountRules && !showDailyPlanV2) {
                 AzkarAppearanceProvider(
                     fontScale = appSettings.accessibility.fontScale,
                     fontFamilyChoice = appSettings.accessibility.fontFamily
@@ -4071,7 +4116,7 @@ private fun AzkarApp(
             )
         }
 
-        if (showSettings && !showContentManagement && !showWidgetStudio && !showQuranReader) {
+        if (showSettings && !showContentManagement && !showWidgetStudio && !showQuranReader && !showAzkarManagementCenter && !showDailyEncyclopediaManager && !showHijriOccasions && !showIjtihadiCountRules) {
             AzkarAppearanceProvider(
                 fontScale = appSettings.accessibility.fontScale,
                 fontFamilyChoice = appSettings.accessibility.fontFamily
