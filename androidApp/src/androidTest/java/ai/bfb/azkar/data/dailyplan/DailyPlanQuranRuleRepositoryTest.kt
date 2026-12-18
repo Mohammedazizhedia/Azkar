@@ -31,12 +31,12 @@ class DailyPlanQuranRuleRepositoryTest {
             repository.addOneTimeRule("quran-b", date, item("item-b", "36"))
             repository.addOneTimeRule("quran-c", date, item("item-c", "67"))
 
-            repository.moveScheduledRule(date, "quran-c", -1)
+            repository.moveScheduledItemOrRule(date, "quran-c", "item-c", -1)
             var restored = DailyPlanRuleStore(context).load()
             assertEquals(listOf("quran-a", "quran-c", "quran-b"), restored.scheduledRules.map { it.id })
             assertEquals("item-c", restored.scheduledRules[1].items.single().id)
 
-            repository.removeScheduledRule(date, "quran-c")
+            repository.removeScheduledItem(date, "quran-c", "item-c")
             restored = DailyPlanRuleStore(context).load()
             assertEquals(listOf("quran-a", "quran-b"), restored.scheduledRules.map { it.id })
         } finally {
