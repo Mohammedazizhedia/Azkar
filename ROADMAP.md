@@ -1,3 +1,14 @@
+## 2026-12-18 — V2 visual implementation slice 2
+
+- [x] Replace the staging headline/copy with product-facing Daily Plan language.
+- [x] Organize Create actions into distinct Adhkar, Quran and Prayer cards.
+- [x] Add axis filters to the V2 View workspace (All / Adhkar / Quran / Prayer).
+- [x] Connect Achievement period selection to the existing V2 aggregation engine (Day / Week / Month / Year) and show range/closed-day context.
+- [ ] Replace identifier-only dhikr rows with verified canonical text and complete the per-axis reading interactions.
+- [ ] Finish component polish, responsive/theme review and exact-head CI/device acceptance.
+
+---
+
 ## 2026-12-18 — V2 visual implementation slice 1
 
 - [x] Apply a centered responsive content shell capped at 1080dp, with adaptive outer spacing, to the standalone V2 destination.
