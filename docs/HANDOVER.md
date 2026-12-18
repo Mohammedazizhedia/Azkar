@@ -3,7 +3,7 @@
 - Active branch: `rebuild/clean-application-2026-12-11`; latest head `e7cf3c78542707016e373c258204d3b52104e54d`.
 - Added optional ISO end-date entry and validation in Adhkar and Quran routine editors. The selected plan date remains the start date; end date is passed to existing V2 persistence and projection rules.
 - Extended `DailyPlanRuleAuthoringRepositoryTest` to verify the persisted end date is read back.
-- Exact-head workflow #3375 was cancelled before jobs started. Parent workflow #3374 remains in progress on the earlier commit and cannot validate this code. A fresh exact-head run is still required.
+- Exact-head workflow #3377 passed on `0c5728a72d36738ef7a71a67c44e11439889ed9a`: signing-key verification, Kotlin, unit tests, Android test compilation, lint and Quran source package succeeded. APK job skipped; device acceptance remains open.
 - Remaining: intraday time-window schema + projection + persistence + UI/tests; runtime diagnosis of the reported continuous text movement; full V2 device acceptance.
 - No APK generated; PR #124 remains Draft/open/unmerged; no V1 mutation or production migration.
 
