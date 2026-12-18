@@ -2801,10 +2801,11 @@ The exact implementation contract is now recorded in `docs/daily-plan/V1_V2_PRAY
 - [ ] Device acceptance across phone/tablet, portrait/landscape, light/dark, and Hijri adjustment settings remains open. No APK, merge, V1/main change, or production cutover.
 
 ## 2026-12-18 — Dhikr management center → V2
-- [x] Reuse V2's existing daily manager, content review workspace and ijtihadi count-rule repository.
-- [x] Upgrade the membership matrix with parent/subgroup creation, rename, independent membership, copy/move behavior, group drag order and per-group dhikr drag order.
-- [x] Persist group order compatibly in content schema v1 and include it in approval/review diff fingerprints.
-- [x] Preserve active source-count snapshots when creating copied placements; keep existing placement IDs and user progress intact.
-- [x] Show and save personal `وقت القول` edits without mutating canonical V11 source data.
-- [ ] Pass exact-head Kotlin/unit tests, Android test compilation, lint and signing-key verification.
-- [ ] Merge into the V2 rebuild branch only after CI passes; then verify matrix interaction and persistence on tablet/phone. No APK has been built for this change.
+- [x] Add a unified management hub reachable from Settings and the side curtain.
+- [x] Connect daily adhkar management, the V11 content workspace/membership matrix, Hijri occasions, conditional ijtihadi rules, and group/counter settings.
+- [x] Upgrade the matrix with parent/subgroup creation and rename, independent membership, move/copy behavior, group ordering and per-group dhikr ordering.
+- [x] Persist optional group order in schema v1; retain compatibility with legacy packages and include order-only changes in review fingerprints.
+- [x] Snapshot the selected source placement's effective count for copies; preserve existing placement IDs and progress for moves.
+- [x] Import and display explicit source timing notes and structured occasion triggers; personal edits stay device-local.
+- [ ] Pass exact-head Kotlin/unit tests, Android test compilation, lint and stable signing verification.
+- [ ] Merge only after CI passes; then validate all hub routes and matrix interactions on tablet/phone. No APK has been built for this change.
