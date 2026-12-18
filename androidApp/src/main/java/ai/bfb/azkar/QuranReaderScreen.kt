@@ -256,9 +256,9 @@ internal fun QuranReaderScreen(
     var ornamentalFrameEnabled by remember { mutableStateOf(prefs.getBoolean("ornamental_frame_enabled", true)) }
     var ornamentalFrameStyle by remember { mutableIntStateOf(prefs.getInt("ornamental_frame_style", 0).coerceIn(0, 3)) }
     var ornamentalFrameColor by remember { mutableIntStateOf(prefs.getInt("ornamental_frame_color", 0).coerceIn(0, 4)) }
-    var ornamentalFrameThickness by remember { mutableFloatStateOf(prefs.getFloat("ornamental_frame_thickness", 1f).coerceIn(0.65f, 1.8f)) }
-    var ornamentalFrameDensity by remember { mutableFloatStateOf(prefs.getFloat("ornamental_frame_density", 1f).coerceIn(0.65f, 1.6f)) }
-    var ornamentalFrameOpacity by remember { mutableFloatStateOf(prefs.getFloat("ornamental_frame_opacity", 1f).coerceIn(0.2f, 1f)) }
+    var ornamentalFrameThickness by remember { mutableFloatStateOf(prefs.getFloat("ornamental_frame_thickness", 0.85f).coerceIn(0.65f, 1.8f)) }
+    var ornamentalFrameDensity by remember { mutableFloatStateOf(prefs.getFloat("ornamental_frame_density", 0.85f).coerceIn(0.65f, 1.6f)) }
+    var ornamentalFrameOpacity by remember { mutableFloatStateOf(prefs.getFloat("ornamental_frame_opacity", 0.68f).coerceIn(0.2f, 1f)) }
     var frameDraftEnabled by remember { mutableStateOf(ornamentalFrameEnabled) }
     var frameDraftStyle by remember { mutableIntStateOf(ornamentalFrameStyle) }
     var frameDraftColor by remember { mutableIntStateOf(ornamentalFrameColor) }
