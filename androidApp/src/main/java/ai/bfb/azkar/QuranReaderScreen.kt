@@ -842,6 +842,9 @@ internal fun QuranReaderScreen(
     }
 
     if (showSurahPicker && activePackage != null) {
+        val surahEntries = activePackage.surahArabicNames.entries
+            .filter { (number, name) -> number in 1..114 && name.isNotBlank() }
+            .sortedBy { it.key }
         AlertDialog(
             onDismissRequest = { showSurahPicker = false },
             title = { Text("اختيار السورة", color = text) },
@@ -850,13 +853,21 @@ internal fun QuranReaderScreen(
                     modifier = Modifier.heightIn(max = 420.dp),
                     verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
-                    items(activePackage.surahArabicNames.toSortedMap().toList()) { (number, name) ->
+                    items(surahEntries, key = { it.key }) { entry ->
+                        val number = entry.key
+                        val name = entry.value
                         TextButton(
                             onClick = {
-                                val firstAyah = activePackage.ayahs.firstOrNull { it.surahNumber == number }
-                                if (firstAyah != null) {
-                                    selectedPage = firstAyah.pageNumber
-                                    prefs.edit().putInt("last_read_page", selectedPage).apply()
+                                val destinationPage = activePackage.ayahs
+                                    .firstOrNull { it.surahNumber == number }
+                                    ?.pageNumber
+                                if (destinationPage != null && destinationPage in 1..604 &&
+                                    activePackage.page(destinationPage).isNotEmpty()
+                                ) {
+                                    selectedPage = destinationPage
+                                    prefs.edit().putInt("last_read_page", destinationPage).apply()
+                                } else {
+                                    Toast.makeText(context, "بيانات موضع السورة غير مكتملة في حزمة المصحف.", Toast.LENGTH_LONG).show()
                                 }
                                 showSurahPicker = false
                             },
