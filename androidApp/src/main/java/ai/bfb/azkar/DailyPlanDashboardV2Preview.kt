@@ -324,7 +324,10 @@ internal fun DailyPlanDashboardV2Content(
     var mutationError by remember(source) { mutableStateOf<String?>(null) }
     val openV2Date = if (loading) null else (source as? DailyPlanDashboardSource.OpenV2)?.date
     LaunchedEffect(openV2Date) {
-        if (openV2Date != null) {
+        // Resolve/seed once per date. The one-time refresh below temporarily sets
+        // openV2Date to null while the parent reloads the projection; do not clear
+        // this guard during that loading gap or the effect will seed + refresh forever.
+        if (openV2Date != null && prayerDefaultsReadyDate != openV2Date) {
             runCatching {
                 withContext(Dispatchers.IO) { prayerRoutineRepository.ensureDefaults(openV2Date) }
             }.onSuccess {
@@ -334,8 +337,6 @@ internal fun DailyPlanDashboardV2Content(
             }.onFailure {
                 mutationError = it.message ?: "تعذر تهيئة مهام الصلاة الافتراضية."
             }
-        } else {
-            prayerDefaultsReadyDate = null
         }
     }
     val visiblePrayerItemIds = remember(prayerPreferences) {
