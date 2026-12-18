@@ -3,9 +3,9 @@ package ai.bfb.azkar.domain.content
 /**
  * Typed in-memory representation of content package schema v1.
  *
- * These models intentionally contain seed/editorial data only. Counter progress,
- * user repetition overrides, favorites, notes, sessions, and custom ordering
- * belong to user storage and must never be embedded in this package.
+ * These models contain seed/editorial data and the optional staged encyclopedia
+ * group layout. Counter progress, repetition overrides, favorites, notes, sessions,
+ * and personal item ordering remain in user storage.
  */
 data class ContentPackage(
     val schemaVersion: Int,
@@ -163,10 +163,6 @@ data class RepetitionDefinition(
         }
     }
 }
-
-/** Default suggested value for the optional ijtihadi counter; never changes source counts. */
-fun suggestedIjtihadiCount(defaultCount: Int?): Int =
-    defaultCount?.takeIf { it == 4 || it == 7 || it == 100 } ?: 7
 
 enum class CountSelectionPolicy {
     FIXED,
