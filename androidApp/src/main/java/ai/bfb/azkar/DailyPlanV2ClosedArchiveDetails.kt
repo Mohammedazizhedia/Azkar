@@ -28,7 +28,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private data class ClosedArchiveItem(
+internal data class ClosedArchiveItem(
     val id: String,
     val title: String,
     val axis: PlanAxis,
@@ -132,7 +132,7 @@ internal fun DailyPlanV2ClosedArchiveDetails(
     }
 }
 
-private fun decodeClosedArchiveItems(
+internal fun decodeClosedArchiveItems(
     snapshot: DailyPlanV2ClosureSnapshot,
     surahNames: Map<Int, String>
 ): List<ClosedArchiveItem> {
