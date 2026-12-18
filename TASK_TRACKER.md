@@ -1167,8 +1167,10 @@ Status boundary: V2 closure/achievement data layer is implemented and passed one
 |---|---|---|---|
 | V2-CAL-001 | Connect monthly calendar to V2 selected-date dashboard | CODED — CI PENDING | Calendar open/close, month navigation and day selection are wired to `selectedDate`. |
 | V2-CAL-002 | Enforce V2-only historical/live/future facts | CODED — CI PENDING | `DailyPlanV2MonthCalendarDataSource` reads immutable V2 closures, live V2 preview and future V2 projection; unavailable evidence is explicitly marked. |
-| V2-CAL-003 | Render month grid and Gregorian/Hijri labels | CODED — CI PENDING | New `DailyPlanV2MonthCalendarView.kt`; month grid day cells are clickable. |
+| V2-CAL-003 | Render month grid and Gregorian/Hijri labels | CODED — CI PENDING | New `DailyPlanV2MonthCalendarView.kt`; Compose tests cover day selection and both month-navigation actions. |
 | V2-CAL-004 | Repair exact-head CI compile failure | CODED — CI PENDING | Replaced unresolved `assertExists` import/calls with `assertIsDisplayed` in the progress-controls test. |
 | V2-CAL-005 | Exact-head CI and device acceptance | TODO | New exact-head workflow plus 8-state device matrix. |
 
 Safety: V1 dashboard/data, main, package ID, signing identity, version/build number, migration state and production routing are unchanged. No APK or merge.
+
+- Added Compose interaction tests for tapping an exact calendar day and invoking both month-navigation controls (`DailyPlanV2MonthCalendarViewTest`). Exact-head CI remains the acceptance gate.
