@@ -450,3 +450,20 @@ Dropbox ليس شرطًا ولا مصدرًا ملزمًا؛ يُستفاد من
 - Added tests covering all 604 Hafs text pages and all 114 surah counts, plus QVP page-store boundary/header tests.
 - Added CI verification of Quran.ws `data-v0.7.0`: outer archive checksum/size, internal VERSION.json checksums, 604 QVP1 page headers, 604 word sidecars, atlas and surah-name assets.
 - Remaining: exact-head CI, separate signed `madinah_pages` installer, reader wiring, and physical-device acceptance.
+
+
+
+## 2026-12-18 — دفعة التصميم المتكاملة للمصحف
+
+- [x] اعتماد هوية أندلسية خفيفة متوافقة مع Emerald Sanctuary: زمردي `#123D32` وذهبي مطفي `#B99A5B`.
+- [x] تطوير الإطار الأصلي كرسوم Canvas متجهية: حدّان رفيعان، تفاصيل هندسية متناثرة، ووريدات زاوية؛ دون أصول خارجية أو تعديل صورة/نص صفحة المصحف.
+- [x] استكمال لوحة تخصيص الإطار: معاينة حية، 4 طرز، 5 لوحات ألوان، شفافية/سُمك/كثافة، إيقاف الزخرفة، حفظ/استعادة الافتراضي/إلغاء.
+- [x] إصلاح وضع القراءة الغامر لإخفاء شريط التنقل ورقم الصفحة مع أدوات الرأس، وإظهارهما معًا عند كشف أدوات القراءة.
+- [x] تحديث نموذج RTL المتجاوب لعرض الهاتف والتابلت والوضعين الفاتح والداكن ولوحات الفهرس والبحث والعلامات والتفسير والصوت والحفظ والمظهر.
+- [~] تحقق التوازن البنيوي للملفات المعدلة؛ تشغيل Android Verification على PR #134 قيد التنفيذ، ولا يُعد نجاحًا حتى اكتماله على أحدث SHA.
+- [ ] فحص TalkBack والأحجام المختلفة والاتجاهين على جهاز فعلي، وبالأخص Huawei MatePad.
+- [!] تحرير صفحات Figma ومكوناته ما زال محجوبًا بحصة Figma MCP Starter؛ لا يُدّعى اكتمال ملف Figma حتى إدخال الطبقات القابلة للتحرير وفحصها.
+
+**الفرع:** `design/mushaf-visual-system-2026-12-18`  
+**PR:** https://github.com/Mohammedazizhedia/Azkar/pull/134  
+**حدود الدفعة:** لا تغيير في corpus القرآن أو مصدر الصفحات أو package ID أو التوقيع أو version/build، ولا إنشاء APK.
