@@ -45,13 +45,21 @@ class ContentPackageJsonCodecTest {
                     )
                 )
             )
-        )
+        ),
+        groupOrder = listOf("section:morning", "subgroup:morning:daily")
     )
 
     @Test
     fun preservesOccasionTriggersAcrossEncodeDecode() {
         val original = packageWithTrigger()
         assertEquals(original, ContentPackageJsonCodec.decode(ContentPackageJsonCodec.encode(original)))
+    }
+
+    @Test
+    fun acceptsLegacyPackageWithoutGroupOrder() {
+        val encoded = ContentPackageJsonCodec.encode(packageWithTrigger())
+        val legacy = encoded.replace(Regex(""",\\s*"groupOrder"\\s*:\\s*\\[[^]]*]"""), "")
+        assertEquals(emptyList<String>(), ContentPackageJsonCodec.decode(legacy).groupOrder)
     }
 
     @Test
