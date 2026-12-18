@@ -7542,6 +7542,17 @@ private fun ContentManagementScreen(
             },
             confirmButton = {
                 TextButton(enabled = !isStorageBusy, onClick = {
+                    val emptyNewGroups = additionalMatrixGroups.filter { group ->
+                        val hasDirectMembers = matrixMembership[group.key].orEmpty().isNotEmpty()
+                        val hasPopulatedChild = group.subgroupId == null && additionalMatrixGroups.any { child ->
+                            child.subgroupId != null && child.sectionId == group.sectionId &&
+                                matrixMembership[child.key].orEmpty().isNotEmpty()
+                        }
+                        !hasDirectMembers && !hasPopulatedChild
+                    }
+                    if (emptyNewGroups.isNotEmpty()) {
+                        errorMessage = "لا يمكن حفظ مجموعة جديدة فارغة. أضف ذكرًا إليها أو أنشئ مجموعة فرعية تحتوي على أذكار."
+                    } else {
                     launchStorageAction("تعذر حفظ مصفوفة المجموعات.") {
                         // Snapshot Compose state on Main before moving CPU/storage work off-thread.
                         val membershipSnapshot = matrixMembership.mapValues { (_, ids) -> ids.toSet() }
@@ -7678,6 +7689,7 @@ private fun ContentManagementScreen(
                         errorMessage = null
                         showMembershipMatrix = false
                     }
+                    }
                 }) { Text("حفظ التوزيع والأعداد" ) }
             },
             dismissButton = { TextButton(onClick = { showMembershipMatrix = false }) { Text("إغلاق") } },
@@ -7707,7 +7719,7 @@ private fun ContentManagementScreen(
                             Box {
                                 OutlinedButton(onClick = { showMatrixParentMenu = true }) {
                                     Text(
-                                        baseMatrixGroups.firstOrNull { it.subgroupId == null && it.sectionId == newMatrixParentSectionId }?.sectionTitle
+                                        matrixGroups.firstOrNull { it.subgroupId == null && it.sectionId == newMatrixParentSectionId }?.sectionTitle
                                             ?: "اختر المجموعة الرئيسية"
                                     )
                                 }
@@ -7715,7 +7727,7 @@ private fun ContentManagementScreen(
                                     expanded = showMatrixParentMenu,
                                     onDismissRequest = { showMatrixParentMenu = false }
                                 ) {
-                                    baseMatrixGroups.filter { it.subgroupId == null && it.sectionId != null }.forEach { parent ->
+                                    matrixGroups.filter { it.subgroupId == null && it.sectionId != null }.forEach { parent ->
                                         DropdownMenuItem(
                                             text = { Text(parent.sectionTitle) },
                                             onClick = {
@@ -7777,7 +7789,7 @@ private fun ContentManagementScreen(
                 confirmButton = {
                     TextButton(onClick = {
                         val title = newMatrixGroupTitle.trim()
-                        val parent = baseMatrixGroups.firstOrNull {
+                        val parent = matrixGroups.firstOrNull {
                             it.subgroupId == null && it.sectionId == newMatrixParentSectionId && it.sectionId != null
                         }
                         val duplicate = if (createMatrixSubgroup) {
