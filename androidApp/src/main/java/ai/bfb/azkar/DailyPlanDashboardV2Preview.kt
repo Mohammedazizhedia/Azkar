@@ -163,7 +163,10 @@ internal fun DailyPlanDashboardV2Screen(
             palette = palette,
             loading = loading,
             onOpenQuran = onOpenQuran,
-            onQuranRuleChanged = { refreshToken++ }
+            onQuranRuleChanged = {
+                refreshToken++
+                runCatching { DailyPlanAlarmScheduler.scheduleUpcoming(context.applicationContext) }
+            }
         )
     }
 }
