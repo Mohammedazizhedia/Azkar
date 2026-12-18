@@ -1,3 +1,11 @@
+## 2026-12-18 — Implement approved V2 detail items
+- [x] Render Quran target details and route the live View action to the exact resolved offline Quran range.
+- [x] Render typed Prayer goal details and saved numeric/accountability progress in View.
+- [x] Render immutable V2 archive per-item details with axis filters and snapshot-backed progress/metadata.
+- [x] Add focused archive-decoder test covering Adhkar, Quran and Prayer.
+- [ ] Pass exact-head CI for the latest archive UI/test changes.
+- [ ] Complete device acceptance and the phone/tablet × portrait/landscape × light/dark matrix before APK/merge/cutover.
+
 ## 2026-12-18 — V2 progress controls and current exact-head gate
 - [x] Extract reusable V2 task completion and unit-progress controls.
 - [x] Add Compose UI tests for accessible checkbox toggle, increment/decrement boundaries and clamping.
