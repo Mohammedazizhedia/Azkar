@@ -2789,3 +2789,13 @@ The exact implementation contract is now recorded in `docs/daily-plan/V1_V2_PRAY
 3. Integrate prayer reminder runtime behavior and test stop/repeat boundaries.
 4. Complete V1→V2 history parity/recovery and migration eligibility checks.
 5. Only after all gates and explicit approval consider production V2 cutover. V1 remains authoritative; no APK or merge.
+
+
+## 2026-12-18 — V2 month calendar integration
+- [x] Connected the month calendar entry point to the V2 daily-plan destination; date selection reloads the selected V2 day.
+- [x] Added a V2-only month facts source: past days read immutable V2 closures only, today reads the V2 live preview, future dates show V2 projected counts only.
+- [x] Added explicit unavailable states for today/future when V2 evidence is absent; no V1 history or mutable historical progress is borrowed.
+- [x] Added month navigation, Gregorian/Hijri labels, selected/today states, and per-day verified progress/planned-only metrics.
+- [x] Fixed the existing Compose test assertion import that failed exact-head CI run #3455.
+- [ ] Exact-head CI for this calendar batch and CI repair must pass before calling it verified.
+- [ ] Device acceptance across phone/tablet, portrait/landscape, light/dark, and Hijri adjustment settings remains open. No APK, merge, V1/main change, or production cutover.
