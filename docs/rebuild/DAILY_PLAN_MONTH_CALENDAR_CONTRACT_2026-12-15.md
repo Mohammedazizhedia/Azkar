@@ -52,3 +52,12 @@ V1 remains authoritative. No migration writes, V2 read switch, APK, Release buil
 - Future planned count = unique Dhikr member IDs across tasks + each non-Dhikr task. No implicit prayer items are added without an authoritative future-date source.
 - Today's live facts overlay active in-memory session Dhikr counts over persisted daily counts only when the session date matches operational today.
 - Exact-head CI for current commit `fc24d500981809de35585928b390d4c1dd6a926d` is pending; device acceptance remains required.
+
+
+## 2026-12-18 — V2 calendar destination integration
+- The V2 destination now exposes the month grid, month paging, and tap-to-select date navigation.
+- V2 historical facts are read directly through the V2 archive coordinator; corrupt archive reads remain fail-closed and are not downgraded to an ordinary missing-history marker.
+- Today uses the lock-consistent V2 preview when open; future days use only the V2 date projection count. Missing evidence is represented as an explicit unavailable state.
+- V1 calendar providers and V1 plan data are not used by the V2 calendar.
+- Gregorian and Java Hijrah labels are shown. The V2 screen currently supplies a zero-day Hijri offset; connecting the existing user adjustment preference and completing device review remain open.
+- The new V2 month UI includes accessible day-selection descriptions. Exact-head CI and device acceptance remain required.
