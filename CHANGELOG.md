@@ -1,3 +1,14 @@
+## Unreleased — 2026-12-18 — V2 scheduled time and Adhkar period authoring
+
+- Added optional HH:mm scheduled time to Adhkar and Quran V2 authoring, reusing the existing `PlanItem.scheduledAt` field.
+- Mirrored Prayer goal `executionTime` into the same item-level schedule field so V2 View has one display path.
+- Added independent Adhkar plan-period selection (Morning / Evening / Throughout day / Flexible), separate from the V11 source collection and placement.
+- V2 View now shows scheduled times. Added repository validation and Android round-trip/invalid-time tests.
+- V2 alarm delivery remains open: the existing alarm scheduler/receiver still validates against V1 storage and must not be claimed as V2-integrated. Exact-head CI pending; no APK or merge.
+
+---
+
+
 ## Unreleased — 2026-12-17 — V2 routine end-date authoring
 
 - Added optional end-date fields to Adhkar and Quran routine editors, with validation against the selected start date.
