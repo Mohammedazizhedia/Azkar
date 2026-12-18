@@ -2410,7 +2410,8 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Repaired the progress-controls Compose test assertion API import; exact-head CI pending.
 
 ## Unreleased — 2026-12-18 (V2 Dhikr management center)
-- Expanded the encyclopedia membership matrix with hierarchical group/subgroup authoring, renaming, drag ordering, independent membership and copy/move placement behavior.
-- Added backward-compatible persisted group order and included order-only changes in content review fingerprints.
-- Added device-local editing/persistence for source timing notes in the daily encyclopedia manager.
-- Kept V11 canonical source content and existing counter progress separate from user-authored placements and overrides. Verification pending; no APK or merge yet.
+- Added one management hub reachable from Settings and the side curtain, with routes to daily adhkar management, the encyclopedia workspace/membership matrix, Hijri occasions, conditional ijtihadi count rules, and group/counter settings.
+- Expanded the matrix with parent/subgroup creation and rename, independent membership, group and per-group dhikr drag ordering, and explicit move/copy behavior. Moves retain placement IDs; copies receive independent IDs and snapshot the selected source placement's effective count.
+- Added backward-compatible `groupOrder` persistence to schema v1, legacy decode behavior, and review diff/fingerprint coverage.
+- Imported and displayed source timing notes and explicit structured occasion triggers; personal text/timing edits remain device-local and do not alter canonical V11.
+- Reused V2's existing ijtihadi rule engine and persistent rule store. Existing progress, package ID and signing identity are untouched. Exact-head CI pending; no APK or merge yet.
