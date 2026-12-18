@@ -118,6 +118,51 @@ class DailyPlanV2ClosureCoordinatorTest {
 
 
 
+    @Test fun completedSingleDhikrOccurrenceSatisfiesItsFullRepetitionTarget() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val date = LocalDate.of(2099, 8, 19)
+        val closurePrefs = context.getSharedPreferences("test_v2_adhkar_target_closure", Context.MODE_PRIVATE)
+        val rulesPrefs = context.getSharedPreferences("test_v2_adhkar_target_rules", Context.MODE_PRIVATE)
+        val datePrefs = context.getSharedPreferences("test_v2_adhkar_target_progress", Context.MODE_PRIVATE)
+        val dhikrPrefs = context.getSharedPreferences("test_v2_adhkar_target_dhikr", Context.MODE_PRIVATE)
+        val prayerPrefs = context.getSharedPreferences("test_v2_adhkar_target_prayer", Context.MODE_PRIVATE)
+        listOf(closurePrefs, rulesPrefs, datePrefs, dhikrPrefs, prayerPrefs).forEach { it.edit().clear().commit() }
+        try {
+            val closure = DailyPlanClosureStore(context, closurePrefs)
+            val rules = DailyPlanRuleStore(context, rulesPrefs)
+            val progress = DailyPlanDateProgressStore(context, datePrefs, closure)
+            val dhikr = DailyPlanDhikrProgressStore(context, dhikrPrefs, closure)
+            val prayer = DailyPlanV2PrayerProgressStore(context, prayerPrefs, closure)
+            val item = PlanItem(
+                id = "single-dhikr", axis = PlanAxis.ADHKAR, title = "ذكر بعدد ثلاث",
+                canonicalContentId = "canonical-single", target = 3,
+                legacyPayload = LegacyDailyPlanTaskPayload(
+                    legacyKind = "ADHKAR", detail = "ذكر", dhikrIds = listOf("canonical-single")
+                )
+            )
+            rules.save(DailyPlanRuleBundle(routines = listOf(
+                RoutineTemplateRule(
+                    id = "single-dhikr-rule", revision = 1, placement = PlanPlacement.MORNING,
+                    items = listOf(item), activeFrom = date
+                )
+            )))
+            progress.setDhikrMemberCompleted(date, "single-dhikr-rule:single-dhikr", "canonical-single", true)
+            val archive = DailyPlanV2ClosureArchiveStore(context, closure)
+            val coordinator = DailyPlanV2ClosureCoordinator(
+                context, rules, closure, progress, dhikr, prayer, archive
+            )
+            val snapshot = coordinator.close(date, "UTC", 4_100_000_000_200L)
+            val axes = org.json.JSONArray(snapshot.axisScoresJson)
+            val adhkarScore = (0 until axes.length()).map { axes.getJSONObject(it) }
+                .single { it.getString("axis") == "ADHKAR" }
+            assertEquals(3, adhkarScore.getInt("completedUnits"))
+            assertEquals(3, adhkarScore.getInt("targetUnits"))
+            assertEquals(1.0, adhkarScore.getDouble("score"), 0.0)
+        } finally {
+            listOf(closurePrefs, rulesPrefs, datePrefs, dhikrPrefs, prayerPrefs).forEach { it.edit().clear().commit() }
+        }
+    }
+
     @Test fun concurrentCloseAndProgressWriteCannotSplitTheArchiveBoundary() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val date = LocalDate.of(2099, 8, 20)
