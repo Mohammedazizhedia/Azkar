@@ -1,3 +1,10 @@
+## Unreleased — 2026-12-18 — V2 axis detail and progress controls
+- V2 Quran View now displays the stored Surah/Juz/Hizb/page target, resolving Surah names from the installed Quran index when available.
+- V2 Prayer goal View now displays goal type, associated prayer, optional Quran passage and notes in addition to progress.
+- Added an empty state for a selected axis with no visible items.
+- Extracted reusable task-completion and bounded unit-progress controls and added Compose UI interaction tests for toggling and increment/decrement boundaries.
+- Exact-head CI and device acceptance are pending; no APK or release artifact.
+
 ## Unreleased — 2026-12-18 — V2 compile repair
 - Fixed the Quran View reorder callbacks to snapshot the nullable cross-module source rule ID before use.
 - Removed a cross-file call to a private editorial-status formatter; the canonical enum status is now shown directly.
