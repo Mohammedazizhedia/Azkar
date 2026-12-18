@@ -4354,24 +4354,29 @@ private fun AzkarApp(
                 },
                 onUserGroupTreeChanged = { userGroupTreeRevision++ },
                 onOpenAppearance = {
+                    returnToManagementCenterAfterSettings = false
                     showSettings = false
                     showAppearance = true
                 },
                 onOpenDailyEncyclopediaManager = {
+                    returnToManagementCenterAfterSettings = false
                     showSettings = false
                     showAzkarManagementCenter = true
                 },
                 onOpenContentManagement = {
+                    returnToManagementCenterAfterSettings = false
                     showSettings = false
                     showHomeDashboard = false
                     showAzkarManagementCenter = true
                 },
                 onOpenAzkarManagementCenter = {
+                    returnToManagementCenterAfterSettings = false
                     showSettings = false
                     showHomeDashboard = false
                     showAzkarManagementCenter = true
                 },
                 onOpenWidgetStudio = {
+                    returnToManagementCenterAfterSettings = false
                     showSettings = false
                     returnToPrayerAfterWidgetStudio = false
                     returnToSettingsAfterWidgetStudio = true
@@ -4379,11 +4384,13 @@ private fun AzkarApp(
                 },
                 onOpenPrayerDashboard = {
                     returnToDailyPlanAfterPrayerDashboard = false
+                    returnToManagementCenterAfterSettings = false
                     showSettings = false
                     returnToSettingsAfterPrayerDashboard = true
                     showPrayerDashboard = true
                 },
                 onOpenQuranReader = {
+                    returnToManagementCenterAfterSettings = false
                     showSettings = false
                     showQuranReader = true
                 },
