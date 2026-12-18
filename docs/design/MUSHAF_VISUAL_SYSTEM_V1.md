@@ -132,6 +132,24 @@ Provide independent frame families: Andalusian, Ottoman, Mamluk, Mashrabiya, Min
 - [ ] Exact-head CI is green.
 - [ ] Physical acceptance on Huawei MatePad and an Android phone.
 
+## Implementation pass — 2026-12-18
+
+### Applied in the Android reader source
+- The selected default is the Azkar-native Andalusian treatment: deep emerald `#123D32`, matte gold `#B99A5B`, 68% ornament opacity, 0.85 stroke scale, and 0.85 detail density.
+- `QuranOrnamentalFrame.kt` now draws a light double-line frame, sparse geometric diamond accents, and corner rosettes as native Canvas vectors. No external image/font dependency was added.
+- `QuranReaderScreen.kt` now hides the page counter/navigation strip together with the compact toolbar in immersive mode, rather than leaving a persistent control row over the reading experience.
+- The ornament settings panel now has a live miniature preview, four style choices, five palette swatches, opacity/stroke/density controls, a true ornament-off preview, save, reset, and cancel behavior. The existing preferences remain the persistence layer.
+- The existing QVP page renderer, source bytes, Quran text, and page geometry are not modified by the ornament layer.
+
+### Review prototype
+- `mushaf-visual-preview.html` is a responsive RTL companion preview for phone/tablet and light/dark themes. It includes the reader shell, page frame, navigation, index/search/bookmark panels, tafsir/audio/memorization panels, and interactive ornament controls.
+- Its page body intentionally uses neutral layout placeholders, not Quran text. It is not a Quran source and is not the production reader.
+
+### Validation and remaining gate
+- Source changes are committed on `design/mushaf-visual-system-2026-12-18` and tracked in PR #134.
+- This is not yet marked accepted: Android compilation/tests, CI on the exact head, TalkBack, phone/tablet portrait/landscape checks, and Huawei MatePad visual acceptance remain required.
+- Figma MCP authoring remains blocked by the Starter-plan call quota. The existing Figma file is only a destination shell; no completed Figma screens or component library are claimed. The repository specification and preview remain the current design artifacts until Figma authoring access is available.
+
 ## Figma handoff
 Target file: https://www.figma.com/design/j4FpTuPmO2bWd3CTVxRyKE
 Planned pages: 00 Cover & principles; 01 Foundations; 02 Components; 03 Reader; 04 Navigation & discovery; 05 Tafsir & audio; 06 Memorization & bookmarks; 07 Responsive; 08 States & accessibility.
