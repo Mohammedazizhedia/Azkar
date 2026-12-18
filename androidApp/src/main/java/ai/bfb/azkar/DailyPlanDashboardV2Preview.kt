@@ -8,7 +8,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -121,7 +124,7 @@ internal fun DailyPlanDashboardV2Screen(
         loading = false
     }
     Column(
-        modifier = Modifier.fillMaxSize().background(palette.background).verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 8.dp),
+        modifier = Modifier.fillMaxSize().background(palette.background).verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 12.dp).wrapContentWidth(Alignment.CenterHorizontally).widthIn(max = 1080.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Row(
@@ -290,9 +293,13 @@ internal fun DailyPlanDashboardV2Content(
     }
 
     Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        color = palette.surface
+        modifier = Modifier
+            .fillMaxWidth()
+            .border(1.dp, palette.accent.copy(alpha = 0.22f), RoundedCornerShape(26.dp)),
+        shape = RoundedCornerShape(26.dp),
+        color = palette.surface,
+        tonalElevation = 1.dp,
+        shadowElevation = 4.dp
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(12.dp),
