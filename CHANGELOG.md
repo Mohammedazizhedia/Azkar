@@ -1,3 +1,14 @@
+## Unreleased — 2026-12-18 — V2 scheduled authoring and reminder integration
+
+- Added optional HH:mm authoring to Adhkar and Quran V2 editors using existing `PlanItem.scheduledAt`; mirrored Prayer goal execution time into the same field.
+- Added Adhkar period selection independent of V11 source collection: Morning / Evening / Throughout day / Flexible.
+- V2 View displays scheduled time and the free-period label; authoring repositories validate time values.
+- Integrated V2 open projections and V2 progress/closure ledgers with the existing local alarm scheduler/receiver. Stale, rescheduled, completed, removed or closed-date V2 reminders are suppressed; deferred notifications preserve V2 identity.
+- Added Android persistence, invalid-time and reminder-progress test coverage. Exact-head CI pending; device verification remains open. V1 reminder behavior unchanged. No APK or merge.
+
+---
+
+
 ## Unreleased — 2026-12-18 — V2 scheduled time and Adhkar period authoring
 
 - Added optional HH:mm scheduled time to Adhkar and Quran V2 authoring, reusing the existing `PlanItem.scheduledAt` field.
