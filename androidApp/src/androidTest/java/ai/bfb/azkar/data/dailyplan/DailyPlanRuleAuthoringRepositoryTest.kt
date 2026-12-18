@@ -149,6 +149,38 @@ class DailyPlanRuleAuthoringRepositoryTest {
         }
     }
 
+    @Test fun rejectsDuplicateAdhkarPlacementButAllowsAnotherPlacementOfSameCanonicalDhikr() {
+        val date = LocalDate.now().plusDays(6005)
+        val rules = context.getSharedPreferences("azkar_daily_plan_rules_v1", Context.MODE_PRIVATE)
+        val original = rules.getString("rule_bundle_v1", null)
+        try {
+            val repository = DailyPlanRuleAuthoringRepository(
+                DailyPlanRuleStore(context), DailyPlanClosureStore(context)
+            )
+            repository.addOneTimeRule(
+                date, "adhkar-morning-once", PlanPlacement.MORNING,
+                PlanItem("adhkar-morning-item", PlanAxis.ADHKAR, "ذكر الصباح", canonicalContentId = "v11:shared-dhikr", sourcePlacementId = "v11:shared-dhikr--morning")
+            )
+            repository.addOneTimeRule(
+                date, "adhkar-evening-once", PlanPlacement.EVENING,
+                PlanItem("adhkar-evening-item", PlanAxis.ADHKAR, "الذكر نفسه مساءً", canonicalContentId = "v11:shared-dhikr", sourcePlacementId = "v11:shared-dhikr--evening")
+            )
+            assertThrows(IllegalArgumentException::class.java) {
+                repository.createRoutineRule(
+                    date, "adhkar-morning-duplicate", PlanPlacement.MORNING,
+                    PlanItem("adhkar-morning-duplicate-item", PlanAxis.ADHKAR, "ذكر الصباح", canonicalContentId = "v11:shared-dhikr", sourcePlacementId = "v11:shared-dhikr--morning"),
+                    PlanRecurrence.Daily
+                )
+            }
+            val restored = DailyPlanRuleStore(context).load()
+            assertEquals(2, (restored.routines.flatMap { it.items } + restored.scheduledRules.flatMap { it.items })
+                .count { it.canonicalContentId == "v11:shared-dhikr" })
+        } finally {
+            if (original == null) rules.edit().remove("rule_bundle_v1").commit()
+            else rules.edit().putString("rule_bundle_v1", original).commit()
+        }
+    }
+
     @Test fun bulkAuthoringIsAtomicWhenAnySelectedPlacementIsInvalid() {
         val date = LocalDate.now().plusDays(6003)
         val rules = context.getSharedPreferences("azkar_daily_plan_rules_v1", Context.MODE_PRIVATE)
