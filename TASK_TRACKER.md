@@ -1,3 +1,11 @@
+## 2026-12-18 — V2 Quran/Prayer View detail and progress controls
+- [x] Display stored Quran target details in View; resolve Surah names from the installed index only.
+- [x] Display typed Prayer goal details and retain date-scoped rakaat progress controls.
+- [x] Show a clear empty state when the chosen axis has no visible items.
+- [x] Extract reusable completion/progress controls and add Compose UI tests for checkbox toggling and bounded unit progress.
+- [ ] Pass exact-head CI on the latest branch head (includes compile repair, View detail and UI test changes).
+- [ ] Complete device acceptance for all three axes, achievement periods, closure/archive, RTL and responsive/theme matrix.
+
 ## 2026-12-18 — Repair V2 dashboard compile errors
 - [x] Read exact-head CI #3424 logs and isolate the Kotlin compiler errors.
 - [x] Replace unstable cross-module `sourceRuleId` smart casts with a local nullable value used by both reorder callbacks.
