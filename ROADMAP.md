@@ -1,3 +1,8 @@
+## 2026-12-18 — V2 View interaction closure slice
+- Connected Adhkar View rows to the canonical V11 content package: display the canonical Arabic title, original body, placement hierarchy, source count wording when available, and editorial verification status.
+- Added an explicit expand/collapse action for the full canonical dhikr details; member completion remains date-scoped and refreshes from the V2 progress ledger.
+- Remaining acceptance: exact-head CI, interactive device pass across Create → View → progress → Achievement → close/archive, and responsive/light-dark device screenshots. This slice does not close overall V2 acceptance.
+
 ## 2026-12-18 — V2 category authoring and visual alignment
 
 - Create now exposes both **Routine** and **Non-routine** actions directly on each category card: Adhkar, Quran and Prayer.
