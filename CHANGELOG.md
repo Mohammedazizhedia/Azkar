@@ -1,3 +1,9 @@
+## Unreleased — 2026-12-18 — V2 closed archive details
+- Added read-only per-item details to the V2 closed-day archive, including axis filters, frozen item titles and origins, progress, Quran targets/page progress, and typed Prayer goal metadata/progress.
+- Added an archive-decoder instrumented test for Adhkar, Quran and Prayer snapshots.
+- Confirmed the existing live Quran action resolves the stored target against the installed offline corpus and opens its resolved page range.
+- Exact-head CI and device acceptance are pending.
+
 ## Unreleased — 2026-12-18 — V2 progress interaction tests and verification
 - Added reusable completion and bounded unit-progress controls across V2 task rows.
 - Added Compose UI tests for completion semantics/toggling, bounded increment/decrement and clamping invalid stored progress; aligned test dependencies with the existing Compose BOM.
