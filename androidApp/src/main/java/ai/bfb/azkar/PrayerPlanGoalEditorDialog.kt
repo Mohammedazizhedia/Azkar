@@ -44,6 +44,7 @@ internal fun PrayerPlanGoalEditorDialog(
     palette: Palette,
     surahNames: Map<Int, String>,
     ayahCounts: Map<Int, Int>,
+    initialRoutine: Boolean = false,
     onDismiss: () -> Unit,
     onSave: (title: String, goal: PrayerPlanGoal, recurrence: PlanRecurrence?, activeUntil: LocalDate?) -> Unit
 ) {
@@ -59,7 +60,7 @@ internal fun PrayerPlanGoalEditorDialog(
     var endAyahText by remember { mutableStateOf("") }
     var executionTimeText by remember { mutableStateOf("") }
     var notes by remember { mutableStateOf("") }
-    var routine by remember { mutableStateOf(false) }
+    var routine by remember(initialRoutine) { mutableStateOf(initialRoutine) }
     var scheduleKind by remember { mutableStateOf(PrayerGoalScheduleKind.WEEKLY) }
     var weekdays by remember { mutableStateOf(setOf(DayOfWeek.FRIDAY)) }
     var monthDays by remember { mutableStateOf(activeDate.dayOfMonth.toString()) }
