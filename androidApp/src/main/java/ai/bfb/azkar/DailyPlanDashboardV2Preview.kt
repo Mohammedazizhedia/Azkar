@@ -239,6 +239,7 @@ internal fun DailyPlanDashboardV2Screen(
             source = source,
             palette = palette,
             loading = loading,
+            contentRevision = contentRevision,
             onOpenQuran = onOpenQuran,
             onQuranRuleChanged = {
                 refreshToken++
@@ -259,6 +260,7 @@ internal fun DailyPlanDashboardV2Content(
     source: DailyPlanDashboardSource?,
     palette: Palette,
     loading: Boolean,
+    contentRevision: Int,
     onOpenQuran: (ProjectedPlanItem, java.time.LocalDate) -> Unit = { _, _ -> },
     onQuranRuleChanged: () -> Unit = {}
 ) {
