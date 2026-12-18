@@ -359,6 +359,23 @@ private fun AzkarApp(
     val view = LocalView.current
     val activityWindow = (view.context as? ComponentActivity)?.window
     val prefs = remember { context.getSharedPreferences("azkar_preferences", Context.MODE_PRIVATE) }
+    val ijtihadiCountRulesRepository = remember(context) {
+        SharedPreferencesIjtihadiCountRulesRepository(context.applicationContext)
+    }
+    val initialIjtihadiCountStorage = remember(ijtihadiCountRulesRepository) {
+        runCatching {
+            ijtihadiCountRulesRepository.loadRules() to ijtihadiCountRulesRepository.loadPlacementOverrides()
+        }
+    }
+    var ijtihadiCountRules by remember(ijtihadiCountRulesRepository) {
+        mutableStateOf(initialIjtihadiCountStorage.getOrNull()?.first.orEmpty())
+    }
+    var ijtihadiPlacementOverrides by remember(ijtihadiCountRulesRepository) {
+        mutableStateOf(initialIjtihadiCountStorage.getOrNull()?.second.orEmpty())
+    }
+    var ijtihadiRuleStorageError by remember(ijtihadiCountRulesRepository) {
+        mutableStateOf(initialIjtihadiCountStorage.exceptionOrNull()?.message)
+    }
     val quranReadingSettingsRepository = remember(context) {
         SharedPreferencesQuranReadingSettingsRepository(context.applicationContext)
     }
@@ -996,10 +1013,26 @@ private fun AzkarApp(
     }
     fun normalDefaultTarget(item: Dhikr): Int =
         (item.subgroupId?.let { subgroupTargets[it] } ?: categoryTargets[item.categoryId] ?: item.initialTarget).coerceAtLeast(1)
-    fun ijtihadiDefaultTarget(item: Dhikr): Int =
-        (item.subgroupId?.let { ijtihadiGroupTargets["subgroup:$it"] }
+    fun ijtihadiDefaultTarget(item: Dhikr): Int {
+        val resolved = IjtihadiCountRuleEngine.resolve(
+            sourceCount = item.sourceDefaultCount,
+            groupId = item.categoryId,
+            rules = ijtihadiCountRules,
+            placementOverride = ijtihadiPlacementOverrides[item.id],
+            sourceFileIjtihadiCount = item.ijtihadiTarget,
+            placementGroupIds = setOfNotNull(item.categoryId, item.subgroupId),
+            placementGroupDepths = buildMap {
+                put(item.categoryId, 1)
+                item.subgroupId?.let { put(it, 2) }
+            }
+        )
+        val legacyGroupTarget = item.subgroupId?.let { ijtihadiGroupTargets["subgroup:$it"] }
             ?: ijtihadiGroupTargets["section:${item.categoryId}"]
-            ?: item.ijtihadiTarget).coerceAtLeast(1)
+        return when (resolved.origin) {
+            DhikrCountOrigin.PLACEMENT_OVERRIDE, DhikrCountOrigin.IJTIHADI_RULE -> resolved.effectiveCount
+            DhikrCountOrigin.SOURCE_FILE_IJTIHADI, DhikrCountOrigin.SOURCE -> legacyGroupTarget ?: resolved.effectiveCount
+        }?.coerceAtLeast(1) ?: normalDefaultTarget(item)
+    }
     fun effectiveDefaultTarget(item: Dhikr): Int =
         if (appSettings.useIjtihadiCounts) ijtihadiDefaultTarget(item) else normalDefaultTarget(item)
     var showGroupTargetDialog by remember { mutableStateOf(false) }
@@ -4072,6 +4105,33 @@ private fun AzkarApp(
                     syncDailyPlanDhikrTargets(changedItems.map { it.id })
                 },
                 ijtihadiGroupTargets = ijtihadiGroupTargets,
+                ijtihadiRules = ijtihadiCountRules,
+                ijtihadiRuleStorageError = ijtihadiRuleStorageError,
+                ijtihadiPlacementOverrides = ijtihadiPlacementOverrides,
+                onSetIjtihadiPlacementOverride = { placementId, value ->
+                    runCatching {
+                        ijtihadiCountRulesRepository.savePlacementOverride(placementId, value)
+                        ijtihadiPlacementOverrides = ijtihadiCountRulesRepository.loadPlacementOverrides()
+                        ijtihadiRuleStorageError = null
+                        allAdhkar.firstOrNull { it.id == placementId }?.let { item ->
+                            if (customTargets[item.id] != true) {
+                                val nextTarget = effectiveDefaultTarget(item)
+                                targets = targets + (item.id to nextTarget)
+                                syncDailyPlanDhikrTargets(listOf(item.id))
+                            }
+                        }
+                    }.fold({ null }, { it.message ?: "تعذر حفظ تخصيص العدد لهذا الموضع." })
+                },
+                onSaveIjtihadiRules = { rules ->
+                    runCatching {
+                        ijtihadiCountRulesRepository.saveRules(rules)
+                        ijtihadiCountRules = ijtihadiCountRulesRepository.loadRules()
+                        ijtihadiRuleStorageError = null
+                        val changedItems = allAdhkar.filter { customTargets[it.id] != true }
+                        changedItems.forEach { item -> targets = targets + (item.id to effectiveDefaultTarget(item)) }
+                        syncDailyPlanDhikrTargets(changedItems.map { it.id })
+                    }.fold({ null }, { it.message ?: "تعذر حفظ القواعد الشرطية." })
+                },
                 onSetIjtihadiGroupCount = { groupKey, value ->
                     val updated = ijtihadiGroupTargets.toMutableMap()
                     if (value == null) {
@@ -5767,6 +5827,11 @@ private fun SettingsDialog(
     useIjtihadiCounts: Boolean,
     onSetUseIjtihadiCounts: (Boolean) -> Unit,
     ijtihadiGroupTargets: Map<String, Int>,
+    ijtihadiRules: List<IjtihadiCountRule>,
+    ijtihadiRuleStorageError: String?,
+    ijtihadiPlacementOverrides: Map<String, Int>,
+    onSetIjtihadiPlacementOverride: (String, Int?) -> String?,
+    onSaveIjtihadiRules: (List<IjtihadiCountRule>) -> String?,
     onSetIjtihadiGroupCount: (String, Int?) -> Unit,
     targets: Map<String, Int>,
     customTargets: Map<String, Boolean>,
@@ -5795,6 +5860,17 @@ private fun SettingsDialog(
     var selectedSection by remember { mutableStateOf("general") }
     var dashboardGroupOrderMenuId by remember { mutableStateOf<String?>(null) }
     var itemSearch by remember { mutableStateOf("") }
+    var ruleSourceCountText by remember { mutableStateOf("") }
+    var ruleIjtihadiCountText by remember { mutableStateOf("") }
+    var ruleIsGlobal by remember { mutableStateOf(true) }
+    var selectedRuleGroupIds by remember { mutableStateOf(emptySet<String>()) }
+    var draftIjtihadiRules by remember(ijtihadiRules) { mutableStateOf(ijtihadiRules) }
+    var ijtihadiRuleEditorError by remember { mutableStateOf<String?>(null) }
+    var placementCountSearch by remember { mutableStateOf("") }
+    var placementCountDrafts by remember(ijtihadiPlacementOverrides) {
+        mutableStateOf(ijtihadiPlacementOverrides.mapValues { it.value.toString() })
+    }
+    var placementCountEditorError by remember { mutableStateOf<String?>(null) }
     val context = LocalContext.current
     val prayerState = rememberPrayerSettingsUiState(context)
     val settingsSections = listOf("general" to "عام", "experience" to "الفقاعة والستارة", "prayer" to "الصلاة", "quran" to "المصحف والورد", "groups" to "المجموعات", "items" to "كل ذكر")
