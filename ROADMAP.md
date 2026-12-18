@@ -1,3 +1,11 @@
+## 2026-12-18 — V2 interaction controls and current verification gate
+- [x] Extract shared completion and bounded unit-progress controls for Adhkar, generic tasks and Prayer goals.
+- [x] Add Compose UI tests for accessible completion toggling, increment/decrement boundaries and clamping out-of-range stored progress.
+- [x] Align Android test dependencies with the project Compose BOM.
+- [ ] Exact app-code head `079b6a5d8a93a83cef3b1a7bd6df26c2a4155453` is queued in Android Verification workflow #3439; no pass is claimed. Earlier #3424 failed on Kotlin compile errors; repair was applied, and #3425 on the repair-only parent remains in progress.
+- [ ] Expand closed V2 archive View beyond its current immutable summary to read-only per-axis/item detail.
+- [ ] Device acceptance, full end-to-end flow and 8-way responsive/theme review remain open. No APK, merge, migration or production V2 cutover.
+
 ## 2026-12-18 — V2 axis detail and progress interaction slice
 - [x] V2 Quran View now displays the selected target (Surah name when the installed index resolves it, Juz, Hizb, or page range) from the persisted typed target or legacy payload.
 - [x] V2 Prayer goal View now exposes typed goal category, associated prayer, optional Quran passage and notes alongside rakaat progress.
