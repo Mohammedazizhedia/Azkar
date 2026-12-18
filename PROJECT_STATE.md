@@ -1,3 +1,10 @@
+## 2026-12-18 — V2 exact-head compile failure and repair
+- Exact-head workflow #3424 on `6e09cd8152594d124b2efd81ee47a60cf4338686` failed in Kotlin compilation. Reported errors: four smart-cast failures for cross-module nullable `sourceRuleId` and one inaccessible file-private `editorialStatusLabel` call.
+- Repair commit: `a690c447bf16abe274fd803ea114f2081e8934b8`. The reorder block now uses a local nullable snapshot; the editorial status is rendered without calling the private helper.
+- Stable Debug certificate verification passed in #3424; Kotlin/tests/lint failed; APK job was skipped. No APK produced.
+- Fresh exact-head CI for `a690c447bf16abe274fd803ea114f2081e8934b8` has not yet appeared in the workflow lookup. Treat the repair as source-only until a new run passes.
+- PR #124 remains Draft/open/unmerged. V1/main, package ID, signing identity, VERSION, BUILD_NUMBER and production routing remain unchanged. No migration or cutover.
+
 ## 2026-12-18 — V2 interaction follow-up
 - Latest code commit: `f10af682eb038a947d24f0608cd92b5fb528b5ed`.
 - V2 Adhkar View now resolves member IDs against the installed canonical content package and shows title, full text on demand, placement hierarchy, source count wording, and editorial status. Date-scoped completion checkboxes still write to the V2 progress store.
