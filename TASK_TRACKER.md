@@ -1160,3 +1160,15 @@ Status boundary: V2 closure/achievement data layer is implemented and passed one
 - [x] Added the behavior to CHANGELOG.md.
 - [ ] Exact-head PR CI run [#50075786246](https://github.com/Mohammedazizhedia/Azkar/actions/runs/50075786246) is pending; prior run #50075354499 was cancelled when superseded.
 - [ ] Full Create/View/Achievement destinations and device acceptance remain open. No production cutover, merge or APK.
+
+
+## 2026-12-18 — V2 Calendar closed implementation batch
+| ID | Task | Status | Exit evidence |
+|---|---|---|---|
+| V2-CAL-001 | Connect monthly calendar to V2 selected-date dashboard | CODED — CI PENDING | Calendar open/close, month navigation and day selection are wired to `selectedDate`. |
+| V2-CAL-002 | Enforce V2-only historical/live/future facts | CODED — CI PENDING | `DailyPlanV2MonthCalendarDataSource` reads immutable V2 closures, live V2 preview and future V2 projection; unavailable evidence is explicitly marked. |
+| V2-CAL-003 | Render month grid and Gregorian/Hijri labels | CODED — CI PENDING | New `DailyPlanV2MonthCalendarView.kt`; month grid day cells are clickable. |
+| V2-CAL-004 | Repair exact-head CI compile failure | CODED — CI PENDING | Replaced unresolved `assertExists` import/calls with `assertIsDisplayed` in the progress-controls test. |
+| V2-CAL-005 | Exact-head CI and device acceptance | TODO | New exact-head workflow plus 8-state device matrix. |
+
+Safety: V1 dashboard/data, main, package ID, signing identity, version/build number, migration state and production routing are unchanged. No APK or merge.
