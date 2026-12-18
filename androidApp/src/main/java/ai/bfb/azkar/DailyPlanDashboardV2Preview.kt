@@ -38,6 +38,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import ai.bfb.azkar.data.dailyplan.DailyPlanAdhkarRuleRepository
 import ai.bfb.azkar.data.dailyplan.DailyPlanDashboardSource
 import ai.bfb.azkar.data.dailyplan.DailyPlanDashboardSourceResolver
 import ai.bfb.azkar.data.dailyplan.DailyPlanProjectionCoordinator
@@ -346,7 +347,11 @@ internal fun DailyPlanDashboardV2Content(
     var showCloseConfirmation by remember { mutableStateOf(false) }
     val v2ClosureCoordinator = remember(context) { ai.bfb.azkar.data.dailyplan.DailyPlanV2ClosureCoordinator(context.applicationContext) }
     var showAdhkarEditor by remember { mutableStateOf(false) }
+    var pendingDeleteAdhkar by remember { mutableStateOf<ProjectedPlanItem?>(null) }
     var adhkarInitialRoutine by remember { mutableStateOf(true) }
+    val adhkarRuleRepository = remember(context) {
+        DailyPlanAdhkarRuleRepository(DailyPlanRuleStore(context.applicationContext), DailyPlanClosureStore(context.applicationContext))
+    }
     val adhkarAuthoringRepository = remember(context) {
         DailyPlanRuleAuthoringRepository(
             DailyPlanRuleStore(context.applicationContext),
@@ -699,6 +704,45 @@ internal fun DailyPlanDashboardV2Content(
                                                         )
                                                     }
                                                 } else if (memberIds.isNotEmpty()) {
+                                                    val adhkarRuleId = projected.sourceRuleId
+                                                    if (adhkarRuleId != null && projected.origin != PlanRuleOrigin.DATE_OVERRIDE) {
+                                                        Row(
+                                                            modifier = Modifier.fillMaxWidth(),
+                                                            horizontalArrangement = Arrangement.End
+                                                        ) {
+                                                            TextButton(onClick = {
+                                                                runCatching {
+                                                                    if (projected.origin == PlanRuleOrigin.ROUTINE) {
+                                                                        adhkarRuleRepository.moveRoutineItemOrRule(presentation.date, adhkarRuleId, item.id, -1)
+                                                                    } else {
+                                                                        adhkarRuleRepository.moveScheduledItemOrRule(presentation.date, adhkarRuleId, item.id, -1)
+                                                                    }
+                                                                }.onSuccess {
+                                                                    mutationError = "تم تقديم الذكر في ترتيب المجموعة."
+                                                                    onQuranRuleChanged()
+                                                                }.onFailure {
+                                                                    mutationError = it.message ?: "تعذر تغيير ترتيب الذكر."
+                                                                }
+                                                            }) { Text("↑", fontSize = 12.sp) }
+                                                            TextButton(onClick = {
+                                                                runCatching {
+                                                                    if (projected.origin == PlanRuleOrigin.ROUTINE) {
+                                                                        adhkarRuleRepository.moveRoutineItemOrRule(presentation.date, adhkarRuleId, item.id, 1)
+                                                                    } else {
+                                                                        adhkarRuleRepository.moveScheduledItemOrRule(presentation.date, adhkarRuleId, item.id, 1)
+                                                                    }
+                                                                }.onSuccess {
+                                                                    mutationError = "تم تأخير الذكر في ترتيب المجموعة."
+                                                                    onQuranRuleChanged()
+                                                                }.onFailure {
+                                                                    mutationError = it.message ?: "تعذر تغيير ترتيب الذكر."
+                                                                }
+                                                            }) { Text("↓", fontSize = 12.sp) }
+                                                            TextButton(onClick = { pendingDeleteAdhkar = projected }) {
+                                                                Text("حذف", color = androidx.compose.material3.MaterialTheme.colorScheme.error, fontSize = 10.sp)
+                                                            }
+                                                        }
+                                                    }
                                                     memberIds.forEach { dhikrId ->
                                                         val checked = dhikrId in saved?.completedDhikrIds.orEmpty()
                                                         val canonicalDhikr = v11ContentPackage?.dhikr?.firstOrNull { it.id == dhikrId }
@@ -983,6 +1027,36 @@ internal fun DailyPlanDashboardV2Content(
                         }
                         mutationError?.let {
                             Text(it, color = androidx.compose.material3.MaterialTheme.colorScheme.error, fontSize = 10.sp)
+                        }
+                        pendingDeleteAdhkar?.let { pending ->
+                            AlertDialog(
+                                onDismissRequest = { pendingDeleteAdhkar = null },
+                                title = { Text("حذف الذكر من الخطة؟") },
+                                text = {
+                                    Text(if (pending.origin == PlanRuleOrigin.ROUTINE) "سيُحذف هذا الذكر من القاعدة المتكررة في الأيام المفتوحة، مع الحفاظ على السجلات المغلقة وتقدمها." else "سيُحذف هذا الذكر من الموعد المحدد فقط.")
+                                },
+                                confirmButton = {
+                                    TextButton(onClick = {
+                                        runCatching {
+                                            val ruleId = requireNotNull(pending.sourceRuleId)
+                                            if (pending.origin == PlanRuleOrigin.ROUTINE) {
+                                                adhkarRuleRepository.removeRoutineItem(presentation.date, ruleId, pending.item.id)
+                                            } else {
+                                                adhkarRuleRepository.removeScheduledItem(presentation.date, ruleId, pending.item.id)
+                                            }
+                                        }.onSuccess {
+                                            pendingDeleteAdhkar = null
+                                            mutationError = "تم حذف الذكر من قواعد V2."
+                                            onQuranRuleChanged()
+                                        }.onFailure {
+                                            mutationError = it.message ?: "تعذر حذف الذكر."
+                                        }
+                                    }) { Text("حذف") }
+                                },
+                                dismissButton = {
+                                    TextButton(onClick = { pendingDeleteAdhkar = null }) { Text("إلغاء") }
+                                }
+                            )
                         }
                         pendingDeleteQuranRule?.let { pending ->
                             AlertDialog(
