@@ -2,8 +2,6 @@ package ai.bfb.azkar
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,7 +11,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Edit
@@ -189,7 +189,8 @@ internal fun DailyEncyclopediaManagerScreen(
                             if (expandedItemId == item.id) {
                                 if (item.virtue.isNotBlank()) Text("الفائدة: ${item.virtue}", fontSize = 11.sp)
                                 if (item.source.isNotBlank()) Text("المصدر: ${item.source}", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                Text("عدد المصدر: ${item.initialTarget} • العدد الاجتهادي المقترح: ${item.ijtihadiTarget}", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                if (!item.timingNoteAr.isNullOrBlank()) Text("وقت القول: ${item.timingNoteAr}", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text("العدد الحالي: ${item.initialTarget} • العدد الأصلي: ${item.sourceDefaultCount ?: "غير محدد"}", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
                     }
@@ -204,6 +205,7 @@ internal fun DailyEncyclopediaManagerScreen(
         var body by remember(original.id) { mutableStateOf(original.text) }
         var virtue by remember(original.id) { mutableStateOf(original.virtue) }
         var source by remember(original.id) { mutableStateOf(original.source) }
+        var timing by remember(original.id) { mutableStateOf(original.timingNoteAr.orEmpty()) }
         var error by remember(original.id) { mutableStateOf<String?>(null) }
         AlertDialog(
             onDismissRequest = { editingItem = null },
@@ -218,6 +220,7 @@ internal fun DailyEncyclopediaManagerScreen(
                     OutlinedTextField(body, { body = it.take(12000) }, modifier = Modifier.fillMaxWidth(), label = { Text("نص الذكر") }, minLines = 4)
                     OutlinedTextField(virtue, { virtue = it.take(3000) }, modifier = Modifier.fillMaxWidth(), label = { Text("الفائدة والفضل") }, minLines = 2)
                     OutlinedTextField(source, { source = it.take(1200) }, modifier = Modifier.fillMaxWidth(), label = { Text("المصدر والتخريج") }, minLines = 2)
+                    OutlinedTextField(timing, { timing = it.take(500) }, modifier = Modifier.fillMaxWidth(), label = { Text("وقت القول") }, minLines = 2)
                     if (error != null) Text(error.orEmpty(), color = MaterialTheme.colorScheme.error, fontSize = 11.sp)
                 }
             },
@@ -231,6 +234,7 @@ internal fun DailyEncyclopediaManagerScreen(
                             text = body.trim(),
                             virtue = virtue.trim(),
                             source = source.trim(),
+                            timingNoteAr = timing.trim().takeIf { it.isNotBlank() }
                         ))
                         editingItem = null
                     }
