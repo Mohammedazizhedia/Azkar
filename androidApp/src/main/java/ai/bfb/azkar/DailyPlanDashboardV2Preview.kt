@@ -379,45 +379,20 @@ internal fun DailyPlanDashboardV2Content(
                                     shape = RoundedCornerShape(18.dp),
                                     color = palette.background.copy(alpha = 0.42f)
                                 ) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    Column(
+                                        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+                                        verticalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
-                                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                            Text("الأذكار", color = palette.text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                                            Text("اختيار من موسوعة V11 وإنشاء روتين أو مهمة", color = palette.muted, fontSize = 9.sp)
+                                        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                            Text("الأذكار", color = palette.text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                            Text("اختيار مواضع موثقة من موسوعة V11", color = palette.muted, fontSize = 10.sp)
                                         }
-                                        Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                                            TextButton(onClick = { adhkarInitialRoutine = true; showAdhkarEditor = true }) {
-                                                Text("روتيني", color = palette.accent, fontSize = 10.sp)
+                                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                            TextButton(modifier = Modifier.weight(1f), onClick = { adhkarInitialRoutine = true; showAdhkarEditor = true }) {
+                                                Text("إضافة روتينية", color = palette.accent, fontSize = 11.sp)
                                             }
-                                            TextButton(onClick = { adhkarInitialRoutine = false; showAdhkarEditor = true }) {
-                                                Text("غير روتيني", color = palette.muted, fontSize = 10.sp)
-                                            }
-                                        }
-                                    }
-                                }
-                                Surface(
-                                    modifier = Modifier.fillMaxWidth().border(1.dp, palette.accent.copy(alpha = 0.18f), RoundedCornerShape(18.dp)),
-                                    shape = RoundedCornerShape(18.dp),
-                                    color = palette.background.copy(alpha = 0.42f)
-                                ) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.SpaceBetween
-                                    ) {
-                                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                            Text("القرآن الكريم", color = palette.text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                                            Text("سورة أو جزء أو حزب أو نطاق صفحات", color = palette.muted, fontSize = 9.sp)
-                                        }
-                                        Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                                            TextButton(onClick = { quranInitialRoutine = true; showQuranEditor = true }) {
-                                                Text("روتيني", color = palette.accent, fontSize = 10.sp)
-                                            }
-                                            TextButton(onClick = { quranInitialRoutine = false; showQuranEditor = true }) {
-                                                Text("غير روتيني", color = palette.muted, fontSize = 10.sp)
+                                            TextButton(modifier = Modifier.weight(1f), onClick = { adhkarInitialRoutine = false; showAdhkarEditor = true }) {
+                                                Text("إضافة غير روتينية", color = palette.muted, fontSize = 11.sp)
                                             }
                                         }
                                     }
@@ -428,24 +403,50 @@ internal fun DailyPlanDashboardV2Content(
                                     color = palette.background.copy(alpha = 0.42f)
                                 ) {
                                     Column(
-                                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
-                                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                                        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+                                        verticalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
-                                        Text("الصلاة", color = palette.text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                                        Text("الأهداف الخاصة وتنظيم الفروض والسنن", color = palette.muted, fontSize = 9.sp)
-                                        Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                                            TextButton(onClick = { prayerGoalInitialRoutine = true; showPrayerGoalEditor = true }) {
-                                                Text("هدف روتيني", color = palette.accent, fontSize = 10.sp)
+                                        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                            Text("القرآن الكريم", color = palette.text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                            Text("سورة أو جزء أو حزب أو نطاق صفحات", color = palette.muted, fontSize = 10.sp)
+                                        }
+                                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                            TextButton(modifier = Modifier.weight(1f), onClick = { quranInitialRoutine = true; showQuranEditor = true }) {
+                                                Text("إضافة روتينية", color = palette.accent, fontSize = 11.sp)
                                             }
-                                            TextButton(onClick = { prayerGoalInitialRoutine = false; showPrayerGoalEditor = true }) {
-                                                Text("هدف غير روتيني", color = palette.muted, fontSize = 10.sp)
+                                            TextButton(modifier = Modifier.weight(1f), onClick = { quranInitialRoutine = false; showQuranEditor = true }) {
+                                                Text("إضافة غير روتينية", color = palette.muted, fontSize = 11.sp)
+                                            }
+                                        }
+                                    }
+                                }
+                                Surface(
+                                    modifier = Modifier.fillMaxWidth().border(1.dp, palette.accent.copy(alpha = 0.18f), RoundedCornerShape(18.dp)),
+                                    shape = RoundedCornerShape(18.dp),
+                                    color = palette.background.copy(alpha = 0.42f)
+                                ) {
+                                    Column(
+                                        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+                                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                            Text("الصلاة", color = palette.text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                            Text("أهداف العبادة الخاصة مع إعداد الفروض والسنن", color = palette.muted, fontSize = 10.sp)
+                                        }
+                                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                            TextButton(modifier = Modifier.weight(1f), onClick = { prayerGoalInitialRoutine = true; showPrayerGoalEditor = true }) {
+                                                Text("هدف روتيني", color = palette.accent, fontSize = 11.sp)
+                                            }
+                                            TextButton(modifier = Modifier.weight(1f), onClick = { prayerGoalInitialRoutine = false; showPrayerGoalEditor = true }) {
+                                                Text("هدف غير روتيني", color = palette.muted, fontSize = 11.sp)
                                             }
                                         }
                                         TextButton(
+                                            modifier = Modifier.fillMaxWidth(),
                                             enabled = prayerDefaultsReadyDate == presentation.date,
                                             onClick = { showPrayerSettings = true }
                                         ) {
-                                            Text("تنظيم الفروض والسنن", color = palette.accent, fontSize = 10.sp)
+                                            Text("إعداد الفروض والسنن", color = palette.accent, fontSize = 11.sp)
                                         }
                                     }
                                 }
