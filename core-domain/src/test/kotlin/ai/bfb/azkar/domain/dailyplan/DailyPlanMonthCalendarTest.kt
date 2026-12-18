@@ -78,6 +78,33 @@ class DailyPlanMonthCalendarTest {
         }
     }
 
+    @Test fun unavailableTodayAndFutureDatesAreExplicitAndNeverExposeProgress() {
+        val today = LocalDate.of(2026, 12, 15)
+        val calendar = DailyPlanMonthCalendarEngine.project(
+            YearMonth.of(2026, 12), today, today, zone
+        ) { date ->
+            when {
+                date < today -> CalendarDayFacts(CalendarDaySource.HISTORICAL_UNAVAILABLE, 0)
+                date == today -> CalendarDayFacts(CalendarDaySource.TODAY_UNAVAILABLE, 0)
+                date == today.plusDays(1) -> CalendarDayFacts(CalendarDaySource.FUTURE_UNAVAILABLE, 0)
+                else -> CalendarDayFacts(CalendarDaySource.FUTURE_PLANNED, 2)
+            }
+        }
+        assertEquals(CalendarDaySource.TODAY_UNAVAILABLE, calendar.days[14].source)
+        assertEquals(CalendarDaySource.FUTURE_UNAVAILABLE, calendar.days[15].source)
+        assertNull(calendar.days[14].recordedItemCount)
+        assertNull(calendar.days[15].achievementScore)
+    }
+
+    @Test fun unavailableDateFactsRejectInventedProgress() {
+        assertThrows(IllegalArgumentException::class.java) {
+            CalendarDayFacts(CalendarDaySource.TODAY_UNAVAILABLE, 1, 1, 1.0)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            CalendarDayFacts(CalendarDaySource.FUTURE_UNAVAILABLE, 1, 0, 0.0)
+        }
+    }
+
     @Test fun leapFebruaryHasCorrectNumberOfDays() {
         val today = LocalDate.of(2028, 2, 29)
         val calendar = DailyPlanMonthCalendarEngine.project(
