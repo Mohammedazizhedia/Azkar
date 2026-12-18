@@ -2799,3 +2799,12 @@ The exact implementation contract is now recorded in `docs/daily-plan/V1_V2_PRAY
 - [x] Fixed the existing Compose test assertion import that failed exact-head CI run #3455.
 - [ ] Exact-head CI for this calendar batch and CI repair must pass before calling it verified.
 - [ ] Device acceptance across phone/tablet, portrait/landscape, light/dark, and Hijri adjustment settings remains open. No APK, merge, V1/main change, or production cutover.
+
+## 2026-12-18 — Dhikr management center → V2
+- [x] Reuse V2's existing daily manager, content review workspace and ijtihadi count-rule repository.
+- [x] Upgrade the membership matrix with parent/subgroup creation, rename, independent membership, copy/move behavior, group drag order and per-group dhikr drag order.
+- [x] Persist group order compatibly in content schema v1 and include it in approval/review diff fingerprints.
+- [x] Preserve active source-count snapshots when creating copied placements; keep existing placement IDs and user progress intact.
+- [x] Show and save personal `وقت القول` edits without mutating canonical V11 source data.
+- [ ] Pass exact-head Kotlin/unit tests, Android test compilation, lint and signing-key verification.
+- [ ] Merge into the V2 rebuild branch only after CI passes; then verify matrix interaction and persistence on tablet/phone. No APK has been built for this change.
