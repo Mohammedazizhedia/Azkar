@@ -157,11 +157,19 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                         modifier = Modifier.fillMaxWidth().heightIn(max = 330.dp),
                         verticalArrangement = Arrangement.spacedBy(7.dp)
                     ) {
-                        val sectionGroups = placements.groupBy { it.sectionTitleAr?.takeIf(String::isNotBlank) ?: "أذكار عامة" }
-                        sectionGroups.forEach { (sectionTitle, sectionPlacements) ->
-                            item(key = "section:$sectionTitle") {
+                        val sectionGroups = placements.groupBy { "${it.collection.name}:${it.sectionId ?: "collection"}" }
+                        sectionGroups.forEach { (sectionKey, sectionPlacements) ->
+                            val firstSectionPlacement = sectionPlacements.first()
+                            val sectionTitle = firstSectionPlacement.sectionTitleAr?.takeIf(String::isNotBlank)
+                                ?: when (firstSectionPlacement.collection) {
+                                    DhikrCollection.MORNING -> "أذكار الصباح"
+                                    DhikrCollection.EVENING -> "أذكار المساء"
+                                    DhikrCollection.AFTER_PRAYER -> "أذكار الصلاة"
+                                    DhikrCollection.GENERAL -> "أذكار عامة"
+                                }
+                            item(key = "section:$sectionKey") {
                                 val allSectionSelected = sectionPlacements.all { selected[it.id] == true }
-                                val sectionExpanded = expandedSections[sectionTitle] == true
+                                val sectionExpanded = expandedSections[sectionKey] == true
                                 Column(
                                     modifier = Modifier.fillMaxWidth(),
                                     verticalArrangement = Arrangement.spacedBy(5.dp)
@@ -177,14 +185,15 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                                             Text(sectionTitle, style = MaterialTheme.typography.titleSmall)
                                             Text("${sectionPlacements.size} ذكرًا • ${sectionPlacements.count { selected[it.id] == true }} محدد", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         }
-                                        TextButton(onClick = { expandedSections[sectionTitle] = !sectionExpanded }) {
+                                        TextButton(onClick = { expandedSections[sectionKey] = !sectionExpanded }) {
                                             Text(if (sectionExpanded) "طي المجموعة" else "فتح المجموعة")
                                         }
                                     }
                                     if (sectionExpanded) {
-                                        val subgroupGroups = sectionPlacements.groupBy { it.subgroupTitleAr?.takeIf(String::isNotBlank) ?: "أذكار المجموعة" }
-                                        subgroupGroups.forEach { (subgroupTitle, subgroupPlacements) ->
-                                            val subgroupKey = "$sectionTitle::$subgroupTitle"
+                                        val subgroupGroups = sectionPlacements.groupBy { it.subgroupId ?: "direct" }
+                                        subgroupGroups.forEach { (subgroupId, subgroupPlacements) ->
+                                            val subgroupTitle = subgroupPlacements.first().subgroupTitleAr?.takeIf(String::isNotBlank) ?: "أذكار المجموعة"
+                                            val subgroupKey = "$sectionKey::$subgroupId"
                                             val subgroupExpanded = expandedSubgroups[subgroupKey] == true
                                             val allSubgroupSelected = subgroupPlacements.all { selected[it.id] == true }
                                             Row(
