@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -95,7 +96,7 @@ internal fun DailyPlanV2MonthCalendarView(
 }
 
 @Composable
-private fun CalendarDayCell(day: DailyPlanCalendarDay, palette: Palette, onSelectDate: (java.time.LocalDate) -> Unit) {
+private fun RowScope.CalendarDayCell(day: DailyPlanCalendarDay, palette: Palette, onSelectDate: (java.time.LocalDate) -> Unit) {
     val selected = day.isSelected
     val today = day.isOperationalToday
     val sourceColor = when (day.source) {
