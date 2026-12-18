@@ -1,5 +1,6 @@
 package ai.bfb.azkar
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Box
@@ -54,6 +55,7 @@ internal fun DailyPlanQuranRuleEditorDialog(
     var monthDays by remember { mutableStateOf(activeDate.dayOfMonth.toString()) }
     var activeUntilText by remember { mutableStateOf("") }
     var scheduledAtText by remember(initialItem?.id) { mutableStateOf(initialItem?.scheduledAt.orEmpty()) }
+    val context = androidx.compose.ui.platform.LocalContext.current
 
     val numericReference = reference.toIntOrNull()
     val range = when (kind) {
@@ -198,14 +200,25 @@ internal fun DailyPlanQuranRuleEditorDialog(
                 }
                 OutlinedTextField(
                     value = scheduledAtText,
-                    onValueChange = { scheduledAtText = it.take(5) },
-                    modifier = Modifier.fillMaxWidth(),
+                    onValueChange = {},
+                    readOnly = true,
+                    modifier = Modifier.fillMaxWidth().clickable {
+                        val initial = runCatching { LocalTime.parse(scheduledAtText) }.getOrDefault(LocalTime.of(20, 0))
+                        android.app.TimePickerDialog(
+                            context,
+                            { _, hour, minute -> scheduledAtText = "%02d:%02d".format(hour, minute) },
+                            initial.hour,
+                            initial.minute,
+                            true
+                        ).show()
+                    },
                     singleLine = true,
-                    label = { Text("وقت قراءة الورد اختياري (HH:mm)") },
-                    placeholder = { Text("20:00") },
+                    label = { Text("وقت قراءة الورد") },
+                    placeholder = { Text("اضغط لاختيار الساعة") },
+                    trailingIcon = { TextButton(onClick = { scheduledAtText = "" }) { Text("مسح") } },
                     isError = !scheduledAtValid
                 )
-                if (!scheduledAtValid) Text("أدخل الوقت بصيغة 24 ساعة مثل 20:00.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                if (!scheduledAtValid) Text("الوقت المحفوظ غير صالح؛ اختره من الساعة مرة أخرى.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                 if (initialItem == null) {
                     Text("طريقة الإضافة", style = MaterialTheme.typography.labelLarge)
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
