@@ -1,0 +1,109 @@
+package ai.bfb.azkar.data.dailyplan
+
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import ai.bfb.azkar.domain.dailyplan.PlanAxis
+import ai.bfb.azkar.domain.dailyplan.PlanItem
+import ai.bfb.azkar.domain.dailyplan.PlanPlacement
+import ai.bfb.azkar.domain.dailyplan.PlanRecurrence
+import ai.bfb.azkar.domain.dailyplan.RoutineTemplateRule
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.time.LocalDate
+
+@RunWith(AndroidJUnit4::class)
+class DailyPlanAdhkarRuleRepositoryTest {
+    private val context get() = ApplicationProvider.getApplicationContext<Context>()
+
+    @Test fun movesOnlyWithinMatchingPlacementAndRemovesWithoutTouchingOtherRules() {
+        val date = LocalDate.of(2199, 4, 12)
+        val prefs = context.getSharedPreferences("adhkar_rule_order_test", Context.MODE_PRIVATE)
+        val closurePrefs = context.getSharedPreferences("adhkar_rule_order_closure_test", Context.MODE_PRIVATE)
+        val oldRules = prefs.getString("rule_bundle_v1", null)
+        val oldClosure = closurePrefs.getString("closed_$date", null)
+        try {
+            val store = DailyPlanRuleStore(context, prefs)
+            val closure = DailyPlanClosureStore(context, closurePrefs)
+            val rules = listOf("a", "b", "c").mapIndexed { index, id ->
+                RoutineTemplateRule(
+                    id = "adhkar-$id",
+                    revision = 1,
+                    placement = PlanPlacement.MORNING,
+                    items = listOf(PlanItem("item-$id", PlanAxis.ADHKAR, "ذكر $id", canonicalContentId = "v11:$id")),
+                    activeFrom = date,
+                    recurrence = PlanRecurrence.Daily
+                )
+            }
+            val unrelated = RoutineTemplateRule(
+                id = "quran-other",
+                revision = 1,
+                placement = PlanPlacement.QURAN,
+                items = listOf(PlanItem("quran", PlanAxis.QURAN, "ورد")),
+                activeFrom = date,
+                recurrence = PlanRecurrence.Daily
+            )
+            store.save(DailyPlanRuleBundle(routines = rules + unrelated))
+            val repository = DailyPlanAdhkarRuleRepository(store, closure)
+
+            repository.moveRoutineItemOrRule(date, "adhkar-c", "item-c", -1)
+            assertEquals(
+                listOf("adhkar-a", "adhkar-c", "adhkar-b", "quran-other"),
+                store.load().routines.map { it.id }
+            )
+
+            repository.removeRoutineItem(date, "adhkar-c", "item-c")
+            assertEquals(
+                listOf("adhkar-a", "adhkar-b", "quran-other"),
+                store.load().routines.map { it.id }
+            )
+        } finally {
+            if (oldRules == null) prefs.edit().remove("rule_bundle_v1").commit()
+            else prefs.edit().putString("rule_bundle_v1", oldRules).commit()
+            if (oldClosure == null) closurePrefs.edit().remove("closed_$date").commit()
+            else closurePrefs.edit().putString("closed_$date", oldClosure).commit()
+        }
+    }
+
+    @Test fun rejectsMutationsForClosedDates() {
+        val date = LocalDate.of(2199, 4, 13)
+        val prefs = context.getSharedPreferences("adhkar_rule_closed_test", Context.MODE_PRIVATE)
+        val closurePrefs = context.getSharedPreferences("adhkar_rule_closed_closure_test", Context.MODE_PRIVATE)
+        val oldRules = prefs.getString("rule_bundle_v1", null)
+        val oldClosure = closurePrefs.getString("closed_$date", null)
+        try {
+            val store = DailyPlanRuleStore(context, prefs)
+            val closure = DailyPlanClosureStore(context, closurePrefs)
+            store.save(DailyPlanRuleBundle(routines = listOf(
+                RoutineTemplateRule(
+                    id = "adhkar-closed",
+                    revision = 1,
+                    placement = PlanPlacement.MORNING,
+                    items = listOf(PlanItem("closed-item", PlanAxis.ADHKAR, "ذكر")),
+                    activeFrom = date,
+                    recurrence = PlanRecurrence.Daily
+                )
+            )))
+            closure.close(DailyPlanClosureSnapshot(
+                date = date,
+                timezoneId = "Africa/Cairo",
+                closedAtEpochMillis = System.currentTimeMillis().coerceAtLeast(1),
+                planJson = "[]",
+                axisScores = emptyList(),
+                overallScore = 0.0,
+                recordedItemCount = 0,
+                totalItemCount = 0
+            ))
+            val repository = DailyPlanAdhkarRuleRepository(store, closure)
+            org.junit.Assert.assertThrows(IllegalStateException::class.java) {
+                repository.removeRoutineItem(date, "adhkar-closed", "closed-item")
+            }
+        } finally {
+            if (oldRules == null) prefs.edit().remove("rule_bundle_v1").commit()
+            else prefs.edit().putString("rule_bundle_v1", oldRules).commit()
+            if (oldClosure == null) closurePrefs.edit().remove("closed_$date").commit()
+            else closurePrefs.edit().putString("closed_$date", oldClosure).commit()
+        }
+    }
+}
