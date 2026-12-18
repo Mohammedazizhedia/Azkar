@@ -143,9 +143,17 @@ class DailyPlanV2ClosureCoordinator(
                 val id = item.canonicalContentId ?: item.id
                 val count = dhikrCounts[id] ?: 0
                 val task = progress.taskProgress[projected.projectionId]
+                val memberIds = item.legacyPayload?.dhikrIds.orEmpty()
+                // A checkbox completes the selected canonical occurrence, not one
+                // repetition. This matters when its source/override target is > 1.
+                val memberCompletion = when {
+                    memberIds.size == 1 && memberIds.single() in task?.completedDhikrIds.orEmpty() -> target
+                    memberIds.size > 1 -> memberIds.count { it in task?.completedDhikrIds.orEmpty() }
+                    else -> task?.completedDhikrIds?.size ?: 0
+                }
                 val fallback = maxOf(
                     task?.completedUnits ?: 0,
-                    task?.completedDhikrIds?.size ?: 0,
+                    memberCompletion,
                     if (task?.taskCompleted == true) target else 0
                 )
                 maxOf(count, fallback).coerceIn(0, target) to target
