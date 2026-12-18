@@ -54,6 +54,39 @@ class DailyPlanV2ReminderIntegrationTest {
         }
     }
 
+    @Test fun adhkarMemberCheckboxStopsReminderForTheProjectedItem() {
+        val date = LocalDate.of(2198, 3, 14)
+        val closure = isolatedClosure(date)
+        val dateProgress = DailyPlanDateProgressStore(
+            context, context.getSharedPreferences("v2_reminder_member_$date", Context.MODE_PRIVATE), closure
+        )
+        val dhikrProgress = DailyPlanDhikrProgressStore(
+            context, context.getSharedPreferences("v2_reminder_member_dhikr_$date", Context.MODE_PRIVATE), closure
+        )
+        val projected = ProjectedPlanItem(
+            projectionId = "adhkar-group:item",
+            item = PlanItem(
+                "dhikr-group", PlanAxis.ADHKAR, "مجموعة أذكار", target = 1,
+                legacyPayload = ai.bfb.azkar.domain.dailyplan.LegacyDailyPlanTaskPayload(
+                    legacyKind = "COLLECTION", detail = "مجموعة", dhikrIds = listOf("d1", "d2")
+                )
+            ),
+            placement = PlanPlacement.MORNING,
+            origin = PlanRuleOrigin.ROUTINE,
+            sourceRuleId = "adhkar-group"
+        )
+        try {
+            assertFalse(DailyPlanAlarmScheduler.isV2ReminderItemCompleted(date, projected, dateProgress, dhikrProgress))
+            dateProgress.setDhikrMemberCompleted(date, projected.projectionId, "d1", true)
+            assertFalse(DailyPlanAlarmScheduler.isV2ReminderItemCompleted(date, projected, dateProgress, dhikrProgress))
+            dateProgress.setDhikrMemberCompleted(date, projected.projectionId, "d2", true)
+            assertTrue(DailyPlanAlarmScheduler.isV2ReminderItemCompleted(date, projected, dateProgress, dhikrProgress))
+        } finally {
+            context.getSharedPreferences("v2_reminder_member_$date", Context.MODE_PRIVATE).edit().clear().commit()
+            context.getSharedPreferences("v2_reminder_member_dhikr_$date", Context.MODE_PRIVATE).edit().clear().commit()
+        }
+    }
+
     @Test fun quranReminderStopsOnlyAfterProjectedPageRangeIsComplete() {
         val date = LocalDate.of(2198, 3, 12)
         val closure = isolatedClosure(date)
