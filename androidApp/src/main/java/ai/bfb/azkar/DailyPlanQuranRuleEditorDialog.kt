@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import ai.bfb.azkar.domain.dailyplan.PlanItem
 import ai.bfb.azkar.domain.dailyplan.PlanRecurrence
 import ai.bfb.azkar.domain.dailyplan.QuranPlanTargetKind
 import java.time.DayOfWeek
@@ -37,19 +38,20 @@ internal fun DailyPlanQuranRuleEditorDialog(
     activeDate: LocalDate,
     surahNames: Map<Int, String>,
     onDismiss: () -> Unit,
-    onSave: (title: String, kind: QuranPlanTargetKind, reference: String, scheduledAt: String?, recurrence: PlanRecurrence?, activeUntil: LocalDate?) -> Unit
+    onSave: (title: String, kind: QuranPlanTargetKind, reference: String, scheduledAt: String?, recurrence: PlanRecurrence?, activeUntil: LocalDate?) -> Unit,
+    initialItem: PlanItem? = null
 ) {
-    var title by remember { mutableStateOf("") }
-    var kind by remember { mutableStateOf(QuranPlanTargetKind.SURAH) }
-    var reference by remember { mutableStateOf("") }
-    var pageEndReference by remember { mutableStateOf("") }
+    var title by remember(initialItem?.id) { mutableStateOf(initialItem?.title.orEmpty()) }
+    var kind by remember(initialItem?.id) { mutableStateOf(initialItem?.quranTarget?.kind ?: QuranPlanTargetKind.SURAH) }
+    var reference by remember(initialItem?.id) { mutableStateOf(initialItem?.quranTarget?.reference?.substringBefore('-').orEmpty()) }
+    var pageEndReference by remember(initialItem?.id) { mutableStateOf(initialItem?.quranTarget?.reference?.substringAfter('-', "").orEmpty()) }
     var targetMenuExpanded by remember { mutableStateOf(false) }
     var routine by remember { mutableStateOf(false) }
     var scheduleKind by remember { mutableStateOf(QuranScheduleKind.WEEKLY) }
     var weekdays by remember { mutableStateOf(setOf(DayOfWeek.FRIDAY)) }
     var monthDays by remember { mutableStateOf(activeDate.dayOfMonth.toString()) }
     var activeUntilText by remember { mutableStateOf("") }
-    var scheduledAtText by remember { mutableStateOf("") }
+    var scheduledAtText by remember(initialItem?.id) { mutableStateOf(initialItem?.scheduledAt.orEmpty()) }
 
     val numericReference = reference.toIntOrNull()
     val range = when (kind) {
@@ -87,7 +89,7 @@ internal fun DailyPlanQuranRuleEditorDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         shape = RoundedCornerShape(24.dp),
-        title = { Text("إضافة ورد قرآني", color = MaterialTheme.colorScheme.onSurface) },
+        title = { Text(if (initialItem == null) "إضافة ورد قرآني" else "تعديل الورد القرآني", color = MaterialTheme.colorScheme.onSurface) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("حدد الهدف وطريقة إضافته. سيُراجع موضع المصحف المثبت قبل فتح القراءة.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -201,63 +203,66 @@ internal fun DailyPlanQuranRuleEditorDialog(
                     isError = !scheduledAtValid
                 )
                 if (!scheduledAtValid) Text("أدخل الوقت بصيغة 24 ساعة مثل 20:00.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-                Text("طريقة الإضافة", style = MaterialTheme.typography.labelLarge)
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    FilterChip(selected = !routine, onClick = { routine = false }, label = { Text("غير روتيني") })
-                    FilterChip(selected = routine, onClick = { routine = true }, label = { Text("روتيني") })
-                }
-                if (routine) {
-                    OutlinedTextField(
-                        value = activeUntilText,
-                        onValueChange = { activeUntilText = it.take(10) },
-                        modifier = Modifier.fillMaxWidth(),
-                        singleLine = true,
-                        label = { Text("تاريخ نهاية الروتين (اختياري، YYYY-MM-DD)") },
-                        isError = !activeUntilValid
-                    )
-                    if (!activeUntilValid) Text("تاريخ النهاية يجب أن يكون صحيحًا ولا يسبق تاريخ البداية.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-                    Text("التكرار", style = MaterialTheme.typography.labelLarge)
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                            scheduleChip("يومي", QuranScheduleKind.DAILY, scheduleKind) { scheduleKind = it }
-                            scheduleChip("أسبوعي", QuranScheduleKind.WEEKLY, scheduleKind) { scheduleKind = it }
-                        }
-                        Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                            scheduleChip("شهري", QuranScheduleKind.MONTHLY, scheduleKind) { scheduleKind = it }
-                            scheduleChip("سنوي", QuranScheduleKind.YEARLY, scheduleKind) { scheduleKind = it }
-                        }
+                if (initialItem == null) {
+                    Text("طريقة الإضافة", style = MaterialTheme.typography.labelLarge)
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        FilterChip(selected = !routine, onClick = { routine = false }, label = { Text("غير روتيني") })
+                        FilterChip(selected = routine, onClick = { routine = true }, label = { Text("روتيني") })
                     }
-                    when (scheduleKind) {
-                        QuranScheduleKind.WEEKLY -> {
-                            Text("الأيام المختارة تتكرر كل أسبوع", style = MaterialTheme.typography.bodySmall)
-                            listOf(
-                                listOf(DayOfWeek.SATURDAY, DayOfWeek.SUNDAY, DayOfWeek.MONDAY, DayOfWeek.TUESDAY),
-                                listOf(DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY, DayOfWeek.FRIDAY)
-                            ).forEach { days ->
-                                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    days.forEach { day ->
-                                        FilterChip(selected = day in weekdays, onClick = {
-                                            weekdays = if (day in weekdays) weekdays - day else weekdays + day
-                                        }, label = { Text(dayLabel(day)) })
-                                    }
-                                }
-                            }
-                            if (weekdays.isEmpty()) Text("اختر يومًا واحدًا على الأقل.", color = MaterialTheme.colorScheme.error)
-                        }
-                        QuranScheduleKind.MONTHLY -> OutlinedTextField(
-                            value = monthDays,
-                            onValueChange = { monthDays = it.filter { c -> c.isDigit() || c == ',' || c == '،' || c.isWhitespace() }.take(40) },
+                    if (routine) {
+                        OutlinedTextField(
+                            value = activeUntilText,
+                            onValueChange = { activeUntilText = it.take(10) },
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true,
-                            label = { Text("أيام الشهر (مثال: 1، 15، 30)") },
-                            isError = monthDays.isNotBlank() && !validSchedule
+                            label = { Text("تاريخ نهاية الروتين (اختياري، YYYY-MM-DD)") },
+                            isError = !activeUntilValid
                         )
-                        QuranScheduleKind.DAILY -> Text("يتكرر كل يوم من تاريخ البداية.", style = MaterialTheme.typography.bodySmall)
-                        QuranScheduleKind.YEARLY -> Text("يتكرر سنويًا في " + activeDate.dayOfMonth + "/" + activeDate.monthValue + ".", style = MaterialTheme.typography.bodySmall)
+                        if (!activeUntilValid) Text("تاريخ النهاية يجب أن يكون صحيحًا ولا يسبق تاريخ البداية.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                        Text("التكرار", style = MaterialTheme.typography.labelLarge)
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                scheduleChip("يومي", QuranScheduleKind.DAILY, scheduleKind) { scheduleKind = it }
+                                scheduleChip("أسبوعي", QuranScheduleKind.WEEKLY, scheduleKind) { scheduleKind = it }
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                scheduleChip("شهري", QuranScheduleKind.MONTHLY, scheduleKind) { scheduleKind = it }
+                                scheduleChip("سنوي", QuranScheduleKind.YEARLY, scheduleKind) { scheduleKind = it }
+                            }
+                        }
+                        when (scheduleKind) {
+                            QuranScheduleKind.WEEKLY -> {
+                                Text("الأيام المختارة تتكرر كل أسبوع", style = MaterialTheme.typography.bodySmall)
+                                listOf(
+                                    listOf(DayOfWeek.SATURDAY, DayOfWeek.SUNDAY, DayOfWeek.MONDAY, DayOfWeek.TUESDAY),
+                                    listOf(DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY, DayOfWeek.FRIDAY)
+                                ).forEach { days ->
+                                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        days.forEach { day ->
+                                            FilterChip(selected = day in weekdays, onClick = {
+                                                weekdays = if (day in weekdays) weekdays - day else weekdays + day
+                                            }, label = { Text(dayLabel(day)) })
+                                        }
+                                    }
+                                }
+                                if (weekdays.isEmpty()) Text("اختر يومًا واحدًا على الأقل.", color = MaterialTheme.colorScheme.error)
+                            }
+                            QuranScheduleKind.MONTHLY -> OutlinedTextField(
+                                value = monthDays,
+                                onValueChange = { monthDays = it.filter { c -> c.isDigit() || c == ',' || c == '،' || c.isWhitespace() }.take(40) },
+                                modifier = Modifier.fillMaxWidth(),
+                                singleLine = true,
+                                label = { Text("أيام الشهر (مثال: 1، 15، 30)") },
+                                isError = monthDays.isNotBlank() && !validSchedule
+                            )
+                            QuranScheduleKind.DAILY -> Text("يتكرر كل يوم من تاريخ البداية.", style = MaterialTheme.typography.bodySmall)
+                            QuranScheduleKind.YEARLY -> Text("يتكرر سنويًا في " + activeDate.dayOfMonth + "/" + activeDate.monthValue + ".", style = MaterialTheme.typography.bodySmall)
+                        }
+                        Text("تاريخ البداية: $activeDate. الأيام غير الموجودة في الشهر يتم تخطيها دون نقلها.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    } else {
+                        Text("يُضاف لهذا التاريخ فقط، دون تكرار تلقائي.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    Text("تاريخ البداية: $activeDate. الأيام غير الموجودة في الشهر يتم تخطيها دون نقلها.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                } else {
-                    Text("يُضاف لهذا التاريخ فقط، دون تكرار تلقائي.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    
                 }
                 if ((reference.isNotBlank() || pageEndReference.isNotBlank()) && !validTarget) {
                     Text(
@@ -274,7 +279,7 @@ internal fun DailyPlanQuranRuleEditorDialog(
                 val savedReference = if (kind == QuranPlanTargetKind.PAGES) {
                     "${requireNotNull(numericReference)}-${requireNotNull(numericPageEnd)}"
                 } else requireNotNull(numericReference).toString()
-                onSave(title.trim(), kind, savedReference, scheduledAt, recurrence, activeUntil)
+                onSave(title.trim(), kind, savedReference, scheduledAt, if (initialItem == null) recurrence else null, if (initialItem == null) activeUntil else null)
             }) { Text("حفظ الورد") }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("إلغاء") } }
