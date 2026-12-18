@@ -3546,9 +3546,9 @@ This closes the data-layer implementation slice, not V2 product acceptance. Full
 - Exact-head CI and device acceptance are pending. V1 remains authoritative; PR #124 remains Draft/open/unmerged. No APK, migration, cutover, or package/signing/version change.
 
 ## 2026-12-18 — V2 Dhikr management center integration (verification pending)
-- Ported the advanced encyclopedia membership matrix onto the current V2 branch: parent/subgroup creation and rename, independent membership, copy/move through membership changes, drag ordering for groups and entries, and source-placement selection for copied-count snapshots.
-- Added backward-compatible `groupOrder` persistence to schema v1, codec, validation, immutable staged revisions, and review fingerprints. Legacy packages without `groupOrder` still decode as source order.
-- Connected source `timingNoteAr` to the daily manager and device-local personal edits. The display projection now carries explicit occasion trigger metadata.
-- Reused V2's existing ijtihadi rule engine/repository; removed the synthetic fallback count from the displayed source ijtihadi value. Source count and personal progress remain separate.
-- Preserved V11 asset and stable placement IDs for existing placements; copied appearances receive independent IDs and count snapshots. No progress, signing, package ID, version or build change.
-- Work branch: `feature/v2-adhkar-management-center-2026-12-18`, targeting `rebuild/clean-application-2026-12-11`. PR #138 is open against the V2 rebuild branch; exact-head CI and review are pending. No merge or APK yet.
+- Added a single management hub reachable from Settings and the side curtain, with routes to daily adhkar, encyclopedia/membership matrix, Hijri occasions, conditional ijtihadi count rules, and group/counter settings.
+- Matrix supports parent/subgroup creation and rename, independent memberships, group and per-group dhikr drag ordering, move semantics that retain placement IDs, and copy semantics that allocate new IDs and snapshot the selected source's effective count.
+- Added optional schema-v1 `groupOrder` with legacy decode compatibility, immutable staged revision persistence, and review diff/fingerprint coverage.
+- Source timing notes and explicit structured occasion triggers are carried from import to the daily manager/calendar. Personal text/timing edits remain device-local; no canonical V11 edits.
+- Existing V2 ijtihadi rule engine/repository is reused; no synthetic source ijtihadi count is introduced. Counter progress, daily-plan progress, signing, application ID and version/build remain unchanged.
+- Branch: `feature/v2-adhkar-management-center-2026-12-18`; PR #138 targets `rebuild/clean-application-2026-12-11`. Latest exact-head: `ebd317bde5324d92417101e7df7280ad265cb9c4`; CI run [#50378169795](https://github.com/Mohammedazizhedia/Azkar/actions/runs/50378169795) is pending. PR remains Draft/open/unmerged. No APK has been built.
