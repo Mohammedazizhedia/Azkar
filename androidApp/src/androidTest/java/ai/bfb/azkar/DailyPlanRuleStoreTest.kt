@@ -38,7 +38,7 @@ class DailyPlanRuleStoreTest {
                 ScheduledPlanRule(
                     id = "friday-kahf", placement = PlanPlacement.QURAN,
                     items = listOf(
-                        PlanItem("kahf", PlanAxis.QURAN, "سورة الكهف", quranTarget = QuranPlanTarget(QuranPlanTargetKind.SURAH, "الكهف")),
+                        PlanItem("kahf", PlanAxis.QURAN, "سورة الكهف", scheduledAt = "20:30", quranTarget = QuranPlanTarget(QuranPlanTargetKind.SURAH, "الكهف")),
                         PlanItem("legacy-kahf", PlanAxis.QURAN, "الكهف القديم", legacyPayload = LegacyDailyPlanTaskPayload(
                             legacyKind = "QURAN_SURAH", detail = "الكهف", quranTargetKind = "SURAH", quranTargetReference = "الكهف"
                         ))
@@ -103,6 +103,7 @@ class DailyPlanRuleStoreTest {
                 restored.scheduledRules.single { it.id == "monthly-task" }.items.single().prayerGoal
             )
             assertEquals(QuranPlanTarget(QuranPlanTargetKind.SURAH, "الكهف"), restored.scheduledRules.first().items[0].quranTarget)
+            assertEquals("20:30", restored.scheduledRules.first().items[0].scheduledAt)
             assertEquals(QuranPlanTarget(QuranPlanTargetKind.SURAH, "الكهف"), restored.scheduledRules.first().items[1].quranTarget)
             assertEquals(bundle.dateOverrides, restored.dateOverrides)
             assertEquals(0, restored.routines.single().items.single().completed)
