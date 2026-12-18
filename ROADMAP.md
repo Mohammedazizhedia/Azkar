@@ -2831,3 +2831,7 @@ The exact implementation contract is now recorded in `docs/daily-plan/V1_V2_PRAY
 - [ ] Pass exact-head CI on PR #139; fix any compile/test/lint failures.
 - [ ] Verify daily-plan stability and Quran index selection on physical devices with logs; confirm matrix changes are visible in the daily plan after save/reopen.
 - [ ] Complete V1/V2 route and persistence isolation audit; do not delete V1 or merge until all acceptance gates pass.
+
+- [x] Remove the V1 shortcut from the V2 dashboard; preserve the legacy implementation/data without mixing it into the V2 plan screen.
+- [x] Use stable source IDs (collection/section/subgroup) for accordion state and selection groups.
+- [ ] Verify latest exact-head CI run #50404593604 and fix any failures before merge.
