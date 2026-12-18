@@ -1,3 +1,9 @@
+## 2026-12-18 — Archive detail final verification checkpoint
+- [x] Corrected Quran page-range targets in the immutable archive, including unread ranges with zero progress and ranges whose page ledger is present.
+- [x] Corrected the archive test fixture to distinguish multiple Quran items in the same closed day.
+- [ ] Exact-head Android Verification workflow #3451 for source/test head `ee4a2129fd31df24a0bbcdc0f41d13a35a7cb261` is pending. Do not count tests as passed until it completes.
+- The three approved detail slices are implemented in source; device acceptance remains open. No APK, merge, migration or production V2 cutover.
+
 ## 2026-12-18 — Closed V2 archive detail implementation
 - [x] Implemented read-only archive detail cards for each frozen V2 projection item, with filters for all/Adhkar/Quran/Prayer.
 - [x] Archive cards restore frozen title, axis, placement, routine/non-routine origin, target, and date-scoped completion from the snapshot payload; Quran cards include the stored target and visited-page count; Prayer cards include typed goal, associated prayer, Quran passage, notes and saved rakaat/accountability progress.
