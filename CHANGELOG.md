@@ -2415,3 +2415,11 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Added backward-compatible `groupOrder` persistence to schema v1, legacy decode behavior, and review diff/fingerprint coverage.
 - Added importer support for optional source timing notes and explicit structured occasion triggers; personal text/timing edits remain device-local. The current V11 JSON asset has no `whenToSay`/`occasionTriggers` fields, so no calendar links are fabricated; the occasions screen shows calendar events until explicit source metadata is supplied.
 - Reused V2's existing ijtihadi rule engine and persistent rule store. Existing progress, package ID and signing identity are untouched. Exact-head CI pending; no APK or merge yet.
+
+
+## 2026-12-19 — V2 UX stability batch
+- Added hierarchical group/subgroup selection to the daily-plan adhkar picker, with select-all controls and retained per-adhkar count overrides.
+- Replaced typed schedule time fields with clock dialogs in the adhkar and Quran plan editors.
+- Hardened Quran surah index navigation against invalid/missing destination data.
+- Matrix save now applies the exact staged revision to the active on-device package as an unapproved DRAFT and verifies readback; clarified personal edits vs encyclopedia management.
+- PR #139 is open as Draft; exact-head CI is pending. Device acceptance and merge remain open.
