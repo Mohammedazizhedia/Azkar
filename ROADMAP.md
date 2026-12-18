@@ -1,3 +1,9 @@
+## 2026-12-19 — Quran page paper
+- [x] Set Quran.ws page renderer `paperColor` to opaque pure white (`#FFFFFF`) in both view creation and Compose updates.
+- [ ] Verify exact-head CI and pinned signing certificate.
+- [ ] Build the requested update-compatible APK only after verification passes.
+- [ ] Visually validate page background and contrast in light/dark app themes on tablet and phone.
+
 ## 2026-12-19 — Visual frame cleanup
 - [x] Remove the perimeter frame from the V2 Daily Plan workspace.
 - [x] Establish a clearer Daily Plan header and consistent semantic icon identity for Adhkar, Quran and Prayer sections.
