@@ -1,3 +1,8 @@
+## 2026-12-19 — CI compile fix
+- Diagnosed the previous Android verification failure: `DailyPlanDashboardV2Preview.kt` used `Modifier.size(...)` without importing `androidx.compose.foundation.layout.size`.
+- Added the missing Compose import. The pure-white Quran page renderer change is in the same active V2 branch.
+- Fix commit: `d631a78674506688a63ef56514e768330a788169`. Re-run exact-head CI and signed APK build are pending.
+
 ## 2026-12-19 — Pure-white Quran page surface
 - Set the native Quran.ws Mushaf page renderer paper color to opaque pure white (`#FFFFFF`) at view creation and reassert it during Compose updates, independent of the app's light/dark theme. This changes the printed page surface only; surrounding app chrome and the independently configurable ornamental frame remain separate.
 - Code commit: `eed20b7ee1b907c28760ae2dddb14308698ff84e`. Exact-head CI/build and device visual acceptance remain pending; no APK or merge is claimed.
