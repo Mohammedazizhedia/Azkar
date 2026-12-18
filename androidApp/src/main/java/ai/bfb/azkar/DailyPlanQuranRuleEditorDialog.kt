@@ -43,7 +43,7 @@ internal fun DailyPlanQuranRuleEditorDialog(
     var kind by remember { mutableStateOf(QuranPlanTargetKind.SURAH) }
     var reference by remember { mutableStateOf("") }
     var pageEndReference by remember { mutableStateOf("") }
-    var surahMenuExpanded by remember { mutableStateOf(false) }
+    var targetMenuExpanded by remember { mutableStateOf(false) }
     var routine by remember { mutableStateOf(false) }
     var scheduleKind by remember { mutableStateOf(QuranScheduleKind.WEEKLY) }
     var weekdays by remember { mutableStateOf(setOf(DayOfWeek.FRIDAY)) }
@@ -114,12 +114,12 @@ internal fun DailyPlanQuranRuleEditorDialog(
                             label = { Text("اختر السورة من فهرس المصحف المثبت") },
                             placeholder = { Text("114 سورة — مصدرها حزمة المصحف") },
                             trailingIcon = {
-                                TextButton(onClick = { surahMenuExpanded = true }) { Text("اختيار") }
+                                TextButton(onClick = { targetMenuExpanded = true }) { Text("اختيار") }
                             }
                         )
                         DropdownMenu(
-                            expanded = surahMenuExpanded,
-                            onDismissRequest = { surahMenuExpanded = false },
+                            expanded = targetMenuExpanded,
+                            onDismissRequest = { targetMenuExpanded = false },
                             modifier = Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState())
                         ) {
                             (1..114).forEach { number ->
@@ -129,7 +129,41 @@ internal fun DailyPlanQuranRuleEditorDialog(
                                     onClick = {
                                         reference = number.toString()
                                         if (title.isBlank()) title = name
-                                        surahMenuExpanded = false
+                                        targetMenuExpanded = false
+                                    }
+                                )
+                            }
+                        }
+                    }
+                } else if (kind == QuranPlanTargetKind.JUZ || kind == QuranPlanTargetKind.HIZB) {
+                    Box(modifier = Modifier.fillMaxWidth()) {
+                        OutlinedTextField(
+                            value = numericReference?.let { number ->
+                                if (kind == QuranPlanTargetKind.JUZ) "الجزء $number" else "الحزب $number"
+                            }.orEmpty(),
+                            onValueChange = {},
+                            modifier = Modifier.fillMaxWidth(),
+                            readOnly = true,
+                            singleLine = true,
+                            label = { Text(if (kind == QuranPlanTargetKind.JUZ) "اختر الجزء" else "اختر الحزب") },
+                            placeholder = { Text(if (kind == QuranPlanTargetKind.JUZ) "30 جزءًا" else "60 حزبًا") },
+                            trailingIcon = {
+                                TextButton(onClick = { targetMenuExpanded = true }) { Text("اختيار") }
+                            }
+                        )
+                        DropdownMenu(
+                            expanded = targetMenuExpanded,
+                            onDismissRequest = { targetMenuExpanded = false },
+                            modifier = Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState())
+                        ) {
+                            val count = if (kind == QuranPlanTargetKind.JUZ) 30 else 60
+                            (1..count).forEach { number ->
+                                DropdownMenuItem(
+                                    text = { Text(if (kind == QuranPlanTargetKind.JUZ) "الجزء $number" else "الحزب $number") },
+                                    onClick = {
+                                        reference = number.toString()
+                                        if (title.isBlank()) title = if (kind == QuranPlanTargetKind.JUZ) "الجزء $number" else "الحزب $number"
+                                        targetMenuExpanded = false
                                     }
                                 )
                             }
@@ -141,12 +175,7 @@ internal fun DailyPlanQuranRuleEditorDialog(
                         onValueChange = { reference = it.filter(Char::isDigit).take(3) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
-                        label = { Text(when (kind) {
-                            QuranPlanTargetKind.SURAH -> "رقم السورة (1–114) — ثبّت المصحف لعرض الأسماء"
-                            QuranPlanTargetKind.JUZ -> "رقم الجزء (1–30)"
-                            QuranPlanTargetKind.HIZB -> "رقم الحزب (1–60)"
-                            QuranPlanTargetKind.PAGES -> "صفحة البداية (1–604)"
-                        }) },
+                        label = { Text(if (kind == QuranPlanTargetKind.SURAH) "رقم السورة (1–114) — ثبّت المصحف لعرض الأسماء" else "صفحة البداية (1–604)") },
                         isError = reference.isNotBlank() && (numericReference == null || numericReference !in range)
                     )
                 }
