@@ -1,3 +1,9 @@
+## 2026-12-18 — V2 compile repair checkpoint
+- [x] Diagnosed exact-head CI #3424 failure: cross-module nullable smart casts of `ProjectedPlanItem.sourceRuleId` in Quran reorder callbacks, plus a call to a file-private editorial-status formatter from another file.
+- [x] Replaced unstable property smart casts with a local nullable snapshot and displayed the canonical editorial-status value without crossing the private helper boundary.
+- [ ] Await fresh exact-head CI for repair commit `a690c447bf16abe274fd803ea114f2081e8934b8`; no pass is claimed until GitHub reports completion.
+- [ ] Compose UI interaction coverage and device acceptance remain open. No APK, merge, migration or V2 production cutover.
+
 ## 2026-12-18 — V2 View interaction closure slice
 - Connected Adhkar View rows to the canonical V11 content package: display the canonical Arabic title, original body, placement hierarchy, source count wording when available, and editorial verification status.
 - Added an explicit expand/collapse action for the full canonical dhikr details; member completion remains date-scoped and refreshes from the V2 progress ledger.
