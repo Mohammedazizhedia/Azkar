@@ -2809,3 +2809,14 @@ The exact implementation contract is now recorded in `docs/daily-plan/V1_V2_PRAY
 - [x] Import and display explicit source timing notes and structured occasion triggers; personal edits stay device-local.
 - [ ] Pass exact-head Kotlin/unit tests, Android test compilation, lint and stable signing verification.
 - [ ] Merge only after CI passes; then validate all hub routes and matrix interactions on tablet/phone. No APK has been built for this change.
+
+
+## 2026-12-19 — V2 primary / V1 isolated: closed acceptance batch
+- [ ] Isolate V1 routes, state, editors and persistence behind an explicit legacy boundary; V2 owns default launch/navigation and its own repositories. Preserve V1 data/code until migration, parity, rollback and device gates pass.
+- [ ] Replace flat Adhkar per-item selection with RTL hierarchical accordions: parent group select-all; expand to subgroup select-all; expand further for individual dhikr selection; preserve selected IDs/count overrides when collapsing, searching or changing filters.
+- [ ] Replace typed HH:mm fields in Adhkar and Quran editors with a tappable time control that opens a native-style time picker; save/read back the same canonical `HH:mm` value; support clear/no-time.
+- [ ] Reproduce and fix the Quran Surah-index crash with tests for missing/incomplete index, valid 114-surah index, selection, target persistence and reader launch.
+- [ ] Finish Daily Plan stability: verify the PR #136 initialization-loop repair plus repeated open/back/date-change/refresh/navigation and interaction on Huawei tablet and Android phone; no flicker, state reset or repeated recomposition-triggered navigation.
+- [ ] Split Dhikr management into clearly scoped operations: (A) personal daily-plan visibility/selection and per-user overrides; (B) canonical V11 encyclopedia/membership matrix revisions. For B, implement explicit review → commit/apply → active-package reload → readback; prove that save changes the actual consumer, not only a draft or preview.
+- [ ] Add end-to-end tests for group selection, time picker, management save/apply/readback, V2-only navigation and V1 isolation. Exact-head CI and device acceptance required.
+- [ ] Only after all gates pass: promote V2 to primary production route and retain V1 as isolated fallback. No V1 deletion, data migration, package/signing/version change or PR merge without the established gates.
