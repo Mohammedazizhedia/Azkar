@@ -57,6 +57,9 @@ import ai.bfb.azkar.data.dailyplan.DailyPlanStagedProgressSnapshot
 import ai.bfb.azkar.data.dailyplan.DailyPlanV2AchievementRepository
 import ai.bfb.azkar.data.dailyplan.DailyPlanV2ClosureArchiveStore
 import ai.bfb.azkar.data.dailyplan.DailyPlanV2ClosureCoordinator
+import ai.bfb.azkar.data.dailyplan.DailyPlanV2MonthCalendarDataSource
+import ai.bfb.azkar.domain.dailyplan.DailyPlanMonthCalendar
+import java.time.YearMonth
 import ai.bfb.azkar.data.prayer.DailyPlanPrayerRoutineRepository
 import ai.bfb.azkar.data.prayer.SharedPreferencesPrayerRoutinePreferencesRepository
 import ai.bfb.azkar.domain.prayer.PrayerRoutinePreferences
@@ -106,6 +109,20 @@ internal fun DailyPlanDashboardV2Screen(
     }
     var selectedDate by remember { mutableStateOf(operationalToday) }
     var refreshToken by remember { mutableIntStateOf(0) }
+    var showMonthCalendar by remember { mutableStateOf(false) }
+    var calendarMonth by remember { mutableStateOf(YearMonth.from(operationalToday)) }
+    var calendarFocusDate by remember { mutableStateOf(operationalToday) }
+    var monthCalendar by remember { mutableStateOf<DailyPlanMonthCalendar?>(null) }
+    var monthCalendarError by remember { mutableStateOf<String?>(null) }
+    val monthCalendarSource = remember(context, resolver, closureStore) {
+        DailyPlanV2MonthCalendarDataSource(
+            resolver = resolver,
+            closureCoordinator = DailyPlanV2ClosureCoordinator(
+                context.applicationContext,
+                closureStore = closureStore
+            )
+        )
+    }
     LaunchedEffect(Unit) {
         while (true) {
             kotlinx.coroutines.delay(60_000L)
@@ -121,6 +138,23 @@ internal fun DailyPlanDashboardV2Screen(
         loading = true
         source = withContext(Dispatchers.IO) { resolver.resolve(selectedDate) }
         loading = false
+    }
+    LaunchedEffect(showMonthCalendar, calendarMonth, calendarFocusDate, operationalToday, refreshToken) {
+        if (showMonthCalendar) {
+            monthCalendar = null
+            monthCalendarError = null
+            runCatching {
+                withContext(Dispatchers.IO) {
+                    monthCalendarSource.project(
+                        month = calendarMonth,
+                        selectedDate = calendarFocusDate,
+                        operationalToday = operationalToday,
+                        zoneId = ZoneId.systemDefault()
+                    )
+                }
+            }.onSuccess { monthCalendar = it }
+                .onFailure { monthCalendarError = it.message ?: "تعذر قراءة بيانات التقويم." }
+        }
     }
     Column(
         modifier = Modifier.fillMaxSize().background(palette.background).verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 12.dp).wrapContentWidth(Alignment.CenterHorizontally).widthIn(max = 1080.dp),
@@ -155,9 +189,48 @@ internal fun DailyPlanDashboardV2Screen(
             }
             TextButton(onClick = {
                 selectedDate = runCatching { currentDailyPlanOperationalDate(context) }.getOrDefault(LocalDate.now())
+                calendarFocusDate = selectedDate
+                calendarMonth = YearMonth.from(selectedDate)
             }) { Text("اليوم", color = palette.accent) }
             IconButton(onClick = { selectedDate = selectedDate.plusDays(1) }) {
                 Icon(Icons.Default.ChevronLeft, contentDescription = "اليوم التالي", tint = palette.text)
+            }
+        }
+        TextButton(onClick = {
+            if (!showMonthCalendar) {
+                calendarFocusDate = selectedDate
+                calendarMonth = YearMonth.from(selectedDate)
+            }
+            showMonthCalendar = !showMonthCalendar
+        }) { Text(if (showMonthCalendar) "إخفاء التقويم" else "فتح التقويم الشهري", color = palette.accent) }
+        if (showMonthCalendar) {
+            when {
+                monthCalendar != null -> DailyPlanV2MonthCalendarView(
+                    calendar = requireNotNull(monthCalendar),
+                    palette = palette,
+                    onPreviousMonth = {
+                        val next = calendarMonth.minusMonths(1)
+                        calendarMonth = next
+                        calendarFocusDate = next.atDay(minOf(calendarFocusDate.dayOfMonth, next.lengthOfMonth()))
+                    },
+                    onNextMonth = {
+                        val next = calendarMonth.plusMonths(1)
+                        calendarMonth = next
+                        calendarFocusDate = next.atDay(minOf(calendarFocusDate.dayOfMonth, next.lengthOfMonth()))
+                    },
+                    onSelectDate = { date ->
+                        selectedDate = date
+                        calendarFocusDate = date
+                        calendarMonth = YearMonth.from(date)
+                        showMonthCalendar = false
+                    },
+                    onClose = { showMonthCalendar = false }
+                )
+                monthCalendarError != null -> Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("تعذر تحميل تقويم V2 من بياناته المعتمدة. لم نستخدم بيانات V1.", color = palette.muted, fontSize = 10.sp)
+                    TextButton(onClick = { refreshToken++ }) { Text("إعادة المحاولة", color = palette.accent) }
+                }
+                else -> Text("جارٍ تحميل الشهر من سجلات الخطة…", color = palette.muted, fontSize = 10.sp)
             }
         }
         DailyPlanDashboardV2Content(
