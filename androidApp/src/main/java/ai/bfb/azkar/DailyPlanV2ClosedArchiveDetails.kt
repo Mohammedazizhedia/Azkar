@@ -202,6 +202,12 @@ internal fun decodeClosedArchiveItems(
                     "PAGES" -> "موضع المصحف: الصفحات ${reference.orEmpty().replace("-", "–")}"
                     else -> null
                 }
+                if (kind == "PAGES") {
+                    val range = reference?.split("-", limit = 2)?.mapNotNull { it.toIntOrNull() }
+                    if (range?.size == 2 && range[0] in 1..604 && range[1] in range[0]..604) {
+                        displayTarget = range[1] - range[0] + 1
+                    }
+                }
                 val pages = quranProgress[projectionId]
                 if (pages != null) {
                     val visited = pages.optJSONArray("visitedPages")?.length() ?: 0
