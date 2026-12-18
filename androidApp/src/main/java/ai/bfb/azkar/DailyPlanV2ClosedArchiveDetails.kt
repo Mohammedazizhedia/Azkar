@@ -169,6 +169,7 @@ private fun decodeClosedArchiveItems(
         val axis = runCatching { PlanAxis.valueOf(item.optString("axis")) }.getOrNull()
             ?: return@mapNotNull null
         val target = item.optInt("target", 1).coerceAtLeast(1)
+        var displayTarget = target
         val task = taskProgress[projectionId]
         val completedFromTask = maxOf(
             task?.optInt("completedUnits", 0) ?: 0,
@@ -179,17 +180,17 @@ private fun decodeClosedArchiveItems(
         val extra = mutableListOf<String>()
         val completed = when (axis) {
             PlanAxis.ADHKAR -> {
-                val canonicalId = item.optString("canonicalContentId").takeIf(String::isNotBlank) ?: id
-                targetDetail = item.optString("sourcePlacementId").takeIf(String::isNotBlank)?.let { "موضع الموسوعة: $it" }
+                val canonicalId = item.optNullableString("canonicalContentId") ?: id
+                targetDetail = null
                 maxOf(dhikrCounts.optInt(canonicalId, 0), completedFromTask).coerceIn(0, target)
             }
             PlanAxis.QURAN -> {
                 val targetJson = item.optJSONObject("quranTarget")
                 val legacy = item.optJSONObject("legacyPayload")
-                val kind = targetJson?.optString("kind")?.takeIf(String::isNotBlank)
-                    ?: legacy?.optString("quranTargetKind")?.takeIf(String::isNotBlank)
-                val reference = targetJson?.optString("reference")?.takeIf(String::isNotBlank)
-                    ?: legacy?.optString("quranTargetReference")?.takeIf(String::isNotBlank)
+                val kind = targetJson?.optNullableString("kind")
+                    ?: legacy?.optNullableString("quranTargetKind")
+                val reference = targetJson?.optNullableString("reference")
+                    ?: legacy?.optNullableString("quranTargetReference")
                 targetDetail = when (kind) {
                     "SURAH" -> {
                         val number = reference?.toIntOrNull()
@@ -205,16 +206,17 @@ private fun decodeClosedArchiveItems(
                 if (pages != null) {
                     val visited = pages.optJSONArray("visitedPages")?.length() ?: 0
                     val pageTarget = (pages.optInt("lastPage") - pages.optInt("firstPage") + 1).coerceAtLeast(1)
+                    displayTarget = pageTarget
                     extra += "الصفحات المقروءة: $visited / $pageTarget"
                     visited.coerceAtMost(pageTarget)
                 } else completedFromTask.coerceIn(0, target)
             }
             PlanAxis.PRAYER -> {
                 val goal = item.optJSONObject("prayerGoal")
-                val goalType = goal?.optString("type")?.takeIf(String::isNotBlank)
-                val associatedPrayer = goal?.optString("associatedPrayer")?.takeIf(String::isNotBlank)
+                val goalType = goal?.optNullableString("type")
+                val associatedPrayer = goal?.optNullableString("associatedPrayer")
                 val passage = goal?.optJSONObject("quranPassage")
-                val notes = goal?.optString("notes")?.takeIf(String::isNotBlank)
+                val notes = goal?.optNullableString("notes")
                 if (goalType != null) extra += "نوع الهدف: ${archivePrayerGoalLabel(goalType)}"
                 if (associatedPrayer != null) extra += "مرتبط بصلاة: ${archivePrayerLabel(associatedPrayer)}"
                 if (passage != null) {
@@ -243,12 +245,15 @@ private fun decodeClosedArchiveItems(
             placement = archivePlacementLabel(projected.optString("placement")),
             origin = archiveOriginLabel(projected.optString("origin")),
             completed = completed,
-            target = target,
+            target = displayTarget,
             targetDetail = targetDetail,
             extraDetails = extra
         )
     }
 }
+
+private fun JSONObject.optNullableString(name: String): String? =
+    if (isNull(name)) null else optString(name).takeIf(String::isNotBlank)
 
 private fun archivePrayerItemProgress(
     id: String,
