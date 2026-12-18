@@ -58,7 +58,7 @@ class ContentPackageJsonCodecTest {
     @Test
     fun acceptsLegacyPackageWithoutGroupOrder() {
         val encoded = ContentPackageJsonCodec.encode(packageWithTrigger())
-        val legacy = encoded.replace(Regex(""",\\s*"groupOrder"\\s*:\\s*\\[[^]]*]"""), "")
+        val legacy = encoded.replace(Regex(""",\s*"groupOrder"\s*:\s*\[[^]]*]"""), "")
         assertEquals(emptyList<String>(), ContentPackageJsonCodec.decode(legacy).groupOrder)
     }
 
