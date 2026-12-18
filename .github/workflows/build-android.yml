@@ -155,6 +155,7 @@ jobs:
           fi
           echo "Stable Azkar Debug keystore, alias, and certificate fingerprint verified. No APK was built."
 
+  # Explicit [build] commits on the V2 branch produce a numbered, update-compatible APK.
   build-debug:
     if: (github.event_name == 'workflow_dispatch' && inputs.build_debug_apk) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build]'))
     needs: verify
