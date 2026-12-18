@@ -1,3 +1,8 @@
+## Unreleased — 2026-12-18 — V2 compile repair
+- Fixed the Quran View reorder callbacks to snapshot the nullable cross-module source rule ID before use.
+- Removed a cross-file call to a private editorial-status formatter; the canonical enum status is now shown directly.
+- Exact-head CI for repair commit `a690c447bf16abe274fd803ea114f2081e8934b8` is pending; no successful build/test claim yet.
+
 ## 2026-12-18 — V2 Adhkar View binding
 - Replaced opaque dhikr-ID-only labels in V2 View with canonical V11 title/body and placement metadata when the installed source package contains the referenced record.
 - Added expand/collapse details for the full text, source count wording, and editorial status. Missing canonical records fail visibly without inventing text.
