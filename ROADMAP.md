@@ -1,3 +1,7 @@
+## 2026-12-19 — Verification correction
+- [x] Fix the missing Compose `size` extension import identified by the previous failed Kotlin compilation.
+- [ ] Re-run exact-head Kotlin/tests/lint and verify the signed APK build.
+
 ## 2026-12-19 — Quran page paper
 - [x] Set Quran.ws page renderer `paperColor` to opaque pure white (`#FFFFFF`) in both view creation and Compose updates.
 - [ ] Verify exact-head CI and pinned signing certificate.
