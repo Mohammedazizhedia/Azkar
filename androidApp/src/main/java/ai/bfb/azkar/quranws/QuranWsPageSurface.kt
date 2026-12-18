@@ -43,6 +43,8 @@ fun QuranWsPageSurface(
         factory = { context ->
             QvpPageView(context).also { view ->
                 viewRef.value = view
+                // Render the Quran paper itself as pure white, independent of app theme.
+                view.paperColor = android.graphics.Color.WHITE
                 view.page = page
                 view.onWordTap = { word, _ ->
                     val shouldHighlight = latestOnWordTap.value?.invoke(word.wordKey) == true
@@ -62,6 +64,8 @@ fun QuranWsPageSurface(
             }
         },
         update = { view ->
+            // Re-assert the paper colour on every update so dark app themes cannot tint the mushaf.
+            if (view.paperColor != android.graphics.Color.WHITE) view.paperColor = android.graphics.Color.WHITE
             if (view.page !== page) view.page = page
             view.onWordTap = { word, _ ->
                 val shouldHighlight = latestOnWordTap.value?.invoke(word.wordKey) == true
