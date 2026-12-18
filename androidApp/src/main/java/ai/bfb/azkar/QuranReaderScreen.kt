@@ -93,6 +93,13 @@ private val difficultWordColors = listOf(
     DifficultWordColor("أخضر", Color(0xFFCDE8C8))
 )
 
+private fun tafsirBookId(selectedTafsirId: String): Int = when (selectedTafsirId) {
+    "ar.ibn-kathir" -> 136
+    "ar.tabari" -> 4
+    "ar.saddi" -> 3
+    else -> 2012
+}
+
 /**
  * Reader shell and interaction renderer. Actual ayah content is supplied only by a
  * verified offline Quran package; the screen never invents sample Quran text.
@@ -1140,7 +1147,25 @@ internal fun QuranReaderScreen(
                         "ar.saddi" -> "تفسير السعدي"
                         else -> "التفسير الميسر"
                     }, color = accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-                    Text("روابط تنزيل رسمية لملفات Quranpedia المضغوطة. التنزيل الخارجي لا يثبت التفسير تلقائيًا داخل التطبيق؛ التثبيت الداخلي يحتاج حزمة ومثبتًا معتمدين.", color = muted, fontSize = 12.sp, lineHeight = 17.sp)
+                    tafsirTargetWord?.let { target ->
+                        TextButton(onClick = {
+                            val key = target.surahNumber to target.ayahNumber
+                            val display = displayedPage.firstOrNull { it.ayah.surahNumber == key.first && it.ayah.ayahNumber == key.second }
+                            val payload = displayedSharePayloads[key]
+                            if (display != null && payload != null) {
+                                studyTarget = payload
+                                studyAyahText = display.ayah.text
+                                studyPageNumber = display.ayah.pageNumber
+                                studyWordMeanings = activeWordMeanings[key]?.words.orEmpty()
+                                studyContentSection = "tafsir"
+                                showTafsirChoices = false
+                                tafsirTargetWord = null
+                            } else {
+                                uriHandler.openUri("https://quranpedia.net/embed?surah=${target.surahNumber}&ayah=${target.ayahNumber}&type=tafsir&book=${tafsirBookId(selectedTafsirId)}&lock=1")
+                            }
+                        }) { Text("عرض التفسير داخل المصحف") }
+                    }
+                    Text("يمكنك قراءة التفسير ومعاني الكلمات مباشرة من الموسوعة القرآنية داخل نافذة دراسة الآية. روابط تنزيل الملفات المصدرية متاحة أدناه.", color = muted, fontSize = 12.sp, lineHeight = 17.sp)
                     listOf(
                         Triple("تفسير البغوي — معالم التنزيل", "https://api.quranpedia.net/dumps/tafsir-book-2.json.gz", "4.3 MB"),
                         Triple("تفسير السعدي — تيسير الكريم الرحمن", "https://api.quranpedia.net/dumps/tafsir-book-3.json.gz", "3.9 MB"),
