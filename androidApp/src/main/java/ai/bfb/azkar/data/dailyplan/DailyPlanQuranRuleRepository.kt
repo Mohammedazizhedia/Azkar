@@ -119,7 +119,7 @@ class DailyPlanQuranRuleRepository(
         mutateOpenDate(date) { bundle ->
             val rule = bundle.routines.firstOrNull { it.id == ruleId }
                 ?: throw IllegalArgumentException("قاعدة ورد القرآن غير موجودة.")
-            require(rule.items.isNotEmpty() && rule.items.all { it.axis == ai.bfb.azkar.domain.dailyplan.PlanAxis.QURAN }) {
+            require(rule.placement == ai.bfb.azkar.domain.dailyplan.PlanPlacement.QURAN && rule.items.isNotEmpty() && rule.items.all { it.axis == ai.bfb.azkar.domain.dailyplan.PlanAxis.QURAN }) {
                 "لا يمكن حذف قاعدة تحتوي محاور أخرى."
             }
             bundle.copy(routines = bundle.routines.filterNot { it.id == ruleId }) to Unit
@@ -144,7 +144,7 @@ class DailyPlanQuranRuleRepository(
             val index = bundle.routines.indexOfFirst { it.id == ruleId }
             require(index >= 0) { "قاعدة ورد القرآن غير موجودة." }
             val current = bundle.routines[index]
-            require(current.items.all { it.axis == ai.bfb.azkar.domain.dailyplan.PlanAxis.QURAN })
+            require(current.placement == ai.bfb.azkar.domain.dailyplan.PlanPlacement.QURAN && current.items.all { it.axis == ai.bfb.azkar.domain.dailyplan.PlanAxis.QURAN })
             val peers = bundle.routines.indices.filter { i ->
                 i != index && bundle.routines[i].placement == current.placement &&
                     bundle.routines[i].items.isNotEmpty() &&
