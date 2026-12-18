@@ -1,3 +1,6 @@
+## Unreleased — 2026-12-19 — V2 Quran meanings and tafsir APK verification [build]
+- Trigger exact-head Android verification and update-compatible APK packaging after the in-reader Quranpedia meanings/tafsir integration.
+
 ## Unreleased — 2026-12-19 — Live Quranpedia reader panel
 - Added an in-app Quranpedia ayah panel for meanings and tafsir, available from both tablet study pane and phone study dialog.
 - A tap on a Mushaf word opens its ayah's meanings panel and highlights the selected word. This does not yet auto-classify and pre-highlight all difficult words; that still requires a verified word-ID-to-meaning mapping.
