@@ -169,7 +169,7 @@ internal data class Dhikr(
     val virtue: String,
     val source: String,
     val initialTarget: Int,
-    val ijtihadiTarget: Int = suggestedIjtihadiCount(initialTarget),
+    val ijtihadiTarget: Int? = null,
     val targetOptions: List<Int> = emptyList(),
     val categoryId: String = "sample",
     val categoryLabel: String = "أذكار",
@@ -179,7 +179,9 @@ internal data class Dhikr(
     val repetitionNeedsReview: Boolean = false,
     val editorialStatus: ai.bfb.azkar.domain.content.EditorialStatus = ai.bfb.azkar.domain.content.EditorialStatus.USER_SUBMITTED_UNVERIFIED,
     val canonicalDhikrId: String = id,
-    val sourceDefaultCount: Int? = initialTarget
+    val sourceDefaultCount: Int? = initialTarget,
+    val timingNoteAr: String? = null,
+    val occasionTriggers: List<HijriOccasionTrigger> = emptyList()
 )
 
 private fun ContentPackage.toDisplayAdhkar(): List<Dhikr> {
@@ -196,8 +198,7 @@ private fun ContentPackage.toDisplayAdhkar(): List<Dhikr> {
                 initialTarget = placement.repetition.defaultCount
                     ?: placement.repetition.options.firstOrNull() ?: 1,
                 sourceDefaultCount = placement.repetition.defaultCount,
-                ijtihadiTarget = placement.repetition.ijtihadiCount
-                    ?: suggestedIjtihadiCount(placement.repetition.defaultCount),
+                ijtihadiTarget = placement.repetition.ijtihadiCount,
                 targetOptions = if (placement.repetition.selectionPolicy == CountSelectionPolicy.USER_SELECTABLE) {
                     placement.repetition.options.distinct()
                 } else emptyList(),
@@ -218,7 +219,9 @@ private fun ContentPackage.toDisplayAdhkar(): List<Dhikr> {
                 repetitionDescription = placement.repetition.sourceTextAr ?: placement.repetition.noteAr,
                 repetitionNeedsReview = placement.repetition.selectionPolicy == CountSelectionPolicy.EDITORIAL_REVIEW_REQUIRED,
                 editorialStatus = item.editorialStatus,
-                canonicalDhikrId = item.id
+                canonicalDhikrId = item.id,
+                timingNoteAr = placement.timingNoteAr,
+                occasionTriggers = placement.occasionTriggers
             )
         }
 }
