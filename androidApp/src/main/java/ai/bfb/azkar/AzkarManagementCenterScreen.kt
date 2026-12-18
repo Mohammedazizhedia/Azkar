@@ -57,14 +57,14 @@ internal fun AzkarManagementCenterScreen(
             }
         }
         ManagementActionCard(
-            title = "إدارة الأذكار اليومية",
-            description = "بحث وتصفية حسب المجموعة والفرعية، وعرض التفاصيل وتحرير نسختك الشخصية دون تعديل مصدر V11.",
+            title = "التخصيص الشخصي للأذكار",
+            description = "تعديل النص والعرض ووقت القول على جهازك فقط؛ لا يغيّر موسوعة V11 ولا توزيع المجموعات المعتمد.",
             icon = { Icon(Icons.Default.EditNote, contentDescription = null) },
             onClick = onOpenDailyManager
         )
         ManagementActionCard(
-            title = "إدارة موسوعة الأذكار",
-            description = "مراجعة السجلات، مصفوفة توزيع الأذكار، واستيراد الحزم كمسودات قبل اعتمادها.",
+            title = "إدارة موسوعة الأذكار وتوزيعها",
+            description = "تعديل السجلات والمجموعات والأعداد في مراجعة محفوظة، ثم تطبيق توزيعها على هذا الجهاز مع إبقاء حالة التوثيق واضحة.",
             icon = { Icon(Icons.Default.FolderOpen, contentDescription = null) },
             onClick = onOpenEncyclopedia
         )
