@@ -33,6 +33,19 @@ class ContentPackageMergerTest {
     }
 
     @Test
+    fun mergePreservesPrimaryGroupOrderBeforeAddingAnyNewGroupKeys() {
+        val primary = samplePackage("primary", "same text", "primary-id").copy(
+            groupOrder = listOf(
+                "subgroup:section-primary:subgroup-primary",
+                "section:section-primary"
+            )
+        )
+        val secondary = samplePackage("secondary", "same text", "secondary-id")
+        val merged = ContentPackageMerger.mergeDrafts(primary, secondary, "merge-test")
+        assertEquals(primary.groupOrder, merged.groupOrder)
+    }
+
+    @Test
     fun rejectsApprovedInputsAndPreservesExistingPrimaryIdentifiers() {
         val primary = samplePackage("primary", "same text", "primary-id")
         val secondary = samplePackage("secondary", "same text", "secondary-id")
