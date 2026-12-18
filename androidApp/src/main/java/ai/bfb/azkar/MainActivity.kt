@@ -3848,11 +3848,6 @@ private fun AzkarApp(
                     showDailyPlanV2 = false
                     showHomeDashboard = true
                 },
-                onOpenLegacy = {
-                    showDailyPlanV2 = false
-                    returnHomeAfterStatistics = true
-                    showStatistics = true
-                },
                 onOpenQuran = { projected, taskDate ->
                     val payload = projected.item.legacyPayload
                     val nativeTarget = projected.item.quranTarget
