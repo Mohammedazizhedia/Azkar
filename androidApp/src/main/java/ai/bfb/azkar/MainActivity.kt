@@ -177,6 +177,9 @@ internal data class Dhikr(
     val subgroupLabel: String? = null,
     val repetitionDescription: String? = null,
     val repetitionNeedsReview: Boolean = false,
+    val sourceDefaultCount: Int? = null,
+    val timingNoteAr: String? = null,
+    val occasionTriggers: List<HijriOccasionTrigger> = emptyList(),
     val editorialStatus: ai.bfb.azkar.domain.content.EditorialStatus = ai.bfb.azkar.domain.content.EditorialStatus.USER_SUBMITTED_UNVERIFIED,
     val canonicalDhikrId: String = id
 )
@@ -215,6 +218,9 @@ private fun ContentPackage.toDisplayAdhkar(): List<Dhikr> {
                 subgroupLabel = placement.subgroupTitleAr,
                 repetitionDescription = placement.repetition.sourceTextAr ?: placement.repetition.noteAr,
                 repetitionNeedsReview = placement.repetition.selectionPolicy == CountSelectionPolicy.EDITORIAL_REVIEW_REQUIRED,
+                sourceDefaultCount = placement.repetition.defaultCount,
+                timingNoteAr = placement.timingNoteAr,
+                occasionTriggers = placement.occasionTriggers,
                 editorialStatus = item.editorialStatus,
                 canonicalDhikrId = item.id
             )
@@ -519,6 +525,10 @@ private fun AzkarApp(
     var returnToV2PlanAfterQuran by remember { mutableStateOf(false) }
     var showTrashDialog by remember { mutableStateOf(false) }
     var showContentManagement by remember { mutableStateOf(false) }
+    var showAzkarManagementCenter by remember { mutableStateOf(false) }
+    var showDailyEncyclopediaManager by remember { mutableStateOf(false) }
+    var showHijriOccasions by remember { mutableStateOf(false) }
+    var hijriDateOffsetDays by remember { mutableIntStateOf(prefs.getInt("hijri_date_offset_days", 0).coerceIn(-2, 2)) }
     var contentRevision by remember { mutableIntStateOf(0) }
     var showWidgetStudio by remember { mutableStateOf(false) }
     var returnToPrayerAfterWidgetStudio by remember { mutableStateOf(false) }
@@ -1178,9 +1188,10 @@ private fun AzkarApp(
         }
     }
     val isAdhkarExperienceRoute = !showHomeDashboard && !showPrayerDashboard && !showQuranReader &&
-        !showSettings && !showWidgetStudio && !showContentManagement && !showStatistics && !showDailyPlanV2 &&
+        !showSettings && !showWidgetStudio && !showContentManagement && !showAzkarManagementCenter &&
+        !showDailyEncyclopediaManager && !showHijriOccasions && !showStatistics && !showDailyPlanV2 &&
         !showAppearance && !showFocusMode
-    LaunchedEffect(isAdhkarExperienceRoute, showHomeDashboard, showPrayerDashboard, showQuranReader) {
+    LaunchedEffect(isAdhkarExperienceRoute, showHomeDashboard, showPrayerDashboard, showQuranReader, showAzkarManagementCenter, showDailyEncyclopediaManager, showHijriOccasions) {
         if (!isAdhkarExperienceRoute) drawerState.close()
         if (!isAdhkarExperienceRoute && (showHomeDashboard || showPrayerDashboard || showQuranReader)) {
             val leavingItems = allAdhkar.filter { it.categoryId == selectedCollection && it.id !in hiddenDhikrIds }
@@ -1401,12 +1412,14 @@ private fun AzkarApp(
     LaunchedEffect(dailyPlanSessionProgressError) {
         dailyPlanSessionProgressError?.let { snackbarHostState.showSnackbar(it) }
     }
-    BackHandler(enabled = showContentManagement) { showContentManagement = false }
+    BackHandler(enabled = showContentManagement) { showContentManagement = false; showAzkarManagementCenter = true }
+    BackHandler(enabled = showHijriOccasions) { showHijriOccasions = false; showAzkarManagementCenter = true }
+    BackHandler(enabled = showAzkarManagementCenter) { showAzkarManagementCenter = false; showHomeDashboard = true }
     BackHandler(enabled = showDailyPlanV2) {
         showDailyPlanV2 = false
         showHomeDashboard = true
     }
-    BackHandler(enabled = !showHomeDashboard && !showQuranReader && !showPrayerDashboard && !showWidgetStudio && !showSettings && !showContentManagement && !showDailyPlanV2) {
+    BackHandler(enabled = !showHomeDashboard && !showQuranReader && !showPrayerDashboard && !showWidgetStudio && !showSettings && !showContentManagement && !showAzkarManagementCenter && !showDailyEncyclopediaManager && !showHijriOccasions && !showDailyPlanV2) {
         selectionMode = false
         selectedDhikrIds = emptySet()
         val shouldReturnToDailyPlan = returnToDailyPlanAfterDhikr
@@ -1905,6 +1918,7 @@ private fun AzkarApp(
                             CurtainActionCard("تصدير المحدد", Icons.Default.FileDownload, palette.accent, palette.text, palette.muted, palette.surface, enabled = selectedDhikrIds.isNotEmpty(), showIcon = curtainPreferences.showIcons, showLabel = curtainPreferences.showLabels) { if (selectedDhikrIds.isNotEmpty()) showExportFormats = true; scope.launch { drawerState.close() } }
                             CurtainActionCard("مشاركة المحدد", Icons.Default.Share, palette.accent, palette.text, palette.muted, palette.surface, enabled = selectedDhikrIds.isNotEmpty(), showIcon = curtainPreferences.showIcons, showLabel = curtainPreferences.showLabels) { if (selectedDhikrIds.isNotEmpty()) showShareFormats = true; scope.launch { drawerState.close() } }
                         }
+                        CurtainActionCard("مركز إدارة الأذكار", Icons.Default.FolderOpen, palette.accent, palette.text, palette.muted, palette.surface, showIcon = curtainPreferences.showIcons, showLabel = curtainPreferences.showLabels) { showHomeDashboard = false; showAzkarManagementCenter = true; scope.launch { drawerState.close() } }
                         CurtainActionCard("إدارة المجموعات المخصصة", Icons.Default.FolderSpecial, palette.accent, palette.text, palette.muted, palette.surface, showIcon = curtainPreferences.showIcons, showLabel = curtainPreferences.showLabels) { selectedGroupsForBatch = emptySet(); showGroupSelection = true; scope.launch { drawerState.close() } }
                         HorizontalDivider(color = palette.accent.copy(alpha = .2f))
                         Text("أدوات الأذكار", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
@@ -2966,6 +2980,54 @@ private fun AzkarApp(
                     )
                 }
             }
+            if (showAzkarManagementCenter) {
+                AzkarAppearanceProvider(
+                    fontScale = appSettings.accessibility.fontScale,
+                    fontFamilyChoice = appSettings.accessibility.fontFamily
+                ) {
+                    AzkarManagementCenterScreen(
+                        onBack = { showAzkarManagementCenter = false; showHomeDashboard = true },
+                        onOpenDailyManager = { showAzkarManagementCenter = false; showDailyEncyclopediaManager = true },
+                        onOpenEncyclopedia = { showAzkarManagementCenter = false; showContentManagement = true },
+                        onOpenOccasions = { showAzkarManagementCenter = false; showHijriOccasions = true },
+                        onOpenSettings = { showAzkarManagementCenter = false; showSettings = true }
+                    )
+                }
+            }
+            if (showDailyEncyclopediaManager) {
+                AzkarAppearanceProvider(
+                    fontScale = appSettings.accessibility.fontScale,
+                    fontFamilyChoice = appSettings.accessibility.fontFamily
+                ) {
+                    DailyEncyclopediaManagerScreen(
+                        adhkar = allAdhkar,
+                        onBack = { showDailyEncyclopediaManager = false; showAzkarManagementCenter = true },
+                        onSavePersonalEdit = { updated ->
+                            runCatching { personalizationRepository.save(updated) }
+                                .onSuccess { personalizationRevision++ }
+                                .onFailure { failure ->
+                                    android.widget.Toast.makeText(context, failure.message ?: "تعذر حفظ التعديل الشخصي.", android.widget.Toast.LENGTH_LONG).show()
+                                }
+                        }
+                    )
+                }
+            }
+            if (showHijriOccasions) {
+                AzkarAppearanceProvider(
+                    fontScale = appSettings.accessibility.fontScale,
+                    fontFamilyChoice = appSettings.accessibility.fontFamily
+                ) {
+                    HijriOccasionsScreen(
+                        adhkar = allAdhkar,
+                        offsetDays = hijriDateOffsetDays,
+                        onOffsetDaysChange = { value ->
+                            hijriDateOffsetDays = value.coerceIn(-2, 2)
+                            prefs.edit().putInt("hijri_date_offset_days", hijriDateOffsetDays).apply()
+                        },
+                        onBack = { showHijriOccasions = false; showAzkarManagementCenter = true }
+                    )
+                }
+            }
             if (showContentManagement) {
                 AzkarAppearanceProvider(
                     fontScale = appSettings.accessibility.fontScale,
@@ -2973,7 +3035,7 @@ private fun AzkarApp(
                 ) {
                     ContentManagementScreen(
                         palette = palette,
-                        onBack = { showContentManagement = false },
+                        onBack = { showContentManagement = false; showAzkarManagementCenter = true },
                         onContentChanged = { contentRevision++ }
                     )
                 }
@@ -4238,6 +4300,11 @@ private fun AzkarApp(
                     runCatching { quranReadingSettingsRepository.saveWird(value) }
                         .onSuccess { quranWirdScheduleConfig = value }
                         .onFailure { android.widget.Toast.makeText(context, it.message ?: "تعذر حفظ إعدادات الورد", android.widget.Toast.LENGTH_SHORT).show() }
+                },
+                onOpenAzkarManagementCenter = {
+                    showSettings = false
+                    showHomeDashboard = false
+                    showAzkarManagementCenter = true
                 },
                 onDismiss = { showSettings = false }
             )
@@ -5761,6 +5828,7 @@ private fun SettingsDialog(
     onOpenWidgetStudio: () -> Unit,
     onOpenPrayerDashboard: () -> Unit,
     onOpenQuranReader: () -> Unit,
+    onOpenAzkarManagementCenter: () -> Unit,
     quranReadingPreferences: QuranReadingPreferences,
     onUpdateQuranReadingPreferences: (QuranReadingPreferences) -> Unit,
     quranWirdScheduleConfig: QuranWirdScheduleConfig,
@@ -5773,7 +5841,7 @@ private fun SettingsDialog(
     var itemSearch by remember { mutableStateOf("") }
     val context = LocalContext.current
     val prayerState = rememberPrayerSettingsUiState(context)
-    val settingsSections = listOf("general" to "عام", "experience" to "الفقاعة والستارة", "prayer" to "الصلاة", "quran" to "المصحف والورد", "groups" to "المجموعات", "items" to "كل ذكر")
+    val settingsSections = listOf("general" to "عام", "azkar" to "إدارة الأذكار", "experience" to "الفقاعة والستارة", "prayer" to "الصلاة", "quran" to "المصحف والورد", "groups" to "المجموعات", "items" to "كل ذكر")
     AlertDialog(
         modifier = Modifier.fillMaxWidth().widthIn(max = AzkarVisualTokens.CONTENT_MAX_WIDTH_DP.dp)
             .fillMaxHeight(0.94f),
@@ -5823,6 +5891,7 @@ private fun SettingsDialog(
                             "quran" -> Icons.Default.Book
                             "groups" -> Icons.Default.Folder
                             "experience" -> Icons.Default.Tune
+                            "azkar" -> Icons.Default.FolderOpen
                             else -> Icons.Default.List
                         }
                         Surface(
@@ -5850,6 +5919,23 @@ private fun SettingsDialog(
                 }
                 if (selectedSection == "experience") {
                     AdhkarExperienceSettingsSection()
+                }
+                if (selectedSection == "azkar") {
+                    Column(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+                            .background(palette.background.copy(alpha = .48f))
+                            .border(1.dp, palette.accent.copy(alpha = .16f), RoundedCornerShape(16.dp))
+                            .padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(9.dp)
+                    ) {
+                        Text("مركز إدارة الأذكار", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        Text("بوابة موحدة لإدارة محتوى الأذكار اليومية، وموسوعة V11، والمناسبات الهجرية. تعديلات النص الشخصية لا تستبدل المصدر المرجعي.", color = palette.muted, fontSize = 11.sp, lineHeight = 17.sp)
+                        Button(onClick = onOpenAzkarManagementCenter, modifier = Modifier.fillMaxWidth()) {
+                            Icon(Icons.Default.FolderOpen, contentDescription = null)
+                            Spacer(Modifier.width(7.dp))
+                            Text("فتح مركز إدارة الأذكار")
+                        }
+                    }
                 }
                 if (selectedSection == "general") {
                     Column(
