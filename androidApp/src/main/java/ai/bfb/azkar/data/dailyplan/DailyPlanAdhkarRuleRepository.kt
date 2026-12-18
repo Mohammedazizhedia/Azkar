@@ -12,6 +12,30 @@ class DailyPlanAdhkarRuleRepository(
     private val ruleStore: DailyPlanRuleStore,
     private val closureStore: DailyPlanClosureStore
 ) {
+    fun updateItem(date: LocalDate, ruleId: String, itemId: String, replacement: ai.bfb.azkar.domain.dailyplan.PlanItem) =
+        mutateOpenDate(date) { bundle ->
+            require(replacement.axis == PlanAxis.ADHKAR && !replacement.canonicalContentId.isNullOrBlank() &&
+                !replacement.sourcePlacementId.isNullOrBlank()) { "تعديل الذكر يحتاج سجل V11 وموضعًا أصليًا موثقًا." }
+            val routineIndex = bundle.routines.indexOfFirst { it.id == ruleId }
+            if (routineIndex >= 0) {
+                val rule = bundle.routines[routineIndex]
+                require(rule.items.any { it.id == itemId && it.axis == PlanAxis.ADHKAR }) { "موضع الذكر غير موجود." }
+                val updated = rule.copy(items = rule.items.map {
+                    if (it.id == itemId) replacement.copy(id = itemId, completed = 0) else it
+                })
+                bundle.copy(routines = bundle.routines.toMutableList().also { it[routineIndex] = updated }) to Unit
+            } else {
+                val index = bundle.scheduledRules.indexOfFirst { it.id == ruleId }
+                require(index >= 0) { "قاعدة الذكر المجدولة غير موجودة." }
+                val rule = bundle.scheduledRules[index]
+                require(rule.items.any { it.id == itemId && it.axis == PlanAxis.ADHKAR }) { "موضع الذكر غير موجود." }
+                val updated = rule.copy(items = rule.items.map {
+                    if (it.id == itemId) replacement.copy(id = itemId, completed = 0) else it
+                })
+                bundle.copy(scheduledRules = bundle.scheduledRules.toMutableList().also { it[index] = updated }) to Unit
+            }
+        }
+
     fun moveRoutineItemOrRule(date: LocalDate, ruleId: String, itemId: String, direction: Int) =
         mutateOpenDate(date) { bundle ->
             require(direction == -1 || direction == 1)
