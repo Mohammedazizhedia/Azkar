@@ -7119,7 +7119,12 @@ private fun ContentManagementScreen(
             }
             groups.mapNotNull { (sectionId, subgroupId) ->
                 val scopedPlacements = matrixPlacementsByScope[sectionId to subgroupId].orEmpty()
-                val first = scopedPlacements.firstOrNull() ?: return@mapNotNull null
+                // Keep a parent group visible even when every existing dhikr is assigned to subgroups.
+                val first = (if (subgroupId == null) {
+                    sections.firstOrNull { it.sectionId == sectionId }
+                } else {
+                    scopedPlacements.firstOrNull()
+                }) ?: return@mapNotNull null
                 val subgroupTitle = if (subgroupId == null) null else scopedPlacements.firstOrNull()?.subgroupTitleAr
                 ContentMatrixGroupOption(
                     key = if (subgroupId == null) "section:$sectionId" else "subgroup:$sectionId:$subgroupId",
