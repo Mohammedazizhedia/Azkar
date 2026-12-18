@@ -1,3 +1,13 @@
+## 2026-12-18 — V2 visual implementation slice 2
+
+- V2 Create now presents separate Adhkar, Quran and Prayer cards.
+- V2 View now filters the displayed list by axis.
+- Achievement period selector now calls the existing V2 aggregation engine for DAY/WEEK/MONTH/YEAR and displays the selected range and closed-day coverage.
+- The view still contains identifier-based dhikr rows in some cases; canonical text/benefit/source presentation and complete reading interactions remain unfinished.
+- Latest code commit: `3db68c800c1f3b021cba395c424d7ce6d043a26e`.
+- No Actions workflow run or commit status was returned for this exact head. Compilation and tests are therefore unverified.
+- PR #124 remains Draft/open/unmerged; V1/main, data migration, package/signing, VERSION and BUILD_NUMBER unchanged. No APK or cutover.
+
 ## 2026-12-18 — V2 visual implementation slice 1
 
 - Applied the first approved visual slice to `DailyPlanDashboardV2Preview.kt`: centered responsive content width (max 1080dp), adaptive margins, 26dp elevated workspace card and subtle theme-aware border.
