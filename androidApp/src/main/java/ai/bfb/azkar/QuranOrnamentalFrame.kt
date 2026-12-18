@@ -63,8 +63,7 @@ internal fun QuranOrnamentalFrame(
             val innerStroke = (outerStroke * 0.58f).coerceAtLeast(0.8.dp.toPx())
             val corner = short * 0.045f
 
-            // Two independent borders keep the page silhouette crisp without
-            // scaling the artwork to the page's aspect ratio.
+            // Fine double-line silhouette: ornamental layer never enters the Quran text area.
             drawRoundRect(
                 color = primary,
                 topLeft = Offset(edge, edge),
@@ -79,6 +78,32 @@ internal fun QuranOrnamentalFrame(
                 cornerRadius = CornerRadius(corner * 0.72f, corner * 0.72f),
                 style = Stroke(innerStroke)
             )
+
+            // Sparse geometric diamonds echo Andalusian tile work without competing with the page.
+            val motifCount = (3f + detailScale * 2f).toInt().coerceIn(4, 6)
+            val motifRadius = (short * 0.0065f * detailScale).coerceAtLeast(1.6.dp.toPx())
+            for (index in 1..motifCount) {
+                val fraction = index.toFloat() / (motifCount + 1f)
+                val x = size.width * fraction
+                val yTop = inner
+                val yBottom = size.height - inner
+                val topDiamond = Path().apply {
+                    moveTo(x, yTop - motifRadius)
+                    lineTo(x + motifRadius, yTop)
+                    lineTo(x, yTop + motifRadius)
+                    lineTo(x - motifRadius, yTop)
+                    close()
+                }
+                val bottomDiamond = Path().apply {
+                    moveTo(x, yBottom - motifRadius)
+                    lineTo(x + motifRadius, yBottom)
+                    lineTo(x, yBottom + motifRadius)
+                    lineTo(x - motifRadius, yBottom)
+                    close()
+                }
+                drawPath(topDiamond, gold, style = Stroke(innerStroke))
+                drawPath(bottomDiamond, gold, style = Stroke(innerStroke))
+            }
 
             val arm = short * 0.105f * detailScale
             val pad = short * 0.075f
@@ -100,22 +125,28 @@ internal fun QuranOrnamentalFrame(
                             origin.x + arm * 0.32f, origin.y + arm * 0.52f)
                     }
                     drawPath(flourish, gold, style = Stroke(outerStroke, cap = androidx.compose.ui.graphics.StrokeCap.Round))
-                    drawCircle(primary, radius = short * 0.008f * detailScale,
-                        center = Offset(origin.x + arm * 0.12f, origin.y + arm * 0.12f))
+
+                    // Eight-petal rosette, the defining detail of the selected Andalusian treatment.
                     if (styleIndex.coerceIn(0, 3) != 3) {
-                        val rosette = Path().apply {
-                            moveTo(origin.x + arm * 0.55f, origin.y + arm * 0.15f)
-                            quadraticTo(origin.x + arm * 0.78f, origin.y + arm * 0.02f,
-                                origin.x + arm * 0.82f, origin.y + arm * 0.28f)
-                            quadraticTo(origin.x + arm * 0.75f, origin.y + arm * 0.52f,
-                                origin.x + arm * 0.55f, origin.y + arm * 0.15f)
+                        val rosetteCenter = Offset(origin.x + arm * 0.58f, origin.y + arm * 0.58f)
+                        val petal = Path().apply {
+                            moveTo(rosetteCenter.x, rosetteCenter.y - arm * 0.34f)
+                            quadraticTo(rosetteCenter.x - arm * 0.16f, rosetteCenter.y - arm * 0.16f,
+                                rosetteCenter.x, rosetteCenter.y)
+                            quadraticTo(rosetteCenter.x + arm * 0.16f, rosetteCenter.y - arm * 0.16f,
+                                rosetteCenter.x, rosetteCenter.y - arm * 0.34f)
                             close()
                         }
-                        drawPath(rosette, primary, style = Stroke(innerStroke))
-                        if (styleIndex == 2) {
-                            drawCircle(gold, radius = short * 0.009f * detailScale,
-                                center = Offset(origin.x + arm * 0.72f, origin.y + arm * 0.32f))
+                        repeat(if (styleIndex == 1) 12 else 8) { index ->
+                            rotate(index * (if (styleIndex == 1) 30f else 45f), pivot = rosetteCenter) {
+                                drawPath(petal, primary, style = Stroke(innerStroke))
+                            }
                         }
+                        drawCircle(gold, radius = arm * 0.055f, center = rosetteCenter)
+                    }
+                    if (styleIndex == 2) {
+                        drawCircle(gold, radius = short * 0.009f * detailScale,
+                            center = Offset(origin.x + arm * 0.82f, origin.y + arm * 0.82f))
                     }
                 }
             }
