@@ -48,17 +48,19 @@ internal fun AzkarGlassSurface(
                     )
                 ) else SolidColor(tint.copy(alpha = 1f))
             )
-            .border(
-                BorderStroke(
-                    borderWidth.coerceIn(0.dp, 1.dp),
-                    if (glassActive) Brush.linearGradient(
-                        listOf(
-                            Color.White.copy(alpha = (0.24f + safeGlow * 0.32f).coerceIn(0.24f, 0.56f)),
-                            accent.copy(alpha = (0.12f + safeGlow * 0.28f).coerceIn(0.12f, 0.40f))
-                        )
-                    ) else SolidColor(accent.copy(alpha = 0.10f))
-                ),
-                shape
+            .then(
+                if (borderWidth > 0.dp) Modifier.border(
+                    BorderStroke(
+                        borderWidth.coerceIn(0.dp, 1.dp),
+                        if (glassActive) Brush.linearGradient(
+                            listOf(
+                                Color.White.copy(alpha = (0.24f + safeGlow * 0.32f).coerceIn(0.24f, 0.56f)),
+                                accent.copy(alpha = (0.12f + safeGlow * 0.28f).coerceIn(0.12f, 0.40f))
+                            )
+                        ) else SolidColor(accent.copy(alpha = 0.10f))
+                    ),
+                    shape
+                ) else Modifier
             ),
         contentAlignment = Alignment.TopStart,
         content = content
