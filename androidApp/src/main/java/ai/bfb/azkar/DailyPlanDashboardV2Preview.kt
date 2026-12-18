@@ -542,7 +542,8 @@ internal fun DailyPlanDashboardV2Content(
                                                                 Text("فتح المصحف", fontSize = 10.sp)
                                                             }
                                                         }
-                                                        if (projected.sourceRuleId != null && projected.origin != PlanRuleOrigin.DATE_OVERRIDE) {
+                                                        val sourceRuleId = projected.sourceRuleId
+                                                        if (sourceRuleId != null && projected.origin != PlanRuleOrigin.DATE_OVERRIDE) {
                                                             Row(
                                                                 modifier = Modifier.fillMaxWidth(),
                                                                 horizontalArrangement = Arrangement.End
@@ -550,9 +551,9 @@ internal fun DailyPlanDashboardV2Content(
                                                                 TextButton(onClick = {
                                                                     runCatching {
                                                                         if (projected.origin == PlanRuleOrigin.ROUTINE) {
-                                                                            quranRuleRepository.moveRoutineItemOrRule(presentation.date, projected.sourceRuleId, item.id, -1)
+                                                                            quranRuleRepository.moveRoutineItemOrRule(presentation.date, sourceRuleId, item.id, -1)
                                                                         } else {
-                                                                            quranRuleRepository.moveScheduledItemOrRule(presentation.date, projected.sourceRuleId, item.id, -1)
+                                                                            quranRuleRepository.moveScheduledItemOrRule(presentation.date, sourceRuleId, item.id, -1)
                                                                         }
                                                                     }.onSuccess {
                                                                         mutationError = "تم تقديم الورد في ترتيب المجموعة."
@@ -564,9 +565,9 @@ internal fun DailyPlanDashboardV2Content(
                                                                 TextButton(onClick = {
                                                                     runCatching {
                                                                         if (projected.origin == PlanRuleOrigin.ROUTINE) {
-                                                                            quranRuleRepository.moveRoutineItemOrRule(presentation.date, projected.sourceRuleId, item.id, 1)
+                                                                            quranRuleRepository.moveRoutineItemOrRule(presentation.date, sourceRuleId, item.id, 1)
                                                                         } else {
-                                                                            quranRuleRepository.moveScheduledItemOrRule(presentation.date, projected.sourceRuleId, item.id, 1)
+                                                                            quranRuleRepository.moveScheduledItemOrRule(presentation.date, sourceRuleId, item.id, 1)
                                                                         }
                                                                     }.onSuccess {
                                                                         mutationError = "تم تأخير الورد في ترتيب المجموعة."
@@ -658,7 +659,7 @@ internal fun DailyPlanDashboardV2Content(
                                                                         }
                                                                     }
                                                                     Text(
-                                                                        editorialStatusLabel(canonicalDhikr.editorialStatus),
+                                                                        "حالة المراجعة: ${canonicalDhikr.editorialStatus}",
                                                                         color = palette.muted,
                                                                         fontSize = 9.sp
                                                                     )
