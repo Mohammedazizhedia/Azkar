@@ -519,6 +519,7 @@ private fun AzkarApp(
     var returnToV2PlanAfterQuran by remember { mutableStateOf(false) }
     var showTrashDialog by remember { mutableStateOf(false) }
     var showContentManagement by remember { mutableStateOf(false) }
+    var showDailyEncyclopediaManager by remember { mutableStateOf(false) }
     var contentRevision by remember { mutableIntStateOf(0) }
     var showWidgetStudio by remember { mutableStateOf(false) }
     var returnToPrayerAfterWidgetStudio by remember { mutableStateOf(false) }
@@ -1178,7 +1179,7 @@ private fun AzkarApp(
         }
     }
     val isAdhkarExperienceRoute = !showHomeDashboard && !showPrayerDashboard && !showQuranReader &&
-        !showSettings && !showWidgetStudio && !showContentManagement && !showStatistics && !showDailyPlanV2 &&
+        !showSettings && !showWidgetStudio && !showContentManagement && !showDailyEncyclopediaManager && !showStatistics && !showDailyPlanV2 &&
         !showAppearance && !showFocusMode
     LaunchedEffect(isAdhkarExperienceRoute, showHomeDashboard, showPrayerDashboard, showQuranReader) {
         if (!isAdhkarExperienceRoute) drawerState.close()
@@ -1402,6 +1403,7 @@ private fun AzkarApp(
         dailyPlanSessionProgressError?.let { snackbarHostState.showSnackbar(it) }
     }
     BackHandler(enabled = showContentManagement) { showContentManagement = false }
+    BackHandler(enabled = showDailyEncyclopediaManager) { showDailyEncyclopediaManager = false; showSettings = true }
     BackHandler(enabled = showDailyPlanV2) {
         showDailyPlanV2 = false
         showHomeDashboard = true
@@ -2966,6 +2968,21 @@ private fun AzkarApp(
                     )
                 }
             }
+            if (showDailyEncyclopediaManager) {
+                AzkarAppearanceProvider(
+                    fontScale = appSettings.accessibility.fontScale,
+                    fontFamilyChoice = appSettings.accessibility.fontFamily
+                ) {
+                    DailyEncyclopediaManagerScreen(
+                        adhkar = allAdhkar,
+                        onBack = { showDailyEncyclopediaManager = false; showSettings = true },
+                        onSavePersonalEdit = { updated ->
+                            personalizationRepository.save(updated)
+                            personalizationRevision++
+                        }
+                    )
+                }
+            }
             if (showContentManagement) {
                 AzkarAppearanceProvider(
                     fontScale = appSettings.accessibility.fontScale,
@@ -3341,7 +3358,7 @@ private fun AzkarApp(
                     modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 84.dp)
                 )
             }
-            if (!isQuranImmersiveMode && !showSettings && !showWidgetStudio && !showContentManagement && !showDailyPlanV2) {
+            if (!isQuranImmersiveMode && !showSettings && !showWidgetStudio && !showContentManagement && !showDailyEncyclopediaManager && !showDailyPlanV2) {
                 AzkarAppearanceProvider(
                     fontScale = appSettings.accessibility.fontScale,
                     fontFamilyChoice = appSettings.accessibility.fontFamily
@@ -4009,7 +4026,7 @@ private fun AzkarApp(
             )
         }
 
-        if (showSettings && !showContentManagement && !showWidgetStudio && !showQuranReader) {
+        if (showSettings && !showContentManagement && !showDailyEncyclopediaManager && !showWidgetStudio && !showQuranReader) {
             AzkarAppearanceProvider(
                 fontScale = appSettings.accessibility.fontScale,
                 fontFamilyChoice = appSettings.accessibility.fontFamily
@@ -4210,6 +4227,10 @@ private fun AzkarApp(
                 onOpenAppearance = {
                     showSettings = false
                     showAppearance = true
+                },
+                onOpenDailyEncyclopediaManager = {
+                    showSettings = false
+                    showDailyEncyclopediaManager = true
                 },
                 onOpenWidgetStudio = {
                     showSettings = false
@@ -5758,6 +5779,7 @@ private fun SettingsDialog(
     onSavePersonalDhikr: (PersonalDhikrRecord) -> Boolean,
     onUserGroupTreeChanged: () -> Unit,
     onOpenAppearance: () -> Unit,
+    onOpenDailyEncyclopediaManager: () -> Unit,
     onOpenWidgetStudio: () -> Unit,
     onOpenPrayerDashboard: () -> Unit,
     onOpenQuranReader: () -> Unit,
@@ -5874,6 +5896,11 @@ private fun SettingsDialog(
                             Icon(Icons.Default.Palette, contentDescription = null)
                             Spacer(Modifier.width(7.dp))
                             Text("فتح استوديو المظهر")
+                        }
+                        OutlinedButton(onClick = onOpenDailyEncyclopediaManager, modifier = Modifier.fillMaxWidth()) {
+                            Icon(Icons.Default.MenuBook, contentDescription = null)
+                            Spacer(Modifier.width(7.dp))
+                            Text("مركز إدارة الأذكار اليومية")
                         }
                     }
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.background.copy(alpha = .48f)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
