@@ -57,4 +57,21 @@ class DailyPlanV2ProgressControlsTest {
         composeRule.onNodeWithText("−").performClick()
         assertEquals(1, completed)
     }
+
+    @Test
+    fun unitProgressControlClampsOutOfRangeStoredProgress() {
+        composeRule.setContent {
+            DailyPlanV2UnitProgressControl(
+                completed = 9,
+                target = 2,
+                label = "الركعات المنجزة",
+                labelColor = Color.DarkGray,
+                accentColor = Color.Black,
+                onChange = {}
+            )
+        }
+
+        composeRule.onNodeWithText("الركعات المنجزة: 2 / 2").assertExists()
+        composeRule.onNodeWithText("+").assertIsNotEnabled()
+    }
 }
