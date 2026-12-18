@@ -370,33 +370,70 @@ internal fun DailyPlanDashboardV2Content(
                             }
                         }
                         if (selectedWorkspace == DailyPlanV2Workspace.CREATE) {
-                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceEvenly
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Surface(
+                                    modifier = Modifier.fillMaxWidth().border(1.dp, palette.accent.copy(alpha = 0.18f), RoundedCornerShape(18.dp)),
+                                    shape = RoundedCornerShape(18.dp),
+                                    color = palette.background.copy(alpha = 0.42f)
                                 ) {
-                                    TextButton(onClick = { showAdhkarEditor = true }) {
-                                    Text("إضافة أذكار +", fontSize = 10.sp)
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                            Text("الأذكار", color = palette.text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                            Text("اختيار من موسوعة V11 وإنشاء روتين أو مهمة", color = palette.muted, fontSize = 9.sp)
+                                        }
+                                        TextButton(onClick = { showAdhkarEditor = true }) {
+                                            Text("إضافة +", color = palette.accent, fontSize = 10.sp)
+                                        }
+                                    }
                                 }
-                                TextButton(onClick = { showQuranEditor = true }) {
-                                    Text("إضافة ورد قرآني +", fontSize = 10.sp)
+                                Surface(
+                                    modifier = Modifier.fillMaxWidth().border(1.dp, palette.accent.copy(alpha = 0.18f), RoundedCornerShape(18.dp)),
+                                    shape = RoundedCornerShape(18.dp),
+                                    color = palette.background.copy(alpha = 0.42f)
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                            Text("القرآن الكريم", color = palette.text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                            Text("سورة أو جزء أو حزب أو نطاق صفحات", color = palette.muted, fontSize = 9.sp)
+                                        }
+                                        TextButton(onClick = { showQuranEditor = true }) {
+                                            Text("إضافة +", color = palette.accent, fontSize = 10.sp)
+                                        }
+                                    }
+                                }
+                                Surface(
+                                    modifier = Modifier.fillMaxWidth().border(1.dp, palette.accent.copy(alpha = 0.18f), RoundedCornerShape(18.dp)),
+                                    shape = RoundedCornerShape(18.dp),
+                                    color = palette.background.copy(alpha = 0.42f)
+                                ) {
+                                    Column(
+                                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+                                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                                    ) {
+                                        Text("الصلاة", color = palette.text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                        Text("الأهداف الخاصة وتنظيم الفروض والسنن", color = palette.muted, fontSize = 9.sp)
+                                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                            TextButton(onClick = { showPrayerGoalEditor = true }) {
+                                                Text("هدف صلاة خاص +", color = palette.accent, fontSize = 10.sp)
+                                            }
+                                            TextButton(
+                                                enabled = prayerDefaultsReadyDate == presentation.date,
+                                                onClick = { showPrayerSettings = true }
+                                            ) {
+                                                Text("تنظيم الصلاة", color = palette.accent, fontSize = 10.sp)
+                                            }
+                                        }
+                                    }
                                 }
                             }
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceEvenly
-                            ) {
-                                TextButton(onClick = { showPrayerGoalEditor = true }) {
-                                    Text("هدف صلاة خاص +", fontSize = 10.sp)
-                                }
-                                TextButton(
-                                    enabled = prayerDefaultsReadyDate == presentation.date,
-                                    onClick = { showPrayerSettings = true }
-                                ) {
-                                    Text("تنظيم الصلاة", fontSize = 10.sp)
-                                }
-                            }
-                        }
                         }
                         if (selectedWorkspace == DailyPlanV2Workspace.VIEW) {
                             if (itemCount == 0) {
