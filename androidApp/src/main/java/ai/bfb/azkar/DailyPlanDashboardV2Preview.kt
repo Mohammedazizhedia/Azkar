@@ -261,6 +261,7 @@ internal fun DailyPlanDashboardV2Content(
         )
     }
     var showQuranEditor by remember { mutableStateOf(false) }
+    var pendingDeleteQuranRule by remember { mutableStateOf<ProjectedPlanItem?>(null) }
     var showCloseConfirmation by remember { mutableStateOf(false) }
     val v2ClosureCoordinator = remember(context) { ai.bfb.azkar.data.dailyplan.DailyPlanV2ClosureCoordinator(context.applicationContext) }
     var showAdhkarEditor by remember { mutableStateOf(false) }
@@ -455,6 +456,44 @@ internal fun DailyPlanDashboardV2Content(
                                                                 onClick = { onOpenQuran(projected, presentation.date) }
                                                             ) {
                                                                 Text("فتح المصحف", fontSize = 10.sp)
+                                                            }
+                                                        }
+                                                        if (projected.sourceRuleId != null && projected.origin != PlanRuleOrigin.DATE_OVERRIDE) {
+                                                            Row(
+                                                                modifier = Modifier.fillMaxWidth(),
+                                                                horizontalArrangement = Arrangement.End
+                                                            ) {
+                                                                TextButton(onClick = {
+                                                                    runCatching {
+                                                                        if (projected.origin == PlanRuleOrigin.ROUTINE) {
+                                                                            quranRuleRepository.moveRoutineRule(presentation.date, projected.sourceRuleId, -1)
+                                                                        } else {
+                                                                            quranRuleRepository.moveScheduledRule(presentation.date, projected.sourceRuleId, -1)
+                                                                        }
+                                                                    }.onSuccess {
+                                                                        mutationError = "تم تقديم الورد في ترتيب المجموعة."
+                                                                        onQuranRuleChanged()
+                                                                    }.onFailure {
+                                                                        mutationError = it.message ?: "تعذر تغيير ترتيب الورد."
+                                                                    }
+                                                                }) { Text("↑", fontSize = 12.sp) }
+                                                                TextButton(onClick = {
+                                                                    runCatching {
+                                                                        if (projected.origin == PlanRuleOrigin.ROUTINE) {
+                                                                            quranRuleRepository.moveRoutineRule(presentation.date, projected.sourceRuleId, 1)
+                                                                        } else {
+                                                                            quranRuleRepository.moveScheduledRule(presentation.date, projected.sourceRuleId, 1)
+                                                                        }
+                                                                    }.onSuccess {
+                                                                        mutationError = "تم تأخير الورد في ترتيب المجموعة."
+                                                                        onQuranRuleChanged()
+                                                                    }.onFailure {
+                                                                        mutationError = it.message ?: "تعذر تغيير ترتيب الورد."
+                                                                    }
+                                                                }) { Text("↓", fontSize = 12.sp) }
+                                                                TextButton(onClick = { pendingDeleteQuranRule = projected }) {
+                                                                    Text("حذف", color = androidx.compose.material3.MaterialTheme.colorScheme.error, fontSize = 10.sp)
+                                                                }
                                                             }
                                                         }
                                                     } else {
@@ -659,6 +698,36 @@ internal fun DailyPlanDashboardV2Content(
                         }
                         mutationError?.let {
                             Text(it, color = androidx.compose.material3.MaterialTheme.colorScheme.error, fontSize = 10.sp)
+                        }
+                        pendingDeleteQuranRule?.let { pending ->
+                            AlertDialog(
+                                onDismissRequest = { pendingDeleteQuranRule = null },
+                                title = { Text("حذف الورد القرآني؟") },
+                                text = {
+                                    Text("سيُحذف ${pending.item.title} من قواعد الخطة. لا يمكن حذف عنصر من يوم مغلق.")
+                                },
+                                confirmButton = {
+                                    TextButton(onClick = {
+                                        runCatching {
+                                            val ruleId = requireNotNull(pending.sourceRuleId)
+                                            if (pending.origin == PlanRuleOrigin.ROUTINE) {
+                                                quranRuleRepository.removeRoutineRule(presentation.date, ruleId)
+                                            } else {
+                                                quranRuleRepository.removeScheduledRule(presentation.date, ruleId)
+                                            }
+                                        }.onSuccess {
+                                            pendingDeleteQuranRule = null
+                                            mutationError = "تم حذف الورد من قواعد V2."
+                                            onQuranRuleChanged()
+                                        }.onFailure {
+                                            mutationError = it.message ?: "تعذر حذف الورد القرآني."
+                                        }
+                                    }) { Text("حذف") }
+                                },
+                                dismissButton = {
+                                    TextButton(onClick = { pendingDeleteQuranRule = null }) { Text("إلغاء") }
+                                }
+                            )
                         }
                         if (showCloseConfirmation) {
                             AlertDialog(
