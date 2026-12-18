@@ -48,12 +48,13 @@ private enum class AdhkarRoutineKind { DAILY, WEEKLY, MONTHLY, YEARLY }
 internal fun DailyPlanAdhkarRuleEditorDialog(
     activeDate: LocalDate,
     sourcePackage: ContentPackage?,
+    initialRoutine: Boolean = true,
     onDismiss: () -> Unit,
     onSave: (List<SelectedAdhkarPlacement>, PlanPlacement, String?, PlanRecurrence?, LocalDate?) -> Unit
 ) {
     var filter by remember { mutableStateOf(AdhkarBrowseFilter.MORNING) }
     var query by remember { mutableStateOf("") }
-    var routine by remember { mutableStateOf(true) }
+    var routine by remember(initialRoutine) { mutableStateOf(initialRoutine) }
     var routineKind by remember { mutableStateOf(AdhkarRoutineKind.DAILY) }
     var weekdays by remember { mutableStateOf(setOf(activeDate.dayOfWeek)) }
     var monthDays by remember { mutableStateOf(activeDate.dayOfMonth.toString()) }
