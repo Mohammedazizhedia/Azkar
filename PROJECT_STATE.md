@@ -1,3 +1,14 @@
+## 2026-12-18 — V2 category-to-mode wiring
+
+- Create now connects all three axes to both authoring modes:
+  - Adhkar → Routine / Non-routine → V11 placement editor.
+  - Quran → Routine / Non-routine → Quran target editor.
+  - Prayer → Routine / Non-routine → typed Prayer goal editor. The separate prayer-default settings action remains available.
+- The selected mode is passed to each editor as its initial state; existing in-editor mode controls remain available.
+- Category cards share a responsive stacked hierarchy and equal-width actions, aligned with the approved Emerald Sanctuary visual contract.
+- **Verified in source only:** route wiring and initial-mode parameters are present. Eight responsive/theme screenshot checks, actual device acceptance and exact-head CI are not yet verified.
+- PR #124 remains Draft/open/unmerged; V1 and `main` remain unchanged. No APK, data migration, production V2 activation, package/signing/version change.
+
 ## 2026-12-18 — V2 visual implementation slice 2
 
 - V2 Create now presents separate Adhkar, Quran and Prayer cards.
