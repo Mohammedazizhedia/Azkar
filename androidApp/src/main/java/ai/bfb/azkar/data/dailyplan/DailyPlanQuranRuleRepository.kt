@@ -3,6 +3,7 @@ package ai.bfb.azkar.data.dailyplan
 import ai.bfb.azkar.domain.dailyplan.DailyPlanQuranRuleEditor
 import ai.bfb.azkar.domain.dailyplan.PlanItem
 import java.time.LocalDate
+import java.time.LocalTime
 
 /**
  * Persistence boundary for Quran-only V2 rule edits.
@@ -13,6 +14,7 @@ class DailyPlanQuranRuleRepository(
     private val closureStore: DailyPlanClosureStore
 ) {
     fun addOneTimeRule(ruleId: String, date: LocalDate, item: PlanItem): ai.bfb.azkar.domain.dailyplan.ScheduledPlanRule =
+        requireValidScheduledTime(item)
         mutateOpenDate(date) { bundle ->
             val rule = DailyPlanQuranRuleEditor.createOneTimeRule(ruleId, date, item)
             bundle.copy(scheduledRules = bundle.scheduledRules + rule) to rule
@@ -25,6 +27,7 @@ class DailyPlanQuranRuleRepository(
         recurrence: ai.bfb.azkar.domain.dailyplan.PlanRecurrence,
         activeUntil: LocalDate? = null
     ): ai.bfb.azkar.domain.dailyplan.RoutineTemplateRule =
+        requireValidScheduledTime(item)
         mutateOpenDate(date) { bundle ->
             require(bundle.routines.none { it.id == ruleId }) { "معرّف قاعدة ورد القرآن مستخدم بالفعل." }
             val rule = DailyPlanQuranRuleEditor.createRoutineRule(
@@ -38,6 +41,7 @@ class DailyPlanQuranRuleRepository(
         }
 
     fun addToRoutine(date: LocalDate, ruleId: String, item: PlanItem): ai.bfb.azkar.domain.dailyplan.RoutineTemplateRule =
+        requireValidScheduledTime(item)
         mutateOpenDate(date) { bundle ->
             val index = bundle.routines.indexOfFirst { it.id == ruleId }
             require(index >= 0) { "قاعدة ورد القرآن غير موجودة." }
@@ -46,6 +50,7 @@ class DailyPlanQuranRuleRepository(
         }
 
     fun addToScheduledRule(date: LocalDate, ruleId: String, item: PlanItem): ai.bfb.azkar.domain.dailyplan.ScheduledPlanRule =
+        requireValidScheduledTime(item)
         mutateOpenDate(date) { bundle ->
             val index = bundle.scheduledRules.indexOfFirst { it.id == ruleId }
             require(index >= 0) { "قاعدة القرآن المجدولة غير موجودة." }
@@ -54,6 +59,7 @@ class DailyPlanQuranRuleRepository(
         }
 
     fun updateRoutineItem(date: LocalDate, ruleId: String, itemId: String, replacement: PlanItem): ai.bfb.azkar.domain.dailyplan.RoutineTemplateRule =
+        requireValidScheduledTime(replacement)
         mutateOpenDate(date) { bundle ->
             val index = bundle.routines.indexOfFirst { it.id == ruleId }
             require(index >= 0) { "قاعدة ورد القرآن غير موجودة." }
@@ -62,6 +68,7 @@ class DailyPlanQuranRuleRepository(
         }
 
     fun updateScheduledItem(date: LocalDate, ruleId: String, itemId: String, replacement: PlanItem): ai.bfb.azkar.domain.dailyplan.ScheduledPlanRule =
+        requireValidScheduledTime(replacement)
         mutateOpenDate(date) { bundle ->
             val index = bundle.scheduledRules.indexOfFirst { it.id == ruleId }
             require(index >= 0) { "قاعدة القرآن المجدولة غير موجودة." }
@@ -100,6 +107,12 @@ class DailyPlanQuranRuleRepository(
             val updated = DailyPlanQuranRuleEditor.reorderItems(bundle.scheduledRules[index], orderedIds)
             bundle.copy(scheduledRules = bundle.scheduledRules.toMutableList().also { it[index] = updated }) to updated
         }
+
+    private fun requireValidScheduledTime(item: PlanItem) {
+        require(item.scheduledAt == null || runCatching { LocalTime.parse(item.scheduledAt) }.isSuccess) {
+            "وقت تنفيذ الورد القرآني غير صالح؛ استخدم صيغة HH:mm بنظام 24 ساعة."
+        }
+    }
 
     private fun <T> mutateOpenDate(date: LocalDate, operation: (DailyPlanRuleBundle) -> Pair<DailyPlanRuleBundle, T>): T =
         closureStore.withOpenDate(date) {
