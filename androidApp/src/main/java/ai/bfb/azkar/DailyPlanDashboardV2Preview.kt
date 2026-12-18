@@ -709,7 +709,7 @@ internal fun DailyPlanDashboardV2Content(
                                 onDismissRequest = { pendingDeleteQuranRule = null },
                                 title = { Text("حذف الورد القرآني؟") },
                                 text = {
-                                    Text("سيُحذف ${pending.item.title} من قواعد الخطة. لا يمكن حذف عنصر من يوم مغلق.")
+                                    Text(if (pending.origin == PlanRuleOrigin.ROUTINE) "سيُحذف ${pending.item.title} من الروتين، بما يشمل مرات ظهوره المستقبلية. لا يمكن حذف قاعدة من يوم مغلق." else "سيُحذف ${pending.item.title} من قواعد هذا التاريخ فقط. لا يمكن حذف قاعدة من يوم مغلق.")
                                 },
                                 confirmButton = {
                                     TextButton(onClick = {
@@ -803,6 +803,7 @@ internal fun DailyPlanDashboardV2Content(
                             DailyPlanQuranRuleEditorDialog(
                                 activeDate = presentation.date,
                                 initialItem = editingQuranItem?.item,
+                                isRoutineEdit = editingQuranItem?.origin == PlanRuleOrigin.ROUTINE,
                                 surahNames = installedSurahNames,
                                 onDismiss = { showQuranEditor = false; editingQuranItem = null },
                                 onSave = { title, kind, reference, scheduledAt, recurrence, activeUntil ->
