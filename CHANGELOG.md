@@ -1,3 +1,11 @@
+## Unreleased — 2026-12-18 — V2 visual implementation slice 1
+
+- Applied a centered responsive V2 content shell (maximum 1080dp) with adaptive outer spacing.
+- Restyled the main V2 workspace container as a restrained elevated card with a theme-aware accent border.
+- This is the first shell-only visual slice. Axis cards, full workspace design, responsive/theme screenshot review, exact-head CI and device acceptance remain pending.
+
+---
+
 ## Unreleased — 2026-12-18 — Approved Azkar V2 visual direction
 
 - User approved the generated V2 visual concept and authorized its adoption as the application design reference.
