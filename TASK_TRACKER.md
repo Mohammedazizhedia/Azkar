@@ -1,3 +1,11 @@
+## 2026-12-18 — V2 progress controls and current exact-head gate
+- [x] Extract reusable V2 task completion and unit-progress controls.
+- [x] Add Compose UI tests for accessible checkbox toggle, increment/decrement boundaries and clamping.
+- [x] Add the Compose BOM to the Android test configuration.
+- [ ] Complete workflow #3439 for app-code head `079b6a5d8a93a83cef3b1a7bd6df26c2a4155453`; #3424 failed and #3425 is still running on the earlier compile-repair commit.
+- [ ] Add read-only per-axis/item details to the immutable V2 closed-day archive view.
+- [ ] Complete physical-device flow and responsive/theme acceptance before any APK/merge/cutover.
+
 ## 2026-12-18 — V2 Quran/Prayer View detail and progress controls
 - [x] Display stored Quran target details in View; resolve Surah names from the installed index only.
 - [x] Display typed Prayer goal details and retain date-scoped rakaat progress controls.
