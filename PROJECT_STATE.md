@@ -1,3 +1,11 @@
+## 2026-12-18 — V2 axis detail and UI interaction tests
+- Added Quran target details to View using the persisted typed target or legacy payload; Surah names are resolved only from the installed index.
+- Added Prayer typed-goal details (goal category, associated prayer, optional Quran passage, notes) and retained date-scoped rakaat progress updates.
+- Added selected-axis empty state.
+- Extracted `DailyPlanV2TaskCompletionControl` and `DailyPlanV2UnitProgressControl`; added `DailyPlanV2ProgressControlsTest` for accessible completion toggling and bounded progress actions. Added Compose UI test dependencies under the existing Compose BOM.
+- Latest code/test commit: `afeb9172321abffe1817515c51feff089f592af5`. Exact-head CI has not yet been returned; these changes are not yet verified by CI.
+- PR #124 remains Draft/open/unmerged. No APK, migration, V2 production activation, or V1/main/package/signing/version change.
+
 ## 2026-12-18 — V2 exact-head compile failure and repair
 - Exact-head workflow #3424 on `6e09cd8152594d124b2efd81ee47a60cf4338686` failed in Kotlin compilation. Reported errors: four smart-cast failures for cross-module nullable `sourceRuleId` and one inaccessible file-private `editorialStatusLabel` call.
 - Repair commit: `a690c447bf16abe274fd803ea114f2081e8934b8`. The reorder block now uses a local nullable snapshot; the editorial status is rendered without calling the private helper.
