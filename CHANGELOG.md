@@ -1,3 +1,12 @@
+## Unreleased — 2026-12-18 — Approved Azkar V2 visual direction
+
+- User approved the generated V2 visual concept and authorized its adoption as the application design reference.
+- Added `docs/daily-plan/V2_VISUAL_DESIGN_APPROVAL.md` with the visual language, V2 information architecture, responsive acceptance matrix and implementation gates.
+- This is a design-governance checkpoint only: Android visual implementation, editable Figma screens, exact-head CI and device acceptance are not claimed complete.
+- V1, production routing, data, package ID, signing identity, VERSION and BUILD_NUMBER remain unchanged; no APK, merge or cutover.
+
+---
+
 ## Unreleased — 2026-12-18 — Quran V2 rule management
 
 - Connected edit, delete and reorder actions for existing Quran items in the V2 View workspace.
