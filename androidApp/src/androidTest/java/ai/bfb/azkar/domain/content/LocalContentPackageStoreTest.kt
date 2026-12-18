@@ -166,6 +166,21 @@ class LocalContentPackageStoreTest {
     }
 
     @Test
+    fun placementRevisionPersistsAnExplicitGroupOrder() {
+        val original = draft().copy(groupOrder = listOf("section:morning"))
+        store.stage(original)
+        val nextOrder = listOf("section:evening", "section:morning")
+        val revised = store.reviseStagedPlacements(
+            original.batch.id,
+            original.batch.revision,
+            original.placements.map { it.copy(position = 2) },
+            nextOrder
+        )
+        assertEquals(nextOrder, revised.groupOrder)
+        assertEquals(nextOrder, store.readStaged(original.batch.id, revised.batch.revision)?.groupOrder)
+    }
+
+    @Test
     fun draftMustEnterReviewBeforeDiffAndApproval() {
         store.stage(draft())
         assertThrows(IllegalArgumentException::class.java) {
