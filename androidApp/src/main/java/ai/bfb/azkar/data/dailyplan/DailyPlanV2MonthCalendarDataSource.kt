@@ -29,21 +29,27 @@ class DailyPlanV2MonthCalendarDataSource(
     )
 
     private fun factsForDate(date: LocalDate, today: LocalDate, zoneId: ZoneId): CalendarDayFacts = when {
-        date < today -> when (val source = resolver.resolve(date)) {
-            is DailyPlanDashboardSource.ClosedV2 -> source.snapshot.toFacts(CalendarDaySource.HISTORICAL_CLOSED)
-            else -> CalendarDayFacts(CalendarDaySource.HISTORICAL_UNAVAILABLE, 0)
+        date < today -> closureCoordinator.loadClosed(date)?.toFacts(CalendarDaySource.HISTORICAL_CLOSED)
+            ?: CalendarDayFacts(CalendarDaySource.HISTORICAL_UNAVAILABLE, 0)
+        date == today -> {
+            val archived = closureCoordinator.loadClosed(date)
+            if (archived != null) archived.toFacts(CalendarDaySource.TODAY_LIVE)
+            else when (val source = resolver.resolve(date)) {
+                is DailyPlanDashboardSource.OpenV2 ->
+                    closureCoordinator.preview(date, zoneId.id).toFacts(CalendarDaySource.TODAY_LIVE)
+                else -> CalendarDayFacts(CalendarDaySource.TODAY_UNAVAILABLE, 0)
+            }
         }
-        date == today -> when (val source = resolver.resolve(date)) {
-            is DailyPlanDashboardSource.OpenV2 ->
-                closureCoordinator.preview(date, zoneId.id).toFacts(CalendarDaySource.TODAY_LIVE)
-            is DailyPlanDashboardSource.ClosedV2 -> source.snapshot.toFacts(CalendarDaySource.TODAY_LIVE)
-            else -> CalendarDayFacts(CalendarDaySource.TODAY_UNAVAILABLE, 0)
-        }
-        else -> when (val source = resolver.resolve(date)) {
-            is DailyPlanDashboardSource.OpenV2 -> CalendarDayFacts(
-                CalendarDaySource.FUTURE_PLANNED, source.projection.items.size
-            )
-            else -> CalendarDayFacts(CalendarDaySource.FUTURE_UNAVAILABLE, 0)
+        else -> {
+            // Loading the archive directly preserves fail-closed behavior for corrupt V2 snapshots.
+            val archived = closureCoordinator.loadClosed(date)
+            if (archived != null) CalendarDayFacts(CalendarDaySource.FUTURE_UNAVAILABLE, 0)
+            else when (val source = resolver.resolve(date)) {
+                is DailyPlanDashboardSource.OpenV2 -> CalendarDayFacts(
+                    CalendarDaySource.FUTURE_PLANNED, source.projection.items.size
+                )
+                else -> CalendarDayFacts(CalendarDaySource.FUTURE_UNAVAILABLE, 0)
+            }
         }
     }
 
