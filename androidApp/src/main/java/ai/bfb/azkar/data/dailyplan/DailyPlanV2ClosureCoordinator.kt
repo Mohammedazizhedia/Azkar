@@ -214,11 +214,11 @@ class DailyPlanV2ClosureCoordinator(
             val typedHasValue = record != PrayerAccountabilityDay.empty(prayerDay.date).record(prayerName)
             val completed = when {
                 id.startsWith("prayer-default-fard-") &&
-                    record.outcome == PrayerOutcome.MISSED -> 0
+                    typedHasValue && record.outcome == PrayerOutcome.MISSED -> 0
                 id.startsWith("prayer-default-fard-") &&
-                    record.outcome == PrayerOutcome.NOT_YET -> 0
+                    typedHasValue && record.outcome == PrayerOutcome.NOT_YET -> 0
                 id.startsWith("prayer-default-fard-") &&
-                    (record.outcome == PrayerOutcome.ON_TIME || record.outcome == PrayerOutcome.IN_JAMAAH) -> 1
+                    typedHasValue && (record.outcome == PrayerOutcome.ON_TIME || record.outcome == PrayerOutcome.IN_JAMAAH) -> 1
                 typedHasValue -> maxOf(typedCompleted, taskUnits)
                 else -> taskUnits
             }
