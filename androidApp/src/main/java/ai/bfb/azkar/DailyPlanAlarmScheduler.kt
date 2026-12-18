@@ -435,6 +435,9 @@ internal class DailyPlanAlarmReceiver : BroadcastReceiver() {
             val currentTime = projected.item.scheduledAt
                 ?: projected.item.prayerGoal?.executionTime?.toString()
             if (currentTime != intent.getStringExtra("task_time")) return@runCatching null
+            if (projected.item.canonicalContentId.orEmpty() != intent.getStringExtra("task_dhikr_id").orEmpty()) {
+                return@runCatching null
+            }
             val dateProgress = DailyPlanDateProgressStore(context.applicationContext, closureStore = closureStore)
             val dhikrProgress = DailyPlanDhikrProgressStore(context.applicationContext, closureStore = closureStore)
             val completed = DailyPlanAlarmScheduler.isV2ReminderItemCompleted(date, projected, dateProgress, dhikrProgress)
