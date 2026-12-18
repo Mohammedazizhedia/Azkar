@@ -3844,6 +3844,7 @@ private fun AzkarApp(
         if (showDailyPlanV2 && !showContentManagement && !showWidgetStudio && !showQuranReader && !showPrayerDashboard) {
             DailyPlanDashboardV2Screen(
                 palette = palette,
+                contentRevision = contentRevision,
                 onBack = {
                     showDailyPlanV2 = false
                     showHomeDashboard = true
