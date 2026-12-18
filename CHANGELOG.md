@@ -1,3 +1,14 @@
+## Unreleased — 2026-12-18 — Quran V2 rule management
+
+- Connected edit, delete and reorder actions for existing Quran items in the V2 View workspace.
+- Edits preserve stable item identity and the separate reading-progress ledger; changing the Quran target is blocked once page progress exists.
+- Deletion removes only the selected item, preserves siblings, and removes an empty parent rule automatically.
+- Reordering supports items inside multi-item rules and single-item rules among Quran peers.
+- All mutations remain closure-guarded; immutable closed-day archives and V1 storage are untouched.
+- Added Android persistence tests. Exact-head CI and device acceptance remain pending; no APK or merge.
+
+---
+
 ## Unreleased — 2026-12-18 — V2 scheduled authoring and reminder integration
 
 - Added optional HH:mm authoring to Adhkar and Quran V2 editors using existing `PlanItem.scheduledAt`; mirrored Prayer goal execution time into the same field.
