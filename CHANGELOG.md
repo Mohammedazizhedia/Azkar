@@ -1,3 +1,13 @@
+## Unreleased — 2026-12-18 — V2 visual implementation slice 2
+
+- Replaced staging copy in the V2 workspace with user-facing Daily Plan language.
+- Reorganized Create into separate Adhkar, Quran and Prayer action cards.
+- Added axis filtering to View.
+- Connected Achievement's daily, weekly, monthly and yearly selectors to the existing V2 aggregation repository; period range and closed-day context are now displayed.
+- Exact-head CI/device acceptance remain pending; no APK or release action.
+
+---
+
 ## Unreleased — 2026-12-18 — V2 visual implementation slice 1
 
 - Applied a centered responsive V2 content shell (maximum 1080dp) with adaptive outer spacing.
