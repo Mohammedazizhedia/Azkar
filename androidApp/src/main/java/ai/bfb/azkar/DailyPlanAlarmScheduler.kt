@@ -356,7 +356,7 @@ internal object DailyPlanAlarmScheduler {
         }
     }
 
-    private fun isV2ReminderItemCompleted(
+    internal fun isV2ReminderItemCompleted(
         date: LocalDate,
         projected: ProjectedPlanItem,
         dateProgressStore: DailyPlanDateProgressStore,
@@ -431,7 +431,7 @@ internal class DailyPlanAlarmReceiver : BroadcastReceiver() {
             if (currentTime != intent.getStringExtra("task_time")) return@runCatching null
             val dateProgress = DailyPlanDateProgressStore(context.applicationContext, closureStore = closureStore)
             val dhikrProgress = DailyPlanDhikrProgressStore(context.applicationContext, closureStore = closureStore)
-            val completed = isV2ReminderItemCompleted(date, projected, dateProgress, dhikrProgress)
+            val completed = DailyPlanAlarmScheduler.isV2ReminderItemCompleted(date, projected, dateProgress, dhikrProgress)
             projected to completed
         }.getOrNull() else null
         val currentTask = if (!isV2Task) runCatching {
