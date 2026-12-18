@@ -3551,4 +3551,4 @@ This closes the data-layer implementation slice, not V2 product acceptance. Full
 - Connected source `timingNoteAr` to the daily manager and device-local personal edits. The display projection now carries explicit occasion trigger metadata.
 - Reused V2's existing ijtihadi rule engine/repository; removed the synthetic fallback count from the displayed source ijtihadi value. Source count and personal progress remain separate.
 - Preserved V11 asset and stable placement IDs for existing placements; copied appearances receive independent IDs and count snapshots. No progress, signing, package ID, version or build change.
-- Work branch: `feature/v2-adhkar-management-center-2026-12-18`, head `d45f0cb3e9e27ceabf3bc1f645401feb3e6181ea`, targeting `rebuild/clean-application-2026-12-11`. Exact-head CI and review are pending; no merge or APK yet.
+- Work branch: `feature/v2-adhkar-management-center-2026-12-18`, targeting `rebuild/clean-application-2026-12-11`. PR #138 is open against the V2 rebuild branch; exact-head CI and review are pending. No merge or APK yet.
