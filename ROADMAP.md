@@ -1,3 +1,11 @@
+## 2026-12-18 — Closed V2 archive detail implementation
+- [x] Implemented read-only archive detail cards for each frozen V2 projection item, with filters for all/Adhkar/Quran/Prayer.
+- [x] Archive cards restore frozen title, axis, placement, routine/non-routine origin, target, and date-scoped completion from the snapshot payload; Quran cards include the stored target and visited-page count; Prayer cards include typed goal, associated prayer, Quran passage, notes and saved rakaat/accountability progress.
+- [x] Added a focused archive-decoder instrumented test covering Adhkar counts, Quran page ranges/progress, and Prayer goal metadata/progress.
+- [x] Verified the live Quran View action resolves the stored SURAH/JUZ/HIZB/PAGES target against the installed offline Quran package and opens the first page of that exact range.
+- [ ] Exact-head CI for the archive implementation and tests is pending; no test/build success is claimed until GitHub completes the run.
+- [ ] Physical-device acceptance and the full responsive/theme matrix remain open. No APK, merge, migration or V2 production cutover.
+
 ## 2026-12-18 — V2 interaction controls and current verification gate
 - [x] Extract shared completion and bounded unit-progress controls for Adhkar, generic tasks and Prayer goals.
 - [x] Add Compose UI tests for accessible completion toggling, increment/decrement boundaries and clamping out-of-range stored progress.
