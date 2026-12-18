@@ -7390,7 +7390,7 @@ private fun ContentManagementScreen(
                                                 contentPadding = PaddingValues(horizontal = 2.dp, vertical = 0.dp)
                                             ) {
                                                 Text(
-                                                    "مصدر العدد: ${selectedSource?.sectionTitleAr ?: "المجموعة العامة"}${selectedSource?.subgroupTitleAr?.let { " / $it" }.orEmpty()} • ${selectedSource?.let { resolvePlacementEffectiveCount(it)?.toString() } ?: "غير محدد"}",
+                                                    "مصدر العدد: ${selectedSource?.let { it.sectionTitleAr ?: collectionLabel(it.collection.name.lowercase()) } ?: "غير محدد"}${selectedSource?.subgroupTitleAr?.let { " / $it" }.orEmpty()} • ${selectedSource?.let { resolvePlacementEffectiveCount(it)?.toString() } ?: "غير محدد"}",
                                                     color = palette.accent, fontSize = 8.sp, maxLines = 2
                                                 )
                                             }
@@ -7402,7 +7402,7 @@ private fun ContentManagementScreen(
                                                     DropdownMenuItem(
                                                         text = {
                                                             Text(
-                                                                "${choice.sectionTitleAr.orEmpty()}${choice.subgroupTitleAr?.let { " / $it" }.orEmpty()} • العدد الحالي: ${resolvePlacementEffectiveCount(choice)?.toString() ?: "غير محدد"}",
+                                                                "${choice.sectionTitleAr ?: collectionLabel(choice.collection.name.lowercase())}${choice.subgroupTitleAr?.let { " / $it" }.orEmpty()} • العدد الحالي: ${resolvePlacementEffectiveCount(choice)?.toString() ?: "غير محدد"}",
                                                                 fontSize = 10.sp
                                                             )
                                                         },
