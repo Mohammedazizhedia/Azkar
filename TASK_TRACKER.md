@@ -1,3 +1,9 @@
+## 2026-12-18 — Final archive detail verification gate
+- [x] Restore Quran target page counts for both read and unread archived ranges.
+- [x] Cover read and unread Quran archive ranges in the decoder test; retain Adhkar and Prayer detail assertions.
+- [ ] Await exact-head workflow #3451 on `ee4a2129fd31df24a0bbcdc0f41d13a35a7cb261`.
+- [ ] Physical-device acceptance remains open; no APK/merge/cutover before gates pass.
+
 ## 2026-12-18 — Implement approved V2 detail items
 - [x] Render Quran target details and route the live View action to the exact resolved offline Quran range.
 - [x] Render typed Prayer goal details and saved numeric/accountability progress in View.
