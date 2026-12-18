@@ -45,7 +45,7 @@ Gold is an accent, never a default fill for every control. Avoid glossy gradient
 - Ornament strokes are thin, low-contrast, and independently configurable.
 
 ## Ornament system
-Provide independent frame families: Andalusian, Ottoman, Mamluk, Mashrabiya, Minimal, None. Settings: frame family, color, opacity, stroke thickness, density, corner treatment, ayah medallion style. Defaults: ivory page, restrained emerald/gold line work. Decorations must be clipped to the page frame and excluded from text measurement/accessibility reading order.
+Provide independent frame families: Andalusian, Ottoman, Mamluk, Mashrabiya, Minimal, None. Settings: frame family, color, opacity, stroke thickness, density, corner treatment, ayah medallion style. Selected default: Andalusian-inspired fine corner flourishes and restrained geometric rosettes, deep Azkar emerald (#123D32) with matte gold (#B99A5B), 68% opacity, 0.85 stroke thickness and 0.85 detail density. The existing verified Mushaf page artwork remains untouched: do not recolor, crop, overlay, or re-typeset its Quran text. The surrounding reader chrome follows Azkar's existing emerald surfaces; the page's own paper tone is preserved from the licensed page source. Decorations are a separate native-vector layer, clipped to the page frame and excluded from text measurement/accessibility reading order.
 
 ## Screen inventory and behavior
 ### 1. Reader — immersive
