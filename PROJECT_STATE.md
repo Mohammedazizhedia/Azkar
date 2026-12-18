@@ -1,3 +1,9 @@
+## 2026-12-18 — V2 archive detail latest checkpoint
+- Added read-only per-item archive cards and axis filters. The archive view decodes only the immutable V2 snapshot, including date-scoped progress, Quran page ranges/visited pages, and Prayer goal/accountability metadata.
+- The decoder test covers Adhkar counts, Quran with and without visited pages, and Prayer goal progress/metadata. The live Quran action resolves stored target types against the installed offline corpus and opens the resolved range.
+- The latest PR branch head includes the archive UI, parser fixes and tests. Exact-head Android Verification is pending; no successful test/build claim is made until GitHub completes it.
+- PR #124 remains Draft/open/unmerged. No APK, migration, V2 production activation, or V1/main/package/signing/version change.
+
 ## 2026-12-18 — Archive detail latest exact-head gate
 - Archive Quran progress now uses the frozen page range as the target even before the first visit; when visited-page records exist, the frozen ledger range remains authoritative.
 - Archive test fixture now includes two Quran items (one started and one unread) and asserts correct target/progress for both.
