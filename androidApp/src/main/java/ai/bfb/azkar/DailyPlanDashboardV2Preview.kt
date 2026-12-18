@@ -93,7 +93,6 @@ import kotlinx.coroutines.withContext
 internal fun DailyPlanDashboardV2Screen(
     palette: Palette,
     onBack: () -> Unit,
-    onOpenLegacy: () -> Unit,
     onOpenQuran: (ProjectedPlanItem, LocalDate) -> Unit
 ) {
     val context = LocalContext.current
@@ -180,7 +179,6 @@ internal fun DailyPlanDashboardV2Screen(
                     textAlign = TextAlign.Center
                 )
             }
-            TextButton(onClick = onOpenLegacy) { Text("V1", color = palette.muted, fontSize = 10.sp) }
         }
         Row(
             modifier = Modifier.fillMaxWidth(),
