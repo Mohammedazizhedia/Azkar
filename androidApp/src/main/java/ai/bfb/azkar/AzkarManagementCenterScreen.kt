@@ -13,6 +13,7 @@ import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.Rule
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -32,6 +33,7 @@ internal fun AzkarManagementCenterScreen(
     onOpenDailyManager: () -> Unit,
     onOpenEncyclopedia: () -> Unit,
     onOpenOccasions: () -> Unit,
+    onOpenCountRules: () -> Unit,
     onOpenSettings: () -> Unit
 ) {
     BackHandler { onBack() }
@@ -62,6 +64,12 @@ internal fun AzkarManagementCenterScreen(
             description = "استعراض المناسبات والأذكار المرتبطة بقواعد تقويمية صريحة مع ضبط التاريخ.",
             icon = { Icon(Icons.Default.CalendarMonth, contentDescription = null) },
             onClick = onOpenOccasions
+        )
+        ManagementActionCard(
+            title = "قواعد الأعداد الاجتهادية",
+            description = "إنشاء قواعد شرطية بحسب العدد الأصلي والمجموعة، مع حفظ مستقل وعدم المساس بالتقدم.",
+            icon = { Icon(Icons.Default.Rule, contentDescription = null) },
+            onClick = onOpenCountRules
         )
         ManagementActionCard(
             title = "المجموعات والعداد",
