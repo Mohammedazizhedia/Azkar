@@ -37,6 +37,17 @@ class DailyPlanV2ClosedArchiveDetailsTest {
                     .put("quranTarget", JSONObject().put("kind", "PAGES").put("reference", "10-14"))
             ))
             .put(projected(
+                projectionId = "quran-no-progress",
+                placement = "QURAN",
+                origin = "ROUTINE",
+                item = JSONObject()
+                    .put("id", "quran-unread")
+                    .put("axis", "QURAN")
+                    .put("title", "ورد لم يبدأ")
+                    .put("target", 1)
+                    .put("quranTarget", JSONObject().put("kind", "PAGES").put("reference", "20-22"))
+            ))
+            .put(projected(
                 projectionId = "prayer-projection",
                 placement = "PRAYER",
                 origin = "ROUTINE",
@@ -92,7 +103,7 @@ class DailyPlanV2ClosedArchiveDetailsTest {
             axisScoresJson = JSONArray().toString(),
             overallScore = 0.5,
             recordedItemCount = 3,
-            totalItemCount = 3,
+            totalItemCount = 4,
             scoringAlgorithmVersion = 1
         )
 
@@ -109,6 +120,9 @@ class DailyPlanV2ClosedArchiveDetailsTest {
         assertEquals(2, quran.completed)
         assertEquals(5, quran.target)
         assertTrue(quran.extraDetails.any { it == "الصفحات المقروءة: 2 / 5" })
+        val unreadQuran = items.single { it.id == "quran-unread" }
+        assertEquals(0, unreadQuran.completed)
+        assertEquals(3, unreadQuran.target)
 
         assertEquals(2, prayer.completed)
         assertEquals(4, prayer.target)
