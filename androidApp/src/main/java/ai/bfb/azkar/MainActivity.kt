@@ -7474,7 +7474,7 @@ private fun ContentManagementScreen(
                                                 }
                                                 val combined = (requestedOrder + missingFromOrder).mapNotNull { dhikrId ->
                                                     existingByDhikrId[dhikrId] ?: run {
-                                                        val moved = removedPlacementsByDhikr[dhikrId]?.removeFirstOrNull()
+                                                        val moved = removedPlacementsByDhikr[dhikrId]?.let { candidates -> if (candidates.isNotEmpty()) candidates.removeAt(0) else null }
                                                         if (moved != null) {
                                                             moved.copy(
                                                                 collection = group.collection,
