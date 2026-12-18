@@ -115,6 +115,15 @@ class DailyPlanRuleAuthoringRepository(
         require((bundle.routines.map { it.id } + bundle.scheduledRules.map { it.id }).none { it == ruleId }) {
             "معرّف قاعدة الخطة مستخدم بالفعل."
         }
+        if (item.axis == PlanAxis.ADHKAR && !item.sourcePlacementId.isNullOrBlank()) {
+            val existingPlacementIds = (bundle.routines.flatMap { it.items } +
+                bundle.scheduledRules.flatMap { it.items })
+                .mapNotNull { it.sourcePlacementId }
+                .toSet()
+            require(item.sourcePlacementId !in existingPlacementIds) {
+                "موضع الذكر المحدد موجود بالفعل في الخطة؛ اختر موضعًا آخر أو راجع العنصر الموجود."
+            }
+        }
         when (item.axis) {
             PlanAxis.ADHKAR -> require(
                 placement in setOf(
