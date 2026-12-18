@@ -1,3 +1,7 @@
+## 2026-12-19 — Pure-white Quran page surface
+- Set the native Quran.ws Mushaf page renderer paper color to opaque pure white (`#FFFFFF`) at view creation and reassert it during Compose updates, independent of the app's light/dark theme. This changes the printed page surface only; surrounding app chrome and the independently configurable ornamental frame remain separate.
+- Code commit: `eed20b7ee1b907c28760ae2dddb14308698ff84e`. Exact-head CI/build and device visual acceptance remain pending; no APK or merge is claimed.
+
 ## 2026-12-19 — Daily Plan and Prayer frame cleanup
 - Removed the enclosing outlined frame from the V2 Daily Plan workspace; the screen now relies on the app surface and spacing rather than a large perimeter stroke.
 - Refined the Daily Plan identity with a dedicated semantic plan icon, clearer title/subtitle hierarchy, and matching semantic icons for Adhkar, Quran and Prayer creation sections.
