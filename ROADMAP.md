@@ -4,7 +4,7 @@
 - [x] Add optional end date to Quran routine authoring.
 - [x] Validate ISO date and reject end dates earlier than the selected start date.
 - [x] Pass end date into V2 persistence; add readback assertion in repository instrumentation test.
-- [ ] Exact-head CI #3375 was cancelled before jobs started; #3374 is still in progress on the parent commit and cannot verify these changes. Fresh exact-head CI is required.
+- [x] Exact-head CI #3377 passed on `0c5728a72d36738ef7a71a67c44e11439889ed9a`: signing-key verification, Kotlin, unit tests, Android test compilation, lint and Quran source package. APK job skipped intentionally.
 - [ ] Add intraday time-window support end-to-end (domain schema, persistence, projection semantics, authoring UI and tests). Current schema has no such field.
 - [ ] Diagnose continuous text movement at runtime and complete device acceptance. No APK or merge before release gates.
 
