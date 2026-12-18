@@ -386,29 +386,35 @@ internal fun DailyPlanDashboardV2Content(
     }
 
     Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .border(1.dp, palette.accent.copy(alpha = 0.22f), RoundedCornerShape(26.dp)),
+        modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(26.dp),
         color = palette.surface,
-        tonalElevation = 1.dp,
-        shadowElevation = 4.dp
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text(
-                "خطتك اليومية",
-                color = palette.text,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold
-            )
-            Text(
-                "أنشئ خطتك، تابع تفاصيلها، وراجع إنجازك لكل يوم.",
-                color = palette.muted,
-                fontSize = 11.sp
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                AzkarGlassIconTile(
+                    modifier = Modifier.size(46.dp),
+                    accent = palette.accent,
+                    glow = 0.18f,
+                    enabled = true
+                ) {
+                    AzkarSemanticIcon(AzkarIconKind.PLAN, tint = palette.accent, modifier = Modifier.size(27.dp))
+                }
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text("مساحة خطتك اليومية", color = palette.text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                    Text("وردك • عبادتك • إنجازك", color = palette.accent, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                    Text("أنشئ خطتك وتابع تقدمك بهدوء لكل يوم.", color = palette.muted, fontSize = 10.sp)
+                }
+            }
             when {
                 loading -> Text("جارٍ التحقق من بيانات التاريخ المحدد…", color = palette.muted, fontSize = 11.sp)
                 source == null -> Text("لم تكتمل قراءة مصدر الخطة بعد.", color = palette.muted, fontSize = 11.sp)
