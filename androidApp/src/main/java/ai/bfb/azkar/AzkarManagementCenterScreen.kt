@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.FolderOpen
@@ -17,6 +18,7 @@ import androidx.compose.material.icons.filled.Rule
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -41,12 +43,19 @@ internal fun AzkarManagementCenterScreen(
         modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text("مركز إدارة الأذكار", fontSize = 21.sp, fontWeight = FontWeight.Bold)
-        Text(
-            "إدارة الأذكار اليومية والموسوعة والمجموعات والمناسبات من نقطة واحدة.",
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            fontSize = 12.sp
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onBack) {
+                Icon(Icons.Default.ArrowBack, contentDescription = "رجوع")
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text("مركز إدارة الأذكار", fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                Text(
+                    "إدارة الأذكار اليومية والموسوعة والمجموعات والمناسبات من نقطة واحدة.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 12.sp
+                )
+            }
+        }
         ManagementActionCard(
             title = "إدارة الأذكار اليومية",
             description = "بحث وتصفية حسب المجموعة والفرعية، وعرض التفاصيل وتحرير نسختك الشخصية دون تعديل مصدر V11.",
