@@ -1,3 +1,12 @@
+## 2026-12-18 — V2 category authoring and visual alignment
+
+- Create now exposes both **Routine** and **Non-routine** actions directly on each category card: Adhkar, Quran and Prayer.
+- Each action opens its category editor with the selected mode preselected; users can still change the mode inside the editor.
+- Adhkar retains V11 placement/count/source handling; Quran retains surah/juz/hizb/page-range targets; Prayer retains typed prayer-goal fields.
+- Category cards now use one consistent stacked hierarchy, equal-width mode actions, readable labels and the existing theme-aware matte surface/accent treatment.
+- Code-level alignment is implemented against `docs/daily-plan/V2_VISUAL_DESIGN_APPROVAL.md`. The eight phone/tablet × portrait/landscape × light/dark screenshot checks are still open; do not mark visual acceptance complete until those are inspected.
+- Exact-head CI and device acceptance remain pending. V1/main, package/signing/version, data migration and production routing remain untouched; no APK or merge.
+
 ## 2026-12-18 — V2 visual implementation slice 2
 
 - [x] Replace the staging headline/copy with product-facing Daily Plan language.
