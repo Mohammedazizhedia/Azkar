@@ -1,3 +1,11 @@
+## 2026-12-18 — V2 View canonical-content binding
+- [x] Resolve Adhkar View member IDs against the installed canonical content package.
+- [x] Display canonical Arabic title and placement hierarchy; reveal full dhikr text, source count wording and editorial status on demand.
+- [x] Keep member completion tied to date-scoped V2 progress.
+- [ ] Pass exact-head CI for the new commit.
+- [ ] Run end-to-end device checks for Create → View → progress → Achievement → close/archive on phone and tablet, light and dark.
+- [ ] Confirm Quran and Prayer axis detail screens and empty/partial/completed/closed states on device.
+
 ## 2026-12-18 — Quran V2 rule management (exact-head CI pending)
 
 - [x] Connected edit, delete, and reorder actions to Quran items in the V2 View workspace.
