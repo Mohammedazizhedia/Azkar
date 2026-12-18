@@ -1,3 +1,11 @@
+## 2026-12-18 — V2 closed archive detail implementation
+- Added `DailyPlanV2ClosedArchiveDetails.kt` and wired it only to the immutable `ClosedV2` presentation. It reads the frozen snapshot JSON; it does not access live rules or expose edit actions.
+- The archive has All/Adhkar/Quran/Prayer filters and renders frozen item title, axis, placement, origin, target/progress, Quran target and visited pages, and Prayer typed goal/associated prayer/Quran passage/notes and accountability progress.
+- Added `DailyPlanV2ClosedArchiveDetailsTest` for archive decoding across all three axes.
+- Inspected MainActivity's live Quran callback: it resolves stored SURAH/JUZ/HIZB/PAGES targets against the installed offline Quran corpus, creates the V2 session context, and opens the resolved first page. This path is source-reviewed, not yet device-accepted.
+- Latest implementation commits: archive UI `a8088b7fec30933fe77da07f954f6abcc7bc499c`, metadata/progress decoder fix `74748adfafb251b3ec3419fec360d8a64e18a002`, decoder test seam `b5df74994c93428ab3f367f5477ba2583a51944d`, test `e4cbb73b3812b902121855d977b7d472c5bc3e3f`. Exact-head CI is pending; no successful test/build claim yet.
+- PR #124 remains Draft/open/unmerged. No APK, migration, production V2 activation, or V1/main/package/signing/version change.
+
 ## 2026-12-18 — Latest V2 progress-control and verification checkpoint
 - Latest app-code commit: `079b6a5d8a93a83cef3b1a7bd6df26c2a4155453` (Compose BOM alignment for Android UI tests); preceding code/test commits add Quran target display, typed Prayer goal details, axis empty state, reusable progress controls and Compose interaction tests.
 - Exact app-code validation: workflow #3439 is pending for this head. Run #3424 failed with the diagnosed nullable cross-module smart-cast and private helper errors. Repair commit `a690c447bf16abe274fd803ea114f2081e8934b8` addressed those compiler errors; run #3425 on that earlier repair commit remains in progress. Run #3438 was cancelled when superseded.
