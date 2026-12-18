@@ -5948,6 +5948,8 @@ private fun SettingsDialog(
                         }
                     }
                 }
+                val adhkarByCategory = remember(adhkar) { adhkar.groupBy { it.categoryId } }
+                val adhkarBySubgroup = remember(adhkar) { adhkar.filter { it.subgroupId != null }.groupBy { it.subgroupId!! } }
                 if (selectedSection == "experience") {
                     AdhkarExperienceSettingsSection()
                 }
@@ -6011,6 +6013,160 @@ private fun SettingsDialog(
                             }
                             Switch(checked = useIjtihadiCounts, onCheckedChange = onSetUseIjtihadiCounts)
                         }
+                    }
+
+                    Column(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+                            .background(palette.background.copy(alpha = .48f))
+                            .padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text("مركز قواعد الأعداد الاجتهادية", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Text("تُطبّق القاعدة على العدد الأصلي المحفوظ في المصدر فقط، ولا تُحوّل ناتج قاعدة أخرى. التخصيص الفردي لهذا الظهور له الأولوية.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
+                        if (ijtihadiRuleStorageError != null) {
+                            Text("تعذر تحميل بيانات القواعد: $ijtihadiRuleStorageError. البيانات الأصلية محفوظة ولم تُستبدل.", color = Color(0xFFCB6262), fontSize = 10.sp)
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            OutlinedTextField(ruleSourceCountText, { ruleSourceCountText = it.filter(Char::isDigit).take(6) }, label = { Text("العدد الأصلي") }, modifier = Modifier.weight(1f), singleLine = true)
+                            OutlinedTextField(ruleIjtihadiCountText, { ruleIjtihadiCountText = it.filter(Char::isDigit).take(6) }, label = { Text("العدد الاجتهادي") }, modifier = Modifier.weight(1f), singleLine = true)
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(checked = ruleIsGlobal, onCheckedChange = {
+                                ruleIsGlobal = it
+                                if (it) selectedRuleGroupIds = emptySet()
+                            })
+                            Text("تطبيق على كل الأذكار", color = palette.text, fontSize = 11.sp)
+                        }
+                        val ruleScopes = remember(adhkarByCategory, adhkarBySubgroup) {
+                            buildList {
+                                adhkarByCategory.forEach { (id, items) -> add(id to items.first().categoryLabel) }
+                                adhkarBySubgroup.forEach { (id, items) ->
+                                    val sample = items.first()
+                                    add(id to (sample.categoryLabel + " / " + (sample.subgroupLabel ?: id)))
+                                }
+                            }.distinctBy { it.first }
+                        }
+                        if (!ruleIsGlobal) {
+                            Text("نطاق تطبيق القاعدة", color = palette.text, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                            ruleScopes.forEach { (scopeId, scopeLabel) ->
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Checkbox(checked = scopeId in selectedRuleGroupIds, onCheckedChange = { checked ->
+                                        selectedRuleGroupIds = if (checked) selectedRuleGroupIds + scopeId else selectedRuleGroupIds - scopeId
+                                    })
+                                    Text(scopeLabel, color = palette.text, fontSize = 10.sp)
+                                }
+                            }
+                        }
+                        Button(
+                            onClick = {
+                                val sourceCount = ruleSourceCountText.toIntOrNull()
+                                val targetCount = ruleIjtihadiCountText.toIntOrNull()
+                                when {
+                                    sourceCount == null || sourceCount <= 0 || targetCount == null || targetCount <= 0 ->
+                                        ijtihadiRuleEditorError = "أدخل عددين صحيحين أكبر من صفر."
+                                    !ruleIsGlobal && selectedRuleGroupIds.isEmpty() ->
+                                        ijtihadiRuleEditorError = "حدد مجموعة واحدة على الأقل أو اختر التطبيق العام."
+                                    draftIjtihadiRules.size >= 100 ->
+                                        ijtihadiRuleEditorError = "وصلت إلى الحد الأقصى وهو 100 قاعدة."
+                                    else -> {
+                                        val rule = IjtihadiCountRule(
+                                            id = java.util.UUID.randomUUID().toString(),
+                                            sourceCount = sourceCount,
+                                            ijtihadiCount = targetCount,
+                                            groupIds = if (ruleIsGlobal) emptySet() else selectedRuleGroupIds
+                                        )
+                                        runCatching { IjtihadiCountRuleEngine.validate(draftIjtihadiRules + rule) }
+                                            .onSuccess {
+                                                draftIjtihadiRules = draftIjtihadiRules + rule
+                                                ruleSourceCountText = ""
+                                                ruleIjtihadiCountText = ""
+                                                selectedRuleGroupIds = emptySet()
+                                                ijtihadiRuleEditorError = null
+                                            }
+                                            .onFailure { ijtihadiRuleEditorError = it.message ?: "توجد قاعدة متعارضة." }
+                                    }
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = ButtonDefaults.buttonColors(containerColor = palette.accent, contentColor = palette.background)
+                        ) { Text("إضافة قاعدة") }
+                        draftIjtihadiRules.forEach { rule ->
+                            val scopeText = if (rule.isGlobal) "كل الأذكار" else rule.groupIds.joinToString("، ") { id -> ruleScopes.firstOrNull { it.first == id }?.second ?: id }
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    Text("إذا كان الأصلي ${rule.sourceCount} ← اجتهادي ${rule.ijtihadiCount}", color = palette.text, fontSize = 11.sp)
+                                    Text(scopeText, color = palette.muted, fontSize = 9.sp)
+                                }
+                                TextButton(onClick = {
+                                    draftIjtihadiRules = draftIjtihadiRules.filterNot { it.id == rule.id }
+                                    ijtihadiRuleEditorError = null
+                                }) { Text("حذف") }
+                            }
+                        }
+                        if (ijtihadiRuleEditorError != null) Text(ijtihadiRuleEditorError.orEmpty(), color = Color(0xFFCB6262), fontSize = 10.sp)
+                        OutlinedButton(onClick = { ijtihadiRuleEditorError = onSaveIjtihadiRules(draftIjtihadiRules) }, modifier = Modifier.fillMaxWidth()) {
+                            Text("حفظ القواعد الشرطية")
+                        }
+                        HorizontalDivider(color = palette.accent.copy(alpha = .16f))
+                        Text("الأعداد الاجتهادية لكل مجموعة", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        val ijtihadiRows = remember(adhkarByCategory, adhkarBySubgroup) {
+                            buildList {
+                                adhkarByCategory.forEach { (id, items) -> add(("section:$id") to items.first().categoryLabel) }
+                                adhkarBySubgroup.forEach { (id, items) -> add(("subgroup:$id") to (items.first().subgroupLabel ?: id)) }
+                            }
+                        }
+                        ijtihadiRows.forEach { (key, label) ->
+                            val sourceSuggested = if (key.startsWith("subgroup:")) {
+                                adhkarBySubgroup[key.removePrefix("subgroup:")].orEmpty().firstOrNull()?.ijtihadiTarget
+                            } else {
+                                adhkarByCategory[key.removePrefix("section:")].orEmpty().firstOrNull()?.ijtihadiTarget
+                            }
+                            var value by remember(key, ijtihadiGroupTargets[key]) {
+                                mutableStateOf((ijtihadiGroupTargets[key] ?: sourceSuggested)?.toString().orEmpty())
+                            }
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(label, color = palette.text, fontSize = 10.sp)
+                                    Text(if (ijtihadiGroupTargets[key] != null) "عدد مخصص" else "عدد المصدر المقترح", color = palette.muted, fontSize = 9.sp)
+                                }
+                                OutlinedTextField(value, { value = it.filter(Char::isDigit).take(5) }, modifier = Modifier.width(72.dp), singleLine = true)
+                                IconButton(onClick = { value.toIntOrNull()?.takeIf { it > 0 }?.let { onSetIjtihadiGroupCount(key, it) } }) {
+                                    Icon(Icons.Default.Check, contentDescription = "حفظ العدد", tint = palette.accent)
+                                }
+                                IconButton(onClick = { onSetIjtihadiGroupCount(key, null) }, enabled = ijtihadiGroupTargets.containsKey(key)) {
+                                    Icon(Icons.Default.Refresh, contentDescription = "استعادة العدد", tint = palette.muted)
+                                }
+                            }
+                        }
+                        HorizontalDivider(color = palette.accent.copy(alpha = .16f))
+                        Text("تخصيص عدد مستقل لموضع ذكر", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        OutlinedTextField(value = placementCountSearch, onValueChange = { placementCountSearch = it.take(80) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("ابحث باسم الذكر أو نصه") }, leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) })
+                        val placementItems = remember(adhkar, placementCountSearch) {
+                            adhkar.filter { placementCountSearch.isBlank() || it.title.contains(placementCountSearch, true) || it.text.contains(placementCountSearch, true) }.take(60)
+                        }
+                        placementItems.forEach { item ->
+                            val overrideText = placementCountDrafts[item.id].orEmpty()
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(item.title, color = palette.text, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                                Text("المجموعة: ${item.categoryLabel}${item.subgroupLabel?.let { " / $it" }.orEmpty()} • عدد المصدر: ${item.sourceDefaultCount?.toString() ?: "غير محدد"}", color = palette.muted, fontSize = 9.sp)
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    OutlinedTextField(value = overrideText, onValueChange = { placementCountDrafts = placementCountDrafts + (item.id to it.filter(Char::isDigit).take(6)) }, modifier = Modifier.weight(1f), singleLine = true, label = { Text("عدد هذا الموضع") })
+                                    IconButton(onClick = {
+                                        val value = placementCountDrafts[item.id]?.toIntOrNull()
+                                        placementCountEditorError = if (value == null || value <= 0) "أدخل عددًا صحيحًا أكبر من صفر." else onSetIjtihadiPlacementOverride(item.id, value)
+                                    }) { Icon(Icons.Default.Check, contentDescription = "حفظ العدد", tint = palette.accent) }
+                                    IconButton(onClick = {
+                                        placementCountEditorError = onSetIjtihadiPlacementOverride(item.id, null)
+                                        if (placementCountEditorError == null) placementCountDrafts = placementCountDrafts - item.id
+                                    }, enabled = ijtihadiPlacementOverrides.containsKey(item.id)) {
+                                        Icon(Icons.Default.Refresh, contentDescription = "إزالة التخصيص", tint = palette.muted)
+                                    }
+                                }
+                            }
+                            HorizontalDivider(color = palette.accent.copy(alpha = .08f))
+                        }
+                        if (placementCountEditorError != null) Text(placementCountEditorError.orEmpty(), color = Color(0xFFCB6262), fontSize = 10.sp)
+                        if (placementItems.size == 60) Text("يعرض أول 60 نتيجة؛ ضيّق البحث للوصول إلى ذكر بعينه.", color = palette.muted, fontSize = 9.sp)
                     }
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.background.copy(alpha = .48f)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("تجربة الاستخدام", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
