@@ -321,8 +321,12 @@ internal object DailyPlanAlarmScheduler {
                 val rawTime = item.scheduledAt ?: item.prayerGoal?.executionTime?.toString() ?: return@forEach
                 val time = runCatching { LocalTime.parse(rawTime) }.getOrNull() ?: return@forEach
                 if (isV2ReminderItemCompleted(date, projected, dateProgress, dhikrProgress)) return@forEach
+                val dueAt = LocalDateTime.of(date, time).atZone(zone).toInstant().toEpochMilli()
+                if (dueAt <= nowMillis) return@forEach
+                // If the plan is authored inside the normal 10-minute lead window,
+                // schedule the reminder promptly instead of silently dropping it.
                 val triggerAt = dailyPlanReminderTriggerAtMillis(date, time, zone, 10L)
-                if (triggerAt <= nowMillis) return@forEach
+                    .coerceAtLeast(nowMillis + 1_000L)
                 val requestCode = ("v2:$date:${projected.projectionId}:scheduled").hashCode() and 0x7fffffff
                 val axisLabel = when (item.axis) {
                     PlanAxis.ADHKAR -> "ذكر"
