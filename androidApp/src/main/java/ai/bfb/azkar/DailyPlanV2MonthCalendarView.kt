@@ -27,6 +27,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ai.bfb.azkar.domain.dailyplan.CalendarDaySource
@@ -120,6 +122,7 @@ private fun RowScope.CalendarDayCell(day: DailyPlanCalendarDay, palette: Palette
                 color = if (selected || today) palette.accent.copy(alpha = .72f) else palette.muted.copy(alpha = .18f),
                 shape = RoundedCornerShape(9.dp)
             )
+            .semantics { contentDescription = "اختيار اليوم ${day.date}" }
             .clickable { onSelectDate(day.date) }
             .padding(vertical = 5.dp, horizontal = 1.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
