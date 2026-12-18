@@ -1,3 +1,9 @@
+## 2026-12-18 — Archive detail latest exact-head gate
+- Archive Quran progress now uses the frozen page range as the target even before the first visit; when visited-page records exist, the frozen ledger range remains authoritative.
+- Archive test fixture now includes two Quran items (one started and one unread) and asserts correct target/progress for both.
+- Latest source/test head: `ee4a2129fd31df24a0bbcdc0f41d13a35a7cb261`. Android Verification workflow #3451 (run ID `50235698010`) is pending for this head; no pass/fail claim yet.
+- PR #124 remains Draft/open/unmerged. No APK, migration, V2 production activation, or V1/main/package/signing/version change.
+
 ## 2026-12-18 — V2 closed archive detail implementation
 - Added `DailyPlanV2ClosedArchiveDetails.kt` and wired it only to the immutable `ClosedV2` presentation. It reads the frozen snapshot JSON; it does not access live rules or expose edit actions.
 - The archive has All/Adhkar/Quran/Prayer filters and renders frozen item title, axis, placement, origin, target/progress, Quran target and visited pages, and Prayer typed goal/associated prayer/Quran passage/notes and accountability progress.
