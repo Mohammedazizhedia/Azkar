@@ -113,6 +113,8 @@ class DailyPlanV2ClosedArchiveDetailsTest {
         val prayer = items.single { it.axis == PlanAxis.PRAYER }
 
         assertEquals("ذكر الصباح", adhkar.title)
+        assertEquals("الصباح", adhkar.placement)
+        assertEquals("روتيني", adhkar.origin)
         assertEquals(2, adhkar.completed)
         assertEquals(3, adhkar.target)
 
@@ -121,6 +123,8 @@ class DailyPlanV2ClosedArchiveDetailsTest {
         assertEquals(5, quran.target)
         assertTrue(quran.extraDetails.any { it == "الصفحات المقروءة: 2 / 5" })
         val unreadQuran = items.single { it.id == "quran-unread" }
+        assertEquals("ورد لم يبدأ", unreadQuran.title)
+        assertEquals("روتيني", unreadQuran.origin)
         assertEquals(0, unreadQuran.completed)
         assertEquals(3, unreadQuran.target)
 
