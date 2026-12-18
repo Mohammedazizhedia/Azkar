@@ -1,3 +1,12 @@
+## Unreleased — 2026-12-18 — V2 category routine routing and visual alignment
+
+- Added separate Routine / Non-routine entry actions to the Adhkar, Quran and Prayer Create cards.
+- The selected mode is passed into the corresponding editor and preselected on open; the editor retains its mode switch for intentional changes.
+- Kept category-specific data contracts intact: V11 placements and count overrides for Adhkar, typed Quran targets, and typed Prayer goals.
+- Reworked all three category cards to the same stacked layout with equal-width actions, stronger Arabic label sizing and consistent spacing/surfaces.
+- This closes the category-to-mode wiring slice, not the complete visual acceptance gate. Eight responsive/theme screenshots and Huawei/phone device checks remain pending.
+- Exact-head CI has not yet been confirmed. No APK, merge, V1/main change, migration or production V2 activation.
+
 ## Unreleased — 2026-12-18 — V2 visual implementation slice 2
 
 - Replaced staging copy in the V2 workspace with user-facing Daily Plan language.
