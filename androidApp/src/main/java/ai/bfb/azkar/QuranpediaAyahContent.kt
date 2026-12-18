@@ -1,10 +1,8 @@
 package ai.bfb.azkar
 
-import android.graphics.Bitmap
-import android.net.Uri
 import android.webkit.WebChromeClient
-import android.webkit.WebResourceRequest
 import android.webkit.WebView
+import android.net.Uri
 import android.webkit.WebViewClient
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -62,14 +60,10 @@ internal fun QuranpediaAyahContent(
                 settings.setSupportMultipleWindows(false)
                 webChromeClient = WebChromeClient()
                 webViewClient = object : WebViewClient() {
-                    override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
-                        val host = request.url.host.orEmpty().lowercase()
+                    override fun shouldOverrideUrlLoading(view: WebView, url: String): Boolean {
+                        val host = Uri.parse(url).host.orEmpty().lowercase()
                         return host != "quranpedia.net" && host != "www.quranpedia.net" &&
                             host != "api.quranpedia.net"
-                    }
-
-                    override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
-                        super.onPageStarted(view, url, favicon)
                     }
                 }
                 setBackgroundColor(android.graphics.Color.WHITE)
