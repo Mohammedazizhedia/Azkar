@@ -35,6 +35,8 @@ Azkar is an Arabic-first adhkar application under active development. The reposi
 
 ## Project status and continuity
 
+- **Current full-app audit and closed recovery plan (2026-12-18):** [docs/APP_AUDIT_AND_RECOVERY_PLAN_2026-12-18.md](docs/APP_AUDIT_AND_RECOVERY_PLAN_2026-12-18.md). This audit supersedes stale task sequencing until the new plan is accepted.
+
 - [PROJECT_STATE.md](PROJECT_STATE.md) — current implementation facts, limitations, and handover.
 - [ROADMAP.md](ROADMAP.md) — staged product plan and acceptance gates.
 - [docs/HANDOVER.md](docs/HANDOVER.md) — continuation instructions and latest implementation baseline.
