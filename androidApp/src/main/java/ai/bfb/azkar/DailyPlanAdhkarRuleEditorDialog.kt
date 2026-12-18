@@ -206,8 +206,8 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                                                 }
                                             }
                                             if (subgroupExpanded) {
-                                                subgroupPlacements.forEach { placement ->
-                                                    val item = canonical[placement.dhikrId] ?: return@forEach
+                                                subgroupPlacements.forEach placementLoop@ { placement ->
+                                                    val item = canonical[placement.dhikrId] ?: return@placementLoop
                                                     Column(
                                                         modifier = Modifier.fillMaxWidth().padding(start = 36.dp, top = 3.dp, bottom = 5.dp),
                                                         verticalArrangement = Arrangement.spacedBy(3.dp)
