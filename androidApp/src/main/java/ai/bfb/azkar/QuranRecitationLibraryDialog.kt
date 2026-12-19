@@ -97,10 +97,15 @@ internal fun QuranRecitationLibraryDialog(
         refresh = false
     }
 
+    val readTagPrefix = QuranRecitationDownloadWorker.TAG + "-" + readId + "-"
     val activeBySurah = workInfos
-        .filter { it.inputData.getInt(QuranRecitationDownloadWorker.KEY_READ_ID, -1) == readId }
         .filter { it.state == WorkInfo.State.RUNNING || it.state == WorkInfo.State.ENQUEUED || it.state == WorkInfo.State.BLOCKED }
-        .associateBy { it.inputData.getInt(QuranRecitationDownloadWorker.KEY_SURAH, -1) }
+        .mapNotNull { info ->
+            val surah = info.tags.firstNotNullOfOrNull { tag ->
+                if (tag.startsWith(readTagPrefix)) tag.removePrefix(readTagPrefix).toIntOrNull() else null
+            }
+            surah?.let { it to info }
+        }.toMap()
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -177,6 +182,7 @@ internal fun QuranRecitationLibraryDialog(
                                                     QuranRecitationDownloadWorker.KEY_URL to chapterUrl(surah)
                                                 ))
                                                 .addTag(QuranRecitationDownloadWorker.TAG)
+                                                .addTag(QuranRecitationDownloadWorker.tagName(readId, surah))
                                                 .build()
                                             workManager.enqueueUniqueWork(
                                                 QuranRecitationDownloadWorker.uniqueWorkName(readId, surah),
