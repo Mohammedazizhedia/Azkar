@@ -118,13 +118,17 @@ class QuranRecitationLibraryStore(context: Context) {
 
 
     fun delete(readId: Int, surahNumber: Int): Boolean {
-        val file = fileFor(readId, surahNumber)
-        val partial = partialFileFor(readId, surahNumber)
+        val audio = fileFor(readId, surahNumber)
         val timing = timingFileFor(readId, surahNumber)
-        val deleted = !file.exists() || file.delete()
-        partial.delete()
-        timing.delete()
-        return deleted
+        val files = listOf(
+            audio,
+            partialFileFor(readId, surahNumber),
+            File(audio.parentFile, audio.name + ".bak"),
+            timing,
+            File(timing.parentFile, timing.name + ".part"),
+            File(timing.parentFile, timing.name + ".bak")
+        )
+        return files.all { file -> !file.exists() || file.delete() }
     }
 
     internal fun promotePartial(readId: Int, surahNumber: Int): File {
