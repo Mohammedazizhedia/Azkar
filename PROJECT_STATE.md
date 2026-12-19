@@ -1,3 +1,9 @@
+## 2026-12-19 — Automatic difficult-word highlighting bridge
+- Added a stable `QuranWordMeaning.qvpWordKey` identity (`surah:ayah:word-in-ayah`) and connected verified local word-meaning records to the native Quran.ws QVP page renderer.
+- The QVP page now pre-highlights every `isDifficultWord` record on the currently displayed page using the user-selected highlight color; disabling the preference sends no keys. Both framed and unframed Mushaf rendering paths use the same key set. This is an end-to-end renderer bridge for records already present in a verified offline Quran package.
+- Important boundary: the installed Quran text package currently does not automatically acquire Quranpedia meanings. The official source schema/importer and exact record alignment still need to be completed; no claim is made that all Quran words are already colored in the user's installed app.
+- Added a focused domain assertion for the QVP word-key identity. Exact-head CI and device validation are pending.
+
 ## 2026-12-19 — Live Quranpedia ayah study integration
 - Added an in-app official Quranpedia embed panel for the selected ayah, with native tabs for word meanings and the selected tafsir edition. Both tablet study pane and phone study dialog use the same live source panel.
 - Tapping a Mushaf word with no installed local word-meaning record now opens the corresponding ayah study panel and applies the QVP selection highlight to the tapped word. This is tap-selection highlighting, not automatic classification of every difficult word.
