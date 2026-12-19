@@ -27,6 +27,7 @@ def download(url: str, target: Path) -> str:
 
 def normalize_arabic_token(value: str) -> str:
     value = unicodedata.normalize("NFKD", value).replace("ٱ", "ا").replace("ـ", "")
+    value = value.replace("ءا", "ا").replace("ء", "")
     return "".join(ch for ch in value if unicodedata.category(ch) not in {"Mn", "Mc", "Me"} and ch not in {"\u200c", "\u200d", "\ufeff"})
 
 
