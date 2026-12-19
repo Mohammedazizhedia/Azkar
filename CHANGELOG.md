@@ -1,6 +1,6 @@
 ## Unreleased — Settings, Quran downloads and Quran Wird
 - Settings opens directly over the current destination without switching to the Adhkar screen.
-- New-install global repetition fallback is 1 instead of 33; existing saved values are preserved.
+- New-install global repetition fallback is 1 instead of 33; the legacy hard-coded 33 is migrated once, and any newly saved user value is preserved.
 - Quran paper options display actual color samples. Tajweed controls reflect whether verified tajweed ranges exist in the installed package.
 - Quran Download Center is grouped by Mushaf, Tafsir, Translation, Tajweed/word meanings and Recitation, with installed items visible by category.
 - Added a dedicated Quran Wird editor with a canonical surah dropdown, clock picker, daily/weekly/monthly/yearly recurrence and configurable weekly/monthly/yearly dates.
