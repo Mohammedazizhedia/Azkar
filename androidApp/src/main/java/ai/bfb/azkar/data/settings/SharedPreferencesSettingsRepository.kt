@@ -58,7 +58,7 @@ class SharedPreferencesSettingsRepository(
             reduceMotion = preferences.getBoolean(KEY_REDUCE_MOTION, false),
             hapticsEnabled = preferences.getBoolean(KEY_HAPTICS, true),
             soundEnabled = preferences.getBoolean(KEY_SOUND, false),
-            glassEnabled = preferences.getBoolean(KEY_GLASS_ENABLED, true),
+            glassEnabled = preferences.getBoolean(KEY_GLASS_ENABLED, false),
             glassOpacity = preferences.getFloat(KEY_GLASS_OPACITY, 0.76f).coerceIn(0.35f, 0.95f),
             glassGlow = preferences.getFloat(KEY_GLASS_GLOW, 0.24f).coerceIn(0f, 1f),
             glassMaterial = enumOrDefault(preferences.getString(KEY_GLASS_MATERIAL, null), GlassMaterial.FROSTED),
