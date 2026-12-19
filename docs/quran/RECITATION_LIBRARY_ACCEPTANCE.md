@@ -1,5 +1,12 @@
 # Quran Recitation Library — Acceptance
 
+## Current implementation snapshot
+- Implemented: explicit single-surah download, explicit all-available-surahs sequential queue, and explicit multi-select surah queue in published catalogue order. Queue selection excludes already-downloaded and active surahs; queue progress and current item are displayed.
+- Not yet implemented: MP3Quran v4 migration and standalone ayah/range clip download/offline playback. The current catalogue/timing adapter and worker still use v3; do not describe ayah download as available in the app yet.
+- Not yet verified: exact-head CI/emulator tests for the latest implementation commit, and physical-device playback.
+- Keep this feature open until all remaining implementation and verification gates below pass.
+
+
 ## User-facing behavior
 - Reciter catalogue and available recordings are browsable without downloading audio.
 - The app never pre-downloads audio, starts a background library download, or downloads all surahs automatically.
