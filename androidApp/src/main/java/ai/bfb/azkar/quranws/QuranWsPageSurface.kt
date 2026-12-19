@@ -4,11 +4,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 import ws.quran.qvp.QvpPage
+import ws.quran.qvp.QvpEngine
+import ws.quran.qvp.QvpTajweed
 import ws.quran.qvp.QvpPageView
 import ws.quran.qvp.QvpHighlightStyle
 import ws.quran.qvp.QvpTheme
@@ -23,6 +26,9 @@ import ws.quran.qvp.QvpTheme
 @Composable
 fun QuranWsPageSurface(
     pageBytes: ByteArray,
+    letterLayerBytes: ByteArray? = null,
+    tajweedSchemeBytes: ByteArray? = null,
+    tajweedEnabled: Boolean = false,
     modifier: Modifier = Modifier,
     onWordTap: ((wordKey: String) -> Boolean)? = null,
     highlightWordColorRgba: Int = 0xFFE1A3B8.toInt(),
@@ -32,7 +38,15 @@ fun QuranWsPageSurface(
     onPageSwipe: ((delta: Int) -> Unit)? = null,
     onEmptyPageTap: (() -> Unit)? = null
 ) {
-    val page = remember(pageBytes) { QvpPage(pageBytes) }
+    val page = remember(pageBytes, letterLayerBytes) {
+        QvpPage(pageBytes).also { decoded ->
+            if (letterLayerBytes != null) runCatching { decoded.attachLetters(letterLayerBytes) }
+        }
+    }
+    val tajweed = remember(tajweedSchemeBytes) {
+        tajweedSchemeBytes?.let { bytes -> runCatching { QvpEngine.loadTajweed(bytes) }.getOrNull() }
+    }
+    var tajweedStyleHandle by remember(page) { mutableIntStateOf(0) }
     val viewRef = remember { mutableStateOf<QvpPageView?>(null) }
     val latestOnWordTap = rememberUpdatedState(onWordTap)
     val latestHighlightWordColor = rememberUpdatedState(highlightWordColorRgba)
@@ -89,6 +103,20 @@ fun QuranWsPageSurface(
     LaunchedEffect(page, ayahMarkColorRgba) {
         page.theme(QvpTheme(ayahMark = latestAyahMarkColor.value, numeral = latestAyahMarkColor.value))
         viewRef.value?.invalidate()
+    }
+
+    LaunchedEffect(page, tajweed, tajweedEnabled) {
+        if (tajweedStyleHandle != 0) runCatching { page.removeStyle(tajweedStyleHandle) }
+        tajweedStyleHandle = if (tajweedEnabled && tajweed != null && page.hasLetters()) {
+            runCatching { page.styleTajweed(tajweed) }.getOrDefault(0)
+        } else {
+            0
+        }
+        viewRef.value?.invalidate()
+    }
+
+    DisposableEffect(tajweed) {
+        onDispose { runCatching { tajweed?.close() } }
     }
 
     LaunchedEffect(page, highlightWordKeys, highlightWordColorRgba) {
