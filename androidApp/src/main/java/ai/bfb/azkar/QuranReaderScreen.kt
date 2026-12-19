@@ -403,16 +403,17 @@ internal fun QuranReaderScreen(
     var selectedAyahKeys by remember { mutableStateOf<Set<Pair<Int, Int>>>(emptySet()) }
     var showTemplates by remember { mutableStateOf(false) }
     var selectedPayload by remember { mutableStateOf<QuranAyahSharePayload?>(null) }
+    var selectedPayloads by remember { mutableStateOf<List<QuranAyahSharePayload>>(emptyList()) }
     var selectedTemplate by remember { mutableStateOf(QuranAyahShareTemplate.MADINAH_CLASSIC) }
     var renderMessage by remember { mutableStateOf<String?>(null) }
     var previewFile by remember { mutableStateOf<File?>(null) }
     var previewImage by remember { mutableStateOf<ImageBitmap?>(null) }
-    LaunchedEffect(showTemplates, selectedPayload, selectedTemplate) {
-        val payload = selectedPayload
-        if (showTemplates && payload != null) {
+    LaunchedEffect(showTemplates, selectedPayload, selectedPayloads, selectedTemplate) {
+        if (showTemplates && (selectedPayload != null || selectedPayloads.isNotEmpty())) {
             runCatching {
                 withContext(Dispatchers.IO) {
-                    val file = QuranAyahShareCardRenderer.render(context, payload, selectedTemplate)
+                    val file = if (selectedPayloads.isNotEmpty()) QuranAyahShareCardRenderer.render(context, selectedPayloads, selectedTemplate)
+                        else QuranAyahShareCardRenderer.render(context, requireNotNull(selectedPayload), selectedTemplate)
                     val bitmap = BitmapFactory.decodeFile(file.absolutePath)?.asImageBitmap()
                         ?: error("تعذر تجهيز معاينة الصورة")
                     file to bitmap
@@ -582,6 +583,16 @@ internal fun QuranReaderScreen(
                 Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("المحدد: " + selectedAyahKeys.size + " آية", color = accent, modifier = Modifier.weight(1f), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     TextButton(onClick = { selectedAyahKeys = emptySet() }, enabled = selectedAyahKeys.isNotEmpty()) { Text("مسح التحديد") }
+                    TextButton(onClick = {
+                        val payloads = selectedAyahKeys.sortedWith(compareBy<Pair<Int, Int>> { it.first }.thenBy { it.second })
+                            .mapNotNull { displayedSharePayloads[it] }
+                        if (payloads.isNotEmpty()) {
+                            selectedPayloads = payloads
+                            selectedPayload = null
+                            selectedTemplate = QuranAyahShareTemplate.MADINAH_CLASSIC
+                            showTemplates = true
+                        }
+                    }, enabled = selectedAyahKeys.isNotEmpty()) { Text("مشاركة") }
                     Button(onClick = {
                         if (selectedAyahKeys.isNotEmpty()) {
                             onExportSelectedAyahs(selectedAyahKeys.toList())
@@ -1359,6 +1370,7 @@ internal fun QuranReaderScreen(
                     }) { Text("كتابة خاطرة أو ملاحظة") }
                     TextButton(onClick = {
                         selectedPayload = payload
+                        selectedPayloads = emptyList()
                         selectedAyahMenu = null
                         showTemplates = true
                     }) { Text("اختيار تصميم الصورة") }
@@ -1444,10 +1456,10 @@ internal fun QuranReaderScreen(
         )
     }
 
-    if (showTemplates && selectedPayload != null) {
+    if (showTemplates && (selectedPayload != null || selectedPayloads.isNotEmpty())) {
         AlertDialog(
             onDismissRequest = { showTemplates = false },
-            title = { Text("تصميم صورة الآية", color = text) },
+            title = { Text(if (selectedPayloads.isNotEmpty()) "تصميم صورة الآيات (${selectedPayloads.size})" else "تصميم صورة الآية", color = text) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     previewImage?.let { image ->
@@ -1472,10 +1484,17 @@ internal fun QuranReaderScreen(
             confirmButton = {
                 TextButton(onClick = {
                     val payload = selectedPayload
-                    if (payload != null) {
+                    val payloads = selectedPayloads
+                    if (payload != null || payloads.isNotEmpty()) {
                         runCatching {
-                            val file = previewFile ?: QuranAyahShareCardRenderer.render(context, payload, selectedTemplate)
-                            QuranAyahShareCardRenderer.share(context, file, payload.caption())
+                            val file = previewFile ?: if (payloads.isNotEmpty()) {
+                                QuranAyahShareCardRenderer.render(context, payloads, selectedTemplate)
+                            } else {
+                                QuranAyahShareCardRenderer.render(context, requireNotNull(payload), selectedTemplate)
+                            }
+                            val caption = if (payloads.isNotEmpty()) payloads.joinToString("\n\n") { it.caption() }
+                                else requireNotNull(payload).caption()
+                            QuranAyahShareCardRenderer.share(context, file, caption)
                         }.onFailure {
                             renderMessage = it.message ?: "تعذر إنشاء صورة المشاركة"
                         }
