@@ -60,13 +60,18 @@ internal object QuranRecitationCatalog {
                 ?: JSONArray()
             else -> JSONArray()
         }
+        return parseAyahStartMillis(timings, ayahNumber)
+    }
+
+    internal fun parseAyahStartMillis(timings: JSONArray, ayahNumber: Int): Int {
+        require(ayahNumber > 0)
         for (i in 0 until timings.length()) {
             val item = timings.optJSONObject(i) ?: continue
             if (item.optInt("ayah", -1) == ayahNumber) {
                 return item.optInt("start_time", 0).coerceAtLeast(0)
             }
         }
-        // No guessed seek position: the caller may still offer full-surah playback separately.
+        // Never guess a verse offset when the selected recording has no matching timing.
         throw IllegalStateException("لا تتوفر توقيتات موثقة لهذه الآية مع هذا التسجيل.")
     }
 
