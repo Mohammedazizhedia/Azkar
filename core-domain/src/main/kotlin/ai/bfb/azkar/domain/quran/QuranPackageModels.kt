@@ -110,6 +110,23 @@ enum class TafsirEdition {
     IBN_KATHIR, AT_TABARI, AS_SA_DI, AL_BAGHAWI, AL_MUYASSAR
 }
 
+data class TafsirFallbackSource(
+    val sourceName: String,
+    val sourceUrl: String,
+    val sourceBookId: Int,
+    val bookName: String,
+    val publisher: String,
+    val edition: String,
+    val editor: String,
+    val dumpVersion: String
+) {
+    init {
+        require(sourceName.isNotBlank() && sourceUrl.startsWith("https://"))
+        require(sourceBookId > 0 && bookName.isNotBlank() && publisher.isNotBlank())
+        require(edition.isNotBlank() && editor.isNotBlank() && dumpVersion.isNotBlank())
+    }
+}
+
 data class TafsirPackageManifest(
     val packageId: String,
     val edition: TafsirEdition,
@@ -121,7 +138,10 @@ data class TafsirPackageManifest(
     val version: String,
     val sha256: String,
     val languageTag: String = "ar",
-    val isOptionalDownload: Boolean = true
+    val isOptionalDownload: Boolean = true,
+    /** Exact ayah keys sourced from the supplemental edition, e.g. `16:73`. */
+    val fallbackAyahs: Set<String> = emptySet(),
+    val fallbackSource: TafsirFallbackSource? = null
 ) {
     init {
         require(packageId.isNotBlank() && authorOrPublisher.isNotBlank())
@@ -130,5 +150,12 @@ data class TafsirPackageManifest(
         require(version.isNotBlank())
         require(sha256.matches(Regex("^[a-fA-F0-9]{64}$")))
         require(languageTag.isNotBlank())
+        require(fallbackAyahs.isEmpty() == (fallbackSource == null)) {
+            "Supplemental tafsir ayahs and their source attribution must be supplied together."
+        }
+        require(fallbackAyahs.all { key ->
+            val parts = key.split(':')
+            parts.size == 2 && parts[0].toIntOrNull() in 1..114 && (parts[1].toIntOrNull() ?: 0) > 0
+        }) { "Supplemental tafsir ayah references are invalid." }
     }
 }
