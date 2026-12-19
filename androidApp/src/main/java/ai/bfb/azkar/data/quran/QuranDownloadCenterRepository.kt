@@ -179,6 +179,7 @@ class QuranDownloadCenterRepository(private val context: Context) {
     companion object {
         const val CATEGORY_QURAN_TEXT = "quran_text"
         const val CATEGORY_MADINAH_PAGES = "madinah_pages"
+        const val CATEGORY_TAJWEED_WORD_MEANINGS = "tajweed_word_meanings"
         const val TANZIL_SOURCE_NAME = "Tanzil Project"
         const val TANZIL_SOURCE_URL = "https://tanzil.net"
         const val TANZIL_LICENSE_NAME = "Creative Commons Attribution 3.0"
