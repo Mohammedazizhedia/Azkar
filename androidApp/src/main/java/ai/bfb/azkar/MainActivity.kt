@@ -1994,6 +1994,7 @@ private fun AzkarApp(
                 fontScale = appSettings.accessibility.fontScale,
                 fontFamilyChoice = appSettings.accessibility.fontFamily
             ) {
+                if (!showSettings) {
                 Column(
                     Modifier.fillMaxSize().padding(horizontal = 12.dp)
                         .pointerInput(isAdhkarExperienceRoute, curtainPreferences) {
@@ -2943,6 +2944,7 @@ private fun AzkarApp(
                         }
                     }
                 }
+                }
             }
             if (showHomeDashboard) {
                 AzkarAppearanceProvider(
@@ -3011,7 +3013,7 @@ private fun AzkarApp(
                     onOpenQuran = { showHomeDashboard = false; showQuranReader = true },
                     onOpenPrayer = { returnToDailyPlanAfterPrayerDashboard = false; showHomeDashboard = false; showPrayerDashboard = true },
                     onOpenWidgets = { returnToPrayerAfterWidgetStudio = false; showHomeDashboard = false; showWidgetStudio = true },
-                    onOpenSettings = { showHomeDashboard = false; showSettings = true },
+                    onOpenSettings = { showSettings = true },
                     onOpenDailyPlan = { returnToDailyPlanAfterDhikr = false; returnHomeAfterStatistics = false; showStatistics = false; showDailyPlanV2 = true; showHomeDashboard = false },
                     )
                 }
@@ -3534,14 +3536,9 @@ private fun AzkarApp(
                         showPrayerDashboard = false
                     },
                     onSettings = {
-                        pendingQuranPage = null
-                        activeQuranTask = null
-                        activeQuranTaskDate = null
-                        activeQuranPageRange = null
-                        showHomeDashboard = false
+                        // Settings is an overlay on the current destination; do not route through
+                        // the adhkar list or discard the current Home/Prayer/Quran screen.
                         showSettings = true
-                        showPrayerDashboard = false
-                        showQuranReader = false
                     }
                 )
                 }
@@ -4142,7 +4139,7 @@ private fun AzkarApp(
             )
         }
 
-        if (showSettings && !showContentManagement && !showDailyEncyclopediaManager && !showAzkarManagementCenter && !showHijriOccasions && !showIjtihadiCountRules && !showWidgetStudio && !showQuranReader) {
+        if (showSettings && !showContentManagement && !showDailyEncyclopediaManager && !showAzkarManagementCenter && !showHijriOccasions && !showIjtihadiCountRules && !showWidgetStudio) {
             AzkarAppearanceProvider(
                 fontScale = appSettings.accessibility.fontScale,
                 fontFamilyChoice = appSettings.accessibility.fontFamily
@@ -6043,6 +6040,19 @@ private fun SettingsDialog(
     }
     var placementCountEditorError by remember { mutableStateOf<String?>(null) }
     val context = LocalContext.current
+    var hasTajweedMetadata by remember(context) { mutableStateOf(false) }
+    var installedTafsirEdition by remember(context) { mutableStateOf<String?>(null) }
+    LaunchedEffect(context) {
+        val quranStatus = withContext(Dispatchers.IO) {
+            val packageData = runCatching { QuranOfflinePackageRepository(context.applicationContext).load() }.getOrNull()
+            val tafsir = runCatching {
+                ai.bfb.azkar.data.quran.TafsirOfflinePackageStore(context.applicationContext).load()
+            }.getOrNull()
+            (packageData?.manifest?.includesTajweedMetadata == true) to tafsir?.manifest?.edition?.name
+        }
+        hasTajweedMetadata = quranStatus.first
+        installedTafsirEdition = quranStatus.second
+    }
     val prayerState = rememberPrayerSettingsUiState(context)
     val settingsSections = listOf("general" to "عام", "experience" to "الفقاعة والستارة", "prayer" to "الصلاة", "quran" to "المصحف والورد", "groups" to "المجموعات", "items" to "كل ذكر")
     AlertDialog(
@@ -6431,15 +6441,69 @@ private fun SettingsDialog(
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.background.copy(alpha = .48f)).border(1.dp, palette.accent.copy(alpha = .16f), RoundedCornerShape(16.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text("تجربة المصحف", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                         Text("لون صفحات القراءة", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                             MushafPaperTheme.values().forEach { paper ->
-                                FilterChip(selected = quranReadingPreferences.paperTheme == paper, onClick = { onUpdateQuranReadingPreferences(quranReadingPreferences.copy(paperTheme = paper)) }, label = { Text(paper.labelAr, fontSize = 10.sp) })
+                                val selected = quranReadingPreferences.paperTheme == paper
+                                val paperColor = paper.backgroundHex.takeIf { it.isNotBlank() }
+                                    ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() }
+                                    ?: palette.background
+                                val inkColor = paper.inkHex.takeIf { it.isNotBlank() }
+                                    ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() }
+                                    ?: palette.text
+                                Column(
+                                    Modifier.width(78.dp).clickable {
+                                        onUpdateQuranReadingPreferences(quranReadingPreferences.copy(paperTheme = paper))
+                                    },
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    Surface(
+                                        modifier = Modifier.fillMaxWidth().height(34.dp),
+                                        shape = RoundedCornerShape(9.dp),
+                                        color = paperColor,
+                                        border = androidx.compose.foundation.BorderStroke(
+                                            if (selected) 2.dp else 1.dp,
+                                            if (selected) palette.accent else palette.muted.copy(alpha = .45f)
+                                        )
+                                    ) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Text("بِسْمِ اللَّهِ", color = inkColor, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                                        }
+                                    }
+                                    Text(paper.labelAr, color = if (selected) palette.accent else palette.muted, fontSize = 9.sp, textAlign = TextAlign.Center)
+                                }
                             }
                         }
                         HorizontalDivider(color = palette.accent.copy(alpha = .14f))
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) { Text("إظهار ألوان التجويد", color = palette.text, fontSize = 12.sp); Text("يعمل عند توفر نطاقات تجويد موثقة داخل حزمة المصحف.", color = palette.muted, fontSize = 10.sp) }
-                            Switch(checked = quranReadingPreferences.tajweedEnabled, onCheckedChange = { onUpdateQuranReadingPreferences(quranReadingPreferences.copy(tajweedEnabled = it)) })
+                            Column(Modifier.weight(1f)) {
+                                Text("إظهار ألوان التجويد", color = palette.text, fontSize = 12.sp)
+                                Text(
+                                    if (hasTajweedMetadata) "بيانات التجويد الموثقة متاحة في الحزمة المثبتة."
+                                    else "غير متاح حاليًا: حزمة المصحف المثبتة لا تحتوي نطاقات تجويد موثقة؛ لن نعرض تفعيلًا وهميًا.",
+                                    color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp
+                                )
+                            }
+                            Switch(
+                                checked = quranReadingPreferences.tajweedEnabled && hasTajweedMetadata,
+                                enabled = hasTajweedMetadata,
+                                onCheckedChange = { onUpdateQuranReadingPreferences(quranReadingPreferences.copy(tajweedEnabled = it)) }
+                            )
+                        }
+                        if (hasTajweedMetadata) {
+                            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                listOf(
+                                    "غنة" to Color(0xFF218A63), "إدغام" to Color(0xFF2876B8),
+                                    "إقلاب" to Color(0xFF9A5AB5), "إخفاء" to Color(0xFFB87926),
+                                    "قلقلة" to Color(0xFFC34F55), "مد" to Color(0xFF267F9B)
+                                ).forEach { (label, color) ->
+                                    Surface(
+                                        color = color.copy(alpha = .14f),
+                                        shape = RoundedCornerShape(8.dp),
+                                        border = androidx.compose.foundation.BorderStroke(1.dp, color)
+                                    ) { Text(label, color = color, fontSize = 9.sp, modifier = Modifier.padding(horizontal = 7.dp, vertical = 4.dp)) }
+                                }
+                            }
                         }
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) { Text("تمييز الكلمات الصعبة", color = palette.text, fontSize = 12.sp); Text("يتطلب حزمة معاني كلمات موثقة.", color = palette.muted, fontSize = 10.sp) }
@@ -6467,7 +6531,14 @@ private fun SettingsDialog(
                                 }
                             }
                         }
-                        Text("اختيار التفسير يُحفظ كتفضيل. روابط التنزيل الرسمية متاحة من نافذة اختيار التفسير داخل المصحف؛ أما التثبيت والعمل دون إنترنت فما زالا قيد التنفيذ.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
+                        Text(
+                            when (installedTafsirEdition) {
+                                null -> "المثبت دون اتصال: لا يوجد تفسير إضافي حاليًا. التفسير الميسر متاح للتنزيل من قسم التفاسير في مركز التنزيلات."
+                                else -> "المثبت دون اتصال: $installedTafsirEdition. التفاسير الأخرى لا تظهر كمثبتة إلا بعد اكتمال تنزيلها والتحقق منها."
+                            },
+                            color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp
+                        )
+                        Text("ابن كثير والطبري والسعدي مصادر منفصلة؛ اختيارها هنا يحدد التفضيل ولا يعني أنها نُزّلت.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
                         Text("بطاقات فضل السورة: مؤجلة حتى تتوفر قاعدة فضائل موثقة بمصادر وتراخيص واضحة؛ لن نعرض نصوصًا مولدة.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) { Text("إكمال الورد تلقائيًا عند قراءة نطاقه كاملًا", color = palette.text, fontSize = 12.sp); Text("يتقدم موضع الورد المتغير بعد اكتمال جميع وحداته في خطة ذلك اليوم.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp) }
@@ -6475,72 +6546,15 @@ private fun SettingsDialog(
                         }
                         OutlinedButton(onClick = onOpenQuranReader, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.Book, contentDescription = null); Spacer(Modifier.width(7.dp)); Text("فتح المصحف") }
                     }
-                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.background.copy(alpha = .48f)).border(1.dp, palette.accent.copy(alpha = .16f), RoundedCornerShape(16.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text("جدولة الورد القرآني", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) { Text("توليد الورد تلقائيًا", color = palette.text, fontSize = 12.sp); Text("تُضاف المهام الناقصة فقط داخل نافذة الجدولة الحالية، ولا تُمس المهام الموجودة أو تقدمها.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp) }
-                            Switch(checked = quranWirdScheduleConfig.enabled, onCheckedChange = { onUpdateQuranWirdScheduleConfig(quranWirdScheduleConfig.copy(enabled = it)) })
-                        }
-                        Text("وحدة الورد المتغير", color = palette.text, fontSize = 12.sp)
-                        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            QuranWirdUnit.values().forEach { unit ->
-                                FilterChip(selected = quranWirdScheduleConfig.variableUnit == unit, onClick = { onUpdateQuranWirdScheduleConfig(quranWirdScheduleConfig.copy(variableUnit = unit, variableAmountPerDay = quranWirdScheduleConfig.variableAmountPerDay.coerceAtMost(unit.maxTotal), currentCursor = 1)) }, label = { Text(unit.labelAr, fontSize = 10.sp) })
-                            }
-                        }
-                        var amountText by remember(quranWirdScheduleConfig.variableAmountPerDay) { mutableStateOf(quranWirdScheduleConfig.variableAmountPerDay.toString()) }
-                        var cursorText by remember(quranWirdScheduleConfig.currentCursor) { mutableStateOf(quranWirdScheduleConfig.currentCursor.toString()) }
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedTextField(value = amountText, onValueChange = { raw -> amountText = raw.filter(Char::isDigit).take(4); amountText.toIntOrNull()?.takeIf { it in 1..quranWirdScheduleConfig.variableUnit.maxTotal }?.let { onUpdateQuranWirdScheduleConfig(quranWirdScheduleConfig.copy(variableAmountPerDay = it)) } }, modifier = Modifier.weight(1f), label = { Text("الكمية اليومية") }, singleLine = true)
-                            OutlinedTextField(value = cursorText, onValueChange = { raw -> cursorText = raw.filter(Char::isDigit).take(4); cursorText.toIntOrNull()?.takeIf { it in 1..quranWirdScheduleConfig.variableUnit.maxTotal }?.let { onUpdateQuranWirdScheduleConfig(quranWirdScheduleConfig.copy(currentCursor = it)) } }, modifier = Modifier.weight(1f), label = { Text("موضع البداية") }, singleLine = true)
-                        }
-                        var wirdTimeText by remember(quranWirdScheduleConfig.variablePreferredTimeHHmm) { mutableStateOf(quranWirdScheduleConfig.variablePreferredTimeHHmm) }
-                        OutlinedTextField(value = wirdTimeText, onValueChange = { raw -> wirdTimeText = raw.filter { it.isDigit() || it == ':' }.take(5); if (wirdTimeText.matches(Regex("^(?:[01]\\d|2[0-3]):[0-5]\\d$"))) onUpdateQuranWirdScheduleConfig(quranWirdScheduleConfig.copy(variablePreferredTimeHHmm = wirdTimeText)) }, modifier = Modifier.fillMaxWidth(), label = { Text("موعد الورد (24 ساعة)") }, singleLine = true)
-                        HorizontalDivider(color = palette.accent.copy(alpha = .14f))
-                        Text("السور الثابتة والمجدولة", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
-                        quranWirdScheduleConfig.fixedAndDayRules.forEach { rule ->
-                            var ruleTimeText by remember(rule.id, rule.preferredTimeHHmm) { mutableStateOf(rule.preferredTimeHHmm) }
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Column(Modifier.weight(1f)) {
-                                    Text("سورة ${rule.surahNameAr}", color = palette.text, fontSize = 12.sp)
-                                    val days = if (rule.daysOfWeek.isEmpty()) "كل يوم" else rule.daysOfWeek.sortedBy { it.value }.joinToString(" و ") { day -> when (day) { java.time.DayOfWeek.SATURDAY -> "السبت"; java.time.DayOfWeek.SUNDAY -> "الأحد"; java.time.DayOfWeek.MONDAY -> "الإثنين"; java.time.DayOfWeek.TUESDAY -> "الثلاثاء"; java.time.DayOfWeek.WEDNESDAY -> "الأربعاء"; java.time.DayOfWeek.THURSDAY -> "الخميس"; java.time.DayOfWeek.FRIDAY -> "الجمعة" } }
-                                    Text(days, color = palette.muted, fontSize = 9.sp)
-                                    OutlinedTextField(value = ruleTimeText, onValueChange = { raw ->
-                                        ruleTimeText = raw.filter { it.isDigit() || it == ':' }.take(5)
-                                        if (ruleTimeText.matches(Regex("^(?:[01]\\d|2[0-3]):[0-5]\\d$"))) {
-                                            onUpdateQuranWirdScheduleConfig(quranWirdScheduleConfig.copy(fixedAndDayRules = quranWirdScheduleConfig.fixedAndDayRules.map { if (it.id == rule.id) it.copy(preferredTimeHHmm = ruleTimeText) else it }))
-                                        }
-                                    }, modifier = Modifier.width(120.dp), label = { Text("الوقت") }, singleLine = true)
-                                }
-                                Switch(checked = rule.enabled, onCheckedChange = { enabled -> onUpdateQuranWirdScheduleConfig(quranWirdScheduleConfig.copy(fixedAndDayRules = quranWirdScheduleConfig.fixedAndDayRules.map { if (it.id == rule.id) it.copy(enabled = enabled) else it })) })
-                                IconButton(onClick = { onUpdateQuranWirdScheduleConfig(quranWirdScheduleConfig.copy(fixedAndDayRules = quranWirdScheduleConfig.fixedAndDayRules.filterNot { it.id == rule.id })) }) {
-                                    Icon(Icons.Default.Delete, contentDescription = "حذف قاعدة السورة", tint = palette.muted)
-                                }
-                            }
-                        }
-                        var customSurahNumberText by remember { mutableStateOf("") }
-                        var customSurahNameText by remember { mutableStateOf("") }
-                        Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
-                            OutlinedTextField(value = customSurahNumberText, onValueChange = { customSurahNumberText = it.filter(Char::isDigit).take(3) }, modifier = Modifier.width(88.dp), label = { Text("رقم السورة") }, singleLine = true)
-                            OutlinedTextField(value = customSurahNameText, onValueChange = { customSurahNameText = it.take(40) }, modifier = Modifier.weight(1f), label = { Text("اسم السورة") }, singleLine = true)
-                        }
-                        Button(
-                            onClick = {
-                                val number = customSurahNumberText.toIntOrNull() ?: return@Button
-                                val rule = QuranScheduledSurahRule(
-                                    id = "rule_custom_${number}_${quranWirdScheduleConfig.fixedAndDayRules.size + 1}",
-                                    surahNumber = number,
-                                    surahNameAr = customSurahNameText.trim(),
-                                    preferredTimeHHmm = "21:00"
-                                )
-                                onUpdateQuranWirdScheduleConfig(quranWirdScheduleConfig.copy(fixedAndDayRules = quranWirdScheduleConfig.fixedAndDayRules + rule))
-                                customSurahNumberText = ""
-                                customSurahNameText = ""
-                            },
-                            enabled = customSurahNumberText.toIntOrNull()?.let { it in 1..114 } == true && customSurahNameText.isNotBlank() &&
-                                quranWirdScheduleConfig.fixedAndDayRules.none { it.surahNumber == customSurahNumberText.toIntOrNull() },
-                            modifier = Modifier.fillMaxWidth()
-                        ) { Text("إضافة سورة إلى الجدول اليومي") }
-                    }
+                    QuranWirdScheduleEditor(
+                        config = quranWirdScheduleConfig,
+                        onChange = onUpdateQuranWirdScheduleConfig,
+                        surface = palette.surface,
+                        text = palette.text,
+                        accent = palette.accent,
+                        muted = palette.muted,
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
                 if (selectedSection == "groups") {
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
