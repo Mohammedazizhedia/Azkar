@@ -1,3 +1,4 @@
+// Transient Maven 429/5xx retry and bounded Gradle worker policy live in .github/workflows/build-android.yml.
 pluginManagement {
     repositories {
         google()
