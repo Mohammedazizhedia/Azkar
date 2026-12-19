@@ -1,11 +1,13 @@
 # Quran Recitation Library — Acceptance
 
 ## Current implementation snapshot
-- Implemented: explicit single-surah download, explicit all-available-surahs sequential queue, and explicit multi-select surah queue in published catalogue order. Queue selection excludes already-downloaded and active surahs; queue progress and current item are displayed.
-- Not yet implemented: MP3Quran v4 migration and standalone ayah/range clip download/offline playback. The current catalogue/timing adapter and worker still use v3; do not describe ayah download as available in the app yet.
-- Not yet verified: exact-head CI/emulator tests for the latest implementation commit, and physical-device playback.
-- Keep this feature open until all remaining implementation and verification gates below pass.
-
+- Implemented in the current branch: MP3Quran API v4 reciter/recitation catalogue, stable recitation-code identity (no v3 numeric read IDs), published coverage-based surah availability, v4 ayah timing arrays, and v4 surah audio URL patterns.
+- Implemented: explicit single-surah download, explicit all-available-surahs sequential queue, and explicit multi-select surah queue in catalogue order. Queue selection excludes already-downloaded/active entries; queue progress and current item are displayed.
+- Implemented: explicit ayah/range clip request through the v4 `/clip?ayah=` route. Handles 302 clip URL, 202 and 503/429 Retry-After waits, and validates the returned MP3 before atomic local promotion. A clip plays from local storage when present.
+- Implemented: when clip endpoint returns 404, the worker separately checks the v4 whole-surah resource. It offers a full-surah download button only if that resource confirms a valid audio URL; no automatic fallback occurs.
+- No automatic audio download or prefetch is started when opening the reader or library.
+- Still required: exact-head Android CI/unit/instrumentation verification, static review of all compile/runtime paths, and physical-device testing on Huawei MatePad / Android phone. Do not merge or close this PR until these gates pass.
+- Existing audio cached under legacy numeric v3 directories is not automatically migrated to code-keyed v4 storage; those old files remain untouched. Decide and test a safe migration before deleting or replacing any legacy files.
 
 ## User-facing behavior
 - Reciter catalogue and available recordings are browsable without downloading audio.
