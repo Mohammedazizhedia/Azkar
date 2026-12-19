@@ -1030,6 +1030,7 @@ internal fun QuranReaderScreen(
             reciterName = selectedRecitation.reciterName,
             recitationName = selectedRecitation.recitationName,
             surahCount = selectedRecitation.surahCount,
+            publishedSurahs = selectedRecitation.availableSurahs,
             surface = surface,
             text = text,
             accent = accent,
