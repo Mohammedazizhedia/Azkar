@@ -561,7 +561,26 @@ internal fun QuranReaderScreen(
                     Icon(Icons.Default.ChevronLeft, contentDescription = "الصفحة التالية", tint = accent)
                 }
             }
+            if (activePackage != null) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 3.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    TextButton(onClick = { showReciterPicker = true }, enabled = !recitationLoading && recitationOptions.isNotEmpty(), modifier = Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 7.dp, vertical = 2.dp)) {
+                        Column(horizontalAlignment = Alignment.End) {
+                            Text(selectedRecitation?.reciterName ?: if (recitationLoading) "تحميل القراء…" else "اختيار القارئ", maxLines = 1, fontSize = 11.sp)
+                            Text(selectedRecitation?.recitationName ?: "تلاوة السورة مع الانتقال إلى الآية", maxLines = 1, fontSize = 9.sp, color = muted)
+                        }
+                    }
+                    Text(currentRecitationAyah?.let { "آية ${it.second}" } ?: "اختر آية", color = muted, fontSize = 10.sp)
+                    IconButton(onClick = {
+                        if (isRecitationPlaying || isRecitationStarting) { recitationPlayer.stop(); isRecitationPlaying = false; isRecitationStarting = false }
+                        else playCurrentRecitationAyah()
+                    }, enabled = selectedRecitation != null && currentRecitationAyah != null) {
+                        Icon(if (isRecitationPlaying || isRecitationStarting) Icons.Default.Stop else Icons.Default.PlayArrow, contentDescription = if (isRecitationPlaying || isRecitationStarting) "إيقاف التلاوة" else "استمع للآية", tint = accent)
+                    }
+                }
+                recitationError?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 10.sp, modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp)) }
+            }
             if (isAyahSelectionMode) {
+
                 Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("المحدد: " + selectedAyahKeys.size + " آية", color = accent, modifier = Modifier.weight(1f), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     TextButton(onClick = { selectedAyahKeys = emptySet() }, enabled = selectedAyahKeys.isNotEmpty()) { Text("مسح التحديد") }
@@ -695,7 +714,7 @@ internal fun QuranReaderScreen(
                         glassGlow = glassGlow,
                         onMeaning = { selectedMeaning = it },
                         onWordLongPress = { selectedWordMenu = it },
-                        onAyahLongPress = { if (payload != null) selectedAyahMenu = payload },
+                        onAyahLongPress = { if (payload != null) { selectedRecitationAyah = key; selectedAyahMenu = payload } },
                         isBookmarked = libraryBookmarks.any { it.key == "${display.ayah.surahNumber}:${display.ayah.ayahNumber}" },
                         onBookmark = {
                             libraryStore.toggleBookmark(
@@ -709,6 +728,7 @@ internal fun QuranReaderScreen(
                             libraryBookmarks = libraryStore.bookmarks()
                         },
                         onAyahTap = {
+                            selectedRecitationAyah = key
                             if (payload != null) {
                                 studyTarget = payload
                                 studyAyahText = display.ayah.text
