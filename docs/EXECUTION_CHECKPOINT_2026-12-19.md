@@ -5,44 +5,62 @@ Updated: 2026-12-19 (UTC)
 ## Source of truth
 - Repository: `Mohammedazizhedia/Azkar`
 - Baseline branch: `main`
-- Baseline commit at checkpoint: `057494a01780316b8a81ddd622fc5635a7ead829`
-- This document records observed state only. A source change, open PR, or successful compile is not device acceptance.
+- Baseline commit at this checkpoint: `b1e674ad83ed343e0aab3cf40d95e5cadd3254c5`
+- This checkpoint records observed source and CI state. A source change, open PR, successful compile, or emulator run is not physical-device acceptance.
 
 ## Active pull requests
-| PR | Workstream | Head | Exact-head verification at checkpoint | Status |
+
+| PR | Workstream | Exact head | Exact-head Android verification | Status |
 |---|---|---|---|---|
-| #153 | Full offline recitation library | `ae540da99d823dd1323ec6e111e010d9ecf5a03a` | Run `50486768008`: stable Debug signing certificate passed; Kotlin/tests/lint/source-package job still running. | Open; do not merge until all required checks pass. |
-| #151 | Per-ayah share studio | `a10f994ee0022165c30a6a8b50589ac50afa556f` | Run `50486563625` pending; source collector succeeded separately. | Open; exact-head CI and real share-target checks remain. |
-| #152 | Emerald Sanctuary editable vector/Figma handoff | `c21c82f3b8d0e19a926536cd3ab6f84d8c5dfd7e` | Run `50486094220` pending; source collector succeeded separately. | Open; SVG source is committed, Figma canvas import is not complete. |
+| #153 | Full offline recitation library | `6130fb060e2e5406b329aeb55a77076919afdd62` | Run `50487604641` pending; source collection succeeded. | Open; mergeable; await Android verification. |
+| #151 | Per-ayah share studio | `8fc3758030d0ed46776cfae76b0b9b9eb80ac856` | Run `50487668855` in progress; source collection succeeded. | Open; mergeable; await Android verification and share-target checks. |
+| #152 | Emerald Sanctuary editable vector/Figma handoff | `6da4074ff2bc009c9cc0730db05a599787c1115c` | Run `50487412692` in progress; source collection succeeded. | Open; mergeable; SVG source is committed, Figma canvas import is not complete. |
+| #155 | Tafsir and difficult-word download entry points | `4a46cf470fd3c177834e2d59c133ea0d75510618` | Run `50488135531` in progress; source collection succeeded. | Open; mergeable; direct reader routes, in-app installers and metered-network policy wired. |
+| #156 | V2-only daily achievement read model | `4b93bba44ef50fdbac6fe629008c3ed65efd6aa8` | Run `50488538097` in progress; source collection succeeded. | Open; mergeable; restores the repository referenced by the V2 dashboard and adds isolation/history tests. |
+| #157 | CI transient Maven failure recovery | `d4a46ce9dbfe46453ddddac36691e362804bc28a` | Run `50488679848` in progress; source collection succeeded. | Open; mergeable; bounded retry for Maven 429/5xx only. |
 
 PR #150 was closed unmerged as superseded by #153. Its recitation scope continues in #153; do not reopen or duplicate it.
+
+PR #154 is this checkpoint document. Its Android verification run `50486887911` passed Kotlin compilation, unit tests, Android test compilation, lint, signing-certificate verification and source-package checks, but the emulator job failed while Maven Central returned HTTP 429 for `com.google.code.findbugs:jsr305:3.0.2`. This is a transient dependency-resolution failure, not evidence of an application test failure. PR #157 adds bounded retry/backoff; rerun the checkpoint after that workflow change is merged.
 
 ## Nine-workstream closure register
 
 | # | Workstream | Source state | Remaining closure evidence |
 |---|---|---|---|
-| 1 | Adhkar management | PR #147 merged. | On-device matrix/group/count-rule save → reopen → readback; opaque full-screen surface on phone/tablet. |
-| 2 | Mushaf and Tajweed | PR #146 merged; QVP/QVL/QTD1 integration is in source. | Install page/scheme packages in-app; visually verify letter-level Tajweed and pure-white paper on target devices. |
-| 3 | Offline tafsir | Four packages published; three editions cover 6,236/6,236 ayahs and Ibn Kathir Dar al-Kutub covers 6,228/6,236 with eight catalogued gaps. | In-app installation and offline lookup/coverage/fallback test for each edition. |
-| 4 | Difficult words | Quranics Hafs package and exact word-key/text matching path are in source. | Install package; verify highlighting across pages, repeated-word safety and exclusions on device. |
-| 5 | Reciters | PR #153 is the active successor to #150; full-library/resume/local timing path is under CI. | Exact-head CI, emulator instrumentation, then pause/resume/delete/offline playback/audio-focus tests on Huawei MatePad and Android phone. |
-| 6 | Ayah sharing | PR #151 adds per-ayah attribution, optional translation/tafsir and multi-card output. | Exact-head CI; Save-to-device and multi-target WhatsApp/Instagram/other receiver validation on phone/tablet. |
-| 7 | Mushaf visual design | Native vector frame and separate white paper are in main; #152 adds editable reference boards/tokens. | Compare actual Compose reader against approved visual design at zoom, RTL, portrait/landscape and phone/tablet sizes. |
-| 8 | Figma handoff | Two editable SVG boards and canonical tokens are committed in #152. | Import SVGs into the existing Figma Design file, ungroup/rebuild reusable native components, inspect and save a populated canvas. Figma MCP currently returned a Starter-plan call-limit error; no canvas import is claimed. |
-| 9 | V2 integration/release | V2 preview, date progress/closure, calendar and migration bridge exist in main. | Exact-head/post-merge CI, emulator/device smoke, V1/V2 isolation, persistence/readback, timezone/date rollover, no-flicker and pinned-signing acceptance. V1 remains production-authoritative until all gates pass. |
+| 1 | Adhkar management | PR #147 merged; management center, matrix and count-rule logic are in main. | On-device matrix/group/count-rule save → close → reopen → readback; opaque full-screen surface on phone/tablet. |
+| 2 | Mushaf and Tajweed | PR #146 merged; QVP/QVL/QTD1 integration and separate white paper/vector frame are in source. | Install page/scheme packages in-app; visually verify letter-level Tajweed, white paper and page alignment on target devices. |
+| 3 | Offline tafsir | Five editions have in-app package workers/installers: Muyassar, Saadi, Tabari, Baghawi and Ibn Kathir. Three Quranpedia editions cover 6,236/6,236 ayahs; Ibn Kathir Dar al-Kutub covers 6,228/6,236 with eight catalogued gaps. PR #155 replaces the misleading reader message with a direct filtered installer route and applies the metered-network preference. | Exact-head CI; install each edition; verify offline lookup, coverage count, eight-gap fallback, cancel/retry and removal on device. |
+| 4 | Difficult words | Quranics Hafs package, exact word-key/text matching and highlighting path are in source. PR #155 routes the reader action to the verified in-app installer instead of a raw GZIP URL and applies the metered-network preference. | Exact-head CI; install package; verify highlighting across pages, repeated-word safety, exclusions and offline operation on device. |
+| 5 | Reciters | PR #153 extends the full-library path with exact per-reciter timed-surah IDs (no assumption that coverage means the first N surahs), first-request byte-range verification, strict response-size checks, pause flush, complete recovery-file deletion and overflow-safe timing offsets. | Exact-head CI and emulator instrumentation; then pause/resume/delete/offline playback/audio-focus tests on Huawei MatePad and Android phone. |
+| 6 | Ayah sharing | PR #151 adds per-ayah attribution, optional translation/tafsir, multi-card output, off-main-thread rendering and concise deduplicated batch captions. | Exact-head CI; Save-to-device and multi-target WhatsApp/Instagram/other receiver validation on phone/tablet. |
+| 7 | Mushaf visual design | Native vector frame and separate white paper are in main; #152 adds editable reference boards/tokens and SVG handoff. | Compare actual Compose reader against approved visual design at zoom, RTL, portrait/landscape and phone/tablet sizes. |
+| 8 | Figma handoff | Two editable SVG boards and canonical tokens are committed in #152. Correct existing Design file key: `Mq7Zc1cTGj8Lo9MYL8Ye30`. Upload URL generation succeeded, but the SVG payloads have not been posted and no populated canvas is verified. The Figma write call returned a Starter-plan call-limit error. | Complete the actual SVG upload/import, ungroup/rebuild reusable native components, inspect and save a populated canvas. Until then, SVG handoff is a fallback, not Figma completion. |
+| 9 | V2 integration/release | V2 preview, date progress/closure, calendar and migration bridge exist. The main V2 dashboard references `DailyPlanV2AchievementRepository`, whose source declaration is missing from the current main baseline; PR #156 restores it. The restored read model uses V2 archives only, permits a live preview only for the actual operational date, and validates archived axis/overall scores. | PR #156 exact-head CI and merge; verify V1/V2 isolation, archived historical days, omission of missing history, no historical reconstruction, persistence/readback, timezone/day rollover and no-flicker. V1 remains production-authoritative until all gates pass. |
+
+## Stale branch audit — do not merge wholesale
+
+- `fix/daily-plan-v2-flicker-2026-12-18`: its one-commit prayer-default refresh guard is already present in main; branch is 328 commits behind.
+- `fix/adhkar-management-opaque-screen-2026-12-19`: its opaque management surface fix is already present in main; branch is 17 commits behind.
+- `fix/daily-plan-date-time-and-quran-download-ux-2026-12-19`: divergent and behind; shared editor, prayer-goal, encyclopedia, Hijri and count-rule files match main, while its differing dashboard/reader files are older than main. Do not merge the branch wholesale.
+- `integration/azkar-management-center-v2-2026-12-18`: 16 ahead/322 behind; shared manager/Hijri/repository files match main, while main has newer management screen, count-rule error handling and importer protections. Do not merge wholesale.
+- `feat/quran-vector-assets-2026-12-19`: vector XML assets are already in main; its download-center implementation is older than main. Do not merge wholesale.
+- `work/v2-achievement-read-model-2026-12-17`: its final branch state deletes the repository while retaining a test that references it. PR #156 restores the class and adds the missing V2-only tests; do not merge this branch.
+- `work/v2-closure-archive-2026-12-17`: adds a specification document only; the archive implementation already exists in main. No code merge required.
+- `work/v2-daily-plan-workspaces-preview-2026-12-17` and `feature/prayer-dashboard-redesign-phase1-2026-12-11`: fully behind main with no unique commits to merge.
 
 ## Safety and release gates
-1. Do not merge any candidate while exact-head verification is pending or failing.
-2. Do not label offline tafsir, difficult-word coverage, or recitation as complete until package installation and airplane-mode behavior are proven.
-3. Never infer missing ayah timing or word offsets.
+1. Do not merge a candidate while exact-head verification is pending or failing.
+2. Do not label offline tafsir, difficult-word coverage, or recitation complete until installation and airplane-mode behavior are proven.
+3. Never infer missing ayah timing or word offsets; use exact provider coverage and fail closed on invalid timing.
 4. Keep Quran source text and licensed commentary provenance intact.
 5. Keep package/application identity, signing certificate, and user-approved launcher icon unchanged.
-6. Do not build or distribute an APK merely because a PR exists. The APK is a separate release gate after the candidate PRs and post-merge main CI pass.
-7. Physical device acceptance is not inferred from CI or emulator success.
+6. Do not build or distribute an APK merely because a PR exists. APK is a separate release gate after verified merges and post-merge main CI.
+7. Physical-device acceptance is not inferred from CI or emulator success.
 
 ## Immediate execution order
-1. Finish exact-head CI for #153, #151 and #152; repair only observed failures and rerun on the resulting exact head.
-2. Merge only verified, non-conflicting PRs; rebase/retest later candidates after each main update.
-3. Complete Figma import through an available Figma write path; if the Starter MCP quota remains blocked, retain the SVG handoff as a documented fallback and do not claim Figma completion.
-4. Execute the nine workstream acceptance matrix, including device-only tests.
-5. Build the update-compatible APK only after all merge and CI gates, preserving the pinned signing key and application identity.
+1. Finish exact-head Android verification for #151, #152, #153, #155, #156 and #157; repair only observed failures and rerun on the resulting exact head.
+2. Merge the CI retry change after its checks pass; then sync #153's workflow file to the new main workflow and rerun it.
+3. Merge verified, non-conflicting source PRs one at a time; re-check and rerun later candidates after each main update, especially the PRs touching `QuranReaderScreen.kt`.
+4. Complete the actual Figma canvas import through an available write path; otherwise retain the SVG handoff and explicitly leave Figma incomplete.
+5. Execute the nine-workstream acceptance matrix on Huawei MatePad and Android phone.
+6. Build the update-compatible APK only after all merge, CI and device gates, preserving the pinned signing key and application identity.
