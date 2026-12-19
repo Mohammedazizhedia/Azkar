@@ -46,7 +46,10 @@ class QuranRecitationDownloadWorker(
                 store.saveTimingData(readId, surah, timingBytes)
             }
             val uri = URL(rawUrl)
-            require(uri.protocol == "https" && uri.host.endsWith(".mp3quran.net", ignoreCase = true)) {
+            require(uri.protocol == "https" && (
+                uri.host.equals("mp3quran.net", ignoreCase = true) ||
+                    uri.host.endsWith(".mp3quran.net", ignoreCase = true)
+                )) {
                 "مصدر التلاوة غير موثوق."
             }
             val offset = partial.takeIf { it.isFile }?.length() ?: 0L
