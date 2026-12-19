@@ -110,6 +110,34 @@ data class QuranTranslationAttribution(
     }
 }
 
+/** Source-attributed offline tafsir excerpt attached to a single shared ayah. */
+data class QuranTafsirAttribution(
+    val text: String,
+    val authorOrPublisher: String,
+    val edition: String,
+    val sourceUrl: String,
+    val licenseName: String,
+    val licenseUrl: String
+) {
+    init {
+        require(text.isNotBlank())
+        require(authorOrPublisher.isNotBlank() && edition.isNotBlank())
+        require(sourceUrl.startsWith("https://") && licenseName.isNotBlank() && licenseUrl.startsWith("https://"))
+    }
+
+    companion object {
+        fun fromVerifiedManifest(text: String, manifest: TafsirPackageManifest): QuranTafsirAttribution =
+            QuranTafsirAttribution(
+                text = text,
+                authorOrPublisher = manifest.authorOrPublisher,
+                edition = manifest.version,
+                sourceUrl = manifest.sourceUrl,
+                licenseName = manifest.licenseName,
+                licenseUrl = manifest.licenseUrl
+            )
+    }
+}
+
 /** Input contract for the share-image renderer; Quran text is passed through unchanged. */
 data class QuranAyahSharePayload(
     val surahArabicName: String,
@@ -117,6 +145,7 @@ data class QuranAyahSharePayload(
     val ayahNumber: Int,
     val exactArabicText: String,
     val translation: QuranTranslationAttribution? = null,
+    val tafsir: QuranTafsirAttribution? = null,
     val quranTextSourceName: String,
     val quranTextSourceUrl: String,
     val quranTextLicenseName: String,
@@ -130,6 +159,39 @@ data class QuranAyahSharePayload(
         require(quranTextLicenseName.isNotBlank() && quranTextLicenseUrl.startsWith("https://"))
     }
 
+    companion object {
+        /**
+         * Multi-image shares carry concise verse references and deduplicated source/licence
+         * metadata. Full Quran, translation and tafsir text already lives on each image;
+         * duplicating it in EXTRA_TEXT can exceed target-app and Android Sharesheet limits.
+         */
+        fun batchCaption(payloads: List<QuranAyahSharePayload>): String {
+            require(payloads.isNotEmpty())
+            val ordered = payloads.distinctBy { it.surahNumber to it.ayahNumber }
+                .sortedWith(compareBy<QuranAyahSharePayload> { it.surahNumber }.thenBy { it.ayahNumber })
+            val references = ordered.joinToString("، ") {
+                "${it.surahArabicName} (${it.surahNumber}) — آية ${it.ayahNumber}"
+            }
+            val sources = ordered.flatMap { payload ->
+                buildList {
+                    add("النص القرآني: ${payload.quranTextSourceName} — ${payload.quranTextLicenseName} — ${payload.quranTextSourceUrl} — ${payload.quranTextLicenseUrl}")
+                    payload.translation?.let {
+                        add("الترجمة: ${it.translatorOrPublisher} — ${it.edition} — ${it.licenseName} — ${it.sourceUrl} — ${it.licenseUrl}")
+                    }
+                    payload.tafsir?.let {
+                        add("التفسير: ${it.authorOrPublisher} — ${it.edition} — ${it.licenseName} — ${it.sourceUrl} — ${it.licenseUrl}")
+                    }
+                }
+            }.distinct()
+            return buildString {
+                append("بطاقات آيات قرآنية مختارة")
+                append("\nالآيات: ").append(references)
+                append("\n\nالمصادر والتراخيص:")
+                sources.forEach { append("\n").append(it) }
+            }
+        }
+    }
+
     fun caption(): String = buildString {
         append(surahArabicName).append(" (").append(surahNumber).append(") — الآية ").append(ayahNumber)
         append("\n").append(exactArabicText)
@@ -140,6 +202,12 @@ data class QuranAyahSharePayload(
             append("\nمصدر الترجمة: ").append(it.sourceUrl)
             append(" — ").append(it.licenseName)
             append(" — ").append(it.licenseUrl)
+        }
+        tafsir?.let {
+            append("\n\nالتفسير: ").append(it.text)
+            append("\n").append(it.authorOrPublisher).append(" — ").append(it.edition)
+            append("\nمصدر التفسير: ").append(it.sourceUrl)
+            append(" — ").append(it.licenseName).append(" — ").append(it.licenseUrl)
         }
         append("\n\nمصدر النص: ").append(quranTextSourceName).append(" — ").append(quranTextSourceUrl)
         append("\nترخيص النص: ").append(quranTextLicenseName).append(" — ").append(quranTextLicenseUrl)

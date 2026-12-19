@@ -26,6 +26,8 @@ import kotlin.math.max
  * A verified Mushaf font can be injected after its redistribution terms are confirmed.
  */
 internal object QuranAyahShareCardRenderer {
+    private const val MAX_CARD_HEIGHT = 4096
+
     private data class Style(
         val top: Int,
         val bottom: Int,
@@ -55,65 +57,39 @@ internal object QuranAyahShareCardRenderer {
     /** Multi-ayah composition preserves each canonical ayah string and labels its boundary. */
     fun render(context: Context, payloads: List<QuranAyahSharePayload>, template: QuranAyahShareTemplate): File {
         require(payloads.isNotEmpty()) { "اختر آية واحدة على الأقل." }
-        require(payloads.size <= 30) { "يمكن مشاركة 30 آية كحد أقصى في الصورة الواحدة." }
         val ordered = payloads.distinctBy { it.surahNumber to it.ayahNumber }
             .sortedWith(compareBy<QuranAyahSharePayload> { it.surahNumber }.thenBy { it.ayahNumber })
         val first = ordered.first()
         val combinedText = ordered.joinToString("\n\n") { item ->
             "(${item.surahArabicName} • الآية ${item.ayahNumber})\n${item.exactArabicText}"
         }
-        val batch = first.copy(surahArabicName = "آيات مختارة", exactArabicText = combinedText, translation = null)
+        val batch = first.copy(surahArabicName = "آيات مختارة", exactArabicText = combinedText, translation = null, tafsir = null)
         return renderInternal(context, batch, template, "${ordered.size} آيات مختارة")
+    }
+
+    /** Large selections are split into one-ayah cards so translations and tafsir stay attributed per verse. */
+    fun renderPages(
+        context: Context,
+        payloads: List<QuranAyahSharePayload>,
+        template: QuranAyahShareTemplate
+    ): List<File> {
+        require(payloads.isNotEmpty()) { "اختر آية واحدة على الأقل." }
+        val ordered = payloads.distinctBy { it.surahNumber to it.ayahNumber }
+            .sortedWith(compareBy<QuranAyahSharePayload> { it.surahNumber }.thenBy { it.ayahNumber })
+        require(ordered.size <= 30) { "يمكن إنشاء 30 بطاقة كحد أقصى في العملية الواحدة." }
+        return ordered.map { render(context, it, template) }
     }
 
     private fun renderInternal(context: Context, payload: QuranAyahSharePayload, template: QuranAyahShareTemplate, headerOverride: String?): File {
         val width = 1080
-        val height = when (template) {
+        val baseHeight = when (template) {
             QuranAyahShareTemplate.MINIMAL_ELEGANT -> 1080
             QuranAyahShareTemplate.STORY_VERTICAL -> 1920
             else -> 1350
         }
         val colors = style(template)
-        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-        canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            shader = LinearGradient(0f, 0f, width.toFloat(), height.toFloat(), colors.top, colors.bottom, Shader.TileMode.CLAMP)
-        })
-
         val margin = 74f
-        val frame = RectF(margin, margin, width - margin, height - margin)
-        val framePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = colors.frame
-            style = Paint.Style.STROKE
-            strokeWidth = if (template == QuranAyahShareTemplate.ORNATE_FRAME) 8f else 4f
-        }
-        val radius = if (template == QuranAyahShareTemplate.MINIMAL_ELEGANT) 22f else 34f
-        canvas.drawRoundRect(frame, radius, radius, framePaint)
-        if (template == QuranAyahShareTemplate.ORNATE_FRAME) {
-            val inner = RectF(margin + 22f, margin + 22f, width - margin - 22f, height - margin - 22f)
-            framePaint.strokeWidth = 2f
-            canvas.drawRoundRect(inner, 24f, 24f, framePaint)
-            val ornament = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = colors.accent; style = Paint.Style.STROKE; strokeWidth = 3f }
-            val centerX = width / 2f
-            canvas.drawCircle(centerX, margin + 54f, 15f, ornament)
-            canvas.drawCircle(centerX, height - margin - 54f, 15f, ornament)
-        }
-
-        val titlePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = colors.accent
-            textSize = 42f
-            typeface = Typeface.create(Typeface.SERIF, Typeface.BOLD)
-            textAlign = Paint.Align.CENTER
-        }
-        val metaPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = colors.ink
-            textSize = 31f
-            typeface = Typeface.create(Typeface.SERIF, Typeface.NORMAL)
-            textAlign = Paint.Align.CENTER
-        }
         val headerY = margin + if (template == QuranAyahShareTemplate.STORY_VERTICAL) 150f else 118f
-        canvas.drawText(headerOverride ?: payload.surahArabicName, width / 2f, headerY, titlePaint)
-        canvas.drawText(if (headerOverride == null) "سورة رقم ${payload.surahNumber}  •  الآية ${payload.ayahNumber}" else "ترتيب الآيات محفوظ • نص المصحف كما ورد", width / 2f, headerY + 58f, metaPaint)
 
         val bodySize = when (template) {
             QuranAyahShareTemplate.MINIMAL_ELEGANT -> 46f
@@ -152,6 +128,19 @@ internal object QuranAyahShareCardRenderer {
                 .build()
         }
 
+        val tafsirLayout = payload.tafsir?.let { tafsir ->
+            val tafsirPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = colors.ink
+                textSize = 27f
+                typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL)
+            }
+            StaticLayout.Builder.obtain(tafsir.text, 0, tafsir.text.length, tafsirPaint, contentWidth)
+                .setAlignment(Layout.Alignment.ALIGN_OPPOSITE)
+                .setTextDirection(TextDirectionHeuristics.RTL)
+                .setIncludePad(true)
+                .setLineSpacing(7f, 1.05f)
+                .build()
+        }
         val sourcePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = colors.accent
             textSize = 18f
@@ -159,11 +148,15 @@ internal object QuranAyahShareCardRenderer {
             typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL)
         }
         val translationMeta = payload.translation?.let { "${it.translatorOrPublisher} • ${it.edition}" }
+        val tafsirMeta = payload.tafsir?.let { "${it.authorOrPublisher} • ${it.edition}" }
         val attributionText = buildString {
             append("مصدر النص: ").append(payload.quranTextSourceName).append(" • ").append(payload.quranTextSourceUrl)
             append("\nترخيص النص: ").append(payload.quranTextLicenseName).append(" • ").append(payload.quranTextLicenseUrl)
             payload.translation?.let {
                 append("\nمصدر الترجمة: ").append(it.sourceUrl).append(" • ").append(it.licenseName).append(" • ").append(it.licenseUrl)
+            }
+            payload.tafsir?.let {
+                append("\nمصدر التفسير: ").append(it.sourceUrl).append(" • ").append(it.licenseName).append(" • ").append(it.licenseUrl)
             }
         }
         val attributionPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -177,9 +170,54 @@ internal object QuranAyahShareCardRenderer {
             .setIncludePad(true)
             .setLineSpacing(4f, 1f)
             .build()
-        val translationHeight = translationLayout?.height ?: 0
-        val reservedFooter = attributionLayout.height + if (translationLayout == null) 95 else 155
-        val availableBodyHeight = (height - headerY - 130f - translationHeight - reservedFooter).coerceAtLeast(180f)
+        val supplementalHeight = (translationLayout?.height ?: 0) + (tafsirLayout?.height ?: 0)
+        val supplementalCount = listOfNotNull(translationLayout, tafsirLayout).size
+        val reservedFooter = attributionLayout.height + if (supplementalCount == 0) 95 else 155 + supplementalCount * 46
+        val supplementalMetadataCount = listOfNotNull(translationMeta, tafsirMeta).size
+        val contentBottom = headerY + 120f + verseLayout.height + 72f +
+            supplementalHeight + supplementalCount * 68f + supplementalMetadataCount * 36f
+        val requiredHeight = kotlin.math.ceil(contentBottom + 70f + attributionLayout.height + margin + 28f).toInt()
+        require(requiredHeight <= MAX_CARD_HEIGHT) {
+            "المحتوى أطول من مساحة بطاقة واحدة؛ أوقف إرفاق التفسير أو اختر آيات أقل."
+        }
+        val height = max(baseHeight, requiredHeight)
+        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = LinearGradient(0f, 0f, width.toFloat(), height.toFloat(), colors.top, colors.bottom, Shader.TileMode.CLAMP)
+        })
+        val frame = RectF(margin, margin, width - margin, height - margin)
+        val framePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = colors.frame
+            style = Paint.Style.STROKE
+            strokeWidth = if (template == QuranAyahShareTemplate.ORNATE_FRAME) 8f else 4f
+        }
+        val radius = if (template == QuranAyahShareTemplate.MINIMAL_ELEGANT) 22f else 34f
+        canvas.drawRoundRect(frame, radius, radius, framePaint)
+        if (template == QuranAyahShareTemplate.ORNATE_FRAME) {
+            val inner = RectF(margin + 22f, margin + 22f, width - margin - 22f, height - margin - 22f)
+            framePaint.strokeWidth = 2f
+            canvas.drawRoundRect(inner, 24f, 24f, framePaint)
+            val ornament = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = colors.accent; style = Paint.Style.STROKE; strokeWidth = 3f }
+            val centerX = width / 2f
+            canvas.drawCircle(centerX, margin + 54f, 15f, ornament)
+            canvas.drawCircle(centerX, height - margin - 54f, 15f, ornament)
+        }
+        val titlePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = colors.accent
+            textSize = 42f
+            typeface = Typeface.create(Typeface.SERIF, Typeface.BOLD)
+            textAlign = Paint.Align.CENTER
+        }
+        val metaPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = colors.ink
+            textSize = 31f
+            typeface = Typeface.create(Typeface.SERIF, Typeface.NORMAL)
+            textAlign = Paint.Align.CENTER
+        }
+        canvas.drawText(headerOverride ?: payload.surahArabicName, width / 2f, headerY, titlePaint)
+        canvas.drawText(if (headerOverride == null) "سورة رقم ${payload.surahNumber}  •  الآية ${payload.ayahNumber}" else "ترتيب الآيات محفوظ • نص المصحف كما ورد", width / 2f, headerY + 58f, metaPaint)
+        val availableBodyHeight = (height - headerY - 130f - supplementalHeight - reservedFooter).coerceAtLeast(180f)
         var resolvedBodySize = bodySize
         while (verseLayout.height > availableBodyHeight && resolvedBodySize > 24f) {
             resolvedBodySize = (resolvedBodySize - 2f).coerceAtLeast(24f)
@@ -191,15 +229,26 @@ internal object QuranAyahShareCardRenderer {
         verseLayout.draw(canvas)
         canvas.restore()
 
+        var supplementalTop = bodyTop + verseLayout.height + 72f
+        val dividerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = colors.accent; strokeWidth = 2f }
         translationLayout?.let { layout ->
-            val translationTop = minOf(height - margin - reservedFooter - layout.height - 54f, bodyTop + verseLayout.height + 72f)
-            val dividerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = colors.accent; strokeWidth = 2f }
-            canvas.drawLine(margin + 110f, translationTop - 30f, width - margin - 110f, translationTop - 30f, dividerPaint)
+            val top = minOf(height - margin - reservedFooter - layout.height - 54f, supplementalTop)
+            canvas.drawLine(margin + 110f, top - 22f, width - margin - 110f, top - 22f, dividerPaint)
             canvas.save()
-            canvas.translate((width - contentWidth) / 2f, translationTop)
+            canvas.translate((width - contentWidth) / 2f, top)
             layout.draw(canvas)
             canvas.restore()
-            translationMeta?.let { canvas.drawText(it, width / 2f, translationTop + layout.height + 42f, sourcePaint) }
+            translationMeta?.let { canvas.drawText(it, width / 2f, top + layout.height + 36f, sourcePaint) }
+            supplementalTop = top + layout.height + 68f
+        }
+        tafsirLayout?.let { layout ->
+            val top = minOf(height - margin - reservedFooter - layout.height - 54f, supplementalTop)
+            canvas.drawLine(margin + 110f, top - 22f, width - margin - 110f, top - 22f, dividerPaint)
+            canvas.save()
+            canvas.translate((width - contentWidth) / 2f, top)
+            layout.draw(canvas)
+            canvas.restore()
+            tafsirMeta?.let { canvas.drawText(it, width / 2f, top + layout.height + 36f, sourcePaint) }
         }
         canvas.save()
         canvas.translate((width - contentWidth) / 2f, height - margin - attributionLayout.height - 28f)
@@ -213,13 +262,21 @@ internal object QuranAyahShareCardRenderer {
         return output
     }
 
-    fun share(context: Context, file: File, caption: String, chooserTitle: String = "مشاركة صورة الآية") {
-        val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
-        val send = Intent(Intent.ACTION_SEND).apply {
+    fun share(context: Context, file: File, caption: String, chooserTitle: String = "مشاركة صورة الآية") =
+        share(context, listOf(file), caption, chooserTitle)
+
+    fun share(context: Context, files: List<File>, caption: String, chooserTitle: String = "مشاركة صور الآيات") {
+        require(files.isNotEmpty())
+        val uris = ArrayList(files.map { FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", it) })
+        val send = if (uris.size == 1) Intent(Intent.ACTION_SEND) else Intent(Intent.ACTION_SEND_MULTIPLE)
+        send.apply {
             type = "image/png"
-            putExtra(Intent.EXTRA_STREAM, uri)
+            if (uris.size == 1) putExtra(Intent.EXTRA_STREAM, uris.first())
+            else putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
             putExtra(Intent.EXTRA_TEXT, caption)
-            clipData = ClipData.newUri(context.contentResolver, "صورة الآية", uri)
+            clipData = ClipData.newUri(context.contentResolver, "صور الآيات", uris.first()).apply {
+                uris.drop(1).forEach { addItem(ClipData.Item(it)) }
+            }
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         context.startActivity(Intent.createChooser(send, chooserTitle))
