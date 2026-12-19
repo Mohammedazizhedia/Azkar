@@ -1,3 +1,9 @@
+## Unreleased — 2026-12-19 — Flexible Arabic Quran search [build]
+- Added search-only normalization for tashkeel/combining marks, tatweel, punctuation and common Arabic spelling variants (hamza/alif, ya/alif maqsura, and ta marbuta/ha).
+- Exact Quran source text remains unchanged in all search results and display/share paths. Added focused regression tests.
+- Multi-ayah image/text share, template customization/preset saving and device-save verification remain open; see `docs/QURAN_SEARCH_BOOKMARKS_SPEC.md`.
+- Exact-head CI and device validation are required before acceptance.
+
 ## Unreleased — 2026-12-19 — Verse timing parser tests [build]
 - Added deterministic tests for exact ayah start offsets, the separate basmalah timing row, and rejection of missing timing records.
 - Exact-head Android CI and real-device playback verification remain pending.
