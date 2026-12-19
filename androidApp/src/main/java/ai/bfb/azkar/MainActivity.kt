@@ -1994,6 +1994,7 @@ private fun AzkarApp(
                 fontScale = appSettings.accessibility.fontScale,
                 fontFamilyChoice = appSettings.accessibility.fontFamily
             ) {
+                if (!showSettings) {
                 Column(
                     Modifier.fillMaxSize().padding(horizontal = 12.dp)
                         .pointerInput(isAdhkarExperienceRoute, curtainPreferences) {
@@ -2942,6 +2943,7 @@ private fun AzkarApp(
                             )
                         }
                     }
+                }
                 }
             }
             if (showHomeDashboard) {
