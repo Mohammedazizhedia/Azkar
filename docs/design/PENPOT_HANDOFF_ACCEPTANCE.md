@@ -18,7 +18,8 @@
 ## Still open
 
 - [ ] Import the source assets into the user's Penpot workspace and convert repeated patterns to native components.
-- [ ] Align Android Settings with the Settings reference frame without changing behavior or stored values.
+- [x] Apply a first Settings navigation visual pass: matte outlined section rail and clearer emerald selected state; settings behavior and stored values are unchanged.
+- [ ] Complete the full Settings reference comparison and device-level visual acceptance.
 - [ ] Perform visual acceptance on phone/tablet, portrait/landscape, light/dark.
 - [ ] Verify RTL, typography, spacing, contrast, control states, optional glass preference, and pure-white Quran paper with independent ornament.
 - [ ] Build and inspect the APK only after the design and device-acceptance gates pass.
