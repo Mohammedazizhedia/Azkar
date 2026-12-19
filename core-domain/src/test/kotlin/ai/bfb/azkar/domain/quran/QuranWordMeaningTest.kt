@@ -19,6 +19,7 @@ class QuranWordMeaningTest {
         val ayah = "بِسْمِ الرَّحْمَٰنِ الرَّحِيمِ"
         val index = QuranAyahWordMeanings(1, 1, ayah, listOf(gloss))
         assertEquals(gloss, index.meaningAtOffset(8))
+        assertEquals("1:1:2", gloss.qvpWordKey)
         assertNull(index.meaningAtOffset(0))
     }
 
