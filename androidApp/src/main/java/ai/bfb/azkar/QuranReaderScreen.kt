@@ -256,9 +256,9 @@ internal fun QuranReaderScreen(
     var ornamentalFrameEnabled by remember { mutableStateOf(prefs.getBoolean("ornamental_frame_enabled", true)) }
     var ornamentalFrameStyle by remember { mutableIntStateOf(prefs.getInt("ornamental_frame_style", 0).coerceIn(0, 3)) }
     var ornamentalFrameColor by remember { mutableIntStateOf(prefs.getInt("ornamental_frame_color", 0).coerceIn(0, 4)) }
-    var ornamentalFrameThickness by remember { mutableFloatStateOf(prefs.getFloat("ornamental_frame_thickness", 1f).coerceIn(0.65f, 1.8f)) }
-    var ornamentalFrameDensity by remember { mutableFloatStateOf(prefs.getFloat("ornamental_frame_density", 1f).coerceIn(0.65f, 1.6f)) }
-    var ornamentalFrameOpacity by remember { mutableFloatStateOf(prefs.getFloat("ornamental_frame_opacity", 1f).coerceIn(0.2f, 1f)) }
+    var ornamentalFrameThickness by remember { mutableFloatStateOf(prefs.getFloat("ornamental_frame_thickness", 0.85f).coerceIn(0.65f, 1.8f)) }
+    var ornamentalFrameDensity by remember { mutableFloatStateOf(prefs.getFloat("ornamental_frame_density", 0.85f).coerceIn(0.65f, 1.6f)) }
+    var ornamentalFrameOpacity by remember { mutableFloatStateOf(prefs.getFloat("ornamental_frame_opacity", 0.68f).coerceIn(0.2f, 1f)) }
     var frameDraftEnabled by remember { mutableStateOf(ornamentalFrameEnabled) }
     var frameDraftStyle by remember { mutableIntStateOf(ornamentalFrameStyle) }
     var frameDraftColor by remember { mutableIntStateOf(ornamentalFrameColor) }
@@ -454,7 +454,8 @@ internal fun QuranReaderScreen(
                 }
             }
         }
-        HorizontalDivider(color = accent.copy(alpha = .25f))
+        if (showCompactControls || !isFocusMode) {
+        HorizontalDivider(color = accent.copy(alpha = .18f))
         if (activePackage != null || madinahPagesInstalled) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = { if (selectedPage > 1) { selectedPage--; prefs.edit().putInt("last_read_page", selectedPage).apply() } }, enabled = selectedPage > 1) {
@@ -499,6 +500,7 @@ internal fun QuranReaderScreen(
                     }
                 }
             }
+        }
         }
         if (madinahPageBytes != null) {
             val frameEnabled = if (showOrnamentalFrameSettings) frameDraftEnabled else ornamentalFrameEnabled
@@ -1262,35 +1264,163 @@ internal fun QuranReaderScreen(
     if (showOrnamentalFrameSettings) {
         AlertDialog(
             onDismissRequest = { showOrnamentalFrameSettings = false },
-            title = { Text("زخارف وإطار المصحف") },
+            title = {
+                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("هوية صفحة المصحف", color = text, fontWeight = FontWeight.Bold)
+                    Text("زخارف هادئة منسجمة مع ألوان أذكار", color = muted, fontSize = 11.sp)
+                }
+            },
             text = {
                 Column(
-                    Modifier.fillMaxWidth().heightIn(max = 520.dp).verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                    Modifier.fillMaxWidth().heightIn(max = 560.dp).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(16.dp),
+                        color = if (isDarkAppearance) Color(0xFF15241F) else Color(0xFFF4EBDD),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFB99A5B).copy(alpha = .45f))
+                    ) {
+                        Box(Modifier.fillMaxWidth().height(124.dp)) {
+                            if (frameDraftEnabled) {
+                                QuranOrnamentalFrame(
+                                    modifier = Modifier.fillMaxSize().padding(5.dp),
+                                    styleIndex = frameDraftStyle,
+                                    colorIndex = frameDraftColor,
+                                    thickness = frameDraftThickness,
+                                    density = frameDraftDensity,
+                                    opacity = frameDraftOpacity
+                                ) {
+                                    Column(
+                                        Modifier.align(Alignment.Center),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                                    ) {
+                                        Text("معاينة الإطار", color = Color(0xFF123D32), fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                                        Text("زخرفة مستقلة عن نص المصحف", color = Color(0xFF76684F), fontSize = 9.sp)
+                                    }
+                                }
+                            } else {
+                                Column(
+                                    Modifier.align(Alignment.Center),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    Text("بدون زخارف", color = text, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                                    Text("صفحة المصحف الأصلية دون إطار إضافي", color = muted, fontSize = 9.sp)
+                                }
+                            }
+                        }
+                    }
+
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("إظهار الإطار", modifier = Modifier.weight(1f), color = text)
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text("إظهار الزخارف", color = text, fontWeight = FontWeight.SemiBold)
+                            Text("يمكن إيقافها دون التأثير على صفحة القرآن", color = muted, fontSize = 10.sp)
+                        }
                         Switch(checked = frameDraftEnabled, onCheckedChange = { frameDraftEnabled = it })
                     }
-                    Text("الطراز الزخرفي", color = accent, fontWeight = FontWeight.SemiBold)
-                    listOf("أندلسي", "عثماني", "مملوكي", "مشربية").forEachIndexed { index, label ->
-                        TextButton(onClick = { frameDraftStyle = index }) {
-                            Text(if (frameDraftStyle == index) "✓ $label" else label, color = if (frameDraftStyle == index) accent else text)
+
+                    HorizontalDivider(color = accent.copy(alpha = .16f))
+                    Text("الطراز الزخرفي", color = accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    val frameStyles = listOf("أندلسي", "عثماني", "مملوكي", "مشربية")
+                    frameStyles.chunked(2).forEachIndexed { rowIndex, labels ->
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            labels.forEachIndexed { columnIndex, label ->
+                                val index = rowIndex * 2 + columnIndex
+                                val selected = frameDraftStyle == index
+                                Surface(
+                                    modifier = Modifier.weight(1f).clickable { frameDraftStyle = index },
+                                    shape = RoundedCornerShape(11.dp),
+                                    color = if (selected) accent.copy(alpha = .12f) else surface,
+                                    border = androidx.compose.foundation.BorderStroke(
+                                        1.dp,
+                                        if (selected) accent else accent.copy(alpha = .16f)
+                                    )
+                                ) {
+                                    Row(
+                                        Modifier.padding(horizontal = 10.dp, vertical = 11.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(7.dp)
+                                    ) {
+                                        Text(if (selected) "✓" else "۞", color = if (selected) accent else muted, fontSize = 13.sp)
+                                        Text(label, color = text, fontSize = 11.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal)
+                                    }
+                                }
+                            }
                         }
                     }
-                    Text("لون الإطار والزخارف", color = accent, fontWeight = FontWeight.SemiBold)
-                    listOf("زمردي وذهبي", "ذهبي", "فيروزي", "أزرق ملكي", "عنابي").forEachIndexed { index, label ->
-                        TextButton(onClick = { frameDraftColor = index }) {
-                            Text(if (frameDraftColor == index) "✓ $label" else label, color = if (frameDraftColor == index) accent else text)
+
+                    HorizontalDivider(color = accent.copy(alpha = .16f))
+                    Text("ألوان الإطار", color = accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    val frameColors = listOf(
+                        "زمردي وذهبي" to Color(0xFF123D32),
+                        "ذهبي" to Color(0xFFB88B3D),
+                        "فيروزي" to Color(0xFF167C72),
+                        "أزرق ملكي" to Color(0xFF315B86),
+                        "عنابي" to Color(0xFF7A3546)
+                    )
+                    frameColors.chunked(3).forEachIndexed { rowIndex, colors ->
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                            colors.forEachIndexed { columnIndex, item ->
+                                val index = rowIndex * 3 + columnIndex
+                                val selected = frameDraftColor == index
+                                Surface(
+                                    modifier = Modifier.weight(1f).clickable { frameDraftColor = index },
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = if (selected) accent.copy(alpha = .10f) else surface,
+                                    border = androidx.compose.foundation.BorderStroke(
+                                        1.dp,
+                                        if (selected) accent else accent.copy(alpha = .14f)
+                                    )
+                                ) {
+                                    Column(
+                                        Modifier.padding(vertical = 9.dp, horizontal = 4.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(5.dp)
+                                    ) {
+                                        Box(
+                                            Modifier.size(20.dp).clip(RoundedCornerShape(50))
+                                                .background(item.second)
+                                                .border(1.dp, Color(0xFFB99A5B).copy(alpha = .8f), RoundedCornerShape(50))
+                                        )
+                                        Text(item.first, color = text, fontSize = 9.sp, maxLines = 1)
+                                    }
+                                }
+                            }
+                            repeat(3 - colors.size) { Spacer(Modifier.weight(1f)) }
                         }
                     }
-                    Text("سُمك الإطار: ${"%.1f".format(frameDraftThickness)}", color = text)
-                    Slider(value = frameDraftThickness, onValueChange = { frameDraftThickness = it }, valueRange = 0.65f..1.8f)
-                    Text("كثافة الزخارف: ${"%.1f".format(frameDraftDensity)}", color = text)
-                    Slider(value = frameDraftDensity, onValueChange = { frameDraftDensity = it }, valueRange = 0.65f..1.6f)
-                    Text("شفافية الإطار: ${(frameDraftOpacity * 100).toInt()}%", color = text)
-                    Slider(value = frameDraftOpacity, onValueChange = { frameDraftOpacity = it }, valueRange = 0.2f..1f)
-                    Text("تظهر المعاينة على صفحة المصحف خلف هذه النافذة، ولا تمس نص الصفحة الأصلي.", color = muted, fontSize = 11.sp)
+
+                    HorizontalDivider(color = accent.copy(alpha = .16f))
+                    Text("تفاصيل الزخرفة", color = accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    Text("السُمك · ${"%.2f".format(frameDraftThickness)}", color = text, fontSize = 11.sp)
+                    Slider(
+                        value = frameDraftThickness,
+                        onValueChange = { frameDraftThickness = it },
+                        valueRange = 0.65f..1.8f
+                    )
+                    Text("الكثافة · ${"%.2f".format(frameDraftDensity)}", color = text, fontSize = 11.sp)
+                    Slider(
+                        value = frameDraftDensity,
+                        onValueChange = { frameDraftDensity = it },
+                        valueRange = 0.65f..1.6f
+                    )
+                    Text("الشفافية · ${(frameDraftOpacity * 100).toInt()}٪", color = text, fontSize = 11.sp)
+                    Slider(
+                        value = frameDraftOpacity,
+                        onValueChange = { frameDraftOpacity = it },
+                        valueRange = 0.2f..1f
+                    )
+                    Text(
+                        "كل التغييرات تظهر مباشرة على المعاينة، وتظل طبقة الزخرفة منفصلة عن صورة الصفحة ونص القرآن.",
+                        color = muted,
+                        fontSize = 10.sp,
+                        lineHeight = 15.sp
+                    )
                 }
             },
             confirmButton = {
@@ -1310,10 +1440,20 @@ internal fun QuranReaderScreen(
                         .putFloat("ornamental_frame_opacity", ornamentalFrameOpacity)
                         .apply()
                     showOrnamentalFrameSettings = false
-                }) { Text("تطبيق") }
+                }) { Text("حفظ المظهر") }
             },
             dismissButton = {
-                TextButton(onClick = { showOrnamentalFrameSettings = false }) { Text("إلغاء") }
+                Row {
+                    TextButton(onClick = {
+                        frameDraftEnabled = true
+                        frameDraftStyle = 0
+                        frameDraftColor = 0
+                        frameDraftThickness = 0.85f
+                        frameDraftDensity = 0.85f
+                        frameDraftOpacity = 0.68f
+                    }) { Text("استعادة الافتراضي") }
+                    TextButton(onClick = { showOrnamentalFrameSettings = false }) { Text("إلغاء") }
+                }
             },
             containerColor = surface
         )
