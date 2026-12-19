@@ -29,6 +29,9 @@ data class QuranWordMeaning(
         require(edition.isNotBlank())
     }
 
+    /** Exact QVP identity: surah:ayah:word-in-ayah. */
+    val qvpWordKey: String get() = "$surahNumber:$ayahNumber:$wordIndex"
+
     fun matches(ayahText: String): Boolean =
         endExclusive <= ayahText.length &&
             ayahText.substring(startInclusive, endExclusive) == exactWord
