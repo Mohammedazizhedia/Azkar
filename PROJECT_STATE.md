@@ -3749,3 +3749,11 @@ This closes the data-layer implementation slice, not V2 product acceptance. Full
 - Quranpedia dump version is 2026-12-12; license version is 2026-12-16. Redistribution of dumps requires Quranpedia attribution and version information.
 - Found and fixed a collector bug that treated the MP3Quran OpenAPI document as an invalid catalogue because it lacks a `data` field. Exact-head rerun is required to verify the corrected artifact.
 - No offline tafsir/meanings package is installed in the app by this source-collection step.
+
+
+## 2026-12-19 — Design handoff moved from Figma to Penpot
+
+- Figma is removed from the active Azkar V2 workflow: the connected Starter-plan write quota prevented populating the created Figma canvas, so no populated Figma deliverable is claimed.
+- Penpot is the selected free/open-source design workspace alternative. The repository now contains a Penpot-ready package under `design/penpot-import/`: five RTL screen frames, an editable vector component board, canonical design tokens, and import instructions.
+- Acceptance checklist: `docs/design/PENPOT_HANDOFF_ACCEPTANCE.md`.
+- Boundary: source package and handoff are committed; the user's hosted Penpot workspace has not been created/imported by this commit, and Android UI implementation/device visual acceptance remain separate gates.
