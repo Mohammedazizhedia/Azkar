@@ -1,7 +1,7 @@
 ## Unreleased — Settings, Quran downloads and Quran Wird
 - Settings opens directly over the current destination without switching to the Adhkar screen.
 - New-install global repetition fallback is 1 instead of 33; the legacy hard-coded 33 is migrated once, and any newly saved user value is preserved.
-- Quran paper options display actual color samples. Tajweed controls reflect whether verified tajweed ranges exist in the installed package.
+- Quran paper options display actual color samples. Tajweed colors use verified QVL letter layers and the official Dar al-Ma'arifa QTD1 scheme; the reader enables the switch only when both are installed.
 - Quran Download Center is grouped by Mushaf, Tafsir, Translation, Tajweed/word meanings and Recitation, with installed items visible by category.
 - Added a dedicated Quran Wird editor with a canonical surah dropdown, clock picker, daily/weekly/monthly/yearly recurrence and configurable weekly/monthly/yearly dates.
 - Sequential page Wird projects future ranges continuously (for example 1–10, then 11–20, then 21–30 at 10 pages/day).
