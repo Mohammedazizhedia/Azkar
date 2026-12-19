@@ -1187,6 +1187,7 @@ Safety: V1 dashboard/data, main, package ID, signing identity, version/build num
 | AZV2-156 | V2 Achievement integrity and daily-plan shell | CODED — EXACT-HEAD CI PENDING | Hardens the existing repository in DailyPlanV2ClosureCoordinator.kt; V2 archives only for history, preview only for operational today, strict axis/overall validation; blends outer page shell into app background. Prayer screen source has no explicit border. Device acceptance remains open. |
 | AZV2-157 | CI transient dependency recovery | CODED — QUALITY PASSED; EMULATOR RUNNING | Bounded retry for Maven HTTP 429/5xx; merge only after exact-head emulator run. |
 | AZV2-154 | Source-of-truth checkpoint | DOCS UPDATED — CI PENDING | Consolidated workstream register, source provenance, stale-branch audit and release gates in docs/EXECUTION_CHECKPOINT_2026-12-19.md. |
+| AZV2-158 | Hijri calendar preference unification | CODED — EXACT-HEAD CI PENDING | IslamicCalendarPreferencesStore is canonical; legacy MainActivity offset migrates once, canonical value wins, corrupt values are surfaced. Device restart test and authority/method selector remain open. |
 
 PR #150 is superseded by #153. Older notes in this tracker that say offline tafsir/word-meaning installers or the private reciter library do not exist are intermediate checkpoints and are superseded by this table. No APK or V2 production cutover is claimed. Keep V1 authoritative until migration parity, exact-head CI and device acceptance pass.
 
