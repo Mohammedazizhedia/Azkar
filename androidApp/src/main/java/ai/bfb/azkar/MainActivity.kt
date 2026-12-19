@@ -3019,7 +3019,7 @@ private fun AzkarApp(
                         ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: palette.accent,
                     text = appSettings.homeAppearance.textHex.takeIf { it.isNotBlank() }?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: when (appSettings.homeAppearance.themeMode) { HomeThemeMode.DARK -> Color(0xFFF3F5F8); HomeThemeMode.LIGHT -> Color(0xFF1A2430); HomeThemeMode.FOLLOW_GLOBAL -> palette.text },
                     muted = appSettings.homeAppearance.mutedHex.takeIf { it.isNotBlank() }?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: when (appSettings.homeAppearance.themeMode) { HomeThemeMode.DARK -> Color(0xFFB7C3D0); HomeThemeMode.LIGHT -> Color(0xFF526171); HomeThemeMode.FOLLOW_GLOBAL -> palette.muted },
-                    glassGlow = palette.glassGlow,
+                    glassGlow = if (appSettings.themeId == ThemeId.EMERALD_SANCTUARY) 0f else palette.glassGlow,
                     glassIconScale = appSettings.homeAppearance.iconScale,
                     homeCardCornerRadius = appSettings.homeAppearance.cardCornerRadius,
                     homeCardPadding = appSettings.homeAppearance.cardPaddingDp,
@@ -3029,7 +3029,8 @@ private fun AzkarApp(
                     homeCardOpacity = appSettings.homeAppearance.cardOpacity,
                     homeIconFamily = appSettings.homeAppearance.iconFamily,
                     isDarkAppearance = when (appSettings.homeAppearance.themeMode) { HomeThemeMode.DARK -> true; HomeThemeMode.LIGHT -> false; HomeThemeMode.FOLLOW_GLOBAL -> isDarkAppearance },
-                    flatDesign = appSettings.themeId == ThemeId.AURORA_A,
+                    flatDesign = appSettings.themeId == ThemeId.AURORA_A || appSettings.themeId == ThemeId.EMERALD_SANCTUARY,
+                    isEmeraldSanctuary = appSettings.themeId == ThemeId.EMERALD_SANCTUARY,
                     counterEvents = counterEvents,
                     counterProgress = progress,
                     counterTargets = targets,
@@ -8701,6 +8702,7 @@ private fun HomeDashboardScreen(
     homeIconFamily: HomeIconFamily,
     isDarkAppearance: Boolean,
     flatDesign: Boolean,
+    isEmeraldSanctuary: Boolean,
     counterEvents: List<CounterActivityEvent>,
     counterProgress: Map<String, Int>,
     counterTargets: Map<String, Int>,
@@ -8888,7 +8890,7 @@ private fun HomeDashboardScreen(
         )) {
         Column(
         Modifier.fillMaxSize()
-            .then(if (homeBackgroundImage != null) Modifier.background(Color.Transparent) else if (flatDesign) Modifier.background(background) else Modifier.background(Brush.linearGradient(listOf(background, accent.copy(alpha = .055f), background))))
+            .then(if (homeBackgroundImage != null) Modifier.background(Color.Transparent) else if (isEmeraldSanctuary) Modifier.emeraldSanctuaryBackground(background, accent) else if (flatDesign) Modifier.background(background) else Modifier.background(Brush.linearGradient(listOf(background, accent.copy(alpha = .055f), background))))
             .verticalScroll(rememberScrollState())
             .padding(horizontal = AzkarVisualTokens.SCREEN_HORIZONTAL_PADDING_DP.dp, vertical = 16.dp)
             .padding(bottom = 104.dp),
