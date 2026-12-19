@@ -162,7 +162,7 @@ jobs:
     needs: verify
     name: Run Android instrumentation smoke tests on emulator
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -202,7 +202,7 @@ jobs:
           target: default
           arch: x86_64
           profile: pixel_2
-          emulator-boot-timeout: 1200
+          emulator-boot-timeout: 1800
           disable-linux-hw-accel: ${{ steps.kvm.outputs.available != 'true' }}
           disable-animations: true
           script: gradle --no-daemon --console=plain --stacktrace :androidApp:connectedDebugAndroidTest
