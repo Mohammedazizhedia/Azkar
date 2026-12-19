@@ -6,6 +6,7 @@ import ai.bfb.azkar.domain.quran.TafsirEdition
 import ai.bfb.azkar.domain.quran.TafsirOfflinePackage
 import ai.bfb.azkar.domain.quran.TafsirOfflinePackageDecoder
 import ai.bfb.azkar.domain.quran.TafsirPackageManifest
+import ai.bfb.azkar.domain.quran.TafsirFallbackSource
 import org.json.JSONObject
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
@@ -216,6 +217,24 @@ class TafsirOfflinePackageStore(context: Context) {
             )
             require(manifestJson.getInt("formatVersion") == 2)
             require(manifestJson.getString("storageFormat") == "surah-json-v1")
+            val fallbackAyahs = manifestJson.optJSONArray("fallbackAyahs")?.let { array ->
+                buildSet {
+                    for (index in 0 until array.length()) add(array.getString(index))
+                }
+            }.orEmpty()
+            val fallbackSourceJson = manifestJson.optJSONObject("fallbackSource")
+            val fallbackSource = fallbackSourceJson?.let { source ->
+                TafsirFallbackSource(
+                    sourceName = source.getString("sourceName"),
+                    sourceUrl = source.getString("sourceUrl"),
+                    sourceBookId = source.getInt("sourceBookId"),
+                    bookName = source.getString("bookName"),
+                    publisher = source.getString("publisher"),
+                    edition = source.getString("edition"),
+                    editor = source.getString("editor"),
+                    dumpVersion = source.getString("dumpVersion")
+                )
+            }
             val manifest = TafsirPackageManifest(
                 packageId = manifestJson.getString("packageId"),
                 edition = TafsirEdition.valueOf(manifestJson.getString("edition")),
@@ -227,7 +246,9 @@ class TafsirOfflinePackageStore(context: Context) {
                 version = manifestJson.getString("version"),
                 sha256 = manifestJson.getString("sha256"),
                 languageTag = manifestJson.optString("languageTag", "ar"),
-                isOptionalDownload = manifestJson.optBoolean("isOptionalDownload", true)
+                isOptionalDownload = manifestJson.optBoolean("isOptionalDownload", true),
+                fallbackAyahs = fallbackAyahs,
+                fallbackSource = fallbackSource
             )
             require(manifest.packageId == expectedPackageId)
             require(SUPPORTED_PACKAGES[expectedPackageId] == manifest.edition)
@@ -237,6 +258,14 @@ class TafsirOfflinePackageStore(context: Context) {
             require(manifest.licenseUrl == QURANPEDIA_LICENSE_URL)
             require(manifest.version.contains("2026-08-10"))
             require(manifest.languageTag == "ar")
+            if (expectedPackageId == QURANPEDIA_IBN_KATHIR_PACKAGE_ID) {
+                require(manifest.fallbackAyahs == IBN_KATHIR_FALLBACK_AYAHS)
+                require(manifest.fallbackSource?.sourceBookId == IBN_KATHIR_FALLBACK_BOOK_ID)
+                require(manifest.fallbackSource.publisher == "دار طيبة للنشر والتوزيع")
+                require(manifest.fallbackSource.edition == "الثانية")
+            } else {
+                require(manifest.fallbackAyahs.isEmpty() && manifest.fallbackSource == null)
+            }
 
             val licenseText = readBounded(
                 zip.getInputStream(zip.getEntry(LICENSE_FILE)),
@@ -255,6 +284,7 @@ class TafsirOfflinePackageStore(context: Context) {
             val files = manifestJson.getJSONObject("surahFiles")
             require(files.length() == 114)
             val aggregate = StringBuilder()
+            val availableAyahKeys = mutableSetOf<String>()
             var availableAyahs = 0
             for (surah in 1..114) {
                 val filename = surahFileName(surah)
@@ -277,11 +307,13 @@ class TafsirOfflinePackageStore(context: Context) {
                     val ayah = ayahKey.toInt()
                     require(ayah in 1..AYAH_COUNTS[surah - 1])
                     require(commentary.getString(ayahKey).isNotBlank())
+                    availableAyahKeys += "$surah:$ayah"
                 }
                 availableAyahs += commentary.length()
                 aggregate.append(filename).append('\n').append(digest).append('\n')
             }
             require(availableAyahs == manifestJson.getInt("availableAyahCount"))
+            require(manifest.fallbackAyahs.all { it in availableAyahKeys })
             require(manifestJson.getInt("totalAyahCount") == COMPLETE_QURAN_AYAH_COUNT)
             val minimum = if (manifest.edition == TafsirEdition.IBN_KATHIR) IBN_KATHIR_MINIMUM_AYAHS
                 else COMPLETE_QURAN_AYAH_COUNT
@@ -370,7 +402,11 @@ class TafsirOfflinePackageStore(context: Context) {
         private const val QURANPEDIA_LICENSE_NAME = "Quranpedia Official Dump Usage Policy"
         private const val QURANPEDIA_LICENSE_URL = "https://quranpedia.net/api-docs#usage-policy"
         private const val COMPLETE_QURAN_AYAH_COUNT = 6236
-        private const val IBN_KATHIR_MINIMUM_AYAHS = 6228
+        private const val IBN_KATHIR_MINIMUM_AYAHS = 6236
+        private const val IBN_KATHIR_FALLBACK_BOOK_ID = 136
+        private val IBN_KATHIR_FALLBACK_AYAHS = setOf(
+            "16:73", "82:13", "82:14", "82:15", "82:16", "82:17", "82:18", "82:19"
+        )
         private const val MAX_ARCHIVE_BYTES = 24 * 1024 * 1024
         private const val MAX_SURAH_BYTES = 8 * 1024 * 1024
         private const val MAX_UNCOMPRESSED_BYTES = 16 * 1024 * 1024
