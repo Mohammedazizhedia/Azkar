@@ -15,52 +15,39 @@ internal data class QuranRecitationOption(
     val reciterName: String,
     val recitationName: String,
     val server: String,
-    val surahs: Set<Int>
+    val surahCount: Int
 ) {
     fun chapterUrl(surahNumber: Int): String {
-        require(surahNumber in 1..114 && surahNumber in surahs) {
-            "هذه السورة غير متاحة في تسجيل هذا القارئ."
-        }
+        require(surahNumber in 1..114) { "رقم السورة غير صحيح." }
         return server.trimEnd('/') + "/" + "%03d".format(surahNumber) + ".mp3"
     }
 }
 
 internal object QuranRecitationCatalog {
     private const val TAG = "QuranRecitationCatalog"
-    private const val RECITERS_URL = "https://mp3quran.net/api/v3/reciters?language=ar"
+    private const val TIMED_READS_URL = "https://mp3quran.net/api/v3/ayat_timing/reads"
 
     fun load(): List<QuranRecitationOption> {
-        val root = getJson(RECITERS_URL)
-        val reciters = root.optJSONArray("reciters") ?: JSONArray()
-        val options = buildList {
-            for (i in 0 until reciters.length()) {
-                val reciter = reciters.optJSONObject(i) ?: continue
-                val reciterName = reciter.optString("name").trim()
-                val moshaf = reciter.optJSONArray("moshaf") ?: continue
-                for (j in 0 until moshaf.length()) {
-                    val edition = moshaf.optJSONObject(j) ?: continue
-                    val id = edition.optInt("id", -1)
-                    val server = edition.optString("server").trim()
-                    if (id <= 0 || server.isBlank()) continue
-                    val surahList = edition.optString("surah_list")
-                    val surahs = surahList.split(',').mapNotNull { it.trim().toIntOrNull() }
-                        .filter { it in 1..114 }.toSet()
-                    if (surahs.isEmpty()) continue
-                    add(
-                        QuranRecitationOption(
-                            id = id,
-                            reciterName = reciterName.ifBlank { "قارئ غير معروف" },
-                            recitationName = edition.optString("name").ifBlank { "رواية غير محددة" },
-                            server = server,
-                            surahs = surahs
-                        )
+        val reads = getJsonOrArray(TIMED_READS_URL) as? JSONArray
+            ?: throw IllegalStateException("استجابة قائمة القراء ذوي التوقيت غير صحيحة.")
+        return buildList {
+            for (i in 0 until reads.length()) {
+                val read = reads.optJSONObject(i) ?: continue
+                val id = read.optInt("id", -1)
+                val server = read.optString("folder_url").trim()
+                if (id <= 0 || server.isBlank()) continue
+                add(
+                    QuranRecitationOption(
+                        id = id,
+                        reciterName = read.optString("name").trim().ifBlank { "قارئ غير معروف" },
+                        recitationName = read.optString("rewaya").trim().ifBlank { "رواية غير محددة" },
+                        server = server,
+                        surahCount = read.optInt("soar_count", 0).coerceIn(0, 114)
                     )
-                }
+                )
             }
-        }
-        return options.sortedWith(compareBy<QuranRecitationOption> { it.reciterName }.thenBy { it.recitationName })
+        }.sortedWith(compareBy<QuranRecitationOption> { it.reciterName }.thenBy { it.recitationName })
     }
-
     fun ayahStartMillis(surahNumber: Int, recitationId: Int, ayahNumber: Int): Int {
         require(surahNumber in 1..114 && ayahNumber > 0)
         val url = "https://mp3quran.net/api/v3/ayat_timing?surah=$surahNumber&read=$recitationId"
