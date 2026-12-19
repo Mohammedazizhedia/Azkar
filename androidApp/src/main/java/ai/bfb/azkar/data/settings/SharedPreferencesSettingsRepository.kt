@@ -96,13 +96,28 @@ class SharedPreferencesSettingsRepository(
             cardOverrides = decodeCardOverrides(preferences.getString(KEY_HOME_CARD_OVERRIDES, null))
         )
 
+        val storedGlobalTarget = preferences.getInt(KEY_GLOBAL_TARGET, 1).coerceAtLeast(1)
+        val globalTargetMigrationDone = preferences.getBoolean(KEY_GLOBAL_TARGET_DEFAULT_MIGRATED, false)
+        val globalTarget = if (!globalTargetMigrationDone && preferences.contains(KEY_GLOBAL_TARGET) && storedGlobalTarget == 33) {
+            // 33 was the old hard-coded fallback, not a source-backed count. Normalize it once;
+            // a value explicitly saved after this migration is always preserved.
+            preferences.edit()
+                .putInt(KEY_GLOBAL_TARGET, 1)
+                .putBoolean(KEY_GLOBAL_TARGET_DEFAULT_MIGRATED, true)
+                .apply()
+            1
+        } else {
+            if (!globalTargetMigrationDone) preferences.edit().putBoolean(KEY_GLOBAL_TARGET_DEFAULT_MIGRATED, true).apply()
+            storedGlobalTarget
+        }
+
         return AppSettings(
             appearanceMode = appearance,
             timeFormatPreference = enumOrDefault(preferences.getString(KEY_TIME_FORMAT, null), TimeFormatPreference.SYSTEM),
             themeId = theme,
             accessibility = accessibility,
             homeAppearance = homeAppearance,
-            globalRepetitionDefault = preferences.getInt(KEY_GLOBAL_TARGET, 1).coerceAtLeast(1),
+            globalRepetitionDefault = globalTarget,
             completionBehavior = enumOrDefault(
                 preferences.getString(KEY_COMPLETION_BEHAVIOR, null),
                 CompletionBehavior.KEEP_VISIBLE
@@ -135,6 +150,7 @@ class SharedPreferencesSettingsRepository(
             .putString(KEY_GLASS_MATERIAL, settings.accessibility.glassMaterial.name)
             .putFloat(KEY_GLASS_ICON_SCALE, settings.accessibility.glassIconScale)
             .putInt(KEY_GLOBAL_TARGET, settings.globalRepetitionDefault)
+            .putBoolean(KEY_GLOBAL_TARGET_DEFAULT_MIGRATED, true)
             .putString(KEY_COMPLETION_BEHAVIOR, settings.completionBehavior.name)
             .putBoolean(KEY_KEEP_SCREEN_ON, settings.keepScreenOnInFocusMode)
             .putBoolean(KEY_USE_IJTIHADI_COUNTS, settings.useIjtihadiCounts)
@@ -264,6 +280,7 @@ class SharedPreferencesSettingsRepository(
         private const val KEY_GLASS_MATERIAL = "glass_material"
         private const val KEY_GLASS_ICON_SCALE = "glass_icon_scale"
         private const val KEY_GLOBAL_TARGET = "global_target"
+        private const val KEY_GLOBAL_TARGET_DEFAULT_MIGRATED = "global_target_default_migrated_v1"
         private const val KEY_COMPLETION_BEHAVIOR = "completion_behavior"
         private const val KEY_KEEP_SCREEN_ON = "keep_screen_on_focus"
         private const val KEY_USE_IJTIHADI_COUNTS = "use_ijtihadi_counts_v1"
