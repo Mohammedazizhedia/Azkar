@@ -1,3 +1,12 @@
+2026-12-19 — Penpot handoff and Emerald Compose integration merged
+
+- PR #165 merged to `main` at `171df9f0a8403111963220c2823c29851b646097`; repository-side Penpot SVG/component/tokens handoff is present. Pure-white Mushaf token is `#FFFFFF` in shared, light and dark tokens and both SVG sources. The Penpot workspace import itself is not claimed.
+- PR #166 merged to `main` at `c25b46c72d395152e52366e76261815c5ad72021`; initial Android Compose integration adds the Emerald geometric home background and matte/opaque defaults while retaining the explicit glass preference. Existing saved `glassEnabled=true` values are not forcibly migrated.
+- Exact-head PR checks for both branches passed Kotlin/unit tests, Android test compilation, Kotlin compilation and lint; stable Debug signing-key verification passed. Instrumentation and APK jobs were skipped on these PR events. No APK was built.
+- Remaining design acceptance: apply and visually verify Penpot spacing, typography, cards, dividers and controls on Quran Reader, Daily Plan, Adhkar Management, Prayer and Settings in light/dark and phone/tablet layouts; verify optional glass and pure-white Mushaf behavior on device.
+- Next gate: complete those screen integrations and visual/device acceptance, then run full main/release verification. Build APK only after design acceptance is complete.
+---
+
 ## 2026-12-19 — Build 13 emulator runner correction
 
 - The first serialized TCG smoke run booted Android but failed before executing tests: AGP could not start its EmulatorConsole connection; report showed 0 tests and instrumentation process crash. Do not classify this as an application test failure.
