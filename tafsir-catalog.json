@@ -25,8 +25,8 @@
       "totalAyahCount": 6236,
       "coveragePercent": 100.0,
       "missingAyahs": [],
-      "archiveSizeBytes": 4432852,
-      "archiveSha256": "45426970f3c123cf395beaed69ae239fdcb9dce6ab0ed2d1762b94e089a1b349",
+      "archiveSizeBytes": 4432833,
+      "archiveSha256": "1b2b460ceb85c27c523ef670c25fa30af46053da43499f8a765d820ff639a8bb",
       "contentSha256": "d7617e94fc1737c00b834831da29d6c19a2f795e27b960a7f8812bea43889a7b",
       "file": "quranpedia-tafsir-al-baghawi.zip"
     },
@@ -44,8 +44,8 @@
       "totalAyahCount": 6236,
       "coveragePercent": 100.0,
       "missingAyahs": [],
-      "archiveSizeBytes": 3681049,
-      "archiveSha256": "d0cfa1c275e1f816a9aa10f17497df3122b94b14a6a8c1ed8338f6e7aa33b3a8",
+      "archiveSizeBytes": 3681032,
+      "archiveSha256": "6b95ee4e5744b740a58308db4a530fe25c224a897b87a22b758dc5af3aea123d",
       "contentSha256": "2b029eae0f1984c6cb7229dff5aafad1046c68cf7e87c0f29bc5270b133e8b15",
       "file": "quranpedia-tafsir-al-saadi.zip"
     },
@@ -63,8 +63,8 @@
       "totalAyahCount": 6236,
       "coveragePercent": 100.0,
       "missingAyahs": [],
-      "archiveSizeBytes": 9724528,
-      "archiveSha256": "e8646c07840a46a8e4988ce772f8a75512b493385c5d49171d727c364db86390",
+      "archiveSizeBytes": 9724514,
+      "archiveSha256": "89da4275b9d0d9fe4e4cb2551ce9cfddb706e5daf6b0785c2c2225ae08402840",
       "contentSha256": "f0217a42a7480de1f2744c0887963220baa0eafb947e46f5e6c62cdfeb32f511",
       "file": "quranpedia-tafsir-at-tabari.zip"
     },
@@ -91,8 +91,8 @@
         "82:18",
         "82:19"
       ],
-      "archiveSizeBytes": 11235691,
-      "archiveSha256": "1aab1c0d73469e47e5294867084953c720dc1518109c15f23c42b454bbba0e53",
+      "archiveSizeBytes": 11235673,
+      "archiveSha256": "365a4b3f3323727a7221fd7bd418cf4820e458ec5e08af96611f91b749678d1b",
       "contentSha256": "f66967f6516c9051d977688bf2afd004de95d6211809cad21c2bcfdad860ae7e",
       "file": "quranpedia-tafsir-ibn-kathir-dar-al-kutub.zip"
     }
