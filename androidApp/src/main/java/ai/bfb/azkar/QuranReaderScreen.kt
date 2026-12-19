@@ -70,6 +70,7 @@ import android.app.DownloadManager
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Environment
+import android.os.Build
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -152,9 +153,13 @@ internal fun QuranReaderScreen(
             val fileName = "azkar-$safeTitle-$remoteName"
             val request = DownloadManager.Request(parsed)
                 .setTitle(title)
-                .setDescription("سيُحفظ الملف في مجلد Downloads على جهازك.")
+                .setDescription("سيُحفظ الملف في مجلد التنزيلات على جهازك.")
                 .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-                .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, fileName)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, fileName)
+            } else {
+                request.setDestinationInExternalFilesDir(context, Environment.DIRECTORY_DOWNLOADS, fileName)
+            }
             val manager = context.getSystemService(android.content.Context.DOWNLOAD_SERVICE) as DownloadManager
             manager.enqueue(request)
         }.onSuccess {
