@@ -1242,18 +1242,18 @@ internal fun DailyPlanDashboardScreen(
         }
     }
 
-    // The legacy Quran cursor still covers only the current and next operational date.
-    // Do not reuse the same cursor for farther dates; V2 recurrence projection remains a migration gate.
+    // Project a stable consecutive daily slice for any selected future date.
+    // If today's completion already advanced the persisted cursor, tomorrow starts at that cursor.
     LaunchedEffect(selectedDate, today, quranWirdConfig, planReloadToken) {
         if (!quranWirdConfig.enabled || selectedDate < today) return@LaunchedEffect
-        if (selectedDate > today.plusDays(1)) {
-            notice = "إسقاط الورد القرآني لهذا التاريخ الأبعد ما زال قيد استكمال محرك التكرار؛ لم نكرر صفحات سابقة."
-            return@LaunchedEffect
-        }
         if (runCatching { closureStore.isClosed(selectedDate) }.getOrDefault(true)) return@LaunchedEffect
-        val cursorAdvancedForToday = context.getSharedPreferences("azkar_preferences", Context.MODE_PRIVATE)
-            .getBoolean("quran_wird_cursor_advanced_$today", false)
-        val dayOffset = if (selectedDate == today.plusDays(1) && !cursorAdvancedForToday) 1 else 0
+        val markerPrefs = context.getSharedPreferences("azkar_preferences", Context.MODE_PRIVATE)
+        val daysFromToday = java.time.temporal.ChronoUnit.DAYS.between(today, selectedDate).toInt()
+        val alreadyAdvancedDays = (0 until daysFromToday).count { offset ->
+            markerPrefs.getBoolean("quran_wird_cursor_advanced_${today.plusDays(offset.toLong())}", false)
+        }
+        // The stored cursor already includes each completed day before the selected date.
+        val dayOffset = (daysFromToday - alreadyAdvancedDays).coerceAtLeast(0)
         val existing = runCatching { store.load(selectedDate) }.getOrNull() ?: return@LaunchedEffect
         val existingIds = existing.mapTo(mutableSetOf()) { it.id }
         val hasVariableWird = existing.any { it.id.startsWith("quran_wird_var_${selectedDate}_") }
