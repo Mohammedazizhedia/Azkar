@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import java.io.File
 import java.io.FileOutputStream
@@ -107,7 +108,9 @@ class QuranRecitationClipDownloadWorker(context: Context, params: WorkerParamete
                 setProgress(workDataOf(KEY_PROGRESS to 100))
                 Result.success(workDataOf(KEY_CODE to code, KEY_SURAH to surah, KEY_FIRST_AYAH to first, KEY_LAST_AYAH to last))
             } finally { download.disconnect() }
-        } catch (e: IOException) {
+        } catch (cancelled: CancellationException) {
+     throw cancelled
+ } catch (e: IOException) {
             Result.retry()
         } catch (e: Exception) {
             Result.failure(workDataOf(KEY_CODE to code, KEY_SURAH to surah, KEY_ERROR to (e.message ?: "تعذر تنزيل مقطع الآيات.")))

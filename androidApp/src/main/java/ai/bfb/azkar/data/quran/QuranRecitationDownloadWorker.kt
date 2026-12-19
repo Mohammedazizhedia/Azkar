@@ -5,6 +5,7 @@ import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import java.io.FileOutputStream
+import kotlinx.coroutines.CancellationException
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
@@ -30,7 +31,9 @@ class QuranRecitationDownloadWorker(
                 val timingBytes = downloadTiming(recitationCode, surah) ?: return Result.retry()
                 store.saveTimingData(recitationCode, surah, timingBytes)
                 Result.success(workDataOf(KEY_BYTES to target.length(), KEY_READ_CODE to recitationCode, KEY_SURAH to surah))
-            } catch (error: IOException) {
+            } catch (cancelled: CancellationException) {
+     throw cancelled
+ } catch (error: IOException) {
                 Result.retry()
             } catch (error: Exception) {
                 unavailable(error.message ?: "تعذر استعادة توقيتات الآيات.")
@@ -157,7 +160,9 @@ class QuranRecitationDownloadWorker(
             } finally {
                 connection.disconnect()
             }
-        } catch (error: IOException) {
+        } catch (cancelled: CancellationException) {
+     throw cancelled
+ } catch (error: IOException) {
             Result.retry()
         } catch (error: Exception) {
             unavailable(error.message ?: "تعذر تنزيل التلاوة.")
