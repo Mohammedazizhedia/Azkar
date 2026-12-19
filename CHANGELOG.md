@@ -1,3 +1,9 @@
+## Unreleased — Quran focus reader
+- The Quran now opens directly into one edge-to-edge focus-reading view; the alternate full-toolbar mode is removed from the reading flow.
+- Added a compact hamburger menu at the upper-right for search, bookmarks, surah/page navigation, downloads, recitation, tafsir and reader settings.
+- Kept Juz (right) and Surah (left) in a small top strip and the page number in a small persistent footer.
+- The ornamental emboss/frame stays hidden at normal scale and appears when the reader pinches to zoom in; pinch zoom also scales the page. Android Back exits the Quran reader rather than switching to another reader mode.
+
 ## Unreleased — 2026-12-19
 - Daily Plan Adhkar/Quran/prayer-goal and task time fields now support manual entry plus native clock pickers; routine end dates support manual entry plus a calendar picker. Arabic/Persian digits are normalized, and time remains optional.
 - Fixed periodic Daily Plan V2 flicker caused by refreshing the projection every minute without an operational-date change.
