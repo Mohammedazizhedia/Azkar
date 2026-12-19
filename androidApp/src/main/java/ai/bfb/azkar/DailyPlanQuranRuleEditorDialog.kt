@@ -202,22 +202,25 @@ internal fun DailyPlanQuranRuleEditorDialog(
                     value = scheduledAtText,
                     onValueChange = {},
                     readOnly = true,
-                    modifier = Modifier.fillMaxWidth().clickable {
-                        val initial = runCatching { LocalTime.parse(scheduledAtText) }.getOrDefault(LocalTime.of(20, 0))
-                        android.app.TimePickerDialog(
-                            context,
-                            { _, hour, minute -> scheduledAtText = "%02d:%02d".format(hour, minute) },
-                            initial.hour,
-                            initial.minute,
-                            true
-                        ).show()
-                    },
+                    modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     label = { Text("وقت قراءة الورد") },
                     placeholder = { Text("اضغط لاختيار الساعة") },
-                    trailingIcon = { TextButton(onClick = { scheduledAtText = "" }) { Text("مسح") } },
-                    isError = !scheduledAtValid
+                    trailingIcon = {
+                        TextButton(onClick = {
+                            val initial = runCatching { LocalTime.parse(scheduledAtText) }.getOrDefault(LocalTime.of(20, 0))
+                            android.app.TimePickerDialog(
+                                context,
+                                { _, hour, minute -> scheduledAtText = "%02d:%02d".format(java.util.Locale.US, hour, minute) },
+                                initial.hour,
+                                initial.minute,
+                                true
+                            ).show()
+                        }) { Text("الساعة") }
+                    },
+                    isError = scheduledAtText.isNotBlank() && !scheduledAtValid
                 )
+                Text("الوقت اختياري؛ اتركه فارغًا إذا لم تكن تريد موعدًا محددًا.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                 if (!scheduledAtValid) Text("الوقت المحفوظ غير صالح؛ اختره من الساعة مرة أخرى.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                 if (initialItem == null) {
                     Text("طريقة الإضافة", style = MaterialTheme.typography.labelLarge)
@@ -228,10 +231,26 @@ internal fun DailyPlanQuranRuleEditorDialog(
                     if (routine) {
                         OutlinedTextField(
                             value = activeUntilText,
-                            onValueChange = { activeUntilText = it.take(10) },
+                            onValueChange = {},
+                            readOnly = true,
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true,
                             label = { Text("تاريخ نهاية الروتين (اختياري، YYYY-MM-DD)") },
+                            placeholder = { Text("اضغط لاختيار التاريخ من التقويم") },
+                            trailingIcon = {
+                                TextButton(onClick = {
+                                    val initial = runCatching { LocalDate.parse(activeUntilText) }.getOrDefault(activeDate.plusDays(1))
+                                    android.app.DatePickerDialog(
+                                        context,
+                                        { _, year, month, day ->
+                                            activeUntilText = "%04d-%02d-%02d".format(java.util.Locale.US, year, month + 1, day)
+                                        },
+                                        initial.year,
+                                        initial.monthValue - 1,
+                                        initial.dayOfMonth
+                                    ).show()
+                                }) { Text("التقويم") }
+                            },
                             isError = !activeUntilValid
                         )
                         if (!activeUntilValid) Text("تاريخ النهاية يجب أن يكون صحيحًا ولا يسبق تاريخ البداية.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)

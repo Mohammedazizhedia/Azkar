@@ -131,9 +131,17 @@ internal fun DailyPlanDashboardV2Screen(
         while (true) {
             kotlinx.coroutines.delay(60_000L)
             val resolved = runCatching { currentDailyPlanOperationalDate(context) }.getOrDefault(LocalDate.now())
-            if (selectedDate == operationalToday) selectedDate = resolved
-            operationalToday = resolved
-            refreshToken++
+            if (resolved != operationalToday) {
+                val previousOperationalToday = operationalToday
+                operationalToday = resolved
+                if (selectedDate == previousOperationalToday) {
+                    // Changing selectedDate already triggers the projection reload.
+                    selectedDate = resolved
+                } else {
+                    // The user is viewing another date; refresh its relative-day status once.
+                    refreshToken++
+                }
+            }
         }
     }
     var source by remember { mutableStateOf<DailyPlanDashboardSource?>(null) }

@@ -118,7 +118,7 @@ class TafsirOfflinePackageDownloadWorker(
         private const val EXPECTED_SIZE_BYTES = 582_039L
         private const val MAX_DOWNLOAD_BYTES = 5L * 1024L * 1024L
         private const val EXPECTED_SHA256 =
-            "8065d91d7ba4d054791481731a13c8c2bcd26f4a1fa00868eaef22f0eb3ffe20"
+            "0cd9df4eab11564531a4b831ab9e08cd6ad78a274e2855eb52dfeb2ad7f6613f"
         private const val EXPECTED_SOURCE_VERSION = "1.0.1"
         private const val COMPLETE_AYAH_COUNT = 6236
         private val TRUSTED_DOWNLOAD_HOSTS = setOf("raw.githubusercontent.com", "githubusercontent.com")

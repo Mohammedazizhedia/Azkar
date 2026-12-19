@@ -148,7 +148,7 @@ class QuranicsWordMeaningPackageDownloadWorker(
         private const val EXPECTED_SIZE_BYTES = 889_638L
         private const val MAX_DOWNLOAD_BYTES = 5L * 1024L * 1024L
         private const val EXPECTED_SHA256 =
-            "00b85ff2e15ca2447a6019c96d3e6e7adeff49a0b5ccad2cc34af77bca82b829"
+            "4eeb3f8fd8457e83bd669c981d4c52d67db098f924a473b17d7038e83c63d748"
         private val TRUSTED_DOWNLOAD_HOSTS = setOf("raw.githubusercontent.com", "githubusercontent.com")
     }
 }

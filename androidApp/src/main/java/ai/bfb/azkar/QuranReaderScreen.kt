@@ -40,7 +40,7 @@ import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.*
@@ -50,6 +50,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
@@ -91,6 +93,17 @@ private fun tajweedRuleColor(rule: TajweedRule): Color = when (rule) {
     TajweedRule.LAFZ_JALALAH -> Color(0xFF9A6A21)
     TajweedRule.OTHER -> Color(0xFF526D87)
 }
+
+
+private val madinahSurahNames = listOf("", "الفاتحة", "البقرة", "آل عمران", "النساء", "المائدة", "الأنعام", "الأعراف", "الأنفال", "التوبة", "يونس", "هود", "يوسف", "الرعد", "إبراهيم", "الحجر", "النحل", "الإسراء", "الكهف", "مريم", "طه", "الأنبياء", "الحج", "المؤمنون", "النور", "الفرقان", "الشعراء", "النمل", "القصص", "العنكبوت", "الروم", "لقمان", "السجدة", "الأحزاب", "سبأ", "فاطر", "يس", "الصافات", "ص", "الزمر", "غافر", "فصلت", "الشورى", "الزخرف", "الدخان", "الجاثية", "الأحقاف", "محمد", "الفتح", "الحجرات", "ق", "الذاريات", "الطور", "النجم", "القمر", "الرحمن", "الواقعة", "الحديد", "المجادلة", "الحشر", "الممتحنة", "الصف", "الجمعة", "المنافقون", "التغابن", "الطلاق", "التحريم", "الملك", "القلم", "الحاقة", "المعارج", "نوح", "الجن", "المزمل", "المدثر", "القيامة", "الإنسان", "المرسلات", "النبأ", "النازعات", "عبس", "التكوير", "الانفطار", "المطففين", "الانشقاق", "البروج", "الطارق", "الأعلى", "الغاشية", "الفجر", "البلد", "الشمس", "الليل", "الضحى", "الشرح", "التين", "العلق", "القدر", "البينة", "الزلزلة", "العاديات", "القارعة", "التكاثر", "العصر", "الهمزة", "الفيل", "قريش", "الماعون", "الكوثر", "الكافرون", "النصر", "المسد", "الإخلاص", "الفلق", "الناس")
+private val madinahSurahStartPages = intArrayOf(1, 2, 50, 77, 106, 128, 151, 177, 187, 208, 221, 235, 249, 255, 262, 267, 282, 293, 305, 312, 322, 332, 342, 350, 359, 367, 377, 385, 396, 404, 411, 415, 418, 428, 434, 440, 446, 453, 458, 467, 477, 483, 489, 496, 499, 502, 507, 511, 515, 518, 520, 523, 526, 528, 531, 534, 537, 542, 545, 549, 551, 553, 554, 556, 558, 560, 562, 564, 566, 568, 570, 572, 574, 575, 577, 578, 580, 582, 583, 585, 586, 587, 587, 589, 590, 591, 591, 592, 593, 594, 595, 595, 596, 596, 597, 597, 598, 598, 599, 599, 600, 600, 601, 601, 601, 602, 602, 602, 603, 603, 603, 604, 604, 604)
+private val madinahJuzStartPages = intArrayOf(1, 22, 42, 62, 82, 102, 121, 142, 162, 182, 201, 222, 242, 262, 282, 302, 322, 342, 362, 382, 402, 422, 442, 462, 482, 502, 522, 542, 562, 582)
+
+private fun madinahSurahNumberForPage(pageNumber: Int): Int =
+    madinahSurahStartPages.indexOfLast { it <= pageNumber.coerceIn(1, 604) }.plus(1).coerceIn(1, 114)
+
+private fun madinahJuzNumberForPage(pageNumber: Int): Int =
+    madinahJuzStartPages.indexOfLast { it <= pageNumber.coerceIn(1, 604) }.plus(1).coerceIn(1, 30)
 
 private data class DifficultWordColor(val label: String, val value: Color)
 private val difficultWordColors = listOf(
@@ -187,7 +200,7 @@ internal fun QuranReaderScreen(
     val libraryStore = remember(context) { QuranReaderLibraryStore(context.applicationContext) }
     var libraryBookmarks by remember(libraryStore) { mutableStateOf(libraryStore.bookmarks()) }
     var isFocusMode by remember { mutableStateOf(true) }
-    var showCompactControls by remember { mutableStateOf(true) }
+    var pageZoom by remember { mutableFloatStateOf(1f) }
     var showReaderToolsMenu by remember { mutableStateOf(false) }
     var showReaderAppearance by remember { mutableStateOf(false) }
     var readerFontScale by remember { mutableFloatStateOf(prefs.getFloat("reader_font_scale", quranFontScale).coerceIn(0.8f, 1.6f)) }
@@ -515,113 +528,54 @@ internal fun QuranReaderScreen(
     BackHandler(enabled = true, onBack = onBack)
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val showStudyPane = maxWidth >= 840.dp && studyTarget != null
+        val showStudyPane = !isFocusMode && maxWidth >= 840.dp && studyTarget != null
         SideEffect { studyPaneAvailable = maxWidth >= 840.dp }
         Row(with(AzkarVisualTokens) { Modifier.fillMaxSize().auroraBackground(isDarkAppearance, background) }) {
             Column(Modifier.weight(if (showStudyPane) 0.64f else 1f).fillMaxHeight()) {
-        if (isFocusMode && showCompactControls) {
-            Row(
-                Modifier.fillMaxWidth().heightIn(min = 44.dp).padding(horizontal = 8.dp, vertical = 1.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                IconButton(onClick = onBack) {
-                    Icon(Icons.Default.ArrowBack, contentDescription = "إغلاق المصحف", tint = text)
+        val currentSurahNumber = displayedPage.firstOrNull()?.ayah?.surahNumber ?: madinahSurahNumberForPage(selectedPage)
+        val currentJuzNumber = displayedPage.firstOrNull()?.ayah?.juzNumber ?: madinahJuzNumberForPage(selectedPage)
+        Row(Modifier.fillMaxWidth().height(30.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box {
+                IconButton(onClick = { showReaderToolsMenu = true }, modifier = Modifier.size(30.dp)) {
+                    Icon(Icons.Default.Menu, contentDescription = "قائمة المصحف والإعدادات", tint = accent)
                 }
-                Column(Modifier.weight(1f)) {
-                    Text("المصحف الشريف", color = text, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-                    Text("صفحة $selectedPage من 604", color = muted, fontSize = 9.sp)
-                }
-                TextButton(
-                    onClick = { if (selectedPage > 1) { selectedPage -= 1; prefs.edit().putInt("last_read_page", selectedPage).apply() } },
-                    enabled = selectedPage > 1,
-                    contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp)
-                ) { Text("السابق", fontSize = 10.sp, color = accent) }
-                TextButton(
-                    onClick = { if (selectedPage < 604) { selectedPage += 1; prefs.edit().putInt("last_read_page", selectedPage).apply() } },
-                    enabled = selectedPage < 604,
-                    contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp)
-                ) { Text("التالي", fontSize = 10.sp, color = accent) }
-                Box {
-                    IconButton(onClick = { showReaderToolsMenu = true }) {
-                        Icon(Icons.Default.MoreVert, contentDescription = "أدوات المصحف", tint = accent)
-                    }
-                    DropdownMenu(expanded = showReaderToolsMenu, onDismissRequest = { showReaderToolsMenu = false }) {
-                        DropdownMenuItem(text = { Text("البحث في القرآن") }, enabled = activePackage != null, onClick = { showReaderToolsMenu = false; showSearchDialog = true })
-                        DropdownMenuItem(text = { Text("العلامات المرجعية") }, enabled = activePackage != null, onClick = { showReaderToolsMenu = false; showBookmarksDialog = true })
-                        DropdownMenuItem(text = { Text("اختيار السورة") }, enabled = activePackage != null, onClick = { showReaderToolsMenu = false; showSurahPicker = true })
-                        DropdownMenuItem(text = { Text(if (isAyahSelectionMode) "إيقاف تحديد الآيات" else "تحديد الآيات") }, enabled = activePackage != null, onClick = { showReaderToolsMenu = false; isAyahSelectionMode = !isAyahSelectionMode; selectedAyahKeys = emptySet() })
-                        DropdownMenuItem(text = { Text("مركز تنزيلات المصحف") }, onClick = { showReaderToolsMenu = false; showDownloadCenter = true })
-                        DropdownMenuItem(text = { Text("الإطار والزخارف") }, onClick = {
-                            showReaderToolsMenu = false
-                            frameDraftEnabled = ornamentalFrameEnabled
-                            frameDraftStyle = ornamentalFrameStyle
-                            frameDraftColor = ornamentalFrameColor
-                            frameDraftThickness = ornamentalFrameThickness
-                            frameDraftDensity = ornamentalFrameDensity
-                            frameDraftOpacity = ornamentalFrameOpacity
-                            showOrnamentalFrameSettings = true
-                        })
-                        DropdownMenuItem(
-                            text = { Text(if (activeWordMeanings.isEmpty()) "ألوان الكلمات الصعبة — التفعيل بعد تثبيت الحزمة" else "معاني الكلمات وألوانها") },
-                            onClick = { showReaderToolsMenu = false; showColorOptions = true }
-                        )
-                        DropdownMenuItem(text = { Text("مظهر القراءة والخط") }, onClick = {
-                            showReaderToolsMenu = false
-                            draftReaderFontScale = readerFontScale
-                            draftReaderLineSpacing = readerLineSpacing
-                            showReaderAppearance = true
-                        })
-                        DropdownMenuItem(text = { Text("اختيار التفسير") }, onClick = { showReaderToolsMenu = false; showTafsirChoices = true })
-                        DropdownMenuItem(text = { Text("اختيار القارئ والتلاوة") }, onClick = {
-                            showReaderToolsMenu = false
-                            showReciterPicker = true
-                        })
-                        DropdownMenuItem(text = { Text("عرض شريط الأدوات الكامل") }, onClick = { showReaderToolsMenu = false; isFocusMode = false })
-                    }
+                DropdownMenu(expanded = showReaderToolsMenu, onDismissRequest = { showReaderToolsMenu = false }) {
+                    DropdownMenuItem(text = { Text("البحث في القرآن") }, enabled = activePackage != null, onClick = { showReaderToolsMenu = false; showSearchDialog = true })
+                    DropdownMenuItem(text = { Text("العلامات المرجعية") }, enabled = activePackage != null, onClick = { showReaderToolsMenu = false; showBookmarksDialog = true })
+                    DropdownMenuItem(text = { Text("اختيار السورة") }, enabled = activePackage != null, onClick = { showReaderToolsMenu = false; showSurahPicker = true })
+                    DropdownMenuItem(text = { Text(if (isAyahSelectionMode) "إيقاف تحديد الآيات" else "تحديد الآيات") }, enabled = activePackage != null, onClick = { showReaderToolsMenu = false; isAyahSelectionMode = !isAyahSelectionMode; selectedAyahKeys = emptySet() })
+                    DropdownMenuItem(text = { Text("مركز تنزيلات المصحف") }, onClick = { showReaderToolsMenu = false; showDownloadCenter = true })
+                    DropdownMenuItem(text = { Text("الإطار والزخارف") }, onClick = {
+                        showReaderToolsMenu = false
+                        frameDraftEnabled = ornamentalFrameEnabled
+                        frameDraftStyle = ornamentalFrameStyle
+                        frameDraftColor = ornamentalFrameColor
+                        frameDraftThickness = ornamentalFrameThickness
+                        frameDraftDensity = ornamentalFrameDensity
+                        frameDraftOpacity = ornamentalFrameOpacity
+                        showOrnamentalFrameSettings = true
+                    })
+                    DropdownMenuItem(text = { Text("ألوان الكلمات الصعبة") }, onClick = { showReaderToolsMenu = false; showColorOptions = true })
+                    DropdownMenuItem(text = { Text("مظهر القراءة والخط") }, onClick = {
+                        showReaderToolsMenu = false
+                        draftReaderFontScale = readerFontScale
+                        draftReaderLineSpacing = readerLineSpacing
+                        showReaderAppearance = true
+                    })
+                    DropdownMenuItem(text = { Text("اختيار التفسير") }, onClick = { showReaderToolsMenu = false; showTafsirChoices = true })
+                    DropdownMenuItem(text = { Text("اختيار القارئ والتلاوة") }, onClick = { showReaderToolsMenu = false; showReciterPicker = true })
+                    DropdownMenuItem(text = { Text("الانتقال إلى صفحة") }, onClick = {
+                        showReaderToolsMenu = false
+                        pageJumpText = selectedPage.toString()
+                        showPageJumpDialog = true
+                    })
                 }
             }
-        } else if (!isFocusMode) {
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, contentDescription = "رجوع", tint = text) }
-                Column(Modifier.weight(1f)) {
-                    Text("المصحف الشريف", color = text, fontWeight = FontWeight.Bold, fontSize = 21.sp)
-                    Text("حفص عن عاصم • عرض عثماني", color = muted, fontSize = 11.sp)
-                }
-                IconButton(onClick = { isAyahSelectionMode = !isAyahSelectionMode; selectedAyahKeys = emptySet() }, enabled = activePackage != null) {
-                    Icon(Icons.Default.Check, contentDescription = if (isAyahSelectionMode) "إلغاء تحديد الآيات" else "تحديد آيات لإضافتها إلى الأذكار", tint = if (isAyahSelectionMode) accent else text)
-                }
-                IconButton(onClick = { showSearchDialog = true }, enabled = activePackage != null) {
-                    Icon(Icons.Default.Search, contentDescription = "البحث في القرآن", tint = accent)
-                }
-                IconButton(onClick = { showBookmarksDialog = true }, enabled = activePackage != null) {
-                    Icon(Icons.Default.Book, contentDescription = "العلامات المرجعية", tint = accent)
-                }
-                IconButton(onClick = { showSurahPicker = true }, enabled = activePackage != null) {
-                    Icon(Icons.Default.Book, contentDescription = "اختيار السورة", tint = accent)
-                }
-                IconButton(onClick = { showDownloadCenter = true }) {
-                    Icon(Icons.Default.Download, contentDescription = "مركز تنزيلات المصحف", tint = accent)
-                }
-                IconButton(onClick = {
-                    frameDraftEnabled = ornamentalFrameEnabled
-                    frameDraftStyle = ornamentalFrameStyle
-                    frameDraftColor = ornamentalFrameColor
-                    frameDraftThickness = ornamentalFrameThickness
-                    frameDraftDensity = ornamentalFrameDensity
-                    frameDraftOpacity = ornamentalFrameOpacity
-                    showOrnamentalFrameSettings = true
-                }) {
-                    Icon(Icons.Default.Palette, contentDescription = "إطار وزخارف المصحف", tint = accent)
-                }
-                IconButton(onClick = { showColorOptions = true }) {
-                    Icon(Icons.Default.Palette, contentDescription = "لون الكلمات الصعبة", tint = accent)
-                }
-            }
+            Text("الجزء $currentJuzNumber", color = accent, fontWeight = FontWeight.SemiBold, fontSize = 10.sp)
+            Spacer(Modifier.weight(1f))
+            Text("سورة ${madinahSurahNames[currentSurahNumber]}", color = text, fontWeight = FontWeight.SemiBold, fontSize = 10.sp)
         }
-        if (showCompactControls || !isFocusMode) {
+        if (isAyahSelectionMode) {
         HorizontalDivider(color = accent.copy(alpha = .18f))
         if (activePackage != null || madinahPagesInstalled) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -727,8 +681,12 @@ internal fun QuranReaderScreen(
         }
         if (madinahPageBytes != null) {
             val frameEnabled = if (showOrnamentalFrameSettings) frameDraftEnabled else ornamentalFrameEnabled
-            Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 8.dp, vertical = 2.dp)) {
-                if (frameEnabled) {
+            Box(
+                Modifier.weight(1f).fillMaxWidth().pointerInput(selectedPage) {
+                    detectTransformGestures { _, _, zoom, _ -> pageZoom = (pageZoom * zoom).coerceIn(1f, 1.55f) }
+                }
+            ) {
+                if (frameEnabled && pageZoom > 1.04f) {
                     QuranOrnamentalFrame(
                         modifier = Modifier.fillMaxSize(),
                         styleIndex = if (showOrnamentalFrameSettings) frameDraftStyle else ornamentalFrameStyle,
@@ -739,12 +697,12 @@ internal fun QuranReaderScreen(
                     ) {
                         QuranWsPageSurface(
                             pageBytes = madinahPageBytes!!,
-                            modifier = Modifier.fillMaxSize(),
+                            modifier = Modifier.fillMaxSize().padding(8.dp).graphicsLayer { scaleX = pageZoom; scaleY = pageZoom },
                             onWordTap = resolveNativeWordTap,
                             highlightWordColorRgba = nativeWordHighlightColorRgba,
                         highlightWordKeys = difficultWordKeysForPage,
                             ayahMarkColorRgba = nativeAyahMarkColorRgba,
-                            onEmptyPageTap = { showCompactControls = !showCompactControls },
+                            onEmptyPageTap = {},
                             onPageSwipe = { delta ->
                                 val nextPage = (selectedPage + delta).coerceIn(1, 604)
                                 if (nextPage != selectedPage) {
@@ -757,12 +715,12 @@ internal fun QuranReaderScreen(
                 } else {
                     QuranWsPageSurface(
                         pageBytes = madinahPageBytes!!,
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier.fillMaxSize().graphicsLayer { scaleX = pageZoom; scaleY = pageZoom },
                         onWordTap = resolveNativeWordTap,
                         highlightWordColorRgba = nativeWordHighlightColorRgba,
                         highlightWordKeys = difficultWordKeysForPage,
                         ayahMarkColorRgba = nativeAyahMarkColorRgba,
-                        onEmptyPageTap = { showCompactControls = !showCompactControls },
+                        onEmptyPageTap = {},
                         onPageSwipe = { delta ->
                             val nextPage = (selectedPage + delta).coerceIn(1, 604)
                             if (nextPage != selectedPage) {
@@ -869,6 +827,19 @@ internal fun QuranReaderScreen(
                     )
                 }
             }
+            }
+            if (isFocusMode) {
+                Box(
+                    Modifier.fillMaxWidth().height(20.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        "صفحة $selectedPage من 604",
+                        color = muted,
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
             }
             }
             if (showStudyPane) {
@@ -1431,32 +1402,40 @@ internal fun QuranReaderScreen(
                             }
                         }) { Text("عرض التفسير داخل المصحف") }
                     }
-                    Text("يمكنك قراءة التفسير ومعاني الكلمات مباشرة من Quranpedia عند الاتصال بالإنترنت. زر التنزيل يحفظ الملف في مجلد Downloads بإشعار نظام Android؛ ولا يثبّت نسخة محلية داخل القارئ.", color = muted, fontSize = 12.sp, lineHeight = 17.sp)
+                    Text(
+                        "التفاسير التالية متاحة للقراءة المباشرة عند الاتصال بالإنترنت، لكن ملفات GZIP الخارجية لا تُثبَّت داخل التطبيق. لتجنب تنزيل ملف لا يستطيع القارئ استخدامه، أوقفنا زر التنزيل المباشر لهذه الملفات.",
+                        color = muted,
+                        fontSize = 11.sp,
+                        lineHeight = 17.sp
+                    )
                     listOf(
-                        Triple("غريب القرآن — معاني الكلمات", "https://api.quranpedia.net/dumps/meanings.json.gz", "731 KB"),
-                        Triple("تفسير ابن كثير", "https://api.quranpedia.net/dumps/tafsir-book-136.json.gz", "7.9 MB"),
-                        Triple("تفسير البغوي — معالم التنزيل", "https://api.quranpedia.net/dumps/tafsir-book-2.json.gz", "4.3 MB"),
-                        Triple("تفسير السعدي — تيسير الكريم الرحمن", "https://api.quranpedia.net/dumps/tafsir-book-3.json.gz", "3.9 MB"),
-                        Triple("تفسير الطبري — جامع البيان", "https://api.quranpedia.net/dumps/tafsir-book-4.json.gz", "9.6 MB"),
-                        Triple("التفسير الميسر — إصدار 2012", "https://api.quranpedia.net/dumps/tafsir-book-2012.json.gz", "616 KB")
-                    ).forEach { (edition, downloadUrl, size) ->
-                        Row(
-                            Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(surface).padding(horizontal = 10.dp, vertical = 7.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(Modifier.weight(1f)) {
-                                Text(edition, color = text, fontSize = 12.sp)
-                                Text(size, color = muted, fontSize = 10.sp)
-                            }
-                            TextButton(onClick = { enqueueExternalQuranDownload(edition, downloadUrl) }) {
-                                Icon(Icons.Default.Download, contentDescription = null)
-                                Text("تنزيل")
-                            }
-                        }
+                        "تفسير ابن كثير",
+                        "تفسير البغوي — معالم التنزيل",
+                        "تفسير السعدي — تيسير الكريم الرحمن",
+                        "تفسير الطبري — جامع البيان",
+                        "التفسير الميسر — إصدار Quranpedia 2012"
+                    ).forEach { edition ->
+                        Text(
+                            "• $edition — قراءة أونلاين؛ التثبيت دون إنترنت غير متاح لهذه الطبعة حاليًا.",
+                            color = muted,
+                            fontSize = 11.sp,
+                            lineHeight = 16.sp,
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)
+                        )
+                    }
+                    Button(
+                        onClick = {
+                            showTafsirChoices = false
+                            showDownloadCenter = true
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(Icons.Default.Download, contentDescription = null)
+                        Text("فتح مركز تنزيل وتثبيت الحزم المتاحة")
                     }
                     TextButton(onClick = {
                         uriHandler.openUri("https://api.quranpedia.net/dumps?lang=ar")
-                    }) { Text("عرض مكتبة التفاسير الكاملة والطبعات الأخرى") }
+                    }) { Text("عرض مكتبة التفاسير الكاملة ومصادرها") }
                 }
             },
             confirmButton = { TextButton(onClick = { showTafsirChoices = false; tafsirTargetWord = null }) { Text("إغلاق") } },

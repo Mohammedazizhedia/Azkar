@@ -1,6 +1,7 @@
 package ai.bfb.azkar
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -49,7 +50,7 @@ internal fun QuranOrnamentalFrame(
     val strokeScale = thickness.coerceIn(0.65f, 1.8f)
     val detailScale = density.coerceIn(0.65f, 1.6f)
 
-    BoxWithConstraints(modifier = modifier) {
+    BoxWithConstraints(modifier = modifier.background(Color.White)) {
         // Base the safe area on the shorter page dimension so portrait and
         // landscape/tablet pages retain the same visual proportions.
         val shortSide = min(maxWidth.value, maxHeight.value)
