@@ -1,3 +1,11 @@
+# V2 — Build 12 (offline Quran meanings and Tafsir Muyassar)
+
+- Added a verified Quranics word-meaning package and WorkManager installer. 17,769 low-frequency word occurrences are highlighted from exact Hafs offsets; four segmentation-exception ayahs and two orthographic exceptions are intentionally left uncolored.
+- Added the complete QuranEnc Al-Muyassar tafsir package (6,236 ayahs, source version 1.0.1) with pinned SHA-256, private atomic installation, and offline reader lookup.
+- QuranEnc reuse conditions are retained: unchanged source commentary/footnotes, QuranEnc.com attribution, version information, and updates when the source publishes a new version.
+- Added a reader download action for the selected reciter's current surah MP3 and linked QUL recitation resources.
+- Remaining gates: more tafsir editions (Saadi/Ibn Kathir/Tabari), physical-device validation, and editable Figma layer integration. The CI run for these exact changes is pending.
+
 # V2 — Build 12 verification candidate (2026-12-19)
 
 - Adds in-app installation of the pinned, source-attributed Quranics Arabic word-meaning package and automatic rare-word highlighting through the existing verified Quran reader path.
