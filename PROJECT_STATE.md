@@ -1,6 +1,6 @@
 ## 2026-12-19 — Settings, Quran downloads and Wird scheduling (stacked PR pending)
 - Settings now opens as an overlay on the current destination instead of changing the selected screen to Adhkar first; the Adhkar list is not rendered underneath the settings surface.
-- New-install global repetition fallback changed from the unexplained 33 to 1. Source-provided and per-item counts remain higher priority; existing explicitly saved values are not silently overwritten.
+- New-install global repetition fallback changed from the unexplained 33 to 1. The legacy hard-coded 33 is normalized once; any value explicitly saved after migration is preserved. Source-provided and per-item counts remain higher priority.
 - Mushaf paper choices now display actual color samples with a short Arabic preview instead of text-only color labels.
 - Tajweed controls now check the installed Quran package manifest. The switch is unavailable unless the installed package contains verified tajweed ranges; the UI no longer presents an enabled control that cannot render.
 - Download Center now separates Mushaf, Tafsir, Translation, Tajweed/word meanings and Recitation categories in both available and installed views. Only Al-Muyassar is currently an installable offline tafsir; other tafsir editions remain source-only until separately packaged and verified.
