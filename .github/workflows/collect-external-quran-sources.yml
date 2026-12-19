@@ -90,12 +90,17 @@ jobs:
           for path in sorted((root / "Reciters").glob("*.json")):
               try:
                   obj = json.loads(path.read_text(encoding="utf-8"))
-                  if not isinstance(obj, dict) or "data" not in obj:
-                      raise ValueError("expected JSON object with data field")
+                  if not isinstance(obj, dict):
+                      raise ValueError("expected a JSON object")
+                  if path.name == "openapi-v4.json":
+                      if not any(key in obj for key in ("openapi", "swagger", "paths", "info")):
+                          raise ValueError("expected an OpenAPI/Swagger document")
+                  elif "data" not in obj:
+                      raise ValueError("expected catalogue response with data field")
                   print(f"VALID_JSON: {path}")
               except Exception as exc:
                   with (root / "MISSING_FILES.txt").open("a", encoding="utf-8") as log:
-                      log.write(f"INVALID_JSON | {path} | {exc}\\n")
+                      log.write(f"INVALID_JSON | {path} | {exc}\n")
                   path.unlink(missing_ok=True)
           PY
           find Tafsir Reciters Licenses -type f -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS.txt
@@ -110,7 +115,7 @@ jobs:
           } > README-COLLECTION.md
           echo "## External source collection" >> "$GITHUB_STEP_SUMMARY"
           echo
-          find Tafsir Reciters Licenses -type f -printf '%p (%s bytes)\\n' | sort >> "$GITHUB_STEP_SUMMARY"
+          find Tafsir Reciters Licenses -type f -printf '%p (%s bytes)\n' | sort >> "$GITHUB_STEP_SUMMARY"
           echo
           echo "### Missing / invalid" >> "$GITHUB_STEP_SUMMARY"
           cat MISSING_FILES.txt >> "$GITHUB_STEP_SUMMARY" || true
