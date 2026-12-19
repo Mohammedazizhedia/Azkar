@@ -197,7 +197,7 @@ internal fun QuranReaderScreen(
         madinahPagesInstalled = withContext(Dispatchers.IO) {
             runCatching {
                 val store = QuranWsPageStore(madinahPageDirectory)
-                store.readPageBytes(1).isNotEmpty() && store.readPageBytes(604).isNotEmpty()
+                store.readPageBytes(1).isNotEmpty() && store.readPageBytes(604).isNotEmpty() &&\n                    store.readLetterLayerBytes(1).isNotEmpty() && store.readLetterLayerBytes(604).isNotEmpty()
             }.getOrDefault(false)
         }
     }
@@ -255,7 +255,7 @@ internal fun QuranReaderScreen(
                 runCatching { packageRepository.load() }.getOrNull() to
                     runCatching {
                         val pageStore = QuranWsPageStore(madinahPageDirectory)
-                        pageStore.readPageBytes(1).isNotEmpty() && pageStore.readPageBytes(604).isNotEmpty()
+                        pageStore.readPageBytes(1).isNotEmpty() && pageStore.readPageBytes(604).isNotEmpty() &&\n                            pageStore.readLetterLayerBytes(1).isNotEmpty() && pageStore.readLetterLayerBytes(604).isNotEmpty()
                     }.getOrDefault(false)
             }
             installedPackage = refreshed.first
