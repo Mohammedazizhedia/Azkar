@@ -2174,3 +2174,16 @@ Exact-head CI must pass Kotlin/unit tests, Android test compilation, lint and st
 - Branch: `fix/ci-run-verification-on-every-push-2026-12-19`; head `69ba4e3ae146ffa57bbcf857b7f11c0569badaf7` at PR creation.
 - Removed the `[build]` message condition from the `verify` job. Ordinary pushes should now run verification; APK job remains independently gated.
 - Exact-head PR workflow result must be checked before merge. No APK, merge, signing change or package/version change is claimed.
+
+
+## 2026-12-19 — Quran vector assets integrated
+- Added original editable SVG rosette/divider sources and matching native Android VectorDrawable resources.
+- Integrated the rosette identity mark and ornamental divider into the Quran Download Center Compose header.
+- Exact-head CI passed on the source PR head (run 50451044042); this integration branch still requires its own exact-head verification after rebasing onto the current main.
+- Figma file `https://www.figma.com/design/AXqKfvlWpRXpF1qR7S1vq7` exists but remains blank because the connected Starter monthly MCP call limit blocked design-layer import. No editable Figma handoff is claimed.
+
+
+## 2026-12-19 — External Quran source collection
+- Added a repository-hosted GitHub Actions collector for Quranpedia tafsir/meanings dumps and MP3Quran API v4 catalogues; source files are retained as a ZIP artifact, not committed into the app or treated as installed packages.
+- Collector run 50451944077 completed successfully and uploaded artifact `Azkar-V2-External-Sources` (22,585,128 bytes; expires 2027-01-18). The artifact still requires content/license/coverage inspection before any offline package integration.
+- Audio files are intentionally excluded; full private offline reciter-library installation remains open.
