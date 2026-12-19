@@ -1,0 +1,275 @@
+package ai.bfb.azkar
+
+import ai.bfb.azkar.data.quran.QuranRecitationDownloadWorker
+import ai.bfb.azkar.data.quran.QuranRecitationLibraryStore
+import android.widget.Toast
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.work.ExistingWorkPolicy
+import androidx.work.Constraints
+import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
+import androidx.work.workDataOf
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.util.Locale
+
+private val recitationSurahNames = listOf(
+    "الفاتحة","البقرة","آل عمران","النساء","المائدة","الأنعام","الأعراف","الأنفال","التوبة","يونس",
+    "هود","يوسف","الرعد","إبراهيم","الحجر","النحل","الإسراء","الكهف","مريم","طه","الأنبياء","الحج",
+    "المؤمنون","النور","الفرقان","الشعراء","النمل","القصص","العنكبوت","الروم","لقمان","السجدة",
+    "الأحزاب","سبأ","فاطر","يس","الصافات","ص","الزمر","غافر","فصلت","الشورى","الزخرف","الدخان",
+    "الجاثية","الأحقاف","محمد","الفتح","الحجرات","ق","الذاريات","الطور","النجم","القمر","الرحمن",
+    "الواقعة","الحديد","المجادلة","الحشر","الممتحنة","الصف","الجمعة","المنافقون","التغابن","الطلاق",
+    "التحريم","الملك","القلم","الحاقة","المعارج","نوح","الجن","المزمل","المدثر","القيامة","الإنسان",
+    "المرسلات","النبأ","النازعات","عبس","التكوير","الانفطار","المطففين","الانشقاق","البروج","الطارق",
+    "الأعلى","الغاشية","الفجر","البلد","الشمس","الليل","الضحى","الشرح","التين","العلق","القدر",
+    "البينة","الزلزلة","العاديات","القارعة","التكاثر","العصر","الهمزة","الفيل","قريش","الماعون",
+    "الكوثر","الكافرون","النصر","المسد","الإخلاص","الفلق","الناس"
+)
+
+@Composable
+internal fun QuranRecitationLibraryDialog(
+    readId: Int,
+    reciterName: String,
+    recitationName: String,
+    surahCount: Int,
+    chapterUrl: (Int) -> String,
+    surface: Color,
+    text: Color,
+    accent: Color,
+    muted: Color,
+    onDismiss: () -> Unit
+) {
+    val context = LocalContext.current
+    val availableSurahCount = surahCount.takeIf { it in 1..114 } ?: 114
+    val store = remember(context) { QuranRecitationLibraryStore(context.applicationContext) }
+    val workManager = remember(context) { WorkManager.getInstance(context.applicationContext) }
+    val libraryUniqueWorkName = remember(readId) { "quran-recitation-library-$readId" }
+    val libraryWorkInfos by remember(libraryUniqueWorkName) {
+        workManager.getWorkInfosForUniqueWorkFlow(libraryUniqueWorkName)
+    }.collectAsState(initial = emptyList())
+    val bulkDownloadActive = libraryWorkInfos.any {
+        it.state == WorkInfo.State.RUNNING || it.state == WorkInfo.State.ENQUEUED || it.state == WorkInfo.State.BLOCKED
+    }
+    val workInfos by remember(readId) {
+        workManager.getWorkInfosByTagFlow(QuranRecitationDownloadWorker.TAG)
+    }.collectAsState(initial = emptyList())
+    var downloaded by remember(readId) { mutableStateOf<Set<Int>>(emptySet()) }
+    var storageBytes by remember(readId) { mutableStateOf(0L) }
+    var refresh by remember { mutableStateOf(false) }
+
+    LaunchedEffect(readId, workInfos, refresh) {
+        val snapshot = withContext(Dispatchers.IO) {
+            store.downloadedSurahs(readId) to store.totalBytes(readId)
+        }
+        downloaded = snapshot.first
+        storageBytes = snapshot.second
+        refresh = false
+    }
+
+    val readTagPrefix = QuranRecitationDownloadWorker.TAG + "-" + readId + "-"
+    val activeBySurah = workInfos
+        .filter { it.state == WorkInfo.State.RUNNING || it.state == WorkInfo.State.ENQUEUED || it.state == WorkInfo.State.BLOCKED }
+        .mapNotNull { info ->
+            val surah = info.tags.firstNotNullOfOrNull { tag ->
+                if (tag.startsWith(readTagPrefix)) tag.removePrefix(readTagPrefix).toIntOrNull() else null
+            }
+            surah?.let { it to info }
+        }.toMap()
+
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Surface(
+            modifier = Modifier.fillMaxWidth().fillMaxSize(.94f).padding(12.dp),
+            color = surface,
+            shape = RoundedCornerShape(24.dp),
+            tonalElevation = 5.dp
+        ) {
+            Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("مكتبة التلاوات دون إنترنت", color = text, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                        Text("$reciterName • $recitationName", color = muted, fontSize = 11.sp)
+                    }
+                    TextButton(onClick = onDismiss) { Text("إغلاق") }
+                }
+                Card(colors = CardDefaults.cardColors(containerColor = accent.copy(alpha = .08f))) {
+                    Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("${downloaded.count { it <= availableSurahCount }} من $availableSurahCount سورة", color = text, fontWeight = FontWeight.SemiBold)
+                            Text("المساحة المستخدمة: ${formatRecitationBytes(storageBytes)}", color = muted, fontSize = 11.sp)
+                        }
+                        Text("${(downloaded.count { it <= availableSurahCount } * 100) / availableSurahCount}٪", color = accent, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                    }
+                }
+                Text("اختر السور للتنزيل. الإيقاف يحتفظ بالجزء المكتمل ويتيح الاستئناف، والتشغيل يستخدم الملف المحلي والتوقيت المحلي.", color = muted, fontSize = 11.sp)
+                LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    items((1..availableSurahCount).toList(), key = { it }) { surah ->
+                        val info = activeBySurah[surah]
+                        val isDownloaded = surah in downloaded
+                        val running = info?.state == WorkInfo.State.RUNNING
+                        val waiting = info?.state == WorkInfo.State.ENQUEUED || info?.state == WorkInfo.State.BLOCKED
+                        val progress = info?.progress?.getInt(QuranRecitationDownloadWorker.KEY_PROGRESS, -1) ?: -1
+                        val partial = store.partialBytes(readId, surah)
+                        Card(colors = CardDefaults.cardColors(containerColor = surface.copy(alpha = .9f))) {
+                            Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Column(Modifier.weight(1f)) {
+                                        Text("${surah.toString().padStart(3, '0')} • ${recitationSurahNames[surah - 1]}", color = text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                                        Text(
+                                            when {
+                                                isDownloaded -> "متاحة دون إنترنت"
+                                                running -> if (progress >= 0) "جارٍ التنزيل • $progress٪" else "جارٍ التنزيل"
+                                                waiting -> "في قائمة التنزيل"
+                                                partial > 0 -> "تنزيل متوقف • ${formatRecitationBytes(partial)} — قابل للاستئناف"
+                                                else -> "غير منزلة"
+                                            },
+                                            color = if (isDownloaded) accent else muted,
+                                            fontSize = 10.sp
+                                        )
+                                    }
+                                    when {
+                                        isDownloaded -> OutlinedButton(onClick = {
+                                            workManager.cancelUniqueWork(QuranRecitationDownloadWorker.uniqueWorkName(readId, surah))
+                                            val ok = store.delete(readId, surah)
+                                            if (ok) Toast.makeText(context, "تم حذف التلاوة.", Toast.LENGTH_SHORT).show()
+                                            refresh = true
+                                        }) {
+                                            Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
+                                        }
+                                        running || waiting -> OutlinedButton(onClick = {
+                                            if (bulkDownloadActive) workManager.cancelUniqueWork(libraryUniqueWorkName)
+                                            workManager.cancelUniqueWork(QuranRecitationDownloadWorker.uniqueWorkName(readId, surah))
+                                            workManager.cancelAllWorkByTag(QuranRecitationDownloadWorker.tagName(readId, surah))
+                                        }) {
+                                            Icon(Icons.Default.Pause, contentDescription = "إيقاف مؤقت", modifier = Modifier.size(16.dp))
+                                        }
+                                        else -> Button(onClick = {
+                                            val request = OneTimeWorkRequestBuilder<QuranRecitationDownloadWorker>()
+                                                .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+                                                .setInputData(workDataOf(
+                                                    QuranRecitationDownloadWorker.KEY_READ_ID to readId,
+                                                    QuranRecitationDownloadWorker.KEY_SURAH to surah,
+                                                    QuranRecitationDownloadWorker.KEY_URL to chapterUrl(surah)
+                                                ))
+                                                .addTag(QuranRecitationDownloadWorker.TAG)
+                                                .addTag(QuranRecitationDownloadWorker.tagName(readId, surah))
+                                                .build()
+                                            workManager.enqueueUniqueWork(
+                                                QuranRecitationDownloadWorker.uniqueWorkName(readId, surah),
+                                                ExistingWorkPolicy.REPLACE,
+                                                request
+                                            )
+                                        }) {
+                                            Icon(if (partial > 0) Icons.Default.PlayArrow else Icons.Default.Download, contentDescription = null, modifier = Modifier.size(16.dp))
+                                            Text(if (partial > 0) "استئناف" else "تنزيل")
+                                        }
+                                    }
+                                }
+                                if (running || waiting) {
+                                    LinearProgressIndicator(
+                                        progress = { if (progress >= 0) progress / 100f else 0f },
+                                        modifier = Modifier.fillMaxWidth(),
+                                        color = accent
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+                Text("التنزيل الكامل يعمل بالتتابع لتقليل ضغط الشبكة والذاكرة، ويحتفظ بكل جزء مكتمل أو قابل للاستئناف.", color = muted, fontSize = 10.sp)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(
+                        onClick = {
+                            val remaining = (1..availableSurahCount).filter {
+                                it !in downloaded && it !in activeBySurah
+                            }
+                            if (remaining.isEmpty()) {
+                                Toast.makeText(context, "كل السور المتاحة مثبتة أو قيد التنزيل.", Toast.LENGTH_SHORT).show()
+                            } else {
+                                val requests = remaining.map { surah ->
+                                    OneTimeWorkRequestBuilder<QuranRecitationDownloadWorker>()
+                                        .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+                                        .setInputData(workDataOf(
+                                            QuranRecitationDownloadWorker.KEY_READ_ID to readId,
+                                            QuranRecitationDownloadWorker.KEY_SURAH to surah,
+                                            QuranRecitationDownloadWorker.KEY_URL to chapterUrl(surah)
+                                        ))
+                                        .addTag(QuranRecitationDownloadWorker.TAG)
+                                        .addTag(QuranRecitationDownloadWorker.tagName(readId, surah))
+                                        .build()
+                                }
+                                var continuation = workManager.beginUniqueWork(
+                                    libraryUniqueWorkName,
+                                    ExistingWorkPolicy.KEEP,
+                                    requests.first()
+                                )
+                                requests.drop(1).forEach { request -> continuation = continuation.then(request) }
+                                continuation.enqueue()
+                            }
+                        },
+                        enabled = !bulkDownloadActive && downloaded.count { it <= availableSurahCount } < availableSurahCount,
+                        modifier = Modifier.weight(1.2f)
+                    ) { Text(if (bulkDownloadActive) "جارٍ تنزيل المكتبة" else "تنزيل المكتبة كاملة") }
+                    OutlinedButton(onClick = {
+                        workManager.cancelUniqueWork(libraryUniqueWorkName)
+                        activeBySurah.keys.forEach { surah ->
+                            workManager.cancelUniqueWork(QuranRecitationDownloadWorker.uniqueWorkName(readId, surah))
+                            workManager.cancelAllWorkByTag(QuranRecitationDownloadWorker.tagName(readId, surah))
+                        }
+                    }, modifier = Modifier.weight(1f)) { Text("إيقاف الكل") }
+                }
+                OutlinedButton(onClick = { refresh = true }, modifier = Modifier.fillMaxWidth()) { Text("تحديث المكتبة") }
+            }
+        }
+    }
+}
+
+private fun formatRecitationBytes(bytes: Long): String = when {
+    bytes >= 1024L * 1024L -> String.format(Locale.US, "%.1f MB", bytes / (1024.0 * 1024.0))
+    bytes >= 1024L -> String.format(Locale.US, "%.0f KB", bytes / 1024.0)
+    else -> "$bytes B"
+}
