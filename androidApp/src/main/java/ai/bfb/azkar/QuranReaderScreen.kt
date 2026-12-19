@@ -533,7 +533,7 @@ internal fun QuranReaderScreen(
     }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val showStudyPane = maxWidth >= 840.dp && studyTarget != null
+        val showStudyPane = !isFocusMode && maxWidth >= 840.dp && studyTarget != null
         SideEffect { studyPaneAvailable = maxWidth >= 840.dp }
         Row(with(AzkarVisualTokens) { Modifier.fillMaxSize().auroraBackground(isDarkAppearance, background) }) {
             Column(Modifier.weight(if (showStudyPane) 0.64f else 1f).fillMaxHeight()) {
