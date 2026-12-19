@@ -646,6 +646,7 @@ private fun TafsirOfflineInstallCard(
     onPackageInstalled: () -> Unit
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
+    val uriHandler = LocalUriHandler.current
     val workManager = remember(context) { WorkManager.getInstance(context.applicationContext) }
     val store = remember(context) { TafsirOfflinePackageStore(context.applicationContext) }
     var isInstalled by remember { mutableStateOf(false) }
@@ -709,8 +710,8 @@ private fun TafsirOfflineInstallCard(
                 Text(if (isInstalled) "التفسير الميسر مفعّل" else "تنزيل وتثبيت التفسير الميسر")
             }
             Text("شروط المصدر: حفظ QuranEnc.com ورقم الإصدار وعدم تعديل النص أو حذف الهوامش.", color = muted, fontSize = 9.sp)
-            TextButton(onClick = { /* source is documented below */ }) {
-                Text("المصدر: QuranEnc.com")
+            TextButton(onClick = { uriHandler.openUri("https://quranenc.com/en/browse/arabic_moyassar") }) {
+                Text("فتح المصدر الرسمي")
             }
         }
     }
