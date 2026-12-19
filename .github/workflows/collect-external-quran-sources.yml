@@ -151,12 +151,27 @@ jobs:
           if changes_path.exists():
               try:
                   changes = json.loads(changes_path.read_text(encoding="utf-8"))
-                  for key, value in changes.items():
+                  target_ids = {2, 3, 4, 136, 331}
+                  change_sets = changes.get("changes", {})
+                  for key, value in change_sets.items():
                       if isinstance(value, dict):
-                          items = value.get("items") or value.get("changes") or []
-                          audit.append(f"changes.{key}: count={value.get('count', len(items))}; truncated={value.get('truncated', False)}; sample={items[:2]}")
-                      elif isinstance(value, list):
-                          audit.append(f"changes.{key}: count={len(value)}; sample={value[:2]}")
+                          rows = value.get("rows") or []
+                          audit.append(f"changes.{key}: count={value.get('count', len(rows))}; truncated={value.get('truncated', False)}")
+                          if key == "ayah_book_contents":
+                              if value.get("truncated"):
+                                  errors.append("TAFSIR_DELTA_TRUNCATED | Quranpedia tafsir updates are incomplete.")
+                              relevant = [row for row in rows if int(row.get("book", -1)) in target_ids]
+                              if relevant:
+                                  errors.append(f"TAFSIR_DELTA_REQUIRED | selected books changed: {relevant[:5]}")
+                              else:
+                                  audit.append("No ayah_book_contents changes for selected tafsir books since 2026-08-10.")
+                          if key == "books":
+                              changed = [row for row in rows if int(row.get("book", -1)) in target_ids]
+                              if changed:
+                                  errors.append(f"TAFSIR_BOOK_METADATA_CHANGED | {changed[:5]}")
+                  removed_ids = {int(book_id) for item in changes.get("removed", []) for book_id in item.get("books", [])}
+                  if target_ids & removed_ids:
+                      errors.append(f"TAFSIR_BOOK_REMOVED | {sorted(target_ids & removed_ids)}")
               except Exception as exc:
                   errors.append(f"INVALID_CHANGES | {exc}")
           meanings_path = root / "Tafsir" / "meanings.json.gz"
