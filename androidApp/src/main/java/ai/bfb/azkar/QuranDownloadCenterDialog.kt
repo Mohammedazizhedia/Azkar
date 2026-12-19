@@ -7,6 +7,7 @@ import ai.bfb.azkar.data.quran.QuranPackageDownloadWorker
 import ai.bfb.azkar.data.quran.QuranicsWordMeaningPackageDownloadWorker
 import ai.bfb.azkar.data.quran.TafsirOfflinePackageDownloadWorker
 import ai.bfb.azkar.data.quran.TafsirOfflinePackageStore
+import ai.bfb.azkar.data.quranws.QuranWsTajweedSchemeStore
 import ai.bfb.azkar.domain.quran.QuranOfflinePackage
 import android.content.Context
 import android.widget.Toast
@@ -73,7 +74,7 @@ import androidx.work.WorkInfo
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Dispatchers\nimport kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Locale
 
@@ -105,7 +106,7 @@ internal fun QuranDownloadCenterDialog(
     var refreshToken by remember { mutableIntStateOf(0) }
     var allowMetered by remember { mutableStateOf(preferences.getBoolean("allow_metered_downloads", false)) }
     var confirmRemove by remember { mutableStateOf(false) }
-    var madinahPagesInstalled by remember { mutableStateOf(false) }
+    var madinahPagesInstalled by remember { mutableStateOf(false) }\n    val tajweedStore = remember(context) { QuranWsTajweedSchemeStore(context.applicationContext) }\n    var tajweedSchemeInstalled by remember { mutableStateOf(false) }\n    var tajweedSchemeBusy by remember { mutableStateOf(false) }\n    val scope = rememberCoroutineScope()
 
     LaunchedEffect(selectedTab, refreshToken) {
         if (selectedTab == 1) {
@@ -113,6 +114,7 @@ internal fun QuranDownloadCenterDialog(
                 repository.isMadinahPagesInstalled()
             }
         }
+        tajweedSchemeInstalled = withContext(Dispatchers.IO) { tajweedStore.isInstalled() }
     }
 
     LaunchedEffect(activeCatalogUrl, refreshToken) {
@@ -317,6 +319,36 @@ internal fun QuranDownloadCenterDialog(
                             }
                         }
                         if (selectedContentCategory == "all" || selectedContentCategory == "tajweed_word_meanings") {
+                            Text("التجويد", color = text, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            QuranTajweedSchemeCard(
+                                installed = tajweedSchemeInstalled,
+                                busy = tajweedSchemeBusy,
+                                surface = surface,
+                                text = text,
+                                accent = accent,
+                                muted = muted,
+                                onInstall = {
+                                    scope.launch {
+                                        tajweedSchemeBusy = true
+                                        runCatching { withContext(Dispatchers.IO) { tajweedStore.install() } }
+                                            .onSuccess {
+                                                tajweedSchemeInstalled = true
+                                                Toast.makeText(context, "تم تثبيت ألوان التجويد لرواية حفص.", Toast.LENGTH_LONG).show()
+                                            }
+                                            .onFailure { failure ->
+                                                Toast.makeText(context, failure.message ?: "تعذر تثبيت ألوان التجويد.", Toast.LENGTH_LONG).show()
+                                            }
+                                        tajweedSchemeBusy = false
+                                    }
+                                },
+                                onRemove = {
+                                    scope.launch {
+                                        withContext(Dispatchers.IO) { tajweedStore.remove() }
+                                        tajweedSchemeInstalled = false
+                                    }
+                                }
+                            )
+                            Text("يلزم أيضًا تثبيت صفحات مصحف المدينة ذات طبقة الحروف. عند توفر الاثنين، يعمل التلوين على الصفحة نفسها دون تغيير نص القرآن.", color = muted, fontSize = 10.sp, lineHeight = 15.sp)
                             Text("معاني الكلمات", color = text, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                             Text("حزمة قرآنيات لمعاني الكلمات والجذور والتحليل. بيانات المعاني CC BY 4.0؛ التحليل الصرفي GPL ويجب فصله عند إعادة الاستخدام.", color = muted, fontSize = 11.sp, lineHeight = 16.sp)
                             QuranicsWordMeaningsInstallCard(
@@ -401,6 +433,24 @@ internal fun QuranDownloadCenterDialog(
                             Text("المثبت حاليًا دون اتصال: التفسير الميسر فقط. بقية التفاسير تظهر كمصادر خارجية حتى يكتمل تنزيلها وتثبيتها بترخيص وحزمة مستقلة.", color = muted, fontSize = 10.sp, lineHeight = 15.sp)
                         }
                         if (selectedContentCategory == "all" || selectedContentCategory == "tajweed_word_meanings") {
+                            Text("التجويد", color = text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                            QuranTajweedSchemeCard(
+                                installed = tajweedSchemeInstalled,
+                                busy = tajweedSchemeBusy,
+                                surface = surface, text = text, accent = accent, muted = muted,
+                                onInstall = {
+                                    scope.launch {
+                                        tajweedSchemeBusy = true
+                                        runCatching { withContext(Dispatchers.IO) { tajweedStore.install() } }
+                                            .onSuccess { tajweedSchemeInstalled = true; Toast.makeText(context, "تم تثبيت ألوان التجويد.", Toast.LENGTH_SHORT).show() }
+                                            .onFailure { Toast.makeText(context, it.message ?: "تعذر تثبيت ألوان التجويد.", Toast.LENGTH_LONG).show() }
+                                        tajweedSchemeBusy = false
+                                    }
+                                },
+                                onRemove = {
+                                    scope.launch { withContext(Dispatchers.IO) { tajweedStore.remove() }; tajweedSchemeInstalled = false }
+                                }
+                            )
                             Text("التجويد ومعاني الكلمات", color = text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                             QuranicsWordMeaningsInstallCard(
                                 installedPackage = installedPackage,
@@ -780,6 +830,39 @@ private fun TafsirOfflineInstallCard(
             Text("شروط المصدر: حفظ QuranEnc.com ورقم الإصدار وعدم تعديل النص أو حذف الهوامش.", color = muted, fontSize = 9.sp)
             TextButton(onClick = { uriHandler.openUri("https://quranenc.com/en/browse/arabic_moyassar") }) {
                 Text("فتح المصدر الرسمي")
+            }
+        }
+    }
+}
+
+@Composable
+private fun QuranTajweedSchemeCard(
+    installed: Boolean,
+    busy: Boolean,
+    surface: Color,
+    text: Color,
+    accent: Color,
+    muted: Color,
+    onInstall: () -> Unit,
+    onRemove: () -> Unit
+) {
+    Card(colors = CardDefaults.cardColors(containerColor = surface), shape = RoundedCornerShape(14.dp)) {
+        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("مخطط دار المعرفة • حفص", color = text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                Text(if (installed) "مثبت" else "غير مثبت", color = if (installed) accent else muted, fontSize = 10.sp)
+            }
+            Text("ألوان أحكام التجويد الأصلية لكل حرف، من Quran.ws. الإصدار v0.3.0، مع التحقق من الحجم والبصمة قبل التثبيت.", color = muted, fontSize = 10.sp, lineHeight = 15.sp)
+            if (busy) {
+                LinearProgressIndicator(Modifier.fillMaxWidth(), color = accent)
+            } else if (installed) {
+                OutlinedButton(onClick = onRemove, modifier = Modifier.fillMaxWidth()) { Text("إزالة حزمة ألوان التجويد") }
+            } else {
+                Button(onClick = onInstall, modifier = Modifier.fillMaxWidth()) {
+                    Icon(Icons.Default.Download, contentDescription = null)
+                    Spacer(Modifier.size(6.dp))
+                    Text("تنزيل ألوان التجويد")
+                }
             }
         }
     }
