@@ -65,7 +65,7 @@ internal object QuranAyahShareCardRenderer {
         return renderInternal(context, batch, template, "${ordered.size} آيات مختارة")
     }
 
-    /** Large selections are split into two-ayah cards; no text is silently clipped. */
+    /** Large selections are split into one-ayah cards so translations and tafsir stay attributed per verse. */
     fun renderPages(
         context: Context,
         payloads: List<QuranAyahSharePayload>,
@@ -74,13 +74,7 @@ internal object QuranAyahShareCardRenderer {
         require(payloads.isNotEmpty()) { "اختر آية واحدة على الأقل." }
         val ordered = payloads.distinctBy { it.surahNumber to it.ayahNumber }
             .sortedWith(compareBy<QuranAyahSharePayload> { it.surahNumber }.thenBy { it.ayahNumber })
-        return ordered.chunked(2).mapIndexed { index, page ->
-            val first = page.first()
-            if (page.size == 1) render(context, first, template)
-            else render(context, page, template).also {
-                it.setLastModified(System.currentTimeMillis() + index)
-            }
-        }
+        return ordered.map { render(context, it, template) }
     }
 
     private fun renderInternal(context: Context, payload: QuranAyahSharePayload, template: QuranAyahShareTemplate, headerOverride: String?): File {
