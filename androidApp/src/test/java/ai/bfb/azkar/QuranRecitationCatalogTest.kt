@@ -27,6 +27,23 @@ class QuranRecitationCatalogTest {
     }
 
     @Test
+    fun timedReciterCatalogueAcceptsOnlyTrustedHttpsHostsAndDeduplicatesIds() {
+        val reads = JSONArray(
+            """[
+                {"id":5,"name":"قارئ موثوق","rewaya":"حفص","folder_url":"https://server7.mp3quran.net/reader","soar_count":37},
+                {"id":6,"name":"مصدر غير موثوق","rewaya":"حفص","folder_url":"http://evil.example/audio","soar_count":114},
+                {"id":5,"name":"نسخة مكررة","rewaya":"حفص","folder_url":"https://server8.mp3quran.net/reader","soar_count":114},
+                {"id":7,"name":"مضيف مشابه","rewaya":"حفص","folder_url":"https://mp3quran.net.attacker.example/reader","soar_count":114}
+            ]"""
+        )
+        val options = QuranRecitationCatalog.parseTimedReads(reads)
+        assertEquals(1, options.size)
+        assertEquals(5, options.single().id)
+        assertEquals(37, options.single().surahCount)
+        assertEquals("https://server7.mp3quran.net/reader", options.single().server)
+    }
+
+    @Test
     fun rejectsNonPositiveAyahNumbers() {
         assertThrows(IllegalArgumentException::class.java) {
             QuranRecitationCatalog.parseAyahStartMillis(JSONArray(), 0)
