@@ -1,3 +1,11 @@
+## Unreleased — Penpot handoff and Emerald Sanctuary Compose (2026-12-19)
+
+- Merged PR #165 with Penpot-ready RTL screen references, editable SVG component examples and canonical design tokens. Corrected Mushaf paper to pure white (`#FFFFFF`) across shared/light/dark tokens and SVG references.
+- Merged PR #166 with the first Android Compose integration: low-opacity geometric home background and matte/opaque defaults for Emerald Sanctuary. Glass remains user-selectable; existing saved preferences are preserved.
+- Both PRs passed exact-head Kotlin/unit tests, Android test compilation, Kotlin compilation and lint; stable Debug signing-key verification passed. No APK was built.
+- Detailed screen-by-screen Penpot implementation, external Penpot workspace import and physical-device visual acceptance remain open.
+---
+
 ## Unreleased — 2026-12-19 Quran offline editions, Tajweed and Wird
 - Merged PR #146 with settings-route stability, one-time repetition migration, Quran paper samples, Quran Wird recurrence and future-date sequential page projection.
 - Added real QVP letter-level Tajweed using the 604 verified QVL layers and official Dar al-Ma'arifa QTD1 v0.3.0 scheme.
