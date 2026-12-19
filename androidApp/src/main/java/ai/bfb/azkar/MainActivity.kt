@@ -1246,6 +1246,7 @@ private fun AzkarApp(
     var selectionMode by remember { mutableStateOf(false) }
     var focusMode by remember { mutableStateOf(false) }
     var adhkarChromeVisible by remember { mutableStateOf(true) }
+    LaunchedEffect(isAdhkarExperienceRoute) { if (isAdhkarExperienceRoute) adhkarChromeVisible = true }
     var showDhikrToolsMenu by remember { mutableStateOf(false) }
     var categoryOrderMenuId by remember { mutableStateOf<String?>(null) }
     var activeCategoryDropTargetId by remember { mutableStateOf<String?>(null) }
