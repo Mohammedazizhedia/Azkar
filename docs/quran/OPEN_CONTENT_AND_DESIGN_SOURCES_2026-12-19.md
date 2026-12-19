@@ -11,7 +11,7 @@ This register records source links that have been checked for format, provenance
 - Resource: every word segment, root, lemma, morphology and meaning in four languages.
 - License: Quranics glosses and research data CC BY 4.0; morphology from Quranic Arabic Corpus is GPL; Quran text remains subject to Tanzil terms. Keep these components separated in any derived package.
 - Attribution: Quranics (2026), with source links and the exact dataset version.
-- Important limitation: this dataset has not yet been imported into Azkar. Before activating color spans, verify its schema, the Arabic gloss field, all 77k word positions, and exact offsets against the app's active Hafs/Uthmani ayah source. Never infer a word offset by fuzzy string matching. Do not tint the full corpus until the per-ayah alignment report is clean.
+- Generated offline Azkar package: https://raw.githubusercontent.com/Mohammedazizhedia/Azkar/quran-content/quranics-hafs-word-meanings-v5.zip\n- Package SHA-256: `00b85ff2e15ca2447a6019c96d3e6e7adeff49a0b5ccad2cc34af77bca82b829`; size 889,638 bytes; package version `1.1+quranics-v5-20261125`.\n- Validation: 6,232/6,236 ayahs and 77,383 word positions aligned; 76,524 positions have Arabic glosses; 17,769 low-frequency word occurrences are selected for highlighting (exact word form occurs at most twice). Four ayahs with incompatible segmentation and two orthographic word positions are intentionally excluded. Exact offsets are calculated from the unchanged active Hafs text; no fuzzy offsets are used.\n- The app now has a pinned-SHA WorkManager installer that installs this full validated package through the existing atomic Quran package repository. Exact-head CI and device acceptance are still required before declaring the app behavior fully verified.
 
 ### QuranicWords (secondary candidate, not selected for direct bundling)
 
@@ -38,14 +38,14 @@ QUL is a downloadable resource library, not a general public API. Its docs speci
 - Tafsir As-Saadi Arabic: https://qul.tarteel.ai/resources/tafsir/24
 - Each resource page exposes JSON and SQLite download choices. The JSON format groups multi-ayah commentary; it is not the Azkar `entries[]` package format. Convert it through a tested adapter before installation.
 - Legal gate: verify the exact edition's publisher terms and QUL terms before packaging or redistributing. A public download button alone does not establish redistribution rights.
-- Current app behavior: the Download Center opens these resource pages. It does not yet install their downloaded files into Azkar's private tafsir store.
+- Current app behavior: the Download Center opens these resource pages with JSON/SQLite download choices. It does not yet install the downloaded tafsir files into Azkar's private tafsir store.
 
 ## Recitations
 
 - QUL recitation resources: https://qul.tarteel.ai/resources/recitation
 - QUL getting started: https://qul.tarteel.ai/docs/getting-started
 - QUL provides full surah or ayah audio resources, JSON/SQLite metadata and segment timing for some recitations. The timing-data license does not automatically license the audio.
-- The Azkar reader's existing MP3Quran catalog selects a reciter/riwaya and streams a selected surah. A new Download action saves that selected surah MP3 to the public Downloads folder using Android DownloadManager.
+- The Azkar reader's existing MP3Quran catalog selects a reciter/riwaya and streams a selected surah. A Download action saves the selected surah MP3 to the public Downloads folder using Android DownloadManager.
 - Audio package import into Azkar private storage, offline playback, full-sura integrity checks and rights validation are not claimed complete.
 
 ## Free visual assets suitable for an editable handoff
@@ -64,7 +64,7 @@ These are safer alternatives to a blocked Figma Starter connection. SVG assets c
 - [x] Add in-app links to QUL tafsir resources and Quranics word-segment download page.
 - [x] Add a reader action to download the selected reciter's current surah to Downloads.
 - [x] Record source, license and schema caveats.
-- [ ] Import and validate the Quranics word-segment ZIP; generate a 6,236-ayah / word-index alignment report.
+- [x] Generate the Quranics offline word-meaning package, pin its SHA-256, validate exact offsets against the active Hafs text, and add a WorkManager installer. Four segmentation exceptions and two orthographic exceptions are intentionally uncolored.
 - [ ] Build the QUL-to-Azkar tafsir adapter, private storage, install/replace/remove and offline reader lookup.
 - [ ] Validate audio licensing and implement private-storage install/offline playback if permitted.
 - [ ] Import and adapt selected CC0 SVG assets into the active app design tokens/components; this is not an editable Figma file.
