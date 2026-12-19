@@ -1,31 +1,21 @@
 # Emerald Sanctuary — Android integration status
 
-## Applied in this branch
+## Merged implementation
 
-- The default Android palette is the approved Emerald Sanctuary light/dark pair (merged separately through PR #164).
-- The default surface behavior is matte/opaque. Glass remains available as an explicit user preference.
-- The Home dashboard receives a restrained, low-opacity geometric background texture when Emerald Sanctuary is selected.
-- Home cards inherit the Emerald palette and render without the glass glow by default.
-- Quran page content remains independent from the decorative background layer; the Quran paper surface must stay white.
-
-## Design source
-
-The Penpot-ready package is maintained under `design/penpot-import/`:
-- `azkar-v2-emerald-sanctuary.svg`
-- `azkar-v2-component-library.svg`
-- `tokens.json`
-
-These are editable SVG/JSON handoff sources, not a native hosted Penpot workspace file.
+- PR #164 established Emerald Sanctuary as the default light/dark palette.
+- PR #165 added Penpot-ready editable SVG boards and canonical tokens. These repository assets do not prove import into the user's hosted Penpot workspace.
+- PR #166 added the restrained geometric home background and matte/opaque defaults. Previously persisted glass preferences remain respected.
+- PR #168 merged at `a8747ba708f2f2de749b87edd96d9b884073ec52`. It styles Daily Plan and Prayer, refines Adhkar Management surfaces, and removes Aurora glow from the Quran reader shell while preserving white Mushaf paper.
 
 ## Remaining acceptance work
 
-1. Apply and visually verify the same card, divider, typography, spacing and control rules on Quran Reader, Daily Plan, Adhkar Management, Prayer and Settings.
-2. Verify light and dark mode on a narrow phone and a tablet layout.
-3. Verify that enabling the optional glass preference still works and does not change stored user content or progress.
-4. Confirm the Quran paper is pure white and ornament remains a separate presentation-only layer.
-5. Run Android unit tests, Android test compilation, Kotlin compilation and lint before merge.
-6. Build an APK only after this design integration PR and the Penpot handoff are merged and verified.
+1. Settings navigation now has a matte outlined rail and a clearer emerald selected state; existing settings state, callbacks and persistence remain unchanged. Complete the full visual comparison against the Settings reference frame in `design/penpot-import/azkar-v2-emerald-sanctuary.svg`.
+2. Compare Quran Reader, Daily Plan, Adhkar Management, Prayer and Settings on phone/tablet, portrait/landscape, light/dark.
+3. Verify RTL, typography, spacing, contrast, control states, and independent Quran ornament.
+4. Verify optional glass behavior and persisted preferences.
+5. Run required CI for each implementation PR. Compile/lint is not device visual acceptance.
+6. Build a test APK only after visual acceptance gates close.
 
-## Scope guard
+## Evidence boundary
 
-This branch does not replace feature logic, repository ownership, navigation routes, Quran text, or persisted content. The Home background ornament is decorative only. Do not treat the SVG reference boards as Quran source content or as proof of device-level visual acceptance.
+The repository contains Penpot-importable SVG/JSON assets, not a confirmed hosted Penpot project. PR #168 is a first screen-implementation pass, not proof that every detail or device layout is accepted. No APK is claimed by this step.

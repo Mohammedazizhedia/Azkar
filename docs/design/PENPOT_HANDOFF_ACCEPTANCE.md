@@ -1,20 +1,29 @@
-# Azkar V2 — Penpot handoff acceptance
+# Azkar V2 — Penpot handoff and Android acceptance
 
-## Deliverables in this repository
-- `design/penpot-import/azkar-v2-emerald-sanctuary.svg` — five RTL screen reference frames.
+## Repository deliverables
+
+- `design/penpot-import/azkar-v2-emerald-sanctuary.svg` — five RTL screen reference frames, including Settings.
 - `design/penpot-import/azkar-v2-component-library.svg` — editable vector component examples.
 - `design/penpot-import/tokens.json` — canonical design tokens and constraints.
-- `design/penpot-import/README.md` — import workflow and explicit fidelity boundary.
+- `design/penpot-import/README.md` — import workflow and fidelity boundary.
 
-## Acceptance checks
-- [x] Figma removed as an active dependency and acceptance target.
-- [x] Free/open-source alternative selected: Penpot.
-- [x] Existing vector screens, component board and tokens carried forward into a Penpot-specific source folder.
-- [x] Arabic-first RTL, Emerald Sanctuary palette, semantic dark/light tokens, white Mushaf paper and separate ornament constraints documented.
-- [x] No claim that Penpot account/file import or Android UI implementation has already occurred.
-- [ ] Import the three source assets into the user's Penpot workspace and convert repeated patterns to native components.
-- [ ] Compare the resulting design against live Android screens on phone/tablet, portrait/landscape and light/dark; verify text contrast and control states.
-- [ ] Implement approved screen corrections in Compose and pass device acceptance.
+## Completed repository work
+
+- [x] Penpot selected as the free/open-source handoff target; Figma is not an active acceptance dependency.
+- [x] SVG sources and tokens are maintained in the repository.
+- [x] RTL, Emerald Sanctuary light/dark palette, white Mushaf paper and separate ornament constraints are documented.
+- [x] PR #164 palette, PR #165 design assets, PR #166 foundational Compose integration and PR #168 core-screen styling are merged into `main`.
+- [x] PR #168 exact-head CI succeeded: stable debug signing certificate, icon asset verification, Kotlin compilation, unit tests, Android test compilation and lint.
+
+## Still open
+
+- [ ] Import the source assets into the user's Penpot workspace and convert repeated patterns to native components.
+- [x] Apply a first Settings navigation visual pass: matte outlined section rail and clearer emerald selected state; settings behavior and stored values are unchanged.
+- [ ] Complete the full Settings reference comparison and device-level visual acceptance.
+- [ ] Perform visual acceptance on phone/tablet, portrait/landscape, light/dark.
+- [ ] Verify RTL, typography, spacing, contrast, control states, optional glass preference, and pure-white Quran paper with independent ornament.
+- [ ] Build and inspect the APK only after the design and device-acceptance gates pass.
 
 ## Closure boundary
-The repository-side design handoff is complete and self-contained. The external Penpot workspace import and app implementation are deliberately not marked complete until their evidence exists.
+
+Merged code and successful CI prove source integration and automated checks only. They do not prove hosted Penpot import, device-level visual fidelity, or release readiness.
