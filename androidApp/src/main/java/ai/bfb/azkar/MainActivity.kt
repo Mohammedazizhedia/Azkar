@@ -1228,7 +1228,9 @@ private fun AzkarApp(
         !showSettings && !showWidgetStudio && !showContentManagement && !showDailyEncyclopediaManager && !showAzkarManagementCenter && !showHijriOccasions && !showIjtihadiCountRules && !showStatistics && !showDailyPlanV2 &&
         !showAppearance && !showFocusMode
     LaunchedEffect(isAdhkarExperienceRoute, showHomeDashboard, showPrayerDashboard, showQuranReader, showAzkarManagementCenter, showHijriOccasions, showIjtihadiCountRules) {
-        if (!isAdhkarExperienceRoute) drawerState.close()
+        if (!isAdhkarExperienceRoute) {
+            if (showSettings) drawerState.snapTo(DrawerValue.Closed) else drawerState.close()
+        }
         if (!isAdhkarExperienceRoute && (showHomeDashboard || showPrayerDashboard || showQuranReader)) {
             val leavingItems = allAdhkar.filter { it.categoryId == selectedCollection && it.id !in hiddenDhikrIds }
             val leavingComplete = leavingItems.isNotEmpty() && leavingItems.all { item ->
