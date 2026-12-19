@@ -9,6 +9,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.Locale
 
 internal data class QuranRecitationOption(
     val id: Int,
@@ -19,7 +20,7 @@ internal data class QuranRecitationOption(
 ) {
     fun chapterUrl(surahNumber: Int): String {
         require(surahNumber in 1..114) { "رقم السورة غير صحيح." }
-        return server.trimEnd('/') + "/" + "%03d".format(surahNumber) + ".mp3"
+        return server.trimEnd('/') + "/" + String.format(Locale.US, "%03d", surahNumber) + ".mp3"
     }
 }
 
