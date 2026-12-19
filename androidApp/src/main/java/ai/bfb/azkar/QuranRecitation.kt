@@ -19,7 +19,7 @@ internal data class QuranRecitationOption(
     val surahCount: Int
 ) {
     fun chapterUrl(surahNumber: Int): String {
-        require(surahNumber in 1..114) { "رقم السورة غير صحيح." }
+        require(surahNumber in 1..surahCount.coerceIn(1, 114)) { "هذه السورة غير متاحة في مكتبة القارئ المحدد." }
         return server.trimEnd('/') + "/" + String.format(Locale.US, "%03d", surahNumber) + ".mp3"
     }
 }
@@ -79,7 +79,7 @@ internal object QuranRecitationCatalog {
                         reciterName = read.optString("name").trim().ifBlank { "قارئ غير معروف" },
                         recitationName = read.optString("rewaya").trim().ifBlank { "رواية غير محددة" },
                         server = server,
-                        surahCount = read.optInt("soar_count", 0).coerceIn(0, 114)
+                        surahCount = read.optInt("soar_count", 114).takeIf { it in 1..114 } ?: 114
                     )
                 )
             }
