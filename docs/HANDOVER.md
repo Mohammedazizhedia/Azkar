@@ -2167,3 +2167,10 @@ Continue from `feature/v2-adhkar-management-center-2026-12-18` at `2ba6d5610e1aa
 **Source limitation verified:** the current V11 JSON asset contains no `whenToSay`/`occasionTriggers` fields. Do not fabricate occasion-to-dhikr links. The occasions screen displays calendar events; linked adhkar appear only when explicit source metadata is supplied.
  
 Exact-head CI must pass Kotlin/unit tests, Android test compilation, lint and stable signing verification before merge. No APK has been built. After CI, inspect any failure, then merge and build a debug APK for device acceptance.
+
+
+## Handover — CI verification trigger repair (2026-12-19)
+- PR #140: https://github.com/Mohammedazizhedia/Azkar/pull/140
+- Branch: `fix/ci-run-verification-on-every-push-2026-12-19`; head `69ba4e3ae146ffa57bbcf857b7f11c0569badaf7` at PR creation.
+- Removed the `[build]` message condition from the `verify` job. Ordinary pushes should now run verification; APK job remains independently gated.
+- Exact-head PR workflow result must be checked before merge. No APK, merge, signing change or package/version change is claimed.
