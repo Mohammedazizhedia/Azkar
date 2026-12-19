@@ -56,7 +56,7 @@ test -s "$APP_APK"
 test -s "$TEST_APK"
 
 adb install -r "$APP_APK"
-adb install -r "$TEST_APK"
+adb install -r -t "$TEST_APK"
 
 INSTRUMENTATION="$(adb shell pm list instrumentation | tr -d '\r' | grep 'androidx.test.runner.AndroidJUnitRunner' | grep 'target=ai.bfb.azkar.debug' | sed -n 's/^instrumentation:\([^ ]*\).*/\1/p' | head -n 1)"
 if [ -z "$INSTRUMENTATION" ]; then
