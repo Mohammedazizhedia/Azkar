@@ -3687,3 +3687,9 @@ This closes the data-layer implementation slice, not V2 product acceptance. Full
 - Reciter download saves the selected surah to Downloads; no full reciter library has been copied into private app storage.
 - Build 12 exact-head Android CI and device acceptance remain pending. Figma editable layers remain blocked; CC0/Apache source alternatives are documented, not yet imported as a complete design file.
 
+
+
+## 2026-12-19 — CI verification trigger repair (PR #140)
+- Removed the `[build]` commit-message condition from the `verify` job so ordinary pushes execute Kotlin/unit tests, Android test compilation and lint instead of being skipped.
+- APK creation remains separately gated by manual dispatch or explicit `[build]` push; this repair does not request or produce an APK.
+- PR #140 is open and unmerged. Exact PR-head workflow result is pending; no verification pass is claimed.
