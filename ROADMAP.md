@@ -1,3 +1,14 @@
+## 2026-12-19 — Arabic Quran search and ayah sharing
+- [x] Remove tashkeel and Quranic combining marks from search matching only.
+- [x] Normalize common Arabic spelling variants and ignore tatweel/punctuation/spacing noise.
+- [x] Preserve the exact canonical ayah string in search hits; never normalize display/share text.
+- [x] Add regression tests for unvowelled search and common spelling variants.
+- [ ] Add search UI filter controls and result highlighting/navigation refinement.
+- [ ] Complete multi-ayah image composition and formatted-text sharing/copy.
+- [ ] Add optional verified translation/tafsir/source metadata, preview, device save, Android Sharesheet, and WhatsApp/Instagram handoff.
+- [ ] Add background/font/color/alignment customization and persistent user presets.
+- [ ] Verify no Quran text truncation/reordering/tashkeel loss; run CI and phone/tablet device acceptance.
+
 ## 2026-12-19 — Quran audio and reciter linkage
 - [x] Test exact ayah timing extraction, basmalah-row handling, and missing-timing rejection.
 - [x] Add selectable Arabic reciter/riwayah catalogue and persist selection.
