@@ -1,3 +1,9 @@
+# V2 — Build 12 verification candidate (2026-12-19)
+
+- Adds in-app installation of the pinned, source-attributed Quranics Arabic word-meaning package and automatic rare-word highlighting through the existing verified Quran reader path.
+- Adds selected-surah recitation download to Downloads and direct QUL tafsir/recitation resource links.
+- Figma remains replaced by documented CC0/Apache-2.0 source assets pending actual visual-layer integration; offline tafsir import and physical-device acceptance remain open.
+
 # V2 — 2026-12-19 (offline difficult-word activation)
 
 - Generated and published `quranics-hafs-word-meanings-v5.zip` to the `quran-content` branch. Package SHA-256: `00b85ff2e15ca2447a6019c96d3e6e7adeff49a0b5ccad2cc34af77bca82b829`.
