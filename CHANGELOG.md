@@ -1,3 +1,4 @@
+- Added Save Image through Android's system document picker (PNG) for single-ayah and multi-ayah share cards.
 ## Unreleased — Quran multi-ayah sharing
 - Added multi-ayah image composition from the reader's selection mode, preserving canonical ayah strings and labeling each verse boundary.
 - Added plain-text sharing through Android Sharesheet; image sharing supports the existing six visual templates, including 9:16 Story.
