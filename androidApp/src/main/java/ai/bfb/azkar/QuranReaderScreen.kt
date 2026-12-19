@@ -915,7 +915,7 @@ internal fun QuranReaderScreen(
                                 )
                             }
                             val offlineCommentary = offlineTafsirPackage?.commentaryFor(payload.surahNumber, payload.ayahNumber)
-                            if (studyContentSection == "tafsir" && !offlineCommentary.isNullOrBlank()) {
+                            if (studyContentSection == "tafsir" && selectedTafsirId == "ar.muyassar" && !offlineCommentary.isNullOrBlank()) {
                                 OfflineTafsirContent(offlineCommentary, surface, text, accent, muted)
                             } else {
                                 QuranpediaAyahContent(
@@ -1305,7 +1305,7 @@ internal fun QuranReaderScreen(
                         )
                     }
                     val offlineCommentary = offlineTafsirPackage?.commentaryFor(payload.surahNumber, payload.ayahNumber)
-                    if (studyContentSection == "tafsir" && !offlineCommentary.isNullOrBlank()) {
+                    if (studyContentSection == "tafsir" && selectedTafsirId == "ar.muyassar" && !offlineCommentary.isNullOrBlank()) {
                         OfflineTafsirContent(offlineCommentary, surface, text, accent, muted)
                     } else {
                         QuranpediaAyahContent(
