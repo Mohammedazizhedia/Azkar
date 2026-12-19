@@ -108,7 +108,11 @@ internal fun QuranRecitationLibraryDialog(
             info.tags.any { it.startsWith(readTagPrefix) }
     }
 
-    LaunchedEffect(readId, activeForRead, storageReloadToken) {
+    val terminalWorkSignature = workInfos
+        .filter { it.state == WorkInfo.State.SUCCEEDED || it.state == WorkInfo.State.FAILED || it.state == WorkInfo.State.CANCELLED }
+        .joinToString("|") { "${it.id}:${it.state}" }
+
+    LaunchedEffect(readId, activeForRead, storageReloadToken, terminalWorkSignature) {
         if (!activeForRead) {
             val snapshot = withContext(Dispatchers.IO) {
                 store.downloadedSurahs(readId) to store.totalBytes(readId)
@@ -142,12 +146,6 @@ internal fun QuranRecitationLibraryDialog(
             }
             surah?.let { it to info }
         }.toMap()
-    val completedFromWork = workInfos.asSequence()
-        .filter { it.state == WorkInfo.State.SUCCEEDED && it.outputData.getInt(QuranRecitationDownloadWorker.KEY_READ_ID, -1) == readId }
-        .filterNot { it.outputData.getBoolean(QuranRecitationDownloadWorker.KEY_UNAVAILABLE, false) }
-        .mapNotNull { it.outputData.getInt(QuranRecitationDownloadWorker.KEY_SURAH, -1).takeIf { surah -> surah in availableSurahs } }
-        .toSet()
-    val visibleDownloaded = downloaded + completedFromWork
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -170,7 +168,7 @@ internal fun QuranRecitationLibraryDialog(
                 Card(colors = CardDefaults.cardColors(containerColor = accent.copy(alpha = .08f))) {
                     Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            val completedCount = visibleDownloaded.count { it in availableSurahs }
+                            val completedCount = downloaded.count { it in availableSurahs }
                             Text("$completedCount من $availableSurahCount سورة ذات توقيت موثق", color = text, fontWeight = FontWeight.SemiBold)
                             Text("المعلن في الفهرس: ${surahCount.coerceIn(0, 114)} • المساحة المستخدمة: ${formatRecitationBytes(storageBytes)}", color = muted, fontSize = 10.sp)
                         }
@@ -184,7 +182,7 @@ internal fun QuranRecitationLibraryDialog(
                 LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     items(availableSurahs, key = { it }) { surah ->
                         val info = activeBySurah[surah]
-                        val isDownloaded = surah in visibleDownloaded
+                        val isDownloaded = surah in downloaded
                         val running = info?.state == WorkInfo.State.RUNNING
                         val waiting = info?.state == WorkInfo.State.ENQUEUED || info?.state == WorkInfo.State.BLOCKED
                         val progress = info?.progress?.getInt(QuranRecitationDownloadWorker.KEY_PROGRESS, -1) ?: -1
@@ -276,7 +274,7 @@ internal fun QuranRecitationLibraryDialog(
                     Button(
                         onClick = {
                             val remaining = availableSurahs.filter {
-                                it !in visibleDownloaded && it !in activeBySurah
+                                it !in downloaded && it !in activeBySurah
                             }
                             if (remaining.isEmpty()) {
                                 Toast.makeText(context, "كل السور المتاحة مثبتة أو قيد التنزيل.", Toast.LENGTH_SHORT).show()
