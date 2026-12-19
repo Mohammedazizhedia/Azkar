@@ -1189,3 +1189,16 @@ Safety: V1 dashboard/data, main, package ID, signing identity, version/build num
 | AZV2-154 | Source-of-truth checkpoint | DOCS UPDATED — CI PENDING | Consolidated workstream register, source provenance, stale-branch audit and release gates in docs/EXECUTION_CHECKPOINT_2026-12-19.md. |
 
 PR #150 is superseded by #153. Older notes in this tracker that say offline tafsir/word-meaning installers or the private reciter library do not exist are intermediate checkpoints and are superseded by this table. No APK or V2 production cutover is claimed. Keep V1 authoritative until migration parity, exact-head CI and device acceptance pass.
+
+
+## 2026-12-19 — Remaining V2 product backlog after the active PR batch
+
+The following are genuine roadmap items beyond PRs #151–#157; they are not included in the current implementation batch and must not be reported as complete:
+
+- Daily Plan V2 workspaces: current source already exposes CREATE, VIEW, ACHIEVEMENT and Calendar; the V2 Quran plan launch carries the exact projection/session context, records page progress and returns to the originating date/projection. Remaining acceptance is on-device authoring, open/read/return/reopen and progress verification, plus complete V1→V2 historical migration parity before any production cutover.
+- Prayer axis runtime: the typed V2 prayer-goal/progress model and dashboard exist, but recurring reminder scheduling, per-category enable/visibility settings, custom prayer-goal editing and post-prayer adhkar reminder integration still require a closed implementation and tests.
+- Hijri calendar: the separate Hijri occasions screen supports a persisted manual ±2-day offset. MainActivity currently uses the legacy key hijri_date_offset_days while IslamicCalendarPreferencesStore defines hijri_offset_days; unify this to one preference source and add the requested calendar authority/method choice before calling the calendar path complete.
+- Personal Dhikr library: create/edit, notes, exact Quran-source provenance, group placement and repetition-target integration exist. Safe trash/restore/permanent-delete reference guards and personal favorites integration remain open; do not add destructive deletion without checking group and plan references.
+- V2 Quran target authoring: the reader launch/session/progress bridge exists in source; finish native target authoring/editing, return-state/device acceptance and historical projection consistency.
+
+These are the next closed workstreams after the current PR/CI batch. Preserve V1 as production authority until the migration and rollback gates pass.
