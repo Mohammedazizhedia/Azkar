@@ -1,3 +1,10 @@
+## 2026-12-19 — Quran search/share checkpoint
+- Active branch: `fix/v2-primary-ux-stability-2026-12-19`.
+- Search now has a dedicated search-only Arabic normalizer for unvowelled input and common spelling variants; the exact source ayah string remains unchanged in results.
+- Regression tests cover no-tashkeel queries, hamza/alif variants, alif maqsura/ya, ta marbuta/ha, tatweel and spacing noise.
+- Sharing is not yet complete: current image rendering accepts one ayah payload and six templates. Multi-ayah image/text output, rich optional metadata, editor/preset persistence, and verified device save/share still need implementation and tests.
+- No merge or APK is claimed. Exact-head CI and physical-device acceptance remain required.
+
 ## 2026-12-19 — Quran recitation and reciter integration
 - Added deterministic timing-parser tests: the basmalah timing row (`ayah: 0`) is skipped, exact verse starts are returned, and missing verse timings throw instead of guessing.
 - Added an Arabic MP3Quran reciter/riwayah catalogue in the Quran reader, with persisted selection and surah coverage validation.
