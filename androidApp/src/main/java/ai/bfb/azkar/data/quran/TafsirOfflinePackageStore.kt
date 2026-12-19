@@ -64,11 +64,15 @@ class TafsirOfflinePackageStore(context: Context) {
             val parts = extractArchive(file.readBytes())
             val licenseText = parts.getValue(LICENSE_FILE).toString(Charsets.UTF_8)
             require(licenseText.contains("QuranEnc.com", ignoreCase = true))
+            require(licenseText.contains("1.0.1"))
             val decoded = TafsirOfflinePackageDecoder.decode(
                 parts.getValue(MANIFEST_FILE),
                 parts.getValue(ENTRIES_FILE)
             )
             require(decoded.manifest.packageId == packageId)
+            require(decoded.manifest.edition == TafsirEdition.AL_MUYASSAR)
+            require(decoded.manifest.sourceName == "QuranEnc.com")
+            require(decoded.manifest.licenseName == "QuranEnc Reuse Conditions")
             require(decoded.availableAyahCount() == COMPLETE_QURAN_AYAH_COUNT)
             decoded
         }.getOrNull()
