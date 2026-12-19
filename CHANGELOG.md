@@ -2408,3 +2408,7 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Added V2-only day facts for immutable history, today's live preview, and future planned counts; unavailable days do not invent progress.
 - Added Gregorian/Hijri day labels and selected/current-day highlighting.
 - Repaired the progress-controls Compose test assertion API import; exact-head CI pending.
+
+## 2026-12-19 — Figma audit transfer
+- Carried the screenshot-grounded Figma visual audit and nine-screen native implementation map into the rebuild source of truth.
+- Kept exact Figma layer extraction explicitly pending; no false claim of a completed editable Figma export.
