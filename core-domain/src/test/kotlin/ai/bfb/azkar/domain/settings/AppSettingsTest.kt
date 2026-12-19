@@ -15,7 +15,7 @@ class AppSettingsTest {
         assertEquals(false, settings.useIjtihadiCounts)
         assertEquals(CompletionBehavior.KEEP_VISIBLE, settings.completionBehavior)
         assertEquals(1.0f, settings.accessibility.fontScale)
-        assertEquals(true, settings.accessibility.glassEnabled)
+        assertEquals(false, settings.accessibility.glassEnabled)
         assertEquals(false, settings.accessibility.soundEnabled)
         assertEquals(0.76f, settings.accessibility.glassOpacity)
         assertEquals(0.24f, settings.accessibility.glassGlow)

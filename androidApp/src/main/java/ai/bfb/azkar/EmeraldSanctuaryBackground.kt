@@ -1,0 +1,40 @@
+package ai.bfb.azkar
+
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.foundation.background
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+
+/**
+ * Subtle, static Islamic geometric texture for the Emerald Sanctuary home canvas.
+ * The ornament is a presentation-only layer and never touches Quran content.
+ */
+internal fun Modifier.emeraldSanctuaryBackground(
+    background: Color,
+    ornament: Color
+): Modifier = this
+    .background(background)
+    .drawBehind {
+        val step = 64.dp.toPx()
+        val half = step * 0.22f
+        val line = ornament.copy(alpha = 0.055f)
+        var y = -step
+        while (y < size.height + step) {
+            var x = -step
+            while (x < size.width + step) {
+                val center = Offset(x + step / 2f, y + step / 2f)
+                val top = Offset(center.x, center.y - half)
+                val right = Offset(center.x + half, center.y)
+                val bottom = Offset(center.x, center.y + half)
+                val left = Offset(center.x - half, center.y)
+                drawLine(line, top, right, strokeWidth = 0.8f)
+                drawLine(line, right, bottom, strokeWidth = 0.8f)
+                drawLine(line, bottom, left, strokeWidth = 0.8f)
+                drawLine(line, left, top, strokeWidth = 0.8f)
+                x += step
+            }
+            y += step
+        }
+    }
