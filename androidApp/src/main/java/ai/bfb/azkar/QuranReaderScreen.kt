@@ -1431,32 +1431,40 @@ internal fun QuranReaderScreen(
                             }
                         }) { Text("عرض التفسير داخل المصحف") }
                     }
-                    Text("يمكنك قراءة التفسير ومعاني الكلمات مباشرة من Quranpedia عند الاتصال بالإنترنت. زر التنزيل يحفظ الملف في مجلد Downloads بإشعار نظام Android؛ ولا يثبّت نسخة محلية داخل القارئ.", color = muted, fontSize = 12.sp, lineHeight = 17.sp)
+                    Text(
+                        "التفاسير التالية متاحة للقراءة المباشرة عند الاتصال بالإنترنت، لكن ملفات GZIP الخارجية لا تُثبَّت داخل التطبيق. لتجنب تنزيل ملف لا يستطيع القارئ استخدامه، أوقفنا زر التنزيل المباشر لهذه الملفات.",
+                        color = muted,
+                        fontSize = 11.sp,
+                        lineHeight = 17.sp
+                    )
                     listOf(
-                        Triple("غريب القرآن — معاني الكلمات", "https://api.quranpedia.net/dumps/meanings.json.gz", "731 KB"),
-                        Triple("تفسير ابن كثير", "https://api.quranpedia.net/dumps/tafsir-book-136.json.gz", "7.9 MB"),
-                        Triple("تفسير البغوي — معالم التنزيل", "https://api.quranpedia.net/dumps/tafsir-book-2.json.gz", "4.3 MB"),
-                        Triple("تفسير السعدي — تيسير الكريم الرحمن", "https://api.quranpedia.net/dumps/tafsir-book-3.json.gz", "3.9 MB"),
-                        Triple("تفسير الطبري — جامع البيان", "https://api.quranpedia.net/dumps/tafsir-book-4.json.gz", "9.6 MB"),
-                        Triple("التفسير الميسر — إصدار 2012", "https://api.quranpedia.net/dumps/tafsir-book-2012.json.gz", "616 KB")
-                    ).forEach { (edition, downloadUrl, size) ->
-                        Row(
-                            Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(surface).padding(horizontal = 10.dp, vertical = 7.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(Modifier.weight(1f)) {
-                                Text(edition, color = text, fontSize = 12.sp)
-                                Text(size, color = muted, fontSize = 10.sp)
-                            }
-                            TextButton(onClick = { enqueueExternalQuranDownload(edition, downloadUrl) }) {
-                                Icon(Icons.Default.Download, contentDescription = null)
-                                Text("تنزيل")
-                            }
-                        }
+                        "تفسير ابن كثير",
+                        "تفسير البغوي — معالم التنزيل",
+                        "تفسير السعدي — تيسير الكريم الرحمن",
+                        "تفسير الطبري — جامع البيان",
+                        "التفسير الميسر — إصدار Quranpedia 2012"
+                    ).forEach { edition ->
+                        Text(
+                            "• $edition — قراءة أونلاين؛ التثبيت دون إنترنت غير متاح لهذه الطبعة حاليًا.",
+                            color = muted,
+                            fontSize = 11.sp,
+                            lineHeight = 16.sp,
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)
+                        )
+                    }
+                    Button(
+                        onClick = {
+                            showTafsirChoices = false
+                            showDownloadCenter = true
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(Icons.Default.Download, contentDescription = null)
+                        Text("فتح مركز تنزيل وتثبيت الحزم المتاحة")
                     }
                     TextButton(onClick = {
                         uriHandler.openUri("https://api.quranpedia.net/dumps?lang=ar")
-                    }) { Text("عرض مكتبة التفاسير الكاملة والطبعات الأخرى") }
+                    }) { Text("عرض مكتبة التفاسير الكاملة ومصادرها") }
                 }
             },
             confirmButton = { TextButton(onClick = { showTafsirChoices = false; tafsirTargetWord = null }) { Text("إغلاق") } },
