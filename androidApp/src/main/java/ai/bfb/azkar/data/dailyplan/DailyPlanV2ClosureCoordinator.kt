@@ -321,6 +321,7 @@ class DailyPlanV2AchievementRepository(
     fun aggregate(
         period: AchievementPeriod,
         asOfDate: LocalDate,
+        operationalToday: LocalDate,
         timezoneId: String,
         weights: PlanWeights = PlanWeights()
     ): AchievementPeriodSummary {
@@ -331,7 +332,7 @@ class DailyPlanV2AchievementRepository(
                 val archived = archiveStore.load(date)
                 when {
                     archived != null -> add(toSummary(archived, true))
-                    date == asOfDate && !closureStore.isClosed(date) ->
+                    date == asOfDate && asOfDate == operationalToday && !closureStore.isClosed(date) ->
                         add(toSummary(closureCoordinator.preview(date, timezoneId), false))
                 }
                 date = date.plusDays(1)
@@ -342,14 +343,43 @@ class DailyPlanV2AchievementRepository(
 
     private fun toSummary(snapshot: DailyPlanV2ClosureSnapshot, closed: Boolean): AccountabilitySummary {
         val scores = JSONArray(snapshot.axisScoresJson)
-        val axes = (0 until scores.length()).map { index ->
+        require(scores.length() == PlanAxis.entries.size) {
+            "V2 achievement archive must contain exactly one score for each plan axis."
+        }
+        val parsed = linkedMapOf<PlanAxis, AxisScore>()
+        for (index in 0 until scores.length()) {
             val item = scores.getJSONObject(index)
-            AxisScore(
-                PlanAxis.valueOf(item.getString("axis")),
-                item.getInt("completedUnits"),
-                item.getInt("targetUnits"),
-                item.getDouble("score")
-            )
+            val axis = PlanAxis.valueOf(item.getString("axis"))
+            val completed = item.getInt("completedUnits")
+            val target = item.getInt("targetUnits")
+            val score = item.getDouble("score")
+            require(completed >= 0 && target >= 0 && completed <= target) {
+                "V2 achievement archive contains invalid completed/target units."
+            }
+            val expectedScore = if (target == 0) 0.0 else completed.toDouble() / target
+            require(score.isFinite() && kotlin.math.abs(score - expectedScore) <= 0.000000001) {
+                "V2 achievement axis score does not match its archived units."
+            }
+            require(parsed.put(axis, AxisScore(axis, completed, target, score)) == null) {
+                "V2 achievement archive contains a duplicate plan axis."
+            }
+        }
+        require(parsed.keys == PlanAxis.entries.toSet()) {
+            "V2 achievement archive is missing a plan axis."
+        }
+        val axes = PlanAxis.entries.map { parsed.getValue(it) }
+        val normalized = PlanWeights().normalized()
+        val axisWeights = mapOf(
+            PlanAxis.PRAYER to normalized.prayer,
+            PlanAxis.ADHKAR to normalized.adhkar,
+            PlanAxis.QURAN to normalized.quran
+        )
+        val activeAxes = axes.filter { it.targetUnits > 0 }
+        val activeWeight = activeAxes.sumOf { axisWeights.getValue(it.axis) }
+        val expectedOverall = if (activeWeight == 0.0) 0.0 else
+            activeAxes.sumOf { it.score * axisWeights.getValue(it.axis) } / activeWeight
+        require(kotlin.math.abs(snapshot.overallScore - expectedOverall) <= 0.000000001) {
+            "V2 achievement overall score does not match its archived axis scores."
         }
         return AccountabilitySummary(
             date = snapshot.date,
