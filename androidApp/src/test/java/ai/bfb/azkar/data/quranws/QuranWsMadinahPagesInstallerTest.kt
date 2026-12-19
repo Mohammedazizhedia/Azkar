@@ -4,6 +4,7 @@ import org.apache.commons.compress.archivers.tar.TarArchiveEntry
 import org.apache.commons.compress.archivers.tar.TarArchiveOutputStream
 import org.apache.commons.compress.compressors.gzip.GzipCompressorOutputStream
 import org.json.JSONObject
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -33,6 +34,214 @@ class QuranWsMadinahPagesInstallerTest {
         assertTrue(File(installed, "604.words.json").isFile)
         assertTrue(File(installed, "VERSION.json").isFile)
         assertTrue(File(installed, "NOTICE.txt").isFile)
+    }
+
+    @Test
+    fun restoresVerifiedBackupWhenProcessStoppedAfterMovingActiveDirectory() {
+        val archive = createValidArchive()
+        val output = File(temp.root, "installed/pages")
+        val hash = sha256(archive)
+        val installer = QuranWsMadinahPagesInstaller(
+            output,
+            expectedReleaseSizeBytes = archive.length(),
+            expectedReleaseSha256 = hash
+        )
+        installer.install(archive, archive.length(), hash)
+
+        val backup = File(output.parentFile, ".${output.name}.backup-interrupted")
+        assertTrue(output.renameTo(backup))
+        val staging = File(output.parentFile, ".${output.name}.staging-interrupted")
+        assertTrue(staging.mkdir())
+        File(staging, "partial.bin").writeText("incomplete")
+
+        val recoveredPage = QuranWsPageStore(output).readPageBytes(1)
+
+        assertTrue(recoveredPage.isNotEmpty())
+        assertTrue(File(output, "001.qvp").isFile)
+        assertFalse(backup.exists())
+        assertFalse(staging.exists())
+    }
+
+    @Test
+    fun keepsVerifiedActiveAndRemovesStaleBackupDirectory() {
+        val archive = createValidArchive()
+        val output = File(temp.root, "installed/pages")
+        val hash = sha256(archive)
+        val installer = QuranWsMadinahPagesInstaller(
+            output,
+            expectedReleaseSizeBytes = archive.length(),
+            expectedReleaseSha256 = hash
+        )
+        installer.install(archive, archive.length(), hash)
+        val backup = File(output.parentFile, ".${output.name}.backup-stale")
+        assertTrue(output.copyRecursively(backup))
+
+        installer.recoverInterruptedInstall()
+
+        assertTrue(File(output, "604.qvp").isFile)
+        assertFalse(backup.exists())
+    }
+
+    @Test
+    fun quarantinesCorruptActiveDirectoryAndRestoresVerifiedBackup() {
+        val archive = createValidArchive()
+        val output = File(temp.root, "installed/pages")
+        val hash = sha256(archive)
+        val installer = QuranWsMadinahPagesInstaller(
+            output,
+            expectedReleaseSizeBytes = archive.length(),
+            expectedReleaseSha256 = hash
+        )
+        installer.install(archive, archive.length(), hash)
+        val backup = File(output.parentFile, ".${output.name}.backup-valid")
+        assertTrue(output.renameTo(backup))
+        assertTrue(output.mkdirs())
+        File(output, "broken.bin").writeText("corrupt")
+
+        installer.recoverInterruptedInstall()
+
+        assertTrue(File(output, "001.qvp").isFile)
+        assertTrue(output.parentFile.listFiles().orEmpty().any {
+            it.name.startsWith(".${output.name}.corrupt-") && it.isDirectory
+        })
+    }
+
+    @Test
+    fun concurrentReadersShareOneSafeRecoveryOperation() {
+        val archive = createValidArchive()
+        val output = File(temp.root, "installed/pages")
+        val hash = sha256(archive)
+        val installer = QuranWsMadinahPagesInstaller(
+            output,
+            expectedReleaseSizeBytes = archive.length(),
+            expectedReleaseSha256 = hash
+        )
+        installer.install(archive, archive.length(), hash)
+        val backup = File(output.parentFile, ".${output.name}.backup-concurrent")
+        assertTrue(output.renameTo(backup))
+
+        val failures = java.util.Collections.synchronizedList(mutableListOf<Throwable>())
+        val readers = (1..2).map {
+            Thread {
+                try {
+                    QuranWsPageStore(output).readPageBytes(1)
+                } catch (failure: Throwable) {
+                    failures.add(failure)
+                }
+            }
+        }
+        readers.forEach { it.start() }
+        readers.forEach { it.join() }
+
+        assertTrue(failures.isEmpty())
+        assertTrue(File(output, "001.qvp").isFile)
+        assertFalse(backup.exists())
+    }
+
+    @Test
+    fun pageReaderWaitsForPackageReplacementLock() {
+        val archive = createValidArchive()
+        val output = File(temp.root, "installed/pages")
+        val hash = sha256(archive)
+        val installer = QuranWsMadinahPagesInstaller(
+            output,
+            expectedReleaseSizeBytes = archive.length(),
+            expectedReleaseSha256 = hash
+        )
+        installer.install(archive, archive.length(), hash)
+        val lockHeld = java.util.concurrent.CountDownLatch(1)
+        val releaseLock = java.util.concurrent.CountDownLatch(1)
+        val readerStarted = java.util.concurrent.CountDownLatch(1)
+        val readerFinished = java.util.concurrent.CountDownLatch(1)
+        val failures = java.util.Collections.synchronizedList(mutableListOf<Throwable>())
+
+        val lockOwner = Thread {
+            installer.withPackageLock {
+                lockHeld.countDown()
+                check(releaseLock.await(5, java.util.concurrent.TimeUnit.SECONDS))
+            }
+        }
+        val reader = Thread {
+            try {
+                readerStarted.countDown()
+                assertTrue(QuranWsPageStore(output).readPageBytes(1).isNotEmpty())
+            } catch (failure: Throwable) {
+                failures.add(failure)
+            } finally {
+                readerFinished.countDown()
+            }
+        }
+
+        lockOwner.start()
+        assertTrue(lockHeld.await(5, java.util.concurrent.TimeUnit.SECONDS))
+        reader.start()
+        assertTrue(readerStarted.await(5, java.util.concurrent.TimeUnit.SECONDS))
+        assertFalse("Reader must wait while package replacement lock is held", readerFinished.await(
+            150, java.util.concurrent.TimeUnit.MILLISECONDS
+        ))
+        releaseLock.countDown()
+        lockOwner.join(5_000)
+        reader.join(5_000)
+
+        assertFalse("Lock owner did not finish", lockOwner.isAlive)
+        assertFalse("Reader did not finish after lock release", reader.isAlive)
+        assertTrue("Reader failed: $failures", failures.isEmpty())
+    }
+
+    @Test
+    fun concurrentInstallersSerializePackageReplacementAcrossInstances() {
+        val archive = createValidArchive()
+        val output = File(temp.root, "installed/pages")
+        val hash = sha256(archive)
+        val installers = (1..2).map {
+            QuranWsMadinahPagesInstaller(
+                output,
+                expectedReleaseSizeBytes = archive.length(),
+                expectedReleaseSha256 = hash
+            )
+        }
+        val start = java.util.concurrent.CountDownLatch(1)
+        val failures = java.util.Collections.synchronizedList(mutableListOf<Throwable>())
+        val workers = installers.map { installer ->
+            Thread {
+                try {
+                    start.await()
+                    installer.install(archive, archive.length(), hash)
+                } catch (failure: Throwable) {
+                    failures.add(failure)
+                }
+            }
+        }
+
+        workers.forEach { it.start() }
+        start.countDown()
+        workers.forEach { it.join() }
+
+        assertTrue("Concurrent package installation failed: $failures", failures.isEmpty())
+        assertTrue(QuranWsPageStore(output).readPageBytes(1).isNotEmpty())
+        assertTrue(QuranWsPageStore(output).readPageBytes(604).isNotEmpty())
+        assertFalse(output.parentFile.listFiles().orEmpty().any {
+            it.name.startsWith(".${output.name}.staging-") ||
+                it.name.startsWith(".${output.name}.backup-")
+        })
+    }
+
+    @Test
+    fun doesNotPromoteStagingWhenOnlyInvalidBackupExists() {
+        val output = File(temp.root, "installed/pages")
+        assertTrue(output.parentFile.mkdirs())
+        val backup = File(output.parentFile, ".${output.name}.backup-invalid")
+        assertTrue(backup.mkdir())
+        File(backup, "broken.bin").writeText("invalid")
+        val staging = File(output.parentFile, ".${output.name}.staging-unverified")
+        assertTrue(staging.mkdir())
+        File(staging, "001.qvp").writeText("looks-like-a-page-but-is-not-a-verified-package")
+
+        QuranWsMadinahPagesInstaller(output).recoverInterruptedInstall()
+
+        assertFalse(output.exists())
+        assertTrue(backup.exists())
+        assertTrue(staging.exists())
     }
 
     @Test(expected = IllegalArgumentException::class)

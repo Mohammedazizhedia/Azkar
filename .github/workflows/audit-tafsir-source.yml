@@ -1,0 +1,48 @@
+name: Audit pinned Tafsir Center SQLite source
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit-pinned-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download exact pinned dataset revision
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p .audit-work
+          curl --fail --location --retry 3 --retry-delay 2 \
+            "https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data/resolve/dbbfa77518a724a10e72d8d7fd48d2d36a50fa9e/quran.db" \
+            --output .audit-work/quran.db
+          test -s .audit-work/quran.db
+
+      - name: Inspect SQLite structure and coverage
+        run: |
+          python tools/audit_tafsir_sqlite.py \
+            --db .audit-work/quran.db \
+            --output tafsir-source-audit/report.json
+
+      - name: Upload audit report only
+        uses: actions/upload-artifact@v4
+        with:
+          name: tafsir-center-pinned-source-audit
+          path: tafsir-source-audit/report.json
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Remove downloaded source database
+        if: always()
+        run: rm -rf .audit-work

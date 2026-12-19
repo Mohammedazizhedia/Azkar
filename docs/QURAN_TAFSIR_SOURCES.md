@@ -1,3 +1,13 @@
+## Preferred integration source — Quran Foundation Content Sync (2026-12-15)
+
+- Official documentation: https://api-docs.quran.com/docs/tutorials/content-sync/getting-started/ and https://api-docs.quran.com/docs/tutorials/fonts/font-rendering/.
+- Content Sync supports `quran_core`, `tafsirs`, `translations`, and other Quran resources. The `quran_core:1` snapshot includes canonical Uthmani text and word-level `text_uthmani_tajweed`; the font-rendering guide documents nested Tajweed rule markup and QCF V4 Tajweed page rendering (`code_v2` with Mushaf 19).
+- This is the preferred technical path for a single verified source of Quran text + Tajweed + tafsir, with offline local storage and publisher version tracking. Content Sync requires app registration/credentials and must be refreshed at least every seven days when connectivity permits; no app credentials or local sync implementation are currently present in this repository.
+- Implementation gate: obtain/register the app credentials through Quran Foundation Developer Console, implement authenticated sync + encrypted/atomic local snapshots + version/checksum verification + offline reader, preserve exact source text, and comply with content/source terms. Do not embed private credentials in the APK.
+- QuranEnc remains a secondary candidate for specific tafsir editions because its API exposes Arabic tafsir listing/sura/ayah/range endpoints, but the exact offline redistribution permission and package format must be confirmed before caching/republication.
+
+---
+
 # Quran, Tafsir, and Recitation Data Governance
 
 Last reviewed: 2026-12-04
@@ -85,3 +95,63 @@ Current Android code includes a provenance-checked offline package importer, a Q
 - API client secrets must remain on a controlled backend; do not embed a client secret in Android APK or repository. A secure backend/content-sync adapter is a prerequisite for a compliant Quran Foundation offline-sync integration.
 - User-requested recitation downloads may remain in the app's private device storage for offline playback under the Developer Terms, with Quran Foundation and reciter attribution, current sync metadata, deletion/update handling, and no export of raw files.
 - Architecture decision: keep the existing user-selected Tanzil ZIP importer as a distinct verbatim-copy path with its own license notice. Do not use that importer to package Quran Foundation API content. For the full live-maintained offline experience, implement a separate authenticated Content Sync client backed by a secure service, with local encrypted/versioned snapshots and a 7-day sync scheduler.
+
+
+## Verified Arabic tafsir redistribution sources — 2026-12-16
+
+This review distinguishes (a) a source that explicitly permits an offline downloadable package inside Azkar, (b) an API intended for live in-app display/sync, and (c) repositories whose licence applies only to selected editions. A general “publicly downloadable” label is not treated as permission.
+
+### 1. Preferred offline corpus candidate — Tafsir Center for Quranic Studies
+
+- Dataset: https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data
+- Pinned revision reviewed: `dbbfa77518a724a10e72d8d7fd48d2d36a50fa9e` (do not use a moving `main` reference in a release build).
+- File: `quran.db`, SQLite; dataset card reports about 234 MB and 6,236 ayahs. The README lists Arabic tafsir works including al-Tabari, Ibn Kathir, al-Baghawi, al-Sa'di, al-Muyassar and al-Mukhtasar.
+- Dataset card declares CC BY 4.0 and explicitly allows commercial use, sharing and adaptation with attribution to **Tafsir Center for Quranic Studies**: https://tafsir.net.
+- Important per-edition check: the companion edition-level licence register at https://huggingface.co/datasets/nassimjp/quran-tafsir/blob/main/LICENSES.md is more specific than a single dataset badge:
+  - Arabic Ibn Kathir: marked `public-domain` (underlying classical work); source attribution and provenance are still required.
+  - Arabic al-Tabari: marked `public-domain` (underlying classical work); source attribution and provenance are still required.
+  - Arabic al-Sa'di: marked `CC-BY-4.0`, digital text credited to Tafsir Center for Quranic Studies.
+  - Arabic al-Muyassar: marked `CC-BY-4.0`, digital text credited to Tafsir Center for Quranic Studies.
+- Release rule: use only the exact pinned dataset revision and the exact edition-level terms above; preserve each edition's author/source/version/attribution. Do not assume every other tafsir in the mixed corpus inherits CC BY 4.0. Before packaging, inspect the SQLite schema and rows, confirm complete verse coverage and text integrity, and create separate per-edition packages/manifests with SHA-256. Retain the original dataset licence and provenance files with the build record.
+
+### 2. Official downloadable dumps — Quranpedia / OsoulCenter
+
+- Official dumps: https://api.quranpedia.net/dumps?lang=en
+- Official API: https://api.quranpedia.net/v1
+- Latest reviewed dump page: version `2026-12-12`; individual tafsir books are provided as versioned `.json.gz` files with SHA-256 checksums.
+- The official Quranpedia data licence (version 2026-12-12) expressly permits use inside apps and permits republishing all or part of the data as a downloadable database/dataset if the publisher credits **Quranpedia.net**, links to it, and states the dump version. It says classical tafsir works in its data are shared heritage, while translations and contemporary works remain the intellectual property of their respective rights holders.
+- The dump is actively corrected. Publishers must keep copies current using the changes endpoint and must remove books withdrawn for copyright reasons. The 2026-12-12 page lists books removed on 2026-11-30; never use a removed book ID from an older dump.
+- Useful candidates listed by the official dump include al-Tabari `جامع البيان في تأويل آي القرآن` (book ID 4, 9.6 MB), and multiple editions of `التفسير الميسر`. The Sa'di work appears as `تيسير الكريم الرحمن` (ID 3), but because the licence expressly reserves contemporary works to their rights holders, do not package it from this dump without separate confirmation of the digital edition's rights.
+- The official live API is free for apps and does not require authentication, but its policy prohibits bulk scraping/mirroring; limits are 120 requests/minute and 10,000/day. Use it live within the app or use the official versioned dumps—never crawl the API to build a replacement corpus.
+- Before adopting any Quranpedia book, verify its exact edition metadata and current removal status in the same version's books index. Retain the dump version, file SHA-256, attribution and changes-sync checkpoint.
+
+### 3. Quran Foundation Content Sync — live/offline sync inside the app, not a distributable corpus
+
+- Developer terms: https://api-docs.quran.foundation/legal/developer-terms/
+- Content Sync supports `tafsirs` resources and local offline snapshots. For resources available through Content Sync, this is the only permitted way to obtain and maintain offline copies; sync at least every seven days when connectivity permits.
+- The Developer Terms expressly prohibit selling, sublicensing or redistributing Quran Foundation content/raw API data as a standalone dataset, feed, API or downloadable package. A private backend serving the app's end-user experience is allowed under the terms, subject to ongoing sync requirements.
+- Therefore this is a valid path for a connected in-app experience with compliant Content Sync, but it is **not** the source for Azkar's independently downloadable tafsir package. Do not take ordinary API responses and bundle them offline.
+
+### 4. Sources not approved as blanket licences
+
+- QuranEnc: edition-specific sources may be useful, but do not assume its API availability grants offline redistribution. Obtain and archive the exact current terms/permission for each Arabic edition before creating a downloadable package.
+- OpenITI releases: some works are under `CC-BY-NC-SA-4.0`; that is non-commercial and share-alike. Do not include those editions in a commercial/freemium distribution unless the applicable terms and intended use are confirmed compatible.
+- Generic mirrors, scraped Shamela text, random GitHub JSON, or an author's death date alone are not sufficient evidence of the digitized edition's rights.
+
+### Implementation recommendation
+
+1. Start with a minimal offline Arabic set from the pinned Tafsir Center database: al-Sa'di and al-Muyassar under CC BY 4.0, plus Ibn Kathir and al-Tabari only after the edition-level public-domain provenance is carried into each package. This gives the app a clearly attributed, verifiable starting corpus.
+2. Keep the source data separate per edition. Do not ship the full 234 MB database if only selected tafsirs are needed.
+3. Build one signed `tafsir` package per edition with source URL, pinned source revision, author/editor, edition, licence identifier and URL, required attribution, language, 6,236-ayah coverage report, exact-text validation, archive SHA-256, and package version.
+4. Keep an update/removal check for the source. For Quranpedia, consume its official changes feed and honour removals; for the pinned Tafsir Center dataset, monitor new revisions and re-verify licence metadata before updating.
+5. Keep Quran Foundation Content Sync as a separate optional live-sync route; do not mix its content into the redistributable offline package.
+6. No corpus is approved for release until its actual SQLite/JSON content, completeness, verse mapping, and exact edition-level rights are independently checked in the repository pipeline.
+
+### Research references
+
+- Quranpedia official data licence: https://api.quranpedia.net/dumps/LICENSE.md
+- Quranpedia official dumps and book index: https://api.quranpedia.net/dumps?lang=en
+- Quranpedia API usage policy: https://api.quranpedia.net/
+- Tafsir Center dataset and schema notes: https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data/tree/dbbfa77518a724a10e72d8d7fd48d2d36a50fa9e
+- Edition-level rights register: https://huggingface.co/datasets/nassimjp/quran-tafsir/blob/main/LICENSES.md
+- Quran Foundation developer terms: https://api-docs.quran.foundation/legal/developer-terms/

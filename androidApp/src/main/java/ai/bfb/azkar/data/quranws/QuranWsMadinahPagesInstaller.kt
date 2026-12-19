@@ -27,7 +27,7 @@ class QuranWsMadinahPagesInstaller(
         archiveFile: File,
         expectedSizeBytes: Long,
         expectedSha256: String
-    ): File {
+    ): File = synchronized(PACKAGE_LOCK) {
         require(expectedReleaseSizeBytes in 1..MAX_ARCHIVE_BYTES && expectedReleaseSha256.matches(SHA256)) {
             "Installer release pin is invalid."
         }
@@ -45,6 +45,9 @@ class QuranWsMadinahPagesInstaller(
         }
         require(maxExpandedBytes in 1..MAX_EXPANDED_BYTES) { "Invalid expanded-size limit." }
 
+        // Reconcile a previous process death before starting another replacement.
+        recoverInterruptedInstall()
+
         val parent = installRoot.absoluteFile.parentFile
             ?: error("Install root must have a parent directory.")
         check(parent.exists() || parent.mkdirs()) { "Cannot create Quran page storage directory." }
@@ -59,9 +62,12 @@ class QuranWsMadinahPagesInstaller(
                 check(installRoot.renameTo(backup)) { "Cannot move the previous page package aside." }
             }
             if (!staging.renameTo(installRoot)) {
-                if (backup.exists()) backup.renameTo(installRoot)
+                if (backup.exists() && !backup.renameTo(installRoot)) {
+                    error("Cannot activate the verified Quran page package or restore its previous version.")
+                }
                 error("Cannot activate the verified Quran page package.")
             }
+            verifyInstalledDirectory(installRoot)
             backup.deleteRecursively()
             return installRoot
         } catch (failure: Throwable) {
@@ -69,6 +75,106 @@ class QuranWsMadinahPagesInstaller(
             if (backup.exists() && !installRoot.exists()) backup.renameTo(installRoot)
             throw failure
         }
+    }
+
+    /**
+     * Reconciles deterministic install-root state with uniquely named backups/staging folders.
+     * Only a directory whose complete manifest, file digests and 604-page inventory validate
+     * may be restored. Staging folders are never promoted.
+     */
+    internal fun hasRecoveryCandidates(): Boolean {
+        val parent = installRoot.absoluteFile.parentFile ?: return false
+        val prefix = ".${installRoot.name}.backup-"
+        return parent.listFiles()?.any { it.isDirectory && it.name.startsWith(prefix) } == true
+    }
+
+    internal fun <T> withPackageLock(block: () -> T): T = synchronized(PACKAGE_LOCK, block)
+
+    internal fun recoverInterruptedInstall() = withPackageLock {
+        recoverInterruptedInstallLocked()
+    }
+
+    private fun recoverInterruptedInstallLocked() {
+        val parent = installRoot.absoluteFile.parentFile ?: return
+        if (!parent.isDirectory) return
+
+        val backupPrefix = ".${installRoot.name}.backup-"
+        val stagingPrefix = ".${installRoot.name}.staging-"
+        val backups = parent.listFiles { file ->
+            file.isDirectory && file.name.startsWith(backupPrefix)
+        }.orEmpty()
+        val stagingFolders = parent.listFiles { file ->
+            file.isDirectory && file.name.startsWith(stagingPrefix)
+        }.orEmpty()
+
+        val activeIsValid = installRoot.isDirectory &&
+            runCatching { verifyInstalledDirectory(installRoot) }.isSuccess
+        if (activeIsValid) {
+            backups.forEach { it.deleteRecursively() }
+            stagingFolders.forEach { it.deleteRecursively() }
+            return
+        }
+
+        val validBackup = backups
+            .sortedByDescending { it.lastModified() }
+            .firstOrNull { candidate ->
+                runCatching { verifyInstalledDirectory(candidate) }.isSuccess
+            } ?: return
+
+        val quarantined = if (installRoot.exists()) {
+            val target = File(parent, ".${installRoot.name}.corrupt-${System.nanoTime()}")
+            check(installRoot.renameTo(target)) {
+                "Cannot preserve the invalid current Quran page directory."
+            }
+            target
+        } else null
+
+        if (!validBackup.renameTo(installRoot)) {
+            if (quarantined != null && !installRoot.exists()) quarantined.renameTo(installRoot)
+            error("Cannot restore the verified previous Quran page package.")
+        }
+        verifyInstalledDirectory(installRoot)
+        stagingFolders.forEach { it.deleteRecursively() }
+    }
+
+    private fun verifyInstalledDirectory(directory: File) {
+        require(directory.isDirectory) { "Installed Quran page directory is missing." }
+        val manifestFile = File(directory, "VERSION.json")
+        val noticeFile = File(directory, "NOTICE.txt")
+        require(manifestFile.isFile && noticeFile.isFile && noticeFile.length() > 0L) {
+            "Installed Quran page manifest or notice is missing."
+        }
+        val manifest = JSONObject(manifestFile.readText(Charsets.UTF_8))
+        require(manifest.getString("name") == ARCHIVE_ROOT) { "Unexpected installed page package identity." }
+        require(manifest.getInt("format_version") == 1) { "Unsupported installed page package format." }
+        require(manifest.getInt("pages") == PAGE_COUNT) { "Installed page count is invalid." }
+        require(manifest.getInt("surah_names") == SURAH_NAME_COUNT) { "Installed surah-name count is invalid." }
+
+        val expected = manifest.getJSONObject("files")
+        val expectedNames = (0 until expected.length()).map { expected.names().getString(it) }.toSet()
+        val rootPath = directory.canonicalPath
+        val actualFiles = directory.walkTopDown().filter { it.isFile }.associateBy { file ->
+            require(file.canonicalPath.startsWith(rootPath + File.separator)) {
+                "Installed Quran page file escapes its package directory."
+            }
+            file.relativeTo(directory).invariantSeparatorsPath
+        }
+        require(actualFiles.keys == expectedNames + setOf("VERSION.json", "NOTICE.txt")) {
+            "Installed Quran page inventory differs from VERSION.json."
+        }
+        expectedNames.forEach { name ->
+            require(name.isNotBlank() && !name.startsWith("/") && '\\' !in name &&
+                name.split('/').none { it.isBlank() || it == "." || it == ".." }) {
+                "Installed Quran page manifest contains an unsafe path."
+            }
+            val expectedHash = expected.getString(name)
+            require(expectedHash.matches(SHA256)) { "Installed page manifest has an invalid checksum." }
+            val actualHash = sha256(actualFiles.getValue(name))
+            require(actualHash.equals(expectedHash, ignoreCase = true)) {
+                "Installed Quran page checksum mismatch: $name"
+            }
+        }
+        verifyPageInventory(expectedNames, directory)
     }
 
     private fun extractAndVerify(archiveFile: File, staging: File): Set<String> {
@@ -204,6 +310,7 @@ class QuranWsMadinahPagesInstaller(
     private fun ByteArray.toHex(): String = joinToString("") { "%02x".format(it) }
 
     companion object {
+        private val PACKAGE_LOCK = Any()
         const val PAGE_COUNT = 604
         const val SURAH_NAME_COUNT = 114
         const val ARCHIVE_SIZE_BYTES = 51_834_293L

@@ -1,3 +1,68 @@
+## 2026-12-15 — Quran content source selection
+
+- Prefer Quran Foundation Content Sync for the integrated offline Quran/Tajweed/tafsir pipeline: `quran_core` includes exact Uthmani text and word-level `text_uthmani_tajweed`; `tafsirs` are supported resource groups. The official font guide documents nested Tajweed markup and QCF V4 page rendering.
+- Content Sync app registration and credentials are required; private credentials must never be embedded in the APK. The local snapshot must follow the documented refresh requirement (at least every seven days when connected) and retain source/version/license metadata.
+- QuranEnc API is a secondary candidate for individual Arabic tafsir editions; do not assume the browse API grants offline redistribution rights.
+
+---
+
+## 2026-12-15 — User acceptance failures are release blockers
+
+- A passing Kotlin build is not sufficient acceptance for visible features. Daily Plan must visibly reload persisted tasks; Quran tafsir must actually download/install/open offline; tajweed must use verified rule ranges; frame must match the approved artwork rather than a generic geometric placeholder.
+- Quran content must not be scraped or cached outside a publisher-permitted offline mechanism. Candidate QuranEnc tafsir resources require review of exact download format, source/version attribution, update obligations and license before implementation. Quran Foundation Content Sync is a separate authenticated path with a seven-day refresh obligation when available.
+- Never infer tajweed rule offsets from rendered text. Only color ranges tied to the exact verified text edition may be applied.
+- No merge or release based solely on CI success; require device acceptance for the three user-reported failures.
+
+---
+
+## 2026-12-14 — Migration coordinator verification and read-bridge guardrails
+
+- A successful stage/readback fingerprint and VERIFIED journal state are necessary but not sufficient to activate V2 reads.
+- The read bridge must accept only VERIFIED or COMMITTED migration entries whose source fingerprint still matches the current V1 date payload; staged keys alone are never authoritative.
+- Recurring rules and migrated date-specific V1 tasks must be composed without duplicate task identities. Similar titles are not proof of identity; use stable IDs/canonical IDs and explicit migration provenance.
+- Closed dates always resolve from immutable closure snapshots, never regenerated recurrence or mutable progress.
+- Until the read bridge and full write-operation parity are tested, V1 remains the dashboard source of truth and V2 is read-only/inert. No APK, device acceptance, or merge is implied.
+
+---
+
+## 2026-12-14 — Daily Plan mutation serialization and migration retry identity
+
+- All Daily Plan V2 persistence boundaries (closure, Quran date progress, Dhikr progress, rule definitions and migration journal) use one process-wide reentrant mutation lock. Store methods must not introduce instance-level monitors around the shared lock.
+- A future migration coordinator must hold this same lock across source re-fingerprint, staging, readback, journal transitions and rollback so normal progress/rule writes and closure cannot interleave with migration.
+- Each migration attempt has a durable positive attempt number included in the SHA-256 identity. A rolled-back attempt is immutable; the next attempt increments the number and receives a distinct record. Active attempts are reused; committed attempts remain terminal.
+- Journal record schema version 2 persists the attempt number. Unknown, malformed or unsupported records fail closed and are never overwritten.
+- This is a safety foundation only: no V1→V2 write, live-read switch, APK, device acceptance or merge is authorized by this decision.
+
+## Decision RB-DP-002 — date-scoped Daily Plan Dhikr progress and operational-day boundary — 2026-12-13
+
+**Status: IMPLEMENTED IN SOURCE; exact-head CI pending**
+
+1. Ordinary Adhkar browsing retains the existing global counter as its source of truth.
+2. A Daily Plan session uses a date-keyed repetition ledger so previous-day/global counts cannot seed or cap a new plan day. It reuses the same Dhikr card UI and action semantics; it is not a second global counter.
+3. The ledger supports increment/decrement/reset/exact restoration, rejects writes after closure, and is frozen atomically into the closure snapshot. Historical dates without trustworthy ledger evidence are not backfilled.
+4. Completed Dhikr cards and repetition totals are separate metrics.
+5. Operational-day options are fixed: midnight→midnight; Fajr→next Fajr; Maghrib→next Maghrib. Fajr/Maghrib use the saved local prayer timetable. The interval after Isha and before the next Fajr remains in the same Fajr-based day.
+6. V1 remains authoritative until migration parity, idempotency, readback, recovery and rollback gates pass. No V2 live switch or migration write is authorized by this implementation batch.
+
+**Evidence:** `DailyPlanDhikrProgressStore`, `DailyPlanOperationalDayPreferencesStore`, `DailyPlanClosureCoordinator`, `DailyPlanDashboardScreen`, `DailyPlanAlarmScheduler`, and associated tests.
+
+---
+
+## Decision RB-001 — clean rebuild and source protection (2026-12-11)
+
+**Status: APPROVED**
+
+1. The active rebuild target is the isolated branch `rebuild/clean-application-2026-12-11`, based on `main@189c471dcf6932bc8c57a896dddc6657093b8651`.
+2. The source `main` branch and historical branches remain read-only evidence during the rebuild.
+3. No whole PR or branch is accepted by default. Each candidate file/feature requires two documented reviews and an explicit `ACCEPT`, `REWORK`, `REJECT`, or `DEFER` disposition.
+4. Old code, data, and branches cannot be deleted until functional parity, technical acceptance, required device acceptance, and archive integrity are proven.
+5. Preserve current app ID, signing identity, version/build, user data, offline-first behavior, RTL, accessibility, and source/content provenance unless separately approved.
+6. Build policy remains Debug only when explicitly authorized; no Release artifact.
+
+**Evidence:** `ROADMAP.md`, `PROJECT_STATE.md`, `docs/rebuild/REBUILD_PROTOCOL.md`, `docs/rebuild/FILE_MIGRATION_LEDGER.md`.
+
+---
+
 # Architecture & Product Decisions
 
 ## Daily Plan & Dhikr — merged and CI-validated (2026-12-07)
@@ -511,3 +576,255 @@ The Debug application remains isolated as `ai.bfb.azkar.debug`. CI must use a pr
 - A Daily Plan prayer task must pass its specific Fard prayer to accountability navigation; the panel expands the matching prayer. Generic entry opens the overview.
 - Keep positive timestamp validation in production. Tests must use a synthetic `now` value greater than their 12-hour/6-hour subtraction windows.
 - Merge gate: exact-head CI green, final diff reviewed, then explicit user approval. No APK build during this integration.
+
+
+## 2026-12-12 — Prayer automation module boundary
+
+Pure prayer-automation state and rules belong in `:core-domain` when they depend only on Kotlin/JVM time and domain prayer types. Android persistence and one-time SharedPreferences migrations, AlarmManager scheduling, BroadcastReceivers, notification channels, audio playback, sensors and Do Not Disturb access remain in `:androidApp`. This boundary avoids leaking Android APIs into the domain module and preserves existing on-device preference keys.
+
+
+## 2026-12-12 — Explicit APK build gate
+
+A Debug APK may be produced only by an explicit `workflow_dispatch` request with `build_debug_apk=true`. Pull-request titles and commit-message markers must never trigger APK assembly. Pull-request validation remains no-APK. This prevents routine source migration and test verification from producing installable artifacts without the user's request.
+
+
+## ADR-RB-003 — Coordinated V2 user-group UI cutover
+
+**Status:** Implemented in the isolated rebuild branch; device acceptance pending.
+
+The Settings management flow and batch-selection flow must move to the V2 hierarchical repository/controller together. Mixing V1 and V2 writers risks divergent persisted representations. Batch selection is read-only and resolves selected root/subgroup membership through the tree-aware resolver. Group membership changes must not delete canonical dhikr records or counter progress. No on-device migration/write is permitted without backup-first review and user approval.
+
+Exact-head source verification passed on `f56f28a` (workflow 48999526225). This does not constitute device acceptance or permission to merge PR #124.
+
+
+## Quran text-package crash recovery — 2026-12-12
+
+A package may be restored only from an archive that passes the repository's complete decoder/integrity checks. A valid active package wins over a stale backup; when active is missing or corrupt, a verified backup may be restored. Invalid active bytes are quarantined where restoration is possible. Staging data is never promoted solely because it exists. The previous backup is retained until the newly activated archive passes decoding. Explicit package removal must delete recovery backup/staging files to avoid resurrecting removed content. Exact-head CI and device acceptance are mandatory follow-up gates; this change does not establish the cause of the separate two-package update regression.
+
+
+## Quran recovery verification boundary — 2026-12-12
+
+Workflow #49019065891 validates commit `14d4a710`, including the first four recovery tests. Any later test additions or source changes require a new exact-head CI run; earlier green CI must not be attributed to a later commit. Debug APK production remains manual-only and was skipped for this verification.
+
+
+## Quran.ws page-package recovery rules — 2026-12-12
+
+The QVP page installer uses uniquely named staging and backup directories. Recovery may restore only a backup that passes complete manifest, exact inventory, per-file SHA-256 and 604-page header verification. A valid active package takes precedence; invalid active data is quarantined before restore. Staging is never promoted based on presence or partial contents. The reader checks for backup candidates before invoking full recovery so ordinary page reads do not repeatedly hash the complete package. Exact-head CI and update-over-existing device validation are required before declaring this complete.
+
+
+## QVP recovery concurrency — 2026-12-12
+
+QVP recovery must use a process-wide lock because page-store readers may instantiate separate installer objects concurrently. Instance-level synchronization alone is insufficient to prevent two readers racing to rename the same backup directory. Regression coverage must include concurrent reader initialization.
+
+
+## ADR — Daily Plan routine/calendar redesign target (2026-12-13)
+
+**Status:** Product target accepted; persistence and boundary implementation pending.  
+**Tracking:** [Issue #126](https://github.com/Mohammedazizhedia/Azkar/issues/126).
+
+1. Replace manual Today/Tomorrow generation as the primary mental model with a persistent routine template projected automatically onto each operational date.
+2. Separate routine rules from non-routine date/recurrence rules; do not copy yesterday's tasks or progress to tomorrow.
+3. Organize Daily Plan around setup, execution/display, progress/accountability and a dedicated calendar.
+4. Setup includes adhkar, Quran and prayer. Adhkar routine has morning, evening and during-day periods; users can select groups, subgroups or individual adhkar and create personal adhkar without editing V11.
+5. Execution reuses existing adhkar counters/session, Quran reader/QuranWirdEngine and prayer accountability; no duplicate progress stores.
+6. Accountability reports adhkar-card counts and repetition counts separately, plus prayer and Quran progress.
+7. Routine edits affect future/open dates only; closed-day snapshots remain immutable. Calendar recurrence edits distinguish a single date from future occurrences.
+8. Boundary semantics remain unresolved: Maghrib→Maghrib and midnight→midnight are clear; latest wording says Fajr→Isha, while prior accepted context names Fajr as a day-start option and an earlier preference was Isha→next-Maghrib. Resolve post-Isha attribution before coding.
+9. No APK/build in this phase; no Release or merge; preserve app identity, signing, VERSION, BUILD_NUMBER and user data.
+
+
+## Daily Plan boundary clarification — 2026-12-13 (confirmed)
+
+The user confirmed the three selectable operational-day modes: **Midnight→midnight**, **Fajr→next Fajr**, and **Maghrib→next Maghrib**. In Fajr mode, the period after Isha through the next Fajr remains within the same operational day; Isha is not a closing boundary. This resolves the earlier ambiguity. Use local saved prayer times/timezone for Fajr and Maghrib modes.
+
+
+## Decision — global personal Dhikr library and Mushaf export (2026-12-13)
+
+- Dhikr authoring is a global Adhkar-library capability, not a Daily Plan-only feature. Daily Plan references and schedules durable library records.
+- User-created Dhikr content lives in a separate versioned user-owned repository; packaged V11 remains immutable. Existing canonical Dhikr are linked by stable IDs, not copied.
+- Reuse the existing canonical user group tree and management controller for personal groups/subgroups and membership. Do not add a parallel group editor.
+- Mushaf supports exporting one or multiple selected ayat into an existing or newly created Adhkar group. Multiple ayat can become separate Dhikr records or one combined record, preserving exact order, Uthmani text and Quran source/package/surah/ayah provenance.
+- Quran-derived text remains immutable within the imported record; optional title, benefit/notes and repetition target are user metadata. Missing/unverified source text must fail closed; never fabricate or normalize Quran text.
+- Imported personal Dhikr must flow through the same search, selection, counter/session and Daily Plan adapters as other library records, with no duplicate counters or Quran reading progress.
+
+
+## Technical decision — personal Dhikr library and Quran export (2026-12-13)
+
+- User-created Dhikr records live in a separate versioned local library, not inside or as edits to the immutable V11 source package.
+- Each personal record has one stable ID used by the unified Adhkar list and group membership. Group placement references this ID; do not clone content or counters per group.
+- Quran export uses exact ayah text and source metadata from the checksum-validated installed Quran package. Preserve selection in Mushaf order; never normalize or manually reconstruct Quran text. Quran-derived text is immutable in the personal editor.
+- Multi-ayah export is a separate explicit selection mode. Preserve existing long-press share and word-study gestures.
+- Export first persists the personal record, then optionally adds its ID to a selected group. If group assignment fails, the saved record remains in the general personal library; do not roll back or discard it.
+- Current integration checkpoint: "أذكاري" is a normal Adhkar collection; group manager can include personal records. Exposing every user group in the main drawer and adding safe archive/delete controls remain follow-up work.
+
+
+## Technical decision — custom group browsing (2026-12-13)
+
+- User-created groups are navigation scopes, not new content stores. Resolve membership to stable Dhikr IDs and display the existing records and counters.
+- Selecting a root includes its direct members and its direct subgroups; selecting a subgroup includes only its own members. Overlapping memberships are de-duplicated by the existing domain resolver.
+- Group mutations notify the host state to reload the canonical tree. A load/codec failure must remain visible and must not be treated as an empty tree or saved over.
+- Personal library search and metadata display are read-only presentation changes; user-entered authentication notes are not equivalent to editorial verification.
+- Do not implement permanent deletion of personal records until content-preserving trash/restore semantics are designed and tested.
+
+
+## Technical decision — custom group ordering (2026-12-13)
+
+- The user-managed group tree owns display order for custom group views: root/subgroup positions determine group sequence, and each group's member ID sequence determines member order.
+- Root selection includes direct members followed by subgroups; subgroup selection remains scoped to that subgroup. Duplicate member IDs are emitted once, at first occurrence.
+- Do not apply catalog/category reorder to custom group views; it must not override the explicit order saved in group management.
+
+
+## 2026-12-13 — Daily Plan UX structure
+- Adopt `docs/DAILY_PLAN_UX_DESIGN_SPEC_2026-12-13.md` as the visual/interaction companion to the canonical functional target.
+- The four destinations are distinct: Build, Run, Progress, Calendar. The landing panel is only an overview and must not masquerade as the complete plan experience.
+- First-use state must not show fabricated/zero progress. Adhkar card completion and repetition completion remain separate units.
+- Preserve existing source-of-truth repositories; UI must not create parallel counters or prayer/Quran progress stores.
+
+
+## 2026-12-13 — Daily Plan status reconciliation
+
+- Existing V1 Daily Plan and global personal Dhikr/Mushaf export features are prior implementation, not new backlog to recreate.
+- V2 rule/projection domain and persistence are foundations only until the live dashboard uses them. No production UI may silently mix V1 and V2 writers.
+- Do not switch the dashboard from V1 until complete lossless mapping, date-scoped Quran progress persistence, dry-run/parity, journaled writes, verified readback and rollback safeguards are complete.
+- The launch panel's existing View/Progress/Calendar actions are not accepted as completed Run/Progress/Calendar workspaces.
+
+
+## 2026-12-13 — Daily Plan V1 compatibility mapping
+- Map all 18 serialized V1 task kinds explicitly to one of the three V2 axes; unknown values fail closed and remain eligible for raw-payload migration diagnostics.
+- Preserve V1 task completion/target in compatibility metadata; do not convert the Boolean to V2 repetition progress. V2 rule-definition completion remains zero.
+- Preserve Quran target discriminator/reference and keep visited-page progress date-scoped and separate from recurring rules.
+- Preserve grouped Dhikr membership/member completion and prayer identity/subtask as references to their existing sources of truth.
+
+## Daily Plan — authoritative checkpoint 2026-12-13 21:58 Egypt
+
+> This checkpoint supersedes earlier Daily Plan notes that describe Tomorrow as a separate product feature or mark Calendar/Update as unstarted without checking the existing work. Do not reimplement completed Update/Calendar work. The product has four required stages: Setup, Run, Achievement, Calendar. Both routine and non-routine task types participate in every relevant stage.
+
+### Product rules (locked)
+- **Routine:** configure a persistent template once; project it automatically onto every applicable operational day, including future days. Each date receives independent task progress. Routine edits affect open/future projections only; closed-day snapshots stay immutable.
+- **Non-routine:** one-off dated tasks or explicitly recurring rules (selected weekdays/intervals/supported Hijri dates); show only on applicable dates. Never promote to daily routine implicitly.
+- **Calendar:** select any date and show that date's routine projection + matching scheduled rules + date overrides, with source labels and historical progress. Calendar is not a Today/Tomorrow tab pair.
+- **Achievement:** distinct Dhikr cards completed and total repetitions are separate measures; include Quran and prayer accountability, daily/weekly/monthly/yearly history and trends. Unrecorded prayer is neutral, not missed.
+- Do not create a separate Tomorrow feature. Automatic future routine projection is a rule-engine behavior, not a Tomorrow workflow.
+- Reuse existing V1 counters, prayer repository, Quran progress/reader and closure snapshots. Never introduce parallel counters or mutate closed history.
+
+### Verified branch checkpoint
+- PR #124 remains Draft/open, unmerged; branch `rebuild/clean-application-2026-12-11`; head `09e62d25dbcd2dd77eb300b10899f69ea63730bb` at review time.
+- Implemented: V2 routine/scheduled/date-override domain + recurrence projection and operational-day boundaries; versioned rule store; V1 mapper for all 17 persisted task kinds; Quran date-progress staging store; read-only selected-date projection coordinator; read-only migration dry-run with per-date hashes and diagnostics.
+- Exact-head CI for `09e62d25...` was queued/pending in the latest recorded issue comment; no pass is claimed.
+- No V1 migration writes, live dashboard switch, APK, device acceptance, Release or merge is claimed.
+
+### Next execution order (closed gates)
+1. **V1 contract audit:** verify exact task JSON fields/keys, Quran progress serialization, closure snapshot semantics, prayer repository date keys and all V1 producers/consumers. No writes.
+2. **Migration safety:** deterministic journal, source fingerprint recheck, per-date semantic parity (including grouped Dhikr/member completion, prayer subtask identity, Quran page progress), idempotent staging, readback, interruption recovery and rollback. Keep V1 authoritative until all gates pass.
+3. **Live projection bridge:** integrate routine + scheduled + date overrides with selected-date dashboard behind a reversible read gate; materialize without duplicate IDs/counters; future routine projection must work beyond a single next-day special case.
+4. **Setup workspaces:** Adhkar/Quran/Prayer × Routine/Non-routine editors, reuse global personal Dhikr library and existing Quran/prayer sources.
+5. **Run workspace:** selected-date task execution and correct deep-link/Back restoration; preserve current counters and progress.
+6. **Achievement workspace:** dual Adhkar units, Quran and prayer detail, historical periods and immutable snapshots.
+7. **Calendar workspace:** complete selected-date calendar, recurrence/exception editing and Hijri/Gregorian context, reusing any already completed calendar/update components.
+8. **Verification:** domain/storage/instrumentation/UI/navigation/RTL/accessibility/performance tests; exact-head CI; device acceptance only when authorized.
+
+### Current gate
+- The branch has foundations and migration diagnostics, not a complete Daily Plan. The next code batch is V1 source-contract/parity work; do not switch live reads or write migrated user data before the migration gates above pass.
+
+
+## 2026-12-15 — Live achievement bridge visibility
+- Decision: `aggregateCurrent` is `internal`, not public, because it accepts internal application task/progress types. Do not widen those types solely to expose this bridge.
+- Rationale: preserve the app-internal boundary and avoid leaking implementation-specific models into a public API.
+
+
+## 2026-12-15 — Android test import hygiene
+- Keep one import per type in `DailyPlanAchievementRepositoryTest`; the CI #3052 failure was caused by duplicated imports, not by widening production APIs.
+
+
+## 2026-12-15 — Grouped Dhikr achievement units
+- Grouped Dhikr tasks are expanded into unique canonical member PlanItems for closure axis scoring.
+- Each member uses its date-scoped count and own repetition target. The task-level target is not reused as a repetition target for every member; missing grouped-member targets default to 1.
+- Task progress snapshots remain card-count based, while axis achievement totals represent actual repetition units. This removes the synthetic 1000 denominator.
+
+
+
+## 2026-12-15 — Date-scoped ledger and grouped closure validation
+
+- MainActivity Daily Plan Dhikr sessions must read and persist through the operational-date ledger; ordinary global counters are not a substitute for daily history.
+- Current live achievement is valid only for the current operational date. If a closure exists, it is authoritative and no live summary is supplied for that date.
+- Grouped axis scoring counts each canonical Dhikr ID once across the plan, uses the member's own target, defaults a missing grouped-member target to 1, and clamps scored completion to that target. The frozen raw count remains available in the progress snapshot.
+- Regression tests explicitly cover missing targets, over-target counts and overlap between morning/evening groups.
+
+
+## 2026-12-15 — Month calendar evidence contract
+- The month calendar domain must receive the operational date from the configured operational-day resolver; it must not derive it from the device civil date.
+- Today's completion markers may come only from the current operational date-scoped ledgers.
+- Historical completion/achievement markers may come only from immutable closure snapshots. If a historical snapshot is missing, the date is marked unavailable; never recalculate history from current mutable rules or today's counters.
+- Future dates may show projected plan items but cannot expose completion counts or achievement scores.
+- Hijri labels use Java's Hijrah chronology with a bounded -2..+2 day display adjustment. This is a calendar conversion, not a moon-sighting/religious ruling or a substitute for a verified local calendar provider.
+
+
+## 2026-12-15 — Calendar adapter source ownership
+- The calendar adapter must not read V2 rule storage or inert migration staging while V1 remains authoritative.
+- Historical days resolve from immutable closure snapshots only; a missing snapshot is explicitly unavailable.
+- Operational today is supplied by a live provider backed by V1/current date-scoped ledgers. The adapter validates that the provider labels the result TODAY_LIVE.
+- Future planned counts are supplied by an explicit V1 schedule provider; they never include completion or achievement values.
+- The UI must not be wired until concrete V1 providers and their source-boundary tests pass.
+
+
+## 2026-12-15 — Calendar source-boundary regression gate
+- A corrupt historical closure is not equivalent to a missing closure: corrupt data must fail closed and remain byte-for-byte preserved.
+- Historical, current-day, and future providers must be invoked only for their respective date ranges. The calendar adapter must not fall back across source boundaries.
+
+
+## 2026-12-15 — Concrete V1 calendar provider behavior
+- Live operational-today facts must be read from V1 stores scoped to the supplied operational date: plan tasks, daily Dhikr ledger, Quran page ledger, and prayer-accountability day.
+- The live calendar provider reuses `DailyPlanClosureCoordinator.createSnapshot` as a pure calculation bridge to preserve V1 recorded/total-item and achievement semantics; it must not write a closure or advance any cursor.
+- Future projection may combine persisted V1 plan tasks and generated default adhkar. It must not read any future completion/progress ledger.
+- The legacy Quran recurrence source is only valid through tomorrow. Do not fabricate recurrence for later dates until a separate recurrence model is implemented.
+
+
+## 2026-12-15 — Calendar dashboard integration and planned-item counting
+- The month calendar is embedded in the Daily Plan dashboard. Month navigation is read-only; choosing a date hands off to the existing selected-date dashboard, preserving its task editing/progress flows.
+- Today's calendar facts merge active in-memory Dhikr session counts over persisted daily-ledger values only when the session date equals operational today.
+- Future planned count is the number of unique Dhikr members across planned groups plus each non-Dhikr task. Do not add implicit prayer items unless a future-date source explicitly supplies them.
+- Calendar cells must distinguish historical closed, historical unavailable, today's live, and future planned-only states. Future dates never expose completion or achievement.
+
+## 2026-12-15 — Quran reader experience and share/export contract
+- The Quran reader opens in immersive reading mode by default; Azkar bottom navigation must not cover or consume the Mushaf reading canvas.
+- The reader's default visual state prioritizes the page. Dense controls, notices, and app navigation are hidden or revealed on demand.
+- Horizontal page turning must work in both directions with RTL-aware ordering, with accessible previous/next and direct page jump retained.
+- Difficult-word meaning highlighting and Tajweed coloring are separate systems with independent controls and verified data provenance.
+- Ayah sharing/export is a first-class feature: single or multiple ayahs, customizable Story 9:16 and square/feed templates, preview, save, share and copy. Preserve exact Quran text and attribution; never silently clip or modify it.
+- Existing single-ayah Story rendering is not equivalent to complete multi-ayah export/editor support. Feature status must reflect tested paths only.
+- The Madar app is the primary interaction reference; do not copy proprietary assets or code. Azkar retains its own design system and uses only assets/content with verified rights.
+
+
+## 2026-12-15 — دمج الإطار الزخرفي في قارئ المصحف
+
+- أُضيف `QuranOrnamentalFrame.kt` كطبقة Compose مستقلة ترسم الإطار والزخارف هندسيًا، دون تعديل صورة صفحة المصحف أو نصها.
+- دُمجت الطبقة حول صفحات المدينة المثبتة مع إزاحة مساحة الصفحة للداخل لحماية النص من التغطية.
+- أُضيفت أربعة طرز (أندلسي، عثماني، مملوكي، مشربية) وخمس لوحات ألوان (زمردي/ذهبي، ذهبي، فيروزي، أزرق ملكي، عنابي).
+- أُضيف التحكم في إظهار الإطار، والسُمك، وكثافة الزخارف، مع معاينة مؤقتة وتطبيق/إلغاء وحفظ محلي للإعدادات.
+- ملفات التنفيذ: `androidApp/src/main/java/ai/bfb/azkar/QuranOrnamentalFrame.kt` و`QuranReaderScreen.kt`.
+- commit التنفيذ: `046b2c81dfbc24bbc7e11030de0f0a6afd8c4602`.
+- الحالة: الدمج البرمجي الأولي تم؛ التحقق الدقيق على CI وفحص العرض على الجهاز لم يكتمل بعد. لا APK ولا دمج PR ولا تغيير لـ`main` في هذه الدفعة.
+
+
+## 2026-12-15 — استكمال زخارف أرقام الآيات والتحكم في الشفافية
+
+- أُضيفت ميدالية زخرفية لرقم الآية في عرض بطاقات الآيات النصي، باستخدام نفس طراز الإطار ولوحة ألوانه وشفافيته.
+- أُضيف تحكم الشفافية من 20% إلى 100% وحفظه محليًا مع بقية إعدادات الإطار.
+- أرقام الآيات داخل صفحات مصحف المدينة المصوّرة تظل جزءًا من الصفحة الأصلية المعتمدة؛ لم نغطّها أو نعدّلها أو نولّد بديلًا لها.
+- فحوص المصدر البنيوية أكدت وجود ربط الإطار، إعدادات الحفظ، معاينة التطبيق/الإلغاء، وميدالية الآية. لم يتوفر تشغيل CI أو بناء Android في هذه الجلسة؛ قبول العرض على الجهاز ما زال مطلوبًا.
+- آخر كود قارئ: `5f2f66518aac8fdb3aac6925687b1911f0782194`؛ ملف الرسم: `18a2be6455b3758d6ab70146328be948523bf2c2`.
+- لا APK، لا دمج PR، ولا تعديل لـ`main`.
+
+
+## 2026-12-15 — إغلاق دفعة إصلاحات واجهة قارئ المصحف
+
+- الوضع الافتراضي عند فتح القارئ أصبح وضع القراءة المركّزة، وتُرسل حالة immersive إلى التطبيق لإخفاء شريط التنقل السفلي الخاص بالتطبيق أثناء القراءة.
+- اختُصر الرأس إلى شريط أدوات صغير يعرض رقم الصفحة، مع السابق/التالي وقائمة أدوات. يمكن إخفاء الشريط وإظهاره بالنقر على المساحة الفارغة في صفحة المصحف.
+- مساحة صفحة المصحف أصبحت تأخذ المساحة المتبقية من الشاشة؛ أزيل الحشو السفلي القديم 112dp الذي كان يترك فراغًا كبيرًا ويحجز مساحة شريط التنقل رغم إخفائه.
+- تقليب الصفحات موصول بواجهة QVP الأصلية عبر `onSwipe`. توثيق QVP 0.11.0 يحدد الإشارة +1 للصفحة التالية في ترتيب المصحف و-1 للسابقة؛ المحرك يحدد اتجاه السحب الفيزيائي بنفسه. أضيفت أيضًا أزرار السابق/التالي كبديل.
+- أضيفت واجهة مظهر القراءة للتحكم في حجم الخط وتباعد السطور وحفظهما محليًا. هذه الخيارات تخص عرض الآيات النصي ولوحة الدراسة؛ صفحة المدينة المصوّرة تحتفظ بخطها وأبعادها الأصلية.
+- ألوان الكلمات الصعبة أصبحت قابلة للفتح حتى قبل تثبيت حزمة المعاني، مع توضيح أن التمييز الفعلي يحتاج حزمة موثقة. التفسير والتلاوة يعرضان حالة عدم التثبيت صراحة ولا يعرضان محتوى مختلقًا.
+- رُبطت زخارف الإطار وميداليات أرقام الآيات بلون الإطار وشفافيته.
+- فحوص المصدر البنيوية لهذه الدفعة: موجودة (callbacks السحب/النقر، أزرار الصفحة، إخفاء الشريط، تفضيلات الخط، وقائمة الأدوات). فحص CI على أحدث رأس بعد الدفعة لم يُحسم بعد.
+- ما زال مطلوبًا قبل إغلاق العيوب بالكامل: توفير حزمة معاني كلمات عربية موثقة ومرخصة، حزم تفسير وتلاوة ذات حقوق توزيع مثبتة، ثم اختبار فعلي على الهاتف والتابلت للتحقق من المساحات والسحب في الاتجاهين.
+- لا APK في هذه الدفعة، ولا دمج PR، ولا تعديل لـ`main`.

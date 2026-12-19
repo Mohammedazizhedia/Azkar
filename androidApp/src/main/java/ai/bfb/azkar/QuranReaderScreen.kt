@@ -33,10 +33,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Book
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.*
@@ -63,6 +65,7 @@ import android.widget.Toast
 import android.graphics.BitmapFactory
 import java.io.File
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import androidx.compose.foundation.Image
 import androidx.compose.ui.graphics.ImageBitmap
@@ -102,6 +105,7 @@ internal fun QuranReaderScreen(
     text: Color,
     muted: Color,
     onBack: () -> Unit,
+    onImmersiveModeChange: (Boolean) -> Unit = {},
     cardCornerRadius: Float,
     lineSpacing: Float,
     quranFontScale: Float = 1.0f,
@@ -118,9 +122,11 @@ internal fun QuranReaderScreen(
     isDarkAppearance: Boolean = false,
     page: List<QuranAyahDisplay> = emptyList(),
     wordMeanings: Map<Pair<Int, Int>, QuranAyahWordMeanings> = emptyMap(),
-    sharePayloads: Map<Pair<Int, Int>, QuranAyahSharePayload> = emptyMap()
+    sharePayloads: Map<Pair<Int, Int>, QuranAyahSharePayload> = emptyMap(),
+    onExportSelectedAyahs: (List<Pair<Int, Int>>) -> Unit = {}
 ) {
     val context = LocalContext.current
+    val packageIoScope = rememberCoroutineScope()
     val prefs = remember(context) { context.getSharedPreferences("azkar_quran_reader", android.content.Context.MODE_PRIVATE) }
     val packageRepository = remember(context) { QuranOfflinePackageRepository(context.applicationContext) }
     val madinahPageDirectory = remember(context) { File(context.filesDir, "quran-ws/madinah-pages-data-v0.7.0") }
@@ -137,7 +143,14 @@ internal fun QuranReaderScreen(
     }
     val libraryStore = remember(context) { QuranReaderLibraryStore(context.applicationContext) }
     var libraryBookmarks by remember(libraryStore) { mutableStateOf(libraryStore.bookmarks()) }
-    var isFocusMode by remember { mutableStateOf(false) }
+    var isFocusMode by remember { mutableStateOf(true) }
+    var showCompactControls by remember { mutableStateOf(true) }
+    var showReaderToolsMenu by remember { mutableStateOf(false) }
+    var showReaderAppearance by remember { mutableStateOf(false) }
+    var readerFontScale by remember { mutableFloatStateOf(prefs.getFloat("reader_font_scale", quranFontScale).coerceIn(0.8f, 1.6f)) }
+    var readerLineSpacing by remember { mutableFloatStateOf(prefs.getFloat("reader_line_spacing", lineSpacing).coerceIn(0.85f, 1.6f)) }
+    var draftReaderFontScale by remember { mutableFloatStateOf(readerFontScale) }
+    var draftReaderLineSpacing by remember { mutableFloatStateOf(readerLineSpacing) }
     var showDownloadCenter by remember { mutableStateOf(false) }
     var studyTarget by remember { mutableStateOf<QuranAyahSharePayload?>(null) }
     var studyPaneAvailable by remember { mutableStateOf(false) }
@@ -161,12 +174,28 @@ internal fun QuranReaderScreen(
     var showPageJumpDialog by remember { mutableStateOf(false) }
     var pageJumpText by remember { mutableStateOf("") }
     var pageJumpError by remember { mutableStateOf<String?>(null) }
-    var installedPackage by remember(packageRepository) {
-        mutableStateOf(runCatching { packageRepository.load() }.getOrNull())
-    }
+    var installedPackage by remember(packageRepository) { mutableStateOf<ai.bfb.azkar.domain.quran.QuranOfflinePackage?>(null) }
+    var packageLoading by remember(packageRepository) { mutableStateOf(true) }
+    var isPackageBusy by remember { mutableStateOf(false) }
     var selectedPage by remember {
         mutableIntStateOf(prefs.getInt("last_read_page", 1).coerceIn(1, 604))
     }
+    fun refreshInstalledPackage(refreshPageInventory: Boolean = false) {
+        packageIoScope.launch {
+            packageLoading = true
+            val refreshed = withContext(Dispatchers.IO) {
+                runCatching { packageRepository.load() }.getOrNull() to
+                    runCatching {
+                        val pageStore = QuranWsPageStore(madinahPageDirectory)
+                        pageStore.readPageBytes(1).isNotEmpty() && pageStore.readPageBytes(604).isNotEmpty()
+                    }.getOrDefault(false)
+            }
+            installedPackage = refreshed.first
+            if (refreshPageInventory) madinahPagesInstalled = refreshed.second
+            packageLoading = false
+        }
+    }
+    LaunchedEffect(packageRepository) { refreshInstalledPackage() }
 
     LaunchedEffect(selectedPage, madinahPagesInstalled) {
         madinahPageBytes = null
@@ -183,16 +212,26 @@ internal fun QuranReaderScreen(
     var packageError by remember { mutableStateOf<String?>(null) }
     val packagePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
-            runCatching {
-                val input = context.contentResolver.openInputStream(uri) ?: error("تعذر فتح ملف المصحف")
-                packageRepository.install(input)
-            }.onSuccess { pkg ->
-                installedPackage = pkg
-                selectedPage = 1
-                prefs.edit().putInt("last_read_page", 1).apply()
-                Toast.makeText(context, "تم تثبيت حزمة المصحف وحفظها للعمل دون إنترنت.", Toast.LENGTH_LONG).show()
-            }.onFailure { error ->
-                packageError = error.message ?: "تعذر تثبيت حزمة المصحف"
+            packageIoScope.launch {
+                isPackageBusy = true
+                packageError = null
+                val result = withContext(Dispatchers.IO) {
+                    runCatching {
+                        val input = context.contentResolver.openInputStream(uri)
+                            ?: error("تعذر فتح ملف المصحف")
+                        packageRepository.install(input)
+                    }
+                }
+                result.onSuccess { pkg ->
+                    installedPackage = pkg
+                    selectedPage = 1
+                    prefs.edit().putInt("last_read_page", 1).apply()
+                    Toast.makeText(context, "تم تثبيت حزمة المصحف وحفظها للعمل دون إنترنت.", Toast.LENGTH_LONG).show()
+                }.onFailure { failure ->
+                    packageError = failure.message ?: "تعذر تثبيت حزمة المصحف"
+                }
+                isPackageBusy = false
+                packageLoading = false
             }
         }
     }
@@ -241,14 +280,69 @@ internal fun QuranReaderScreen(
     }
     var highlightColorIndex by remember(difficultWordColorIndex) { mutableIntStateOf(difficultWordColorIndex.coerceIn(difficultWordColors.indices)) }
     var showColorOptions by remember { mutableStateOf(false) }
+    var showOrnamentalFrameSettings by remember { mutableStateOf(false) }
+    var ornamentalFrameEnabled by remember { mutableStateOf(prefs.getBoolean("ornamental_frame_enabled", true)) }
+    var ornamentalFrameStyle by remember { mutableIntStateOf(prefs.getInt("ornamental_frame_style", 0).coerceIn(0, 3)) }
+    var ornamentalFrameColor by remember { mutableIntStateOf(prefs.getInt("ornamental_frame_color", 0).coerceIn(0, 4)) }
+    var ornamentalFrameThickness by remember { mutableFloatStateOf(prefs.getFloat("ornamental_frame_thickness", 0.85f).coerceIn(0.65f, 1.8f)) }
+    var ornamentalFrameDensity by remember { mutableFloatStateOf(prefs.getFloat("ornamental_frame_density", 0.85f).coerceIn(0.65f, 1.6f)) }
+    var ornamentalFrameOpacity by remember { mutableFloatStateOf(prefs.getFloat("ornamental_frame_opacity", 0.68f).coerceIn(0.2f, 1f)) }
+    var frameDraftEnabled by remember { mutableStateOf(ornamentalFrameEnabled) }
+    var frameDraftStyle by remember { mutableIntStateOf(ornamentalFrameStyle) }
+    var frameDraftColor by remember { mutableIntStateOf(ornamentalFrameColor) }
+    var frameDraftThickness by remember { mutableFloatStateOf(ornamentalFrameThickness) }
+    var frameDraftDensity by remember { mutableFloatStateOf(ornamentalFrameDensity) }
+    var frameDraftOpacity by remember { mutableFloatStateOf(ornamentalFrameOpacity) }
+    val selectedWordHighlightColor = difficultWordColors[highlightColorIndex.coerceIn(difficultWordColors.indices)].value
+    val nativeWordHighlightColorRgba =
+        ((selectedWordHighlightColor.red * 255).toInt() shl 24) or
+        ((selectedWordHighlightColor.green * 255).toInt() shl 16) or
+        ((selectedWordHighlightColor.blue * 255).toInt() shl 8) or
+        (selectedWordHighlightColor.alpha * 255).toInt()
+    val effectiveFrameColorIndex = if (showOrnamentalFrameSettings) frameDraftColor else ornamentalFrameColor
+    val effectiveFrameOpacity = if (showOrnamentalFrameSettings) frameDraftOpacity else ornamentalFrameOpacity
+    val ornamentalAyahAccent = when (effectiveFrameColorIndex) {
+        1 -> Color(0xFFE1C47F)
+        2 -> Color(0xFFB7D8C9)
+        3 -> Color(0xFFD6B779)
+        4 -> Color(0xFFE0B9A0)
+        else -> Color(0xFFD5B36A)
+    }.copy(alpha = effectiveFrameOpacity.coerceIn(0.2f, 1f))
+    val nativeAyahMarkColorRgba =
+        ((ornamentalAyahAccent.red * 255).toInt() shl 24) or
+        ((ornamentalAyahAccent.green * 255).toInt() shl 16) or
+        ((ornamentalAyahAccent.blue * 255).toInt() shl 8) or
+        (ornamentalAyahAccent.alpha * 255).toInt()
     var showSurahPicker by remember { mutableStateOf(false) }
     var selectedMeaning by remember { mutableStateOf<QuranWordMeaning?>(null) }
+    val resolveNativeWordTap: (String) -> Boolean = { wordKey ->
+        val parts = wordKey.split(':')
+        val meaning = if (parts.size == 3) {
+            val surahNumber = parts[0].toIntOrNull()
+            val ayahNumber = parts[1].toIntOrNull()
+            val wordIndex = parts[2].toIntOrNull()
+            if (surahNumber != null && ayahNumber != null && wordIndex != null) {
+                activeWordMeanings[surahNumber to ayahNumber]?.words?.firstOrNull { it.wordIndex == wordIndex }
+            } else null
+        } else null
+        if (meaning != null) {
+            selectedMeaning = meaning
+            highlightDifficultWords && meaning.isDifficultWord
+        } else {
+            if (activeWordMeanings.isEmpty()) {
+                Toast.makeText(context, "ثبّت حزمة معاني الكلمات الموثقة لتفعيل شرح الكلمات الصعبة.", Toast.LENGTH_SHORT).show()
+            }
+            false
+        }
+    }
     var selectedWordMenu by remember { mutableStateOf<QuranWordMeaning?>(null) }
     var showTafsirChoices by remember { mutableStateOf(false) }
     var tafsirTargetWord by remember { mutableStateOf<QuranWordMeaning?>(null) }
     var showReadAloudNotice by remember { mutableStateOf(false) }
     var readAloudTargetWord by remember { mutableStateOf<QuranWordMeaning?>(null) }
     var selectedAyahMenu by remember { mutableStateOf<QuranAyahSharePayload?>(null) }
+    var isAyahSelectionMode by remember { mutableStateOf(false) }
+    var selectedAyahKeys by remember { mutableStateOf<Set<Pair<Int, Int>>>(emptySet()) }
     var showTemplates by remember { mutableStateOf(false) }
     var selectedPayload by remember { mutableStateOf<QuranAyahSharePayload?>(null) }
     var selectedTemplate by remember { mutableStateOf(QuranAyahShareTemplate.MADINAH_CLASSIC) }
@@ -274,34 +368,80 @@ internal fun QuranReaderScreen(
             previewImage = null
         }
     }
-    BackHandler(enabled = isFocusMode) { isFocusMode = false }
-    BackHandler(enabled = !isFocusMode, onBack = onBack)
+    DisposableEffect(Unit) {
+        onImmersiveModeChange(true)
+        onDispose { onImmersiveModeChange(false) }
+    }
+    BackHandler(enabled = true, onBack = onBack)
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val showStudyPane = maxWidth >= 840.dp && studyTarget != null
         SideEffect { studyPaneAvailable = maxWidth >= 840.dp }
         Row(with(AzkarVisualTokens) { Modifier.fillMaxSize().auroraBackground(isDarkAppearance, background) }) {
             Column(Modifier.weight(if (showStudyPane) 0.64f else 1f).fillMaxHeight()) {
-        if (isFocusMode) {
+        if (isFocusMode && showCompactControls) {
             Row(
-                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+                Modifier.fillMaxWidth().heightIn(min = 44.dp).padding(horizontal = 8.dp, vertical = 1.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = { isFocusMode = false }) {
-                    Icon(Icons.Default.ArrowBack, contentDescription = "إنهاء وضع التركيز", tint = text)
+                IconButton(onClick = onBack) {
+                    Icon(Icons.Default.ArrowBack, contentDescription = "إغلاق المصحف", tint = text)
                 }
-                Text(
-                    "وضع القراءة المركّزة",
-                    color = text,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.weight(1f),
-                    textAlign = TextAlign.Center
-                )
-                TextButton(onClick = { isFocusMode = false }) {
-                    Text("إنهاء", color = accent)
+                Column(Modifier.weight(1f)) {
+                    Text("المصحف الشريف", color = text, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                    Text("صفحة $selectedPage من 604", color = muted, fontSize = 9.sp)
+                }
+                TextButton(
+                    onClick = { if (selectedPage > 1) { selectedPage -= 1; prefs.edit().putInt("last_read_page", selectedPage).apply() } },
+                    enabled = selectedPage > 1,
+                    contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp)
+                ) { Text("السابق", fontSize = 10.sp, color = accent) }
+                TextButton(
+                    onClick = { if (selectedPage < 604) { selectedPage += 1; prefs.edit().putInt("last_read_page", selectedPage).apply() } },
+                    enabled = selectedPage < 604,
+                    contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp)
+                ) { Text("التالي", fontSize = 10.sp, color = accent) }
+                Box {
+                    IconButton(onClick = { showReaderToolsMenu = true }) {
+                        Icon(Icons.Default.MoreVert, contentDescription = "أدوات المصحف", tint = accent)
+                    }
+                    DropdownMenu(expanded = showReaderToolsMenu, onDismissRequest = { showReaderToolsMenu = false }) {
+                        DropdownMenuItem(text = { Text("البحث في القرآن") }, enabled = activePackage != null, onClick = { showReaderToolsMenu = false; showSearchDialog = true })
+                        DropdownMenuItem(text = { Text("العلامات المرجعية") }, enabled = activePackage != null, onClick = { showReaderToolsMenu = false; showBookmarksDialog = true })
+                        DropdownMenuItem(text = { Text("اختيار السورة") }, enabled = activePackage != null, onClick = { showReaderToolsMenu = false; showSurahPicker = true })
+                        DropdownMenuItem(text = { Text(if (isAyahSelectionMode) "إيقاف تحديد الآيات" else "تحديد الآيات") }, enabled = activePackage != null, onClick = { showReaderToolsMenu = false; isAyahSelectionMode = !isAyahSelectionMode; selectedAyahKeys = emptySet() })
+                        DropdownMenuItem(text = { Text("مركز تنزيلات المصحف") }, onClick = { showReaderToolsMenu = false; showDownloadCenter = true })
+                        DropdownMenuItem(text = { Text("الإطار والزخارف") }, onClick = {
+                            showReaderToolsMenu = false
+                            frameDraftEnabled = ornamentalFrameEnabled
+                            frameDraftStyle = ornamentalFrameStyle
+                            frameDraftColor = ornamentalFrameColor
+                            frameDraftThickness = ornamentalFrameThickness
+                            frameDraftDensity = ornamentalFrameDensity
+                            frameDraftOpacity = ornamentalFrameOpacity
+                            showOrnamentalFrameSettings = true
+                        })
+                        DropdownMenuItem(
+                            text = { Text(if (activeWordMeanings.isEmpty()) "ألوان الكلمات الصعبة — التفعيل بعد تثبيت الحزمة" else "معاني الكلمات وألوانها") },
+                            onClick = { showReaderToolsMenu = false; showColorOptions = true }
+                        )
+                        DropdownMenuItem(text = { Text("مظهر القراءة والخط") }, onClick = {
+                            showReaderToolsMenu = false
+                            draftReaderFontScale = readerFontScale
+                            draftReaderLineSpacing = readerLineSpacing
+                            showReaderAppearance = true
+                        })
+                        DropdownMenuItem(text = { Text("اختيار التفسير") }, onClick = { showReaderToolsMenu = false; showTafsirChoices = true })
+                        DropdownMenuItem(text = { Text("التلاوة الصوتية — الحزمة غير مثبتة") }, onClick = {
+                            showReaderToolsMenu = false
+                            readAloudTargetWord = null
+                            showReadAloudNotice = true
+                        })
+                        DropdownMenuItem(text = { Text("عرض شريط الأدوات الكامل") }, onClick = { showReaderToolsMenu = false; isFocusMode = false })
+                    }
                 }
             }
-        } else {
+        } else if (!isFocusMode) {
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -310,6 +450,9 @@ internal fun QuranReaderScreen(
                 Column(Modifier.weight(1f)) {
                     Text("المصحف الشريف", color = text, fontWeight = FontWeight.Bold, fontSize = 21.sp)
                     Text("حفص عن عاصم • عرض عثماني", color = muted, fontSize = 11.sp)
+                }
+                IconButton(onClick = { isAyahSelectionMode = !isAyahSelectionMode; selectedAyahKeys = emptySet() }, enabled = activePackage != null) {
+                    Icon(Icons.Default.Check, contentDescription = if (isAyahSelectionMode) "إلغاء تحديد الآيات" else "تحديد آيات لإضافتها إلى الأذكار", tint = if (isAyahSelectionMode) accent else text)
                 }
                 IconButton(onClick = { showSearchDialog = true }, enabled = activePackage != null) {
                     Icon(Icons.Default.Search, contentDescription = "البحث في القرآن", tint = accent)
@@ -323,12 +466,24 @@ internal fun QuranReaderScreen(
                 IconButton(onClick = { showDownloadCenter = true }) {
                     Icon(Icons.Default.Download, contentDescription = "مركز تنزيلات المصحف", tint = accent)
                 }
+                IconButton(onClick = {
+                    frameDraftEnabled = ornamentalFrameEnabled
+                    frameDraftStyle = ornamentalFrameStyle
+                    frameDraftColor = ornamentalFrameColor
+                    frameDraftThickness = ornamentalFrameThickness
+                    frameDraftDensity = ornamentalFrameDensity
+                    frameDraftOpacity = ornamentalFrameOpacity
+                    showOrnamentalFrameSettings = true
+                }) {
+                    Icon(Icons.Default.Palette, contentDescription = "إطار وزخارف المصحف", tint = accent)
+                }
                 IconButton(onClick = { showColorOptions = true }) {
                     Icon(Icons.Default.Palette, contentDescription = "لون الكلمات الصعبة", tint = accent)
                 }
             }
         }
-        HorizontalDivider(color = accent.copy(alpha = .25f))
+        if (showCompactControls || !isFocusMode) {
+        HorizontalDivider(color = accent.copy(alpha = .18f))
         if (activePackage != null || madinahPagesInstalled) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = { if (selectedPage > 1) { selectedPage--; prefs.edit().putInt("last_read_page", selectedPage).apply() } }, enabled = selectedPage > 1) {
@@ -348,54 +503,126 @@ internal fun QuranReaderScreen(
                     Icon(Icons.Default.ChevronLeft, contentDescription = "الصفحة التالية", tint = accent)
                 }
             }
+            if (isAyahSelectionMode) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("المحدد: " + selectedAyahKeys.size + " آية", color = accent, modifier = Modifier.weight(1f), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    TextButton(onClick = { selectedAyahKeys = emptySet() }, enabled = selectedAyahKeys.isNotEmpty()) { Text("مسح التحديد") }
+                    Button(onClick = {
+                        if (selectedAyahKeys.isNotEmpty()) {
+                            onExportSelectedAyahs(selectedAyahKeys.toList())
+                            selectedAyahKeys = emptySet()
+                            isAyahSelectionMode = false
+                        }
+                    }, enabled = selectedAyahKeys.isNotEmpty()) { Text("إضافة إلى أذكاري") }
+                }
+            }
             if (!isFocusMode && activeWordMeanings.isEmpty()) {
                 Text("تمييز الكلمات الصعبة ومعانيها والتفسير والتلاوة تحتاج حزمًا مستقلة موثقة لم تُثبت بعد.", color = muted, fontSize = 10.sp, modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 4.dp), textAlign = TextAlign.Center)
             }
             if (!isFocusMode) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp), horizontalArrangement = Arrangement.End) {
-                    TextButton(onClick = { isFocusMode = true }) {
+                    TextButton(onClick = {
+                        isFocusMode = true
+                    }) {
                         Text("بدون مشتتات • وضع التركيز", color = accent, fontSize = 12.sp)
                     }
                 }
             }
         }
+        }
         if (madinahPageBytes != null) {
-            QuranWsPageSurface(
-                pageBytes = madinahPageBytes!!,
-                modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 4.dp)
-            )
+            val frameEnabled = if (showOrnamentalFrameSettings) frameDraftEnabled else ornamentalFrameEnabled
+            Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 8.dp, vertical = 2.dp)) {
+                if (frameEnabled) {
+                    QuranOrnamentalFrame(
+                        modifier = Modifier.fillMaxSize(),
+                        styleIndex = if (showOrnamentalFrameSettings) frameDraftStyle else ornamentalFrameStyle,
+                        colorIndex = if (showOrnamentalFrameSettings) frameDraftColor else ornamentalFrameColor,
+                        thickness = if (showOrnamentalFrameSettings) frameDraftThickness else ornamentalFrameThickness,
+                        density = if (showOrnamentalFrameSettings) frameDraftDensity else ornamentalFrameDensity,
+                        opacity = if (showOrnamentalFrameSettings) frameDraftOpacity else ornamentalFrameOpacity
+                    ) {
+                        QuranWsPageSurface(
+                            pageBytes = madinahPageBytes!!,
+                            modifier = Modifier.fillMaxSize(),
+                            onWordTap = resolveNativeWordTap,
+                            highlightWordColorRgba = nativeWordHighlightColorRgba,
+                            ayahMarkColorRgba = nativeAyahMarkColorRgba,
+                            onEmptyPageTap = { showCompactControls = !showCompactControls },
+                            onPageSwipe = { delta ->
+                                val nextPage = (selectedPage + delta).coerceIn(1, 604)
+                                if (nextPage != selectedPage) {
+                                    selectedPage = nextPage
+                                    prefs.edit().putInt("last_read_page", nextPage).apply()
+                                }
+                            }
+                        )
+                    }
+                } else {
+                    QuranWsPageSurface(
+                        pageBytes = madinahPageBytes!!,
+                        modifier = Modifier.fillMaxSize(),
+                        onWordTap = resolveNativeWordTap,
+                        highlightWordColorRgba = nativeWordHighlightColorRgba,
+                        ayahMarkColorRgba = nativeAyahMarkColorRgba,
+                        onEmptyPageTap = { showCompactControls = !showCompactControls },
+                        onPageSwipe = { delta ->
+                            val nextPage = (selectedPage + delta).coerceIn(1, 604)
+                            if (nextPage != selectedPage) {
+                                selectedPage = nextPage
+                                prefs.edit().putInt("last_read_page", nextPage).apply()
+                            }
+                        }
+                    )
+                }
+            }
         } else if (displayedPage.isEmpty()) {
             Column(
-                Modifier.fillMaxSize().padding(28.dp),
+                Modifier.weight(1f).fillMaxWidth().padding(28.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
                 Icon(Icons.Default.Book, contentDescription = null, tint = accent, modifier = Modifier.size(58.dp))
                 Spacer(Modifier.height(16.dp))
                 Text(
-                    if (madinahPagesInstalled) "تعذر فتح صفحة المصحف" else "قارئ المصحف جاهز لربط الحزمة المعتمدة",
+                    when {
+                        packageLoading -> "جارٍ فحص حزمة المصحف..."
+                        isPackageBusy -> "جارٍ تجهيز حزمة المصحف..."
+                        madinahPagesInstalled -> "تعذر فتح صفحة المصحف"
+                        else -> "قارئ المصحف جاهز لربط الحزمة المعتمدة"
+                    },
                     color = text, fontSize = 18.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    madinahPageError ?: if (madinahPagesInstalled)
-                        "الحزمة موجودة، لكن الصفحة الحالية لم تُقرأ. جرّب الانتقال إلى صفحة أخرى أو أعد فتح القارئ."
-                    else
-                        "لم تُثبت بعد حزمة صفحات مصحف المدينة أو حزمة النص القرآني. لن أعرض نصًا تجريبيًا على أنه مصحف.",
+                    when {
+                        packageLoading -> "يتم فحص الحزمة المحلية في الخلفية؛ ستظهر الصفحة عند اكتمال الفحص."
+                        isPackageBusy -> "يتم التحقق من حزمة المصحف أو تحديثها في الخلفية. انتظر حتى تنتهي العملية."
+                        madinahPagesInstalled -> madinahPageError
+                            ?: "الحزمة موجودة، لكن الصفحة الحالية لم تُقرأ. جرّب الانتقال إلى صفحة أخرى أو أعد فتح القارئ."
+                        else -> "لم تُثبت بعد حزمة صفحات مصحف المدينة أو حزمة النص القرآني. لن أعرض نصًا تجريبيًا على أنه مصحف."
+                    },
                     color = muted, fontSize = 13.sp, lineHeight = 21.sp, textAlign = TextAlign.Center
                 )
                 Spacer(Modifier.height(18.dp))
-                OutlinedButton(onClick = { showDownloadCenter = true }) { Text("فتح مركز تنزيل المصحف") }
-                Spacer(Modifier.height(8.dp))
-                OutlinedButton(onClick = { packagePicker.launch(arrayOf("application/zip", "application/octet-stream")) }) { Text("استيراد حزمة نص المصحف") }
-                Spacer(Modifier.height(8.dp))
-                OutlinedButton(onClick = { showColorOptions = true }) { Text("تخصيص لون الكلمات الصعبة") }
+                if (packageLoading || isPackageBusy) {
+                    CircularProgressIndicator(color = accent)
+                } else {
+                    OutlinedButton(onClick = { showDownloadCenter = true }) { Text("فتح مركز تنزيل المصحف") }
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedButton(
+                        onClick = { packagePicker.launch(arrayOf("application/zip", "application/octet-stream")) },
+                        enabled = !isPackageBusy
+                    ) { Text("استيراد حزمة نص المصحف") }
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedButton(onClick = { showColorOptions = true }) { Text("تخصيص لون الكلمات الصعبة") }
+                }
                 Text("حزمة الصفحات تُثبّت في مخزن مستقل عن حزمة النص، ولا تستبدلها.", color = muted, fontSize = 10.sp, lineHeight = 16.sp, textAlign = TextAlign.Center)
             }
         } else {
             LazyColumn(
-                Modifier.fillMaxSize().padding(horizontal = 14.dp),
-                contentPadding = PaddingValues(top = if (isFocusMode) 8.dp else 16.dp, bottom = if (isFocusMode) 24.dp else 112.dp),
+                Modifier.weight(1f).fillMaxWidth().padding(horizontal = 14.dp),
+                contentPadding = PaddingValues(top = if (isFocusMode) 4.dp else 8.dp, bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 items(displayedPage) { display ->
@@ -405,13 +632,19 @@ internal fun QuranReaderScreen(
                     QuranAyahInteractionCard(
                         display = display,
                         meanings = meanings,
+                        selectionMode = isAyahSelectionMode,
+                        isSelected = key in selectedAyahKeys,
+                        onSelectionToggle = { selectedAyahKeys = if (key in selectedAyahKeys) selectedAyahKeys - key else selectedAyahKeys + key },
                         highlightColor = difficultWordColors[highlightColorIndex].value,
                         surfaceColor = surface,
                         textColor = text,
                         accent = accent,
+                        ornamentalStyleIndex = ornamentalFrameStyle,
+                        ornamentalColorIndex = ornamentalFrameColor,
+                        ornamentalOpacity = ornamentalFrameOpacity,
                         cardCornerRadius = cardCornerRadius,
-                        lineSpacing = lineSpacing,
-                        quranFontScale = quranFontScale,
+                        lineSpacing = readerLineSpacing,
+                        quranFontScale = readerFontScale,
                         tajweedEnabled = tajweedEnabled,
                         highlightDifficultWords = highlightDifficultWords,
                         glassOpacity = glassOpacity,
@@ -470,8 +703,8 @@ internal fun QuranReaderScreen(
                             Text(
                                 studyAyahText,
                                 color = text,
-                                fontSize = (AzkarVisualTokens.QURAN_FONT_SIZE_SP * quranFontScale).sp,
-                                lineHeight = AzkarVisualTokens.QURAN_LINE_HEIGHT_SP.sp * lineSpacing.coerceIn(0.85f, 1.6f),
+                                fontSize = (AzkarVisualTokens.QURAN_FONT_SIZE_SP * readerFontScale).sp,
+                                lineHeight = AzkarVisualTokens.QURAN_LINE_HEIGHT_SP.sp * readerLineSpacing.coerceIn(0.85f, 1.6f),
                                 textAlign = TextAlign.Center,
                                 style = androidx.compose.ui.text.TextStyle(textDirection = TextDirection.Rtl)
                             )
@@ -684,6 +917,48 @@ internal fun QuranReaderScreen(
         )
     }
 
+    if (showReaderAppearance) {
+        AlertDialog(
+            onDismissRequest = { showReaderAppearance = false },
+            title = { Text("مظهر القراءة والخط", color = text) },
+            text = {
+                Column(
+                    Modifier.fillMaxWidth().heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text("حجم الخط: ${(draftReaderFontScale * 100).toInt()}%", color = accent, fontWeight = FontWeight.SemiBold)
+                    Slider(
+                        value = draftReaderFontScale,
+                        onValueChange = { draftReaderFontScale = it },
+                        valueRange = 0.8f..1.6f
+                    )
+                    Text("تباعد السطور: ${"%.2f".format(draftReaderLineSpacing)}", color = accent, fontWeight = FontWeight.SemiBold)
+                    Slider(
+                        value = draftReaderLineSpacing,
+                        onValueChange = { draftReaderLineSpacing = it },
+                        valueRange = 0.85f..1.6f
+                    )
+                    Text("تُطبّق هذه الخيارات على عرض الآيات النصي ولوحة الدراسة. صفحة مصحف المدينة المصوّرة تظل بأبعادها وخطها الأصليين.", color = muted, fontSize = 11.sp, lineHeight = 16.sp)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    readerFontScale = draftReaderFontScale.coerceIn(0.8f, 1.6f)
+                    readerLineSpacing = draftReaderLineSpacing.coerceIn(0.85f, 1.6f)
+                    prefs.edit()
+                        .putFloat("reader_font_scale", readerFontScale)
+                        .putFloat("reader_line_spacing", readerLineSpacing)
+                        .apply()
+                    showReaderAppearance = false
+                }) { Text("تطبيق") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showReaderAppearance = false }) { Text("إلغاء") }
+            },
+            containerColor = surface
+        )
+    }
+
     if (showColorOptions) {
         AlertDialog(
             onDismissRequest = { showColorOptions = false },
@@ -691,6 +966,9 @@ internal fun QuranReaderScreen(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text("اختار لونًا واضحًا ومريحًا. اللون طبقة عرض فقط ولا يغيّر نص القرآن.", color = muted, fontSize = 12.sp)
+                    if (activeWordMeanings.isEmpty()) {
+                        Text("يمكنك تجهيز اللون الآن؛ تمييز الكلمات ومعانيها سيعمل بعد تثبيت حزمة موثقة. لا توجد معانٍ تقديرية داخل التطبيق.", color = muted, fontSize = 11.sp, lineHeight = 16.sp)
+                    }
                     difficultWordColors.forEachIndexed { index, item ->
                         Row(
                             Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
@@ -732,8 +1010,8 @@ internal fun QuranReaderScreen(
                     Text(
                         studyAyahText,
                         color = text,
-                        fontSize = (AzkarVisualTokens.QURAN_FONT_SIZE_SP * quranFontScale).sp,
-                        lineHeight = AzkarVisualTokens.QURAN_LINE_HEIGHT_SP.sp * lineSpacing.coerceIn(0.85f, 1.6f),
+                        fontSize = (AzkarVisualTokens.QURAN_FONT_SIZE_SP * readerFontScale).sp,
+                        lineHeight = AzkarVisualTokens.QURAN_LINE_HEIGHT_SP.sp * readerLineSpacing.coerceIn(0.85f, 1.6f),
                         textAlign = TextAlign.Center,
                         style = androidx.compose.ui.text.TextStyle(textDirection = TextDirection.Rtl)
                     )
@@ -1026,6 +1304,203 @@ internal fun QuranReaderScreen(
             containerColor = surface
         )
     }
+    if (showOrnamentalFrameSettings) {
+        AlertDialog(
+            onDismissRequest = { showOrnamentalFrameSettings = false },
+            title = {
+                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("هوية صفحة المصحف", color = text, fontWeight = FontWeight.Bold)
+                    Text("زخارف هادئة منسجمة مع ألوان أذكار", color = muted, fontSize = 11.sp)
+                }
+            },
+            text = {
+                Column(
+                    Modifier.fillMaxWidth().heightIn(max = 560.dp).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(16.dp),
+                        color = if (isDarkAppearance) Color(0xFF15241F) else Color(0xFFF4EBDD),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFB99A5B).copy(alpha = .45f))
+                    ) {
+                        Box(Modifier.fillMaxWidth().height(124.dp)) {
+                            if (frameDraftEnabled) {
+                                QuranOrnamentalFrame(
+                                    modifier = Modifier.fillMaxSize().padding(5.dp),
+                                    styleIndex = frameDraftStyle,
+                                    colorIndex = frameDraftColor,
+                                    thickness = frameDraftThickness,
+                                    density = frameDraftDensity,
+                                    opacity = frameDraftOpacity
+                                ) {
+                                    Column(
+                                        Modifier.align(Alignment.Center),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                                    ) {
+                                        Text("معاينة الإطار", color = Color(0xFF123D32), fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                                        Text("زخرفة مستقلة عن نص المصحف", color = Color(0xFF76684F), fontSize = 9.sp)
+                                    }
+                                }
+                            } else {
+                                Column(
+                                    Modifier.align(Alignment.Center),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    Text("بدون زخارف", color = text, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                                    Text("صفحة المصحف الأصلية دون إطار إضافي", color = muted, fontSize = 9.sp)
+                                }
+                            }
+                        }
+                    }
+
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text("إظهار الزخارف", color = text, fontWeight = FontWeight.SemiBold)
+                            Text("يمكن إيقافها دون التأثير على صفحة القرآن", color = muted, fontSize = 10.sp)
+                        }
+                        Switch(checked = frameDraftEnabled, onCheckedChange = { frameDraftEnabled = it })
+                    }
+
+                    HorizontalDivider(color = accent.copy(alpha = .16f))
+                    Text("الطراز الزخرفي", color = accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    val frameStyles = listOf("أندلسي", "عثماني", "مملوكي", "مشربية")
+                    frameStyles.chunked(2).forEachIndexed { rowIndex, labels ->
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            labels.forEachIndexed { columnIndex, label ->
+                                val index = rowIndex * 2 + columnIndex
+                                val selected = frameDraftStyle == index
+                                Surface(
+                                    modifier = Modifier.weight(1f).clickable { frameDraftStyle = index },
+                                    shape = RoundedCornerShape(11.dp),
+                                    color = if (selected) accent.copy(alpha = .12f) else surface,
+                                    border = androidx.compose.foundation.BorderStroke(
+                                        1.dp,
+                                        if (selected) accent else accent.copy(alpha = .16f)
+                                    )
+                                ) {
+                                    Row(
+                                        Modifier.padding(horizontal = 10.dp, vertical = 11.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(7.dp)
+                                    ) {
+                                        Text(if (selected) "✓" else "۞", color = if (selected) accent else muted, fontSize = 13.sp)
+                                        Text(label, color = text, fontSize = 11.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal)
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    HorizontalDivider(color = accent.copy(alpha = .16f))
+                    Text("ألوان الإطار", color = accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    val frameColors = listOf(
+                        "زمردي وذهبي" to Color(0xFF123D32),
+                        "ذهبي" to Color(0xFFB88B3D),
+                        "فيروزي" to Color(0xFF167C72),
+                        "أزرق ملكي" to Color(0xFF315B86),
+                        "عنابي" to Color(0xFF7A3546)
+                    )
+                    frameColors.chunked(3).forEachIndexed { rowIndex, colors ->
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                            colors.forEachIndexed { columnIndex, item ->
+                                val index = rowIndex * 3 + columnIndex
+                                val selected = frameDraftColor == index
+                                Surface(
+                                    modifier = Modifier.weight(1f).clickable { frameDraftColor = index },
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = if (selected) accent.copy(alpha = .10f) else surface,
+                                    border = androidx.compose.foundation.BorderStroke(
+                                        1.dp,
+                                        if (selected) accent else accent.copy(alpha = .14f)
+                                    )
+                                ) {
+                                    Column(
+                                        Modifier.padding(vertical = 9.dp, horizontal = 4.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(5.dp)
+                                    ) {
+                                        Box(
+                                            Modifier.size(20.dp).clip(RoundedCornerShape(50))
+                                                .background(item.second)
+                                                .border(1.dp, Color(0xFFB99A5B).copy(alpha = .8f), RoundedCornerShape(50))
+                                        )
+                                        Text(item.first, color = text, fontSize = 9.sp, maxLines = 1)
+                                    }
+                                }
+                            }
+                            repeat(3 - colors.size) { Spacer(Modifier.weight(1f)) }
+                        }
+                    }
+
+                    HorizontalDivider(color = accent.copy(alpha = .16f))
+                    Text("تفاصيل الزخرفة", color = accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    Text("السُمك · ${"%.2f".format(frameDraftThickness)}", color = text, fontSize = 11.sp)
+                    Slider(
+                        value = frameDraftThickness,
+                        onValueChange = { frameDraftThickness = it },
+                        valueRange = 0.65f..1.8f
+                    )
+                    Text("الكثافة · ${"%.2f".format(frameDraftDensity)}", color = text, fontSize = 11.sp)
+                    Slider(
+                        value = frameDraftDensity,
+                        onValueChange = { frameDraftDensity = it },
+                        valueRange = 0.65f..1.6f
+                    )
+                    Text("الشفافية · ${(frameDraftOpacity * 100).toInt()}٪", color = text, fontSize = 11.sp)
+                    Slider(
+                        value = frameDraftOpacity,
+                        onValueChange = { frameDraftOpacity = it },
+                        valueRange = 0.2f..1f
+                    )
+                    Text(
+                        "كل التغييرات تظهر مباشرة على المعاينة، وتظل طبقة الزخرفة منفصلة عن صورة الصفحة ونص القرآن.",
+                        color = muted,
+                        fontSize = 10.sp,
+                        lineHeight = 15.sp
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    ornamentalFrameEnabled = frameDraftEnabled
+                    ornamentalFrameStyle = frameDraftStyle
+                    ornamentalFrameColor = frameDraftColor
+                    ornamentalFrameThickness = frameDraftThickness
+                    ornamentalFrameDensity = frameDraftDensity
+                    ornamentalFrameOpacity = frameDraftOpacity
+                    prefs.edit()
+                        .putBoolean("ornamental_frame_enabled", ornamentalFrameEnabled)
+                        .putInt("ornamental_frame_style", ornamentalFrameStyle)
+                        .putInt("ornamental_frame_color", ornamentalFrameColor)
+                        .putFloat("ornamental_frame_thickness", ornamentalFrameThickness)
+                        .putFloat("ornamental_frame_density", ornamentalFrameDensity)
+                        .putFloat("ornamental_frame_opacity", ornamentalFrameOpacity)
+                        .apply()
+                    showOrnamentalFrameSettings = false
+                }) { Text("حفظ المظهر") }
+            },
+            dismissButton = {
+                Row {
+                    TextButton(onClick = {
+                        frameDraftEnabled = true
+                        frameDraftStyle = 0
+                        frameDraftColor = 0
+                        frameDraftThickness = 0.85f
+                        frameDraftDensity = 0.85f
+                        frameDraftOpacity = 0.68f
+                    }) { Text("استعادة الافتراضي") }
+                    TextButton(onClick = { showOrnamentalFrameSettings = false }) { Text("إلغاء") }
+                }
+            },
+            containerColor = surface
+        )
+    }
     if (showDownloadCenter) {
         QuranDownloadCenterDialog(
             surface = surface,
@@ -1034,10 +1509,7 @@ internal fun QuranReaderScreen(
             muted = muted,
             installedPackage = activePackage,
             onDismiss = {
-                installedPackage = runCatching { packageRepository.load() }.getOrNull()
-                madinahPagesInstalled =
-                    File(madinahPageDirectory, "001.qvp").isFile &&
-                    File(madinahPageDirectory, "604.qvp").isFile
+                refreshInstalledPackage(refreshPageInventory = true)
                 showDownloadCenter = false
             },
             onImport = {
@@ -1045,19 +1517,24 @@ internal fun QuranReaderScreen(
                 packagePicker.launch(arrayOf("application/zip", "application/octet-stream"))
             },
             onPackageInstalled = {
-                installedPackage = runCatching { packageRepository.load() }.getOrNull()
+                refreshInstalledPackage()
                 packageError = null
             },
             onRemoveInstalled = {
-                runCatching { packageRepository.removeInstalledPackage() }
-                    .onSuccess {
+                packageIoScope.launch {
+                    isPackageBusy = true
+                    val result = withContext(Dispatchers.IO) {
+                        runCatching { packageRepository.removeInstalledPackage() }
+                    }
+                    result.onSuccess {
                         installedPackage = null
                         selectedPage = 1
                         prefs.edit().putInt("last_read_page", 1).apply()
+                    }.onFailure { failure ->
+                        packageError = failure.message ?: "تعذر حذف حزمة المصحف"
                     }
-                    .onFailure { error ->
-                        packageError = error.message ?: "تعذر حذف حزمة المصحف"
-                    }
+                    isPackageBusy = false
+                }
             }
         )
     }
@@ -1073,10 +1550,16 @@ internal fun QuranReaderScreen(
 private fun QuranAyahInteractionCard(
     display: QuranAyahDisplay,
     meanings: QuranAyahWordMeanings?,
+    selectionMode: Boolean,
+    isSelected: Boolean,
+    onSelectionToggle: () -> Unit,
     highlightColor: Color,
     surfaceColor: Color,
     textColor: Color,
     accent: Color,
+    ornamentalStyleIndex: Int,
+    ornamentalColorIndex: Int,
+    ornamentalOpacity: Float,
     cardCornerRadius: Float,
     lineSpacing: Float,
     quranFontScale: Float,
@@ -1120,7 +1603,7 @@ private fun QuranAyahInteractionCard(
         if (highlightDifficultWords) meanings?.meaningAtOffset(offset)?.takeIf { it.isDifficultWord } else null
     }
     AzkarGlassSurface(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().border(if (isSelected) 2.dp else 1.dp, if (isSelected) accent else accent.copy(alpha = 0.12f), RoundedCornerShape(cardCornerRadius.coerceIn(8f, 30f).dp)),
         tint = surfaceColor.copy(alpha = 1f),
         accent = accent,
         opacity = glassOpacity,
@@ -1129,8 +1612,15 @@ private fun QuranAyahInteractionCard(
     ) {
         Column(Modifier.fillMaxWidth().padding(16.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("سورة ${display.ayah.surahNumber} • آية ${display.ayah.ayahNumber}", color = accent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            Text("سورة ${display.ayah.surahNumber}", color = accent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            QuranAyahVerseMedallion(
+                number = display.ayah.ayahNumber,
+                styleIndex = ornamentalStyleIndex,
+                colorIndex = ornamentalColorIndex,
+                opacity = ornamentalOpacity
+            )
             Spacer(Modifier.weight(1f))
+            if (selectionMode) TextButton(onClick = onSelectionToggle, contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)) { Text(if (isSelected) "محددة ✓" else "تحديد", color = if (isSelected) accent else textColor, fontSize = 10.sp) }
             TextButton(onClick = onBookmark, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)) {
                 Text(if (isBookmarked) "محفوظة" else "حفظ", color = accent, fontSize = 10.sp)
             }
@@ -1140,12 +1630,14 @@ private fun QuranAyahInteractionCard(
         Text(
             text = annotated,
             modifier = Modifier.fillMaxWidth()
-                .pointerInput(display.ayah, meanings) {
+                .pointerInput(display.ayah, meanings, selectionMode) {
                     detectTapGestures(
                         onTap = { position ->
-                            val offset = layoutResult?.getOffsetForPosition(position)
-                            val meaning = offset?.let(meaningAt)
-                            if (meaning != null) onMeaning(meaning) else onAyahTap()
+                            if (selectionMode) onSelectionToggle() else {
+                                val offset = layoutResult?.getOffsetForPosition(position)
+                                val meaning = offset?.let(meaningAt)
+                                if (meaning != null) onMeaning(meaning) else onAyahTap()
+                            }
                         },
                         onLongPress = { position ->
                             val offset = layoutResult?.getOffsetForPosition(position) ?: -1
@@ -1162,7 +1654,8 @@ private fun QuranAyahInteractionCard(
                             add(CustomAccessibilityAction("معنى ${word.exactWord}") { onMeaning(word); true })
                             add(CustomAccessibilityAction("خيارات ${word.exactWord}") { onWordLongPress(word); true })
                         }
-                        add(CustomAccessibilityAction("دراسة الآية") { onAyahTap(); true })
+                        if (selectionMode) add(CustomAccessibilityAction(if (isSelected) "إلغاء تحديد الآية" else "تحديد الآية") { onSelectionToggle(); true })
+                        else add(CustomAccessibilityAction("دراسة الآية") { onAyahTap(); true })
                         add(CustomAccessibilityAction("مشاركة الآية") { onAyahLongPress(); true })
                     }
                 },

@@ -2,6 +2,7 @@ package ai.bfb.azkar.quranws
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -9,6 +10,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 import ws.quran.qvp.QvpPage
 import ws.quran.qvp.QvpPageView
+import ws.quran.qvp.QvpHighlightStyle
+import ws.quran.qvp.QvpTheme
 
 /**
  * Hosts the Quran.ws native vector page renderer inside Compose.
@@ -21,13 +24,19 @@ import ws.quran.qvp.QvpPageView
 fun QuranWsPageSurface(
     pageBytes: ByteArray,
     modifier: Modifier = Modifier,
-    onWordTap: ((wordKey: String) -> Unit)? = null,
-    onPageSwipe: ((delta: Int) -> Unit)? = null
+    onWordTap: ((wordKey: String) -> Boolean)? = null,
+    highlightWordColorRgba: Int = 0xFFE1A3B8.toInt(),
+    ayahMarkColorRgba: Int = 0xFFD5B36AFF.toInt(),
+    onPageSwipe: ((delta: Int) -> Unit)? = null,
+    onEmptyPageTap: (() -> Unit)? = null
 ) {
     val page = remember(pageBytes) { QvpPage(pageBytes) }
     val viewRef = remember { mutableStateOf<QvpPageView?>(null) }
     val latestOnWordTap = rememberUpdatedState(onWordTap)
+    val latestHighlightWordColor = rememberUpdatedState(highlightWordColorRgba)
+    val latestAyahMarkColor = rememberUpdatedState(ayahMarkColorRgba)
     val latestOnPageSwipe = rememberUpdatedState(onPageSwipe)
+    val latestOnEmptyPageTap = rememberUpdatedState(onEmptyPageTap)
 
     AndroidView(
         modifier = modifier,
@@ -35,16 +44,45 @@ fun QuranWsPageSurface(
             QvpPageView(context).also { view ->
                 viewRef.value = view
                 view.page = page
-                view.onWordTap = { word, _ -> latestOnWordTap.value?.invoke(word.wordKey) }
+                view.onWordTap = { word, _ ->
+                    val shouldHighlight = latestOnWordTap.value?.invoke(word.wordKey) == true
+                    if (shouldHighlight) {
+                        runCatching {
+                            page.highlight(
+                                page.target(word.wordKey),
+                                QvpHighlightStyle(band = latestHighlightWordColor.value, transitionMs = 140)
+                            )
+                            view.invalidate()
+                        }
+                    }
+                }
                 view.onSwipe = { delta -> latestOnPageSwipe.value?.invoke(delta) }
+            view.onEmptyTap = { latestOnEmptyPageTap.value?.invoke() }
+                view.onEmptyTap = { latestOnEmptyPageTap.value?.invoke() }
             }
         },
         update = { view ->
             if (view.page !== page) view.page = page
-            view.onWordTap = { word, _ -> latestOnWordTap.value?.invoke(word.wordKey) }
+            view.onWordTap = { word, _ ->
+                val shouldHighlight = latestOnWordTap.value?.invoke(word.wordKey) == true
+                if (shouldHighlight) {
+                    runCatching {
+                        page.highlight(
+                            page.target(word.wordKey),
+                            QvpHighlightStyle(band = latestHighlightWordColor.value, transitionMs = 140)
+                        )
+                        view.invalidate()
+                    }
+                }
+            }
             view.onSwipe = { delta -> latestOnPageSwipe.value?.invoke(delta) }
         }
     )
+
+    LaunchedEffect(page, ayahMarkColorRgba) {
+        page.theme(QvpTheme(ayahMark = latestAyahMarkColor.value, numeral = latestAyahMarkColor.value))
+        viewRef.value?.invalidate()
+    }
 
     DisposableEffect(page) {
         onDispose {

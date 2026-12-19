@@ -1,3 +1,17 @@
+## 2026-12-16 — Tafsir payload verification
+
+- Added `TafsirOfflinePackageDecoder`: decodes the manifest and `entries.json` bytes, verifies SHA-256 over the exact content bytes before parsing, and validates each surah/ayah entry through the domain model.
+- Added tests for valid decoding, tampered bytes, and invalid ayah references.
+- Expected archive members are documented in the decoder KDoc; this is not yet connected to a downloader, signed catalog category, local installer, or UI.
+- No tafsir edition is available until source, redistribution rights, and a publisher-signed catalog package are verified.
+
+## 2026-12-16 — Tafsir domain contract groundwork
+
+- Added a platform-neutral `TafsirOfflinePackage` model in `:core-domain`, keyed by exact surah/ayah references and retaining the source commentary string independently from Quran text.
+- Added validation for valid surah/ayah bounds, non-empty content, non-empty editions, and duplicate ayah references, plus lookup and coverage-count APIs.
+- Added unit tests for lookup, missing entries, invalid verse references, blank commentary, and duplicate keys.
+- This is a domain contract only: no tafsir corpus, downloader, catalog publisher, UI download action, or redistribution permission is claimed. The app must not offer an edition until its exact publisher/source/license and signed package are verified.
+
 # حالة تنفيذ مركز تنزيلات المصحف
 
 **التاريخ:** 2026-12-08  
@@ -140,3 +154,14 @@ The signed catalog and download lifecycle work has been carried into `work/praye
 - Exact-head CI for the code changes passed on PR #83 run [#48423136455](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48423136455) and PR #85 run [#48431109062](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48431109062). Both ran Kotlin/unit tests, Android test-source compilation, lint and Quran package validation; the APK job was skipped. Current main HEAD `4d27a89e5ef9c878367212a221f2d588e8aafa49` is a documentation-only checkpoint; its push workflow #48438903676 was skipped by the workflow's path/message gate, not failed.
 - Review findings still open: (1) the Download Center's **Installed** tab displays only the primary `quran_text` package; the installed Madinah pages package is recognized on its catalog card but is not represented in that tab, and there is no page-package removal control there; (2) repository tests do not yet exercise either download worker's HTTP lifecycle (redirects, Range resume, interruption, disk-space and cleanup paths). Existing parser/signature/contract/installer/page-store tests do not replace those worker tests.
 - No app runtime test, physical-device test, APK build, or offline reading acceptance is claimed. A Debug smoke-test APK remains appropriate after user-triggered workflow dispatch with `build_debug_apk=true`; do not build Release or change app identity/version/signing.
+
+
+## 2026-12-16 — Rebuild implementation checkpoint: frame and download truthfulness
+
+- Replaced the stretched full-page raster frame overlay with a resolution-independent Compose Canvas renderer. The approved emerald/gold visual direction and four selectable styles/five palettes are retained; thickness, ornament density and opacity now affect vector geometry/strokes.
+- Added a proportional safe inset based on the shorter available page dimension, with bounded dp margins for portrait/landscape layouts. The verified Madinah page remains a separate untouched content layer; no Quran glyphs or page pixels are edited.
+- The matching ayah medallion remains vector-drawn. The old approved raster resource is retained in the repository for provenance but is no longer used by the frame composable.
+- Download Center source already exposes a full-screen dialog from the reader toolbar and the empty-reader action; its catalog currently supports the signed Tanzil text and Quran.ws 604-page package. The Installed tab lists both page and text packages.
+- Clarified the catalog content list: Madinah pages are available in the current signed catalog; tafsir is explicitly unavailable until a publisher-signed, licensed package exists. The decoder/domain contract is not a downloadable tafsir edition.
+- **Not yet verified:** Android compilation/CI for this new head, page rendering on phone/tablet, visual QA on first and dense Quran pages, and actual in-app catalog download/install on device. No APK was built and no release/merge was performed.
+- Next closed gate: exact-head CI, then screenshot/device acceptance at page 1, dense text pages, portrait and landscape. Worker HTTP lifecycle tests and a licensed tafsir publisher package remain separate open tasks.

@@ -1,3 +1,253 @@
+## Handover — Quran V2 rule management (2026-12-18)
+
+- Active PR: #124, Draft/open; active branch: `rebuild/clean-application-2026-12-11`.
+- The V2 View workspace now offers edit, item-scoped delete and reorder for Quran rules.
+- Stable item IDs are preserved during edits. Reading progress stays in its separate date-scoped ledger; changing a target after progress exists is rejected.
+- Delete removes only the selected Quran item, retains sibling items, and removes the rule only when it becomes empty.
+- Reorder moves an item within a multi-item rule, or moves a single-item rule among Quran rules in the same placement.
+- Routine changes affect open-date projections; immutable closed-day archives remain unchanged. All writes use the selected-date closure guard.
+- Android tests were added for ordering and item deletion. Parent CI #50220329270 passed on `aec30ee`, but does not cover this batch. Exact-head CI for the final code commit is pending.
+- No APK, merge, production V2 activation, or device acceptance. V1 remains authoritative.
+
+---
+
+## Handover — V2 scheduled authoring and reminder integration (2026-12-18)
+
+- Active branch: `rebuild/clean-application-2026-12-11`.
+- Latest code head: `ab614845e2ccc4ab4dea8268f7b8fb611dc5fb5a`.
+- Reused existing `PlanItem.scheduledAt`; no duplicate clock-time model or schema migration. Adhkar and Quran V2 editors accept optional HH:mm. Prayer goal `executionTime` is mirrored into the shared item field.
+- Adhkar period selector is independent of V11 source collection: Morning / Evening / Throughout day / Flexible. V2 View shows scheduled time.
+- Shared Adhkar/Prayer authoring and Quran repository validate HH:mm. Android tests cover persistence/readback, invalid time rejection, and completion gates for Dhikr counter/member checkboxes, Quran projected pages, and Prayer task progress.
+- V2 reminder scheduler reads open V2 projections and uses the existing AlarmManager. Receiver re-resolves the V2 item and checks identity/time, V2 completion ledgers and closure state before notification. Deferred notifications retain V2 marker. V2 changes trigger rescheduling.
+- V1 reminder store and validation path unchanged. Workflow runs on intermediate commits were cancelled while the PR head advanced; exact-head CI still required. No APK generated.
+- Remaining: device verification of OEM restrictions, exact-alarm permissions, reboot, timezone/DST and duplicate suppression; exact start/end time windows if required; diagnose continuous text movement; device acceptance. PR #124 remains Draft/open/unmerged.
+  
+---
+
+
+## Handover — V2 scheduled time and Adhkar period authoring (2026-12-18)
+
+- Active branch: `rebuild/clean-application-2026-12-11`.
+- Reused the existing `PlanItem.scheduledAt` field; no duplicate clock-time model or schema migration introduced.
+- Added optional HH:mm inputs to Adhkar and Quran V2 editors. Existing Prayer `executionTime` now also populates `PlanItem.scheduledAt`.
+- Added Adhkar plan period selection independent of V11 source collection: Morning / Evening / Throughout day / Flexible. The selected period maps to existing `PlanPlacement`; canonical content IDs and source placement IDs are preserved.
+- V2 View displays the scheduled time; repository boundaries validate time format. Added Android persistence/readback and invalid-time coverage.
+- Current implementation head before docs: `44331e08b449985b29fa1b226b1161e2b48b5b4e`. PR workflow #50217879333 was pending at handover; do not claim CI pass until exact-head result is inspected.
+- Remaining: V2-specific reminder scheduling and receiver validation using V2 projection/progress/closure state; timezone/DST, stale-task, closed-day and duplicate-delivery tests; separate exact start/end windows if still required; diagnose continuous text movement; device acceptance.
+- V1 reminder scheduler/store unchanged. No APK, merge, migration or production cutover.
+  
+---
+
+
+## Handover — V2 routine end-date authoring (2026-12-17)
+
+- Active branch: `rebuild/clean-application-2026-12-11`; latest head `e7cf3c78542707016e373c258204d3b52104e54d`.
+- Added optional ISO end-date entry and validation in Adhkar and Quran routine editors. The selected plan date remains the start date; end date is passed to existing V2 persistence and projection rules.
+- Extended `DailyPlanRuleAuthoringRepositoryTest` to verify the persisted end date is read back.
+- Exact-head workflow #3377 passed on `0c5728a72d36738ef7a71a67c44e11439889ed9a`: signing-key verification, Kotlin, unit tests, Android test compilation, lint and Quran source package succeeded. APK job skipped; device acceptance remains open.
+- Remaining: intraday time-window schema + projection + persistence + UI/tests; runtime diagnosis of the reported continuous text movement; full V2 device acceptance.
+- No APK generated; PR #124 remains Draft/open/unmerged; no V1 mutation or production migration.
+
+---
+
+## V2 route follow-up — operational-day rollover
+
+- Follow-up source commit: `1ad994e40cabb4c4185d7b37a31c2b6b5a69cc0a`.
+- Added a 60-second operational-date recheck to the standalone V2 route. It advances the selected date only when it still equals the previously resolved operational day, preserving deliberate historical/future navigation.
+- Exact-head CI/device validation still pending.
+
+---
+
+## 2026-12-17 — Standalone V2 Daily Plan destination split (verification pending)
+
+- Active branch: `rebuild/clean-application-2026-12-11`.
+- Current head: `efac42c3d70949819ba8dd97c49092e6898e3df9`.
+- Added independent `DailyPlanDashboardV2Screen` in `DailyPlanDashboardV2Preview.kt` (the component has been renamed to `DailyPlanDashboardV2Content`; file rename is still cosmetic follow-up). The route owns operational date selection, projection resolver/loading and refresh.
+- Home and notification entry now open V2. V1 no longer renders the V2 card. V1 remains reachable through the explicit fallback button.
+- V2 Quran opening sets a return flag; the reader's Back action restores the V2 route instead of dropping to Home/V1.
+- Exact-head workflow [#50143585020](https://github.com/Mohammedazizhedia/Azkar/actions/runs/50143585020) is pending. Do not claim compilation/tests until it completes.
+- Still incomplete: full Create/View/Achievement authoring and display coverage, interaction stability/root-cause confirmation, prayer reminder runtime, migration parity/recovery and device acceptance.
+- No APK, merge, V1 mutation, data migration, package-ID or signing change.
+- Next: inspect exact-head CI, repair any failures, then finish workspace flows before requesting device validation.
+
+---
+
+## 2026-12-17 — V2 closure verification handoff
+
+- Active branch: `work/v2-closure-archive-audit-2026-12-17`.
+- PR #128: Draft/open/unmerged; latest head `4ca868e5119d7644d680eb03b060ea20066dace2`.
+- Exact-head CI #50076067058 passed: stable Debug certificate, Quran source package, unit tests, Android test compilation, Kotlin compilation and lint. Corrected predecessor #50074864207 also passed.
+- APK job was skipped. No APK, merge, production V2 activation, V1 mutation, package-ID change or signing-key change.
+- Implemented/verified slice: live typed V2 prayer progress, immutable V2 closure archive with SHA-256 verification, shared close/write guard, V2 Achievement aggregation, closed-date resolution and read-only closed-day preview.
+- Still open: full Create → View → Achievement destination navigation and end-to-end write/read; device acceptance; prayer reminder runtime integration; V1→V2 history parity/recovery.
+- Next action: inspect MainActivity's existing Daily Plan entry and introduce a separate V2 destination shell behind the existing opt-in gate. Keep V1 routing untouched; wire each axis through the shared V2 authoring boundary and V2 projection/progress stores. Do not promote the preview or enable production routing until acceptance gates pass.
+
+---
+
+## Handover — Prayer compile repair and integrated UI batch (2026-12-17)
+
+- PR #124 active branch was fast-forwarded from `b14bfed183c7caf0cd2a8847c1c6f2df89685560` to `7ca279de76311ba6a381b848f5436452a9609dbf`.
+- CI #3275 failed at Kotlin compilation with two cross-module smart-cast errors: `DailyPlanRuleStore.kt:27` and `DailyPlanPrayerRoutineRepository.kt:113`. Stable Debug signing check passed; APK job skipped.
+- Fixed both expressions by storing nullable date properties in local vals before comparison.
+- The integrated batch includes the prayer routine settings dialog, custom prayer goal model/editor, V2 rule-store serialization/readback tests, and docs. This integrated head has not yet passed CI.
+- PR #124 remains Draft/unmerged; main unchanged. No APK, merge or production cutover.
+
+---
+
+## Handover — Typed prayer goal editor (2026-12-17)
+
+- Work branch: `work/prayer-routine-ui-2026-12-17`, based on PR #124 head `b14bfed183c7caf0cd2a8847c1c6f2df89685560`.
+- Added typed `PrayerPlanGoal` and `PrayerPlanQuranPassage`, attached as optional `PlanItem.prayerGoal` for Prayer-axis items only. V2 rule-store encode/decode is backward-compatible and an Android round-trip test covers all metadata fields.
+- Added preview-only authoring for Nafl/Qiyam/Witr/Custom goals with rakaat, optional associated prayer, optional Surah/ayah range, optional HH:mm execution time, notes, and Non-routine or Daily/Weekly/Monthly/Yearly recurrence.
+- Surah names use the installed Quran package index when present; numeric fallback is allowed, but reader launch must validate actual ayah count against the installed corpus.
+- This batch remains on the work branch and has not been CI-verified or merged into PR #124. No V1 writes, APK or production cutover.
+- Next: finish exact-head CI on PR #124; then integrate the staged UI/model batch, run CI on the new PR head, fix failures, and connect prayer View/achievement plus the reminder state machine.
+
+---
+
+## Handover — Prayer routine settings preview (2026-12-17)
+
+- Work branch: `work/prayer-routine-ui-2026-12-17`, based on PR #124 head `b14bfed183c7caf0cd2a8847c1c6f2df89685560`.
+- Added an Arabic RTL dialog for category-level and per-prayer visibility/enablement. Connected it only to the gated V2 preview; preview seeds the 28 approved daily prayer defaults for an open date and applies preference changes as dated rule revisions.
+- Hidden items are filtered from preview presentation only; they are not deleted or disabled. Enablement changes are closure-guarded and preserve prior date versions. V1 remains untouched.
+- This work is not yet on PR #124 and has not been CI-verified. PR #124 remains Draft/unmerged; do not merge or activate V2. No APK.
+- Next: wait for PR #124 exact-head CI; then integrate this UI batch into the working branch, run exact-head CI, and inspect any compile/test failures. Follow with typed special prayer goals and separate reminder automation integration.
+
+---
+
+## Handover update — 2026-12-15 21:02 UTC
+
+- Source verification head: `935aa9b0111796649c05e728b8d4079b916eb036`.
+- Exact-head Actions [#3103](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49642902791) **SUCCESS**. Kotlin/unit tests, Android test compilation, Lint, Quran source package checks, stable Debug signing-certificate verification and Debug APK build all passed.
+- Debug artifact: `azkar-debug-apk-3103` (not yet accepted as a user-facing candidate because the known Quran frame/tafsir/tajweed gaps remain).
+- Daily Plan reload state-key repair is covered by successful source validation; physical-device behavior still needs confirmation.
+- Quran gaps remain open: no working tafsir/tajweed package worker/store/installer; the active raster Mushaf page does not receive tajweed ranges; the approved Library frame artwork is not integrated.
+- Next execution order: integrate approved frame artwork without obscuring Quran page; implement licensed/authenticated Content Sync and offline snapshot storage; connect tajweed rendering; run exact-head CI and device acceptance; then build the next Debug candidate.
+- PR #124 remains Draft/open/unmerged; `main` unchanged; no Release build or V2 activation.
+
+---
+
+## Handover — user acceptance repair, 2026-12-15
+
+- Active branch: `rebuild/clean-application-2026-12-11`; PR #124 Draft/open/unmerged; `main` unchanged.
+- Latest code fix: `dc50a3799225293f2ed50d3957259cce61ab091f` changes `DailyPlanDashboardScreen.kt` task state key from selected date only to selected date + reload token. Reason: `selectedPlanLoad` refreshed on token changes but rendered `tasks` state did not, leaving stale UI after reload. Exact-head CI #3097 pending.
+- Quran download center audit: only Quran text and Madinah page packages have working enqueue paths. Tafsir/translation/tajweed entries are explicitly non-downloadable in `CatalogPackageCard`; repository `when(category)` has only the two install paths. Default signed catalog file `quran-content/catalog.json` is not present on branch.
+- Preferred source selected: Quran Foundation Content Sync. Official docs confirm support for `quran_core` and `tafsirs`; `quran_core` includes word-level `text_uthmani_tajweed`, and the font guide documents nested rule markup and QCF V4 Tajweed pages. Content Sync requires app registration/credentials and a refresh at least every seven days when connectivity permits. No credentials or sync client are currently configured. Do not embed private credentials in APK.
+- QuranEnc provides Arabic tafsir API endpoints, but remains secondary until offline redistribution rights/package format are confirmed.
+- Tajweed: reader currently colors only supplied `tajweedRanges`; raster Mushaf page surface has no rule-color data. Implement Content Sync text markup parsing first; do not infer offsets. QCF V4 page rendering is a separate option requiring exact fonts/assets and license checks.
+- Ornamental frame: current `QuranOrnamentalFrame.kt` is a procedural rectangle/circle/diamond placeholder and is rejected. Exact approved artwork is available in Library as `Ornate Green and Gold Islamic Manuscript Frame.png`; a related rendered page reference is `Illuminated Surah Al-Fatiha Page.png`. The frame was materialized locally and its central ivory panel was made transparent for overlay testing; it has not yet been committed into the GitHub repository. Do not ask user to re-upload.
+- Next order: close Daily Plan CI and functional regression; implement licensed tafsir offline package; integrate verified tajweed source; replace frame and visually validate; build Debug APK only after these pass. No merge, Release, or V2 activation without explicit approval and acceptance.
+- VERSION and BUILD_NUMBER unchanged.
+
+---
+
+## Handover — 2026-12-15
+
+- Branch `rebuild/clean-application-2026-12-11`; previous code head `9725b547de69f2eb0b2dff2cd2251ea64d81197a`; PR #124 remains Draft/open.
+- Duplicate imports in achievement instrumentation tests were fixed in `b245246`; CI #3053 was triggered for that head.
+- Grouped Dhikr closure scoring was then changed to expand unique canonical members into PlanItems using each member's own repetition target and date-scoped count. Synthetic target 1000 removed; task-level snapshot remains member-card based. Unequal-target test expects 4/7.
+- Current branch also contains documentation commits. Re-run/check CI for the latest exact head before accepting the scoring change. Inspect grouped target fallback and overlapping canonical IDs before production wiring.
+- No UI integration, V2 activation, APK, Release, device acceptance or merge. VERSION 0.3.0-dev and BUILD_NUMBER 10 unchanged.
+
+---
+
+## Handover — 2026-12-15
+
+- Branch: `rebuild/clean-application-2026-12-11`; previous head: `0cae2ec986e055e90df192b8bf90da204250de2f`; PR #124 remains Draft/open and must not be merged without approval.
+- CI #3052 failed only at `compileDebugAndroidTestKotlin` due to duplicate imports of `DailyPlanTask` and `DailyTaskKind`; the test file now keeps one of each.
+- Re-run exact-head CI. If green, inspect grouped Dhikr closure scoring: replace synthetic target 1000 with an internally consistent calculation based on member targets, including unequal-target tests.
+- No UI integration, V2 activation, APK, Release or device acceptance. Keep VERSION 0.3.0-dev and BUILD_NUMBER 10 unchanged.
+
+---
+
+## Handover — 2026-12-15
+
+- Start from branch `rebuild/clean-application-2026-12-11`, previous head `fdb055b3f1b0e6fd6b84b019f8b4d65288c6c9b2`, PR #124 (Draft/open; do not merge).
+- CI #3051 failed because `DailyPlanAchievementRepository.aggregateCurrent` was public while accepting internal `DailyPlanTask` and `QuranTaskPageProgress`. The fix changes only this method to `internal`.
+- Re-run exact-head CI. If green, close this compile-repair gate and inspect grouped Dhikr target semantics in `DailyPlanClosureCoordinator`; its current grouped-task target placeholder is 1000 and must not be wired into achievement production flow as-is.
+- Keep V1 authoritative; no UI integration, V2 activation, APK, Release, device acceptance or merge. Keep VERSION 0.3.0-dev and BUILD_NUMBER 10 unchanged.
+
+---
+
+## Handover — Daily Plan migration coordinator VERIFIED (2026-12-14 19:46 UTC)
+
+- Branch: `rebuild/clean-application-2026-12-11`; PR #124 Draft/open/unmerged.
+- Verified head: `522ca16e525ed1a237f4c8dbec8e3738cde69ed7`; exact-head CI [#49374103802](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49374103802) **SUCCESS**.
+- Migration stages legacy date overrides + task and Quran progress into inert keys, reads them back, fingerprints and records VERIFIED. It does not commit or activate V2.
+- Duplicate Quran visited pages fail closed; regression test included.
+- Stable Debug certificate, Kotlin/unit tests, Android test compilation, Lint and Quran/QVP/Tanzil checks passed. APK job skipped; no APK/Release.
+- V1 remains authoritative; no live switch, device acceptance, or merge. Main unchanged.
+- **Next:** implement a read-only projection bridge that composes routine/scheduled rules with verified staged per-date overrides and progress; closed dates must resolve to immutable snapshots. Test duplicate suppression and V1 fallback before UI wiring.
+
+---
+
+## Daily Plan — shared mutation lock and retry policy VERIFIED (2026-12-14 08:53 UTC)
+
+- **Verified source head:** `99f923fa8433a217351b2dfb79106bb2c5da7d38`.
+- **Exact-head CI:** [#49246080862](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49246080862) — **SUCCESS**. Debug signing-certificate verification, Kotlin/unit tests, Android test compilation, Lint and all configured source-package checks passed.
+- **Shared serialization:** `DailyPlanMutationLock` now guards closure, date-scoped Quran progress, Dhikr progress, rule persistence and migration-journal operations. The monitor is reentrant for a future coordinator to hold across the complete stage/verify/commit/rollback sequence.
+- **Concurrency test:** verified that a rule-store write blocks while a closure/open-date critical section owns the shared lock.
+- **Durable retry policy:** each journal attempt has an `attemptNumber` included in its SHA-256 migration identity. Active attempts are reused; committed attempts remain terminal; after rollback, the next prepare persists attempt N+1 with a new ID and preserves the rolled-back record. Journal record schema is version 2; unknown/corrupt records fail closed.
+- **Regression tests:** retry after rollback, distinct attempt identity, and cross-store lock serialization all passed in exact-head CI.
+- **Safety limits:** the Debug APK job was **skipped**. No APK or Release artifact; no migration coordinator execution, V1→V2 data write, V2 live-read switch, device acceptance or merge. V1 remains authoritative; PR #124 remains Draft/open.
+- **Next closed task:** implement the migration coordinator under the shared lock: re-fingerprint V1 sources, stage into the existing stores, read back and verify, recover interrupted attempts, and roll back safely. Then prove V1 source bytes remain unchanged before any live-read gate.
+
+---
+
+## Handover — exact-head parity verification — 2026-12-14
+
+- Current branch head: `82c94c1be814ca8d9b9dcab6c5c0cf377be8e81b`.
+- Exact-head Actions [#49235172625](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49235172625): **SUCCESS**, completed 07:43:46 UTC.
+- Stable Debug signing-certificate verification passed; Kotlin, unit tests, Android test compilation, Lint and Quran source-package validation passed.
+- Optional Debug APK job skipped. No APK/Release artifact.
+- Dhikr/task identity parity task is closed. Next: deterministic migration journal with source re-fingerprint, idempotent staging, readback, interrupted-run recovery and rollback.
+- Keep V1 authoritative; no migration write, V2 live switch, merge or device acceptance is claimed. PR #124 remains Draft/open.
+
+## Daily Plan progress-ledger and operational-day batch — 2026-12-13
+
+**Branch:** `rebuild/clean-application-2026-12-11`  
+**PR:** #124 (Draft/open; not merged)  
+**Source checkpoint before this documentation update:** `63a0c7d0eaf89e1cc395bb62867cf37944a82216`  
+**Exact-head Actions run:** [#49176492697](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49176492697) — Pending at last observation.
+
+### Implemented in source
+- Added date-keyed `DailyPlanDhikrProgressStore` under `azkar_daily_plan_dhikr_progress_v1`; it isolates plan-session counts by date from ordinary global Adhkar counters.
+- Supports increment, decrement, reset and exact-count restoration; validates schema/date/counts, deduplicates recent event IDs, and fails closed on corrupt data.
+- Every plan-session card still uses the existing Dhikr card UI, but its displayed count and actions use the selected plan date's ledger. Ordinary Adhkar browsing continues using the existing global counter.
+- Completion undo, target edits, reset and decrement preserve the plan/global separation. Target edits do not erase the current plan-session count.
+- Default routine projection no longer seeds a new date from global counters or copies previous-day completion. Current/future task progress, group progress, weekly summaries and achievement use the date ledger.
+- Achievement keeps completed-card count separate from repetition count/target. Historical repetitions remain unavailable unless the date has a ledger-backed closure snapshot.
+- Closure reads the daily ledger while holding the shared day-write lock and freezes it into the immutable closure snapshot. `dhikrProgressSourceVersion` distinguishes ledger-backed history from older records; no historical backfill guesses are made.
+- Added a persisted operational-day boundary setting: midnight→midnight, Fajr→next Fajr, or Maghrib→next Maghrib. Fajr/Maghrib modes require the user's saved prayer timetable. Reminder scheduling uses the same selected boundary for its rolling two-day window.
+
+### Verification and limits
+- Added JVM tests for independent operational-day transitions, date-ledger progress/achievement semantics, global-counter contamination prevention, historical closure counts and exact-count undo; added Android instrumentation coverage for ledger persistence/corruption/closure and operational-day preference persistence.
+- Exact-head CI is still pending; do not infer success from older commits.
+- No APK, device test, V1→V2 migration write, V2 live-read switch, merge, or Release output has occurred.
+- The four-stage product is not complete yet. V2 routine/scheduled rule authoring UI and selected-date projection integration remain open; the existing V1 Calendar/Update paths must be reused and parity-checked, not recreated.
+- Next: complete rule setup and recurrence UI, wire the V2 selected-date projection behind the reversible read gate, finish migration journal/parity/recovery, and then verify Quran/Prayer/Dhikr integration end-to-end.
+
+## Main Settings crash-containment handover — 2026-12-13
+
+**Branch:** `rebuild/clean-application-2026-12-11`  
+**Source batch head:** `194bab4dfb150914723bc8390e0c3a5d9da5edc8`  
+**Issue:** [#125](https://github.com/Mohammedazizhedia/Azkar/issues/125)
+
+The Settings global repetition callback previously performed daily-plan JSON reconciliation and reminder rescheduling synchronously. A closed or corrupt plan could throw from `setDhikrCompletions` into the UI callback without containment. The source batch now:
+- computes completion updates from a single ID lookup and stable target/progress snapshots;
+- moves plan reconciliation and alarm work to `Dispatchers.IO`;
+- serializes queued settings updates with a coroutine Mutex;
+- catches failures and surfaces a user-visible message instead of propagating the exception from the Settings callback;
+- publishes the global target map once.
+
+Regression tests cover individual and grouped completion changes, partial groups, reopening a member, metadata preservation, and closed-day rejection.
+
+**Verification gate:** Actions run [#49096580908](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49096580908) was pending at last observation. Do not claim CI pass until exact-head success. No APK or device validation. Obtain device Logcat/ANR evidence and repeat the exact Settings action. If a stack trace points elsewhere, continue from that evidence rather than treating this hardening as proven root-cause repair.
+
+Do not change app identity, version/build, signing, preference keys, user data, or merge PR #124 without approval.
+
+---
+
 ## تسليم مرجعية موسوعة الأذكار V11 — 2026-12-10
 
 **المصدر المرجعي الوحيد:** `androidApp/src/main/assets/content/azkar-encyclopedia-v11.source.json`  
@@ -1439,3 +1689,474 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Existing Quran/Mushaf reader routing is preserved; no redesign or unrelated catalog workflow was transplanted.
 - Current branch has not yet passed exact-head CI. No merge, APK, Release output, or device acceptance is claimed.
 - Detailed file inventory and validation gates: [Daily Plan PR #80 integration handover](DAILY_PLAN_PR80_INTEGRATION_HANDOVER_2026-12-10.md).
+
+
+## Handover — hierarchical user-group UI integration (2026-12-12)
+- Continue on `rebuild/clean-application-2026-12-11`, PR #124 Draft, from exact head `f7dd752996d0d55c09bf7f7bf73e435a3112cd85`.
+- Exact-head CI run [48891240600](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48891240600) passed Kotlin/unit tests, Android test compilation, Kotlin compilation, Lint, Quran source-package validation and stable Debug-keystore verification. APK job was skipped; no APK/Release was created.
+- MainActivity audit confirms two V1-backed user-group UI flows: batch selection and Settings management. Both contain direct V1 reads and writes (load, reorder, upsert, delete). The V2 repository/controller and selection resolver are not yet connected to either flow.
+- Next change must convert both flows together. Do not introduce V2 UI writes while any V1 mutation callsite remains.
+- Target UI: expandable root/subgroup hierarchy; create, rename, reorder and reparent; member add/remove/move; explicit confirmation for subtree deletion; batch selection uses V2 root/subgroup semantics.
+- Preserve legacy group IDs, Dhikr IDs, membership order, timestamps, descriptions and colors. Never delete canonical Dhikr records or reset progress.
+- Do not read/write real device preferences or run migration; prepare backup-backed read-only inspection only after code and CI validation.
+- Keep main unchanged, PR #124 unmerged, no APK/Release unless explicitly requested.
+
+
+## Handover — approved single-owner group-management architecture (2026-12-12)
+- User approved consolidating similar functionality into one canonical destination. See `docs/rebuild/DECISION_SINGLE_OWNER_FEATURE_ARCHITECTURE_2026-12-12.md`.
+- Settings → Dhikr Management owns group creation/edit/reorder/reparent/member operations and confirmed subtree deletion.
+- Selection UI is limited to hierarchy browsing, expand/collapse and selection, with a lightweight “Manage groups” shortcut. No embedded editor or group writes.
+- Counter/focus screens keep count/progress and route management shortcuts to the canonical destination.
+- Implement lazily; share V2 domain/controller/state, not a heavyweight composed screen. Avoid repeated reads/recomposition and preserve stable IDs/progress.
+- Next: convert both MainActivity V1 flows together; eliminate all V1 writes in the same patch, then test hierarchy, selection, state refresh, RTL/responsive layout and exact-head CI. No device migration/write is authorized.
+- Latest exact-head CI run 48896884933 passed; APK job skipped. No APK/Release, merge or main update.
+
+
+## Exact-head CI checkpoint — 2026-12-12
+
+- Commit verified: `3830b1a9dbdceb0993f3b56b9a3bfa76b65f7323` on `rebuild/clean-application-2026-12-11`.
+- GitHub Actions run [#48898828764](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48898828764) completed successfully.
+- Stable Debug-keystore verification: success.
+- Kotlin, tests, lint, and Quran source-package validation: success; no failed steps reported.
+- Update-compatible Debug APK job: skipped by policy. No APK or Release artifact was produced.
+- The run validates this exact source head only. It does not establish physical-device acceptance or complete the Dhikr Management UI migration.
+
+## 2026-12-12 — Coordinated V2 user-group UI integration
+
+- Replaced both MainActivity V1 custom-group flows together: the Settings → Groups section now hosts the V2 management panel, and batch selection reads the V2 tree and uses UserDhikrGroupTreeSelection.
+- Removed all SharedPreferencesCustomDhikrGroupRepository, CustomDhikrGroupSelection, and inline V1 group-editor/mutation references from MainActivity.kt. No V1 UI writer remains there.
+- Added the hierarchical management panel: create root/subgroups, expand/collapse, rename, description/color editing, sibling ordering, subgroup reparenting, member search, add/remove, ordering, moving a dhikr between groups, and confirmed subtree deletion. Canonical dhikr records and counter progress are not deleted by group operations.
+- Added controller commands for validated group details, dhikr ordering, and atomic membership replacement. Membership edits now use one repository save rather than one write per selected dhikr.
+- Batch selection is read-only for custom groups; selecting a root includes its direct subgroup members and selecting a subgroup includes only its own members.
+- No device preferences were read or migrated; V2 legacy conversion remains in-memory until a user-initiated save. No APK, Release, merge, or main update.
+- Current code head at this checkpoint: 5c211156caa7699857d06473924ba3f6ed1b6be3. Exact-head CI run [48902323163](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48902323163) is pending behind the earlier verification run; do not treat the UI batch as validated until its exact-head run succeeds.
+- Remaining: CI result, on-device phone/tablet review, accessibility/RTL checks, and explicit backup-first migration acceptance.
+
+## Debug APK build request — 2026-12-12
+
+- The user requested a downloadable Debug APK from the current rebuild branch.
+- Workflow run #2743 validated the source and signing certificate, but its `build_debug_apk` dispatch input was not enabled; therefore no APK artifact was produced by that run.
+- A subsequent push-triggered build is requested using the workflow's documented `[build]` commit-message gate. Preserve Debug-only output, current package/version/build identity and the pinned update-compatible signing certificate. Do not create a Release artifact or merge PR #124.
+
+
+## 2026-12-12 — Current continuation point
+
+- Branch: `rebuild/clean-application-2026-12-11`; PR #124 remains draft/unmerged; `main` is protected from this work.
+- Prayer automation domain models/rules have been separated from Android persistence and system scheduling. Check exact-head CI for the extraction commit before continuing.
+- Next: extract the Prayer section UI from `MainActivity` without changing repository ownership, saved settings, navigation callbacks, or the time resolver; then complete prayer source-version comparison and device acceptance.
+- Do not create an APK unless explicitly requested or technically necessary. Current priority is source migration and no-APK validation.
+
+
+## 2026-12-12 — Migration commit reference
+
+- Prayer automation domain extraction: `3db1cf0325bad48627f3bffa6f5935669db51d46`.
+- The currently successful no-APK quality job #2765 covers only parent `214470d`; run exact-head validation for the extraction commit before the next code refactor.
+- No new APK build should be initiated unless the user requests it or a technical requirement makes it necessary.
+
+
+## 2026-12-12 — APK build policy
+
+- Removed automatic APK assembly from pull-request and commit-message triggers.
+- Debug APK production now requires the explicit Actions `workflow_dispatch` input `build_debug_apk=true`.
+- Routine migration commits and their Kotlin/test/lint verification must not produce APKs unless the user explicitly asks or a technical need is established.
+
+
+## 2026-12-12 — Exact-head group integration and CI checkpoint
+
+- Current branch head: `f56f28aa13c736e80e7261f1bcc40a7a69c79438`.
+- Confirmed both MainActivity custom-group flows are V2-backed: Settings management panel and batch selection resolver.
+- Confirmed no V1 custom-group repository or selection class references remain in MainActivity.
+- Exact-head GitHub Actions run [48999526225](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48999526225) passed Kotlin/tests, Android test compilation, Kotlin compilation, Lint, Quran source validation and stable Debug-keystore verification.
+- APK job was skipped; no APK/Release artifact was produced.
+- Remaining acceptance: device review, RTL/accessibility, backup-first migration approval, Quran update-in-place regression, prayer redesign, and design-to-Compose integration.
+- PR #124 remains Draft/open; do not merge or alter main without approval.
+
+
+## Quran package install crash-recovery audit — 2026-12-12
+
+- Reviewed `QuranDownloadCenterRepository`, `QuranPackageDownloadWorker`, `QuranOfflinePackageRepository` and the existing WorkManager state test.
+- Confirmed explicit restart uses REPLACE only for ENQUEUED/BLOCKED work; normal enqueue remains KEEP. Worker uses a cache `.part` file, range resume, signed catalog metadata, SHA-256 verification and then calls the package installer.
+- Identified a separate crash window in `QuranOfflinePackageRepository.install`: after renaming the old package to `.bak` and before promoting staging, process death can leave the active package path absent. Current `load()` does not recover that backup. No dedicated installer recovery test was found.
+- This is a code-review finding, not a proven root cause of the update-in-place symptom. Add recovery and deterministic tests before marking install resilience complete.
+
+
+## Quran text-package recovery implementation — 2026-12-12
+
+- Latest source commit: `4b5c41944874b72541af43ec52b76cbf8bec24fa` on `rebuild/clean-application-2026-12-11`.
+- `QuranPackageFileRecovery` validates active/backup candidates using the full package decoder. A valid active file takes precedence; otherwise a valid backup is restored, with invalid active bytes quarantined. A staging file is never promoted by recovery.
+- Install now validates persisted staging and activated archive bytes before removing the previous backup. Explicit package removal also removes backup and staging files.
+- Added `QuranPackageFileRecoveryTest` with four JVM tests. These tests have been authored but are not yet reported as executed.
+- GitHub Actions lookup for the latest exact commit returned no workflow runs for either pull_request or push. Do not claim compilation/tests/CI passed until an exact-head run is observed.
+- This is limited to `QuranOfflinePackageRepository` and does not identify the root cause of the two-package update-over-existing issue. Preserve user data; no uninstall, APK, merge, or main update.
+- Next: obtain exact-head no-APK CI, fix any failures, then plan on-device update-over-existing tests for each Quran package independently.
+
+- Follow-up safety guard committed as `1f491dda3475f4b68256d7836238d6b0f472eca3`: installation now refuses to clear a backup while an existing active file is invalid/unreconciled. Keep the prior backup intact in that case.
+
+
+## Quran recovery verification update — 2026-12-12
+
+- Workflow [#49019065891](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49019065891) completed successfully on exact source commit `14d4a710b0e33ff953ac04a1345c7a15d47d8ede`. Kotlin/unit tests, Android test compilation, Debug/Release Kotlin compilation, Debug/Release Lint, Quran catalog/source validation and stable Debug-keystore verification all passed. APK job was skipped.
+- Added a fifth JVM recovery test on commit `73811d7c3d720fff019203f0f413554ea1a5f423`, covering the case where a valid backup and unverified staging file coexist. The latest test commit still requires its own exact-head CI run.
+- Recovery implementation and tests are limited to the text-package installer. No claim that the separate update-over-existing two-package download issue is resolved. No APK, uninstall, data clear, PR merge or main update.
+
+
+## Quran.ws QVP installer recovery implementation — 2026-12-12
+
+- Added `QuranWsMadinahPagesInstaller.recoverInterruptedInstall()` to reconcile uniquely named `.backup-*` and `.staging-*` directories after process death.
+- A candidate backup is eligible only after full `VERSION.json` identity/format validation, exact payload inventory, SHA-256 verification for every listed file, required asset checks and all 604 QVP page header checks.
+- Valid active package takes precedence; invalid active content is quarantined if a verified backup can be restored. Staging is never promoted. `QuranWsPageStore` invokes recovery only if a backup candidate exists.
+- Added four JVM tests in `QuranWsMadinahPagesInstallerTest`. Latest code commit `055b3fe7f582b4b8f8a1b0ca7386bca1cad6651d` is awaiting exact-head CI. Earlier run #49019065891 does not validate these changes.
+- Text ZIP recovery has four CI-passed tests on commit `14d4a710`; the fifth text test and QVP changes are newer and need exact-head verification.
+- No APK, uninstall, data clear, PR merge or main update. Device update-over-existing tests for both packages remain open.
+
+
+## QVP concurrent recovery guard — 2026-12-12
+
+- Recovery is now serialized with a process-wide lock shared by all `QuranWsMadinahPagesInstaller` instances, not merely an instance-level monitor.
+- The QVP installer test suite now has seven cases, including two concurrent readers attempting recovery from the same backup.
+- Latest code head `0487673e00048cc8b28081dd0ab453ae8b6dd0cd`; exact-head CI is pending. The earlier successful workflow #49019065891 does not cover this QVP code.
+
+
+## Main Settings stability — handover (2026-12-13)
+- Work is one closed-task workflow: Task → Plan → Patch → Test → Verify → Done. Current state is **Verify**, not Done.
+- Exact code head: `c0c498bc94383a0887b71b1e1cd10829f756d94c` on `rebuild/clean-application-2026-12-11` / PR #124.
+- Exact-head workflow #2829 passed: https://github.com/Mohammedazizhedia/Azkar/actions/runs/49111722291. It ran stable Debug-key verification, Quran package validation, unit tests, Android test compilation, Kotlin compilation and lint.
+- Eight planner tests cover global/category target precedence, custom overrides, ijtihadi precedence, completion boundaries, unchanged progress, empty/unknown IDs and a 10,000-item list.
+- Next required action: build a Debug APK from this exact branch/head with the pinned Debug key, install as an update without uninstalling the existing app, reproduce Main Settings → Save & Close on the user's device, and collect Logcat/ANR evidence if it still exits.
+- Workflow #2829 did not build an APK; its Debug APK job was skipped. No device test is claimed. Keep PR #124 Draft/open; do not merge without approval.
+
+
+## 2026-12-13 — Daily Plan redesign handover
+
+**Tracking:** [Issue #126](https://github.com/Mohammedazizhedia/Azkar/issues/126)  
+**Canonical target:** `docs/DAILY_PLAN_REDESIGN_TARGET_2026-12-13.md`  
+**Branch:** `rebuild/clean-application-2026-12-11`
+
+The user replaced the previous Today/Tomorrow-oriented plan concept with persistent routine templates and a date-driven calendar. The landing page has three primary cards (setup, display/execute, progress) and a dedicated calendar below. Setup has adhkar, Quran and prayer; each supports routine and non-routine scheduling. Adhkar routine has morning, evening and during-day periods. Personal adhkar must be creatable/editable without mutating V11. Execution reuses existing adhkar sessions, Quran reader and prayer flows. Quran Back restores the same date/task list. Progress reports both adhkar-card completion and total repetition completion, with prayer/Quran breakdowns. Calendar combines routine rules, scheduled rules and date overrides, including weekday recurrence such as Al-Kahf every Friday.
+
+**Critical unresolved decision:** latest wording specifies Fajr→Isha, but earlier 2026-12-10 context confirmed midnight/Fajr/Maghrib as the three day-start modes; a separate earlier preference was Isha→next-Maghrib. The interval after Isha until midnight must be assigned explicitly. Do not implement boundary logic until semantics are reconciled.
+
+**Current status:** specification and issue created only. No code implementation, CI, build, APK, merge or device test has been performed for Issue #126. Continue with read-only audit first; preserve data/keys/closure snapshots and protected app invariants.
+
+
+## Boundary semantics resolved — 2026-12-13
+
+The user confirmed three fixed modes: Midnight→midnight; Fajr→next Fajr (the after-Isha interval remains in the same day until next Fajr); and Maghrib→next Maghrib. Do not close at Isha. The canonical spec and Issue #126 now reflect this; engine implementation and tests are still pending.
+
+
+## Daily Plan — implementation handover checkpoint (2026-12-13)
+
+The first source-code slice is committed on the isolated PR branch at `f27ea6f339c8c610f69dd7de6329044d83e85ca3`. `DailyPlanLaunchPanel.kt` provides an adaptive Setup / View / Progress entry panel and separate Calendar entry, integrated into the existing dashboard. Setup delegates to the existing task-add flow; Progress reads existing summary/closure data; Calendar selects a date. Existing counters and repositories remain the sources of truth.
+
+This is a visual/navigation starting point, not the requested full Daily Plan redesign. The legacy Today/Tomorrow behavior and per-date task storage are still present. Next work: audit and model persistent routine rules, scheduled rules, date overrides and daily projection; add personal adhkar creation and flexible morning/evening/during-day membership; preserve adhkar/Quran return navigation; connect prayer subtasks to existing accountability; separate adhkar-card counts from repetition counts; implement operational-day boundaries and safe migration; then test exact-head CI. No APK/Release, merge, or device acceptance is claimed.
+
+
+## Daily Plan — domain foundation handover (2026-12-13)
+
+The first platform-neutral domain slice is committed at `0ccb8c58a7a6e0478a103a701b10ce6f3679a3b9`. It defines routine templates, scheduled rules, date overrides, a read-only daily projection engine, and timezone-aware operational-day windows/date resolution. Recurrence currently supports one-time, weekly/biweekly and monthly dates. Hijri recurrence is deferred until it can use the existing Hijri calendar source rather than a fabricated conversion. Projected routine/scheduled items reset completion to zero, canonical Dhikr deduplication is scoped by placement, and provenance is retained.
+
+JVM tests were added but are not yet verified passing. The domain types are not yet connected to Android persistence or the existing closure store. Next: inspect and specify versioned migration from date-keyed legacy SharedPreferences; integrate actual Fajr/Maghrib timetable and persisted mode; connect the UI and existing adhkar/Quran/prayer engines; verify no historical snapshot or user data is rewritten. No APK, Release, merge, or device acceptance.
+
+
+## Daily Plan — rule persistence foundation (2026-12-13)
+
+Commit `b807860017606335e19e6a41dfd9bfb5068b7669` adds a separate schema-v1 `DailyPlanRuleStore` for routine templates, scheduled rules and date overrides. It serializes one-time, weekly/biweekly and monthly recurrence. Rule items are stored as definitions and their daily `completed` values are reset to zero on load. Corrupt/unknown schema data is surfaced and not overwritten. The store is intentionally isolated from the legacy per-date task store and immutable closure archive.
+
+Instrumentation tests cover round-trip and corruption protection but have not yet been reported passing. The rule store is not yet connected to dashboard date projection or editing UI. Next: integrate a projection/materialization coordinator that preserves current per-date progress and closure snapshots, then add routine/recurrence editors and personal Dhikr creation. No APK/Release or merge.
+
+
+## Global personal Dhikr library + Mushaf export — handover (2026-12-13)
+
+User clarification: personal Dhikr creation is global Adhkar-library functionality. Existing group hierarchy/management (UserDhikrGroupTree, UserDhikrGroupManagementController, SharedPreferencesUserDhikrGroupRepository, UserDhikrGroupManagementPanel) should be reused. The missing architectural piece is a separate, versioned user-owned content repository for personal Dhikr and a unified catalogue resolver; do not mutate V11 or duplicate existing canonical records/counters.
+
+Mushaf export target: select one/multiple ayat, choose an existing or newly created root/subgroup, then save each ayah as a separate Dhikr or combine the selected ayat into one record. Preserve exact verified Uthmani text, selection order, surah/ayah references and Quran package/source attribution. Imported Quran wording is read-only; title/benefit/notes/count are user metadata. Reject missing/mismatched source text rather than falling back. Return to the same Mushaf page/position after saving.
+
+Next audit before coding: Dhikr class and all catalogue construction/lookup callsites; group-member resolution; counter/personalization/trash repositories; Quran package ayah identity and current selection/gesture state; Daily Plan task adapters. Then design migration and tests. This checkpoint records requirements only: no implementation, build, APK, CI pass or device acceptance is claimed.
+
+
+## Personal Dhikr + Quran export handover — 2026-12-13
+
+Latest code checkpoint adds a durable personal Dhikr library, manual/external create/edit panel, unified "أذكاري" collection, explicit multi-ayah selection in the Mushaf, exact Uthmani export with package/source/license metadata, and a destination dialog for an existing user group or the general library. Quran-derived text is immutable while title/notes/count are editable. Existing ayah long-press share and word-study gestures remain intact.
+
+Storage is AtomicFile-backed in app-private files with strict schema-v1 codec; corrupt/newer data is not silently replaced. Group membership references the personal record's stable ID. The V11 encyclopedia source package is not modified. The initial persistence CI run passed; exact-head CI for the integrated UI/export changes is pending.
+
+Remaining work: first-class user group browsing in the main drawer; safe archive/delete/restore/reorder lifecycle; favorites/notes/trash/target/progress integration; cross-screen refresh and group assignment tests; phone/tablet RTL and accessibility acceptance. Do not build APK/Release or merge.
+
+
+## Personal group navigation handover — 2026-12-13
+
+The current branch adds first-class user-created group and subgroup navigation in the main curtain. The existing user-group tree is loaded into main state and refreshed after management operations and Quran-export group assignment. Group views resolve their member IDs through UserDhikrGroupTreeSelection and display the same Dhikr records/counters; they do not clone progress. Visible Adhkar, progress totals, hidden-item scope and collection-change handling include custom group selection. Read errors remain visible and do not replace saved content with empty defaults.
+
+The personal library panel now supports search across title, text, source and locator, and shows benefit/notes and user-entered authentication metadata. This is not editorial verification.
+
+CI run 49137293519 is validating the group navigation commit. A follow-up commit adds personal library search and a small dependency/ordering correction; push only after the running workflow completes, then validate the exact new head.
+
+Next: validate favorite/note/trash visibility and counter continuity for personal IDs; design content-preserving archive/restore before enabling destructive deletion; run phone/tablet RTL and accessibility acceptance. No APK, Release, merge or device acceptance.
+
+
+## Custom group ordering handover — 2026-12-13
+
+Custom group views now resolve members in saved hierarchy/member order rather than catalog order. Root selection includes root members followed by its child groups according to saved positions; subgroup selection includes only its own members. Duplicate IDs are removed while preserving first occurrence. The main Adhkar view skips category-level reordering for custom groups so this ordering remains authoritative. Domain tests cover both root and subgroup ordering.
+
+
+## Daily Plan V1 → V2 migration gate — 2026-12-13
+
+The current V2 rule store is additive rule-definition persistence, not a migration of the legacy date-keyed task store. A source audit found that legacy `DailyPlanTask` carries grouped Dhikr IDs and per-member completion, prayer name/subtask, Quran target kinds and separate visited-page progress, reminders, priority, source/benefit and schedule-day offset. The current generic V2 `PlanItem` cannot represent all of these fields.
+
+**Do not wire a lossy adapter or switch the dashboard read path yet.** First extend the V2 contract with typed task payloads and explicit references to authoritative Dhikr counter, prayer-accountability and Quran page-progress stores. Then add golden mapping fixtures, dry-run diagnostics, date-by-date parity, idempotent journaled migration and verified readback. Keep raw V1 values and immutable closure snapshots untouched until rollback and acceptance gates pass.
+
+Detailed audit: `docs/rebuild/DAILY_PLAN_V1_V2_MIGRATION_GAP_2026-12-13.md`. This is a repository-source audit only; no real-device preferences were accessed or modified, no migration ran, and no APK/build/CI/device acceptance is claimed.
+
+
+## Daily Plan V2 typed compatibility payload — 2026-12-13
+
+A first typed compatibility slice is now committed: `LegacyDailyPlanTaskPayload` carries the V1 task kind/detail, Dhikr IDs and per-member completion references, reminder lead, benefit/source, priority, prayer identity/subtask and day offset. V2 `PlanItem` can optionally carry it, and `DailyPlanRuleStore` round-trips the field while continuing to reset definition completion to zero. `LegacyQuranPageProgress` separately validates date-scoped first/last/visited pages; it is not embedded in a recurring rule.
+
+Tests cover metadata retention through projection, progress reset, valid page ranges and invalid references. Exact-head CI is required. This is not yet a migration adapter: no V1 data has been read or moved, no Quran page progress has been transferred, and the dashboard still must remain on its existing safe path until the complete migration and parity gates pass.
+
+
+## 2026-12-13 — Quran Download Center installed-package visibility
+
+- The Installed tab previously showed only the primary `quran_text` package, even when the separate Quran.ws Madinah page package was installed and already usable by the reader.
+- Updated `QuranDownloadCenterDialog.kt` to check the verified Madinah page store off the UI thread when the Installed tab opens/refreshes, and display the 604-page `data-v0.7.0` package independently from the Tanzil text package.
+- The two package types remain separate: page-package visibility does not imply that the primary text package is installed, and the existing text-package removal action still targets only the text package.
+- This is a UI visibility correction only. No package data, download worker, installer, reader routing, or user preferences were changed. A dedicated Madinah package removal action is intentionally not added until worker-cancellation and installer-lock coordination are implemented and tested.
+- Commit: `0005f419ae2e6fcc53199baec91599ecbc8276e7`. Exact-head CI has not yet been verified. No APK, device test, merge, or main-branch update is claimed.
+
+
+## Handover — Daily Plan first priority (2026-12-13)
+- Continue on `rebuild/clean-application-2026-12-11`, PR #124. Do not switch to Quran follow-up work until Daily Plan P0 acceptance gates are addressed.
+- Canonical functional requirements: `docs/DAILY_PLAN_REDESIGN_TARGET_2026-12-13.md`, Issue #126. Visual/interaction blueprint: `docs/DAILY_PLAN_UX_DESIGN_SPEC_2026-12-13.md`.
+- Latest design commit: `0a4b1da346fcd987571d18ef656ec365762bcd0d`; landing panel code commit: `425773f6a51468d4b6202683a6118d1fd67e7a4f`.
+- Landing panel is a presentation-only update. Do not report the Daily Plan complete: Build/Run/Progress/Calendar dedicated flows and lossless V1 progress migration are still outstanding. No APK, device test or merge.
+
+
+## Corrected Daily Plan handover — 2026-12-13
+
+- Canonical requirements remain Issue #126 and docs/DAILY_PLAN_REDESIGN_TARGET_2026-12-13.md. The UX design companion does not supersede the functional target.
+- Do not recreate existing legacy Daily Plan functionality or the global personal Dhikr/Mushaf export work. The current V1 dashboard already includes Dhikr/Quran/Prayer tasks, reminders, source progress and closure behavior.
+- V2 domain rules/projection/resolver and DailyPlanRuleStore exist, but source inspection confirms they are not called from DailyPlanDashboardScreen.kt. The production coordinator/wiring is the next real code gate.
+- The compatibility payload is partial. No V1→V2 migration, Quran progress transfer, dry-run, parity, journal, readback or V2 read-path switch exists.
+- Landing panel callbacks: Setup opens existing add-task dialog; View leaves the legacy task list below; Progress opens a summary dialog; Calendar opens Android DatePickerDialog. Do not describe these as four finished workspaces.
+- Execute in order: wire projection/store → complete migration contract and journal → Setup/Run/Progress/Calendar → day-boundary integration → exact-head CI and acceptance. No APK/Release/merge/device claim.
+
+
+## Daily Plan compatibility batch — 2026-12-13
+- Latest code includes `LegacyDailyPlanTaskMapper` for all 17 V1 task kinds, with fail-closed unknown-kind handling and tests. The payload now separately retains V1 task completion/target and Quran target kind/reference; the rule-store codec round-trips these fields.
+- This closes the pure task-kind mapping slice only. Date-scoped Quran page-progress persistence, dry-run/parity/journal/readback/rollback and production projection wiring remain open. No migration or live dashboard switch has occurred.
+- Continue on the same branch/PR. Do not touch Quran feature work outside the Daily Plan target; no APK/build/release/merge.
+
+
+## Daily Plan date-progress / projection batch — 2026-12-13
+- `DailyPlanDateProgressStore` now provides additive date-scoped Quran visited-page persistence for migration staging. It validates page ranges, refuses corrupt-schema overwrite and blocks writes to closed dates. No V1 data has been copied into it.
+- `DailyPlanProjectionCoordinator` composes V2 rules for open dates and returns the immutable closure snapshot for closed dates. It is not yet wired to `DailyPlanDashboardScreen.kt`; V1 remains authoritative.
+- Instrumentation tests were added. Exact-head CI is pending; do not claim test pass until Actions reports it. Remaining gates: migration dry-run/parity/journal/readback/rollback, dashboard wiring after parity, and the four complete workspaces.
+
+
+## Daily Plan read-only dry-run batch — 2026-12-13
+- `DailyPlanMigrationDryRun` now scans V1 date keys, validates task mappings and Quran visited-page records, checks closure state, and returns per-date counts/errors plus SHA-256 fingerprints. It performs no writes.
+- Instrumentation tests confirm V1 preference values are unchanged and unknown task kinds fail closed. Exact-head CI is pending.
+- Still required: deterministic/idempotent migration journal, V2 date writes, per-date parity/readback, rollback retention, then gated dashboard integration. No live data migration has occurred.
+
+## Daily Plan — authoritative checkpoint 2026-12-13 21:58 Egypt
+
+> This checkpoint supersedes earlier Daily Plan notes that describe Tomorrow as a separate product feature or mark Calendar/Update as unstarted without checking the existing work. Do not reimplement completed Update/Calendar work. The product has four required stages: Setup, Run, Achievement, Calendar. Both routine and non-routine task types participate in every relevant stage.
+
+### Product rules (locked)
+- **Routine:** configure a persistent template once; project it automatically onto every applicable operational day, including future days. Each date receives independent task progress. Routine edits affect open/future projections only; closed-day snapshots stay immutable.
+- **Non-routine:** one-off dated tasks or explicitly recurring rules (selected weekdays/intervals/supported Hijri dates); show only on applicable dates. Never promote to daily routine implicitly.
+- **Calendar:** select any date and show that date's routine projection + matching scheduled rules + date overrides, with source labels and historical progress. Calendar is not a Today/Tomorrow tab pair.
+- **Achievement:** distinct Dhikr cards completed and total repetitions are separate measures; include Quran and prayer accountability, daily/weekly/monthly/yearly history and trends. Unrecorded prayer is neutral, not missed.
+- Do not create a separate Tomorrow feature. Automatic future routine projection is a rule-engine behavior, not a Tomorrow workflow.
+- Reuse existing V1 counters, prayer repository, Quran progress/reader and closure snapshots. Never introduce parallel counters or mutate closed history.
+
+### Verified branch checkpoint
+- PR #124 remains Draft/open, unmerged; branch `rebuild/clean-application-2026-12-11`; head `09e62d25dbcd2dd77eb300b10899f69ea63730bb` at review time.
+- Implemented: V2 routine/scheduled/date-override domain + recurrence projection and operational-day boundaries; versioned rule store; V1 mapper for all 17 persisted task kinds; Quran date-progress staging store; read-only selected-date projection coordinator; read-only migration dry-run with per-date hashes and diagnostics.
+- Exact-head CI for `09e62d25...` was queued/pending in the latest recorded issue comment; no pass is claimed.
+- No V1 migration writes, live dashboard switch, APK, device acceptance, Release or merge is claimed.
+
+### Next execution order (closed gates)
+1. **V1 contract audit:** verify exact task JSON fields/keys, Quran progress serialization, closure snapshot semantics, prayer repository date keys and all V1 producers/consumers. No writes.
+2. **Migration safety:** deterministic journal, source fingerprint recheck, per-date semantic parity (including grouped Dhikr/member completion, prayer subtask identity, Quran page progress), idempotent staging, readback, interruption recovery and rollback. Keep V1 authoritative until all gates pass.
+3. **Live projection bridge:** integrate routine + scheduled + date overrides with selected-date dashboard behind a reversible read gate; materialize without duplicate IDs/counters; future routine projection must work beyond a single next-day special case.
+4. **Setup workspaces:** Adhkar/Quran/Prayer × Routine/Non-routine editors, reuse global personal Dhikr library and existing Quran/prayer sources.
+5. **Run workspace:** selected-date task execution and correct deep-link/Back restoration; preserve current counters and progress.
+6. **Achievement workspace:** dual Adhkar units, Quran and prayer detail, historical periods and immutable snapshots.
+7. **Calendar workspace:** complete selected-date calendar, recurrence/exception editing and Hijri/Gregorian context, reusing any already completed calendar/update components.
+8. **Verification:** domain/storage/instrumentation/UI/navigation/RTL/accessibility/performance tests; exact-head CI; device acceptance only when authorized.
+
+### Current gate
+- The branch has foundations and migration diagnostics, not a complete Daily Plan. The next code batch is V1 source-contract/parity work; do not switch live reads or write migrated user data before the migration gates above pass.
+
+
+## 2026-12-13 — Daily Plan migration and counter-source audit
+
+- Repaired the migration dry-run date inventory compile error by collecting all date namespaces inside the mutable `buildSet` builder (code commit `9e2c8c6358644332dd7ec3263dea5154fb0d1622`).
+- Exact-head run `49158453022` failed before the repair; the stable Debug-keystore check passed and APK assembly was skipped. Revalidation is pending; do not claim CI success.
+- Audited Dhikr counters: current counter keys are global per placement, V1 plan JSON stores completion flags but not partial daily repetitions, and analytics events are bounded. Current/frozen global counts are not valid daily repetition totals.
+- The dual-unit achievement helper is provisional and must be corrected. Next gate is a durable date-scoped Daily Plan progress source connected to every counter action route, with legacy historical repetitions unavailable when unsupported.
+- Updated `ROADMAP.md`, `TASK_TRACKER.md`, and `docs/rebuild/DAILY_PLAN_V1_SOURCE_CONTRACT_AUDIT_2026-12-13.md`; Issue #126 comment added.
+- PR #124 remains Draft/open/unmerged. V1 remains authoritative. No migration writes, live V2 switch, APK, device acceptance or Release occurred.
+
+
+## Achievement correctness repair — 2026-12-13
+
+- Corrected `summarizeDailyPlanAdhkarAchievement`: completed-card counts now aggregate every owning task and use only that date's persisted `completedDhikrIds` / task completion flags. Duplicate Dhikr IDs across groups no longer depend on the first owner.
+- Removed use of current global `progress_<id>` values and frozen copies of those global values as daily repetition totals. Repetition and target totals remain explicitly unavailable until a date-scoped progress ledger is implemented and frozen at closure.
+- Updated unit tests for current/historical global-counter contamination and duplicate ownership.
+- Fixed the missing `DailyPlanClosureSnapshot` import in the migration instrumentation test. Commit: `dbbe59e557f273e7010e02a65feb00056add6fae`.
+- Exact-head verification for the test import was running as of the checkpoint; the later achievement correction/test commits require their own exact-head CI result. No passing run is claimed.
+
+
+## Verified checkpoint — deterministic migration journal domain model — 2026-12-14 08:07 UTC
+
+- **Status: COMPLETE / VERIFIED (domain state-machine slice only).** Exact-head Actions run [#49238039154](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49238039154) passed on `f057751aa73417bc814a2083198701abdfcd980d` at 08:07:27 UTC.
+- Both required jobs passed: stable user-provided Debug signing-certificate verification, and Kotlin/unit tests/Android test-source compilation/Lint/Quran source-package validation.
+- The optional Debug APK job was **skipped**. No APK or Release artifact was produced.
+- Deterministic journal identity, source-fingerprint validation, PREPARED/STAGED/VERIFIED/COMMITTED/ROLLED_BACK transitions, idempotent staging, exact readback verification, interrupted-stage recovery, pre-commit rollback and malformed/drift/mismatch rejection are covered by domain tests.
+- Scope limit: this closes only the platform-neutral domain model and tests. Android durable journal persistence, coordinator integration, actual V2 staged writes/readback, restart recovery against persistent storage, rollback integration and V1 byte-for-byte migration proof remain open.
+- No fourth progress store: the journal stores metadata/fingerprints only. A shared write lock must coordinate migration with progress edits and day closure across the existing stores.
+- PR #124 remains Draft/open/unmerged; V1 remains authoritative; no migration write, V2 live-read switch, APK, device acceptance or merge occurred.
+- **Next bounded task:** implement the Android persistent journal adapter using existing app-private persistence, canonical serialization and SHA-256; prove round-trip, corruption/version fail-closed behavior and deterministic record identity. Do not start live migration until coordinator/readback/recovery tests pass.
+
+
+
+## Handover — 2026-12-15 date-ledger integrity
+
+- Current branch: `rebuild/clean-application-2026-12-11`; verified head: `e393eff99f977cf7256265e8f3a22481d5010a2c`; PR #124 remains Draft/open/unmerged.
+- CI #3057 passed on that exact head. APK assembly was skipped; no APK/Release output.
+- MainActivity Daily Plan Dhikr session entry reads the selected date ledger; session count updates persist via `DailyPlanDhikrProgressStore.apply`. Current achievement reads this ledger; historical achievement reads immutable closure snapshots only.
+- Grouped closure scoring deduplicates canonical members, uses each member's target, defaults missing grouped targets to 1 and clamps score units. New JVM regression tests cover missing target, over-target count and overlapping groups; they are not yet validated by CI.
+- Next: inspect the new exact-head CI run; if green, close this milestone and proceed to selected-date month calendar projection and completion markers. Keep V1 authoritative; no V2 writes/activation, APK, Release or merge.
+
+
+## Handover — 2026-12-15 month calendar foundation
+- Starting head: `c670704375aac1d5d1192439f4c98b4b24eef4c3`; CI #3058 passed on that exact head and APK assembly was skipped.
+- New files: `core-domain/src/main/kotlin/ai/bfb/azkar/domain/dailyplan/DailyPlanMonthCalendar.kt`, `core-domain/src/test/kotlin/ai/bfb/azkar/domain/dailyplan/DailyPlanMonthCalendarTest.kt`, and `docs/rebuild/DAILY_PLAN_MONTH_CALENDAR_CONTRACT_2026-12-15.md`.
+- The domain contract separates today's live ledger, immutable historical closure/unavailable, and future planned-only data. Hijri labels use Java Hijrah chronology with a bounded display offset.
+- Current new batch is authored but not verified; run exact-head CI before closing it.
+- Next: Android month data adapter, with historical missing closure unavailable, today's live date ledgers only, and future rules projection only. Then boundary/source tests. Keep V1 authoritative; no migration writes, V2 activation, APK, Release or merge.
+
+
+## Handover — 2026-12-15 calendar source adapter
+- Foundation commit `c9bbb216de5de923a542c8e8cb3a9d3f1d6fb557` passed exact-head CI #3058 ([49544908994](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49544908994)); APK assembly was skipped.
+- Current batch adds `androidApp/src/main/java/ai/bfb/azkar/data/dailyplan/DailyPlanMonthCalendarDataSource.kt` and refines core marker naming to `recordedItemCount`.
+- Historical dates read closure snapshots only; missing archive is unavailable. Today and future plan counts use explicit provider interfaces that must be implemented from V1 stores. No V2 rule or staging reads are allowed.
+- This batch is authored but not yet CI-verified. Next: inspect exact-head CI; if green, implement concrete V1 providers and adapter source-boundary tests. Keep V1 authoritative; no UI integration, migration writes, V2 activation, APK, Release or merge.
+
+
+## Handover addendum — calendar adapter source tests
+- Added `androidApp/src/androidTest/java/ai/bfb/azkar/data/dailyplan/DailyPlanMonthCalendarDataSourceTest.kt`.
+- The test verifies historical closure precedence, missing archive unavailable state, exactly one live-today provider call, future-only provider calls, and fail-closed preservation of corrupt closure bytes.
+- Exact-head CI is pending. Concrete V1 providers remain the next implementation task; no V2 reads or UI wiring.
+
+
+## Handover — 2026-12-15 concrete V1 calendar providers
+- Starting head `75380e4d9e4cb49814b10c1c94786fc8a3ab2690` passed exact-head CI #3061 ([49548801007](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49548801007)); APK job skipped.
+- New source: `androidApp/src/main/java/ai/bfb/azkar/DailyPlanV1CalendarProviders.kt`.
+- Live provider reads today's V1 tasks, date-scoped Dhikr ledger, Quran progress and prayer accountability, and reuses `DailyPlanClosureCoordinator.createSnapshot` without writing a closure.
+- Future provider reads persisted tasks and generates default adhkar without saving. It projects legacy Quran recurrence only for tomorrow; farther future Quran recurrence is deliberately not guessed.
+- This batch awaits exact-head CI and dedicated provider instrumentation tests. Next: test provider scoring/count parity and read-only behavior; then build selected-date detail model. Do not wire UI, activate V2, build APK, or merge.
+
+
+## Handover — 2026-12-15 month calendar dashboard
+- Exact-head CI passed for provider implementation `b8d83d73b73c4787d14638998dd49151796fc23b` ([49553884307](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49553884307)); APK job skipped.
+- Added `DailyPlanMonthCalendarDialog` to `DailyPlanDashboardScreen`: month navigation, selectable dates, and separate display for historical closure, unavailable history, live today, and future planned counts.
+- Fixed future count semantics (unique Dhikr members + non-Dhikr tasks; no synthetic six prayer entries) and added Android tests.
+- Today's provider merges active session Dhikr progress over persisted counts for the matching operational date.
+- Current head `fc24d500981809de35585928b390d4c1dd6a926d`; CI #3065 run `49564849951` pending. Next: inspect exact-head logs/results, repair only real failures, then run device acceptance and the full create/progress/closure/calendar refresh cycle. Do not produce APK, merge, activate V2 or change version/build without approval.
+
+## Handover — 2026-12-15 Quran reader redesign audit
+- Branch: `rebuild/clean-application-2026-12-11`; documentation commit `ef6acc9a6d0476af4aba17f05003cdb94498aa62` added `docs/rebuild/QURAN_READER_REDESIGN_SPEC_2026-12-15.md`.
+- Reference inspected: Madar Software's [Mushaf al-Madinah Play listing](https://play.google.com/store/apps/details?id=com.madarsoft.quran). It describes Madinah Mushaf pages, offline reading/recitation, long-press tafsir (al-Muyassar, al-Sa'di, Ibn Kathir, al-Qurtubi, al-Tabari), text/background customization, bookmarks, portrait/landscape, and full Mushaf/list views.
+- Source audit: `QuranReaderScreen.kt` has page image rendering, page arrows and manual focus mode; inspected pointer-input path only toggles controls on tap, not horizontal page turns. `MainActivity.kt` suppresses bottom navigation only while immersive mode is active. Current share renderer has one-ayah templates including 1080x1920 Story; multi-ayah export and full customization/save flow are not yet verified.
+- Figma file was created but design authoring hit the Figma MCP Starter-plan rate limit. Do not call the Figma design complete; next design task is actual editable phone/tablet screens.
+- Next: finish Figma screens, then implement immersive default, gestures, verified tafsir/word packages, and multi-ayah Story export. Keep PR #124 draft/unmerged, V1/V2 gates unchanged, and do not produce APK until exact-head CI/device gates and user approval.
+
+
+## 2026-12-15 — دمج الإطار الزخرفي في قارئ المصحف
+
+- أُضيف `QuranOrnamentalFrame.kt` كطبقة Compose مستقلة ترسم الإطار والزخارف هندسيًا، دون تعديل صورة صفحة المصحف أو نصها.
+- دُمجت الطبقة حول صفحات المدينة المثبتة مع إزاحة مساحة الصفحة للداخل لحماية النص من التغطية.
+- أُضيفت أربعة طرز (أندلسي، عثماني، مملوكي، مشربية) وخمس لوحات ألوان (زمردي/ذهبي، ذهبي، فيروزي، أزرق ملكي، عنابي).
+- أُضيف التحكم في إظهار الإطار، والسُمك، وكثافة الزخارف، مع معاينة مؤقتة وتطبيق/إلغاء وحفظ محلي للإعدادات.
+- ملفات التنفيذ: `androidApp/src/main/java/ai/bfb/azkar/QuranOrnamentalFrame.kt` و`QuranReaderScreen.kt`.
+- commit التنفيذ: `046b2c81dfbc24bbc7e11030de0f0a6afd8c4602`.
+- الحالة: الدمج البرمجي الأولي تم؛ التحقق الدقيق على CI وفحص العرض على الجهاز لم يكتمل بعد. لا APK ولا دمج PR ولا تغيير لـ`main` في هذه الدفعة.
+
+
+## 2026-12-15 — استكمال زخارف أرقام الآيات والتحكم في الشفافية
+
+- أُضيفت ميدالية زخرفية لرقم الآية في عرض بطاقات الآيات النصي، باستخدام نفس طراز الإطار ولوحة ألوانه وشفافيته.
+- أُضيف تحكم الشفافية من 20% إلى 100% وحفظه محليًا مع بقية إعدادات الإطار.
+- أرقام الآيات داخل صفحات مصحف المدينة المصوّرة تظل جزءًا من الصفحة الأصلية المعتمدة؛ لم نغطّها أو نعدّلها أو نولّد بديلًا لها.
+- فحوص المصدر البنيوية أكدت وجود ربط الإطار، إعدادات الحفظ، معاينة التطبيق/الإلغاء، وميدالية الآية. لم يتوفر تشغيل CI أو بناء Android في هذه الجلسة؛ قبول العرض على الجهاز ما زال مطلوبًا.
+- آخر كود قارئ: `5f2f66518aac8fdb3aac6925687b1911f0782194`؛ ملف الرسم: `18a2be6455b3758d6ab70146328be948523bf2c2`.
+- لا APK، لا دمج PR، ولا تعديل لـ`main`.
+
+
+## 2026-12-15 — إغلاق دفعة إصلاحات واجهة قارئ المصحف
+
+- الوضع الافتراضي عند فتح القارئ أصبح وضع القراءة المركّزة، وتُرسل حالة immersive إلى التطبيق لإخفاء شريط التنقل السفلي الخاص بالتطبيق أثناء القراءة.
+- اختُصر الرأس إلى شريط أدوات صغير يعرض رقم الصفحة، مع السابق/التالي وقائمة أدوات. يمكن إخفاء الشريط وإظهاره بالنقر على المساحة الفارغة في صفحة المصحف.
+- مساحة صفحة المصحف أصبحت تأخذ المساحة المتبقية من الشاشة؛ أزيل الحشو السفلي القديم 112dp الذي كان يترك فراغًا كبيرًا ويحجز مساحة شريط التنقل رغم إخفائه.
+- تقليب الصفحات موصول بواجهة QVP الأصلية عبر `onSwipe`. توثيق QVP 0.11.0 يحدد الإشارة +1 للصفحة التالية في ترتيب المصحف و-1 للسابقة؛ المحرك يحدد اتجاه السحب الفيزيائي بنفسه. أضيفت أيضًا أزرار السابق/التالي كبديل.
+- أضيفت واجهة مظهر القراءة للتحكم في حجم الخط وتباعد السطور وحفظهما محليًا. هذه الخيارات تخص عرض الآيات النصي ولوحة الدراسة؛ صفحة المدينة المصوّرة تحتفظ بخطها وأبعادها الأصلية.
+- ألوان الكلمات الصعبة أصبحت قابلة للفتح حتى قبل تثبيت حزمة المعاني، مع توضيح أن التمييز الفعلي يحتاج حزمة موثقة. التفسير والتلاوة يعرضان حالة عدم التثبيت صراحة ولا يعرضان محتوى مختلقًا.
+- رُبطت زخارف الإطار وميداليات أرقام الآيات بلون الإطار وشفافيته.
+- فحوص المصدر البنيوية لهذه الدفعة: موجودة (callbacks السحب/النقر، أزرار الصفحة، إخفاء الشريط، تفضيلات الخط، وقائمة الأدوات). فحص CI على أحدث رأس بعد الدفعة لم يُحسم بعد.
+- ما زال مطلوبًا قبل إغلاق العيوب بالكامل: توفير حزمة معاني كلمات عربية موثقة ومرخصة، حزم تفسير وتلاوة ذات حقوق توزيع مثبتة، ثم اختبار فعلي على الهاتف والتابلت للتحقق من المساحات والسحب في الاتجاهين.
+- لا APK في هذه الدفعة، ولا دمج PR، ولا تعديل لـ`main`.
+
+
+## Handover — V2 Prayer numeric progress and next architecture boundary (2026-12-17)
+
+- Numeric progress for typed Prayer goals is now date-scoped in `DailyPlanDateProgressStore`: `completedUnits` is bounded by target, completion is derived from the target, and writes are blocked after date closure. The progress JSON schema is 4; schema 2/3 decode paths remain available.
+- `DailyPlanDashboardV2Preview` shows a rakaat stepper for `PrayerPlanGoal` items. The preview remains opt-in and is not the production dashboard.
+- A nullable cross-module smart-cast compile issue was fixed in commit `cf49af5` by storing `item.prayerGoal` in a local variable.
+- CI: [50048848482](https://github.com/Mohammedazizhedia/Azkar/actions/runs/50048848482) is testing `cf49af5`; signing check passed, Kotlin/tests/lint was still running at handover. [50048913944](https://github.com/Mohammedazizhedia/Azkar/actions/runs/50048913944) is queued for the current PR head `63c275c`.
+- Important architecture finding: `DailyPlanAchievementRepository.aggregateCurrent` and `DailyPlanClosureCoordinator` are V1-only. They consume legacy tasks, counters, legacy Quran progress and prayer accountability; they do not snapshot V2 projected placements or `DailyPlanDateProgressStore`. Do not reuse them for V2.
+- Next implementation: V2 date read model (Open/Closed/LegacyFallback), V2 atomic immutable closure snapshot covering projected items + task/member/numeric progress + projected Quran page visits, then V2 Achievement aggregation and the separate View/Achievement destinations. Preserve the existing schema-3 V1 archive and legacy behavior.
+- PR #124 remains Draft/unmerged; `main` unchanged. No APK, migration, or production activation.
+
+
+
+## Handover — V1→V2 bridge audit correction (2026-12-17)
+
+- Confirmed an existing partial V1→V2 bridge in the active branch. Components: `LegacyDailyPlanTaskMapper`, `DailyPlanMigrationDryRun`, `DailyPlanMigrationJournalStore`, `DailyPlanMigrationCoordinator`, `DailyPlanVerifiedMigrationReader`, staged methods in `DailyPlanRuleStore` and `DailyPlanDateProgressStore`.
+- Coordinator performs per-date staging and readback fingerprint verification while retaining V1 source values. The verified reader requires the live V1 source fingerprint and verified journal/staged fingerprint to match. Instrumentation tests cover V1 unchanged, verified projection readback, and fallback when no verified journal exists.
+- `DailyPlanDashboardScreen` constructs the reader but calls it only when the explicit V2 preview toggle is enabled. The ordinary dashboard remains V1-authoritative; this is not a production migration/cutover.
+- Gaps: prayer-day records explicitly fall back to V1; closure snapshots are not migrated into a V2 immutable archive; Achievement/history is not yet V2-native; no production read-path activation or full device acceptance.
+- Continue the existing bridge; do not recreate it. Preserve the V1 source and closed history until parity, recovery, and acceptance gates pass.
+
+## 2026-12-17 — Prayer migration handover
+Continue the existing migration bridge; do not rebuild it. The new `docs/daily-plan/V1_V2_PRAYER_MIGRATION_PROTOCOL.md` locks the next implementation slice: add a migration-scoped store for the full typed `PrayerAccountabilityDay`, include all prayer/night fields in the staged fingerprint, verify full readback, and carry the typed day independently through the V2 read model. Keep `LegacyFallback` for every prayer date until the staged record is complete and verified. Preserve backward compatibility for no-prayer migration journal fingerprints. Never write V1 or flatten prayer accountability into generic tasks. After prayer staging, proceed to the independent V2 immutable closure archive and V2 Achievement. No production cutover, merge, or APK without gates/approval.
+
+## Handover — typed prayer migration staging integration (2026-12-17)
+- Continue from PR #124 branch `rebuild/clean-application-2026-12-11`; do not rebuild the migration bridge.
+- Added `DailyPlanPrayerMigrationStageStore` and top-level `PrayerAccountabilityCanonical` serializer. Store is migrationId/date scoped and keeps the typed day independent of V1 and generic V2 progress.
+- `DailyPlanLegacyDatePayload` now includes nullable `prayerDay`, populated only when the V1 `day_<date>` key exists. Dry-run errors still fail closed.
+- `DailyPlanStagedProgressSnapshot` carries nullable typed prayer data. `DailyPlanStagedFingerprint` adds canonical prayer serialization only when present, preserving the previous bytes for dates without prayer data.
+- Coordinator stages the prayer day, reads it back, compares every typed field canonically before journal VERIFIED, and rolls back only the current migration's prayer key when source is unchanged.
+- Verified reader requires staged prayer data to match the current V1 day and journal fingerprint; otherwise it returns LegacyFallback. The Open V2 progress read model carries the typed day separately.
+- Added instrumentation test coverage for all five prayers, missed reason/makeup, rawatib, nawafil, adhan response/dua, first jamaah, post-prayer adhkar, night counts, reader projection, tamper rejection, and unchanged V1 source.
+- **Not yet verified:** exact-head CI and physical device instrumentation. Keep V1 authoritative and keep closed-date prayer snapshots on existing V1 history path. Next after CI/device acceptance: separate V2 immutable closure archive, then V2 Achievement. No APK, merge, or cutover.
+
+## 2026-12-17 — V2 closure/achievement handover
+Continue from branch `work/v2-closure-archive-audit-2026-12-17`. The live V2 typed prayer ledger, V2 closure coordinator, immutable archive composition, V2 Achievement aggregator, and V2 closed-date projection resolution have been added. Archive integrity uses SHA-256; closure composition is serialized by `DailyPlanMutationLock`. Instrumentation coverage has been added, but exact-head CI and expanded concurrency/corruption/timezone/V1 regression tests are still required. Do not merge, build an APK, change package/signing, or enable production V2 until verification and device acceptance pass.
+
+### Latest closure scoring note
+Use `projectionId` as the date-progress key when scoring each projected item; the V2 preview and Quran reader persist progress under that identity. The closure scorer now handles Adhkar member checkmarks, Quran visited pages, typed default prayer records, and custom numeric prayer goals. MISSED/NOT_YET Fard outcomes must remain incomplete. Tests cover the close/write race, V1/V2 archive isolation, changed retries, and live/closed Achievement. Continue with exact-head CI, remaining recovery/timezone regression coverage, and device acceptance; keep V1 authoritative.
+
+### V2 closed-day display bridge
+The selected-date resolver returns `ClosedV2` before V1 migration fallback. Dashboard source and presentation adapters preserve the exact V2 snapshot, and the opt-in preview renders the frozen V2 score read-only. Keep this preview-only; do not enable production V2 or merge before the remaining CI and device gates.
+
+
+## 2026-12-17 — V2 closure data-layer handover update
+
+Continue from work/v2-closure-archive-audit-2026-12-17, current head c3e90b28c84d311417033a2bd5b2c2fad997aba4, PR #128 Draft/open. The V2 closure/achievement data layer is present: DailyPlanV2PrayerProgressStore, DailyPlanV2ClosureCoordinator, DailyPlanV2ClosureArchiveStore, DailyPlanV2AchievementRepository, and the ClosedV2 resolution/presentation path. The shared mutation lock spans projection + progress reads + archive persistence; V2 archive digest/readback is validated. Expanded tests cover close/write concurrency, V1/V2 archive conflict, typed prayer fields/scoring, digest/corrupt marker, retries, Achievement and post-close write rejection.
+
+CI #50067735268 passed on 824291c (stable signing certificate, Quran package, Kotlin/unit tests, Android test compilation, lint; APK skipped). Exact-head CI #50070665013 for current head c3e90b2 is pending. Do not report current-head success until it completes.
+
+Next: close exact-head CI; then run device acceptance for date switching, progress, closure, reopening/history and timezone boundaries. Separately finish the user-facing Create/View/Achievement destinations, prayer reminder runtime scheduling, and V1→V2 historical migration parity/recovery. Keep V1 authoritative; no APK, merge or production V2 activation without gates and explicit approval.

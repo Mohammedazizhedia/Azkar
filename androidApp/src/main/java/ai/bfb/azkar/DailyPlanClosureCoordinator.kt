@@ -2,6 +2,8 @@ package ai.bfb.azkar
 
 import ai.bfb.azkar.data.dailyplan.DailyPlanClosureSnapshot
 import ai.bfb.azkar.data.dailyplan.DailyPlanClosureStore
+import ai.bfb.azkar.data.dailyplan.DailyPlanMutationLock
+import ai.bfb.azkar.data.dailyplan.DailyPlanDhikrProgressStore
 import ai.bfb.azkar.data.dailyplan.ClosedPlanAxisScore
 import ai.bfb.azkar.domain.dailyplan.AccountabilitySummary
 import ai.bfb.azkar.domain.dailyplan.DailyPlan
@@ -31,27 +33,52 @@ internal object DailyPlanClosureCoordinator {
         weights: PlanWeights = PlanWeights(),
         eidDates: Map<LocalDate, PlanDayKind> = emptyMap(),
         timezoneId: String = ZoneId.systemDefault().id,
-        closedAtEpochMillis: Long = System.currentTimeMillis()
+        closedAtEpochMillis: Long = System.currentTimeMillis(),
+        dailyDhikrProgress: Map<String, Int> = emptyMap(),
+        dailyDhikrProgressAvailable: Boolean = false
     ): DailyPlanClosureSnapshot {
-        val items = tasks.map { task ->
-            val progress = dailyPlanDateScopedTaskProgress(
-                task, date, today, counterProgress, counterTargets, quranProgress, prayerDay
-            )
-            val target = when {
-                task.dhikrIds.isNotEmpty() -> 1000
-                date == today -> (task.dhikrId?.let { counterTargets[it] } ?: task.target).coerceAtLeast(1)
-                else -> task.target.coerceAtLeast(1)
+        val hasDailyLedger = dailyDhikrProgressAvailable || date == today
+        val seenDhikrIds = mutableSetOf<String>()
+        val items = tasks.flatMap { task ->
+            val memberIds = task.dhikrIds.ifEmpty { listOfNotNull(task.dhikrId) }
+            if (memberIds.isNotEmpty()) {
+                memberIds.distinct().filter { seenDhikrIds.add(it) }.map { dhikrId ->
+                    val target = if (hasDailyLedger) {
+                        (counterTargets[dhikrId] ?: if (task.dhikrId == dhikrId) task.target else 1).coerceAtLeast(1)
+                    } else 1
+                    val count = if (hasDailyLedger) {
+                        (dailyDhikrProgress[dhikrId] ?: 0).coerceAtLeast(0)
+                    } else if (
+                        dhikrId in task.completedDhikrIds ||
+                        (task.dhikrIds.isNotEmpty() && task.completed) ||
+                        (task.dhikrId == dhikrId && task.completed)
+                    ) 1 else 0
+                    PlanItem(
+                        id = "${task.id}::${dhikrId}",
+                        axis = task.kind.toPlanAxis(),
+                        title = task.title,
+                        canonicalContentId = dhikrId,
+                        target = target,
+                        completed = count.coerceAtMost(target),
+                        scheduledAt = task.scheduledTime,
+                        sourceTemplateId = task.source
+                    )
+                }
+            } else {
+                val progress = dailyPlanDateScopedTaskProgress(
+                    task, date, today, counterProgress, counterTargets, quranProgress, prayerDay,
+                    dailyDhikrProgress, hasDailyLedger
+                )
+                listOf(PlanItem(
+                    id = task.id,
+                    axis = task.kind.toPlanAxis(),
+                    title = task.title,
+                    target = task.target.coerceAtLeast(1),
+                    completed = (progress.coerceIn(0f, 1f) * task.target.coerceAtLeast(1)).roundToInt(),
+                    scheduledAt = task.scheduledTime,
+                    sourceTemplateId = task.source
+                ))
             }
-            PlanItem(
-                id = task.id,
-                axis = task.kind.toPlanAxis(),
-                title = task.title,
-                canonicalContentId = task.dhikrId,
-                target = target,
-                completed = (progress.coerceIn(0f, 1f) * target).roundToInt().coerceIn(0, target),
-                scheduledAt = task.scheduledTime,
-                sourceTemplateId = task.source
-            )
         }.toMutableList()
 
         // Match the dashboard's implicit-prayer behavior when no explicit prayer
@@ -88,7 +115,8 @@ internal object DailyPlanClosureCoordinator {
             recordedItemCount = summary.recordedItemCount,
             totalItemCount = summary.totalItemCount,
             progressSnapshotJson = createProgressSnapshotJson(
-                date, today, tasks, counterProgress, counterTargets, quranProgress, prayerDay
+                date, today, tasks, counterProgress, counterTargets, quranProgress, prayerDay,
+                dailyDhikrProgress, dailyDhikrProgressAvailable || date == today
             ),
             dayKind = DailyPlanEngine.dayKind(date, eidDates)
         )
@@ -105,17 +133,30 @@ internal object DailyPlanClosureCoordinator {
         quranProgress: Map<String, QuranTaskPageProgress>,
         prayerDay: PrayerAccountabilityDay?,
         weights: PlanWeights = PlanWeights(),
-        eidDates: Map<LocalDate, PlanDayKind> = emptyMap()
+        eidDates: Map<LocalDate, PlanDayKind> = emptyMap(),
+        dailyDhikrProgress: Map<String, Int> = emptyMap(),
+        dailyDhikrProgressAvailable: Boolean = false,
+        dailyDhikrProgressStore: DailyPlanDhikrProgressStore? = null
     ): DailyPlanClosureSnapshot {
-        // Repeated close requests return the archived record rather than recomputing
-        // from counters that may have changed since the day was closed.
+        DailyPlanMutationLock.withLock {
+        // Repeated close requests return the immutable archived record.
         store.load(date)?.let { return it }
-        return store.close(
-            createSnapshot(
-                date, today, tasks, rawPlanJson, counterProgress, counterTargets,
-                quranProgress, prayerDay, weights, eidDates
+        // Lock counter writes while the ledger is read and the closure is committed.
+        return store.withOpenDate(date) {
+            val storedLedger = dailyDhikrProgressStore?.load(date)
+            val frozenDailyProgress = storedLedger?.counts ?: dailyDhikrProgress
+            val hasDailyLedger = dailyDhikrProgressAvailable || date == today || storedLedger != null
+            store.close(
+                createSnapshot(
+                    date, today, tasks, rawPlanJson, counterProgress, counterTargets,
+                    quranProgress, prayerDay, weights, eidDates,
+                    dailyDhikrProgress = frozenDailyProgress,
+                    dailyDhikrProgressAvailable = hasDailyLedger
+                )
             )
-        )
+        }
+    
+        }
     }
 
 
@@ -127,6 +168,16 @@ internal object DailyPlanClosureCoordinator {
             else null
         }
     }.getOrNull()
+
+    fun closedDhikrCounterMap(progressSnapshotJson: String): Map<String, Int> = runCatching {
+        val counters = JSONObject(progressSnapshotJson).getJSONArray("dhikrCounters")
+        buildMap {
+            for (index in 0 until counters.length()) {
+                val item = counters.getJSONObject(index)
+                put(item.getString("contentId"), item.getInt("count").coerceAtLeast(0))
+            }
+        }
+    }.getOrDefault(emptyMap())
 
     fun closedDhikrCounterValues(progressSnapshotJson: String, contentId: String): Pair<Int, Int>? = runCatching {
         val counters = JSONObject(progressSnapshotJson).getJSONArray("dhikrCounters")
@@ -179,20 +230,25 @@ internal object DailyPlanClosureCoordinator {
         counterProgress: Map<String, Int>,
         counterTargets: Map<String, Int>,
         quranProgress: Map<String, QuranTaskPageProgress>,
-        prayerDay: PrayerAccountabilityDay?
+        prayerDay: PrayerAccountabilityDay?,
+        dailyDhikrProgress: Map<String, Int>,
+        dailyDhikrProgressAvailable: Boolean
     ): String {
         val itemSnapshots = JSONArray()
         val dhikrSnapshots = JSONArray()
         val seenDhikrIds = mutableSetOf<String>()
         tasks.forEach { task ->
-            val isCurrentDay = date == today
+            val hasDailyLedger = date == today || dailyDhikrProgressAvailable
+            // Task-level snapshot progress is represented on a member-card count scale.
+            // Axis scoring uses separate PlanItems with each member's real repetition target.
             val target = when {
-                task.dhikrIds.isNotEmpty() -> 1000
-                isCurrentDay -> (task.dhikrId?.let { counterTargets[it] } ?: task.target).coerceAtLeast(1)
+                task.dhikrIds.isNotEmpty() -> task.dhikrIds.distinct().size.coerceAtLeast(1)
+                hasDailyLedger -> (task.dhikrId?.let { counterTargets[it] } ?: task.target).coerceAtLeast(1)
                 else -> task.target.coerceAtLeast(1)
             }
             val progress = dailyPlanDateScopedTaskProgress(
-                task, date, today, counterProgress, counterTargets, quranProgress, prayerDay
+                task, date, today, counterProgress, counterTargets, quranProgress, prayerDay,
+                dailyDhikrProgress, hasDailyLedger
             ).coerceIn(0f, 1f)
             val completedUnits = (progress * target).roundToInt().coerceIn(0, target)
             itemSnapshots.put(JSONObject()
@@ -206,10 +262,10 @@ internal object DailyPlanClosureCoordinator {
             val memberIds = task.dhikrIds.ifEmpty { listOfNotNull(task.dhikrId) }
             memberIds.forEach { dhikrId ->
                 if (seenDhikrIds.add(dhikrId)) {
-                    val memberTarget = if (isCurrentDay) (counterTargets[dhikrId] ?: 1).coerceAtLeast(1) else 1
-                    val count = if (isCurrentDay) {
-                        (counterProgress[dhikrId] ?: 0).coerceAtLeast(0)
-                    } else if (dhikrId in task.completedDhikrIds || (task.dhikrId == dhikrId && task.completed)) memberTarget else 0
+                    val memberTarget = if (hasDailyLedger) (counterTargets[dhikrId] ?: if (task.dhikrId == dhikrId) task.target else 1).coerceAtLeast(1) else 1
+                    val count = if (hasDailyLedger) {
+                        (dailyDhikrProgress[dhikrId] ?: 0).coerceAtLeast(0)
+                    } else if (dhikrId in task.completedDhikrIds || (task.dhikrId == dhikrId && task.completed) || (task.dhikrIds.isNotEmpty() && task.completed)) memberTarget else 0
                     dhikrSnapshots.put(JSONObject()
                         .put("contentId", dhikrId)
                         .put("count", count)
@@ -267,6 +323,7 @@ internal object DailyPlanClosureCoordinator {
 
         return JSONObject()
             .put("date", date.toString())
+            .put("dhikrProgressSourceVersion", if (date == today || dailyDhikrProgressAvailable) 1 else 0)
             .put("items", itemSnapshots)
             .put("dhikrCounters", dhikrSnapshots)
             .put("quranPageProgress", quranSnapshots)

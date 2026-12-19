@@ -11,6 +11,40 @@ import java.io.InputStream
 import java.util.zip.ZipInputStream
 
 /**
+ * Recovers an interrupted package replacement without promoting an unverified staging file.
+ * Invalid files are preserved under a .corrupt name when a verified backup can be restored.
+ */
+internal object QuranPackageFileRecovery {
+    fun recover(active: File, backup: File, isValid: (File) -> Boolean): File? {
+        val activeIsValid = active.isFile && runCatching { isValid(active) }.getOrDefault(false)
+        if (activeIsValid) {
+            if (backup.exists()) backup.delete()
+            return active
+        }
+
+        val backupIsValid = backup.isFile && runCatching { isValid(backup) }.getOrDefault(false)
+        if (!backupIsValid) return null
+
+        val quarantined = if (active.exists()) {
+            var candidate = File(active.parentFile, active.name + ".corrupt")
+            var suffix = 1
+            while (candidate.exists()) {
+                candidate = File(active.parentFile, active.name + ".corrupt." + suffix++)
+            }
+            if (!active.renameTo(candidate)) return null
+            candidate
+        } else null
+
+        if (!backup.renameTo(active)) {
+            if (quarantined != null && !active.exists()) quarantined.renameTo(active)
+            return null
+        }
+        return active
+    }
+}
+
+
+/**
  * Installs a checksum-checked offline Quran package from the Android document picker.
  * The embedded checksums detect corruption; they are not a publisher digital signature.
  *
@@ -23,10 +57,18 @@ import java.util.zip.ZipInputStream
 class QuranOfflinePackageRepository(context: Context) {
     private val packageFile = File(context.filesDir, "quran/offline-hafs-package.zip")
 
-    fun load(): QuranOfflinePackage? =
-        if (!packageFile.isFile) null else packageFile.inputStream().use { input ->
+    @Synchronized
+    fun load(): QuranOfflinePackage? {
+        val parent = packageFile.parentFile ?: return null
+        val backup = File(parent, "offline-hafs-package.bak")
+        val recovered = QuranPackageFileRecovery.recover(packageFile, backup) { file ->
+            file.inputStream().use { input -> decode(readBounded(input, MAX_ARCHIVE_BYTES)) }
+            true
+        } ?: return null
+        return recovered.inputStream().use { input ->
             decode(readBounded(input, MAX_ARCHIVE_BYTES))
         }
+    }
 
     @Synchronized
     fun install(
@@ -50,10 +92,22 @@ class QuranOfflinePackageRepository(context: Context) {
         if (expectedRiwaya != null) require(decoded.manifest.riwaya.name == expectedRiwaya) { "Package riwaya does not match the signed catalog." }
         val parent = packageFile.parentFile ?: error("Quran package directory is unavailable")
         check(parent.exists() || parent.mkdirs()) { "Cannot create Quran package directory" }
+        val backup = File(parent, "offline-hafs-package.bak")
+        QuranPackageFileRecovery.recover(packageFile, backup) { file ->
+            file.inputStream().use { stored -> decode(readBounded(stored, MAX_ARCHIVE_BYTES)) }
+            true
+        }
+        // Never discard a backup while an existing active file is still invalid or unreconciled.
+        if (packageFile.exists() && backup.exists()) {
+            val activeIsValid = runCatching {
+                packageFile.inputStream().use { stored -> decode(readBounded(stored, MAX_ARCHIVE_BYTES)) }
+            }.isSuccess
+            check(activeIsValid) { "Cannot safely reconcile the existing Quran package and its backup" }
+            check(backup.delete()) { "Cannot clear stale Quran package backup" }
+        }
         val staging = File(parent, "offline-hafs-package.tmp")
         staging.writeBytes(archive)
-        val backup = File(parent, "offline-hafs-package.bak")
-        if (backup.exists()) backup.delete()
+        staging.inputStream().use { stored -> decode(readBounded(stored, MAX_ARCHIVE_BYTES)) }
         val hadPrevious = packageFile.exists()
         if (hadPrevious && !packageFile.renameTo(backup)) {
             staging.delete()
@@ -61,16 +115,36 @@ class QuranOfflinePackageRepository(context: Context) {
         }
         if (!staging.renameTo(packageFile)) {
             staging.delete()
-            if (hadPrevious) backup.renameTo(packageFile)
+            if (hadPrevious && !backup.renameTo(packageFile)) {
+                error("Cannot activate the new Quran package or restore the previous package")
+            }
             error("Cannot activate the new Quran package")
         }
-        backup.delete()
+        val activated = runCatching {
+            packageFile.inputStream().use { stored -> decode(readBounded(stored, MAX_ARCHIVE_BYTES)) }
+        }
+        if (activated.isFailure) {
+            val invalidActive = File(parent, "offline-hafs-package.zip.corrupt")
+            if (packageFile.exists()) packageFile.renameTo(invalidActive)
+            if (hadPrevious && !backup.renameTo(packageFile)) {
+                error("New Quran package failed verification and the previous package could not be restored")
+            }
+            throw activated.exceptionOrNull()!!
+        }
+        if (backup.exists()) check(backup.delete()) { "New Quran package is active but the old backup could not be removed" }
         return decoded
     }
 
     @Synchronized
     fun removeInstalledPackage() {
+        val parent = packageFile.parentFile
         if (packageFile.exists()) check(packageFile.delete()) { "Cannot remove the installed Quran package" }
+        if (parent != null) {
+            val backup = File(parent, "offline-hafs-package.bak")
+            val staging = File(parent, "offline-hafs-package.tmp")
+            if (backup.exists()) check(backup.delete()) { "Cannot remove the Quran package backup" }
+            if (staging.exists()) check(staging.delete()) { "Cannot remove the incomplete Quran package staging file" }
+        }
     }
 
     private fun decode(archive: ByteArray): QuranOfflinePackage {

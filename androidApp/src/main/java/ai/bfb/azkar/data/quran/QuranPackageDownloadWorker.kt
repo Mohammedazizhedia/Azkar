@@ -31,7 +31,7 @@ class QuranPackageDownloadWorker(appContext: Context, params: WorkerParameters) 
             verifyCatalogAndFindEntry(catalogData.first, catalogData.second, packageId, expectedSize)
         }.getOrElse { return Result.failure() }
 
-        val target = File(applicationContext.cacheDir, "quran-download-$packageId.part")
+        val target = File(applicationContext.cacheDir, "quran-download-$packageId-${entry.sha256}.part")
         if (target.exists() && target.length() > entry.sizeBytes) target.delete()
         if (StatFs(applicationContext.cacheDir.absolutePath).availableBytes <
             (entry.sizeBytes - target.length()).coerceAtLeast(0L) + STORAGE_RESERVE_BYTES
@@ -50,7 +50,7 @@ class QuranPackageDownloadWorker(appContext: Context, params: WorkerParameters) 
             try {
                 connection.connect()
                 val status = connection.responseCode
-                if (status >= 500 || status == 429) return Result.retry()
+                if (shouldRetryQuranDownloadHttpStatus(status)) return Result.retry()
                 if (status !in 200..299) {
                     target.delete()
                     return Result.failure()

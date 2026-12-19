@@ -3,10 +3,19 @@ package ai.bfb.azkar
 import ai.bfb.azkar.domain.CounterProgress
 import ai.bfb.azkar.domain.content.*
 import ai.bfb.azkar.data.counter.SharedPreferencesCounterProgressRepository
+import ai.bfb.azkar.data.dailyplan.DailyPlanDhikrProgressStore
+import ai.bfb.azkar.data.dailyplan.DailyPlanDateProgressStore
+import ai.bfb.azkar.data.dailyplan.DailyPlanMutationLock
 import ai.bfb.azkar.data.session.SharedPreferencesFocusSessionRepository
 import ai.bfb.azkar.data.user.SharedPreferencesFavoritesRepository
 import ai.bfb.azkar.data.user.SharedPreferencesNotesRepository
 import ai.bfb.azkar.data.user.SharedPreferencesDhikrPersonalizationRepository
+import ai.bfb.azkar.data.user.SharedPreferencesIjtihadiCountRulesRepository
+import ai.bfb.azkar.data.user.PersonalDhikrLibraryStore
+import ai.bfb.azkar.domain.personal.PersonalDhikrLibrary
+import ai.bfb.azkar.domain.personal.PersonalDhikrRecord
+import ai.bfb.azkar.domain.personal.PersonalDhikrSourceKind
+import ai.bfb.azkar.domain.personal.PersonalDhikrQuranSource
 import ai.bfb.azkar.data.settings.SharedPreferencesSettingsRepository
 import ai.bfb.azkar.data.experience.SharedPreferencesAdhkarExperiencePreferencesRepository
 import ai.bfb.azkar.domain.experience.AdhkarCurtainPreferences
@@ -33,9 +42,6 @@ import ai.bfb.azkar.domain.session.FocusSessionState
 import ai.bfb.azkar.domain.export.DhikrExportFormat
 import ai.bfb.azkar.domain.export.DhikrExportRecord
 import ai.bfb.azkar.domain.export.DhikrExporter
-import ai.bfb.azkar.data.groups.SharedPreferencesCustomDhikrGroupRepository
-import ai.bfb.azkar.domain.groups.CustomDhikrGroup
-import ai.bfb.azkar.domain.groups.CustomDhikrGroupSelection
 import ai.bfb.azkar.data.analytics.SharedPreferencesCounterActivityRepository
 import ai.bfb.azkar.domain.analytics.CounterActivityEvent
 import ai.bfb.azkar.domain.analytics.CounterAnalytics
@@ -48,6 +54,7 @@ import ai.bfb.azkar.domain.visibility.DhikrVisibilityOperation
 import ai.bfb.azkar.domain.visibility.DhikrVisibilityOperationKind
 import ai.bfb.azkar.domain.trash.TrashEntry
 import ai.bfb.azkar.data.widget.SharedPreferencesPrayerDashboardRepository
+import ai.bfb.azkar.data.prayer.SharedPreferencesPrayerAccountabilityRepository
 import ai.bfb.azkar.data.quran.QuranOfflinePackageRepository
 import ai.bfb.azkar.data.quran.SharedPreferencesQuranReadingSettingsRepository
 import ai.bfb.azkar.domain.quran.QuranReadingPreferences
@@ -59,7 +66,10 @@ import ai.bfb.azkar.domain.quran.QuranWirdPlanGenerator
 import ai.bfb.azkar.domain.quran.QuranWirdTargetKind
 import ai.bfb.azkar.domain.quran.QuranWirdPageRange
 import ai.bfb.azkar.domain.quran.QuranWirdTargetResolver
+import ai.bfb.azkar.domain.dailyplan.ProjectedPlanItem
+import ai.bfb.azkar.domain.dailyplan.QuranPlanSessionContext
 import ai.bfb.azkar.domain.widget.PrayerDashboardPreferences
+import ai.bfb.azkar.domain.widget.prayerTimesFor
 import ai.bfb.azkar.domain.widget.PrayerTimeSource
 import ai.bfb.azkar.domain.widget.PrayerTimeCalculator
 import ai.bfb.azkar.domain.widget.PrayerCoordinates
@@ -150,6 +160,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 internal data class Dhikr(
     val id: String,
@@ -167,7 +179,9 @@ internal data class Dhikr(
     val repetitionDescription: String? = null,
     val repetitionNeedsReview: Boolean = false,
     val editorialStatus: ai.bfb.azkar.domain.content.EditorialStatus = ai.bfb.azkar.domain.content.EditorialStatus.USER_SUBMITTED_UNVERIFIED,
-    val canonicalDhikrId: String = id
+    val canonicalDhikrId: String = id,
+    val sourceDefaultCount: Int? = initialTarget,
+    val timingNoteAr: String? = null
 )
 
 private fun ContentPackage.toDisplayAdhkar(): List<Dhikr> {
@@ -183,6 +197,8 @@ private fun ContentPackage.toDisplayAdhkar(): List<Dhikr> {
                 source = item.referenceText ?: "لم يُدرج مصدر لهذا الذكر في الحزمة.",
                 initialTarget = placement.repetition.defaultCount
                     ?: placement.repetition.options.firstOrNull() ?: 1,
+                sourceDefaultCount = placement.repetition.defaultCount,
+                timingNoteAr = placement.timingNoteAr,
                 ijtihadiTarget = placement.repetition.ijtihadiCount
                     ?: suggestedIjtihadiCount(placement.repetition.defaultCount),
                 targetOptions = if (placement.repetition.selectionPolicy == CountSelectionPolicy.USER_SELECTABLE) {
@@ -324,7 +340,6 @@ class MainActivity : ComponentActivity() {
                     openDailyPlan = intent?.getBooleanExtra("open_daily_plan", false) == true,
                     openPrayerAccountability = intent?.getBooleanExtra("open_prayer_accountability", false) == true,
                     initialPrayerName = intent?.getStringExtra("open_prayer_name"),
-                    openTomorrowPlanInitially = intent?.getBooleanExtra("open_tomorrow_plan", false) == true,
                     initialPlanDhikrId = intent?.getStringExtra("open_plan_task_dhikr_id"),
                     initialPlanTaskId = intent?.getStringExtra("open_plan_task_id"),
                     initialPlanDate = intent?.getStringExtra("open_plan_task_date")
@@ -339,7 +354,6 @@ private fun AzkarApp(
     openDailyPlan: Boolean = false,
     openPrayerAccountability: Boolean = false,
     initialPrayerName: String? = null,
-    openTomorrowPlanInitially: Boolean = false,
     initialPlanDhikrId: String? = null,
     initialPlanTaskId: String? = null,
     initialPlanDate: String? = null
@@ -348,6 +362,23 @@ private fun AzkarApp(
     val view = LocalView.current
     val activityWindow = (view.context as? ComponentActivity)?.window
     val prefs = remember { context.getSharedPreferences("azkar_preferences", Context.MODE_PRIVATE) }
+    val ijtihadiCountRulesRepository = remember(context) {
+        SharedPreferencesIjtihadiCountRulesRepository(context.applicationContext)
+    }
+    val initialIjtihadiCountStorage = remember(ijtihadiCountRulesRepository) {
+        runCatching {
+            ijtihadiCountRulesRepository.loadRules() to ijtihadiCountRulesRepository.loadPlacementOverrides()
+        }
+    }
+    var ijtihadiCountRules by remember(ijtihadiCountRulesRepository) {
+        mutableStateOf(initialIjtihadiCountStorage.getOrNull()?.first.orEmpty())
+    }
+    var ijtihadiPlacementOverrides by remember(ijtihadiCountRulesRepository) {
+        mutableStateOf(initialIjtihadiCountStorage.getOrNull()?.second.orEmpty())
+    }
+    var ijtihadiRuleStorageError by remember(ijtihadiCountRulesRepository) {
+        mutableStateOf(initialIjtihadiCountStorage.exceptionOrNull()?.message)
+    }
     val quranReadingSettingsRepository = remember(context) {
         SharedPreferencesQuranReadingSettingsRepository(context.applicationContext)
     }
@@ -360,6 +391,9 @@ private fun AzkarApp(
     val settingsRepository = remember(context) {
         SharedPreferencesSettingsRepository(context.applicationContext)
     }
+    // Serialize settings writes and keep synchronous SharedPreferences.commit() off the UI thread.
+    val settingsSaveScope = rememberCoroutineScope()
+    val settingsSaveMutex = remember { Mutex() }
     val experiencePreferencesRepository = remember(context) {
         SharedPreferencesAdhkarExperiencePreferencesRepository(context.applicationContext)
     }
@@ -368,6 +402,9 @@ private fun AzkarApp(
     }
     val counterProgressRepository = remember(context) {
         SharedPreferencesCounterProgressRepository(context.applicationContext)
+    }
+    val dailyPlanDhikrProgressStore = remember(context) {
+        DailyPlanDhikrProgressStore(context.applicationContext)
     }
     val counterActivityRepository = remember(context) {
         SharedPreferencesCounterActivityRepository(context.applicationContext)
@@ -434,11 +471,24 @@ private fun AzkarApp(
             }
     }
     fun persistAppSettings(settings: AppSettings) {
-        if (appSettingsLoadError != null) return
-        runCatching { settingsRepository.save(settings) }
-            .onFailure {
-                appSettingsLoadError = it.message ?: "تعذر حفظ إعدادات التطبيق"
+        // Block writes only while the initial settings snapshot is unavailable. A transient
+        // save failure must not permanently disable subsequent retry attempts.
+        if (initialAppSettingsLoad.isFailure && appSettingsLoadError != null) return
+        // Capture the immutable settings snapshot now; the mutex ensures rapid
+        // consecutive changes are persisted in the same order they were requested.
+        settingsSaveScope.launch {
+            settingsSaveMutex.withLock {
+                runCatching {
+                    withContext(Dispatchers.IO) {
+                        settingsRepository.save(settings)
+                    }
+                }.onSuccess {
+                    appSettingsLoadError = null
+                }.onFailure {
+                    appSettingsLoadError = it.message ?: "تعذر حفظ إعدادات التطبيق"
+                }
             }
+        }
     }
     DisposableEffect(view, showFocusMode, appSettings.keepScreenOnInFocusMode) {
         view.keepScreenOn = showFocusMode && appSettings.keepScreenOnInFocusMode
@@ -485,11 +535,13 @@ private fun AzkarApp(
     }
     var showSettings by remember { mutableStateOf(false) }
     val openPlanFromNotification = openDailyPlan
-    var showStatistics by remember { mutableStateOf(openPlanFromNotification) }
-    var returnHomeAfterStatistics by remember { mutableStateOf(openPlanFromNotification) }
-    var openTomorrowPlan by remember { mutableStateOf(openTomorrowPlanInitially) }
+    var showStatistics by remember { mutableStateOf(false) }
+    var returnHomeAfterStatistics by remember { mutableStateOf(false) }
+    var showDailyPlanV2 by remember { mutableStateOf(openPlanFromNotification) }
+    var returnToV2PlanAfterQuran by remember { mutableStateOf(false) }
     var showTrashDialog by remember { mutableStateOf(false) }
     var showContentManagement by remember { mutableStateOf(false) }
+    var showDailyEncyclopediaManager by remember { mutableStateOf(false) }
     var contentRevision by remember { mutableIntStateOf(0) }
     var showWidgetStudio by remember { mutableStateOf(false) }
     var returnToPrayerAfterWidgetStudio by remember { mutableStateOf(false) }
@@ -501,10 +553,12 @@ private fun AzkarApp(
     var selectedAccountabilityPrayerName by remember { mutableStateOf(initialPrayerName) }
     var showHomeDashboard by remember { mutableStateOf(!openPlanFromNotification && !openPrayerAccountability) }
     var showQuranReader by remember { mutableStateOf(false) }
+    var isQuranImmersiveMode by remember { mutableStateOf(false) }
     var pendingQuranPage by remember { mutableStateOf<Int?>(null) }
     var activeQuranTask by remember { mutableStateOf<DailyPlanTask?>(null) }
     var activeQuranTaskDate by remember { mutableStateOf<LocalDate?>(null) }
     var activeQuranPageRange by remember { mutableStateOf<QuranWirdPageRange?>(null) }
+    var activeQuranV2Session by remember { mutableStateOf<QuranPlanSessionContext?>(null) }
     var selectedDhikrIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     var showGroupSelection by remember { mutableStateOf(false) }
     var selectedGroupsForBatch by remember { mutableStateOf<Set<String>>(emptySet()) }
@@ -515,45 +569,6 @@ private fun AzkarApp(
     var pendingExportText by remember { mutableStateOf<String?>(null) }
     var exportStatus by remember { mutableStateOf<String?>(null) }
     var includePersonalNotesInExport by remember { mutableStateOf(false) }
-    val customGroupRepository = remember(context) { SharedPreferencesCustomDhikrGroupRepository(context.applicationContext) }
-    val initialCustomGroupsLoad = remember(customGroupRepository) { runCatching { customGroupRepository.loadAll() } }
-    var customGroups by remember(customGroupRepository) {
-        mutableStateOf(initialCustomGroupsLoad.getOrDefault(emptyList()))
-    }
-    var customGroupsLoadError by remember(customGroupRepository) {
-        mutableStateOf(initialCustomGroupsLoad.exceptionOrNull()?.let { it.message ?: "تعذر قراءة المجموعات المحفوظة" })
-    }
-    fun reloadCustomGroups() {
-        runCatching { customGroupRepository.loadAll() }
-            .onSuccess {
-                customGroups = it
-                customGroupsLoadError = null
-            }
-            .onFailure {
-                customGroupsLoadError = it.message ?: "تعذر قراءة المجموعات المحفوظة"
-            }
-    }
-    fun moveBatchSelectionCustomGroupTo(groupId: String, targetId: String) {
-        val order = customGroups.map { it.id }.toMutableList()
-        val fromIndex = order.indexOf(groupId)
-        val targetIndex = order.indexOf(targetId)
-        if (fromIndex < 0 || targetIndex < 0 || fromIndex == targetIndex) return
-        val moving = order.removeAt(fromIndex)
-        order.add(order.indexOf(targetId), moving)
-        runCatching {
-            customGroupRepository.reorder(order)
-            customGroups = customGroupRepository.loadAll()
-            customGroupsLoadError = null
-        }.onFailure {
-            customGroupsLoadError = it.message ?: "تعذر حفظ ترتيب المجموعات."
-        }
-    }
-    var showCreateCustomGroup by remember { mutableStateOf(false) }
-    var customGroupName by remember { mutableStateOf("") }
-    var editingCustomGroupId by remember { mutableStateOf<String?>(null) }
-    var editingGroupMemberOrder by remember { mutableStateOf<List<String>>(emptyList()) }
-    val customGroupMemberListState = rememberLazyListState()
-    var activeCustomGroupMemberDropTargetId by remember { mutableStateOf<String?>(null) }
     val exportDocumentLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
@@ -572,6 +587,17 @@ private fun AzkarApp(
     }
     var selectedCollection by remember { mutableStateOf("morning") }
     var selectedSubgroupId by remember { mutableStateOf<String?>(null) }
+    var userGroupTreeRevision by remember { mutableIntStateOf(0) }
+    val initialUserGroupTreeLoad = remember(context) {
+        runCatching { ai.bfb.azkar.data.groups.SharedPreferencesUserDhikrGroupRepository(context.applicationContext).loadTree() }
+    }
+    var userDhikrGroupTree by remember(context) { mutableStateOf(initialUserGroupTreeLoad.getOrNull()) }
+    var userGroupTreeError by remember(context) { mutableStateOf(initialUserGroupTreeLoad.exceptionOrNull()?.message) }
+    LaunchedEffect(userGroupTreeRevision) {
+        runCatching { ai.bfb.azkar.data.groups.SharedPreferencesUserDhikrGroupRepository(context.applicationContext).loadTree() }
+            .onSuccess { userDhikrGroupTree = it; userGroupTreeError = null }
+            .onFailure { userGroupTreeError = it.message ?: "تعذر تحديث مجموعات الأذكار" }
+    }
     var openLeafGroupsDirectly by remember { mutableStateOf(prefs.getBoolean("open_leaf_groups_directly", false)) }
     var adhkarBrowseLevel by remember { mutableIntStateOf(0) }
     var expandedCategoryIds by remember { mutableStateOf<Set<String>>(emptySet()) }
@@ -604,12 +630,44 @@ private fun AzkarApp(
         contentLoading = false
     }
     val hasUnapprovedContent = contentPackages.any { it.batch.status != BatchStatus.APPROVED }
+    val personalDhikrLibraryStore = remember(context) { PersonalDhikrLibraryStore(context.applicationContext) }
+    val initialPersonalDhikrLoad = remember(personalDhikrLibraryStore) { runCatching { personalDhikrLibraryStore.load() } }
+    var personalDhikrLibrary by remember(personalDhikrLibraryStore) { mutableStateOf(initialPersonalDhikrLoad.getOrNull() ?: PersonalDhikrLibrary(emptyList())) }
+    var personalDhikrStorageError by remember(personalDhikrLibraryStore) { mutableStateOf(initialPersonalDhikrLoad.exceptionOrNull()?.message) }
+    val userDhikrGroupRepository = remember(context) {
+        ai.bfb.azkar.data.groups.SharedPreferencesUserDhikrGroupRepository(context.applicationContext)
+    }
+    var showQuranExportDestinationDialog by remember { mutableStateOf(false) }
+    var pendingQuranExportRecord by remember { mutableStateOf<PersonalDhikrRecord?>(null) }
+    var quranExportDestinationGroups by remember { mutableStateOf<List<ai.bfb.azkar.domain.groups.UserDhikrGroup>>(emptyList()) }
+    var selectedQuranExportGroupId by remember { mutableStateOf<String?>(null) }
+    var quranExportGroupLoadError by remember { mutableStateOf<String?>(null) }
     val personalizationRepository = remember(context) { SharedPreferencesDhikrPersonalizationRepository(context.applicationContext) }
     var personalizationRevision by remember { mutableIntStateOf(0) }
-    val allAdhkar = remember(contentPackages, personalizationRevision) {
-        contentPackages.flatMap { it.toDisplayAdhkar() }
-            .distinctBy { it.id }
-            .map(personalizationRepository::apply)
+    val allAdhkar = remember(contentPackages, personalizationRevision, personalDhikrLibrary) {
+        val packaged = contentPackages.flatMap { it.toDisplayAdhkar() }
+        val personal = personalDhikrLibrary.records.map { record ->
+            Dhikr(
+                id = record.id,
+                title = record.title ?: "ذكر شخصي",
+                text = record.text,
+                virtue = record.benefitOrNotes.orEmpty(),
+                source = when (record.sourceKind) {
+                    PersonalDhikrSourceKind.QURAN -> (record.quranSource?.sourceName ?: "القرآن الكريم") + " • " + record.sourceLocator.orEmpty()
+                    PersonalDhikrSourceKind.EXTERNAL -> record.sourceLabel ?: "مصدر خارجي أضافه المستخدم"
+                    PersonalDhikrSourceKind.MANUAL -> record.sourceLabel ?: "ذكر أضافه المستخدم"
+                },
+                initialTarget = record.defaultRepetitionCount,
+                categoryId = "personal",
+                categoryLabel = "أذكاري",
+                editorialStatus = ai.bfb.azkar.domain.content.EditorialStatus.USER_SUBMITTED_UNVERIFIED,
+                canonicalDhikrId = record.id
+            )
+        }
+        val personalRecordIds = personalDhikrLibrary.records.map { it.id }.toSet()
+        (packaged + personal).distinctBy { it.id }.map { item ->
+            if (item.id in personalRecordIds) item else personalizationRepository.apply(item)
+        }
     }
     var adhkarCategoryOrder by remember(context) {
         mutableStateOf(prefs.getString("adhkar_category_order", null)?.split("|")?.filter { it.isNotBlank() }.orEmpty())
@@ -817,21 +875,53 @@ private fun AzkarApp(
     var planSessionHiddenIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     var planSessionDismissedIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     var planSessionCompletionUndoStack by remember { mutableStateOf<List<DhikrCompletionUndo>>(emptyList()) }
+    var dailyPlanSessionProgress by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
+    var dailyPlanSessionProgressError by remember { mutableStateOf<String?>(null) }
     fun beginDailyPlanDhikrSession(date: LocalDate, memberIds: List<String>) {
         val normalizedMembers = memberIds.toSet()
         if (planSessionStateDate != date || planSessionMemberIds != normalizedMembers) {
             planSessionCompletionUndoStack = emptyList()
         }
+        activePlanDhikrDate = date
+        runCatching { dailyPlanDhikrProgressStore.load(date) }
+            .onSuccess { snapshot ->
+                dailyPlanSessionProgress = snapshot.counts
+                dailyPlanSessionProgressError = null
+            }
+            .onFailure { failure ->
+                dailyPlanSessionProgress = emptyMap()
+                dailyPlanSessionProgressError = failure.message ?: "تعذر قراءة تقدم أذكار هذا اليوم"
+            }
         planSessionStateDate = date
         planSessionMemberIds = normalizedMembers
         // Reopening the same plan shows every member again without changing counters/history.
         planSessionHiddenIds = emptySet()
         planSessionDismissedIds = emptySet()
     }
+    fun saveDailyPlanSessionCount(dhikrId: String, count: Int): Boolean {
+        // Session writes must use the date captured when the session began.
+        // Falling back to the dashboard date could redirect a late callback after session exit.
+        val date = planSessionStateDate ?: return false
+        if (dailyPlanSessionProgressError != null) return false
+        return runCatching {
+            dailyPlanDhikrProgressStore.apply(
+                date = date,
+                dhikrId = dhikrId,
+                eventId = UUID.randomUUID().toString(),
+                action = DailyPlanDhikrProgressStore.Action.SET,
+                requestedCount = count.coerceAtLeast(0)
+            )
+        }.onSuccess { savedCount ->
+            dailyPlanSessionProgress = dailyPlanSessionProgress + (dhikrId to savedCount)
+        }.onFailure { failure ->
+            dailyPlanSessionProgressError = failure.message ?: "تعذر حفظ تقدم أذكار هذا اليوم"
+        }.isSuccess
+    }
     fun exitDailyPlanDhikrSessionForBrowse() {
         dailyPlanSessionDhikrIds = null
         returnToDailyPlanAfterDhikr = false
         activePlanDhikrDate = null
+        planSessionStateDate = null
     }
     var initialPlanDeepLinkConsumed by remember { mutableStateOf(false) }
     // Assigned below, after progress/targets are available. The callback runs only from user navigation.
@@ -839,14 +929,27 @@ private fun AzkarApp(
     fun restoreHiddenAdhkarWhenReturningHome() {
         completionUndoStack = emptyList()
         activePlanDhikrDate = null
+        planSessionStateDate = null
     }
-    val visibleAdhkar = remember(allAdhkar, selectedCollection, selectedSubgroupId, favoriteIds, hiddenCompletedIds, dismissedCompletedIds, hiddenDhikrIds, showCompletedDhikr, appSettings.completionBehavior, personalizationRevision, prayerSessionDhikrIds, dailyPlanSessionDhikrIds) {
+    val selectedUserGroupDhikrOrder = remember(userDhikrGroupTree, selectedCollection) {
+        if (selectedCollection.startsWith("custom:")) {
+            val groupId = selectedCollection.removePrefix("custom:")
+            userDhikrGroupTree?.let { tree ->
+                ai.bfb.azkar.domain.groups.UserDhikrGroupTreeSelection.resolveDhikrIdsInDisplayOrder(tree, setOf(groupId))
+            }.orEmpty()
+        } else emptyList()
+    }
+    val selectedUserGroupDhikrIds = remember(selectedUserGroupDhikrOrder) { selectedUserGroupDhikrOrder.toSet() }
+    val visibleAdhkar = remember(allAdhkar, selectedCollection, selectedSubgroupId, selectedUserGroupDhikrIds, userDhikrGroupTree, favoriteIds, hiddenCompletedIds, dismissedCompletedIds, hiddenDhikrIds, showCompletedDhikr, appSettings.completionBehavior, personalizationRevision, prayerSessionDhikrIds, dailyPlanSessionDhikrIds) {
         val planSessionIds = dailyPlanSessionDhikrIds
         val selectedItems = if (planSessionIds != null) {
             val byId = allAdhkar.associateBy { it.id }
             planSessionIds.distinct().mapNotNull { byId[it] }
         } else if (selectedCollection == "favorites") {
             allAdhkar.filter { it.id in favoriteIds }
+        } else if (selectedCollection.startsWith("custom:")) {
+            val byId = allAdhkar.associateBy { it.id }
+            selectedUserGroupDhikrOrder.mapNotNull { byId[it] }
         } else {
             allAdhkar.filter { it.categoryId == selectedCollection &&
                 (selectedSubgroupId == null || it.subgroupId == selectedSubgroupId) }
@@ -855,7 +958,7 @@ private fun AzkarApp(
         }
         // Plan sessions preserve the explicit order saved by their task template;
         // they do not inherit category-local personalization or global catalogue order.
-        val orderedItems = if (planSessionIds != null) selectedItems else
+        val orderedItems = if (planSessionIds != null || selectedCollection.startsWith("custom:")) selectedItems else
             personalizationRepository.ordered(dhikrOrderScopeId(selectedCollection, selectedSubgroupId), selectedItems)
         val notTrashed = orderedItems.filterNot { it.id in hiddenDhikrIds }
         if (planSessionIds != null) {
@@ -872,11 +975,14 @@ private fun AzkarApp(
         }
     }
     val latestVisibleAdhkar by rememberUpdatedState(visibleAdhkar)
-    val currentCollectionPlacementIds = remember(allAdhkar, selectedCollection, selectedSubgroupId, favoriteIds, dailyPlanSessionDhikrIds) {
+    val currentCollectionPlacementIds = remember(allAdhkar, selectedCollection, selectedSubgroupId, selectedUserGroupDhikrIds, userDhikrGroupTree, favoriteIds, dailyPlanSessionDhikrIds) {
         dailyPlanSessionDhikrIds?.toSet() ?: allAdhkar.filter { item ->
-            if (selectedCollection == "favorites") item.id in favoriteIds
-            else item.categoryId == selectedCollection &&
-                (selectedSubgroupId == null || item.subgroupId == selectedSubgroupId)
+            when {
+                selectedCollection == "favorites" -> item.id in favoriteIds
+                selectedCollection.startsWith("custom:") -> item.id in selectedUserGroupDhikrIds
+                else -> item.categoryId == selectedCollection &&
+                    (selectedSubgroupId == null || item.subgroupId == selectedSubgroupId)
+            }
         }.map { it.id }.toSet()
     }
     val hiddenInCurrentCollection = if (dailyPlanSessionDhikrIds != null) {
@@ -910,10 +1016,26 @@ private fun AzkarApp(
     }
     fun normalDefaultTarget(item: Dhikr): Int =
         (item.subgroupId?.let { subgroupTargets[it] } ?: categoryTargets[item.categoryId] ?: item.initialTarget).coerceAtLeast(1)
-    fun ijtihadiDefaultTarget(item: Dhikr): Int =
-        (item.subgroupId?.let { ijtihadiGroupTargets["subgroup:$it"] }
+    fun ijtihadiDefaultTarget(item: Dhikr): Int {
+        val resolved = IjtihadiCountRuleEngine.resolve(
+            sourceCount = item.sourceDefaultCount,
+            groupId = item.categoryId,
+            rules = ijtihadiCountRules,
+            placementOverride = ijtihadiPlacementOverrides[item.id],
+            sourceFileIjtihadiCount = item.ijtihadiTarget,
+            placementGroupIds = setOfNotNull(item.categoryId, item.subgroupId),
+            placementGroupDepths = buildMap {
+                put(item.categoryId, 1)
+                item.subgroupId?.let { put(it, 2) }
+            }
+        )
+        val legacyGroupTarget = item.subgroupId?.let { ijtihadiGroupTargets["subgroup:$it"] }
             ?: ijtihadiGroupTargets["section:${item.categoryId}"]
-            ?: item.ijtihadiTarget).coerceAtLeast(1)
+        return when (resolved.origin) {
+            DhikrCountOrigin.PLACEMENT_OVERRIDE, DhikrCountOrigin.IJTIHADI_RULE -> resolved.effectiveCount
+            DhikrCountOrigin.SOURCE_FILE_IJTIHADI, DhikrCountOrigin.SOURCE -> legacyGroupTarget ?: resolved.effectiveCount
+        }?.coerceAtLeast(1) ?: normalDefaultTarget(item)
+    }
     fun effectiveDefaultTarget(item: Dhikr): Int =
         if (appSettings.useIjtihadiCounts) ijtihadiDefaultTarget(item) else normalDefaultTarget(item)
     var showGroupTargetDialog by remember { mutableStateOf(false) }
@@ -933,11 +1055,11 @@ private fun AzkarApp(
     var progress by remember(counterProgressRepository, allAdhkar) {
         mutableStateOf(counterProgressRepository.loadAll(allAdhkar.map { it.id }))
     }
-    val collectionItemsForProgress = remember(allAdhkar, selectedCollection, selectedSubgroupId, favoriteIds, hiddenDhikrIds) {
-        val selectedItems = if (selectedCollection == "favorites") {
-            allAdhkar.filter { it.id in favoriteIds }
-        } else {
-            allAdhkar.filter { it.categoryId == selectedCollection &&
+    val collectionItemsForProgress = remember(allAdhkar, selectedCollection, selectedSubgroupId, selectedUserGroupDhikrIds, userDhikrGroupTree, favoriteIds, hiddenDhikrIds) {
+        val selectedItems = when {
+            selectedCollection == "favorites" -> allAdhkar.filter { it.id in favoriteIds }
+            selectedCollection.startsWith("custom:") -> allAdhkar.filter { it.id in selectedUserGroupDhikrIds }
+            else -> allAdhkar.filter { it.categoryId == selectedCollection &&
                 (selectedSubgroupId == null || it.subgroupId == selectedSubgroupId) }
         }
         selectedItems.filterNot { it.id in hiddenDhikrIds }
@@ -950,7 +1072,16 @@ private fun AzkarApp(
 
     var collectionsLeftSinceLastVisit by remember { mutableStateOf<Set<String>>(emptySet()) }
     fun restoreHiddenForCollection(collectionId: String) {
-        val placementIds = (if (collectionId == "favorites") allAdhkar.filter { it.id in favoriteIds } else allAdhkar.filter { it.categoryId == collectionId }).map { it.id }.toSet()
+        val placementIds = when {
+            collectionId == "favorites" -> allAdhkar.filter { it.id in favoriteIds }.map { it.id }.toSet()
+            collectionId.startsWith("custom:") -> {
+                val groupId = collectionId.removePrefix("custom:")
+                userDhikrGroupTree?.let { tree ->
+                    ai.bfb.azkar.domain.groups.UserDhikrGroupTreeSelection.resolveDhikrIds(tree, setOf(groupId))
+                }.orEmpty()
+            }
+            else -> allAdhkar.filter { it.categoryId == collectionId }.map { it.id }.toSet()
+        }
         val affected = (hiddenCompletedIds + dismissedCompletedIds).intersect(placementIds)
         if (affected.isEmpty()) return
         if (persistVisibilityOperation(
@@ -976,11 +1107,16 @@ private fun AzkarApp(
         if (dailyPlanSessionDhikrIds != null) {
             returnToDailyPlanAfterDhikr = false
             activePlanDhikrDate = null
+            planSessionStateDate = null
         }
         dailyPlanSessionDhikrIds = null
         val previousCollectionId = selectedCollection
         if (nextCollectionId != previousCollectionId) {
-            val previousItems = (if (previousCollectionId == "favorites") allAdhkar.filter { it.id in favoriteIds } else allAdhkar.filter { it.categoryId == previousCollectionId }).filterNot { it.id in hiddenDhikrIds }
+            val previousItems = when {
+                previousCollectionId == "favorites" -> allAdhkar.filter { it.id in favoriteIds }
+                previousCollectionId.startsWith("custom:") -> allAdhkar.filter { it.id in selectedUserGroupDhikrIds }
+                else -> allAdhkar.filter { it.categoryId == previousCollectionId }
+            }.filterNot { it.id in hiddenDhikrIds }
             val previousCollectionComplete = previousItems.isNotEmpty() && previousItems.all { item ->
                 (progress[item.id] ?: 0) >= (targets[item.id] ?: item.initialTarget).coerceAtLeast(1)
             }
@@ -1056,6 +1192,12 @@ private fun AzkarApp(
         muted = ensureContrast(requestedPalette.muted, listOf(requestedPalette.background, effectiveGlassSurface))
     )
     val scope = rememberCoroutineScope()
+    // Serialize plan reconciliation jobs so rapid settings changes cannot apply stale completion snapshots out of order.
+    val dailyPlanSyncMutex = remember { Mutex() }
+    // Alarm replacement parses saved plans and must not block Settings interactions.
+    val dailyPlanAlarmSyncMutex = remember { Mutex() }
+    // Serialize global target recalculations so rapid edits cannot apply stale target maps.
+    val dhikrTargetUpdateMutex = remember { Mutex() }
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     var bubblePreferences by remember(experiencePreferencesRepository) {
         mutableStateOf(runCatching { experiencePreferencesRepository.loadBubble() }.getOrDefault(ai.bfb.azkar.domain.experience.DhikrBubblePreferences()))
@@ -1075,7 +1217,7 @@ private fun AzkarApp(
         }
     }
     val isAdhkarExperienceRoute = !showHomeDashboard && !showPrayerDashboard && !showQuranReader &&
-        !showSettings && !showWidgetStudio && !showContentManagement && !showStatistics &&
+        !showSettings && !showWidgetStudio && !showContentManagement && !showDailyEncyclopediaManager && !showStatistics && !showDailyPlanV2 &&
         !showAppearance && !showFocusMode
     LaunchedEffect(isAdhkarExperienceRoute, showHomeDashboard, showPrayerDashboard, showQuranReader) {
         if (!isAdhkarExperienceRoute) drawerState.close()
@@ -1099,22 +1241,92 @@ private fun AzkarApp(
     var categoryRenameTarget by remember { mutableStateOf<Pair<String, String>?>(null) }
     var categoryRenameText by remember { mutableStateOf("") }
     var expandedDrawerSubgroupIds by remember { mutableStateOf<Set<String>>(emptySet()) }
-    var customGroupOrderMenuId by remember { mutableStateOf<String?>(null) }
-    var groupMemberOrderMenuId by remember { mutableStateOf<String?>(null) }
     var focusIndex by remember { mutableIntStateOf(0) }
     var pendingPlanDhikrId by remember { mutableStateOf(initialPlanDhikrId) }
     LaunchedEffect(selectedCollection, selectedSubgroupId, visibleAdhkar.size) { focusIndex = 0 }
     fun syncDailyPlanDhikr(dhikrId: String, completed: Boolean) {
-        DailyPlanStore(context).setDhikrCompleted(activePlanDhikrDate ?: LocalDate.now(), dhikrId, completed)
+        // Never redirect a late counter callback to the device's current date.
+        // Daily-plan synchronization is valid only while a plan date is explicitly active.
+        val planDate = if (dailyPlanSessionDhikrIds != null) {
+            planSessionStateDate ?: return
+        } else {
+            activePlanDhikrDate ?: return
+        }
+        scope.launch {
+            dailyPlanSyncMutex.withLock {
+                runCatching {
+                    withContext(Dispatchers.IO) {
+                        DailyPlanStore(context.applicationContext).setDhikrCompleted(
+                            planDate,
+                            dhikrId,
+                            completed
+                        )
+                    }
+                }.onFailure { failure ->
+                    android.util.Log.e(
+                        "AzkarDailyPlan",
+                        "Unable to synchronize a Dhikr completion",
+                        failure
+                    )
+                }
+            }
+        }
+    }
+    fun rescheduleDailyPlanAlarmsOffMainThread() {
+        scope.launch {
+            dailyPlanAlarmSyncMutex.withLock {
+                runCatching {
+                    withContext(Dispatchers.IO) {
+                        DailyPlanAlarmScheduler.scheduleUpcoming(context.applicationContext)
+                    }
+                }.onFailure { failure ->
+                    android.util.Log.e(
+                        "AzkarDailyPlan",
+                        "Unable to reschedule daily-plan reminders",
+                        failure
+                    )
+                }
+            }
+        }
     }
     fun syncDailyPlanDhikrTargets(dhikrIds: Iterable<String>) {
-        val completionUpdates = dhikrIds.distinct().mapNotNull { id ->
-            val item = allAdhkar.firstOrNull { it.id == id } ?: return@mapNotNull null
-            val target = (targets[id] ?: item.initialTarget).coerceAtLeast(1)
-            id to ((progress[id] ?: 0).coerceAtLeast(0) >= target)
-        }.toMap()
-        if (completionUpdates.isNotEmpty()) {
-            DailyPlanStore(context).setDhikrCompletions(activePlanDhikrDate ?: LocalDate.now(), completionUpdates)
+        val requestedIds = dhikrIds.toList()
+        if (requestedIds.isEmpty()) return
+        // Capture immutable UI state immediately. Completion is derived from this plan
+        // date's ledger, never from the unrelated lifetime/global counter map.
+        val adhkarSnapshot = allAdhkar
+        val targetSnapshot = targets
+        val planDate = activePlanDhikrDate ?: LocalDate.now()
+        scope.launch {
+            dailyPlanSyncMutex.withLock {
+                runCatching {
+                    // Keep the date-ledger read and task-completion write in one shared
+                    // mutation section so a counter tap or day closure cannot interleave.
+                    withContext(Dispatchers.IO) {
+                        DailyPlanMutationLock.withLock {
+                            val dateProgressSnapshot = dailyPlanDhikrProgressStore.load(planDate).counts
+                            val completionUpdates = GlobalDhikrTargetPlanner.buildDailyPlanCompletionUpdates(
+                                adhkar = adhkarSnapshot,
+                                requestedIds = requestedIds.toSet(),
+                                targets = targetSnapshot,
+                                dateScopedProgress = dateProgressSnapshot
+                            )
+                            if (completionUpdates.isNotEmpty()) {
+                                DailyPlanStore(context.applicationContext).setDhikrCompletions(
+                                    planDate,
+                                    completionUpdates
+                                )
+                            }
+                        }
+                    }
+                }.onFailure { failure ->
+                    android.widget.Toast.makeText(
+                        context,
+                        failure.message ?: "تعذر مزامنة إنجاز الأذكار مع الخطة اليومية",
+                        android.widget.Toast.LENGTH_LONG
+                    ).show()
+                }
+            }
         }
     }
     fun recordCounterEvent(dhikrId: String, delta: Int, resultingCount: Int, target: Int) {
@@ -1152,6 +1364,7 @@ private fun AzkarApp(
         val (entry, remainingHistory) = popDhikrCompletionUndo(sourceStack)
         val completedEntry = entry ?: return false
         if (expectedEventId != null && completedEntry.eventId != expectedEventId) return false
+        if (inPlanSession && !saveDailyPlanSessionCount(completedEntry.dhikrId, completedEntry.previousCount)) return false
         if (inPlanSession) {
             planSessionCompletionUndoStack = remainingHistory
             planSessionHiddenIds = planSessionHiddenIds - completedEntry.dhikrId
@@ -1171,9 +1384,11 @@ private fun AzkarApp(
                 completionVisibilityOperationIds = completionVisibilityOperationIds - completedEntry.dhikrId
             }
         }
-        progress = progress + (completedEntry.dhikrId to completedEntry.previousCount)
-        counterProgressRepository.save(completedEntry.dhikrId, completedEntry.previousCount)
-        refreshLinkedWidgets()
+        if (!inPlanSession) {
+            progress = progress + (completedEntry.dhikrId to completedEntry.previousCount)
+            counterProgressRepository.save(completedEntry.dhikrId, completedEntry.previousCount)
+            refreshLinkedWidgets()
+        }
         recordCounterEvent(completedEntry.dhikrId, -1, completedEntry.previousCount, completedEntry.target)
         syncDailyPlanDhikr(completedEntry.dhikrId, completedEntry.previousCount >= completedEntry.target)
         return true
@@ -1211,7 +1426,6 @@ private fun AzkarApp(
         activePlanDhikrDate = planDate
         beginDailyPlanDhikrSession(planDate, sessionIds)
         returnToDailyPlanAfterDhikr = true
-        openTomorrowPlan = planDate == LocalDate.now().plusDays(1)
         selectedCollection = targetDhikr.categoryId
         selectedSubgroupId = if (sessionIds.size == 1) targetDhikr.subgroupId else null
         dailyPlanSessionDhikrIds = sessionIds
@@ -1223,8 +1437,16 @@ private fun AzkarApp(
         initialPlanDeepLinkConsumed = true
     }
     val snackbarHostState = remember { SnackbarHostState() }
+    LaunchedEffect(dailyPlanSessionProgressError) {
+        dailyPlanSessionProgressError?.let { snackbarHostState.showSnackbar(it) }
+    }
     BackHandler(enabled = showContentManagement) { showContentManagement = false }
-    BackHandler(enabled = !showHomeDashboard && !showQuranReader && !showPrayerDashboard && !showWidgetStudio && !showSettings && !showContentManagement) {
+    BackHandler(enabled = showDailyEncyclopediaManager) { showDailyEncyclopediaManager = false; showSettings = true }
+    BackHandler(enabled = showDailyPlanV2) {
+        showDailyPlanV2 = false
+        showHomeDashboard = true
+    }
+    BackHandler(enabled = !showHomeDashboard && !showQuranReader && !showPrayerDashboard && !showWidgetStudio && !showSettings && !showContentManagement && !showDailyPlanV2) {
         selectionMode = false
         selectedDhikrIds = emptySet()
         val shouldReturnToDailyPlan = returnToDailyPlanAfterDhikr
@@ -1521,6 +1743,36 @@ private fun AzkarApp(
                             }
                         }
                         }
+                        val drawerUserGroups = userDhikrGroupTree?.let { ai.bfb.azkar.domain.groups.UserDhikrGroupTreeValidator.ordered(it.groups) }.orEmpty()
+                        if (drawerUserGroups.isNotEmpty() || userGroupTreeError != null) {
+                            HorizontalDivider(color = palette.accent.copy(alpha = .2f))
+                            Text("مجموعاتي", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                            if (userGroupTreeError != null) {
+                                Text("تعذر تحديث المجموعات الشخصية. احتفظنا بالبيانات الحالية.", color = MaterialTheme.colorScheme.error, fontSize = 10.sp)
+                            }
+                            drawerUserGroups.forEach { group ->
+                                val groupKey = "custom:${group.id}"
+                                Row(Modifier.fillMaxWidth().padding(start = if (group.parentId == null) 0.dp else 18.dp)) {
+                                    CurtainActionCard(
+                                        title = (if (group.parentId == null) "" else "↳ ") + group.name,
+                                        icon = if (group.parentId == null) Icons.Default.Folder else Icons.Default.FolderOpen,
+                                        accent = palette.accent,
+                                        textColor = palette.text,
+                                        muted = palette.muted,
+                                        surface = palette.surface,
+                                        selected = selectedCollection == groupKey,
+                                        showIcon = curtainPreferences.showIcons,
+                                        showLabel = curtainPreferences.showLabels
+                                    ) {
+                                        handleAdhkarCollectionChange(groupKey)
+                                        selectedCollection = groupKey
+                                        selectedSubgroupId = null
+                                        adhkarBrowseLevel = 2
+                                        scope.launch { drawerState.close() }
+                                    }
+                                }
+                            }
+                        }
                         val drawerSubgroups = remember(allAdhkar, selectedCollection, subgroupOrderRevision) {
                             val savedOrder = prefs.getString("adhkar_subgroup_order_$selectedCollection", null)
                                 ?.split("|")?.filter { it.isNotBlank() }.orEmpty()
@@ -1689,7 +1941,7 @@ private fun AzkarApp(
                         if (selectionMode) {
                             CurtainActionCard("تحديد الكل في القائمة", Icons.Default.SelectAll, palette.accent, palette.text, palette.muted, palette.surface, showIcon = curtainPreferences.showIcons, showLabel = curtainPreferences.showLabels) { selectedDhikrIds = selectedDhikrIds + visibleAdhkar.map { it.id }; scope.launch { drawerState.close() } }
                             CurtainActionCard("مسح التحديد", Icons.Default.Deselect, palette.accent, palette.text, palette.muted, palette.surface, showIcon = curtainPreferences.showIcons, showLabel = curtainPreferences.showLabels) { selectedDhikrIds = emptySet(); scope.launch { drawerState.close() } }
-                            CurtainActionCard("حفظ كمجموعة", Icons.Default.CreateNewFolder, palette.accent, palette.text, palette.muted, palette.surface, enabled = selectedDhikrIds.isNotEmpty(), showIcon = curtainPreferences.showIcons, showLabel = curtainPreferences.showLabels) { if (selectedDhikrIds.isNotEmpty()) { customGroupName = ""; showCreateCustomGroup = true }; scope.launch { drawerState.close() } }
+                            CurtainActionCard("حفظ كمجموعة", Icons.Default.CreateNewFolder, palette.accent, palette.text, palette.muted, palette.surface, enabled = selectedDhikrIds.isNotEmpty(), showIcon = curtainPreferences.showIcons, showLabel = curtainPreferences.showLabels) { if (selectedDhikrIds.isNotEmpty()) { showSettings = true }; scope.launch { drawerState.close() } }
                             CurtainActionCard("تصدير المحدد", Icons.Default.FileDownload, palette.accent, palette.text, palette.muted, palette.surface, enabled = selectedDhikrIds.isNotEmpty(), showIcon = curtainPreferences.showIcons, showLabel = curtainPreferences.showLabels) { if (selectedDhikrIds.isNotEmpty()) showExportFormats = true; scope.launch { drawerState.close() } }
                             CurtainActionCard("مشاركة المحدد", Icons.Default.Share, palette.accent, palette.text, palette.muted, palette.surface, enabled = selectedDhikrIds.isNotEmpty(), showIcon = curtainPreferences.showIcons, showLabel = curtainPreferences.showLabels) { if (selectedDhikrIds.isNotEmpty()) showShareFormats = true; scope.launch { drawerState.close() } }
                         }
@@ -1816,6 +2068,7 @@ private fun AzkarApp(
                                 dailyPlanSessionDhikrIds != null -> "جلسة أذكار الخطة"
                                 adhkarBrowseLevel == 0 -> "الأذكار"
                                 selectedCollection == "favorites" -> "الأذكار المفضلة"
+                                selectedCollection.startsWith("custom:") -> userDhikrGroupTree?.groups?.firstOrNull { it.id == selectedCollection.removePrefix("custom:") }?.name ?: "مجموعة شخصية"
                                 else -> allAdhkar.firstOrNull { it.categoryId == selectedCollection }?.let { item -> prefs.getString("adhkar_category_alias_${item.categoryId}", null)?.trim()?.takeIf { it.isNotEmpty() } ?: item.categoryLabel } ?: "الأذكار"
                             },
                             color = palette.text, fontSize = 18.sp, fontWeight = FontWeight.Bold
@@ -1824,6 +2077,7 @@ private fun AzkarApp(
                             when {
                                 dailyPlanSessionDhikrIds != null -> "${visibleAdhkar.size} ذكر من خطة هذا اليوم"
                                 adhkarBrowseLevel == 0 -> "${allAdhkar.map { it.categoryId }.distinct().size} مجموعات رئيسية"
+                                selectedCollection.startsWith("custom:") -> "${visibleAdhkar.size} ذكر داخل المجموعة"
                                 adhkarBrowseLevel == 1 -> "${allAdhkar.count { it.categoryId == selectedCollection && it.subgroupId != null }.let { count -> if (count == 0) visibleAdhkar.size else allAdhkar.filter { it.categoryId == selectedCollection && it.subgroupId != null }.mapNotNull { it.subgroupId }.distinct().size }} تصنيفات فرعية"
                                 else -> "${visibleAdhkar.size} ذكر"
                             },
@@ -2076,7 +2330,7 @@ private fun AzkarApp(
                             ) {
                                 OutlinedButton(
                                     enabled = selectedDhikrIds.isNotEmpty(),
-                                    onClick = { customGroupName = ""; showCreateCustomGroup = true },
+                                    onClick = { showSettings = true },
                                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 3.dp)
                                 ) {
                                     Icon(Icons.Default.CreateNewFolder, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -2391,7 +2645,11 @@ private fun AzkarApp(
                     } else {
                         items(renderedAdhkar, key = { it.id }) { dhikr ->
                         val target = targets[dhikr.id] ?: dhikr.initialTarget
-                        val count = progress[dhikr.id] ?: 0
+                        val count = if (dailyPlanSessionDhikrIds != null) {
+                            dailyPlanSessionProgress[dhikr.id] ?: 0
+                        } else {
+                            progress[dhikr.id] ?: 0
+                        }
                         Column(
                             Modifier.fillMaxWidth()
                                 .then(if (dhikr.id in selectedDhikrIds) Modifier.border(2.dp, palette.accent, RoundedCornerShape(24.dp)) else Modifier)
@@ -2515,11 +2773,17 @@ private fun AzkarApp(
                             onIncrement = {
                                 if (appSettings.accessibility.hapticsEnabled) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                                 if (appSettings.accessibility.soundEnabled) view.playSoundEffect(SoundEffectConstants.CLICK)
-                                val next = CounterProgress(count.coerceAtLeast(0), target.coerceAtLeast(1))
-                                    .increment().completed
-                                progress = progress + (dhikr.id to next)
-                                counterProgressRepository.save(dhikr.id, next)
-                                refreshLinkedWidgets()
+                                val inPlanSession = dailyPlanSessionDhikrIds != null
+                                val proposed = if (inPlanSession) count + 1 else
+                                    CounterProgress(count.coerceAtLeast(0), target.coerceAtLeast(1)).increment().completed
+                                val next = if (inPlanSession) {
+                                    if (saveDailyPlanSessionCount(dhikr.id, proposed)) proposed else count
+                                } else proposed
+                                if (!inPlanSession && next > count) {
+                                    progress = progress + (dhikr.id to next)
+                                    counterProgressRepository.save(dhikr.id, next)
+                                    refreshLinkedWidgets()
+                                }
                                 recordCounterEvent(dhikr.id, if (next > count) 1 else 0, next, target)
                                 syncDailyPlanDhikr(dhikr.id, next >= target)
                                 if (next > count && next >= target) {
@@ -2588,25 +2852,37 @@ private fun AzkarApp(
                             onDecrement = {
                                 if (appSettings.accessibility.hapticsEnabled) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                                 if (appSettings.accessibility.soundEnabled) view.playSoundEffect(SoundEffectConstants.CLICK)
-                                val next = CounterProgress(count.coerceAtLeast(0), target.coerceAtLeast(1))
-                                    .decrement().completed
-                                progress = progress + (dhikr.id to next)
-                                counterProgressRepository.save(dhikr.id, next)
-                                refreshLinkedWidgets()
+                                val inPlanSession = dailyPlanSessionDhikrIds != null
+                                val proposed = if (inPlanSession) (count - 1).coerceAtLeast(0) else
+                                    CounterProgress(count.coerceAtLeast(0), target.coerceAtLeast(1)).decrement().completed
+                                val next = if (inPlanSession) {
+                                    if (saveDailyPlanSessionCount(dhikr.id, proposed)) proposed else count
+                                } else proposed
+                                if (!inPlanSession && next < count) {
+                                    progress = progress + (dhikr.id to next)
+                                    counterProgressRepository.save(dhikr.id, next)
+                                    refreshLinkedWidgets()
+                                }
                                 recordCounterEvent(dhikr.id, if (next < count) -1 else 0, next, target)
                                 syncDailyPlanDhikr(dhikr.id, next >= target)
                             },
                             onResetCounter = {
                                 if (count > 0) {
-                                    progress = progress + (dhikr.id to 0)
-                                    counterProgressRepository.save(dhikr.id, 0)
-                                    refreshLinkedWidgets()
-                                    recordCounterEvent(dhikr.id, -count, 0, target)
-                                    syncDailyPlanDhikr(dhikr.id, false)
-                                    if (dailyPlanSessionDhikrIds != null) {
+                                    val inPlanSession = dailyPlanSessionDhikrIds != null
+                                    val resetSaved = !inPlanSession || saveDailyPlanSessionCount(dhikr.id, 0)
+                                    if (resetSaved) {
+                                        if (!inPlanSession) {
+                                            progress = progress + (dhikr.id to 0)
+                                            counterProgressRepository.save(dhikr.id, 0)
+                                            refreshLinkedWidgets()
+                                        }
+                                        recordCounterEvent(dhikr.id, -1, 0, target)
+                                        syncDailyPlanDhikr(dhikr.id, false)
+                                    }
+                                    if (resetSaved && dailyPlanSessionDhikrIds != null) {
                                         planSessionHiddenIds = planSessionHiddenIds - dhikr.id
                                         planSessionDismissedIds = planSessionDismissedIds - dhikr.id
-                                    } else {
+                                    } else if (resetSaved) {
                                         val restoredAutoHidden = hiddenCompletedIds - dhikr.id
                                         prefs.edit().putStringSet(hiddenPreferenceKey, restoredAutoHidden).apply()
                                         hiddenCompletedIds = restoredAutoHidden
@@ -2621,10 +2897,12 @@ private fun AzkarApp(
                                     .changeTarget(newTarget.coerceAtLeast(1))
                                 val safeTarget = updated.target
                                 targets = targets + (dhikr.id to safeTarget)
-                                // Preserve current completed count when target changes.
-                                progress = progress + (dhikr.id to count)
-                                counterProgressRepository.save(dhikr.id, count)
-                                refreshLinkedWidgets()
+                                // Target edits preserve the active counter without mutating the other counter scope.
+                                if (dailyPlanSessionDhikrIds == null) {
+                                    progress = progress + (dhikr.id to count)
+                                    counterProgressRepository.save(dhikr.id, count)
+                                    refreshLinkedWidgets()
+                                }
                                 customTargets = customTargets + (dhikr.id to true)
                                 prefs.edit()
                                     .putInt("target_${dhikr.id}", safeTarget)
@@ -2724,8 +3002,22 @@ private fun AzkarApp(
                     onOpenPrayer = { returnToDailyPlanAfterPrayerDashboard = false; showHomeDashboard = false; showPrayerDashboard = true },
                     onOpenWidgets = { returnToPrayerAfterWidgetStudio = false; showHomeDashboard = false; showWidgetStudio = true },
                     onOpenSettings = { showHomeDashboard = false; showSettings = true },
-                    onOpenDailyPlan = { returnToDailyPlanAfterDhikr = false; returnHomeAfterStatistics = true; showHomeDashboard = false; openTomorrowPlan = false; showStatistics = true },
-                    onOpenTomorrowPlan = { returnToDailyPlanAfterDhikr = false; returnHomeAfterStatistics = true; showHomeDashboard = false; openTomorrowPlan = true; showStatistics = true }
+                    onOpenDailyPlan = { returnToDailyPlanAfterDhikr = false; returnHomeAfterStatistics = false; showStatistics = false; showDailyPlanV2 = true; showHomeDashboard = false },
+                    )
+                }
+            }
+            if (showDailyEncyclopediaManager) {
+                AzkarAppearanceProvider(
+                    fontScale = appSettings.accessibility.fontScale,
+                    fontFamilyChoice = appSettings.accessibility.fontFamily
+                ) {
+                    DailyEncyclopediaManagerScreen(
+                        adhkar = allAdhkar,
+                        onBack = { showDailyEncyclopediaManager = false; showSettings = true },
+                        onSavePersonalEdit = { updated ->
+                            personalizationRepository.save(updated)
+                            personalizationRevision++
+                        }
                     )
                 }
             }
@@ -2743,26 +3035,18 @@ private fun AzkarApp(
             }
             if (showGroupSelection) {
                 val sectionGroups = allAdhkar.map { it.categoryId to it.categoryLabel }.distinctBy { it.first }
-                val subgroupGroups = allAdhkar.mapNotNull { item ->
-                    item.subgroupId?.let { "subgroup:$it" to ("↳ " + item.subgroupLabel.orEmpty()) }
-                }.distinctBy { it.first }
+                val subgroupGroups = allAdhkar.mapNotNull { item -> item.subgroupId?.let { "subgroup:$it" to ("↳ " + item.subgroupLabel.orEmpty()) } }.distinctBy { it.first }
                 val availableGroups = sectionGroups + subgroupGroups + ("favorites" to "المفضلة")
+                val userGroupTreeResult = remember(context) { runCatching {
+                    ai.bfb.azkar.data.groups.SharedPreferencesUserDhikrGroupRepository(context.applicationContext).loadTree()
+                } }
+                val userGroupTree = userGroupTreeResult.getOrNull()
+                var expandedUserGroupIds by remember { mutableStateOf<Set<String>>(emptySet()) }
                 AlertDialog(
                     onDismissRequest = { showGroupSelection = false },
                     title = { Text("اختيار عدة مجموعات") },
                     text = {
-                        Column(
-                            Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            if (customGroupsLoadError != null) {
-                                Text("تعذر قراءة مجموعاتك المخصصة؛ لم يتم حذفها أو استبدالها.", color = MaterialTheme.colorScheme.error, fontSize = 11.sp)
-                                OutlinedButton(onClick = { reloadCustomGroups() }, modifier = Modifier.fillMaxWidth()) {
-                                    Icon(Icons.Default.Refresh, contentDescription = null)
-                                    Spacer(Modifier.width(6.dp))
-                                    Text("إعادة قراءة المجموعات")
-                                }
-                            }
+                        Column(Modifier.heightIn(max = 440.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                             availableGroups.forEach { (id, label) ->
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Checkbox(checked = id in selectedGroupsForBatch, onCheckedChange = { checked ->
@@ -2771,109 +3055,36 @@ private fun AzkarApp(
                                     Text(label)
                                 }
                             }
-                            if (customGroups.isNotEmpty()) {
-                                HorizontalDivider()
-                                Text("مجموعاتي", fontWeight = FontWeight.Bold)
-                                LazyColumn(
-                                    state = batchSelectionCustomGroupsListState,
-                                    modifier = Modifier.fillMaxWidth().heightIn(max = 220.dp),
-                                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                                ) {
-                                    items(customGroups, key = { it.id }) { group ->
-                                    Row(
-                                        Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
-                                            .border(
-                                                if (activeBatchCustomGroupDropTargetId == group.id) 2.dp else 1.dp,
-                                                palette.accent.copy(alpha = if (activeBatchCustomGroupDropTargetId == group.id) .95f else .12f),
-                                                RoundedCornerShape(10.dp)
-                                            ).drawWithContent {
-                                                drawContent()
-                                                if (activeBatchCustomGroupDropTargetId == group.id) {
-                                                    val inset = 6.dp.toPx()
-                                                    drawLine(
-                                                        color = palette.accent,
-                                                        start = androidx.compose.ui.geometry.Offset(inset, 1.dp.toPx()),
-                                                        end = androidx.compose.ui.geometry.Offset(size.width - inset, 1.dp.toPx()),
-                                                        strokeWidth = 3.dp.toPx(),
-                                                        cap = androidx.compose.ui.graphics.StrokeCap.Round
-                                                    )
-                                                }
-                                            }.padding(horizontal = 5.dp, vertical = 3.dp),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Icon(
-                                            Icons.Default.DragHandle,
-                                            contentDescription = "اسحب لإعادة ترتيب المجموعة المخصصة",
-                                            tint = palette.muted,
-                                            modifier = Modifier.size(22.dp).dhikrReorderDragHandle(
-                                                dhikrId = group.id,
-                                                listState = batchSelectionCustomGroupsListState,
-                                                visibleIds = customGroups.map { it.id },
-                                                onDrop = { targetId -> moveBatchSelectionCustomGroupTo(group.id, targetId) },
-                                                onTargetChanged = { activeBatchCustomGroupDropTargetId = it }
-                                            )
-                                        )
-                                        Checkbox(
-                                            checked = "custom:${group.id}" in selectedGroupsForBatch,
-                                            onCheckedChange = { checked ->
-                                                val key = "custom:${group.id}"
-                                                selectedGroupsForBatch = if (checked) selectedGroupsForBatch + key else selectedGroupsForBatch - key
-                                            }
-                                        )
-                                        val groupTint = runCatching { Color(android.graphics.Color.parseColor(group.colorHex)) }.getOrDefault(palette.accent)
-                                        Box(Modifier.size(9.dp).clip(CircleShape).background(groupTint))
-                                        Spacer(Modifier.width(7.dp))
-                                        Text("${group.name} • ${group.dhikrIds.size}", modifier = Modifier.weight(1f), color = palette.text)
-                                        TextButton(onClick = {
-                                            editingCustomGroupId = group.id
-                                            customGroupName = group.name
-                                            editingGroupMemberOrder = group.dhikrIds
-                                            selectedDhikrIds = group.dhikrIds.toSet()
-                                            showCreateCustomGroup = true
-                                        }, contentPadding = PaddingValues(horizontal = 2.dp)) { Text("تعديل", fontSize = 10.sp) }
-                                        Box {
-                                            IconButton(onClick = { customGroupOrderMenuId = group.id }) {
-                                                Icon(Icons.Default.SwapVert, contentDescription = "خيارات ترتيب المجموعة", tint = palette.muted)
-                                            }
-                                            DropdownMenu(expanded = customGroupOrderMenuId == group.id, onDismissRequest = { customGroupOrderMenuId = null }) {
-                                                DropdownMenuItem(
-                                                    text = { Text("رفع المجموعة") },
-                                                    leadingIcon = { Icon(Icons.Default.ArrowUpward, contentDescription = null) },
-                                                    enabled = customGroups.indexOfFirst { it.id == group.id } > 0,
-                                                    onClick = {
-                                                        customGroupOrderMenuId = null
-                                                        val ids = customGroups.map { it.id }.toMutableList()
-                                                        val index = ids.indexOf(group.id)
-                                                        if (index > 0) {
-                                                            java.util.Collections.swap(ids, index, index - 1)
-                                                            customGroupRepository.reorder(ids)
-                                                            customGroups = customGroupRepository.loadAll()
-                                                        }
-                                                    }
-                                                )
-                                                DropdownMenuItem(
-                                                    text = { Text("خفض المجموعة") },
-                                                    leadingIcon = { Icon(Icons.Default.ArrowDownward, contentDescription = null) },
-                                                    enabled = customGroups.indexOfFirst { it.id == group.id } in 0 until (customGroups.size - 1),
-                                                    onClick = {
-                                                        customGroupOrderMenuId = null
-                                                        val ids = customGroups.map { it.id }.toMutableList()
-                                                        val index = ids.indexOf(group.id)
-                                                        if (index >= 0 && index < ids.lastIndex) {
-                                                            java.util.Collections.swap(ids, index, index + 1)
-                                                            customGroupRepository.reorder(ids)
-                                                            customGroups = customGroupRepository.loadAll()
-                                                        }
-                                                    }
-                                                )
-                                            }
-                                        }
-                                        TextButton(onClick = {
-                                            customGroupRepository.delete(group.id)
-                                            customGroups = runCatching { customGroupRepository.loadAll() }.getOrDefault(customGroups)
-                                            selectedGroupsForBatch = selectedGroupsForBatch - "custom:${group.id}"
-                                        }, contentPadding = PaddingValues(horizontal = 2.dp)) { Text("حذف", fontSize = 10.sp) }
+                            HorizontalDivider()
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text("مجموعاتي", modifier = Modifier.weight(1f), fontWeight = FontWeight.Bold)
+                                TextButton(onClick = { showGroupSelection = false; showSettings = true }) { Text("إدارة المجموعات") }
+                            }
+                            if (userGroupTreeResult.isFailure) {
+                                Text("تعذر قراءة المجموعات المخصصة. لم يتم تعديل بياناتها.", color = MaterialTheme.colorScheme.error, fontSize = 11.sp)
+                            } else if (userGroupTree?.groups.isNullOrEmpty()) {
+                                Text("لا توجد مجموعات مخصصة بعد.", color = palette.muted, fontSize = 11.sp)
+                            } else {
+                                userGroupTree!!.groups.filter { it.parentId == null }.sortedWith(compareBy({ it.position }, { it.id })).forEach { root ->
+                                    val children = userGroupTree.groups.filter { it.parentId == root.id }.sortedWith(compareBy({ it.position }, { it.id }))
+                                    val rootKey = "custom:${root.id}"
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Checkbox(checked = rootKey in selectedGroupsForBatch, onCheckedChange = { checked ->
+                                            selectedGroupsForBatch = if (checked) selectedGroupsForBatch + rootKey else selectedGroupsForBatch - rootKey
+                                        })
+                                        Text(root.name, modifier = Modifier.weight(1f), color = palette.text)
+                                        if (children.isNotEmpty()) TextButton(onClick = {
+                                            expandedUserGroupIds = if (root.id in expandedUserGroupIds) expandedUserGroupIds - root.id else expandedUserGroupIds + root.id
+                                        }) { Text(if (root.id in expandedUserGroupIds) "طي" else "فرعيات") }
                                     }
+                                    if (root.id in expandedUserGroupIds) children.forEach { child ->
+                                        Row(Modifier.padding(start = 26.dp), verticalAlignment = Alignment.CenterVertically) {
+                                            val childKey = "custom:${child.id}"
+                                            Checkbox(checked = childKey in selectedGroupsForBatch, onCheckedChange = { checked ->
+                                                selectedGroupsForBatch = if (checked) selectedGroupsForBatch + childKey else selectedGroupsForBatch - childKey
+                                            })
+                                            Text("↳ ${child.name}", color = palette.muted)
+                                        }
                                     }
                                 }
                             }
@@ -2881,171 +3092,23 @@ private fun AzkarApp(
                     },
                     confirmButton = {
                         TextButton(onClick = {
-                            val selectedCustomDhikrIds = CustomDhikrGroupSelection.resolveDhikrIds(
-                                customGroups, selectedGroupsForBatch
-                            )
-                            val ids = allAdhkar.filter { item ->
-                                item.id in selectedCustomDhikrIds ||
-                                    selectedGroupsForBatch.any { group ->
-                                        when {
-                                            group == "favorites" -> item.id in favoriteIds
-                                            group.startsWith("custom:") -> false
-                                            group.startsWith("subgroup:") -> item.subgroupId == group.removePrefix("subgroup:")
-                                            else -> item.categoryId == group
-                                        }
-                                    }
-                            }.map { it.id }.toSet()
+                            val selectedUserGroupIds = selectedGroupsForBatch.filter { it.startsWith("custom:") }.map { it.removePrefix("custom:") }.toSet()
+                            val selectedCustomDhikrIds = userGroupTree?.let {
+                                ai.bfb.azkar.domain.groups.UserDhikrGroupTreeSelection.resolveDhikrIds(it, selectedUserGroupIds)
+                            }.orEmpty()
+                            val ids = allAdhkar.filter { item -> item.id in selectedCustomDhikrIds || selectedGroupsForBatch.any { group ->
+                                when {
+                                    group == "favorites" -> item.id in favoriteIds
+                                    group.startsWith("custom:") -> false
+                                    group.startsWith("subgroup:") -> item.subgroupId == group.removePrefix("subgroup:")
+                                    else -> item.categoryId == group
+                                }
+                            } }.map { it.id }.toSet()
                             selectedDhikrIds = selectedDhikrIds + ids
                             showGroupSelection = false
                         }) { Text("إضافة المحدد") }
                     },
                     dismissButton = { TextButton(onClick = { showGroupSelection = false }) { Text("إلغاء") } }
-                )
-            }
-            if (showCreateCustomGroup) {
-                AlertDialog(
-                    onDismissRequest = { showCreateCustomGroup = false },
-                    title = { Text(if (editingCustomGroupId == null) "حفظ التحديد كمجموعة" else "تعديل المجموعة") },
-                    text = {
-                        Column {
-                            Text(if (editingCustomGroupId == null) "سيتم حفظ ${selectedDhikrIds.size} ذكرًا في مجموعة مستقلة يمكنك اختيارها لاحقًا." else "رتّب الأذكار داخل المجموعة بالأسهم أو أزل ذكرًا منها.", color = palette.muted)
-                            if (editingCustomGroupId != null) {
-                                LazyColumn(
-                                    state = customGroupMemberListState,
-                                    modifier = Modifier.fillMaxWidth().heightIn(max = 260.dp),
-                                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                                ) {
-                                    items(editingGroupMemberOrder.filter { it in selectedDhikrIds }, key = { it }) { id ->
-                                        val item = allAdhkar.firstOrNull { it.id == id }
-                                        if (item != null) {
-                                            Row(
-                                                Modifier.fillMaxWidth()
-                                                    .clip(RoundedCornerShape(10.dp))
-                                                    .border(
-                                                        if (activeCustomGroupMemberDropTargetId == id) 2.5.dp else 1.dp,
-                                                        palette.accent.copy(alpha = if (activeCustomGroupMemberDropTargetId == id) .95f else .12f),
-                                                        RoundedCornerShape(10.dp)
-                                                    )
-                                                    .drawWithContent {
-                                                        drawContent()
-                                                        if (activeCustomGroupMemberDropTargetId == id) {
-                                                            val inset = 6.dp.toPx()
-                                                            drawLine(
-                                                                color = palette.accent,
-                                                                start = androidx.compose.ui.geometry.Offset(inset, 1.dp.toPx()),
-                                                                end = androidx.compose.ui.geometry.Offset(size.width - inset, 1.dp.toPx()),
-                                                                strokeWidth = 3.dp.toPx(),
-                                                                cap = androidx.compose.ui.graphics.StrokeCap.Round
-                                                            )
-                                                        }
-                                                    }
-                                                    .padding(start = 8.dp, end = 4.dp, top = 3.dp, bottom = 3.dp),
-                                                verticalAlignment = Alignment.CenterVertically
-                                            ) {
-                                                Icon(
-                                                    Icons.Default.DragHandle,
-                                                    contentDescription = "اسحب لإعادة ترتيب الذكر داخل المجموعة",
-                                                    tint = palette.muted,
-                                                    modifier = Modifier.size(22.dp).dhikrReorderDragHandle(
-                                                        dhikrId = id,
-                                                        listState = customGroupMemberListState,
-                                                        visibleIds = editingGroupMemberOrder.filter { it in selectedDhikrIds },
-                                                        onDrop = { targetId ->
-                                                            val reordered = editingGroupMemberOrder.toMutableList()
-                                                            val fromIndex = reordered.indexOf(id)
-                                                            val toIndex = reordered.indexOf(targetId)
-                                                            if (fromIndex >= 0 && toIndex >= 0 && fromIndex != toIndex) {
-                                                                val moving = reordered.removeAt(fromIndex)
-                                                                reordered.add(toIndex, moving)
-                                                                editingGroupMemberOrder = reordered
-                                                            }
-                                                        },
-                                                        onTargetChanged = { activeCustomGroupMemberDropTargetId = it }
-                                                    )
-                                                )
-                                                Spacer(Modifier.width(7.dp))
-                                                Text(item.title, color = palette.text, modifier = Modifier.weight(1f), fontSize = 12.sp)
-                                                Box {
-                                                    IconButton(onClick = { groupMemberOrderMenuId = id }) {
-                                                        Icon(Icons.Default.SwapVert, contentDescription = "خيارات ترتيب الذكر", tint = palette.muted)
-                                                    }
-                                                    DropdownMenu(expanded = groupMemberOrderMenuId == id, onDismissRequest = { groupMemberOrderMenuId = null }) {
-                                                        DropdownMenuItem(
-                                                            text = { Text("رفع الذكر") },
-                                                            leadingIcon = { Icon(Icons.Default.ArrowUpward, contentDescription = null) },
-                                                            enabled = editingGroupMemberOrder.indexOf(id) > 0,
-                                                            onClick = {
-                                                                groupMemberOrderMenuId = null
-                                                                val index = editingGroupMemberOrder.indexOf(id)
-                                                                if (index > 0) editingGroupMemberOrder = editingGroupMemberOrder.toMutableList().also { java.util.Collections.swap(it, index, index - 1) }
-                                                            }
-                                                        )
-                                                        DropdownMenuItem(
-                                                            text = { Text("خفض الذكر") },
-                                                            leadingIcon = { Icon(Icons.Default.ArrowDownward, contentDescription = null) },
-                                                            enabled = editingGroupMemberOrder.indexOf(id) in 0 until editingGroupMemberOrder.lastIndex,
-                                                            onClick = {
-                                                                groupMemberOrderMenuId = null
-                                                                val index = editingGroupMemberOrder.indexOf(id)
-                                                                if (index >= 0 && index < editingGroupMemberOrder.lastIndex) editingGroupMemberOrder = editingGroupMemberOrder.toMutableList().also { java.util.Collections.swap(it, index, index + 1) }
-                                                            }
-                                                        )
-                                                    }
-                                                }
-                                                IconButton(onClick = { selectedDhikrIds = selectedDhikrIds - id }, modifier = Modifier.size(36.dp)) { Icon(Icons.Default.Close, contentDescription = "إزالة الذكر") }
-                                            }
-                                        }
-                                    }
-                                }
-                                Text("قائمة الأذكار المتاحة", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                                allAdhkar.forEach { item ->
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Checkbox(
-                                            checked = item.id in selectedDhikrIds,
-                                            onCheckedChange = { checked ->
-                                                selectedDhikrIds = if (checked) selectedDhikrIds + item.id else selectedDhikrIds - item.id
-                                                editingGroupMemberOrder = if (checked) editingGroupMemberOrder + item.id else editingGroupMemberOrder - item.id
-                                            }
-                                        )
-                                        Text(item.title, color = palette.text, fontSize = 12.sp)
-                                    }
-                                }
-                            }
-                            OutlinedTextField(
-                                value = customGroupName,
-                                onValueChange = { customGroupName = it.take(80) },
-                                label = { Text("اسم المجموعة") },
-                                singleLine = true
-                            )
-                        }
-                    },
-                    confirmButton = {
-                        TextButton(onClick = {
-                            runCatching {
-                                val now = System.currentTimeMillis()
-                                val existing = editingCustomGroupId?.let { id -> customGroups.firstOrNull { it.id == id } }
-                                val orderedMembers = if (existing != null) {
-                                    editingGroupMemberOrder.filter { it in selectedDhikrIds } + (selectedDhikrIds - editingGroupMemberOrder.toSet()).toList()
-                                } else selectedDhikrIds.toList()
-                                customGroupRepository.upsert(
-                                    CustomDhikrGroup(
-                                        id = existing?.id ?: UUID.randomUUID().toString(),
-                                        name = customGroupName.trim(),
-                                        dhikrIds = orderedMembers,
-                                        createdAtEpochMillis = existing?.createdAtEpochMillis ?: now,
-                                        updatedAtEpochMillis = now,
-                                        description = existing?.description.orEmpty(),
-                                        colorHex = existing?.colorHex ?: "#2F8F78"
-                                    )
-                                )
-                                customGroups = customGroupRepository.loadAll()
-                                editingCustomGroupId = null
-                                editingGroupMemberOrder = emptyList()
-                                showCreateCustomGroup = false
-                            }
-                        }, enabled = customGroupName.isNotBlank() && selectedDhikrIds.isNotEmpty()) { Text("حفظ") }
-                    },
-                    dismissButton = { TextButton(onClick = { showCreateCustomGroup = false }) { Text("إلغاء") } }
                 )
             }
             if (showShareFormats) {
@@ -3179,7 +3242,44 @@ private fun AzkarApp(
                     fontFamilyChoice = appSettings.accessibility.fontFamily
                 ) {
                     QuranReaderScreen(
+                        onExportSelectedAyahs = { selectedKeys ->
+                            runCatching {
+                                val installed = requireNotNull(QuranOfflinePackageRepository(context.applicationContext).load()) {
+                                    "ثبّت حزمة نص المصحف المعتمدة أولًا حتى نصدر الآيات بالنص والتوثيق الصحيحين."
+                                }
+                                val source = PersonalDhikrQuranSource.fromVerifiedPackage(
+                                    installed.manifest, installed.surahArabicNames, installed.ayahs, selectedKeys
+                                )
+                                val now = System.currentTimeMillis()
+                                val first = source.ayahs.first()
+                                val record = PersonalDhikrRecord.fromQuranSelection(
+                                    id = "personal:quran:" + UUID.randomUUID().toString(),
+                                    title = "آيات مختارة • " + first.surahArabicName,
+                                    source = source,
+                                    defaultRepetitionCount = 1,
+                                    createdAtEpochMillis = now
+                                )
+                                val nextLibrary = PersonalDhikrLibrary(personalDhikrLibrary.records + record)
+                                personalDhikrLibraryStore.save(nextLibrary)
+                                personalDhikrLibrary = nextLibrary
+                                personalDhikrStorageError = null
+                                targets = targets + (record.id to 1)
+                                customTargets = customTargets + (record.id to true)
+                                prefs.edit().putInt("target_" + record.id, 1).putBoolean("custom_" + record.id, true).apply()
+                                if (progress[record.id] == null) progress = progress + (record.id to 0)
+                                val groupLoad = runCatching { userDhikrGroupRepository.loadTree().groups }
+                                quranExportDestinationGroups = groupLoad.getOrDefault(emptyList())
+                                quranExportGroupLoadError = groupLoad.exceptionOrNull()?.message
+                                selectedQuranExportGroupId = null
+                                pendingQuranExportRecord = record
+                                showQuranExportDestinationDialog = true
+                            }.onFailure { failure ->
+                                personalDhikrStorageError = failure.message ?: "تعذر تصدير الآيات إلى الأذكار."
+                                android.widget.Toast.makeText(context, personalDhikrStorageError, android.widget.Toast.LENGTH_LONG).show()
+                            }
+                        },
                         background = quranColors[0],
+                        onImmersiveModeChange = { isQuranImmersiveMode = it },
                         surface = quranColors[1],
                         accent = palette.accent,
                         text = quranColors[2],
@@ -3188,18 +3288,38 @@ private fun AzkarApp(
                             // A reader opened from a Daily Plan task must return to that
                             // plan so its persisted page progress is visible immediately.
                             // A reader opened from Home still returns to Home as before.
-                            val returnToDailyPlan = activeQuranTask != null
+                            val returnToDailyPlan = activeQuranTask != null || activeQuranV2Session != null
+                            val returnToV2Plan = returnToV2PlanAfterQuran
+                            returnToV2PlanAfterQuran = false
                             pendingQuranPage = null
                             activeQuranTask = null
+                            activeQuranV2Session = null
                             activeQuranTaskDate = null
                             activeQuranPageRange = null
                             showQuranReader = false
-                            showStatistics = returnToDailyPlan
+                            showDailyPlanV2 = returnToV2Plan
+                            showStatistics = returnToDailyPlan && !returnToV2Plan
                             showHomeDashboard = !returnToDailyPlan
                         },
                         initialPage = pendingQuranPage,
-                        activeQuranTaskId = activeQuranTask?.id,
+                        activeQuranTaskId = activeQuranTask?.id ?: activeQuranV2Session?.projectionId,
                         onQuranPageViewed = { page ->
+                            val v2Session = activeQuranV2Session
+                            if (v2Session != null) {
+                                runCatching {
+                                    v2Session.requirePageInRange(page)
+                                    DailyPlanDateProgressStore(context.applicationContext).recordProjectedQuranPage(
+                                        date = v2Session.date,
+                                        projectionId = v2Session.projectionId,
+                                        sourceItemId = v2Session.sourceItemId,
+                                        page = page,
+                                        firstPage = v2Session.firstPage,
+                                        lastPage = v2Session.lastPage
+                                    )
+                                }.onFailure { error ->
+                                    android.widget.Toast.makeText(context, error.message ?: "تعذر حفظ تقدم القرآن في V2.", android.widget.Toast.LENGTH_LONG).show()
+                                }
+                            }
                             val task = activeQuranTask
                             val date = activeQuranTaskDate
                             val range = activeQuranPageRange
@@ -3270,11 +3390,13 @@ private fun AzkarApp(
                     )
                 }
             }
-            SnackbarHost(
-                hostState = snackbarHostState,
-                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 84.dp)
-            )
-            if (!showSettings && !showWidgetStudio && !showContentManagement) {
+            if (!isQuranImmersiveMode) {
+                SnackbarHost(
+                    hostState = snackbarHostState,
+                    modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 84.dp)
+                )
+            }
+            if (!isQuranImmersiveMode && !showSettings && !showWidgetStudio && !showContentManagement && !showDailyEncyclopediaManager && !showDailyPlanV2) {
                 AzkarAppearanceProvider(
                     fontScale = appSettings.accessibility.fontScale,
                     fontFamilyChoice = appSettings.accessibility.fontFamily
@@ -3655,6 +3777,70 @@ private fun AzkarApp(
             )
         }
 
+        if (showDailyPlanV2 && !showContentManagement && !showWidgetStudio && !showQuranReader && !showPrayerDashboard) {
+            DailyPlanDashboardV2Screen(
+                palette = palette,
+                onBack = {
+                    showDailyPlanV2 = false
+                    showHomeDashboard = true
+                },
+                onOpenLegacy = {
+                    showDailyPlanV2 = false
+                    returnHomeAfterStatistics = true
+                    showStatistics = true
+                },
+                onOpenQuran = { projected, taskDate ->
+                    val payload = projected.item.legacyPayload
+                    val nativeTarget = projected.item.quranTarget
+                    val targetKindName = nativeTarget?.kind?.name ?: payload?.quranTargetKind
+                    val targetReference = nativeTarget?.reference ?: payload?.quranTargetReference
+                    val targetKind = when (targetKindName) {
+                        "SURAH" -> QuranWirdTargetKind.SURAH
+                        "JUZ" -> QuranWirdTargetKind.JUZ
+                        "HIZB" -> QuranWirdTargetKind.HIZB
+                        "PAGES" -> QuranWirdTargetKind.PAGES
+                        else -> null
+                    }
+                    val resolvedRange = runCatching {
+                        requireNotNull(targetReference) { "عنصر القرآن لا يحمل بيانات هدف موثوقة." }
+                        requireNotNull(targetKind) { "نوع هدف القرآن غير مدعوم في هذا العنصر." }
+                        val installed = requireNotNull(QuranOfflinePackageRepository(context.applicationContext).load()) {
+                            "ثبّت حزمة المصحف دون إنترنت أولاً حتى نفتح موضع الورد الصحيح."
+                        }
+                        QuranWirdTargetResolver.resolvePageRange(
+                            corpus = installed.ayahs,
+                            surahArabicNames = installed.surahArabicNames,
+                            kind = targetKind,
+                            title = targetReference,
+                            detail = targetReference
+                        )
+                    }
+                    resolvedRange.onSuccess { range ->
+                        activeQuranTask = null
+                        activeQuranTaskDate = null
+                        activeQuranPageRange = null
+                        activeQuranV2Session = QuranPlanSessionContext.fromProjection(
+                            date = taskDate,
+                            projected = projected,
+                            firstPage = range.firstPage,
+                            lastPage = range.lastPage
+                        )
+                        pendingQuranPage = range.firstPage
+                        returnToV2PlanAfterQuran = true
+                        showDailyPlanV2 = false
+                        showHomeDashboard = false
+                        showQuranReader = true
+                    }.onFailure { error ->
+                        android.widget.Toast.makeText(
+                            context,
+                            error.message ?: "تعذر تحديد موضع الورد في المصحف المثبت.",
+                            android.widget.Toast.LENGTH_LONG
+                        ).show()
+                    }
+                }
+            )
+        }
+
         if (showStatistics && !showContentManagement && !showWidgetStudio) {
             AzkarAppearanceProvider(
                 fontScale = appSettings.accessibility.fontScale,
@@ -3666,9 +3852,10 @@ private fun AzkarApp(
                 counterProgress = progress,
                 counterTargets = targets,
                 timeFormatPreference = appSettings.timeFormatPreference,
+                sessionDhikrProgress = dailyPlanSessionProgress,
+                sessionDhikrProgressDate = planSessionStateDate,
                 onBack = {
                     showStatistics = false
-                    openTomorrowPlan = false
                     if (returnHomeAfterStatistics) {
                         restoreHiddenAdhkarWhenReturningHome()
                         showHomeDashboard = true
@@ -3686,7 +3873,6 @@ private fun AzkarApp(
                         activePlanDhikrDate = taskDate
                         beginDailyPlanDhikrSession(taskDate, orderedSessionIds)
                         returnToDailyPlanAfterDhikr = true
-                        openTomorrowPlan = taskDate == LocalDate.now().plusDays(1)
                         selectedCollection = firstDhikr.categoryId
                         selectedSubgroupId = if (orderedSessionIds.size == 1) firstDhikr.subgroupId else null
                         prayerSessionDhikrIds = null
@@ -3706,6 +3892,7 @@ private fun AzkarApp(
                     showQuranReader = false
                 },
                 onOpenQuran = { task, taskDate ->
+                    activeQuranV2Session = null
                     val targetKind = when (task.kind) {
                         DailyTaskKind.QURAN_SURAH -> QuranWirdTargetKind.SURAH
                         DailyTaskKind.QURAN_JUZ -> QuranWirdTargetKind.JUZ
@@ -3742,13 +3929,142 @@ private fun AzkarApp(
                         ).show()
                     }
                 },
-                initialDate = activePlanDhikrDate ?: if (openTomorrowPlan) LocalDate.now().plusDays(1) else LocalDate.now(),
+                onOpenQuranV2 = { projected, taskDate ->
+                    val payload = projected.item.legacyPayload
+                    val nativeTarget = projected.item.quranTarget
+                    val targetKindName = nativeTarget?.kind?.name ?: payload?.quranTargetKind
+                    val targetReference = nativeTarget?.reference ?: payload?.quranTargetReference
+                    val targetKind = when (targetKindName) {
+                        "SURAH" -> QuranWirdTargetKind.SURAH
+                        "JUZ" -> QuranWirdTargetKind.JUZ
+                        "HIZB" -> QuranWirdTargetKind.HIZB
+                        "PAGES" -> QuranWirdTargetKind.PAGES
+                        else -> null
+                    }
+                    val resolvedRange = runCatching {
+                        requireNotNull(targetReference) { "عنصر القرآن لا يحمل بيانات هدف موثوقة." }
+                        requireNotNull(targetKind) { "نوع هدف القرآن غير مدعوم في هذا العنصر." }
+                        val installed = requireNotNull(QuranOfflinePackageRepository(context.applicationContext).load()) {
+                            "ثبّت حزمة المصحف دون إنترنت أولاً حتى نفتح موضع الورد الصحيح."
+                        }
+                        QuranWirdTargetResolver.resolvePageRange(
+                            corpus = installed.ayahs,
+                            surahArabicNames = installed.surahArabicNames,
+                            kind = targetKind,
+                            // The resolver consumes the stable numeric target reference;
+                            // the display title is user-authored and must never drive lookup.
+                            title = targetReference,
+                            detail = targetReference
+                        )
+                    }
+                    resolvedRange.onSuccess { range ->
+                        activeQuranTask = null
+                        activeQuranTaskDate = null
+                        activeQuranPageRange = null
+                        activeQuranV2Session = QuranPlanSessionContext.fromProjection(
+                            date = taskDate,
+                            projected = projected,
+                            firstPage = range.firstPage,
+                            lastPage = range.lastPage
+                        )
+                        pendingQuranPage = range.firstPage
+                        showStatistics = false
+                        showHomeDashboard = false
+                        showQuranReader = true
+                    }.onFailure { error ->
+                        android.widget.Toast.makeText(
+                            context,
+                            error.message ?: "تعذر تحديد موضع الورد في المصحف المثبت.",
+                            android.widget.Toast.LENGTH_LONG
+                        ).show()
+                    }
+                },
+                initialDate = activePlanDhikrDate ?: LocalDate.now(),
                 quranWirdConfig = quranWirdScheduleConfig
             )
             }
         }
 
-        if (showSettings && !showContentManagement && !showWidgetStudio && !showQuranReader) {
+        if (showQuranExportDestinationDialog) {
+            val exportedRecord = pendingQuranExportRecord
+            AlertDialog(
+                onDismissRequest = {
+                    showQuranExportDestinationDialog = false
+                    pendingQuranExportRecord = null
+                },
+                title = { Text("إضافة الآيات إلى مجموعة") },
+                text = {
+                    Column(
+                        Modifier.fillMaxWidth().heightIn(max = 360.dp).verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(7.dp)
+                    ) {
+                        Text(
+                            "تم حفظ الآيات في مكتبة أذكاري. اختر المجموعة التي تريد وضعها فيها، أو اتركها في المكتبة العامة.",
+                            color = palette.muted,
+                            fontSize = 11.sp,
+                            lineHeight = 17.sp
+                        )
+                        if (quranExportGroupLoadError != null) {
+                            Text(
+                                "تعذر تحميل المجموعات: " + quranExportGroupLoadError + ". يمكنك الاحتفاظ بالذكر في المكتبة العامة.",
+                                color = palette.muted,
+                                fontSize = 10.sp
+                            )
+                        }
+                        Row(
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { selectedQuranExportGroupId = null }.padding(7.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            RadioButton(selected = selectedQuranExportGroupId == null, onClick = { selectedQuranExportGroupId = null })
+                            Text("مكتبتي العامة — بدون مجموعة", color = palette.text, fontSize = 12.sp)
+                        }
+                        ai.bfb.azkar.domain.groups.UserDhikrGroupTreeValidator.ordered(quranExportDestinationGroups).forEach { group ->
+                            Row(
+                                Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
+                                    .clickable { selectedQuranExportGroupId = group.id }.padding(start = if (group.parentId == null) 7.dp else 22.dp, end = 7.dp, top = 5.dp, bottom = 5.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                RadioButton(selected = selectedQuranExportGroupId == group.id, onClick = { selectedQuranExportGroupId = group.id })
+                                Text((if (group.parentId == null) "▣ " else "↳ ") + group.name, color = palette.text, fontSize = 12.sp)
+                            }
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        val record = exportedRecord
+                        val groupId = selectedQuranExportGroupId
+                        if (record != null && groupId != null) {
+                            runCatching {
+                                val tree = userDhikrGroupRepository.loadTree()
+                                val updated = ai.bfb.azkar.domain.groups.UserDhikrGroupOperations.addDhikr(
+                                    tree, groupId, record.id, System.currentTimeMillis()
+                                )
+                                userDhikrGroupRepository.saveTree(updated)
+                            }.onSuccess {
+                                userGroupTreeRevision++
+                                android.widget.Toast.makeText(context, "تمت إضافة الذكر إلى المجموعة المختارة.", android.widget.Toast.LENGTH_LONG).show()
+                            }.onFailure { failure ->
+                                android.widget.Toast.makeText(context, failure.message ?: "تم حفظ الذكر في المكتبة العامة، لكن تعذرت إضافته للمجموعة.", android.widget.Toast.LENGTH_LONG).show()
+                            }
+                        } else if (record != null) {
+                            android.widget.Toast.makeText(context, "تم حفظ الذكر في مكتبة أذكاري العامة.", android.widget.Toast.LENGTH_LONG).show()
+                        }
+                        showQuranExportDestinationDialog = false
+                        pendingQuranExportRecord = null
+                    }) { Text("تأكيد") }
+                },
+                dismissButton = {
+                    TextButton(onClick = {
+                        showQuranExportDestinationDialog = false
+                        pendingQuranExportRecord = null
+                    }) { Text("لاحقًا") }
+                },
+                containerColor = palette.surface
+            )
+        }
+
+        if (showSettings && !showContentManagement && !showDailyEncyclopediaManager && !showWidgetStudio && !showQuranReader) {
             AzkarAppearanceProvider(
                 fontScale = appSettings.accessibility.fontScale,
                 fontFamilyChoice = appSettings.accessibility.fontFamily
@@ -3792,6 +4108,33 @@ private fun AzkarApp(
                     syncDailyPlanDhikrTargets(changedItems.map { it.id })
                 },
                 ijtihadiGroupTargets = ijtihadiGroupTargets,
+                ijtihadiRules = ijtihadiCountRules,
+                ijtihadiRuleStorageError = ijtihadiRuleStorageError,
+                ijtihadiPlacementOverrides = ijtihadiPlacementOverrides,
+                onSetIjtihadiPlacementOverride = { placementId, value ->
+                    runCatching {
+                        ijtihadiCountRulesRepository.savePlacementOverride(placementId, value)
+                        ijtihadiPlacementOverrides = ijtihadiCountRulesRepository.loadPlacementOverrides()
+                        ijtihadiRuleStorageError = null
+                        allAdhkar.firstOrNull { it.id == placementId }?.let { item ->
+                            if (customTargets[item.id] != true) {
+                                val nextTarget = effectiveDefaultTarget(item)
+                                targets = targets + (item.id to nextTarget)
+                                syncDailyPlanDhikrTargets(listOf(item.id))
+                            }
+                        }
+                    }.fold({ null }, { it.message ?: "تعذر حفظ تخصيص العدد لهذا الموضع." })
+                },
+                onSaveIjtihadiRules = { rules ->
+                    runCatching {
+                        ijtihadiCountRulesRepository.saveRules(rules)
+                        ijtihadiCountRules = ijtihadiCountRulesRepository.loadRules()
+                        ijtihadiRuleStorageError = null
+                        val changedItems = allAdhkar.filter { customTargets[it.id] != true }
+                        changedItems.forEach { item -> targets = targets + (item.id to effectiveDefaultTarget(item)) }
+                        syncDailyPlanDhikrTargets(changedItems.map { it.id })
+                    }.fold({ null }, { it.message ?: "تعذر حفظ القواعد الشرطية." })
+                },
                 onSetIjtihadiGroupCount = { groupKey, value ->
                     val updated = ijtihadiGroupTargets.toMutableMap()
                     if (value == null) {
@@ -3836,26 +4179,45 @@ private fun AzkarApp(
                 onSetDailyPlanRemindersEnabled = { enabled ->
                     dailyPlanRemindersEnabled = enabled
                     prefs.edit().putBoolean("daily_plan_reminders_enabled", enabled).apply()
-                    DailyPlanAlarmScheduler.scheduleUpcoming(context)
+                    rescheduleDailyPlanAlarmsOffMainThread()
                 },
                 missedDhikrRemindersEnabled = missedDhikrRemindersEnabled,
                 onSetMissedDhikrRemindersEnabled = { enabled ->
                     missedDhikrRemindersEnabled = enabled
                     prefs.edit().putBoolean("missed_dhikr_reminders_enabled", enabled).apply()
-                    DailyPlanAlarmScheduler.scheduleUpcoming(context)
+                    rescheduleDailyPlanAlarmsOffMainThread()
                 },
                 onSetGlobal = { newValue ->
                     globalTarget = newValue
-                    appSettings = appSettings.copy(globalRepetitionDefault = newValue)
-                    persistAppSettings(appSettings)
-                    val changedItems = allAdhkar.filter { item ->
-                        val hasNormalGroupOverride = categoryTargets[item.categoryId] != null || item.subgroupId?.let { subgroupTargets[it] } != null
-                        customTargets[item.id] != true && (appSettings.useIjtihadiCounts || !hasNormalGroupOverride)
+                    val nextSettings = appSettings.copy(globalRepetitionDefault = newValue)
+                    appSettings = nextSettings
+                    persistAppSettings(nextSettings)
+
+                    // Snapshot the inputs now; filter/map work for a large adhkar library
+                    // is performed on Default, not in the Settings button callback.
+                    val adhkarSnapshot = allAdhkar
+                    val categoryTargetsSnapshot = categoryTargets
+                    val subgroupTargetsSnapshot = subgroupTargets
+                    val ijtihadiGroupTargetsSnapshot = ijtihadiGroupTargets
+                    val customTargetsSnapshot = customTargets
+                    val useIjtihadiCounts = nextSettings.useIjtihadiCounts
+                    scope.launch {
+                        dhikrTargetUpdateMutex.withLock {
+                            val updatedTargets = withContext(Dispatchers.Default) {
+                                GlobalDhikrTargetPlanner.buildTargetUpdates(
+                                    adhkar = adhkarSnapshot,
+                                    globalTarget = newValue,
+                                    categoryTargets = categoryTargetsSnapshot,
+                                    subgroupTargets = subgroupTargetsSnapshot,
+                                    ijtihadiGroupTargets = ijtihadiGroupTargetsSnapshot,
+                                    customTargets = customTargetsSnapshot,
+                                    useIjtihadiCounts = useIjtihadiCounts
+                                )
+                            }
+                            targets = targets + updatedTargets
+                            syncDailyPlanDhikrTargets(updatedTargets.keys)
+                        }
                     }
-                    changedItems.forEach { item ->
-                        targets = targets + (item.id to if (appSettings.useIjtihadiCounts) ijtihadiDefaultTarget(item) else newValue)
-                    }
-                    syncDailyPlanDhikrTargets(changedItems.map { it.id })
                 },
                 onSetCategory = { categoryId, value ->
                     val updated = categoryTargets.toMutableMap()
@@ -3867,11 +4229,29 @@ private fun AzkarApp(
                         prefs.edit().putInt("category_target_$categoryId", value).apply()
                     }
                     categoryTargets = updated
-                    val changedItems = allAdhkar.filter { it.categoryId == categoryId && customTargets[it.id] != true }
-                    changedItems.forEach { item ->
-                        targets = targets + (item.id to if (appSettings.useIjtihadiCounts) ijtihadiDefaultTarget(item) else normalDefaultTarget(item))
+                    val adhkarSnapshot = allAdhkar
+                    val categoryTargetsSnapshot = updated.toMap()
+                    val subgroupTargetsSnapshot = subgroupTargets
+                    val ijtihadiGroupTargetsSnapshot = ijtihadiGroupTargets
+                    val customTargetsSnapshot = customTargets
+                    val useIjtihadiCounts = appSettings.useIjtihadiCounts
+                    scope.launch {
+                        dhikrTargetUpdateMutex.withLock {
+                            val updatedTargets = withContext(Dispatchers.Default) {
+                                GlobalDhikrTargetPlanner.buildCategoryTargetUpdates(
+                                    adhkar = adhkarSnapshot,
+                                    categoryId = categoryId,
+                                    categoryTargets = categoryTargetsSnapshot,
+                                    subgroupTargets = subgroupTargetsSnapshot,
+                                    ijtihadiGroupTargets = ijtihadiGroupTargetsSnapshot,
+                                    customTargets = customTargetsSnapshot,
+                                    useIjtihadiCounts = useIjtihadiCounts
+                                )
+                            }
+                            targets = targets + updatedTargets
+                            syncDailyPlanDhikrTargets(updatedTargets.keys)
+                        }
                     }
-                    syncDailyPlanDhikrTargets(changedItems.map { it.id })
                 },
                 onSetItem = { id, value ->
                     targets = targets + (id to value)
@@ -3888,9 +4268,34 @@ private fun AzkarApp(
                     syncDailyPlanDhikrTargets(listOf(id))
                 },
                 adhkar = allAdhkar,
+                personalDhikrRecords = personalDhikrLibrary.records,
+                personalDhikrStorageError = personalDhikrStorageError,
+                onSavePersonalDhikr = { record ->
+                    val nextLibrary = PersonalDhikrLibrary(personalDhikrLibrary.records.filterNot { it.id == record.id } + record)
+                    runCatching { personalDhikrLibraryStore.save(nextLibrary) }
+                        .map {
+                            personalDhikrLibrary = nextLibrary
+                            personalDhikrStorageError = null
+                            targets = targets + (record.id to record.defaultRepetitionCount)
+                            customTargets = customTargets + (record.id to true)
+                            prefs.edit().putInt("target_" + record.id, record.defaultRepetitionCount).putBoolean("custom_" + record.id, true).apply()
+                            if (progress[record.id] == null) progress = progress + (record.id to counterProgressRepository.load(record.id))
+                            syncDailyPlanDhikrTargets(listOf(record.id))
+                            true
+                        }.getOrElse { failure ->
+                            personalDhikrStorageError = failure.message ?: "تعذر حفظ مكتبة الأذكار الشخصية."
+                            android.widget.Toast.makeText(context, personalDhikrStorageError, android.widget.Toast.LENGTH_LONG).show()
+                            false
+                        }
+                },
+                onUserGroupTreeChanged = { userGroupTreeRevision++ },
                 onOpenAppearance = {
                     showSettings = false
                     showAppearance = true
+                },
+                onOpenDailyEncyclopediaManager = {
+                    showSettings = false
+                    showDailyEncyclopediaManager = true
                 },
                 onOpenWidgetStudio = {
                     showSettings = false
@@ -3920,7 +4325,7 @@ private fun AzkarApp(
                         .onSuccess { quranWirdScheduleConfig = value }
                         .onFailure { android.widget.Toast.makeText(context, it.message ?: "تعذر حفظ إعدادات الورد", android.widget.Toast.LENGTH_SHORT).show() }
                 },
-                onDismiss = { showSettings = false; reloadCustomGroups() }
+                onDismiss = { showSettings = false }
             )
             }
         }
@@ -4848,7 +5253,7 @@ private fun AppearanceSheet(
                     var homeSurfaceInput by remember(homeAppearance.surfaceHex) { mutableStateOf(homeAppearance.surfaceHex) }
                     var homeAccentInput by remember(homeAppearance.accentHex) { mutableStateOf(homeAppearance.accentHex) }
                     var selectedHomeCardKey by remember { mutableStateOf("today_plan") }
-                    val homeCardChoices = listOf("next_prayer" to "الصلاة القادمة", "today_plan" to "خطة اليوم", "tomorrow_plan" to "خطة الغد", "morning" to "أذكار الصباح", "evening" to "أذكار المساء", "weekly" to "النشاط الأسبوعي", "quran" to "القرآن", "after_prayer" to "أذكار الصلاة", "favorites" to "المفضلة", "widgets" to "الودجات", "settings" to "الإعدادات")
+                    val homeCardChoices = listOf("next_prayer" to "الصلاة القادمة", "today_plan" to "خطة اليوم", "morning" to "أذكار الصباح", "evening" to "أذكار المساء", "weekly" to "النشاط الأسبوعي", "quran" to "القرآن", "after_prayer" to "أذكار الصلاة", "favorites" to "المفضلة", "widgets" to "الودجات", "settings" to "الإعدادات")
                     val selectedCardOverride = homeAppearance.cardOverrides[selectedHomeCardKey] ?: HomeCardOverride()
                     Text("خلفية الصور", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     Text("تُحفظ الصور داخل التطبيق • حتى 12 صورة • 20 ميجابايت للصورة", color = palette.muted, fontSize = 10.sp)
@@ -5425,6 +5830,11 @@ private fun SettingsDialog(
     useIjtihadiCounts: Boolean,
     onSetUseIjtihadiCounts: (Boolean) -> Unit,
     ijtihadiGroupTargets: Map<String, Int>,
+    ijtihadiRules: List<IjtihadiCountRule>,
+    ijtihadiRuleStorageError: String?,
+    ijtihadiPlacementOverrides: Map<String, Int>,
+    onSetIjtihadiPlacementOverride: (String, Int?) -> String?,
+    onSaveIjtihadiRules: (List<IjtihadiCountRule>) -> String?,
     onSetIjtihadiGroupCount: (String, Int?) -> Unit,
     targets: Map<String, Int>,
     customTargets: Map<String, Boolean>,
@@ -5434,7 +5844,12 @@ private fun SettingsDialog(
     onSetItem: (String, Int) -> Unit,
     onResetItem: (String) -> Unit,
     adhkar: List<Dhikr>,
+    personalDhikrRecords: List<PersonalDhikrRecord>,
+    personalDhikrStorageError: String?,
+    onSavePersonalDhikr: (PersonalDhikrRecord) -> Boolean,
+    onUserGroupTreeChanged: () -> Unit,
     onOpenAppearance: () -> Unit,
+    onOpenDailyEncyclopediaManager: () -> Unit,
     onOpenWidgetStudio: () -> Unit,
     onOpenPrayerDashboard: () -> Unit,
     onOpenQuranReader: () -> Unit,
@@ -5448,92 +5863,19 @@ private fun SettingsDialog(
     var selectedSection by remember { mutableStateOf("general") }
     var dashboardGroupOrderMenuId by remember { mutableStateOf<String?>(null) }
     var itemSearch by remember { mutableStateOf("") }
+    var ruleSourceCountText by remember { mutableStateOf("") }
+    var ruleIjtihadiCountText by remember { mutableStateOf("") }
+    var ruleIsGlobal by remember { mutableStateOf(true) }
+    var selectedRuleGroupIds by remember { mutableStateOf(emptySet<String>()) }
+    var draftIjtihadiRules by remember(ijtihadiRules) { mutableStateOf(ijtihadiRules) }
+    var ijtihadiRuleEditorError by remember { mutableStateOf<String?>(null) }
+    var placementCountSearch by remember { mutableStateOf("") }
+    var placementCountDrafts by remember(ijtihadiPlacementOverrides) {
+        mutableStateOf(ijtihadiPlacementOverrides.mapValues { it.value.toString() })
+    }
+    var placementCountEditorError by remember { mutableStateOf<String?>(null) }
     val context = LocalContext.current
-    val prayerRepository = remember(context) { SharedPreferencesPrayerDashboardRepository(context.applicationContext) }
-    var prayerSettings by remember(prayerRepository) { mutableStateOf(runCatching { prayerRepository.load() }.getOrNull()) }
-    var prayerClock by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(Unit) { while (true) { delay(60_000); prayerClock = System.currentTimeMillis() } }
-    var prayerSettingsError by remember(prayerRepository) { mutableStateOf(runCatching { prayerRepository.load() }.exceptionOrNull()?.message) }
-    val prayerToday = remember(prayerSettings, prayerClock) {
-        runCatching {
-            val config = requireNotNull(prayerSettings) { "لم يتم إعداد مواقيت الصلاة بعد." }
-            val date = java.time.Instant.now().atZone(ZoneId.of(config.timeZoneId)).toLocalDate()
-            if (config.source == PrayerTimeSource.CALCULATED) {
-                PrayerTimeCalculator.calculate(
-                    date, ZoneId.of(config.timeZoneId),
-                    PrayerCoordinates(requireNotNull(config.latitude), requireNotNull(config.longitude)),
-                    config.calculationMethod, config.asrMethod, config.highLatitudeRule, config.minuteAdjustments
-                )
-            } else {
-                PrayerTimesDay(
-                    date,
-                    LocalTime.parse(requireNotNull(config.manualFajr)),
-                    LocalTime.parse(requireNotNull(config.manualSunrise)),
-                    LocalTime.parse(requireNotNull(config.manualDhuhr)),
-                    LocalTime.parse(requireNotNull(config.manualAsr)),
-                    LocalTime.parse(requireNotNull(config.manualMaghrib)),
-                    LocalTime.parse(requireNotNull(config.manualIsha)),
-                    "جدول يدوي • ${config.locationLabel}"
-                )
-            }
-        }
-    }
-    val customGroupRepository = remember(context) { SharedPreferencesCustomDhikrGroupRepository(context.applicationContext) }
-    val initialCustomGroupLoad = remember(customGroupRepository) { runCatching { customGroupRepository.loadAll() } }
-    var customGroups by remember(customGroupRepository) {
-        mutableStateOf(initialCustomGroupLoad.getOrDefault(emptyList()))
-    }
-    val orderedCustomGroups = customGroups
-    val customGroupsListState = rememberLazyListState()
-    var activeCustomGroupDropTargetId by remember { mutableStateOf<String?>(null) }
-    var groupLoadError by remember(customGroupRepository) {
-        mutableStateOf(initialCustomGroupLoad.exceptionOrNull()?.message)
-    }
-    var groupEditorOpen by remember { mutableStateOf(false) }
-    var editingGroup by remember { mutableStateOf<CustomDhikrGroup?>(null) }
-    var groupName by remember { mutableStateOf("") }
-    var groupDescription by remember { mutableStateOf("") }
-    var groupColor by remember { mutableStateOf("#2F8F78") }
-    var groupDhikrIds by remember { mutableStateOf<Set<String>>(emptySet()) }
-    var groupSearch by remember { mutableStateOf("") }
-    var pendingGroupDelete by remember { mutableStateOf<CustomDhikrGroup?>(null) }
-    val groupColorOptions = listOf("#2F8F78", "#3976B8", "#8B68B8", "#C16C83", "#C18A43", "#568A62", "#477E91", "#6D7788", "#A56F4E", "#647A3D")
-    fun openGroupEditor(group: CustomDhikrGroup?) {
-        editingGroup = group
-        groupName = group?.name.orEmpty()
-        groupDescription = group?.description.orEmpty()
-        groupColor = group?.colorHex ?: "#2F8F78"
-        groupDhikrIds = group?.dhikrIds?.toSet().orEmpty()
-        groupSearch = ""
-        groupEditorOpen = true
-    }
-
-    fun moveCustomGroup(groupId: String, delta: Int) {
-        val order = customGroups.map { it.id }.toMutableList()
-        val fromIndex = order.indexOf(groupId)
-        val toIndex = fromIndex + delta
-        if (fromIndex < 0 || toIndex !in order.indices) return
-        val moving = order.removeAt(fromIndex)
-        order.add(toIndex, moving)
-        runCatching {
-            customGroupRepository.reorder(order)
-            customGroups = customGroupRepository.loadAll()
-            groupLoadError = null
-        }.onFailure { groupLoadError = it.message ?: "تعذر إعادة ترتيب المجموعات." }
-    }
-    fun moveCustomGroupTo(groupId: String, targetId: String) {
-        val order = customGroups.map { it.id }.toMutableList()
-        val fromIndex = order.indexOf(groupId)
-        val targetIndex = order.indexOf(targetId)
-        if (fromIndex < 0 || targetIndex < 0 || fromIndex == targetIndex) return
-        val moving = order.removeAt(fromIndex)
-        order.add(order.indexOf(targetId), moving)
-        runCatching {
-            customGroupRepository.reorder(order)
-            customGroups = customGroupRepository.loadAll()
-            groupLoadError = null
-        }.onFailure { groupLoadError = it.message ?: "تعذر حفظ ترتيب المجموعات." }
-    }
+    val prayerState = rememberPrayerSettingsUiState(context)
     val settingsSections = listOf("general" to "عام", "experience" to "الفقاعة والستارة", "prayer" to "الصلاة", "quran" to "المصحف والورد", "groups" to "المجموعات", "items" to "كل ذكر")
     AlertDialog(
         modifier = Modifier.fillMaxWidth().widthIn(max = AzkarVisualTokens.CONTENT_MAX_WIDTH_DP.dp)
@@ -5609,6 +5951,8 @@ private fun SettingsDialog(
                         }
                     }
                 }
+                val adhkarByCategory = remember(adhkar) { adhkar.groupBy { it.categoryId } }
+                val adhkarBySubgroup = remember(adhkar) { adhkar.filter { it.subgroupId != null }.groupBy { it.subgroupId!! } }
                 if (selectedSection == "experience") {
                     AdhkarExperienceSettingsSection()
                 }
@@ -5635,6 +5979,11 @@ private fun SettingsDialog(
                             Icon(Icons.Default.Palette, contentDescription = null)
                             Spacer(Modifier.width(7.dp))
                             Text("فتح استوديو المظهر")
+                        }
+                        OutlinedButton(onClick = onOpenDailyEncyclopediaManager, modifier = Modifier.fillMaxWidth()) {
+                            Icon(Icons.Default.MenuBook, contentDescription = null)
+                            Spacer(Modifier.width(7.dp))
+                            Text("مركز إدارة الأذكار اليومية")
                         }
                     }
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.background.copy(alpha = .48f)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -5667,6 +6016,160 @@ private fun SettingsDialog(
                             }
                             Switch(checked = useIjtihadiCounts, onCheckedChange = onSetUseIjtihadiCounts)
                         }
+                    }
+
+                    Column(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+                            .background(palette.background.copy(alpha = .48f))
+                            .padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text("مركز قواعد الأعداد الاجتهادية", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Text("تُطبّق القاعدة على العدد الأصلي المحفوظ في المصدر فقط، ولا تُحوّل ناتج قاعدة أخرى. التخصيص الفردي لهذا الظهور له الأولوية.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
+                        if (ijtihadiRuleStorageError != null) {
+                            Text("تعذر تحميل بيانات القواعد: $ijtihadiRuleStorageError. البيانات الأصلية محفوظة ولم تُستبدل.", color = Color(0xFFCB6262), fontSize = 10.sp)
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            OutlinedTextField(ruleSourceCountText, { ruleSourceCountText = it.filter(Char::isDigit).take(6) }, label = { Text("العدد الأصلي") }, modifier = Modifier.weight(1f), singleLine = true)
+                            OutlinedTextField(ruleIjtihadiCountText, { ruleIjtihadiCountText = it.filter(Char::isDigit).take(6) }, label = { Text("العدد الاجتهادي") }, modifier = Modifier.weight(1f), singleLine = true)
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(checked = ruleIsGlobal, onCheckedChange = {
+                                ruleIsGlobal = it
+                                if (it) selectedRuleGroupIds = emptySet()
+                            })
+                            Text("تطبيق على كل الأذكار", color = palette.text, fontSize = 11.sp)
+                        }
+                        val ruleScopes = remember(adhkarByCategory, adhkarBySubgroup) {
+                            buildList {
+                                adhkarByCategory.forEach { (id, items) -> add(id to items.first().categoryLabel) }
+                                adhkarBySubgroup.forEach { (id, items) ->
+                                    val sample = items.first()
+                                    add(id to (sample.categoryLabel + " / " + (sample.subgroupLabel ?: id)))
+                                }
+                            }.distinctBy { it.first }
+                        }
+                        if (!ruleIsGlobal) {
+                            Text("نطاق تطبيق القاعدة", color = palette.text, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                            ruleScopes.forEach { (scopeId, scopeLabel) ->
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Checkbox(checked = scopeId in selectedRuleGroupIds, onCheckedChange = { checked ->
+                                        selectedRuleGroupIds = if (checked) selectedRuleGroupIds + scopeId else selectedRuleGroupIds - scopeId
+                                    })
+                                    Text(scopeLabel, color = palette.text, fontSize = 10.sp)
+                                }
+                            }
+                        }
+                        Button(
+                            onClick = {
+                                val sourceCount = ruleSourceCountText.toIntOrNull()
+                                val targetCount = ruleIjtihadiCountText.toIntOrNull()
+                                when {
+                                    sourceCount == null || sourceCount <= 0 || targetCount == null || targetCount <= 0 ->
+                                        ijtihadiRuleEditorError = "أدخل عددين صحيحين أكبر من صفر."
+                                    !ruleIsGlobal && selectedRuleGroupIds.isEmpty() ->
+                                        ijtihadiRuleEditorError = "حدد مجموعة واحدة على الأقل أو اختر التطبيق العام."
+                                    draftIjtihadiRules.size >= 100 ->
+                                        ijtihadiRuleEditorError = "وصلت إلى الحد الأقصى وهو 100 قاعدة."
+                                    else -> {
+                                        val rule = IjtihadiCountRule(
+                                            id = java.util.UUID.randomUUID().toString(),
+                                            sourceCount = sourceCount,
+                                            ijtihadiCount = targetCount,
+                                            groupIds = if (ruleIsGlobal) emptySet() else selectedRuleGroupIds
+                                        )
+                                        runCatching { IjtihadiCountRuleEngine.validate(draftIjtihadiRules + rule) }
+                                            .onSuccess {
+                                                draftIjtihadiRules = draftIjtihadiRules + rule
+                                                ruleSourceCountText = ""
+                                                ruleIjtihadiCountText = ""
+                                                selectedRuleGroupIds = emptySet()
+                                                ijtihadiRuleEditorError = null
+                                            }
+                                            .onFailure { ijtihadiRuleEditorError = it.message ?: "توجد قاعدة متعارضة." }
+                                    }
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = ButtonDefaults.buttonColors(containerColor = palette.accent, contentColor = palette.background)
+                        ) { Text("إضافة قاعدة") }
+                        draftIjtihadiRules.forEach { rule ->
+                            val scopeText = if (rule.isGlobal) "كل الأذكار" else rule.groupIds.joinToString("، ") { id -> ruleScopes.firstOrNull { it.first == id }?.second ?: id }
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    Text("إذا كان الأصلي ${rule.sourceCount} ← اجتهادي ${rule.ijtihadiCount}", color = palette.text, fontSize = 11.sp)
+                                    Text(scopeText, color = palette.muted, fontSize = 9.sp)
+                                }
+                                TextButton(onClick = {
+                                    draftIjtihadiRules = draftIjtihadiRules.filterNot { it.id == rule.id }
+                                    ijtihadiRuleEditorError = null
+                                }) { Text("حذف") }
+                            }
+                        }
+                        if (ijtihadiRuleEditorError != null) Text(ijtihadiRuleEditorError.orEmpty(), color = Color(0xFFCB6262), fontSize = 10.sp)
+                        OutlinedButton(onClick = { ijtihadiRuleEditorError = onSaveIjtihadiRules(draftIjtihadiRules) }, modifier = Modifier.fillMaxWidth()) {
+                            Text("حفظ القواعد الشرطية")
+                        }
+                        HorizontalDivider(color = palette.accent.copy(alpha = .16f))
+                        Text("الأعداد الاجتهادية لكل مجموعة", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        val ijtihadiRows = remember(adhkarByCategory, adhkarBySubgroup) {
+                            buildList {
+                                adhkarByCategory.forEach { (id, items) -> add(("section:$id") to items.first().categoryLabel) }
+                                adhkarBySubgroup.forEach { (id, items) -> add(("subgroup:$id") to (items.first().subgroupLabel ?: id)) }
+                            }
+                        }
+                        ijtihadiRows.forEach { (key, label) ->
+                            val sourceSuggested = if (key.startsWith("subgroup:")) {
+                                adhkarBySubgroup[key.removePrefix("subgroup:")].orEmpty().firstOrNull()?.ijtihadiTarget
+                            } else {
+                                adhkarByCategory[key.removePrefix("section:")].orEmpty().firstOrNull()?.ijtihadiTarget
+                            }
+                            var value by remember(key, ijtihadiGroupTargets[key]) {
+                                mutableStateOf((ijtihadiGroupTargets[key] ?: sourceSuggested)?.toString().orEmpty())
+                            }
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(label, color = palette.text, fontSize = 10.sp)
+                                    Text(if (ijtihadiGroupTargets[key] != null) "عدد مخصص" else "عدد المصدر المقترح", color = palette.muted, fontSize = 9.sp)
+                                }
+                                OutlinedTextField(value, { value = it.filter(Char::isDigit).take(5) }, modifier = Modifier.width(72.dp), singleLine = true)
+                                IconButton(onClick = { value.toIntOrNull()?.takeIf { it > 0 }?.let { onSetIjtihadiGroupCount(key, it) } }) {
+                                    Icon(Icons.Default.Check, contentDescription = "حفظ العدد", tint = palette.accent)
+                                }
+                                IconButton(onClick = { onSetIjtihadiGroupCount(key, null) }, enabled = ijtihadiGroupTargets.containsKey(key)) {
+                                    Icon(Icons.Default.Refresh, contentDescription = "استعادة العدد", tint = palette.muted)
+                                }
+                            }
+                        }
+                        HorizontalDivider(color = palette.accent.copy(alpha = .16f))
+                        Text("تخصيص عدد مستقل لموضع ذكر", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        OutlinedTextField(value = placementCountSearch, onValueChange = { placementCountSearch = it.take(80) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("ابحث باسم الذكر أو نصه") }, leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) })
+                        val placementItems = remember(adhkar, placementCountSearch) {
+                            adhkar.filter { placementCountSearch.isBlank() || it.title.contains(placementCountSearch, true) || it.text.contains(placementCountSearch, true) }.take(60)
+                        }
+                        placementItems.forEach { item ->
+                            val overrideText = placementCountDrafts[item.id].orEmpty()
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(item.title, color = palette.text, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                                Text("المجموعة: ${item.categoryLabel}${item.subgroupLabel?.let { " / $it" }.orEmpty()} • عدد المصدر: ${item.sourceDefaultCount?.toString() ?: "غير محدد"}", color = palette.muted, fontSize = 9.sp)
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    OutlinedTextField(value = overrideText, onValueChange = { placementCountDrafts = placementCountDrafts + (item.id to it.filter(Char::isDigit).take(6)) }, modifier = Modifier.weight(1f), singleLine = true, label = { Text("عدد هذا الموضع") })
+                                    IconButton(onClick = {
+                                        val value = placementCountDrafts[item.id]?.toIntOrNull()
+                                        placementCountEditorError = if (value == null || value <= 0) "أدخل عددًا صحيحًا أكبر من صفر." else onSetIjtihadiPlacementOverride(item.id, value)
+                                    }) { Icon(Icons.Default.Check, contentDescription = "حفظ العدد", tint = palette.accent) }
+                                    IconButton(onClick = {
+                                        placementCountEditorError = onSetIjtihadiPlacementOverride(item.id, null)
+                                        if (placementCountEditorError == null) placementCountDrafts = placementCountDrafts - item.id
+                                    }, enabled = ijtihadiPlacementOverrides.containsKey(item.id)) {
+                                        Icon(Icons.Default.Refresh, contentDescription = "إزالة التخصيص", tint = palette.muted)
+                                    }
+                                }
+                            }
+                            HorizontalDivider(color = palette.accent.copy(alpha = .08f))
+                        }
+                        if (placementCountEditorError != null) Text(placementCountEditorError.orEmpty(), color = Color(0xFFCB6262), fontSize = 10.sp)
+                        if (placementItems.size == 60) Text("يعرض أول 60 نتيجة؛ ضيّق البحث للوصول إلى ذكر بعينه.", color = palette.muted, fontSize = 9.sp)
                     }
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.background.copy(alpha = .48f)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("تجربة الاستخدام", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
@@ -5713,7 +6216,7 @@ private fun SettingsDialog(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text("تنبيهات الخطة اليومية", color = palette.text, fontSize = 12.sp)
-                                Text("تحكم في تذكيرات مواعيد الأذكار المحفوظة في خطة اليوم والغد.", color = palette.muted, fontSize = 10.sp)
+                                Text("تحكم في تذكيرات مهام الخطة ضمن نافذة الأيام التشغيلية القادمة.", color = palette.muted, fontSize = 10.sp)
                             }
                             Switch(checked = dailyPlanRemindersEnabled, onCheckedChange = onSetDailyPlanRemindersEnabled)
                         }
@@ -5744,68 +6247,17 @@ private fun SettingsDialog(
                     }
                 }
                 if (selectedSection == "prayer") {
-                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.background.copy(alpha = .48f)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                        Text("مواقيت الصلاة المحفوظة", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                        if (prayerSettings == null || prayerToday.isFailure) {
-                            Text(
-                                prayerSettingsError ?: prayerToday.exceptionOrNull()?.message ?: "لم يتم إعداد جدول مواقيت الصلاة بعد.",
-                                color = palette.muted, fontSize = 11.sp, lineHeight = 16.sp
-                            )
-                        } else {
-                            val config = requireNotNull(prayerSettings)
-                            val day = prayerToday.getOrThrow()
-                            Text(
-                                "${config.locationLabel} • ${day.date} • " +
-                                    if (config.source == PrayerTimeSource.CALCULATED) "حساب تقديري" else "جدول يدوي",
-                                color = palette.muted, fontSize = 10.sp
-                            )
-                            val formatter = clockFormatter(timeFormatPreference, context)
-                            listOf(
-                                PrayerName.FAJR to day.fajr,
-                                PrayerName.SUNRISE to day.sunrise,
-                                PrayerName.DHUHR to day.dhuhr,
-                                PrayerName.ASR to day.asr,
-                                PrayerName.MAGHRIB to day.maghrib,
-                                PrayerName.ISHA to day.isha
-                            ).chunked(3).forEach { row ->
-                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    row.forEach { (name, time) ->
-                                        Column(
-                                            Modifier.weight(1f).clip(RoundedCornerShape(10.dp))
-                                                .background(palette.surface).padding(8.dp),
-                                            horizontalAlignment = Alignment.CenterHorizontally
-                                        ) {
-                                            Text(name.arabicLabel, color = palette.muted, fontSize = 10.sp)
-                                            Text(time.format(formatter), color = palette.text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                                        }
-                                    }
-                                }
-                            }
-                            if (config.source == PrayerTimeSource.CALCULATED) {
-                                Text("المواقيت محسوبة وليست نشرة رسمية؛ راجع الجهة المحلية.", color = palette.muted, fontSize = 10.sp)
-                            }
-                        }
-                        OutlinedButton(
-                            onClick = {
-                                runCatching { prayerRepository.load() }
-                                    .onSuccess { prayerSettings = it; prayerSettingsError = null }
-                                    .onFailure { prayerSettingsError = it.message ?: "تعذر قراءة إعدادات الصلاة." }
-                            },
-                            modifier = Modifier.fillMaxWidth()
-                        ) { Icon(Icons.Default.Refresh, contentDescription = null); Spacer(Modifier.width(6.dp)); Text("تحديث عرض المواقيت") }
-                        OutlinedButton(
-                            onClick = onOpenWidgetStudio,
-                            modifier = Modifier.fillMaxWidth()
-                        ) { Icon(Icons.Default.Mosque, contentDescription = null); Spacer(Modifier.width(8.dp)); Text("إعدادات أوقات الصلاة والموقع", color = palette.text) }
-                        OutlinedButton(
-                            onClick = onOpenPrayerDashboard,
-                            modifier = Modifier.fillMaxWidth()
-                        ) { Icon(Icons.Default.NotificationsActive, contentDescription = null); Spacer(Modifier.width(8.dp)); Text("تنبيهات الصلاة والصامت الذكي", color = palette.text) }
-                        HorizontalDivider(color = palette.accent.copy(alpha = .14f))
-                        Text("أدوات التطبيق", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                        OutlinedButton(onClick = onOpenWidgetStudio, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.Widgets, contentDescription = null); Spacer(Modifier.width(8.dp)); Text("استوديو الودجات", color = palette.text) }
-                        OutlinedButton(onClick = onOpenQuranReader, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.Book, contentDescription = null); Spacer(Modifier.width(8.dp)); Text("المصحف الشريف والتفسير", color = palette.text) }
-                    }
+                    PrayerSettingsSection(
+                        palette = palette,
+                        prayerSettings = prayerState.settings,
+                        prayerToday = prayerState.today,
+                        prayerSettingsError = prayerState.error,
+                        timeFormatter = clockFormatter(timeFormatPreference, context),
+                        onRefreshPrayerTimes = prayerState::refresh,
+                        onOpenWidgetStudio = onOpenWidgetStudio,
+                        onOpenPrayerDashboard = onOpenPrayerDashboard,
+                        onOpenQuranReader = onOpenQuranReader
+                    )
                 }
                 if (selectedSection == "quran") {
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.background.copy(alpha = .48f)).border(1.dp, palette.accent.copy(alpha = .16f), RoundedCornerShape(16.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -5856,9 +6308,9 @@ private fun SettingsDialog(
                         OutlinedButton(onClick = onOpenQuranReader, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.Book, contentDescription = null); Spacer(Modifier.width(7.dp)); Text("فتح المصحف") }
                     }
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.background.copy(alpha = .48f)).border(1.dp, palette.accent.copy(alpha = .16f), RoundedCornerShape(16.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text("الورد القرآني وخطة اليوم والغد", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        Text("جدولة الورد القرآني", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) { Text("توليد الورد تلقائيًا", color = palette.text, fontSize = 12.sp); Text("تُضاف المهام الناقصة فقط إلى خطة اليوم أو الغد، ولا تُمس المهام الموجودة أو تقدمها.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp) }
+                            Column(Modifier.weight(1f)) { Text("توليد الورد تلقائيًا", color = palette.text, fontSize = 12.sp); Text("تُضاف المهام الناقصة فقط داخل نافذة الجدولة الحالية، ولا تُمس المهام الموجودة أو تقدمها.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp) }
                             Switch(checked = quranWirdScheduleConfig.enabled, onCheckedChange = { onUpdateQuranWirdScheduleConfig(quranWirdScheduleConfig.copy(enabled = it)) })
                         }
                         Text("وحدة الورد المتغير", color = palette.text, fontSize = 12.sp)
@@ -5923,179 +6375,19 @@ private fun SettingsDialog(
                     }
                 }
                 if (selectedSection == "groups") {
-                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.background.copy(alpha = .48f)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("طريقة فتح المجموعات", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                Text("عرض أذكار المجموعات التي لا تحتوي مجموعات فرعية مباشرة", color = palette.text, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-                                Text("عند التفعيل تفتح هذه المجموعات على الأذكار مباشرة. المجموعات التي تحتوي مجموعات فرعية تظل كما هي، مع خيار عرض كل أذكارها.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
-                            }
-                            Switch(checked = openLeafGroupsDirectly, onCheckedChange = onSetOpenLeafGroupsDirectly)
-                        }
-                        HorizontalDivider(color = palette.accent.copy(alpha = .12f))
-                        Text("تكرار كل مجموعة", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                        Text("حدد عددًا مخصصًا للمجموعة، أو أزل التخصيص للعودة إلى الأعداد الأصلية المحفوظة مع كل ذكر.", color = palette.muted, fontSize = 11.sp)
-                        adhkar.map { it.categoryId }.distinct().forEach { categoryId ->
-                            var categoryText by remember(categoryId, categoryTargets[categoryId]) { mutableStateOf((categoryTargets[categoryId] ?: adhkar.first { it.categoryId == categoryId }.initialTarget).toString()) }
-                            Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Column(Modifier.weight(1f)) { Text(adhkar.firstOrNull { it.categoryId == categoryId }?.categoryLabel ?: collectionLabel(categoryId), color = palette.text, fontSize = 12.sp); Text(if (categoryTargets[categoryId] == null) "الأعداد الأصلية من المحتوى" else "عدد مخصص للمجموعة", color = palette.muted, fontSize = 10.sp) }
-                                OutlinedTextField(categoryText, { categoryText = it.filter(Char::isDigit).take(5) }, modifier = Modifier.width(76.dp), singleLine = true)
-                                IconButton(onClick = { categoryText.toIntOrNull()?.takeIf { it > 0 }?.let { onSetCategory(categoryId, it) } }) { Icon(Icons.Default.Check, contentDescription = "حفظ عدد المجموعة", tint = palette.accent) }
-                                IconButton(onClick = { onSetCategory(categoryId, null) }, enabled = categoryTargets[categoryId] != null) { Icon(Icons.Default.Refresh, contentDescription = "إعادة للعدد العام", tint = palette.muted) }
-                            }
-                            HorizontalDivider(color = palette.accent.copy(alpha = .1f))
-                        }
+                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                        ai.bfb.azkar.ui.user.PersonalDhikrLibraryPanel(
+                            records = personalDhikrRecords,
+                            storageError = personalDhikrStorageError,
+                            onSaveRecord = onSavePersonalDhikr,
+                            modifier = Modifier.fillMaxWidth()
+                        )
                         HorizontalDivider(color = palette.accent.copy(alpha = .16f))
-                        Text("الأعداد الاجتهادية لكل مجموعة", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                        Text("هذه القيم مستقلة عن الأعداد الافتراضية، ولا تُستخدم إلا عند تفعيل اعتماد الاجتهادي. يمكنك تخصيص كل قسم أو مجموعة فرعية على حدة.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
-                        val ijtihadiRows = buildList {
-                            adhkar.map { it.categoryId }.distinct().forEach { id ->
-                                add(("section:$id") to (adhkar.first { it.categoryId == id }.categoryLabel))
-                            }
-                            adhkar.mapNotNull { it.subgroupId?.let { id -> id to (adhkar.first { item -> item.subgroupId == id }.subgroupLabel ?: id) } }.distinctBy { it.first }.forEach { (id, label) ->
-                                add(("subgroup:$id") to label)
-                            }
-                        }
-                        ijtihadiRows.forEach { (key, label) ->
-                            val sample = if (key.startsWith("subgroup:")) adhkar.first { it.subgroupId == key.removePrefix("subgroup:") } else adhkar.first { it.categoryId == key.removePrefix("section:") }
-                            val fallback = sample.ijtihadiTarget
-                            var value by remember(key, ijtihadiGroupTargets[key]) { mutableStateOf((ijtihadiGroupTargets[key] ?: fallback).toString()) }
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Column(Modifier.weight(1f)) {
-                                    Text(label, color = palette.text, fontSize = 11.sp)
-                                    Text(if (ijtihadiGroupTargets[key] == null) "الاقتراح المحسوب: $fallback" else "عدد اجتهادي مخصص للمجموعة", color = palette.muted, fontSize = 9.sp)
-                                }
-                                OutlinedTextField(value, { value = it.filter(Char::isDigit).take(5) }, modifier = Modifier.width(70.dp), singleLine = true)
-                                IconButton(onClick = { value.toIntOrNull()?.takeIf { it > 0 }?.let { onSetIjtihadiGroupCount(key, it) } }) { Icon(Icons.Default.Check, contentDescription = "حفظ العدد الاجتهادي", tint = palette.accent) }
-                                IconButton(onClick = { onSetIjtihadiGroupCount(key, null) }, enabled = ijtihadiGroupTargets.containsKey(key)) { Icon(Icons.Default.Refresh, contentDescription = "استعادة العدد الاجتهادي المقترح", tint = palette.muted) }
-                            }
-                            HorizontalDivider(color = palette.accent.copy(alpha = .1f))
-                        }
-                    }
-                }
-                if (selectedSection == "groups") {
-                    Column(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
-                            .background(palette.background.copy(alpha = .48f))
-                            .border(1.dp, palette.accent.copy(alpha = .16f), RoundedCornerShape(18.dp))
-                            .padding(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                Text("مجموعاتي المخصصة", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                                Text("أنشئ مجموعاتك، خصص ألوانها، وعدّل محتواها وقتما تشاء.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
-                            }
-                            Text("${customGroups.size}/100", color = palette.muted, fontSize = 10.sp)
-                        }
-                        Button(
-                            onClick = { openGroupEditor(null) },
-                            modifier = Modifier.fillMaxWidth(),
-                            enabled = groupLoadError == null && customGroups.size < SharedPreferencesCustomDhikrGroupRepository.MAX_GROUPS,
-                            colors = ButtonDefaults.buttonColors(containerColor = palette.accent, contentColor = palette.background)
-                        ) {
-                            Icon(Icons.Default.Add, contentDescription = null)
-                            Spacer(Modifier.width(7.dp))
-                            Text("إنشاء مجموعة جديدة")
-                        }
-                        if (groupLoadError != null) {
-                            Text(
-                                "تعذر قراءة المجموعات المحفوظة. لم نحذف أي بيانات؛ أعد المحاولة قبل إجراء تغييرات.",
-                                color = Color(0xFFCB6262), fontSize = 11.sp, lineHeight = 17.sp
-                            )
-                            OutlinedButton(
-                                onClick = {
-                                    runCatching { customGroupRepository.loadAll() }
-                                        .onSuccess { customGroups = it; groupLoadError = null }
-                                        .onFailure { groupLoadError = it.message ?: "تعذر قراءة المجموعات" }
-                                },
-                                modifier = Modifier.fillMaxWidth()
-                            ) { Icon(Icons.Default.Refresh, contentDescription = null); Spacer(Modifier.width(6.dp)); Text("إعادة المحاولة") }
-                        } else if (customGroups.isEmpty()) {
-                            Text("لسه ما أنشأتش مجموعات مخصصة. ابدأ بمجموعة تجمع الأذكار التي تحبها.", color = palette.muted, fontSize = 11.sp, lineHeight = 17.sp)
-                        } else {
-                            LazyColumn(
-                                state = customGroupsListState,
-                                modifier = Modifier.fillMaxWidth().heightIn(max = 360.dp),
-                                verticalArrangement = Arrangement.spacedBy(7.dp)
-                            ) {
-                                items(orderedCustomGroups, key = { it.id }) { group ->
-                                    val index = orderedCustomGroups.indexOfFirst { it.id == group.id }
-                                    val groupTint = runCatching { Color(android.graphics.Color.parseColor(group.colorHex)) }.getOrDefault(palette.accent)
-                                    Row(
-                                        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
-                                            .background(groupTint.copy(alpha = .10f))
-                                            .border(
-                                                if (activeCustomGroupDropTargetId == group.id) 2.5.dp else 1.dp,
-                                                if (activeCustomGroupDropTargetId == group.id) palette.accent.copy(alpha = .95f) else groupTint.copy(alpha = .32f),
-                                                RoundedCornerShape(14.dp)
-                                            )
-                                            .drawWithContent {
-                                                drawContent()
-                                                if (activeCustomGroupDropTargetId == group.id) {
-                                                    val inset = 8.dp.toPx()
-                                                    drawLine(
-                                                        color = palette.accent,
-                                                        start = androidx.compose.ui.geometry.Offset(inset, 2.dp.toPx()),
-                                                        end = androidx.compose.ui.geometry.Offset(size.width - inset, 2.dp.toPx()),
-                                                        strokeWidth = 4.dp.toPx(),
-                                                        cap = androidx.compose.ui.graphics.StrokeCap.Round
-                                                    )
-                                                }
-                                            }
-                                            .padding(10.dp),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Icon(
-                                            Icons.Default.DragHandle,
-                                            contentDescription = "اسحب لإعادة ترتيب المجموعة",
-                                            tint = palette.muted,
-                                            modifier = Modifier.size(22.dp).dhikrReorderDragHandle(
-                                                dhikrId = group.id,
-                                                listState = customGroupsListState,
-                                                visibleIds = orderedCustomGroups.map { it.id },
-                                                onDrop = { targetId -> moveCustomGroupTo(group.id, targetId) },
-                                                onTargetChanged = { activeCustomGroupDropTargetId = it }
-                                            )
-                                        )
-                                        Spacer(Modifier.width(7.dp))
-                                        Box(Modifier.width(5.dp).height(48.dp).clip(RoundedCornerShape(5.dp)).background(groupTint))
-                                        Spacer(Modifier.width(9.dp))
-                                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                            Text(group.name, color = palette.text, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                                            if (group.description.isNotBlank()) Text(group.description, color = palette.muted, fontSize = 10.sp, maxLines = 2, lineHeight = 14.sp)
-                                            Text("${group.dhikrIds.size} ذكر • لون مخصص", color = groupTint, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
-                                        }
-                                        Box {
-                                            IconButton(onClick = { dashboardGroupOrderMenuId = group.id }, modifier = Modifier.size(32.dp)) {
-                                                Icon(Icons.Default.SwapVert, contentDescription = "خيارات ترتيب المجموعة", tint = palette.muted)
-                                            }
-                                            DropdownMenu(
-                                                expanded = dashboardGroupOrderMenuId == group.id,
-                                                onDismissRequest = { dashboardGroupOrderMenuId = null }
-                                            ) {
-                                                DropdownMenuItem(
-                                                    text = { Text("رفع المجموعة") },
-                                                    enabled = index > 0,
-                                                    onClick = { dashboardGroupOrderMenuId = null; moveCustomGroup(group.id, -1) }
-                                                )
-                                                DropdownMenuItem(
-                                                    text = { Text("خفض المجموعة") },
-                                                    enabled = index < orderedCustomGroups.lastIndex,
-                                                    onClick = { dashboardGroupOrderMenuId = null; moveCustomGroup(group.id, 1) }
-                                                )
-                                            }
-                                        }
-                                        IconButton(onClick = { openGroupEditor(group) }) {
-                                            Icon(Icons.Default.Edit, contentDescription = "تعديل ${group.name}", tint = palette.accent)
-                                        }
-                                        IconButton(onClick = { pendingGroupDelete = group }) {
-                                            Icon(Icons.Default.DeleteOutline, contentDescription = "حذف ${group.name}", tint = Color(0xFFCB6262))
-                                        }
-                                    }
-                                }
-                            }
-                        }
+                        ai.bfb.azkar.ui.groups.UserDhikrGroupManagementPanel(
+                            dhikrOptions = remember(adhkar) { adhkar.map { item -> item.id to item.title } },
+                            onTreeChanged = onUserGroupTreeChanged,
+                            modifier = Modifier.fillMaxWidth()
+                        )
                     }
                 }
                 if (selectedSection == "items") {
@@ -6121,157 +6413,7 @@ private fun SettingsDialog(
                         }
                     }
                 }
-                if (groupEditorOpen) {
-                    AlertDialog(
-                        onDismissRequest = { groupEditorOpen = false },
-                        title = { Text(if (editingGroup == null) "مجموعة جديدة" else "تعديل المجموعة", color = palette.text, fontWeight = FontWeight.Bold) },
-                        text = {
-                            Column(
-                                Modifier.fillMaxWidth().heightIn(max = 490.dp).verticalScroll(rememberScrollState()),
-                                verticalArrangement = Arrangement.spacedBy(9.dp)
-                            ) {
-                                OutlinedTextField(
-                                    value = groupName,
-                                    onValueChange = { groupName = it.take(80) },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    label = { Text("اسم المجموعة") },
-                                    singleLine = true
-                                )
-                                OutlinedTextField(
-                                    value = groupDescription,
-                                    onValueChange = { groupDescription = it.take(240) },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    label = { Text("وصف اختياري") },
-                                    minLines = 2,
-                                    maxLines = 3
-                                )
-                                Text("اختار لون المجموعة", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
-                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                    groupColorOptions.forEach { hex ->
-                                        val swatch = Color(android.graphics.Color.parseColor(hex))
-                                        Box(
-                                            Modifier.size(44.dp).clip(CircleShape).clickable { groupColor = hex },
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            Box(
-                                                Modifier.size(26.dp).clip(CircleShape).background(swatch)
-                                                    .then(if (groupColor == hex) Modifier.border(3.dp, palette.text, CircleShape) else Modifier.border(1.dp, palette.muted.copy(alpha = .4f), CircleShape))
-                                            )
-                                        }
-                                    }
-                                }
-                                Row(
-                                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
-                                        .background(Color(android.graphics.Color.parseColor(groupColor)).copy(alpha = .12f))
-                                        .padding(10.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Box(Modifier.size(12.dp).clip(CircleShape).background(Color(android.graphics.Color.parseColor(groupColor))))
-                                    Spacer(Modifier.width(8.dp))
-                                    Text(groupName.ifBlank { "معاينة اسم المجموعة" }, color = palette.text, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                                    Spacer(Modifier.weight(1f))
-                                    Text("${groupDhikrIds.size} ذكر", color = palette.muted, fontSize = 10.sp)
-                                }
-                                HorizontalDivider(color = palette.accent.copy(alpha = .18f))
-                                Text("اختيار الأذكار داخل المجموعة", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                                OutlinedTextField(
-                                    value = groupSearch,
-                                    onValueChange = { groupSearch = it.take(80) },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    singleLine = true,
-                                    label = { Text("ابحث عن ذكر") },
-                                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) }
-                                )
-                                val groupMatches = remember(adhkar, groupSearch) {
-                                    val q = groupSearch.trim()
-                                    if (q.isBlank()) adhkar.take(100) else adhkar.filter { it.title.contains(q, true) || it.text.contains(q, true) }.take(100)
-                                }
-                                Text(if (groupSearch.isBlank()) "أول 100 ذكر • استخدم البحث لبقية الأذكار" else "${groupMatches.size} نتيجة", color = palette.muted, fontSize = 10.sp)
-                                Column(Modifier.heightIn(max = 190.dp).verticalScroll(rememberScrollState())) {
-                                    groupMatches.forEach { item ->
-                                        Row(
-                                            Modifier.fillMaxWidth().clickable {
-                                                groupDhikrIds = if (item.id in groupDhikrIds) groupDhikrIds - item.id else groupDhikrIds + item.id
-                                            }.padding(vertical = 3.dp),
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Checkbox(
-                                                checked = item.id in groupDhikrIds,
-                                                onCheckedChange = { checked ->
-                                                    groupDhikrIds = if (checked) groupDhikrIds + item.id else groupDhikrIds - item.id
-                                                }
-                                            )
-                                            Text(item.title, color = palette.text, fontSize = 11.sp, maxLines = 2)
-                                        }
-                                    }
-                                }
-                            }
-                        },
-                        confirmButton = {
-                            TextButton(
-                                onClick = {
-                                    runCatching {
-                                        val now = System.currentTimeMillis()
-                                        val existing = editingGroup
-                                        val normalizedName = groupName.trim()
-                                        require(customGroups.none { it.id != existing?.id && it.name.equals(normalizedName, ignoreCase = true) }) {
-                                            "يوجد بالفعل مجموعة بالاسم نفسه؛ اختر اسمًا مختلفًا."
-                                        }
-                                        require(groupDhikrIds.all { selectedId -> adhkar.any { it.id == selectedId } }) {
-                                            "بعض الأذكار المحددة لم تعد موجودة؛ راجع الاختيار قبل الحفظ."
-                                        }
-                                        customGroupRepository.upsert(
-                                            CustomDhikrGroup(
-                                                id = existing?.id ?: UUID.randomUUID().toString(),
-                                                name = normalizedName,
-                                                dhikrIds = adhkar.filter { it.id in groupDhikrIds }.map { it.id },
-                                                createdAtEpochMillis = existing?.createdAtEpochMillis ?: now,
-                                                updatedAtEpochMillis = now,
-                                                description = groupDescription.trim(),
-                                                colorHex = groupColor
-                                            )
-                                        )
-                                        customGroups = customGroupRepository.loadAll()
-                                        groupLoadError = null
-                                        groupEditorOpen = false
-                                    }.onFailure { error ->
-                                        android.widget.Toast.makeText(
-                                            context,
-                                            error.message ?: "تعذر حفظ المجموعة",
-                                            android.widget.Toast.LENGTH_LONG
-                                        ).show()
-                                    }
-                                },
-                                enabled = groupName.isNotBlank() && groupDhikrIds.isNotEmpty()
-                            ) { Text("حفظ المجموعة") }
-                        },
-                        dismissButton = { TextButton(onClick = { groupEditorOpen = false }) { Text("إلغاء") } },
-                        containerColor = palette.surface
-                    )
-                }
-                if (pendingGroupDelete != null) {
-                    val targetGroup = pendingGroupDelete!!
-                    AlertDialog(
-                        onDismissRequest = { pendingGroupDelete = null },
-                        title = { Text("حذف المجموعة؟", color = palette.text, fontWeight = FontWeight.Bold) },
-                        text = { Text("سيتم حذف «${targetGroup.name}» من مجموعاتك فقط. الأذكار الأصلية وسجل العدّ لن يتأثرا.", color = palette.muted) },
-                        confirmButton = {
-                            TextButton(onClick = {
-                                runCatching {
-                                    customGroupRepository.delete(targetGroup.id)
-                                    customGroups = customGroupRepository.loadAll()
-                                    groupLoadError = null
-                                }.onFailure { error ->
-                                    groupLoadError = error.message ?: "تعذر حذف المجموعة"
-                                    android.widget.Toast.makeText(context, groupLoadError, android.widget.Toast.LENGTH_LONG).show()
-                                }
-                                pendingGroupDelete = null
-                            }) { Text("حذف المجموعة", color = Color(0xFFCB6262)) }
-                        },
-                        dismissButton = { TextButton(onClick = { pendingGroupDelete = null }) { Text("احتفاظ") } },
-                        containerColor = palette.surface
-                    )
-                }
+
             }
         },
         confirmButton = { TextButton(onClick = { globalText.toIntOrNull()?.takeIf { it > 0 }?.let(onSetGlobal); onDismiss() }) { Text("حفظ وإغلاق") } },
@@ -7628,8 +7770,7 @@ private fun HomeDashboardScreen(
     onOpenPrayer: () -> Unit,
     onOpenWidgets: () -> Unit,
     onOpenSettings: () -> Unit,
-    onOpenDailyPlan: () -> Unit,
-    onOpenTomorrowPlan: () -> Unit
+    onOpenDailyPlan: () -> Unit
 ) {
     val compactFactor = when (homeDensity) { HomeDensity.COMPACT -> 0.88f; HomeDensity.COMFORTABLE -> 1f; HomeDensity.SPACIOUS -> 1.12f }
     val effectiveCardPadding = (homeCardPadding * compactFactor).coerceIn(7f, 26f)
@@ -7664,10 +7805,6 @@ private fun HomeDashboardScreen(
         HomeBackgroundFit.FIT -> ContentScale.Fit
         HomeBackgroundFit.FILL_BOUNDS -> ContentScale.FillBounds
     }
-    val todayPlanTasks = DailyPlanStore(context).load(LocalDate.now())
-    val tomorrowPlanTasks = DailyPlanStore(context).load(LocalDate.now().plusDays(1))
-    val planCompleted = todayPlanTasks.count { dailyPlanTaskProgress(it, counterProgress, counterTargets) >= 1f }
-    val planPercent = if (todayPlanTasks.isEmpty()) 0 else (todayPlanTasks.map { dailyPlanTaskProgress(it, counterProgress, counterTargets) }.average() * 100).toInt()
     val effectiveHomeSurface = Color(
         red = background.red * (1f - surface.alpha) + surface.red * surface.alpha,
         green = background.green * (1f - surface.alpha) + surface.green * surface.alpha,
@@ -7740,6 +7877,32 @@ private fun HomeDashboardScreen(
     val prayerRepository = remember(context) { SharedPreferencesPrayerDashboardRepository(context.applicationContext) }
     val prayerSettings = remember(prayerRepository) { runCatching { prayerRepository.load() }.getOrNull() }
     var clock by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    val operationalDate = remember(context, clock / 60_000L) {
+        runCatching { currentDailyPlanOperationalDate(context, Instant.ofEpochMilli(clock)) }
+            .getOrDefault(LocalDate.now())
+    }
+    val todayPlanTasks = remember(context, operationalDate) {
+        runCatching { DailyPlanStore(context).load(operationalDate) }.getOrDefault(emptyList())
+    }
+    val dailyPlanDhikrProgress = remember(context, operationalDate) {
+        runCatching { DailyPlanDhikrProgressStore(context).load(operationalDate).counts }.getOrDefault(emptyMap())
+    }
+    val todayPlanQuranProgress = remember(context, operationalDate) {
+        runCatching { DailyPlanStore(context).loadQuranProgress(operationalDate) }.getOrDefault(emptyMap())
+    }
+    val todayPrayerDay = remember(context, operationalDate) {
+        runCatching { SharedPreferencesPrayerAccountabilityRepository(context).loadDay(operationalDate) }.getOrNull()
+    }
+    val todayPlanProgressValues = remember(todayPlanTasks, counterProgress, counterTargets, dailyPlanDhikrProgress, todayPlanQuranProgress, todayPrayerDay) {
+        todayPlanTasks.map {
+            dailyPlanDateScopedTaskProgress(
+                it, operationalDate, operationalDate, counterProgress, counterTargets,
+                todayPlanQuranProgress, todayPrayerDay, dailyPlanDhikrProgress, true
+            )
+        }
+    }
+    val planCompleted = todayPlanProgressValues.count { it >= 1f }
+    val planPercent = if (todayPlanProgressValues.isEmpty()) 0 else (todayPlanProgressValues.average() * 100).toInt()
     LaunchedEffect(Unit) {
         while (true) {
             clock = System.currentTimeMillis()
@@ -7863,7 +8026,7 @@ private fun HomeDashboardScreen(
                         Text(if (todayPlanTasks.isEmpty()) "إعداد الخطة ←" else "$planPercent%", color = cardAccentFor("today_plan"), fontSize = 15.sp * cardFontScaleFor("today_plan"), fontWeight = FontWeight(homeFontWeight))
                     }
                     if (todayPlanTasks.isEmpty()) {
-                        Text("رتّب أذكارك ووردك القرآني بمواعيد ثابتة، وجهّز خطة الغد لتصبح خطة اليوم تلقائيًا.", color = cardMutedFor("today_plan"), fontSize = 11.sp * cardFontScaleFor("today_plan"), lineHeight = 17.sp * homeLineHeightMultiplier)
+                        Text("تابع إنجازك اليومي، وافتح التقويم لاختيار أي تاريخ ومراجعة خطته.", color = cardMutedFor("today_plan"), fontSize = 11.sp * cardFontScaleFor("today_plan"), lineHeight = 17.sp * homeLineHeightMultiplier)
                     } else {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text("$planCompleted من ${todayPlanTasks.size} مهام مكتملة", color = cardMutedFor("today_plan"), fontSize = 10.sp * cardFontScaleFor("today_plan"), modifier = Modifier.weight(1f))
@@ -7884,25 +8047,6 @@ private fun HomeDashboardScreen(
                             }
                         }
                     }
-                }
-            }
-
-            Surface(
-                onClick = onOpenTomorrowPlan,
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape((cardRadiusFor("tomorrow_plan") - 3f).coerceAtLeast(10f).dp),
-                color = cardSurfaceFor("tomorrow_plan"),
-                border = androidx.compose.foundation.BorderStroke(if (cardStyleFor("tomorrow_plan") == HomeCardStyle.OUTLINED) 1.5.dp else 1.dp, cardAccentFor("tomorrow_plan").copy(alpha = .2f)),
-                shadowElevation = if (cardStyleFor("tomorrow_plan") == HomeCardStyle.ELEVATED) 5.dp else 0.dp
-            ) {
-                Row(Modifier.fillMaxWidth().padding(horizontal = cardPaddingFor("tomorrow_plan").dp, vertical = (cardPaddingFor("tomorrow_plan") * .8f).dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.CalendarMonth, contentDescription = null, tint = cardAccentFor("tomorrow_plan"), modifier = Modifier.size((21 * cardIconScaleFor("tomorrow_plan")).dp))
-                    Spacer(Modifier.width(9.dp))
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(cardSpacingFor("tomorrow_plan").dp)) {
-                        Text("خطة الغد", color = cardTextFor("tomorrow_plan"), fontSize = 12.sp * cardFontScaleFor("tomorrow_plan"), fontWeight = FontWeight(homeFontWeight))
-                        Text(if (tomorrowPlanTasks.isEmpty()) "جهّز مهامك ومواعيدك لليوم التالي" else "${tomorrowPlanTasks.size} مهام • ${tomorrowPlanTasks.count { it.completed }} مكتملة", color = cardMutedFor("tomorrow_plan"), fontSize = 10.sp * cardFontScaleFor("tomorrow_plan"))
-                    }
-                    Text("تخطيط ←", color = cardAccentFor("tomorrow_plan"), fontSize = 10.sp * cardFontScaleFor("tomorrow_plan"), fontWeight = FontWeight(homeFontWeight))
                 }
             }
 

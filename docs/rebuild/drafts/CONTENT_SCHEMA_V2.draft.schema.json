@@ -1,0 +1,559 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bfb.ai/schemas/azkar-content-v2.schema.json",
+  "title": "Azkar Content Package V2",
+  "description": "Draft V2 source package. Canonical group taxonomy is defined independently; user-owned groups, progress, and preferences MUST remain outside this package.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "contentVersion",
+    "batch",
+    "dhikr",
+    "groups",
+    "placements"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 2
+    },
+    "contentVersion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "batch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "revision",
+        "status",
+        "sourceDescription"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]*$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "status": {
+          "enum": [
+            "draft",
+            "review",
+            "approved",
+            "superseded"
+          ]
+        },
+        "sourceDescription": {
+          "type": "string",
+          "minLength": 1
+        },
+        "submittedAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "supersedesRevision": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "changeSummary": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "dhikr": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/dhikr"
+      }
+    },
+    "placements": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/placement"
+      }
+    },
+    "groups": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/group"
+      }
+    }
+  },
+  "$defs": {
+    "occasionTrigger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "enum": [
+            "islamic_event",
+            "hijri_month",
+            "hijri_date",
+            "hijri_day_range",
+            "weekday"
+          ]
+        },
+        "eventKey": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "hijriMonth": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 12
+        },
+        "hijriDay": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 30
+        },
+        "startHijriDay": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 30
+        },
+        "endHijriDay": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 30
+        },
+        "weekdayIso": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 7
+        },
+        "labelAr": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sourceReference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "islamic_event"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "eventKey"
+            ],
+            "properties": {
+              "eventKey": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "hijri_month"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "hijriMonth"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "hijri_date"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "hijriMonth",
+              "hijriDay"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "hijri_day_range"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "hijriMonth",
+              "startHijriDay",
+              "endHijriDay"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "weekday"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "weekdayIso"
+            ]
+          }
+        }
+      ]
+    },
+    "dhikr": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "titleAr",
+        "bodyAr",
+        "editorialStatus",
+        "provenance"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]*$"
+        },
+        "titleAr": {
+          "type": "string"
+        },
+        "bodyAr": {
+          "type": "string"
+        },
+        "virtueAr": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "referenceText": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "narrator": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "hadithGrade": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "editorialStatus": {
+          "enum": [
+            "user_submitted_unverified",
+            "under_review",
+            "verified",
+            "ijtihad",
+            "rejected"
+          ]
+        },
+        "provenance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "batchId"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "user_message",
+                "user_file",
+                "editorial_source"
+              ]
+            },
+            "batchId": {
+              "type": "string"
+            },
+            "sourceLocator": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "submittedAt": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "supersedesId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "placement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "dhikrId",
+        "collection",
+        "position",
+        "repetition",
+        "groupId"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]*$"
+        },
+        "dhikrId": {
+          "type": "string"
+        },
+        "collection": {
+          "enum": [
+            "morning",
+            "evening",
+            "after_prayer",
+            "general"
+          ]
+        },
+        "position": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "timingNoteAr": {
+          "description": "متى يقال الذكر أو المناسبة المرتبطة به؛ تُحفظ كما وردت في المصدر دون استنتاج تلقائي.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "occasionTriggers": {
+          "description": "Explicit structured calendar rules. Legacy timingNoteAr is not interpreted automatically.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/occasionTrigger"
+          },
+          "uniqueItems": true
+        },
+        "repetition": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "default",
+            "options"
+          ],
+          "properties": {
+            "default": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            },
+            "options": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "uniqueItems": true
+            },
+            "selectionPolicy": {
+              "enum": [
+                "fixed",
+                "user_selectable",
+                "editorial_review_required"
+              ]
+            },
+            "noteAr": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "sourceTextAr": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Exact source repetition wording preserved verbatim."
+            },
+            "ijtihadiCount": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1,
+              "description": "Separate optional user-approved ijtihadi target; never replaces the source default."
+            },
+            "sourceIjtihadiTextAr": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Original ijtihadi repetition wording from the source, retained for audit."
+            }
+          }
+        },
+        "sourceItemId": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "groupId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-z0-9][a-z0-9._-]*$"
+        }
+      }
+    },
+    "group": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "titleAr",
+        "order",
+        "parentId"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]*$"
+        },
+        "kind": {
+          "enum": [
+            "section",
+            "subgroup"
+          ]
+        },
+        "titleAr": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "order": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "parentId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-z0-9][a-z0-9._-]*$"
+        },
+        "sourceLocator": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 500
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "section"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "parentId": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "subgroup"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "parentId": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9._-]*$"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

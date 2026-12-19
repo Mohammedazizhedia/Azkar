@@ -15,7 +15,18 @@ import java.util.Locale
 class QuranWsPageStore(installedPackageDirectory: File) {
     private val root = installedPackageDirectory.canonicalFile
 
-    fun readPageBytes(pageNumber: Int): ByteArray {
+    init {
+        val installer = QuranWsMadinahPagesInstaller(root)
+        if (installer.hasRecoveryCandidates()) {
+            installer.recoverInterruptedInstall()
+        }
+    }
+
+    fun readPageBytes(pageNumber: Int): ByteArray = QuranWsMadinahPagesInstaller(root).withPackageLock {
+        readPageBytesLocked(pageNumber)
+    }
+
+    private fun readPageBytesLocked(pageNumber: Int): ByteArray {
         require(pageNumber in 1..PAGE_COUNT) {
             "Mushaf page must be between 1 and $PAGE_COUNT"
         }

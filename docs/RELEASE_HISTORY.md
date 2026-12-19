@@ -1,3 +1,21 @@
+## 2026-12-15 — User acceptance repair (not a release)
+
+- Commit `dc50a3799225293f2ed50d3957259cce61ab091f` fixes Daily Plan task-list state invalidation by keying rendered tasks on both selected date and plan reload token.
+- Exact-head Actions run #3097 is pending; no APK or release is claimed from this repair commit.
+- Quran audit found tafsir/tajweed categories were not installable and the default signed catalog path is absent. Frame implementation rejected by user; replacement and device acceptance pending.
+- No merge; `main` unchanged; VERSION/BUILD_NUMBER unchanged.
+
+---
+
+## 2026-12-14 — Daily Plan migration coordinator verification (not a release)
+
+- Source head `522ca16e525ed1a237f4c8dbec8e3738cde69ed7`; exact-head Actions [#49374103802](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49374103802) **SUCCESS**.
+- Verified migration staging/readback fingerprints, journal VERIFIED state, duplicate Quran-page rejection, Kotlin/tests/Android test compilation/Lint, stable Debug signing certificate, and Quran/QVP/Tanzil source checks.
+- Debug APK job skipped; no APK or Release artifact. No V1 mutation, V2 live switch, device acceptance, or merge. Version remains 0.3.0-dev; build number remains 10.
+- Next: read-only V2 projection bridge and recurrence/progress parity tests. This is a source-validation milestone, not a release.
+
+---
+
 # Release History
 
 ## 0.2.0-dev (build 5) — 2026-12-04
@@ -54,3 +72,90 @@
 - 151 JVM tests passed; instrumentation source compile passed; emulator execution skipped in fast push run; lint 0 errors / 33 warnings.
 - APK: `Azkar_v0.3.0-dev_build10_debug.apk`; package ZIP: `Azkar_v0.3.0-dev_build10_debug.zip`.
 - This is not a production release; Debug certificate differs from build 8 and requires stable signing-key planning before update continuity can be promised.
+
+
+## 2026-12-15 — Verification checkpoint
+- CI #3051 failed Kotlin compilation because the live achievement bridge exposed internal parameter types. Visibility repair is pending exact-head CI. No APK or release artifact was produced; no version/build-number change.
+
+
+## 2026-12-15 — CI #3052
+- Kotlin production compile and Quran package validation completed; Android instrumentation-test compilation failed on duplicate imports in `DailyPlanAchievementRepositoryTest`. No APK was produced. Repair is pending verification; version/build number unchanged.
+
+
+## 2026-12-15 — Grouped Dhikr achievement scoring
+- Grouped task closure scoring now uses unique canonical member items and per-content repetition targets rather than a synthetic target of 1000. Unequal-target fixture expects 4/7. CI pending; no APK, release, or version/build-number change.
+
+
+
+## 2026-12-15 — Date-scoped achievement integrity (not a release)
+
+- Exact-head CI [#3057](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49513531399) passed on `e393eff99f977cf7256265e8f3a22481d5010a2c`; Kotlin/unit tests, Android test-source compilation, Lint, Quran source validation and stable Debug-keystore verification succeeded.
+- APK job skipped; no APK or Release artifact. Newly authored grouped-scoring regression tests are awaiting a new exact-head run.
+- Version remains 0.3.0-dev; build number remains 10. No V2 activation or merge.
+
+
+## 2026-12-15 — Month calendar foundation (not a release)
+- Added core-domain calendar projection and JVM tests for Gregorian/Hijri date labels and strict historical/today/future evidence boundaries.
+- Exact-head CI pending. No APK, Release artifact, device acceptance, version/build-number change, V2 activation or merge.
+
+
+## 2026-12-15 — Calendar source adapter (not a release)
+- Added a date-source adapter for immutable historical closures, explicit current-day live facts, and V1 future schedule counts. V2 rule storage remains excluded.
+- Calendar metric naming aligned to recorded-item counts.
+- Exact-head CI pending. No APK/Release artifact, device acceptance, version/build-number change, V2 activation or merge.
+
+
+## 2026-12-15 — Calendar adapter source tests (not a release)
+- Added Android instrumentation tests for closure precedence, unavailable history, current/future provider routing, and corrupt-archive preservation.
+- CI pending. No APK/Release artifact, device acceptance, version/build-number change, V2 activation or merge.
+
+
+## 2026-12-15 — CI #3061 (verification only, not a release)
+- Exact-head CI [#3061](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49548801007) passed on `75380e4d9e4cb49814b10c1c94786fc8a3ab2690`.
+- Stable Debug-keystore verification, Kotlin/unit tests, Android instrumentation-test compilation, Kotlin production compilation and Lint succeeded; Quran offline source package validation also succeeded.
+- APK job skipped. No APK/Release artifact, version/build-number change, V2 activation or merge.
+
+## 2026-12-15 — Concrete V1 calendar providers (not a release)
+- Added the read-only live-today and future-planned V1 provider bridge. New commit awaits exact-head CI and dedicated integration tests.
+- No APK/Release artifact, device acceptance, version/build-number change, V2 activation or merge.
+
+
+## 2026-12-15 — Calendar dashboard integration (not a release)
+- Provider commit `b8d83d73b73c4787d14638998dd49151796fc23b` passed exact-head CI [49553884307](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49553884307); APK job skipped.
+- Month calendar UI, future-count correction, focused tests, and active-session progress bridge are in subsequent commits. Exact-head CI for `fc24d500981809de35585928b390d4c1dd6a926d` is pending as run [49564849951](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49564849951).
+- No APK/Release artifact, device acceptance, version/build change, V2 activation or merge.
+
+
+## 2026-12-15 — دمج الإطار الزخرفي في قارئ المصحف
+
+- أُضيف `QuranOrnamentalFrame.kt` كطبقة Compose مستقلة ترسم الإطار والزخارف هندسيًا، دون تعديل صورة صفحة المصحف أو نصها.
+- دُمجت الطبقة حول صفحات المدينة المثبتة مع إزاحة مساحة الصفحة للداخل لحماية النص من التغطية.
+- أُضيفت أربعة طرز (أندلسي، عثماني، مملوكي، مشربية) وخمس لوحات ألوان (زمردي/ذهبي، ذهبي، فيروزي، أزرق ملكي، عنابي).
+- أُضيف التحكم في إظهار الإطار، والسُمك، وكثافة الزخارف، مع معاينة مؤقتة وتطبيق/إلغاء وحفظ محلي للإعدادات.
+- ملفات التنفيذ: `androidApp/src/main/java/ai/bfb/azkar/QuranOrnamentalFrame.kt` و`QuranReaderScreen.kt`.
+- commit التنفيذ: `046b2c81dfbc24bbc7e11030de0f0a6afd8c4602`.
+- الحالة: الدمج البرمجي الأولي تم؛ التحقق الدقيق على CI وفحص العرض على الجهاز لم يكتمل بعد. لا APK ولا دمج PR ولا تغيير لـ`main` في هذه الدفعة.
+
+
+## 2026-12-15 — استكمال زخارف أرقام الآيات والتحكم في الشفافية
+
+- أُضيفت ميدالية زخرفية لرقم الآية في عرض بطاقات الآيات النصي، باستخدام نفس طراز الإطار ولوحة ألوانه وشفافيته.
+- أُضيف تحكم الشفافية من 20% إلى 100% وحفظه محليًا مع بقية إعدادات الإطار.
+- أرقام الآيات داخل صفحات مصحف المدينة المصوّرة تظل جزءًا من الصفحة الأصلية المعتمدة؛ لم نغطّها أو نعدّلها أو نولّد بديلًا لها.
+- فحوص المصدر البنيوية أكدت وجود ربط الإطار، إعدادات الحفظ، معاينة التطبيق/الإلغاء، وميدالية الآية. لم يتوفر تشغيل CI أو بناء Android في هذه الجلسة؛ قبول العرض على الجهاز ما زال مطلوبًا.
+- آخر كود قارئ: `5f2f66518aac8fdb3aac6925687b1911f0782194`؛ ملف الرسم: `18a2be6455b3758d6ab70146328be948523bf2c2`.
+- لا APK، لا دمج PR، ولا تعديل لـ`main`.
+
+
+## 2026-12-15 — إغلاق دفعة إصلاحات واجهة قارئ المصحف
+
+- الوضع الافتراضي عند فتح القارئ أصبح وضع القراءة المركّزة، وتُرسل حالة immersive إلى التطبيق لإخفاء شريط التنقل السفلي الخاص بالتطبيق أثناء القراءة.
+- اختُصر الرأس إلى شريط أدوات صغير يعرض رقم الصفحة، مع السابق/التالي وقائمة أدوات. يمكن إخفاء الشريط وإظهاره بالنقر على المساحة الفارغة في صفحة المصحف.
+- مساحة صفحة المصحف أصبحت تأخذ المساحة المتبقية من الشاشة؛ أزيل الحشو السفلي القديم 112dp الذي كان يترك فراغًا كبيرًا ويحجز مساحة شريط التنقل رغم إخفائه.
+- تقليب الصفحات موصول بواجهة QVP الأصلية عبر `onSwipe`. توثيق QVP 0.11.0 يحدد الإشارة +1 للصفحة التالية في ترتيب المصحف و-1 للسابقة؛ المحرك يحدد اتجاه السحب الفيزيائي بنفسه. أضيفت أيضًا أزرار السابق/التالي كبديل.
+- أضيفت واجهة مظهر القراءة للتحكم في حجم الخط وتباعد السطور وحفظهما محليًا. هذه الخيارات تخص عرض الآيات النصي ولوحة الدراسة؛ صفحة المدينة المصوّرة تحتفظ بخطها وأبعادها الأصلية.
+- ألوان الكلمات الصعبة أصبحت قابلة للفتح حتى قبل تثبيت حزمة المعاني، مع توضيح أن التمييز الفعلي يحتاج حزمة موثقة. التفسير والتلاوة يعرضان حالة عدم التثبيت صراحة ولا يعرضان محتوى مختلقًا.
+- رُبطت زخارف الإطار وميداليات أرقام الآيات بلون الإطار وشفافيته.
+- فحوص المصدر البنيوية لهذه الدفعة: موجودة (callbacks السحب/النقر، أزرار الصفحة، إخفاء الشريط، تفضيلات الخط، وقائمة الأدوات). فحص CI على أحدث رأس بعد الدفعة لم يُحسم بعد.
+- ما زال مطلوبًا قبل إغلاق العيوب بالكامل: توفير حزمة معاني كلمات عربية موثقة ومرخصة، حزم تفسير وتلاوة ذات حقوق توزيع مثبتة، ثم اختبار فعلي على الهاتف والتابلت للتحقق من المساحات والسحب في الاتجاهين.
+- لا APK في هذه الدفعة، ولا دمج PR، ولا تعديل لـ`main`.

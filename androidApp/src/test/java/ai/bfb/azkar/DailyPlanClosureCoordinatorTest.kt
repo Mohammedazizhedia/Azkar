@@ -22,7 +22,8 @@ class DailyPlanClosureCoordinatorTest {
             date, date, tasks, """[{"id":"dhikr-1"},{"id":"quran-1"}]""",
             mapOf("canonical-dhikr-1" to 2), mapOf("canonical-dhikr-1" to 5),
             mapOf("quran-1" to QuranTaskPageProgress(10, 12, setOf(10, 11))),
-            null, timezoneId = "Africa/Cairo", closedAtEpochMillis = 1_797_000_000_100
+            null, timezoneId = "Africa/Cairo", closedAtEpochMillis = 1_797_000_000_100,
+            dailyDhikrProgress = mapOf("canonical-dhikr-1" to 2)
         )
         assertEquals(0.4, snapshot.axisScores.first { it.axis == PlanAxis.ADHKAR }.score, 0.0001)
         assertEquals(2.0 / 3.0, snapshot.axisScores.first { it.axis == PlanAxis.QURAN }.score, 0.0001)
@@ -91,6 +92,29 @@ class DailyPlanClosureCoordinatorTest {
         )
         assertEquals(1.0, snapshot.axisScores.first { it.axis == PlanAxis.ADHKAR }.score, 0.0001)
     }
+    @Test fun historicalLedgerBackedClosureUsesItsOwnRepetitionCounts() {
+        val today = LocalDate.of(2026, 12, 13)
+        val historical = today.minusDays(1)
+        val task = DailyPlanTask(
+            "dhikr-historical-ledger", DailyTaskKind.EVENING, "ذكر المساء", "المساء",
+            3, false, dhikrId = "evening-ledger"
+        )
+        val snapshot = DailyPlanClosureCoordinator.createSnapshot(
+            historical, today, listOf(task), "[]",
+            counterProgress = mapOf("evening-ledger" to 99),
+            counterTargets = mapOf("evening-ledger" to 3),
+            quranProgress = emptyMap(), prayerDay = null,
+            timezoneId = "Africa/Cairo", closedAtEpochMillis = 1_797_000_000_250,
+            dailyDhikrProgress = mapOf("evening-ledger" to 2),
+            dailyDhikrProgressAvailable = true
+        )
+        assertEquals(2.0 / 3.0, snapshot.axisScores.first { it.axis == PlanAxis.ADHKAR }.score, 0.001)
+        val frozen = JSONObject(snapshot.progressSnapshotJson)
+        assertEquals(1, frozen.getInt("dhikrProgressSourceVersion"))
+        assertEquals(2, frozen.getJSONArray("dhikrCounters").getJSONObject(0).getInt("count"))
+        assertEquals(2, DailyPlanClosureCoordinator.closedDhikrCounterMap(snapshot.progressSnapshotJson)["evening-ledger"])
+    }
+
     @Test fun inferredHijriEidClassificationIsFrozenIntoClosedSnapshot() {
         val date = LocalDate.ofEpochDay(
             java.time.chrono.HijrahChronology.INSTANCE.date(1448, 10, 1).toEpochDay()
@@ -122,9 +146,12 @@ class DailyPlanClosureCoordinatorTest {
             counterProgress = mapOf("m1" to 3, "a1" to 1),
             counterTargets = mapOf("m1" to 3, "a1" to 4),
             quranProgress = emptyMap(), prayerDay = null,
-            timezoneId = "Africa/Cairo", closedAtEpochMillis = 1_797_000_000_600
+            timezoneId = "Africa/Cairo", closedAtEpochMillis = 1_797_000_000_600,
+            dailyDhikrProgress = mapOf("m1" to 3, "a1" to 1)
         )
-        assertEquals(0.625, snapshot.axisScores.first { it.axis == PlanAxis.ADHKAR }.score, 0.001)
+        assertEquals(4.0 / 7.0, snapshot.axisScores.first { it.axis == PlanAxis.ADHKAR }.score, 0.001)
+        assertEquals(4, snapshot.axisScores.first { it.axis == PlanAxis.ADHKAR }.completedUnits)
+        assertEquals(7, snapshot.axisScores.first { it.axis == PlanAxis.ADHKAR }.targetUnits)
         val counters = JSONObject(snapshot.progressSnapshotJson).getJSONArray("dhikrCounters")
         assertEquals(2, counters.length())
         assertEquals("m1", counters.getJSONObject(0).getString("contentId"))
@@ -150,10 +177,79 @@ class DailyPlanClosureCoordinatorTest {
             counterProgress = mapOf("e1" to 2, "a1" to 4),
             counterTargets = mapOf("e1" to 2, "a1" to 4),
             quranProgress = emptyMap(), prayerDay = null,
-            timezoneId = "Africa/Cairo", closedAtEpochMillis = 1_797_000_000_700
+            timezoneId = "Africa/Cairo", closedAtEpochMillis = 1_797_000_000_700,
+            dailyDhikrProgress = mapOf("e1" to 2, "a1" to 4)
         )
         assertEquals(1, DailyPlanClosureCoordinator.closedDhikrGroupCompletedCount(snapshot.progressSnapshotJson, listOf(task)))
     }
 
+
+
+    @Test fun groupedMemberMissingTargetFallsBackToOneAndCountsAreClampedForScoring() {
+        val date = LocalDate.of(2026, 12, 15)
+        val task = DailyPlanTask(
+            id = "group-fallback",
+            kind = DailyTaskKind.MORNING,
+            title = "ورد الصباح",
+            detail = "",
+            target = 2,
+            completed = false,
+            dhikrIds = listOf("missing-target", "configured-target")
+        )
+        val snapshot = DailyPlanClosureCoordinator.createSnapshot(
+            date, date, listOf(task), "[]",
+            counterProgress = emptyMap(),
+            counterTargets = mapOf("configured-target" to 2),
+            quranProgress = emptyMap(),
+            prayerDay = null,
+            timezoneId = "Africa/Cairo",
+            closedAtEpochMillis = 1_797_000_000_800,
+            dailyDhikrProgress = mapOf("missing-target" to 7, "configured-target" to 9)
+        )
+        val score = snapshot.axisScores.single { it.axis == PlanAxis.ADHKAR }
+        assertEquals(3, score.completedUnits)
+        assertEquals(3, score.targetUnits)
+        assertEquals(1.0, score.score, 0.0001)
+        val counters = JSONObject(snapshot.progressSnapshotJson).getJSONArray("dhikrCounters")
+        assertEquals(1, counters.getJSONObject(0).getInt("target"))
+        assertEquals(2, counters.getJSONObject(1).getInt("target"))
+    }
+
+    @Test fun canonicalDhikrSharedAcrossGroupsContributesOnlyOnceToAxisScore() {
+        val date = LocalDate.of(2026, 12, 15)
+        val morning = DailyPlanTask(
+            id = "morning-group",
+            kind = DailyTaskKind.MORNING,
+            title = "الصباح",
+            detail = "",
+            target = 2,
+            completed = false,
+            dhikrIds = listOf("shared", "morning-only")
+        )
+        val evening = DailyPlanTask(
+            id = "evening-group",
+            kind = DailyTaskKind.EVENING,
+            title = "المساء",
+            detail = "",
+            target = 2,
+            completed = false,
+            dhikrIds = listOf("shared", "evening-only")
+        )
+        val snapshot = DailyPlanClosureCoordinator.createSnapshot(
+            date, date, listOf(morning, evening), "[]",
+            counterProgress = emptyMap(),
+            counterTargets = mapOf("shared" to 2, "morning-only" to 1, "evening-only" to 3),
+            quranProgress = emptyMap(),
+            prayerDay = null,
+            timezoneId = "Africa/Cairo",
+            closedAtEpochMillis = 1_797_000_000_900,
+            dailyDhikrProgress = mapOf("shared" to 2, "morning-only" to 1, "evening-only" to 0)
+        )
+        val score = snapshot.axisScores.single { it.axis == PlanAxis.ADHKAR }
+        assertEquals(3, score.completedUnits)
+        assertEquals(6, score.targetUnits)
+        assertEquals(0.5, score.score, 0.0001)
+        assertEquals(3, JSONObject(snapshot.progressSnapshotJson).getJSONArray("dhikrCounters").length())
+    }
 
 }

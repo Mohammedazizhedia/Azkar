@@ -181,3 +181,17 @@ No app source, Quran corpus, user data, version/build, or APK was changed in thi
 - KFGQPC official vector source rights are verified for software use; the 604-page image package and reader integration remain incomplete.
 - Quran Foundation content requires authenticated Content Sync via a backend relay; no client secret is embedded in the app.
 - No live catalog URL/durable signed package host has been published. No APK/device update test has been performed. Version/build remain 0.3.0-dev / 10.
+
+
+
+## 2026-12-18 — Mushaf visual design implementation
+
+- Selected and applied an Azkar-native Andalusian ornament direction: deep emerald `#123D32`, matte gold `#B99A5B`, restrained opacity and fine line work.
+- Reworked `QuranOrnamentalFrame.kt` as native Canvas vectors with a double-line page frame, sparse geometric diamonds, and corner rosettes. The Quran page renderer, page bytes, text, and page geometry remain unchanged.
+- Updated `QuranReaderScreen.kt`: immersive mode now hides the page navigation/counter strip together with the compact toolbar; the ornament settings panel includes a live preview, style and palette selection, opacity/stroke/density controls, disable, save, reset, and cancel.
+- Rebuilt `docs/design/mushaf-visual-preview.html` as a responsive RTL visual companion for phone/tablet and light/dark, with navigation, index/search/bookmark, tafsir/audio/memorization, and appearance panels. Its page uses neutral placeholders, not Quran text.
+- Design implementation commits are tracked on `design/mushaf-visual-system-2026-12-18` and PR #134.
+- Figma file `j4FpTuPmO2bWd3CTVxRyKE` exists as a destination only. Figma MCP Starter call quota blocked canvas authoring; no completed Figma screens are claimed.
+- Android Verification workflow run `50293353061` was observed as pending at the time of this note. Do not mark CI green until the run completes on the exact head.
+- Still required: inspect workflow result, fix any compile/test failures, TalkBack/accessibility review, physical phone and Huawei MatePad checks in portrait/landscape. No APK or device acceptance is claimed.
+- No Quran corpus, source text, source page assets, package ID, signing configuration, version/build, or user data was changed.

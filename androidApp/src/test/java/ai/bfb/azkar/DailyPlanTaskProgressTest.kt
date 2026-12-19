@@ -1,6 +1,7 @@
 package ai.bfb.azkar
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -16,8 +17,127 @@ class DailyPlanTaskProgressTest {
         dhikrId = dhikrId
     )
 
+    @Test fun regeneratedDefaultGroupPreservesExistingMemberCompletions() {
+        val generated = task(dhikrId = null).copy(
+            id = "default_today_MORNING",
+            dhikrIds = listOf("a", "b", "c"),
+            completedDhikrIds = emptySet(),
+            completed = false
+        )
+        val previous = generated.copy(
+            completedDhikrIds = setOf("a", "b"),
+            completed = false,
+            priority = true
+        )
+
+        val merged = mergeGeneratedDailyPlanDhikrTask(generated, previous)
+
+        assertEquals(setOf("a", "b"), merged.completedDhikrIds)
+        assertEquals(false, merged.completed)
+        assertEquals(true, merged.priority)
+    }
+
+    @Test fun regeneratedDefaultGroupDropsRemovedMembersAndRecomputesCompletion() {
+        val generated = task(dhikrId = null).copy(
+            id = "default_today_MORNING",
+            dhikrIds = listOf("a", "c"),
+            completedDhikrIds = emptySet(),
+            completed = false
+        )
+        val previous = generated.copy(
+            dhikrIds = listOf("a", "b", "c"),
+            completedDhikrIds = setOf("a", "b"),
+            completed = false
+        )
+
+        val merged = mergeGeneratedDailyPlanDhikrTask(generated, previous)
+
+        assertEquals(setOf("a"), merged.completedDhikrIds)
+        assertEquals(false, merged.completed)
+    }
+
+    @Test fun legacyCompletedDefaultGroupPreservesCompletionForSurvivingMembers() {
+        val generated = task(dhikrId = null).copy(
+            id = "default_today_MORNING",
+            dhikrIds = listOf("a", "b"),
+            completedDhikrIds = emptySet(),
+            completed = false
+        )
+        val previous = generated.copy(
+            completedDhikrIds = emptySet(),
+            completed = true
+        )
+
+        val merged = mergeGeneratedDailyPlanDhikrTask(generated, previous)
+
+        assertEquals(setOf("a", "b"), merged.completedDhikrIds)
+        assertEquals(true, merged.completed)
+    }
+
+    @Test fun preservesAllPreviouslyCompletedMembersWhenRegeneratedGroupAddsMember() {
+        val generated = task(dhikrId = null).copy(
+            id = "default_today_MORNING",
+            dhikrIds = listOf("a", "b", "c"),
+            completedDhikrIds = emptySet(),
+            completed = false
+        )
+        val previous = generated.copy(
+            dhikrIds = listOf("a", "b"),
+            completedDhikrIds = setOf("a"),
+            completed = true
+        )
+
+        val merged = mergeGeneratedDailyPlanDhikrTask(generated, previous)
+
+        assertEquals(setOf("a", "b"), merged.completedDhikrIds)
+        assertEquals(false, merged.completed)
+    }
+
     @Test fun dhikrTaskShowsPartialLiveCounterProgress() {
         assertEquals(0.5f, dailyPlanTaskProgress(task(), mapOf("morning-1" to 50)), 0.001f)
+    }
+
+    @Test fun dhikrCompletionUpdatesPreserveGroupedProgressAndUnrelatedTaskFields() {
+        val grouped = task(dhikrId = null).copy(
+            id = "group-task",
+            kind = DailyTaskKind.COLLECTION,
+            dhikrIds = listOf("a", "b", "c"),
+            completedDhikrIds = setOf("a"),
+            title = "ورد الصباح",
+            detail = "قبل الشروق",
+            scheduledTime = "06:00",
+            reminderMinutes = 15
+        )
+        val individual = task().copy(id = "single-task", dhikrId = "single", completed = false)
+        val unrelated = task().copy(id = "unrelated-task", dhikrId = "unrelated", completed = true)
+
+        val updated = applyDailyPlanDhikrCompletionUpdates(
+            listOf(grouped, individual, unrelated),
+            mapOf("b" to true, "single" to true)
+        )
+
+        assertEquals(setOf("a", "b"), updated[0].completedDhikrIds)
+        assertEquals(false, updated[0].completed)
+        assertEquals("ورد الصباح", updated[0].title)
+        assertEquals("قبل الشروق", updated[0].detail)
+        assertEquals("06:00", updated[0].scheduledTime)
+        assertEquals(15, updated[0].reminderMinutes)
+        assertEquals(true, updated[1].completed)
+        assertEquals(unrelated, updated[2])
+
+        val completed = applyDailyPlanDhikrCompletionUpdates(
+            updated,
+            mapOf("c" to true)
+        )
+        assertEquals(setOf("a", "b", "c"), completed[0].completedDhikrIds)
+        assertEquals(true, completed[0].completed)
+
+        val reopened = applyDailyPlanDhikrCompletionUpdates(
+            completed,
+            mapOf("b" to false)
+        )
+        assertEquals(setOf("a", "c"), reopened[0].completedDhikrIds)
+        assertEquals(false, reopened[0].completed)
     }
 
     @Test fun resetCounterReturnsTaskProgressToZero() {
@@ -269,7 +389,9 @@ class DailyPlanTaskProgressTest {
             emptyMap(),
             date,
             date,
-            LocalDateTime.of(date, java.time.LocalTime.of(9, 0))
+            LocalDateTime.of(date, java.time.LocalTime.of(9, 0)),
+            dailyDhikrProgress = mapOf("done" to 4, "partial" to 2, "waiting" to 0, "missed" to 0),
+            dailyDhikrProgressAvailable = true
         )
         assertEquals(1, summary.completed)
         assertEquals(1, summary.partial)
@@ -303,14 +425,34 @@ class DailyPlanTaskProgressTest {
         )
     }
 
-    @Test fun currentDayChartUsesLiveDhikrCounterProgress() {
+    @Test fun currentDayChartUsesDateLedgerAndIgnoresGlobalCounter() {
         val today = LocalDate.of(2026, 12, 7)
         val current = task(completed = false).copy(dhikrId = "morning-1", target = 10)
         assertEquals(
-            0.5f,
-            dailyPlanDateScopedTaskProgress(current, today, today, mapOf("morning-1" to 5), emptyMap(), emptyMap()),
+            0f,
+            dailyPlanDateScopedTaskProgress(current, today, today, mapOf("morning-1" to 10), emptyMap(), emptyMap()),
             0.001f
         )
+        assertEquals(
+            0.5f,
+            dailyPlanDateScopedTaskProgress(
+                current, today, today, mapOf("morning-1" to 10), mapOf("morning-1" to 10), emptyMap(),
+                dailyDhikrProgress = mapOf("morning-1" to 5)
+            ),
+            0.001f
+        )
+    }
+
+    @Test fun defaultRoutineSeedingNeverCopiesGlobalCompletionIntoFreshDate() {
+        val item = Dhikr("m1", "صباح", "نص", "", "", 3, categoryLabel = "أذكار الصباح", canonicalDhikrId = "canonical-m")
+        val generated = createDefaultDailyPlanDhikrTasks(
+            LocalDate.of(2026, 12, 10), listOf(item),
+            counterProgress = mapOf("m1" to 3),
+            counterTargets = mapOf("m1" to 3),
+            preferences = DailyPlanSchedulePreferences()
+        )
+        assertTrue(generated.first().completedDhikrIds.isEmpty())
+        assertEquals(false, generated.first().completed)
     }
 
     @Test fun defaultRoutineBuildsMorningEveningAndSleepInTheRequestedOrder() {
@@ -493,5 +635,101 @@ class DailyPlanTaskProgressTest {
         assertEquals(false, updated.single().completed)
     }
 
+
+
+    @Test fun adhkarAchievementUsesDateScopedCompletionFlagsNotGlobalCounterValues() {
+        val grouped = task(dhikrId = null).copy(
+            id = "morning",
+            kind = DailyTaskKind.MORNING,
+            dhikrIds = listOf("d1", "d2"),
+            completedDhikrIds = setOf("d1")
+        )
+        val individual = task(target = 20, dhikrId = "d3").copy(id = "single", completed = true)
+        val summary = summarizeDailyPlanAdhkarAchievement(listOf(grouped, individual))
+        assertEquals(2, summary.completedCards)
+        assertEquals(3, summary.totalCards)
+        assertTrue(summary.completedRepetitions == null)
+        assertTrue(summary.targetRepetitions == null)
+        assertEquals(false, summary.hasRepetitionHistory)
+    }
+
+    @Test fun historicalAdhkarIgnoresFrozenGlobalCountersAndUsesPlanCompletionFlags() {
+        val grouped = task(dhikrId = null).copy(
+            id = "evening",
+            kind = DailyTaskKind.EVENING,
+            dhikrIds = listOf("d1", "d2"),
+            completedDhikrIds = setOf("d1")
+        )
+        val summary = summarizeDailyPlanAdhkarAchievement(listOf(grouped))
+        assertEquals(1, summary.completedCards)
+        assertEquals(2, summary.totalCards)
+        assertTrue(summary.completedRepetitions == null)
+        assertTrue(summary.targetRepetitions == null)
+    }
+
+    @Test fun duplicateDhikrOwnersDoNotHideLaterDateScopedCompletion() {
+        val first = task(dhikrId = null).copy(
+            id = "first", kind = DailyTaskKind.MORNING, dhikrIds = listOf("shared")
+        )
+        val second = task(dhikrId = null).copy(
+            id = "second", kind = DailyTaskKind.EVENING, dhikrIds = listOf("shared"),
+            completedDhikrIds = setOf("shared")
+        )
+        val summary = summarizeDailyPlanAdhkarAchievement(listOf(first, second))
+        assertEquals(1, summary.completedCards)
+        assertEquals(1, summary.totalCards)
+        assertTrue(summary.completedRepetitions == null)
+    }
+
+    @Test fun liveAdhkarAchievementSeparatesCompletedCardsFromRepetitions() {
+        val today = LocalDate.of(2026, 12, 13)
+        val grouped = task(dhikrId = null).copy(
+            id = "morning",
+            kind = DailyTaskKind.MORNING,
+            dhikrIds = listOf("d1", "d2"),
+            completedDhikrIds = emptySet()
+        )
+        val individual = task(target = 20, dhikrId = "d3").copy(id = "single")
+        val summary = summarizeDailyPlanAdhkarAchievement(
+            tasks = listOf(grouped, individual),
+            date = today,
+            today = today,
+            dailyDhikrProgress = mapOf("d1" to 5, "d2" to 9, "d3" to 20),
+            counterTargets = mapOf("d1" to 5, "d2" to 10, "d3" to 20),
+            repetitionHistoryAvailable = true
+        )
+        assertEquals(2, summary.completedCards)
+        assertEquals(3, summary.totalCards)
+        assertEquals(34, summary.completedRepetitions)
+        assertEquals(35, summary.targetRepetitions)
+    }
+
+    @Test fun futureRoutineStartsWithIndependentZeroProgressDespiteGlobalCounters() {
+        val tomorrow = LocalDate.of(2026, 12, 14)
+        val item = Dhikr("d1", "ذكر", "نص", "", "", 5, categoryLabel = "أذكار الصباح", canonicalDhikrId = "canonical-d1")
+        val tasks = createDefaultDailyPlanDhikrTasks(
+            tomorrow,
+            listOf(item),
+            counterProgress = mapOf("d1" to 5),
+            counterTargets = mapOf("d1" to 5),
+            preferences = DailyPlanSchedulePreferences()
+        )
+        assertTrue(tasks.single().completedDhikrIds.isEmpty())
+    }
+
+    @Test fun historicalAdhkarWithoutClosureReportsOnlyStoredCompletionFlags() {
+        val grouped = task(dhikrId = null).copy(
+            id = "morning",
+            kind = DailyTaskKind.MORNING,
+            dhikrIds = listOf("d1", "d2", "d3"),
+            completedDhikrIds = setOf("d1", "d3")
+        )
+        val summary = summarizeDailyPlanAdhkarAchievement(listOf(grouped))
+        assertEquals(2, summary.completedCards)
+        assertEquals(3, summary.totalCards)
+        assertTrue(summary.completedRepetitions == null)
+        assertTrue(summary.targetRepetitions == null)
+        assertEquals(false, summary.hasRepetitionHistory)
+    }
 
 }
