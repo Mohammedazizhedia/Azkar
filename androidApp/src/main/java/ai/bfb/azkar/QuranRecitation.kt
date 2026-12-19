@@ -9,93 +9,141 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
+import java.net.URLEncoder
+import java.util.Locale
 
 internal data class QuranRecitationOption(
-    val id: Int,
+    val code: String,
     val reciterName: String,
     val recitationName: String,
-    val server: String,
-    val surahCount: Int
+    val availableSurahs: List<Int>
 ) {
-    fun chapterUrl(surahNumber: Int): String {
-        require(surahNumber in 1..114) { "رقم السورة غير صحيح." }
-        return server.trimEnd('/') + "/" + "%03d".format(surahNumber) + ".mp3"
-    }
+    val surahCount: Int get() = availableSurahs.size
 }
 
 internal object QuranRecitationCatalog {
-    private const val TAG = "QuranRecitationCatalog"
-    private const val TIMED_READS_URL = "https://mp3quran.net/api/v3/ayat_timing/reads"
+    private const val API = "https://api.mp3quran.net/v4"
+    private const val PREFS = "quran_recitation_catalog_v4"
+    private const val CACHE = "reciters_with_recitations"
+    private const val MAX_RESPONSE = 4 * 1024 * 1024
 
-    fun load(): List<QuranRecitationOption> {
-        val reads = getJsonOrArray(TIMED_READS_URL) as? JSONArray
-            ?: throw IllegalStateException("استجابة قائمة القراء ذوي التوقيت غير صحيحة.")
-        return buildList {
-            for (i in 0 until reads.length()) {
-                val read = reads.optJSONObject(i) ?: continue
-                val id = read.optInt("id", -1)
-                val server = read.optString("folder_url").trim()
-                if (id <= 0 || server.isBlank()) continue
-                add(
-                    QuranRecitationOption(
-                        id = id,
-                        reciterName = read.optString("name").trim().ifBlank { "قارئ غير معروف" },
-                        recitationName = read.optString("rewaya").trim().ifBlank { "رواية غير محددة" },
-                        server = server,
-                        surahCount = read.optInt("soar_count", 0).coerceIn(0, 114)
-                    )
-                )
-            }
-        }.sortedWith(compareBy<QuranRecitationOption> { it.reciterName }.thenBy { it.recitationName })
+    fun load(context: Context? = null): List<QuranRecitationOption> {
+        val prefs = context?.applicationContext?.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val cached = prefs?.getString(CACHE, null)?.takeIf { it.length <= 2_000_000 }?.let { runCatching { parseReciters(JSONObject(it)) }.getOrNull() }.orEmpty()
+        return runCatching {
+            val response = getJson("$API/reciters?include=recitations&has=ayah_timings&all=true&locale=ar")
+            val options = parseReciters(response)
+            require(options.isNotEmpty()) { "لم تُرجع مكتبة v4 تسجيلات متاحة." }
+            prefs?.edit()?.putString(CACHE, response.toString())?.apply()
+            options
+        }.getOrElse { cached.ifEmpty { throw it } }
     }
-    fun ayahStartMillis(surahNumber: Int, recitationId: Int, ayahNumber: Int): Int {
-        require(surahNumber in 1..114 && ayahNumber > 0)
-        val url = "https://mp3quran.net/api/v3/ayat_timing?surah=$surahNumber&read=$recitationId"
-        val response = getJsonOrArray(url)
-        val timings = when (response) {
-            is JSONArray -> response
-            is JSONObject -> response.optJSONArray("ayat_timing")
-                ?: response.optJSONArray("timings")
-                ?: response.optJSONArray("data")
-                ?: JSONArray()
-            else -> JSONArray()
+
+    fun availableSurahs(context: Context, code: String): List<Int> {
+        requireValidCode(code)
+        val data = getJson("$API/recitations/${encodeCode(code)}/surahs?all=true").optJSONArray("data") ?: JSONArray()
+        return parseSurahRows(data)
+    }
+
+    internal fun parseReciters(root: JSONObject): List<QuranRecitationOption> {
+        val reciters = root.optJSONArray("data") ?: JSONArray()
+        return buildList {
+            for (i in 0 until reciters.length()) {
+                val reciter = reciters.optJSONObject(i) ?: continue
+                val name = reciter.optString("name").ifBlank { reciter.optString("name_latin") }.ifBlank { "قارئ غير معروف" }
+                val recitations = reciter.optJSONArray("recitations") ?: continue
+                for (j in 0 until recitations.length()) {
+                    val item = recitations.optJSONObject(j) ?: continue
+                    val code = item.optString("code")
+                    if (!isValidCode(code) || !item.optBoolean("has_ayah_timings", false)) continue
+                    val coverage = item.optJSONObject("coverage") ?: continue
+                    val surahs = coverage.optJSONArray("surahs")?.let(::parseNumberArray).orEmpty()
+                    if (surahs.isEmpty()) continue
+                    val riwayah = item.optJSONArray("riwayahs")?.optJSONObject(0)?.optString("code").orEmpty()
+                    val style = item.optString("style").ifBlank { "تلاوة" }
+                    add(QuranRecitationOption(code, name, listOf(riwayah, style).filter { it.isNotBlank() }.joinToString(" • "), surahs))
+                }
+            }
+        }.distinctBy { it.code }.sortedWith(compareBy<QuranRecitationOption> { it.reciterName }.thenBy { it.recitationName })
+    }
+
+    internal fun parseNumberArray(rows: JSONArray): List<Int> = buildList {
+        for (i in 0 until rows.length()) rows.optInt(i, -1).takeIf { it in 1..114 }?.let(::add)
+    }.distinct().sorted()
+
+    internal fun parseSurahRows(rows: JSONArray): List<Int> = buildList {
+        for (i in 0 until rows.length()) {
+            val row = rows.optJSONObject(i) ?: continue
+            row.optInt("surah", row.optInt("number", -1)).takeIf { it in 1..114 }?.let(::add)
         }
-        return parseAyahStartMillis(timings, ayahNumber)
+    }.distinct().sorted()
+
+    fun surahAudioUrl(recitationCode: String, surahNumber: Int): String {
+        requireValidCode(recitationCode)
+        require(surahNumber in 1..114)
+        val root = getJson("$API/recitations/${encodeCode(recitationCode)}/surahs/$surahNumber")
+        return parseSurahAudioUrl(root)
+    }
+
+    internal fun parseSurahAudioUrl(root: JSONObject): String {
+        val data = root.optJSONObject("data") ?: error("استجابة ملف السورة غير صحيحة.")
+        val files = data.optJSONObject("files") ?: error("لم يُرجع المصدر ملفات صوتية لهذه السورة.")
+        val original = files.optJSONObject("original") ?: error("ملف التلاوة الأصلي غير متاح.")
+        val raw = original.optString("url")
+        val audio = URL(raw)
+        require(audio.protocol == "https" && (audio.host.equals("mp3quran.net", true) || audio.host.endsWith(".mp3quran.net", true))) {
+            "رابط ملف التلاوة غير موثوق."
+        }
+        return raw
+    }
+
+    fun ayahStartMillis(surahNumber: Int, recitationCode: String, ayahNumber: Int): Int {
+        require(surahNumber in 1..114 && ayahNumber > 0)
+        requireValidCode(recitationCode)
+        val root = getJson("$API/recitations/${encodeCode(recitationCode)}/surahs/$surahNumber/ayah-timings")
+        val data = root.optJSONObject("data") ?: root
+        return parseAyahStartMillis(data.optJSONArray("ayahs") ?: JSONArray(), ayahNumber)
     }
 
     internal fun parseAyahStartMillis(timings: JSONArray, ayahNumber: Int): Int {
         require(ayahNumber > 0)
         for (i in 0 until timings.length()) {
-            val item = timings.optJSONObject(i) ?: continue
-            if (item.optInt("ayah", -1) == ayahNumber) {
-                return item.optInt("start_time", 0).coerceAtLeast(0)
-            }
+            val row = timings.optJSONArray(i) ?: continue
+            if (row.length() < 3 || row.optInt(0, -1) != ayahNumber) continue
+            val start = row.optLong(1, -1L)
+            require(start in 0..Int.MAX_VALUE.toLong()) { "توقيت بداية الآية غير صالح؛ لن يتم تخمين موضع التشغيل." }
+            return start.toInt()
         }
-        // Never guess a verse offset when the selected recording has no matching timing.
         throw IllegalStateException("لا تتوفر توقيتات موثقة لهذه الآية مع هذا التسجيل.")
     }
 
-    private fun getJson(url: String): JSONObject = getJsonOrArray(url) as? JSONObject
-        ?: throw IllegalStateException("استجابة فهرس القراء غير صحيحة.")
+    internal fun requireValidCode(code: String) {
+        require(isValidCode(code)) { "كود التلاوة غير صالح." }
+    }
+    private fun isValidCode(code: String) = Regex("^[a-z0-9-]+/r[1-9][0-9]*$").matches(code)
+    private fun encodeCode(code: String) = code.split('/').joinToString("/") { URLEncoder.encode(it, "UTF-8") }
 
-    private fun getJsonOrArray(rawUrl: String): Any {
+    private fun getJson(rawUrl: String): JSONObject {
         val connection = (URL(rawUrl).openConnection() as HttpURLConnection).apply {
-            requestMethod = "GET"
-            connectTimeout = 15_000
-            readTimeout = 25_000
-            setRequestProperty("Accept", "application/json")
+            requestMethod = "GET"; connectTimeout = 15_000; readTimeout = 25_000
+            setRequestProperty("Accept", "application/json"); setRequestProperty("Accept-Language", "ar")
             setRequestProperty("User-Agent", "Azkar-Android-QuranReader")
         }
         try {
-            val code = connection.responseCode
-            val stream = if (code in 200..299) connection.inputStream else connection.errorStream
-            val body = stream.bufferedReader(Charsets.UTF_8).use { it.readText() }
-            check(code in 200..299) { "تعذر الاتصال بمكتبة التلاوات (HTTP $code)." }
-            val trimmed = body.trim()
-            return if (trimmed.startsWith("[")) JSONArray(trimmed) else JSONObject(trimmed)
-        } finally {
-            connection.disconnect()
-        }
+            connection.connect()
+            require(connection.url.protocol == "https" && connection.url.host.equals("api.mp3quran.net", ignoreCase = true)) { "تم تحويل طلب فهرس التلاوات إلى مضيف غير موثوق." }
+            val status = connection.responseCode
+            if (status == 429 || status == 503) throw java.io.IOException("مكتبة التلاوات تطلب الانتظار قبل إعادة المحاولة (HTTP $status).")
+            check(status in 200..299) { "تعذر الاتصال بمكتبة التلاوات (HTTP $status)." }
+            require(connection.contentLengthLong <= MAX_RESPONSE)
+            val bytes = connection.inputStream.use { input ->
+                val out = java.io.ByteArrayOutputStream()
+                val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+                while (true) { val n = input.read(buffer); if (n < 0) break; require(out.size() + n <= MAX_RESPONSE); out.write(buffer, 0, n) }
+                out.toByteArray()
+            }
+            return JSONObject(String(bytes, Charsets.UTF_8))
+        } finally { connection.disconnect() }
     }
 }
 
@@ -107,67 +155,32 @@ internal class QuranAyahAudioPlayer(context: Context) {
     private val focusListener = AudioManager.OnAudioFocusChangeListener { change ->
         if (change == AudioManager.AUDIOFOCUS_LOSS || change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) stop()
     }
-
     fun play(url: String, startAtMillis: Int, onPlaying: (Boolean) -> Unit, onError: (String) -> Unit) {
         stop()
         @Suppress("DEPRECATION")
         val focus = audioManager.requestAudioFocus(focusListener, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN)
-        if (focus != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
-            onError("تعذر الحصول على أولوية تشغيل الصوت.")
-            return
-        }
+        if (focus != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) { onError("تعذر الحصول على أولوية تشغيل الصوت."); return }
         focusHeld = true
         try {
-            val player = MediaPlayer()
-            mediaPlayer = player
-            player.setAudioStreamType(AudioManager.STREAM_MUSIC)
+            val player = MediaPlayer(); mediaPlayer = player; player.setAudioStreamType(AudioManager.STREAM_MUSIC)
             player.setDataSource(appContext, Uri.parse(url))
             player.setOnPreparedListener { prepared ->
-                runCatching {
-                    if (startAtMillis > 0) prepared.seekTo(startAtMillis)
-                    prepared.start()
-                    onPlaying(true)
-                }.onFailure {
-                    Log.e(TAG, "Unable to start Quran recitation", it)
-                    stop()
-                    onError("تعذر بدء التلاوة.")
-                }
+                runCatching { if (startAtMillis > 0) prepared.seekTo(startAtMillis); prepared.start(); onPlaying(true) }
+                    .onFailure { Log.e(TAG, "Unable to start Quran recitation", it); stop(); onError("تعذر بدء التلاوة.") }
             }
-            player.setOnCompletionListener {
-                stop()
-                onPlaying(false)
-            }
+            player.setOnCompletionListener { stop(); onPlaying(false) }
             player.setOnErrorListener { _, what, extra ->
-                Log.e(TAG, "Quran recitation playback error: $what/$extra")
-                stop()
-                onPlaying(false)
-                onError("تعذر تشغيل ملف التلاوة. تحقق من اتصال الإنترنت.")
-                true
+                Log.e(TAG, "Quran recitation playback error: $what/$extra"); stop(); onPlaying(false)
+                onError("تعذر تشغيل ملف التلاوة. تحقق من الملف أو اتصال الإنترنت."); true
             }
             player.prepareAsync()
-        } catch (error: Exception) {
-            Log.e(TAG, "Unable to prepare Quran recitation", error)
-            stop()
-            onError(error.message ?: "تعذر تجهيز التلاوة.")
-        }
+        } catch (error: Exception) { Log.e(TAG, "Unable to prepare Quran recitation", error); stop(); onError(error.message ?: "تعذر تجهيز التلاوة.") }
     }
-
     fun stop() {
-        runCatching { mediaPlayer?.setOnPreparedListener(null) }
-        runCatching { mediaPlayer?.stop() }
-        runCatching { mediaPlayer?.reset() }
-        runCatching { mediaPlayer?.release() }
-        mediaPlayer = null
-        if (focusHeld) {
-            @Suppress("DEPRECATION")
-            runCatching { audioManager.abandonAudioFocus(focusListener) }
-            focusHeld = false
-        }
+        runCatching { mediaPlayer?.setOnPreparedListener(null) }; runCatching { mediaPlayer?.stop() }
+        runCatching { mediaPlayer?.reset() }; runCatching { mediaPlayer?.release() }; mediaPlayer = null
+        if (focusHeld) { @Suppress("DEPRECATION") runCatching { audioManager.abandonAudioFocus(focusListener) }; focusHeld = false }
     }
-
     fun release() = stop()
-
-    companion object {
-        private const val TAG = "QuranAyahAudioPlayer"
-    }
+    companion object { private const val TAG = "QuranAyahAudioPlayer" }
 }
