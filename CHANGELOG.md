@@ -2541,3 +2541,5 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 ## 2026-12-19 — Figma audit transfer
 - Carried the screenshot-grounded Figma visual audit and nine-screen native implementation map into the rebuild source of truth.
 - Kept exact Figma layer extraction explicitly pending; no false claim of a completed editable Figma export.
+
+Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compilation, Lint, and Quran package checks.
