@@ -13,6 +13,8 @@ import ai.bfb.azkar.domain.quran.QuranAyahLongPressTarget
 import ai.bfb.azkar.domain.quran.QuranAyahSharePayload
 import ai.bfb.azkar.domain.quran.QuranAyahReflection
 import ai.bfb.azkar.domain.quran.QuranAyahShareTemplate
+import ai.bfb.azkar.domain.quran.QuranTafsirAttribution
+import ai.bfb.azkar.domain.quran.TafsirPackageManifest
 import ai.bfb.azkar.domain.quran.QuranAyahWordMeanings
 import ai.bfb.azkar.domain.quran.QuranWordMeaning
 import ai.bfb.azkar.domain.quran.TajweedRule
@@ -76,6 +78,9 @@ import android.net.Uri
 import android.os.Environment
 import android.os.Build
 import java.io.File
+import java.io.FileOutputStream
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import androidx.compose.foundation.Image
@@ -130,6 +135,13 @@ private fun tafsirPackageId(selectedTafsirId: String): String = when (selectedTa
     "ar.baghawi" -> TafsirOfflinePackageStore.QURANPEDIA_BAGHAWI_PACKAGE_ID
     else -> TafsirOfflinePackageStore.AL_MUYASSAR_PACKAGE_ID
 }
+
+private fun shareTafsirAttribution(
+    commentary: String,
+    manifest: TafsirPackageManifest
+): QuranTafsirAttribution =
+    QuranTafsirAttribution.fromVerifiedManifest(commentary, manifest)
+
 
 @Composable
 private fun rememberOfflineTafsirCommentary(
@@ -541,7 +553,14 @@ internal fun QuranReaderScreen(
     var showTemplates by remember { mutableStateOf(false) }
     var selectedPayload by remember { mutableStateOf<QuranAyahSharePayload?>(null) }
     var selectedPayloads by remember { mutableStateOf<List<QuranAyahSharePayload>>(emptyList()) }
-    var selectedTemplate by remember { mutableStateOf(QuranAyahShareTemplate.MADINAH_CLASSIC) }
+    var selectedTemplate by remember(prefs) {
+        mutableStateOf(runCatching {
+            QuranAyahShareTemplate.valueOf(prefs.getString("share_template", QuranAyahShareTemplate.MADINAH_CLASSIC.name)!!)
+        }.getOrDefault(QuranAyahShareTemplate.MADINAH_CLASSIC))
+    }
+    var includeShareTranslation by remember(prefs) { mutableStateOf(prefs.getBoolean("share_include_translation", true)) }
+    var includeShareTafsir by remember(prefs) { mutableStateOf(prefs.getBoolean("share_include_tafsir", false)) }
+    var readySharePayloads by remember { mutableStateOf<List<QuranAyahSharePayload>>(emptyList()) }
     var renderMessage by remember { mutableStateOf<String?>(null) }
     var previewFile by remember { mutableStateOf<File?>(null) }
     var previewImage by remember { mutableStateOf<ImageBitmap?>(null) }
@@ -553,30 +572,73 @@ internal fun QuranReaderScreen(
                 context.contentResolver.openOutputStream(uri)?.use { output -> file.inputStream().use { input -> input.copyTo(output) } }
                     ?: error("تعذر فتح ملف الحفظ.")
             }.onSuccess {
-                Toast.makeText(context, "تم حفظ صورة الآيات.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "تم حفظ صورة الآية.", Toast.LENGTH_SHORT).show()
             }.onFailure {
                 Toast.makeText(context, it.message ?: "تعذر حفظ الصورة.", Toast.LENGTH_LONG).show()
             }
         }
         pendingSaveFile = null
     }
-    LaunchedEffect(showTemplates, selectedPayload, selectedPayloads, selectedTemplate) {
+    val saveShareArchiveLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
+        val file = pendingSaveFile
+        if (uri != null && file != null) {
+            runCatching {
+                context.contentResolver.openOutputStream(uri)?.use { output -> file.inputStream().use { input -> input.copyTo(output) } }
+                    ?: error("تعذر فتح ملف الحفظ.")
+            }.onSuccess {
+                Toast.makeText(context, "تم حفظ جميع بطاقات الآيات في ملف ZIP.", Toast.LENGTH_SHORT).show()
+            }.onFailure {
+                Toast.makeText(context, it.message ?: "تعذر حفظ بطاقات الآيات.", Toast.LENGTH_LONG).show()
+            }
+        }
+        pendingSaveFile = null
+    }
+    LaunchedEffect(showTemplates, selectedPayload, selectedPayloads, selectedTemplate, includeShareTranslation, includeShareTafsir, selectedTafsirPackageId) {
         if (showTemplates && (selectedPayload != null || selectedPayloads.isNotEmpty())) {
             runCatching {
                 withContext(Dispatchers.IO) {
-                    val file = if (selectedPayloads.isNotEmpty()) QuranAyahShareCardRenderer.render(context, selectedPayloads, selectedTemplate)
-                        else QuranAyahShareCardRenderer.render(context, requireNotNull(selectedPayload), selectedTemplate)
+                    val sourcePayloads = if (selectedPayloads.isNotEmpty()) selectedPayloads else listOfNotNull(selectedPayload)
+                    val tafsirManifest = if (includeShareTafsir) {
+                        tafsirOfflineStore.installedManifest(selectedTafsirPackageId)
+                    } else null
+                    val prepared = sourcePayloads.map { payload ->
+                        val tafsirText = if (includeShareTafsir && tafsirManifest != null) {
+                            tafsirOfflineStore.commentaryFor(selectedTafsirPackageId, payload.surahNumber, payload.ayahNumber)
+                        } else null
+                        payload.copy(
+                            translation = if (includeShareTranslation) payload.translation else null,
+                            tafsir = tafsirText?.let { textValue ->
+                                tafsirManifest?.let { manifest -> shareTafsirAttribution(textValue, manifest) }
+                            }
+                        )
+                    }
+                    if (includeShareTafsir) {
+                        if (tafsirManifest == null) {
+                            error("لا توجد نسخة محلية مثبتة من التفسير المختار. ثبّت التفسير أولًا أو أوقف خيار إرفاق التفسير.")
+                        }
+                        val missingTafsir = prepared.filter { it.tafsir == null }
+                        if (missingTafsir.isNotEmpty()) {
+                            val missingLabels = missingTafsir.joinToString("، ") { "${it.surahArabicName} ${it.ayahNumber}" }
+                            error("التفسير المحلي غير متاح لكل الآيات المحددة. الآيات غير المتاحة: $missingLabels")
+                        }
+                    }
+                    // Render only the first card for the preview. The full set is rendered
+                    // once on the actual Share or Save action to avoid 30-card duplicate work.
+                    val file = QuranAyahShareCardRenderer.render(context, prepared.first(), selectedTemplate)
                     val bitmap = BitmapFactory.decodeFile(file.absolutePath)?.asImageBitmap()
                         ?: error("تعذر تجهيز معاينة الصورة")
-                    file to bitmap
+                    Triple(file, bitmap, prepared)
                 }
-            }.onSuccess { (file, bitmap) ->
+            }.onSuccess { (file, bitmap, prepared) ->
                 previewFile = file
                 previewImage = bitmap
+                readySharePayloads = prepared
+                renderMessage = null
             }.onFailure { renderMessage = it.message ?: "تعذر تجهيز المعاينة" }
         } else {
             previewFile = null
             previewImage = null
+            readySharePayloads = emptyList()
         }
     }
     DisposableEffect(Unit) {
@@ -702,7 +764,6 @@ internal fun QuranReaderScreen(
                         if (payloads.isNotEmpty()) {
                             selectedPayloads = payloads
                             selectedPayload = null
-                            selectedTemplate = QuranAyahShareTemplate.MADINAH_CLASSIC
                             showTemplates = true
                         }
                     }, enabled = selectedAyahKeys.isNotEmpty()) { Text("مشاركة") }
@@ -855,7 +916,16 @@ internal fun QuranReaderScreen(
                         meanings = meanings,
                         selectionMode = isAyahSelectionMode,
                         isSelected = key in selectedAyahKeys,
-                        onSelectionToggle = { selectedAyahKeys = if (key in selectedAyahKeys) selectedAyahKeys - key else selectedAyahKeys + key },
+                        onSelectionToggle = {
+                            selectedAyahKeys = when {
+                                key in selectedAyahKeys -> selectedAyahKeys - key
+                                selectedAyahKeys.size < 30 -> selectedAyahKeys + key
+                                else -> {
+                                    Toast.makeText(context, "الحد الأقصى 30 آية في عملية المشاركة الواحدة.", Toast.LENGTH_SHORT).show()
+                                    selectedAyahKeys
+                                }
+                            }
+                        },
                         highlightColor = difficultWordColors[highlightColorIndex].value,
                         surfaceColor = surface,
                         textColor = text,
@@ -1666,15 +1736,36 @@ internal fun QuranReaderScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     previewImage?.let { image ->
                         Image(image, contentDescription = "معاينة تصميم صورة الآية", modifier = Modifier.fillMaxWidth().heightIn(max = 250.dp), contentScale = ContentScale.Fit)
+                        if (readySharePayloads.size > 1) {
+                            Text("معاينة البطاقة الأولى من ${readySharePayloads.size} بطاقات؛ زر الحفظ ينشئ ملف ZIP يحتويها جميعًا.", color = muted, fontSize = 10.sp)
+                        }
+                    }
+                    renderMessage?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 10.sp) }
+                    if (selectedPayloads.size > 2) {
+                        Text("سيتم إنشاء بطاقة مستقلة لكل آية؛ وتبقى ترجمة كل آية وتفسيرها منسوبين إلى مصدرهما دون خلط.", color = muted, fontSize = 10.sp)
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = includeShareTranslation, onCheckedChange = {
+                            includeShareTranslation = it
+                            prefs.edit().putBoolean("share_include_translation", it).apply()
+                        })
+                        Text("إرفاق الترجمة المتاحة لكل آية", color = text, fontSize = 11.sp)
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = includeShareTafsir, onCheckedChange = {
+                            includeShareTafsir = it
+                            prefs.edit().putBoolean("share_include_tafsir", it).apply()
+                        })
+                        Text("إرفاق التفسير المحلي المختار مع المصدر والترخيص", color = text, fontSize = 11.sp)
                     }
                     QuranAyahShareTemplate.values().forEach { template ->
                         Row(
                             Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
                                 .background(if (selectedTemplate == template) accent.copy(alpha = .12f) else surface)
-                                .clickable { selectedTemplate = template }.padding(horizontal = 8.dp, vertical = 5.dp),
+                                 .clickable { selectedTemplate = template; prefs.edit().putString("share_template", template.name).apply() }.padding(horizontal = 8.dp, vertical = 5.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            RadioButton(selected = selectedTemplate == template, onClick = { selectedTemplate = template })
+                            RadioButton(selected = selectedTemplate == template, onClick = { selectedTemplate = template; prefs.edit().putString("share_template", template.name).apply() })
                             Column(Modifier.weight(1f)) {
                                 Text(template.arabicName, color = text)
                                 Text(template.aspectRatio, color = muted, fontSize = 10.sp)
@@ -1686,20 +1777,23 @@ internal fun QuranReaderScreen(
             confirmButton = {
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 TextButton(onClick = {
-                    val payload = selectedPayload
-                    val payloads = selectedPayloads
-                    if (payload != null || payloads.isNotEmpty()) {
-                        runCatching {
-                            val file = previewFile ?: if (payloads.isNotEmpty()) {
-                                QuranAyahShareCardRenderer.render(context, payloads, selectedTemplate)
-                            } else {
-                                QuranAyahShareCardRenderer.render(context, requireNotNull(payload), selectedTemplate)
+                    val prepared = readySharePayloads
+                    if (prepared.isNotEmpty()) {
+                        packageIoScope.launch {
+                            runCatching {
+                                val files = withContext(Dispatchers.IO) {
+                                    QuranAyahShareCardRenderer.renderPages(context, prepared, selectedTemplate)
+                                }
+                                val caption = if (prepared.size > 1) QuranAyahSharePayload.batchCaption(prepared) else prepared.single().caption()
+                                QuranAyahShareCardRenderer.share(
+                                    context,
+                                    files,
+                                    caption,
+                                    if (files.size > 1) "مشاركة بطاقات الآيات (${files.size})" else "مشاركة صورة الآية"
+                                )
+                            }.onFailure {
+                                renderMessage = it.message ?: "تعذر إنشاء صورة المشاركة"
                             }
-                            val caption = if (payloads.isNotEmpty()) payloads.joinToString("\n\n") { it.caption() }
-                                else requireNotNull(payload).caption()
-                            QuranAyahShareCardRenderer.share(context, file, caption)
-                        }.onFailure {
-                            renderMessage = it.message ?: "تعذر إنشاء صورة المشاركة"
                         }
                     }
                     showTemplates = false
@@ -1707,12 +1801,29 @@ internal fun QuranReaderScreen(
                 TextButton(onClick = {
                     val file = previewFile
                     if (file != null) {
-                        pendingSaveFile = file
-                        saveShareImageLauncher.launch(if (selectedPayloads.isNotEmpty()) "azkar-ayahs-share.png" else "azkar-ayah-share.png")
+                        if (readySharePayloads.size > 1) {
+                            val prepared = readySharePayloads
+                            packageIoScope.launch {
+                                runCatching {
+                                    withContext(Dispatchers.IO) {
+                                        val pages = QuranAyahShareCardRenderer.renderPages(context, prepared, selectedTemplate)
+                                        createShareCardsArchive(context, pages)
+                                    }
+                                }.onSuccess { archive ->
+                                    pendingSaveFile = archive
+                                    saveShareArchiveLauncher.launch("azkar-ayahs-cards.zip")
+                                }.onFailure {
+                                    renderMessage = it.message ?: "تعذر تجهيز أرشيف البطاقات."
+                                }
+                            }
+                        } else {
+                            pendingSaveFile = file
+                            saveShareImageLauncher.launch("azkar-ayah-share.png")
+                        }
                     } else {
                         renderMessage = "انتظر حتى تكتمل معاينة الصورة."
                     }
-                }, enabled = previewFile != null) { Text("حفظ الصورة") }
+                }, enabled = previewFile != null) { Text(if (readySharePayloads.size > 1) "حفظ كل البطاقات (ZIP)" else "حفظ الصورة") }
                 }
             },
             dismissButton = { TextButton(onClick = { showTemplates = false }) { Text("إلغاء") } },
@@ -2117,5 +2228,28 @@ private fun OfflineTafsirContent(
             )
             Text("المصدر: QuranEnc.com • التفسير الميسر • الإصدار 1.0.1", color = muted, fontSize = 9.sp)
         }
+    }
+}
+internal fun createShareCardsArchive(context: android.content.Context, files: List<File>): File {
+    require(files.isNotEmpty()) { "لا توجد بطاقات لحفظها." }
+    val directory = File(context.cacheDir, "quran-share")
+    if (!directory.exists()) check(directory.mkdirs()) { "تعذر إنشاء مجلد بطاقات المشاركة." }
+    val output = File(directory, "azkar-ayahs-cards.zip")
+    val temporary = File(directory, output.name + ".part")
+    try {
+        ZipOutputStream(FileOutputStream(temporary)).use { zip ->
+            files.forEachIndexed { index, file ->
+                require(file.isFile && file.length() > 0L) { "إحدى بطاقات المشاركة غير متاحة." }
+                zip.putNextEntry(ZipEntry("ayah-card-%02d.png".format(java.util.Locale.US, index + 1)))
+                file.inputStream().use { input -> input.copyTo(zip) }
+                zip.closeEntry()
+            }
+        }
+        if (output.exists() && !output.delete()) error("تعذر استبدال أرشيف بطاقات المشاركة.")
+        if (!temporary.renameTo(output)) error("تعذر حفظ أرشيف بطاقات المشاركة.")
+        return output
+    } catch (error: Exception) {
+        temporary.delete()
+        throw error
     }
 }
