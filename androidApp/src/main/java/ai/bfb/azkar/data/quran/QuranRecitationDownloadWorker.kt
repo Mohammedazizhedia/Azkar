@@ -104,13 +104,18 @@ class QuranRecitationDownloadWorker(
                     expectedRangeBytes = rangeEnd - rangeStart + 1L
                 }
                 val startingBytes = if (append) offset else 0L
-                if (!append && partial.exists()) partial.delete()
                 val declared = connection.getHeaderFieldLong("Content-Length", -1L)
+                if (status == HttpURLConnection.HTTP_OK && declared <= 0L) {
+                    return unavailable("لم يعلن خادم التلاوة الحجم الكامل للملف؛ لن نعتمد تنزيلًا قد يكون مبتورًا. حاول مجددًا لاحقًا.")
+                }
                 if (declared > 0 && startingBytes + declared > MAX_FILE_BYTES) {
                     return unavailable("حجم ملف التلاوة تجاوز الحد المسموح.")
                 }
                 if (expectedRangeBytes > 0 && declared > 0) {
                     require(declared == expectedRangeBytes) { "حجم جزء التلاوة لا يطابق نطاق HTTP المعلن." }
+                }
+                if (!append && partial.exists() && !partial.delete()) {
+                    return unavailable("تعذر استبدال الجزء السابق بملف التلاوة الكامل.")
                 }
                 var received = startingBytes
                 connection.inputStream.use { input ->
