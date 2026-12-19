@@ -105,6 +105,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.setContent
+import androidx.compose.ui.window.Dialog
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -5773,98 +5774,148 @@ private fun FocusModeDialog(
     val context = LocalContext.current
     val focusFont = remember(context) { AzkarFonts.readexPro(context) }
     val fraction = if (target > 0) (count.toFloat() / target).coerceIn(0f, 1f) else 0f
-    AlertDialog(
-        modifier = Modifier.fillMaxWidth().widthIn(max = AzkarVisualTokens.CONTENT_MAX_WIDTH_DP.dp)
-            .fillMaxHeight(0.94f),
-        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
+    var chromeVisible by remember(dhikr.id) { mutableStateOf(false) }
+
+    Dialog(
         onDismissRequest = onDismiss,
-        title = {
-            Column {
-                Text("وضع التركيز", color = palette.text, fontWeight = FontWeight.Bold)
-                Text("إجمالي ضغطات الجلسة: $totalIncrements", color = palette.muted, fontSize = 11.sp)
-            }
-        },
-        text = {
-            Column(
-                modifier = Modifier.fillMaxWidth().pointerInput(Unit) {
-                    var dragDistance = 0f
-                    detectHorizontalDragGestures(
-                        onHorizontalDrag = { _, amount -> dragDistance += amount },
-                        onDragEnd = {
-                            if (dragDistance > 52f) onPrevious() else if (dragDistance < -52f) onNext()
-                            dragDistance = 0f
-                        },
-                        onDragCancel = { dragDistance = 0f }
-                    )
-                },
-                horizontalAlignment = Alignment.CenterHorizontally
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Surface(
+            modifier = Modifier.fillMaxSize(),
+            color = palette.background,
+            shape = RoundedCornerShape(0.dp)
+        ) {
+            Box(
+                modifier = Modifier.fillMaxSize().pointerInput(chromeVisible) {
+                    detectTapGestures(onTap = { chromeVisible = !chromeVisible })
+                }
             ) {
-                Text(dhikr.title, color = palette.accent, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(12.dp))
-                Text(
-                    dhikr.text,
-                    color = palette.text,
-                    fontFamily = focusFont,
-                    fontSize = 23.sp,
-                    lineHeight = 38.sp,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
-                )
-                Spacer(Modifier.height(10.dp))
-                Box(Modifier.size(190.dp), contentAlignment = Alignment.Center) {
-                    androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
-                        val stroke = 10.dp.toPx()
-                        drawArc(
-                            color = palette.accent.copy(alpha = .18f),
-                            startAngle = -90f,
-                            sweepAngle = 360f,
-                            useCenter = false,
-                            style = androidx.compose.ui.graphics.drawscope.Stroke(width = stroke)
-                        )
-                        drawArc(
-                            color = palette.accent,
-                            startAngle = -90f,
-                            sweepAngle = 360f * fraction,
-                            useCenter = false,
-                            style = androidx.compose.ui.graphics.drawscope.Stroke(
-                                width = stroke,
-                                cap = androidx.compose.ui.graphics.StrokeCap.Round
-                            )
-                        )
+                Column(
+                    modifier = Modifier.fillMaxSize().padding(horizontal = 22.dp, vertical = 24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.SpaceBetween
+                ) {
+                    if (chromeVisible) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            IconButton(onClick = onDismiss) {
+                                Icon(Icons.Default.Close, contentDescription = "إخفاء وضع التركيز", tint = palette.accent)
+                            }
+                            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text("وضع التركيز", color = palette.text, fontWeight = FontWeight.Bold)
+                                Text("إجمالي ضغطات الجلسة: $totalIncrements", color = palette.muted, fontSize = 11.sp)
+                            }
+                            IconButton(onClick = onFinish) {
+                                Icon(Icons.Default.Check, contentDescription = "إنهاء الجلسة", tint = palette.accent)
+                            }
+                        }
+                    } else {
+                        Spacer(Modifier.height(12.dp))
                     }
-                    Box(
-                        Modifier.fillMaxSize().padding(12.dp).clip(CircleShape)
-                            .background(Brush.linearGradient(listOf(palette.accent, palette.accent.copy(alpha = .78f))))
-                            .clickable(onClick = onIncrement),
-                        contentAlignment = Alignment.Center
+
+                    Column(
+                        modifier = Modifier.fillMaxWidth().weight(1f)
+                            .pointerInput(Unit) {
+                                var dragDistance = 0f
+                                detectHorizontalDragGestures(
+                                    onHorizontalDrag = { _, amount -> dragDistance += amount },
+                                    onDragEnd = {
+                                        if (dragDistance > 52f) onPrevious() else if (dragDistance < -52f) onNext()
+                                        dragDistance = 0f
+                                    },
+                                    onDragCancel = { dragDistance = 0f }
+                                )
+                            },
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
                     ) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                            Text(count.toString(), color = Color.White, fontSize = 38.sp, fontWeight = FontWeight.ExtraBold)
-                            Text("من $target", color = Color.White.copy(alpha = .88f), fontSize = 13.sp)
-                            Text(if (count >= target) "مكتمل" else "اضغط للتسبيح", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                        Text(dhikr.title, color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 18.sp, textAlign = TextAlign.Center)
+                        Spacer(Modifier.height(18.dp))
+                        Text(
+                            dhikr.text,
+                            color = palette.text,
+                            fontFamily = focusFont,
+                            fontSize = 25.sp,
+                            lineHeight = 42.sp,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp)
+                        )
+                        Spacer(Modifier.height(18.dp))
+                        Box(Modifier.size(220.dp), contentAlignment = Alignment.Center) {
+                            androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+                                val stroke = 11.dp.toPx()
+                                drawArc(
+                                    color = palette.accent.copy(alpha = .18f),
+                                    startAngle = -90f,
+                                    sweepAngle = 360f,
+                                    useCenter = false,
+                                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = stroke)
+                                )
+                                drawArc(
+                                    color = palette.accent,
+                                    startAngle = -90f,
+                                    sweepAngle = 360f * fraction,
+                                    useCenter = false,
+                                    style = androidx.compose.ui.graphics.drawscope.Stroke(
+                                        width = stroke,
+                                        cap = androidx.compose.ui.graphics.StrokeCap.Round
+                                    )
+                                )
+                            }
+                            Box(
+                                Modifier.fillMaxSize().padding(13.dp).clip(CircleShape)
+                                    .background(Brush.linearGradient(listOf(palette.accent, palette.accent.copy(alpha = .78f))))
+                                    .clickable(onClick = onIncrement),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                    Text(count.toString(), color = Color.White, fontSize = 42.sp, fontWeight = FontWeight.ExtraBold)
+                                    Text("من $target", color = Color.White.copy(alpha = .9f), fontSize = 14.sp)
+                                    Text(if (count >= target) "مكتمل" else "اضغط للتسبيح", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                }
+                            }
                         }
                     }
-                }
-                Spacer(Modifier.height(10.dp))
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-                    IconButton(onClick = onDecrement, modifier = Modifier.size(48.dp)) {
-                        Icon(Icons.Default.RemoveCircleOutline, contentDescription = "إنقاص", tint = palette.accent, modifier = Modifier.size(28.dp))
+
+                    if (chromeVisible) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                TextButton(onClick = onPrevious) { Text("السابق") }
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    IconButton(onClick = onDecrement) {
+                                        Icon(Icons.Default.RemoveCircleOutline, contentDescription = "إنقاص", tint = palette.accent)
+                                    }
+                                    Text("${(fraction * 100).toInt()}٪", color = palette.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                    IconButton(onClick = onIncrement) {
+                                        Icon(Icons.Default.AddCircle, contentDescription = "زيادة", tint = palette.accent)
+                                    }
+                                }
+                                TextButton(onClick = onNext) { Text("التالي") }
+                            }
+                            Button(
+                                onClick = onFinish,
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = ButtonDefaults.buttonColors(containerColor = palette.accent, contentColor = palette.background)
+                            ) { Text("إنهاء الجلسة") }
+                            TextButton(onClick = onDismiss) { Text("إخفاء مؤقتًا") }
+                        }
+                    } else {
+                        Spacer(Modifier.height(12.dp))
                     }
-                    Text("\${(fraction * 100).toInt()}٪", color = palette.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                    IconButton(onClick = onIncrement, modifier = Modifier.size(48.dp)) {
-                        Icon(Icons.Default.AddCircle, contentDescription = "زيادة", tint = palette.accent, modifier = Modifier.size(28.dp))
-                    }
-                }
-                Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-                    TextButton(onClick = onPrevious) { Text("السابق") }
-                    TextButton(onClick = onNext) { Text("التالي") }
                 }
             }
-        },
-        confirmButton = { TextButton(onClick = onFinish) { Text("إنهاء الجلسة") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("إخفاء مؤقتًا") } },
-        containerColor = palette.surface
-    )
+        }
+    }
 }
 
 @Composable
