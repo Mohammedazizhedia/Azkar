@@ -1,3 +1,10 @@
+## 2026-12-19 — Difficult-word page rendering
+- [x] Define the stable QVP word identity on each validated meaning record.
+- [x] Feed verified difficult-word keys from the active local package into both native Mushaf page render paths.
+- [x] Pre-highlight the full current page and honor the existing enable/disable and color preferences.
+- [ ] Complete Quranpedia meanings ingestion from the official source and prove each record's word index/offset against the exact Hafs/QVP edition; do not enable guessed matches.
+- [ ] Add integration tests with repeated-word verses and validate visible color on phone/tablet before closing the feature.
+
 ## 2026-12-19 — Quran meanings and tafsir integration
 - [x] Embed official Quranpedia live ayah content inside the reader for word meanings and tafsir.
 - [x] Connect Mushaf word tap to its ayah study panel and QVP selected-word highlight when local meaning metadata is absent.
