@@ -26,6 +26,27 @@ class QuranWsPageStore(installedPackageDirectory: File) {
         readPageBytesLocked(pageNumber)
     }
 
+    /** Reads the verified letter segmentation layer paired with the same QVP page. */
+    fun readLetterLayerBytes(pageNumber: Int): ByteArray = QuranWsMadinahPagesInstaller(root).withPackageLock {
+        require(pageNumber in 1..PAGE_COUNT) { "Mushaf page must be between 1 and $PAGE_COUNT" }
+        val file = File(root, "%03d.qvl".format(Locale.ROOT, pageNumber)).canonicalFile
+        require(file.parentFile == root) { "Letter-layer path escaped the installed package directory." }
+        require(file.isFile) { "Mushaf letter layer $pageNumber is not installed." }
+        val bytes = file.readBytes()
+        require(bytes.size >= QVL_HEADER_SIZE) { "Mushaf letter layer $pageNumber has a truncated QVL header." }
+        require(bytes[0] == 'Q'.code.toByte() && bytes[1] == 'V'.code.toByte() &&
+            bytes[2] == 'L'.code.toByte() && bytes[3] == '1'.code.toByte()
+        ) { "Mushaf letter layer $pageNumber has an invalid QVL magic header." }
+        val header = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
+        require((header.getShort(QVL_FORMAT_VERSION_OFFSET).toInt() and 0xffff) == QVL_FORMAT_VERSION) {
+            "Unsupported QVL format version."
+        }
+        require((header.getShort(QVL_PAGE_NUMBER_OFFSET).toInt() and 0xffff) == pageNumber) {
+            "QVL letter layer file name and embedded page number do not match."
+        }
+        bytes
+    }
+
     private fun readPageBytesLocked(pageNumber: Int): ByteArray {
         require(pageNumber in 1..PAGE_COUNT) {
             "Mushaf page must be between 1 and $PAGE_COUNT"
