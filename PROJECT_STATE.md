@@ -3706,3 +3706,12 @@ This closes the data-layer implementation slice, not V2 product acceptance. Full
 - Added a repository-hosted GitHub Actions collector for Quranpedia tafsir/meanings dumps and MP3Quran API v4 catalogues; source files are retained as a ZIP artifact, not committed into the app or treated as installed packages.
 - Collector run 50451944077 completed successfully and uploaded artifact `Azkar-V2-External-Sources` (22,585,128 bytes; expires 2027-01-18). The artifact still requires content/license/coverage inspection before any offline package integration.
 - Audio files are intentionally excluded; full private offline reciter-library installation remains open.
+
+
+## 2026-12-19 — Quranpedia source audit and collector correction
+- Inspected the actual downloaded GZIP/JSON payloads and Quranpedia license, not just the download URLs.
+- Al-Sa'di (#3) and Al-Tabari (#4) each contain 6,236 unique ayah records; Ibn Kathir (#136) contains 6,057, so it is not yet a complete full-Quran edition.
+- The meanings dump contains 4,799 ayah records and four distinct source books (20,244 word-meaning entries total). It has no canonical QVP word offset/index; do not use fuzzy matching to color the Mushaf.
+- Quranpedia dump version is 2026-12-12; license version is 2026-12-16. Redistribution of dumps requires Quranpedia attribution and version information.
+- Found and fixed a collector bug that treated the MP3Quran OpenAPI document as an invalid catalogue because it lacks a `data` field. Exact-head rerun is required to verify the corrected artifact.
+- No offline tafsir/meanings package is installed in the app by this source-collection step.
