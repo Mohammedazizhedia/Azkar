@@ -6045,6 +6045,19 @@ private fun SettingsDialog(
     }
     var placementCountEditorError by remember { mutableStateOf<String?>(null) }
     val context = LocalContext.current
+    var hasTajweedMetadata by remember(context) { mutableStateOf(false) }
+    var installedTafsirEdition by remember(context) { mutableStateOf<String?>(null) }
+    LaunchedEffect(context) {
+        val quranStatus = withContext(Dispatchers.IO) {
+            val packageData = runCatching { QuranOfflinePackageRepository(context.applicationContext).load() }.getOrNull()
+            val tafsir = runCatching {
+                ai.bfb.azkar.data.quran.TafsirOfflinePackageStore(context.applicationContext).load()
+            }.getOrNull()
+            (packageData?.manifest?.includesTajweedMetadata == true) to tafsir?.manifest?.edition?.name
+        }
+        hasTajweedMetadata = quranStatus.first
+        installedTafsirEdition = quranStatus.second
+    }
     val prayerState = rememberPrayerSettingsUiState(context)
     val settingsSections = listOf("general" to "عام", "experience" to "الفقاعة والستارة", "prayer" to "الصلاة", "quran" to "المصحف والورد", "groups" to "المجموعات", "items" to "كل ذكر")
     AlertDialog(
@@ -6468,8 +6481,34 @@ private fun SettingsDialog(
                         }
                         HorizontalDivider(color = palette.accent.copy(alpha = .14f))
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) { Text("إظهار ألوان التجويد", color = palette.text, fontSize = 12.sp); Text("يعمل عند توفر نطاقات تجويد موثقة داخل حزمة المصحف.", color = palette.muted, fontSize = 10.sp) }
-                            Switch(checked = quranReadingPreferences.tajweedEnabled, onCheckedChange = { onUpdateQuranReadingPreferences(quranReadingPreferences.copy(tajweedEnabled = it)) })
+                            Column(Modifier.weight(1f)) {
+                                Text("إظهار ألوان التجويد", color = palette.text, fontSize = 12.sp)
+                                Text(
+                                    if (hasTajweedMetadata) "بيانات التجويد الموثقة متاحة في الحزمة المثبتة."
+                                    else "غير متاح حاليًا: حزمة المصحف المثبتة لا تحتوي نطاقات تجويد موثقة؛ لن نعرض تفعيلًا وهميًا.",
+                                    color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp
+                                )
+                            }
+                            Switch(
+                                checked = quranReadingPreferences.tajweedEnabled && hasTajweedMetadata,
+                                enabled = hasTajweedMetadata,
+                                onCheckedChange = { onUpdateQuranReadingPreferences(quranReadingPreferences.copy(tajweedEnabled = it)) }
+                            )
+                        }
+                        if (hasTajweedMetadata) {
+                            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                listOf(
+                                    "غنة" to Color(0xFF218A63), "إدغام" to Color(0xFF2876B8),
+                                    "إقلاب" to Color(0xFF9A5AB5), "إخفاء" to Color(0xFFB87926),
+                                    "قلقلة" to Color(0xFFC34F55), "مد" to Color(0xFF267F9B)
+                                ).forEach { (label, color) ->
+                                    Surface(
+                                        color = color.copy(alpha = .14f),
+                                        shape = RoundedCornerShape(8.dp),
+                                        border = androidx.compose.foundation.BorderStroke(1.dp, color)
+                                    ) { Text(label, color = color, fontSize = 9.sp, modifier = Modifier.padding(horizontal = 7.dp, vertical = 4.dp)) }
+                                }
+                            }
                         }
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) { Text("تمييز الكلمات الصعبة", color = palette.text, fontSize = 12.sp); Text("يتطلب حزمة معاني كلمات موثقة.", color = palette.muted, fontSize = 10.sp) }
@@ -6497,7 +6536,14 @@ private fun SettingsDialog(
                                 }
                             }
                         }
-                        Text("اختيار التفسير يُحفظ كتفضيل. روابط التنزيل الرسمية متاحة من نافذة اختيار التفسير داخل المصحف؛ أما التثبيت والعمل دون إنترنت فما زالا قيد التنفيذ.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
+                        Text(
+                            when (installedTafsirEdition) {
+                                null -> "المثبت دون اتصال: لا يوجد تفسير إضافي حاليًا. التفسير الميسر متاح للتنزيل من قسم التفاسير في مركز التنزيلات."
+                                else -> "المثبت دون اتصال: $installedTafsirEdition. التفاسير الأخرى لا تظهر كمثبتة إلا بعد اكتمال تنزيلها والتحقق منها."
+                            },
+                            color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp
+                        )
+                        Text("ابن كثير والطبري والسعدي مصادر منفصلة؛ اختيارها هنا يحدد التفضيل ولا يعني أنها نُزّلت.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
                         Text("بطاقات فضل السورة: مؤجلة حتى تتوفر قاعدة فضائل موثقة بمصادر وتراخيص واضحة؛ لن نعرض نصوصًا مولدة.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) { Text("إكمال الورد تلقائيًا عند قراءة نطاقه كاملًا", color = palette.text, fontSize = 12.sp); Text("يتقدم موضع الورد المتغير بعد اكتمال جميع وحداته في خطة ذلك اليوم.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp) }
