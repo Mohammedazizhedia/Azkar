@@ -50,7 +50,8 @@ internal fun HijriOccasionsScreen(
     adhkar: List<Dhikr>,
     offsetDays: Int,
     onOffsetDaysChange: (Int) -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    preferenceError: String? = null
 ) {
     val today = LocalDate.now()
     val todayInfo = remember(today, offsetDays) {
@@ -129,10 +130,17 @@ internal fun HijriOccasionsScreen(
                     ) { Icon(Icons.Default.Add, contentDescription = "زيادة يوم") }
                 }
                 Text(
-                    "التاريخ المعروض تقويمي محسوب وقابل للضبط، وليس تأكيدًا فعليًا لرؤية الهلال.",
+                    "طريقة العرض: تقويم حسابي مع تصحيح محلي من يومين قبلًا إلى يومين بعدًا؛ لا يؤكد رؤية الهلال.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 10.sp
                 )
+                preferenceError?.let {
+                    Text(
+                        "تعذر قراءة إعداد التصحيح الهجري السابق: $it. غيّر التصحيح لحفظ قيمة سليمة.",
+                        color = MaterialTheme.colorScheme.error,
+                        fontSize = 10.sp
+                    )
+                }
             }
         }
 
