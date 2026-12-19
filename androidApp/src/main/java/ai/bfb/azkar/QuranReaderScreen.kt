@@ -291,7 +291,7 @@ internal fun QuranReaderScreen(
     DisposableEffect(recitationPlayer) { onDispose { recitationPlayer.release() } }
     LaunchedEffect(Unit) {
         recitationLoading = true
-        runCatching { withContext(Dispatchers.IO) { QuranRecitationCatalog.load() } }
+        runCatching { withContext(Dispatchers.IO) { QuranRecitationCatalog.load(context) } }
             .onSuccess { options ->
                 recitationOptions = options
                 recitationLoadError = if (options.isEmpty()) "لم تُرجع مكتبة التلاوات تسجيلات متاحة." else null
