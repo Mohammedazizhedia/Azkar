@@ -563,9 +563,11 @@ private fun QuranicsWordMeaningsInstallCard(
     }.collectAsState(initial = emptyList())
     val workInfo = workInfos.firstOrNull()
     val state = workInfo?.state
-    val isInstalled = installedPackage?.manifest?.sourceVersion == "1.1+quranics-v5-20261125" &&
-        installedPackage.manifest.includesWordMeanings &&
-        installedPackage.wordMeanings.isNotEmpty()
+    val isInstalled = installedPackage?.let { pkg ->
+        pkg.manifest.sourceVersion == "1.1+quranics-v5-20261125" &&
+            pkg.manifest.includesWordMeanings &&
+            pkg.wordMeanings.isNotEmpty()
+    } == true
     val isRunning = state == WorkInfo.State.RUNNING
     val isWaiting = state == WorkInfo.State.ENQUEUED || state == WorkInfo.State.BLOCKED
     val progress = workInfo?.progress?.getInt(QuranicsWordMeaningPackageDownloadWorker.KEY_PROGRESS, -1) ?: -1
