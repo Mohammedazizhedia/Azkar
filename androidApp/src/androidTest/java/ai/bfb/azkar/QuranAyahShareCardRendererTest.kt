@@ -79,6 +79,18 @@ class QuranAyahShareCardRendererTest {
     }
 
     @Test
+    fun rendererRejectsSelectionsAboveThirtyAyahCards() {
+        val payloads = (1..31).map { ayah -> payload(surah = 2, ayah = ayah) }
+        org.junit.Assert.assertThrows(IllegalArgumentException::class.java) {
+            QuranAyahShareCardRenderer.renderPages(
+                context,
+                payloads,
+                QuranAyahShareTemplate.MADINAH_CLASSIC
+            )
+        }
+    }
+
+    @Test
     fun longTafsirAndAttributionExpandCardInsteadOfClippingAtTemplateHeight() {
         val payload = payload(surah = 18, ayah = 10).copy(
             translation = QuranTranslationAttribution(
