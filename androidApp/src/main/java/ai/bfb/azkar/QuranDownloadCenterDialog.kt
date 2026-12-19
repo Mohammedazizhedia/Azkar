@@ -857,7 +857,7 @@ private fun QuranTajweedSchemeCard(
                 Text("مخطط دار المعرفة • حفص", color = text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, modifier = Modifier.weight(1f))
                 Text(if (installed) "مثبت" else "غير مثبت", color = if (installed) accent else muted, fontSize = 10.sp)
             }
-            Text("ألوان أحكام التجويد الأصلية لكل حرف، من Quran.ws. الإصدار v0.3.0، مع التحقق من الحجم والبصمة قبل التثبيت.", color = muted, fontSize = 10.sp, lineHeight = 15.sp)
+            Text("ألوان أحكام التجويد لكل حرف من Quran.ws، إصدار v0.3.0، بترخيص CC BY 4.0 مع إعفاء الإسناد داخل التطبيق. تُفحص البصمة قبل التثبيت.", color = muted, fontSize = 10.sp, lineHeight = 15.sp)
             if (busy) {
                 LinearProgressIndicator(Modifier.fillMaxWidth(), color = accent)
             } else if (installed) {
