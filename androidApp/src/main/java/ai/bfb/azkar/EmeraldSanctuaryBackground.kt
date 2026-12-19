@@ -11,6 +11,9 @@ import androidx.compose.ui.unit.dp
  * Subtle, static Islamic geometric texture for the Emerald Sanctuary home canvas.
  * The ornament is a presentation-only layer and never touches Quran content.
  */
+internal fun isEmeraldSanctuaryBackground(background: Color): Boolean =
+    background == Color(0xFF0A100E) || background == Color(0xFFF3F1E9)
+
 internal fun Modifier.emeraldSanctuaryBackground(
     background: Color,
     ornament: Color
