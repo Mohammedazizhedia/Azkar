@@ -1,6 +1,7 @@
 package ai.bfb.azkar
 
 import ai.bfb.azkar.data.quran.QuranOfflinePackageRepository
+import ai.bfb.azkar.data.quran.QuranRecitationLibraryStore
 import ai.bfb.azkar.data.quran.TafsirOfflinePackageStore
 import ai.bfb.azkar.data.quranws.QuranWsPageStore
 import ai.bfb.azkar.data.quranws.QuranWsTajweedSchemeStore
@@ -72,11 +73,7 @@ import android.widget.Toast
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Stop
 import kotlinx.coroutines.launch
-import android.app.DownloadManager
 import android.graphics.BitmapFactory
-import android.net.Uri
-import android.os.Environment
-import android.os.Build
 import java.io.File
 import java.io.FileOutputStream
 import java.util.zip.ZipEntry
@@ -207,32 +204,7 @@ internal fun QuranReaderScreen(
     val context = LocalContext.current
     val packageIoScope = rememberCoroutineScope()
     val uriHandler = LocalUriHandler.current
-    fun enqueueExternalQuranDownload(title: String, url: String) {
-        runCatching {
-            val parsed = Uri.parse(url)
-            require(parsed.scheme == "https" && !parsed.host.isNullOrBlank()) {
-                "مصدر التنزيل يجب أن يستخدم HTTPS."
-            }
-            val remoteName = parsed.lastPathSegment?.takeIf { it.isNotBlank() } ?: "download"
-            val safeTitle = title.replace(Regex("[^\\p{L}\\p{N}._-]+"), "-").trim('-').take(64)
-            val fileName = "azkar-$safeTitle-$remoteName"
-            val request = DownloadManager.Request(parsed)
-                .setTitle(title)
-                .setDescription("سيُحفظ الملف في مجلد التنزيلات على جهازك.")
-                .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, fileName)
-            } else {
-                request.setDestinationInExternalFilesDir(context, Environment.DIRECTORY_DOWNLOADS, fileName)
-            }
-            val manager = context.getSystemService(android.content.Context.DOWNLOAD_SERVICE) as DownloadManager
-            manager.enqueue(request)
-        }.onSuccess {
-            Toast.makeText(context, "بدأ التنزيل إلى مجلد Downloads.", Toast.LENGTH_SHORT).show()
-        }.onFailure { error ->
-            Toast.makeText(context, error.message ?: "تعذر بدء التنزيل.", Toast.LENGTH_LONG).show()
-        }
-    }
+
     val prefs = remember(context) { context.getSharedPreferences("azkar_quran_reader", android.content.Context.MODE_PRIVATE) }
     val packageRepository = remember(context) { QuranOfflinePackageRepository(context.applicationContext) }
     val madinahPageDirectory = remember(context) { File(context.filesDir, "quran-ws/madinah-pages-data-v0.7.0") }
@@ -319,7 +291,9 @@ internal fun QuranReaderScreen(
     var recitationLoadError by remember { mutableStateOf<String?>(null) }
     var recitationLoading by remember { mutableStateOf(true) }
     var showReciterPicker by remember { mutableStateOf(false) }
-    var selectedRecitationId by remember { mutableIntStateOf(prefs.getInt("quran_recitation_id", -1)) }
+    var showRecitationLibrary by remember { mutableStateOf(false) }
+    val recitationLibraryStore = remember(context) { QuranRecitationLibraryStore(context.applicationContext) }
+    var selectedRecitationCode by remember { mutableStateOf(prefs.getString("quran_recitation_code", "").orEmpty()) }
     var selectedRecitationAyah by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     var isRecitationPlaying by remember { mutableStateOf(false) }
     var isRecitationStarting by remember { mutableStateOf(false) }
@@ -329,13 +303,13 @@ internal fun QuranReaderScreen(
     DisposableEffect(recitationPlayer) { onDispose { recitationPlayer.release() } }
     LaunchedEffect(Unit) {
         recitationLoading = true
-        runCatching { withContext(Dispatchers.IO) { QuranRecitationCatalog.load() } }
+        runCatching { withContext(Dispatchers.IO) { QuranRecitationCatalog.load(context) } }
             .onSuccess { options ->
                 recitationOptions = options
                 recitationLoadError = if (options.isEmpty()) "لم تُرجع مكتبة التلاوات تسجيلات متاحة." else null
-                if (options.none { it.id == selectedRecitationId }) {
-                    selectedRecitationId = options.firstOrNull()?.id ?: -1
-                    if (selectedRecitationId > 0) prefs.edit().putInt("quran_recitation_id", selectedRecitationId).apply()
+                if (options.none { it.code == selectedRecitationCode }) {
+                    selectedRecitationCode = options.firstOrNull()?.code.orEmpty()
+                    if (selectedRecitationCode.isNotBlank()) prefs.edit().putString("quran_recitation_code", selectedRecitationCode).apply()
                 }
             }
             .onFailure { recitationLoadError = it.message ?: "تعذر تحميل قائمة القراء." }
@@ -436,7 +410,7 @@ internal fun QuranReaderScreen(
             }
         }.orEmpty()
     }
-    val selectedRecitation = recitationOptions.firstOrNull { it.id == selectedRecitationId }
+    val selectedRecitation = recitationOptions.firstOrNull { it.code == selectedRecitationCode }
     val currentRecitationAyah = selectedRecitationAyah ?: displayedPage.firstOrNull()?.ayah?.let { it.surahNumber to it.ayahNumber }
     fun playCurrentRecitationAyah(targetOverride: Pair<Int, Int>? = null) {
         val recitation = selectedRecitation
@@ -446,8 +420,23 @@ internal fun QuranReaderScreen(
             isRecitationStarting = true
             recitationError = null
             runCatching {
-                val startMs = withContext(Dispatchers.IO) { QuranRecitationCatalog.ayahStartMillis(target.first, recitation.id, target.second) }
-                recitationPlayer.play(recitation.chapterUrl(target.first), startMs,
+                val playback = withContext(Dispatchers.IO) {
+                    val localClip = recitationLibraryStore.clipFileFor(recitation.code, target.first, target.second)
+                    if (recitationLibraryStore.hasClip(recitation.code, target.first, target.second)) {
+                        localClip.toURI().toString() to 0
+                    } else {
+                    val localAudio = recitationLibraryStore.fileFor(recitation.code, target.first)
+                    if (recitationLibraryStore.isDownloaded(recitation.code, target.first)) {
+                        val startMs = recitationLibraryStore.ayahStartMillis(recitation.code, target.first, target.second)
+                            ?: error("لا يتوفر توقيت محلي موثّق لهذه الآية.")
+                        localAudio.toURI().toString() to startMs
+                    } else {
+                        val startMs = QuranRecitationCatalog.ayahStartMillis(target.first, recitation.code, target.second)
+                        QuranRecitationCatalog.surahAudioUrl(recitation.code, target.first) to startMs
+                    }
+                    }
+                }
+                recitationPlayer.play(playback.first, playback.second,
                     onPlaying = { playing -> isRecitationPlaying = playing; isRecitationStarting = false },
                     onError = { message -> recitationError = message; isRecitationPlaying = false; isRecitationStarting = false })
             }.onFailure { isRecitationStarting = false; recitationError = it.message ?: "تعذر تشغيل الآية." }
@@ -731,19 +720,10 @@ internal fun QuranReaderScreen(
                         Icon(if (isRecitationPlaying || isRecitationStarting) Icons.Default.Stop else Icons.Default.PlayArrow, contentDescription = if (isRecitationPlaying || isRecitationStarting) "إيقاف التلاوة" else "استمع للآية", tint = accent)
                     }
                     IconButton(
-                        onClick = {
-                            val reciter = selectedRecitation
-                            val surahNumber = currentRecitationAyah?.first
-                            if (reciter != null && surahNumber != null) {
-                                enqueueExternalQuranDownload(
-                                    "تلاوة ${reciter.reciterName} — سورة $surahNumber",
-                                    reciter.chapterUrl(surahNumber)
-                                )
-                            }
-                        },
-                        enabled = selectedRecitation != null && currentRecitationAyah != null
+                        onClick = { showRecitationLibrary = true },
+                        enabled = selectedRecitation != null
                     ) {
-                        Icon(Icons.Default.Download, contentDescription = "تنزيل السورة كاملة", tint = accent)
+                        Icon(Icons.Default.Download, contentDescription = "إدارة مكتبة التلاوات دون إنترنت", tint = accent)
                     }
                 }
                 recitationError?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 10.sp, modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp)) }
@@ -1081,15 +1061,20 @@ internal fun QuranReaderScreen(
             title = { Text("اختيار القارئ والرواية", color = text) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("اختر تسجيلًا متاحًا للسورة الحالية. يبدأ التشغيل من الآية المحددة باستخدام توقيتات التسجيل.", color = muted, fontSize = 11.sp, lineHeight = 16.sp)
+                    Text("اختر القارئ والرواية. يمكنك تنزيل السور وإيقاف التنزيل واستئنافه وحذف الملفات من مكتبتك الخاصة.", color = muted, fontSize = 11.sp, lineHeight = 16.sp)
+                    if (selectedRecitation != null) {
+                        OutlinedButton(onClick = { showReciterPicker = false; showRecitationLibrary = true }, modifier = Modifier.fillMaxWidth()) {
+                            Icon(Icons.Default.Download, contentDescription = null)
+                            Text("إدارة مكتبة السور دون إنترنت")
+                        }
+                    }
                     if (recitationOptions.isEmpty()) Text(recitationLoadError ?: "لا توجد تسجيلات متاحة.", color = muted)
                     LazyColumn(Modifier.heightIn(max = 430.dp)) {
-                        items(recitationOptions, key = { it.id }) { option ->
-                            val selected = option.id == selectedRecitationId
+                        items(recitationOptions, key = { it.code }) { option ->
+                            val selected = option.code == selectedRecitationCode
                             TextButton(onClick = {
-                                selectedRecitationId = option.id
-                                prefs.edit().putInt("quran_recitation_id", option.id).apply()
-                                recitationError = null
+                                selectedRecitationCode = option.code; prefs.edit().putString("quran_recitation_code", option.code).apply()
+                                            recitationError = null
                                 recitationPlayer.stop()
                                 isRecitationPlaying = false
                                 showReciterPicker = false
@@ -1106,6 +1091,21 @@ internal fun QuranReaderScreen(
             },
             confirmButton = { TextButton(onClick = { showReciterPicker = false }) { Text("إغلاق") } },
             containerColor = surface
+        )
+    }
+
+    if (showRecitationLibrary && selectedRecitation != null) {
+        QuranRecitationLibraryDialog(
+            recitationCode = selectedRecitation.code,
+            reciterName = selectedRecitation.reciterName,
+            recitationName = selectedRecitation.recitationName,
+            surahCount = selectedRecitation.surahCount,
+            publishedSurahs = selectedRecitation.availableSurahs,
+            surface = surface,
+            text = text,
+            accent = accent,
+            muted = muted,
+            onDismiss = { showRecitationLibrary = false }
         )
     }
 
