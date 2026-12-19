@@ -68,7 +68,7 @@ fun QuranWsPageSurface(
         factory = { context ->
             QvpPageView(context).also { view ->
                 viewRef.value = view
-                // Render the Quran paper itself as pure white, independent of app theme.
+                // Render the selected readable Mushaf paper colour; the default is pure white.
                 view.paperColor = paperColorArgb
                 view.page = page
                 view.onWordTap = { word, _ ->
