@@ -79,8 +79,15 @@ class QuranRecitationLibraryStore(context: Context) {
         target.parentFile?.let { if (!it.exists()) check(it.mkdirs()) }
         val temporary = File(target.parentFile, target.name + ".part")
         FileOutputStream(temporary).use { output -> output.write(bytes); output.fd.sync() }
-        if (target.exists() && !target.delete()) error("تعذر استبدال توقيتات التلاوة.")
-        if (!temporary.renameTo(target)) { temporary.delete(); error("تعذر حفظ توقيتات التلاوة.") }
+        val backup = File(target.parentFile, target.name + ".bak")
+        if (backup.exists() && !backup.delete()) error("تعذر تنظيف نسخة توقيتات التلاوة السابقة.")
+        if (target.exists() && !target.renameTo(backup)) error("تعذر حفظ نسخة توقيتات التلاوة السابقة.")
+        if (!temporary.renameTo(target)) {
+            if (backup.exists()) backup.renameTo(target)
+            temporary.delete()
+            error("تعذر حفظ توقيتات التلاوة.")
+        }
+        backup.delete()
     }
 
     fun ayahStartMillis(readId: Int, surahNumber: Int, ayahNumber: Int): Int? {
@@ -127,8 +134,14 @@ class QuranRecitationLibraryStore(context: Context) {
         }
         val target = fileFor(readId, surahNumber)
         target.parentFile?.let { if (!it.exists()) check(it.mkdirs()) }
-        if (target.exists() && !target.delete()) error("تعذر استبدال ملف التلاوة السابق.")
-        if (!partial.renameTo(target)) error("تعذر حفظ ملف التلاوة في المكتبة.")
+        val backup = File(target.parentFile, target.name + ".bak")
+        if (backup.exists() && !backup.delete()) error("تعذر تنظيف نسخة التلاوة السابقة.")
+        if (target.exists() && !target.renameTo(backup)) error("تعذر حفظ نسخة التلاوة السابقة.")
+        if (!partial.renameTo(target)) {
+            if (backup.exists()) backup.renameTo(target)
+            error("تعذر حفظ ملف التلاوة في المكتبة.")
+        }
+        backup.delete()
         return target
     }
 
