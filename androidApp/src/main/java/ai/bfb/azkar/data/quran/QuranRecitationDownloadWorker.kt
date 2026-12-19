@@ -18,7 +18,6 @@ class QuranRecitationDownloadWorker(
     override suspend fun doWork(): Result {
         val recitationCode = inputData.getString(KEY_READ_CODE).orEmpty()
         val surah = inputData.getInt(KEY_SURAH, -1)
-        val rawUrl = inputData.getString(KEY_URL).orEmpty()
         if (!Regex("^[a-z0-9-]+/r[1-9][0-9]*$").matches(recitationCode) || surah !in 1..114) return failure("بيانات تنزيل التلاوة غير صالحة.")
         val store = QuranRecitationLibraryStore(applicationContext)
         val target = store.fileFor(recitationCode, surah)
@@ -45,6 +44,7 @@ class QuranRecitationDownloadWorker(
                 val timingBytes = downloadTiming(recitationCode, surah) ?: return Result.retry()
                 store.saveTimingData(recitationCode, surah, timingBytes)
             }
+            val rawUrl = resolveSurahAudioUrl(recitationCode, surah) ?: return Result.retry()
             val uri = URL(rawUrl)
             require(uri.protocol == "https" && (
                 uri.host.equals("mp3quran.net", ignoreCase = true) ||
@@ -164,6 +164,37 @@ class QuranRecitationDownloadWorker(
         }
     }
 
+    private fun resolveSurahAudioUrl(recitationCode: String, surah: Int): String? {
+        val endpoint = URL("https://api.mp3quran.net/v4/recitations/$recitationCode/surahs/$surah")
+        val connection = (endpoint.openConnection() as HttpURLConnection).apply {
+            requestMethod = "GET"
+            connectTimeout = 20_000
+            readTimeout = 30_000
+            setRequestProperty("Accept", "application/json")
+            setRequestProperty("User-Agent", "Azkar-Android")
+        }
+        try {
+            connection.connect()
+            require(connection.url.protocol == "https" && connection.url.host.equals("api.mp3quran.net", true)) {
+                "تم تحويل طلب بيانات السورة إلى مضيف غير موثوق."
+            }
+            val status = connection.responseCode
+            if (status == 429 || status in 500..599) return null
+            if (status == 404) error("لا يتوفر ملف صوتي لهذه السورة مع هذا القارئ.")
+            check(status in 200..299) { "تعذر جلب رابط ملف السورة (HTTP $status)." }
+            val json = org.json.JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
+            val data = json.optJSONObject("data") ?: error("استجابة ملف السورة غير صحيحة.")
+            val original = data.optJSONObject("files")?.optJSONObject("original")
+                ?: error("ملف التلاوة الأصلي غير متاح.")
+            val raw = original.optString("url")
+            val audio = URL(raw)
+            require(audio.protocol == "https" && (audio.host.equals("mp3quran.net", true) || audio.host.endsWith(".mp3quran.net", true))) {
+                "رابط ملف التلاوة غير موثوق."
+            }
+            return raw
+        } finally { connection.disconnect() }
+    }
+
     private fun downloadTiming(recitationCode: String, surah: Int): ByteArray? {
         val url = URL("https://api.mp3quran.net/v4/recitations/$recitationCode/surahs/$surah/ayah-timings")
         val connection = (url.openConnection() as HttpURLConnection).apply {
@@ -213,7 +244,6 @@ class QuranRecitationDownloadWorker(
     companion object {
         const val KEY_READ_CODE = "recitation_code"
         const val KEY_SURAH = "surah_number"
-        const val KEY_URL = "audio_url"
         const val KEY_PROGRESS = "download_progress"
         const val KEY_BYTES = "downloaded_bytes"
         const val KEY_ERROR = "download_error"

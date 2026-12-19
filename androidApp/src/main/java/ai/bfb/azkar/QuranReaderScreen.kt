@@ -420,7 +420,7 @@ internal fun QuranReaderScreen(
                         localAudio.toURI().toString() to startMs
                     } else {
                         val startMs = QuranRecitationCatalog.ayahStartMillis(target.first, recitation.code, target.second)
-                        recitation.chapterUrl(target.first) to startMs
+                        QuranRecitationCatalog.surahAudioUrl(recitation.code, target.first) to startMs
                     }
                     }
                 }
@@ -1030,7 +1030,6 @@ internal fun QuranReaderScreen(
             reciterName = selectedRecitation.reciterName,
             recitationName = selectedRecitation.recitationName,
             surahCount = selectedRecitation.surahCount,
-            chapterUrl = selectedRecitation::chapterUrl,
             surface = surface,
             text = text,
             accent = accent,

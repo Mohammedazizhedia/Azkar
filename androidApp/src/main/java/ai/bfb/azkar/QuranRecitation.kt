@@ -16,20 +16,9 @@ internal data class QuranRecitationOption(
     val code: String,
     val reciterName: String,
     val recitationName: String,
-    val audioBase: String,
-    val audioPattern: String,
     val availableSurahs: List<Int>
 ) {
     val surahCount: Int get() = availableSurahs.size
-    fun chapterUrl(surahNumber: Int): String {
-        require(surahNumber in availableSurahs) { "السورة غير متاحة في هذه التلاوة." }
-        val filename = audioPattern.replace("{surah:03d}", String.format(Locale.US, "%03d", surahNumber))
-        val resolved = URL(URL(audioBase), filename)
-        require(resolved.protocol == "https" && (resolved.host.equals("mp3quran.net", ignoreCase = true) || resolved.host.endsWith(".mp3quran.net", ignoreCase = true))) {
-            "رابط ملف التلاوة غير موثوق."
-        }
-        return resolved.toString()
-    }
 }
 
 internal object QuranRecitationCatalog {
@@ -70,19 +59,9 @@ internal object QuranRecitationCatalog {
                     val coverage = item.optJSONObject("coverage") ?: continue
                     val surahs = coverage.optJSONArray("surahs")?.let(::parseNumberArray).orEmpty()
                     if (surahs.isEmpty()) continue
-                    val audio = item.optJSONObject("audio") ?: continue
-                    val base = audio.optString("base")
-                    val files = audio.optJSONObject("files") ?: continue
-                    val original = files.opt("original")
-                    val pattern = when (original) {
-                        is JSONObject -> original.optString("pattern")
-                        is String -> original
-                        else -> ""
-                    }
-                    if (!trustedAudioBase(base) || !pattern.contains("{surah:03d}")) continue
                     val riwayah = item.optJSONArray("riwayahs")?.optJSONObject(0)?.optString("code").orEmpty()
                     val style = item.optString("style").ifBlank { "تلاوة" }
-                    add(QuranRecitationOption(code, name, listOf(riwayah, style).filter { it.isNotBlank() }.joinToString(" • "), base, pattern, surahs))
+                    add(QuranRecitationOption(code, name, listOf(riwayah, style).filter { it.isNotBlank() }.joinToString(" • "), surahs))
                 }
             }
         }.distinctBy { it.code }.sortedWith(compareBy<QuranRecitationOption> { it.reciterName }.thenBy { it.recitationName })
@@ -98,6 +77,21 @@ internal object QuranRecitationCatalog {
             row.optInt("surah", row.optInt("number", -1)).takeIf { it in 1..114 }?.let(::add)
         }
     }.distinct().sorted()
+
+    fun surahAudioUrl(recitationCode: String, surahNumber: Int): String {
+        requireValidCode(recitationCode)
+        require(surahNumber in 1..114)
+        val root = getJson("$API/recitations/${encodeCode(recitationCode)}/surahs/$surahNumber")
+        val data = root.optJSONObject("data") ?: error("استجابة ملف السورة غير صحيحة.")
+        val files = data.optJSONObject("files") ?: error("لم يُرجع المصدر ملفات صوتية لهذه السورة.")
+        val original = files.optJSONObject("original") ?: error("ملف التلاوة الأصلي غير متاح.")
+        val raw = original.optString("url")
+        val audio = URL(raw)
+        require(audio.protocol == "https" && (audio.host.equals("mp3quran.net", true) || audio.host.endsWith(".mp3quran.net", true))) {
+            "رابط ملف التلاوة غير موثوق."
+        }
+        return raw
+    }
 
     fun ayahStartMillis(surahNumber: Int, recitationCode: String, ayahNumber: Int): Int {
         require(surahNumber in 1..114 && ayahNumber > 0)
@@ -124,10 +118,6 @@ internal object QuranRecitationCatalog {
     }
     private fun isValidCode(code: String) = Regex("^[a-z0-9-]+/r[1-9][0-9]*$").matches(code)
     private fun encodeCode(code: String) = code.split('/').joinToString("/") { URLEncoder.encode(it, "UTF-8") }
-    private fun trustedAudioBase(raw: String) = runCatching {
-        val u = URL(raw)
-        u.protocol == "https" && (u.host.equals("mp3quran.net", ignoreCase = true) || u.host.endsWith(".mp3quran.net", ignoreCase = true)) && u.path.endsWith("/")
-    }.getOrDefault(false)
 
     private fun getJson(rawUrl: String): JSONObject {
         val connection = (URL(rawUrl).openConnection() as HttpURLConnection).apply {

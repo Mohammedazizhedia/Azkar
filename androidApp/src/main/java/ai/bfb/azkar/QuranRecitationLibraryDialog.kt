@@ -79,7 +79,6 @@ internal fun QuranRecitationLibraryDialog(
     reciterName: String,
     recitationName: String,
     surahCount: Int,
-    chapterUrl: (Int) -> String,
     surface: Color,
     text: Color,
     accent: Color,
@@ -214,7 +213,6 @@ internal fun QuranRecitationLibraryDialog(
                                 .setInputData(workDataOf(
                                     QuranRecitationDownloadWorker.KEY_READ_CODE to recitationCode,
                                     QuranRecitationDownloadWorker.KEY_SURAH to fallbackSurah,
-                                    QuranRecitationDownloadWorker.KEY_URL to chapterUrl(fallbackSurah)
                                 ))
                                 .addTag(QuranRecitationDownloadWorker.TAG)
                                 .addTag(QuranRecitationDownloadWorker.tagName(recitationCode, fallbackSurah))
@@ -314,7 +312,6 @@ internal fun QuranRecitationLibraryDialog(
                                                 .setInputData(workDataOf(
                                                     QuranRecitationDownloadWorker.KEY_READ_CODE to recitationCode,
                                                     QuranRecitationDownloadWorker.KEY_SURAH to surah,
-                                                    QuranRecitationDownloadWorker.KEY_URL to chapterUrl(surah)
                                                 ))
                                                 .addTag(QuranRecitationDownloadWorker.TAG)
                                                 .addTag(QuranRecitationDownloadWorker.tagName(recitationCode, surah))
@@ -366,7 +363,6 @@ internal fun QuranRecitationLibraryDialog(
                                         .setInputData(workDataOf(
                                             QuranRecitationDownloadWorker.KEY_READ_CODE to recitationCode,
                                             QuranRecitationDownloadWorker.KEY_SURAH to surah,
-                                            QuranRecitationDownloadWorker.KEY_URL to chapterUrl(surah)
                                         ))
                                         .addTag(QuranRecitationDownloadWorker.TAG)
                                         .addTag(QuranRecitationDownloadWorker.tagName(recitationCode, surah))
@@ -399,7 +395,6 @@ internal fun QuranRecitationLibraryDialog(
                                         .setInputData(workDataOf(
                                             QuranRecitationDownloadWorker.KEY_READ_CODE to recitationCode,
                                             QuranRecitationDownloadWorker.KEY_SURAH to surah,
-                                            QuranRecitationDownloadWorker.KEY_URL to chapterUrl(surah)
                                         ))
                                         .addTag(QuranRecitationDownloadWorker.TAG)
                                         .addTag(QuranRecitationDownloadWorker.tagName(recitationCode, surah))

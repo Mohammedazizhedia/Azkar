@@ -8,15 +8,14 @@ import org.junit.Test
 
 class QuranRecitationCatalogTest {
     @Test fun parsesStableRecitationCodesAndPublishedCoverage() {
-        val root = JSONObject("""{"data":[{"name":"محمود الحصري","recitations":[{"code":"mahmoud-husary/r1","has_ayah_timings":true,"coverage":{"surahs":[57,1,114,57]},"audio":{"base":"https://cdn.mp3quran.net/audio/mahmoud-husary/r1/","files":{"original":"{surah:03d}.mp3"}}},{"code":"other/r1","has_ayah_timings":false}]}]}""")
+        val root = JSONObject("""{"data":[{"name":"محمود الحصري","recitations":[{"code":"mahmoud-husary/r1","has_ayah_timings":true,"coverage":{"surahs":[57,1,114,57]},},{"code":"other/r1","has_ayah_timings":false}]}]}""")
         val option = QuranRecitationCatalog.parseReciters(root).single()
         assertEquals("mahmoud-husary/r1", option.code)
         assertEquals(listOf(1,57,114), option.availableSurahs)
-        assertEquals("https://cdn.mp3quran.net/audio/mahmoud-husary/r1/057.mp3", option.chapterUrl(57))
     }
 
     @Test fun rejectsUntrustedAudioBaseAndInvalidRecitationCodes() {
-        val root = JSONObject("""{"data":[{"name":"قارئ","recitations":[{"code":"x/r1","has_ayah_timings":true,"coverage":{"surahs":[1]},"audio":{"base":"https://mp3quran.net.attacker.example/a/","files":{"original":"{surah:03d}.mp3"}}}]}]}""")
+        val root = JSONObject("""{"data":[{"name":"قارئ","recitations":[{"code":"x/r1","has_ayah_timings":true,"coverage":{"surahs":[1]},}]}]}""")
         assertEquals(0, QuranRecitationCatalog.parseReciters(root).size)
         assertThrows(IllegalArgumentException::class.java) { QuranRecitationCatalog.requireValidCode("113") }
     }
