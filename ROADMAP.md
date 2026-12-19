@@ -2988,3 +2988,19 @@ The exact implementation contract is now recorded in `docs/daily-plan/V1_V2_PRAY
 - [x] Identify four meaning-book schemas and reject unverified fuzzy word coloring.
 - [x] Fix OpenAPI validation in the collector; [ ] verify a fresh artifact retains OpenAPI and has no false missing-file entry.
 - [ ] Complete authorized Ibn Kathir coverage, offline package installers/readers, source updates, and device acceptance.
+
+
+## 2026-12-19 — Azkar V2 consolidated closure status
+
+Use docs/EXECUTION_CHECKPOINT_2026-12-19.md as the current exact-head register. The earlier Quranpedia/source-collection checklist below is an intermediate state and is superseded by this correction.
+
+- [x] Add offline installers/readers for Muyassar, Saadi, Tabari, Baghawi and Ibn Kathir #331; package hashes, source metadata and coverage are checked. [ ] Exact-head CI and phone/tablet airplane-mode acceptance. Ibn Kathir #331 remains 6,228/6,236 with eight explicit gaps; do not fill from the different #136 edition.
+- [x] Add the separate Tanzil/Quranics pre-aligned difficult-word package and exact QVP-offset rendering. Coverage is 6,232/6,236 ayahs and 17,769 selected rare-word highlights; four segmentation and two orthographic exceptions remain deliberately excluded. [ ] Verify install and visible highlighting on device.
+- [x] Implement the private sequential reciter library with exact timed-surah coverage, range/resume and local timing verification in PR #153. [ ] Exact-head CI, emulator and device playback. [ ] Migrate the deprecated MP3Quran v3 adapter to v4 stable recitation codes before v3 retirement.
+- [x] Implement per-ayah share studio and multi-card batch rendering in PR #151. [ ] Complete emulator run and real Save/Share receiver checks.
+- [x] Commit editable SVG handoff/tokens and native vector sources in PR #152. [ ] Populate and verify the actual Figma canvas; SVG source files are not a completed Figma import.
+- [x] Keep V2 home navigation on the V2 destination; harden archive-only historical Achievement and current-day-only preview in PR #156. [ ] Exact-head CI, full Create/View/Achievement/device acceptance and V1→V2 migration parity. V1 remains authoritative.
+- [x] Remove the V2 daily-plan outer shell contrast; PrayerDashboardScreen source has no explicit border (borderWidth = 0.dp). [ ] Confirm the visual result on the actual phone/tablet build.
+- [x] Add transient Maven 429/5xx retry behavior in PR #157. [ ] Exact-head CI and merge.
+
+No task is 100% closed until its exact-head checks, required device acceptance, and (for Figma) actual canvas import are verified. Do not build an APK before those gates.
