@@ -132,6 +132,40 @@ private fun tafsirPackageId(selectedTafsirId: String): String = when (selectedTa
     else -> TafsirOfflinePackageStore.AL_MUYASSAR_PACKAGE_ID
 }
 
+private fun shareTafsirAttribution(
+    selectedTafsirId: String,
+    commentary: String,
+    store: TafsirOfflinePackageStore
+): QuranTafsirAttribution? {
+    if (selectedTafsirId == "ar.muyassar") {
+        val manifest = store.load()?.manifest ?: return null
+        return QuranTafsirAttribution(
+            text = commentary,
+            authorOrPublisher = manifest.authorOrPublisher,
+            edition = manifest.version,
+            sourceUrl = manifest.sourceUrl,
+            licenseName = manifest.licenseName,
+            licenseUrl = manifest.licenseUrl
+        )
+    }
+    val author = when (selectedTafsirId) {
+        "ar.ibn-kathir" -> "ابن كثير — دار الكتب العلمية"
+        "ar.tabari" -> "محمد بن جرير الطبري"
+        "ar.saddi" -> "عبد الرحمن السعدي"
+        "ar.baghawi" -> "الحسين بن مسعود البغوي"
+        else -> "Quranpedia.net"
+    }
+    return QuranTafsirAttribution(
+        text = commentary,
+        authorOrPublisher = author,
+        edition = "2026-08-10+verified-2026-12-18",
+        sourceUrl = "https://quranpedia.net",
+        licenseName = "Quranpedia App Use + Dataset Attribution",
+        licenseUrl = "https://quranpedia.net/api-docs#usage-policy"
+    )
+}
+
+
 @Composable
 private fun rememberOfflineTafsirCommentary(
     store: TafsirOfflinePackageStore,
@@ -578,7 +612,7 @@ internal fun QuranReaderScreen(
                         } else null
                         payload.copy(
                             translation = if (includeShareTranslation) payload.translation else null,
-                            tafsir = tafsirText?.let { textValue -> shareTafsirAttribution(selectedTafsirId, textValue) }
+                            tafsir = tafsirText?.let { textValue -> shareTafsirAttribution(selectedTafsirId, textValue, tafsirOfflineStore) }
                         )
                     }
                     if (includeShareTafsir && prepared.none { it.tafsir != null }) {
