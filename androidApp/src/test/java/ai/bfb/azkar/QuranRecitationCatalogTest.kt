@@ -20,6 +20,13 @@ class QuranRecitationCatalogTest {
         assertThrows(IllegalArgumentException::class.java) { QuranRecitationCatalog.requireValidCode("113") }
     }
 
+    @Test fun resolvesOnlyTrustedV4SurahAudioUrls() {
+        val response = JSONObject("""{"data":{"surah":1,"files":{"original":{"url":"https://cdn.mp3quran.net/audio/reader/r1/001.mp3"}}}}""")
+        assertEquals("https://cdn.mp3quran.net/audio/reader/r1/001.mp3", QuranRecitationCatalog.parseSurahAudioUrl(response))
+        val untrusted = JSONObject("""{"data":{"files":{"original":{"url":"https://evil.example/audio.mp3"}}}}""")
+        assertThrows(IllegalArgumentException::class.java) { QuranRecitationCatalog.parseSurahAudioUrl(untrusted) }
+    }
+
     @Test fun parsesV4AyahTimingArraysWithoutGuessing() {
         assertEquals(18342, QuranRecitationCatalog.parseAyahStartMillis(JSONArray("""[[0,0,500],[1,0,1000],[2,18342,20000]]"""), 2))
         assertThrows(IllegalStateException::class.java) {

@@ -82,6 +82,10 @@ internal object QuranRecitationCatalog {
         requireValidCode(recitationCode)
         require(surahNumber in 1..114)
         val root = getJson("$API/recitations/${encodeCode(recitationCode)}/surahs/$surahNumber")
+        return parseSurahAudioUrl(root)
+    }
+
+    internal fun parseSurahAudioUrl(root: JSONObject): String {
         val data = root.optJSONObject("data") ?: error("استجابة ملف السورة غير صحيحة.")
         val files = data.optJSONObject("files") ?: error("لم يُرجع المصدر ملفات صوتية لهذه السورة.")
         val original = files.optJSONObject("original") ?: error("ملف التلاوة الأصلي غير متاح.")
