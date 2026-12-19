@@ -2208,3 +2208,13 @@ Exact-head CI must pass Kotlin/unit tests, Android test compilation, lint and st
 - Quranpedia dump version is 2026-12-12; license version is 2026-12-16. Redistribution of dumps requires Quranpedia attribution and version information.
 - Found and fixed a collector bug that treated the MP3Quran OpenAPI document as an invalid catalogue because it lacks a `data` field. Exact-head rerun is required to verify the corrected artifact.
 - No offline tafsir/meanings package is installed in the app by this source-collection step.
+
+
+## Handover — Design source handoff moved to Penpot (2026-12-19)
+
+- Figma is no longer an active dependency or acceptance target; the Starter-plan write quota blocked canvas population.
+- Penpot is selected as the free/open-source alternative.
+- Current source package: `design/penpot-import/README.md`, `azkar-v2-emerald-sanctuary.svg`, `azkar-v2-component-library.svg`, and `tokens.json`.
+- The SVG source boards are editable vector imports; they are not a native Penpot workspace file. No hosted Penpot import or Android UI implementation is claimed yet.
+- Next external acceptance: import into the user's Penpot workspace, convert repeated elements to native components, then compare and implement against actual app screens.
+- Checklist: `docs/design/PENPOT_HANDOFF_ACCEPTANCE.md`.
