@@ -77,13 +77,13 @@ class QuranRecitationDownloadWorker(
                         .find(connection.getHeaderField("Content-Range").orEmpty())
                         ?.groupValues?.get(1)?.toLongOrNull()
                     if (reportedTotal == null || reportedTotal != partial.length() || reportedTotal > MAX_FILE_BYTES) {
-                        return failure("لم يتطابق حجم الملف الجزئي مع حجم التسجيل الأصلي؛ أعد التنزيل.")
+                        return unavailable("لم يتطابق حجم الملف الجزئي مع حجم التسجيل الأصلي؛ أعد التنزيل.")
                     }
                     val completed = store.promotePartial(readId, surah)
                     return Result.success(workDataOf(KEY_BYTES to completed.length(), KEY_READ_ID to readId, KEY_SURAH to surah))
                 }
                 if (status != HttpURLConnection.HTTP_OK && status != HTTP_PARTIAL_CONTENT) {
-                    return failure("تعذر تنزيل التلاوة (HTTP $status).")
+                    return unavailable("تعذر تنزيل التلاوة (HTTP $status).")
                 }
                 val append = offset > 0 && status == HTTP_PARTIAL_CONTENT
                 var expectedRangeBytes = -1L
@@ -107,7 +107,7 @@ class QuranRecitationDownloadWorker(
                 if (!append && partial.exists()) partial.delete()
                 val declared = connection.getHeaderFieldLong("Content-Length", -1L)
                 if (declared > 0 && startingBytes + declared > MAX_FILE_BYTES) {
-                    return failure("حجم ملف التلاوة تجاوز الحد المسموح.")
+                    return unavailable("حجم ملف التلاوة تجاوز الحد المسموح.")
                 }
                 if (expectedRangeBytes > 0 && declared > 0) {
                     require(declared == expectedRangeBytes) { "حجم جزء التلاوة لا يطابق نطاق HTTP المعلن." }
@@ -137,7 +137,7 @@ class QuranRecitationDownloadWorker(
                 if (expectedRangeBytes > 0 && received - startingBytes != expectedRangeBytes) return Result.retry()
                 if (expectedTotalBytes > 0 && received < expectedTotalBytes) return Result.retry()
                 if (expectedTotalBytes > 0 && received != expectedTotalBytes) {
-                    return failure("لم يكتمل ملف التلاوة بالحجم الأصلي المعلن.")
+                    return unavailable("لم يكتمل ملف التلاوة بالحجم الأصلي المعلن.")
                 }
                 val completed = store.promotePartial(readId, surah)
                 setProgress(workDataOf(KEY_PROGRESS to 100))
@@ -148,7 +148,7 @@ class QuranRecitationDownloadWorker(
         } catch (error: IOException) {
             Result.retry()
         } catch (error: Exception) {
-            failure(error.message ?: "تعذر تنزيل التلاوة.")
+            unavailable(error.message ?: "تعذر تنزيل التلاوة.")
         }
     }
 
@@ -193,6 +193,11 @@ class QuranRecitationDownloadWorker(
 
     private fun failure(message: String) = Result.failure(workDataOf(KEY_ERROR to message))
 
+    /** A terminal per-surah problem must not cancel the rest of a sequential full-library queue. */
+    private fun unavailable(message: String) = Result.success(
+        workDataOf(KEY_ERROR to message, KEY_UNAVAILABLE to true)
+    )
+
     companion object {
         const val KEY_READ_ID = "read_id"
         const val KEY_SURAH = "surah_number"
@@ -200,6 +205,7 @@ class QuranRecitationDownloadWorker(
         const val KEY_PROGRESS = "download_progress"
         const val KEY_BYTES = "downloaded_bytes"
         const val KEY_ERROR = "download_error"
+        const val KEY_UNAVAILABLE = "download_unavailable"
         const val TAG = "quran-recitation-download"
         private const val HTTP_PARTIAL_CONTENT = 206
         private const val MAX_FILE_BYTES = 100L * 1024L * 1024L
