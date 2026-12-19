@@ -1782,7 +1782,7 @@ internal fun QuranReaderScreen(
                                 val files = withContext(Dispatchers.IO) {
                                     QuranAyahShareCardRenderer.renderPages(context, prepared, selectedTemplate)
                                 }
-                                val caption = prepared.joinToString("\n\n") { it.caption() }
+                                val caption = if (prepared.size > 1) QuranAyahSharePayload.batchCaption(prepared) else prepared.single().caption()
                                 QuranAyahShareCardRenderer.share(
                                     context,
                                     files,
