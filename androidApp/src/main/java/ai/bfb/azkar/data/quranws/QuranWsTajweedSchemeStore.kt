@@ -2,7 +2,6 @@ package ai.bfb.azkar.data.quranws
 
 import android.content.Context
 import org.json.JSONObject
-import ws.quran.qvp.QvpTajweed
 import java.io.File
 import java.io.FileOutputStream
 import java.net.HttpURLConnection
@@ -77,18 +76,12 @@ class QuranWsTajweedSchemeStore(context: Context) {
 
     private fun validateScheme(bytes: ByteArray) {
         require(bytes.size in 1..MAX_SCHEME_BYTES) { "حجم ملف ألوان التجويد غير صالح." }
-        QvpTajweed(bytes).use { scheme ->
-            val header = JSONObject(scheme.headerJson)
-            require(header.optString("scheme") == SCHEME_ID) {
-                "ملف التجويد لا يطابق مخطط دار المعرفة."
-            }
-            require(header.optString("riwayah").contains("hafs", ignoreCase = true)) {
-                "مخطط التجويد لا يطابق رواية حفص."
-            }
-            val legendCount = header.optJSONArray("legend")?.length() ?: 0
-            require(scheme.classCount > 0 && legendCount > 0) {
-                "مخطط التجويد لا يحتوي ألوانًا أو قواعد صالحة."
-            }
+        val scheme = QuranWsTajweedScheme.parse(bytes)
+        require(scheme.schemeId == SCHEME_ID && scheme.riwayah == "hafs-an-asim") {
+            "ملف التجويد لا يطابق مخطط دار المعرفة ورواية حفص."
+        }
+        require(scheme.classCount > 0 && scheme.legendCount > 0) {
+            "مخطط التجويد لا يحتوي ألوانًا أو قواعد صالحة."
         }
     }
 
