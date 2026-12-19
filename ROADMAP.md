@@ -2931,3 +2931,11 @@ The exact implementation contract is now recorded in `docs/daily-plan/V1_V2_PRAY
 - [x] Remove the commit-message gate that skipped normal push verification.
 - [x] Keep APK creation independently gated; no unsolicited APK build.
 - [ ] Confirm PR #140 exact-head CI passes, then merge the workflow repair.
+
+
+## 2026-12-19 — Quran visuals and offline source collection
+- [x] Author original editable SVG rosette/divider sources and matching native VectorDrawable assets; integrate into Quran Download Center header (source PR exact-head CI passed; integration-branch CI still required).
+- [x] Add external Quran source collector and produce a validated ZIP artifact (22,585,128 bytes).
+- [ ] Inspect every downloaded dump's identity, license, schema, coverage and verse/word alignment before packaging or enabling offline tafsir editions.
+- [ ] Import/reconcile editable Figma frames/components when Figma connector capacity is available; current Figma file is blank, not a completed design handoff.
+- [ ] Implement full private offline reciter library with integrity, cancellation/resume and playback tests.
