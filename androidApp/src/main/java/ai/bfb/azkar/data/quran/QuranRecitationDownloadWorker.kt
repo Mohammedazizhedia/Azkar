@@ -1,0 +1,102 @@
+package ai.bfb.azkar.data.quran
+
+import android.content.Context
+import androidx.work.CoroutineWorker
+import androidx.work.WorkerParameters
+import androidx.work.workDataOf
+import java.io.FileOutputStream
+import java.io.IOException
+import java.net.HttpURLConnection
+import java.net.URL
+
+/** Range-resumable MP3 download. WorkManager pause/cancel retains the .part file for resume. */
+class QuranRecitationDownloadWorker(
+    appContext: Context,
+    params: WorkerParameters
+) : CoroutineWorker(appContext, params) {
+
+    override suspend fun doWork(): Result {
+        val readId = inputData.getInt(KEY_READ_ID, -1)
+        val surah = inputData.getInt(KEY_SURAH, -1)
+        val rawUrl = inputData.getString(KEY_URL).orEmpty()
+        if (readId <= 0 || surah !in 1..114) return failure("بيانات تنزيل التلاوة غير صالحة.")
+        val store = QuranRecitationLibraryStore(applicationContext)
+        val target = store.fileFor(readId, surah)
+        val partial = store.partialFileFor(readId, surah)
+        if (store.isDownloaded(readId, surah)) return Result.success(workDataOf(KEY_BYTES to target.length()))
+
+        return try {
+            partial.parentFile?.let { if (!it.exists()) check(it.mkdirs()) }
+            val uri = URL(rawUrl)
+            require(uri.protocol == "https" && uri.host.endsWith(".mp3quran.net", ignoreCase = true)) {
+                "مصدر التلاوة غير موثوق."
+            }
+            val offset = partial.takeIf { it.isFile }?.length() ?: 0L
+            val connection = (uri.openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                connectTimeout = 20_000
+                readTimeout = 90_000
+                instanceFollowRedirects = true
+                setRequestProperty("Accept", "audio/mpeg")
+                setRequestProperty("User-Agent", "Azkar-Android")
+                if (offset > 0) setRequestProperty("Range", "bytes=$offset-")
+            }
+            try {
+                val status = connection.responseCode
+                if (status == 429 || status in 500..599) return Result.retry()
+                if (status != HttpURLConnection.HTTP_OK && status != HTTP_PARTIAL_CONTENT) {
+                    return failure("تعذر تنزيل التلاوة (HTTP $status).")
+                }
+                val append = offset > 0 && status == HTTP_PARTIAL_CONTENT
+                val startingBytes = if (append) offset else 0L
+                if (!append && partial.exists()) partial.delete()
+                val declared = connection.getHeaderFieldLong("Content-Length", -1L)
+                if (declared > 0 && startingBytes + declared > MAX_FILE_BYTES) {
+                    return failure("حجم ملف التلاوة تجاوز الحد المسموح.")
+                }
+                var received = startingBytes
+                connection.inputStream.use { input ->
+                    FileOutputStream(partial, append).use { output ->
+                        val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+                        while (true) {
+                            if (isStopped) return Result.retry()
+                            val count = input.read(buffer)
+                            if (count < 0) break
+                            received += count
+                            if (received > MAX_FILE_BYTES) return failure("حجم ملف التلاوة تجاوز الحد المسموح.")
+                            output.write(buffer, 0, count)
+                            if (declared > 0) {
+                                setProgress(workDataOf(KEY_PROGRESS to ((received - startingBytes) * 100L / declared).toInt().coerceIn(0, 99)))
+                            }
+                        }
+                        output.fd.sync()
+                    }
+                }
+                if (declared > 0 && received - startingBytes != declared) return Result.retry()
+                val completed = store.promotePartial(readId, surah)
+                setProgress(workDataOf(KEY_PROGRESS to 100))
+                Result.success(workDataOf(KEY_BYTES to completed.length(), KEY_READ_ID to readId, KEY_SURAH to surah))
+            } finally {
+                connection.disconnect()
+            }
+        } catch (error: IOException) {
+            Result.retry()
+        } catch (error: Exception) {
+            failure(error.message ?: "تعذر تنزيل التلاوة.")
+        }
+    }
+
+    private fun failure(message: String) = Result.failure(workDataOf(KEY_ERROR to message))
+
+    companion object {
+        const val KEY_READ_ID = "read_id"
+        const val KEY_SURAH = "surah_number"
+        const val KEY_URL = "audio_url"
+        const val KEY_PROGRESS = "download_progress"
+        const val KEY_BYTES = "downloaded_bytes"
+        const val KEY_ERROR = "download_error"
+        private const val HTTP_PARTIAL_CONTENT = 206
+        private const val MAX_FILE_BYTES = 100L * 1024L * 1024L
+        fun uniqueWorkName(readId: Int, surah: Int) = "quran-recitation-$readId-$surah"
+    }
+}
