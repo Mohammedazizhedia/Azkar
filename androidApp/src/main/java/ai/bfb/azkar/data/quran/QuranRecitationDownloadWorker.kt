@@ -23,7 +23,7 @@ class QuranRecitationDownloadWorker(
         val store = QuranRecitationLibraryStore(applicationContext)
         val target = store.fileFor(readId, surah)
         val partial = store.partialFileFor(readId, surah)
-        if (store.isDownloaded(readId, surah)) {
+        if (store.hasAudioFile(readId, surah)) {
             if (store.ayahStartMillis(readId, surah, 1) != null) {
                 return Result.success(workDataOf(KEY_BYTES to target.length()))
             }
