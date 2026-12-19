@@ -71,7 +71,7 @@ class QuranRecitationLibraryStore(context: Context) {
         require(bytes.isNotEmpty() && bytes.size <= MAX_TIMING_BYTES)
         val rows = parseTimingRows(bytes)
         require(rows.isNotEmpty()) { "لا تحتوي بيانات التوقيت على آيات." }
-        require(rows.all { it.first in 0..SURAH_AYAH_COUNTS[surahNumber - 1] }) {
+        require(rows.all { it.first in -1..SURAH_AYAH_COUNTS[surahNumber - 1] }) {
             "تحتوي بيانات التوقيت على رقم آية خارج السورة."
         }
         require(rows.map { it.first }.distinct().size == rows.size) {
@@ -120,7 +120,7 @@ class QuranRecitationLibraryStore(context: Context) {
                 val row = rows.optJSONArray(index) ?: continue
                 val ayah = row.optInt(0, -1)
                 val start = row.optLong(1, -1L)
-                if (ayah >= 0 && start in 0..Int.MAX_VALUE.toLong()) add(ayah to start.toInt())
+                if (ayah >= -1 && start in 0..Int.MAX_VALUE.toLong()) add(ayah to start.toInt())
             }
         }
     }
