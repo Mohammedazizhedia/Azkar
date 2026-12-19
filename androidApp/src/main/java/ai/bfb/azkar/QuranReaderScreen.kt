@@ -141,16 +141,20 @@ internal fun QuranReaderScreen(
     val context = LocalContext.current
     val packageIoScope = rememberCoroutineScope()
     val uriHandler = LocalUriHandler.current
-    fun enqueueQuranpediaDownload(title: String, url: String) {
+    fun enqueueExternalQuranDownload(title: String, url: String) {
         runCatching {
-            val request = DownloadManager.Request(Uri.parse(url))
+            val parsed = Uri.parse(url)
+            require(parsed.scheme == "https" && !parsed.host.isNullOrBlank()) {
+                "مصدر التنزيل يجب أن يستخدم HTTPS."
+            }
+            val remoteName = parsed.lastPathSegment?.takeIf { it.isNotBlank() } ?: "download"
+            val safeTitle = title.replace(Regex("[^\\p{L}\\p{N}._-]+"), "-").trim('-').take(64)
+            val fileName = "azkar-$safeTitle-$remoteName"
+            val request = DownloadManager.Request(parsed)
                 .setTitle(title)
-                .setDescription("ملف رسمي من الموسوعة القرآنية — إصدار 2026-12-16")
+                .setDescription("سيُحفظ الملف في مجلد Downloads على جهازك.")
                 .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-                .setDestinationInExternalPublicDir(
-                    Environment.DIRECTORY_DOWNLOADS,
-                    "quranpedia-" + url.substringAfterLast("/")
-                )
+                .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, fileName)
             val manager = context.getSystemService(android.content.Context.DOWNLOAD_SERVICE) as DownloadManager
             manager.enqueue(request)
         }.onSuccess {
@@ -638,6 +642,21 @@ internal fun QuranReaderScreen(
                         else playCurrentRecitationAyah()
                     }, enabled = selectedRecitation != null && currentRecitationAyah != null) {
                         Icon(if (isRecitationPlaying || isRecitationStarting) Icons.Default.Stop else Icons.Default.PlayArrow, contentDescription = if (isRecitationPlaying || isRecitationStarting) "إيقاف التلاوة" else "استمع للآية", tint = accent)
+                    }
+                    IconButton(
+                        onClick = {
+                            val reciter = selectedRecitation
+                            val surahNumber = currentRecitationAyah?.first
+                            if (reciter != null && surahNumber != null) {
+                                enqueueExternalQuranDownload(
+                                    "تلاوة ${reciter.reciterName} — سورة $surahNumber",
+                                    reciter.chapterUrl(surahNumber)
+                                )
+                            }
+                        },
+                        enabled = selectedRecitation != null && currentRecitationAyah != null
+                    ) {
+                        Icon(Icons.Default.Download, contentDescription = "تنزيل السورة كاملة", tint = accent)
                     }
                 }
                 recitationError?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 10.sp, modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp)) }
@@ -1394,7 +1413,7 @@ internal fun QuranReaderScreen(
                                 Text(edition, color = text, fontSize = 12.sp)
                                 Text(size, color = muted, fontSize = 10.sp)
                             }
-                            TextButton(onClick = { enqueueQuranpediaDownload(edition, downloadUrl) }) {
+                            TextButton(onClick = { enqueueExternalQuranDownload(edition, downloadUrl) }) {
                                 Icon(Icons.Default.Download, contentDescription = null)
                                 Text("تنزيل")
                             }
