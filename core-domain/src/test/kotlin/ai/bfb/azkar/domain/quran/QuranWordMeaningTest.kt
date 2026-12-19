@@ -20,6 +20,7 @@ class QuranWordMeaningTest {
         val index = QuranAyahWordMeanings(1, 1, ayah, listOf(gloss))
         assertEquals(gloss, index.meaningAtOffset(8))
         assertEquals("1:1:2", gloss.qvpWordKey)
+        assertEquals("1:1:27", gloss.copy(wordIndex = 27).qvpWordKey)
         assertNull(index.meaningAtOffset(0))
     }
 
