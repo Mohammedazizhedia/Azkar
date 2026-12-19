@@ -68,6 +68,14 @@ class IslamicCalendarPreferencesStoreTest {
     }
 
     @Test
+    fun invalidLegacyFallbackIsRejectedAndNotPersisted() {
+        assertThrows(IllegalArgumentException::class.java) {
+            store.loadOffsetDays(legacyFallbackDays = 3)
+        }
+        assertEquals(false, preferences.contains("hijri_offset_days"))
+    }
+
+    @Test
     fun invalidPersistedOffsetIsReportedInsteadOfSilentlyClamped() {
         preferences.edit().putInt("hijri_offset_days", 4).commit()
 
