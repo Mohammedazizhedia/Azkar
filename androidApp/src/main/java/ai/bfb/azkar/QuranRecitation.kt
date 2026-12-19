@@ -25,7 +25,7 @@ internal data class QuranRecitationOption(
         require(surahNumber in availableSurahs) { "السورة غير متاحة في هذه التلاوة." }
         val filename = audioPattern.replace("{surah:03d}", String.format(Locale.US, "%03d", surahNumber))
         val resolved = URL(URL(audioBase), filename)
-        require(resolved.protocol == "https" && (resolved.host == "mp3quran.net" || resolved.host.endsWith(".mp3quran.net"))) {
+        require(resolved.protocol == "https" && (resolved.host.equals("mp3quran.net", ignoreCase = true) || resolved.host.endsWith(".mp3quran.net", ignoreCase = true))) {
             "رابط ملف التلاوة غير موثوق."
         }
         return resolved.toString()
@@ -40,7 +40,7 @@ internal object QuranRecitationCatalog {
 
     fun load(context: Context? = null): List<QuranRecitationOption> {
         val prefs = context?.applicationContext?.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val cached = prefs?.getString(CACHE, null)?.let { runCatching { parseReciters(JSONObject(it)) }.getOrNull() }.orEmpty()
+        val cached = prefs?.getString(CACHE, null)?.takeIf { it.length <= 2_000_000 }?.let { runCatching { parseReciters(JSONObject(it)) }.getOrNull() }.orEmpty()
         return runCatching {
             val response = getJson("$API/reciters?include=recitations&has=ayah_timings&all=true&locale=ar")
             val options = parseReciters(response)
@@ -126,7 +126,7 @@ internal object QuranRecitationCatalog {
     private fun encodeCode(code: String) = code.split('/').joinToString("/") { URLEncoder.encode(it, "UTF-8") }
     private fun trustedAudioBase(raw: String) = runCatching {
         val u = URL(raw)
-        u.protocol == "https" && (u.host == "mp3quran.net" || u.host.endsWith(".mp3quran.net")) && u.path.endsWith("/")
+        u.protocol == "https" && (u.host.equals("mp3quran.net", ignoreCase = true) || u.host.endsWith(".mp3quran.net", ignoreCase = true)) && u.path.endsWith("/")
     }.getOrDefault(false)
 
     private fun getJson(rawUrl: String): JSONObject {
@@ -137,6 +137,7 @@ internal object QuranRecitationCatalog {
         }
         try {
             connection.connect()
+            require(connection.url.protocol == "https" && connection.url.host.equals("api.mp3quran.net", ignoreCase = true)) { "تم تحويل طلب فهرس التلاوات إلى مضيف غير موثوق." }
             val status = connection.responseCode
             if (status == 429 || status == 503) throw java.io.IOException("مكتبة التلاوات تطلب الانتظار قبل إعادة المحاولة (HTTP $status).")
             check(status in 200..299) { "تعذر الاتصال بمكتبة التلاوات (HTTP $status)." }
