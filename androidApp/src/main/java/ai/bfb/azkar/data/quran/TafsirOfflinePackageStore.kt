@@ -261,8 +261,8 @@ class TafsirOfflinePackageStore(context: Context) {
             if (expectedPackageId == QURANPEDIA_IBN_KATHIR_PACKAGE_ID) {
                 require(manifest.fallbackAyahs == IBN_KATHIR_FALLBACK_AYAHS)
                 require(manifest.fallbackSource?.sourceBookId == IBN_KATHIR_FALLBACK_BOOK_ID)
-                require(manifest.fallbackSource.publisher == "دار طيبة للنشر والتوزيع")
-                require(manifest.fallbackSource.edition == "الثانية")
+                require(manifest.fallbackSource?.publisher == "دار طيبة للنشر والتوزيع")
+                require(manifest.fallbackSource?.edition == "الثانية")
             } else {
                 require(manifest.fallbackAyahs.isEmpty() && manifest.fallbackSource == null)
             }
