@@ -37,8 +37,7 @@ class TafsirOfflinePackageStore(context: Context) {
         require(decoded.manifest.edition == TafsirEdition.AL_MUYASSAR)
         require(decoded.manifest.sourceName == "QuranEnc.com")
         require(decoded.manifest.licenseName == "QuranEnc Reuse Conditions")
-            require(decoded.manifest.version == "1.0.1"
-        require(decoded.manifest.version == "1.0.1"
+        require(decoded.manifest.version == "1.0.1")
         require(decoded.availableAyahCount() == COMPLETE_QURAN_AYAH_COUNT) {
             "The offline tafsir edition is incomplete."
         }
@@ -75,6 +74,7 @@ class TafsirOfflinePackageStore(context: Context) {
             require(decoded.manifest.edition == TafsirEdition.AL_MUYASSAR)
             require(decoded.manifest.sourceName == "QuranEnc.com")
             require(decoded.manifest.licenseName == "QuranEnc Reuse Conditions")
+            require(decoded.manifest.version == "1.0.1")
             require(decoded.availableAyahCount() == COMPLETE_QURAN_AYAH_COUNT)
             decoded
         }.getOrNull()
