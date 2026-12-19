@@ -1,4 +1,5 @@
 ## 2026-12-19 — Quran audio and reciter linkage
+- [x] Test exact ayah timing extraction, basmalah-row handling, and missing-timing rejection.
 - [x] Add selectable Arabic reciter/riwayah catalogue and persist selection.
 - [x] Connect ayah tap/word listening to chapter audio and seek to the published ayah start time.
 - [x] Use the dedicated timing-reads catalogue so the ID used for verse timings is the correct read ID, not a reciter/moshaf catalogue ID.
