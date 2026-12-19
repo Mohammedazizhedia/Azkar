@@ -70,6 +70,55 @@
 - [ ] Verify latest exact-head CI after the visual changes.
 - [ ] Validate Daily Plan and Prayer on Huawei tablet/phone, portrait/landscape, light/dark; inspect screenshots for any remaining parent-level frame.
 
+
+## 2026-12-18 — Dhikr management center → V2
+- [x] Add a unified management hub reachable from Settings and the side curtain.
+- [x] Connect daily adhkar management, the V11 content workspace/membership matrix, Hijri occasions, conditional ijtihadi rules, and group/counter settings.
+- [x] Upgrade the matrix with parent/subgroup creation and rename, independent membership, move/copy behavior, group ordering and per-group dhikr ordering.
+- [x] Persist optional group order in schema v1; retain compatibility with legacy packages and include order-only changes in review fingerprints.
+- [x] Snapshot the selected source placement's effective count for copies; preserve existing placement IDs and progress for moves.
+- [x] Import and display explicit source timing notes and structured occasion triggers; personal edits stay device-local.
+- [ ] Pass exact-head Kotlin/unit tests, Android test compilation, lint and stable signing verification.
+- [ ] Merge only after CI passes; then validate all hub routes and matrix interactions on tablet/phone. No APK has been built for this change.
+
+
+## 2026-12-19 — V2 primary / V1 isolated: closed acceptance batch
+- [ ] Isolate V1 routes, state, editors and persistence behind an explicit legacy boundary; V2 owns default launch/navigation and its own repositories. Preserve V1 data/code until migration, parity, rollback and device gates pass.
+- [ ] Replace flat Adhkar per-item selection with RTL hierarchical accordions: parent group select-all; expand to subgroup select-all; expand further for individual dhikr selection; preserve selected IDs/count overrides when collapsing, searching or changing filters.
+- [ ] Replace typed HH:mm fields in Adhkar and Quran editors with a tappable time control that opens a native-style time picker; save/read back the same canonical `HH:mm` value; support clear/no-time.
+- [ ] Reproduce and fix the Quran Surah-index crash with tests for missing/incomplete index, valid 114-surah index, selection, target persistence and reader launch.
+- [ ] Finish Daily Plan stability: verify the PR #136 initialization-loop repair plus repeated open/back/date-change/refresh/navigation and interaction on Huawei tablet and Android phone; no flicker, state reset or repeated recomposition-triggered navigation.
+- [ ] Split Dhikr management into clearly scoped operations: (A) personal daily-plan visibility/selection and per-user overrides; (B) canonical V11 encyclopedia/membership matrix revisions. For B, implement explicit review → commit/apply → active-package reload → readback; prove that save changes the actual consumer, not only a draft or preview.
+- [ ] Add end-to-end tests for group selection, time picker, management save/apply/readback, V2-only navigation and V1 isolation. Exact-head CI and device acceptance required.
+- [ ] Only after all gates pass: promote V2 to primary production route and retain V1 as isolated fallback. No V1 deletion, data migration, package/signing/version change or PR merge without the established gates.
+
+
+## 2026-12-19 — V2 UX stability batch implementation
+- [x] Implement nested group/subgroup accordion selection with select-all and per-dhikr overrides in the daily-plan adhkar editor.
+- [x] Replace manually typed schedule times with clock pickers in adhkar and Quran editors.
+- [x] Add defensive validation and stable item keys to Quran surah navigation; device reproduction/root-cause validation remains open.
+- [x] Make matrix save apply the saved revision to the active device package as DRAFT and verify exact readback before reporting success.
+- [x] Clarify personal customization versus canonical encyclopedia/matrix management.
+- [ ] Pass exact-head CI on PR #139; fix any compile/test/lint failures.
+- [ ] Verify daily-plan stability and Quran index selection on physical devices with logs; confirm matrix changes are visible in the daily plan after save/reopen.
+- [ ] Complete V1/V2 route and persistence isolation audit; do not delete V1 or merge until all acceptance gates pass.
+
+- [x] Remove the V1 shortcut from the V2 dashboard; preserve the legacy implementation/data without mixing it into the V2 plan screen.
+- [x] Use stable source IDs (collection/section/subgroup) for accordion state and selection groups.
+- [ ] Verify latest exact-head CI run #50404593604 and fix any failures before merge.
+
+## 2026-12-19 — Daily Plan uses canonical adhkar cards
+- Expanded every grouped Daily Plan adhkar membership into an individual card using the same `DhikrCard` renderer used by the morning/evening reader: Arabic text presentation, title, source/virtue details, verification indicator, counter controls, completion state, and progress bar.
+- The plan card reuses the app's active accessibility font scale and font family. Catalog-management actions (edit source text, move to trash, favorite, notes, and catalogue reordering) are hidden in the plan context to prevent accidental edits to canonical content; counter increment/decrement/reset remain date-scoped to the Daily Plan ledger.
+- Canonical dhikr IDs are de-duplicated across the selected day's groups. The first scheduled group owns the visible card and its placement/count target; underlying saved task memberships are not rewritten by this display projection.
+- Added unit coverage for grouped expansion, canonical duplicate suppression, group ownership/order, and preserving non-adhkar tasks.
+- Verification pending: exact-head CI, counter/closure instrumentation, and visual acceptance on tablet/phone. This is a display projection only; it does not migrate or delete plan records.
+
+## 2026-12-19 — Management Center rule activation
+- [x] Expose the global ijtihadi-count activation state inside the Management Center rule screen so saved rules cannot silently remain inactive.
+- [x] Wire activation/deactivation to recalculate every eligible packaged and personal adhkar target and synchronize Daily Plan targets; preserve manual per-dhikr and placement overrides and existing progress.
+- [ ] Pass exact-head CI and verify the switch plus resulting targets on tablet/phone; retain PR #139 as Draft until all acceptance gates pass.
+
 ## 2026-12-18 — V2 archive detail exact-head gate
 - [x] Implemented immutable per-item archive details and axis filters for Adhkar, Quran and Prayer.
 - [x] Restored frozen target/progress values, including unread Quran page ranges and typed Prayer metadata/accountability.
@@ -2872,50 +2921,7 @@ The exact implementation contract is now recorded in `docs/daily-plan/V1_V2_PRAY
 - [ ] Exact-head CI for this calendar batch and CI repair must pass before calling it verified.
 - [ ] Device acceptance across phone/tablet, portrait/landscape, light/dark, and Hijri adjustment settings remains open. No APK, merge, V1/main change, or production cutover.
 
-## 2026-12-18 — Dhikr management center → V2
-- [x] Add a unified management hub reachable from Settings and the side curtain.
-- [x] Connect daily adhkar management, the V11 content workspace/membership matrix, Hijri occasions, conditional ijtihadi rules, and group/counter settings.
-- [x] Upgrade the matrix with parent/subgroup creation and rename, independent membership, move/copy behavior, group ordering and per-group dhikr ordering.
-- [x] Persist optional group order in schema v1; retain compatibility with legacy packages and include order-only changes in review fingerprints.
-- [x] Snapshot the selected source placement's effective count for copies; preserve existing placement IDs and progress for moves.
-- [x] Import and display explicit source timing notes and structured occasion triggers; personal edits stay device-local.
-- [ ] Pass exact-head Kotlin/unit tests, Android test compilation, lint and stable signing verification.
-- [ ] Merge only after CI passes; then validate all hub routes and matrix interactions on tablet/phone. No APK has been built for this change.
-
-
-## 2026-12-19 — V2 primary / V1 isolated: closed acceptance batch
-- [ ] Isolate V1 routes, state, editors and persistence behind an explicit legacy boundary; V2 owns default launch/navigation and its own repositories. Preserve V1 data/code until migration, parity, rollback and device gates pass.
-- [ ] Replace flat Adhkar per-item selection with RTL hierarchical accordions: parent group select-all; expand to subgroup select-all; expand further for individual dhikr selection; preserve selected IDs/count overrides when collapsing, searching or changing filters.
-- [ ] Replace typed HH:mm fields in Adhkar and Quran editors with a tappable time control that opens a native-style time picker; save/read back the same canonical `HH:mm` value; support clear/no-time.
-- [ ] Reproduce and fix the Quran Surah-index crash with tests for missing/incomplete index, valid 114-surah index, selection, target persistence and reader launch.
-- [ ] Finish Daily Plan stability: verify the PR #136 initialization-loop repair plus repeated open/back/date-change/refresh/navigation and interaction on Huawei tablet and Android phone; no flicker, state reset or repeated recomposition-triggered navigation.
-- [ ] Split Dhikr management into clearly scoped operations: (A) personal daily-plan visibility/selection and per-user overrides; (B) canonical V11 encyclopedia/membership matrix revisions. For B, implement explicit review → commit/apply → active-package reload → readback; prove that save changes the actual consumer, not only a draft or preview.
-- [ ] Add end-to-end tests for group selection, time picker, management save/apply/readback, V2-only navigation and V1 isolation. Exact-head CI and device acceptance required.
-- [ ] Only after all gates pass: promote V2 to primary production route and retain V1 as isolated fallback. No V1 deletion, data migration, package/signing/version change or PR merge without the established gates.
-
-
-## 2026-12-19 — V2 UX stability batch implementation
-- [x] Implement nested group/subgroup accordion selection with select-all and per-dhikr overrides in the daily-plan adhkar editor.
-- [x] Replace manually typed schedule times with clock pickers in adhkar and Quran editors.
-- [x] Add defensive validation and stable item keys to Quran surah navigation; device reproduction/root-cause validation remains open.
-- [x] Make matrix save apply the saved revision to the active device package as DRAFT and verify exact readback before reporting success.
-- [x] Clarify personal customization versus canonical encyclopedia/matrix management.
-- [ ] Pass exact-head CI on PR #139; fix any compile/test/lint failures.
-- [ ] Verify daily-plan stability and Quran index selection on physical devices with logs; confirm matrix changes are visible in the daily plan after save/reopen.
-- [ ] Complete V1/V2 route and persistence isolation audit; do not delete V1 or merge until all acceptance gates pass.
-
-- [x] Remove the V1 shortcut from the V2 dashboard; preserve the legacy implementation/data without mixing it into the V2 plan screen.
-- [x] Use stable source IDs (collection/section/subgroup) for accordion state and selection groups.
-- [ ] Verify latest exact-head CI run #50404593604 and fix any failures before merge.
-
-## 2026-12-19 — Daily Plan uses canonical adhkar cards
-- Expanded every grouped Daily Plan adhkar membership into an individual card using the same `DhikrCard` renderer used by the morning/evening reader: Arabic text presentation, title, source/virtue details, verification indicator, counter controls, completion state, and progress bar.
-- The plan card reuses the app's active accessibility font scale and font family. Catalog-management actions (edit source text, move to trash, favorite, notes, and catalogue reordering) are hidden in the plan context to prevent accidental edits to canonical content; counter increment/decrement/reset remain date-scoped to the Daily Plan ledger.
-- Canonical dhikr IDs are de-duplicated across the selected day's groups. The first scheduled group owns the visible card and its placement/count target; underlying saved task memberships are not rewritten by this display projection.
-- Added unit coverage for grouped expansion, canonical duplicate suppression, group ownership/order, and preserving non-adhkar tasks.
-- Verification pending: exact-head CI, counter/closure instrumentation, and visual acceptance on tablet/phone. This is a display projection only; it does not migrate or delete plan records.
-
-## 2026-12-19 — Management Center rule activation
-- [x] Expose the global ijtihadi-count activation state inside the Management Center rule screen so saved rules cannot silently remain inactive.
-- [x] Wire activation/deactivation to recalculate every eligible packaged and personal adhkar target and synchronize Daily Plan targets; preserve manual per-dhikr and placement overrides and existing progress.
-- [ ] Pass exact-head CI and verify the switch plus resulting targets on tablet/phone; retain PR #139 as Draft until all acceptance gates pass.
+## 2026-12-19 — Figma audit transfer
+- [x] Carry the screenshot-grounded nine-screen audit and native Compose mapping into `docs/FIGMA_VISUAL_AUDIT_2026-12-13.md` on the rebuild line.
+- [ ] Extract and inspect editable Figma frames, variables, component variants, typography, effects and prototype interactions when connector access permits; do not claim the editable Figma library is complete until verified.
+- [ ] Reconcile native Home, Adhkar, Dhikr reader, Tasbih, Favorites, Statistics, Widget Studio, Settings and Content Review screens against their actual Figma frames.
