@@ -200,11 +200,12 @@ internal fun DailyPlanQuranRuleEditorDialog(
                 }
                 OutlinedTextField(
                     value = scheduledAtText,
-                    onValueChange = { input -> scheduledAtText = normalizeDailyPlanTimeInput(input) },
+                    onValueChange = {},
+                    readOnly = true,
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     label = { Text("وقت قراءة الورد") },
-                    placeholder = { Text("اكتب الوقت HH:mm أو اختره من الساعة") },
+                    placeholder = { Text("اضغط لاختيار الساعة") },
                     trailingIcon = {
                         TextButton(onClick = {
                             val initial = runCatching { LocalTime.parse(scheduledAtText) }.getOrDefault(LocalTime.of(20, 0))
@@ -230,11 +231,12 @@ internal fun DailyPlanQuranRuleEditorDialog(
                     if (routine) {
                         OutlinedTextField(
                             value = activeUntilText,
-                            onValueChange = { activeUntilText = normalizeDailyPlanDateInput(it) },
+                            onValueChange = {},
+                            readOnly = true,
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true,
                             label = { Text("تاريخ نهاية الروتين (اختياري، YYYY-MM-DD)") },
-                            placeholder = { Text("اكتب التاريخ أو اختره من التقويم") },
+                            placeholder = { Text("اضغط لاختيار التاريخ من التقويم") },
                             trailingIcon = {
                                 TextButton(onClick = {
                                     val initial = runCatching { LocalDate.parse(activeUntilText) }.getOrDefault(activeDate.plusDays(1))
