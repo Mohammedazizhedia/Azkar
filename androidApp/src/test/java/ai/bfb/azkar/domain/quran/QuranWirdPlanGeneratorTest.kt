@@ -25,6 +25,20 @@ class QuranWirdPlanGeneratorTest {
     }
 
     @Test
+    fun projectsLaterFutureDaysWithoutRepeatingTheFirstDailyRange() {
+        val date = LocalDate.of(2026, 12, 7)
+        val config = QuranWirdScheduleConfig(
+            variableUnit = QuranWirdUnit.PAGES,
+            variableAmountPerDay = 10,
+            currentCursor = 1,
+            fixedAndDayRules = emptyList()
+        )
+        val dayThree = QuranWirdPlanGenerator.generateForDate(config, date.plusDays(2), dayOffset = 2).single()
+        assertEquals(21, dayThree.rangeStart)
+        assertEquals(30, dayThree.rangeEnd)
+    }
+
+    @Test
     fun createsOneDeepLinkableTaskPerJuzOrHizbUnit() {
         val date = LocalDate.of(2026, 12, 7)
         val juz = QuranWirdPlanGenerator.generateForDate(
