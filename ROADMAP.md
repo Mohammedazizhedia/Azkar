@@ -1,3 +1,17 @@
+## 2026-12-19 — Penpot and Emerald Compose integration
+
+- [x] Merge PR #165: Penpot-ready SVG screen references, editable component board, canonical tokens and handoff acceptance documentation.
+- [x] Correct Mushaf paper token to `#FFFFFF` across shared/light/dark tokens and both SVG sources.
+- [x] Merge PR #166: initial Emerald Sanctuary Compose background and matte/opaque defaults; glass remains an explicit preference.
+- [x] Exact-head Kotlin/unit tests, Android test compilation, Kotlin compilation and lint passed for both PRs; stable Debug signing verification passed.
+- [ ] Import SVG/tokens into the user's Penpot workspace and convert repeated patterns into native components.
+- [ ] Apply detailed Penpot typography, spacing, card, divider and control specifications to Quran Reader, Daily Plan, Adhkar Management, Prayer and Settings.
+- [ ] Verify light/dark and phone/tablet layouts, saved glass preference behavior and pure-white Mushaf on physical devices.
+- [ ] Run full main/release verification after screen-level design work. APK remains deferred until this design gate is closed.
+
+
+---
+
 ## 2026-12-19 — Build 13 closure checkpoint
 
 ### Merged to main
