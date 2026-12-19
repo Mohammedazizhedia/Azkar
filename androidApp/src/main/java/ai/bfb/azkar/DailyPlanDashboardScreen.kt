@@ -998,7 +998,13 @@ internal fun DailyPlanDashboardScreen(
     sessionDhikrProgress: Map<String, Int> = emptyMap(),
     sessionDhikrProgressDate: LocalDate? = null,
     adhkarFontScale: Float = 1f,
-    adhkarFontFamily: FontFamilyChoice = FontFamilyChoice.SYSTEM
+    adhkarFontFamily: FontFamilyChoice = FontFamilyChoice.SYSTEM,
+    adhkarLetterSpacing: Float = 0f,
+    adhkarLineSpacing: Float = 1f,
+    adhkarCardCornerRadius: Float = 18f,
+    reduceAdhkarMotion: Boolean = false,
+    showVerificationColors: Boolean = true,
+    verificationColorStyle: String = "SIDE_BAR"
 ) {
     val context = LocalContext.current
     val store = remember(context) { DailyPlanStore(context) }
@@ -1870,6 +1876,12 @@ internal fun DailyPlanDashboardScreen(
                             palette = palette,
                             fontScale = adhkarFontScale,
                             fontFamilyChoice = adhkarFontFamily,
+                            letterSpacing = adhkarLetterSpacing,
+                            lineSpacing = adhkarLineSpacing,
+                            cardCornerRadius = adhkarCardCornerRadius,
+                            reduceMotion = reduceAdhkarMotion,
+                            showVerificationColors = showVerificationColors,
+                            verificationColorStyle = verificationColorStyle,
                             onIncrement = { applyPlanCounterAction(DailyPlanDhikrProgressStore.Action.INCREMENT) },
                             onDecrement = { applyPlanCounterAction(DailyPlanDhikrProgressStore.Action.DECREMENT) },
                             onResetCounter = { applyPlanCounterAction(DailyPlanDhikrProgressStore.Action.RESET) }
