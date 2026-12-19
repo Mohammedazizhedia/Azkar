@@ -6520,10 +6520,10 @@ private fun SettingsDialog(
                         var tafsirMenuExpanded by remember { mutableStateOf(false) }
                         Box {
                             OutlinedButton(onClick = { tafsirMenuExpanded = true }, modifier = Modifier.fillMaxWidth()) {
-                                Text(when (quranReadingPreferences.selectedTafsirId) { "ar.ibn-kathir" -> "تفسير ابن كثير"; "ar.tabari" -> "تفسير الطبري"; "ar.saddi" -> "تفسير السعدي"; else -> "التفسير الميسر" })
+                                Text(when (quranReadingPreferences.selectedTafsirId) { "ar.ibn-kathir" -> "ابن كثير — دار الكتب العلمية"; "ar.tabari" -> "تفسير الطبري"; "ar.saddi" -> "تفسير السعدي"; "ar.baghawi" -> "تفسير البغوي"; else -> "التفسير الميسر" })
                             }
                             DropdownMenu(expanded = tafsirMenuExpanded, onDismissRequest = { tafsirMenuExpanded = false }) {
-                                listOf("ar.ibn-kathir" to "تفسير ابن كثير", "ar.tabari" to "تفسير الطبري", "ar.saddi" to "تفسير السعدي", "ar.muyassar" to "التفسير الميسر").forEach { (id, label) ->
+                                listOf("ar.ibn-kathir" to "ابن كثير — دار الكتب العلمية", "ar.tabari" to "تفسير الطبري", "ar.saddi" to "تفسير السعدي", "ar.baghawi" to "تفسير البغوي", "ar.muyassar" to "التفسير الميسر").forEach { (id, label) ->
                                     DropdownMenuItem(text = { Text(label) }, onClick = { onUpdateQuranReadingPreferences(quranReadingPreferences.copy(selectedTafsirId = id)); tafsirMenuExpanded = false })
                                 }
                             }
