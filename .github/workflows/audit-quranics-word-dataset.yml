@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - "scripts/inspect-quranics-word-dataset.py"
+      - "scripts/build-quranenc-tafsir.py"
       - ".github/workflows/audit-quranics-word-dataset.yml"
       - "docs/quran/OPEN_CONTENT_AND_DESIGN_SOURCES_2026-12-19.md"
 
@@ -23,11 +24,15 @@ jobs:
           python-version: "3.12"
       - name: Download and inspect source archive
         run: python scripts/inspect-quranics-word-dataset.py --output dist/quranics
-      - name: Upload source archive and schema report
+      - name: Build source-attributed offline Tafsir Muyassar package
+        run: python scripts/build-quranenc-tafsir.py --output dist/tafsir
+      - name: Upload Quran data packages and source reports
         uses: actions/upload-artifact@v4
         with:
-          name: quranics-word-dataset-audit
-          path: dist/quranics/
+          name: quranics-and-tafsir-offline-packages
+          path: |
+            dist/quranics/
+            dist/tafsir/
           if-no-files-found: error
           retention-days: 14
       - name: Publish verified offline Quran package to quran-content
@@ -38,10 +43,12 @@ jobs:
           git checkout -B quran-content origin/quran-content
           cp dist/quranics/quranics-hafs-word-meanings-v5.zip .
           cp dist/quranics/report.json quranics-hafs-word-meanings-v5.report.json
-          git add quranics-hafs-word-meanings-v5.zip quranics-hafs-word-meanings-v5.report.json
+          cp dist/tafsir/tafsir-al-muyassar-v1.0.1.zip .
+          cp dist/tafsir/report.json tafsir-al-muyassar-v1.0.1.report.json
+          git add quranics-hafs-word-meanings-v5.zip quranics-hafs-word-meanings-v5.report.json tafsir-al-muyassar-v1.0.1.zip tafsir-al-muyassar-v1.0.1.report.json
           if git diff --cached --quiet; then
             echo "Published package is already current."
           else
-            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "data: publish verified Quranics word meanings v5"
+            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "data: publish verified Quranics word meanings and offline tafsir"
             git push origin HEAD:quran-content
           fi
