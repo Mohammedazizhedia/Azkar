@@ -15,12 +15,13 @@ data class ContentPackageDiff(
     val revision: Int,
     val canonicalChanges: List<ContentRecordChange>,
     val placementChanges: List<ContentRecordChange>,
+    val groupOrderChanged: Boolean = false,
     /** Binds an approval to the exact current/staged pair that was previewed. */
     val fingerprint: String
 ) {
     val hasChanges: Boolean
         get() = canonicalChanges.any { it.kind != ContentChangeKind.UNCHANGED } ||
-            placementChanges.any { it.kind != ContentChangeKind.UNCHANGED }
+            placementChanges.any { it.kind != ContentChangeKind.UNCHANGED } || groupOrderChanged
 
     /** Removed placement IDs may still own local counters, favorites, notes, or edits. */
     val removedPlacementIds: List<String>
@@ -53,6 +54,7 @@ object ContentPackageDiffer {
             revision = incoming.batch.revision,
             canonicalChanges = canonical,
             placementChanges = placements,
+            groupOrderChanged = current?.groupOrder.orEmpty() != incoming.groupOrder,
             fingerprint = digest
         )
     }

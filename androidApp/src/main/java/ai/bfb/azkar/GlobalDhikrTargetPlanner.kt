@@ -27,7 +27,8 @@ internal object GlobalDhikrTargetPlanner {
             val target = if (useIjtihadiCounts) {
                 (item.subgroupId?.let { ijtihadiGroupTargets["subgroup:$it"] }
                     ?: ijtihadiGroupTargets["section:${item.categoryId}"]
-                    ?: item.ijtihadiTarget).coerceAtLeast(1)
+                    ?: item.ijtihadiTarget
+                    ?: item.initialTarget).coerceAtLeast(1)
             } else {
                 globalTarget.coerceAtLeast(1)
             }
@@ -50,7 +51,8 @@ internal object GlobalDhikrTargetPlanner {
             val target = if (useIjtihadiCounts) {
                 (item.subgroupId?.let { ijtihadiGroupTargets["subgroup:$it"] }
                     ?: ijtihadiGroupTargets["section:${item.categoryId}"]
-                    ?: item.ijtihadiTarget).coerceAtLeast(1)
+                    ?: item.ijtihadiTarget
+                    ?: item.initialTarget).coerceAtLeast(1)
             } else {
                 (item.subgroupId?.let { subgroupTargets[it] }
                     ?: categoryTargets[item.categoryId]

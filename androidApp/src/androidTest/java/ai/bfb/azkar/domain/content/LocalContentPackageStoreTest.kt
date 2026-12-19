@@ -142,12 +142,42 @@ class LocalContentPackageStoreTest {
             sectionId = "new-group",
             sectionTitleAr = "مجموعة جديدة"
         )
-        val revised = store.reviseStagedPlacements("batch-a", 1, listOf(updatedPlacement))
+        val revised = store.reviseStagedPlacements(
+            "batch-a", 1, listOf(updatedPlacement), listOf("section:new-group")
+        )
+        assertEquals(listOf("section:new-group"), revised.groupOrder)
         assertEquals(2, revised.batch.revision)
         assertEquals(BatchStatus.DRAFT, revised.batch.status)
         assertEquals(original.dhikr, revised.dhikr)
         assertEquals(listOf(updatedPlacement), revised.placements)
         assertEquals(BatchStatus.SUPERSEDED, store.readStaged("batch-a", 1)?.batch?.status)
+    }
+
+    @Test
+    fun placementRevisionWithoutAnExplicitGroupOrderPreservesTheSavedOrder() {
+        val original = draft().copy(groupOrder = listOf("section:morning", "subgroup:morning:daily"))
+        store.stage(original)
+        val revised = store.reviseStagedPlacements(
+            original.batch.id,
+            original.batch.revision,
+            original.placements.map { it.copy(position = 2) }
+        )
+        assertEquals(original.groupOrder, revised.groupOrder)
+    }
+
+    @Test
+    fun placementRevisionPersistsAnExplicitGroupOrder() {
+        val original = draft().copy(groupOrder = listOf("section:morning"))
+        store.stage(original)
+        val nextOrder = listOf("section:evening", "section:morning")
+        val revised = store.reviseStagedPlacements(
+            original.batch.id,
+            original.batch.revision,
+            original.placements.map { it.copy(position = 2) },
+            nextOrder
+        )
+        assertEquals(nextOrder, revised.groupOrder)
+        assertEquals(nextOrder, store.readStaged(original.batch.id, revised.batch.revision)?.groupOrder)
     }
 
     @Test

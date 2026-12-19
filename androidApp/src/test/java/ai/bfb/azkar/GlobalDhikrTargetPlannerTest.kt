@@ -11,7 +11,7 @@ class GlobalDhikrTargetPlannerTest {
         categoryId: String = "section-a",
         subgroupId: String? = null,
         initialTarget: Int = 3,
-        ijtihadiTarget: Int = 7
+        ijtihadiTarget: Int? = 7
     ) = Dhikr(
         id = id,
         title = id,
@@ -73,6 +73,21 @@ class GlobalDhikrTargetPlannerTest {
             mapOf("subgroup" to 11, "section" to 13, "item" to 6),
             result
         )
+    }
+
+    @Test
+    fun missingSourceIjtihadiCountFallsBackToNormalTargetNotASyntheticValue() {
+        val items = listOf(dhikr("no-source-ijtihadi", initialTarget = 3, ijtihadiTarget = null))
+        val result = GlobalDhikrTargetPlanner.buildTargetUpdates(
+            adhkar = items,
+            globalTarget = 20,
+            categoryTargets = emptyMap(),
+            subgroupTargets = emptyMap(),
+            ijtihadiGroupTargets = emptyMap(),
+            customTargets = emptyMap(),
+            useIjtihadiCounts = true
+        )
+        assertEquals(mapOf("no-source-ijtihadi" to 3), result)
     }
 
     @Test

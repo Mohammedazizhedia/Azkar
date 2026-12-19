@@ -125,7 +125,17 @@ object ContentPackageMerger {
                 changeSummary = "دمج ${primary.dhikr.size} و${secondary.dhikr.size} سجلًا؛ ${canonical.size} نصًا قانونيًا بعد إزالة التطابق الحرفي، مع حفظ ${placements.size} موضعًا."
             ),
             dhikr = canonical.values.toList(),
-            placements = placements
+            placements = placements,
+            groupOrder = (primary.groupOrder + buildList {
+                placements.forEach { placement ->
+                    if (placement.sectionId != null) {
+                        add("section:${placement.sectionId}")
+                        placement.subgroupId?.let { add("subgroup:${placement.sectionId}:$it") }
+                    } else if (placement.collection == DhikrCollection.GENERAL) {
+                        add("collection:general")
+                    }
+                }
+            }).distinct()
         )
     }
 
