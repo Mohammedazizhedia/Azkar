@@ -8,7 +8,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.Modifier
 
 /**
- * Single source of truth for the Aurora Bento visual language.
+ * Shared visual tokens for Azkar themes; the first palette is the approved Emerald Sanctuary default.
  * Keep UI colors, spacing, radii, and motion timings here rather than inside screens.
  */
 internal data class Palette(
@@ -22,7 +22,7 @@ internal data class Palette(
 )
 
 internal val palettes = listOf(
-    Palette("ملاذ الزمرد", Color(0xFFF1F6F1), Color(0xFFFFFFFF), Color(0xFF286451), Color(0xFF182923), Color(0xFF52665E)),
+    Palette("ملاذ الزمرد", Color(0xFFF3F1E9), Color(0xFFFFFFFF), Color(0xFF8A6B35), Color(0xFF1C2D25), Color(0xFF637168)),
     Palette("نيلي قمري", Color(0xFFF0F3FA), Color(0xFFFFFFFF), Color(0xFF405A91), Color(0xFF1B2638), Color(0xFF59677D)),
     Palette("رمال الفجر", Color(0xFFF7F1E6), Color(0xFFFFFCF5), Color(0xFF8A6838), Color(0xFF29291F), Color(0xFF777568)),
     Palette("أفق اليشم", Color(0xFFEDF6F0), Color(0xFFFFFFFF), Color(0xFF28745B), Color(0xFF18352B), Color(0xFF526D60)),
@@ -55,7 +55,7 @@ internal val palettes = listOf(
 )
 
 internal val darkPalettes = listOf(
-    Palette("ملاذ الزمرد", Color(0xFF102A27), Color(0xFF1B3933), Color(0xFFD6B779), Color(0xFFF7F4EC), Color(0xFFB8C8BF)),
+    Palette("ملاذ الزمرد", Color(0xFF0A100E), Color(0xFF16211C), Color(0xFFB99A5B), Color(0xFFF5F2E9), Color(0xFF9AA99F)),
     Palette("نيلي قمري", Color(0xFF101827), Color(0xFF202D42), Color(0xFF9CC7D8), Color(0xFFF3F5FA), Color(0xFFB8C3D2)),
     Palette("رمال الفجر", Color(0xFF29251E), Color(0xFF3B3429), Color(0xFFE0BD80), Color(0xFFFFF7E9), Color(0xFFD1C3AA)),
     Palette("أفق اليشم", Color(0xFF123D36), Color(0xFF1D4C42), Color(0xFF9DD3B8), Color(0xFFF1F8F3), Color(0xFFB8D0C3)),
