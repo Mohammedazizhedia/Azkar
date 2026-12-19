@@ -60,6 +60,16 @@ class QuranRecitationCatalogTest {
     }
 
     @Test
+    fun rejectsTimingOffsetsThatOverflowMediaPlayerIntegerRange() {
+        assertThrows(IllegalArgumentException::class.java) {
+            QuranRecitationCatalog.parseAyahStartMillis(
+                JSONArray("""[{"ayah":2,"start_time":2147483648}]"""),
+                2
+            )
+        }
+    }
+
+    @Test
     fun rejectsNonPositiveAyahNumbers() {
         assertThrows(IllegalArgumentException::class.java) {
             QuranRecitationCatalog.parseAyahStartMillis(JSONArray(), 0)
