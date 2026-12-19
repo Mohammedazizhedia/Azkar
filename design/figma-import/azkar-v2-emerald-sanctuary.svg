@@ -1,0 +1,226 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1040" viewBox="0 0 1920 1040">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0A100E"/><stop offset="1" stop-color="#111B17"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8E6B37"/><stop offset=".5" stop-color="#D7B878"/><stop offset="1" stop-color="#8E6B37"/></linearGradient>
+    <linearGradient id="emerald" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#173C31"/><stop offset="1" stop-color="#10251F"/></linearGradient>
+    <pattern id="geo" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M16 1L31 16 16 31 1 16Z M16 7L25 16 16 25 7 16Z" fill="none" stroke="#C6A66B" stroke-opacity=".12" stroke-width=".8"/></pattern>
+    <style>
+      .screen{fill:#0D1512;stroke:#B99A5B;stroke-width:1.3}
+      .surface{fill:#16211C;stroke:#31483B;stroke-width:1}
+      .surface2{fill:#1B2A23;stroke:#3B5546;stroke-width:1}
+      .gold{fill:#D7B878}.muted{fill:#9AA99F}.white{fill:#F5F2E9}.mint{fill:#9EC8B3}
+      .ar{font-family:'Cairo','IBM Plex Sans Arabic',sans-serif}
+      .head{font-size:19px;font-weight:700}.body{font-size:12px}.small{font-size:10px}
+      .tiny{font-size:8px}.strokeGold{stroke:#B99A5B;stroke-width:1;fill:none}
+    </style>
+  </defs>
+  <rect width="1920" height="1040" fill="url(#bg)"/>
+  <rect width="1920" height="1040" fill="url(#geo)" opacity=".55"/>
+  <g id="board-title" class="ar">
+    <text x="1860" y="48" text-anchor="end" class="gold" font-size="28" font-weight="700">AZKAR V2 — Emerald Sanctuary</text>
+    <text x="1860" y="76" text-anchor="end" class="muted" font-size="13">RTL • Android Native • Matte Emerald • Non-glossy Gold • Editable vector source</text>
+    <path d="M55 94H1865" stroke="url(#gold)" stroke-width="1.4"/>
+  </g>
+
+  <!-- Screen 01: Home -->
+  <g id="screen-home" transform="translate(45 125)" class="ar">
+    <rect class="screen" width="340" height="850" rx="28"/>
+    <rect x="1" y="1" width="338" height="848" rx="27" fill="url(#geo)" opacity=".8"/>
+    <text x="310" y="43" text-anchor="end" class="gold head">أذكار</text>
+    <text x="310" y="65" text-anchor="end" class="muted small">رفيقك اليومي للذكر والقرآن</text>
+    <circle cx="31" cy="42" r="14" class="surface2"/><path d="M25 42h12M31 36v12" class="strokeGold"/>
+    <rect x="18" y="88" width="304" height="145" rx="20" fill="url(#emerald)" stroke="#B99A5B"/>
+    <path d="M30 103h280v115H30Z" fill="url(#geo)" opacity=".8"/>
+    <text x="295" y="121" text-anchor="end" class="gold small">ورد اليوم</text>
+    <text x="295" y="158" text-anchor="end" class="white" font-size="27" font-weight="700">٤٢٪</text>
+    <rect x="42" y="171" width="252" height="7" rx="4" fill="#30483D"/><rect x="42" y="171" width="106" height="7" rx="4" fill="url(#gold)"/>
+    <text x="295" y="205" text-anchor="end" class="mint small">١٢ من ٢٩ مهمة مكتملة</text>
+    <g>
+      <rect x="18" y="250" width="146" height="116" rx="17" class="surface"/>
+      <rect x="176" y="250" width="146" height="116" rx="17" class="surface"/>
+      <circle cx="91" cy="285" r="20" fill="#203B30" stroke="#B99A5B"/><path d="M82 285q9-15 18 0q-9 15-18 0" class="strokeGold"/>
+      <circle cx="249" cy="285" r="20" fill="#203B30" stroke="#B99A5B"/><path d="M240 278h18v14h-18z M244 274h10" class="strokeGold"/>
+      <text x="91" y="329" text-anchor="middle" class="white body" font-weight="700">أذكار الصباح</text>
+      <text x="91" y="348" text-anchor="middle" class="muted tiny">ابدأ وردك</text>
+      <text x="249" y="329" text-anchor="middle" class="white body" font-weight="700">المصحف</text>
+      <text x="249" y="348" text-anchor="middle" class="muted tiny">تابع القراءة</text>
+    </g>
+    <rect x="18" y="384" width="304" height="116" rx="17" class="surface"/>
+    <text x="298" y="411" text-anchor="end" class="gold body" font-weight="700">الصلاة القادمة</text>
+    <text x="298" y="447" text-anchor="end" class="white" font-size="24" font-weight="700">العصر</text>
+    <text x="298" y="472" text-anchor="end" class="muted small">متبقي ٠١:٢٤:٣٦</text>
+    <circle cx="54" cy="443" r="22" fill="#203B30" stroke="#B99A5B"/><path d="M54 428v15l10 6" class="strokeGold"/>
+    <text x="298" y="540" text-anchor="end" class="gold body" font-weight="700">متابعة سريعة</text>
+    <rect x="18" y="555" width="304" height="75" rx="15" class="surface"/>
+    <text x="296" y="584" text-anchor="end" class="white body">آخر موضع قراءة</text>
+    <text x="296" y="607" text-anchor="end" class="muted small">سورة البقرة • صفحة ٢٥</text>
+    <rect x="18" y="648" width="304" height="75" rx="15" class="surface"/>
+    <text x="296" y="677" text-anchor="end" class="white body">الخطة اليومية</text>
+    <text x="296" y="700" text-anchor="end" class="muted small">عرض المهام والتقدم والتقويم</text>
+    <path d="M20 760H320" stroke="#31483B"/>
+    <g class="muted tiny" text-anchor="middle"><text x="55" y="793">الرئيسية</text><text x="132" y="793">الأذكار</text><text x="208" y="793">القرآن</text><text x="285" y="793">المزيد</text></g>
+    <g stroke="#B99A5B" fill="none"><circle cx="55" cy="775" r="7"/><path d="M124 775h16m-8-8v16M200 768h16v14h-16z M277 770h16m-8-8v24"/></g>
+  </g>
+
+  <!-- Screen 02: Quran Reader -->
+  <g id="screen-quran-reader" transform="translate(420 125)" class="ar">
+    <rect class="screen" width="340" height="850" rx="28"/>
+    <rect x="10" y="10" width="320" height="830" rx="21" fill="#FFFDF7"/>
+    <rect x="10" y="10" width="320" height="72" rx="20" fill="#F6F0E2"/>
+    <text x="307" y="39" text-anchor="end" fill="#244337" class="head">سورة البقرة</text>
+    <text x="307" y="60" text-anchor="end" fill="#6D796E" class="small">الجزء الأول • صفحة ٢</text>
+    <circle cx="35" cy="42" r="13" fill="#E6DDC9"/><path d="M29 42h12m-6-6v12" stroke="#876B3F" fill="none"/>
+    <rect x="22" y="96" width="296" height="710" rx="12" fill="#FFFEFA" stroke="#D8C9A6"/>
+    <rect x="29" y="103" width="282" height="696" rx="9" fill="none" stroke="#B99A5B" stroke-width="1.2"/>
+    <path d="M40 114h260v674H40Z" fill="url(#geo)" opacity=".22"/>
+    <text x="170" y="147" text-anchor="middle" fill="#8C713F" font-size="13">﴿ بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ﴾</text>
+    <text x="170" y="190" text-anchor="middle" fill="#172C23" font-size="19">الم ۝ ذَٰلِكَ الْكِتَابُ لَا رَيْبَ ۛ فِيهِ</text>
+    <text x="170" y="224" text-anchor="middle" fill="#172C23" font-size="19">هُدًى لِّلْمُتَّقِينَ ۝ الَّذِينَ يُؤْمِنُونَ</text>
+    <text x="170" y="258" text-anchor="middle" fill="#172C23" font-size="19">بِالْغَيْبِ وَيُقِيمُونَ الصَّلَاةَ</text>
+    <rect x="80" y="277" width="180" height="25" rx="12" fill="#E5F0E8" stroke="#8BAE98"/>
+    <text x="170" y="294" text-anchor="middle" fill="#315D49" font-size="12">كلمة صعبة • المتقين</text>
+    <text x="170" y="347" text-anchor="middle" fill="#172C23" font-size="19">وَمِمَّا رَزَقْنَاهُمْ يُنفِقُونَ ۝</text>
+    <text x="170" y="390" text-anchor="middle" fill="#172C23" font-size="19">وَالَّذِينَ يُؤْمِنُونَ بِمَا أُنزِلَ إِلَيْكَ</text>
+    <text x="170" y="433" text-anchor="middle" fill="#172C23" font-size="19">وَمَا أُنزِلَ مِن قَبْلِكَ وَبِالْآخِرَةِ</text>
+    <text x="170" y="476" text-anchor="middle" fill="#172C23" font-size="19">هُمْ يُوقِنُونَ ۝ أُولَٰئِكَ عَلَىٰ هُدًى</text>
+    <text x="170" y="519" text-anchor="middle" fill="#172C23" font-size="19">مِّن رَّبِّهِمْ وَأُولَٰئِكَ هُمُ الْمُفْلِحُونَ</text>
+    <path d="M75 565H265" stroke="#B99A5B"/>
+    <text x="170" y="592" text-anchor="middle" fill="#876B3F" font-size="11">التجويد • التفسير • معاني الكلمات</text>
+    <rect x="45" y="618" width="250" height="100" rx="12" fill="#F5F0E5" stroke="#D8C9A6"/>
+    <text x="280" y="644" text-anchor="end" fill="#244337" font-size="13" font-weight="700">دراسة الآية</text>
+    <text x="280" y="670" text-anchor="end" fill="#52665A" font-size="11">اختر التفسير أو معنى الكلمة</text>
+    <text x="280" y="692" text-anchor="end" fill="#52665A" font-size="10">المصدر والترخيص محفوظان</text>
+    <text x="170" y="781" text-anchor="middle" fill="#876B3F" font-size="11">٢</text>
+  </g>
+
+  <!-- Screen 03: Daily Plan -->
+  <g id="screen-daily-plan" transform="translate(795 125)" class="ar">
+    <rect class="screen" width="340" height="850" rx="28"/>
+    <text x="310" y="43" text-anchor="end" class="gold head">الخطة اليومية</text>
+    <text x="310" y="66" text-anchor="end" class="muted small">السبت • ١٩ ديسمبر ٢٠٢٦</text>
+    <rect x="18" y="90" width="304" height="115" rx="18" fill="url(#emerald)" stroke="#B99A5B"/>
+    <text x="295" y="121" text-anchor="end" class="gold small">إنجاز اليوم</text>
+    <text x="295" y="160" text-anchor="end" class="white" font-size="28" font-weight="700">٦٨٪</text>
+    <rect x="42" y="175" width="252" height="7" rx="4" fill="#31483B"/><rect x="42" y="175" width="171" height="7" rx="4" fill="url(#gold)"/>
+    <text x="295" y="194" text-anchor="end" class="mint tiny">١٧ مكتملة • ٨ متبقية</text>
+    <g>
+      <rect x="18" y="222" width="304" height="58" rx="13" class="surface2"/>
+      <text x="298" y="246" text-anchor="end" class="white body" font-weight="700">أذكار الصباح</text>
+      <text x="298" y="265" text-anchor="end" class="muted tiny">مكتمل • ١٠ عناصر</text>
+      <circle cx="44" cy="251" r="11" fill="#244D3A" stroke="#9EC8B3"/><path d="M39 251l4 4 7-9" stroke="#B8D8C3" fill="none" stroke-width="1.5"/>
+    </g>
+    <g>
+      <rect x="18" y="292" width="304" height="58" rx="13" class="surface"/>
+      <text x="298" y="316" text-anchor="end" class="white body" font-weight="700">ورد القرآن</text>
+      <text x="298" y="335" text-anchor="end" class="muted tiny">صفحتان من ٥ صفحات</text>
+      <circle cx="44" cy="321" r="11" fill="#1B2A23" stroke="#B99A5B"/><text x="44" y="325" text-anchor="middle" class="gold tiny">٢</text>
+    </g>
+    <g>
+      <rect x="18" y="362" width="304" height="58" rx="13" class="surface"/>
+      <text x="298" y="386" text-anchor="end" class="white body" font-weight="700">صلاة العصر</text>
+      <text x="298" y="405" text-anchor="end" class="muted tiny">مجدولة • ٣:٢٧ م</text>
+      <circle cx="44" cy="391" r="11" fill="#1B2A23" stroke="#B99A5B"/><path d="M44 383v8l5 3" class="strokeGold"/>
+    </g>
+    <g>
+      <rect x="18" y="432" width="304" height="58" rx="13" class="surface"/>
+      <text x="298" y="456" text-anchor="end" class="white body" font-weight="700">أذكار المساء</text>
+      <text x="298" y="475" text-anchor="end" class="muted tiny">لم يبدأ بعد • ٨ عناصر</text>
+      <circle cx="44" cy="461" r="11" fill="#1B2A23" stroke="#B99A5B"/>
+    </g>
+    <rect x="18" y="510" width="304" height="116" rx="15" class="surface"/>
+    <text x="298" y="538" text-anchor="end" class="gold body" font-weight="700">تقويم الإنجاز</text>
+    <g fill="#9AA99F" font-size="9" text-anchor="middle">
+      <text x="55" y="562">س</text><text x="94" y="562">ح</text><text x="133" y="562">ن</text><text x="172" y="562">ث</text><text x="211" y="562">ر</text><text x="250" y="562">خ</text><text x="289" y="562">ج</text>
+    </g>
+    <g fill="#254334"><circle cx="55" cy="585" r="12"/><circle cx="94" cy="585" r="12"/><circle cx="133" cy="585" r="12"/><circle cx="172" cy="585" r="12"/></g>
+    <g fill="#D7B878"><circle cx="211" cy="585" r="12"/><circle cx="250" cy="585" r="12"/></g>
+    <circle cx="289" cy="585" r="12" fill="#16211C" stroke="#B99A5B"/>
+    <text x="55" y="589" text-anchor="middle" fill="#DDECE2" font-size="9">١٤</text><text x="94" y="589" text-anchor="middle" fill="#DDECE2" font-size="9">١٥</text><text x="133" y="589" text-anchor="middle" fill="#DDECE2" font-size="9">١٦</text><text x="172" y="589" text-anchor="middle" fill="#DDECE2" font-size="9">١٧</text><text x="211" y="589" text-anchor="middle" fill="#18251E" font-size="9">١٨</text><text x="250" y="589" text-anchor="middle" fill="#18251E" font-size="9">١٩</text>
+    <rect x="18" y="645" width="304" height="64" rx="15" fill="#1A3329" stroke="#B99A5B"/>
+    <text x="298" y="672" text-anchor="end" class="gold body" font-weight="700">+ إضافة مهمة</text>
+    <text x="298" y="692" text-anchor="end" class="muted tiny">ذكر • قرآن • صلاة • مهمة مخصصة</text>
+  </g>
+
+  <!-- Screen 04: Adhkar Management -->
+  <g id="screen-adhkar-management" transform="translate(1170 125)" class="ar">
+    <rect class="screen" width="340" height="850" rx="28"/>
+    <text x="310" y="43" text-anchor="end" class="gold head">إدارة الأذكار</text>
+    <text x="310" y="65" text-anchor="end" class="muted small">الموسوعة • المجموعات • قواعد العدد</text>
+    <rect x="18" y="88" width="304" height="68" rx="15" fill="url(#emerald)" stroke="#B99A5B"/>
+    <text x="296" y="117" text-anchor="end" class="white body" font-weight="700">الموسوعة الشاملة V11</text>
+    <text x="296" y="138" text-anchor="end" class="mint tiny">٢٩١ ذكرًا • معرفات ثابتة • مصدر موثق</text>
+    <g>
+      <rect x="18" y="174" width="304" height="74" rx="14" class="surface"/>
+      <circle cx="55" cy="211" r="18" fill="#203B30" stroke="#B99A5B"/><path d="M47 211h16m-8-8v16" class="strokeGold"/>
+      <text x="296" y="207" text-anchor="end" class="white body" font-weight="700">إدارة المجموعات</text>
+      <text x="296" y="228" text-anchor="end" class="muted tiny">إضافة • تعديل • ترتيب بالسحب</text>
+    </g>
+    <g>
+      <rect x="18" y="262" width="304" height="74" rx="14" class="surface"/>
+      <circle cx="55" cy="299" r="18" fill="#203B30" stroke="#B99A5B"/><path d="M47 292h16v14H47z" class="strokeGold"/>
+      <text x="296" y="295" text-anchor="end" class="white body" font-weight="700">مصفوفة التوزيع</text>
+      <text x="296" y="316" text-anchor="end" class="muted tiny">تحديد العضوية لكل مجموعة</text>
+    </g>
+    <g>
+      <rect x="18" y="350" width="304" height="74" rx="14" class="surface"/>
+      <circle cx="55" cy="387" r="18" fill="#203B30" stroke="#B99A5B"/><path d="M48 392l7-12 7 12z" class="strokeGold"/>
+      <text x="296" y="383" text-anchor="end" class="white body" font-weight="700">قواعد الأعداد</text>
+      <text x="296" y="404" text-anchor="end" class="muted tiny">مصدر • اجتهاد عام • تجاوز موضعي</text>
+    </g>
+    <g>
+      <rect x="18" y="438" width="304" height="74" rx="14" class="surface"/>
+      <circle cx="55" cy="475" r="18" fill="#203B30" stroke="#B99A5B"/><path d="M47 470h16m-16 6h11" class="strokeGold"/>
+      <text x="296" y="471" text-anchor="end" class="white body" font-weight="700">مراجعة المحتوى</text>
+      <text x="296" y="492" text-anchor="end" class="muted tiny">الاسم • النص • المصدر • التكرار</text>
+    </g>
+    <rect x="18" y="535" width="304" height="176" rx="15" class="surface"/>
+    <text x="296" y="564" text-anchor="end" class="gold body" font-weight="700">مثال: أذكار الصباح</text>
+    <text x="296" y="590" text-anchor="end" class="white small">آية الكرسي</text><text x="50" y="590" text-anchor="start" class="mint tiny">✓</text>
+    <text x="296" y="616" text-anchor="end" class="white small">سيد الاستغفار</text><text x="50" y="616" text-anchor="start" class="mint tiny">✓</text>
+    <text x="296" y="642" text-anchor="end" class="white small">المعوذات</text><text x="50" y="642" text-anchor="start" class="mint tiny">✓</text>
+    <path d="M35 660H305" stroke="#31483B"/>
+    <text x="296" y="687" text-anchor="end" class="muted tiny">الحفظ والتطبيق مع سجل مراجعة</text>
+  </g>
+
+  <!-- Screen 05: Settings -->
+  <g id="screen-settings" transform="translate(1545 125)" class="ar">
+    <rect class="screen" width="340" height="850" rx="28"/>
+    <text x="310" y="43" text-anchor="end" class="gold head">الإعدادات</text>
+    <text x="310" y="65" text-anchor="end" class="muted small">تحكم مستقل في تجربة القراءة</text>
+    <rect x="18" y="88" width="304" height="96" rx="17" fill="url(#emerald)" stroke="#B99A5B"/>
+    <text x="296" y="119" text-anchor="end" class="gold body" font-weight="700">Emerald Sanctuary</text>
+    <text x="296" y="142" text-anchor="end" class="white small">أسود مطفي • زمردي عميق • ذهبي هادئ</text>
+    <text x="296" y="165" text-anchor="end" class="mint tiny">الوضع الداكن مفعل</text>
+    <text x="310" y="220" text-anchor="end" class="gold body" font-weight="700">المظهر</text>
+    <g>
+      <rect x="18" y="235" width="304" height="58" rx="13" class="surface"/>
+      <text x="296" y="259" text-anchor="end" class="white body">الرئيسية</text><text x="296" y="278" text-anchor="end" class="muted tiny">لون وخلفية وبطاقات مستقلة</text>
+      <circle cx="48" cy="264" r="12" fill="#173C31" stroke="#B99A5B"/>
+    </g>
+    <g>
+      <rect x="18" y="304" width="304" height="58" rx="13" class="surface"/>
+      <text x="296" y="328" text-anchor="end" class="white body">قارئ المصحف</text><text x="296" y="347" text-anchor="end" class="muted tiny">ورق أبيض • خط • تباعد • إطار</text>
+      <circle cx="48" cy="333" r="12" fill="#FFFDF7" stroke="#B99A5B"/>
+    </g>
+    <g>
+      <rect x="18" y="373" width="304" height="58" rx="13" class="surface"/>
+      <text x="296" y="397" text-anchor="end" class="white body">الستارة الجانبية</text><text x="296" y="416" text-anchor="end" class="muted tiny">ترتيب وتثبيت وطي</text>
+      <circle cx="48" cy="402" r="12" fill="#203B30" stroke="#B99A5B"/>
+    </g>
+    <g>
+      <rect x="18" y="442" width="304" height="58" rx="13" class="surface"/>
+      <text x="296" y="466" text-anchor="end" class="white body">الفقاعة العائمة</text><text x="296" y="485" text-anchor="end" class="muted tiny">الحجم والشفافية وسرعة السلسلة</text>
+      <circle cx="48" cy="471" r="12" fill="#28483A" stroke="#D7B878"/>
+    </g>
+    <text x="310" y="542" text-anchor="end" class="gold body" font-weight="700">الألوان المحفوظة</text>
+    <g>
+      <circle cx="70" cy="579" r="15" fill="#0A100E" stroke="#B99A5B"/><circle cx="122" cy="579" r="15" fill="#173C31" stroke="#B99A5B"/><circle cx="174" cy="579" r="15" fill="#B99A5B" stroke="#E8D5A7"/><circle cx="226" cy="579" r="15" fill="#315B86" stroke="#B99A5B"/><circle cx="278" cy="579" r="15" fill="#7A3546" stroke="#B99A5B"/>
+    </g>
+    <rect x="18" y="622" width="304" height="76" rx="14" class="surface"/>
+    <text x="296" y="652" text-anchor="end" class="white body">النسخ الاحتياطي المحلي</text>
+    <text x="296" y="674" text-anchor="end" class="muted tiny">تشفير • استعادة • فحص سلامة</text>
+  </g>
+  <g id="footer-note" class="ar">
+    <text x="1860" y="1018" text-anchor="end" fill="#9AA99F" font-size="10">Vector design source • Text remains editable • Each screen is grouped by stable layer IDs • Verify Arabic font availability after Figma import</text>
+  </g>
+</svg>
