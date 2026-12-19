@@ -2421,7 +2421,7 @@ private fun AzkarApp(
                         }
                     },
                     verticalArrangement = Arrangement.spacedBy(8.dp),
-                    contentPadding = PaddingValues(bottom = 110.dp)
+                    contentPadding = PaddingValues(bottom = if (focusMode) 24.dp else 110.dp)
                 ) {
                     if (adhkarBrowseLevel == 2 && visibleAdhkar.isEmpty()) {
                         item {
