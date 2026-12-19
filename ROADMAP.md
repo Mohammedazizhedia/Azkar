@@ -10,12 +10,12 @@ The authoritative nine-track acceptance checklist is [docs/WORKSTREAM_ACCEPTANCE
 - [x] Exact QVP difficult-word matching bridge and pinned Quranics word-meaning installer source.
 
 ## Active candidate PRs — not closed until exact-head CI passes
-- [ ] #150 reciter offline library and offline ayah playback.
+- [ ] #153 reciter offline library and offline ayah playback (supersedes closed #150).
 - [ ] #151 per-ayah attributed share studio and paginated multi-card sharing.
 - [ ] #152 editable SVG design source, tokens, and Figma import fallback.
 
 ## Final acceptance gates
-- [ ] Confirm post-merge main CI and emulator smoke tests.
+- [ ] Confirm post-merge main CI and emulator smoke tests; PR #153 adds a KVM/TCG fallback after the main emulator image failed to boot without hardware acceleration.
 - [ ] Install and verify tafsir, word meanings, Tajweed and reciter packages offline on target devices.
 - [ ] Verify share/save receivers, reader lifecycle, and daily-plan persistence on device.
 - [ ] Import the editable SVG into the created Figma Design file and rebuild reusable native components when Figma write access is available.
