@@ -554,7 +554,7 @@ private fun AzkarApp(
         IslamicCalendarPreferencesStore(context.applicationContext)
     }
     val hijriOffsetInitialState = remember(islamicCalendarPreferencesStore) {
-        val legacyOffset = prefs.getInt("hijri_date_offset_days", 0).coerceIn(-2, 2)
+        val legacyOffset = prefs.getInt("hijri_date_offset_days", 0)
         val loadedOffset = runCatching { islamicCalendarPreferencesStore.loadOffsetDays(legacyOffset) }
         if (loadedOffset.isSuccess) prefs.edit().remove("hijri_date_offset_days").apply()
         loadedOffset.fold(
