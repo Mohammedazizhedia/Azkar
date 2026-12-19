@@ -66,6 +66,7 @@ if [ -z "$INSTRUMENTATION" ]; then
 fi
 
 TEST_LOG="${RUNNER_TEMP}/azkar-instrumentation-results.log"
+set +e
 if [ "$AZKAR_FULL_ANDROID_TESTS" = "true" ]; then
   echo "Release candidate: run the complete Android instrumentation suite through ADB."
   adb shell am instrument -w -r "$INSTRUMENTATION" >"$TEST_LOG" 2>&1
@@ -74,6 +75,7 @@ else
   adb shell am instrument -w -r -e class ai.bfb.azkar.MainActivityLaunchTest "$INSTRUMENTATION" >"$TEST_LOG" 2>&1
 fi
 instrumentation_status=$?
+set -e
 cat "$TEST_LOG"
 if [ "$instrumentation_status" -ne 0 ] || grep -Eq 'FAILURES!!!|INSTRUMENTATION_CODE: -1|INSTRUMENTATION_FAILED|shortMsg=Process crashed' "$TEST_LOG"; then
   echo "Android instrumentation reported a failure."
