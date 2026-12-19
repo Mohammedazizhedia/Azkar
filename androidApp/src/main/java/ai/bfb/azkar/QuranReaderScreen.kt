@@ -164,10 +164,11 @@ private fun rememberOfflineTafsirCommentary(
 @Composable
 private fun rememberOfflineTafsirManifest(
     store: TafsirOfflinePackageStore,
-    packageId: String
+    packageId: String,
+    refreshKey: Boolean
 ): TafsirPackageManifest? {
     var manifest by remember(store, packageId) { mutableStateOf<TafsirPackageManifest?>(null) }
-    LaunchedEffect(store, packageId) {
+    LaunchedEffect(store, packageId, refreshKey) {
         manifest = withContext(Dispatchers.IO) { store.installedManifest(packageId) }
     }
     return manifest
@@ -1059,7 +1060,7 @@ internal fun QuranReaderScreen(
                                 surahNumber = payload.surahNumber,
                                 ayahNumber = payload.ayahNumber
                             )
-                            val offlineManifest = rememberOfflineTafsirManifest(tafsirOfflineStore, selectedTafsirPackageId)
+                            val offlineManifest = rememberOfflineTafsirManifest(tafsirOfflineStore, selectedTafsirPackageId, showDownloadCenter)
                             if (studyContentSection == "tafsir" && !offlineCommentary.isNullOrBlank()) {
                                 OfflineTafsirContent(offlineCommentary, surface, text, accent, muted)
                                 offlineManifest?.let { manifest ->
