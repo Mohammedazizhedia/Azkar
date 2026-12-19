@@ -462,7 +462,9 @@ internal fun QuranDownloadCenterDialog(
                                     scope.launch { withContext(Dispatchers.IO) { tajweedStore.remove() }; tajweedSchemeInstalled = false }
                                 }
                             )
-                            Text("التجويد ومعاني الكلمات", color = text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        }
+                        if (selectedContentCategory == "all" || selectedContentCategory == "word_meanings") {
+                            Text("معاني الكلمات", color = text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                             QuranicsWordMeaningsInstallCard(
                                 installedPackage = installedPackage,
                                 surface = surface, text = text, accent = accent, muted = muted,
@@ -674,7 +676,7 @@ private fun categoryLabel(category: String): String = when (category) {
     "tafsir" -> "التفسير"
     "translation" -> "الترجمة"
     "tajweed" -> "التجويد"
-    "word_meanings" -> "معاني الكلمات"
+    "word_meanings" -> "معاني الكلمات"\n    "tajweed_word_meanings" -> "معاني الكلمات"
     "recitation" -> "التلاوات الصوتية"
     else -> category
 }
