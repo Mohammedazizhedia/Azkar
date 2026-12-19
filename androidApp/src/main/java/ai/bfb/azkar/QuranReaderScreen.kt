@@ -1727,7 +1727,7 @@ internal fun QuranReaderScreen(
                     }
                     renderMessage?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 10.sp) }
                     if (selectedPayloads.size > 2) {
-                        Text("سيتم تقسيم التحديد تلقائيًا إلى بطاقات متتابعة (آيتان في كل بطاقة) لتجنب قص النص.", color = muted, fontSize = 10.sp)
+                        Text("سيتم إنشاء بطاقة مستقلة لكل آية؛ وتبقى ترجمة كل آية وتفسيرها منسوبين إلى مصدرهما دون خلط.", color = muted, fontSize = 10.sp)
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(checked = includeShareTranslation, onCheckedChange = {
