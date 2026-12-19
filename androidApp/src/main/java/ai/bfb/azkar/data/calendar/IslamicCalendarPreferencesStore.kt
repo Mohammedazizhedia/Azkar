@@ -9,8 +9,22 @@ class IslamicCalendarPreferencesStore(context: Context) {
         Context.MODE_PRIVATE
     )
 
-    fun loadOffsetDays(): Int = synchronized(LOCK) {
-        val value = preferences.getInt(KEY_OFFSET_DAYS, 0)
+    /**
+     * Reads the canonical offset. When migrating from the legacy app preference,
+     * the supplied fallback is persisted once; an existing canonical value always wins.
+     */
+    fun loadOffsetDays(legacyFallbackDays: Int = 0): Int = synchronized(LOCK) {
+        require(legacyFallbackDays in -2..2) {
+            "تصحيح التقويم الهجري يجب أن يكون بين -2 و+2 يوم."
+        }
+        val value = if (preferences.contains(KEY_OFFSET_DAYS)) {
+            preferences.getInt(KEY_OFFSET_DAYS, legacyFallbackDays)
+        } else {
+            check(preferences.edit().putInt(KEY_OFFSET_DAYS, legacyFallbackDays).commit()) {
+                "تعذر ترحيل تصحيح التقويم الهجري."
+            }
+            legacyFallbackDays
+        }
         require(value in -2..2) { "تصحيح التقويم الهجري يجب أن يكون بين -2 و+2 يوم." }
         value
     }

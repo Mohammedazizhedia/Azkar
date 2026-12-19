@@ -3,6 +3,7 @@ package ai.bfb.azkar
 import ai.bfb.azkar.domain.CounterProgress
 import ai.bfb.azkar.domain.content.*
 import ai.bfb.azkar.data.counter.SharedPreferencesCounterProgressRepository
+import ai.bfb.azkar.data.calendar.IslamicCalendarPreferencesStore
 import ai.bfb.azkar.data.dailyplan.DailyPlanDhikrProgressStore
 import ai.bfb.azkar.data.dailyplan.DailyPlanDateProgressStore
 import ai.bfb.azkar.data.dailyplan.DailyPlanMutationLock
@@ -549,7 +550,24 @@ private fun AzkarApp(
     var showHijriOccasions by remember { mutableStateOf(false) }
     var showIjtihadiCountRules by remember { mutableStateOf(false) }
     var returnToManagementCenterAfterSettings by remember { mutableStateOf(false) }
-    var hijriDateOffsetDays by remember { mutableIntStateOf(prefs.getInt("hijri_date_offset_days", 0).coerceIn(-2, 2)) }
+    val islamicCalendarPreferencesStore = remember(context) {
+        IslamicCalendarPreferencesStore(context.applicationContext)
+    }
+    val hijriOffsetInitialState = remember(islamicCalendarPreferencesStore) {
+        val legacyOffset = prefs.getInt("hijri_date_offset_days", 0)
+        val loadedOffset = runCatching { islamicCalendarPreferencesStore.loadOffsetDays(legacyOffset) }
+        if (loadedOffset.isSuccess) prefs.edit().remove("hijri_date_offset_days").apply()
+        loadedOffset.fold(
+            onSuccess = { it to null },
+            onFailure = { legacyOffset to (it.message ?: "تعذر قراءة تصحيح التقويم الهجري.") }
+        )
+    }
+    var hijriCalendarPreferenceError by remember(islamicCalendarPreferencesStore) {
+        mutableStateOf(hijriOffsetInitialState.second)
+    }
+    var hijriDateOffsetDays by remember(islamicCalendarPreferencesStore) {
+        mutableIntStateOf(hijriOffsetInitialState.first)
+    }
     var contentRevision by remember { mutableIntStateOf(0) }
     var showWidgetStudio by remember { mutableStateOf(false) }
     var returnToPrayerAfterWidgetStudio by remember { mutableStateOf(false) }
@@ -3069,9 +3087,17 @@ private fun AzkarApp(
                     HijriOccasionsScreen(
                         adhkar = allAdhkar,
                         offsetDays = hijriDateOffsetDays,
+                        preferenceError = hijriCalendarPreferenceError,
                         onOffsetDaysChange = { value ->
                             hijriDateOffsetDays = value.coerceIn(-2, 2)
-                            prefs.edit().putInt("hijri_date_offset_days", hijriDateOffsetDays).apply()
+                            runCatching { islamicCalendarPreferencesStore.saveOffsetDays(hijriDateOffsetDays) }
+                                .onSuccess {
+                                    prefs.edit().remove("hijri_date_offset_days").apply()
+                                    hijriCalendarPreferenceError = null
+                                }
+                                .onFailure { failure ->
+                                    hijriCalendarPreferenceError = failure.message ?: "تعذر حفظ تصحيح التقويم الهجري."
+                                }
                         },
                         onBack = { showHijriOccasions = false; showAzkarManagementCenter = true }
                     )

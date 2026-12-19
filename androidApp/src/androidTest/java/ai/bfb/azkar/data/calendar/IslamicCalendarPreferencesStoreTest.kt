@@ -49,6 +49,33 @@ class IslamicCalendarPreferencesStoreTest {
     }
 
     @Test
+    fun legacyFallbackIsPersistedOnceAndCanonicalValueTakesPrecedence() {
+        assertEquals(-1, store.loadOffsetDays(legacyFallbackDays = -1))
+        assertEquals(-1, preferences.getInt("hijri_offset_days", 0))
+
+        store.saveOffsetDays(2)
+        assertEquals(2, store.loadOffsetDays(legacyFallbackDays = -2))
+    }
+
+    @Test
+    fun invalidPersistedOffsetIsStillRejectedWhenLegacyFallbackExists() {
+        preferences.edit().putInt("hijri_offset_days", 4).commit()
+
+        assertThrows(IllegalArgumentException::class.java) {
+            store.loadOffsetDays(legacyFallbackDays = -1)
+        }
+        assertEquals(4, preferences.getInt("hijri_offset_days", 0))
+    }
+
+    @Test
+    fun invalidLegacyFallbackIsRejectedAndNotPersisted() {
+        assertThrows(IllegalArgumentException::class.java) {
+            store.loadOffsetDays(legacyFallbackDays = 3)
+        }
+        assertEquals(false, preferences.contains("hijri_offset_days"))
+    }
+
+    @Test
     fun invalidPersistedOffsetIsReportedInsteadOfSilentlyClamped() {
         preferences.edit().putInt("hijri_offset_days", 4).commit()
 
