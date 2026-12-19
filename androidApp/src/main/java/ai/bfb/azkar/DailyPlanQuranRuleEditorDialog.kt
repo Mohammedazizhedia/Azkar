@@ -219,6 +219,7 @@ internal fun DailyPlanQuranRuleEditorDialog(
                     },
                     isError = scheduledAtText.isNotBlank() && !scheduledAtValid
                 )
+                Text("الوقت اختياري؛ اتركه فارغًا إذا لم تكن تريد موعدًا محددًا.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                 if (!scheduledAtValid) Text("الوقت المحفوظ غير صالح؛ اختره من الساعة مرة أخرى.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                 if (initialItem == null) {
                     Text("طريقة الإضافة", style = MaterialTheme.typography.labelLarge)
