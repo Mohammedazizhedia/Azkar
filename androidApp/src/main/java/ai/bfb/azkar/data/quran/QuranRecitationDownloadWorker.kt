@@ -61,7 +61,10 @@ class QuranRecitationDownloadWorker(
             }
             try {
                 connection.connect()
-                require(connection.url.protocol == "https" && connection.url.host.equals("mp3quran.net", ignoreCase = true)) {
+                require(connection.url.protocol == "https" && (
+                    connection.url.host.equals("mp3quran.net", ignoreCase = true) ||
+                        connection.url.host.endsWith(".mp3quran.net", ignoreCase = true)
+                    )) {
                     "تم تحويل تنزيل التلاوة إلى مضيف غير موثوق."
                 }
                 val status = connection.responseCode
