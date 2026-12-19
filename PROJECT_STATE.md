@@ -3625,3 +3625,10 @@ This closes the data-layer implementation slice, not V2 product acceptance. Full
 - V1/V2 UI boundary: removed the legacy V1 shortcut from the V2 dashboard header. V1 implementation and stored data remain preserved as a fallback; no destructive migration or deletion was performed.
 - Group accordion keys now use source collection/section/subgroup IDs rather than display labels, preventing same-named groups from collapsing into one selector group.
 - Latest source head: `2118f867dec71b46a33e30d4afd763cd0bf76c71`. Latest exact-head PR CI run: #50404593604 (pending at last check).
+
+## 2026-12-19 — Daily Plan uses canonical adhkar cards
+- Expanded every grouped Daily Plan adhkar membership into an individual card using the same `DhikrCard` renderer used by the morning/evening reader: Arabic text presentation, title, source/virtue details, verification indicator, counter controls, completion state, and progress bar.
+- The plan card reuses the app's active accessibility font scale and font family. Catalog-management actions (edit source text, move to trash, favorite, notes, and catalogue reordering) are hidden in the plan context to prevent accidental edits to canonical content; counter increment/decrement/reset remain date-scoped to the Daily Plan ledger.
+- Canonical dhikr IDs are de-duplicated across the selected day's groups. The first scheduled group owns the visible card and its placement/count target; underlying saved task memberships are not rewritten by this display projection.
+- Added unit coverage for grouped expansion, canonical duplicate suppression, group ownership/order, and preserving non-adhkar tasks.
+- Verification pending: exact-head CI, counter/closure instrumentation, and visual acceptance on tablet/phone. This is a display projection only; it does not migrate or delete plan records.
