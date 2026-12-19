@@ -1,3 +1,9 @@
+## Unreleased — 2026-12-19 — Quran reciter and ayah audio integration [build]
+- Added selectable Arabic reciters and recitation editions to the Mushaf reader.
+- Ayah selection and word-level listen actions now request the selected recording's published timing and seek within its surah audio; selection is persisted. Unsupported coverage/timing fails explicitly rather than guessing.
+- Audio streams online and is released when leaving the reader. Added chapter URL/coverage unit tests.
+- Quranpedia meaning-data import and exact Hafs word alignment remain open; automatic highlighting is not yet proven across all words. CI/device playback validation is pending.
+
 ## Unreleased — 2026-12-19 — QVP difficult-word pre-highlighting [build]
 - Added stable `surah:ayah:word-in-ayah` keys to validated Quran word-meaning records.
 - Connected the native Quran.ws page renderer to pre-highlight all difficult-word records on the displayed page, including framed and unframed modes; the existing color and enable/disable preferences are honored.
