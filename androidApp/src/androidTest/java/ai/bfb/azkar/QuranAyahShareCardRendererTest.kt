@@ -8,6 +8,7 @@ import android.content.Context
 import android.graphics.BitmapFactory
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import java.util.zip.ZipInputStream
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -44,6 +45,36 @@ class QuranAyahShareCardRendererTest {
             }
         } finally {
             files.forEach { it.delete() }
+        }
+    }
+
+    @Test
+    fun savingMultipleAyahsCreatesZipContainingEveryRenderedCard() {
+        val files = QuranAyahShareCardRenderer.renderPages(
+            context,
+            listOf(payload(surah = 2, ayah = 2), payload(surah = 1, ayah = 7)),
+            QuranAyahShareTemplate.MADINAH_CLASSIC
+        )
+        val archive = createShareCardsArchive(context, files)
+        try {
+            val entries = ZipInputStream(archive.inputStream()).use { zip ->
+                buildList {
+                    while (true) {
+                        val entry = zip.nextEntry ?: break
+                        val bytes = zip.readBytes()
+                        add(entry.name to bytes.size)
+                        zip.closeEntry()
+                    }
+                }
+            }
+            assertEquals(
+                listOf("ayah-card-01.png", "ayah-card-02.png"),
+                entries.map { it.first }
+            )
+            assertTrue(entries.all { it.second > 1_024 })
+        } finally {
+            files.forEach { it.delete() }
+            archive.delete()
         }
     }
 
