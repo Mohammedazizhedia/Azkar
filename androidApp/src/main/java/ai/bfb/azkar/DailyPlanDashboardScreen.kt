@@ -1405,7 +1405,12 @@ internal fun DailyPlanDashboardScreen(
         }
     }
 
-    Column(Modifier.fillMaxSize().background(palette.background).verticalScroll(rememberScrollState()).padding(horizontal = 14.dp)) {
+    Column(
+        Modifier.fillMaxSize()
+            .then(if (isEmeraldSanctuaryBackground(palette.background)) Modifier.emeraldSanctuaryBackground(palette.background, palette.accent) else Modifier.background(palette.background))
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 14.dp)
+    ) {
         DailyPlanLaunchPanel(
             dateLabel = dateLabel,
             percent = percent,
