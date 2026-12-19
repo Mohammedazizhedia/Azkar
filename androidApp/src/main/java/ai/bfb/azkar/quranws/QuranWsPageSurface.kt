@@ -11,7 +11,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 import ws.quran.qvp.QvpPage
 import ws.quran.qvp.QvpEngine
-import ws.quran.qvp.QvpTajweed
 import ws.quran.qvp.QvpPageView
 import ws.quran.qvp.QvpHighlightStyle
 import ws.quran.qvp.QvpTheme
