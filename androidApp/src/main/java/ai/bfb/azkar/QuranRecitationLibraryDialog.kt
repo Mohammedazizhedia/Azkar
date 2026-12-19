@@ -282,7 +282,7 @@ internal fun QuranRecitationLibraryDialog(
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(
                         onClick = {
-                            val chosen = availableSurahs.filter { it in selectedForQueue && it !in downloaded }
+                            val chosen = QuranRecitationQueue.selectedInCatalogueOrder(availableSurahs, selectedForQueue, downloaded, activeBySurah.keys)
                             if (chosen.isEmpty()) {
                                 Toast.makeText(context, "حدد سورة واحدة على الأقل غير منزلة.", Toast.LENGTH_SHORT).show()
                             } else if (bulkDownloadActive) {
