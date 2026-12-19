@@ -92,7 +92,25 @@ jobs:
       - name: Run unit tests, Android test compilation, Kotlin compilation, and lint (no APK)
         run: |
           set -euo pipefail
-          gradle --no-daemon --console=plain --stacktrace \
+          run_gradle_with_transient_retry() {
+            local attempt=1 status=0 log_file="${RUNNER_TEMP}/azkar-quality-gradle.log"
+            while (( attempt <= 4 )); do
+              set +e
+              gradle --no-daemon --console=plain --stacktrace --max-workers=2 "$@" 2>&1 | tee "$log_file"
+              status=${PIPESTATUS[0]}
+              set -e
+              if (( status == 0 )); then return 0; fi
+              if grep -Eqi '429|Too Many Requests|HTTP 5[0-9][0-9]|temporarily unavailable' "$log_file" && (( attempt < 4 )); then
+                echo "Transient Maven/repository failure; retry $((attempt + 1))/4 after backoff."
+                sleep $((attempt * 20))
+                attempt=$((attempt + 1))
+              else
+                return "$status"
+              fi
+            done
+            return "$status"
+          }
+          run_gradle_with_transient_retry \
             :androidApp:testDebugUnitTest \
             :androidApp:compileDebugKotlin \
             :androidApp:compileReleaseKotlin \
@@ -207,7 +225,27 @@ jobs:
           emulator-boot-timeout: 1200
           disable-linux-hw-accel: false
           disable-animations: true
-          script: gradle --no-daemon --console=plain --stacktrace :androidApp:connectedDebugAndroidTest
+          script: |
+            set -euo pipefail
+            run_gradle_with_transient_retry() {
+              local attempt=1 status=0 log_file="${RUNNER_TEMP}/azkar-emulator-gradle.log"
+              while (( attempt <= 4 )); do
+                set +e
+                gradle --no-daemon --console=plain --stacktrace --max-workers=2 "$@" 2>&1 | tee "$log_file"
+                status=${PIPESTATUS[0]}
+                set -e
+                if (( status == 0 )); then return 0; fi
+                if grep -Eqi '429|Too Many Requests|HTTP 5[0-9][0-9]|temporarily unavailable' "$log_file" && (( attempt < 4 )); then
+                  echo "Transient Maven/repository failure; retry $((attempt + 1))/4 after backoff."
+                  sleep $((attempt * 20))
+                  attempt=$((attempt + 1))
+                else
+                  return "$status"
+                fi
+              done
+              return "$status"
+            }
+            run_gradle_with_transient_retry :androidApp:connectedDebugAndroidTest
 
   # Explicit [build] commits on the V2 branch produce a numbered, update-compatible APK.
   build-debug:
