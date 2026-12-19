@@ -1,3 +1,10 @@
+## Unreleased — 2026-12-19
+- Daily Plan time and date fields now support manual entry plus native picker controls; Arabic/Persian digits are normalized.
+- Fixed periodic Daily Plan V2 flicker caused by refreshing the projection every minute without an operational-date change.
+- Corrected pinned checksums for the published Quranics word-meaning and QuranEnc Al-Muyassar offline packages.
+- Made the entire Quran page area white behind the independent ornamental frame.
+- Clarified that unsupported Quranpedia GZIP dumps are external source files, not in-app offline installers.
+
 # V2 — Build 12 (offline Quran meanings and Tafsir Muyassar)
 
 - Added a verified Quranics word-meaning package and WorkManager installer. 17,769 low-frequency word occurrences are highlighted from exact Hafs offsets; four segmentation-exception ayahs and two orthographic exceptions are intentionally left uncolored.
