@@ -70,6 +70,12 @@ class QuranRecitationDownloadWorker(
                 val status = connection.responseCode
                 if (status == 429 || status in 500..599) return Result.retry()
                 if (status == 416 && partial.isFile && partial.length() >= MIN_VALID_MP3_BYTES) {
+                    val reportedTotal = Regex("^bytes \\*/(\\d+)$")
+                        .find(connection.getHeaderField("Content-Range").orEmpty())
+                        ?.groupValues?.get(1)?.toLongOrNull()
+                    if (reportedTotal == null || reportedTotal != partial.length()) {
+                        return failure("لم يتطابق حجم الملف الجزئي مع حجم التسجيل الأصلي؛ أعد التنزيل.")
+                    }
                     val completed = store.promotePartial(readId, surah)
                     return Result.success(workDataOf(KEY_BYTES to completed.length(), KEY_READ_ID to readId, KEY_SURAH to surah))
                 }
