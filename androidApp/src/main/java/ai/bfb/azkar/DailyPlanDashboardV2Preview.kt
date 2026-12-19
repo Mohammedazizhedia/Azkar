@@ -399,7 +399,7 @@ internal fun DailyPlanDashboardV2Content(
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(26.dp),
-        color = palette.surface,
+        color = palette.background,
         tonalElevation = 0.dp,
         shadowElevation = 0.dp
     ) {
