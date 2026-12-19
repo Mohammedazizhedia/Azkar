@@ -1,0 +1,13 @@
+# Android CI transient repository recovery
+
+The Android verification workflow uses a Google-hosted Maven Central mirror before the canonical Maven Central endpoint. The original endpoint remains configured as a fallback.
+
+Gradle invocations in the verification and emulator jobs use:
+- no parallel project execution;
+- at most two Gradle workers;
+- up to four attempts only when logs show HTTP 429 or transient HTTP 5xx/repository-unavailable responses;
+- exponential backoff of 30, 60, then 120 seconds.
+
+Non-transient compilation, test, lint, or assertion failures fail immediately and are not retried.
+
+The emulator smoke-test job is pinned to Ubuntu 24.04, uses a 45-minute job timeout and a 30-minute emulator boot allowance, and disables hardware acceleration only when the runner does not expose KVM. This keeps emulator startup failures distinct from application test failures.
