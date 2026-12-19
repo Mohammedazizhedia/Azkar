@@ -179,6 +179,16 @@ def build_word_meanings(rows: list[dict[str, str]], ayahs: dict[tuple[int, int],
         "first_text_failures": text_failures[:20],
     }
     if index_failures or text_failures:
+        print(json.dumps({
+            "index_failure_count": len(index_failures),
+            "text_failure_count": len(text_failures),
+            "first_index_failures": index_failures[:10],
+            "first_text_failures": text_failures[:30],
+            "checked_ayahs": checked_ayahs,
+            "checked_words": checked_words,
+            "glossed_words": glossed_words,
+            "rare_words": rare_words,
+        }, ensure_ascii=False, indent=2))
         raise SystemExit("Word alignment failed; the package must not be published.")
     if not output or not rare_words:
         raise SystemExit("No difficult-word records were generated.")
