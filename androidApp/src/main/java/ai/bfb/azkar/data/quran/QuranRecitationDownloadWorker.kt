@@ -83,17 +83,31 @@ class QuranRecitationDownloadWorker(
                     return failure("تعذر تنزيل التلاوة (HTTP $status).")
                 }
                 val append = offset > 0 && status == HTTP_PARTIAL_CONTENT
-                if (append) {
+                var expectedRangeBytes = -1L
+                var expectedTotalBytes = -1L
+                if (status == HTTP_PARTIAL_CONTENT) {
                     val contentRange = connection.getHeaderField("Content-Range").orEmpty()
-                    val rangeStart = Regex("^bytes (\\d+)-\\d+/(?:\\d+|\\*)$").find(contentRange)
-                        ?.groupValues?.get(1)?.toLongOrNull()
-                    require(rangeStart == offset) { "خادم التلاوة أعاد جزءًا غير متصل بالملف السابق." }
+                    val range = Regex("^bytes (\\d+)-(\\d+)/(\\d+)$").find(contentRange)
+                        ?: error("لم يحدد خادم التلاوة نطاق الملف وحجمه الكامل.")
+                    val rangeStart = range.groupValues[1].toLong()
+                    val rangeEnd = range.groupValues[2].toLong()
+                    expectedTotalBytes = range.groupValues[3].toLong()
+                    require(rangeStart == if (append) offset else 0L) {
+                        "خادم التلاوة أعاد جزءًا غير متصل بالملف السابق."
+                    }
+                    require(rangeEnd >= rangeStart && expectedTotalBytes > rangeEnd && expectedTotalBytes <= MAX_FILE_BYTES) {
+                        "نطاق الملف الصوتي أو حجمه الكامل غير صالح."
+                    }
+                    expectedRangeBytes = rangeEnd - rangeStart + 1L
                 }
                 val startingBytes = if (append) offset else 0L
                 if (!append && partial.exists()) partial.delete()
                 val declared = connection.getHeaderFieldLong("Content-Length", -1L)
                 if (declared > 0 && startingBytes + declared > MAX_FILE_BYTES) {
                     return failure("حجم ملف التلاوة تجاوز الحد المسموح.")
+                }
+                if (expectedRangeBytes > 0 && declared > 0) {
+                    require(declared == expectedRangeBytes) { "حجم جزء التلاوة لا يطابق نطاق HTTP المعلن." }
                 }
                 var received = startingBytes
                 connection.inputStream.use { input ->
@@ -104,16 +118,24 @@ class QuranRecitationDownloadWorker(
                             val count = input.read(buffer)
                             if (count < 0) break
                             received += count
-                            if (received > MAX_FILE_BYTES) return failure("حجم ملف التلاوة تجاوز الحد المسموح.")
+                            if (received > MAX_FILE_BYTES || (expectedTotalBytes > 0 && received > expectedTotalBytes)) {
+                                return failure("حجم ملف التلاوة تجاوز الحد المسموح.")
+                            }
                             output.write(buffer, 0, count)
-                            if (declared > 0) {
-                                setProgress(workDataOf(KEY_PROGRESS to ((received - startingBytes) * 100L / declared).toInt().coerceIn(0, 99)))
+                            val progressTotal = expectedTotalBytes.takeIf { it > 0 } ?: declared
+                            if (progressTotal > 0) {
+                                setProgress(workDataOf(KEY_PROGRESS to (received * 100L / progressTotal).toInt().coerceIn(0, 99)))
                             }
                         }
                         output.fd.sync()
                     }
                 }
                 if (declared > 0 && received - startingBytes != declared) return Result.retry()
+                if (expectedRangeBytes > 0 && received - startingBytes != expectedRangeBytes) return Result.retry()
+                if (expectedTotalBytes > 0 && received < expectedTotalBytes) return Result.retry()
+                if (expectedTotalBytes > 0 && received != expectedTotalBytes) {
+                    return failure("لم يكتمل ملف التلاوة بالحجم الأصلي المعلن.")
+                }
                 val completed = store.promotePartial(readId, surah)
                 setProgress(workDataOf(KEY_PROGRESS to 100))
                 Result.success(workDataOf(KEY_BYTES to completed.length(), KEY_READ_ID to readId, KEY_SURAH to surah))
