@@ -38,7 +38,7 @@ class QuranRecitationClipDownloadWorker(context: Context, params: WorkerParamete
                 response.connect()
                 when (response.responseCode) {
                     202 -> return waitAndRetry(response.getHeaderField("Retry-After"))
-                    302 -> location = response.getHeaderField("Location") ?: return unavailable("المصدر لم يُرجع رابط المقطع.")
+                    302 -> location = response.getHeaderField("Location") ?: return unavailable("المصدر لم يُرجع رابط المقطع.", code, surah)
                     404 -> {
                         val wholeSurahAvailable = hasWholeSurahAudio(code, surah)
                         return if (wholeSurahAvailable) {
@@ -49,7 +49,7 @@ class QuranRecitationClipDownloadWorker(context: Context, params: WorkerParamete
                                 KEY_SURAH to surah
                             ))
                         } else {
-                            Result.failure(workDataOf(KEY_ERROR to "المصدر لا يوفر صوت هذه السورة لهذا القارئ؛ لا يتوفر المقطع ولا الملف الكامل."))
+                            Result.failure(workDataOf(KEY_CODE to code, KEY_SURAH to surah, KEY_ERROR to "المصدر لا يوفر صوت هذه السورة لهذا القارئ؛ لا يتوفر المقطع ولا الملف الكامل."))
                         }
                     }
                     503 -> {
@@ -58,7 +58,7 @@ class QuranRecitationClipDownloadWorker(context: Context, params: WorkerParamete
                         return waitAndRetry(response.getHeaderField("Retry-After"))
                     }
                     429 -> return waitAndRetry(response.getHeaderField("Retry-After"))
-                    else -> return unavailable("تعذر تجهيز مقطع الآيات (HTTP ${response.responseCode}).")
+                    else -> return unavailable("تعذر تجهيز مقطع الآيات (HTTP ${response.responseCode}).", code, surah)
                 }
             } finally { response.disconnect() }
             val clipUrl = URL(URL(api), location)
@@ -110,7 +110,7 @@ class QuranRecitationClipDownloadWorker(context: Context, params: WorkerParamete
         } catch (e: IOException) {
             Result.retry()
         } catch (e: Exception) {
-            Result.failure(workDataOf(KEY_ERROR to (e.message ?: "تعذر تنزيل مقطع الآيات.")))
+            Result.failure(workDataOf(KEY_CODE to code, KEY_SURAH to surah, KEY_ERROR to (e.message ?: "تعذر تنزيل مقطع الآيات.")))
         }
     }
 
@@ -142,11 +142,11 @@ class QuranRecitationClipDownloadWorker(context: Context, params: WorkerParamete
     }
     private suspend fun waitAndRetry(raw: String?): Result {
         val seconds = raw?.trim()?.toLongOrNull()?.coerceIn(1, 120) ?: 5L
-        if (runAttemptCount >= MAX_ATTEMPTS) return unavailable("تجاوز تجهيز المقطع عدد المحاولات المسموح.")
+        if (runAttemptCount >= MAX_ATTEMPTS) return unavailable("تجاوز تجهيز المقطع عدد المحاولات المسموح.", inputData.getString(KEY_CODE).orEmpty(), inputData.getInt(KEY_SURAH, -1))
         delay(seconds * 1000L)
         return Result.retry()
     }
-    private fun unavailable(message: String) = Result.failure(workDataOf(KEY_ERROR to message))
+    private fun unavailable(message: String, code: String, surah: Int) = Result.failure(workDataOf(KEY_CODE to code, KEY_SURAH to surah, KEY_ERROR to message))
     private fun hasMp3Header(file: File) = runCatching {
         file.inputStream().use { input ->
             val a = input.read(); val b = input.read(); val c = input.read()

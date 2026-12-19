@@ -109,10 +109,12 @@ internal fun QuranRecitationLibraryDialog(
     val clipWorkInfos by remember(recitationCode) {
         workManager.getWorkInfosByTagFlow(QuranRecitationClipDownloadWorker.TAG)
     }.collectAsState(initial = emptyList())
-    val clipFallbacks = clipWorkInfos.filter {
+    val clipFailures = clipWorkInfos.filter {
         it.state == WorkInfo.State.FAILED &&
-            it.outputData.getString(QuranRecitationClipDownloadWorker.KEY_CODE) == recitationCode &&
-            it.outputData.getBoolean(QuranRecitationClipDownloadWorker.KEY_FALLBACK_SURAH, false)
+            it.outputData.getString(QuranRecitationClipDownloadWorker.KEY_CODE) == recitationCode
+    }
+    val clipFallbacks = clipFailures.filter {
+        it.outputData.getBoolean(QuranRecitationClipDownloadWorker.KEY_FALLBACK_SURAH, false)
     }
     val workInfos by remember(recitationCode) {
         workManager.getWorkInfosByTagFlow(QuranRecitationDownloadWorker.TAG)
@@ -200,9 +202,11 @@ internal fun QuranRecitationLibraryDialog(
                     }
                 }
                 Text("اختر السور للتنزيل. الإيقاف يحتفظ بالجزء المكتمل ويتيح الاستئناف، والتشغيل يستخدم الملف المحلي والتوقيت المحلي.", color = muted, fontSize = 11.sp)
+                clipFailures.lastOrNull()?.let { failedClip ->
+                    Text(failedClip.outputData.getString(QuranRecitationClipDownloadWorker.KEY_ERROR).orEmpty(), color = MaterialTheme.colorScheme.error, fontSize = 10.sp)
+                }
                 clipFallbacks.lastOrNull()?.let { failedClip ->
                     val fallbackSurah = failedClip.outputData.getInt(QuranRecitationClipDownloadWorker.KEY_SURAH, -1)
-                    Text(failedClip.outputData.getString(QuranRecitationClipDownloadWorker.KEY_ERROR).orEmpty(), color = MaterialTheme.colorScheme.error, fontSize = 10.sp)
                     if (fallbackSurah in 1..114) {
                         OutlinedButton(onClick = {
                             val request = OneTimeWorkRequestBuilder<QuranRecitationDownloadWorker>()
