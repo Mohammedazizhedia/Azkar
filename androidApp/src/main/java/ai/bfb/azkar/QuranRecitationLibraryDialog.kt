@@ -85,7 +85,7 @@ internal fun QuranRecitationLibraryDialog(
     var availableSurahs by remember(readId) { mutableStateOf<List<Int>>(emptyList()) }
     var catalogLoading by remember(readId) { mutableStateOf(true) }
     var catalogError by remember(readId) { mutableStateOf<String?>(null) }
-    var catalogRefresh by remember { mutableStateOf(false) }
+    var catalogReloadToken by remember { mutableStateOf(0) }
     val availableSurahCount = availableSurahs.size
     val store = remember(context) { QuranRecitationLibraryStore(context.applicationContext) }
     val workManager = remember(context) { WorkManager.getInstance(context.applicationContext) }
@@ -101,17 +101,16 @@ internal fun QuranRecitationLibraryDialog(
     }.collectAsState(initial = emptyList())
     var downloaded by remember(readId) { mutableStateOf<Set<Int>>(emptySet()) }
     var storageBytes by remember(readId) { mutableStateOf(0L) }
-    var refresh by remember { mutableStateOf(false) }
+    var storageReloadToken by remember { mutableStateOf(0) }
 
-    LaunchedEffect(readId, workInfos, refresh) {
+    LaunchedEffect(readId, workInfos, storageReloadToken) {
         val snapshot = withContext(Dispatchers.IO) {
             store.downloadedSurahs(readId) to store.totalBytes(readId)
         }
         downloaded = snapshot.first
         storageBytes = snapshot.second
-        refresh = false
     }
-    LaunchedEffect(readId, catalogRefresh) {
+    LaunchedEffect(readId, catalogReloadToken) {
         catalogLoading = true
         catalogError = null
         runCatching {
@@ -125,7 +124,6 @@ internal fun QuranRecitationLibraryDialog(
             catalogError = error.message ?: "تعذر تحميل قائمة السور ذات التوقيت."
         }
         catalogLoading = false
-        catalogRefresh = false
     }
 
 
@@ -215,7 +213,7 @@ internal fun QuranRecitationLibraryDialog(
                                                 if (ok) "تم حذف التلاوة وملفات توقيتها." else "تعذر حذف بعض ملفات التلاوة؛ تحقق من المساحة وأعد المحاولة.",
                                                 if (ok) Toast.LENGTH_SHORT else Toast.LENGTH_LONG
                                             ).show()
-                                            refresh = true
+                                            storageReloadToken += 1
                                         }) {
                                             Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
                                         }
@@ -308,7 +306,7 @@ internal fun QuranRecitationLibraryDialog(
                         modifier = Modifier.weight(1f)
                     ) { Text("إيقاف الكل") }
                 }
-                OutlinedButton(onClick = { refresh = true; catalogRefresh = true }, modifier = Modifier.fillMaxWidth()) { Text("تحديث المكتبة") }
+                OutlinedButton(onClick = { storageReloadToken += 1; catalogReloadToken += 1 }, modifier = Modifier.fillMaxWidth()) { Text("تحديث المكتبة") }
             }
         }
     }
