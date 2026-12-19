@@ -79,6 +79,7 @@ internal fun QuranRecitationLibraryDialog(
     reciterName: String,
     recitationName: String,
     surahCount: Int,
+    publishedSurahs: List<Int>,
     surface: Color,
     text: Color,
     accent: Color,
@@ -86,7 +87,7 @@ internal fun QuranRecitationLibraryDialog(
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
-    var availableSurahs by remember(recitationCode) { mutableStateOf<List<Int>>(emptyList()) }
+    var availableSurahs by remember(recitationCode) { mutableStateOf(publishedSurahs.distinct().sorted()) }
     var catalogLoading by remember(recitationCode) { mutableStateOf(true) }
     var catalogError by remember(recitationCode) { mutableStateOf<String?>(null) }
     var catalogReloadToken by remember { mutableStateOf(0) }
@@ -155,8 +156,11 @@ internal fun QuranRecitationLibraryDialog(
         }.onSuccess { surahs ->
             availableSurahs = surahs
         }.onFailure { error ->
-            availableSurahs = emptyList()
-            catalogError = error.message ?: "تعذر تحميل قائمة السور ذات التوقيت."
+            if (availableSurahs.isEmpty()) {
+                catalogError = error.message ?: "تعذر تحميل قائمة السور المتاحة."
+            } else {
+                catalogError = null
+            }
         }
         catalogLoading = false
     }
