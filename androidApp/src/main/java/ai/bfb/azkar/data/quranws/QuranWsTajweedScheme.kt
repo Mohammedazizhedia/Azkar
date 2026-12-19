@@ -137,8 +137,12 @@ internal class QuranWsTajweedScheme private constructor(
             require(recordOffsets.first() == 0 && recordOffsets.last() == recordCount) {
                 "حدود سجلات التجويد لا تطابق عدد السجلات."
             }
-            require(recordOffsets.zipWithNext().all { (a, b) -> a in 0..recordCount && b in a..recordCount }) {
-                "ترتيب فهرس سجلات التجويد غير صالح."
+            for (index in 0 until recordOffsets.lastIndex) {
+                val startOffset = recordOffsets[index]
+                val endOffset = recordOffsets[index + 1]
+                require(startOffset in 0..recordCount && endOffset in startOffset..recordCount) {
+                    "ترتيب فهرس سجلات التجويد غير صالح."
+                }
             }
             require(offset + recordCount.toLong() * 4L == bytes.size.toLong()) {
                 "حجم ملف التجويد لا يطابق أطوال الأقسام المعلنة."
