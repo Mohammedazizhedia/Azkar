@@ -999,8 +999,7 @@ internal fun QuranReaderScreen(
                             val selected = option.code == selectedRecitationCode
                             TextButton(onClick = {
                                 selectedRecitationCode = option.code; prefs.edit().putString("quran_recitation_code", option.code).apply()
-                                prefs.edit().putInt("quran_recitation_id", option.id).apply()
-                                recitationError = null
+                                            recitationError = null
                                 recitationPlayer.stop()
                                 isRecitationPlaying = false
                                 showReciterPicker = false
