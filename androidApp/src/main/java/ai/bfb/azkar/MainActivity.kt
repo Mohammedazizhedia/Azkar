@@ -1245,6 +1245,7 @@ private fun AzkarApp(
     }
     var selectionMode by remember { mutableStateOf(false) }
     var focusMode by remember { mutableStateOf(false) }
+    var focusChromeVisible by remember { mutableStateOf(true) }
     var showDhikrToolsMenu by remember { mutableStateOf(false) }
     var categoryOrderMenuId by remember { mutableStateOf<String?>(null) }
     var activeCategoryDropTargetId by remember { mutableStateOf<String?>(null) }
@@ -2038,6 +2039,7 @@ private fun AzkarApp(
                             }
                         }
                 ) {
+                if (!focusMode || focusChromeVisible) {
                 Row(
                     Modifier.fillMaxWidth().height(56.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -2146,7 +2148,7 @@ private fun AzkarApp(
                                 text = { Text(if (focusMode) "إنهاء وضع التركيز" else "وضع التركيز") },
                                 leadingIcon = { Icon(Icons.Default.CenterFocusStrong, contentDescription = null) },
                                 enabled = adhkarBrowseLevel == 2,
-                                onClick = { showDhikrToolsMenu = false; focusMode = !focusMode; focusIndex = 0 }
+                                onClick = { showDhikrToolsMenu = false; focusMode = !focusMode; focusChromeVisible = true; focusIndex = 0 }
                             )
                         }
                     }
@@ -2375,6 +2377,7 @@ private fun AzkarApp(
                         }
                     }
                 }
+                }
                 val renderedAdhkar = if (focusMode) visibleAdhkar.getOrNull(focusIndex)?.let(::listOf).orEmpty() else visibleAdhkar
                 val rootCategories = remember(allAdhkar, adhkarCategoryOrder, hiddenDhikrIds, hiddenCompletedIds, dismissedCompletedIds, showCompletedDhikr, appSettings.completionBehavior) {
                     allAdhkar.filterNot { item ->
@@ -2398,7 +2401,13 @@ private fun AzkarApp(
                 }
                 LazyColumn(
                     state = listState,
-                    modifier = Modifier.weight(1f).pointerInput(focusMode, focusIndex, visibleAdhkar.size) {
+                    modifier = Modifier.weight(1f)
+                        .pointerInput(focusMode, focusChromeVisible) {
+                            if (focusMode) {
+                                detectTapGestures(onTap = { focusChromeVisible = !focusChromeVisible })
+                            }
+                        }
+                        .pointerInput(focusMode, focusIndex, visibleAdhkar.size) {
                         if (focusMode) {
                             var drag = 0f
                             detectHorizontalDragGestures(
@@ -2931,7 +2940,7 @@ private fun AzkarApp(
                     }
                     }
                 }
-                if (focusMode && visibleAdhkar.isNotEmpty()) {
+                if (focusMode && focusChromeVisible && visibleAdhkar.isNotEmpty()) {
                     Row(
                         Modifier.fillMaxWidth().padding(vertical = 5.dp),
                         horizontalArrangement = Arrangement.Center,
