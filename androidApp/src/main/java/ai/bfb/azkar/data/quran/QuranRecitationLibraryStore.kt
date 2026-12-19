@@ -46,6 +46,17 @@ class QuranRecitationLibraryStore(context: Context) {
     fun partialBytes(recitationCode: String, surahNumber: Int): Long =
         partialFileFor(recitationCode, surahNumber).takeIf { it.isFile }?.length() ?: 0L
 
+    fun clipFileFor(recitationCode: String, surahNumber: Int, firstAyah: Int, lastAyah: Int = firstAyah): File {
+        require(surahNumber in 1..114 && firstAyah > 0 && lastAyah >= firstAyah)
+        val directory = File(File(root, recitationCode.replace('/', '_')), "clips")
+        return File(directory, "%03d_%03d_%03d.mp3".format(java.util.Locale.US, surahNumber, firstAyah, lastAyah))
+    }
+
+    fun hasClip(recitationCode: String, surahNumber: Int, firstAyah: Int, lastAyah: Int = firstAyah): Boolean {
+        val file = clipFileFor(recitationCode, surahNumber, firstAyah, lastAyah)
+        return file.isFile && file.length() >= 1024L && hasMp3Header(file)
+    }
+
 
     fun totalBytes(recitationCode: String): Long =
         File(root, recitationCode.replace('/', '_')).walkTopDown().filter { it.isFile }.sumOf { it.length() }
@@ -127,8 +138,10 @@ class QuranRecitationLibraryStore(context: Context) {
             File(timing.parentFile, timing.name + ".bak")
         )
         var complete = true
-        files.forEach { file ->
-            if (file.exists() && !file.delete()) complete = false
+        files.forEach { file -> if (file.exists() && !file.delete()) complete = false }
+        val clips = File(audio.parentFile, "clips")
+        clips.listFiles()?.filter { it.name.startsWith("%03d_".format(java.util.Locale.US, surahNumber)) }?.forEach {
+            if (it.exists() && !it.delete()) complete = false
         }
         return complete
     }

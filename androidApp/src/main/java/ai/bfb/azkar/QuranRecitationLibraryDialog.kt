@@ -1,6 +1,7 @@
 package ai.bfb.azkar
 
 import ai.bfb.azkar.data.quran.QuranRecitationDownloadWorker
+import ai.bfb.azkar.data.quran.QuranRecitationClipDownloadWorker
 import ai.bfb.azkar.data.quran.QuranRecitationLibraryStore
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
@@ -18,6 +19,8 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Card
@@ -109,6 +112,10 @@ internal fun QuranRecitationLibraryDialog(
     var downloaded by remember(recitationCode) { mutableStateOf<Set<Int>>(emptySet()) }
     var selectedForQueue by remember(recitationCode) { mutableStateOf<Set<Int>>(emptySet()) }
     var storageBytes by remember(recitationCode) { mutableStateOf(0L) }
+    var clipSurah by remember(recitationCode) { mutableStateOf<Int?>(null) }
+    var clipFirstAyah by remember(recitationCode) { mutableStateOf("1") }
+    var clipLastAyah by remember(recitationCode) { mutableStateOf("1") }
+    var clipError by remember(recitationCode) { mutableStateOf<String?>(null) }
     var storageReloadToken by remember { mutableStateOf(0) }
     val readTagPrefix = QuranRecitationDownloadWorker.TAG + "-" + recitationCode + "-"
     val activeForRead = bulkDownloadActive || workInfos.any { info ->
@@ -286,6 +293,15 @@ internal fun QuranRecitationLibraryDialog(
                                         }
                                     }
                                 }
+                                OutlinedButton(
+                                    onClick = {
+                                        clipSurah = surah
+                                        clipFirstAyah = "1"
+                                        clipLastAyah = "1"
+                                        clipError = null
+                                    },
+                                    modifier = Modifier.fillMaxWidth()
+                                ) { Text("تنزيل آية أو نطاق آيات من السورة") }
                                 if (running || waiting) {
                                     LinearProgressIndicator(
                                         progress = { if (progress >= 0) progress / 100f else 0f },
@@ -380,6 +396,49 @@ internal fun QuranRecitationLibraryDialog(
                 OutlinedButton(onClick = { storageReloadToken += 1; catalogReloadToken += 1 }, modifier = Modifier.fillMaxWidth()) { Text("تحديث المكتبة") }
             }
         }
+    }
+    if (clipSurah != null) {
+        AlertDialog(
+            onDismissRequest = { clipSurah = null },
+            title = { Text("تنزيل مقطع آيات") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("سيُطلب المقطع من المصدر الرسمي. لن يتم تنزيل السورة كاملة إلا إذا اخترت ذلك صراحةً.", fontSize = 12.sp)
+                    OutlinedTextField(value = clipFirstAyah, onValueChange = { clipFirstAyah = it.filter(Char::isDigit).take(3) }, label = { Text("من الآية") }, singleLine = true)
+                    OutlinedTextField(value = clipLastAyah, onValueChange = { clipLastAyah = it.filter(Char::isDigit).take(3) }, label = { Text("إلى الآية") }, singleLine = true)
+                    clipError?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 11.sp) }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val first = clipFirstAyah.toIntOrNull()
+                    val last = clipLastAyah.toIntOrNull()
+                    val surah = clipSurah
+                    if (surah == null || first == null || last == null || first <= 0 || last < first) {
+                        clipError = "أدخل نطاق آيات صحيحًا."
+                    } else {
+                        val request = androidx.work.OneTimeWorkRequestBuilder<QuranRecitationClipDownloadWorker>()
+                            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+                            .setInputData(workDataOf(
+                                QuranRecitationClipDownloadWorker.KEY_CODE to recitationCode,
+                                QuranRecitationClipDownloadWorker.KEY_SURAH to surah,
+                                QuranRecitationClipDownloadWorker.KEY_FIRST_AYAH to first,
+                                QuranRecitationClipDownloadWorker.KEY_LAST_AYAH to last
+                            ))
+                            .addTag(QuranRecitationClipDownloadWorker.TAG)
+                            .addTag(QuranRecitationClipDownloadWorker.tagName(recitationCode, surah, first, last))
+                            .build()
+                        workManager.enqueueUniqueWork(
+                            QuranRecitationClipDownloadWorker.uniqueWorkName(recitationCode, surah, first, last),
+                            ExistingWorkPolicy.KEEP,
+                            request
+                        )
+                        clipSurah = null
+                    }
+                }) { Text("بدء تنزيل المقطع") }
+            },
+            dismissButton = { TextButton(onClick = { clipSurah = null }) { Text("إلغاء") }
+        )
     }
 }
 

@@ -409,6 +409,10 @@ internal fun QuranReaderScreen(
             recitationError = null
             runCatching {
                 val playback = withContext(Dispatchers.IO) {
+                    val localClip = recitationLibraryStore.clipFileFor(recitation.code, target.first, target.second)
+                    if (recitationLibraryStore.hasClip(recitation.code, target.first, target.second)) {
+                        localClip.toURI().toString() to 0
+                    } else {
                     val localAudio = recitationLibraryStore.fileFor(recitation.code, target.first)
                     if (recitationLibraryStore.isDownloaded(recitation.code, target.first)) {
                         val startMs = recitationLibraryStore.ayahStartMillis(recitation.code, target.first, target.second)
@@ -417,6 +421,7 @@ internal fun QuranReaderScreen(
                     } else {
                         val startMs = QuranRecitationCatalog.ayahStartMillis(target.first, recitation.code, target.second)
                         recitation.chapterUrl(target.first) to startMs
+                    }
                     }
                 }
                 recitationPlayer.play(playback.first, playback.second,
