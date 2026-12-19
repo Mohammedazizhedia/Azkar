@@ -920,6 +920,7 @@ private fun TafsirOfflineInstallCard(
     text: Color,
     accent: Color,
     muted: Color,
+    allowMetered: Boolean,
     onPackageInstalled: () -> Unit
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
