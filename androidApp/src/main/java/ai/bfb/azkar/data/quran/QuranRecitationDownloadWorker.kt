@@ -23,12 +23,25 @@ class QuranRecitationDownloadWorker(
         val store = QuranRecitationLibraryStore(applicationContext)
         val target = store.fileFor(readId, surah)
         val partial = store.partialFileFor(readId, surah)
-        if (store.isDownloaded(readId, surah)) return Result.success(workDataOf(KEY_BYTES to target.length()))
+        if (store.isDownloaded(readId, surah)) {
+            if (store.ayahStartMillis(readId, surah, 1) != null) {
+                return Result.success(workDataOf(KEY_BYTES to target.length()))
+            }
+            return try {
+                val timingBytes = downloadTiming(readId, surah) ?: return Result.retry()
+                store.saveTimingData(readId, surah, timingBytes)
+                Result.success(workDataOf(KEY_BYTES to target.length(), KEY_READ_ID to readId, KEY_SURAH to surah))
+            } catch (error: IOException) {
+                Result.retry()
+            } catch (error: Exception) {
+                failure(error.message ?: "تعذر استعادة توقيتات الآيات.")
+            }
+        }
 
         return try {
             partial.parentFile?.let { if (!it.exists()) check(it.mkdirs()) }
             val timingFile = store.timingFileFor(readId, surah)
-            if (!timingFile.isFile) {
+            if (!timingFile.isFile || store.ayahStartMillis(readId, surah, 1) == null) {
                 val timingBytes = downloadTiming(readId, surah) ?: return Result.retry()
                 store.saveTimingData(readId, surah, timingBytes)
             }
