@@ -77,6 +77,9 @@ import android.net.Uri
 import android.os.Environment
 import android.os.Build
 import java.io.File
+import java.io.FileOutputStream
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import androidx.compose.foundation.Image
@@ -594,9 +597,23 @@ internal fun QuranReaderScreen(
                 context.contentResolver.openOutputStream(uri)?.use { output -> file.inputStream().use { input -> input.copyTo(output) } }
                     ?: error("تعذر فتح ملف الحفظ.")
             }.onSuccess {
-                Toast.makeText(context, "تم حفظ صورة الآيات.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "تم حفظ صورة الآية.", Toast.LENGTH_SHORT).show()
             }.onFailure {
                 Toast.makeText(context, it.message ?: "تعذر حفظ الصورة.", Toast.LENGTH_LONG).show()
+            }
+        }
+        pendingSaveFile = null
+    }
+    val saveShareArchiveLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
+        val file = pendingSaveFile
+        if (uri != null && file != null) {
+            runCatching {
+                context.contentResolver.openOutputStream(uri)?.use { output -> file.inputStream().use { input -> input.copyTo(output) } }
+                    ?: error("تعذر فتح ملف الحفظ.")
+            }.onSuccess {
+                Toast.makeText(context, "تم حفظ جميع بطاقات الآيات في ملف ZIP.", Toast.LENGTH_SHORT).show()
+            }.onFailure {
+                Toast.makeText(context, it.message ?: "تعذر حفظ بطاقات الآيات.", Toast.LENGTH_LONG).show()
             }
         }
         pendingSaveFile = null
@@ -1791,12 +1808,23 @@ internal fun QuranReaderScreen(
                 TextButton(onClick = {
                     val file = previewFile
                     if (file != null) {
-                        pendingSaveFile = file
-                        saveShareImageLauncher.launch(if (readySharePayloads.size > 1) "azkar-ayahs-card-01.png" else "azkar-ayah-share.png")
+                        if (readySharePayloads.size > 1) {
+                            runCatching {
+                                val pages = QuranAyahShareCardRenderer.renderPages(context, readySharePayloads, selectedTemplate)
+                                createShareCardsArchive(context, pages).also { pendingSaveFile = it }
+                            }.onSuccess {
+                                saveShareArchiveLauncher.launch("azkar-ayahs-cards.zip")
+                            }.onFailure {
+                                renderMessage = it.message ?: "تعذر تجهيز أرشيف البطاقات."
+                            }
+                        } else {
+                            pendingSaveFile = file
+                            saveShareImageLauncher.launch("azkar-ayah-share.png")
+                        }
                     } else {
                         renderMessage = "انتظر حتى تكتمل معاينة الصورة."
                     }
-                }, enabled = previewFile != null) { Text(if (readySharePayloads.size > 1) "حفظ البطاقة المعروضة" else "حفظ الصورة") }
+                }, enabled = previewFile != null) { Text(if (readySharePayloads.size > 1) "حفظ كل البطاقات (ZIP)" else "حفظ الصورة") }
                 }
             },
             dismissButton = { TextButton(onClick = { showTemplates = false }) { Text("إلغاء") } },
@@ -2200,5 +2228,28 @@ private fun OfflineTafsirContent(
             )
             Text("المصدر: QuranEnc.com • التفسير الميسر • الإصدار 1.0.1", color = muted, fontSize = 9.sp)
         }
+    }
+}
+private fun createShareCardsArchive(context: android.content.Context, files: List<File>): File {
+    require(files.isNotEmpty()) { "لا توجد بطاقات لحفظها." }
+    val directory = File(context.cacheDir, "quran-share")
+    if (!directory.exists()) check(directory.mkdirs()) { "تعذر إنشاء مجلد بطاقات المشاركة." }
+    val output = File(directory, "azkar-ayahs-cards.zip")
+    val temporary = File(directory, output.name + ".part")
+    try {
+        ZipOutputStream(FileOutputStream(temporary)).use { zip ->
+            files.forEachIndexed { index, file ->
+                require(file.isFile && file.length() > 0L) { "إحدى بطاقات المشاركة غير متاحة." }
+                zip.putNextEntry(ZipEntry("ayah-card-%02d.png".format(java.util.Locale.US, index + 1)))
+                file.inputStream().use { input -> input.copyTo(zip) }
+                zip.closeEntry()
+            }
+        }
+        if (output.exists() && !output.delete()) error("تعذر استبدال أرشيف بطاقات المشاركة.")
+        if (!temporary.renameTo(output)) error("تعذر حفظ أرشيف بطاقات المشاركة.")
+        return output
+    } catch (error: Exception) {
+        temporary.delete()
+        throw error
     }
 }
