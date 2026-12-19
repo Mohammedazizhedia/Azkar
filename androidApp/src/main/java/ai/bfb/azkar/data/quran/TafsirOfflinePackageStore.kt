@@ -12,7 +12,7 @@ import java.io.File
 import java.io.FileOutputStream
 import java.security.MessageDigest
 import java.util.LinkedHashMap
-import java.util.zip.ZipEntry
+import java.util.Locale
 import java.util.zip.ZipFile
 import java.util.zip.ZipInputStream
 
@@ -325,7 +325,7 @@ class TafsirOfflinePackageStore(context: Context) {
     }
 
     private fun packageFile(packageId: String): File = File(directory, "$packageId.zip")
-    private fun surahFileName(surah: Int): String = "surah-%03d.json".format(surah)
+    private fun surahFileName(surah: Int): String = String.format(Locale.US, "surah-%03d.json", surah)
 
     private fun sha256(bytes: ByteArray): String =
         MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
