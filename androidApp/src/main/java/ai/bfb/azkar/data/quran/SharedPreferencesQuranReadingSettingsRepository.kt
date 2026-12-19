@@ -19,7 +19,7 @@ class SharedPreferencesQuranReadingSettingsRepository(context: Context) {
         val raw = prefs.getString(KEY_READING, null) ?: return QuranReadingPreferences()
         val json = JSONObject(raw)
         return QuranReadingPreferences(
-            paperTheme = runCatching { MushafPaperTheme.valueOf(json.optString("paperTheme")) }.getOrDefault(MushafPaperTheme.FOLLOW_AZKAR),
+            paperTheme = runCatching { MushafPaperTheme.valueOf(json.optString("paperTheme")) }.getOrDefault(MushafPaperTheme.PURE_WHITE).let { saved -> if (saved == MushafPaperTheme.FOLLOW_AZKAR || saved == MushafPaperTheme.NIGHT_DARK) MushafPaperTheme.PURE_WHITE else saved },
             tajweedEnabled = json.optBoolean("tajweedEnabled", true),
             highlightDifficultWords = json.optBoolean("highlightDifficultWords", true),
             difficultWordColorIndex = json.optInt("difficultWordColorIndex", 0).coerceIn(0, 5),
