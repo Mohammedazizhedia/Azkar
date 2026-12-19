@@ -49,6 +49,10 @@ class QuranRecitationDownloadWorker(
             try {
                 val status = connection.responseCode
                 if (status == 429 || status in 500..599) return Result.retry()
+                if (status == 416 && partial.isFile && partial.length() >= MIN_VALID_MP3_BYTES) {
+                    val completed = store.promotePartial(readId, surah)
+                    return Result.success(workDataOf(KEY_BYTES to completed.length(), KEY_READ_ID to readId, KEY_SURAH to surah))
+                }
                 if (status != HttpURLConnection.HTTP_OK && status != HTTP_PARTIAL_CONTENT) {
                     return failure("تعذر تنزيل التلاوة (HTTP $status).")
                 }
@@ -138,6 +142,7 @@ class QuranRecitationDownloadWorker(
         const val TAG = "quran-recitation-download"
         private const val HTTP_PARTIAL_CONTENT = 206
         private const val MAX_FILE_BYTES = 100L * 1024L * 1024L
+        private const val MIN_VALID_MP3_BYTES = 12 * 1024L
         private const val MAX_TIMING_BYTES = 2 * 1024 * 1024
         fun uniqueWorkName(readId: Int, surah: Int) = "quran-recitation-$readId-$surah"
     }
