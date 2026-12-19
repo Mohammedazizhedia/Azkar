@@ -347,7 +347,7 @@ class TafsirOfflinePackageStore(context: Context) {
         private const val LICENSE_FILE = "LICENSE.txt"
         private const val QURANPEDIA_SOURCE_NAME = "Quranpedia.net"
         private const val QURANPEDIA_SOURCE_URL = "https://quranpedia.net"
-        private const val QURANPEDIA_LICENSE_NAME = "Quranpedia App Use + Dataset Attribution"
+        private const val QURANPEDIA_LICENSE_NAME = "Quranpedia Official Dump Usage Policy"
         private const val QURANPEDIA_LICENSE_URL = "https://quranpedia.net/api-docs#usage-policy"
         private const val COMPLETE_QURAN_AYAH_COUNT = 6236
         private const val IBN_KATHIR_MINIMUM_AYAHS = 6200
