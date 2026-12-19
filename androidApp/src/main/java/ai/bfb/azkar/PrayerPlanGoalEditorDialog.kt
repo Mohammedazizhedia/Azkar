@@ -65,6 +65,7 @@ internal fun PrayerPlanGoalEditorDialog(
     var weekdays by remember { mutableStateOf(setOf(DayOfWeek.FRIDAY)) }
     var monthDays by remember { mutableStateOf(activeDate.dayOfMonth.toString()) }
     var activeUntilText by remember { mutableStateOf("") }
+    val context = androidx.compose.ui.platform.LocalContext.current
 
     val rakaat = rakaatText.toIntOrNull()
     val surah = surahNumber.toIntOrNull()
@@ -239,13 +240,26 @@ internal fun PrayerPlanGoalEditorDialog(
                 }
                 OutlinedTextField(
                     value = executionTimeText,
-                    onValueChange = { executionTimeText = it.take(5) },
+                    onValueChange = { executionTimeText = normalizeDailyPlanTimeInput(it) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     label = { Text("وقت التنفيذ الاختياري (HH:mm)") },
-                    placeholder = { Text("01:30") },
-                    isError = !timeValid
+                    placeholder = { Text("اكتب 01:30 أو 0130") },
+                    trailingIcon = {
+                        TextButton(onClick = {
+                            val initial = runCatching { LocalTime.parse(executionTimeText) }.getOrDefault(LocalTime.of(20, 0))
+                            android.app.TimePickerDialog(
+                                context,
+                                { _, hour, minute -> executionTimeText = "%02d:%02d".format(java.util.Locale.US, hour, minute) },
+                                initial.hour,
+                                initial.minute,
+                                true
+                            ).show()
+                        }) { Text("الساعة") }
+                    },
+                    isError = executionTimeText.isNotBlank() && !timeValid
                 )
+                Text("الوقت اختياري؛ يمكنك تركه فارغًا وحفظ هدف الصلاة دون موعد.", color = palette.muted, fontSize = 10.sp)
                 OutlinedTextField(
                     value = notes,
                     onValueChange = { notes = it.take(2000) },
@@ -260,11 +274,25 @@ internal fun PrayerPlanGoalEditorDialog(
                 if (routine) {
                     OutlinedTextField(
                         value = activeUntilText,
-                        onValueChange = { activeUntilText = it.take(10) },
+                        onValueChange = { activeUntilText = normalizeDailyPlanDateInput(it) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                         label = { Text("نهاية الروتين (اختياري: YYYY-MM-DD)") },
-                        placeholder = { Text("اتركه فارغًا للاستمرار") },
+                        placeholder = { Text("اكتب التاريخ أو اختره من التقويم") },
+                        trailingIcon = {
+                            TextButton(onClick = {
+                                val initial = runCatching { LocalDate.parse(activeUntilText) }.getOrDefault(activeDate.plusDays(1))
+                                android.app.DatePickerDialog(
+                                    context,
+                                    { _, year, month, day ->
+                                        activeUntilText = "%04d-%02d-%02d".format(java.util.Locale.US, year, month + 1, day)
+                                    },
+                                    initial.year,
+                                    initial.monthValue - 1,
+                                    initial.dayOfMonth
+                                ).show()
+                            }) { Text("التقويم") }
+                        },
                         isError = !activeUntilValid
                     )
                     Text("التكرار المستمر", color = palette.muted, fontSize = 11.sp)
