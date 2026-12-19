@@ -39,7 +39,18 @@ class QuranRecitationClipDownloadWorker(context: Context, params: WorkerParamete
                 when (response.responseCode) {
                     202 -> return waitAndRetry(response.getHeaderField("Retry-After"))
                     302 -> location = response.getHeaderField("Location") ?: return unavailable("المصدر لم يُرجع رابط المقطع.")
-                    404 -> return Result.failure(workDataOf(KEY_ERROR to "لا يتوفر مقطع مستقل لهذه الآيات. يمكنك اختيار تنزيل السورة بدلًا منه.", KEY_FALLBACK_SURAH to true))
+                    404 -> {
+                        val wholeSurahAvailable = hasWholeSurahAudio(code, surah)
+                        return if (wholeSurahAvailable) {
+                            Result.failure(workDataOf(
+                                KEY_ERROR to "تعذر إنشاء مقطع مستقل، لكن ملف السورة الكامل متاح. يمكنك اختيار تنزيله.",
+                                KEY_FALLBACK_SURAH to true,
+                                KEY_SURAH to surah
+                            ))
+                        } else {
+                            Result.failure(workDataOf(KEY_ERROR to "المصدر لا يوفر صوت هذه السورة لهذا القارئ؛ لا يتوفر المقطع ولا الملف الكامل."))
+                        }
+                    }
                     503 -> {
                         val body = runCatching { response.errorStream?.bufferedReader()?.use { it.readText() }.orEmpty() }.getOrDefault("")
                         if (body.contains("queue_full")) return waitAndRetry(response.getHeaderField("Retry-After"))
@@ -102,6 +113,32 @@ class QuranRecitationClipDownloadWorker(context: Context, params: WorkerParamete
         }
     }
 
+
+    private fun hasWholeSurahAudio(code: String, surah: Int): Boolean {
+        val encoded = code.split('/').joinToString("/") { URLEncoder.encode(it, "UTF-8") }
+        val connection = (URL("https://api.mp3quran.net/v4/recitations/$encoded/surahs/$surah").openConnection() as HttpURLConnection).apply {
+            requestMethod = "GET"
+            connectTimeout = 15_000
+            readTimeout = 20_000
+            setRequestProperty("Accept", "application/json")
+            setRequestProperty("User-Agent", "Azkar-Android")
+        }
+        return try {
+            connection.connect()
+            if (connection.responseCode !in 200..299) return false
+            val json = org.json.JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
+            val data = json.optJSONObject("data") ?: return false
+            val files = data.optJSONObject("files") ?: return false
+            val original = files.optJSONObject("original") ?: return false
+            val raw = original.optString("url")
+            val url = URL(raw)
+            url.protocol == "https" && (url.host == "mp3quran.net" || url.host.endsWith(".mp3quran.net"))
+        } catch (_: Exception) {
+            false
+        } finally {
+            connection.disconnect()
+        }
+    }
     private suspend fun waitAndRetry(raw: String?): Result {
         val seconds = raw?.trim()?.toLongOrNull()?.coerceIn(1, 120) ?: 5L
         if (runAttemptCount >= MAX_ATTEMPTS) return unavailable("تجاوز تجهيز المقطع عدد المحاولات المسموح.")
