@@ -1,3 +1,11 @@
+## 2026-12-19 — Quran focus reader refinement (PR pending)
+- Quran reader now has one default focus-reading surface with no alternate full-toolbar reading mode.
+- Reader actions/settings moved into the compact upper-right hamburger menu; top metadata shows Juz on the right and Surah on the left; page number remains in a small footer.
+- Pinch zoom scales the page and reveals the optional ornamental frame only after zoom-in; ordinary reading keeps the frame hidden and the page area maximized.
+- Android Back exits the Quran reader. Exact-head CI and device acceptance remain pending; no build or merge is claimed.
+
+---
+
 ## 2026-12-19 — Daily Plan input, stability and Quran download reliability (PR pending)
 
 - Source base: `main` at `e89dd6abae11bf0188aa124ed61b0461370d6268`. Work is isolated on `fix/daily-plan-date-time-and-quran-download-ux-2026-12-19`.
