@@ -104,6 +104,7 @@ fun QuranWsPageSurface(
                 }
             }
             view.onSwipe = { delta -> latestOnPageSwipe.value?.invoke(delta) }
+            view.onEmptyTap = { latestOnEmptyPageTap.value?.invoke() }
         }
     )
 
