@@ -79,6 +79,7 @@ internal fun QuranDownloadCenterDialog(
     onRemoveInstalled: () -> Unit
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
+    val uriHandler = LocalUriHandler.current
     val repository = remember(context) { QuranDownloadCenterRepository(context.applicationContext) }
     val preferences = remember(context) {
         context.getSharedPreferences("azkar_quran_download_center", Context.MODE_PRIVATE)
@@ -245,13 +246,32 @@ internal fun QuranDownloadCenterDialog(
                         listOf(
                             "النص القرآني العثماني — حفص عن عاصم",
                             "صفحات مصحف المدينة — حزمة مستقلة موثّقة متاحة في الكتالوج الموقّع الحالي.",
-                            "التفسير — غير متاح للتنزيل حاليًا؛ لا توجد حزمة تفسير منشورة وموقّعة بترخيص قابل للتحقق.",
                             "الترجمات — حزم QuranEnc المصرّح بها أو مزامنة الناشر",
                             "التجويد ومعاني الكلمات — مصدر موثّق ومزامنة دورية",
-                            "التلاوات الصوتية — تنزيل مباشر إلى مساحة التطبيق الخاصة بعد موافقة المستخدم"
+                            "التلاوات الصوتية — يمكن تنزيل السورة المختارة مباشرة إلى Downloads من شريط القارئ."
                         ).forEach { label ->
                             Text("• $label", color = muted, fontSize = 11.sp)
                         }
+                        HorizontalDivider(color = accent.copy(alpha = 0.2f))
+                        Text("مصادر خارجية قابلة للتنزيل", color = text, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Text("التفسير الميسر وتفسير السعدي متاحان بصيغ JSON وSQLite من مكتبة QUL. افتح صفحة الإصدار ثم اختر Download JSON أو Download SQLite.", color = muted, fontSize = 11.sp, lineHeight = 16.sp)
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            TextButton(onClick = { uriHandler.openUri("https://qul.tarteel.ai/resources/tafsir/38") }) {
+                                Text("التفسير الميسر")
+                            }
+                            TextButton(onClick = { uriHandler.openUri("https://qul.tarteel.ai/resources/tafsir/24") }) {
+                                Text("تفسير السعدي")
+                            }
+                        }
+                        Text("معاني الكلمات: حزمة قرآنيات لكل مقطع من الكلمات مع الجذر والتحليل والمعنى بأربع لغات. بيانات المعاني CC BY 4.0؛ التحليل الصرفي GPL ويجب فصله عند إعادة الاستخدام.", color = muted, fontSize = 11.sp, lineHeight = 16.sp)
+                        TextButton(onClick = { uriHandler.openUri("https://quranics.net/ar/downloads.html") }) {
+                            Text("فتح تنزيلات حزمة معاني الكلمات")
+                        }
+                        Text("التلاوات: مكتبة QUL تعرض تسجيلات كاملة للسور أو الآيات، وبيانات JSON/SQLite وتوقيتات لبعض القراء. كما يتيح زر التنزيل بجوار تشغيل القارئ حفظ السورة المختارة في Downloads.", color = muted, fontSize = 11.sp, lineHeight = 16.sp)
+                        TextButton(onClick = { uriHandler.openUri("https://qul.tarteel.ai/resources/recitation") }) {
+                            Text("فتح مكتبة القراء والتلاوات")
+                        }
+                        Text("تنبيه: روابط QUL تفتح صفحة المصدر لتنزيل الملف؛ لا تعني أن ملف التفسير قد ثُبّت داخل Azkar أو أصبح متاحًا دون إنترنت. التثبيت الداخلي يحتاج محوّلًا ومخزنًا مستقلين والتحقق من ترخيص كل طبعة.", color = MaterialTheme.colorScheme.error, fontSize = 10.sp, lineHeight = 15.sp)
                         Text(
                             "رابط الكتالوج الرسمي مضاف تلقائيًا، ويصبح قابلًا للاستخدام فور نشر النسخة الموقّعة. حزم النص المستقلة مقيدة بمصدر Tanzil المرخّص. بيانات Quran Foundation المتاحة عبر Content Sync لا تُعاد استضافتها كحزم مستقلة؛ تُزامن كل 7 أيام عند توفر الاتصال، والتلاوات المسموح بها تُحفظ في مساحة التطبيق الخاصة ولا تُصدّر. لن تستبدل أي حزمة اختيارية نص القرآن الأساسي.",
                             color = muted,
