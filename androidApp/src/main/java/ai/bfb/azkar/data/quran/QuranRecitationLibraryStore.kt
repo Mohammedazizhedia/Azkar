@@ -22,7 +22,7 @@ class QuranRecitationLibraryStore(context: Context) {
 
     fun hasAudioFile(readId: Int, surahNumber: Int): Boolean {
         val file = fileFor(readId, surahNumber)
-        return file.isFile && file.length() >= MIN_VALID_MP3_BYTES && hasMp3Header(file)
+        return file.isFile && file.length() in MIN_VALID_MP3_BYTES..MAX_AUDIO_BYTES && hasMp3Header(file)
     }
 
     fun isDownloaded(readId: Int, surahNumber: Int): Boolean =
@@ -122,7 +122,7 @@ class QuranRecitationLibraryStore(context: Context) {
 
     internal fun promotePartial(readId: Int, surahNumber: Int): File {
         val partial = partialFileFor(readId, surahNumber)
-        require(partial.isFile && partial.length() >= MIN_VALID_MP3_BYTES && hasMp3Header(partial)) {
+        require(partial.isFile && partial.length() in MIN_VALID_MP3_BYTES..MAX_AUDIO_BYTES && hasMp3Header(partial)) {
             "ملف التلاوة غير مكتمل أو ليس بصيغة MP3."
         }
         val target = fileFor(readId, surahNumber)
@@ -144,6 +144,7 @@ class QuranRecitationLibraryStore(context: Context) {
 
     companion object {
         private const val MIN_VALID_MP3_BYTES = 12 * 1024L
+        private const val MAX_AUDIO_BYTES = 100L * 1024L * 1024L
         private const val MAX_TIMING_BYTES = 2 * 1024 * 1024
         private val SURAH_AYAH_COUNTS = intArrayOf(
             7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,
