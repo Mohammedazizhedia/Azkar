@@ -60,7 +60,8 @@ class QuranRecitationDownloadWorker(
                 instanceFollowRedirects = true
                 setRequestProperty("Accept", "audio/mpeg")
                 setRequestProperty("User-Agent", "Azkar-Android")
-                if (offset > 0) setRequestProperty("Range", "bytes=$offset-")
+                // Request a verifiable total size on the first download as well as on resume.
+                setRequestProperty("Range", "bytes=$offset-")
             }
             try {
                 connection.connect()
