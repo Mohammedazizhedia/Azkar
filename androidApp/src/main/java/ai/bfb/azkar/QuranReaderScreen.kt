@@ -201,7 +201,6 @@ internal fun QuranReaderScreen(
     var libraryBookmarks by remember(libraryStore) { mutableStateOf(libraryStore.bookmarks()) }
     var isFocusMode by remember { mutableStateOf(true) }
     var pageZoom by remember { mutableFloatStateOf(1f) }
-    var showCompactControls by remember { mutableStateOf(true) }
     var showReaderToolsMenu by remember { mutableStateOf(false) }
     var showReaderAppearance by remember { mutableStateOf(false) }
     var readerFontScale by remember { mutableFloatStateOf(prefs.getFloat("reader_font_scale", quranFontScale).coerceIn(0.8f, 1.6f)) }
