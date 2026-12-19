@@ -14,6 +14,7 @@ import ai.bfb.azkar.domain.quran.QuranAyahSharePayload
 import ai.bfb.azkar.domain.quran.QuranAyahReflection
 import ai.bfb.azkar.domain.quran.QuranAyahShareTemplate
 import ai.bfb.azkar.domain.quran.QuranTafsirAttribution
+import ai.bfb.azkar.domain.quran.TafsirPackageManifest
 import ai.bfb.azkar.domain.quran.QuranAyahWordMeanings
 import ai.bfb.azkar.domain.quran.QuranWordMeaning
 import ai.bfb.azkar.domain.quran.TajweedRule
@@ -136,37 +137,16 @@ private fun tafsirPackageId(selectedTafsirId: String): String = when (selectedTa
 }
 
 private fun shareTafsirAttribution(
-    selectedTafsirId: String,
     commentary: String,
-    store: TafsirOfflinePackageStore
-): QuranTafsirAttribution? {
-    if (selectedTafsirId == "ar.muyassar") {
-        val manifest = store.load()?.manifest ?: return null
-        return QuranTafsirAttribution(
-            text = commentary,
-            authorOrPublisher = manifest.authorOrPublisher,
-            edition = manifest.version,
-            sourceUrl = manifest.sourceUrl,
-            licenseName = manifest.licenseName,
-            licenseUrl = manifest.licenseUrl
-        )
-    }
-    val author = when (selectedTafsirId) {
-        "ar.ibn-kathir" -> "ابن كثير — دار الكتب العلمية"
-        "ar.tabari" -> "محمد بن جرير الطبري"
-        "ar.saddi" -> "عبد الرحمن السعدي"
-        "ar.baghawi" -> "الحسين بن مسعود البغوي"
-        else -> "Quranpedia.net"
-    }
-    return QuranTafsirAttribution(
-        text = commentary,
-        authorOrPublisher = author,
-        edition = "2026-08-10+verified-2026-12-18",
-        sourceUrl = "https://quranpedia.net",
-        licenseName = "Quranpedia App Use + Dataset Attribution",
-        licenseUrl = "https://quranpedia.net/api-docs#usage-policy"
-    )
-}
+    manifest: TafsirPackageManifest
+): QuranTafsirAttribution = QuranTafsirAttribution(
+    text = commentary,
+    authorOrPublisher = manifest.authorOrPublisher,
+    edition = manifest.version,
+    sourceUrl = manifest.sourceUrl,
+    licenseName = manifest.licenseName,
+    licenseUrl = manifest.licenseUrl
+)
 
 
 @Composable
@@ -623,13 +603,18 @@ internal fun QuranReaderScreen(
             runCatching {
                 withContext(Dispatchers.IO) {
                     val sourcePayloads = if (selectedPayloads.isNotEmpty()) selectedPayloads else listOfNotNull(selectedPayload)
+                    val tafsirManifest = if (includeShareTafsir) {
+                        tafsirOfflineStore.installedManifest(selectedTafsirPackageId)
+                    } else null
                     val prepared = sourcePayloads.map { payload ->
-                        val tafsirText = if (includeShareTafsir) {
+                        val tafsirText = if (includeShareTafsir && tafsirManifest != null) {
                             tafsirOfflineStore.commentaryFor(selectedTafsirPackageId, payload.surahNumber, payload.ayahNumber)
                         } else null
                         payload.copy(
                             translation = if (includeShareTranslation) payload.translation else null,
-                            tafsir = tafsirText?.let { textValue -> shareTafsirAttribution(selectedTafsirId, textValue, tafsirOfflineStore) }
+                            tafsir = tafsirText?.let { textValue ->
+                                tafsirManifest?.let { manifest -> shareTafsirAttribution(textValue, manifest) }
+                            }
                         )
                     }
                     if (includeShareTafsir && prepared.none { it.tafsir != null }) {
