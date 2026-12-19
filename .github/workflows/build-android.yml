@@ -4,10 +4,10 @@ on:
   workflow_dispatch:
     inputs:
       build_debug_apk:
-        description: "Build a debug APK using the pinned, update-compatible Debug signing key"
+        description: "Build an update-compatible Debug APK using the pinned signing key"
         required: false
         type: boolean
-        default: false
+        default: true
   push:
     branches:
       - main
@@ -73,6 +73,7 @@ jobs:
 
       - name: Test Quran catalog builder and Ed25519 signing
         run: python3 -m unittest scripts.test_create_quran_catalog scripts.test_build_quran_offline_package
+
       - name: Verify Quran.ws Hafs QVP data-v0.7.0 release
         run: python3 scripts/verify-quran-ws-page-package.py
 
