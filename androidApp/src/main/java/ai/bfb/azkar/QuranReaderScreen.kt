@@ -721,7 +721,7 @@ internal fun QuranReaderScreen(
                         highlightWordColorRgba = nativeWordHighlightColorRgba,
                         highlightWordKeys = difficultWordKeysForPage,
                         ayahMarkColorRgba = nativeAyahMarkColorRgba,
-                        onEmptyPageTap = { showCompactControls = !showCompactControls },
+                        onEmptyPageTap = {},
                         onPageSwipe = { delta ->
                             val nextPage = (selectedPage + delta).coerceIn(1, 604)
                             if (nextPage != selectedPage) {
