@@ -6,9 +6,9 @@
 - Tafsir coverage is deliberately exact: Al-Baghawi, Al-Sa'di and Al-Tabari are 6,236/6,236; Ibn Kathir (Dar al-Kutub edition) is 6,228/6,236 with eight catalogued gaps.
 - Quranics v5 word-meaning package uses pinned SHA-256 and the QVP bridge requires both the stable word key and exact word text. Do not claim every difficult word is highlighted until the package is installed and checked on a device.
 - Current candidate PRs:
-  - #150 reciter offline library (latest head `af7a5f1121676e8ffaae90f091e6e794952c7638`; exact-head verification pending).
-  - #151 ayah share studio (latest head `b4a6033c120abb49612bb280876058919ae967a1`; exact-head verification pending).
-  - #152 editable vector design handoff (latest head `e75d780d8879cb03fd4d596352f05691e7f2ed6e`; exact-head verification pending).
+  - #153 reciter offline library (latest head `ae540da99d823dd1323ec6e111e010d9ecf5a03a`; replaces closed PR #150; exact-head verification running with KVM/TCG fallback).
+  - #151 ayah share studio (latest head `a10f994ee0022165c30a6a8b50589ac50afa556f`; exact-head verification pending).
+  - #152 editable vector design handoff (latest head `c21c82f3b8d0e19a926536cd3ab6f84d8c5dfd7e`; exact-head verification pending).
 - Figma Design destination created: https://www.figma.com/design/Mq7Zc1cTGj8Lo9MYL8Ye30. The Starter-plan Figma MCP write quota blocked canvas population. PR #152 supplies an editable, grouped SVG + tokens fallback; it is not represented as an already-imported Figma canvas.
 - Main post-merge verification and physical-device acceptance remain separate gates. No Build 13 APK is claimed from these pending changes. Keep the pinned signing certificate, package identity, and approved app icon unchanged.
 - Nine-workstream closure register: `docs/WORKSTREAM_ACCEPTANCE_2026-12-19.md`.
