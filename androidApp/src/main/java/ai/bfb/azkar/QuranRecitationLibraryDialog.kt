@@ -106,6 +106,12 @@ internal fun QuranRecitationLibraryDialog(
         it.state == WorkInfo.State.SUCCEEDED || it.state == WorkInfo.State.FAILED || it.state == WorkInfo.State.CANCELLED
     }
     val queueCurrent = libraryWorkInfos.firstOrNull { it.state == WorkInfo.State.RUNNING }
+    val clipWorkInfos by remember(recitationCode) {
+        workManager.getWorkInfosByTagFlow(QuranRecitationClipDownloadWorker.TAG)
+    }.collectAsState(initial = emptyList())
+    val clipFallbacks = clipWorkInfos.filter {
+        it.state == WorkInfo.State.FAILED && it.outputData.getBoolean(QuranRecitationClipDownloadWorker.KEY_FALLBACK_SURAH, false)
+    }
     val workInfos by remember(recitationCode) {
         workManager.getWorkInfosByTagFlow(QuranRecitationDownloadWorker.TAG)
     }.collectAsState(initial = emptyList())
@@ -192,6 +198,31 @@ internal fun QuranRecitationLibraryDialog(
                     }
                 }
                 Text("اختر السور للتنزيل. الإيقاف يحتفظ بالجزء المكتمل ويتيح الاستئناف، والتشغيل يستخدم الملف المحلي والتوقيت المحلي.", color = muted, fontSize = 11.sp)
+                clipFallbacks.lastOrNull()?.let { failedClip ->
+                    val fallbackSurah = failedClip.outputData.getInt(QuranRecitationClipDownloadWorker.KEY_SURAH, -1)
+                    Text(failedClip.outputData.getString(QuranRecitationClipDownloadWorker.KEY_ERROR).orEmpty(), color = MaterialTheme.colorScheme.error, fontSize = 10.sp)
+                    if (fallbackSurah in 1..114) {
+                        OutlinedButton(onClick = {
+                            val request = OneTimeWorkRequestBuilder<QuranRecitationDownloadWorker>()
+                                .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+                                .setInputData(workDataOf(
+                                    QuranRecitationDownloadWorker.KEY_READ_CODE to recitationCode,
+                                    QuranRecitationDownloadWorker.KEY_SURAH to fallbackSurah,
+                                    QuranRecitationDownloadWorker.KEY_URL to chapterUrl(fallbackSurah)
+                                ))
+                                .addTag(QuranRecitationDownloadWorker.TAG)
+                                .addTag(QuranRecitationDownloadWorker.tagName(recitationCode, fallbackSurah))
+                                .build()
+                            workManager.enqueueUniqueWork(
+                                QuranRecitationDownloadWorker.uniqueWorkName(recitationCode, fallbackSurah),
+                                ExistingWorkPolicy.KEEP,
+                                request
+                            )
+                        }, modifier = Modifier.fillMaxWidth()) {
+                            Text("تنزيل السورة كاملة بدل المقطع — تأكيد")
+                        }
+                    }
+                }
                 if (queueTotal > 0) {
                     val currentSurah = queueCurrent?.tags?.firstNotNullOfOrNull { tag ->
                         if (tag.startsWith(readTagPrefix)) tag.removePrefix(readTagPrefix).toIntOrNull() else null
@@ -437,7 +468,7 @@ internal fun QuranRecitationLibraryDialog(
                     }
                 }) { Text("بدء تنزيل المقطع") }
             },
-            dismissButton = { TextButton(onClick = { clipSurah = null }) { Text("إلغاء") }
+            dismissButton = { TextButton(onClick = { clipSurah = null }) { Text("إلغاء") } }
         )
     }
 }
