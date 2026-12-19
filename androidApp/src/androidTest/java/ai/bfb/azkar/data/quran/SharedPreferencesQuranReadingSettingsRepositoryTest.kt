@@ -26,11 +26,13 @@ class SharedPreferencesQuranReadingSettingsRepositoryTest {
 
     @Test
     fun legacyThemeChoicesThatCannotRenderOnPrintedMushafMigrateToWhite() {
-        preferences.edit()
-            .putString("reading_preferences", """{"paperTheme":"NIGHT_DARK"}""")
-            .commit()
+        listOf("FOLLOW_AZKAR", "NIGHT_DARK").forEach { legacyTheme ->
+            preferences.edit()
+                .putString("reading_preferences", """{"paperTheme":"$legacyTheme"}""")
+                .commit()
 
-        assertEquals(MushafPaperTheme.PURE_WHITE, repository.loadReading().paperTheme)
+            assertEquals(MushafPaperTheme.PURE_WHITE, repository.loadReading().paperTheme)
+        }
     }
 
     @Test
