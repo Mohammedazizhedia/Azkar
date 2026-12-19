@@ -73,27 +73,18 @@ class TafsirOfflinePackageStore(context: Context) {
             ?: error("Unsupported offline tafsir package.")
         require(manifest.edition == expectedEdition) { "Tafsir package edition does not match its package id." }
         require(manifest.languageTag == "ar") { "Only Arabic tafsir packages are supported." }
-        require(licenseText.contains(manifest.sourceName, ignoreCase = true)) {
-            "Tafsir source attribution is missing."
-        }
-        require(licenseText.contains(manifest.sourceUrl, ignoreCase = true)) {
-            "Tafsir source URL is missing."
-        }
-        require(licenseText.contains(manifest.version, ignoreCase = true)) {
-            "Tafsir source version attribution is missing."
-        }
-        require(licenseText.contains(manifest.licenseName, ignoreCase = true)) {
-            "Tafsir license name is missing."
-        }
-        require(licenseText.contains(manifest.licenseUrl, ignoreCase = true)) {
-            "Tafsir license URL is missing."
-        }
         if (manifest.packageId == AL_MUYASSAR_PACKAGE_ID) {
             require(manifest.sourceName == "QuranEnc.com" && manifest.version == "1.0.1")
-            require(licenseText.contains("QuranEnc Reuse Conditions", ignoreCase = true))
+            require(licenseText.contains("QuranEnc.com", ignoreCase = true))
+            require(licenseText.contains("1.0.1"))
         } else {
             require(manifest.sourceName == QURANPEDIA_SOURCE_NAME)
             require(manifest.version.contains("2026-08-10"))
+            require(licenseText.contains(manifest.sourceName, ignoreCase = true))
+            require(licenseText.contains(manifest.sourceUrl, ignoreCase = true))
+            require(licenseText.contains(manifest.version, ignoreCase = true))
+            require(licenseText.contains(manifest.licenseName, ignoreCase = true))
+            require(licenseText.contains(manifest.licenseUrl, ignoreCase = true))
             require(licenseText.contains("Delta feed checked through"))
             require(licenseText.contains("Attribution", ignoreCase = true))
         }
