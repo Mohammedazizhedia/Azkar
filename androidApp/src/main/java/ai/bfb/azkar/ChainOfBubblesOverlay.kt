@@ -168,6 +168,7 @@ private fun RisingBubbleItem(
     val progress = remember(bubble.instanceId) { Animatable(0f) }
     val lateralDrift = remember(bubble.instanceId) { Animatable(0f) }
     var expanded = remember(bubble.instanceId) { androidx.compose.runtime.mutableStateOf(false) }
+    var bursting = remember(bubble.instanceId) { androidx.compose.runtime.mutableStateOf(false) }
 
     // Apply the same saved motion mode to the in-app chain as the standalone
     // and outside-app bubbles; expanded reading pauses motion.
@@ -182,7 +183,6 @@ private fun RisingBubbleItem(
             lateralDrift.animateTo(-1f, tween(duration))
         }
     }
-    var bursting = remember(bubble.instanceId) { androidx.compose.runtime.mutableStateOf(false) }
     val burstScale by animateFloatAsState(if (bursting.value) 1.38f else 1f, tween(160), label = "chain-bubble-burst-scale")
     val burstAlpha by animateFloatAsState(if (bursting.value) 0f else 1f, tween(230), label = "chain-bubble-burst-alpha")
 
