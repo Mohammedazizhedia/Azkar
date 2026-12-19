@@ -274,19 +274,16 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                         label = { Text("وقت التنفيذ") },
                         placeholder = { Text("اكتب الوقت HH:mm أو اختره من الساعة") },
                         trailingIcon = {
-                            Row {
-                                TextButton(onClick = {
-                                    val initial = runCatching { LocalTime.parse(scheduledAtText) }.getOrDefault(LocalTime.of(7, 30))
-                                    android.app.TimePickerDialog(
-                                        context,
-                                        { _, hour, minute -> scheduledAtText = "%02d:%02d".format(java.util.Locale.US, hour, minute) },
-                                        initial.hour,
-                                        initial.minute,
-                                        true
-                                    ).show()
-                                }) { Text("الساعة") }
-                                TextButton(onClick = { scheduledAtText = "" }) { Text("مسح") }
-                            }
+                            TextButton(onClick = {
+                                val initial = runCatching { LocalTime.parse(scheduledAtText) }.getOrDefault(LocalTime.of(7, 30))
+                                android.app.TimePickerDialog(
+                                    context,
+                                    { _, hour, minute -> scheduledAtText = "%02d:%02d".format(java.util.Locale.US, hour, minute) },
+                                    initial.hour,
+                                    initial.minute,
+                                    true
+                                ).show()
+                            }) { Text("الساعة") }
                         },
                         isError = scheduledAtText.isNotBlank() && !scheduledAtValid
                     )
