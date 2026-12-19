@@ -10,14 +10,15 @@ Penpot is the selected free/open-source design workspace for this project. Figma
 ## Source package
 - `azkar-v2-emerald-sanctuary.svg`: five RTL visual reference screens — Home, Quran Reader, Daily Plan, Adhkar Management, Settings.
 - `azkar-v2-component-library.svg`: editable vector examples for buttons, cards, chips, toggles, progress, navigation, reader, recitation and sharing.
-- `tokens.json`: canonical colors, typography, spacing, radii, elevation and product constraints.
+- `tokens.json`: semantic dark/light palettes, typography, spacing, radii, elevation and product constraints. The Mushaf paper token remains white in both modes.
 
 ## Import into Penpot
 1. Open the Penpot browser editor and create a design file named **Azkar V2 — Emerald Sanctuary**.
 2. Import each SVG from this folder as a separate page/board (or drag the SVG files onto the canvas).
 3. Ungroup imported SVGs to edit individual text and vector objects. Install Cairo / IBM Plex Sans Arabic / Amiri where available.
 4. Convert repeated buttons/cards/navigation patterns into native Penpot components and apply values from `tokens.json`.
-5. Keep Quran paper pure white and the ornamental frame as a separate layer. Never use illustrative Quran text from these boards as app Quran content.
+5. Apply the matching `themes.dark` or `themes.light` semantic palette; do not hardcode mode-specific component colors.
+6. Keep Quran paper pure white and the ornamental frame as a separate layer. Never use illustrative Quran text from these boards as app Quran content.
 
 ## Scope and honesty
 This repository now contains the Penpot-ready source package and removes Figma from the active workflow. The SVGs are editable vector imports, not a completed native Penpot workspace file. Creating the hosted Penpot file requires signing into the user's Penpot account and importing the package there; no account or design file is claimed to have been created by this commit.
