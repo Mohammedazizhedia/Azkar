@@ -77,7 +77,7 @@ fi
 instrumentation_status=$?
 set -e
 cat "$TEST_LOG"
-if [ "$instrumentation_status" -ne 0 ] || grep -Eq 'FAILURES!!!|INSTRUMENTATION_CODE: -1|INSTRUMENTATION_FAILED|shortMsg=Process crashed' "$TEST_LOG"; then
+if [ "$instrumentation_status" -ne 0 ] || grep -Eq 'FAILURES!!!|INSTRUMENTATION_FAILED|shortMsg=Process crashed' "$TEST_LOG"; then
   echo "Android instrumentation reported a failure."
   exit 1
 fi
