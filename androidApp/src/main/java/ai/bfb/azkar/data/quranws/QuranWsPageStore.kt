@@ -26,8 +26,17 @@ class QuranWsPageStore(installedPackageDirectory: File) {
         readPageBytesLocked(pageNumber)
     }
 
+    /** Reads a page and its matching letter layer under one package lock. */
+    fun readPageAndLetterLayerBytes(pageNumber: Int): Pair<ByteArray, ByteArray> =
+        QuranWsMadinahPagesInstaller(root).withPackageLock {
+            readPageBytesLocked(pageNumber) to readLetterLayerBytesLocked(pageNumber)
+        }
+
     /** Reads the verified letter segmentation layer paired with the same QVP page. */
-    fun readLetterLayerBytes(pageNumber: Int): ByteArray = QuranWsMadinahPagesInstaller(root).withPackageLock {
+    fun readLetterLayerBytes(pageNumber: Int): ByteArray =
+        QuranWsMadinahPagesInstaller(root).withPackageLock { readLetterLayerBytesLocked(pageNumber) }
+
+    private fun readLetterLayerBytesLocked(pageNumber: Int): ByteArray {
         require(pageNumber in 1..PAGE_COUNT) { "Mushaf page must be between 1 and $PAGE_COUNT" }
         val file = File(root, "%03d.qvl".format(Locale.ROOT, pageNumber)).canonicalFile
         require(file.parentFile == root) { "Letter-layer path escaped the installed package directory." }
@@ -44,7 +53,7 @@ class QuranWsPageStore(installedPackageDirectory: File) {
         require((header.getShort(QVL_PAGE_NUMBER_OFFSET).toInt() and 0xffff) == pageNumber) {
             "QVL letter layer file name and embedded page number do not match."
         }
-        bytes
+        return bytes
     }
 
     private fun readPageBytesLocked(pageNumber: Int): ByteArray {
