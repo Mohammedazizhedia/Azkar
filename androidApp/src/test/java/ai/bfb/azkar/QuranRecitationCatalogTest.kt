@@ -60,6 +60,21 @@ class QuranRecitationCatalogTest {
     }
 
     @Test
+    fun parsesExactAvailableSurahIdsInsteadOfAssumingTheFirstCount() {
+        val rows = JSONArray(
+            """[
+                {"id":57,"name":"الحديد"},
+                {"id":1,"name":"الفاتحة"},
+                {"id":114,"name":"الناس"},
+                {"id":57,"name":"نسخة مكررة"},
+                {"id":0,"name":"غير صالح"},
+                {"id":115,"name":"خارج المصحف"}
+            ]"""
+        )
+        assertEquals(listOf(1, 57, 114), QuranRecitationCatalog.parseAvailableSurahs(rows))
+    }
+
+    @Test
     fun rejectsTimingOffsetsThatOverflowMediaPlayerIntegerRange() {
         assertThrows(IllegalArgumentException::class.java) {
             QuranRecitationCatalog.parseAyahStartMillis(
