@@ -1,3 +1,9 @@
+## Unreleased — 2026-12-19 — QVP difficult-word pre-highlighting [build]
+- Added stable `surah:ayah:word-in-ayah` keys to validated Quran word-meaning records.
+- Connected the native Quran.ws page renderer to pre-highlight all difficult-word records on the displayed page, including framed and unframed modes; the existing color and enable/disable preferences are honored.
+- This consumes verified records already present in the installed Quran package. Quranpedia meanings acquisition/import and exact Hafs alignment remain open; no claim that a meanings dataset is bundled or installed.
+- Added a domain test for the QVP identity key. Exact-head CI and device acceptance are pending.
+
 ## Unreleased — 2026-12-19 — V2 Quran meanings and tafsir APK verification [build]
 - Trigger exact-head Android verification and update-compatible APK packaging after the in-reader Quranpedia meanings/tafsir integration.
 
