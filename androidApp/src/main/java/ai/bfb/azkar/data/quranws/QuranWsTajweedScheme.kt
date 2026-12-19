@@ -36,7 +36,6 @@ internal class QuranWsTajweedScheme private constructor(
     /** Applies only spans whose exact (surah, ayah, word) identity exists on this page. */
     fun applyTo(page: QvpPage): List<Int> {
         if (!page.hasLetters()) return emptyList()
-        val wordIndices = page.words.associate { Triple(it.surah, it.ayah, it.word) to it.index }
         val handles = ArrayList<Int>()
         page.words.forEach { pageWord ->
             val draws = drawsForAyah(pageWord.surah, pageWord.ayah)
