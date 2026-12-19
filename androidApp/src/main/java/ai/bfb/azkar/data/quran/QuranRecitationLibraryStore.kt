@@ -110,8 +110,8 @@ class QuranRecitationLibraryStore(context: Context) {
             for (index in 0 until rows.length()) {
                 val row = rows.optJSONObject(index) ?: continue
                 val ayah = row.optInt("ayah", -1)
-                val start = row.optInt("start_time", -1)
-                if (ayah >= 0 && start >= 0) add(ayah to start)
+                val start = row.optLong("start_time", -1L)
+                if (ayah >= 0 && start in 0..Int.MAX_VALUE.toLong()) add(ayah to start.toInt())
             }
         }
     }
