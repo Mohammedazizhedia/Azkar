@@ -3665,3 +3665,14 @@ This closes the data-layer implementation slice, not V2 product acceptance. Full
 - Added `docs/quran/OPEN_CONTENT_AND_DESIGN_SOURCES_2026-12-19.md` with source/license decisions and CC0/Apache visual resources. No third-party vector asset has yet been imported into the app or Figma.
 - Build/CI for these exact source changes is pending at the latest Actions run; no device acceptance is claimed.
 
+
+
+## 2026-12-19 — Offline difficult-word package generated and wired (CI pending)
+
+- Generated and published `quranics-hafs-word-meanings-v5.zip` on `quran-content`: SHA-256 `00b85ff2e15ca2447a6019c96d3e6e7adeff49a0b5ccad2cc34af77bca82b829`, 889,638 bytes. Package version: `1.1+quranics-v5-20261125`.
+- Source audit: 6,232 of 6,236 ayahs aligned; 77,383 word positions checked; 76,524 have Arabic glosses; 17,769 low-frequency word occurrences selected (same exact word form appears no more than twice). Four ayahs with different word segmentation and two orthographic word positions are intentionally excluded to avoid wrong coloring.
+- GPL morphology columns are excluded from the generated app package; Arabic glosses and word references are attributed to Quranics under CC BY 4.0.
+- Added a pinned-SHA WorkManager installer using `QuranOfflinePackageRepository.install`, so the package replaces the active Hafs package atomically and the reader automatically uses its word meanings. Exact-head Android CI is pending; no device acceptance is claimed yet.
+- QUL Arabic tafsir resource pages and recitation library are linked. Tafsir offline install/reader lookup is not implemented yet. Reciter surah download saves to public Downloads; offline private-library installation is not claimed.
+- Free design alternatives are registered in `docs/quran/OPEN_CONTENT_AND_DESIGN_SOURCES_2026-12-19.md` (CC0 SVG and Apache 2.0 icon sources). Figma remains blocked by the connected Starter limit; no editable Figma file is claimed.
+
