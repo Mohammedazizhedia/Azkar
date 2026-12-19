@@ -19,7 +19,7 @@ internal data class QuranRecitationOption(
     val surahCount: Int
 ) {
     fun chapterUrl(surahNumber: Int): String {
-        require(surahNumber in 1..surahCount.coerceIn(1, 114)) { "هذه السورة غير متاحة في مكتبة القارئ المحدد." }
+        require(surahNumber in 1..114) { "رقم السورة خارج نطاق المصحف." }
         return server.trimEnd('/') + "/" + String.format(Locale.US, "%03d", surahNumber) + ".mp3"
     }
 }
@@ -27,7 +27,9 @@ internal data class QuranRecitationOption(
 internal object QuranRecitationCatalog {
     private const val TAG = "QuranRecitationCatalog"
     private const val TIMED_READS_URL = "https://mp3quran.net/api/v3/ayat_timing/reads"
+    private const val TIMED_SURAHS_URL = "https://mp3quran.net/api/v3/ayat_timing/soar?read="
     private const val CATALOG_PREFS = "quran_recitation_catalog"
+    private const val AVAILABLE_SURAHS_CACHE_PREFIX = "available_surahs_"
     private const val CATALOG_JSON = "timed_reads_json"
     private const val CATALOG_FETCHED_AT = "fetched_at"
     private const val MAX_CACHED_CATALOG_CHARS = 1_500_000
@@ -59,6 +61,44 @@ internal object QuranRecitationCatalog {
             ?.takeIf { it.isNotEmpty() }
         return cached ?: throw failure
     }
+
+    /**
+     * MP3Quran v3 exposes the exact timed-surah IDs separately from soar_count.
+     * Cache that list so the library remains browsable offline and never assumes
+     * that a partial catalogue contains the first N surahs.
+     */
+    fun availableSurahs(context: Context, readId: Int): List<Int> {
+        require(readId > 0)
+        val preferences = context.applicationContext.getSharedPreferences(CATALOG_PREFS, Context.MODE_PRIVATE)
+        val cacheKey = AVAILABLE_SURAHS_CACHE_PREFIX + readId
+        val cached = preferences.getString(cacheKey, null)
+            ?.let { runCatching { parseAvailableSurahs(JSONArray(it)) }.getOrNull() }
+            ?.takeIf { it.isNotEmpty() }
+        val freshResult = runCatching {
+            getJsonOrArray(TIMED_SURAHS_URL + readId) as? JSONArray
+                ?: throw IllegalStateException("استجابة قائمة السور المتاحة للقارئ غير صحيحة.")
+        }
+        if (freshResult.isSuccess) {
+            val fresh = freshResult.getOrThrow()
+            val parsed = parseAvailableSurahs(fresh)
+            if (parsed.isNotEmpty()) {
+                preferences.edit().putString(cacheKey, JSONArray(parsed).toString()).apply()
+                return parsed
+            }
+        }
+        val failure = freshResult.exceptionOrNull()
+            ?: IllegalStateException("لم تُرجع مكتبة القارئ سورًا ذات توقيت موثق.")
+        return cached ?: throw failure
+    }
+
+    internal fun parseAvailableSurahs(rows: JSONArray): List<Int> =
+        buildList {
+            for (index in 0 until rows.length()) {
+                val row = rows.optJSONObject(index) ?: continue
+                val number = row.optInt("id", -1)
+                if (number in 1..114) add(number)
+            }
+        }.distinct().sorted()
 
     internal fun parseTimedReads(reads: JSONArray): List<QuranRecitationOption> =
         buildList {
