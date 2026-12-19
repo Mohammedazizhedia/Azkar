@@ -31,6 +31,7 @@ internal object QuranRecitationCatalog {
     private const val CATALOG_JSON = "timed_reads_json"
     private const val CATALOG_FETCHED_AT = "fetched_at"
     private const val MAX_CACHED_CATALOG_CHARS = 1_500_000
+    private const val MAX_API_RESPONSE_BYTES = 2 * 1024 * 1024
 
     fun load(context: Context? = null): List<QuranRecitationOption> {
         val preferences = context?.applicationContext?.getSharedPreferences(CATALOG_PREFS, Context.MODE_PRIVATE)
@@ -130,9 +131,23 @@ internal object QuranRecitationCatalog {
                 "تم تحويل طلب بيانات التلاوة إلى مضيف غير موثوق."
             }
             val code = connection.responseCode
-            val stream = if (code in 200..299) connection.inputStream else connection.errorStream
-            val body = stream.bufferedReader(Charsets.UTF_8).use { it.readText() }
             check(code in 200..299) { "تعذر الاتصال بمكتبة التلاوات (HTTP $code)." }
+            require(connection.contentLengthLong <= MAX_API_RESPONSE_BYTES) {
+                "استجابة مكتبة التلاوات أكبر من الحد المسموح."
+            }
+            val body = connection.inputStream.use { input ->
+                val output = java.io.ByteArrayOutputStream()
+                val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+                while (true) {
+                    val count = input.read(buffer)
+                    if (count < 0) break
+                    require(output.size() + count <= MAX_API_RESPONSE_BYTES) {
+                        "استجابة مكتبة التلاوات أكبر من الحد المسموح."
+                    }
+                    output.write(buffer, 0, count)
+                }
+                output.toString(Charsets.UTF_8.name())
+            }
             val trimmed = body.trim()
             return if (trimmed.startsWith("[")) JSONArray(trimmed) else JSONObject(trimmed)
         } finally {
