@@ -758,7 +758,6 @@ internal fun QuranReaderScreen(
                         if (payloads.isNotEmpty()) {
                             selectedPayloads = payloads
                             selectedPayload = null
-                            selectedTemplate = QuranAyahShareTemplate.MADINAH_CLASSIC
                             showTemplates = true
                         }
                     }, enabled = selectedAyahKeys.isNotEmpty()) { Text("مشاركة") }
@@ -1726,14 +1725,32 @@ internal fun QuranReaderScreen(
                     previewImage?.let { image ->
                         Image(image, contentDescription = "معاينة تصميم صورة الآية", modifier = Modifier.fillMaxWidth().heightIn(max = 250.dp), contentScale = ContentScale.Fit)
                     }
+                    renderMessage?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 10.sp) }
+                    if (selectedPayloads.size > 2) {
+                        Text("سيتم تقسيم التحديد تلقائيًا إلى بطاقات متتابعة (آيتان في كل بطاقة) لتجنب قص النص.", color = muted, fontSize = 10.sp)
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = includeShareTranslation, onCheckedChange = {
+                            includeShareTranslation = it
+                            prefs.edit().putBoolean("share_include_translation", it).apply()
+                        })
+                        Text("إرفاق الترجمة المتاحة لكل آية", color = text, fontSize = 11.sp)
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = includeShareTafsir, onCheckedChange = {
+                            includeShareTafsir = it
+                            prefs.edit().putBoolean("share_include_tafsir", it).apply()
+                        })
+                        Text("إرفاق التفسير المحلي المختار مع المصدر والترخيص", color = text, fontSize = 11.sp)
+                    }
                     QuranAyahShareTemplate.values().forEach { template ->
                         Row(
                             Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
                                 .background(if (selectedTemplate == template) accent.copy(alpha = .12f) else surface)
-                                .clickable { selectedTemplate = template }.padding(horizontal = 8.dp, vertical = 5.dp),
+                                 .clickable { selectedTemplate = template; prefs.edit().putString("share_template", template.name).apply() }.padding(horizontal = 8.dp, vertical = 5.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            RadioButton(selected = selectedTemplate == template, onClick = { selectedTemplate = template })
+                            RadioButton(selected = selectedTemplate == template, onClick = { selectedTemplate = template; prefs.edit().putString("share_template", template.name).apply() })
                             Column(Modifier.weight(1f)) {
                                 Text(template.arabicName, color = text)
                                 Text(template.aspectRatio, color = muted, fontSize = 10.sp)
@@ -1745,18 +1762,17 @@ internal fun QuranReaderScreen(
             confirmButton = {
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 TextButton(onClick = {
-                    val payload = selectedPayload
-                    val payloads = selectedPayloads
-                    if (payload != null || payloads.isNotEmpty()) {
+                    val prepared = readySharePayloads
+                    if (prepared.isNotEmpty()) {
                         runCatching {
-                            val file = previewFile ?: if (payloads.isNotEmpty()) {
-                                QuranAyahShareCardRenderer.render(context, payloads, selectedTemplate)
-                            } else {
-                                QuranAyahShareCardRenderer.render(context, requireNotNull(payload), selectedTemplate)
-                            }
-                            val caption = if (payloads.isNotEmpty()) payloads.joinToString("\n\n") { it.caption() }
-                                else requireNotNull(payload).caption()
-                            QuranAyahShareCardRenderer.share(context, file, caption)
+                            val files = QuranAyahShareCardRenderer.renderPages(context, prepared, selectedTemplate)
+                            val caption = prepared.joinToString("\n\n") { it.caption() }
+                            QuranAyahShareCardRenderer.share(
+                                context,
+                                files,
+                                caption,
+                                if (files.size > 1) "مشاركة بطاقات الآيات (${files.size})" else "مشاركة صورة الآية"
+                            )
                         }.onFailure {
                             renderMessage = it.message ?: "تعذر إنشاء صورة المشاركة"
                         }
@@ -1767,11 +1783,11 @@ internal fun QuranReaderScreen(
                     val file = previewFile
                     if (file != null) {
                         pendingSaveFile = file
-                        saveShareImageLauncher.launch(if (selectedPayloads.isNotEmpty()) "azkar-ayahs-share.png" else "azkar-ayah-share.png")
+                        saveShareImageLauncher.launch(if (readySharePayloads.size > 1) "azkar-ayahs-card-01.png" else "azkar-ayah-share.png")
                     } else {
                         renderMessage = "انتظر حتى تكتمل معاينة الصورة."
                     }
-                }, enabled = previewFile != null) { Text("حفظ الصورة") }
+                }, enabled = previewFile != null) { Text(if (readySharePayloads.size > 1) "حفظ البطاقة المعروضة" else "حفظ الصورة") }
                 }
             },
             dismissButton = { TextButton(onClick = { showTemplates = false }) { Text("إلغاء") } },
