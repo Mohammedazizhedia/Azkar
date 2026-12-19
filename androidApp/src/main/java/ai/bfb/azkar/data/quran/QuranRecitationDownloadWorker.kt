@@ -164,5 +164,6 @@ class QuranRecitationDownloadWorker(
         private const val MIN_VALID_MP3_BYTES = 12 * 1024L
         private const val MAX_TIMING_BYTES = 2 * 1024 * 1024
         fun uniqueWorkName(readId: Int, surah: Int) = "quran-recitation-$readId-$surah"
+        fun tagName(readId: Int, surah: Int) = "$TAG-$readId-$surah"
     }
 }
