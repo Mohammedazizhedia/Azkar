@@ -87,6 +87,32 @@ class QuranWordMeaningTest {
         assertEquals(true, caption.contains("https://example.org/license"))
     }
 
+    @Test fun shareCaptionIncludesTafsirTextAndItsEditionAndLicenseAttribution() {
+        val payload = QuranAyahSharePayload(
+            surahArabicName = "الفاتحة", surahNumber = 1, ayahNumber = 2,
+            exactArabicText = "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ",
+            tafsir = QuranTafsirAttribution(
+                text = "الثناء على الله بصفات الكمال.",
+                authorOrPublisher = "مؤلف التفسير", edition = "الطبعة المحققة",
+                sourceUrl = "https://example.org/tafsir", licenseName = "ترخيص النشر", licenseUrl = "https://example.org/tafsir-license"
+            ),
+            quranTextSourceName = "Tanzil Project",
+            quranTextSourceUrl = "https://tanzil.net/",
+            quranTextLicenseName = "CC BY 3.0",
+            quranTextLicenseUrl = "https://creativecommons.org/licenses/by/3.0/"
+        )
+        val caption = payload.caption()
+        assertEquals(true, caption.contains("التفسير: الثناء على الله بصفات الكمال."))
+        assertEquals(true, caption.contains("مؤلف التفسير — الطبعة المحققة"))
+        assertEquals(true, caption.contains("https://example.org/tafsir-license"))
+    }
+
+    @Test fun tafsirCannotBeAddedWithoutSourceAttribution() {
+        assertThrows(IllegalArgumentException::class.java) {
+            QuranTafsirAttribution("commentary", "", "edition", "https://example.org", "license", "https://example.org/license")
+        }
+    }
+
     @Test fun translationCannotBeAddedWithoutAttribution() {
         assertThrows(IllegalArgumentException::class.java) {
             QuranTranslationAttribution("translated text", "", "edition", "https://example.org", "license", "https://example.org/license")
