@@ -185,7 +185,11 @@ internal fun QuranRecitationLibraryDialog(
                                         isDownloaded -> OutlinedButton(onClick = {
                                             workManager.cancelUniqueWork(QuranRecitationDownloadWorker.uniqueWorkName(readId, surah))
                                             val ok = store.delete(readId, surah)
-                                            if (ok) Toast.makeText(context, "تم حذف التلاوة.", Toast.LENGTH_SHORT).show()
+                                            Toast.makeText(
+                                                context,
+                                                if (ok) "تم حذف التلاوة وملفات توقيتها." else "تعذر حذف بعض ملفات التلاوة؛ تحقق من المساحة وأعد المحاولة.",
+                                                if (ok) Toast.LENGTH_SHORT else Toast.LENGTH_LONG
+                                            ).show()
                                             refresh = true
                                         }) {
                                             Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
