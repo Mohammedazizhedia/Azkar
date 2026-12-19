@@ -98,6 +98,11 @@ internal fun QuranRecitationLibraryDialog(
     val bulkDownloadActive = libraryWorkInfos.any {
         it.state == WorkInfo.State.RUNNING || it.state == WorkInfo.State.ENQUEUED || it.state == WorkInfo.State.BLOCKED
     }
+    val queueTotal = libraryWorkInfos.size
+    val queueFinished = libraryWorkInfos.count {
+        it.state == WorkInfo.State.SUCCEEDED || it.state == WorkInfo.State.FAILED || it.state == WorkInfo.State.CANCELLED
+    }
+    val queueCurrent = libraryWorkInfos.firstOrNull { it.state == WorkInfo.State.RUNNING }
     val workInfos by remember(readId) {
         workManager.getWorkInfosByTagFlow(QuranRecitationDownloadWorker.TAG)
     }.collectAsState(initial = emptyList())
@@ -180,6 +185,20 @@ internal fun QuranRecitationLibraryDialog(
                     }
                 }
                 Text("اختر السور للتنزيل. الإيقاف يحتفظ بالجزء المكتمل ويتيح الاستئناف، والتشغيل يستخدم الملف المحلي والتوقيت المحلي.", color = muted, fontSize = 11.sp)
+                if (queueTotal > 0) {
+                    val currentSurah = queueCurrent?.tags?.firstNotNullOfOrNull { tag ->
+                        if (tag.startsWith(readTagPrefix)) tag.removePrefix(readTagPrefix).toIntOrNull() else null
+                    }
+                    Text(
+                        if (bulkDownloadActive) {
+                            "تقدم القائمة: $queueFinished من $queueTotal • الآن: ${currentSurah?.let { recitationSurahNames[it - 1] } ?: "جارٍ التجهيز"}"
+                        } else {
+                            "آخر قائمة: $queueFinished من $queueTotal عنصرًا مكتملًا أو منتهيًا"
+                        },
+                        color = accent,
+                        fontSize = 10.sp
+                    )
+                }
                 if (catalogLoading) Text("جارٍ تحميل قائمة السور ذات التوقيت الموثق…", color = muted, fontSize = 11.sp)
                 catalogError?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 11.sp) }
                 LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
