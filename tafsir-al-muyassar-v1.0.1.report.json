@@ -1,0 +1,17 @@
+{
+  "source_catalog_url": "https://raw.githubusercontent.com/m-alhamry/Quran-text-assets/main/api/v1/catalog.json",
+  "source_package_url": "https://raw.githubusercontent.com/m-alhamry/Quran-text-assets/main/data/arabic_moyassar/1.0.1-0be5879f4792c674.json.gz",
+  "source_package_sha256": "0be5879f4792c674d1a58a202cec0e3420fab11b67559887f17fc1797d892ff8",
+  "source_package_size_bytes": 576205,
+  "source_name": "QuranEnc.com",
+  "source_version": "1.0.1",
+  "edition": "ar_qe_arabic_moyassar",
+  "surah_count": 114,
+  "ayah_entry_count": 6236,
+  "entries_sha256": "4db42462897b70ecf642e2a2f0d3d3c166c1f3b39ce94ee8d55559a301ac647d",
+  "offline_package": "tafsir-al-muyassar-v1.0.1.zip",
+  "offline_package_sha256": "8065d91d7ba4d054791481731a13c8c2bcd26f4a1fa00868eaef22f0eb3ffe20",
+  "offline_package_size_bytes": 582039,
+  "reuse_terms": "https://quranenc.com/en/home/api/terms",
+  "note": "Original QuranEnc text and footnotes are preserved verbatim; only the transport format is converted to Azkar's existing offline tafsir manifest/entries schema."
+}
