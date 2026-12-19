@@ -1,7 +1,8 @@
 ## 2026-12-19 — Quran audio and reciter linkage
 - [x] Add selectable Arabic reciter/riwayah catalogue and persist selection.
 - [x] Connect ayah tap/word listening to chapter audio and seek to the published ayah start time.
-- [x] Validate that selected recitation covers the target surah; refuse unknown timing instead of guessing.
+- [x] Use the dedicated timing-reads catalogue so the ID used for verse timings is the correct read ID, not a reciter/moshaf catalogue ID.
+- [x] Refuse playback if timing for the requested ayah is unavailable; no guessed seek position.
 - [x] Add tests for chapter URL formatting and coverage rejection.
 - [ ] Verify the live MP3Quran response shape and actual playback on phone/tablet; test fallback/error states and background/lifecycle behavior.
 - [ ] Complete Quranpedia meanings ingestion and exact Hafs/QVP word alignment before claiming whole-Mushaf difficult-word highlighting.
