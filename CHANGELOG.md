@@ -1,3 +1,102 @@
+- Added Save Image through Android's system document picker (PNG) for single-ayah and multi-ayah share cards.
+## Unreleased — Quran multi-ayah sharing
+- Added multi-ayah image composition from the reader's selection mode, preserving canonical ayah strings and labeling each verse boundary.
+- Added plain-text sharing through Android Sharesheet; image sharing supports the existing six visual templates, including 9:16 Story.
+- The image batch currently caps selection at 30 ayahs and does not yet include per-ayah translation/tafsir overlays, custom style editing, reusable presets, or Save-to-device workflow.
+- Device rendering and share-target validation plus exact-head CI remain pending.
+
+## Unreleased — 2026-12-19 — Flexible Arabic Quran search [build]
+- Added search-only normalization for tashkeel/combining marks, tatweel, punctuation and common Arabic spelling variants (hamza/alif, ya/alif maqsura, and ta marbuta/ha).
+- Exact Quran source text remains unchanged in all search results and display/share paths. Added focused regression tests.
+- Multi-ayah image/text share, template customization/preset saving and device-save verification remain open; see `docs/QURAN_SEARCH_BOOKMARKS_SPEC.md`.
+- Exact-head CI and device validation are required before acceptance.
+
+## Unreleased — 2026-12-19 — Verse timing parser tests [build]
+- Added deterministic tests for exact ayah start offsets, the separate basmalah timing row, and rejection of missing timing records.
+- Exact-head Android CI and real-device playback verification remain pending.
+
+## Unreleased — 2026-12-19 — Correct timing-read identity mapping [build]
+- Corrected reciter selection to use MP3Quran's dedicated `/api/v3/ayat_timing/reads` catalogue. Timing IDs are distinct from reciter/moshaf IDs; the player now stores and requests the correct read ID with `folder_url` and `rewaya` metadata.
+- Exact-head Android CI and device playback verification remain pending.
+
+## Unreleased — 2026-12-19 — Quran reciter audio focus fix [build]
+- Corrected Android audio-focus listener registration and release for selected-reciter playback.
+- Reader playback remains online and foreground-reader scoped; no APK is claimed until exact-head CI and playback checks pass.
+
+## Unreleased — 2026-12-19 — Quran reciter and ayah audio integration [build]
+- Added selectable Arabic reciters and recitation editions to the Mushaf reader.
+- Ayah selection and word-level listen actions now request the selected timing-read's published ayah start time and seek within its surah audio; selection is persisted. The player uses `/ayat_timing/reads` IDs (not the separate reciter catalogue IDs), and unsupported timing fails explicitly rather than guessing.
+- Audio streams online and is released when leaving the reader. Added chapter URL/coverage unit tests.
+- Quranpedia meaning-data import and exact Hafs word alignment remain open; automatic highlighting is not yet proven across all words. CI/device playback validation is pending.
+
+## Unreleased — 2026-12-19 — QVP difficult-word pre-highlighting [build]
+- Added stable `surah:ayah:word-in-ayah` keys to validated Quran word-meaning records.
+- Connected the native Quran.ws page renderer to pre-highlight all difficult-word records on the displayed page, including framed and unframed modes; the existing color and enable/disable preferences are honored.
+- This consumes verified records already present in the installed Quran package. Quranpedia meanings acquisition/import and exact Hafs alignment remain open; no claim that a meanings dataset is bundled or installed.
+- Added a domain test for the QVP identity key. Exact-head CI and device acceptance are pending.
+
+## Unreleased — 2026-12-19 — V2 Quran meanings and tafsir APK verification [build]
+- Trigger exact-head Android verification and update-compatible APK packaging after the in-reader Quranpedia meanings/tafsir integration.
+
+## Unreleased — 2026-12-19 — Live Quranpedia reader panel
+- Added an in-app Quranpedia ayah panel for meanings and tafsir, available from both tablet study pane and phone study dialog.
+- A tap on a Mushaf word opens its ayah's meanings panel and highlights the selected word. This does not yet auto-classify and pre-highlight all difficult words; that still requires a verified word-ID-to-meaning mapping.
+- Tafsir/meanings panel requires internet. Offline dataset installation remains separate and pending.
+
+## Unreleased — 2026-12-19 — Quran source download links
+- Added direct official Quranpedia download links for word meanings and four individually named tafsir files in the reader UI, plus the complete official catalogue.
+- External downloads are not yet app installation. Word highlighting and offline tafsir remain gated on verified package import/storage/reader integration.
+
+## Unreleased — 2026-12-19 — Quran paper and V2 verification build
+- Set Quran.ws Mushaf page paper to opaque pure white (`#FFFFFF`) regardless of app theme.
+- Fixed the missing Compose `size` extension import in the V2 Daily Plan preview, found by the previous CI run.
+- Enabled explicit `[build]` commits on the active V2 branch to produce the pinned-key, update-compatible Debug APK. Build must pass exact verification and signing checks before artifact publication.
+
+## Unreleased — 2026-12-19 — CI compile fix
+- Fixed the missing `androidx.compose.foundation.layout.size` import reported by Android Kotlin compilation in the V2 Daily Plan preview.
+- Exact-head CI and APK build are pending.
+
+## Unreleased — 2026-12-19 — Pure-white Quran paper
+- Quran.ws Mushaf pages now render on an opaque pure-white (`#FFFFFF`) paper surface regardless of app theme; the surrounding reader UI and ornamental frame remain independent.
+- Exact-head CI, APK signing/build and device acceptance are pending.
+
+## Unreleased — 2026-12-19 — Daily Plan visual identity and frame cleanup
+- Removed the large enclosing outline from the V2 Daily Plan workspace and refined its heading and section identity with semantic icons.
+- Fixed the shared glass surface to omit border drawing entirely when `borderWidth` is zero, eliminating unintended hairline outlines on borderless Prayer cards.
+- Exact-head CI and device visual acceptance are pending; no APK or merge.
+
+
+## Unreleased — 2026-12-18 (V2 Dhikr management center)
+- Added one management hub reachable from Settings and the side curtain, with routes to daily adhkar management, the encyclopedia workspace/membership matrix, Hijri occasions, conditional ijtihadi count rules, and group/counter settings.
+- Expanded the matrix with parent/subgroup creation and rename, independent membership, group and per-group dhikr drag ordering, and explicit move/copy behavior. Moves retain placement IDs; copies receive independent IDs and snapshot the selected source placement's effective count.
+- Added backward-compatible `groupOrder` persistence to schema v1, legacy decode behavior, and review diff/fingerprint coverage.
+- Added importer support for optional source timing notes and explicit structured occasion triggers; personal text/timing edits remain device-local. The current V11 JSON asset has no `whenToSay`/`occasionTriggers` fields, so no calendar links are fabricated; the occasions screen shows calendar events until explicit source metadata is supplied.
+- Reused V2's existing ijtihadi rule engine and persistent rule store. Existing progress, package ID and signing identity are untouched. Exact-head CI pending; no APK or merge yet.
+
+
+## 2026-12-19 — V2 UX stability batch
+- Added hierarchical group/subgroup selection to the daily-plan adhkar picker, with select-all controls and retained per-adhkar count overrides.
+- Replaced typed schedule time fields with clock dialogs in the adhkar and Quran plan editors.
+- Hardened Quran surah index navigation against invalid/missing destination data.
+- Matrix save now applies the exact staged revision to the active on-device package as an unapproved DRAFT and verifies readback; clarified personal edits vs encyclopedia management.
+- PR #139 is open as Draft; exact-head CI is pending. Device acceptance and merge remain open.
+
+- Removed the V1 shortcut from the V2 plan header while preserving V1 code and stored data as a legacy fallback.
+- Keyed nested adhkar selector groups by stable source IDs to avoid merging groups that share a display label.
+- Latest exact-head CI run #50404593604 pending; no merge or APK yet.
+
+## 2026-12-19 — Daily Plan uses canonical adhkar cards
+- Expanded every grouped Daily Plan adhkar membership into an individual card using the same `DhikrCard` renderer used by the morning/evening reader: Arabic text presentation, title, source/virtue details, verification indicator, counter controls, completion state, and progress bar.
+- The plan card reuses the app's active accessibility font scale and font family. Catalog-management actions (edit source text, move to trash, favorite, notes, and catalogue reordering) are hidden in the plan context to prevent accidental edits to canonical content; counter increment/decrement/reset remain date-scoped to the Daily Plan ledger.
+- Canonical dhikr IDs are de-duplicated across the selected day's groups. The first scheduled group owns the visible card and its placement/count target; underlying saved task memberships are not rewritten by this display projection.
+- Added unit coverage for grouped expansion, canonical duplicate suppression, group ownership/order, and preserving non-adhkar tasks.
+- Verification pending: exact-head CI, counter/closure instrumentation, and visual acceptance on tablet/phone. This is a display projection only; it does not migrate or delete plan records.
+
+## 2026-12-19 — Management Center count-rule activation
+- Added an explicit on/off control and live status explanation to the conditional count-rules screen.
+- Connected the control to the app-wide ijtihadi-count mode, recalculating eligible adhkar and Daily Plan targets while preserving manual overrides, saved rules, placement overrides and counter progress.
+- Exact-head CI pending; no APK or merge.
+
 ## Unreleased — 2026-12-18 — V2 archive detail verification
 - Archive detail rendering and decoder tests now cover frozen Adhkar, Quran and Prayer item metadata/progress, including unread Quran page ranges.
 - Exact-head CI for the latest PR branch head is pending; no successful CI claim yet.

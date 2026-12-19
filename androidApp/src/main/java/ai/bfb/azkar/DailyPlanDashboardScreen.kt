@@ -85,6 +85,7 @@ import ai.bfb.azkar.data.prayer.SharedPreferencesPrayerAccountabilityRepository
 import ai.bfb.azkar.data.widget.SharedPreferencesPrayerDashboardRepository
 import ai.bfb.azkar.domain.prayer.*
 import ai.bfb.azkar.domain.widget.PrayerTimesDay
+import ai.bfb.azkar.domain.settings.FontFamilyChoice
 import ai.bfb.azkar.domain.settings.TimeFormatPreference
 
 internal fun currentDailyPlanOperationalDate(
@@ -936,6 +937,50 @@ internal class DailyPlanStore(context: Context) {
     }
 }
 
+/**
+ * Expands grouped Daily Plan memberships into the same one-card-per-dhikr model used
+ * by the morning/evening reader. Canonical IDs are de-duplicated across the whole day,
+ * while the first scheduled group owns the visible card and its ordering.
+ */
+internal fun expandDailyPlanDhikrDisplayTasks(
+    tasks: List<DailyPlanTask>,
+    adhkarOptions: List<Dhikr>
+): List<DailyPlanTask> {
+    val dhikrById = adhkarOptions.associateBy { it.id }
+    val seenCanonicalIds = mutableSetOf<String>()
+    return buildList {
+        tasks.forEach { sourceTask ->
+            val memberIds = when {
+                sourceTask.dhikrIds.isNotEmpty() -> sourceTask.dhikrIds
+                sourceTask.dhikrId != null -> listOf(sourceTask.dhikrId)
+                else -> emptyList()
+            }
+            if (memberIds.isEmpty()) {
+                add(sourceTask)
+            } else {
+                memberIds.mapNotNull { memberId -> dhikrById[memberId]?.let { memberId to it } }
+                    .forEach { (memberId, dhikr) ->
+                        if (seenCanonicalIds.add(dhikr.canonicalDhikrId)) {
+                            add(
+                                sourceTask.copy(
+                                    id = if (sourceTask.dhikrIds.isNotEmpty()) "${sourceTask.id}::plan_dhikr::${memberId}" else sourceTask.id,
+                                    title = dhikr.title,
+                                    detail = sourceTask.title,
+                                    dhikrId = memberId,
+                                    dhikrIds = emptyList(),
+                                    completed = false,
+                                    completedDhikrIds = emptySet(),
+                                    benefit = dhikr.virtue,
+                                    source = dhikr.source
+                                )
+                            )
+                        }
+                    }
+            }
+        }
+    }
+}
+
 @Composable
 internal fun DailyPlanDashboardScreen(
     palette: Palette,
@@ -951,7 +996,15 @@ internal fun DailyPlanDashboardScreen(
     quranWirdConfig: QuranWirdScheduleConfig = QuranWirdScheduleConfig(),
     timeFormatPreference: TimeFormatPreference,
     sessionDhikrProgress: Map<String, Int> = emptyMap(),
-    sessionDhikrProgressDate: LocalDate? = null
+    sessionDhikrProgressDate: LocalDate? = null,
+    adhkarFontScale: Float = 1f,
+    adhkarFontFamily: FontFamilyChoice = FontFamilyChoice.SYSTEM,
+    adhkarLetterSpacing: Float = 0f,
+    adhkarLineSpacing: Float = 1f,
+    adhkarCardCornerRadius: Float = 18f,
+    reduceAdhkarMotion: Boolean = false,
+    showVerificationColors: Boolean = true,
+    verificationColorStyle: String = "SIDE_BAR"
 ) {
     val context = LocalContext.current
     val store = remember(context) { DailyPlanStore(context) }
@@ -1337,8 +1390,20 @@ internal fun DailyPlanDashboardScreen(
             }
         }
     }
-    val adhkarGroups = tasks.filter { it.dhikrId != null }.groupBy { it.detail.ifBlank { "أذكار أخرى" } }
     val dhikrById = remember(adhkarOptions) { adhkarOptions.associateBy { it.id } }
+    val dailyPlanDisplayTasks = remember(tasks, adhkarOptions) {
+        expandDailyPlanDhikrDisplayTasks(tasks, adhkarOptions)
+    }
+    val adhkarGroups = dailyPlanDisplayTasks.filter { it.dhikrId != null }
+        .groupBy { it.detail.ifBlank { "أذكار أخرى" } }
+    val adhkarGroupPositionByTaskId = remember(dailyPlanDisplayTasks) {
+        val grouped = dailyPlanDisplayTasks.filter { it.dhikrId != null }.groupBy { it.detail }
+        buildMap {
+            grouped.values.forEach { group ->
+                group.forEachIndexed { index, item -> put(item.id, index to group.lastIndex) }
+            }
+        }
+    }
 
     Column(Modifier.fillMaxSize().background(palette.background).verticalScroll(rememberScrollState()).padding(horizontal = 14.dp)) {
         DailyPlanLaunchPanel(
@@ -1771,7 +1836,7 @@ internal fun DailyPlanDashboardScreen(
         }
         notice?.let { Text(it, color = palette.muted, fontSize = 10.sp) }
 
-        if (tasks.isEmpty()) {
+        if (dailyPlanDisplayTasks.isEmpty()) {
             Text(
                 "لا توجد عناصر في الخطة بعد. أضف أذكارًا محددة أو وردًا من القرآن.",
                 color = palette.muted, fontSize = 13.sp,
@@ -1783,9 +1848,52 @@ internal fun DailyPlanDashboardScreen(
                 Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(7.dp)
             ) {
-                tasks.forEach { task ->
-                    val sameGroupTasks = tasks.filter { it.dhikrId != null && it.detail == task.detail }
-                    val groupPosition = sameGroupTasks.indexOfFirst { it.id == task.id }
+                dailyPlanDisplayTasks.forEach { task ->
+                    val (groupPosition, groupLastIndex) = adhkarGroupPositionByTaskId[task.id] ?: (-1 to -1)
+                    val linkedPlanDhikr = task.dhikrId?.let(dhikrById::get)
+                    if (task.dhikrId != null && linkedPlanDhikr != null) {
+                        val dhikrId = task.dhikrId
+                        val frozenCounter = selectedClosure?.let {
+                            DailyPlanClosureCoordinator.closedDhikrCounterValues(it.progressSnapshotJson, dhikrId)
+                        }
+                        val currentCount = frozenCounter?.first ?: (dailyDhikrProgress[dhikrId] ?: 0)
+                        val currentTarget = frozenCounter?.second ?: (counterTargets[dhikrId] ?: linkedPlanDhikr.initialTarget)
+                        fun applyPlanCounterAction(action: DailyPlanDhikrProgressStore.Action) {
+                            if (selectedClosure != null || selectedClosureLoad.isFailure) {
+                                notice = "هذا اليوم محفوظ أو تعذر التحقق من سجله؛ العرض متاح دون تغيير التقدم."
+                            } else {
+                                runCatching {
+                                    dailyDhikrProgressStore.apply(
+                                        date = selectedDate,
+                                        dhikrId = dhikrId,
+                                        eventId = UUID.randomUUID().toString(),
+                                        action = action
+                                    )
+                                }.onSuccess {
+                                    dailyDhikrProgressReloadToken++
+                                }.onFailure { failure ->
+                                    notice = failure.message ?: "تعذر تحديث عداد الذكر في الخطة."
+                                }
+                            }
+                        }
+                        DailyPlanDhikrCard(
+                            dhikr = linkedPlanDhikr,
+                            target = currentTarget,
+                            count = currentCount,
+                            palette = palette,
+                            fontScale = adhkarFontScale,
+                            fontFamilyChoice = adhkarFontFamily,
+                            letterSpacing = adhkarLetterSpacing,
+                            lineSpacing = adhkarLineSpacing,
+                            cardCornerRadius = adhkarCardCornerRadius,
+                            reduceMotion = reduceAdhkarMotion,
+                            showVerificationColors = showVerificationColors,
+                            verificationColorStyle = verificationColorStyle,
+                            onIncrement = { applyPlanCounterAction(DailyPlanDhikrProgressStore.Action.INCREMENT) },
+                            onDecrement = { applyPlanCounterAction(DailyPlanDhikrProgressStore.Action.DECREMENT) },
+                            onResetCounter = { applyPlanCounterAction(DailyPlanDhikrProgressStore.Action.RESET) }
+                        )
+                    } else {
                     Surface(
                         onClick = {
                             if (selectedClosure != null || selectedClosureLoad.isFailure) {
@@ -1827,7 +1935,7 @@ internal fun DailyPlanDashboardScreen(
                                     else -> task.completed
                                 },
                                 enabled = !isQuranTask && !prayerRecordManaged && task.dhikrIds.isEmpty() &&
-                                    selectedClosure == null && selectedClosureLoad.isSuccess,
+                                    !task.id.contains("::plan_dhikr::") && selectedClosure == null && selectedClosureLoad.isSuccess,
                                 onCheckedChange = { checked ->
                                     save(tasks.map { if (it.id == task.id) it.copy(completed = checked) else it })
                                 }
@@ -1947,7 +2055,7 @@ internal fun DailyPlanDashboardScreen(
                                             )
                                             DropdownMenuItem(
                                                 text = { Text("تحريك لأسفل") },
-                                                enabled = groupPosition in 0 until sameGroupTasks.lastIndex,
+                                                enabled = groupPosition in 0 until groupLastIndex,
                                                 onClick = { taskOrderMenuId = null; save(moveDailyPlanTaskWithinGroup(tasks, task.id, 1)) }
                                             )
                                         }
@@ -1967,6 +2075,7 @@ internal fun DailyPlanDashboardScreen(
                                 }
                             }
                         }
+                    }
                     }
                 }
             }

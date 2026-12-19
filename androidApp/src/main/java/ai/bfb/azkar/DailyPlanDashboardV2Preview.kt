@@ -10,6 +10,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -92,8 +93,8 @@ import kotlinx.coroutines.withContext
 @Composable
 internal fun DailyPlanDashboardV2Screen(
     palette: Palette,
+    contentRevision: Int,
     onBack: () -> Unit,
-    onOpenLegacy: () -> Unit,
     onOpenQuran: (ProjectedPlanItem, LocalDate) -> Unit
 ) {
     val context = LocalContext.current
@@ -180,7 +181,6 @@ internal fun DailyPlanDashboardV2Screen(
                     textAlign = TextAlign.Center
                 )
             }
-            TextButton(onClick = onOpenLegacy) { Text("V1", color = palette.muted, fontSize = 10.sp) }
         }
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -240,6 +240,7 @@ internal fun DailyPlanDashboardV2Screen(
             source = source,
             palette = palette,
             loading = loading,
+            contentRevision = contentRevision,
             onOpenQuran = onOpenQuran,
             onQuranRuleChanged = {
                 refreshToken++
@@ -260,6 +261,7 @@ internal fun DailyPlanDashboardV2Content(
     source: DailyPlanDashboardSource?,
     palette: Palette,
     loading: Boolean,
+    contentRevision: Int,
     onOpenQuran: (ProjectedPlanItem, java.time.LocalDate) -> Unit = { _, _ -> },
     onQuranRuleChanged: () -> Unit = {}
 ) {
@@ -282,7 +284,7 @@ internal fun DailyPlanDashboardV2Content(
     var installedSurahNames by remember(context) { mutableStateOf<Map<Int, String>>(emptyMap()) }
     var installedAyahCounts by remember(context) { mutableStateOf<Map<Int, Int>>(emptyMap()) }
     var v11ContentPackage by remember(context) { mutableStateOf<ContentPackage?>(null) }
-    LaunchedEffect(context) {
+    LaunchedEffect(context, contentRevision) {
         val installedQuran = withContext(Dispatchers.IO) {
             runCatching { QuranOfflinePackageRepository(context.applicationContext).load() }.getOrNull()
         }
@@ -385,29 +387,35 @@ internal fun DailyPlanDashboardV2Content(
     }
 
     Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .border(1.dp, palette.accent.copy(alpha = 0.22f), RoundedCornerShape(26.dp)),
+        modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(26.dp),
         color = palette.surface,
-        tonalElevation = 1.dp,
-        shadowElevation = 4.dp
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text(
-                "خطتك اليومية",
-                color = palette.text,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold
-            )
-            Text(
-                "أنشئ خطتك، تابع تفاصيلها، وراجع إنجازك لكل يوم.",
-                color = palette.muted,
-                fontSize = 11.sp
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                AzkarGlassIconTile(
+                    modifier = Modifier.size(46.dp),
+                    accent = palette.accent,
+                    glow = 0.18f,
+                    enabled = true
+                ) {
+                    AzkarSemanticIcon(AzkarIconKind.PLAN, tint = palette.accent, modifier = Modifier.size(27.dp))
+                }
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text("مساحة خطتك اليومية", color = palette.text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                    Text("وردك • عبادتك • إنجازك", color = palette.accent, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                    Text("أنشئ خطتك وتابع تقدمك بهدوء لكل يوم.", color = palette.muted, fontSize = 10.sp)
+                }
+            }
             when {
                 loading -> Text("جارٍ التحقق من بيانات التاريخ المحدد…", color = palette.muted, fontSize = 11.sp)
                 source == null -> Text("لم تكتمل قراءة مصدر الخطة بعد.", color = palette.muted, fontSize = 11.sp)
@@ -470,9 +478,14 @@ internal fun DailyPlanDashboardV2Content(
                                         modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
                                         verticalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
-                                        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                            Text("الأذكار", color = palette.text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                                            Text("اختيار مواضع موثقة من موسوعة V11", color = palette.muted, fontSize = 10.sp)
+                                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                                            AzkarGlassIconTile(modifier = Modifier.size(34.dp), accent = palette.accent, glow = 0.12f, enabled = true) {
+                                                AzkarSemanticIcon(AzkarIconKind.COLLECTIONS, tint = palette.accent, modifier = Modifier.size(20.dp))
+                                            }
+                                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                                Text("الأذكار", color = palette.text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                                Text("اختيار مواضع موثقة من موسوعة V11", color = palette.muted, fontSize = 10.sp)
+                                            }
                                         }
                                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                             TextButton(modifier = Modifier.weight(1f), onClick = { adhkarInitialRoutine = true; showAdhkarEditor = true }) {
@@ -493,9 +506,14 @@ internal fun DailyPlanDashboardV2Content(
                                         modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
                                         verticalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
-                                        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                            Text("القرآن الكريم", color = palette.text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                                            Text("سورة أو جزء أو حزب أو نطاق صفحات", color = palette.muted, fontSize = 10.sp)
+                                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                                            AzkarGlassIconTile(modifier = Modifier.size(34.dp), accent = palette.accent, glow = 0.12f, enabled = true) {
+                                                AzkarSemanticIcon(AzkarIconKind.QURAN, tint = palette.accent, modifier = Modifier.size(20.dp))
+                                            }
+                                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                                Text("القرآن الكريم", color = palette.text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                                Text("سورة أو جزء أو حزب أو نطاق صفحات", color = palette.muted, fontSize = 10.sp)
+                                            }
                                         }
                                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                             TextButton(modifier = Modifier.weight(1f), onClick = { quranInitialRoutine = true; showQuranEditor = true }) {
@@ -516,9 +534,14 @@ internal fun DailyPlanDashboardV2Content(
                                         modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
                                         verticalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
-                                        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                            Text("الصلاة", color = palette.text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                                            Text("أهداف العبادة الخاصة مع إعداد الفروض والسنن", color = palette.muted, fontSize = 10.sp)
+                                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                                            AzkarGlassIconTile(modifier = Modifier.size(34.dp), accent = palette.accent, glow = 0.12f, enabled = true) {
+                                                AzkarSemanticIcon(AzkarIconKind.PRAYER, tint = palette.accent, modifier = Modifier.size(20.dp))
+                                            }
+                                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                                Text("الصلاة", color = palette.text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                                Text("أهداف العبادة الخاصة مع إعداد الفروض والسنن", color = palette.muted, fontSize = 10.sp)
+                                            }
                                         }
                                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                             TextButton(modifier = Modifier.weight(1f), onClick = { prayerGoalInitialRoutine = true; showPrayerGoalEditor = true }) {

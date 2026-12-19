@@ -1,3 +1,18 @@
+## 2026-12-19 — Live ayah content is now connected in the reader
+
+- Added the official Quranpedia embed (`type=meanings` / `type=tafsir`) to the in-app ayah study pane/dialog. The app passes exact surah/ayah numbers and selected book ID; the source retains control of the content and ongoing corrections.
+- Mushaf word taps open the related ayah meanings view and QVP highlights the tapped word. This is a selected-word interaction, **not** automatic difficult-word classification or whole-page pre-highlighting.
+- The embed requires an internet connection. Existing `.json.gz` links still open provider downloads externally; no offline installer is claimed.
+- Official documentation: https://api.quranpedia.net/embed-docs and https://quranpedia.net/api-docs.
+- Next: verify word-ID mapping before automatic highlights, implement offline package installation if required, then exact-head CI and pinned-key APK.
+
+## 2026-12-19 — Official Quranpedia download entry points added
+
+- The reader now exposes a direct download link to the official meanings.json.gz file for Gharib al-Quran / word meanings and direct links to the official per-book dumps for Al-Baghawi (book 2), Al-Sa'di (book 3), Al-Tabari (book 4), and one identified Muyassar edition (book 2012), as well as the official Arabic catalogue page.
+- Provider's current dump page identifies version 2026-12-16, gives each file's SHA-256/license metadata, and requires Quranpedia attribution/version when republishing downloadable datasets. Links open the provider's own files; Azkar does not mirror or republish them.
+- NOT COMPLETE: opening a .gz download in the browser does not install it in Azkar. TafsirOfflinePackageDecoder remains disconnected from catalog/worker/installer/UI. Difficult-word highlights still need a verified dataset-to-canonical-ayah span mapper and local package store. Do not claim either feature is activated by these links.
+- Official source: https://api.quranpedia.net/dumps?lang=ar ; API usage and download policy: https://api.quranpedia.net/.
+
 ## 2026-12-16 — Tafsir payload verification
 
 - Added `TafsirOfflinePackageDecoder`: decodes the manifest and `entries.json` bytes, verifies SHA-256 over the exact content bytes before parsing, and validates each surah/ayah entry through the domain model.

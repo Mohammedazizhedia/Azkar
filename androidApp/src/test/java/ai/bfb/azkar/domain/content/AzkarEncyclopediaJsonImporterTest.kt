@@ -240,22 +240,18 @@ class AzkarEncyclopediaJsonImporterTest {
         assertTrue(third.options.isEmpty())
         assertEquals(CountSelectionPolicy.EDITORIAL_REVIEW_REQUIRED, third.selectionPolicy)
         assertEquals(hundredOrMore, third.sourceTextAr)
-        assertEquals(7, third.ijtihadiCount)
+        assertEquals(null, third.ijtihadiCount)
     }
 
     @Test
-    fun suggestedIjtihadiCountFollowsTheSpecifiedDefaults() {
-        assertEquals(4, suggestedIjtihadiCount(4))
-        assertEquals(7, suggestedIjtihadiCount(7))
-        assertEquals(100, suggestedIjtihadiCount(100))
-        assertEquals(7, suggestedIjtihadiCount(1))
-        assertEquals(7, suggestedIjtihadiCount(3))
-        assertEquals(7, suggestedIjtihadiCount(10))
-        assertEquals(7, suggestedIjtihadiCount(null))
+    fun repetitionParserDoesNotSynthesizeAnIjtihadiCount() {
+        assertEquals(null, AzkarEncyclopediaJsonImporter.parseRepetition("أربع مرات").ijtihadiCount)
+        assertEquals(null, AzkarEncyclopediaJsonImporter.parseRepetition("ثلاث مرات").ijtihadiCount)
+        assertEquals(null, AzkarEncyclopediaJsonImporter.parseRepetition("عدد مفتوح").ijtihadiCount)
     }
 
     @Test
-    fun importerAssignsSeparateIjtihadiCountsWithoutChangingSourceDefaults() {
+    fun importerDoesNotSynthesizeIjtihadiCountsFromSourceDefaults() {
         val source = """
             {
               "title": "اختبار العدد الاجتهادي",
@@ -277,7 +273,7 @@ class AzkarEncyclopediaJsonImporterTest {
         """.trimIndent()
         val imported = AzkarEncyclopediaJsonImporter.importDraft(source, "ijtihadi-defaults-test")
         assertEquals(listOf(4, 100, 7, 3), imported.placements.map { it.repetition.defaultCount })
-        assertEquals(listOf(4, 100, 7, 7), imported.placements.map { it.repetition.ijtihadiCount })
+        assertEquals(listOf(null, null, null, null), imported.placements.map { it.repetition.ijtihadiCount })
     }
 
     @Test
@@ -300,7 +296,7 @@ class AzkarEncyclopediaJsonImporterTest {
         """.trimIndent()
         val repetition = AzkarEncyclopediaJsonImporter.importDraft(source, "explicit-ijtihadi-test").placements.single().repetition
         assertEquals(1, repetition.defaultCount)
-        assertEquals(7, repetition.ijtihadiCount)
+        assertEquals(13, repetition.ijtihadiCount)
         assertEquals("ثلاث عشرة مرة اجتهادًا", repetition.sourceIjtihadiTextAr)
     }
 
@@ -398,6 +394,57 @@ class AzkarEncyclopediaJsonImporterTest {
         assertTrue(imported.placements.all { it.subgroupTitleAr == null })
         assertTrue(imported.batch.changeSummary.orEmpty().contains("1 صفوفًا ملتبسة"))
         assertEquals(BatchStatus.DRAFT, imported.batch.status)
+    }
+
+    @Test
+    fun importerPreservesWhenToSayAndStructuredOccasionTriggersForLegacyPackages() {
+        val source = """
+            {
+              "title": "اختبار المناسبات",
+              "total": 1,
+              "sheets": [{
+                "sheet": "قسم مخصص",
+                "total": 1,
+                "groups": [{
+                  "group": null,
+                  "items": [{
+                    "id": 1, "text": "ذكر الجمعة", "count": "مَرَّةً وَاحِدَةً",
+                    "benefit": "فائدة", "source": "مصدر",
+                    "whenToSay": "يوم الجمعة",
+                    "occasionTriggers": [{"id":"friday","type":"weekday","weekdayIso":5,"labelAr":"الجمعة"}]
+                  }]
+                }]
+              }]
+            }
+        """.trimIndent()
+        val placement = AzkarEncyclopediaJsonImporter.importDraft(source, "occasion-legacy-import-test").placements.single()
+        assertEquals("يوم الجمعة", placement.timingNoteAr)
+        assertEquals(1, placement.occasionTriggers.size)
+        assertEquals(HijriOccasionTriggerType.WEEKDAY, placement.occasionTriggers.single().type)
+        assertEquals(5, placement.occasionTriggers.single().weekdayIso)
+    }
+
+    @Test
+    fun matrixImportPreservesWhenToSayAndStructuredOccasionTriggers() {
+        val source = """
+            {
+              "title": "اختبار مناسبات V11",
+              "total_unique_items": 1,
+              "sheets": ["الشيت المجمع الشامل", "أذكار الجمعة"],
+              "master_items": [{
+                "id": 1, "text": "ذكر الجمعة", "default_count": "مَرَّةً وَاحِدَةً",
+                "custom_count": "", "benefit": "فائدة", "source": "مصدر",
+                "reliability": "غير متحقق", "note": "",
+                "when_to_say": "يوم الجمعة",
+                "occasion_triggers": [{"id":"friday","type":"weekday","weekdayIso":5,"labelAr":"الجمعة"}],
+                "groups": ["أذكار الجمعة"]
+              }],
+              "by_sheet": {}
+            }
+        """.trimIndent()
+        val placement = AzkarEncyclopediaJsonImporter.importDraft(source, "occasion-v11-import-test").placements.single()
+        assertEquals("يوم الجمعة", placement.timingNoteAr)
+        assertEquals(HijriOccasionTriggerType.WEEKDAY, placement.occasionTriggers.single().type)
     }
 
 }

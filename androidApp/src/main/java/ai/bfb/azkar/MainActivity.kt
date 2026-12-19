@@ -170,7 +170,7 @@ internal data class Dhikr(
     val virtue: String,
     val source: String,
     val initialTarget: Int,
-    val ijtihadiTarget: Int = suggestedIjtihadiCount(initialTarget),
+    val ijtihadiTarget: Int? = null,
     val targetOptions: List<Int> = emptyList(),
     val categoryId: String = "sample",
     val categoryLabel: String = "أذكار",
@@ -181,7 +181,8 @@ internal data class Dhikr(
     val editorialStatus: ai.bfb.azkar.domain.content.EditorialStatus = ai.bfb.azkar.domain.content.EditorialStatus.USER_SUBMITTED_UNVERIFIED,
     val canonicalDhikrId: String = id,
     val sourceDefaultCount: Int? = initialTarget,
-    val timingNoteAr: String? = null
+    val timingNoteAr: String? = null,
+    val occasionTriggers: List<HijriOccasionTrigger> = emptyList()
 )
 
 private fun ContentPackage.toDisplayAdhkar(): List<Dhikr> {
@@ -199,8 +200,7 @@ private fun ContentPackage.toDisplayAdhkar(): List<Dhikr> {
                     ?: placement.repetition.options.firstOrNull() ?: 1,
                 sourceDefaultCount = placement.repetition.defaultCount,
                 timingNoteAr = placement.timingNoteAr,
-                ijtihadiTarget = placement.repetition.ijtihadiCount
-                    ?: suggestedIjtihadiCount(placement.repetition.defaultCount),
+                ijtihadiTarget = placement.repetition.ijtihadiCount,
                 targetOptions = if (placement.repetition.selectionPolicy == CountSelectionPolicy.USER_SELECTABLE) {
                     placement.repetition.options.distinct()
                 } else emptyList(),
@@ -221,7 +221,8 @@ private fun ContentPackage.toDisplayAdhkar(): List<Dhikr> {
                 repetitionDescription = placement.repetition.sourceTextAr ?: placement.repetition.noteAr,
                 repetitionNeedsReview = placement.repetition.selectionPolicy == CountSelectionPolicy.EDITORIAL_REVIEW_REQUIRED,
                 editorialStatus = item.editorialStatus,
-                canonicalDhikrId = item.id
+                canonicalDhikrId = item.id,
+                occasionTriggers = placement.occasionTriggers
             )
         }
 }
@@ -542,6 +543,11 @@ private fun AzkarApp(
     var showTrashDialog by remember { mutableStateOf(false) }
     var showContentManagement by remember { mutableStateOf(false) }
     var showDailyEncyclopediaManager by remember { mutableStateOf(false) }
+    var showAzkarManagementCenter by remember { mutableStateOf(false) }
+    var showHijriOccasions by remember { mutableStateOf(false) }
+    var showIjtihadiCountRules by remember { mutableStateOf(false) }
+    var returnToManagementCenterAfterSettings by remember { mutableStateOf(false) }
+    var hijriDateOffsetDays by remember { mutableIntStateOf(prefs.getInt("hijri_date_offset_days", 0).coerceIn(-2, 2)) }
     var contentRevision by remember { mutableIntStateOf(0) }
     var showWidgetStudio by remember { mutableStateOf(false) }
     var returnToPrayerAfterWidgetStudio by remember { mutableStateOf(false) }
@@ -1217,9 +1223,9 @@ private fun AzkarApp(
         }
     }
     val isAdhkarExperienceRoute = !showHomeDashboard && !showPrayerDashboard && !showQuranReader &&
-        !showSettings && !showWidgetStudio && !showContentManagement && !showDailyEncyclopediaManager && !showStatistics && !showDailyPlanV2 &&
+        !showSettings && !showWidgetStudio && !showContentManagement && !showDailyEncyclopediaManager && !showAzkarManagementCenter && !showHijriOccasions && !showIjtihadiCountRules && !showStatistics && !showDailyPlanV2 &&
         !showAppearance && !showFocusMode
-    LaunchedEffect(isAdhkarExperienceRoute, showHomeDashboard, showPrayerDashboard, showQuranReader) {
+    LaunchedEffect(isAdhkarExperienceRoute, showHomeDashboard, showPrayerDashboard, showQuranReader, showAzkarManagementCenter, showHijriOccasions, showIjtihadiCountRules) {
         if (!isAdhkarExperienceRoute) drawerState.close()
         if (!isAdhkarExperienceRoute && (showHomeDashboard || showPrayerDashboard || showQuranReader)) {
             val leavingItems = allAdhkar.filter { it.categoryId == selectedCollection && it.id !in hiddenDhikrIds }
@@ -1440,13 +1446,16 @@ private fun AzkarApp(
     LaunchedEffect(dailyPlanSessionProgressError) {
         dailyPlanSessionProgressError?.let { snackbarHostState.showSnackbar(it) }
     }
-    BackHandler(enabled = showContentManagement) { showContentManagement = false }
-    BackHandler(enabled = showDailyEncyclopediaManager) { showDailyEncyclopediaManager = false; showSettings = true }
+    BackHandler(enabled = showContentManagement) { showContentManagement = false; showAzkarManagementCenter = true }
+    BackHandler(enabled = showDailyEncyclopediaManager) { showDailyEncyclopediaManager = false; showAzkarManagementCenter = true }
+    BackHandler(enabled = showHijriOccasions) { showHijriOccasions = false; showAzkarManagementCenter = true }
+    BackHandler(enabled = showIjtihadiCountRules) { showIjtihadiCountRules = false; showAzkarManagementCenter = true }
+    BackHandler(enabled = showAzkarManagementCenter) { showAzkarManagementCenter = false; showHomeDashboard = true }
     BackHandler(enabled = showDailyPlanV2) {
         showDailyPlanV2 = false
         showHomeDashboard = true
     }
-    BackHandler(enabled = !showHomeDashboard && !showQuranReader && !showPrayerDashboard && !showWidgetStudio && !showSettings && !showContentManagement && !showDailyPlanV2) {
+    BackHandler(enabled = !showHomeDashboard && !showQuranReader && !showPrayerDashboard && !showWidgetStudio && !showSettings && !showContentManagement && !showDailyEncyclopediaManager && !showAzkarManagementCenter && !showHijriOccasions && !showIjtihadiCountRules && !showDailyPlanV2) {
         selectionMode = false
         selectedDhikrIds = emptySet()
         val shouldReturnToDailyPlan = returnToDailyPlanAfterDhikr
@@ -1945,6 +1954,7 @@ private fun AzkarApp(
                             CurtainActionCard("تصدير المحدد", Icons.Default.FileDownload, palette.accent, palette.text, palette.muted, palette.surface, enabled = selectedDhikrIds.isNotEmpty(), showIcon = curtainPreferences.showIcons, showLabel = curtainPreferences.showLabels) { if (selectedDhikrIds.isNotEmpty()) showExportFormats = true; scope.launch { drawerState.close() } }
                             CurtainActionCard("مشاركة المحدد", Icons.Default.Share, palette.accent, palette.text, palette.muted, palette.surface, enabled = selectedDhikrIds.isNotEmpty(), showIcon = curtainPreferences.showIcons, showLabel = curtainPreferences.showLabels) { if (selectedDhikrIds.isNotEmpty()) showShareFormats = true; scope.launch { drawerState.close() } }
                         }
+                        CurtainActionCard("مركز إدارة الأذكار", Icons.Default.FolderOpen, palette.accent, palette.text, palette.muted, palette.surface, showIcon = curtainPreferences.showIcons, showLabel = curtainPreferences.showLabels) { showHomeDashboard = false; showAzkarManagementCenter = true; scope.launch { drawerState.close() } }
                         CurtainActionCard("إدارة المجموعات المخصصة", Icons.Default.FolderSpecial, palette.accent, palette.text, palette.muted, palette.surface, showIcon = curtainPreferences.showIcons, showLabel = curtainPreferences.showLabels) { selectedGroupsForBatch = emptySet(); showGroupSelection = true; scope.launch { drawerState.close() } }
                         HorizontalDivider(color = palette.accent.copy(alpha = .2f))
                         Text("أدوات الأذكار", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
@@ -3006,6 +3016,21 @@ private fun AzkarApp(
                     )
                 }
             }
+            if (showAzkarManagementCenter) {
+                AzkarAppearanceProvider(
+                    fontScale = appSettings.accessibility.fontScale,
+                    fontFamilyChoice = appSettings.accessibility.fontFamily
+                ) {
+                    AzkarManagementCenterScreen(
+                        onBack = { showAzkarManagementCenter = false; showHomeDashboard = true },
+                        onOpenDailyManager = { showAzkarManagementCenter = false; showDailyEncyclopediaManager = true },
+                        onOpenEncyclopedia = { showAzkarManagementCenter = false; showContentManagement = true },
+                        onOpenOccasions = { showAzkarManagementCenter = false; showHijriOccasions = true },
+                        onOpenCountRules = { showAzkarManagementCenter = false; showIjtihadiCountRules = true },
+                        onOpenSettings = { showAzkarManagementCenter = false; returnToManagementCenterAfterSettings = true; showSettings = true }
+                    )
+                }
+            }
             if (showDailyEncyclopediaManager) {
                 AzkarAppearanceProvider(
                     fontScale = appSettings.accessibility.fontScale,
@@ -3013,10 +3038,58 @@ private fun AzkarApp(
                 ) {
                     DailyEncyclopediaManagerScreen(
                         adhkar = allAdhkar,
-                        onBack = { showDailyEncyclopediaManager = false; showSettings = true },
+                        onBack = { showDailyEncyclopediaManager = false; showAzkarManagementCenter = true },
                         onSavePersonalEdit = { updated ->
-                            personalizationRepository.save(updated)
-                            personalizationRevision++
+                            runCatching { personalizationRepository.save(updated) }
+                                .onSuccess { personalizationRevision++ }
+                                .onFailure { failure -> android.widget.Toast.makeText(context, failure.message ?: "تعذر حفظ التعديل الشخصي.", android.widget.Toast.LENGTH_LONG).show() }
+                        }
+                    )
+                }
+            }
+            if (showHijriOccasions) {
+                AzkarAppearanceProvider(
+                    fontScale = appSettings.accessibility.fontScale,
+                    fontFamilyChoice = appSettings.accessibility.fontFamily
+                ) {
+                    HijriOccasionsScreen(
+                        adhkar = allAdhkar,
+                        offsetDays = hijriDateOffsetDays,
+                        onOffsetDaysChange = { value ->
+                            hijriDateOffsetDays = value.coerceIn(-2, 2)
+                            prefs.edit().putInt("hijri_date_offset_days", hijriDateOffsetDays).apply()
+                        },
+                        onBack = { showHijriOccasions = false; showAzkarManagementCenter = true }
+                    )
+                }
+            }
+            if (showIjtihadiCountRules) {
+                AzkarAppearanceProvider(
+                    fontScale = appSettings.accessibility.fontScale,
+                    fontFamilyChoice = appSettings.accessibility.fontFamily
+                ) {
+                    IjtihadiCountRulesScreen(
+                        adhkar = allAdhkar,
+                        useIjtihadiCounts = appSettings.useIjtihadiCounts,
+                        onSetUseIjtihadiCounts = { enabled ->
+                            appSettings = appSettings.copy(useIjtihadiCounts = enabled)
+                            persistAppSettings(appSettings)
+                            val changedItems = allAdhkar.filter { customTargets[it.id] != true }
+                            changedItems.forEach { item ->
+                                targets = targets + (item.id to if (enabled) ijtihadiDefaultTarget(item) else normalDefaultTarget(item))
+                            }
+                            syncDailyPlanDhikrTargets(changedItems.map { it.id })
+                        },
+                        onBack = { showIjtihadiCountRules = false; showAzkarManagementCenter = true },
+                        onRulesChanged = {
+                            runCatching { ijtihadiCountRulesRepository.loadRules() }
+                                .onSuccess { ijtihadiCountRules = it; ijtihadiRuleStorageError = null }
+                                .onFailure { ijtihadiRuleStorageError = it.message ?: "تعذر قراءة قواعد الأعداد." }
+                            val changedItems = allAdhkar.filter { customTargets[it.id] != true }
+                            changedItems.forEach { item ->
+                                targets = targets + (item.id to if (appSettings.useIjtihadiCounts) ijtihadiDefaultTarget(item) else normalDefaultTarget(item))
+                            }
+                            syncDailyPlanDhikrTargets(changedItems.map { it.id })
                         }
                     )
                 }
@@ -3028,7 +3101,8 @@ private fun AzkarApp(
                 ) {
                     ContentManagementScreen(
                         palette = palette,
-                        onBack = { showContentManagement = false },
+                        activeTargets = targets,
+                        onBack = { showContentManagement = false; showAzkarManagementCenter = true },
                         onContentChanged = { contentRevision++ }
                     )
                 }
@@ -3396,7 +3470,7 @@ private fun AzkarApp(
                     modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 84.dp)
                 )
             }
-            if (!isQuranImmersiveMode && !showSettings && !showWidgetStudio && !showContentManagement && !showDailyEncyclopediaManager && !showDailyPlanV2) {
+            if (!isQuranImmersiveMode && !showSettings && !showWidgetStudio && !showContentManagement && !showDailyEncyclopediaManager && !showAzkarManagementCenter && !showHijriOccasions && !showIjtihadiCountRules && !showDailyPlanV2) {
                 AzkarAppearanceProvider(
                     fontScale = appSettings.accessibility.fontScale,
                     fontFamilyChoice = appSettings.accessibility.fontFamily
@@ -3780,14 +3854,10 @@ private fun AzkarApp(
         if (showDailyPlanV2 && !showContentManagement && !showWidgetStudio && !showQuranReader && !showPrayerDashboard) {
             DailyPlanDashboardV2Screen(
                 palette = palette,
+                contentRevision = contentRevision,
                 onBack = {
                     showDailyPlanV2 = false
                     showHomeDashboard = true
-                },
-                onOpenLegacy = {
-                    showDailyPlanV2 = false
-                    returnHomeAfterStatistics = true
-                    showStatistics = true
                 },
                 onOpenQuran = { projected, taskDate ->
                     val payload = projected.item.legacyPayload
@@ -3854,6 +3924,14 @@ private fun AzkarApp(
                 timeFormatPreference = appSettings.timeFormatPreference,
                 sessionDhikrProgress = dailyPlanSessionProgress,
                 sessionDhikrProgressDate = planSessionStateDate,
+                adhkarFontScale = appSettings.accessibility.fontScale,
+                adhkarFontFamily = appSettings.accessibility.adhkarFontFamily,
+                adhkarLetterSpacing = appSettings.accessibility.adhkarLetterSpacing,
+                adhkarLineSpacing = appSettings.accessibility.lineSpacing,
+                adhkarCardCornerRadius = appSettings.accessibility.cardCornerRadius,
+                reduceAdhkarMotion = appSettings.accessibility.reduceMotion,
+                showVerificationColors = showVerificationColors,
+                verificationColorStyle = verificationColorStyle,
                 onBack = {
                     showStatistics = false
                     if (returnHomeAfterStatistics) {
@@ -4064,7 +4142,7 @@ private fun AzkarApp(
             )
         }
 
-        if (showSettings && !showContentManagement && !showDailyEncyclopediaManager && !showWidgetStudio && !showQuranReader) {
+        if (showSettings && !showContentManagement && !showDailyEncyclopediaManager && !showAzkarManagementCenter && !showHijriOccasions && !showIjtihadiCountRules && !showWidgetStudio && !showQuranReader) {
             AzkarAppearanceProvider(
                 fontScale = appSettings.accessibility.fontScale,
                 fontFamilyChoice = appSettings.accessibility.fontFamily
@@ -4290,14 +4368,29 @@ private fun AzkarApp(
                 },
                 onUserGroupTreeChanged = { userGroupTreeRevision++ },
                 onOpenAppearance = {
+                    returnToManagementCenterAfterSettings = false
                     showSettings = false
                     showAppearance = true
                 },
                 onOpenDailyEncyclopediaManager = {
+                    returnToManagementCenterAfterSettings = false
                     showSettings = false
-                    showDailyEncyclopediaManager = true
+                    showAzkarManagementCenter = true
+                },
+                onOpenContentManagement = {
+                    returnToManagementCenterAfterSettings = false
+                    showSettings = false
+                    showHomeDashboard = false
+                    showAzkarManagementCenter = true
+                },
+                onOpenAzkarManagementCenter = {
+                    returnToManagementCenterAfterSettings = false
+                    showSettings = false
+                    showHomeDashboard = false
+                    showAzkarManagementCenter = true
                 },
                 onOpenWidgetStudio = {
+                    returnToManagementCenterAfterSettings = false
                     showSettings = false
                     returnToPrayerAfterWidgetStudio = false
                     returnToSettingsAfterWidgetStudio = true
@@ -4305,11 +4398,13 @@ private fun AzkarApp(
                 },
                 onOpenPrayerDashboard = {
                     returnToDailyPlanAfterPrayerDashboard = false
+                    returnToManagementCenterAfterSettings = false
                     showSettings = false
                     returnToSettingsAfterPrayerDashboard = true
                     showPrayerDashboard = true
                 },
                 onOpenQuranReader = {
+                    returnToManagementCenterAfterSettings = false
                     showSettings = false
                     showQuranReader = true
                 },
@@ -4325,7 +4420,13 @@ private fun AzkarApp(
                         .onSuccess { quranWirdScheduleConfig = value }
                         .onFailure { android.widget.Toast.makeText(context, it.message ?: "تعذر حفظ إعدادات الورد", android.widget.Toast.LENGTH_SHORT).show() }
                 },
-                onDismiss = { showSettings = false }
+                onDismiss = {
+                    showSettings = false
+                    if (returnToManagementCenterAfterSettings) {
+                        returnToManagementCenterAfterSettings = false
+                        showAzkarManagementCenter = true
+                    }
+                }
             )
             }
         }
@@ -4410,7 +4511,7 @@ private fun GreetingPanel(p: Palette, scale: Float) {
 }
 
 @Composable
-private fun DhikrCard(
+internal fun DhikrCard(
     dhikr: Dhikr,
     showVerificationColors: Boolean = true,
     verificationColorStyle: String = "SIDE_BAR",
@@ -4430,7 +4531,8 @@ private fun DhikrCard(
     fontScale: Float, fontFamilyChoice: FontFamilyChoice, letterSpacing: Float, lineSpacing: Float, cardCornerRadius: Float, reduceMotion: Boolean, palette: Palette,
     onLongPressSelect: () -> Unit,
     onIncrement: () -> Unit, onDecrement: () -> Unit, onResetCounter: () -> Unit, onSetTarget: (Int) -> Unit,
-    focusMode: Boolean = false
+    focusMode: Boolean = false,
+    showManagementActions: Boolean = true
 ) {
     val fontContext = LocalContext.current
     var editTarget by remember(dhikr.id) { mutableStateOf(false) }
@@ -4497,18 +4599,20 @@ private fun DhikrCard(
                 Spacer(Modifier.width(7.dp))
             }
             Text(dhikr.title, color = palette.accent, fontSize = (13 * fontScale).sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-            Icon(
-                Icons.Default.DragHandle,
-                contentDescription = "اسحب لإعادة ترتيب الذكر",
-                tint = palette.muted,
-                modifier = Modifier.size(22.dp).dhikrReorderDragHandle(
-                    dhikrId = dhikr.id,
-                    listState = reorderListState,
-                    visibleIds = reorderVisibleIds,
-                    onDrop = onReorderDrop,
-                    onTargetChanged = onReorderTargetChanged
+            if (showManagementActions) {
+                Icon(
+                    Icons.Default.DragHandle,
+                    contentDescription = "اسحب لإعادة ترتيب الذكر",
+                    tint = palette.muted,
+                    modifier = Modifier.size(22.dp).dhikrReorderDragHandle(
+                        dhikrId = dhikr.id,
+                        listState = reorderListState,
+                        visibleIds = reorderVisibleIds,
+                        onDrop = onReorderDrop,
+                        onTargetChanged = onReorderTargetChanged
+                    )
                 )
-            )
+            }
             if (count >= target) {
                 Surface(
                     shape = RoundedCornerShape(50),
@@ -4524,21 +4628,22 @@ private fun DhikrCard(
                     }
                 }
             }
-            IconButton(onClick = onToggleFavorite) {
-                Icon(
-                    if (isFavorite) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
-                    contentDescription = if (isFavorite) "إزالة من المفضلة" else "إضافة للمفضلة",
-                    tint = if (isFavorite) palette.accent else palette.muted
-                )
-            }
-            IconButton(onClick = { showNoteDialog = true }) {
-                Icon(Icons.Default.Edit, contentDescription = "ملاحظتي", tint = if (note.isNotBlank()) palette.accent else palette.muted)
-            }
-            Box {
-                IconButton(onClick = { showMoreMenu = true }) {
-                    Icon(Icons.Default.MoreVert, contentDescription = "المزيد", tint = palette.muted)
+            if (showManagementActions) {
+                IconButton(onClick = onToggleFavorite) {
+                    Icon(
+                        if (isFavorite) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
+                        contentDescription = if (isFavorite) "إزالة من المفضلة" else "إضافة للمفضلة",
+                        tint = if (isFavorite) palette.accent else palette.muted
+                    )
                 }
-                DropdownMenu(expanded = showMoreMenu, onDismissRequest = { showMoreMenu = false }) {
+                IconButton(onClick = { showNoteDialog = true }) {
+                    Icon(Icons.Default.Edit, contentDescription = "ملاحظتي", tint = if (note.isNotBlank()) palette.accent else palette.muted)
+                }
+                Box {
+                    IconButton(onClick = { showMoreMenu = true }) {
+                        Icon(Icons.Default.MoreVert, contentDescription = "المزيد", tint = palette.muted)
+                    }
+                    DropdownMenu(expanded = showMoreMenu, onDismissRequest = { showMoreMenu = false }) {
                     DropdownMenuItem(
                         text = { Text("تعديل الذكر") },
                         leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) },
@@ -4559,6 +4664,7 @@ private fun DhikrCard(
                         leadingIcon = { Icon(Icons.Default.DeleteOutline, contentDescription = null) },
                         onClick = { showMoreMenu = false; showTrashConfirm = true }
                     )
+                    }
                 }
             }
         }
@@ -4651,8 +4757,10 @@ private fun DhikrCard(
                     IconButton(onClick = { confirmCounterReset = true }, modifier = Modifier.size(42.dp)) {
                         Icon(Icons.Default.RestartAlt, contentDescription = "تصفير العداد", tint = palette.muted)
                     }
-                    IconButton(onClick = { editTarget = true }, modifier = Modifier.size(48.dp)) {
-                        Icon(Icons.Default.Tune, contentDescription = "تعديل العدد", tint = palette.accent)
+                    if (showManagementActions) {
+                        IconButton(onClick = { editTarget = true }, modifier = Modifier.size(48.dp)) {
+                            Icon(Icons.Default.Tune, contentDescription = "تعديل العدد", tint = palette.accent)
+                        }
                     }
                 }
             }
@@ -4669,8 +4777,10 @@ private fun DhikrCard(
                 IconButton(onClick = { confirmCounterReset = true }, modifier = Modifier.size(34.dp)) {
                     Icon(Icons.Default.RestartAlt, contentDescription = "تصفير العداد", tint = palette.muted)
                 }
-                IconButton(onClick = { editTarget = true }, modifier = Modifier.size(34.dp)) {
-                    Icon(Icons.Default.Edit, contentDescription = "تعديل العدد", tint = palette.muted)
+                if (showManagementActions) {
+                    IconButton(onClick = { editTarget = true }, modifier = Modifier.size(34.dp)) {
+                        Icon(Icons.Default.Edit, contentDescription = "تعديل العدد", tint = palette.muted)
+                    }
                 }
             }
         }
@@ -4844,6 +4954,62 @@ private fun DhikrCard(
             dismissButton = { TextButton(onClick = { editTarget = false }) { Text("إلغاء") } }
         )
     }
+}
+
+@Composable
+internal fun DailyPlanDhikrCard(
+    dhikr: Dhikr,
+    target: Int,
+    count: Int,
+    palette: Palette,
+    fontScale: Float,
+    fontFamilyChoice: FontFamilyChoice,
+    letterSpacing: Float,
+    lineSpacing: Float,
+    cardCornerRadius: Float,
+    reduceMotion: Boolean,
+    showVerificationColors: Boolean,
+    verificationColorStyle: String,
+    onIncrement: () -> Unit,
+    onDecrement: () -> Unit,
+    onResetCounter: () -> Unit
+) {
+    val reorderState = rememberLazyListState()
+    DhikrCard(
+        dhikr = dhikr,
+        showVerificationColors = showVerificationColors,
+        verificationColorStyle = verificationColorStyle,
+        onEditDhikr = {},
+        onDismissCompleted = {},
+        onMoveUp = {},
+        onMoveDown = {},
+        onReorderDrop = {},
+        isReorderTarget = false,
+        onReorderTargetChanged = {},
+        reorderListState = reorderState,
+        reorderVisibleIds = listOf(dhikr.id),
+        target = target.coerceAtLeast(1),
+        count = count.coerceAtLeast(0),
+        targetOptions = emptyList(),
+        isFavorite = false,
+        onToggleFavorite = {},
+        note = "",
+        onSaveNote = {},
+        onMoveToTrash = {},
+        fontScale = fontScale,
+        fontFamilyChoice = fontFamilyChoice,
+        letterSpacing = letterSpacing,
+        lineSpacing = lineSpacing,
+        cardCornerRadius = cardCornerRadius,
+        reduceMotion = reduceMotion,
+        palette = palette,
+        onLongPressSelect = {},
+        onIncrement = onIncrement,
+        onDecrement = onDecrement,
+        onResetCounter = onResetCounter,
+        onSetTarget = {},
+        showManagementActions = false
+    )
 }
 
 @Composable
@@ -5850,6 +6016,8 @@ private fun SettingsDialog(
     onUserGroupTreeChanged: () -> Unit,
     onOpenAppearance: () -> Unit,
     onOpenDailyEncyclopediaManager: () -> Unit,
+    onOpenContentManagement: () -> Unit,
+    onOpenAzkarManagementCenter: () -> Unit,
     onOpenWidgetStudio: () -> Unit,
     onOpenPrayerDashboard: () -> Unit,
     onOpenQuranReader: () -> Unit,
@@ -5980,10 +6148,10 @@ private fun SettingsDialog(
                             Spacer(Modifier.width(7.dp))
                             Text("فتح استوديو المظهر")
                         }
-                        OutlinedButton(onClick = onOpenDailyEncyclopediaManager, modifier = Modifier.fillMaxWidth()) {
-                            Icon(Icons.Default.MenuBook, contentDescription = null)
+                        OutlinedButton(onClick = onOpenAzkarManagementCenter, modifier = Modifier.fillMaxWidth()) {
+                            Icon(Icons.Default.FolderOpen, contentDescription = null)
                             Spacer(Modifier.width(7.dp))
-                            Text("مركز إدارة الأذكار اليومية")
+                            Text("فتح مركز إدارة الأذكار")
                         }
                     }
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.background.copy(alpha = .48f)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -6299,7 +6467,7 @@ private fun SettingsDialog(
                                 }
                             }
                         }
-                        Text("اختيار التفسير يُحفظ كتفضيل فقط؛ ملفات التفاسير نفسها لم تُحمّل بعد لعدم وجود حزم موثقة في ملفات Dropbox المتاحة.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
+                        Text("اختيار التفسير يُحفظ كتفضيل. روابط التنزيل الرسمية متاحة من نافذة اختيار التفسير داخل المصحف؛ أما التثبيت والعمل دون إنترنت فما زالا قيد التنفيذ.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
                         Text("بطاقات فضل السورة: مؤجلة حتى تتوفر قاعدة فضائل موثقة بمصادر وتراخيص واضحة؛ لن نعرض نصوصًا مولدة.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) { Text("إكمال الورد تلقائيًا عند قراءة نطاقه كاملًا", color = palette.text, fontSize = 12.sp); Text("يتقدم موضع الورد المتغير بعد اكتمال جميع وحداته في خطة ذلك اليوم.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp) }
@@ -6445,9 +6613,19 @@ private fun readBytesLimited(input: InputStream, maxBytes: Int): ByteArray {
 }
 
 
+private data class ContentMatrixGroupOption(
+    val key: String,
+    val sectionId: String?,
+    val sectionTitle: String,
+    val subgroupId: String?,
+    val subgroupTitle: String?,
+    val collection: DhikrCollection
+)
+
 @Composable
 private fun ContentManagementScreen(
     palette: Palette,
+    activeTargets: Map<String, Int>,
     onBack: () -> Unit,
     onContentChanged: () -> Unit
 ) {
@@ -6498,6 +6676,22 @@ private fun ContentManagementScreen(
     var infoMessage by remember { mutableStateOf<String?>(null) }
     var isImportingFile by remember { mutableStateOf(false) }
     val importScope = rememberCoroutineScope()
+    var isStorageBusy by remember { mutableStateOf(false) }
+    fun launchStorageAction(failureMessage: String, action: suspend () -> Unit) {
+        if (isStorageBusy) return
+        importScope.launch {
+            isStorageBusy = true
+            try {
+                action()
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                errorMessage = failure.message ?: failureMessage
+            } finally {
+                isStorageBusy = false
+            }
+        }
+    }
 
     fun refreshRevisionHistory() {
         runCatching {
@@ -7049,22 +7243,202 @@ private fun ContentManagementScreen(
 
     if (showMembershipMatrix && staged != null) {
         val matrixPackage = staged!!
-        val matrixGroups = remember(matrixPackage.batch.id, matrixPackage.batch.revision) {
-            matrixPackage.placements
-                .filter { it.sectionId != null && !it.sectionTitleAr.isNullOrBlank() }
-                .groupBy { it.sectionId!! }
-                .map { (id, entries) -> id to entries.first().sectionTitleAr.orEmpty() }
+        val matrixPlacementsBySection = remember(matrixPackage.batch.id, matrixPackage.batch.revision) {
+            matrixPackage.placements.filter { it.sectionId != null }.groupBy { it.sectionId!! }
         }
+        val matrixPlacementsByScope = remember(matrixPackage.batch.id, matrixPackage.batch.revision) {
+            matrixPackage.placements.groupBy { it.sectionId to it.subgroupId }
+        }
+        val matrixPlacementsByDhikr = remember(matrixPackage.batch.id, matrixPackage.batch.revision) {
+            matrixPackage.placements.groupBy { it.dhikrId }.mapValues { (_, placements) ->
+                placements.sortedWith(compareBy({ it.sectionTitleAr.orEmpty() }, { it.subgroupTitleAr.orEmpty() }, { it.position }))
+            }
+        }
+        val matrixPlacementById = remember(matrixPackage.batch.id, matrixPackage.batch.revision) {
+            matrixPackage.placements.associateBy { it.id }
+        }
+        val baseMatrixGroups = remember(matrixPackage.batch.id, matrixPackage.batch.revision) {
+            val sections = matrixPackage.placements
+                .filter { it.sectionId != null && !it.sectionTitleAr.isNullOrBlank() }
+                .distinctBy { it.sectionId }
+            val groups = buildList {
+                sections.forEach { section ->
+                    val sectionId = section.sectionId!!
+                    add(sectionId to null)
+                    matrixPlacementsBySection[sectionId].orEmpty()
+                        .filter { it.subgroupId != null }
+                        .map { it.subgroupId to it.subgroupTitleAr }
+                        .distinctBy { it.first }
+                        .forEach { (subgroupId, _) -> add(sectionId to subgroupId) }
+                }
+            }
+            groups.mapNotNull { (sectionId, subgroupId) ->
+                val scopedPlacements = matrixPlacementsByScope[sectionId to subgroupId].orEmpty()
+                // Keep a parent group visible even when every existing dhikr is assigned to subgroups.
+                val first = (if (subgroupId == null) {
+                    sections.firstOrNull { it.sectionId == sectionId }
+                } else {
+                    scopedPlacements.firstOrNull()
+                }) ?: return@mapNotNull null
+                val subgroupTitle = if (subgroupId == null) null else scopedPlacements.firstOrNull()?.subgroupTitleAr
+                ContentMatrixGroupOption(
+                    key = if (subgroupId == null) "section:$sectionId" else "subgroup:$sectionId:$subgroupId",
+                    sectionId = sectionId,
+                    sectionTitle = first.sectionTitleAr.orEmpty(),
+                    subgroupId = subgroupId,
+                    subgroupTitle = subgroupTitle,
+                    collection = first.collection
+                )
+            }.distinctBy { it.key } + // Preserve the first-seen source order when no saved groupOrder exists.
+                matrixPackage.placements.asSequence()
+                    .filter { it.sectionId == null && it.collection != DhikrCollection.GENERAL }
+                    .map { it.collection }
+                    .distinct()
+                    .map { collection ->
+                        ContentMatrixGroupOption(
+                            key = "collection:${collection.name.lowercase()}",
+                            sectionId = null,
+                            sectionTitle = when (collection) {
+                                DhikrCollection.MORNING -> "أذكار الصباح"
+                                DhikrCollection.EVENING -> "أذكار المساء"
+                                DhikrCollection.AFTER_PRAYER -> "أذكار الصلاة"
+                                DhikrCollection.GENERAL -> "المجموعة العامة"
+                            },
+                            subgroupId = null,
+                            subgroupTitle = null,
+                            collection = collection
+                        )
+                    }.toList() +
+                ContentMatrixGroupOption(
+                    key = "collection:general",
+                    sectionId = null,
+                    sectionTitle = "المجموعة العامة",
+                    subgroupId = null,
+                    subgroupTitle = null,
+                    collection = DhikrCollection.GENERAL
+                )
+        }
+        var additionalMatrixGroups by remember(matrixPackage.batch.id, matrixPackage.batch.revision) {
+            mutableStateOf(emptyList<ContentMatrixGroupOption>())
+        }
+        var matrixGroupOrder by remember(matrixPackage.batch.id, matrixPackage.batch.revision) {
+            val savedOrder = matrixPackage.groupOrder
+            mutableStateOf(
+                (savedOrder.filter { key -> baseMatrixGroups.any { it.key == key } } +
+                    baseMatrixGroups.map { it.key }.filterNot { it in savedOrder }).distinct()
+            )
+        }
+        val matrixGroupOrderRank = remember(matrixGroupOrder) {
+            matrixGroupOrder.withIndex().associate { it.value to it.index }
+        }
+        val matrixGroups = remember(baseMatrixGroups, additionalMatrixGroups, matrixGroupOrderRank) {
+            (baseMatrixGroups + additionalMatrixGroups).sortedBy { group ->
+                matrixGroupOrderRank[group.key] ?: Int.MAX_VALUE
+            }
+        }
+        val matrixGroupByScope = remember(matrixGroups) {
+            matrixGroups.filter { it.sectionId != null }.associateBy { it.sectionId to it.subgroupId }
+        }
+        var showAddMatrixGroup by remember { mutableStateOf(false) }
+        var showRenameMatrixGroup by remember { mutableStateOf(false) }
+        var editingMatrixGroup by remember { mutableStateOf<ContentMatrixGroupOption?>(null) }
+        var editingMatrixGroupTitle by remember { mutableStateOf("") }
+        var matrixGroupTitleOverrides by remember(matrixPackage.batch.id, matrixPackage.batch.revision) {
+            mutableStateOf(emptyMap<String, String>())
+        }
+        var newMatrixGroupTitle by remember { mutableStateOf("") }
+        var newMatrixGroupCollection by remember { mutableStateOf(DhikrCollection.GENERAL) }
+        var createMatrixSubgroup by remember { mutableStateOf(false) }
+        var newMatrixParentSectionId by remember { mutableStateOf<String?>(null) }
+        var showMatrixParentMenu by remember { mutableStateOf(false) }
+        var showMatrixCollectionMenu by remember { mutableStateOf(false) }
         var matrixMembership by remember(matrixPackage.batch.id, matrixPackage.batch.revision) {
-            mutableStateOf(matrixGroups.associate { (groupId, _) ->
-                groupId to matrixPackage.placements.filter { it.sectionId == groupId }.map { it.dhikrId }.toSet()
+            mutableStateOf(matrixGroups.associate { group ->
+                group.key to matrixPlacementsByScope[group.sectionId to group.subgroupId]
+                    .orEmpty().filter { group.sectionId != null || it.collection == group.collection }
+                    .map { it.dhikrId }.toSet()
             })
         }
+        var matrixOrderByGroup by remember(matrixPackage.batch.id, matrixPackage.batch.revision) {
+            mutableStateOf(matrixGroups.associate { group ->
+                group.key to matrixPlacementsByScope[group.sectionId to group.subgroupId]
+                    .orEmpty().filter { group.sectionId != null || it.collection == group.collection }
+                    .sortedBy { it.position }.map { it.dhikrId }
+            })
+        }
+        var matrixGroupCenters by remember { mutableStateOf(emptyMap<String, Float>()) }
+        fun reorderMatrixGroup(sourceKey: String, targetKey: String) {
+            if (sourceKey == targetKey) return
+            val source = matrixGroups.firstOrNull { it.key == sourceKey } ?: return
+            val target = matrixGroups.firstOrNull { it.key == targetKey } ?: return
+            val reordered = matrixGroups.toMutableList()
+            when {
+                source.sectionId == null && target.sectionId == null -> {
+                    reordered.removeAll { it.key == sourceKey }
+                    val targetIndex = reordered.indexOfFirst { it.key == targetKey }
+                    if (targetIndex < 0) return
+                    reordered.add(targetIndex, source)
+                }
+                source.sectionId != null && target.sectionId != null &&
+                    source.subgroupId == null && target.subgroupId == null -> {
+                    val sourceBlock = reordered.filter { it.sectionId == source.sectionId }
+                    if (sourceBlock.isEmpty()) return
+                    reordered.removeAll(sourceBlock.toSet())
+                    val targetIndex = reordered.indexOfFirst { it.key == targetKey }
+                    if (targetIndex < 0) return
+                    reordered.addAll(targetIndex, sourceBlock)
+                }
+                source.subgroupId != null && target.subgroupId != null &&
+                    source.sectionId == target.sectionId -> {
+                    reordered.removeAll { it.key == sourceKey }
+                    val targetIndex = reordered.indexOfFirst { it.key == targetKey }
+                    if (targetIndex < 0) return
+                    reordered.add(targetIndex, source)
+                }
+                else -> return
+            }
+            matrixGroupOrder = reordered.map { it.key }
+        }
+        fun moveMatrixMemberTo(groupKey: String, dhikrId: String, targetDhikrId: String) {
+            if (dhikrId == targetDhikrId) return
+            val members = matrixMembership[groupKey].orEmpty()
+            if (dhikrId !in members || targetDhikrId !in members) return
+            val currentOrder = matrixOrderByGroup[groupKey].orEmpty().filter { it in members }.toMutableList()
+            val fromIndex = currentOrder.indexOf(dhikrId)
+            val targetIndex = currentOrder.indexOf(targetDhikrId)
+            if (fromIndex < 0 || targetIndex < 0) return
+            val moved = currentOrder.removeAt(fromIndex)
+            currentOrder.add(targetIndex, moved)
+            matrixOrderByGroup = matrixOrderByGroup + (groupKey to currentOrder)
+        }
         var matrixQuery by remember(matrixPackage.batch.id, matrixPackage.batch.revision) { mutableStateOf("") }
+        var matrixCountSourceByDhikr by remember(matrixPackage.batch.id, matrixPackage.batch.revision) {
+            mutableStateOf(matrixPackage.dhikr.associate { record ->
+                record.id to (matrixPlacementsByDhikr[record.id].orEmpty()
+                    .minByOrNull { it.position }?.id.orEmpty())
+            })
+        }
         val matrixHorizontalScroll = rememberScrollState()
-        val filteredRecords = matrixPackage.dhikr.filter { record ->
-            matrixQuery.isBlank() || record.titleAr.contains(matrixQuery, ignoreCase = true) ||
-                record.bodyAr.contains(matrixQuery, ignoreCase = true)
+        val matrixListState = rememberLazyListState()
+        val countRulesRepository = remember(context) {
+            ai.bfb.azkar.data.user.SharedPreferencesIjtihadiCountRulesRepository(context.applicationContext)
+        }
+        fun resolvePlacementEffectiveCount(placement: DhikrPlacement): Int? =
+            activeTargets[placement.id] ?: countRulesRepository.resolve(
+                sourceCount = placement.repetition.defaultCount,
+                placementGroupIds = setOfNotNull(placement.sectionId, placement.subgroupId),
+                placementId = placement.id,
+                sourceFileIjtihadiCount = placement.repetition.ijtihadiCount,
+                placementGroupDepths = buildMap {
+                    placement.sectionId?.let { put(it, 1) }
+                    placement.subgroupId?.let { put(it, 2) }
+                }
+            ).effectiveCount
+        val filteredRecords = remember(matrixPackage.dhikr, matrixQuery) {
+            matrixPackage.dhikr.filter { record ->
+                matrixQuery.isBlank() || record.titleAr.contains(matrixQuery, ignoreCase = true) ||
+                    record.bodyAr.contains(matrixQuery, ignoreCase = true)
+            }
         }
         AlertDialog(
             onDismissRequest = { showMembershipMatrix = false },
@@ -7072,7 +7446,7 @@ private fun ContentManagementScreen(
             text = {
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        "كل صف ذكر واحد، وكل عمود مجموعة. علامة الصح تعني أن الذكر عضو في المجموعة. يمكنك الإضافة أو الإزالة ثم حفظ نسخة جديدة من المسودة.",
+                        "اسحب مقبض المجموعة لتغيير ترتيب الأعمدة؛ واسحب مقبض الذكر داخل عمود المجموعة لترتيب ظهوره فيها بشكل مستقل. للنسخ اترك المجموعة الأصلية محددة وأضف الوجهة؛ وللنقل أزل عضوية المصدر مع تحديد الوجهة، فيبقى معرّف الموضع وتقدمه محفوظين. اختر مصدر العدد قبل الحفظ ليُحفظ العدد الفعلي للنسخة الجديدة.",
                         color = palette.muted, fontSize = 11.sp, lineHeight = 17.sp
                     )
                     OutlinedTextField(
@@ -7084,43 +7458,158 @@ private fun ContentManagementScreen(
                         leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) }
                     )
                     Text(
-                        "${matrixPackage.dhikr.size} ذكرًا • ${matrixGroups.size} مجموعة • ${matrixPackage.placements.count { it.sectionId != null }} عضوية",
+                        "${matrixPackage.dhikr.size} ذكرًا • ${matrixGroups.size} موضع مجموعة • ${matrixPackage.placements.size} عضوية",
                         color = palette.accent, fontSize = 10.sp, fontWeight = FontWeight.Bold
                     )
+                    OutlinedButton(
+                        onClick = { showAddMatrixGroup = true },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(Icons.Default.CreateNewFolder, contentDescription = null)
+                        Spacer(Modifier.width(6.dp))
+                        Text("إضافة مجموعة جديدة", color = palette.text)
+                    }
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Text("الذكر", Modifier.width(148.dp), color = palette.text, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                        Text("الذكر / مصدر العدد", Modifier.width(148.dp), color = palette.text, fontWeight = FontWeight.Bold, fontSize = 10.sp)
                         Row(Modifier.weight(1f).horizontalScroll(matrixHorizontalScroll)) {
-                            matrixGroups.forEach { (_, groupTitle) ->
-                                Box(Modifier.width(112.dp).padding(4.dp), contentAlignment = Alignment.Center) {
-                                    Text(groupTitle, color = palette.text, fontSize = 10.sp, textAlign = TextAlign.Center, lineHeight = 14.sp)
+                            matrixGroups.forEach { group ->
+                                Box(
+                                    Modifier.width(112.dp).padding(4.dp).onGloballyPositioned { coordinates ->
+                                        matrixGroupCenters = matrixGroupCenters + (
+                                            group.key to (coordinates.positionInRoot().x + coordinates.size.width / 2f)
+                                        )
+                                    },
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    val originalTitle = if (group.subgroupTitle.isNullOrBlank()) group.sectionTitle else group.subgroupTitle
+                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                                        Icon(
+                                            Icons.Default.DragHandle,
+                                            contentDescription = "اسحب لإعادة ترتيب المجموعة",
+                                            modifier = Modifier.size(44.dp).matrixGroupReorderDragHandle(
+                                                groupKey = group.key,
+                                                groupOrder = matrixGroups.map { it.key },
+                                                itemCenters = matrixGroupCenters,
+                                                onDrop = { targetKey -> reorderMatrixGroup(group.key, targetKey) }
+                                            ),
+                                            tint = palette.accent
+                                        )
+                                        if (group.sectionId == null) {
+                                            Text(
+                                                originalTitle.orEmpty(),
+                                                color = palette.text, fontSize = 9.sp, textAlign = TextAlign.Center, lineHeight = 13.sp
+                                            )
+                                        } else {
+                                            TextButton(
+                                                onClick = {
+                                                    editingMatrixGroup = group
+                                                    editingMatrixGroupTitle = matrixGroupTitleOverrides[group.key] ?: originalTitle.orEmpty()
+                                                    showRenameMatrixGroup = true
+                                                },
+                                                contentPadding = PaddingValues(horizontal = 2.dp, vertical = 0.dp)
+                                            ) {
+                                                Text(
+                                                    (if (group.subgroupTitle.isNullOrBlank()) "↳ " else "") +
+                                                        (matrixGroupTitleOverrides[group.key] ?: originalTitle.orEmpty()),
+                                                    color = palette.text, fontSize = 9.sp, textAlign = TextAlign.Center, lineHeight = 13.sp
+                                                )
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         }
                     }
                     HorizontalDivider(color = palette.accent.copy(alpha = .3f))
                     LazyColumn(
-                        Modifier.fillMaxWidth().heightIn(max = 390.dp),
+                        state = matrixListState,
+                        modifier = Modifier.fillMaxWidth().heightIn(max = 390.dp),
                         verticalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
                         items(filteredRecords, key = { it.id }) { record ->
-                            Row(Modifier.fillMaxWidth().heightIn(min = 54.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Column(Modifier.width(148.dp).padding(end = 6.dp)) {
-                                    Text(record.titleAr, color = palette.text, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, maxLines = 2)
+                            val sourceChoices = matrixPlacementsByDhikr[record.id].orEmpty()
+                            var sourceMenuExpanded by remember(record.id) { mutableStateOf(false) }
+                            val selectedSource = sourceChoices.firstOrNull { it.id == matrixCountSourceByDhikr[record.id] }
+                                ?: sourceChoices.firstOrNull()
+                            Row(Modifier.fillMaxWidth().heightIn(min = 58.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.width(148.dp).padding(end = 6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(
+                                        if (record.titleAr == "ذكر") "ذكر رقم ${selectedSource?.position ?: "—"}" else record.titleAr,
+                                        color = palette.text, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, maxLines = 2
+                                    )
                                     Text(record.bodyAr, color = palette.muted, fontSize = 8.sp, maxLines = 2, lineHeight = 11.sp)
+                                    if (sourceChoices.isNotEmpty()) {
+                                        Box {
+                                            TextButton(
+                                                onClick = { sourceMenuExpanded = true },
+                                                contentPadding = PaddingValues(horizontal = 2.dp, vertical = 0.dp)
+                                            ) {
+                                                Text(
+                                                    "مصدر العدد: ${selectedSource?.let { it.sectionTitleAr ?: collectionLabel(it.collection.name.lowercase()) } ?: "غير محدد"}${selectedSource?.subgroupTitleAr?.let { " / $it" }.orEmpty()} • ${selectedSource?.let { resolvePlacementEffectiveCount(it)?.toString() } ?: "غير محدد"}",
+                                                    color = palette.accent, fontSize = 8.sp, maxLines = 2
+                                                )
+                                            }
+                                            DropdownMenu(
+                                                expanded = sourceMenuExpanded,
+                                                onDismissRequest = { sourceMenuExpanded = false }
+                                            ) {
+                                                sourceChoices.forEach { choice ->
+                                                    DropdownMenuItem(
+                                                        text = {
+                                                            Text(
+                                                                "${choice.sectionTitleAr ?: collectionLabel(choice.collection.name.lowercase())}${choice.subgroupTitleAr?.let { " / $it" }.orEmpty()} • العدد الحالي: ${resolvePlacementEffectiveCount(choice)?.toString() ?: "غير محدد"}",
+                                                                fontSize = 10.sp
+                                                            )
+                                                        },
+                                                        onClick = {
+                                                            matrixCountSourceByDhikr = matrixCountSourceByDhikr + (record.id to choice.id)
+                                                            sourceMenuExpanded = false
+                                                        }
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    } else {
+                                        Text("لا يوجد موضع مصدر؛ سيستخدم العدد الافتراضي إن توفر.", color = palette.muted, fontSize = 8.sp)
+                                    }
                                 }
                                 Row(Modifier.weight(1f).horizontalScroll(matrixHorizontalScroll), verticalAlignment = Alignment.CenterVertically) {
-                                    matrixGroups.forEach { (groupId, _) ->
-                                        val checked = record.id in matrixMembership[groupId].orEmpty()
+                                    matrixGroups.forEach { group ->
+                                        val checked = record.id in matrixMembership[group.key].orEmpty()
                                         Box(Modifier.width(112.dp), contentAlignment = Alignment.Center) {
-                                            Checkbox(
-                                                checked = checked,
-                                                onCheckedChange = { nextChecked ->
-                                                    matrixMembership = matrixMembership.toMutableMap().also { updated ->
-                                                        val members = updated[groupId].orEmpty()
-                                                        updated[groupId] = if (nextChecked) members + record.id else members - record.id
+                                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                                Checkbox(
+                                                    checked = checked,
+                                                    onCheckedChange = { nextChecked ->
+                                                        matrixMembership = matrixMembership.toMutableMap().also { updated ->
+                                                            val members = updated[group.key].orEmpty()
+                                                            updated[group.key] = if (nextChecked) members + record.id else members - record.id
+                                                        }
+                                                        val currentOrder = matrixOrderByGroup[group.key].orEmpty()
+                                                        matrixOrderByGroup = matrixOrderByGroup + (
+                                                            group.key to if (nextChecked) {
+                                                                if (record.id in currentOrder) currentOrder else currentOrder + record.id
+                                                            } else currentOrder - record.id
+                                                        )
                                                     }
+                                                )
+                                                if (checked) {
+                                                    Icon(
+                                                        Icons.Default.DragHandle,
+                                                        contentDescription = "اسحب لإعادة ترتيب الذكر داخل المجموعة",
+                                                        modifier = Modifier.size(44.dp).dhikrReorderDragHandle(
+                                                            dhikrId = record.id,
+                                                            listState = matrixListState,
+                                                            visibleIds = filteredRecords
+                                                                .filter { it.id in matrixMembership[group.key].orEmpty() }
+                                                                .map { it.id },
+                                                            onDrop = { targetId -> moveMatrixMemberTo(group.key, record.id, targetId) },
+                                                            onTargetChanged = { }
+                                                        ),
+                                                        tint = palette.accent
+                                                    )
                                                 }
-                                            )
+                                            }
                                         }
                                     }
                                 }
@@ -7131,79 +7620,386 @@ private fun ContentManagementScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = {
-                    runCatching {
-                        val updatedPlacements = buildList {
-                            matrixGroups.forEach { (groupId, groupTitle) ->
-                                val members = matrixMembership[groupId].orEmpty()
-                                val existing = matrixPackage.placements
-                                    .filter { it.sectionId == groupId && it.dhikrId in members }
-                                    .sortedBy { it.position }
-                                val existingIds = existing.map { it.dhikrId }.toSet()
-                                val additions = members - existingIds
-                                val combined = existing + additions.mapNotNull { dhikrId ->
-                                    matrixPackage.placements.firstOrNull { it.dhikrId == dhikrId }
-                                        ?.copy(
-                                            id = "${dhikrId}--${groupId}",
-                                            collection = when (groupTitle) {
-                                                "أذكار الصباح" -> DhikrCollection.MORNING
-                                                "أذكار المساء" -> DhikrCollection.EVENING
-                                                "أذكار الصلاة" -> DhikrCollection.AFTER_PRAYER
-                                                else -> DhikrCollection.GENERAL
-                                            },
-                                            sectionId = groupId,
-                                            sectionTitleAr = groupTitle,
-                                            subgroupId = null,
-                                            subgroupTitleAr = null
-                                        )
-                                }
-                                combined.forEachIndexed { index, placement ->
-                                    add(placement.copy(position = index + 1, sectionTitleAr = groupTitle))
-                                }
-                            }
-                            matrixPackage.dhikr.forEach { record ->
-                                val hasGroup = matrixGroups.any { (groupId, _) -> record.id in matrixMembership[groupId].orEmpty() }
-                                if (!hasGroup) {
-                                    val fallback = matrixPackage.placements.firstOrNull { it.dhikrId == record.id }
-                                        ?: error("لا يوجد موضع مصدر محفوظ للذكر: ${record.id}")
-                                    add(
-                                        fallback.copy(
-                                            id = record.id,
-                                            collection = DhikrCollection.GENERAL,
-                                            position = 1,
-                                            sectionId = null,
-                                            sectionTitleAr = null,
-                                            subgroupId = null,
-                                            subgroupTitleAr = null
-                                        )
-                                    )
-                                }
-                            }
+                TextButton(enabled = !isStorageBusy, onClick = {
+                    val emptyNewGroups = additionalMatrixGroups.filter { group ->
+                        val hasDirectMembers = matrixMembership[group.key].orEmpty().isNotEmpty()
+                        val hasPopulatedChild = group.subgroupId == null && additionalMatrixGroups.any { child ->
+                            child.subgroupId != null && child.sectionId == group.sectionId &&
+                                matrixMembership[child.key].orEmpty().isNotEmpty()
                         }
-                        val revised = repository.reviseStagedPlacements(
-                            matrixPackage.batch.id,
-                            matrixPackage.batch.revision,
-                            updatedPlacements
-                        )
+                        !hasDirectMembers && !hasPopulatedChild
+                    }
+                    if (emptyNewGroups.isNotEmpty()) {
+                        errorMessage = "لا يمكن حفظ مجموعة جديدة فارغة. أضف ذكرًا إليها أو أنشئ مجموعة فرعية تحتوي على أذكار."
+                    } else {
+                    launchStorageAction("تعذر حفظ مصفوفة المجموعات.") {
+                        // Snapshot Compose state on Main before moving CPU/storage work off-thread.
+                        val membershipSnapshot = matrixMembership.mapValues { (_, ids) -> ids.toSet() }
+                        val orderSnapshot = matrixOrderByGroup.mapValues { (_, ids) -> ids.toList() }
+                        val groupTitleOverridesSnapshot = matrixGroupTitleOverrides.toMap()
+                        val groupOrderSnapshot = matrixGroupOrder.toList()
+                        val revised = withContext(Dispatchers.IO) {
+                                        val pendingCountSnapshots = mutableListOf<Pair<String, Int>>()
+                                        fun groupKeyForPlacement(placement: DhikrPlacement): String? = when {
+                                            placement.sectionId == null -> "collection:${placement.collection.name.lowercase()}"
+                                            placement.subgroupId == null -> "section:${placement.sectionId}"
+                                            else -> "subgroup:${placement.sectionId}:${placement.subgroupId}"
+                                        }
+                                        // A checked destination plus an unchecked source is a move:
+                                        // transfer the original placement ID so progress/favorites/notes stay attached.
+                                        val removedPlacementsByDhikr = matrixPackage.placements
+                                            .filter { placement ->
+                                                val key = groupKeyForPlacement(placement)
+                                                key != null && key in membershipSnapshot &&
+                                                    placement.dhikrId !in membershipSnapshot[key].orEmpty()
+                                            }
+                                            .groupBy { it.dhikrId }
+                                            .mapValues { (_, values) -> values.toMutableList() }
+                                            .toMutableMap()
+                                        val updatedPlacements = buildList {
+                                            matrixGroups.forEach { group ->
+                                                val members = membershipSnapshot[group.key].orEmpty()
+                                                val existing = matrixPlacementsByScope[group.sectionId to group.subgroupId]
+                                                    .orEmpty()
+                                                    .filter { it.dhikrId in members && (group.sectionId != null || it.collection == group.collection) }
+                                                val existingByDhikrId = existing.associateBy { it.dhikrId }
+                                                val requestedOrder = orderSnapshot[group.key].orEmpty()
+                                                    .filter { it in members }.distinct()
+                                                val missingFromOrder = (members - requestedOrder.toSet()).sortedBy { dhikrId ->
+                                                    matrixPlacementById[matrixCountSourceByDhikr[dhikrId]]?.position
+                                                        ?: Int.MAX_VALUE
+                                                }
+                                                val combined = (requestedOrder + missingFromOrder).mapNotNull { dhikrId ->
+                                                    existingByDhikrId[dhikrId] ?: run {
+                                                        val moved = removedPlacementsByDhikr[dhikrId]?.let { candidates -> if (candidates.isNotEmpty()) candidates.removeAt(0) else null }
+                                                        if (moved != null) {
+                                                            moved.copy(
+                                                                collection = group.collection,
+                                                                sectionId = group.sectionId,
+                                                                sectionTitleAr = group.sectionId?.let { group.sectionTitle },
+                                                                subgroupId = group.subgroupId,
+                                                                subgroupTitleAr = group.subgroupTitle
+                                                            )
+                                                        } else {
+                                                            val source = matrixPlacementById[matrixCountSourceByDhikr[dhikrId]]
+                                                                ?.takeIf { it.dhikrId == dhikrId }
+                                                                ?: matrixPlacementsByDhikr[dhikrId]?.firstOrNull()
+                                                            source?.let {
+                                                                val newId = "placement-copy-${java.util.UUID.randomUUID()}"
+                                                                val copied = it.copy(
+                                                                    id = newId,
+                                                                    collection = group.collection,
+                                                                    sectionId = group.sectionId,
+                                                                    sectionTitleAr = group.sectionId?.let { group.sectionTitle },
+                                                                    subgroupId = group.subgroupId,
+                                                                    subgroupTitleAr = group.subgroupTitle
+                                                                )
+                                                                val effectiveCount = resolvePlacementEffectiveCount(it)
+                                                                if (effectiveCount != null) pendingCountSnapshots += newId to effectiveCount
+                                                                copied
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                                combined.forEachIndexed { index, placement ->
+                                                    val sectionGroup = matrixGroupByScope[placement.sectionId to null]
+                                                    val subgroupGroup = placement.subgroupId?.let {
+                                                        matrixGroupByScope[placement.sectionId to it]
+                                                    }
+                                                    add(
+                                                        placement.copy(
+                                                            position = index + 1,
+                                                            sectionTitleAr = sectionGroup?.let {
+                                                                groupTitleOverridesSnapshot[it.key] ?: it.sectionTitle
+                                                            } ?: placement.sectionTitleAr,
+                                                            subgroupTitleAr = subgroupGroup?.let {
+                                                                groupTitleOverridesSnapshot[it.key] ?: it.subgroupTitle
+                                                            } ?: placement.subgroupTitleAr
+                                                        )
+                                                    )
+                                                }
+                                            }
+                                            matrixPackage.dhikr.forEach { record ->
+                                                val hasMembership = matrixGroups.any { group ->
+                                                    record.id in membershipSnapshot[group.key].orEmpty()
+                                                }
+                                                if (!hasMembership) {
+                                                    val fallback = matrixPackage.placements.firstOrNull { it.dhikrId == record.id }
+                                                        ?: error("لا يوجد موضع مصدر محفوظ للذكر: ${record.id}")
+                                                    add(
+                                                        fallback.copy(
+                                                            id = fallback.id,
+                                                            collection = DhikrCollection.GENERAL,
+                                                            position = 1,
+                                                            sectionId = null,
+                                                            sectionTitleAr = null,
+                                                            subgroupId = null,
+                                                            subgroupTitleAr = null
+                                                        )
+                                                    )
+                                                }
+                                            }
+                                        }
+                                        try {
+                                            pendingCountSnapshots.forEach { (placementId, count) ->
+                                                countRulesRepository.initializeCopiedPlacementOverride(placementId, count)
+                                            }
+                                            repository.reviseStagedPlacements(
+                                                matrixPackage.batch.id,
+                                                matrixPackage.batch.revision,
+                                                updatedPlacements,
+                                                groupOrderSnapshot
+                                            )
+                                        } catch (failure: Exception) {
+                                            pendingCountSnapshots.forEach { (placementId, _) ->
+                                                runCatching { countRulesRepository.savePlacementOverride(placementId, null) }
+                                            }
+                                            throw failure
+                                        }
+                        }
                         staged = revised
                         screenPrefs.edit()
                             .putString("staged_batch_id", revised.batch.id)
                             .putInt("staged_revision", revised.batch.revision)
                             .apply()
+                        // Saving the matrix is an explicit user request to apply the new
+                        // membership/order to this device. Keep the revision DRAFT; never
+                        // imply that its religious text has been reviewed or approved.
+                        val applied = withContext(Dispatchers.IO) {
+                            repository.activateDraftForPersonalUse(revised.batch.id, revised.batch.revision)
+                        }
+                        require(applied.batch.id == revised.batch.id &&
+                            applied.batch.revision == revised.batch.revision &&
+                            applied.placements == revised.placements &&
+                            applied.dhikr == revised.dhikr
+                        ) { "تم حفظ المراجعة لكن تعذر التحقق من تطبيقها على الإصدار النشط." }
+                        current = applied
+                        onContentChanged()
                         refreshRevisionHistory()
                         preview = null
-                        infoMessage = "تم حفظ مصفوفة المجموعات في مراجعة جديدة. لم تتغير نصوص الأذكار أو مصادرها أو التكرارات."
+                        infoMessage = "تم حفظ التوزيع وتطبيقه على هذا الجهاز فورًا كمسودة. لم تُعتمد النصوص دينيًا؛ النقل يحافظ على معرّف الموضع والتقدم، والنسخ ينشئ موضعًا مستقلًا."
                         errorMessage = null
                         showMembershipMatrix = false
-                    }.onFailure { failure ->
-                        errorMessage = failure.message ?: "تعذر حفظ مصفوفة المجموعات."
                     }
-                }) { Text("حفظ التوزيع") }
+                    }
+                }) { Text("حفظ التوزيع والأعداد" ) }
             },
             dismissButton = { TextButton(onClick = { showMembershipMatrix = false }) { Text("إغلاق") } },
             containerColor = palette.surface
         )
+        if (showAddMatrixGroup) {
+            AlertDialog(
+                onDismissRequest = { showAddMatrixGroup = false },
+                title = { Text("إضافة مجموعة إلى الموسوعة", color = palette.text) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedTextField(
+                            value = newMatrixGroupTitle,
+                            onValueChange = { newMatrixGroupTitle = it.take(80) },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            label = { Text("اسم المجموعة أو المجموعة الفرعية") }
+                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(
+                                checked = createMatrixSubgroup,
+                                onCheckedChange = { createMatrixSubgroup = it }
+                            )
+                            Text("إنشاء مجموعة فرعية داخل مجموعة رئيسية", color = palette.text, fontSize = 10.sp)
+                        }
+                        if (createMatrixSubgroup) {
+                            Box {
+                                OutlinedButton(onClick = { showMatrixParentMenu = true }) {
+                                    Text(
+                                        matrixGroups.firstOrNull { it.subgroupId == null && it.sectionId == newMatrixParentSectionId }?.sectionTitle
+                                            ?: "اختر المجموعة الرئيسية"
+                                    )
+                                }
+                                DropdownMenu(
+                                    expanded = showMatrixParentMenu,
+                                    onDismissRequest = { showMatrixParentMenu = false }
+                                ) {
+                                    matrixGroups.filter { it.subgroupId == null && it.sectionId != null }.forEach { parent ->
+                                        DropdownMenuItem(
+                                            text = { Text(parent.sectionTitle) },
+                                            onClick = {
+                                                newMatrixParentSectionId = parent.sectionId
+                                                newMatrixGroupCollection = parent.collection
+                                                showMatrixParentMenu = false
+                                            }
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        if (!createMatrixSubgroup) Box {
+                            OutlinedButton(onClick = { showMatrixCollectionMenu = true }) {
+                                Text(
+                                    when (newMatrixGroupCollection) {
+                                        DhikrCollection.MORNING -> "أذكار الصباح"
+                                        DhikrCollection.EVENING -> "أذكار المساء"
+                                        DhikrCollection.AFTER_PRAYER -> "أذكار الصلاة"
+                                        DhikrCollection.GENERAL -> "مجموعة عامة"
+                                    }
+                                )
+                            }
+                            DropdownMenu(
+                                expanded = showMatrixCollectionMenu,
+                                onDismissRequest = { showMatrixCollectionMenu = false }
+                            ) {
+                                listOf(
+                                    DhikrCollection.MORNING,
+                                    DhikrCollection.EVENING,
+                                    DhikrCollection.AFTER_PRAYER,
+                                    DhikrCollection.GENERAL
+                                ).forEach { collection ->
+                                    DropdownMenuItem(
+                                        text = {
+                                            Text(
+                                                when (collection) {
+                                                    DhikrCollection.MORNING -> "أذكار الصباح"
+                                                    DhikrCollection.EVENING -> "أذكار المساء"
+                                                    DhikrCollection.AFTER_PRAYER -> "أذكار الصلاة"
+                                                    DhikrCollection.GENERAL -> "مجموعة عامة"
+                                                }
+                                            )
+                                        },
+                                        onClick = {
+                                            newMatrixGroupCollection = collection
+                                            showMatrixCollectionMenu = false
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                        Text(
+                            "ستظهر المجموعة كعمود جديد. اختر الأذكار التي تريد إضافتها إليها، ولن تُحفظ المجموعة فارغة.",
+                            color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp
+                        )
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        val title = newMatrixGroupTitle.trim()
+                        val parent = matrixGroups.firstOrNull {
+                            it.subgroupId == null && it.sectionId == newMatrixParentSectionId && it.sectionId != null
+                        }
+                        val duplicate = if (createMatrixSubgroup) {
+                            parent == null || matrixGroups.any {
+                                it.sectionId == parent.sectionId && it.subgroupTitle.equals(title, ignoreCase = true)
+                            }
+                        } else {
+                            matrixGroups.any { it.subgroupId == null && it.sectionTitle.equals(title, ignoreCase = true) }
+                        }
+                        if (title.isNotEmpty() && !duplicate) {
+                            val id = "custom-${if (createMatrixSubgroup) "subgroup" else "section"}-${java.util.UUID.randomUUID()}"
+                            val group = if (createMatrixSubgroup) {
+                                ContentMatrixGroupOption(
+                                    key = "subgroup:${parent!!.sectionId}:$id",
+                                    sectionId = parent.sectionId,
+                                    sectionTitle = parent.sectionTitle,
+                                    subgroupId = id,
+                                    subgroupTitle = title,
+                                    collection = parent.collection
+                                )
+                            } else {
+                                ContentMatrixGroupOption(
+                                    key = "section:$id",
+                                    sectionId = id,
+                                    sectionTitle = title,
+                                    subgroupId = null,
+                                    subgroupTitle = null,
+                                    collection = newMatrixGroupCollection
+                                )
+                            }
+                            additionalMatrixGroups = additionalMatrixGroups + group
+                            matrixGroupOrder = matrixGroupOrder + group.key
+                            matrixMembership = matrixMembership + (group.key to emptySet())
+                            matrixOrderByGroup = matrixOrderByGroup + (group.key to emptyList())
+                            newMatrixGroupTitle = ""
+                            createMatrixSubgroup = false
+                            newMatrixParentSectionId = null
+                            showAddMatrixGroup = false
+                        } else {
+                            errorMessage = when {
+                                title.isEmpty() -> "اكتب اسم المجموعة أولًا."
+                                createMatrixSubgroup && parent == null -> "اختر المجموعة الرئيسية أولًا."
+                                else -> "اسم المجموعة موجود بالفعل."
+                            }
+                        }
+                    }) { Text("إضافة") }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showAddMatrixGroup = false }) { Text("إلغاء") }
+                },
+                containerColor = palette.surface
+            )
+        }
+
+    if (showRenameMatrixGroup && editingMatrixGroup != null) {
+        val groupBeingRenamed = editingMatrixGroup!!
+        val isSubgroup = groupBeingRenamed.subgroupId != null
+        AlertDialog(
+            onDismissRequest = {
+                showRenameMatrixGroup = false
+                editingMatrixGroup = null
+            },
+            title = { Text(if (isSubgroup) "إعادة تسمية المجموعة الفرعية" else "إعادة تسمية المجموعة الرئيسية") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = editingMatrixGroupTitle,
+                        onValueChange = { editingMatrixGroupTitle = it.take(80) },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        label = { Text("الاسم الجديد") }
+                    )
+                    Text(
+                        "سيُحفظ الاسم مع توزيع العضويات عند الضغط على «حفظ التوزيع والأعداد» في المصفوفة. لن تتغير معرّفات المجموعات أو الأذكار أو أعدادها أو تقدمها.",
+                        color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val title = editingMatrixGroupTitle.trim()
+                    val duplicate = matrixGroups.any { other ->
+                        other.key != groupBeingRenamed.key && (
+                            if (isSubgroup) {
+                                other.sectionId == groupBeingRenamed.sectionId &&
+                                    other.subgroupId != null &&
+                                    (matrixGroupTitleOverrides[other.key] ?: other.subgroupTitle.orEmpty())
+                                        .equals(title, ignoreCase = true)
+                            } else {
+                                other.subgroupId == null &&
+                                    (matrixGroupTitleOverrides[other.key] ?: other.sectionTitle)
+                                        .equals(title, ignoreCase = true)
+                            }
+                        )
+                    }
+                    when {
+                        title.isBlank() -> errorMessage = "اكتب اسمًا للمجموعة."
+                        duplicate -> errorMessage = "يوجد بالفعل اسم مطابق في المستوى نفسه."
+                        else -> {
+                            matrixGroupTitleOverrides = matrixGroupTitleOverrides + (groupBeingRenamed.key to title)
+                            errorMessage = null
+                            showRenameMatrixGroup = false
+                            editingMatrixGroup = null
+                        }
+                    }
+                }) { Text("حفظ الاسم") }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    showRenameMatrixGroup = false
+                    editingMatrixGroup = null
+                }) { Text("إلغاء") }
+            },
+            containerColor = palette.surface
+        )
     }
+    }
+
     if (showImportDialog) {
         AlertDialog(
             onDismissRequest = { showImportDialog = false },
@@ -7288,6 +8084,9 @@ private fun ContentDiffSummary(diff: ContentPackageDiff, palette: Palette) {
     ) {
         Text("ملخص الفروقات", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 13.sp)
         Text("جديد: $added  •  معدل: $modified  •  محذوف: $removed  •  دون تغيير: $unchanged", color = palette.muted, fontSize = 11.sp)
+        if (diff.groupOrderChanged) {
+            Text("تغيّر ترتيب المجموعات؛ راجع ترتيب الأعمدة قبل اعتماد النسخة.", color = palette.accent, fontSize = 10.sp)
+        }
         if (diff.removedPlacementIds.isNotEmpty()) {
             Spacer(Modifier.height(8.dp))
             Text(
@@ -7309,6 +8108,35 @@ private fun ContentDiffSummary(diff: ContentPackageDiff, palette: Palette) {
 }
 
 
+
+// Horizontal drag reorders group headers while parent/subgroup constraints are enforced by the matrix state owner.
+private fun Modifier.matrixGroupReorderDragHandle(
+    groupKey: String,
+    groupOrder: List<String>,
+    itemCenters: Map<String, Float>,
+    onDrop: (String) -> Unit
+): Modifier = pointerInput(groupKey, groupOrder, itemCenters) {
+    kotlinx.coroutines.coroutineScope {
+        var draggedCenterX = 0f
+        var targetKey: String? = null
+        detectDragGesturesAfterLongPress(
+            onDragStart = { touchOffset ->
+                val center = itemCenters[groupKey] ?: 0f
+                draggedCenterX = center + touchOffset.x - size.width / 2f
+                targetKey = null
+            },
+            onDrag = { change, dragAmount ->
+                change.consume()
+                draggedCenterX += dragAmount.x
+                targetKey = groupOrder.asSequence()
+                    .filter { it != groupKey && itemCenters.containsKey(it) }
+                    .minByOrNull { key -> kotlin.math.abs((itemCenters[key] ?: Float.MAX_VALUE) - draggedCenterX) }
+            },
+            onDragEnd = { targetKey?.let(onDrop); targetKey = null },
+            onDragCancel = { targetKey = null }
+        )
+    }
+}
 
 private fun Modifier.dhikrReorderDragHandle(
     dhikrId: String,

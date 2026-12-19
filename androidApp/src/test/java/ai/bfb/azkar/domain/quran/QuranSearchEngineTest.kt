@@ -19,6 +19,18 @@ class QuranSearchEngineTest {
         assertEquals("الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ", results.single().exactArabicText)
     }
 
+    @Test fun searchIgnoresHamzaAlifMaqsuraAndTaMarbutaVariants() {
+        val variantAyahs = listOf(
+            QuranAyah(2, 4, "إِنَّ هَٰذَا الْهُدَىٰ رَحْمَةٌ", 3, 1, 2)
+        )
+        assertEquals(1, QuranSearchEngine.search(variantAyahs, "ان هذا الهدي رحمه").size)
+    }
+
+    @Test fun searchIgnoresTatweelPunctuationAndRepeatedWhitespace() {
+        val variantAyahs = listOf(QuranAyah(2, 5, "الرَّحْمَٰنُ ـ رَبُّ الْعَالَمِينَ", 3, 1, 2))
+        assertEquals(1, QuranSearchEngine.search(variantAyahs, "الرحمن   رب العالمين").size)
+    }
+
     @Test fun searchMatchesEveryTermWithoutChangingDisplayText() {
         assertEquals(1, QuranSearchEngine.search(ayahs, "الكتاب ريب").size)
         assertTrue(QuranSearchEngine.search(ayahs, "الكتاب غيرموجود").isEmpty())
