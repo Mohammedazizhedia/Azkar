@@ -65,6 +65,38 @@
 - Fixed the shared glass surface to omit border drawing entirely when `borderWidth` is zero, eliminating unintended hairline outlines on borderless Prayer cards.
 - Exact-head CI and device visual acceptance are pending; no APK or merge.
 
+
+## Unreleased — 2026-12-18 (V2 Dhikr management center)
+- Added one management hub reachable from Settings and the side curtain, with routes to daily adhkar management, the encyclopedia workspace/membership matrix, Hijri occasions, conditional ijtihadi count rules, and group/counter settings.
+- Expanded the matrix with parent/subgroup creation and rename, independent membership, group and per-group dhikr drag ordering, and explicit move/copy behavior. Moves retain placement IDs; copies receive independent IDs and snapshot the selected source placement's effective count.
+- Added backward-compatible `groupOrder` persistence to schema v1, legacy decode behavior, and review diff/fingerprint coverage.
+- Added importer support for optional source timing notes and explicit structured occasion triggers; personal text/timing edits remain device-local. The current V11 JSON asset has no `whenToSay`/`occasionTriggers` fields, so no calendar links are fabricated; the occasions screen shows calendar events until explicit source metadata is supplied.
+- Reused V2's existing ijtihadi rule engine and persistent rule store. Existing progress, package ID and signing identity are untouched. Exact-head CI pending; no APK or merge yet.
+
+
+## 2026-12-19 — V2 UX stability batch
+- Added hierarchical group/subgroup selection to the daily-plan adhkar picker, with select-all controls and retained per-adhkar count overrides.
+- Replaced typed schedule time fields with clock dialogs in the adhkar and Quran plan editors.
+- Hardened Quran surah index navigation against invalid/missing destination data.
+- Matrix save now applies the exact staged revision to the active on-device package as an unapproved DRAFT and verifies readback; clarified personal edits vs encyclopedia management.
+- PR #139 is open as Draft; exact-head CI is pending. Device acceptance and merge remain open.
+
+- Removed the V1 shortcut from the V2 plan header while preserving V1 code and stored data as a legacy fallback.
+- Keyed nested adhkar selector groups by stable source IDs to avoid merging groups that share a display label.
+- Latest exact-head CI run #50404593604 pending; no merge or APK yet.
+
+## 2026-12-19 — Daily Plan uses canonical adhkar cards
+- Expanded every grouped Daily Plan adhkar membership into an individual card using the same `DhikrCard` renderer used by the morning/evening reader: Arabic text presentation, title, source/virtue details, verification indicator, counter controls, completion state, and progress bar.
+- The plan card reuses the app's active accessibility font scale and font family. Catalog-management actions (edit source text, move to trash, favorite, notes, and catalogue reordering) are hidden in the plan context to prevent accidental edits to canonical content; counter increment/decrement/reset remain date-scoped to the Daily Plan ledger.
+- Canonical dhikr IDs are de-duplicated across the selected day's groups. The first scheduled group owns the visible card and its placement/count target; underlying saved task memberships are not rewritten by this display projection.
+- Added unit coverage for grouped expansion, canonical duplicate suppression, group ownership/order, and preserving non-adhkar tasks.
+- Verification pending: exact-head CI, counter/closure instrumentation, and visual acceptance on tablet/phone. This is a display projection only; it does not migrate or delete plan records.
+
+## 2026-12-19 — Management Center count-rule activation
+- Added an explicit on/off control and live status explanation to the conditional count-rules screen.
+- Connected the control to the app-wide ijtihadi-count mode, recalculating eligible adhkar and Daily Plan targets while preserving manual overrides, saved rules, placement overrides and counter progress.
+- Exact-head CI pending; no APK or merge.
+
 ## Unreleased — 2026-12-18 — V2 archive detail verification
 - Archive detail rendering and decoder tests now cover frozen Adhkar, Quran and Prayer item metadata/progress, including unread Quran page ranges.
 - Exact-head CI for the latest PR branch head is pending; no successful CI claim yet.
@@ -2476,33 +2508,6 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Added Gregorian/Hijri day labels and selected/current-day highlighting.
 - Repaired the progress-controls Compose test assertion API import; exact-head CI pending.
 
-## Unreleased — 2026-12-18 (V2 Dhikr management center)
-- Added one management hub reachable from Settings and the side curtain, with routes to daily adhkar management, the encyclopedia workspace/membership matrix, Hijri occasions, conditional ijtihadi count rules, and group/counter settings.
-- Expanded the matrix with parent/subgroup creation and rename, independent membership, group and per-group dhikr drag ordering, and explicit move/copy behavior. Moves retain placement IDs; copies receive independent IDs and snapshot the selected source placement's effective count.
-- Added backward-compatible `groupOrder` persistence to schema v1, legacy decode behavior, and review diff/fingerprint coverage.
-- Added importer support for optional source timing notes and explicit structured occasion triggers; personal text/timing edits remain device-local. The current V11 JSON asset has no `whenToSay`/`occasionTriggers` fields, so no calendar links are fabricated; the occasions screen shows calendar events until explicit source metadata is supplied.
-- Reused V2's existing ijtihadi rule engine and persistent rule store. Existing progress, package ID and signing identity are untouched. Exact-head CI pending; no APK or merge yet.
-
-
-## 2026-12-19 — V2 UX stability batch
-- Added hierarchical group/subgroup selection to the daily-plan adhkar picker, with select-all controls and retained per-adhkar count overrides.
-- Replaced typed schedule time fields with clock dialogs in the adhkar and Quran plan editors.
-- Hardened Quran surah index navigation against invalid/missing destination data.
-- Matrix save now applies the exact staged revision to the active on-device package as an unapproved DRAFT and verifies readback; clarified personal edits vs encyclopedia management.
-- PR #139 is open as Draft; exact-head CI is pending. Device acceptance and merge remain open.
-
-- Removed the V1 shortcut from the V2 plan header while preserving V1 code and stored data as a legacy fallback.
-- Keyed nested adhkar selector groups by stable source IDs to avoid merging groups that share a display label.
-- Latest exact-head CI run #50404593604 pending; no merge or APK yet.
-
-## 2026-12-19 — Daily Plan uses canonical adhkar cards
-- Expanded every grouped Daily Plan adhkar membership into an individual card using the same `DhikrCard` renderer used by the morning/evening reader: Arabic text presentation, title, source/virtue details, verification indicator, counter controls, completion state, and progress bar.
-- The plan card reuses the app's active accessibility font scale and font family. Catalog-management actions (edit source text, move to trash, favorite, notes, and catalogue reordering) are hidden in the plan context to prevent accidental edits to canonical content; counter increment/decrement/reset remain date-scoped to the Daily Plan ledger.
-- Canonical dhikr IDs are de-duplicated across the selected day's groups. The first scheduled group owns the visible card and its placement/count target; underlying saved task memberships are not rewritten by this display projection.
-- Added unit coverage for grouped expansion, canonical duplicate suppression, group ownership/order, and preserving non-adhkar tasks.
-- Verification pending: exact-head CI, counter/closure instrumentation, and visual acceptance on tablet/phone. This is a display projection only; it does not migrate or delete plan records.
-
-## 2026-12-19 — Management Center count-rule activation
-- Added an explicit on/off control and live status explanation to the conditional count-rules screen.
-- Connected the control to the app-wide ijtihadi-count mode, recalculating eligible adhkar and Daily Plan targets while preserving manual overrides, saved rules, placement overrides and counter progress.
-- Exact-head CI pending; no APK or merge.
+## 2026-12-19 — Figma audit transfer
+- Carried the screenshot-grounded Figma visual audit and nine-screen native implementation map into the rebuild source of truth.
+- Kept exact Figma layer extraction explicitly pending; no false claim of a completed editable Figma export.
