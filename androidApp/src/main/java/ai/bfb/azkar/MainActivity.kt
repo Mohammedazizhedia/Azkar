@@ -3915,7 +3915,13 @@ private fun AzkarApp(
                 sessionDhikrProgress = dailyPlanSessionProgress,
                 sessionDhikrProgressDate = planSessionStateDate,
                 adhkarFontScale = appSettings.accessibility.fontScale,
-                adhkarFontFamily = appSettings.accessibility.fontFamily,
+                adhkarFontFamily = appSettings.accessibility.adhkarFontFamily,
+                adhkarLetterSpacing = appSettings.accessibility.adhkarLetterSpacing,
+                adhkarLineSpacing = appSettings.accessibility.lineSpacing,
+                adhkarCardCornerRadius = appSettings.accessibility.cardCornerRadius,
+                reduceAdhkarMotion = appSettings.accessibility.reduceMotion,
+                showVerificationColors = showVerificationColors,
+                verificationColorStyle = verificationColorStyle,
                 onBack = {
                     showStatistics = false
                     if (returnHomeAfterStatistics) {
@@ -4948,6 +4954,12 @@ internal fun DailyPlanDhikrCard(
     palette: Palette,
     fontScale: Float,
     fontFamilyChoice: FontFamilyChoice,
+    letterSpacing: Float,
+    lineSpacing: Float,
+    cardCornerRadius: Float,
+    reduceMotion: Boolean,
+    showVerificationColors: Boolean,
+    verificationColorStyle: String,
     onIncrement: () -> Unit,
     onDecrement: () -> Unit,
     onResetCounter: () -> Unit
@@ -4955,8 +4967,8 @@ internal fun DailyPlanDhikrCard(
     val reorderState = rememberLazyListState()
     DhikrCard(
         dhikr = dhikr,
-        showVerificationColors = true,
-        verificationColorStyle = "SIDE_BAR",
+        showVerificationColors = showVerificationColors,
+        verificationColorStyle = verificationColorStyle,
         onEditDhikr = {},
         onDismissCompleted = {},
         onMoveUp = {},
@@ -4976,10 +4988,10 @@ internal fun DailyPlanDhikrCard(
         onMoveToTrash = {},
         fontScale = fontScale,
         fontFamilyChoice = fontFamilyChoice,
-        letterSpacing = 0f,
-        lineSpacing = 1f,
-        cardCornerRadius = 18f,
-        reduceMotion = false,
+        letterSpacing = letterSpacing,
+        lineSpacing = lineSpacing,
+        cardCornerRadius = cardCornerRadius,
+        reduceMotion = reduceMotion,
         palette = palette,
         onLongPressSelect = {},
         onIncrement = onIncrement,
