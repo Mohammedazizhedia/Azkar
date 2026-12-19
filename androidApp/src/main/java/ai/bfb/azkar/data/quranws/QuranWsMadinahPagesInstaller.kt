@@ -266,8 +266,10 @@ class QuranWsMadinahPagesInstaller(
     private fun verifyPageInventory(files: Set<String>, staging: File) {
         val pages = (1..PAGE_COUNT).map { "%03d.qvp".format(it) }.toSet()
         val words = (1..PAGE_COUNT).map { "%03d.words.json".format(it) }.toSet()
+        val letters = (1..PAGE_COUNT).map { "%03d.qvl".format(it) }.toSet()
         require(pages.all(files::contains)) { "One or more of the 604 QVP pages are missing." }
         require(words.all(files::contains)) { "One or more of the 604 word sidecars are missing." }
+        require(letters.all(files::contains)) { "One or more of the 604 verified QVL letter layers are missing." }
         require(files.count { it.startsWith("surah-names/qvp/") && Regex("[0-9]{3}\\.qvp").matches(it.substringAfterLast("/")) } == SURAH_NAME_COUNT) {
             "Surah-name QVP coverage is incomplete."
         }
@@ -288,6 +290,23 @@ class QuranWsMadinahPagesInstaller(
                 val pageNumber = (header[8].toInt() and 0xff) or ((header[9].toInt() and 0xff) shl 8)
                 require(version == 1 && pageNumber == name.substringBefore('.').toInt()) {
                     "QVP header version/page number mismatch: $name"
+                }
+            }
+        }
+
+        letters.forEach { name ->
+            val file = File(staging, name)
+            require(file.isFile && file.length() >= QVL_HEADER_SIZE) { "QVL letter layer is truncated: $name" }
+            file.inputStream().use { input ->
+                val header = ByteArray(QVL_HEADER_SIZE)
+                require(input.read(header) == QVL_HEADER_SIZE) { "QVL letter-layer header is truncated: $name" }
+                require(header.copyOfRange(0, 4).contentEquals(byteArrayOf(81, 86, 76, 49))) {
+                    "Invalid QVL1 magic: $name"
+                }
+                val version = (header[4].toInt() and 0xff) or ((header[5].toInt() and 0xff) shl 8)
+                val pageNumber = (header[8].toInt() and 0xff) or ((header[9].toInt() and 0xff) shl 8)
+                require(version == 1 && pageNumber == name.substringBefore('.').toInt()) {
+                    "QVL header version/page number mismatch: $name"
                 }
             }
         }
@@ -319,7 +338,7 @@ class QuranWsMadinahPagesInstaller(
         private const val DEFAULT_MAX_EXPANDED_BYTES = 512L * 1024 * 1024
         private const val MAX_EXPANDED_BYTES = 512L * 1024 * 1024
         private const val MAX_SINGLE_FILE_BYTES = 64L * 1024 * 1024
-        private const val QVP_HEADER_SIZE = 64
+        private const val QVP_HEADER_SIZE = 64\n        private const val QVL_HEADER_SIZE = 72
         private const val ARCHIVE_ROOT = "quran-engine-pages-hafs-kfgqpc"
         private val SHA256 = Regex("^[a-fA-F0-9]{64}$")
         private val REQUIRED_ASSETS = setOf(
