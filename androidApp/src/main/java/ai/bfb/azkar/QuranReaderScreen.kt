@@ -138,9 +138,11 @@ private fun tafsirPackageId(selectedTafsirId: String): String = when (selectedTa
 
 private fun shareTafsirAttribution(
     commentary: String,
-    manifest: TafsirPackageManifest
+    manifest: TafsirPackageManifest,
+    surahNumber: Int,
+    ayahNumber: Int
 ): QuranTafsirAttribution =
-    QuranTafsirAttribution.fromVerifiedManifest(commentary, manifest)
+    QuranTafsirAttribution.fromVerifiedManifest(commentary, manifest, surahNumber, ayahNumber)
 
 
 @Composable
@@ -608,7 +610,7 @@ internal fun QuranReaderScreen(
                         payload.copy(
                             translation = if (includeShareTranslation) payload.translation else null,
                             tafsir = tafsirText?.let { textValue ->
-                                tafsirManifest?.let { manifest -> shareTafsirAttribution(textValue, manifest) }
+                                tafsirManifest?.let { manifest -> shareTafsirAttribution(textValue, manifest, payload.surahNumber, payload.ayahNumber) }
                             }
                         )
                     }
