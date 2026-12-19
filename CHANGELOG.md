@@ -1,3 +1,11 @@
+# V2 — 2026-12-19 (Quran resource links and downloads)
+
+- Added a real Android DownloadManager action to save the selected reciter's current surah MP3 into Downloads.
+- Added a direct download action for the Quranics word-segment dataset (external ZIP, CC BY 4.0 glosses; GPL morphology must be kept separate).
+- Added in-app links to QUL Tafsir Muyassar Arabic and Tafsir As-Saadi Arabic JSON/SQLite resource pages, plus the QUL recitation library.
+- Added a source/license register for Quran content and CC0/Apache design assets.
+- Not yet complete: importing the word-segment dataset into the app, activating verified per-word color spans, installing QUL tafsir packages offline, and physical-device acceptance. These are explicit gates, not claimed finished.
+
 - Added Save Image through Android's system document picker (PNG) for single-ayah and multi-ayah share cards.
 ## Unreleased — Quran multi-ayah sharing
 - Added multi-ayah image composition from the reader's selection mode, preserving canonical ayah strings and labeling each verse boundary.
