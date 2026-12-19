@@ -126,15 +126,37 @@ data class QuranTafsirAttribution(
     }
 
     companion object {
-        fun fromVerifiedManifest(text: String, manifest: TafsirPackageManifest): QuranTafsirAttribution =
-            QuranTafsirAttribution(
-                text = text,
-                authorOrPublisher = manifest.authorOrPublisher,
-                edition = manifest.version,
-                sourceUrl = manifest.sourceUrl,
-                licenseName = manifest.licenseName,
-                licenseUrl = manifest.licenseUrl
-            )
+        fun fromVerifiedManifest(
+            text: String,
+            manifest: TafsirPackageManifest,
+            surahNumber: Int? = null,
+            ayahNumber: Int? = null
+        ): QuranTafsirAttribution {
+            require((surahNumber == null) == (ayahNumber == null)) {
+                "Both surah and ayah are required for exact tafsir attribution."
+            }
+            val fallbackKey = if (surahNumber != null && ayahNumber != null) "${surahNumber}:${ayahNumber}" else null
+            val fallback = manifest.fallbackSource.takeIf { fallbackKey != null && fallbackKey in manifest.fallbackAyahs }
+            return if (fallback != null) {
+                QuranTafsirAttribution(
+                    text = text,
+                    authorOrPublisher = "${fallback.bookName} — ${fallback.publisher} — التحقيق: ${fallback.editor}",
+                    edition = "${fallback.edition} — كتاب ${fallback.sourceBookId} — ${fallback.dumpVersion}",
+                    sourceUrl = fallback.sourceUrl,
+                    licenseName = manifest.licenseName,
+                    licenseUrl = manifest.licenseUrl
+                )
+            } else {
+                QuranTafsirAttribution(
+                    text = text,
+                    authorOrPublisher = manifest.authorOrPublisher,
+                    edition = manifest.version,
+                    sourceUrl = manifest.sourceUrl,
+                    licenseName = manifest.licenseName,
+                    licenseUrl = manifest.licenseUrl
+                )
+            }
+        }
     }
 }
 
