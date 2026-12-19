@@ -11,6 +11,7 @@ import ai.bfb.azkar.domain.quran.QuranOfflinePackage
 import android.content.Context
 import android.widget.Toast
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -37,6 +38,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -94,6 +96,7 @@ internal fun QuranDownloadCenterDialog(
         context.getSharedPreferences("azkar_quran_download_center", Context.MODE_PRIVATE)
     }
     var selectedTab by remember { mutableIntStateOf(0) }
+    var selectedContentCategory by remember { mutableStateOf("all") }
     var catalogUrlInput by remember { mutableStateOf(repository.savedCatalogUrl()) }
     var activeCatalogUrl by remember { mutableStateOf(repository.savedCatalogUrl()) }
     var catalogItems by remember { mutableStateOf<List<QuranDownloadCatalogItem>>(emptyList()) }
@@ -166,7 +169,29 @@ internal fun QuranDownloadCenterDialog(
                     Tab(selected = selectedTab == 1, onClick = { selectedTab = 1 }, text = { Text("المثبتة") })
                     Tab(selected = selectedTab == 2, onClick = { selectedTab = 2 }, text = { Text("استيراد ملف") })
                 }
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(8.dp))
+                if (selectedTab == 0) {
+                    Row(
+                        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        listOf(
+                            "all" to "الكل",
+                            "mushaf" to "المصاحف",
+                            "tafsir" to "التفاسير",
+                            "translation" to "الترجمات",
+                            "tajweed_word_meanings" to "التجويد ومعاني الكلمات",
+                            "recitation" to "التلاوات"
+                        ).forEach { (key, label) ->
+                            FilterChip(
+                                selected = selectedContentCategory == key,
+                                onClick = { selectedContentCategory = key },
+                                label = { Text(label, fontSize = 10.sp) }
+                            )
+                        }
+                    }
+                }
+                Spacer(Modifier.height(6.dp))
                 when (selectedTab) {
                     0 -> Column(
                         Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
@@ -233,9 +258,16 @@ internal fun QuranDownloadCenterDialog(
                                 accent = accent
                             )
                         }
-                        if (catalogItems.isNotEmpty()) {
-                            Text("الحزم المنشورة (${catalogItems.size})", color = text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                            catalogItems.forEach { item ->
+                        val visibleCatalogItems = catalogItems.filter { item ->
+                            selectedContentCategory == "all" || when (selectedContentCategory) {
+                                "mushaf" -> item.category == QuranDownloadCenterRepository.CATEGORY_QURAN_TEXT ||
+                                    item.category == QuranDownloadCenterRepository.CATEGORY_MADINAH_PAGES
+                                else -> item.category == selectedContentCategory
+                            }
+                        }
+                        if (visibleCatalogItems.isNotEmpty()) {
+                            Text("الحزم المنشورة (${visibleCatalogItems.size})", color = text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                            visibleCatalogItems.forEach { item ->
                                 CatalogPackageCard(
                                     item = item,
                                     catalogUrl = activeCatalogUrl,
@@ -250,6 +282,12 @@ internal fun QuranDownloadCenterDialog(
                                     onPackageInstalled = onPackageInstalled
                                 )
                             }
+                        } else if (!isLoading && catalogError == null) {
+                            InfoCard(
+                                title = "لا توجد حزم منشورة في هذا القسم",
+                                body = "يمكنك مراجعة المصادر المعتمدة أو العودة إلى قسم آخر. لن نعرض حزمًا غير متاحة للتثبيت.",
+                                text = text, muted = muted, accent = accent
+                            )
                         }
                         HorizontalDivider(color = accent.copy(alpha = 0.2f))
                         Text("أنواع المحتوى ومصادره", color = text, fontWeight = FontWeight.Bold, fontSize = 13.sp)
@@ -262,39 +300,40 @@ internal fun QuranDownloadCenterDialog(
                         ).forEach { label ->
                             Text("• $label", color = muted, fontSize = 11.sp)
                         }
-                        HorizontalDivider(color = accent.copy(alpha = 0.2f))
-                        Text("مصادر خارجية قابلة للتنزيل", color = text, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                        TafsirOfflineInstallCard(
-                            surface = surface,
-                            text = text,
-                            accent = accent,
-                            muted = muted,
-                            onPackageInstalled = onPackageInstalled
-                        )
-                        Text("مصادر إضافية من QUL: افتح صفحة الإصدار ثم اختر Download JSON أو Download SQLite.", color = muted, fontSize = 11.sp, lineHeight = 16.sp)
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            TextButton(onClick = { uriHandler.openUri("https://qul.tarteel.ai/resources/tafsir/38") }) {
-                                Text("التفسير الميسر")
-                            }
-                            TextButton(onClick = { uriHandler.openUri("https://qul.tarteel.ai/resources/tafsir/24") }) {
-                                Text("تفسير السعدي")
+                        if (selectedContentCategory == "all" || selectedContentCategory == "tafsir") {
+                            HorizontalDivider(color = accent.copy(alpha = 0.2f))
+                            Text("التفاسير", color = text, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            TafsirOfflineInstallCard(
+                                surface = surface,
+                                text = text,
+                                accent = accent,
+                                muted = muted,
+                                onPackageInstalled = onPackageInstalled
+                            )
+                            Text("مصادر إضافية من QUL: افتح صفحة الإصدار ثم اختر Download JSON أو Download SQLite.", color = muted, fontSize = 11.sp, lineHeight = 16.sp)
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                TextButton(onClick = { uriHandler.openUri("https://qul.tarteel.ai/resources/tafsir/38") }) { Text("التفسير الميسر") }
+                                TextButton(onClick = { uriHandler.openUri("https://qul.tarteel.ai/resources/tafsir/24") }) { Text("تفسير السعدي") }
                             }
                         }
-                        Text("معاني الكلمات: حزمة قرآنيات لكل مقطع من الكلمات مع الجذر والتحليل والمعنى بأربع لغات. بيانات المعاني CC BY 4.0؛ التحليل الصرفي GPL ويجب فصله عند إعادة الاستخدام.", color = muted, fontSize = 11.sp, lineHeight = 16.sp)
-                        QuranicsWordMeaningsInstallCard(
-                            installedPackage = installedPackage,
-                            surface = surface,
-                            text = text,
-                            accent = accent,
-                            muted = muted,
-                            onPackageInstalled = onPackageInstalled
-                        )
-                        TextButton(onClick = { uriHandler.openUri("https://quranics.net/ar/downloads.html") }) {
-                            Text("المصدر والترخيص")
+                        if (selectedContentCategory == "all" || selectedContentCategory == "tajweed_word_meanings") {
+                            Text("معاني الكلمات", color = text, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            Text("حزمة قرآنيات لمعاني الكلمات والجذور والتحليل. بيانات المعاني CC BY 4.0؛ التحليل الصرفي GPL ويجب فصله عند إعادة الاستخدام.", color = muted, fontSize = 11.sp, lineHeight = 16.sp)
+                            QuranicsWordMeaningsInstallCard(
+                                installedPackage = installedPackage,
+                                surface = surface,
+                                text = text,
+                                accent = accent,
+                                muted = muted,
+                                onPackageInstalled = onPackageInstalled
+                            )
+                            TextButton(onClick = { uriHandler.openUri("https://quranics.net/ar/downloads.html") }) { Text("المصدر والترخيص") }
+                            Text("تلوين أحكام التجويد يحتاج بيانات نطاقات تجويد موثقة ومتوافقة مع كلمات المصحف؛ لا نعتبر حزمة المعاني بديلًا عنها.", color = muted, fontSize = 10.sp, lineHeight = 15.sp)
                         }
-                        Text("التلاوات: مكتبة QUL تعرض تسجيلات كاملة للسور أو الآيات، وبيانات JSON/SQLite وتوقيتات لبعض القراء. كما يتيح زر التنزيل بجوار تشغيل القارئ حفظ السورة المختارة في Downloads.", color = muted, fontSize = 11.sp, lineHeight = 16.sp)
-                        TextButton(onClick = { uriHandler.openUri("https://qul.tarteel.ai/resources/recitation") }) {
-                            Text("فتح مكتبة القراء والتلاوات")
+                        if (selectedContentCategory == "all" || selectedContentCategory == "recitation") {
+                            Text("التلاوات الصوتية", color = text, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            Text("مكتبة QUL تعرض تسجيلات السور والآيات وبياناتها. التنزيل داخل التطبيق يظل مرتبطًا بالمصادر التي تسمح تراخيصها بذلك.", color = muted, fontSize = 11.sp, lineHeight = 16.sp)
+                            TextButton(onClick = { uriHandler.openUri("https://qul.tarteel.ai/resources/recitation") }) { Text("فتح مكتبة القراء والتلاوات") }
                         }
                         Text("التفسير الميسر من QuranEnc يُنزَّل ويُثبَّت داخل Azkar دون إنترنت. روابط QUL الإضافية تفتح صفحات المصدر ولا تعني أن تلك الطبعات الأخرى قد ثُبّتت.", color = muted, fontSize = 10.sp, lineHeight = 15.sp)
                         Text(
