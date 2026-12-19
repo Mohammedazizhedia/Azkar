@@ -35,22 +35,30 @@ internal object QuranRecitationCatalog {
     fun load(context: Context? = null): List<QuranRecitationOption> {
         val preferences = context?.applicationContext?.getSharedPreferences(CATALOG_PREFS, Context.MODE_PRIVATE)
         val cachedJson = preferences?.getString(CATALOG_JSON, null)
-        val reads = runCatching {
+        val freshResult = runCatching {
             getJsonOrArray(TIMED_READS_URL) as? JSONArray
                 ?: throw IllegalStateException("استجابة قائمة القراء ذوي التوقيت غير صحيحة.")
-        }.onSuccess { fresh ->
-            val serialized = fresh.toString()
-            if (serialized.length <= MAX_CACHED_CATALOG_CHARS) {
-                preferences?.edit()?.putString(CATALOG_JSON, serialized)?.apply()
-                preferences?.edit()?.putLong(CATALOG_FETCHED_AT, System.currentTimeMillis())?.apply()
-            }
-        }.getOrElse { error ->
-            cachedJson?.takeIf { it.length <= MAX_CACHED_CATALOG_CHARS }
-                ?.let { runCatching { JSONArray(it) }.getOrNull() }
-                ?: throw error
         }
-        return parseTimedReads(reads)
+        if (freshResult.isSuccess) {
+            val fresh = freshResult.getOrThrow()
+            val parsed = parseTimedReads(fresh)
+            if (parsed.isNotEmpty()) {
+                val serialized = fresh.toString()
+                if (serialized.length <= MAX_CACHED_CATALOG_CHARS) {
+                    preferences?.edit()?.putString(CATALOG_JSON, serialized)?.apply()
+                    preferences?.edit()?.putLong(CATALOG_FETCHED_AT, System.currentTimeMillis())?.apply()
+                }
+                return parsed
+            }
+        }
+        val failure = freshResult.exceptionOrNull()
+            ?: IllegalStateException("لم تُرجع مكتبة القراء تسجيلات موثوقة.")
+        val cached = cachedJson?.takeIf { it.length <= MAX_CACHED_CATALOG_CHARS }
+            ?.let { runCatching { parseTimedReads(JSONArray(it)) }.getOrNull() }
+            ?.takeIf { it.isNotEmpty() }
+        return cached ?: throw failure
     }
+
     internal fun parseTimedReads(reads: JSONArray): List<QuranRecitationOption> =
         buildList {
             for (i in 0 until reads.length()) {
