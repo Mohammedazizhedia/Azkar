@@ -1,3 +1,13 @@
+## 2026-12-19 — V2 integration checkpoint and Build 11
+
+- PR #139 was merged into `main` after exact-head Android Verification and Release Candidate run `50441366596` passed. Merge commit: `4f92460b2378567b07d44923bdd5c9c593b5877f`.
+- The passing run completed stable Debug signing verification and Kotlin/unit tests, Android test-source compilation, Kotlin compilation, lint, and Quran source-package validation. Its APK job was skipped because it was a pull-request event.
+- Build 11 is being produced from the merged V2 main line using the existing pinned Debug signing certificate. This build does not imply physical-device acceptance.
+- Quranpedia live meanings/tafsir embeds and download links are present. Offline meanings/tafsir installation is NOT complete: the current GZIP links do not install data into Azkar; the tafsir decoder is not wired to a downloader/store/reader; whole-page difficult-word highlighting only works when verified word records are already in the installed Quran package. No dataset alignment or full coverage is claimed.
+- Quran multi-ayah image/text sharing and six templates are implemented, but physical share-target/device validation remains outstanding. Translation/tafsir overlays, style presets, and long-selection pagination remain follow-up work.
+- Figma source-layer extraction and editable design-to-Compose handoff are blocked by the connected Figma Starter monthly MCP call limit. The screenshot audit remains documentation only; no claim of editable Figma import is made.
+- Physical acceptance on Huawei MatePad and Android phone remains outstanding and cannot be inferred from CI.
+
 ## Quran share implementation checkpoint
 - Reader selection mode now offers separate image sharing and plain-text sharing for selected ayahs, alongside the existing add-to-Azkar action.
 - Multi-ayah image composition orders verses by surah/ayah and labels each boundary; existing six templates remain available, including vertical 9:16 Story.
