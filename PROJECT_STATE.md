@@ -1,3 +1,9 @@
+## 2026-12-19 — Quran recitation and reciter integration
+- Added an Arabic MP3Quran reciter/riwayah catalogue in the Quran reader, with persisted selection and surah coverage validation.
+- Added chapter streaming and verse-start seeking using the selected recording's published ayah timing endpoint. Tapping an ayah or word selects the playback target; the reader control starts from that ayah. Audio is streamed (not downloaded) and playback is released when the reader leaves.
+- Source contract: MP3Quran v3 reciter `moshaf` entries provide `id`, `name`, `server`, and `surah_list`; `/ayat_timing?surah=&read=` supplies `ayah/start_time`. If timing is absent, playback is refused rather than seeking to a guessed position.
+- Added URL/coverage unit tests. Exact-head CI is pending. No APK is claimed.
+
 ## 2026-12-19 — Automatic difficult-word highlighting bridge
 - Added a stable `QuranWordMeaning.qvpWordKey` identity (`surah:ayah:word-in-ayah`) and connected verified local word-meaning records to the native Quran.ws QVP page renderer.
 - The QVP page now pre-highlights every `isDifficultWord` record on the currently displayed page using the user-selected highlight color; disabling the preference sends no keys. Both framed and unframed Mushaf rendering paths use the same key set. This is an end-to-end renderer bridge for records already present in a verified offline Quran package.
