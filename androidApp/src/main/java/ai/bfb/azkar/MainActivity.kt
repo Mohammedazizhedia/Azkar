@@ -56,6 +56,8 @@ import ai.bfb.azkar.domain.trash.TrashEntry
 import ai.bfb.azkar.data.widget.SharedPreferencesPrayerDashboardRepository
 import ai.bfb.azkar.data.prayer.SharedPreferencesPrayerAccountabilityRepository
 import ai.bfb.azkar.data.quran.QuranOfflinePackageRepository
+import ai.bfb.azkar.data.quranws.QuranWsPageStore
+import ai.bfb.azkar.data.quranws.QuranWsTajweedSchemeStore
 import ai.bfb.azkar.data.quran.SharedPreferencesQuranReadingSettingsRepository
 import ai.bfb.azkar.domain.quran.QuranReadingPreferences
 import ai.bfb.azkar.domain.quran.MushafPaperTheme
@@ -6044,11 +6046,18 @@ private fun SettingsDialog(
     var installedTafsirEdition by remember(context) { mutableStateOf<String?>(null) }
     LaunchedEffect(context) {
         val quranStatus = withContext(Dispatchers.IO) {
-            val packageData = runCatching { QuranOfflinePackageRepository(context.applicationContext).load() }.getOrNull()
+            val pageDirectory = File(context.filesDir, "quran-ws/madinah-pages-data-v0.7.0")
+            val hasLetterLayers = runCatching {
+                val pageStore = QuranWsPageStore(pageDirectory)
+                pageStore.readLetterLayerBytes(1).isNotEmpty() && pageStore.readLetterLayerBytes(604).isNotEmpty()
+            }.getOrDefault(false)
+            val hasScheme = runCatching {
+                QuranWsTajweedSchemeStore(context.applicationContext).isInstalled()
+            }.getOrDefault(false)
             val tafsir = runCatching {
                 ai.bfb.azkar.data.quran.TafsirOfflinePackageStore(context.applicationContext).load()
             }.getOrNull()
-            (packageData?.manifest?.includesTajweedMetadata == true) to tafsir?.manifest?.edition?.name
+            (hasLetterLayers && hasScheme) to tafsir?.manifest?.edition?.name
         }
         hasTajweedMetadata = quranStatus.first
         installedTafsirEdition = quranStatus.second
@@ -6479,8 +6488,8 @@ private fun SettingsDialog(
                             Column(Modifier.weight(1f)) {
                                 Text("إظهار ألوان التجويد", color = palette.text, fontSize = 12.sp)
                                 Text(
-                                    if (hasTajweedMetadata) "بيانات التجويد الموثقة متاحة في الحزمة المثبتة."
-                                    else "غير متاح حاليًا: حزمة المصحف المثبتة لا تحتوي نطاقات تجويد موثقة؛ لن نعرض تفعيلًا وهميًا.",
+                                    if (hasTajweedMetadata) "بيانات الحروف ومخطط ألوان دار المعرفة مثبتان وجاهزان."
+                                    else "يتطلب صفحات المصحف ذات طبقة الحروف وحزمة ألوان التجويد. نزّل الاثنين من مركز التنزيلات لتفعيل الألوان.",
                                     color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp
                                 )
                             }
