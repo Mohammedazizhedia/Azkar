@@ -1,3 +1,27 @@
+## 2026-12-19 — Build 13 closure checkpoint
+
+### Merged to main
+- [x] Offline recitation library code and resumable download queue (PR #153).
+- [x] Offline tafsir/difficult-word package flow and reader attribution refresh (PR #155).
+- [x] V2 daily-plan achievement validation and outer-frame removal (PR #156).
+- [x] Canonical Hijri preference storage and legacy migration (PR #158).
+- [x] Mushaf pure-white paper defaults and persisted paper settings (PR #160).
+- [x] Adhkar bubble motion/sound controls and chain behavior (PR #160).
+- [x] V2 roadmap/state checkpoint (PR #154).
+- [x] Maven transient retry + serialized emulator/release instrumentation gate in main CI.
+
+### Release gate — Build 13
+- [ ] Full Android instrumentation suite on the merged main commit.
+- [ ] Debug APK assembly with the existing pinned signing certificate.
+- [ ] Verify package ID, version/build number, signing fingerprint and artifact upload.
+- [ ] Install/update acceptance on Huawei MatePad and Android phone.
+- [ ] Verify offline recitation, tafsir/word meanings, Mushaf paper and bubble settings on-device.
+
+### Separate design follow-up
+- [ ] Import and validate PR #159 Penpot SVG/tokens; this design-only branch is not merged and is not part of Build 13.
+
+---
+
 ## Quran/settings/Wird integration — merged and CI-verified (2026-12-19)
 - [x] Merge PR #146 (commit `47d0f8bc286a40b5376de314004a5f3d9ae3be49`) after exact-head CI success.
 - [x] Keep Settings over the current destination; remove the hidden Adhkar layer behind it.

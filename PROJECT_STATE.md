@@ -1,3 +1,15 @@
+## 2026-12-19 — Build 13 candidate from merged V2 main
+
+- Main baseline: `dfcf9fe458476d9b9a3076b39f9f4f3692663fc8` before this release-candidate checkpoint.
+- Merged after exact-head Kotlin/unit-test, Android-test compilation, lint and stable signing verification: PR #153 (resumable offline recitation library), #155 (offline tafsir/difficult-word packages and reader refresh), #156 (V2 achievement validation and daily-plan frame removal), #158 (canonical Hijri offset migration), #160 (Mushaf paper + Adhkar bubble motion/sound settings), and #154 (V2 status/roadmap documentation).
+- The merged Mushaf changes default printed pages to pure white, migrate unsupported legacy paper choices safely, and persist supported paper settings. Bubble settings now expose motion enable/disable and saved sound behavior for chain appearances; reading expansion pauses bubble drift.
+- PR #157 was closed without merge; its Maven mirror/retry work is present in the merged Android CI configuration. PR #161's CI-only follow-up is still open; the POSIX runner, serialized emulator gate, release-only full instrumentation suite, and APK gate are already on main through the merged branches.
+- PR #159 remains open and unmerged because its old branch conflicts with the updated main. It contains Penpot-ready SVG/tokens and handoff documentation only; it is not app runtime code and is excluded from this APK.
+- Candidate metadata is `VERSION=0.3.0-dev`, `BUILD_NUMBER=13`. This commit triggers the release-candidate workflow from main. No APK is considered ready until the full Android instrumentation suite, stable signing check, APK assembly, package/version checks, and artifact upload all succeed.
+- Physical-device acceptance (Huawei MatePad/Android phone), actual offline package install/playback, and Penpot import/native visual acceptance remain separate follow-up gates; CI success does not claim those device/design checks.
+
+---
+
 ## 2026-12-19 — Quran/settings/Wird integration merged (PR #146)
 
 - PR #146 merged to `main` at `47d0f8bc286a40b5376de314004a5f3d9ae3be49`; PR #147 (opaque Adhkar management surface) is also merged.

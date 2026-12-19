@@ -1,3 +1,17 @@
+## 2026-12-19 — Build 13 release candidate
+- [x] Merge PR #153 offline recitation library to main.
+- [x] Merge PR #155 offline tafsir and difficult-word package flow to main.
+- [x] Merge PR #156 daily-plan achievement validation and frame correction to main.
+- [x] Merge PR #158 Hijri preference migration to main.
+- [x] Merge PR #160 Mushaf paper and Adhkar bubble settings fixes to main.
+- [x] Merge PR #154 V2 status documentation to main.
+- [x] Keep PR #159 design-only Penpot handoff outside the APK until its branch conflict and import acceptance are resolved.
+- [ ] Pass full Android instrumentation suite for Build 13.
+- [ ] Produce and verify Build 13 APK using the pinned existing signing key.
+- [ ] Physical-device acceptance on tablet and phone.
+
+---
+
 ## 2026-12-18 — V2 approved detail work
 - [x] Quran target details and navigation to the exact offline Quran range.
 - [x] Prayer typed-goal details and saved progress in View.
