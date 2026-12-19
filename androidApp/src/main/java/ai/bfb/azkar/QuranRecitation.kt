@@ -9,6 +9,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.Locale
 
 internal data class QuranRecitationOption(
     val id: Int,
@@ -19,17 +20,29 @@ internal data class QuranRecitationOption(
 ) {
     fun chapterUrl(surahNumber: Int): String {
         require(surahNumber in 1..114) { "رقم السورة غير صحيح." }
-        return server.trimEnd('/') + "/" + "%03d".format(surahNumber) + ".mp3"
+        return server.trimEnd('/') + "/" + String.format(Locale.US, "%03d", surahNumber) + ".mp3"
     }
 }
 
 internal object QuranRecitationCatalog {
     private const val TAG = "QuranRecitationCatalog"
     private const val TIMED_READS_URL = "https://mp3quran.net/api/v3/ayat_timing/reads"
+    private const val CATALOG_PREFS = "quran_recitation_catalog"
+    private const val CATALOG_JSON = "timed_reads_json"
+    private const val CATALOG_FETCHED_AT = "fetched_at"
 
-    fun load(): List<QuranRecitationOption> {
-        val reads = getJsonOrArray(TIMED_READS_URL) as? JSONArray
-            ?: throw IllegalStateException("استجابة قائمة القراء ذوي التوقيت غير صحيحة.")
+    fun load(context: Context? = null): List<QuranRecitationOption> {
+        val preferences = context?.applicationContext?.getSharedPreferences(CATALOG_PREFS, Context.MODE_PRIVATE)
+        val cachedJson = preferences?.getString(CATALOG_JSON, null)
+        val reads = runCatching {
+            getJsonOrArray(TIMED_READS_URL) as? JSONArray
+                ?: throw IllegalStateException("استجابة قائمة القراء ذوي التوقيت غير صحيحة.")
+        }.onSuccess { fresh ->
+            preferences?.edit()?.putString(CATALOG_JSON, fresh.toString())?.apply()
+            preferences?.edit()?.putLong(CATALOG_FETCHED_AT, System.currentTimeMillis())?.apply()
+        }.getOrElse { error ->
+            cachedJson?.let(::JSONArray) ?: throw error
+        }
         return buildList {
             for (i in 0 until reads.length()) {
                 val read = reads.optJSONObject(i) ?: continue
@@ -141,7 +154,7 @@ internal class QuranAyahAudioPlayer(context: Context) {
                 Log.e(TAG, "Quran recitation playback error: $what/$extra")
                 stop()
                 onPlaying(false)
-                onError("تعذر تشغيل ملف التلاوة. تحقق من اتصال الإنترنت.")
+                onError("تعذر تشغيل ملف التلاوة. تحقق من الملف أو اتصال الإنترنت.")
                 true
             }
             player.prepareAsync()
