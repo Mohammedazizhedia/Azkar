@@ -2090,11 +2090,12 @@ internal fun DailyPlanDashboardScreen(
                         OutlinedTextField(value = taskTitleDraft, onValueChange = { taskTitleDraft = it.take(100) }, singleLine = true, modifier = Modifier.fillMaxWidth(), label = { Text("اسم المهمة في الخطة") })
                         OutlinedTextField(
                             value = taskTimeDraft,
-                            onValueChange = { taskTimeDraft = normalizeDailyPlanTimeInput(it) },
+                            onValueChange = {},
+                            readOnly = true,
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth(),
                             label = { Text("الموعد (24 ساعة، مثال 06:30)") },
-                            placeholder = { Text("اكتب 06:30 أو 0630") },
+                            placeholder = { Text("اضغط لاختيار الساعة") },
                             trailingIcon = {
                                 TextButton(onClick = {
                                     val initial = runCatching { LocalTime.parse(taskTimeDraft) }.getOrDefault(LocalTime.of(7, 30))
