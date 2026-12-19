@@ -1,3 +1,15 @@
+## Handover — 2026-12-19 — Build 13 preparation
+
+- PR #146 merged to `main`: `47d0f8bc286a40b5376de314004a5f3d9ae3be49`. PR #147 is merged as well.
+- Exact-head PR Android Verification run `50478854124` passed, including stable signing-key check, Quran.ws QVP package validation, Tanzil package validation, unit tests, Android test compilation, Kotlin Debug/Release compilation and Debug/Release lint. APK build was skipped on the PR event.
+- External Quran source run `50479857042` succeeded, including `publish_tafsir_packages`; four Quranpedia ZIPs and `tafsir-catalog.json` are published on `quran-content`.
+- Tafsir coverage: Al-Baghawi 6,236/6,236; Al-Sa'di 6,236/6,236; Al-Tabari 6,236/6,236; Ibn Kathir — Dar al-Kutub 6,228/6,236. Eight missing ayahs are catalogued; do not imply complete offline Ibn Kathir coverage.
+- `VERSION` remains `0.3.0-dev`; `BUILD_NUMBER` advanced from 12 to 13 for the next update-compatible Debug APK. Existing application identity and pinned Debug certificate are unchanged.
+- Post-merge main verification run `50479856958` was in progress at handover. The Build 13 push workflow must pass verification and APK signing checks before distributing the artifact.
+- Still open: actual device installation/offline tests, full 114-surah reciter download manager with pause/resume/delete/offline playback, editable Figma layers, and Huawei/Android phone acceptance. No claim of completion for these items.
+
+---
+
 ## Handover — Quran V2 rule management (2026-12-18)
 
 - Active PR: #124, Draft/open; active branch: `rebuild/clean-application-2026-12-11`.

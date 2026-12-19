@@ -1,19 +1,22 @@
-## Settings, Quran downloads and Quran Wird — 2026-12-19
-- [x] Open settings directly over the current screen; do not route through Adhkar first.
-- [x] Remove the hidden Adhkar screen behind the settings overlay.
-- [x] Replace the unexplained new-install global repetition fallback of 33 with 1; normalize the legacy hard-coded 33 once, then preserve any newly saved user value.
-- [x] Show actual Mushaf paper color samples.
-- [x] Integrate actual QVP Tajweed coloring using the matching 604 QVL letter layers and a checksum-verified official QTD1 scheme download.
-- [x] Split Download Center into Mushaf, Tafsir, Translation, Tajweed, Word meanings and Recitation categories, including installed packages.
-- [x] Replace manual surah number/name entry with the canonical 1–114 surah picker.
-- [x] Add clock-picker scheduling and daily/weekly/monthly/yearly recurrence for fixed surah Wird.
-- [x] Extend sequential page Wird projection beyond tomorrow; test later-day page ranges.
-- [ ] Verify recurrence persistence, all Kotlin/unit tests, Android compilation and lint on the exact branch head.
-- [ ] Verify on tablet/phone that settings no longer flashes Adhkar and the Quran download categories and Wird editor remain usable.
+## Quran/settings/Wird integration — merged and CI-verified (2026-12-19)
+- [x] Merge PR #146 (commit `47d0f8bc286a40b5376de314004a5f3d9ae3be49`) after exact-head CI success.
+- [x] Keep Settings over the current destination; remove the hidden Adhkar layer behind it.
+- [x] Migrate legacy global repetition value 33 to 1 exactly once while preserving later user choices.
+- [x] Add real Mushaf paper color samples.
+- [x] Integrate QVP letter-level Tajweed with 604 QVL layers and the verified QTD1 v0.3.0 scheme.
+- [x] Add four Quranpedia offline tafsir archives and publish their verified ZIPs/catalog to `quran-content`; Al-Baghawi, Al-Sa'di and Al-Tabari are complete (6,236 ayahs each), Ibn Kathir Dar al-Kutub has 6,228/6,236 with eight explicitly catalogued gaps.
+- [x] Wire WorkManager download, checksum/package validation, atomic private install, lazy per-surah reader lookup and online fallback for uncovered ayahs.
+- [x] Add canonical 1–114 Surah picker, clock picker and daily/weekly/monthly/yearly Quran Wird recurrence; project sequential pages for future dates.
+- [x] Exact-head PR CI `50478854124` passed: unit tests, Android test compilation, Kotlin Debug/Release compilation, lint Debug/Release and source package checks.
+- [ ] Confirm post-merge main CI `50479856958` and produce update-compatible Build 13 APK with the pinned signing certificate.
+- [ ] Install each tafsir package in-app and verify offline lookup/fallback on device; visually verify letter-level Tajweed on the actual Mushaf.
+- [ ] Build full reciter offline library management: all 114 surahs, reliable pause/resume, deletion, storage accounting and offline playback.
+- [ ] Complete the editable, layer-rich Figma handoff; current screenshot/source audit is not an editable Figma import.
+- [ ] Physical acceptance on Huawei MatePad and Android phone (portrait/landscape, light/dark, navigation, downloads, audio lifecycle and Daily Plan stability).
 
 ---
 
-## Quran focus reader refinement — 2026-12-19
+# Quran focus reader refinement — 2026-12-19
 - [x] Make focus reading the only Quran reader mode and the default on entry.
 - [x] Move reader tools/settings into a compact upper-right hamburger menu.
 - [x] Keep Juz on the right, Surah on the left and page number in a small persistent footer.

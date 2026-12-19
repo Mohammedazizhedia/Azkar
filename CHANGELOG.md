@@ -1,3 +1,10 @@
+## Unreleased — 2026-12-19 Quran offline editions, Tajweed and Wird
+- Merged PR #146 with settings-route stability, one-time repetition migration, Quran paper samples, Quran Wird recurrence and future-date sequential page projection.
+- Added real QVP letter-level Tajweed using the 604 verified QVL layers and official Dar al-Ma'arifa QTD1 v0.3.0 scheme.
+- Added four independently packaged, attributed Quranpedia tafsirs: Al-Baghawi, Al-Sa'di and Al-Tabari (6,236 ayahs each), plus Ibn Kathir — Dar al-Kutub (6,228/6,236; eight missing ayahs disclosed).
+- Added checksum-pinned WorkManager downloads, atomic private installation, lazy per-surah offline lookup and live-source fallback for uncovered ayahs. ZIP archives and catalog are published on `quran-content`.
+- Exact-head PR CI passed; Build 13 is being prepared with the existing pinned Debug signing certificate. Physical-device acceptance and full offline reciter-library management remain open.
+
 ## Unreleased — Settings, Quran downloads and Quran Wird
 - Settings opens directly over the current destination without switching to the Adhkar screen.
 - New-install global repetition fallback is 1 instead of 33; the legacy hard-coded 33 is migrated once, and any newly saved user value is preserved.

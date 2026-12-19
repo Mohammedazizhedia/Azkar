@@ -1,16 +1,17 @@
-## 2026-12-19 — Settings, Quran downloads and Wird scheduling (stacked PR pending)
-- Settings now opens as an overlay on the current destination instead of changing the selected screen to Adhkar first; the Adhkar list is not rendered underneath the settings surface.
-- New-install global repetition fallback changed from the unexplained 33 to 1. The legacy hard-coded 33 is normalized once; any value explicitly saved after migration is preserved. Source-provided and per-item counts remain higher priority.
-- Mushaf paper choices now display actual color samples with a short Arabic preview instead of text-only color labels.
-- Tajweed now uses the QVP engine's real letter-level styling: the 604 verified QVL letter layers bundled in Quran.ws data-v0.7.0 plus the official Dar al-Ma'arifa QTD1 scheme v0.3.0. Download Center verifies the scheme's published manifest size/SHA-256, and the reader applies `QvpPage.styleTajweed` only after the matching letter layer attaches.
-- Download Center now separates Mushaf, Tafsir, Translation, Tajweed, Word meanings and Recitation categories in both available and installed views. Only Al-Muyassar is currently an installable offline tafsir; other tafsir editions remain source-only until separately packaged and verified.
-- Quran Wird now has a dedicated editor: daily sequential quantity and starting position, clock picker, canonical 1–114 surah dropdown, and daily/weekly/monthly/yearly recurrence with weekday or date selection.
-- Sequential Quran page projection now calculates ranges for any selected future day, not only today/tomorrow. Example: 10 pages/day from page 1 produces 1–10, 11–20, 21–30.
-- Exact-head Android CI and visual/device acceptance are pending. No merge or APK is claimed.
+## 2026-12-19 — Quran/settings/Wird integration merged (PR #146)
+
+- PR #146 merged to `main` at `47d0f8bc286a40b5376de314004a5f3d9ae3be49`; PR #147 (opaque Adhkar management surface) is also merged.
+- Exact-head PR verification run `50478854124` passed: stable Debug signing-key verification, Quran.ws QVP data-v0.7.0 validation, Tanzil source-package validation, unit tests, Android test compilation, Kotlin Debug/Release compilation, and Debug/Release lint. The APK job is intentionally skipped on pull-request events. Post-merge main verification run `50479856958` is running separately.
+- Quran Tajweed uses the QVP engine with all 604 QVL letter layers and the official Dar al-Ma'arifa QTD1 v0.3.0 scheme; the reader applies letter-level styles only after matching data is installed.
+- Four licensed/attributed Quranpedia tafsir archives are built, SHA-256 verified, and published on `quran-content`: Al-Baghawi 6,236/6,236; Al-Sa'di 6,236/6,236; Al-Tabari 6,236/6,236; Ibn Kathir (Dar al-Kutub edition) 6,228/6,236. The eight missing Ibn Kathir ayahs are explicitly listed in the catalog; reader lookup falls back to the live source for uncovered ayahs.
+- The app now has a WorkManager installer, private atomic package store, lazy per-surah lookup/cache, selected-edition reader integration, and online fallback. CI validates compilation and tests; actual in-app download/install/offline playback still needs device acceptance.
+- Settings remains on the current destination; global repetition fallback migrates legacy 33 to 1 once; Mushaf paper chips show real samples; Quran Wird supports canonical surah selection, clock picker and daily/weekly/monthly/yearly recurrence with future-date sequential projection.
+- Build 12 remains the previous artifact. Build 13 is the next update-compatible candidate using the same pinned Debug signing certificate; no Build 13 APK is claimed until the main build workflow succeeds.
+- Still open: full 114-surah reciter offline library manager (pause/resume/delete/offline playback), editable layer-rich Figma handoff, and physical-device acceptance on Huawei MatePad/Android phone. Do not mark these complete without evidence.
 
 ---
 
-## 2026-12-19 — Quran focus reader refinement (PR pending)
+# 2026-12-19 — Quran focus reader refinement (PR pending)
 - Quran reader now has one default focus-reading surface with no alternate full-toolbar reading mode.
 - Reader actions/settings moved into the compact upper-right hamburger menu; top metadata shows Juz on the right and Surah on the left; page number remains in a small footer.
 - Pinch zoom scales the page and reveals the optional ornamental frame only after zoom-in; ordinary reading keeps the frame hidden and the page area maximized.
