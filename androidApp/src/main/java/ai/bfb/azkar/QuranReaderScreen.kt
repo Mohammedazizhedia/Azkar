@@ -1,6 +1,7 @@
 package ai.bfb.azkar
 
 import ai.bfb.azkar.data.quran.QuranOfflinePackageRepository
+import ai.bfb.azkar.data.quran.QuranRecitationLibraryStore
 import ai.bfb.azkar.data.quran.TafsirOfflinePackageStore
 import ai.bfb.azkar.data.quranws.QuranWsPageStore
 import ai.bfb.azkar.data.quranws.QuranWsTajweedSchemeStore
@@ -307,6 +308,8 @@ internal fun QuranReaderScreen(
     var recitationLoadError by remember { mutableStateOf<String?>(null) }
     var recitationLoading by remember { mutableStateOf(true) }
     var showReciterPicker by remember { mutableStateOf(false) }
+    var showRecitationLibrary by remember { mutableStateOf(false) }
+    val recitationLibraryStore = remember(context) { QuranRecitationLibraryStore(context.applicationContext) }
     var selectedRecitationId by remember { mutableIntStateOf(prefs.getInt("quran_recitation_id", -1)) }
     var selectedRecitationAyah by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     var isRecitationPlaying by remember { mutableStateOf(false) }
@@ -434,8 +437,18 @@ internal fun QuranReaderScreen(
             isRecitationStarting = true
             recitationError = null
             runCatching {
-                val startMs = withContext(Dispatchers.IO) { QuranRecitationCatalog.ayahStartMillis(target.first, recitation.id, target.second) }
-                recitationPlayer.play(recitation.chapterUrl(target.first), startMs,
+                val playback = withContext(Dispatchers.IO) {
+                    val localAudio = recitationLibraryStore.fileFor(recitation.id, target.first)
+                    if (recitationLibraryStore.isDownloaded(recitation.id, target.first)) {
+                        val startMs = recitationLibraryStore.ayahStartMillis(recitation.id, target.first, target.second)
+                            ?: error("لا يتوفر توقيت محلي موثّق لهذه الآية.")
+                        localAudio.toURI().toString() to startMs
+                    } else {
+                        val startMs = QuranRecitationCatalog.ayahStartMillis(target.first, recitation.id, target.second)
+                        recitation.chapterUrl(target.first) to startMs
+                    }
+                }
+                recitationPlayer.play(playback.first, playback.second,
                     onPlaying = { playing -> isRecitationPlaying = playing; isRecitationStarting = false },
                     onError = { message -> recitationError = message; isRecitationPlaying = false; isRecitationStarting = false })
             }.onFailure { isRecitationStarting = false; recitationError = it.message ?: "تعذر تشغيل الآية." }
@@ -669,19 +682,10 @@ internal fun QuranReaderScreen(
                         Icon(if (isRecitationPlaying || isRecitationStarting) Icons.Default.Stop else Icons.Default.PlayArrow, contentDescription = if (isRecitationPlaying || isRecitationStarting) "إيقاف التلاوة" else "استمع للآية", tint = accent)
                     }
                     IconButton(
-                        onClick = {
-                            val reciter = selectedRecitation
-                            val surahNumber = currentRecitationAyah?.first
-                            if (reciter != null && surahNumber != null) {
-                                enqueueExternalQuranDownload(
-                                    "تلاوة ${reciter.reciterName} — سورة $surahNumber",
-                                    reciter.chapterUrl(surahNumber)
-                                )
-                            }
-                        },
-                        enabled = selectedRecitation != null && currentRecitationAyah != null
+                        onClick = { showRecitationLibrary = true },
+                        enabled = selectedRecitation != null
                     ) {
-                        Icon(Icons.Default.Download, contentDescription = "تنزيل السورة كاملة", tint = accent)
+                        Icon(Icons.Default.Download, contentDescription = "إدارة مكتبة التلاوات دون إنترنت", tint = accent)
                     }
                 }
                 recitationError?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 10.sp, modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp)) }
@@ -1011,7 +1015,13 @@ internal fun QuranReaderScreen(
             title = { Text("اختيار القارئ والرواية", color = text) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("اختر تسجيلًا متاحًا للسورة الحالية. يبدأ التشغيل من الآية المحددة باستخدام توقيتات التسجيل.", color = muted, fontSize = 11.sp, lineHeight = 16.sp)
+                    Text("اختر القارئ والرواية. يمكنك تنزيل السور وإيقاف التنزيل واستئنافه وحذف الملفات من مكتبتك الخاصة.", color = muted, fontSize = 11.sp, lineHeight = 16.sp)
+                    if (selectedRecitation != null) {
+                        OutlinedButton(onClick = { showReciterPicker = false; showRecitationLibrary = true }, modifier = Modifier.fillMaxWidth()) {
+                            Icon(Icons.Default.Download, contentDescription = null)
+                            Text("إدارة مكتبة السور دون إنترنت")
+                        }
+                    }
                     if (recitationOptions.isEmpty()) Text(recitationLoadError ?: "لا توجد تسجيلات متاحة.", color = muted)
                     LazyColumn(Modifier.heightIn(max = 430.dp)) {
                         items(recitationOptions, key = { it.id }) { option ->
@@ -1036,6 +1046,20 @@ internal fun QuranReaderScreen(
             },
             confirmButton = { TextButton(onClick = { showReciterPicker = false }) { Text("إغلاق") } },
             containerColor = surface
+        )
+    }
+
+    if (showRecitationLibrary && selectedRecitation != null) {
+        QuranRecitationLibraryDialog(
+            readId = selectedRecitation.id,
+            reciterName = selectedRecitation.reciterName,
+            recitationName = selectedRecitation.recitationName,
+            chapterUrl = selectedRecitation::chapterUrl,
+            surface = surface,
+            text = text,
+            accent = accent,
+            muted = muted,
+            onDismiss = { showRecitationLibrary = false }
         )
     }
 
