@@ -74,6 +74,7 @@ internal object QuranAyahShareCardRenderer {
         require(payloads.isNotEmpty()) { "اختر آية واحدة على الأقل." }
         val ordered = payloads.distinctBy { it.surahNumber to it.ayahNumber }
             .sortedWith(compareBy<QuranAyahSharePayload> { it.surahNumber }.thenBy { it.ayahNumber })
+        require(ordered.size <= 30) { "يمكن إنشاء 30 بطاقة كحد أقصى في العملية الواحدة." }
         return ordered.map { render(context, it, template) }
     }
 
