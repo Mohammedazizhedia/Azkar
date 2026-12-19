@@ -2988,3 +2988,13 @@ The exact implementation contract is now recorded in `docs/daily-plan/V1_V2_PRAY
 - [x] Identify four meaning-book schemas and reject unverified fuzzy word coloring.
 - [x] Fix OpenAPI validation in the collector; [ ] verify a fresh artifact retains OpenAPI and has no false missing-file entry.
 - [ ] Complete authorized Ibn Kathir coverage, offline package installers/readers, source updates, and device acceptance.
+
+
+## Design source handoff — Penpot (2026-12-19)
+- [x] Stop treating Figma as a project dependency; its canvas write quota blocked usable delivery.
+- [x] Select Penpot as the free/open-source design workspace alternative.
+- [x] Commit editable SVG screen board, vector component board, tokens and import guide under `design/penpot-import/`.
+- [x] Define the exact boundary between repository handoff and actual external workspace/device acceptance.
+- [ ] Import the package into the user's Penpot workspace and convert repeated patterns to native components.
+- [ ] Compare with current Android screens and implement approved corrections in Compose; verify phone/tablet, RTL, portrait/landscape and light/dark.
+- Acceptance register: `docs/design/PENPOT_HANDOFF_ACCEPTANCE.md`.
