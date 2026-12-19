@@ -46,7 +46,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.sound.SoundEffectConstants
+import android.view.SoundEffectConstants
 import kotlinx.coroutines.delay
 
 private data class RisingDhikrBubble(
