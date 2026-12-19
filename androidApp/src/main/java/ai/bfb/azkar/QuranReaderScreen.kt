@@ -1025,6 +1025,7 @@ internal fun QuranReaderScreen(
             readId = selectedRecitation.id,
             reciterName = selectedRecitation.reciterName,
             recitationName = selectedRecitation.recitationName,
+            surahCount = selectedRecitation.surahCount,
             chapterUrl = selectedRecitation::chapterUrl,
             surface = surface,
             text = text,
