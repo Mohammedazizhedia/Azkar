@@ -4,6 +4,7 @@ import ai.bfb.azkar.domain.experience.BubbleDhikrCandidate
 import ai.bfb.azkar.domain.experience.BubbleDhikrSelector
 import ai.bfb.azkar.domain.experience.DhikrBubblePreferences
 import ai.bfb.azkar.domain.experience.BubblePalette
+import ai.bfb.azkar.domain.experience.BubbleMotion
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -142,6 +143,8 @@ internal fun ChainOfBubblesOverlay(
                     riseDurationMs = preferences.chainRiseDurationSeconds * 1_000,
                     palette = preferences.palette,
                     opacityPercent = preferences.opacityPercent,
+                    motion = preferences.motion,
+                    motionEnabled = preferences.motionEnabled,
                     onExpired = { active.removeAll { it.instanceId == bubble.instanceId } }
                 )
             }
@@ -158,10 +161,27 @@ private fun RisingBubbleItem(
     riseDurationMs: Int,
     palette: BubblePalette,
     opacityPercent: Int,
+    motion: BubbleMotion,
+    motionEnabled: Boolean,
     onExpired: () -> Unit
 ) {
     val progress = remember(bubble.instanceId) { Animatable(0f) }
+    val lateralDrift = remember(bubble.instanceId) { Animatable(0f) }
     var expanded = remember(bubble.instanceId) { androidx.compose.runtime.mutableStateOf(false) }
+
+    // Apply the same saved motion mode to the in-app chain as the standalone
+    // and outside-app bubbles; expanded reading pauses motion.
+    LaunchedEffect(bubble.instanceId, motion, motionEnabled, expanded.value, bursting.value) {
+        if (!motionEnabled || motion == BubbleMotion.STILL || expanded.value || bursting.value) {
+            lateralDrift.snapTo(0f)
+            return@LaunchedEffect
+        }
+        val duration = if (motion == BubbleMotion.WIND_FLOAT) 1_800 else 3_200
+        while (true) {
+            lateralDrift.animateTo(1f, tween(duration))
+            lateralDrift.animateTo(-1f, tween(duration))
+        }
+    }
     var bursting = remember(bubble.instanceId) { androidx.compose.runtime.mutableStateOf(false) }
     val burstScale by animateFloatAsState(if (bursting.value) 1.38f else 1f, tween(160), label = "chain-bubble-burst-scale")
     val burstAlpha by animateFloatAsState(if (bursting.value) 0f else 1f, tween(230), label = "chain-bubble-burst-alpha")
@@ -196,7 +216,14 @@ private fun RisingBubbleItem(
     }
     val bubbleAlpha = opacityPercent.coerceIn(0, 100) / 100f
     val diameter = if (expanded.value) (size * 2.8f).coerceAtMost(220.dp) else size
-    val x = (screenWidth * bubble.horizontalFraction - diameter / 2).coerceIn(0.dp, (screenWidth - diameter).coerceAtLeast(0.dp))
+    val baseX = screenWidth * bubble.horizontalFraction - diameter / 2
+    val driftAmplitude = when {
+        !motionEnabled || motion == BubbleMotion.STILL -> 0.dp
+        motion == BubbleMotion.WIND_FLOAT -> 7.dp
+        else -> 3.dp
+    }
+    val x = (baseX + driftAmplitude * lateralDrift.value)
+        .coerceIn(0.dp, (screenWidth - diameter).coerceAtLeast(0.dp))
     val y = screenHeight * (1f - progress.value) - diameter * progress.value
 
     Box(
