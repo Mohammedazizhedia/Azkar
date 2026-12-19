@@ -155,7 +155,7 @@ data class TafsirPackageManifest(
         }
         require(fallbackAyahs.all { key ->
             val parts = key.split(':')
-            parts.size == 2 && parts[0].toIntOrNull() in 1..114 && (parts[1].toIntOrNull() ?: 0) > 0
+            parts.size == 2 && (parts[0].toIntOrNull() ?: 0) in 1..114 && (parts[1].toIntOrNull() ?: 0) > 0
         }) { "Supplemental tafsir ayah references are invalid." }
     }
 }
