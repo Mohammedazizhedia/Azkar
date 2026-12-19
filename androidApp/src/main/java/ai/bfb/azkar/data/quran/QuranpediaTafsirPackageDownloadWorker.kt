@@ -141,26 +141,26 @@ class QuranpediaTafsirPackageDownloadWorker(
         private val PACKAGES = mapOf(
             TafsirOfflinePackageStore.QURANPEDIA_BAGHAWI_PACKAGE_ID to PackageSpec(
                 "https://raw.githubusercontent.com/Mohammedazizhedia/Azkar/quran-content/quranpedia-tafsir-al-baghawi.zip",
-                4_432_852L,
-                "45426970f3c123cf395beaed69ae239fdcb9dce6ab0ed2d1762b94e089a1b349",
+                4_432_833L,
+                "1b2b460ceb85c27c523ef670c25fa30af46053da43499f8a765d820ff639a8bb",
                 6236
             ),
             TafsirOfflinePackageStore.QURANPEDIA_SAADI_PACKAGE_ID to PackageSpec(
                 "https://raw.githubusercontent.com/Mohammedazizhedia/Azkar/quran-content/quranpedia-tafsir-al-saadi.zip",
-                3_681_049L,
-                "d0cfa1c275e1f816a9aa10f17497df3122b94b14a6a8c1ed8338f6e7aa33b3a8",
+                3_681_032L,
+                "6b95ee4e5744b740a58308db4a530fe25c224a897b87a22b758dc5af3aea123d",
                 6236
             ),
             TafsirOfflinePackageStore.QURANPEDIA_TABARI_PACKAGE_ID to PackageSpec(
                 "https://raw.githubusercontent.com/Mohammedazizhedia/Azkar/quran-content/quranpedia-tafsir-at-tabari.zip",
-                9_724_528L,
-                "e8646c07840a46a8e4988ce772f8a75512b493385c5d49171d727c364db86390",
+                9_724_514L,
+                "89da4275b9d0d9fe4e4cb2551ce9cfddb706e5daf6b0785c2c2225ae08402840",
                 6236
             ),
             TafsirOfflinePackageStore.QURANPEDIA_IBN_KATHIR_PACKAGE_ID to PackageSpec(
                 "https://raw.githubusercontent.com/Mohammedazizhedia/Azkar/quran-content/quranpedia-tafsir-ibn-kathir-dar-al-kutub.zip",
-                11_235_691L,
-                "1aab1c0d73469e47e5294867084953c720dc1518109c15f23c42b454bbba0e53",
+                11_235_673L,
+                "365a4b3f3323727a7221fd7bd418cf4820e458ec5e08af96611f91b749678d1b",
                 6228
             )
         )
