@@ -1,3 +1,16 @@
+## 2026-12-19 — Daily Plan input, stability and Quran download reliability (PR pending)
+
+- Source base: `main` at `e89dd6abae11bf0188aa124ed61b0461370d6268`. Work is isolated on `fix/daily-plan-date-time-and-quran-download-ux-2026-12-19`.
+- Daily Plan adhkar and Quran editors now accept typed time input as well as an explicit native time-picker action. Arabic/Persian digits are normalized; both `HH:mm` and compact `HHmm` are accepted. Routine end dates remain manually editable and now also have a calendar-picker action. Task-detail editing in the dashboard also has a time picker.
+- Root cause of periodic V2 plan flicker: the operational-date polling coroutine incremented the projection refresh token every 60 seconds even when the operational date had not changed. It now refreshes only on an actual operational-date change (or the selected date transition).
+- Quran offline package verification pins were stale versus the published artifacts. Updated Quranics v5 word-meaning SHA-256 to `4eeb3f8fd8457e83bd669c981d4c52d67db098f924a473b17d7038e83c63d748` and QuranEnc Al-Muyassar v1.0.1 SHA-256 to `0cd9df4eab11564531a4b831ab9e08cd6ad78a274e2855eb52dfeb2ad7f6613f`, matching the corresponding reports published with quran-content commit `5bfce84a4f8bbf616a3f8eb3b316ac039b2513aa`. Package sizes remain unchanged.
+- The reader no longer presents raw Quranpedia GZIP dumps as in-app installers. It directs users to the Download Center for the currently supported, verified offline packages. Al-Sa'di, Al-Tabari, Ibn Kathir and Al-Baghawi remain online/source-only until their own licensed package, installer, store and reader integration are implemented.
+- The entire Quran page area behind the ornamental frame is now opaque white; the frame remains an independent overlay and does not tint the Quran paper.
+- Added unit coverage for Arabic/Persian digit normalization and compact time input.
+- Verification status: source changes committed to the work branch; exact-head CI and device acceptance are pending. No merge or new APK is claimed.
+
+---
+
 ## 2026-12-19 — V2 integration checkpoint and Build 11
 
 - PR #139 was merged into `main` after exact-head Android Verification and Release Candidate run `50441366596` passed. Merge commit: `4f92460b2378567b07d44923bdd5c9c593b5877f`.
