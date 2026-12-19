@@ -301,7 +301,7 @@ internal fun QuranReaderScreen(
             val result = withContext(Dispatchers.IO) {
                 runCatching {
                     val store = QuranWsPageStore(madinahPageDirectory)
-                    store.readPageBytes(selectedPage) to store.readLetterLayerBytes(selectedPage)
+                    store.readPageAndLetterLayerBytes(selectedPage)
                 }
             }
             result.onSuccess {
