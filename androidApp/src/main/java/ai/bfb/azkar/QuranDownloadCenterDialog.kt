@@ -6,6 +6,10 @@ import ai.bfb.azkar.data.quran.isDownloadWorkWaiting
 import ai.bfb.azkar.data.quran.QuranPackageDownloadWorker
 import ai.bfb.azkar.domain.quran.QuranOfflinePackage
 import android.content.Context
+import android.app.DownloadManager
+import android.net.Uri
+import android.os.Environment
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -80,6 +84,25 @@ internal fun QuranDownloadCenterDialog(
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val uriHandler = LocalUriHandler.current
+    fun downloadWordMeaningsPackage() {
+        runCatching {
+            val url = "https://quranics.net/downloads/quranics-words-v5-20261125.zip"
+            val request = DownloadManager.Request(Uri.parse(url))
+                .setTitle("حزمة معاني كلمات القرآن")
+                .setDescription("Quranics — بيانات الكلمات، الإصدار 2026-11-25")
+                .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                .setDestinationInExternalPublicDir(
+                    Environment.DIRECTORY_DOWNLOADS,
+                    "quranics-words-v5-20261125.zip"
+                )
+            val manager = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+            manager.enqueue(request)
+        }.onSuccess {
+            Toast.makeText(context, "بدأ تنزيل حزمة معاني الكلمات إلى Downloads.", Toast.LENGTH_LONG).show()
+        }.onFailure { error ->
+            Toast.makeText(context, error.message ?: "تعذر بدء تنزيل حزمة المعاني.", Toast.LENGTH_LONG).show()
+        }
+    }
     val repository = remember(context) { QuranDownloadCenterRepository(context.applicationContext) }
     val preferences = remember(context) {
         context.getSharedPreferences("azkar_quran_download_center", Context.MODE_PRIVATE)
@@ -264,8 +287,14 @@ internal fun QuranDownloadCenterDialog(
                             }
                         }
                         Text("معاني الكلمات: حزمة قرآنيات لكل مقطع من الكلمات مع الجذر والتحليل والمعنى بأربع لغات. بيانات المعاني CC BY 4.0؛ التحليل الصرفي GPL ويجب فصله عند إعادة الاستخدام.", color = muted, fontSize = 11.sp, lineHeight = 16.sp)
-                        TextButton(onClick = { uriHandler.openUri("https://quranics.net/ar/downloads.html") }) {
-                            Text("فتح تنزيلات حزمة معاني الكلمات")
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Button(onClick = { downloadWordMeaningsPackage() }) {
+                                Icon(Icons.Default.Download, contentDescription = null)
+                                Text("تنزيل حزمة المعاني")
+                            }
+                            TextButton(onClick = { uriHandler.openUri("https://quranics.net/ar/downloads.html") }) {
+                                Text("المصدر والترخيص")
+                            }
                         }
                         Text("التلاوات: مكتبة QUL تعرض تسجيلات كاملة للسور أو الآيات، وبيانات JSON/SQLite وتوقيتات لبعض القراء. كما يتيح زر التنزيل بجوار تشغيل القارئ حفظ السورة المختارة في Downloads.", color = muted, fontSize = 11.sp, lineHeight = 16.sp)
                         TextButton(onClick = { uriHandler.openUri("https://qul.tarteel.ai/resources/recitation") }) {
