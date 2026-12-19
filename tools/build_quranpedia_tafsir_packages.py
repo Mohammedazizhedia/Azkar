@@ -126,12 +126,21 @@ def validate_source_freshness(source_dir: Path, manifest: dict, changes: dict) -
         )
     removed_ids = {
         int(book_id)
-        for item in manifest.get("removed_books", [])
+        for item in changes.get("removed", [])
         for book_id in item.get("books", [])
     }
     blocked = sorted(target_ids & removed_ids)
     if blocked:
         raise RuntimeError(f"Quranpedia removed selected books for copyright reasons: {blocked}")
+    book_changes = changes.get("changes", {}).get("books", {})
+    if book_changes.get("truncated"):
+        raise RuntimeError("Quranpedia book metadata delta feed is truncated.")
+    changed_book_ids = {
+        int(row.get("book", -1)) for row in book_changes.get("rows", [])
+    }
+    changed_selected = sorted(target_ids & changed_book_ids)
+    if changed_selected:
+        raise RuntimeError(f"Selected Quranpedia book metadata changed; refresh source metadata: {changed_selected}")
     until = str(changes.get("until", "")).strip()
     if not until:
         raise RuntimeError("Quranpedia changes feed has no sync watermark.")
