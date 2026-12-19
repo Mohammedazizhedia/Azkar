@@ -117,6 +117,10 @@ internal object QuranRecitationCatalog {
             setRequestProperty("User-Agent", "Azkar-Android-QuranReader")
         }
         try {
+            connection.connect()
+            require(connection.url.protocol == "https" && connection.url.host.equals("mp3quran.net", ignoreCase = true)) {
+                "تم تحويل طلب بيانات التلاوة إلى مضيف غير موثوق."
+            }
             val code = connection.responseCode
             val stream = if (code in 200..299) connection.inputStream else connection.errorStream
             val body = stream.bufferedReader(Charsets.UTF_8).use { it.readText() }
