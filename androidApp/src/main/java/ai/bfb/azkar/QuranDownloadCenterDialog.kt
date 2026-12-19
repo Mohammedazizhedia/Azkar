@@ -187,7 +187,8 @@ internal fun QuranDownloadCenterDialog(
                             "mushaf" to "المصاحف",
                             "tafsir" to "التفاسير",
                             "translation" to "الترجمات",
-                            "tajweed_word_meanings" to "التجويد ومعاني الكلمات",
+                            "tajweed" to "التجويد",
+                            "word_meanings" to "معاني الكلمات",
                             "recitation" to "التلاوات"
                         ).forEach { (key, label) ->
                             FilterChip(
@@ -269,6 +270,8 @@ internal fun QuranDownloadCenterDialog(
                             selectedContentCategory == "all" || when (selectedContentCategory) {
                                 "mushaf" -> item.category == QuranDownloadCenterRepository.CATEGORY_QURAN_TEXT ||
                                     item.category == QuranDownloadCenterRepository.CATEGORY_MADINAH_PAGES
+                                "word_meanings" -> item.category == QuranDownloadCenterRepository.CATEGORY_TAJWEED_WORD_MEANINGS
+                                "tajweed" -> false
                                 else -> item.category == selectedContentCategory
                             }
                         }
@@ -289,7 +292,9 @@ internal fun QuranDownloadCenterDialog(
                                     onPackageInstalled = onPackageInstalled
                                 )
                             }
-                        } else if (!isLoading && catalogError == null) {
+                        } else if (!isLoading && catalogError == null &&
+                            selectedContentCategory != "tajweed" && selectedContentCategory != "word_meanings"
+                        ) {
                             InfoCard(
                                 title = "لا توجد حزم منشورة في هذا القسم",
                                 body = "يمكنك مراجعة المصادر المعتمدة أو العودة إلى قسم آخر. لن نعرض حزمًا غير متاحة للتثبيت.",
@@ -323,7 +328,7 @@ internal fun QuranDownloadCenterDialog(
                                 TextButton(onClick = { uriHandler.openUri("https://qul.tarteel.ai/resources/tafsir/24") }) { Text("تفسير السعدي") }
                             }
                         }
-                        if (selectedContentCategory == "all" || selectedContentCategory == "tajweed_word_meanings") {
+                        if (selectedContentCategory == "all" || selectedContentCategory == "tajweed") {
                             Text("التجويد", color = text, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                             QuranTajweedSchemeCard(
                                 installed = tajweedSchemeInstalled,
@@ -354,6 +359,8 @@ internal fun QuranDownloadCenterDialog(
                                 }
                             )
                             Text("يلزم أيضًا تثبيت صفحات مصحف المدينة ذات طبقة الحروف. عند توفر الاثنين، يعمل التلوين على الصفحة نفسها دون تغيير نص القرآن.", color = muted, fontSize = 10.sp, lineHeight = 15.sp)
+                        }
+                        if (selectedContentCategory == "all" || selectedContentCategory == "word_meanings") {
                             Text("معاني الكلمات", color = text, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                             Text("حزمة قرآنيات لمعاني الكلمات والجذور والتحليل. بيانات المعاني CC BY 4.0؛ التحليل الصرفي GPL ويجب فصله عند إعادة الاستخدام.", color = muted, fontSize = 11.sp, lineHeight = 16.sp)
                             QuranicsWordMeaningsInstallCard(
@@ -365,7 +372,6 @@ internal fun QuranDownloadCenterDialog(
                                 onPackageInstalled = onPackageInstalled
                             )
                             TextButton(onClick = { uriHandler.openUri("https://quranics.net/ar/downloads.html") }) { Text("المصدر والترخيص") }
-                            Text("تلوين أحكام التجويد يحتاج بيانات نطاقات تجويد موثقة ومتوافقة مع كلمات المصحف؛ لا نعتبر حزمة المعاني بديلًا عنها.", color = muted, fontSize = 10.sp, lineHeight = 15.sp)
                         }
                         if (selectedContentCategory == "all" || selectedContentCategory == "recitation") {
                             Text("التلاوات الصوتية", color = text, fontWeight = FontWeight.Bold, fontSize = 13.sp)
@@ -437,7 +443,7 @@ internal fun QuranDownloadCenterDialog(
                             )
                             Text("المثبت حاليًا دون اتصال: التفسير الميسر فقط. بقية التفاسير تظهر كمصادر خارجية حتى يكتمل تنزيلها وتثبيتها بترخيص وحزمة مستقلة.", color = muted, fontSize = 10.sp, lineHeight = 15.sp)
                         }
-                        if (selectedContentCategory == "all" || selectedContentCategory == "tajweed_word_meanings") {
+                        if (selectedContentCategory == "all" || selectedContentCategory == "tajweed") {
                             Text("التجويد", color = text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                             QuranTajweedSchemeCard(
                                 installed = tajweedSchemeInstalled,
@@ -462,7 +468,7 @@ internal fun QuranDownloadCenterDialog(
                                 surface = surface, text = text, accent = accent, muted = muted,
                                 onPackageInstalled = onPackageInstalled
                             )
-                            Text("الحزمة الحالية توفر معاني الكلمات والمواضع الصعبة، ولا تعني أن نطاقات أحكام التجويد الملونة قد ثُبّتت.", color = muted, fontSize = 10.sp, lineHeight = 15.sp)
+                            Text("الحزمة الحالية توفر معاني الكلمات والمواضع الصعبة، ولا تتضمن ألوان التجويد.", color = muted, fontSize = 10.sp, lineHeight = 15.sp)
                         }
                         if (selectedContentCategory == "translation" || selectedContentCategory == "recitation") {
                             InfoCard(
@@ -667,7 +673,8 @@ private fun categoryLabel(category: String): String = when (category) {
     "madinah_pages" -> "صفحات مصحف المدينة"
     "tafsir" -> "التفسير"
     "translation" -> "الترجمة"
-    "tajweed_word_meanings" -> "التجويد ومعاني الكلمات"
+    "tajweed" -> "التجويد"
+    "word_meanings" -> "معاني الكلمات"
     "recitation" -> "التلاوات الصوتية"
     else -> category
 }
