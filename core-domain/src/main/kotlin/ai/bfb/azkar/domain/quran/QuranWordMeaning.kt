@@ -159,6 +159,39 @@ data class QuranAyahSharePayload(
         require(quranTextLicenseName.isNotBlank() && quranTextLicenseUrl.startsWith("https://"))
     }
 
+    companion object {
+        /**
+         * Multi-image shares carry concise verse references and deduplicated source/licence
+         * metadata. Full Quran, translation and tafsir text already lives on each image;
+         * duplicating it in EXTRA_TEXT can exceed target-app and Android Sharesheet limits.
+         */
+        fun batchCaption(payloads: List<QuranAyahSharePayload>): String {
+            require(payloads.isNotEmpty())
+            val ordered = payloads.distinctBy { it.surahNumber to it.ayahNumber }
+                .sortedWith(compareBy<QuranAyahSharePayload> { it.surahNumber }.thenBy { it.ayahNumber })
+            val references = ordered.joinToString("، ") {
+                "${it.surahArabicName} (${it.surahNumber}) — آية ${it.ayahNumber}"
+            }
+            val sources = ordered.flatMap { payload ->
+                buildList {
+                    add("النص القرآني: ${payload.quranTextSourceName} — ${payload.quranTextLicenseName} — ${payload.quranTextSourceUrl} — ${payload.quranTextLicenseUrl}")
+                    payload.translation?.let {
+                        add("الترجمة: ${it.translatorOrPublisher} — ${it.edition} — ${it.licenseName} — ${it.sourceUrl} — ${it.licenseUrl}")
+                    }
+                    payload.tafsir?.let {
+                        add("التفسير: ${it.authorOrPublisher} — ${it.edition} — ${it.licenseName} — ${it.sourceUrl} — ${it.licenseUrl}")
+                    }
+                }
+            }.distinct()
+            return buildString {
+                append("بطاقات آيات قرآنية مختارة")
+                append("\nالآيات: ").append(references)
+                append("\n\nالمصادر والتراخيص:")
+                sources.forEach { append("\n").append(it) }
+            }
+        }
+    }
+
     fun caption(): String = buildString {
         append(surahArabicName).append(" (").append(surahNumber).append(") — الآية ").append(ayahNumber)
         append("\n").append(exactArabicText)
