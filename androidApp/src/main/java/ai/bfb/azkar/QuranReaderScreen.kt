@@ -493,8 +493,7 @@ internal fun QuranReaderScreen(
                         DropdownMenuItem(text = { Text("اختيار التفسير") }, onClick = { showReaderToolsMenu = false; showTafsirChoices = true })
                         DropdownMenuItem(text = { Text("اختيار القارئ والتلاوة") }, onClick = {
                             showReaderToolsMenu = false
-                            readAloudTargetWord = null
-                            showReadAloudNotice = true
+                            showReciterPicker = true
                         })
                         DropdownMenuItem(text = { Text("عرض شريط الأدوات الكامل") }, onClick = { showReaderToolsMenu = false; isFocusMode = false })
                     }
