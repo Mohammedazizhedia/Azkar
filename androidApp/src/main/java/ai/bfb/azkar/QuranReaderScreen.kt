@@ -3,6 +3,7 @@ package ai.bfb.azkar
 import ai.bfb.azkar.data.quran.QuranOfflinePackageRepository
 import ai.bfb.azkar.data.quran.TafsirOfflinePackageStore
 import ai.bfb.azkar.data.quranws.QuranWsPageStore
+import ai.bfb.azkar.data.quranws.QuranWsTajweedSchemeStore
 import ai.bfb.azkar.quranws.QuranWsPageSurface
 import ai.bfb.azkar.data.quran.QuranReaderLibraryStore
 import ai.bfb.azkar.data.quran.SharedPreferencesQuranAyahReflectionRepository
@@ -186,8 +187,11 @@ internal fun QuranReaderScreen(
     val prefs = remember(context) { context.getSharedPreferences("azkar_quran_reader", android.content.Context.MODE_PRIVATE) }
     val packageRepository = remember(context) { QuranOfflinePackageRepository(context.applicationContext) }
     val madinahPageDirectory = remember(context) { File(context.filesDir, "quran-ws/madinah-pages-data-v0.7.0") }
+    val tajweedSchemeStore = remember(context) { QuranWsTajweedSchemeStore(context.applicationContext) }
     var madinahPagesInstalled by remember(madinahPageDirectory) { mutableStateOf(false) }
     var madinahPageBytes by remember { mutableStateOf<ByteArray?>(null) }
+    var madinahLetterLayerBytes by remember { mutableStateOf<ByteArray?>(null) }
+    var tajweedSchemeBytes by remember { mutableStateOf<ByteArray?>(null) }
     var madinahPageError by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(madinahPageDirectory) {
         madinahPagesInstalled = withContext(Dispatchers.IO) {
@@ -289,13 +293,26 @@ internal fun QuranReaderScreen(
 
     LaunchedEffect(selectedPage, madinahPagesInstalled) {
         madinahPageBytes = null
+        madinahLetterLayerBytes = null
         madinahPageError = null
         if (madinahPagesInstalled) {
             val result = withContext(Dispatchers.IO) {
-                runCatching { QuranWsPageStore(madinahPageDirectory).readPageBytes(selectedPage) }
+                runCatching {
+                    val store = QuranWsPageStore(madinahPageDirectory)
+                    store.readPageBytes(selectedPage) to store.readLetterLayerBytes(selectedPage)
+                }
             }
-            result.onSuccess { madinahPageBytes = it }
-                .onFailure { madinahPageError = it.message ?: "تعذر تحميل صفحة المصحف المثبتة." }
+            result.onSuccess {
+                madinahPageBytes = it.first
+                madinahLetterLayerBytes = it.second
+            }.onFailure { madinahPageError = it.message ?: "تعذر تحميل صفحة المصحف وطبقة الحروف." }
+        }
+    }
+    LaunchedEffect(showDownloadCenter, tajweedEnabled) {
+        if (!showDownloadCenter) {
+            tajweedSchemeBytes = withContext(Dispatchers.IO) {
+                runCatching { tajweedSchemeStore.readSchemeBytes() }.getOrNull()
+            }
         }
     }
     var taskInitialPageReady by remember(activeQuranTaskId, initialPage) { mutableStateOf(activeQuranTaskId == null) }
@@ -697,6 +714,9 @@ internal fun QuranReaderScreen(
                     ) {
                         QuranWsPageSurface(
                             pageBytes = madinahPageBytes!!,
+                            letterLayerBytes = madinahLetterLayerBytes,
+                            tajweedSchemeBytes = tajweedSchemeBytes,
+                            tajweedEnabled = tajweedEnabled,
                             modifier = Modifier.fillMaxSize().padding(8.dp).graphicsLayer { scaleX = pageZoom; scaleY = pageZoom },
                             onWordTap = resolveNativeWordTap,
                             highlightWordColorRgba = nativeWordHighlightColorRgba,
@@ -715,6 +735,9 @@ internal fun QuranReaderScreen(
                 } else {
                     QuranWsPageSurface(
                         pageBytes = madinahPageBytes!!,
+                        letterLayerBytes = madinahLetterLayerBytes,
+                        tajweedSchemeBytes = tajweedSchemeBytes,
+                        tajweedEnabled = tajweedEnabled,
                         modifier = Modifier.fillMaxSize().graphicsLayer { scaleX = pageZoom; scaleY = pageZoom },
                         onWordTap = resolveNativeWordTap,
                         highlightWordColorRgba = nativeWordHighlightColorRgba,
