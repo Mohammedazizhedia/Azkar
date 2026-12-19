@@ -176,7 +176,7 @@ class QuranRecitationDownloadWorker(
         }
         try {
             connection.connect()
-            require(connection.url.protocol == "https" && connection.url.host.equals("mp3quran.net", ignoreCase = true)) {
+            require(connection.url.protocol == "https" && connection.url.host.equals("api.mp3quran.net", ignoreCase = true)) {
                 "تم تحويل تنزيل التوقيتات إلى مضيف غير موثوق."
             }
             val status = connection.responseCode
