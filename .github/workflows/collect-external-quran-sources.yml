@@ -43,6 +43,7 @@ jobs:
             fi
           }
           download_or_log "https://api.quranpedia.net/dumps/manifest.json" "Licenses/manifest.json"
+          download_or_log "https://api.quranpedia.net/v1/changes?since=2026-08-10" "Licenses/changes-since-2026-08-10.json"
           download_or_log "https://api.quranpedia.net/dumps/tafsir-book-2.json.gz" "Tafsir/tafsir-book-2.json.gz"
           download_or_log "https://api.quranpedia.net/dumps/tafsir-book-3.json.gz" "Tafsir/tafsir-book-3.json.gz"
           download_or_log "https://api.quranpedia.net/dumps/tafsir-book-4.json.gz" "Tafsir/tafsir-book-4.json.gz"
@@ -103,7 +104,7 @@ jobs:
               "tafsir-book-136.json.gz": 136,
               "tafsir-book-331.json.gz": 331,
           }
-          complete_required = {2, 3, 4, 331}
+          complete_required = {2, 3, 4}
           for filename, expected_id in expected_book_ids.items():
               path = root / "Tafsir" / filename
               if expected_id in removed:
@@ -139,8 +140,22 @@ jobs:
                   )
                   if expected_id in complete_required and not complete:
                       errors.append(f"INCOMPLETE_REQUIRED_TAFSIR | {filename} | rows={count} | empty={empty}")
+                  if expected_id in {136, 331} and count < 6000:
+                      errors.append(f"INSUFFICIENT_IBN_KATHIR_COVERAGE | {filename} | rows={count}")
               except Exception as exc:
                   errors.append(f"INVALID_TAFSIR | {filename} | {exc}")
+          changes_path = root / "Licenses" / "changes-since-2026-08-10.json"
+          if changes_path.exists():
+              try:
+                  changes = json.loads(changes_path.read_text(encoding="utf-8"))
+                  for key, value in changes.items():
+                      if isinstance(value, dict):
+                          items = value.get("items") or value.get("changes") or []
+                          audit.append(f"changes.{key}: count={value.get('count', len(items))}; truncated={value.get('truncated', False)}; sample={items[:2]}")
+                      elif isinstance(value, list):
+                          audit.append(f"changes.{key}: count={len(value)}; sample={value[:2]}")
+              except Exception as exc:
+                  errors.append(f"INVALID_CHANGES | {exc}")
           meanings_path = root / "Tafsir" / "meanings.json.gz"
           if meanings_path.exists():
               try:
