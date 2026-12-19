@@ -22,6 +22,7 @@ class QuranicsWordMeaningPackageDownloadWorker(
 
     override suspend fun doWork(): Result {
         val target = File(applicationContext.cacheDir, "quranics-hafs-word-meanings-v5.zip.part")
+        target.delete()
         return try {
             val connection = (URL(PACKAGE_URL).openConnection() as HttpURLConnection).apply {
                 requestMethod = "GET"
