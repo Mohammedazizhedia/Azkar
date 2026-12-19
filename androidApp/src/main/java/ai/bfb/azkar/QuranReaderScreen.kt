@@ -1,6 +1,7 @@
 package ai.bfb.azkar
 
 import ai.bfb.azkar.data.quran.QuranOfflinePackageRepository
+import ai.bfb.azkar.data.quran.TafsirOfflinePackageStore
 import ai.bfb.azkar.data.quranws.QuranWsPageStore
 import ai.bfb.azkar.quranws.QuranWsPageSurface
 import ai.bfb.azkar.data.quran.QuranReaderLibraryStore
@@ -17,6 +18,7 @@ import ai.bfb.azkar.domain.quran.TajweedRule
 import ai.bfb.azkar.domain.quran.QuranBookmark
 import ai.bfb.azkar.domain.quran.QuranSearchEngine
 import ai.bfb.azkar.domain.quran.QuranSearchHit
+import ai.bfb.azkar.domain.quran.TafsirOfflinePackage
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -193,6 +195,13 @@ internal fun QuranReaderScreen(
     var draftReaderFontScale by remember { mutableFloatStateOf(readerFontScale) }
     var draftReaderLineSpacing by remember { mutableFloatStateOf(readerLineSpacing) }
     var showDownloadCenter by remember { mutableStateOf(false) }
+    val tafsirOfflineStore = remember(context) { TafsirOfflinePackageStore(context.applicationContext) }
+    var offlineTafsirPackage by remember { mutableStateOf<TafsirOfflinePackage?>(null) }
+    LaunchedEffect(showDownloadCenter) {
+        if (!showDownloadCenter) {
+            offlineTafsirPackage = withContext(Dispatchers.IO) { tafsirOfflineStore.load() }
+        }
+    }
     var studyTarget by remember { mutableStateOf<QuranAyahSharePayload?>(null) }
     var studyPaneAvailable by remember { mutableStateOf(false) }
     var studyAyahText by remember { mutableStateOf("") }
@@ -905,14 +914,25 @@ internal fun QuranReaderScreen(
                                     label = { Text("التفسير") }
                                 )
                             }
-                            QuranpediaAyahContent(
-                                surahNumber = payload.surahNumber,
-                                ayahNumber = payload.ayahNumber,
-                                section = studyContentSection,
-                                bookId = if (studyContentSection == "tafsir") tafsirBookId(selectedTafsirId) else null,
-                                height = 390.dp
-                            )
-                            Text("المصدر المباشر: الموسوعة القرآنية Quranpedia. يحتاج الاتصال بالإنترنت، ولا يغيّر نص المصحف أو يخلطه بالتفسير.", color = muted, fontSize = 10.sp, lineHeight = 15.sp)
+                            val offlineCommentary = offlineTafsirPackage?.commentaryFor(payload.surahNumber, payload.ayahNumber)
+                            if (studyContentSection == "tafsir" && !offlineCommentary.isNullOrBlank()) {
+                                OfflineTafsirContent(offlineCommentary, surface, text, accent, muted)
+                            } else {
+                                QuranpediaAyahContent(
+                                    surahNumber = payload.surahNumber,
+                                    ayahNumber = payload.ayahNumber,
+                                    section = studyContentSection,
+                                    bookId = if (studyContentSection == "tafsir") tafsirBookId(selectedTafsirId) else null,
+                                    height = 390.dp
+                                )
+                                Text(
+                                    if (studyContentSection == "tafsir") "لا توجد نسخة محلية مثبتة لهذا التفسير؛ يعرض المصدر المباشر عند توفر الإنترنت."
+                                    else "المصدر المباشر: الموسوعة القرآنية Quranpedia. يحتاج الاتصال بالإنترنت.",
+                                    color = muted,
+                                    fontSize = 10.sp,
+                                    lineHeight = 15.sp
+                                )
+                            }
                             if (studyWordMeanings.isNotEmpty()) {
                                 HorizontalDivider(color = accent.copy(alpha = .25f))
                                 Text("المعاني المثبتة محليًا", color = accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
@@ -1284,14 +1304,24 @@ internal fun QuranReaderScreen(
                             label = { Text("التفسير") }
                         )
                     }
-                    QuranpediaAyahContent(
-                        surahNumber = payload.surahNumber,
-                        ayahNumber = payload.ayahNumber,
-                        section = studyContentSection,
-                        bookId = if (studyContentSection == "tafsir") tafsirBookId(selectedTafsirId) else null,
-                        height = 340.dp
-                    )
-                    Text("المصدر المباشر: الموسوعة القرآنية Quranpedia. يحتاج الاتصال بالإنترنت.", color = muted, fontSize = 10.sp)
+                    val offlineCommentary = offlineTafsirPackage?.commentaryFor(payload.surahNumber, payload.ayahNumber)
+                    if (studyContentSection == "tafsir" && !offlineCommentary.isNullOrBlank()) {
+                        OfflineTafsirContent(offlineCommentary, surface, text, accent, muted)
+                    } else {
+                        QuranpediaAyahContent(
+                            surahNumber = payload.surahNumber,
+                            ayahNumber = payload.ayahNumber,
+                            section = studyContentSection,
+                            bookId = if (studyContentSection == "tafsir") tafsirBookId(selectedTafsirId) else null,
+                            height = 340.dp
+                        )
+                        Text(
+                            if (studyContentSection == "tafsir") "لا توجد نسخة محلية مثبتة لهذا التفسير؛ يعرض المصدر المباشر عند توفر الإنترنت."
+                            else "المصدر المباشر: الموسوعة القرآنية Quranpedia. يحتاج الاتصال بالإنترنت.",
+                            color = muted,
+                            fontSize = 10.sp
+                        )
+                    }
                     if (studyWordMeanings.isNotEmpty()) {
                         HorizontalDivider(color = accent.copy(alpha = .25f))
                         Text("المعاني المثبتة محليًا", color = accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
@@ -1996,6 +2026,37 @@ private fun QuranAyahInteractionCard(
         )
         Spacer(Modifier.height(8.dp))
         Text(if (highlightDifficultWords) "اضغط على مساحة الآية لدراستها، وعلى الكلمة الملوّنة لمعناها، واضغط مطولًا للمشاركة أو الخيارات." else "اضغط على مساحة الآية لدراستها، واضغط مطولًا لمشاركتها.", color = accent, fontSize = 10.sp, lineHeight = 15.sp)
+        }
+    }
+}
+
+
+@Composable
+private fun OfflineTafsirContent(
+    commentary: String,
+    surface: Color,
+    text: Color,
+    accent: Color,
+    muted: Color
+) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = surface),
+        shape = RoundedCornerShape(14.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            Modifier.fillMaxWidth().heightIn(max = 340.dp).verticalScroll(rememberScrollState()).padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text("التفسير الميسر — دون إنترنت", color = accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+            Text(
+                android.text.Html.fromHtml(commentary, android.text.Html.FROM_HTML_MODE_COMPACT).toString(),
+                color = text,
+                fontSize = 12.sp,
+                lineHeight = 19.sp,
+                style = androidx.compose.ui.text.TextStyle(textDirection = TextDirection.Rtl)
+            )
+            Text("المصدر: QuranEnc.com • التفسير الميسر • الإصدار 1.0.1", color = muted, fontSize = 9.sp)
         }
     }
 }
