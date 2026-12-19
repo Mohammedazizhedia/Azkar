@@ -139,10 +139,10 @@ internal fun QuranRecitationLibraryDialog(
                 Card(colors = CardDefaults.cardColors(containerColor = accent.copy(alpha = .08f))) {
                     Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text("\${downloaded.size} من 114 سورة", color = text, fontWeight = FontWeight.SemiBold)
+                            Text("${downloaded.count { it <= availableSurahCount }} من $availableSurahCount سورة", color = text, fontWeight = FontWeight.SemiBold)
                             Text("المساحة المستخدمة: \${formatRecitationBytes(storageBytes)}", color = muted, fontSize = 11.sp)
                         }
-                        Text("\${(downloaded.size * 100) / 114}٪", color = accent, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                        Text("${(downloaded.count { it <= availableSurahCount } * 100) / availableSurahCount}٪", color = accent, fontWeight = FontWeight.Bold, fontSize = 18.sp)
                     }
                 }
                 Text("اختر السور للتنزيل. الإيقاف يحتفظ بالجزء المكتمل ويتيح الاستئناف، والتشغيل يستخدم الملف المحلي والتوقيت المحلي.", color = muted, fontSize = 11.sp)
