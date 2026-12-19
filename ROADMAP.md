@@ -1,3 +1,18 @@
+## Settings, Quran downloads and Quran Wird — 2026-12-19
+- [x] Open settings directly over the current screen; do not route through Adhkar first.
+- [x] Remove the hidden Adhkar screen behind the settings overlay.
+- [x] Replace the unexplained new-install global repetition fallback of 33 with 1; preserve existing saved user values.
+- [x] Show actual Mushaf paper color samples.
+- [x] Check package metadata before presenting Tajweed as available.
+- [x] Split Download Center into Mushaf, Tafsir, Translation, Tajweed/word meanings and Recitation categories, including installed packages.
+- [x] Replace manual surah number/name entry with the canonical 1–114 surah picker.
+- [x] Add clock-picker scheduling and daily/weekly/monthly/yearly recurrence for fixed surah Wird.
+- [x] Extend sequential page Wird projection beyond tomorrow; test later-day page ranges.
+- [ ] Verify recurrence persistence, all Kotlin/unit tests, Android compilation and lint on the exact branch head.
+- [ ] Verify on tablet/phone that settings no longer flashes Adhkar and the Quran download categories and Wird editor remain usable.
+
+---
+
 ## Quran focus reader refinement — 2026-12-19
 - [x] Make focus reading the only Quran reader mode and the default on entry.
 - [x] Move reader tools/settings into a compact upper-right hamburger menu.
