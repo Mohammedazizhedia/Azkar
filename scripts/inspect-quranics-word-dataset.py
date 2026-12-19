@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Download and validate the Quranics Arabic word glosses against Azkar's exact Hafs text."""
+"""Download and validate Quranics Arabic word glosses against Azkar's exact Hafs text."""
 from __future__ import annotations
 
 import argparse
@@ -24,7 +24,7 @@ def download(url: str, target: Path) -> str:
     return hashlib.sha256(target.read_bytes()).hexdigest()
 
 
-def read_csv_schema(archive: Path) -> tuple[list[dict[str, str]], dict[str, object]]:
+def read_csv_rows(archive: Path) -> tuple[list[dict[str, str]], dict[str, object]]:
     with zipfile.ZipFile(archive) as package:
         bad_member = package.testzip()
         if bad_member:
@@ -34,7 +34,7 @@ def read_csv_schema(archive: Path) -> tuple[list[dict[str, str]], dict[str, obje
             raise SystemExit("The expected quranics-words.csv file is missing.")
         with package.open(name) as raw:
             reader = csv.DictReader(io.TextIOWrapper(raw, encoding="utf-8-sig", newline=""))
-            required = {"ref", "surah", "ayah", "word", "form_uthmani", "gloss_ar"}
+            required = {"ref", "surah", "ayah", "word", "segment", "form_uthmani", "gloss_ar"}
             if not required.issubset(set(reader.fieldnames or [])):
                 raise SystemExit(f"Required Arabic gloss fields are missing: {sorted(required - set(reader.fieldnames or []))}")
             rows = list(reader)
@@ -66,33 +66,47 @@ def main() -> None:
     quran_archive = output / "tanzil-hafs-uthmani-v1_1.zip"
     words_sha = download(WORDS_URL, words_archive)
     quran_sha = download(QURAN_URL, quran_archive)
-    rows, schema = read_csv_schema(words_archive)
+    rows, schema = read_csv_rows(words_archive)
     ayahs = read_ayahs(quran_archive)
 
-    # Only use the source's Arabic gloss, verse reference and 1-based word index.
-    # GPL morphology fields (root/lemma/tag/features/segment) are deliberately not exported.
-    grouped: dict[tuple[int, int, int], list[str]] = defaultdict(list)
+    # Keep only the Arabic gloss and its verse/word reference in the proposed package.
+    # Morphology-only columns (root/lemma/tag/features/segment) are excluded from export.
+    grouped: dict[tuple[int, int, int], list[dict[str, str]]] = defaultdict(list)
     for row in rows:
-        gloss = (row.get("gloss_ar") or "").strip()
-        if gloss:
-            grouped[(int(row["surah"]), int(row["ayah"]), int(row["word"]))].append(gloss)
+        grouped[(int(row["surah"]), int(row["ayah"]), int(row["word"]))].append(row)
 
-    by_ayah: dict[tuple[int, int], list[tuple[int, str]]] = defaultdict(list)
-    for (surah, ayah, word), glosses in grouped.items():
-        by_ayah[(surah, ayah)].append((word, "؛ ".join(dict.fromkeys(glosses))))
+    by_ayah: dict[tuple[int, int], list[tuple[int, str, str]]] = defaultdict(list)
+    for (surah, ayah, word), segments in grouped.items():
+        ordered = sorted(segments, key=lambda row: int(row["segment"]))
+        exact_word = "".join(row.get("form_uthmani", "") for row in ordered)
+        glosses = list(dict.fromkeys((row.get("gloss_ar") or "").strip() for row in ordered if (row.get("gloss_ar") or "").strip()))
+        by_ayah[(surah, ayah)].append((word, exact_word, "؛ ".join(glosses)))
 
-    mismatches = []
+    index_mismatches = []
+    text_mismatches = []
     compared_words = 0
     compared_ayahs = 0
+    glossed_words = 0
     for key, exact_text in ayahs.items():
         expected = exact_text.split()
         records = sorted(by_ayah.get(key, []), key=lambda item: item[0])
-        dataset_indexes = [word for word, _ in records]
+        dataset_indexes = [word for word, _, _ in records]
         if dataset_indexes != list(range(1, len(expected) + 1)):
-            mismatches.append({"ayah": f"{key[0]}:{key[1]}", "reason": "word-index-sequence", "quran_words": len(expected), "dataset_words": len(records), "indexes": dataset_indexes[:20]})
+            index_mismatches.append({"ayah": f"{key[0]}:{key[1]}", "quran_words": len(expected), "dataset_words": len(records), "indexes": dataset_indexes[:20]})
             continue
         compared_ayahs += 1
         compared_words += len(expected)
+        for expected_word, (word_index, dataset_word, gloss) in zip(expected, records):
+            if dataset_word != expected_word:
+                text_mismatches.append({
+                    "ayah": f"{key[0]}:{key[1]}",
+                    "word": word_index,
+                    "quran_text": expected_word,
+                    "dataset_text": dataset_word,
+                })
+            if gloss:
+                glossed_words += 1
+
     report = {
         "word_source_url": WORDS_URL,
         "word_archive": words_archive.name,
@@ -105,18 +119,21 @@ def main() -> None:
         "quran_archive_sha256": quran_sha,
         "quran_ayah_count": len(ayahs),
         "arabic_gloss_rows": len(rows),
-        "distinct_word_keys_with_gloss": len(grouped),
+        "distinct_word_keys": len(grouped),
         "ayahs_with_contiguous_word_indexes": compared_ayahs,
         "word_positions_checked": compared_words,
-        "index_mismatch_count": len(mismatches),
-        "first_mismatches": mismatches[:30],
-        "license_handling": "Only gloss_ar plus surah/ayah/word references are candidates for export. GPL morphology fields (root, lemma, tag, features, segment) are excluded from the proposed Azkar package.",
-        "note": "This stage validates word-position coverage only. The app importer must still verify exact word text and UTF-16 offsets against each active ayah before enabling highlights.",
+        "word_positions_with_arabic_gloss": glossed_words,
+        "index_mismatch_count": len(index_mismatches),
+        "text_mismatch_count": len(text_mismatches),
+        "first_index_mismatches": index_mismatches[:20],
+        "first_text_mismatches": text_mismatches[:20],
+        "license_handling": "The proposed export retains only gloss_ar and its surah/ayah/word reference. GPL morphology columns (root, lemma, tag, features, segment) are excluded from the app package.",
+        "note": "No highlights may be enabled until both index and exact-text mismatch counts are zero and a reviewer confirms the source terms.",
     }
     (output / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, ensure_ascii=False, indent=2))
-    if mismatches:
-        raise SystemExit("Word-index coverage failed; do not enable highlighting.")
+    if index_mismatches or text_mismatches:
+        raise SystemExit("Word-index or exact-text alignment failed; do not enable highlighting.")
 
 
 if __name__ == "__main__":
