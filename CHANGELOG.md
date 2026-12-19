@@ -2543,3 +2543,8 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Kept exact Figma layer extraction explicitly pending; no false claim of a completed editable Figma export.
 
 Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compilation, Lint, and Quran package checks.
+
+
+## Unreleased — Quran vector assets (2026-12-19)
+- Added original editable rosette/divider SVG source files and matching native VectorDrawable resources; integrated into Quran Download Center header (PR #141, CI pending).
+- Figma file created but design-layer import is blocked by Starter plan MCP call limit; no completed Figma screen library is claimed.
