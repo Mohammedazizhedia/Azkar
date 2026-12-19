@@ -124,6 +124,18 @@ data class QuranTafsirAttribution(
         require(authorOrPublisher.isNotBlank() && edition.isNotBlank())
         require(sourceUrl.startsWith("https://") && licenseName.isNotBlank() && licenseUrl.startsWith("https://"))
     }
+
+    companion object {
+        fun fromVerifiedManifest(text: String, manifest: TafsirPackageManifest): QuranTafsirAttribution =
+            QuranTafsirAttribution(
+                text = text,
+                authorOrPublisher = manifest.authorOrPublisher,
+                edition = manifest.version,
+                sourceUrl = manifest.sourceUrl,
+                licenseName = manifest.licenseName,
+                licenseUrl = manifest.licenseUrl
+            )
+    }
 }
 
 /** Input contract for the share-image renderer; Quran text is passed through unchanged. */
