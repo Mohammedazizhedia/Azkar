@@ -9,6 +9,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.Locale
 
 internal data class QuranRecitationOption(
     val id: Int,
@@ -18,36 +19,74 @@ internal data class QuranRecitationOption(
     val surahCount: Int
 ) {
     fun chapterUrl(surahNumber: Int): String {
-        require(surahNumber in 1..114) { "رقم السورة غير صحيح." }
-        return server.trimEnd('/') + "/" + "%03d".format(surahNumber) + ".mp3"
+        require(surahNumber in 1..surahCount.coerceIn(1, 114)) { "هذه السورة غير متاحة في مكتبة القارئ المحدد." }
+        return server.trimEnd('/') + "/" + String.format(Locale.US, "%03d", surahNumber) + ".mp3"
     }
 }
 
 internal object QuranRecitationCatalog {
     private const val TAG = "QuranRecitationCatalog"
     private const val TIMED_READS_URL = "https://mp3quran.net/api/v3/ayat_timing/reads"
+    private const val CATALOG_PREFS = "quran_recitation_catalog"
+    private const val CATALOG_JSON = "timed_reads_json"
+    private const val CATALOG_FETCHED_AT = "fetched_at"
+    private const val MAX_CACHED_CATALOG_CHARS = 1_500_000
+    private const val MAX_API_RESPONSE_BYTES = 2 * 1024 * 1024
 
-    fun load(): List<QuranRecitationOption> {
-        val reads = getJsonOrArray(TIMED_READS_URL) as? JSONArray
-            ?: throw IllegalStateException("استجابة قائمة القراء ذوي التوقيت غير صحيحة.")
-        return buildList {
+    fun load(context: Context? = null): List<QuranRecitationOption> {
+        val preferences = context?.applicationContext?.getSharedPreferences(CATALOG_PREFS, Context.MODE_PRIVATE)
+        val cachedJson = preferences?.getString(CATALOG_JSON, null)
+        val freshResult = runCatching {
+            getJsonOrArray(TIMED_READS_URL) as? JSONArray
+                ?: throw IllegalStateException("استجابة قائمة القراء ذوي التوقيت غير صحيحة.")
+        }
+        if (freshResult.isSuccess) {
+            val fresh = freshResult.getOrThrow()
+            val parsed = parseTimedReads(fresh)
+            if (parsed.isNotEmpty()) {
+                val serialized = fresh.toString()
+                if (serialized.length <= MAX_CACHED_CATALOG_CHARS) {
+                    preferences?.edit()?.putString(CATALOG_JSON, serialized)?.apply()
+                    preferences?.edit()?.putLong(CATALOG_FETCHED_AT, System.currentTimeMillis())?.apply()
+                }
+                return parsed
+            }
+        }
+        val failure = freshResult.exceptionOrNull()
+            ?: IllegalStateException("لم تُرجع مكتبة القراء تسجيلات موثوقة.")
+        val cached = cachedJson?.takeIf { it.length <= MAX_CACHED_CATALOG_CHARS }
+            ?.let { runCatching { parseTimedReads(JSONArray(it)) }.getOrNull() }
+            ?.takeIf { it.isNotEmpty() }
+        return cached ?: throw failure
+    }
+
+    internal fun parseTimedReads(reads: JSONArray): List<QuranRecitationOption> =
+        buildList {
             for (i in 0 until reads.length()) {
                 val read = reads.optJSONObject(i) ?: continue
                 val id = read.optInt("id", -1)
                 val server = read.optString("folder_url").trim()
-                if (id <= 0 || server.isBlank()) continue
+                val trusted = runCatching {
+                    val parsed = URL(server)
+                    parsed.protocol == "https" && (
+                        parsed.host.equals("mp3quran.net", ignoreCase = true) ||
+                            parsed.host.endsWith(".mp3quran.net", ignoreCase = true)
+                        )
+                }.getOrDefault(false)
+                if (id <= 0 || !trusted) continue
                 add(
                     QuranRecitationOption(
                         id = id,
                         reciterName = read.optString("name").trim().ifBlank { "قارئ غير معروف" },
                         recitationName = read.optString("rewaya").trim().ifBlank { "رواية غير محددة" },
                         server = server,
-                        surahCount = read.optInt("soar_count", 0).coerceIn(0, 114)
+                        surahCount = read.optInt("soar_count", 114).takeIf { it in 1..114 } ?: 114
                     )
                 )
             }
-        }.sortedWith(compareBy<QuranRecitationOption> { it.reciterName }.thenBy { it.recitationName })
-    }
+        }.distinctBy { it.id }
+            .sortedWith(compareBy<QuranRecitationOption> { it.reciterName }.thenBy { it.recitationName })
+
     fun ayahStartMillis(surahNumber: Int, recitationId: Int, ayahNumber: Int): Int {
         require(surahNumber in 1..114 && ayahNumber > 0)
         val url = "https://mp3quran.net/api/v3/ayat_timing?surah=$surahNumber&read=$recitationId"
@@ -87,10 +126,28 @@ internal object QuranRecitationCatalog {
             setRequestProperty("User-Agent", "Azkar-Android-QuranReader")
         }
         try {
+            connection.connect()
+            require(connection.url.protocol == "https" && connection.url.host.equals("mp3quran.net", ignoreCase = true)) {
+                "تم تحويل طلب بيانات التلاوة إلى مضيف غير موثوق."
+            }
             val code = connection.responseCode
-            val stream = if (code in 200..299) connection.inputStream else connection.errorStream
-            val body = stream.bufferedReader(Charsets.UTF_8).use { it.readText() }
             check(code in 200..299) { "تعذر الاتصال بمكتبة التلاوات (HTTP $code)." }
+            require(connection.contentLengthLong <= MAX_API_RESPONSE_BYTES) {
+                "استجابة مكتبة التلاوات أكبر من الحد المسموح."
+            }
+            val body = connection.inputStream.use { input ->
+                val output = java.io.ByteArrayOutputStream()
+                val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+                while (true) {
+                    val count = input.read(buffer)
+                    if (count < 0) break
+                    require(output.size() + count <= MAX_API_RESPONSE_BYTES) {
+                        "استجابة مكتبة التلاوات أكبر من الحد المسموح."
+                    }
+                    output.write(buffer, 0, count)
+                }
+                output.toString(Charsets.UTF_8.name())
+            }
             val trimmed = body.trim()
             return if (trimmed.startsWith("[")) JSONArray(trimmed) else JSONObject(trimmed)
         } finally {
@@ -141,7 +198,7 @@ internal class QuranAyahAudioPlayer(context: Context) {
                 Log.e(TAG, "Quran recitation playback error: $what/$extra")
                 stop()
                 onPlaying(false)
-                onError("تعذر تشغيل ملف التلاوة. تحقق من اتصال الإنترنت.")
+                onError("تعذر تشغيل ملف التلاوة. تحقق من الملف أو اتصال الإنترنت.")
                 true
             }
             player.prepareAsync()
