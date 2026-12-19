@@ -1470,7 +1470,11 @@ internal fun QuranReaderScreen(
                                 surahNumber = payload.surahNumber,
                                 ayahNumber = payload.ayahNumber
                             )
-                    val offlineManifest = rememberOfflineTafsirManifest(tafsirOfflineStore, selectedTafsirPackageId)
+                    val offlineManifest = rememberOfflineTafsirManifest(
+                        store = tafsirOfflineStore,
+                        packageId = selectedTafsirPackageId,
+                        refreshKey = showDownloadCenter
+                    )
                     if (studyContentSection == "tafsir" && !offlineCommentary.isNullOrBlank()) {
                         OfflineTafsirContent(offlineCommentary, surface, text, accent, muted)
                         offlineManifest?.let { manifest ->
