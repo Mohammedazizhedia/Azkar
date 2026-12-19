@@ -167,6 +167,39 @@ class QuranWordMeaningTest {
         assertEquals(manifest.licenseUrl, attribution.licenseUrl)
     }
 
+    @Test fun supplementalTafsirAyahsUseTheirExactFallbackEditionAttribution() {
+        val manifest = TafsirPackageManifest(
+            packageId = "quranpedia-tafsir-ibn-kathir-dar-al-kutub",
+            edition = TafsirEdition.IBN_KATHIR,
+            authorOrPublisher = "ابن كثير — دار الكتب العلمية",
+            sourceName = "Quranpedia.net",
+            sourceUrl = "https://quranpedia.net",
+            licenseName = "Quranpedia Official Dump Usage Policy",
+            licenseUrl = "https://quranpedia.net/api-docs#usage-policy",
+            version = "2026-08-10+verified-2026-12-19",
+            sha256 = "b".repeat(64),
+            fallbackAyahs = setOf("16:73", "82:13", "82:14", "82:15", "82:16", "82:17", "82:18", "82:19"),
+            fallbackSource = TafsirFallbackSource(
+                sourceName = "Quranpedia.net",
+                sourceUrl = "https://quranpedia.net",
+                sourceBookId = 136,
+                bookName = "تفسير القرآن العظيم",
+                publisher = "دار طيبة للنشر والتوزيع",
+                edition = "الثانية",
+                editor = "سامي سلامة",
+                dumpVersion = "2026-08-10"
+            )
+        )
+
+        val fallback = QuranTafsirAttribution.fromVerifiedManifest("شرح الآية", manifest, 16, 73)
+        assertEquals("تفسير القرآن العظيم — دار طيبة للنشر والتوزيع — التحقيق: سامي سلامة", fallback.authorOrPublisher)
+        assertEquals("الثانية — كتاب 136 — 2026-08-10", fallback.edition)
+
+        val primary = QuranTafsirAttribution.fromVerifiedManifest("شرح آية أصلية", manifest, 2, 1)
+        assertEquals(manifest.authorOrPublisher, primary.authorOrPublisher)
+        assertEquals(manifest.version, primary.edition)
+    }
+
     @Test fun tafsirCannotBeAddedWithoutSourceAttribution() {
         assertThrows(IllegalArgumentException::class.java) {
             QuranTafsirAttribution("commentary", "", "edition", "https://example.org", "license", "https://example.org/license")
