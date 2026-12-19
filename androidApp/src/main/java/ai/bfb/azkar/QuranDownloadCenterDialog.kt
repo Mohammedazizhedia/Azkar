@@ -846,7 +846,15 @@ private fun QuranpediaTafsirInstallCards(
                         )
                     }
                     if (installedAyahs > 0) {
-                        Text("مثبّت دون اتصال • $installedAyahs/6,236 آية", color = accent, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("مثبّت دون اتصال • $installedAyahs/6,236 آية", color = accent, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                            OutlinedButton(onClick = {
+                                if (store.remove(packageId)) {
+                                    installedAyahs = 0
+                                    onPackageInstalled()
+                                }
+                            }) { Text("إزالة", fontSize = 10.sp) }
+                        }
                     }
                     if (!error.isNullOrBlank()) {
                         Text(error, color = MaterialTheme.colorScheme.error, fontSize = 10.sp)
