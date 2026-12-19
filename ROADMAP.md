@@ -1,3 +1,14 @@
+## Quran multi-ayah sharing — progress
+- [x] Share one selected ayah as image with existing templates, including 9:16 Story.
+- [x] Select multiple ayahs and compose them into one image with clear surah/ayah boundaries.
+- [x] Share selected ayahs as formatted plain text via Android Sharesheet.
+- [x] Keep original ayah strings intact and sort selected verses in Quran order before export.
+- [ ] Add optional translation/tafsir inclusion for each selected ayah with source attribution.
+- [ ] Add typography/background/color/alignment editor and persistent custom presets.
+- [ ] Add Save-to-device (SAF) action and verify file permissions/format.
+- [ ] Improve long multi-ayah pagination so large selections can export as multiple cards without clipping.
+- [ ] Validate WhatsApp/Instagram/other targets on device and run exact-head CI.
+
 ## 2026-12-19 — Arabic Quran search and ayah sharing
 - [x] Remove tashkeel and Quranic combining marks from search matching only.
 - [x] Normalize common Arabic spelling variants and ignore tatweel/punctuation/spacing noise.
