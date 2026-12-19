@@ -3676,3 +3676,14 @@ This closes the data-layer implementation slice, not V2 product acceptance. Full
 - QUL Arabic tafsir resource pages and recitation library are linked. Tafsir offline install/reader lookup is not implemented yet. Reciter surah download saves to public Downloads; offline private-library installation is not claimed.
 - Free design alternatives are registered in `docs/quran/OPEN_CONTENT_AND_DESIGN_SOURCES_2026-12-19.md` (CC0 SVG and Apache 2.0 icon sources). Figma remains blocked by the connected Starter limit; no editable Figma file is claimed.
 
+
+
+## 2026-12-19 — Offline tafsir integration added (CI pending)
+
+- Built and published the complete QuranEnc Al-Muyassar offline package: `quran-content/tafsir-al-muyassar-v1.0.1.zip`; 6,236 ayahs, source version 1.0.1, 582,039 bytes, SHA-256 `8065d91d7ba4d054791481731a13c8c2bcd26f4a1fa00868eaef22f0eb3ffe20`.
+- Source: QuranEnc.com, official reuse terms `https://quranenc.com/en/home/api/terms`. Original commentary and footnotes are preserved; app stores the decoded package atomically in private storage and renders commentary offline by ayah.
+- Added a pinned-SHA WorkManager downloader/installer and Download Center UI card. QUL Saadi and other editions remain external links only until their individual adapters and offline installers are implemented.
+- Word-meaning package remains active candidate: 17,769 low-frequency word occurrences with exact Hafs offsets, excluding four segmentation-exception ayahs and two orthographic exceptions.
+- Reciter download saves the selected surah to Downloads; no full reciter library has been copied into private app storage.
+- Build 12 exact-head Android CI and device acceptance remain pending. Figma editable layers remain blocked; CC0/Apache source alternatives are documented, not yet imported as a complete design file.
+
