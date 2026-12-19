@@ -1396,6 +1396,14 @@ internal fun DailyPlanDashboardScreen(
     }
     val adhkarGroups = dailyPlanDisplayTasks.filter { it.dhikrId != null }
         .groupBy { it.detail.ifBlank { "أذكار أخرى" } }
+    val adhkarGroupPositionByTaskId = remember(dailyPlanDisplayTasks) {
+        val grouped = dailyPlanDisplayTasks.filter { it.dhikrId != null }.groupBy { it.detail }
+        buildMap {
+            grouped.values.forEach { group ->
+                group.forEachIndexed { index, item -> put(item.id, index to group.lastIndex) }
+            }
+        }
+    }
 
     Column(Modifier.fillMaxSize().background(palette.background).verticalScroll(rememberScrollState()).padding(horizontal = 14.dp)) {
         DailyPlanLaunchPanel(
@@ -1841,8 +1849,7 @@ internal fun DailyPlanDashboardScreen(
                 verticalArrangement = Arrangement.spacedBy(7.dp)
             ) {
                 dailyPlanDisplayTasks.forEach { task ->
-                    val sameGroupTasks = dailyPlanDisplayTasks.filter { it.dhikrId != null && it.detail == task.detail }
-                    val groupPosition = sameGroupTasks.indexOfFirst { it.id == task.id }
+                    val (groupPosition, groupLastIndex) = adhkarGroupPositionByTaskId[task.id] ?: (-1 to -1)
                     val linkedPlanDhikr = task.dhikrId?.let(dhikrById::get)
                     if (task.dhikrId != null && linkedPlanDhikr != null) {
                         val dhikrId = task.dhikrId
@@ -2048,7 +2055,7 @@ internal fun DailyPlanDashboardScreen(
                                             )
                                             DropdownMenuItem(
                                                 text = { Text("تحريك لأسفل") },
-                                                enabled = groupPosition in 0 until sameGroupTasks.lastIndex,
+                                                enabled = groupPosition in 0 until groupLastIndex,
                                                 onClick = { taskOrderMenuId = null; save(moveDailyPlanTaskWithinGroup(tasks, task.id, 1)) }
                                             )
                                         }
