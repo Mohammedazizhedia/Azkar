@@ -34,6 +34,13 @@ class QuranWsTajweedSchemeTest {
     }
 
     @Test
+    fun rejectsWrongEditionIdentity() {
+        assertThrows(IllegalArgumentException::class.java) {
+            QuranWsTajweedScheme.parse(sampleQtd1(editionId = "uthmani-hafs"))
+        }
+    }
+
+    @Test
     fun rejectsInvalidMagic() {
         val bytes = sampleQtd1()
         bytes[0] = 'X'.code.toByte()
@@ -43,13 +50,14 @@ class QuranWsTajweedSchemeTest {
     }
 
     private fun sampleQtd1(
-        editionSha: String = QuranWsTajweedScheme.EXPECTED_EDITION_SHA256
+        editionSha: String = QuranWsTajweedScheme.EXPECTED_EDITION_SHA256,
+        editionId: String = QuranWsTajweedScheme.EXPECTED_EDITION_ID
     ): ByteArray {
         val header = JSONObject()
             .put("format", "quran-tajweed-draws")
             .put("scheme", "dar-al-maarifa")
             .put("riwayah", "hafs-an-asim")
-            .put("edition", JSONObject().put("id", QuranWsTajweedScheme.EXPECTED_EDITION_ID).put("sha256", editionSha))
+            .put("edition", JSONObject().put("id", editionId).put("sha256", editionSha))
             .put("classes", JSONArray().put(JSONObject().put("id", "sample").put("color", "#123456")))
             .put("legend", JSONArray().put(JSONObject().put("label", "sample").put("color", "#123456")))
             .toString()
