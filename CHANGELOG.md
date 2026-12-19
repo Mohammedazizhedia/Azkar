@@ -1,5 +1,5 @@
 ## Unreleased — 2026-12-19
-- Daily Plan time and date fields now support manual entry plus native picker controls; Arabic/Persian digits are normalized.
+- Daily Plan Adhkar/Quran/prayer-goal and task time fields now support manual entry plus native clock pickers; routine end dates support manual entry plus a calendar picker. Arabic/Persian digits are normalized, and time remains optional.
 - Fixed periodic Daily Plan V2 flicker caused by refreshing the projection every minute without an operational-date change.
 - Corrected pinned checksums for the published Quranics word-meaning and QuranEnc Al-Muyassar offline packages.
 - Made the entire Quran page area white behind the independent ornamental frame.
