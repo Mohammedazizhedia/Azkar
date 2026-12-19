@@ -31,4 +31,27 @@ class QuranRecitationOptionTest {
 
         assertThrows(IllegalArgumentException::class.java) { option.chapterUrl(115) }
     }
+    @Test
+    fun ayahTimingSkipsBasmalahAndFindsExactVerseStart() {
+        val timings = org.json.JSONArray(
+            """[
+                {"ayah":0,"start_time":0,"end_time":5587},
+                {"ayah":1,"start_time":5587,"end_time":12658},
+                {"ayah":2,"start_time":12658,"end_time":19000}
+            ]"""
+        )
+
+        assertEquals(5587, QuranRecitationCatalog.parseAyahStartMillis(timings, 1))
+        assertEquals(12658, QuranRecitationCatalog.parseAyahStartMillis(timings, 2))
+    }
+
+    @Test
+    fun ayahTimingDoesNotGuessWhenVerseIsMissing() {
+        val timings = org.json.JSONArray("""[{"ayah":0,"start_time":0,"end_time":5587}]"")
+
+        assertThrows(IllegalStateException::class.java) {
+            QuranRecitationCatalog.parseAyahStartMillis(timings, 1)
+        }
+    }
+
 }
