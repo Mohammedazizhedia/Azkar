@@ -8,16 +8,20 @@ on:
     types: [opened, synchronize, reopened]
   push:
     branches:
+      - main
       - ops/external-sources-fetch-2026-12-19
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   collect:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
+      - name: Checkout repository scripts
+        uses: actions/checkout@v4
+
       - name: Prepare folders
         shell: bash
         run: |
@@ -42,9 +46,13 @@ jobs:
               echo "FAILED | $out | $url | HTTP/network error" | tee -a MISSING_FILES.txt
             fi
           }
+          download_or_log "https://api.quranpedia.net/dumps/manifest.json" "Licenses/manifest.json"
+          download_or_log "https://api.quranpedia.net/v1/changes?since=2026-08-10" "Licenses/changes-since-2026-08-10.json"
+          download_or_log "https://api.quranpedia.net/dumps/tafsir-book-2.json.gz" "Tafsir/tafsir-book-2.json.gz"
           download_or_log "https://api.quranpedia.net/dumps/tafsir-book-3.json.gz" "Tafsir/tafsir-book-3.json.gz"
           download_or_log "https://api.quranpedia.net/dumps/tafsir-book-4.json.gz" "Tafsir/tafsir-book-4.json.gz"
           download_or_log "https://api.quranpedia.net/dumps/tafsir-book-136.json.gz" "Tafsir/tafsir-book-136.json.gz"
+          download_or_log "https://api.quranpedia.net/dumps/tafsir-book-331.json.gz" "Tafsir/tafsir-book-331.json.gz"
           download_or_log "https://api.quranpedia.net/dumps/meanings.json.gz" "Tafsir/meanings.json.gz"
           download_or_log "https://quranpedia.net/dumps/LICENSE.md" "Licenses/QURANPEDIA-LICENSE.md"
 
@@ -89,13 +97,23 @@ jobs:
           root = pathlib.Path(".")
           audit = []
           errors = []
+          manifest_path = root / "Licenses" / "manifest.json"
+          manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
+          current_version = manifest.get("version", "unknown")
+          removed = {int(book_id) for item in manifest.get("removed_books", []) for book_id in item.get("books", [])}
           expected_book_ids = {
+              "tafsir-book-2.json.gz": 2,
               "tafsir-book-3.json.gz": 3,
               "tafsir-book-4.json.gz": 4,
               "tafsir-book-136.json.gz": 136,
+              "tafsir-book-331.json.gz": 331,
           }
+          complete_required = {2, 3, 4}
           for filename, expected_id in expected_book_ids.items():
               path = root / "Tafsir" / filename
+              if expected_id in removed:
+                  errors.append(f"REMOVED_BOOK | {filename} | id={expected_id}")
+                  continue
               if not path.exists():
                   errors.append(f"MISSING_TAFSIR | {filename}")
                   continue
@@ -108,13 +126,55 @@ jobs:
                   refs = {(int(row["surah"]), int(row["ayah"])) for row in rows}
                   if len(refs) != len(rows):
                       raise ValueError("duplicate surah/ayah references")
+                  empty = sum(
+                      1 for row in rows
+                      if not row.get("content") or not any(str(item.get("text", "")).strip() for item in row.get("content", []))
+                  )
                   count = len(refs)
-                  status = "COMPLETE" if count == 6236 else "PARTIAL"
-                  audit.append(f"{filename}: book={expected_id}; ayah_records={count}; status={status}")
-                  if expected_id in (3, 4) and count != 6236:
-                      errors.append(f"INCOMPLETE_TAFSIR | {filename} | expected 6236 unique ayahs, found {count}")
+                  complete = count == 6236 and empty == 0
+                  license_info = obj.get("license") or {}
+                  version = license_info.get("version", "unknown")
+                  author = (book.get("author") or {}).get("full_name", "unknown")
+                  publisher = book.get("nasher") or "unknown"
+                  edition = book.get("edition") or "unknown"
+                  audit.append(
+                      f"{filename}: id={expected_id}; name={book.get('name')}; author={author}; "
+                      f"publisher={publisher}; edition={edition}; rows={count}; empty={empty}; "
+                      f"complete={complete}; dump_version={version}; manifest_version={current_version}"
+                  )
+                  if expected_id in complete_required and not complete:
+                      errors.append(f"INCOMPLETE_REQUIRED_TAFSIR | {filename} | rows={count} | empty={empty}")
+                  if expected_id in {136, 331} and count < 6000:
+                      errors.append(f"INSUFFICIENT_IBN_KATHIR_COVERAGE | {filename} | rows={count}")
               except Exception as exc:
                   errors.append(f"INVALID_TAFSIR | {filename} | {exc}")
+          changes_path = root / "Licenses" / "changes-since-2026-08-10.json"
+          if changes_path.exists():
+              try:
+                  changes = json.loads(changes_path.read_text(encoding="utf-8"))
+                  target_ids = {2, 3, 4, 136, 331}
+                  change_sets = changes.get("changes", {})
+                  for key, value in change_sets.items():
+                      if isinstance(value, dict):
+                          rows = value.get("rows") or []
+                          audit.append(f"changes.{key}: count={value.get('count', len(rows))}; truncated={value.get('truncated', False)}")
+                          if key == "ayah_book_contents":
+                              if value.get("truncated"):
+                                  errors.append("TAFSIR_DELTA_TRUNCATED | Quranpedia tafsir updates are incomplete.")
+                              relevant = [row for row in rows if int(row.get("book", -1)) in target_ids]
+                              if relevant:
+                                  errors.append(f"TAFSIR_DELTA_REQUIRED | selected books changed: {relevant[:5]}")
+                              else:
+                                  audit.append("No ayah_book_contents changes for selected tafsir books since 2026-08-10.")
+                          if key == "books":
+                              changed = [row for row in rows if int(row.get("book", -1)) in target_ids]
+                              if changed:
+                                  errors.append(f"TAFSIR_BOOK_METADATA_CHANGED | {changed[:5]}")
+                  removed_ids = {int(book_id) for item in changes.get("removed", []) for book_id in item.get("books", [])}
+                  if target_ids & removed_ids:
+                      errors.append(f"TAFSIR_BOOK_REMOVED | {sorted(target_ids & removed_ids)}")
+              except Exception as exc:
+                  errors.append(f"INVALID_CHANGES | {exc}")
           meanings_path = root / "Tafsir" / "meanings.json.gz"
           if meanings_path.exists():
               try:
@@ -122,14 +182,21 @@ jobs:
                   rows = obj.get("data")
                   if not isinstance(rows, list):
                       raise ValueError("expected data array")
-                  audit.append(f"meanings.json.gz: ayah_records={len(rows)}; schema={obj.get('schema')}")
+                  audit.append(f"meanings.json.gz: ayah_records={len(rows)}; version={obj.get('version')}; schema={obj.get('schema')}")
               except Exception as exc:
                   errors.append(f"INVALID_MEANINGS | meanings.json.gz | {exc}")
           license_path = root / "Licenses" / "QURANPEDIA-LICENSE.md"
           if license_path.exists():
-              audit.append("Quranpedia license file collected; inspect version/attribution before redistribution.")
+              license_text = license_path.read_text(encoding="utf-8")
+              if "Quranpedia" not in license_text:
+                  errors.append("INVALID_LICENSE | Quranpedia source attribution missing")
+              else:
+                  audit.append("Quranpedia LICENSE.md collected.")
+          if not current_version or current_version == "unknown":
+              errors.append("MISSING_MANIFEST_VERSION | current Quranpedia version is unknown")
           (root / "SOURCE_AUDIT.txt").write_text(
-              "Quranpedia payload structure audit\n" + "\n".join(audit + errors) + "\n",
+              f"Quranpedia payload structure audit\nmanifest_version={current_version}\n"
+              + "\n".join(audit + errors) + "\n",
               encoding="utf-8"
           )
           if errors:
@@ -173,6 +240,20 @@ jobs:
           echo "### Missing / invalid" >> "$GITHUB_STEP_SUMMARY"
           cat MISSING_FILES.txt >> "$GITHUB_STEP_SUMMARY" || true
 
+      - name: Build verified offline Quranpedia tafsir packages
+        run: |
+          python3 tools/build_quranpedia_tafsir_packages.py \
+            --source-dir Azkar-V2-External-Sources \
+            --output-dir Azkar-V2-Tafsir-Packages
+
+      - name: Upload offline tafsir package candidates
+        uses: actions/upload-artifact@v4
+        with:
+          name: Quranpedia-Tafsir-Packages
+          path: Azkar-V2-Tafsir-Packages/
+          if-no-files-found: error
+          retention-days: 30
+
       - name: Package collection
         if: always()
         run: |
@@ -188,3 +269,38 @@ jobs:
           path: Azkar-V2-External-Sources.zip
           if-no-files-found: warn
           retention-days: 30
+  publish_tafsir_packages:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: collect
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout quran-content branch
+        uses: actions/checkout@v4
+        with:
+          ref: quran-content
+          path: quran-content
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Download verified package artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: Quranpedia-Tafsir-Packages
+          path: packages
+
+      - name: Publish packages atomically to quran-content
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp packages/*.zip quran-content/
+          cp packages/package-index.json quran-content/tafsir-catalog.json
+          cd quran-content
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add quranpedia-tafsir-*.zip tafsir-catalog.json
+          if git diff --cached --quiet; then
+            echo "No Quranpedia tafsir package changes to publish."
+          else
+            git commit -m "Publish verified Quranpedia tafsir packages"
+            git push origin HEAD:quran-content
+          fi
+

@@ -60,6 +60,17 @@ class SharedPreferencesSettingsRepositoryTest {
     }
 
     @Test
+    fun migratesLegacyHardCodedThirtyThreeButPreservesNewExplicitChoice() {
+        preferences.edit().putInt("global_target", 33).commit()
+
+        assertEquals(1, repository.load().globalRepetitionDefault)
+        assertEquals(1, preferences.getInt("global_target", 0))
+
+        repository.save(AppSettings(globalRepetitionDefault = 33))
+        assertEquals(33, repository.load().globalRepetitionDefault)
+    }
+
+    @Test
     fun savesAndReloadsTypedSettings() {
         val expected = AppSettings(
             appearanceMode = AppearanceMode.DARK,

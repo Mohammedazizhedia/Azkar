@@ -3,6 +3,7 @@ package ai.bfb.azkar
 import ai.bfb.azkar.data.quran.QuranOfflinePackageRepository
 import ai.bfb.azkar.data.quran.TafsirOfflinePackageStore
 import ai.bfb.azkar.data.quranws.QuranWsPageStore
+import ai.bfb.azkar.data.quranws.QuranWsTajweedSchemeStore
 import ai.bfb.azkar.quranws.QuranWsPageSurface
 import ai.bfb.azkar.data.quran.QuranReaderLibraryStore
 import ai.bfb.azkar.data.quran.SharedPreferencesQuranAyahReflectionRepository
@@ -18,7 +19,6 @@ import ai.bfb.azkar.domain.quran.TajweedRule
 import ai.bfb.azkar.domain.quran.QuranBookmark
 import ai.bfb.azkar.domain.quran.QuranSearchEngine
 import ai.bfb.azkar.domain.quran.QuranSearchHit
-import ai.bfb.azkar.domain.quran.TafsirOfflinePackage
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -116,10 +116,48 @@ private val difficultWordColors = listOf(
 )
 
 private fun tafsirBookId(selectedTafsirId: String): Int = when (selectedTafsirId) {
-    "ar.ibn-kathir" -> 136
+    "ar.ibn-kathir" -> 331
     "ar.tabari" -> 4
     "ar.saddi" -> 3
+    "ar.baghawi" -> 2
     else -> 2012
+}
+
+private fun tafsirPackageId(selectedTafsirId: String): String = when (selectedTafsirId) {
+    "ar.ibn-kathir" -> TafsirOfflinePackageStore.QURANPEDIA_IBN_KATHIR_PACKAGE_ID
+    "ar.tabari" -> TafsirOfflinePackageStore.QURANPEDIA_TABARI_PACKAGE_ID
+    "ar.saddi" -> TafsirOfflinePackageStore.QURANPEDIA_SAADI_PACKAGE_ID
+    "ar.baghawi" -> TafsirOfflinePackageStore.QURANPEDIA_BAGHAWI_PACKAGE_ID
+    else -> TafsirOfflinePackageStore.AL_MUYASSAR_PACKAGE_ID
+}
+
+@Composable
+private fun rememberOfflineTafsirCommentary(
+    store: TafsirOfflinePackageStore,
+    packageId: String,
+    surahNumber: Int,
+    ayahNumber: Int
+): String? {
+    var commentary by remember(store, packageId, surahNumber, ayahNumber) { mutableStateOf<String?>(null) }
+    LaunchedEffect(store, packageId, surahNumber, ayahNumber) {
+        commentary = withContext(Dispatchers.IO) {
+            store.commentaryFor(packageId, surahNumber, ayahNumber)
+        }
+    }
+    return commentary
+}
+
+@Composable
+private fun rememberTafsirCoverage(
+    store: TafsirOfflinePackageStore,
+    packageId: String,
+    refreshKey: Boolean
+): Int {
+    var coverage by remember(store, packageId) { mutableIntStateOf(0) }
+    LaunchedEffect(store, packageId, refreshKey) {
+        coverage = withContext(Dispatchers.IO) { store.coverageCount(packageId) }
+    }
+    return coverage
 }
 
 /**
@@ -186,14 +224,18 @@ internal fun QuranReaderScreen(
     val prefs = remember(context) { context.getSharedPreferences("azkar_quran_reader", android.content.Context.MODE_PRIVATE) }
     val packageRepository = remember(context) { QuranOfflinePackageRepository(context.applicationContext) }
     val madinahPageDirectory = remember(context) { File(context.filesDir, "quran-ws/madinah-pages-data-v0.7.0") }
+    val tajweedSchemeStore = remember(context) { QuranWsTajweedSchemeStore(context.applicationContext) }
     var madinahPagesInstalled by remember(madinahPageDirectory) { mutableStateOf(false) }
     var madinahPageBytes by remember { mutableStateOf<ByteArray?>(null) }
+    var madinahLetterLayerBytes by remember { mutableStateOf<ByteArray?>(null) }
+    var tajweedSchemeBytes by remember { mutableStateOf<ByteArray?>(null) }
     var madinahPageError by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(madinahPageDirectory) {
         madinahPagesInstalled = withContext(Dispatchers.IO) {
             runCatching {
                 val store = QuranWsPageStore(madinahPageDirectory)
-                store.readPageBytes(1).isNotEmpty() && store.readPageBytes(604).isNotEmpty()
+                store.readPageBytes(1).isNotEmpty() && store.readPageBytes(604).isNotEmpty() &&
+                    store.readLetterLayerBytes(1).isNotEmpty() && store.readLetterLayerBytes(604).isNotEmpty()
             }.getOrDefault(false)
         }
     }
@@ -209,12 +251,12 @@ internal fun QuranReaderScreen(
     var draftReaderLineSpacing by remember { mutableFloatStateOf(readerLineSpacing) }
     var showDownloadCenter by remember { mutableStateOf(false) }
     val tafsirOfflineStore = remember(context) { TafsirOfflinePackageStore(context.applicationContext) }
-    var offlineTafsirPackage by remember { mutableStateOf<TafsirOfflinePackage?>(null) }
-    LaunchedEffect(showDownloadCenter) {
-        if (!showDownloadCenter) {
-            offlineTafsirPackage = withContext(Dispatchers.IO) { tafsirOfflineStore.load() }
-        }
-    }
+    val selectedTafsirPackageId = remember(selectedTafsirId) { tafsirPackageId(selectedTafsirId) }
+    val offlineTafsirCoverage = rememberTafsirCoverage(
+        store = tafsirOfflineStore,
+        packageId = selectedTafsirPackageId,
+        refreshKey = showDownloadCenter
+    )
     var studyTarget by remember { mutableStateOf<QuranAyahSharePayload?>(null) }
     var studyPaneAvailable by remember { mutableStateOf(false) }
     var studyAyahText by remember { mutableStateOf("") }
@@ -251,7 +293,8 @@ internal fun QuranReaderScreen(
                 runCatching { packageRepository.load() }.getOrNull() to
                     runCatching {
                         val pageStore = QuranWsPageStore(madinahPageDirectory)
-                        pageStore.readPageBytes(1).isNotEmpty() && pageStore.readPageBytes(604).isNotEmpty()
+                        pageStore.readPageBytes(1).isNotEmpty() && pageStore.readPageBytes(604).isNotEmpty() &&
+                            pageStore.readLetterLayerBytes(1).isNotEmpty() && pageStore.readLetterLayerBytes(604).isNotEmpty()
                     }.getOrDefault(false)
             }
             installedPackage = refreshed.first
@@ -289,13 +332,26 @@ internal fun QuranReaderScreen(
 
     LaunchedEffect(selectedPage, madinahPagesInstalled) {
         madinahPageBytes = null
+        madinahLetterLayerBytes = null
         madinahPageError = null
         if (madinahPagesInstalled) {
             val result = withContext(Dispatchers.IO) {
-                runCatching { QuranWsPageStore(madinahPageDirectory).readPageBytes(selectedPage) }
+                runCatching {
+                    val store = QuranWsPageStore(madinahPageDirectory)
+                    store.readPageAndLetterLayerBytes(selectedPage)
+                }
             }
-            result.onSuccess { madinahPageBytes = it }
-                .onFailure { madinahPageError = it.message ?: "تعذر تحميل صفحة المصحف المثبتة." }
+            result.onSuccess {
+                madinahPageBytes = it.first
+                madinahLetterLayerBytes = it.second
+            }.onFailure { madinahPageError = it.message ?: "تعذر تحميل صفحة المصحف وطبقة الحروف." }
+        }
+    }
+    LaunchedEffect(showDownloadCenter) {
+        if (!showDownloadCenter) {
+            tajweedSchemeBytes = withContext(Dispatchers.IO) {
+                runCatching { tajweedSchemeStore.readSchemeBytes() }.getOrNull()
+            }
         }
     }
     var taskInitialPageReady by remember(activeQuranTaskId, initialPage) { mutableStateOf(activeQuranTaskId == null) }
@@ -385,12 +441,13 @@ internal fun QuranReaderScreen(
             }.onFailure { isRecitationStarting = false; recitationError = it.message ?: "تعذر تشغيل الآية." }
         }
     }
-    val difficultWordKeysForPage = remember(selectedPage, displayedPage, activeWordMeanings, highlightDifficultWords) {
-        if (!highlightDifficultWords) emptySet() else displayedPage.flatMap { display ->
+    val difficultWordTextByKeyForPage = remember(selectedPage, displayedPage, activeWordMeanings, highlightDifficultWords) {
+        if (!highlightDifficultWords) emptyMap() else displayedPage.flatMap { display ->
             activeWordMeanings[display.ayah.surahNumber to display.ayah.ayahNumber]
-                ?.words?.filter { it.isDifficultWord }?.map { it.qvpWordKey }.orEmpty()
-        }.toSet()
+                ?.words?.filter { it.isDifficultWord }?.map { it.qvpWordKey to it.exactWord }.orEmpty()
+        }.toMap()
     }
+    val difficultWordKeysForPage = remember(difficultWordTextByKeyForPage) { difficultWordTextByKeyForPage.keys }
     var highlightColorIndex by remember(difficultWordColorIndex) { mutableIntStateOf(difficultWordColorIndex.coerceIn(difficultWordColors.indices)) }
     var showColorOptions by remember { mutableStateOf(false) }
     var showOrnamentalFrameSettings by remember { mutableStateOf(false) }
@@ -697,10 +754,14 @@ internal fun QuranReaderScreen(
                     ) {
                         QuranWsPageSurface(
                             pageBytes = madinahPageBytes!!,
+                            letterLayerBytes = madinahLetterLayerBytes,
+                            tajweedSchemeBytes = tajweedSchemeBytes,
+                            tajweedEnabled = tajweedEnabled,
                             modifier = Modifier.fillMaxSize().padding(8.dp).graphicsLayer { scaleX = pageZoom; scaleY = pageZoom },
                             onWordTap = resolveNativeWordTap,
                             highlightWordColorRgba = nativeWordHighlightColorRgba,
                         highlightWordKeys = difficultWordKeysForPage,
+                        highlightWordTextByKey = difficultWordTextByKeyForPage,
                             ayahMarkColorRgba = nativeAyahMarkColorRgba,
                             onEmptyPageTap = {},
                             onPageSwipe = { delta ->
@@ -715,10 +776,14 @@ internal fun QuranReaderScreen(
                 } else {
                     QuranWsPageSurface(
                         pageBytes = madinahPageBytes!!,
+                        letterLayerBytes = madinahLetterLayerBytes,
+                        tajweedSchemeBytes = tajweedSchemeBytes,
+                        tajweedEnabled = tajweedEnabled,
                         modifier = Modifier.fillMaxSize().graphicsLayer { scaleX = pageZoom; scaleY = pageZoom },
                         onWordTap = resolveNativeWordTap,
                         highlightWordColorRgba = nativeWordHighlightColorRgba,
                         highlightWordKeys = difficultWordKeysForPage,
+                        highlightWordTextByKey = difficultWordTextByKeyForPage,
                         ayahMarkColorRgba = nativeAyahMarkColorRgba,
                         onEmptyPageTap = {},
                         onPageSwipe = { delta ->
@@ -885,8 +950,13 @@ internal fun QuranReaderScreen(
                                     label = { Text("التفسير") }
                                 )
                             }
-                            val offlineCommentary = offlineTafsirPackage?.commentaryFor(payload.surahNumber, payload.ayahNumber)
-                            if (studyContentSection == "tafsir" && selectedTafsirId == "ar.muyassar" && !offlineCommentary.isNullOrBlank()) {
+                            val offlineCommentary = rememberOfflineTafsirCommentary(
+                                store = tafsirOfflineStore,
+                                packageId = selectedTafsirPackageId,
+                                surahNumber = payload.surahNumber,
+                                ayahNumber = payload.ayahNumber
+                            )
+                            if (studyContentSection == "tafsir" && !offlineCommentary.isNullOrBlank()) {
                                 OfflineTafsirContent(offlineCommentary, surface, text, accent, muted)
                             } else {
                                 QuranpediaAyahContent(
@@ -897,7 +967,8 @@ internal fun QuranReaderScreen(
                                     height = 390.dp
                                 )
                                 Text(
-                                    if (studyContentSection == "tafsir") "لا توجد نسخة محلية مثبتة لهذا التفسير؛ يعرض المصدر المباشر عند توفر الإنترنت."
+                                    if (studyContentSection == "tafsir" && offlineTafsirCoverage > 0) "التغطية المحلية: $offlineTafsirCoverage من 6236 آية؛ الآية غير المتاحة محليًا تُعرض من المصدر المباشر."
+                                    else if (studyContentSection == "tafsir") "لا توجد نسخة محلية مثبتة لهذا التفسير؛ يعرض المصدر المباشر عند توفر الإنترنت."
                                     else "المصدر المباشر: الموسوعة القرآنية Quranpedia. يحتاج الاتصال بالإنترنت.",
                                     color = muted,
                                     fontSize = 10.sp,
@@ -1275,8 +1346,13 @@ internal fun QuranReaderScreen(
                             label = { Text("التفسير") }
                         )
                     }
-                    val offlineCommentary = offlineTafsirPackage?.commentaryFor(payload.surahNumber, payload.ayahNumber)
-                    if (studyContentSection == "tafsir" && selectedTafsirId == "ar.muyassar" && !offlineCommentary.isNullOrBlank()) {
+                    val offlineCommentary = rememberOfflineTafsirCommentary(
+                                store = tafsirOfflineStore,
+                                packageId = selectedTafsirPackageId,
+                                surahNumber = payload.surahNumber,
+                                ayahNumber = payload.ayahNumber
+                            )
+                    if (studyContentSection == "tafsir" && !offlineCommentary.isNullOrBlank()) {
                         OfflineTafsirContent(offlineCommentary, surface, text, accent, muted)
                     } else {
                         QuranpediaAyahContent(
@@ -1287,7 +1363,8 @@ internal fun QuranReaderScreen(
                             height = 340.dp
                         )
                         Text(
-                            if (studyContentSection == "tafsir") "لا توجد نسخة محلية مثبتة لهذا التفسير؛ يعرض المصدر المباشر عند توفر الإنترنت."
+                            if (studyContentSection == "tafsir" && offlineTafsirCoverage > 0) "التغطية المحلية: $offlineTafsirCoverage من 6236 آية؛ الآية غير المتاحة محليًا تُعرض من المصدر المباشر."
+                                    else if (studyContentSection == "tafsir") "لا توجد نسخة محلية مثبتة لهذا التفسير؛ يعرض المصدر المباشر عند توفر الإنترنت."
                             else "المصدر المباشر: الموسوعة القرآنية Quranpedia. يحتاج الاتصال بالإنترنت.",
                             color = muted,
                             fontSize = 10.sp

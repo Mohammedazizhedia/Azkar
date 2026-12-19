@@ -122,7 +122,8 @@ class QuranDownloadCenterRepository(private val context: Context) {
         val directory = File(context.filesDir, "quran-ws/madinah-pages-${QuranWsMadinahPackageContract.VERSION}")
         return runCatching {
             val store = QuranWsPageStore(directory)
-            store.readPageBytes(1).isNotEmpty() && store.readPageBytes(604).isNotEmpty()
+            store.readPageAndLetterLayerBytes(1).let { it.first.isNotEmpty() && it.second.isNotEmpty() } &&
+                store.readPageAndLetterLayerBytes(604).let { it.first.isNotEmpty() && it.second.isNotEmpty() }
         }.getOrDefault(false)
     }
 
@@ -178,6 +179,7 @@ class QuranDownloadCenterRepository(private val context: Context) {
     companion object {
         const val CATEGORY_QURAN_TEXT = "quran_text"
         const val CATEGORY_MADINAH_PAGES = "madinah_pages"
+        const val CATEGORY_TAJWEED_WORD_MEANINGS = "tajweed_word_meanings"
         const val TANZIL_SOURCE_NAME = "Tanzil Project"
         const val TANZIL_SOURCE_URL = "https://tanzil.net"
         const val TANZIL_LICENSE_NAME = "Creative Commons Attribution 3.0"

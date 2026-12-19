@@ -1,3 +1,12 @@
+## Unreleased — Settings, Quran downloads and Quran Wird
+- Settings opens directly over the current destination without switching to the Adhkar screen.
+- New-install global repetition fallback is 1 instead of 33; the legacy hard-coded 33 is migrated once, and any newly saved user value is preserved.
+- Quran paper options display actual color samples. Tajweed colors use verified QVL letter layers and the official Dar al-Ma'arifa QTD1 scheme; the reader enables the switch only when both are installed.
+- Quran Download Center is grouped by Mushaf, Tafsir, Translation, Tajweed, Word meanings and Recitation, with installed items visible by category.
+- Added a dedicated Quran Wird editor with a canonical surah dropdown, clock picker, daily/weekly/monthly/yearly recurrence and configurable weekly/monthly/yearly dates.
+- Sequential page Wird projects future ranges continuously (for example 1–10, then 11–20, then 21–30 at 10 pages/day).
+- Validation and device acceptance remain pending; no release artifact is claimed.
+
 ## Unreleased — Quran focus reader
 - The Quran now opens directly into one edge-to-edge focus-reading view; the alternate full-toolbar mode is removed from the reading flow.
 - Added a compact hamburger menu at the upper-right for search, bookmarks, surah/page navigation, downloads, recitation, tafsir and reader settings.
@@ -5,7 +14,7 @@
 - The ornamental emboss/frame stays hidden at normal scale and appears when the reader pinches to zoom in; pinch zoom also scales the page. Android Back exits the Quran reader rather than switching to another reader mode.
 
 ## Unreleased — 2026-12-19
-- Daily Plan Adhkar/Quran/prayer-goal and task time fields now support manual entry plus native clock pickers; routine end dates support manual entry plus a calendar picker. Arabic/Persian digits are normalized, and time remains optional.
+- Daily Plan Adhkar/Quran/prayer-goal and task time fields use native clock pickers only; routine end dates support manual entry plus a calendar picker. Arabic/Persian digits are normalized, and time remains optional.
 - Fixed periodic Daily Plan V2 flicker caused by refreshing the projection every minute without an operational-date change.
 - Corrected pinned checksums for the published Quranics word-meaning and QuranEnc Al-Muyassar offline packages.
 - Made the entire Quran page area white behind the independent ornamental frame.

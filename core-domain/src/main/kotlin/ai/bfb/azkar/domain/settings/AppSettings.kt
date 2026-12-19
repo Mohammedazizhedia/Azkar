@@ -178,7 +178,7 @@ data class AppSettings(
     val timeFormatPreference: TimeFormatPreference = TimeFormatPreference.SYSTEM,
     val themeId: ThemeId = ThemeId.EMERALD_SANCTUARY,
     val accessibility: AccessibilitySettings = AccessibilitySettings(),
-    val globalRepetitionDefault: Int = 33,
+    val globalRepetitionDefault: Int = 1,
     val completionBehavior: CompletionBehavior = CompletionBehavior.KEEP_VISIBLE,
     val keepScreenOnInFocusMode: Boolean = false,
     /** Uses the separate personal/ijtihadi repetition values only when explicitly enabled. */

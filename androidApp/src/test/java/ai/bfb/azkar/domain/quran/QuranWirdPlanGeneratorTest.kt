@@ -2,6 +2,7 @@ package ai.bfb.azkar.domain.quran
 
 import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.Month
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -21,6 +22,20 @@ class QuranWirdPlanGeneratorTest {
         assertEquals(QuranWirdTargetKind.PAGES, tomorrow.targetKind)
         assertEquals(11, tomorrow.rangeStart)
         assertEquals(20, tomorrow.rangeEnd)
+    }
+
+    @Test
+    fun projectsLaterFutureDaysWithoutRepeatingTheFirstDailyRange() {
+        val date = LocalDate.of(2026, 12, 7)
+        val config = QuranWirdScheduleConfig(
+            variableUnit = QuranWirdUnit.PAGES,
+            variableAmountPerDay = 10,
+            currentCursor = 1,
+            fixedAndDayRules = emptyList()
+        )
+        val dayThree = QuranWirdPlanGenerator.generateForDate(config, date.plusDays(2), dayOffset = 2).single()
+        assertEquals(21, dayThree.rangeStart)
+        assertEquals(30, dayThree.rangeEnd)
     }
 
     @Test
@@ -54,6 +69,43 @@ class QuranWirdPlanGeneratorTest {
         assertTrue(fridayRules.any { it.rangeStart == 18 })
         assertFalse(thursdayRules.any { it.rangeStart == 18 })
         assertTrue(thursdayRules.any { it.rangeStart == 67 })
+    }
+
+
+    @Test
+    fun fixedSurahRulesSupportDailyWeeklyMonthlyAndYearlyRecurrence() {
+        val monthly = QuranScheduledSurahRule(
+            id = "monthly_test",
+            surahNumber = 36,
+            surahNameAr = QuranSurahCatalog.name(36),
+            recurrence = QuranRuleRecurrence.MONTHLY,
+            dayOfMonth = 12
+        )
+        val yearly = QuranScheduledSurahRule(
+            id = "yearly_test",
+            surahNumber = 18,
+            surahNameAr = QuranSurahCatalog.name(18),
+            recurrence = QuranRuleRecurrence.YEARLY,
+            dayOfMonth = 18,
+            monthOfYear = 2
+        )
+        assertTrue(monthly.appliesTo(LocalDate.of(2027, 1, 12)))
+        assertFalse(monthly.appliesTo(LocalDate.of(2027, 1, 13)))
+        assertTrue(yearly.appliesTo(LocalDate.of(2027, Month.FEBRUARY, 18)))
+        assertFalse(yearly.appliesTo(LocalDate.of(2027, Month.MARCH, 18)))
+
+        val monthlyGenerated = QuranWirdPlanGenerator.generateForDate(
+            QuranWirdScheduleConfig(variableAmountPerDay = 1, fixedAndDayRules = listOf(monthly)),
+            LocalDate.of(2027, 1, 12)
+        ).filterNot { it.isVariableSequential }
+        assertEquals(listOf(36), monthlyGenerated.map { it.rangeStart })
+    }
+
+    @Test
+    fun surahCatalogContainsAll114NamesInCanonicalNumberOrder() {
+        assertEquals(114, QuranSurahCatalog.namesAr.size)
+        assertEquals("الفاتحة", QuranSurahCatalog.name(1))
+        assertEquals("الناس", QuranSurahCatalog.name(114))
     }
 
     @Test

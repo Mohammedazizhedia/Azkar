@@ -107,7 +107,7 @@ object QuranSearchNormalizer {
 }
 
 enum class TafsirEdition {
-    IBN_KATHIR, AT_TABARI, AS_SA_DI, AL_MUYASSAR
+    IBN_KATHIR, AT_TABARI, AS_SA_DI, AL_BAGHAWI, AL_MUYASSAR
 }
 
 data class TafsirPackageManifest(

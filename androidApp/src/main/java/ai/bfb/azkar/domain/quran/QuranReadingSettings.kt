@@ -33,21 +33,59 @@ enum class QuranWirdUnit(val labelAr: String, val maxTotal: Int) {
     SURAHS("سورة", 114)
 }
 
+enum class QuranRuleRecurrence(val labelAr: String) {
+    DAILY("يومي"),
+    WEEKLY("أسبوعي"),
+    MONTHLY("شهري"),
+    YEARLY("سنوي")
+}
+
+object QuranSurahCatalog {
+    val namesAr = listOf(
+        "الفاتحة", "البقرة", "آل عمران", "النساء", "المائدة", "الأنعام", "الأعراف", "الأنفال", "التوبة", "يونس",
+        "هود", "يوسف", "الرعد", "إبراهيم", "الحجر", "النحل", "الإسراء", "الكهف", "مريم", "طه",
+        "الأنبياء", "الحج", "المؤمنون", "النور", "الفرقان", "الشعراء", "النمل", "القصص", "العنكبوت", "الروم",
+        "لقمان", "السجدة", "الأحزاب", "سبأ", "فاطر", "يس", "الصافات", "ص", "الزمر", "غافر",
+        "فصلت", "الشورى", "الزخرف", "الدخان", "الجاثية", "الأحقاف", "محمد", "الفتح", "الحجرات", "ق",
+        "الذاريات", "الطور", "النجم", "القمر", "الرحمن", "الواقعة", "الحديد", "المجادلة", "الحشر", "الممتحنة",
+        "الصف", "الجمعة", "المنافقون", "التغابن", "الطلاق", "التحريم", "الملك", "القلم", "الحاقة", "المعارج",
+        "نوح", "الجن", "المزمل", "المدثر", "القيامة", "الإنسان", "المرسلات", "النبأ", "النازعات", "عبس",
+        "التكوير", "الانفطار", "المطففين", "الانشقاق", "البروج", "الطارق", "الأعلى", "الغاشية", "الفجر", "البلد",
+        "الشمس", "الليل", "الضحى", "الشرح", "التين", "العلق", "القدر", "البينة", "الزلزلة", "العاديات",
+        "القارعة", "التكاثر", "العصر", "الهمزة", "الفيل", "قريش", "الماعون", "الكوثر", "الكافرون", "النصر",
+        "المسد", "الإخلاص", "الفلق", "الناس"
+    )
+
+    fun name(number: Int): String = namesAr.getOrElse(number - 1) { error("رقم السورة خارج النطاق.") }
+}
+
 data class QuranScheduledSurahRule(
     val id: String,
     val surahNumber: Int,
     val surahNameAr: String,
     val daysOfWeek: Set<DayOfWeek> = emptySet(),
     val preferredTimeHHmm: String = "21:00",
-    val enabled: Boolean = true
+    val enabled: Boolean = true,
+    val recurrence: QuranRuleRecurrence = if (daysOfWeek.isEmpty()) QuranRuleRecurrence.DAILY else QuranRuleRecurrence.WEEKLY,
+    val dayOfMonth: Int = 1,
+    val monthOfYear: Int = 1
 ) {
     init {
         require(id.matches(Regex("^[a-z0-9][a-z0-9._-]*$")))
         require(surahNumber in 1..114 && surahNameAr.isNotBlank())
         require(preferredTimeHHmm.matches(Regex("^(?:[01]\\d|2[0-3]):[0-5]\\d$")))
+        require(dayOfMonth in 1..28 && monthOfYear in 1..12)
+        require(recurrence != QuranRuleRecurrence.WEEKLY || daysOfWeek.isNotEmpty()) {
+            "اختر يومًا واحدًا على الأقل للجدولة الأسبوعية."
+        }
     }
 
-    fun appliesTo(date: LocalDate): Boolean = enabled && (daysOfWeek.isEmpty() || date.dayOfWeek in daysOfWeek)
+    fun appliesTo(date: LocalDate): Boolean = enabled && when (recurrence) {
+        QuranRuleRecurrence.DAILY -> true
+        QuranRuleRecurrence.WEEKLY -> date.dayOfWeek in daysOfWeek
+        QuranRuleRecurrence.MONTHLY -> date.dayOfMonth == dayOfMonth
+        QuranRuleRecurrence.YEARLY -> date.dayOfMonth == dayOfMonth && date.monthValue == monthOfYear
+    }
 }
 
 data class QuranWirdScheduleConfig(
@@ -69,8 +107,8 @@ data class QuranWirdScheduleConfig(
         fun defaultRecommendedRules(): List<QuranScheduledSurahRule> = listOf(
             QuranScheduledSurahRule("rule_mulk_daily", 67, "الملك"),
             QuranScheduledSurahRule("rule_waqiah_daily", 56, "الواقعة", preferredTimeHHmm = "21:30"),
-            QuranScheduledSurahRule("rule_kahf_friday", 18, "الكهف", setOf(DayOfWeek.FRIDAY), "10:00"),
-            QuranScheduledSurahRule("rule_baqarah_sat_tue", 2, "البقرة", setOf(DayOfWeek.SATURDAY, DayOfWeek.TUESDAY), "17:00")
+            QuranScheduledSurahRule("rule_kahf_friday", 18, "الكهف", setOf(DayOfWeek.FRIDAY), "10:00", recurrence = QuranRuleRecurrence.WEEKLY),
+            QuranScheduledSurahRule("rule_baqarah_sat_tue", 2, "البقرة", setOf(DayOfWeek.SATURDAY, DayOfWeek.TUESDAY), "17:00", recurrence = QuranRuleRecurrence.WEEKLY)
         )
     }
 }
