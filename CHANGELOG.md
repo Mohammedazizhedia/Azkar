@@ -1,3 +1,7 @@
+## Unreleased — 2026-12-19 — Quran reciter audio focus fix [build]
+- Corrected Android audio-focus listener registration and release for selected-reciter playback.
+- Reader playback remains online and foreground-reader scoped; no APK is claimed until exact-head CI and playback checks pass.
+
 ## Unreleased — 2026-12-19 — Quran reciter and ayah audio integration [build]
 - Added selectable Arabic reciters and recitation editions to the Mushaf reader.
 - Ayah selection and word-level listen actions now request the selected recording's published timing and seek within its surah audio; selection is persisted. Unsupported coverage/timing fails explicitly rather than guessing.
