@@ -7,6 +7,7 @@ import ai.bfb.azkar.data.quran.QuranPackageDownloadWorker
 import ai.bfb.azkar.data.quran.QuranicsWordMeaningPackageDownloadWorker
 import ai.bfb.azkar.data.quran.TafsirOfflinePackageDownloadWorker
 import ai.bfb.azkar.data.quran.TafsirOfflinePackageStore
+import ai.bfb.azkar.data.quran.QuranpediaTafsirPackageDownloadWorker
 import ai.bfb.azkar.data.quranws.QuranWsTajweedSchemeStore
 import ai.bfb.azkar.domain.quran.QuranOfflinePackage
 import android.content.Context
@@ -75,6 +76,7 @@ import androidx.work.WorkInfo
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
+import androidx.work.workDataOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -323,6 +325,13 @@ internal fun QuranDownloadCenterDialog(
                                 muted = muted,
                                 onPackageInstalled = onPackageInstalled
                             )
+                            QuranpediaTafsirInstallCards(
+                                surface = surface,
+                                text = text,
+                                accent = accent,
+                                muted = muted,
+                                onPackageInstalled = onPackageInstalled
+                            )
                             Text("مصادر إضافية من QUL: افتح صفحة الإصدار ثم اختر Download JSON أو Download SQLite.", color = muted, fontSize = 11.sp, lineHeight = 16.sp)
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 TextButton(onClick = { uriHandler.openUri("https://qul.tarteel.ai/resources/tafsir/38") }) { Text("التفسير الميسر") }
@@ -442,7 +451,11 @@ internal fun QuranDownloadCenterDialog(
                                 surface = surface, text = text, accent = accent, muted = muted,
                                 onPackageInstalled = onPackageInstalled
                             )
-                            Text("المثبت حاليًا دون اتصال: التفسير الميسر فقط. بقية التفاسير تظهر كمصادر خارجية حتى يكتمل تنزيلها وتثبيتها بترخيص وحزمة مستقلة.", color = muted, fontSize = 10.sp, lineHeight = 15.sp)
+                            QuranpediaTafsirInstallCards(
+                                surface = surface, text = text, accent = accent, muted = muted,
+                                onPackageInstalled = onPackageInstalled
+                            )
+                            Text("التغطية: البغوي والسعدي والطبري كاملة؛ ابن كثير — طبعة دار الكتب العلمية — يغطي 6,228 آية، وتُعرض الآيات الثماني غير المتاحة من المصدر المباشر عند الاتصال.", color = muted, fontSize = 10.sp, lineHeight = 15.sp)
                         }
                         if (selectedContentCategory == "all" || selectedContentCategory == "tajweed") {
                             Text("التجويد", color = text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
@@ -770,6 +783,92 @@ private fun QuranicsWordMeaningsInstallCard(
     }
 }
 
+
+@Composable
+private fun QuranpediaTafsirInstallCards(
+    surface: Color,
+    text: Color,
+    accent: Color,
+    muted: Color,
+    onPackageInstalled: () -> Unit
+) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val workManager = remember(context) { WorkManager.getInstance(context.applicationContext) }
+    val store = remember(context) { TafsirOfflinePackageStore(context.applicationContext) }
+    val packages = listOf(
+        Triple(TafsirOfflinePackageStore.QURANPEDIA_BAGHAWI_PACKAGE_ID, "تفسير البغوي", "6,236 آية كاملة"),
+        Triple(TafsirOfflinePackageStore.QURANPEDIA_SAADI_PACKAGE_ID, "تفسير السعدي", "6,236 آية كاملة"),
+        Triple(TafsirOfflinePackageStore.QURANPEDIA_TABARI_PACKAGE_ID, "تفسير الطبري", "6,236 آية كاملة"),
+        Triple(TafsirOfflinePackageStore.QURANPEDIA_IBN_KATHIR_PACKAGE_ID, "ابن كثير — دار الكتب العلمية", "6,228 من 6,236 آية")
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        packages.forEach { (packageId, label, coverageLabel) ->
+            val uniqueWorkName = remember(packageId) { "quranpedia-tafsir-$packageId" }
+            val workInfos by remember(uniqueWorkName) {
+                workManager.getWorkInfosForUniqueWorkFlow(uniqueWorkName)
+            }.collectAsState(initial = emptyList())
+            val workInfo = workInfos.firstOrNull()
+            val state = workInfo?.state
+            val running = state == WorkInfo.State.RUNNING
+            val waiting = state == WorkInfo.State.ENQUEUED || state == WorkInfo.State.BLOCKED
+            val progress = workInfo?.progress?.getInt(QuranpediaTafsirPackageDownloadWorker.KEY_PROGRESS, -1) ?: -1
+            val error = if (state == WorkInfo.State.FAILED) {
+                workInfo.outputData.getString(QuranpediaTafsirPackageDownloadWorker.KEY_ERROR)
+            } else null
+            var installedAyahs by remember(packageId) { mutableIntStateOf(0) }
+
+            LaunchedEffect(packageId, state, workInfo?.id) {
+                installedAyahs = withContext(Dispatchers.IO) { store.coverageCount(packageId) }
+                if (state == WorkInfo.State.SUCCEEDED && installedAyahs > 0) onPackageInstalled()
+            }
+
+            Card(
+                colors = CardDefaults.cardColors(containerColor = surface),
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    Modifier.fillMaxWidth().padding(11.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text(label, color = text, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    Text(coverageLabel, color = muted, fontSize = 10.sp)
+                    if (running || waiting) {
+                        LinearProgressIndicator(
+                            progress = { if (progress >= 0) progress / 100f else 0f },
+                            modifier = Modifier.fillMaxWidth(),
+                            color = accent
+                        )
+                        Text(
+                            if (progress >= 0) "تنزيل وتثبيت: $progress٪" else "جارٍ التنزيل والتحقق والتثبيت…",
+                            color = muted,
+                            fontSize = 10.sp
+                        )
+                    }
+                    if (installedAyahs > 0) {
+                        Text("مثبّت دون اتصال • $installedAyahs/6,236 آية", color = accent, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                    if (!error.isNullOrBlank()) {
+                        Text(error, color = MaterialTheme.colorScheme.error, fontSize = 10.sp)
+                    }
+                    Button(
+                        onClick = {
+                            val request = OneTimeWorkRequestBuilder<QuranpediaTafsirPackageDownloadWorker>()
+                                .setInputData(workDataOf(QuranpediaTafsirPackageDownloadWorker.KEY_PACKAGE_ID to packageId))
+                                .build()
+                            workManager.enqueueUniqueWork(uniqueWorkName, ExistingWorkPolicy.KEEP, request)
+                        },
+                        enabled = installedAyahs == 0 && !running && !waiting,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(Icons.Default.Download, contentDescription = null)
+                        Text(if (installedAyahs > 0) "مثبّت" else "تنزيل وتثبيت دون إنترنت")
+                    }
+                }
+            }
+        }
+    }
+}
 
 @Composable
 private fun TafsirOfflineInstallCard(
