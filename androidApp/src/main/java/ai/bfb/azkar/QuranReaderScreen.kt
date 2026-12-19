@@ -66,7 +66,10 @@ import android.widget.Toast
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Stop
 import kotlinx.coroutines.launch
+import android.app.DownloadManager
 import android.graphics.BitmapFactory
+import android.net.Uri
+import android.os.Environment
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -138,6 +141,24 @@ internal fun QuranReaderScreen(
     val context = LocalContext.current
     val packageIoScope = rememberCoroutineScope()
     val uriHandler = LocalUriHandler.current
+    fun enqueueQuranpediaDownload(title: String, url: String) {
+        runCatching {
+            val request = DownloadManager.Request(Uri.parse(url))
+                .setTitle(title)
+                .setDescription("ملف رسمي من الموسوعة القرآنية — إصدار 2026-12-16")
+                .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                .setDestinationInExternalPublicDir(
+                    Environment.DIRECTORY_DOWNLOADS,
+                    "quranpedia-" + url.substringAfterLast("/")
+                )
+            val manager = context.getSystemService(android.content.Context.DOWNLOAD_SERVICE) as DownloadManager
+            manager.enqueue(request)
+        }.onSuccess {
+            Toast.makeText(context, "بدأ التنزيل إلى مجلد Downloads.", Toast.LENGTH_SHORT).show()
+        }.onFailure { error ->
+            Toast.makeText(context, error.message ?: "تعذر بدء التنزيل.", Toast.LENGTH_LONG).show()
+        }
+    }
     val prefs = remember(context) { context.getSharedPreferences("azkar_quran_reader", android.content.Context.MODE_PRIVATE) }
     val packageRepository = remember(context) { QuranOfflinePackageRepository(context.applicationContext) }
     val madinahPageDirectory = remember(context) { File(context.filesDir, "quran-ws/madinah-pages-data-v0.7.0") }
@@ -1354,8 +1375,10 @@ internal fun QuranReaderScreen(
                             }
                         }) { Text("عرض التفسير داخل المصحف") }
                     }
-                    Text("يمكنك قراءة التفسير ومعاني الكلمات مباشرة من الموسوعة القرآنية داخل نافذة دراسة الآية. روابط تنزيل الملفات المصدرية متاحة أدناه.", color = muted, fontSize = 12.sp, lineHeight = 17.sp)
+                    Text("يمكنك قراءة التفسير ومعاني الكلمات مباشرة من Quranpedia عند الاتصال بالإنترنت. زر التنزيل يحفظ الملف في مجلد Downloads بإشعار نظام Android؛ ولا يثبّت نسخة محلية داخل القارئ.", color = muted, fontSize = 12.sp, lineHeight = 17.sp)
                     listOf(
+                        Triple("غريب القرآن — معاني الكلمات", "https://api.quranpedia.net/dumps/meanings.json.gz", "731 KB"),
+                        Triple("تفسير ابن كثير", "https://api.quranpedia.net/dumps/tafsir-book-136.json.gz", "7.9 MB"),
                         Triple("تفسير البغوي — معالم التنزيل", "https://api.quranpedia.net/dumps/tafsir-book-2.json.gz", "4.3 MB"),
                         Triple("تفسير السعدي — تيسير الكريم الرحمن", "https://api.quranpedia.net/dumps/tafsir-book-3.json.gz", "3.9 MB"),
                         Triple("تفسير الطبري — جامع البيان", "https://api.quranpedia.net/dumps/tafsir-book-4.json.gz", "9.6 MB"),
@@ -1369,7 +1392,7 @@ internal fun QuranReaderScreen(
                                 Text(edition, color = text, fontSize = 12.sp)
                                 Text(size, color = muted, fontSize = 10.sp)
                             }
-                            TextButton(onClick = { uriHandler.openUri(downloadUrl) }) {
+                            TextButton(onClick = { enqueueQuranpediaDownload(edition, downloadUrl) }) {
                                 Icon(Icons.Default.Download, contentDescription = null)
                                 Text("تنزيل")
                             }
