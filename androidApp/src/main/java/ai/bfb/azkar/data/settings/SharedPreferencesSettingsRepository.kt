@@ -102,7 +102,7 @@ class SharedPreferencesSettingsRepository(
             themeId = theme,
             accessibility = accessibility,
             homeAppearance = homeAppearance,
-            globalRepetitionDefault = preferences.getInt(KEY_GLOBAL_TARGET, 33).coerceAtLeast(1),
+            globalRepetitionDefault = preferences.getInt(KEY_GLOBAL_TARGET, 1).coerceAtLeast(1),
             completionBehavior = enumOrDefault(
                 preferences.getString(KEY_COMPLETION_BEHAVIOR, null),
                 CompletionBehavior.KEEP_VISIBLE
