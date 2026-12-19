@@ -2167,3 +2167,12 @@ Continue from `feature/v2-adhkar-management-center-2026-12-18` at `2ba6d5610e1aa
 **Source limitation verified:** the current V11 JSON asset contains no `whenToSay`/`occasionTriggers` fields. Do not fabricate occasion-to-dhikr links. The occasions screen displays calendar events; linked adhkar appear only when explicit source metadata is supplied.
  
 Exact-head CI must pass Kotlin/unit tests, Android test compilation, lint and stable signing verification before merge. No APK has been built. After CI, inspect any failure, then merge and build a debug APK for device acceptance.
+
+
+## Handover — V2 five-point closeout (2026-12-19)
+- PR #140 repairs the skipped verification gate; exact-head run `50448979549` is pending, and earlier head run `50448944269` is still in progress. No pass/merge is claimed.
+- PR #141 adds two original SVG sources, two Android VectorDrawable resources and Compose integration into Quran Download Center. Exact-head run `50449746134` is in progress.
+- Figma Design file: https://www.figma.com/design/AXqKfvlWpRXpF1qR7S1vq7. Created successfully but remains blank because Figma Starter monthly MCP call limit blocked all design import/edit calls.
+- Quranpedia's current 2026-12-16 dumps identify book 3 as Taysir al-Karim al-Rahman (Saadi) and book 4 as Jami al-Bayan (Tabari); book 136 is listed as Tafsir al-Quran al-Azim but its exact author/edition mapping still requires book metadata confirmation before binding it to Ibn Kathir. Quranpedia allows in-app use; republishing datasets requires attribution/version. See docs sources added in conversation.
+- MP3Quran v4 exposes stable recitation codes, full coverage, file URLs, bytes and SHA-256 for each surah; MP3Quran site states reuse is allowed. Current Azkar code still uses v3 single-surah download to public Downloads, not an in-app full-library manager.
+- No physical device tests performed. Automated CI is not a substitute for Huawei/phone acceptance.
