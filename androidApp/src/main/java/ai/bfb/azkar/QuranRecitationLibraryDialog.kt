@@ -247,9 +247,9 @@ internal fun QuranRecitationLibraryDialog(
                                 continuation.enqueue()
                             }
                         },
-                        enabled = downloaded.count { it <= availableSurahCount } < availableSurahCount,
+                        enabled = !bulkDownloadActive && downloaded.count { it <= availableSurahCount } < availableSurahCount,
                         modifier = Modifier.weight(1.2f)
-                    ) { Text(if (bulkDownloadActive) "استكمال المكتبة" else "تنزيل المكتبة كاملة") }
+                    ) { Text(if (bulkDownloadActive) "جارٍ تنزيل المكتبة" else "تنزيل المكتبة كاملة") }
                     OutlinedButton(onClick = {
                         workManager.cancelUniqueWork(libraryUniqueWorkName)
                         activeBySurah.keys.forEach { surah ->
