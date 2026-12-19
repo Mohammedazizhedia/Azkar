@@ -122,7 +122,8 @@ class QuranDownloadCenterRepository(private val context: Context) {
         val directory = File(context.filesDir, "quran-ws/madinah-pages-${QuranWsMadinahPackageContract.VERSION}")
         return runCatching {
             val store = QuranWsPageStore(directory)
-            store.readPageAndLetterLayerBytes(1).let { it.first.isNotEmpty() && it.second.isNotEmpty() } &&\n                store.readPageAndLetterLayerBytes(604).let { it.first.isNotEmpty() && it.second.isNotEmpty() }
+            store.readPageAndLetterLayerBytes(1).let { it.first.isNotEmpty() && it.second.isNotEmpty() } &&
+                store.readPageAndLetterLayerBytes(604).let { it.first.isNotEmpty() && it.second.isNotEmpty() }
         }.getOrDefault(false)
     }
 
