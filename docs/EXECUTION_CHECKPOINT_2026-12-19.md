@@ -72,3 +72,15 @@ PR #154 is this checkpoint document. Its Android verification run `50486887911` 
 4. Complete the actual Figma canvas import through an available write path; otherwise retain the SVG handoff and explicitly leave Figma incomplete.
 5. Execute the nine-workstream acceptance matrix on Huawei MatePad and Android phone.
 6. Build the update-compatible APK only after all merge, CI and device gates, preserving the pinned signing key and application identity.
+
+
+## 2026-12-19 15:35 local status refresh
+
+- All eight PRs #151–#158 remain open and GitHub currently reports each as mergeable; none is merged.
+- #151 and #152 passed the no-APK Kotlin/tests/lint/source validation and stable signing-key verification. Their emulator instrumentation attempts failed because ADB could not connect to emulator TCP port 5554 (connection refused); this is an emulator startup/runner failure, not a reported assertion failure. The APK job was correctly skipped.
+- #157 passed Kotlin/tests/lint/package and signing checks; its emulator attempt hit the same TCP 5554 connection refusal. The Maven retry change itself is not the failing stage.
+- #153: after the earlier missing MaterialTheme import fix, the next exact-head run exposed a missing java.io.File import in the Android instrumentation test. Fixed in commit a65f3ac6dfe1358da9d70f051486aaf6bceb3af6; corrected-head CI runs 50493768011/50493767992 are queued. Do not mark complete until they pass.
+- #156: the exact-head run exposed two stale test calls to the V2 achievement aggregate API (missing operational-date argument and timezone). Fixed in commit 9103a49e51e902516d24aaba3fbe2ce6576af048; corrected-head run 50493772176 is queued.
+- #155 Android instrumentation remains in progress (run 50489973281); its Kotlin/tests/lint and signing checks passed.
+- #158 Android instrumentation remains in progress (run 50491506858); its Kotlin/tests/lint and signing checks passed.
+- No release APK has been built; no PR has been merged; V1 remains production-authoritative.
