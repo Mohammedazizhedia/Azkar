@@ -25,8 +25,8 @@
       "totalAyahCount": 6236,
       "coveragePercent": 100.0,
       "missingAyahs": [],
-      "archiveSizeBytes": 4432827,
-      "archiveSha256": "8a799776b863bb1c8cdb1d3c78fd5dcf057effcdd24d4596e6dca389e6f8f8b5",
+      "archiveSizeBytes": 4432847,
+      "archiveSha256": "16cf0f3e75ac1cbacbf90799dd7696ff523627aa58288229a7077fcb60569820",
       "contentSha256": "d7617e94fc1737c00b834831da29d6c19a2f795e27b960a7f8812bea43889a7b",
       "file": "quranpedia-tafsir-al-baghawi.zip"
     },
@@ -44,8 +44,8 @@
       "totalAyahCount": 6236,
       "coveragePercent": 100.0,
       "missingAyahs": [],
-      "archiveSizeBytes": 3681027,
-      "archiveSha256": "bec0fea5cf11c6b4990c0856035a4476712486bf5c4e77499cec41753b343298",
+      "archiveSizeBytes": 3681049,
+      "archiveSha256": "8a9c075261e4e4f750192eb12b9124bfdcc7767ab10580b96a0d1ec59e712299",
       "contentSha256": "2b029eae0f1984c6cb7229dff5aafad1046c68cf7e87c0f29bc5270b133e8b15",
       "file": "quranpedia-tafsir-al-saadi.zip"
     },
@@ -63,8 +63,8 @@
       "totalAyahCount": 6236,
       "coveragePercent": 100.0,
       "missingAyahs": [],
-      "archiveSizeBytes": 9724509,
-      "archiveSha256": "56368ead92bf266659112a0e58e5136e81962d780d3b7cd93ad4b79d0ce971dc",
+      "archiveSizeBytes": 9724530,
+      "archiveSha256": "a5eca1eb0f5782d2e958d444e87e6f146d4b961c88ca0f2e276bdc2ddaed6a19",
       "contentSha256": "f0217a42a7480de1f2744c0887963220baa0eafb947e46f5e6c62cdfeb32f511",
       "file": "quranpedia-tafsir-at-tabari.zip"
     },
@@ -78,22 +78,13 @@
       "sourceEdition": "الأولى - 1419 ه",
       "sourceDumpVersion": "2026-08-10",
       "syncVerifiedThrough": "2026-12-19T13:55:01+00:00",
-      "availableAyahCount": 6228,
+      "availableAyahCount": 6236,
       "totalAyahCount": 6236,
-      "coveragePercent": 99.8717,
-      "missingAyahs": [
-        "16:73",
-        "82:13",
-        "82:14",
-        "82:15",
-        "82:16",
-        "82:17",
-        "82:18",
-        "82:19"
-      ],
-      "archiveSizeBytes": 11235667,
-      "archiveSha256": "e7b6c1a2c9f7a08968f212f53dd343ffb5ec345883e2f89b0df96f1fa5a1df0b",
-      "contentSha256": "f66967f6516c9051d977688bf2afd004de95d6211809cad21c2bcfdad860ae7e",
+      "coveragePercent": 100.0,
+      "missingAyahs": [],
+      "archiveSizeBytes": 11238724,
+      "archiveSha256": "1cdd5775af1c7e1c137eb0225f4b438ef976b98226dd4a3f9665fae237a6b1c6",
+      "contentSha256": "8e88d746582e6e11080e354302a43fd36e13a930343b0fff1c03a2025cce0fb5",
       "file": "quranpedia-tafsir-ibn-kathir-dar-al-kutub.zip"
     }
   ]
