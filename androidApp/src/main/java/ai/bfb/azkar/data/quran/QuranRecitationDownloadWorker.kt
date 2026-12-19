@@ -57,6 +57,12 @@ class QuranRecitationDownloadWorker(
                     return failure("تعذر تنزيل التلاوة (HTTP $status).")
                 }
                 val append = offset > 0 && status == HTTP_PARTIAL_CONTENT
+                if (append) {
+                    val contentRange = connection.getHeaderField("Content-Range").orEmpty()
+                    val rangeStart = Regex("^bytes (\\d+)-\\d+/(?:\\d+|\\*)$").find(contentRange)
+                        ?.groupValues?.get(1)?.toLongOrNull()
+                    require(rangeStart == offset) { "خادم التلاوة أعاد جزءًا غير متصل بالملف السابق." }
+                }
                 val startingBytes = if (append) offset else 0L
                 if (!append && partial.exists()) partial.delete()
                 val declared = connection.getHeaderFieldLong("Content-Length", -1L)
