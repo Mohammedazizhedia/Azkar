@@ -42,9 +42,12 @@ jobs:
               echo "FAILED | $out | $url | HTTP/network error" | tee -a MISSING_FILES.txt
             fi
           }
+          download_or_log "https://api.quranpedia.net/dumps/manifest.json" "Licenses/manifest.json"
+          download_or_log "https://api.quranpedia.net/dumps/tafsir-book-2.json.gz" "Tafsir/tafsir-book-2.json.gz"
           download_or_log "https://api.quranpedia.net/dumps/tafsir-book-3.json.gz" "Tafsir/tafsir-book-3.json.gz"
           download_or_log "https://api.quranpedia.net/dumps/tafsir-book-4.json.gz" "Tafsir/tafsir-book-4.json.gz"
           download_or_log "https://api.quranpedia.net/dumps/tafsir-book-136.json.gz" "Tafsir/tafsir-book-136.json.gz"
+          download_or_log "https://api.quranpedia.net/dumps/tafsir-book-331.json.gz" "Tafsir/tafsir-book-331.json.gz"
           download_or_log "https://api.quranpedia.net/dumps/meanings.json.gz" "Tafsir/meanings.json.gz"
           download_or_log "https://quranpedia.net/dumps/LICENSE.md" "Licenses/QURANPEDIA-LICENSE.md"
 
@@ -89,13 +92,23 @@ jobs:
           root = pathlib.Path(".")
           audit = []
           errors = []
+          manifest_path = root / "Licenses" / "manifest.json"
+          manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
+          current_version = manifest.get("version", "unknown")
+          removed = {int(book_id) for item in manifest.get("removed_books", []) for book_id in item.get("books", [])}
           expected_book_ids = {
+              "tafsir-book-2.json.gz": 2,
               "tafsir-book-3.json.gz": 3,
               "tafsir-book-4.json.gz": 4,
               "tafsir-book-136.json.gz": 136,
+              "tafsir-book-331.json.gz": 331,
           }
+          complete_required = {2, 3, 4, 331}
           for filename, expected_id in expected_book_ids.items():
               path = root / "Tafsir" / filename
+              if expected_id in removed:
+                  errors.append(f"REMOVED_BOOK | {filename} | id={expected_id}")
+                  continue
               if not path.exists():
                   errors.append(f"MISSING_TAFSIR | {filename}")
                   continue
@@ -108,11 +121,24 @@ jobs:
                   refs = {(int(row["surah"]), int(row["ayah"])) for row in rows}
                   if len(refs) != len(rows):
                       raise ValueError("duplicate surah/ayah references")
+                  empty = sum(
+                      1 for row in rows
+                      if not row.get("content") or not any(str(item.get("text", "")).strip() for item in row.get("content", []))
+                  )
                   count = len(refs)
-                  status = "COMPLETE" if count == 6236 else "PARTIAL"
-                  audit.append(f"{filename}: book={expected_id}; ayah_records={count}; status={status}")
-                  if expected_id in (3, 4) and count != 6236:
-                      errors.append(f"INCOMPLETE_TAFSIR | {filename} | expected 6236 unique ayahs, found {count}")
+                  complete = count == 6236 and empty == 0
+                  license_info = obj.get("license") or {}
+                  version = license_info.get("version", "unknown")
+                  author = (book.get("author") or {}).get("full_name", "unknown")
+                  publisher = book.get("nasher") or "unknown"
+                  edition = book.get("edition") or "unknown"
+                  audit.append(
+                      f"{filename}: id={expected_id}; name={book.get('name')}; author={author}; "
+                      f"publisher={publisher}; edition={edition}; rows={count}; empty={empty}; "
+                      f"complete={complete}; dump_version={version}; manifest_version={current_version}"
+                  )
+                  if expected_id in complete_required and not complete:
+                      errors.append(f"INCOMPLETE_REQUIRED_TAFSIR | {filename} | rows={count} | empty={empty}")
               except Exception as exc:
                   errors.append(f"INVALID_TAFSIR | {filename} | {exc}")
           meanings_path = root / "Tafsir" / "meanings.json.gz"
@@ -122,14 +148,21 @@ jobs:
                   rows = obj.get("data")
                   if not isinstance(rows, list):
                       raise ValueError("expected data array")
-                  audit.append(f"meanings.json.gz: ayah_records={len(rows)}; schema={obj.get('schema')}")
+                  audit.append(f"meanings.json.gz: ayah_records={len(rows)}; version={obj.get('version')}; schema={obj.get('schema')}")
               except Exception as exc:
                   errors.append(f"INVALID_MEANINGS | meanings.json.gz | {exc}")
           license_path = root / "Licenses" / "QURANPEDIA-LICENSE.md"
           if license_path.exists():
-              audit.append("Quranpedia license file collected; inspect version/attribution before redistribution.")
+              license_text = license_path.read_text(encoding="utf-8")
+              if "Quranpedia" not in license_text:
+                  errors.append("INVALID_LICENSE | Quranpedia source attribution missing")
+              else:
+                  audit.append("Quranpedia LICENSE.md collected.")
+          if not current_version or current_version == "unknown":
+              errors.append("MISSING_MANIFEST_VERSION | current Quranpedia version is unknown")
           (root / "SOURCE_AUDIT.txt").write_text(
-              "Quranpedia payload structure audit\n" + "\n".join(audit + errors) + "\n",
+              f"Quranpedia payload structure audit\nmanifest_version={current_version}\n"
+              + "\n".join(audit + errors) + "\n",
               encoding="utf-8"
           )
           if errors:
