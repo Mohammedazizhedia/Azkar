@@ -1,3 +1,12 @@
+## Quran focus reader refinement — 2026-12-19
+- [x] Make focus reading the only Quran reader mode and the default on entry.
+- [x] Move reader tools/settings into a compact upper-right hamburger menu.
+- [x] Keep Juz on the right, Surah on the left and page number in a small persistent footer.
+- [x] Keep ornamental frame hidden by default; reveal it when pinch-zooming the page.
+- [ ] Exact-head Android CI, touch/zoom interaction tests, and tablet/phone visual acceptance.
+
+---
+
 ## 2026-12-19 — Daily Plan and Quran reliability follow-up (verification pending)
 - [x] Restore manual time entry and add explicit clock-picker actions in Adhkar/Quran plan editors and task editing.
 - [x] Add manual date entry normalization and a calendar picker for routine end dates; keep execution time optional.
