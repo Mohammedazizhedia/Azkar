@@ -107,7 +107,11 @@ internal object QuranRecitationCatalog {
         for (i in 0 until timings.length()) {
             val item = timings.optJSONObject(i) ?: continue
             if (item.optInt("ayah", -1) == ayahNumber) {
-                return item.optInt("start_time", 0).coerceAtLeast(0)
+                val startTime = item.optLong("start_time", -1L)
+                require(startTime in 0..Int.MAX_VALUE.toLong()) {
+                    "توقيت بداية الآية المحددة غير صالح؛ لن يتم تخمين موضع التشغيل."
+                }
+                return startTime.toInt()
             }
         }
         // Never guess a verse offset when the selected recording has no matching timing.
