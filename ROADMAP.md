@@ -2914,3 +2914,8 @@ The exact implementation contract is now recorded in `docs/daily-plan/V1_V2_PRAY
 - Canonical dhikr IDs are de-duplicated across the selected day's groups. The first scheduled group owns the visible card and its placement/count target; underlying saved task memberships are not rewritten by this display projection.
 - Added unit coverage for grouped expansion, canonical duplicate suppression, group ownership/order, and preserving non-adhkar tasks.
 - Verification pending: exact-head CI, counter/closure instrumentation, and visual acceptance on tablet/phone. This is a display projection only; it does not migrate or delete plan records.
+
+## 2026-12-19 — Management Center rule activation
+- [x] Expose the global ijtihadi-count activation state inside the Management Center rule screen so saved rules cannot silently remain inactive.
+- [x] Wire activation/deactivation to recalculate every eligible packaged and personal adhkar target and synchronize Daily Plan targets; preserve manual per-dhikr and placement overrides and existing progress.
+- [ ] Pass exact-head CI and verify the switch plus resulting targets on tablet/phone; retain PR #139 as Draft until all acceptance gates pass.
