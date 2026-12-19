@@ -110,7 +110,9 @@ internal fun QuranRecitationLibraryDialog(
         workManager.getWorkInfosByTagFlow(QuranRecitationClipDownloadWorker.TAG)
     }.collectAsState(initial = emptyList())
     val clipFallbacks = clipWorkInfos.filter {
-        it.state == WorkInfo.State.FAILED && it.outputData.getBoolean(QuranRecitationClipDownloadWorker.KEY_FALLBACK_SURAH, false)
+        it.state == WorkInfo.State.FAILED &&
+            it.outputData.getString(QuranRecitationClipDownloadWorker.KEY_CODE) == recitationCode &&
+            it.outputData.getBoolean(QuranRecitationClipDownloadWorker.KEY_FALLBACK_SURAH, false)
     }
     val workInfos by remember(recitationCode) {
         workManager.getWorkInfosByTagFlow(QuranRecitationDownloadWorker.TAG)

@@ -43,6 +43,7 @@ class QuranRecitationClipDownloadWorker(context: Context, params: WorkerParamete
                         val wholeSurahAvailable = hasWholeSurahAudio(code, surah)
                         return if (wholeSurahAvailable) {
                             Result.failure(workDataOf(
+                                KEY_CODE to code,
                                 KEY_ERROR to "تعذر إنشاء مقطع مستقل، لكن ملف السورة الكامل متاح. يمكنك اختيار تنزيله.",
                                 KEY_FALLBACK_SURAH to true,
                                 KEY_SURAH to surah
