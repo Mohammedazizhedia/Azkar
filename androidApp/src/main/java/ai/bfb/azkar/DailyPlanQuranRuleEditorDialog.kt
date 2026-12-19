@@ -200,7 +200,7 @@ internal fun DailyPlanQuranRuleEditorDialog(
                 }
                 OutlinedTextField(
                     value = scheduledAtText,
-                    onValueChange = { input -> scheduledAtText = input.filter { it.isDigit() || it == ':' }.take(5) },
+                    onValueChange = { input -> scheduledAtText = normalizeDailyPlanTimeInput(input) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     label = { Text("وقت قراءة الورد") },
@@ -232,7 +232,7 @@ internal fun DailyPlanQuranRuleEditorDialog(
                     if (routine) {
                         OutlinedTextField(
                             value = activeUntilText,
-                            onValueChange = { activeUntilText = it.filter { ch -> ch.isDigit() || ch == '-' }.take(10) },
+                            onValueChange = { activeUntilText = normalizeDailyPlanDateInput(it) },
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true,
                             label = { Text("تاريخ نهاية الروتين (اختياري، YYYY-MM-DD)") },
