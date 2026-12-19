@@ -553,16 +553,20 @@ private fun AzkarApp(
     val islamicCalendarPreferencesStore = remember(context) {
         IslamicCalendarPreferencesStore(context.applicationContext)
     }
-    var hijriCalendarPreferenceError by remember { mutableStateOf<String?>(null) }
-    var hijriDateOffsetDays by remember(islamicCalendarPreferencesStore) {
+    val hijriOffsetInitialState = remember(islamicCalendarPreferencesStore) {
         val legacyOffset = prefs.getInt("hijri_date_offset_days", 0).coerceIn(-2, 2)
         val loadedOffset = runCatching { islamicCalendarPreferencesStore.loadOffsetDays(legacyOffset) }
-        if (loadedOffset.isFailure) {
-            hijriCalendarPreferenceError = loadedOffset.exceptionOrNull()?.message
-        } else {
-            prefs.edit().remove("hijri_date_offset_days").apply()
-        }
-        mutableIntStateOf(loadedOffset.getOrDefault(legacyOffset))
+        if (loadedOffset.isSuccess) prefs.edit().remove("hijri_date_offset_days").apply()
+        loadedOffset.fold(
+            onSuccess = { it to null },
+            onFailure = { legacyOffset to (it.message ?: "تعذر قراءة تصحيح التقويم الهجري.") }
+        )
+    }
+    var hijriCalendarPreferenceError by remember(islamicCalendarPreferencesStore) {
+        mutableStateOf(hijriOffsetInitialState.second)
+    }
+    var hijriDateOffsetDays by remember(islamicCalendarPreferencesStore) {
+        mutableIntStateOf(hijriOffsetInitialState.first)
     }
     var contentRevision by remember { mutableIntStateOf(0) }
     var showWidgetStudio by remember { mutableStateOf(false) }
