@@ -10,7 +10,7 @@ on:
       - "docs/quran/OPEN_CONTENT_AND_DESIGN_SOURCES_2026-12-19.md"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   inspect:
@@ -30,3 +30,18 @@ jobs:
           path: dist/quranics/
           if-no-files-found: error
           retention-days: 14
+      - name: Publish verified offline Quran package to quran-content
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git fetch origin quran-content
+          git checkout -B quran-content origin/quran-content
+          cp dist/quranics/quranics-hafs-word-meanings-v5.zip .
+          cp dist/quranics/report.json quranics-hafs-word-meanings-v5.report.json
+          git add quranics-hafs-word-meanings-v5.zip quranics-hafs-word-meanings-v5.report.json
+          if git diff --cached --quiet; then
+            echo "Published package is already current."
+          else
+            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "data: publish verified Quranics word meanings v5"
+            git push origin HEAD:quran-content
+          fi
