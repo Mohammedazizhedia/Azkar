@@ -153,6 +153,11 @@ internal fun QuranRecitationLibraryDialog(
                         val running = info?.state == WorkInfo.State.RUNNING
                         val waiting = info?.state == WorkInfo.State.ENQUEUED || info?.state == WorkInfo.State.BLOCKED
                         val progress = info?.progress?.getInt(QuranRecitationDownloadWorker.KEY_PROGRESS, -1) ?: -1
+                        val warning = workInfos.firstOrNull {
+                            QuranRecitationDownloadWorker.tagName(readId, surah) in it.tags &&
+                                it.state == WorkInfo.State.SUCCEEDED &&
+                                it.outputData.getBoolean(QuranRecitationDownloadWorker.KEY_UNAVAILABLE, false)
+                        }?.outputData?.getString(QuranRecitationDownloadWorker.KEY_ERROR)
                         val partial = store.partialBytes(readId, surah)
                         Card(colors = CardDefaults.cardColors(containerColor = surface.copy(alpha = .9f))) {
                             Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -164,10 +169,15 @@ internal fun QuranRecitationLibraryDialog(
                                                 isDownloaded -> "متاحة دون إنترنت"
                                                 running -> if (progress >= 0) "جارٍ التنزيل • $progress٪" else "جارٍ التنزيل"
                                                 waiting -> "في قائمة التنزيل"
+                                                warning != null -> "تعذر تنزيل هذه السورة: $warning"
                                                 partial > 0 -> "تنزيل متوقف • ${formatRecitationBytes(partial)} — قابل للاستئناف"
                                                 else -> "غير منزلة"
                                             },
-                                            color = if (isDownloaded) accent else muted,
+                                            color = when {
+                                                isDownloaded -> accent
+                                                warning != null -> Color(0xFFCA7668)
+                                                else -> muted
+                                            },
                                             fontSize = 10.sp
                                         )
                                     }
