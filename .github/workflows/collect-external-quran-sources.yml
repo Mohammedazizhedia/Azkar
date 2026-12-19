@@ -1,0 +1,125 @@
+name: Collect external Quran sources
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Prepare folders
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p Azkar-V2-External-Sources/{Tafsir,Reciters,Licenses}
+          : > Azkar-V2-External-Sources/MISSING_FILES.txt
+
+      - name: Download official Quranpedia dumps and license
+        shell: bash
+        run: |
+          set -u
+          cd Azkar-V2-External-Sources
+          download_or_log() {
+            local url="$1"
+            local out="$2"
+            local tmp="${out}.part"
+            if curl --fail --location --silent --show-error --retry 3 --retry-delay 2 --connect-timeout 20 "$url" --output "$tmp" && test -s "$tmp"; then
+              mv "$tmp" "$out"
+              echo "OK: $out"
+            else
+              rm -f "$tmp"
+              echo "FAILED | $out | $url | HTTP/network error" | tee -a MISSING_FILES.txt
+            fi
+          }
+          download_or_log "https://api.quranpedia.net/dumps/tafsir-book-3.json.gz" "Tafsir/tafsir-book-3.json.gz"
+          download_or_log "https://api.quranpedia.net/dumps/tafsir-book-4.json.gz" "Tafsir/tafsir-book-4.json.gz"
+          download_or_log "https://api.quranpedia.net/dumps/tafsir-book-136.json.gz" "Tafsir/tafsir-book-136.json.gz"
+          download_or_log "https://api.quranpedia.net/dumps/meanings.json.gz" "Tafsir/meanings.json.gz"
+          download_or_log "https://quranpedia.net/dumps/LICENSE.md" "Licenses/QURANPEDIA-LICENSE.md"
+
+      - name: Download MP3Quran API v4 catalogues
+        shell: bash
+        run: |
+          set -u
+          cd Azkar-V2-External-Sources
+          download_or_log() {
+            local url="$1"
+            local out="$2"
+            local tmp="${out}.part"
+            if curl --fail --location --silent --show-error --retry 3 --retry-delay 2 --connect-timeout 20 "$url" --output "$tmp" && test -s "$tmp"; then
+              mv "$tmp" "$out"
+              echo "OK: $out"
+            else
+              rm -f "$tmp"
+              echo "FAILED | $out | $url | HTTP/network error" | tee -a MISSING_FILES.txt
+            fi
+          }
+          download_or_log "https://api.mp3quran.net/v4/reciters?all=true" "Reciters/reciters.json"
+          download_or_log "https://api.mp3quran.net/v4/recitations?all=true" "Reciters/recitations.json"
+          download_or_log "https://api.mp3quran.net/v4/openapi.json" "Reciters/openapi-v4.json"
+
+      - name: Validate downloads and generate checksums
+        if: always()
+        shell: bash
+        run: |
+          set -u
+          cd Azkar-V2-External-Sources
+          for f in Tafsir/*.gz; do
+            [ -f "$f" ] || continue
+            if gzip -t "$f"; then
+              echo "VALID_GZIP: $f"
+            else
+              echo "CORRUPT_GZIP: $f" | tee -a MISSING_FILES.txt
+              rm -f "$f"
+            fi
+          done
+          python3 - <<'PY'
+          import json, pathlib
+          root = pathlib.Path(".")
+          for path in sorted((root / "Reciters").glob("*.json")):
+              try:
+                  obj = json.loads(path.read_text(encoding="utf-8"))
+                  if not isinstance(obj, dict) or "data" not in obj:
+                      raise ValueError("expected JSON object with data field")
+                  print(f"VALID_JSON: {path}")
+              except Exception as exc:
+                  with (root / "MISSING_FILES.txt").open("a", encoding="utf-8") as log:
+                      log.write(f"INVALID_JSON | {path} | {exc}\\n")
+                  path.unlink(missing_ok=True)
+          PY
+          find Tafsir Reciters Licenses -type f -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS.txt
+          {
+            echo "# External source collection"
+            echo
+            echo "- Collected at (UTC): $(date -u +'%Y-%m-%dT%H:%M:%SZ')"
+            echo "- Quranpedia dumps: https://quranpedia.net/dumps"
+            echo "- MP3Quran API docs: https://docs.mp3quran.net/"
+            echo "- Audio files are intentionally not downloaded in this run."
+            echo "- Original source files are preserved; only validation and checksums are added."
+          } > README-COLLECTION.md
+          echo "## External source collection" >> "$GITHUB_STEP_SUMMARY"
+          echo
+          find Tafsir Reciters Licenses -type f -printf '%p (%s bytes)\\n' | sort >> "$GITHUB_STEP_SUMMARY"
+          echo
+          echo "### Missing / invalid" >> "$GITHUB_STEP_SUMMARY"
+          cat MISSING_FILES.txt >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Package collection
+        if: always()
+        run: |
+          if [ -d Azkar-V2-External-Sources ]; then
+            zip -qr Azkar-V2-External-Sources.zip Azkar-V2-External-Sources
+          fi
+
+      - name: Upload collection artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Azkar-V2-External-Sources
+          path: Azkar-V2-External-Sources.zip
+          if-no-files-found: warn
+          retention-days: 30
