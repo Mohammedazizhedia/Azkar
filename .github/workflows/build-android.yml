@@ -18,7 +18,7 @@ on:
 # Never cancel an in-progress verification/build because another commit was pushed.
 concurrency:
   group: azkar-android-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 permissions:
   contents: read
