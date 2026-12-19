@@ -3293,6 +3293,7 @@ private fun AzkarApp(
                         glassOpacity = palette.surface.alpha,
                         glassGlow = palette.glassGlow,
                         isDarkAppearance = isDarkAppearance,
+                        paperColorArgb = android.graphics.Color.argb((quranColors[0].alpha * 255).toInt(), (quranColors[0].red * 255).toInt(), (quranColors[0].green * 255).toInt(), (quranColors[0].blue * 255).toInt()),
                         openAccountabilityInitially = openPrayerAccountabilityPanel,
                         initialAccountabilityPrayer = selectedAccountabilityPrayerName?.let { runCatching { ai.bfb.azkar.domain.prayer.FardPrayer.valueOf(it) }.getOrNull() },
                         onOpenPrayerDhikr = { canonicalIds ->
@@ -3321,11 +3322,11 @@ private fun AzkarApp(
             }
             if (showQuranReader && !showContentManagement && !showPrayerDashboard) {
                 val quranColors = when (quranReadingPreferences.paperTheme) {
-                    MushafPaperTheme.FOLLOW_AZKAR -> listOf(palette.background, palette.surface, palette.text, palette.muted)
+                    MushafPaperTheme.FOLLOW_AZKAR -> listOf(Color.White, Color.White, Color(0xFF121417), Color(0xFF555B61))
                     MushafPaperTheme.MUSHAF_CREAM -> listOf(Color(0xFFFBF6E9), Color(0xFFFFFCF4), Color(0xFF1E1B16), Color(0xFF5C5346))
                     MushafPaperTheme.PURE_WHITE -> listOf(Color.White, Color.White, Color(0xFF121417), Color(0xFF555B61))
                     MushafPaperTheme.SOFT_SEPIA -> listOf(Color(0xFFF3E7D3), Color(0xFFF8EEDC), Color(0xFF2A2118), Color(0xFF665746))
-                    MushafPaperTheme.NIGHT_DARK -> listOf(Color(0xFF121518), Color(0xFF1B2125), Color(0xFFEAECEF), Color(0xFFB2BBC2))
+                    MushafPaperTheme.NIGHT_DARK -> listOf(Color.White, Color.White, Color(0xFF121417), Color(0xFF555B61))
                 }
                 AzkarAppearanceProvider(
                     fontScale = appSettings.accessibility.fontScale,
@@ -6463,7 +6464,7 @@ private fun SettingsDialog(
                         Text("تجربة المصحف", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                         Text("لون صفحات القراءة", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                            MushafPaperTheme.values().forEach { paper ->
+                            MushafPaperTheme.values().filter { it != MushafPaperTheme.FOLLOW_AZKAR && it != MushafPaperTheme.NIGHT_DARK }.forEach { paper ->
                                 val selected = quranReadingPreferences.paperTheme == paper
                                 val paperColor = paper.backgroundHex.takeIf { it.isNotBlank() }
                                     ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() }
