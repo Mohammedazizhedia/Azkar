@@ -6,6 +6,7 @@ import ai.bfb.azkar.domain.quran.QuranReadingPreferences
 import ai.bfb.azkar.domain.quran.QuranScheduledSurahRule
 import ai.bfb.azkar.domain.quran.QuranWirdScheduleConfig
 import ai.bfb.azkar.domain.quran.QuranWirdUnit
+import ai.bfb.azkar.domain.quran.QuranRuleRecurrence
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.DayOfWeek
@@ -67,7 +68,10 @@ class SharedPreferencesQuranReadingSettingsRepository(context: Context) {
                 .put("surahNameAr", rule.surahNameAr)
                 .put("daysOfWeek", JSONArray(rule.daysOfWeek.map { it.name }))
                 .put("preferredTimeHHmm", rule.preferredTimeHHmm)
-                .put("enabled", rule.enabled))
+                .put("enabled", rule.enabled)
+                .put("recurrence", rule.recurrence.name)
+                .put("dayOfMonth", rule.dayOfMonth)
+                .put("monthOfYear", rule.monthOfYear))
         }
         val json = JSONObject()
             .put("enabled", value.enabled)
@@ -94,7 +98,11 @@ class SharedPreferencesQuranReadingSettingsRepository(context: Context) {
                     surahNameAr = item.getString("surahNameAr"),
                     daysOfWeek = days,
                     preferredTimeHHmm = item.optString("preferredTimeHHmm", "21:00"),
-                    enabled = item.optBoolean("enabled", true)
+                    enabled = item.optBoolean("enabled", true),
+                    recurrence = runCatching { QuranRuleRecurrence.valueOf(item.optString("recurrence")) }
+                        .getOrDefault(if (days.isEmpty()) QuranRuleRecurrence.DAILY else QuranRuleRecurrence.WEEKLY),
+                    dayOfMonth = item.optInt("dayOfMonth", 1).coerceIn(1, 28),
+                    monthOfYear = item.optInt("monthOfYear", 1).coerceIn(1, 12)
                 )
             }.getOrNull()?.let(::add)
         }
