@@ -250,6 +250,7 @@ internal fun QuranReaderScreen(
     var draftReaderFontScale by remember { mutableFloatStateOf(readerFontScale) }
     var draftReaderLineSpacing by remember { mutableFloatStateOf(readerLineSpacing) }
     var showDownloadCenter by remember { mutableStateOf(false) }
+    var downloadCenterInitialCategory by remember { mutableStateOf("all") }
     val tafsirOfflineStore = remember(context) { TafsirOfflinePackageStore(context.applicationContext) }
     val selectedTafsirPackageId = remember(selectedTafsirId) { tafsirPackageId(selectedTafsirId) }
     val offlineTafsirCoverage = rememberTafsirCoverage(
@@ -601,7 +602,11 @@ internal fun QuranReaderScreen(
                     DropdownMenuItem(text = { Text("العلامات المرجعية") }, enabled = activePackage != null, onClick = { showReaderToolsMenu = false; showBookmarksDialog = true })
                     DropdownMenuItem(text = { Text("اختيار السورة") }, enabled = activePackage != null, onClick = { showReaderToolsMenu = false; showSurahPicker = true })
                     DropdownMenuItem(text = { Text(if (isAyahSelectionMode) "إيقاف تحديد الآيات" else "تحديد الآيات") }, enabled = activePackage != null, onClick = { showReaderToolsMenu = false; isAyahSelectionMode = !isAyahSelectionMode; selectedAyahKeys = emptySet() })
-                    DropdownMenuItem(text = { Text("مركز تنزيلات المصحف") }, onClick = { showReaderToolsMenu = false; showDownloadCenter = true })
+                    DropdownMenuItem(text = { Text("مركز تنزيلات المصحف") }, onClick = {
+                        showReaderToolsMenu = false
+                        downloadCenterInitialCategory = "all"
+                        showDownloadCenter = true
+                    })
                     DropdownMenuItem(text = { Text("الإطار والزخارف") }, onClick = {
                         showReaderToolsMenu = false
                         frameDraftEnabled = ornamentalFrameEnabled
@@ -1480,29 +1485,21 @@ internal fun QuranReaderScreen(
                         }) { Text("عرض التفسير داخل المصحف") }
                     }
                     Text(
-                        "التفاسير التالية متاحة للقراءة المباشرة عند الاتصال بالإنترنت، لكن ملفات GZIP الخارجية لا تُثبَّت داخل التطبيق. لتجنب تنزيل ملف لا يستطيع القارئ استخدامه، أوقفنا زر التنزيل المباشر لهذه الملفات.",
+                        "يمكن تنزيل التفسير الميسر والسعدي والطبري والبغوي وابن كثير وتثبيتها داخل التطبيق. يتحقق التطبيق من بصمة كل حزمة وترخيصها وتغطية الآيات قبل اعتمادها، ثم تصبح متاحة دون إنترنت.",
                         color = muted,
                         fontSize = 11.sp,
                         lineHeight = 17.sp
                     )
-                    listOf(
-                        "تفسير ابن كثير",
-                        "تفسير البغوي — معالم التنزيل",
-                        "تفسير السعدي — تيسير الكريم الرحمن",
-                        "تفسير الطبري — جامع البيان",
-                        "التفسير الميسر — إصدار Quranpedia 2012"
-                    ).forEach { edition ->
-                        Text(
-                            "• $edition — قراءة أونلاين؛ التثبيت دون إنترنت غير متاح لهذه الطبعة حاليًا.",
-                            color = muted,
-                            fontSize = 11.sp,
-                            lineHeight = 16.sp,
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)
-                        )
-                    }
+                    Text(
+                        if (offlineTafsirCoverage > 0) "الطبعة المختارة مثبتة محليًا: $offlineTafsirCoverage من 6,236 آية."
+                        else "الطبعة المختارة غير مثبتة بعد؛ افتح مركز التنزيلات للوصول إلى الحزم المتاحة.",
+                        color = if (offlineTafsirCoverage > 0) accent else muted,
+                        fontSize = 10.sp
+                    )
                     Button(
                         onClick = {
                             showTafsirChoices = false
+                            downloadCenterInitialCategory = "tafsir"
                             showDownloadCenter = true
                         },
                         modifier = Modifier.fillMaxWidth()
@@ -1920,6 +1917,7 @@ internal fun QuranReaderScreen(
             text = text,
             accent = accent,
             muted = muted,
+            initialContentCategory = downloadCenterInitialCategory,
             installedPackage = activePackage,
             onDismiss = {
                 refreshInstalledPackage(refreshPageInventory = true)
