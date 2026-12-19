@@ -44,6 +44,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.work.ExistingWorkPolicy
+import androidx.work.Constraints
+import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
@@ -187,6 +189,7 @@ internal fun QuranRecitationLibraryDialog(
                                         }
                                         else -> Button(onClick = {
                                             val request = OneTimeWorkRequestBuilder<QuranRecitationDownloadWorker>()
+                                                .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
                                                 .setInputData(workDataOf(
                                                     QuranRecitationDownloadWorker.KEY_READ_ID to readId,
                                                     QuranRecitationDownloadWorker.KEY_SURAH to surah,
@@ -229,6 +232,7 @@ internal fun QuranRecitationLibraryDialog(
                             } else {
                                 val requests = remaining.map { surah ->
                                     OneTimeWorkRequestBuilder<QuranRecitationDownloadWorker>()
+                                        .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
                                         .setInputData(workDataOf(
                                             QuranRecitationDownloadWorker.KEY_READ_ID to readId,
                                             QuranRecitationDownloadWorker.KEY_SURAH to surah,
