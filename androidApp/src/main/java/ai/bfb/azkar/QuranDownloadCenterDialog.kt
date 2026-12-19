@@ -384,6 +384,7 @@ internal fun QuranDownloadCenterDialog(
                                 text = text,
                                 accent = accent,
                                 muted = muted,
+                                allowMetered = allowMetered,
                                 onPackageInstalled = onPackageInstalled
                             )
                             TextButton(onClick = { uriHandler.openUri("https://quranics.net/ar/downloads.html") }) { Text("المصدر والترخيص") }
@@ -489,6 +490,7 @@ internal fun QuranDownloadCenterDialog(
                             QuranicsWordMeaningsInstallCard(
                                 installedPackage = installedPackage,
                                 surface = surface, text = text, accent = accent, muted = muted,
+                                allowMetered = allowMetered,
                                 onPackageInstalled = onPackageInstalled
                             )
                             Text("الحزمة الحالية توفر معاني الكلمات والمواضع الصعبة، ولا تتضمن ألوان التجويد.", color = muted, fontSize = 10.sp, lineHeight = 15.sp)
@@ -718,6 +720,7 @@ private fun QuranicsWordMeaningsInstallCard(
     text: Color,
     accent: Color,
     muted: Color,
+    allowMetered: Boolean,
     onPackageInstalled: () -> Unit
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -776,7 +779,12 @@ private fun QuranicsWordMeaningsInstallCard(
             }
             Button(
                 onClick = {
-                    val request = OneTimeWorkRequestBuilder<QuranicsWordMeaningPackageDownloadWorker>().build()
+                    val constraints = Constraints.Builder()
+                        .setRequiredNetworkType(if (allowMetered) NetworkType.CONNECTED else NetworkType.UNMETERED)
+                        .build()
+                    val request = OneTimeWorkRequestBuilder<QuranicsWordMeaningPackageDownloadWorker>()
+                        .setConstraints(constraints)
+                        .build()
                     workManager.enqueueUniqueWork(
                         QuranicsWordMeaningPackageDownloadWorker.UNIQUE_WORK_NAME,
                         ExistingWorkPolicy.KEEP,
@@ -961,6 +969,9 @@ private fun TafsirOfflineInstallCard(
             Text("التفسير الميسر — كامل المصحف دون إنترنت", color = text, fontWeight = FontWeight.Bold, fontSize = 13.sp)
             Text("6,236 آية • QuranEnc.com • الإصدار 1.0.1 • النص والهوامش محفوظة كما وردت من المصدر.", color = muted, fontSize = 10.sp, lineHeight = 15.sp)
             if (isRunning || isWaiting) {
+                TextButton(onClick = { workManager.cancelUniqueWork(QuranicsWordMeaningPackageDownloadWorker.UNIQUE_WORK_NAME) }) {
+                    Text("إلغاء التنزيل", color = MaterialTheme.colorScheme.error, fontSize = 10.sp)
+                }
                 LinearProgressIndicator(
                     progress = { if (progress >= 0) progress / 100f else 0f },
                     modifier = Modifier.fillMaxWidth(),
