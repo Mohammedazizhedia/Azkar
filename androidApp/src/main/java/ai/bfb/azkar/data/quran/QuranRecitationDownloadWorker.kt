@@ -16,21 +16,21 @@ class QuranRecitationDownloadWorker(
 ) : CoroutineWorker(appContext, params) {
 
     override suspend fun doWork(): Result {
-        val readId = inputData.getInt(KEY_READ_ID, -1)
+        val recitationCode = inputData.getString(KEY_READ_CODE).orEmpty()
         val surah = inputData.getInt(KEY_SURAH, -1)
         val rawUrl = inputData.getString(KEY_URL).orEmpty()
-        if (readId <= 0 || surah !in 1..114) return failure("بيانات تنزيل التلاوة غير صالحة.")
+        if (!Regex("^[a-z0-9-]+/r[1-9][0-9]*$").matches(recitationCode) || surah !in 1..114) return failure("بيانات تنزيل التلاوة غير صالحة.")
         val store = QuranRecitationLibraryStore(applicationContext)
-        val target = store.fileFor(readId, surah)
-        val partial = store.partialFileFor(readId, surah)
-        if (store.hasAudioFile(readId, surah)) {
-            if (store.hasCompleteTimingData(readId, surah)) {
-                return Result.success(workDataOf(KEY_BYTES to target.length(), KEY_READ_ID to readId, KEY_SURAH to surah))
+        val target = store.fileFor(recitationCode, surah)
+        val partial = store.partialFileFor(recitationCode, surah)
+        if (store.hasAudioFile(recitationCode, surah)) {
+            if (store.hasCompleteTimingData(recitationCode, surah)) {
+                return Result.success(workDataOf(KEY_BYTES to target.length(), KEY_READ_CODE to recitationCode, KEY_SURAH to surah))
             }
             return try {
-                val timingBytes = downloadTiming(readId, surah) ?: return Result.retry()
-                store.saveTimingData(readId, surah, timingBytes)
-                Result.success(workDataOf(KEY_BYTES to target.length(), KEY_READ_ID to readId, KEY_SURAH to surah))
+                val timingBytes = downloadTiming(recitationCode, surah) ?: return Result.retry()
+                store.saveTimingData(recitationCode, surah, timingBytes)
+                Result.success(workDataOf(KEY_BYTES to target.length(), KEY_READ_CODE to recitationCode, KEY_SURAH to surah))
             } catch (error: IOException) {
                 Result.retry()
             } catch (error: Exception) {
@@ -40,10 +40,10 @@ class QuranRecitationDownloadWorker(
 
         return try {
             partial.parentFile?.let { if (!it.exists()) check(it.mkdirs()) }
-            val timingFile = store.timingFileFor(readId, surah)
-            if (!store.hasCompleteTimingData(readId, surah)) {
-                val timingBytes = downloadTiming(readId, surah) ?: return Result.retry()
-                store.saveTimingData(readId, surah, timingBytes)
+            val timingFile = store.timingFileFor(recitationCode, surah)
+            if (!store.hasCompleteTimingData(recitationCode, surah)) {
+                val timingBytes = downloadTiming(recitationCode, surah) ?: return Result.retry()
+                store.saveTimingData(recitationCode, surah, timingBytes)
             }
             val uri = URL(rawUrl)
             require(uri.protocol == "https" && (
@@ -81,8 +81,8 @@ class QuranRecitationDownloadWorker(
                         return unavailable("لم يتطابق حجم الملف الجزئي مع حجم التسجيل الأصلي؛ أعد التنزيل.")
                     }
                     if (isStopped) return Result.retry()
-                    val completed = store.promotePartial(readId, surah)
-                    return Result.success(workDataOf(KEY_BYTES to completed.length(), KEY_READ_ID to readId, KEY_SURAH to surah))
+                    val completed = store.promotePartial(recitationCode, surah)
+                    return Result.success(workDataOf(KEY_BYTES to completed.length(), KEY_READ_CODE to recitationCode, KEY_SURAH to surah))
                 }
                 if (status != HttpURLConnection.HTTP_OK && status != HTTP_PARTIAL_CONTENT) {
                     return unavailable("تعذر تنزيل التلاوة (HTTP $status).")
@@ -151,9 +151,9 @@ class QuranRecitationDownloadWorker(
                 if (expectedTotalBytes > 0 && received != expectedTotalBytes) {
                     return unavailable("لم يكتمل ملف التلاوة بالحجم الأصلي المعلن.")
                 }
-                val completed = store.promotePartial(readId, surah)
+                val completed = store.promotePartial(recitationCode, surah)
                 setProgress(workDataOf(KEY_PROGRESS to 100))
-                Result.success(workDataOf(KEY_BYTES to completed.length(), KEY_READ_ID to readId, KEY_SURAH to surah))
+                Result.success(workDataOf(KEY_BYTES to completed.length(), KEY_READ_CODE to recitationCode, KEY_SURAH to surah))
             } finally {
                 connection.disconnect()
             }
@@ -164,8 +164,8 @@ class QuranRecitationDownloadWorker(
         }
     }
 
-    private fun downloadTiming(readId: Int, surah: Int): ByteArray? {
-        val url = URL("https://mp3quran.net/api/v3/ayat_timing?surah=$surah&read=$readId")
+    private fun downloadTiming(recitationCode: String, surah: Int): ByteArray? {
+        val url = URL("https://api.mp3quran.net/v4/recitations/$recitationCode/surahs/$surah/ayah-timings")
         val connection = (url.openConnection() as HttpURLConnection).apply {
             requestMethod = "GET"
             connectTimeout = 20_000
@@ -211,7 +211,7 @@ class QuranRecitationDownloadWorker(
     )
 
     companion object {
-        const val KEY_READ_ID = "read_id"
+        const val KEY_READ_CODE = "recitation_code"
         const val KEY_SURAH = "surah_number"
         const val KEY_URL = "audio_url"
         const val KEY_PROGRESS = "download_progress"
@@ -223,7 +223,7 @@ class QuranRecitationDownloadWorker(
         private const val MAX_FILE_BYTES = 100L * 1024L * 1024L
         private const val MIN_VALID_MP3_BYTES = 12 * 1024L
         private const val MAX_TIMING_BYTES = 2 * 1024 * 1024
-        fun uniqueWorkName(readId: Int, surah: Int) = "quran-recitation-$readId-$surah"
-        fun tagName(readId: Int, surah: Int) = "$TAG-$readId-$surah"
+        fun uniqueWorkName(recitationCode: String, surah: Int) = "quran-recitation-$recitationCode-$surah"
+        fun tagName(recitationCode: String, surah: Int) = "$TAG-$recitationCode-$surah"
     }
 }

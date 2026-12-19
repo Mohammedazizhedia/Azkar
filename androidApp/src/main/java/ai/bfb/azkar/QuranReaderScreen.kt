@@ -281,7 +281,7 @@ internal fun QuranReaderScreen(
     var showReciterPicker by remember { mutableStateOf(false) }
     var showRecitationLibrary by remember { mutableStateOf(false) }
     val recitationLibraryStore = remember(context) { QuranRecitationLibraryStore(context.applicationContext) }
-    var selectedRecitationId by remember { mutableIntStateOf(prefs.getInt("quran_recitation_id", -1)) }
+    var selectedRecitationCode by remember { mutableStateOf(prefs.getString("quran_recitation_code", "").orEmpty()) }
     var selectedRecitationAyah by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     var isRecitationPlaying by remember { mutableStateOf(false) }
     var isRecitationStarting by remember { mutableStateOf(false) }
@@ -295,9 +295,9 @@ internal fun QuranReaderScreen(
             .onSuccess { options ->
                 recitationOptions = options
                 recitationLoadError = if (options.isEmpty()) "لم تُرجع مكتبة التلاوات تسجيلات متاحة." else null
-                if (options.none { it.id == selectedRecitationId }) {
-                    selectedRecitationId = options.firstOrNull()?.id ?: -1
-                    if (selectedRecitationId > 0) prefs.edit().putInt("quran_recitation_id", selectedRecitationId).apply()
+                if (options.none { it.code == selectedRecitationCode }) {
+                    selectedRecitationCode = options.firstOrNull()?.code.orEmpty()
+                    if (selectedRecitationCode.isNotBlank()) prefs.edit().putString("quran_recitation_code", selectedRecitationCode).apply()
                 }
             }
             .onFailure { recitationLoadError = it.message ?: "تعذر تحميل قائمة القراء." }
@@ -398,7 +398,7 @@ internal fun QuranReaderScreen(
             }
         }.orEmpty()
     }
-    val selectedRecitation = recitationOptions.firstOrNull { it.id == selectedRecitationId }
+    val selectedRecitation = recitationOptions.firstOrNull { it.code == selectedRecitationCode }
     val currentRecitationAyah = selectedRecitationAyah ?: displayedPage.firstOrNull()?.ayah?.let { it.surahNumber to it.ayahNumber }
     fun playCurrentRecitationAyah(targetOverride: Pair<Int, Int>? = null) {
         val recitation = selectedRecitation
@@ -409,13 +409,13 @@ internal fun QuranReaderScreen(
             recitationError = null
             runCatching {
                 val playback = withContext(Dispatchers.IO) {
-                    val localAudio = recitationLibraryStore.fileFor(recitation.id, target.first)
-                    if (recitationLibraryStore.isDownloaded(recitation.id, target.first)) {
-                        val startMs = recitationLibraryStore.ayahStartMillis(recitation.id, target.first, target.second)
+                    val localAudio = recitationLibraryStore.fileFor(recitation.code, target.first)
+                    if (recitationLibraryStore.isDownloaded(recitation.code, target.first)) {
+                        val startMs = recitationLibraryStore.ayahStartMillis(recitation.code, target.first, target.second)
                             ?: error("لا يتوفر توقيت محلي موثّق لهذه الآية.")
                         localAudio.toURI().toString() to startMs
                     } else {
-                        val startMs = QuranRecitationCatalog.ayahStartMillis(target.first, recitation.id, target.second)
+                        val startMs = QuranRecitationCatalog.ayahStartMillis(target.first, recitation.code, target.second)
                         recitation.chapterUrl(target.first) to startMs
                     }
                 }
@@ -995,10 +995,10 @@ internal fun QuranReaderScreen(
                     }
                     if (recitationOptions.isEmpty()) Text(recitationLoadError ?: "لا توجد تسجيلات متاحة.", color = muted)
                     LazyColumn(Modifier.heightIn(max = 430.dp)) {
-                        items(recitationOptions, key = { it.id }) { option ->
-                            val selected = option.id == selectedRecitationId
+                        items(recitationOptions, key = { it.code }) { option ->
+                            val selected = option.code == selectedRecitationCode
                             TextButton(onClick = {
-                                selectedRecitationId = option.id
+                                selectedRecitationCode = option.code; prefs.edit().putString("quran_recitation_code", option.code).apply()
                                 prefs.edit().putInt("quran_recitation_id", option.id).apply()
                                 recitationError = null
                                 recitationPlayer.stop()
@@ -1022,7 +1022,7 @@ internal fun QuranReaderScreen(
 
     if (showRecitationLibrary && selectedRecitation != null) {
         QuranRecitationLibraryDialog(
-            readId = selectedRecitation.id,
+            recitationCode = selectedRecitation.code,
             reciterName = selectedRecitation.reciterName,
             recitationName = selectedRecitation.recitationName,
             surahCount = selectedRecitation.surahCount,

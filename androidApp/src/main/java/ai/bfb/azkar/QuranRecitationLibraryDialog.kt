@@ -72,7 +72,7 @@ private val recitationSurahNames = listOf(
 
 @Composable
 internal fun QuranRecitationLibraryDialog(
-    readId: Int,
+    recitationCode: String,
     reciterName: String,
     recitationName: String,
     surahCount: Int,
@@ -84,14 +84,14 @@ internal fun QuranRecitationLibraryDialog(
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
-    var availableSurahs by remember(readId) { mutableStateOf<List<Int>>(emptyList()) }
-    var catalogLoading by remember(readId) { mutableStateOf(true) }
-    var catalogError by remember(readId) { mutableStateOf<String?>(null) }
+    var availableSurahs by remember(recitationCode) { mutableStateOf<List<Int>>(emptyList()) }
+    var catalogLoading by remember(recitationCode) { mutableStateOf(true) }
+    var catalogError by remember(recitationCode) { mutableStateOf<String?>(null) }
     var catalogReloadToken by remember { mutableStateOf(0) }
     val availableSurahCount = availableSurahs.size
     val store = remember(context) { QuranRecitationLibraryStore(context.applicationContext) }
     val workManager = remember(context) { WorkManager.getInstance(context.applicationContext) }
-    val libraryUniqueWorkName = remember(readId) { "quran-recitation-library-$readId" }
+    val libraryUniqueWorkName = remember(recitationCode) { "quran-recitation-library-$recitationCode" }
     val libraryWorkInfos by remember(libraryUniqueWorkName) {
         workManager.getWorkInfosForUniqueWorkFlow(libraryUniqueWorkName)
     }.collectAsState(initial = emptyList())
@@ -103,14 +103,14 @@ internal fun QuranRecitationLibraryDialog(
         it.state == WorkInfo.State.SUCCEEDED || it.state == WorkInfo.State.FAILED || it.state == WorkInfo.State.CANCELLED
     }
     val queueCurrent = libraryWorkInfos.firstOrNull { it.state == WorkInfo.State.RUNNING }
-    val workInfos by remember(readId) {
+    val workInfos by remember(recitationCode) {
         workManager.getWorkInfosByTagFlow(QuranRecitationDownloadWorker.TAG)
     }.collectAsState(initial = emptyList())
-    var downloaded by remember(readId) { mutableStateOf<Set<Int>>(emptySet()) }
-    var selectedForQueue by remember(readId) { mutableStateOf<Set<Int>>(emptySet()) }
-    var storageBytes by remember(readId) { mutableStateOf(0L) }
+    var downloaded by remember(recitationCode) { mutableStateOf<Set<Int>>(emptySet()) }
+    var selectedForQueue by remember(recitationCode) { mutableStateOf<Set<Int>>(emptySet()) }
+    var storageBytes by remember(recitationCode) { mutableStateOf(0L) }
     var storageReloadToken by remember { mutableStateOf(0) }
-    val readTagPrefix = QuranRecitationDownloadWorker.TAG + "-" + readId + "-"
+    val readTagPrefix = QuranRecitationDownloadWorker.TAG + "-" + recitationCode + "-"
     val activeForRead = bulkDownloadActive || workInfos.any { info ->
         (info.state == WorkInfo.State.RUNNING || info.state == WorkInfo.State.ENQUEUED || info.state == WorkInfo.State.BLOCKED) &&
             info.tags.any { it.startsWith(readTagPrefix) }
@@ -120,21 +120,21 @@ internal fun QuranRecitationLibraryDialog(
         .filter { it.state == WorkInfo.State.SUCCEEDED || it.state == WorkInfo.State.FAILED || it.state == WorkInfo.State.CANCELLED }
         .joinToString("|") { "${it.id}:${it.state}" }
 
-    LaunchedEffect(readId, activeForRead, storageReloadToken, terminalWorkSignature) {
+    LaunchedEffect(recitationCode, activeForRead, storageReloadToken, terminalWorkSignature) {
         if (!activeForRead) {
             val snapshot = withContext(Dispatchers.IO) {
-                store.downloadedSurahs(readId) to store.totalBytes(readId)
+                store.downloadedSurahs(recitationCode) to store.totalBytes(recitationCode)
             }
             downloaded = snapshot.first
             storageBytes = snapshot.second
         }
     }
-    LaunchedEffect(readId, catalogReloadToken) {
+    LaunchedEffect(recitationCode, catalogReloadToken) {
         catalogLoading = true
         catalogError = null
         runCatching {
             withContext(Dispatchers.IO) {
-                QuranRecitationCatalog.availableSurahs(context, readId)
+                QuranRecitationCatalog.availableSurahs(context, recitationCode)
             }
         }.onSuccess { surahs ->
             availableSurahs = surahs
@@ -209,11 +209,11 @@ internal fun QuranRecitationLibraryDialog(
                         val waiting = info?.state == WorkInfo.State.ENQUEUED || info?.state == WorkInfo.State.BLOCKED
                         val progress = info?.progress?.getInt(QuranRecitationDownloadWorker.KEY_PROGRESS, -1) ?: -1
                         val warning = workInfos.firstOrNull {
-                            QuranRecitationDownloadWorker.tagName(readId, surah) in it.tags &&
+                            QuranRecitationDownloadWorker.tagName(recitationCode, surah) in it.tags &&
                                 it.state == WorkInfo.State.SUCCEEDED &&
                                 it.outputData.getBoolean(QuranRecitationDownloadWorker.KEY_UNAVAILABLE, false)
                         }?.outputData?.getString(QuranRecitationDownloadWorker.KEY_ERROR)
-                        val partial = store.partialBytes(readId, surah)
+                        val partial = store.partialBytes(recitationCode, surah)
                         Card(colors = CardDefaults.cardColors(containerColor = surface.copy(alpha = .9f))) {
                             Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -244,8 +244,8 @@ internal fun QuranRecitationLibraryDialog(
                                     }
                                     when {
                                         isDownloaded -> OutlinedButton(onClick = {
-                                            workManager.cancelUniqueWork(QuranRecitationDownloadWorker.uniqueWorkName(readId, surah))
-                                            val ok = store.delete(readId, surah)
+                                            workManager.cancelUniqueWork(QuranRecitationDownloadWorker.uniqueWorkName(recitationCode, surah))
+                                            val ok = store.delete(recitationCode, surah)
                                             Toast.makeText(
                                                 context,
                                                 if (ok) "تم حذف التلاوة وملفات توقيتها." else "تعذر حذف بعض ملفات التلاوة؛ تحقق من المساحة وأعد المحاولة.",
@@ -258,8 +258,8 @@ internal fun QuranRecitationLibraryDialog(
                                         running || waiting -> OutlinedButton(
                                             enabled = !bulkDownloadActive,
                                             onClick = {
-                                                workManager.cancelUniqueWork(QuranRecitationDownloadWorker.uniqueWorkName(readId, surah))
-                                                workManager.cancelAllWorkByTag(QuranRecitationDownloadWorker.tagName(readId, surah))
+                                                workManager.cancelUniqueWork(QuranRecitationDownloadWorker.uniqueWorkName(recitationCode, surah))
+                                                workManager.cancelAllWorkByTag(QuranRecitationDownloadWorker.tagName(recitationCode, surah))
                                             }
                                         ) {
                                             Icon(Icons.Default.Pause, contentDescription = "إيقاف مؤقت", modifier = Modifier.size(16.dp))
@@ -268,15 +268,15 @@ internal fun QuranRecitationLibraryDialog(
                                             val request = OneTimeWorkRequestBuilder<QuranRecitationDownloadWorker>()
                                                 .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
                                                 .setInputData(workDataOf(
-                                                    QuranRecitationDownloadWorker.KEY_READ_ID to readId,
+                                                    QuranRecitationDownloadWorker.KEY_READ_CODE to recitationCode,
                                                     QuranRecitationDownloadWorker.KEY_SURAH to surah,
                                                     QuranRecitationDownloadWorker.KEY_URL to chapterUrl(surah)
                                                 ))
                                                 .addTag(QuranRecitationDownloadWorker.TAG)
-                                                .addTag(QuranRecitationDownloadWorker.tagName(readId, surah))
+                                                .addTag(QuranRecitationDownloadWorker.tagName(recitationCode, surah))
                                                 .build()
                                             workManager.enqueueUniqueWork(
-                                                QuranRecitationDownloadWorker.uniqueWorkName(readId, surah),
+                                                QuranRecitationDownloadWorker.uniqueWorkName(recitationCode, surah),
                                                 ExistingWorkPolicy.REPLACE,
                                                 request
                                             )
@@ -311,12 +311,12 @@ internal fun QuranRecitationLibraryDialog(
                                     OneTimeWorkRequestBuilder<QuranRecitationDownloadWorker>()
                                         .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
                                         .setInputData(workDataOf(
-                                            QuranRecitationDownloadWorker.KEY_READ_ID to readId,
+                                            QuranRecitationDownloadWorker.KEY_READ_CODE to recitationCode,
                                             QuranRecitationDownloadWorker.KEY_SURAH to surah,
                                             QuranRecitationDownloadWorker.KEY_URL to chapterUrl(surah)
                                         ))
                                         .addTag(QuranRecitationDownloadWorker.TAG)
-                                        .addTag(QuranRecitationDownloadWorker.tagName(readId, surah))
+                                        .addTag(QuranRecitationDownloadWorker.tagName(recitationCode, surah))
                                         .build()
                                 }
                                 var continuation = workManager.beginUniqueWork(
@@ -344,12 +344,12 @@ internal fun QuranRecitationLibraryDialog(
                                     OneTimeWorkRequestBuilder<QuranRecitationDownloadWorker>()
                                         .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
                                         .setInputData(workDataOf(
-                                            QuranRecitationDownloadWorker.KEY_READ_ID to readId,
+                                            QuranRecitationDownloadWorker.KEY_READ_CODE to recitationCode,
                                             QuranRecitationDownloadWorker.KEY_SURAH to surah,
                                             QuranRecitationDownloadWorker.KEY_URL to chapterUrl(surah)
                                         ))
                                         .addTag(QuranRecitationDownloadWorker.TAG)
-                                        .addTag(QuranRecitationDownloadWorker.tagName(readId, surah))
+                                        .addTag(QuranRecitationDownloadWorker.tagName(recitationCode, surah))
                                         .build()
                                 }
                                 var continuation = workManager.beginUniqueWork(
@@ -369,8 +369,8 @@ internal fun QuranRecitationLibraryDialog(
                         onClick = {
                             workManager.cancelUniqueWork(libraryUniqueWorkName)
                             activeBySurah.keys.forEach { surah ->
-                                workManager.cancelUniqueWork(QuranRecitationDownloadWorker.uniqueWorkName(readId, surah))
-                                workManager.cancelAllWorkByTag(QuranRecitationDownloadWorker.tagName(readId, surah))
+                                workManager.cancelUniqueWork(QuranRecitationDownloadWorker.uniqueWorkName(recitationCode, surah))
+                                workManager.cancelAllWorkByTag(QuranRecitationDownloadWorker.tagName(recitationCode, surah))
                             }
                         },
                         enabled = bulkDownloadActive || activeBySurah.isNotEmpty(),

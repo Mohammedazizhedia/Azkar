@@ -10,27 +10,27 @@ import org.json.JSONObject
 class QuranRecitationLibraryStore(context: Context) {
     private val root = File(context.applicationContext.filesDir, "quran/recitations")
 
-    fun fileFor(readId: Int, surahNumber: Int): File {
-        require(readId > 0 && surahNumber in 1..114)
-        return File(File(root, readId.toString()), "%03d.mp3".format(java.util.Locale.US, surahNumber))
+    fun fileFor(recitationCode: String, surahNumber: Int): File {
+        require(recitationCode.matches(Regex("^[a-z0-9-]+/r[1-9][0-9]*$")) && surahNumber in 1..114)
+        return File(File(root, recitationCode.replace('/', '_')), "%03d.mp3".format(java.util.Locale.US, surahNumber))
     }
 
-    fun partialFileFor(readId: Int, surahNumber: Int): File {
-        val target = fileFor(readId, surahNumber)
+    fun partialFileFor(recitationCode: String, surahNumber: Int): File {
+        val target = fileFor(recitationCode, surahNumber)
         return File(target.parentFile, target.name + ".part")
     }
 
-    fun hasAudioFile(readId: Int, surahNumber: Int): Boolean {
-        val file = fileFor(readId, surahNumber)
+    fun hasAudioFile(recitationCode: String, surahNumber: Int): Boolean {
+        val file = fileFor(recitationCode, surahNumber)
         return file.isFile && file.length() in MIN_VALID_MP3_BYTES..MAX_AUDIO_BYTES && hasMp3Header(file)
     }
 
-    fun isDownloaded(readId: Int, surahNumber: Int): Boolean =
-        hasAudioFile(readId, surahNumber) && hasCompleteTimingData(readId, surahNumber)
+    fun isDownloaded(recitationCode: String, surahNumber: Int): Boolean =
+        hasAudioFile(recitationCode, surahNumber) && hasCompleteTimingData(recitationCode, surahNumber)
 
-    fun hasCompleteTimingData(readId: Int, surahNumber: Int): Boolean {
+    fun hasCompleteTimingData(recitationCode: String, surahNumber: Int): Boolean {
         if (surahNumber !in 1..114) return false
-        val file = timingFileFor(readId, surahNumber)
+        val file = timingFileFor(recitationCode, surahNumber)
         if (!file.isFile || file.length() !in 1..MAX_TIMING_BYTES.toLong()) return false
         return runCatching {
             val rows = parseTimingRows(file.readBytes())
@@ -41,22 +41,22 @@ class QuranRecitationLibraryStore(context: Context) {
         }.getOrDefault(false)
     }
 
-    fun downloadedSurahs(readId: Int): Set<Int> = (1..114).filterTo(linkedSetOf()) { isDownloaded(readId, it) }
+    fun downloadedSurahs(recitationCode: String): Set<Int> = (1..114).filterTo(linkedSetOf()) { isDownloaded(recitationCode, it) }
 
-    fun partialBytes(readId: Int, surahNumber: Int): Long =
-        partialFileFor(readId, surahNumber).takeIf { it.isFile }?.length() ?: 0L
+    fun partialBytes(recitationCode: String, surahNumber: Int): Long =
+        partialFileFor(recitationCode, surahNumber).takeIf { it.isFile }?.length() ?: 0L
 
 
-    fun totalBytes(readId: Int): Long =
-        File(root, readId.toString()).walkTopDown().filter { it.isFile }.sumOf { it.length() }
+    fun totalBytes(recitationCode: String): Long =
+        File(root, recitationCode.replace('/', '_')).walkTopDown().filter { it.isFile }.sumOf { it.length() }
 
-    fun timingFileFor(readId: Int, surahNumber: Int): File {
-        require(readId > 0 && surahNumber in 1..114)
-        return File(File(root, readId.toString()), "%03d.timing.json".format(java.util.Locale.US, surahNumber))
+    fun timingFileFor(recitationCode: String, surahNumber: Int): File {
+        require(recitationCode.matches(Regex("^[a-z0-9-]+/r[1-9][0-9]*$")) && surahNumber in 1..114)
+        return File(File(root, recitationCode.replace('/', '_')), "%03d.timing.json".format(java.util.Locale.US, surahNumber))
     }
 
-    fun saveTimingData(readId: Int, surahNumber: Int, bytes: ByteArray) {
-        require(readId > 0 && surahNumber in 1..114)
+    fun saveTimingData(recitationCode: String, surahNumber: Int, bytes: ByteArray) {
+        require(recitationCode.matches(Regex("^[a-z0-9-]+/r[1-9][0-9]*$")) && surahNumber in 1..114)
         require(bytes.isNotEmpty() && bytes.size <= MAX_TIMING_BYTES)
         val rows = parseTimingRows(bytes)
         require(rows.isNotEmpty()) { "لا تحتوي بيانات التوقيت على آيات." }
@@ -75,7 +75,7 @@ class QuranRecitationLibraryStore(context: Context) {
         require(verseNumbers == (1..SURAH_AYAH_COUNTS[surahNumber - 1]).toSet()) {
             "توقيتات الآيات غير مكتملة؛ لن تُعتمد المكتبة دون جميع آيات السورة."
         }
-        val target = timingFileFor(readId, surahNumber)
+        val target = timingFileFor(recitationCode, surahNumber)
         target.parentFile?.let { if (!it.exists()) check(it.mkdirs()) }
         val temporary = File(target.parentFile, target.name + ".part")
         FileOutputStream(temporary).use { output -> output.write(bytes); output.fd.sync() }
@@ -90,8 +90,8 @@ class QuranRecitationLibraryStore(context: Context) {
         backup.delete()
     }
 
-    fun ayahStartMillis(readId: Int, surahNumber: Int, ayahNumber: Int): Int? {
-        val file = timingFileFor(readId, surahNumber)
+    fun ayahStartMillis(recitationCode: String, surahNumber: Int, ayahNumber: Int): Int? {
+        val file = timingFileFor(recitationCode, surahNumber)
         if (!file.isFile || file.length() !in 1..MAX_TIMING_BYTES.toLong()) return null
         return runCatching {
             parseTimingRows(file.readBytes()).firstOrNull { it.first == ayahNumber }?.second
@@ -117,12 +117,12 @@ class QuranRecitationLibraryStore(context: Context) {
     }
 
 
-    fun delete(readId: Int, surahNumber: Int): Boolean {
-        val audio = fileFor(readId, surahNumber)
-        val timing = timingFileFor(readId, surahNumber)
+    fun delete(recitationCode: String, surahNumber: Int): Boolean {
+        val audio = fileFor(recitationCode, surahNumber)
+        val timing = timingFileFor(recitationCode, surahNumber)
         val files = listOf(
             audio,
-            partialFileFor(readId, surahNumber),
+            partialFileFor(recitationCode, surahNumber),
             File(audio.parentFile, audio.name + ".bak"),
             timing,
             File(timing.parentFile, timing.name + ".part"),
@@ -135,12 +135,12 @@ class QuranRecitationLibraryStore(context: Context) {
         return complete
     }
 
-    internal fun promotePartial(readId: Int, surahNumber: Int): File {
-        val partial = partialFileFor(readId, surahNumber)
+    internal fun promotePartial(recitationCode: String, surahNumber: Int): File {
+        val partial = partialFileFor(recitationCode, surahNumber)
         require(partial.isFile && partial.length() in MIN_VALID_MP3_BYTES..MAX_AUDIO_BYTES && hasMp3Header(partial)) {
             "ملف التلاوة غير مكتمل أو ليس بصيغة MP3."
         }
-        val target = fileFor(readId, surahNumber)
+        val target = fileFor(recitationCode, surahNumber)
         target.parentFile?.let { if (!it.exists()) check(it.mkdirs()) }
         val backup = File(target.parentFile, target.name + ".bak")
         if (backup.exists() && !backup.delete()) error("تعذر تنظيف نسخة التلاوة السابقة.")
