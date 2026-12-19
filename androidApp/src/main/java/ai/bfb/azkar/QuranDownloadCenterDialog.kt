@@ -968,7 +968,7 @@ private fun TafsirOfflineInstallCard(
             Text("التفسير الميسر — كامل المصحف دون إنترنت", color = text, fontWeight = FontWeight.Bold, fontSize = 13.sp)
             Text("6,236 آية • QuranEnc.com • الإصدار 1.0.1 • النص والهوامش محفوظة كما وردت من المصدر.", color = muted, fontSize = 10.sp, lineHeight = 15.sp)
             if (isRunning || isWaiting) {
-                TextButton(onClick = { workManager.cancelUniqueWork(QuranicsWordMeaningPackageDownloadWorker.UNIQUE_WORK_NAME) }) {
+                TextButton(onClick = { workManager.cancelUniqueWork(TafsirOfflinePackageDownloadWorker.UNIQUE_WORK_NAME) }) {
                     Text("إلغاء التنزيل", color = MaterialTheme.colorScheme.error, fontSize = 10.sp)
                 }
                 LinearProgressIndicator(
