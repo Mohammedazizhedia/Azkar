@@ -73,16 +73,16 @@
     <rect x="22" y="96" width="296" height="710" rx="12" fill="#FFFEFA" stroke="#D8C9A6"/>
     <rect x="29" y="103" width="282" height="696" rx="9" fill="none" stroke="#B99A5B" stroke-width="1.2"/>
     <path d="M40 114h260v674H40Z" fill="url(#geo)" opacity=".22"/>
-    <text x="170" y="147" text-anchor="middle" fill="#8C713F" font-size="13">﴿ بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ﴾</text>
-    <text x="170" y="190" text-anchor="middle" fill="#172C23" font-size="19">الم ۝ ذَٰلِكَ الْكِتَابُ لَا رَيْبَ ۛ فِيهِ</text>
-    <text x="170" y="224" text-anchor="middle" fill="#172C23" font-size="19">هُدًى لِّلْمُتَّقِينَ ۝ الَّذِينَ يُؤْمِنُونَ</text>
-    <text x="170" y="258" text-anchor="middle" fill="#172C23" font-size="19">بِالْغَيْبِ وَيُقِيمُونَ الصَّلَاةَ</text>
+    <text x="170" y="147" text-anchor="middle" fill="#8C713F" font-size="13">عرض نص المصحف من الحزمة الموثقة</text>
+    <text x="170" y="190" text-anchor="middle" fill="#172C23" font-size="19">النص القرآني الأصلي يُعرض كما ورد في المصدر</text>
+    <text x="170" y="224" text-anchor="middle" fill="#172C23" font-size="19">دون تصحيح تلقائي أو إعادة تشكيل للنص</text>
+    <text x="170" y="258" text-anchor="middle" fill="#172C23" font-size="19">تُفعّل طبقات التجويد فوق الحروف المطابقة</text>
     <rect x="80" y="277" width="180" height="25" rx="12" fill="#E5F0E8" stroke="#8BAE98"/>
-    <text x="170" y="294" text-anchor="middle" fill="#315D49" font-size="12">كلمة صعبة • المتقين</text>
-    <text x="170" y="347" text-anchor="middle" fill="#172C23" font-size="19">وَمِمَّا رَزَقْنَاهُمْ يُنفِقُونَ ۝</text>
-    <text x="170" y="390" text-anchor="middle" fill="#172C23" font-size="19">وَالَّذِينَ يُؤْمِنُونَ بِمَا أُنزِلَ إِلَيْكَ</text>
-    <text x="170" y="433" text-anchor="middle" fill="#172C23" font-size="19">وَمَا أُنزِلَ مِن قَبْلِكَ وَبِالْآخِرَةِ</text>
-    <text x="170" y="476" text-anchor="middle" fill="#172C23" font-size="19">هُمْ يُوقِنُونَ ۝ أُولَٰئِكَ عَلَىٰ هُدًى</text>
+    <text x="170" y="294" text-anchor="middle" fill="#315D49" font-size="12">كلمة محددة • مثال</text>
+    <text x="170" y="347" text-anchor="middle" fill="#172C23" font-size="19">الصفحة البيضاء مستقلة عن طبقة الزخرفة</text>
+    <text x="170" y="390" text-anchor="middle" fill="#172C23" font-size="19">معاني الكلمات تُطابق موضع الكلمة بدقة</text>
+    <text x="170" y="433" text-anchor="middle" fill="#172C23" font-size="19">التفسير المحلي يُعرض مع توثيق المصدر</text>
+    <text x="170" y="476" text-anchor="middle" fill="#172C23" font-size="19">النص المعروض هنا توضيحي وليس نصًا قرآنيًا</text>
     <text x="170" y="519" text-anchor="middle" fill="#172C23" font-size="19">مِّن رَّبِّهِمْ وَأُولَٰئِكَ هُمُ الْمُفْلِحُونَ</text>
     <path d="M75 565H265" stroke="#B99A5B"/>
     <text x="170" y="592" text-anchor="middle" fill="#876B3F" font-size="11">التجويد • التفسير • معاني الكلمات</text>
