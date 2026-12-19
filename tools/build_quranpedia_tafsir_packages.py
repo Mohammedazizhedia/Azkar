@@ -29,7 +29,7 @@ BOOKS = {
     2: {"package_id": "quranpedia-tafsir-al-baghawi", "edition": "AL_BAGHAWI", "minimum": 6236},
     3: {"package_id": "quranpedia-tafsir-al-saadi", "edition": "AS_SA_DI", "minimum": 6236},
     4: {"package_id": "quranpedia-tafsir-at-tabari", "edition": "AT_TABARI", "minimum": 6236},
-    331: {"package_id": "quranpedia-tafsir-ibn-kathir-dar-al-kutub", "edition": "IBN_KATHIR", "minimum": 6228},
+    331: {"package_id": "quranpedia-tafsir-ibn-kathir-dar-al-kutub", "edition": "IBN_KATHIR", "minimum": 6236},
 }
 
 
