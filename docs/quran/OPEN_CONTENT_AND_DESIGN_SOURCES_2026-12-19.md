@@ -32,13 +32,25 @@ This register records source links that have been checked for format, provenance
 
 QUL is a downloadable resource library, not a general public API. Its docs specify JSON and SQLite resources and warn that resource schemas vary.
 
+### QuranEnc Al-Muyassar (installed offline edition)
+
+- Source package catalogue: https://raw.githubusercontent.com/m-alhamry/Quran-text-assets/main/api/v1/catalog.json
+- Official edition: https://quranenc.com/en/browse/arabic_moyassar
+- Official reuse terms: https://quranenc.com/en/home/api/terms
+- Source version: 1.0.1; all 114 surahs / 6,236 ayah entries.
+- Azkar offline package: https://raw.githubusercontent.com/Mohammedazizhedia/Azkar/quran-content/tafsir-al-muyassar-v1.0.1.zip
+- Package SHA-256: `8065d91d7ba4d054791481731a13c8c2bcd26f4a1fa00868eaef22f0eb3ffe20`; size 582,039 bytes.
+- The package preserves QuranEnc commentary and footnotes, converting only the transport format to Azkar's `manifest.json` + `entries.json` decoder contract. The app has a pinned-SHA WorkManager installer, private atomic store, and offline ayah lookup in the reader.
+- Reuse terms require the original text to remain unchanged, source and version attribution, and updates when QuranEnc issues a newer version. <https://quranenc.com/en/home/api/terms>
+
+### Additional QUL editions
+
 - QUL docs: https://qul.tarteel.ai/docs/getting-started
 - Tafsir catalog: https://qul.tarteel.ai/resources/tafsir
 - Tafsir Muyassar Arabic: https://qul.tarteel.ai/resources/tafsir/38
 - Tafsir As-Saadi Arabic: https://qul.tarteel.ai/resources/tafsir/24
-- Each resource page exposes JSON and SQLite download choices. The JSON format groups multi-ayah commentary; it is not the Azkar `entries[]` package format. Convert it through a tested adapter before installation.
-- Legal gate: verify the exact edition's publisher terms and QUL terms before packaging or redistributing. A public download button alone does not establish redistribution rights.
-- Current app behavior: the Download Center opens these resource pages with JSON/SQLite download choices. It does not yet install the downloaded tafsir files into Azkar's private tafsir store.
+- Each QUL resource page exposes JSON and SQLite download choices. Saadi and other QUL editions remain link-only until their exact publisher terms, schema adapters, private installation, and offline lookup are verified.
+- Do not claim every linked QUL edition is installed merely because the source page is linked.
 
 ## Recitations
 
@@ -65,7 +77,7 @@ These are safer alternatives to a blocked Figma Starter connection. SVG assets c
 - [x] Add a reader action to download the selected reciter's current surah to Downloads.
 - [x] Record source, license and schema caveats.
 - [x] Generate the Quranics offline word-meaning package, pin its SHA-256, validate exact offsets against the active Hafs text, and add a WorkManager installer. Four segmentation exceptions and two orthographic exceptions are intentionally uncolored.
-- [ ] Build the QUL-to-Azkar tafsir adapter, private storage, install/replace/remove and offline reader lookup.
+- [x] Package, SHA-pin, privately install, and display QuranEnc Al-Muyassar offline for all 6,236 ayahs.\n- [ ] Add further tafsir editions (e.g. Saadi/Ibn Kathir/Tabari) with separately verified source rights and adapters.
 - [ ] Validate audio licensing and implement private-storage install/offline playback if permitted.
 - [ ] Import and adapt selected CC0 SVG assets into the active app design tokens/components; this is not an editable Figma file.
 - [ ] Physical-device acceptance on Huawei MatePad and Android phone.
