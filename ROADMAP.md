@@ -1,3 +1,28 @@
+# Current roadmap status — 2026-12-19
+
+The authoritative nine-track acceptance checklist is [docs/WORKSTREAM_ACCEPTANCE_2026-12-19.md](docs/WORKSTREAM_ACCEPTANCE_2026-12-19.md). Historical checkpoint notes below are retained as history and must not be read as the current status when they conflict with this section.
+
+## Merged and source-integrated
+- [x] Adhkar management opaque-screen fix — PR #147 merged.
+- [x] Quran/settings/Wird integration — PR #146 merged; exact-head Android verification passed.
+- [x] QVP letter-level Tajweed source integration with 604 QVL layers and official QTD1 scheme.
+- [x] Four offline tafsir installers and lazy reader lookup; Ibn Kathir coverage remains 6,228/6,236 with eight catalogued gaps.
+- [x] Exact QVP difficult-word matching bridge and pinned Quranics word-meaning installer source.
+
+## Active candidate PRs — not closed until exact-head CI passes
+- [ ] #150 reciter offline library and offline ayah playback.
+- [ ] #151 per-ayah attributed share studio and paginated multi-card sharing.
+- [ ] #152 editable SVG design source, tokens, and Figma import fallback.
+
+## Final acceptance gates
+- [ ] Confirm post-merge main CI and emulator smoke tests.
+- [ ] Install and verify tafsir, word meanings, Tajweed and reciter packages offline on target devices.
+- [ ] Verify share/save receivers, reader lifecycle, and daily-plan persistence on device.
+- [ ] Import the editable SVG into the created Figma Design file and rebuild reusable native components when Figma write access is available.
+- [ ] Complete Huawei MatePad and Android phone acceptance; do not infer it from CI.
+
+---
+
 ## Quran/settings/Wird integration — merged and CI-verified (2026-12-19)
 - [x] Merge PR #146 (commit `47d0f8bc286a40b5376de314004a5f3d9ae3be49`) after exact-head CI success.
 - [x] Keep Settings over the current destination; remove the hidden Adhkar layer behind it.
