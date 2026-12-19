@@ -27,6 +27,22 @@ class QuranRecitationCatalogTest {
     }
 
     @Test
+    fun refusesMissingOrNegativeStartOffsetInsteadOfUsingZero() {
+        assertThrows(IllegalArgumentException::class.java) {
+            QuranRecitationCatalog.parseAyahStartMillis(
+                JSONArray("""[{"ayah":2}]"""),
+                2
+            )
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            QuranRecitationCatalog.parseAyahStartMillis(
+                JSONArray("""[{"ayah":2,"start_time":-1}]"""),
+                2
+            )
+        }
+    }
+
+    @Test
     fun timedReciterCatalogueAcceptsOnlyTrustedHttpsHostsAndDeduplicatesIds() {
         val reads = JSONArray(
             """[
