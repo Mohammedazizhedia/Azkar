@@ -32,6 +32,8 @@ class QuranWsMadinahPagesInstallerTest {
         assertTrue(File(installed, "001.qvp").isFile)
         assertTrue(File(installed, "604.qvp").isFile)
         assertTrue(File(installed, "604.words.json").isFile)
+        assertTrue(File(installed, "001.qvl").isFile)
+        assertTrue(QuranWsPageStore(installed).readLetterLayerBytes(1).isNotEmpty())
         assertTrue(File(installed, "VERSION.json").isFile)
         assertTrue(File(installed, "NOTICE.txt").isFile)
     }
@@ -264,6 +266,11 @@ class QuranWsMadinahPagesInstallerTest {
                 .array()
             payload["%03d.qvp".format(page)] = header
             payload["%03d.words.json".format(page)] = "{}".toByteArray()
+            val letterHeader = ByteBuffer.allocate(72).order(ByteOrder.LITTLE_ENDIAN)
+                .put(byteArrayOf(81, 86, 76, 49))
+                .apply { position(4); putShort(1); position(8); putShort(page.toShort()) }
+                .array()
+            payload["%03d.qvl".format(page)] = letterHeader
         }
         for (surah in 1..114) {
             payload["surah-names/qvp/%03d.qvp".format(surah)] = byteArrayOf(1)
