@@ -1,7 +1,7 @@
 # Quran Recitation Library — Acceptance
 
 ## Current implementation snapshot
-- Implemented in the current branch: MP3Quran API v4 reciter/recitation catalogue, stable recitation-code identity (no v3 numeric read IDs), published coverage-based surah availability, v4 ayah timing arrays, and v4 surah audio URL patterns.
+- Implemented in the current branch: MP3Quran API v4 reciter/recitation catalogue, stable recitation-code identity (no v3 numeric read IDs), published coverage-based surah availability, v4 ayah timing arrays, and per-surah v4 metadata lookup through `files.original.url`.
 - Implemented: explicit single-surah download, explicit all-available-surahs sequential queue, and explicit multi-select surah queue in catalogue order. Queue selection excludes already-downloaded/active entries; queue progress and current item are displayed.
 - Implemented: explicit ayah/range clip request through the v4 `/clip?ayah=` route. Handles 302 clip URL, 202 and 503/429 Retry-After waits, and validates the returned MP3 before atomic local promotion. A clip plays from local storage when present.
 - Implemented: when clip endpoint returns 404, the worker separately checks the v4 whole-surah resource. It offers a full-surah download button only if that resource confirms a valid audio URL; no automatic fallback occurs.
