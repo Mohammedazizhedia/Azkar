@@ -107,6 +107,27 @@ class QuranWordMeaningTest {
         assertEquals(true, caption.contains("https://example.org/tafsir-license"))
     }
 
+    @Test fun tafsirShareAttributionUsesTheVerifiedManifestLicenseAndEditionVerbatim() {
+        val manifest = TafsirPackageManifest(
+            packageId = "quranpedia-tafsir-al-baghawi",
+            edition = TafsirEdition.AL_BAGHAWI,
+            authorOrPublisher = "الحسين بن مسعود البغوي • دار طيبة",
+            sourceName = "Quranpedia.net",
+            sourceUrl = "https://quranpedia.net",
+            licenseName = "Quranpedia Official Dump Usage Policy",
+            licenseUrl = "https://quranpedia.net/api-docs#usage-policy",
+            version = "2026-08-10+verified-2026-12-18",
+            sha256 = "a".repeat(64),
+            languageTag = "ar",
+            isOptionalDownload = true
+        )
+        val attribution = QuranTafsirAttribution.fromVerifiedManifest("شرح موثق", manifest)
+        assertEquals("Quranpedia Official Dump Usage Policy", attribution.licenseName)
+        assertEquals(manifest.version, attribution.edition)
+        assertEquals(manifest.authorOrPublisher, attribution.authorOrPublisher)
+        assertEquals(manifest.licenseUrl, attribution.licenseUrl)
+    }
+
     @Test fun tafsirCannotBeAddedWithoutSourceAttribution() {
         assertThrows(IllegalArgumentException::class.java) {
             QuranTafsirAttribution("commentary", "", "edition", "https://example.org", "license", "https://example.org/license")
