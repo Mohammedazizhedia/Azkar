@@ -1777,17 +1777,21 @@ internal fun QuranReaderScreen(
                 TextButton(onClick = {
                     val prepared = readySharePayloads
                     if (prepared.isNotEmpty()) {
-                        runCatching {
-                            val files = QuranAyahShareCardRenderer.renderPages(context, prepared, selectedTemplate)
-                            val caption = prepared.joinToString("\n\n") { it.caption() }
-                            QuranAyahShareCardRenderer.share(
-                                context,
-                                files,
-                                caption,
-                                if (files.size > 1) "مشاركة بطاقات الآيات (${files.size})" else "مشاركة صورة الآية"
-                            )
-                        }.onFailure {
-                            renderMessage = it.message ?: "تعذر إنشاء صورة المشاركة"
+                        packageIoScope.launch {
+                            runCatching {
+                                val files = withContext(Dispatchers.IO) {
+                                    QuranAyahShareCardRenderer.renderPages(context, prepared, selectedTemplate)
+                                }
+                                val caption = prepared.joinToString("\n\n") { it.caption() }
+                                QuranAyahShareCardRenderer.share(
+                                    context,
+                                    files,
+                                    caption,
+                                    if (files.size > 1) "مشاركة بطاقات الآيات (${files.size})" else "مشاركة صورة الآية"
+                                )
+                            }.onFailure {
+                                renderMessage = it.message ?: "تعذر إنشاء صورة المشاركة"
+                            }
                         }
                     }
                     showTemplates = false
@@ -1796,13 +1800,19 @@ internal fun QuranReaderScreen(
                     val file = previewFile
                     if (file != null) {
                         if (readySharePayloads.size > 1) {
-                            runCatching {
-                                val pages = QuranAyahShareCardRenderer.renderPages(context, readySharePayloads, selectedTemplate)
-                                createShareCardsArchive(context, pages).also { pendingSaveFile = it }
-                            }.onSuccess {
-                                saveShareArchiveLauncher.launch("azkar-ayahs-cards.zip")
-                            }.onFailure {
-                                renderMessage = it.message ?: "تعذر تجهيز أرشيف البطاقات."
+                            val prepared = readySharePayloads
+                            packageIoScope.launch {
+                                runCatching {
+                                    withContext(Dispatchers.IO) {
+                                        val pages = QuranAyahShareCardRenderer.renderPages(context, prepared, selectedTemplate)
+                                        createShareCardsArchive(context, pages)
+                                    }
+                                }.onSuccess { archive ->
+                                    pendingSaveFile = archive
+                                    saveShareArchiveLauncher.launch("azkar-ayahs-cards.zip")
+                                }.onFailure {
+                                    renderMessage = it.message ?: "تعذر تجهيز أرشيف البطاقات."
+                                }
                             }
                         } else {
                             pendingSaveFile = file
