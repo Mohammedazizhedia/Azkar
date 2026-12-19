@@ -3013,7 +3013,7 @@ private fun AzkarApp(
                     onOpenQuran = { showHomeDashboard = false; showQuranReader = true },
                     onOpenPrayer = { returnToDailyPlanAfterPrayerDashboard = false; showHomeDashboard = false; showPrayerDashboard = true },
                     onOpenWidgets = { returnToPrayerAfterWidgetStudio = false; showHomeDashboard = false; showWidgetStudio = true },
-                    onOpenSettings = { showHomeDashboard = false; showSettings = true },
+                    onOpenSettings = { showSettings = true },
                     onOpenDailyPlan = { returnToDailyPlanAfterDhikr = false; returnHomeAfterStatistics = false; showStatistics = false; showDailyPlanV2 = true; showHomeDashboard = false },
                     )
                 }
@@ -3536,14 +3536,9 @@ private fun AzkarApp(
                         showPrayerDashboard = false
                     },
                     onSettings = {
-                        pendingQuranPage = null
-                        activeQuranTask = null
-                        activeQuranTaskDate = null
-                        activeQuranPageRange = null
-                        showHomeDashboard = false
+                        // Settings is an overlay on the current destination; do not route through
+                        // the adhkar list or discard the current Home/Prayer/Quran screen.
                         showSettings = true
-                        showPrayerDashboard = false
-                        showQuranReader = false
                     }
                 )
                 }
