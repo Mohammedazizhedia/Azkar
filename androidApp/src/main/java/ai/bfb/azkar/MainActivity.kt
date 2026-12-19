@@ -6499,21 +6499,7 @@ private fun SettingsDialog(
                                 onCheckedChange = { onUpdateQuranReadingPreferences(quranReadingPreferences.copy(tajweedEnabled = it)) }
                             )
                         }
-                        if (hasTajweedMetadata) {
-                            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                                listOf(
-                                    "غنة" to Color(0xFF218A63), "إدغام" to Color(0xFF2876B8),
-                                    "إقلاب" to Color(0xFF9A5AB5), "إخفاء" to Color(0xFFB87926),
-                                    "قلقلة" to Color(0xFFC34F55), "مد" to Color(0xFF267F9B)
-                                ).forEach { (label, color) ->
-                                    Surface(
-                                        color = color.copy(alpha = .14f),
-                                        shape = RoundedCornerShape(8.dp),
-                                        border = androidx.compose.foundation.BorderStroke(1.dp, color)
-                                    ) { Text(label, color = color, fontSize = 9.sp, modifier = Modifier.padding(horizontal = 7.dp, vertical = 4.dp)) }
-                                }
-                            }
-                        }
+
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) { Text("تمييز الكلمات الصعبة", color = palette.text, fontSize = 12.sp); Text("يتطلب حزمة معاني كلمات موثقة.", color = palette.muted, fontSize = 10.sp) }
                             Switch(checked = quranReadingPreferences.highlightDifficultWords, onCheckedChange = { onUpdateQuranReadingPreferences(quranReadingPreferences.copy(highlightDifficultWords = it)) })
