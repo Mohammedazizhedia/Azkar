@@ -80,12 +80,16 @@ jobs:
             if [[ -z "$base_sha" || "$base_sha" =~ ^0+$ ]]; then
               changed=true
             else
-              git fetch --no-tags --depth=1 origin "$base_sha"
-              changed_files="$(git diff --name-only "$base_sha" "$GITHUB_SHA")"
-              if grep -Eq '^(quran-content/|scripts/(build-quran-offline-package|verify-quran-ws-page-package|test_create_quran_catalog|test_build_quran_offline_package)\.py$|androidApp/src/main/assets/quran/|androidApp/src/main/java/ai/bfb/azkar/data/quranws/|androidApp/src/main/java/ai/bfb/azkar/quranws/(QuranWsHafsTextSource|QuranWsPageStore)\.kt$|androidApp/src/(test|androidTest)/java/ai/bfb/azkar/quranws/)' <<< "$changed_files"; then
-                changed=true
+              if git fetch --no-tags --depth=1 origin "$base_sha"; then
+                changed_files="$(git diff --name-only "$base_sha" "$GITHUB_SHA")"
+                if grep -Eq '^(quran-content/|scripts/(build-quran-offline-package|verify-quran-ws-page-package|test_create_quran_catalog|test_build_quran_offline_package)\.py$|androidApp/src/main/assets/quran/|androidApp/src/main/java/ai/bfb/azkar/data/quranws/|androidApp/src/main/java/ai/bfb/azkar/quranws/(QuranWsHafsTextSource|QuranWsPageStore)\.kt$|androidApp/src/(test|androidTest)/java/ai/bfb/azkar/quranws/)' <<< "$changed_files"; then
+                  changed=true
+                else
+                  changed=false
+                fi
               else
-                changed=false
+                echo "Could not fetch comparison base; fail safe by running Quran source validation."
+                changed=true
               fi
             fi
           fi
