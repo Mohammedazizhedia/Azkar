@@ -135,6 +135,7 @@ class QuranRecitationDownloadWorker(
         const val KEY_PROGRESS = "download_progress"
         const val KEY_BYTES = "downloaded_bytes"
         const val KEY_ERROR = "download_error"
+        const val TAG = "quran-recitation-download"
         private const val HTTP_PARTIAL_CONTENT = 206
         private const val MAX_FILE_BYTES = 100L * 1024L * 1024L
         private const val MAX_TIMING_BYTES = 2 * 1024 * 1024
