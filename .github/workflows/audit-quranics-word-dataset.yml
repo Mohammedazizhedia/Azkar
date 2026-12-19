@@ -1,0 +1,32 @@
+name: Audit Quranics word-segment source
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/inspect-quranics-word-dataset.py"
+      - ".github/workflows/audit-quranics-word-dataset.yml"
+      - "docs/quran/OPEN_CONTENT_AND_DESIGN_SOURCES_2026-12-19.md"
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download and inspect source archive
+        run: python scripts/inspect-quranics-word-dataset.py --output dist/quranics
+      - name: Upload source archive and schema report
+        uses: actions/upload-artifact@v4
+        with:
+          name: quranics-word-dataset-audit
+          path: dist/quranics/
+          if-no-files-found: error
+          retention-days: 14
