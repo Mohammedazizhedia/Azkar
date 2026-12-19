@@ -621,11 +621,9 @@ internal fun QuranReaderScreen(
                             error("التفسير المحلي غير متاح لكل الآيات المحددة. الآيات غير المتاحة: $missingLabels")
                         }
                     }
-                    val file = if (prepared.size > 1) {
-                        QuranAyahShareCardRenderer.renderPages(context, prepared, selectedTemplate).first()
-                    } else {
-                        QuranAyahShareCardRenderer.render(context, prepared.first(), selectedTemplate)
-                    }
+                    // Render only the first card for the preview. The full set is rendered
+                    // once on the actual Share or Save action to avoid 30-card duplicate work.
+                    val file = QuranAyahShareCardRenderer.render(context, prepared.first(), selectedTemplate)
                     val bitmap = BitmapFactory.decodeFile(file.absolutePath)?.asImageBitmap()
                         ?: error("تعذر تجهيز معاينة الصورة")
                     Triple(file, bitmap, prepared)
