@@ -4,7 +4,7 @@
 - [x] Replace the unexplained new-install global repetition fallback of 33 with 1; normalize the legacy hard-coded 33 once, then preserve any newly saved user value.
 - [x] Show actual Mushaf paper color samples.
 - [x] Integrate actual QVP Tajweed coloring using the matching 604 QVL letter layers and a checksum-verified official QTD1 scheme download.
-- [x] Split Download Center into Mushaf, Tafsir, Translation, Tajweed/word meanings and Recitation categories, including installed packages.
+- [x] Split Download Center into Mushaf, Tafsir, Translation, Tajweed, Word meanings and Recitation categories, including installed packages.
 - [x] Replace manual surah number/name entry with the canonical 1–114 surah picker.
 - [x] Add clock-picker scheduling and daily/weekly/monthly/yearly recurrence for fixed surah Wird.
 - [x] Extend sequential page Wird projection beyond tomorrow; test later-day page ranges.
