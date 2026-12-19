@@ -83,6 +83,13 @@ internal fun QuranRecitationLibraryDialog(
     val availableSurahCount = surahCount.takeIf { it in 1..114 } ?: 114
     val store = remember(context) { QuranRecitationLibraryStore(context.applicationContext) }
     val workManager = remember(context) { WorkManager.getInstance(context.applicationContext) }
+    val libraryUniqueWorkName = remember(readId) { "quran-recitation-library-$readId" }
+    val libraryWorkInfos by remember(libraryUniqueWorkName) {
+        workManager.getWorkInfosForUniqueWorkFlow(libraryUniqueWorkName)
+    }.collectAsState(initial = emptyList())
+    val bulkDownloadActive = libraryWorkInfos.any {
+        it.state == WorkInfo.State.RUNNING || it.state == WorkInfo.State.ENQUEUED || it.state == WorkInfo.State.BLOCKED
+    }
     val workInfos by remember(readId) {
         workManager.getWorkInfosByTagFlow(QuranRecitationDownloadWorker.TAG)
     }.collectAsState(initial = emptyList())
@@ -172,7 +179,9 @@ internal fun QuranRecitationLibraryDialog(
                                             Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
                                         }
                                         running || waiting -> OutlinedButton(onClick = {
+                                            if (bulkDownloadActive) workManager.cancelUniqueWork(libraryUniqueWorkName)
                                             workManager.cancelUniqueWork(QuranRecitationDownloadWorker.uniqueWorkName(readId, surah))
+                                            workManager.cancelAllWorkByTag(QuranRecitationDownloadWorker.tagName(readId, surah))
                                         }) {
                                             Icon(Icons.Default.Pause, contentDescription = "إيقاف مؤقت", modifier = Modifier.size(16.dp))
                                         }
@@ -208,14 +217,48 @@ internal fun QuranRecitationLibraryDialog(
                         }
                     }
                 }
+                Text("التنزيل الكامل يعمل بالتتابع لتقليل ضغط الشبكة والذاكرة، ويحتفظ بكل جزء مكتمل أو قابل للاستئناف.", color = muted, fontSize = 10.sp)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(
+                        onClick = {
+                            val remaining = (1..availableSurahCount).filter {
+                                it !in downloaded && it !in activeBySurah
+                            }
+                            if (remaining.isEmpty()) {
+                                Toast.makeText(context, "كل السور المتاحة مثبتة أو قيد التنزيل.", Toast.LENGTH_SHORT).show()
+                            } else {
+                                val requests = remaining.map { surah ->
+                                    OneTimeWorkRequestBuilder<QuranRecitationDownloadWorker>()
+                                        .setInputData(workDataOf(
+                                            QuranRecitationDownloadWorker.KEY_READ_ID to readId,
+                                            QuranRecitationDownloadWorker.KEY_SURAH to surah,
+                                            QuranRecitationDownloadWorker.KEY_URL to chapterUrl(surah)
+                                        ))
+                                        .addTag(QuranRecitationDownloadWorker.TAG)
+                                        .addTag(QuranRecitationDownloadWorker.tagName(readId, surah))
+                                        .build()
+                                }
+                                var continuation = workManager.beginUniqueWork(
+                                    libraryUniqueWorkName,
+                                    ExistingWorkPolicy.KEEP,
+                                    requests.first()
+                                )
+                                requests.drop(1).forEach { request -> continuation = continuation.then(request) }
+                                continuation.enqueue()
+                            }
+                        },
+                        enabled = downloaded.count { it <= availableSurahCount } < availableSurahCount,
+                        modifier = Modifier.weight(1.2f)
+                    ) { Text(if (bulkDownloadActive) "استكمال المكتبة" else "تنزيل المكتبة كاملة") }
                     OutlinedButton(onClick = {
+                        workManager.cancelUniqueWork(libraryUniqueWorkName)
                         activeBySurah.keys.forEach { surah ->
                             workManager.cancelUniqueWork(QuranRecitationDownloadWorker.uniqueWorkName(readId, surah))
+                            workManager.cancelAllWorkByTag(QuranRecitationDownloadWorker.tagName(readId, surah))
                         }
-                    }, modifier = Modifier.weight(1f)) { Text("إيقاف تنزيلات القارئ") }
-                    Button(onClick = { refresh = true }, modifier = Modifier.weight(1f)) { Text("تحديث المكتبة") }
+                    }, modifier = Modifier.weight(1f)) { Text("إيقاف الكل") }
                 }
+                OutlinedButton(onClick = { refresh = true }, modifier = Modifier.fillMaxWidth()) { Text("تحديث المكتبة") }
             }
         }
     }
