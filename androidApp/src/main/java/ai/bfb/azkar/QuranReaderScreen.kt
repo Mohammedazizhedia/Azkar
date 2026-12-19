@@ -2233,7 +2233,7 @@ private fun OfflineTafsirContent(
         }
     }
 }
-private fun createShareCardsArchive(context: android.content.Context, files: List<File>): File {
+internal fun createShareCardsArchive(context: android.content.Context, files: List<File>): File {
     require(files.isNotEmpty()) { "لا توجد بطاقات لحفظها." }
     val directory = File(context.cacheDir, "quran-share")
     if (!directory.exists()) check(directory.mkdirs()) { "تعذر إنشاء مجلد بطاقات المشاركة." }
