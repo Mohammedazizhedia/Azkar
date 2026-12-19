@@ -148,7 +148,7 @@ data class AccessibilitySettings(
     val reduceMotion: Boolean = false,
     val hapticsEnabled: Boolean = true,
     val soundEnabled: Boolean = false,
-    val glassEnabled: Boolean = true,
+    val glassEnabled: Boolean = false,
     val glassOpacity: Float = 0.76f,
     val glassGlow: Float = 0.24f,
     val glassMaterial: GlassMaterial = GlassMaterial.FROSTED,
