@@ -3655,3 +3655,13 @@ This closes the data-layer implementation slice, not V2 product acceptance. Full
 - The audit records the nine screens visible in the supplied composite, maps them to native Compose landmarks, and explicitly separates screenshot observations from unverified Figma variables/components.
 - Figma MCP source-layer extraction remains a separate pending task; the audit is not represented as a completed editable Figma export.
 - PR #127's unique audit document is now present on the rebuild line; the old PR can be closed as superseded after confirming the transferred file.
+
+
+## 2026-12-19 — Quran source links and download actions (verification pending)
+
+- Added a Download Center action that downloads the Quranics word-segment archive to the public Downloads folder: `quranics-words-v5-20261125.zip`. The source states 77k word segments, four-language glosses, CC BY 4.0 for the glosses, and GPL for morphology. This file is NOT yet imported or installed in Azkar; no difficult-word color coverage is claimed.
+- Added links to QUL Arabic Tafsir Muyassar and Tafsir As-Saadi resource pages (JSON/SQLite choices), and to the QUL recitation library. The QUL JSON grouping format differs from Azkar's `entries[]` package format; no offline tafsir install is claimed.
+- Added a reader DownloadManager action for the currently selected reciter's current surah MP3 to Downloads. This is a public Downloads file, not an Azkar private/offline audio package.
+- Added `docs/quran/OPEN_CONTENT_AND_DESIGN_SOURCES_2026-12-19.md` with source/license decisions and CC0/Apache visual resources. No third-party vector asset has yet been imported into the app or Figma.
+- Build/CI for these exact source changes is pending at the latest Actions run; no device acceptance is claimed.
+
