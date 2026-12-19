@@ -27,6 +27,21 @@ class QuranRecitationCatalogTest {
     }
 
     @Test
+    fun availableSurahCatalogueKeepsOnlyDistinctValidSurahIds() {
+        val rows = JSONArray(
+            """[
+                {"id":7},
+                {"id":2},
+                {"id":7},
+                {"id":0},
+                {"id":115},
+                {"id":114}
+            ]"""
+        )
+        assertEquals(listOf(2, 7, 114), QuranRecitationCatalog.parseAvailableSurahs(rows))
+    }
+
+    @Test
     fun refusesMissingOrNegativeStartOffsetInsteadOfUsingZero() {
         assertThrows(IllegalArgumentException::class.java) {
             QuranRecitationCatalog.parseAyahStartMillis(
