@@ -5,8 +5,8 @@
   "aligned_ayahs": 6232,
   "aligned_word_positions": 77383,
   "word_positions_with_arabic_gloss": 76524,
-  "rare_words_selected_for_highlighting": 26130,
-  "difficulty_rule": "Exact Arabic word form appears at most 5 times in the active Hafs text.",
+  "rare_words_selected_for_highlighting": 17769,
+  "difficulty_rule": "Exact Arabic word form appears at most 2 times in the active Hafs text.",
   "skipped_segmentation_ayahs": [
     "2:181",
     "8:6",
@@ -46,9 +46,9 @@
   "quran_source_url": "https://raw.githubusercontent.com/Mohammedazizhedia/Azkar/quran-content/tanzil-hafs-uthmani-v1_1.zip",
   "quran_archive_sha256": "67d5adde8a237c0a1b9dbaa7e34e55402e668d9507c1215d38914aeb0ffe320b",
   "generated_package": "quranics-hafs-word-meanings-v5.zip",
-  "generated_package_size_bytes": 1144884,
-  "generated_package_sha256": "887784d3c847423d15fded98b5d7e663b87e06eb2544c8916a8eefc124c53bfe",
-  "word_meanings_sha256": "8c3b09f6b0dab66684f93b46de30a42ce5804b223e4ee4418d00206aae9794fc",
+  "generated_package_size_bytes": 889638,
+  "generated_package_sha256": "00b85ff2e15ca2447a6019c96d3e6e7adeff49a0b5ccad2cc34af77bca82b829",
+  "word_meanings_sha256": "81d6a89db2566d7d7e02edb1caeef015184ae93ccabb4eca8129b2aaad13acdd",
   "source_license": "CC BY 4.0 for Arabic glosses only; GPL morphology fields are excluded.",
   "note": "Four ayahs with incompatible word segmentation and one unmatched orthographic token are intentionally left unhighlighted. All other exported offsets are calculated from the unchanged active Hafs ayah text."
 }
