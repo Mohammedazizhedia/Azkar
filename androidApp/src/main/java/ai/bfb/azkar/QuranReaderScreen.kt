@@ -92,6 +92,17 @@ private fun tajweedRuleColor(rule: TajweedRule): Color = when (rule) {
     TajweedRule.OTHER -> Color(0xFF526D87)
 }
 
+
+private val madinahSurahNames = listOf("", "الفاتحة", "البقرة", "آل عمران", "النساء", "المائدة", "الأنعام", "الأعراف", "الأنفال", "التوبة", "يونس", "هود", "يوسف", "الرعد", "إبراهيم", "الحجر", "النحل", "الإسراء", "الكهف", "مريم", "طه", "الأنبياء", "الحج", "المؤمنون", "النور", "الفرقان", "الشعراء", "النمل", "القصص", "العنكبوت", "الروم", "لقمان", "السجدة", "الأحزاب", "سبأ", "فاطر", "يس", "الصافات", "ص", "الزمر", "غافر", "فصلت", "الشورى", "الزخرف", "الدخان", "الجاثية", "الأحقاف", "محمد", "الفتح", "الحجرات", "ق", "الذاريات", "الطور", "النجم", "القمر", "الرحمن", "الواقعة", "الحديد", "المجادلة", "الحشر", "الممتحنة", "الصف", "الجمعة", "المنافقون", "التغابن", "الطلاق", "التحريم", "الملك", "القلم", "الحاقة", "المعارج", "نوح", "الجن", "المزمل", "المدثر", "القيامة", "الإنسان", "المرسلات", "النبأ", "النازعات", "عبس", "التكوير", "الانفطار", "المطففين", "الانشقاق", "البروج", "الطارق", "الأعلى", "الغاشية", "الفجر", "البلد", "الشمس", "الليل", "الضحى", "الشرح", "التين", "العلق", "القدر", "البينة", "الزلزلة", "العاديات", "القارعة", "التكاثر", "العصر", "الهمزة", "الفيل", "قريش", "الماعون", "الكوثر", "الكافرون", "النصر", "المسد", "الإخلاص", "الفلق", "الناس")
+private val madinahSurahStartPages = intArrayOf(1, 2, 50, 77, 106, 128, 151, 177, 187, 208, 221, 235, 249, 255, 262, 267, 282, 293, 305, 312, 322, 332, 342, 350, 359, 367, 377, 385, 396, 404, 411, 415, 418, 428, 434, 440, 446, 453, 458, 467, 477, 483, 489, 496, 499, 502, 507, 511, 515, 518, 520, 523, 526, 528, 531, 534, 537, 542, 545, 549, 551, 553, 554, 556, 558, 560, 562, 564, 566, 568, 570, 572, 574, 575, 577, 578, 580, 582, 583, 585, 586, 587, 587, 589, 590, 591, 591, 592, 593, 594, 595, 595, 596, 596, 597, 597, 598, 598, 599, 599, 600, 600, 601, 601, 601, 602, 602, 602, 603, 603, 603, 604, 604, 604)
+private val madinahJuzStartPages = intArrayOf(1, 22, 42, 62, 82, 102, 121, 142, 162, 182, 201, 222, 242, 262, 282, 302, 322, 342, 362, 382, 402, 422, 442, 462, 482, 502, 522, 542, 562, 582)
+
+private fun madinahSurahNumberForPage(pageNumber: Int): Int =
+    madinahSurahStartPages.indexOfLast { it <= pageNumber.coerceIn(1, 604) }.plus(1).coerceIn(1, 114)
+
+private fun madinahJuzNumberForPage(pageNumber: Int): Int =
+    madinahJuzStartPages.indexOfLast { it <= pageNumber.coerceIn(1, 604) }.plus(1).coerceIn(1, 30)
+
 private data class DifficultWordColor(val label: String, val value: Color)
 private val difficultWordColors = listOf(
     DifficultWordColor("ذهبي", Color(0xFFFFE1A3)),
@@ -512,7 +523,7 @@ internal fun QuranReaderScreen(
         onImmersiveModeChange(true)
         onDispose { onImmersiveModeChange(false) }
     }
-    BackHandler(enabled = true, onBack = onBack)
+    BackHandler(enabled = true) {\n        if (isFocusMode) {\n            isFocusMode = false\n            showCompactControls = true\n        } else {\n            onBack()\n        }\n    }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val showStudyPane = maxWidth >= 840.dp && studyTarget != null
@@ -520,32 +531,19 @@ internal fun QuranReaderScreen(
         Row(with(AzkarVisualTokens) { Modifier.fillMaxSize().auroraBackground(isDarkAppearance, background) }) {
             Column(Modifier.weight(if (showStudyPane) 0.64f else 1f).fillMaxHeight()) {
         if (isFocusMode && showCompactControls) {
+            val currentSurahNumber = displayedPage.firstOrNull()?.ayah?.surahNumber
+                ?: madinahSurahNumberForPage(selectedPage)
+            val currentJuzNumber = displayedPage.firstOrNull()?.ayah?.juzNumber
+                ?: madinahJuzNumberForPage(selectedPage)
             Row(
-                Modifier.fillMaxWidth().heightIn(min = 44.dp).padding(horizontal = 8.dp, vertical = 1.dp),
+                Modifier.fillMaxWidth().height(26.dp).padding(horizontal = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = onBack) {
-                    Icon(Icons.Default.ArrowBack, contentDescription = "إغلاق المصحف", tint = text)
-                }
-                Column(Modifier.weight(1f)) {
-                    Text("المصحف الشريف", color = text, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-                    Text("صفحة $selectedPage من 604", color = muted, fontSize = 9.sp)
-                }
-                TextButton(
-                    onClick = { if (selectedPage > 1) { selectedPage -= 1; prefs.edit().putInt("last_read_page", selectedPage).apply() } },
-                    enabled = selectedPage > 1,
-                    contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp)
-                ) { Text("السابق", fontSize = 10.sp, color = accent) }
-                TextButton(
-                    onClick = { if (selectedPage < 604) { selectedPage += 1; prefs.edit().putInt("last_read_page", selectedPage).apply() } },
-                    enabled = selectedPage < 604,
-                    contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp)
-                ) { Text("التالي", fontSize = 10.sp, color = accent) }
-                Box {
-                    IconButton(onClick = { showReaderToolsMenu = true }) {
-                        Icon(Icons.Default.MoreVert, contentDescription = "أدوات المصحف", tint = accent)
-                    }
-                    DropdownMenu(expanded = showReaderToolsMenu, onDismissRequest = { showReaderToolsMenu = false }) {
+                Text("الجزء ${currentJuzNumber}", color = accent, fontWeight = FontWeight.SemiBold, fontSize = 10.sp)
+                Spacer(Modifier.weight(1f))
+                Text("سورة ${madinahSurahNames[currentSurahNumber]}", color = text, fontWeight = FontWeight.SemiBold, fontSize = 10.sp)
+            }
+        } else if (!isFocusMode) {
                         DropdownMenuItem(text = { Text("البحث في القرآن") }, enabled = activePackage != null, onClick = { showReaderToolsMenu = false; showSearchDialog = true })
                         DropdownMenuItem(text = { Text("العلامات المرجعية") }, enabled = activePackage != null, onClick = { showReaderToolsMenu = false; showBookmarksDialog = true })
                         DropdownMenuItem(text = { Text("اختيار السورة") }, enabled = activePackage != null, onClick = { showReaderToolsMenu = false; showSurahPicker = true })
@@ -727,8 +725,12 @@ internal fun QuranReaderScreen(
         }
         if (madinahPageBytes != null) {
             val frameEnabled = if (showOrnamentalFrameSettings) frameDraftEnabled else ornamentalFrameEnabled
-            Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 8.dp, vertical = 2.dp)) {
-                if (frameEnabled) {
+            Box(
+                Modifier.weight(1f).fillMaxWidth().then(
+                    if (isFocusMode) Modifier else Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                )
+            ) {
+                if (frameEnabled && !isFocusMode) {
                     QuranOrnamentalFrame(
                         modifier = Modifier.fillMaxSize(),
                         styleIndex = if (showOrnamentalFrameSettings) frameDraftStyle else ornamentalFrameStyle,
@@ -869,6 +871,19 @@ internal fun QuranReaderScreen(
                     )
                 }
             }
+            }
+            if (isFocusMode && showCompactControls) {
+                Box(
+                    Modifier.fillMaxWidth().height(20.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        "صفحة $selectedPage من 604",
+                        color = muted,
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
             }
             }
             if (showStudyPane) {
