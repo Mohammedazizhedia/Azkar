@@ -217,10 +217,11 @@ class TafsirOfflinePackageStore(context: Context) {
             )
             require(manifestJson.getInt("formatVersion") == 2)
             require(manifestJson.getString("storageFormat") == "surah-json-v1")
-            val fallbackAyahs = manifestJson.optJSONArray("fallbackAyahs")?.let { array ->
+            val fallbackAyahArray = manifestJson.optJSONArray("fallbackAyahs")
+            val fallbackAyahs = fallbackAyahArray?.let { array ->
                 buildSet {
                     for (index in 0 until array.length()) add(array.getString(index))
-                }
+                }.also { require(it.size == array.length()) { "Duplicate supplemental tafsir ayah references." } }
             }.orEmpty()
             val fallbackSourceJson = manifestJson.optJSONObject("fallbackSource")
             val fallbackSource = fallbackSourceJson?.let { source ->
@@ -260,9 +261,14 @@ class TafsirOfflinePackageStore(context: Context) {
             require(manifest.languageTag == "ar")
             if (expectedPackageId == QURANPEDIA_IBN_KATHIR_PACKAGE_ID) {
                 require(manifest.fallbackAyahs == IBN_KATHIR_FALLBACK_AYAHS)
+                require(manifest.fallbackSource?.sourceName == QURANPEDIA_SOURCE_NAME)
+                require(manifest.fallbackSource?.sourceUrl == QURANPEDIA_SOURCE_URL)
                 require(manifest.fallbackSource?.sourceBookId == IBN_KATHIR_FALLBACK_BOOK_ID)
+                require(manifest.fallbackSource?.bookName == "تفسير القرآن العظيم")
                 require(manifest.fallbackSource?.publisher == "دار طيبة للنشر والتوزيع")
                 require(manifest.fallbackSource?.edition == "الثانية")
+                require(manifest.fallbackSource?.editor == "سامي سلامة")
+                require(manifest.fallbackSource?.dumpVersion == "2026-08-10")
             } else {
                 require(manifest.fallbackAyahs.isEmpty() && manifest.fallbackSource == null)
             }
