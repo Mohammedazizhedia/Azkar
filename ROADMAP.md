@@ -2925,3 +2925,9 @@ The exact implementation contract is now recorded in `docs/daily-plan/V1_V2_PRAY
 - [x] Carry the screenshot-grounded nine-screen audit and native Compose mapping into `docs/FIGMA_VISUAL_AUDIT_2026-12-13.md` on the rebuild line.
 - [ ] Extract and inspect editable Figma frames, variables, component variants, typography, effects and prototype interactions when connector access permits; do not claim the editable Figma library is complete until verified.
 - [ ] Reconcile native Home, Adhkar, Dhikr reader, Tasbih, Favorites, Statistics, Widget Studio, Settings and Content Review screens against their actual Figma frames.
+
+
+## CI reliability — 2026-12-19
+- [x] Remove the commit-message gate that skipped normal push verification.
+- [x] Keep APK creation independently gated; no unsolicited APK build.
+- [ ] Confirm PR #140 exact-head CI passes, then merge the workflow repair.
