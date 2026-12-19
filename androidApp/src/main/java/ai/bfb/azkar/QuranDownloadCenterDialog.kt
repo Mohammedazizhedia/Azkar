@@ -870,7 +870,7 @@ private fun QuranpediaTafsirInstallCards(
                     if (installedAyahs > 0) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text("مثبّت دون اتصال • $installedAyahs/6,236 آية", color = accent, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                            OutlinedButton(onClick = { confirmRemove = true }) { Text("إزالة", fontSize = 10.sp) }
+                            OutlinedButton(onClick = { confirmRemove = true }, enabled = !running && !waiting) { Text("إزالة", fontSize = 10.sp) }
                         }
                     }
                     if (!error.isNullOrBlank()) {
@@ -981,7 +981,7 @@ private fun TafsirOfflineInstallCard(
             if (isInstalled) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("مثبّت ويعمل دون اتصال", color = accent, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, modifier = Modifier.weight(1f))
-                    OutlinedButton(onClick = { confirmRemove = true }) { Text("إزالة", fontSize = 10.sp) }
+                    OutlinedButton(onClick = { confirmRemove = true }, enabled = !isRunning && !isWaiting) { Text("إزالة", fontSize = 10.sp) }
                 }
             }
             if (confirmRemove) {
