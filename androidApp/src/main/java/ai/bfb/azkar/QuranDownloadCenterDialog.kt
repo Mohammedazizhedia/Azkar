@@ -75,6 +75,8 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.work.WorkInfo
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.Constraints
+import androidx.work.NetworkType
 import androidx.work.WorkManager
 import androidx.work.workDataOf
 import kotlinx.coroutines.Dispatchers
@@ -88,6 +90,7 @@ internal fun QuranDownloadCenterDialog(
     text: Color,
     accent: Color,
     muted: Color,
+    initialContentCategory: String = "all",
     installedPackage: QuranOfflinePackage?,
     onDismiss: () -> Unit,
     onImport: () -> Unit,
@@ -101,7 +104,7 @@ internal fun QuranDownloadCenterDialog(
         context.getSharedPreferences("azkar_quran_download_center", Context.MODE_PRIVATE)
     }
     var selectedTab by remember { mutableIntStateOf(0) }
-    var selectedContentCategory by remember { mutableStateOf("all") }
+    var selectedContentCategory by remember(initialContentCategory) { mutableStateOf(initialContentCategory) }
     var catalogUrlInput by remember { mutableStateOf(repository.savedCatalogUrl()) }
     var activeCatalogUrl by remember { mutableStateOf(repository.savedCatalogUrl()) }
     var catalogItems by remember { mutableStateOf<List<QuranDownloadCatalogItem>>(emptyList()) }
@@ -323,6 +326,7 @@ internal fun QuranDownloadCenterDialog(
                                 text = text,
                                 accent = accent,
                                 muted = muted,
+                                allowMetered = allowMetered,
                                 onPackageInstalled = onPackageInstalled
                             )
                             QuranpediaTafsirInstallCards(
@@ -330,6 +334,7 @@ internal fun QuranDownloadCenterDialog(
                                 text = text,
                                 accent = accent,
                                 muted = muted,
+                                allowMetered = allowMetered,
                                 onPackageInstalled = onPackageInstalled
                             )
                             Text("مصادر إضافية من QUL: افتح صفحة الإصدار ثم اختر Download JSON أو Download SQLite.", color = muted, fontSize = 11.sp, lineHeight = 16.sp)
@@ -379,6 +384,7 @@ internal fun QuranDownloadCenterDialog(
                                 text = text,
                                 accent = accent,
                                 muted = muted,
+                                allowMetered = allowMetered,
                                 onPackageInstalled = onPackageInstalled
                             )
                             TextButton(onClick = { uriHandler.openUri("https://quranics.net/ar/downloads.html") }) { Text("المصدر والترخيص") }
@@ -449,10 +455,12 @@ internal fun QuranDownloadCenterDialog(
                             Text("التفاسير", color = text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                             TafsirOfflineInstallCard(
                                 surface = surface, text = text, accent = accent, muted = muted,
+                                allowMetered = allowMetered,
                                 onPackageInstalled = onPackageInstalled
                             )
                             QuranpediaTafsirInstallCards(
                                 surface = surface, text = text, accent = accent, muted = muted,
+                                allowMetered = allowMetered,
                                 onPackageInstalled = onPackageInstalled
                             )
                             Text("التغطية: البغوي والسعدي والطبري كاملة؛ ابن كثير — طبعة دار الكتب العلمية — يغطي 6,228 آية، وتُعرض الآيات الثماني غير المتاحة من المصدر المباشر عند الاتصال.", color = muted, fontSize = 10.sp, lineHeight = 15.sp)
@@ -482,6 +490,7 @@ internal fun QuranDownloadCenterDialog(
                             QuranicsWordMeaningsInstallCard(
                                 installedPackage = installedPackage,
                                 surface = surface, text = text, accent = accent, muted = muted,
+                                allowMetered = allowMetered,
                                 onPackageInstalled = onPackageInstalled
                             )
                             Text("الحزمة الحالية توفر معاني الكلمات والمواضع الصعبة، ولا تتضمن ألوان التجويد.", color = muted, fontSize = 10.sp, lineHeight = 15.sp)
@@ -710,6 +719,7 @@ private fun QuranicsWordMeaningsInstallCard(
     text: Color,
     accent: Color,
     muted: Color,
+    allowMetered: Boolean,
     onPackageInstalled: () -> Unit
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -750,6 +760,9 @@ private fun QuranicsWordMeaningsInstallCard(
                 lineHeight = 15.sp
             )
             if (isRunning || isWaiting) {
+                TextButton(onClick = { workManager.cancelUniqueWork(QuranicsWordMeaningPackageDownloadWorker.UNIQUE_WORK_NAME) }) {
+                    Text("إلغاء التنزيل", color = MaterialTheme.colorScheme.error, fontSize = 10.sp)
+                }
                 LinearProgressIndicator(
                     progress = { if (progress >= 0) progress / 100f else 0f },
                     modifier = Modifier.fillMaxWidth(),
@@ -765,7 +778,12 @@ private fun QuranicsWordMeaningsInstallCard(
             }
             Button(
                 onClick = {
-                    val request = OneTimeWorkRequestBuilder<QuranicsWordMeaningPackageDownloadWorker>().build()
+                    val constraints = Constraints.Builder()
+                        .setRequiredNetworkType(if (allowMetered) NetworkType.CONNECTED else NetworkType.UNMETERED)
+                        .build()
+                    val request = OneTimeWorkRequestBuilder<QuranicsWordMeaningPackageDownloadWorker>()
+                        .setConstraints(constraints)
+                        .build()
                     workManager.enqueueUniqueWork(
                         QuranicsWordMeaningPackageDownloadWorker.UNIQUE_WORK_NAME,
                         ExistingWorkPolicy.KEEP,
@@ -790,11 +808,13 @@ private fun QuranpediaTafsirInstallCards(
     text: Color,
     accent: Color,
     muted: Color,
+    allowMetered: Boolean,
     onPackageInstalled: () -> Unit
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val workManager = remember(context) { WorkManager.getInstance(context.applicationContext) }
     val store = remember(context) { TafsirOfflinePackageStore(context.applicationContext) }
+    val scope = rememberCoroutineScope()
     val packages = listOf(
         Triple(TafsirOfflinePackageStore.QURANPEDIA_BAGHAWI_PACKAGE_ID, "تفسير البغوي", "6,236 آية كاملة"),
         Triple(TafsirOfflinePackageStore.QURANPEDIA_SAADI_PACKAGE_ID, "تفسير السعدي", "6,236 آية كاملة"),
@@ -816,6 +836,7 @@ private fun QuranpediaTafsirInstallCards(
                 workInfo.outputData.getString(QuranpediaTafsirPackageDownloadWorker.KEY_ERROR)
             } else null
             var installedAyahs by remember(packageId) { mutableIntStateOf(0) }
+            var confirmRemove by remember(packageId) { mutableStateOf(false) }
 
             LaunchedEffect(packageId, state, workInfo?.id) {
                 installedAyahs = withContext(Dispatchers.IO) { store.coverageCount(packageId) }
@@ -834,6 +855,7 @@ private fun QuranpediaTafsirInstallCards(
                     Text(label, color = text, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                     Text(coverageLabel, color = muted, fontSize = 10.sp)
                     if (running || waiting) {
+                        TextButton(onClick = { workManager.cancelUniqueWork(uniqueWorkName) }) { Text("إلغاء التنزيل", color = MaterialTheme.colorScheme.error, fontSize = 10.sp) }
                         LinearProgressIndicator(
                             progress = { if (progress >= 0) progress / 100f else 0f },
                             modifier = Modifier.fillMaxWidth(),
@@ -848,20 +870,41 @@ private fun QuranpediaTafsirInstallCards(
                     if (installedAyahs > 0) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text("مثبّت دون اتصال • $installedAyahs/6,236 آية", color = accent, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                            OutlinedButton(onClick = {
-                                if (store.remove(packageId)) {
-                                    installedAyahs = 0
-                                    onPackageInstalled()
-                                }
-                            }) { Text("إزالة", fontSize = 10.sp) }
+                            OutlinedButton(onClick = { confirmRemove = true }, enabled = !running && !waiting) { Text("إزالة", fontSize = 10.sp) }
                         }
                     }
                     if (!error.isNullOrBlank()) {
                         Text(error, color = MaterialTheme.colorScheme.error, fontSize = 10.sp)
                     }
+                    if (confirmRemove) {
+                        AlertDialog(
+                            onDismissRequest = { confirmRemove = false },
+                            title = { Text("حذف التفسير المثبت؟") },
+                            text = { Text("سيُحذف الملف المحلي لهذا التفسير من الجهاز، ولن تتأثر بقية الطبعات.") },
+                            confirmButton = {
+                                TextButton(onClick = {
+                                    confirmRemove = false
+                                    scope.launch {
+                                        val removed = withContext(Dispatchers.IO) { store.remove(packageId) }
+                                        if (removed) {
+                                            installedAyahs = 0
+                                            onPackageInstalled()
+                                        } else {
+                                            Toast.makeText(context, "تعذر حذف حزمة التفسير.", Toast.LENGTH_LONG).show()
+                                        }
+                                    }
+                                }) { Text("حذف") }
+                            },
+                            dismissButton = { TextButton(onClick = { confirmRemove = false }) { Text("إلغاء") } }
+                        )
+                    }
                     Button(
                         onClick = {
+                            val constraints = Constraints.Builder()
+                                .setRequiredNetworkType(if (allowMetered) NetworkType.CONNECTED else NetworkType.UNMETERED)
+                                .build()
                             val request = OneTimeWorkRequestBuilder<QuranpediaTafsirPackageDownloadWorker>()
+                                .setConstraints(constraints)
                                 .setInputData(workDataOf(QuranpediaTafsirPackageDownloadWorker.KEY_PACKAGE_ID to packageId))
                                 .build()
                             workManager.enqueueUniqueWork(uniqueWorkName, ExistingWorkPolicy.KEEP, request)
@@ -884,6 +927,7 @@ private fun TafsirOfflineInstallCard(
     text: Color,
     accent: Color,
     muted: Color,
+    allowMetered: Boolean,
     onPackageInstalled: () -> Unit
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -891,6 +935,8 @@ private fun TafsirOfflineInstallCard(
     val workManager = remember(context) { WorkManager.getInstance(context.applicationContext) }
     val store = remember(context) { TafsirOfflinePackageStore(context.applicationContext) }
     var isInstalled by remember { mutableStateOf(false) }
+    var confirmRemove by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
     val workInfos by remember {
         workManager.getWorkInfosForUniqueWorkFlow(TafsirOfflinePackageDownloadWorker.UNIQUE_WORK_NAME)
     }.collectAsState(initial = emptyList())
@@ -922,6 +968,9 @@ private fun TafsirOfflineInstallCard(
             Text("التفسير الميسر — كامل المصحف دون إنترنت", color = text, fontWeight = FontWeight.Bold, fontSize = 13.sp)
             Text("6,236 آية • QuranEnc.com • الإصدار 1.0.1 • النص والهوامش محفوظة كما وردت من المصدر.", color = muted, fontSize = 10.sp, lineHeight = 15.sp)
             if (isRunning || isWaiting) {
+                TextButton(onClick = { workManager.cancelUniqueWork(TafsirOfflinePackageDownloadWorker.UNIQUE_WORK_NAME) }) {
+                    Text("إلغاء التنزيل", color = MaterialTheme.colorScheme.error, fontSize = 10.sp)
+                }
                 LinearProgressIndicator(
                     progress = { if (progress >= 0) progress / 100f else 0f },
                     modifier = Modifier.fillMaxWidth(),
@@ -930,14 +979,44 @@ private fun TafsirOfflineInstallCard(
                 Text(if (progress >= 0) "تنزيل وتثبيت التفسير: $progress٪" else "جارٍ تنزيل التفسير والتحقق منه وتثبيته…", color = muted, fontSize = 11.sp)
             }
             if (isInstalled) {
-                Text("مثبّت ويعمل دون اتصال", color = accent, fontWeight = FontWeight.SemiBold, fontSize = 11.sp)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("مثبّت ويعمل دون اتصال", color = accent, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, modifier = Modifier.weight(1f))
+                    OutlinedButton(onClick = { confirmRemove = true }, enabled = !isRunning && !isWaiting) { Text("إزالة", fontSize = 10.sp) }
+                }
+            }
+            if (confirmRemove) {
+                AlertDialog(
+                    onDismissRequest = { confirmRemove = false },
+                    title = { Text("حذف التفسير الميسر؟") },
+                    text = { Text("سيُحذف ملف التفسير المحلي من الجهاز.") },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            confirmRemove = false
+                            scope.launch {
+                                val removed = withContext(Dispatchers.IO) { store.remove(TafsirOfflinePackageStore.AL_MUYASSAR_PACKAGE_ID) }
+                                if (removed) {
+                                    isInstalled = false
+                                    onPackageInstalled()
+                                } else {
+                                    Toast.makeText(context, "تعذر حذف التفسير الميسر.", Toast.LENGTH_LONG).show()
+                                }
+                            }
+                        }) { Text("حذف") }
+                    },
+                    dismissButton = { TextButton(onClick = { confirmRemove = false }) { Text("إلغاء") } }
+                )
             }
             if (error != null) {
                 Text(error, color = MaterialTheme.colorScheme.error, fontSize = 10.sp)
             }
             Button(
                 onClick = {
-                    val request = OneTimeWorkRequestBuilder<TafsirOfflinePackageDownloadWorker>().build()
+                    val constraints = Constraints.Builder()
+                        .setRequiredNetworkType(if (allowMetered) NetworkType.CONNECTED else NetworkType.UNMETERED)
+                        .build()
+                    val request = OneTimeWorkRequestBuilder<TafsirOfflinePackageDownloadWorker>()
+                        .setConstraints(constraints)
+                        .build()
                     workManager.enqueueUniqueWork(
                         TafsirOfflinePackageDownloadWorker.UNIQUE_WORK_NAME,
                         ExistingWorkPolicy.KEEP,

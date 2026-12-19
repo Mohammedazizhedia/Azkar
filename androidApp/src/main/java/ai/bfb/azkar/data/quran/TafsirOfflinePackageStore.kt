@@ -369,7 +369,7 @@ class TafsirOfflinePackageStore(context: Context) {
         private const val QURANPEDIA_LICENSE_NAME = "Quranpedia Official Dump Usage Policy"
         private const val QURANPEDIA_LICENSE_URL = "https://quranpedia.net/api-docs#usage-policy"
         private const val COMPLETE_QURAN_AYAH_COUNT = 6236
-        private const val IBN_KATHIR_MINIMUM_AYAHS = 6200
+        private const val IBN_KATHIR_MINIMUM_AYAHS = 6228
         private const val MAX_ARCHIVE_BYTES = 24 * 1024 * 1024
         private const val MAX_SURAH_BYTES = 8 * 1024 * 1024
         private const val MAX_UNCOMPRESSED_BYTES = 16 * 1024 * 1024
