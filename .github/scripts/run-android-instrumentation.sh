@@ -30,9 +30,7 @@ run_gradle_with_transient_retry() {
   return "$status"
 }
 
-# Do not use connectedDebugAndroidTest here: on this hosted TCG runner the
-# emulator boots, but AGP's EmulatorConsole connection can crash before tests
-# start. Install the exact app/test APKs and invoke AndroidJUnitRunner over ADB.
+# Keep emulator execution independent from AGP's EmulatorConsole connection.
 run_gradle_with_transient_retry :androidApp:assembleDebug :androidApp:assembleDebugAndroidTest
 
 adb start-server >/dev/null
@@ -78,10 +76,18 @@ instrumentation_status=$?
 set -e
 cat "$TEST_LOG"
 if [ "$instrumentation_status" -ne 0 ] || grep -Eq 'FAILURES!!!|INSTRUMENTATION_FAILED|shortMsg=Process crashed' "$TEST_LOG"; then
-  echo "Android instrumentation reported a failure."
+  echo "Android instrumentation reported a failure; collecting emulator diagnostics."
+  echo "----- Recent AndroidRuntime / fatal exception lines -----"
+  adb logcat -d -v threadtime -t 6000 | grep -E -i -C 8 'FATAL EXCEPTION|AndroidRuntime|Process:|Fatal signal|am_crash|instrumentation|NoClassDefFoundError|ExceptionInInitializerError' || true
+  echo "----- Full recent logcat (last 6000 lines) -----"
+  adb logcat -d -v threadtime -t 6000 || true
+  echo "----- Installed instrumentation packages -----"
+  adb shell pm list instrumentation || true
   exit 1
 fi
 if ! grep -Eq 'OK \([0-9]+ tests?\)' "$TEST_LOG"; then
   echo "Android instrumentation did not report a completed test summary."
+  echo "----- Recent AndroidRuntime / fatal exception lines -----"
+  adb logcat -d -v threadtime -t 6000 | grep -E -i -C 8 'FATAL EXCEPTION|AndroidRuntime|Process:|Fatal signal|am_crash|instrumentation' || true
   exit 1
 fi
