@@ -154,7 +154,7 @@ internal fun QuranRecitationLibraryDialog(
                 QuranRecitationCatalog.availableSurahs(context, recitationCode)
             }
         }.onSuccess { surahs ->
-            availableSurahs = surahs
+            availableSurahs = surahs.ifEmpty { publishedSurahs.distinct().sorted() }
         }.onFailure { error ->
             if (availableSurahs.isEmpty()) {
                 catalogError = error.message ?: "تعذر تحميل قائمة السور المتاحة."
