@@ -87,6 +87,45 @@ class QuranWordMeaningTest {
         assertEquals(true, caption.contains("https://example.org/license"))
     }
 
+    @Test fun batchShareCaptionStaysCompactAndDeduplicatesSourceAttribution() {
+        val payloads = (1..30).map { ayah ->
+            QuranAyahSharePayload(
+                surahArabicName = "البقرة",
+                surahNumber = 2,
+                ayahNumber = ayah,
+                exactArabicText = "نص قرآني ثابت للاختبار.",
+                translation = QuranTranslationAttribution(
+                    text = "LONG_TRANSLATION ".repeat(500),
+                    translatorOrPublisher = "Sample Publisher",
+                    edition = "Sample English",
+                    sourceUrl = "https://example.org/translation",
+                    licenseName = "CC BY 4.0",
+                    licenseUrl = "https://creativecommons.org/licenses/by/4.0/"
+                ),
+                tafsir = QuranTafsirAttribution(
+                    text = "LONG_TAFSIR ".repeat(500),
+                    authorOrPublisher = "Sample Tafsir",
+                    edition = "Verified Edition",
+                    sourceUrl = "https://example.org/tafsir",
+                    licenseName = "CC BY 4.0",
+                    licenseUrl = "https://creativecommons.org/licenses/by/4.0/"
+                ),
+                quranTextSourceName = "Tanzil",
+                quranTextSourceUrl = "https://tanzil.net/",
+                quranTextLicenseName = "CC BY 3.0",
+                quranTextLicenseUrl = "https://creativecommons.org/licenses/by/3.0/"
+            )
+        }
+        val caption = QuranAyahSharePayload.batchCaption(payloads)
+        assertEquals(true, caption.contains("البقرة (2) — آية 30"))
+        assertEquals(true, caption.contains("Sample Publisher"))
+        assertEquals(true, caption.contains("Sample Tafsir"))
+        assertEquals(true, caption.contains("https://creativecommons.org/licenses/by/4.0/"))
+        assertEquals(false, caption.contains("LONG_TRANSLATION"))
+        assertEquals(false, caption.contains("LONG_TAFSIR"))
+        assertEquals(true, caption.length < 5_000)
+    }
+
     @Test fun shareCaptionIncludesTafsirTextAndItsEditionAndLicenseAttribution() {
         val payload = QuranAyahSharePayload(
             surahArabicName = "الفاتحة", surahNumber = 1, ayahNumber = 2,
