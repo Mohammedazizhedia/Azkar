@@ -110,6 +110,22 @@ data class QuranTranslationAttribution(
     }
 }
 
+/** Source-attributed offline tafsir excerpt attached to a single shared ayah. */
+data class QuranTafsirAttribution(
+    val text: String,
+    val authorOrPublisher: String,
+    val edition: String,
+    val sourceUrl: String,
+    val licenseName: String,
+    val licenseUrl: String
+) {
+    init {
+        require(text.isNotBlank())
+        require(authorOrPublisher.isNotBlank() && edition.isNotBlank())
+        require(sourceUrl.startsWith("https://") && licenseName.isNotBlank() && licenseUrl.startsWith("https://"))
+    }
+}
+
 /** Input contract for the share-image renderer; Quran text is passed through unchanged. */
 data class QuranAyahSharePayload(
     val surahArabicName: String,
@@ -117,6 +133,7 @@ data class QuranAyahSharePayload(
     val ayahNumber: Int,
     val exactArabicText: String,
     val translation: QuranTranslationAttribution? = null,
+    val tafsir: QuranTafsirAttribution? = null,
     val quranTextSourceName: String,
     val quranTextSourceUrl: String,
     val quranTextLicenseName: String,
@@ -140,6 +157,12 @@ data class QuranAyahSharePayload(
             append("\nمصدر الترجمة: ").append(it.sourceUrl)
             append(" — ").append(it.licenseName)
             append(" — ").append(it.licenseUrl)
+        }
+        tafsir?.let {
+            append("\n\nالتفسير: ").append(it.text)
+            append("\n").append(it.authorOrPublisher).append(" — ").append(it.edition)
+            append("\nمصدر التفسير: ").append(it.sourceUrl)
+            append(" — ").append(it.licenseName).append(" — ").append(it.licenseUrl)
         }
         append("\n\nمصدر النص: ").append(quranTextSourceName).append(" — ").append(quranTextSourceUrl)
         append("\nترخيص النص: ").append(quranTextLicenseName).append(" — ").append(quranTextLicenseUrl)
