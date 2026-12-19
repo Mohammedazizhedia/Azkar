@@ -12,12 +12,12 @@ Updated: 2026-12-19 (UTC)
 
 | PR | Workstream | Exact head | Exact-head Android verification | Status |
 |---|---|---|---|---|
-| #153 | Full offline recitation library | `6130fb060e2e5406b329aeb55a77076919afdd62` | Run `50487604641` pending; source collection succeeded. | Open; mergeable; await Android verification. |
-| #151 | Per-ayah share studio | `8fc3758030d0ed46776cfae76b0b9b9eb80ac856` | Run `50487668855` in progress; source collection succeeded. | Open; mergeable; await Android verification and share-target checks. |
-| #152 | Emerald Sanctuary editable vector/Figma handoff | `6da4074ff2bc009c9cc0730db05a599787c1115c` | Run `50487412692` in progress; source collection succeeded. | Open; mergeable; SVG source is committed, Figma canvas import is not complete. |
+| #153 | Full offline recitation library | `6130fb060e2e5406b329aeb55a77076919afdd62` | Run `50487604641` in progress; source collection succeeded. Exact-head quality job is running. | Open; mergeable; await Android verification. |
+| #151 | Per-ayah share studio | `8fc3758030d0ed46776cfae76b0b9b9eb80ac856` | Run `50487668855` in progress; source collection succeeded. Exact-head Kotlin/tests/lint and signing checks passed; emulator instrumentation is running. | Open; mergeable; await Android verification and share-target checks. |
+| #152 | Emerald Sanctuary editable vector/Figma handoff | `6da4074ff2bc009c9cc0730db05a599787c1115c` | Run `50487412692` in progress; source collection succeeded. Exact-head Kotlin/tests/lint and signing checks passed; emulator instrumentation is running. | Open; mergeable; SVG source is committed, Figma canvas import is not complete. |
 | #155 | Tafsir and difficult-word download entry points | `70d122fd9b41cb458855e87ac32ec2ebe27eafb4` | Previous run `50488135531` covered an earlier head; new exact-head verification pending. | Open; mergeable; direct reader routes, in-app installers, metered-network policy, cancellation cleanup and aligned #331 coverage floor wired. |
-| #156 | V2-only daily achievement read model | `fb83bbfc6c141c52b28096e05c5a6aa121fb96aa` | Previous run `50488538097` failed because the first implementation accidentally added a duplicate class; duplicate removed and existing class hardened. New exact-head run pending. | Open; mergeable; hardens the existing repository in `DailyPlanV2ClosureCoordinator.kt` and adds isolation/history tests. |
-| #157 | CI transient Maven failure recovery | `d4a46ce9dbfe46453ddddac36691e362804bc28a` | Run `50488679848` in progress; source collection succeeded. | Open; mergeable; bounded retry for Maven 429/5xx only. |
+| #156 | V2-only daily achievement read model | `fb83bbfc6c141c52b28096e05c5a6aa121fb96aa` | Previous run `50488538097` failed because the first implementation accidentally added a duplicate class; duplicate removed and existing class hardened. New exact-head run `50489200038` is in progress; Kotlin/tests/lint passed and QVP source validation is running. | Open; mergeable; hardens the existing repository in `DailyPlanV2ClosureCoordinator.kt` and adds isolation/history tests. |
+| #157 | CI transient Maven failure recovery | `d4a46ce9dbfe46453ddddac36691e362804bc28a` | Run `50488679848` in progress; source collection succeeded. Exact-head Kotlin/tests/lint, package validation and signing checks passed; emulator smoke is running. | Open; mergeable; bounded retry for Maven 429/5xx only. |
 
 PR #150 was closed unmerged as superseded by #153. Its recitation scope continues in #153; do not reopen or duplicate it.
 
