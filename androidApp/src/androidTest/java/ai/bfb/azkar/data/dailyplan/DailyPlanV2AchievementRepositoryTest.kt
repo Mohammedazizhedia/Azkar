@@ -82,7 +82,7 @@ class DailyPlanV2AchievementRepositoryTest {
             )
             val repository = DailyPlanV2AchievementRepository(closureStore, coordinator, archiveStore)
             check(runCatching {
-                repository.aggregate(AchievementPeriod.DAY, date, "UTC")
+                repository.aggregate(AchievementPeriod.DAY, date, date, "UTC")
             }.isFailure)
         } finally {
             closurePrefs.edit().clear().commit()
