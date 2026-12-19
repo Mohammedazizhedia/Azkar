@@ -1245,7 +1245,7 @@ private fun AzkarApp(
     }
     var selectionMode by remember { mutableStateOf(false) }
     var focusMode by remember { mutableStateOf(false) }
-    var focusChromeVisible by remember { mutableStateOf(true) }
+    var adhkarChromeVisible by remember { mutableStateOf(true) }
     var showDhikrToolsMenu by remember { mutableStateOf(false) }
     var categoryOrderMenuId by remember { mutableStateOf<String?>(null) }
     var activeCategoryDropTargetId by remember { mutableStateOf<String?>(null) }
@@ -2039,7 +2039,7 @@ private fun AzkarApp(
                             }
                         }
                 ) {
-                if (!focusMode || focusChromeVisible) {
+                if (adhkarChromeVisible) {
                 Row(
                     Modifier.fillMaxWidth().height(56.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -2148,7 +2148,7 @@ private fun AzkarApp(
                                 text = { Text(if (focusMode) "إنهاء وضع التركيز" else "وضع التركيز") },
                                 leadingIcon = { Icon(Icons.Default.CenterFocusStrong, contentDescription = null) },
                                 enabled = adhkarBrowseLevel == 2,
-                                onClick = { showDhikrToolsMenu = false; focusMode = !focusMode; focusChromeVisible = true; focusIndex = 0 }
+                                onClick = { showDhikrToolsMenu = false; focusMode = !focusMode; adhkarChromeVisible = true; focusIndex = 0 }
                             )
                         }
                     }
@@ -2402,10 +2402,8 @@ private fun AzkarApp(
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.weight(1f)
-                        .pointerInput(focusMode, focusChromeVisible) {
-                            if (focusMode) {
-                                detectTapGestures(onTap = { focusChromeVisible = !focusChromeVisible })
-                            }
+                        .pointerInput(adhkarChromeVisible) {
+                            detectTapGestures(onTap = { adhkarChromeVisible = !adhkarChromeVisible })
                         }
                         .pointerInput(focusMode, focusIndex, visibleAdhkar.size) {
                         if (focusMode) {
@@ -2421,7 +2419,7 @@ private fun AzkarApp(
                         }
                     },
                     verticalArrangement = Arrangement.spacedBy(8.dp),
-                    contentPadding = PaddingValues(bottom = if (focusMode) 24.dp else 110.dp)
+                    contentPadding = PaddingValues(bottom = if (adhkarChromeVisible) 110.dp else 24.dp)
                 ) {
                     if (adhkarBrowseLevel == 2 && visibleAdhkar.isEmpty()) {
                         item {
@@ -2940,7 +2938,7 @@ private fun AzkarApp(
                     }
                     }
                 }
-                if (focusMode && focusChromeVisible && visibleAdhkar.isNotEmpty()) {
+                if (focusMode && adhkarChromeVisible && visibleAdhkar.isNotEmpty()) {
                     Row(
                         Modifier.fillMaxWidth().padding(vertical = 5.dp),
                         horizontalArrangement = Arrangement.Center,
@@ -3491,13 +3489,13 @@ private fun AzkarApp(
                     )
                 }
             }
-            if (!isQuranImmersiveMode) {
+            if (!isQuranImmersiveMode && (!isAdhkarExperienceRoute || adhkarChromeVisible)) {
                 SnackbarHost(
                     hostState = snackbarHostState,
                     modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 84.dp)
                 )
             }
-            if (!isQuranImmersiveMode && !showSettings && !showWidgetStudio && !showContentManagement && !showDailyEncyclopediaManager && !showAzkarManagementCenter && !showHijriOccasions && !showIjtihadiCountRules && !showDailyPlanV2) {
+            if (!isQuranImmersiveMode && (!isAdhkarExperienceRoute || adhkarChromeVisible) && !showSettings && !showWidgetStudio && !showContentManagement && !showDailyEncyclopediaManager && !showAzkarManagementCenter && !showHijriOccasions && !showIjtihadiCountRules && !showDailyPlanV2) {
                 AzkarAppearanceProvider(
                     fontScale = appSettings.accessibility.fontScale,
                     fontFamilyChoice = appSettings.accessibility.fontFamily
