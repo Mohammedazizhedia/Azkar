@@ -1282,12 +1282,17 @@ internal fun QuranReaderScreen(
                     Text("اختار لونًا واضحًا ومريحًا. اللون طبقة عرض فقط ولا يغيّر نص القرآن.", color = muted, fontSize = 12.sp)
                     if (activeWordMeanings.isEmpty()) {
                         Text("لا توجد حزمة معاني كلمات مثبتة بعد؛ لذلك لن تظهر ألوان على الآيات حتى يتم ربط البيانات بالعارض. لا نلوّن كلمات بالتخمين.", color = muted, fontSize = 11.sp, lineHeight = 16.sp)
-                        TextButton(onClick = {
-                            uriHandler.openUri("https://api.quranpedia.net/dumps/meanings.json.gz")
-                        }) {
+                        Button(
+                            onClick = {
+                                showColorOptions = false
+                                downloadCenterInitialCategory = "word_meanings"
+                                showDownloadCenter = true
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
                             Icon(Icons.Default.Download, contentDescription = null)
                             Spacer(Modifier.width(6.dp))
-                            Text("تنزيل ملف معاني الكلمات من Quranpedia")
+                            Text("تنزيل وتفعيل معاني الكلمات داخل المصحف")
                         }
                         TextButton(onClick = {
                             uriHandler.openUri("https://api.quranpedia.net/dumps?lang=ar")
