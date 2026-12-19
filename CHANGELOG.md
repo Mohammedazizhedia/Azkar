@@ -2543,3 +2543,8 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Kept exact Figma layer extraction explicitly pending; no false claim of a completed editable Figma export.
 
 Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compilation, Lint, and Quran package checks.
+
+
+## Unreleased — CI verification trigger repair (2026-12-19)
+- Normal pushes now enter the verification job without requiring `[build]`; APK creation remains separately gated.
+- PR #140 is open pending exact-head CI. No APK generated.
