@@ -1,3 +1,10 @@
+## Quran share implementation checkpoint
+- Reader selection mode now offers separate image sharing and plain-text sharing for selected ayahs, alongside the existing add-to-Azkar action.
+- Multi-ayah image composition orders verses by surah/ayah and labels each boundary; existing six templates remain available, including vertical 9:16 Story.
+- Exact Quran strings are passed through unchanged. Translation is currently omitted from batch image composition rather than silently attaching only the first ayah's translation.
+- Remaining: per-ayah optional translation/tafsir, style editor and saved presets, Save-to-device, multi-card pagination for long selections, and physical-device validation.
+- No APK, merge, or CI success is claimed for this checkpoint.
+
 ## 2026-12-19 — Quran search/share checkpoint
 - Active branch: `fix/v2-primary-ux-stability-2026-12-19`.
 - Search now has a dedicated search-only Arabic normalizer for unvowelled input and common spelling variants; the exact source ayah string remains unchanged in results.
