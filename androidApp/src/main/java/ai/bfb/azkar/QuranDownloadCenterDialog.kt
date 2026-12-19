@@ -4,12 +4,9 @@ import ai.bfb.azkar.data.quran.QuranDownloadCatalogItem
 import ai.bfb.azkar.data.quran.QuranDownloadCenterRepository
 import ai.bfb.azkar.data.quran.isDownloadWorkWaiting
 import ai.bfb.azkar.data.quran.QuranPackageDownloadWorker
+import ai.bfb.azkar.data.quran.QuranicsWordMeaningPackageDownloadWorker
 import ai.bfb.azkar.domain.quran.QuranOfflinePackage
 import android.content.Context
-import android.app.DownloadManager
-import android.net.Uri
-import android.os.Environment
-import android.os.Build
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -66,6 +63,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.work.WorkInfo
+import androidx.work.ExistingWorkPolicy
+import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -85,33 +84,6 @@ internal fun QuranDownloadCenterDialog(
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val uriHandler = LocalUriHandler.current
-    fun downloadWordMeaningsPackage() {
-        runCatching {
-            val url = "https://quranics.net/downloads/quranics-words-v5-20261125.zip"
-            val request = DownloadManager.Request(Uri.parse(url))
-                .setTitle("حزمة معاني كلمات القرآن")
-                .setDescription("Quranics — بيانات الكلمات، الإصدار 2026-11-25")
-                .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                request.setDestinationInExternalPublicDir(
-                    Environment.DIRECTORY_DOWNLOADS,
-                    "quranics-words-v5-20261125.zip"
-                )
-            } else {
-                request.setDestinationInExternalFilesDir(
-                    context,
-                    Environment.DIRECTORY_DOWNLOADS,
-                    "quranics-words-v5-20261125.zip"
-                )
-            }
-            val manager = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
-            manager.enqueue(request)
-        }.onSuccess {
-            Toast.makeText(context, "بدأ تنزيل حزمة معاني الكلمات إلى Downloads.", Toast.LENGTH_LONG).show()
-        }.onFailure { error ->
-            Toast.makeText(context, error.message ?: "تعذر بدء تنزيل حزمة المعاني.", Toast.LENGTH_LONG).show()
-        }
-    }
     val repository = remember(context) { QuranDownloadCenterRepository(context.applicationContext) }
     val preferences = remember(context) {
         context.getSharedPreferences("azkar_quran_download_center", Context.MODE_PRIVATE)
@@ -296,14 +268,16 @@ internal fun QuranDownloadCenterDialog(
                             }
                         }
                         Text("معاني الكلمات: حزمة قرآنيات لكل مقطع من الكلمات مع الجذر والتحليل والمعنى بأربع لغات. بيانات المعاني CC BY 4.0؛ التحليل الصرفي GPL ويجب فصله عند إعادة الاستخدام.", color = muted, fontSize = 11.sp, lineHeight = 16.sp)
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Button(onClick = { downloadWordMeaningsPackage() }) {
-                                Icon(Icons.Default.Download, contentDescription = null)
-                                Text("تنزيل حزمة المعاني")
-                            }
-                            TextButton(onClick = { uriHandler.openUri("https://quranics.net/ar/downloads.html") }) {
-                                Text("المصدر والترخيص")
-                            }
+                        QuranicsWordMeaningsInstallCard(
+                            installedPackage = installedPackage,
+                            surface = surface,
+                            text = text,
+                            accent = accent,
+                            muted = muted,
+                            onPackageInstalled = onPackageInstalled
+                        )
+                        TextButton(onClick = { uriHandler.openUri("https://quranics.net/ar/downloads.html") }) {
+                            Text("المصدر والترخيص")
                         }
                         Text("التلاوات: مكتبة QUL تعرض تسجيلات كاملة للسور أو الآيات، وبيانات JSON/SQLite وتوقيتات لبعض القراء. كما يتيح زر التنزيل بجوار تشغيل القارئ حفظ السورة المختارة في Downloads.", color = muted, fontSize = 11.sp, lineHeight = 16.sp)
                         TextButton(onClick = { uriHandler.openUri("https://qul.tarteel.ai/resources/recitation") }) {
@@ -570,4 +544,83 @@ private fun formatBytes(bytes: Long): String = when {
     bytes >= 1024L * 1024L -> String.format(Locale.ROOT, "%.1f MB", bytes / (1024f * 1024f))
     bytes >= 1024L -> String.format(Locale.ROOT, "%.0f KB", bytes / 1024f)
     else -> "$bytes B"
+}
+
+
+@Composable
+private fun QuranicsWordMeaningsInstallCard(
+    installedPackage: QuranOfflinePackage?,
+    surface: Color,
+    text: Color,
+    accent: Color,
+    muted: Color,
+    onPackageInstalled: () -> Unit
+) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val workManager = remember(context) { WorkManager.getInstance(context.applicationContext) }
+    val workInfos by remember {
+        workManager.getWorkInfosForUniqueWorkFlow(QuranicsWordMeaningPackageDownloadWorker.UNIQUE_WORK_NAME)
+    }.collectAsState(initial = emptyList())
+    val workInfo = workInfos.firstOrNull()
+    val state = workInfo?.state
+    val isInstalled = installedPackage?.manifest?.sourceVersion == "1.1+quranics-v5-20261125" &&
+        installedPackage.manifest.includesWordMeanings &&
+        installedPackage.wordMeanings.isNotEmpty()
+    val isRunning = state == WorkInfo.State.RUNNING
+    val isWaiting = state == WorkInfo.State.ENQUEUED || state == WorkInfo.State.BLOCKED
+    val progress = workInfo?.progress?.getInt(QuranicsWordMeaningPackageDownloadWorker.KEY_PROGRESS, -1) ?: -1
+    val error = if (state == WorkInfo.State.FAILED) {
+        workInfo?.outputData?.getString(QuranicsWordMeaningPackageDownloadWorker.KEY_ERROR)
+    } else null
+    val installedCount = installedPackage?.wordMeanings?.values?.sumOf { it.words.count { word -> word.isDifficultWord } } ?: 0
+
+    LaunchedEffect(workInfo?.id, state) {
+        if (state == WorkInfo.State.SUCCEEDED) onPackageInstalled()
+    }
+
+    Card(
+        colors = CardDefaults.cardColors(containerColor = surface),
+        shape = RoundedCornerShape(14.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+            Text("تفعيل معاني الكلمات الصعبة دون إنترنت", color = text, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+            Text(
+                "حزمة عربية موثّقة؛ يُلوَّن اللفظ قليل التكرار (مرتان أو أقل) فقط بعد مطابقة موضعه حرفيًا مع نص حفص. تُستثنى أربعة مواضع تختلف فيها تجزئة المصدر، ولفظان لا يتطابق رسمهما.",
+                color = muted,
+                fontSize = 10.sp,
+                lineHeight = 15.sp
+            )
+            if (isRunning || isWaiting) {
+                LinearProgressIndicator(
+                    progress = { if (progress >= 0) progress / 100f else 0f },
+                    modifier = Modifier.fillMaxWidth(),
+                    color = accent
+                )
+                Text(if (progress >= 0) "تنزيل وتثبيت الحزمة: $progress٪" else "جارٍ تنزيل الحزمة والتحقق منها وتثبيتها…", color = muted, fontSize = 11.sp)
+            }
+            if (isInstalled) {
+                Text("مفعّلة داخل القارئ — $installedCount موضعًا ملوّنًا", color = accent, fontWeight = FontWeight.SemiBold, fontSize = 11.sp)
+            }
+            if (error != null) {
+                Text(error, color = MaterialTheme.colorScheme.error, fontSize = 10.sp)
+            }
+            Button(
+                onClick = {
+                    val request = OneTimeWorkRequestBuilder<QuranicsWordMeaningPackageDownloadWorker>().build()
+                    workManager.enqueueUniqueWork(
+                        QuranicsWordMeaningPackageDownloadWorker.UNIQUE_WORK_NAME,
+                        ExistingWorkPolicy.KEEP,
+                        request
+                    )
+                },
+                enabled = !isInstalled && !isRunning && !isWaiting,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Icon(Icons.Default.Download, contentDescription = null)
+                Text(if (isInstalled) "المعاني مفعّلة" else "تنزيل وتفعيل داخل المصحف")
+            }
+            Text("المصدر: Quranics • معاني الكلمات CC BY 4.0 • بيانات الصرف GPL مستبعدة من الحزمة.", color = muted, fontSize = 9.sp)
+        }
+    }
 }
