@@ -20,7 +20,7 @@ class QuranRecitationOptionTest {
     }
 
     @Test
-    fun chapterUrlRejectsSurahsOutsideTheRecitersPublishedCoverage() {
+    fun chapterUrlDoesNotMistakeAvailableSurahCountForHighestSurahNumber() {
         val option = QuranRecitationOption(
             id = 9,
             reciterName = "قارئ",
@@ -28,8 +28,8 @@ class QuranRecitationOptionTest {
             server = "https://server7.mp3quran.net/reader",
             surahCount = 37
         )
-        assertEquals("https://server7.mp3quran.net/reader/037.mp3", option.chapterUrl(37))
-        assertThrows(IllegalArgumentException::class.java) { option.chapterUrl(38) }
+        assertEquals("https://server7.mp3quran.net/reader/057.mp3", option.chapterUrl(57))
+        assertThrows(IllegalArgumentException::class.java) { option.chapterUrl(115) }
     }
 
     @Test
