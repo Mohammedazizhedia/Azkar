@@ -106,7 +106,7 @@ class TafsirOfflinePackageStore(context: Context) {
 
     /** Loads only the requested ayah; Quranpedia archives read/cache at most two surahs. */
     fun commentaryFor(packageId: String, surahNumber: Int, ayahNumber: Int): String? {
-        if (surahNumber !in 1..114 || ayahNumber !in AYAH_COUNTS[surahNumber - 1]) return null
+        if (surahNumber !in 1..114 || ayahNumber !in 1..AYAH_COUNTS[surahNumber - 1]) return null
         if (packageId == AL_MUYASSAR_PACKAGE_ID) {
             return load(packageId)?.commentaryFor(surahNumber, ayahNumber)
         }
