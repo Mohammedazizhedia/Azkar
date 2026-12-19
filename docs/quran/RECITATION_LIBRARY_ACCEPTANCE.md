@@ -3,11 +3,12 @@
 ## User-facing behavior
 - Reciter catalogue and available recordings are browsable without downloading audio.
 - The app never pre-downloads audio, starts a background library download, or downloads all surahs automatically.
-- Every audio download is initiated by an explicit user action and applies only to the selected ayah/range or surah.
+- Every audio download is initiated by an explicit user action. The user can choose one ayah/range, one surah, a manually selected group of surahs, or all surahs available for that recitation.
 - Prefer a single-ayah clip. MP3Quran v4 exposes `GET /v4/recitations/{code}/surahs/{n}/clip?ayah={ayah}` (and ayah ranges); handle its asynchronous `202` response with `Retry-After`, then follow the final `302` location safely.
 - If the provider does not support a clip for the selected recitation/ayah, clearly offer the whole-surah download as the fallback. Never silently replace an ayah request with a surah download.
+- Multi-surah and all-surah downloads are opt-in actions and run strictly sequentially (one file at a time), never concurrently. Show queue position and per-item status; a failed item must not block later items.
 - If the clip endpoint is unavailable for that recitation, the user may explicitly choose the surah fallback; do not guess ayah offsets or fabricate a clip locally.
-- Show the selected reciter/riwayah, ayah or surah, estimated/known size when available, progress, pause/cancel, retry, and delete controls.
+- Show the selected reciter/riwayah, ayah or surah selection, estimated/known size when available, total queue progress, current item, per-item status, pause/cancel, retry, and delete controls.
 - Cache catalogue metadata only as needed for browsing; audio bytes are stored only after the user chooses Download.
 
 ## Provider and integrity rules
@@ -29,7 +30,9 @@
 - Confirm opening the reciter library causes no audio download and no background queue.
 - Download one ayah clip, play it offline, then delete it.
 - Test a recitation where clip generation is unavailable: verify that the app offers (but does not automatically start) the whole-surah fallback.
-- Download a surah only after explicit selection; pause, resume, and confirm the final file is playable.
+- Download one surah only after explicit selection; pause, resume, and confirm the final file is playable.
+- Select a custom group of surahs and verify they download one at a time in the chosen order.
+- Explicitly choose all available surahs and verify sequential processing, pause/resume, per-surah retry, and that no downloads start before confirmation.
 - Open the catalogue offline after one successful fetch and confirm cached metadata remains browsable.
 - Disable network and play a downloaded clip and a downloaded surah.
 - Verify audio focus, interruption, stop/release on reader exit, and storage accounting on Huawei MatePad and an Android phone.
