@@ -31,7 +31,7 @@ PR #150 was closed unmerged as superseded by #153. PR #151 is merged. PR #152 is
 | 2 | Mushaf and Tajweed | PR #146 merged; QVP/QVL/QTD1 integration and separate white paper/vector frame are in source. | Install page/scheme packages in-app; visually verify letter-level Tajweed, white paper and page alignment on target devices. |
 | 3 | Offline tafsir | Five editions have in-app package workers/installers: Muyassar, Saadi, Tabari, Baghawi and Ibn Kathir. Three Quranpedia editions cover 6,236/6,236 ayahs; Ibn Kathir Dar al-Kutub book #331 covers 6,228/6,236 with eight catalogued gaps (the separate book #136 dump has 6,057 and is not the installed edition). The builder/store floor now matches the pinned 6,228 package. PR #155 replaces the misleading reader message with a direct filtered installer route and applies the metered-network preference. | Exact-head CI; install each edition; verify offline lookup, coverage count, eight-gap fallback, cancel/retry and removal on device. |
 | 4 | Difficult words | The separate Tanzil Hafs Uthmani v1.1 + Quranics v5 package is pre-aligned to exact QVP word indexes and UTF-16 offsets: 6,232/6,236 ayahs, 76,524 Arabic glosses and 17,769 rare-word highlights; four segmentation-exception ayahs and two orthographic words are deliberately unhighlighted. Installation validates each span against unchanged ayah text and rejects overlap/duplicate indexes. The Quranpedia meanings dump is not used for highlighting. PR #155 routes the reader action to this verified in-app installer, applies the metered-network preference and deletes partial files on cancellation. | Exact-head CI; install package; verify highlighting across pages, repeated-word safety, exclusions and offline operation on device. |
-| 5 | Reciters | PR #153 extends the full-library path with exact per-reciter timed-surah IDs (no assumption that coverage means the first N surahs), first-request byte-range verification, strict response-size checks, pause flush, complete recovery-file deletion and overflow-safe timing offsets. The adapter has been migrated to MP3Quran API v4 using stable recitation codes and exact published surah coverage; exact-head CI and physical playback acceptance remain open. | Exact-head CI and emulator instrumentation; then pause/resume/delete/offline playback/audio-focus tests on Huawei MatePad and Android phone. Track v4 migration against the official [timing guide](https://docs.mp3quran.net/sync-with-timings) and [v3 API reference](https://mp3quran.net/ar/api). |
+| 5 | Reciters | PR #153 extends the full-library path with exact per-reciter timed-surah IDs (no assumption that coverage means the first N surahs), first-request byte-range verification, strict response-size checks, pause flush, complete recovery-file deletion and overflow-safe timing offsets. The adapter has been migrated to MP3Quran API v4 using stable recitation codes and exact published surah coverage; exact-head CI and physical playback acceptance remain open. | Exact-head CI and emulator instrumentation; then pause/resume/delete/offline playback/audio-focus tests on Huawei MatePad and Android phone. Track the v4 integration against the provider's published API and timing documentation; do not use deprecated v3 identifiers. |
 | 6 | Ayah sharing | PR #151 adds per-ayah attribution, optional translation/tafsir, multi-card output, off-main-thread rendering and concise deduplicated batch captions. | Exact-head CI; Save-to-device and multi-target WhatsApp/Instagram/other receiver validation on phone/tablet. |
 | 7 | Mushaf visual design | Native vector frame and separate white paper are in main; #152 adds editable reference boards/tokens and SVG handoff. | Compare actual Compose reader against approved visual design at zoom, RTL, portrait/landscape and phone/tablet sizes. |
 | 8 | Figma handoff | Two editable SVG boards and canonical tokens are committed in #152. Correct existing Design file key: `Mq7Zc1cTGj8Lo9MYL8Ye30`. Upload URL generation succeeded, but the SVG payloads have not been posted and no populated canvas is verified. The Figma write call returned a Starter-plan call-limit error. | Complete the actual SVG upload/import, ungroup/rebuild reusable native components, inspect and save a populated canvas. Until then, SVG handoff is a fallback, not Figma completion. |
@@ -73,18 +73,6 @@ PR #150 was closed unmerged as superseded by #153. PR #151 is merged. PR #152 is
 6. Build the update-compatible APK only after verified merges, post-merge main CI and device gates, preserving the pinned signing key and application identity.
 
 
-## 2026-12-19 15:35 local status refresh
-
-- All eight PRs #151–#158 remain open and GitHub currently reports each as mergeable; none is merged.
-- #151 and #152 passed the no-APK Kotlin/tests/lint/source validation and stable signing-key verification. Their emulator instrumentation attempts failed because ADB could not connect to emulator TCP port 5554 (connection refused); this is an emulator startup/runner failure, not a reported assertion failure. The APK job was correctly skipped.
-- #157 passed Kotlin/tests/lint/package and signing checks; its emulator attempt hit the same TCP 5554 connection refusal. The Maven retry change itself is not the failing stage.
-- #153: after the earlier missing MaterialTheme import fix, the next exact-head run exposed a missing java.io.File import in the Android instrumentation test. Fixed in commit a65f3ac6dfe1358da9d70f051486aaf6bceb3af6; corrected-head CI runs 50493768011/50493767992 are queued. Do not mark complete until they pass.
-- #156: the exact-head run exposed two stale test calls to the V2 achievement aggregate API (missing operational-date argument and timezone). Fixed in commit 9103a49e51e902516d24aaba3fbe2ce6576af048; corrected-head run 50493772176 is queued.
-- #155 Android instrumentation remains in progress (run 50489973281); its Kotlin/tests/lint and signing checks passed.
-- #158 Android instrumentation remains in progress (run 50491506858); its Kotlin/tests/lint and signing checks passed.
-- No release APK has been built; no PR has been merged; V1 remains production-authoritative.
-
-
 ## 2026-12-19 — Verified checkpoint refresh
 
 - Current `main` baseline used for this refresh: `82125a56c4174dfa97b416763be8eb32b7eb245a`.
@@ -93,3 +81,8 @@ PR #150 was closed unmerged as superseded by #153. PR #151 is merged. PR #152 is
 - PR #154 exact-head run `50493804781` passed the no-APK validation and signing jobs; its emulator startup timed out. No APK was built.
 - PR #153 now targets MP3Quran API v4 stable recitation codes. Do not retain the earlier v3 migration item as open.
 - No physical Huawei MatePad/Android phone acceptance is recorded. No V2 production cutover or release APK is claimed. V1 remains production-authoritative until migration parity and release gates pass.
+
+
+## Status precedence
+
+This verified refresh supersedes all earlier dated status snapshots in this document. Earlier entries are retained only as historical audit evidence; when their PR state, CI result, or API version conflicts with this section, use the latest verified checkpoint above.
