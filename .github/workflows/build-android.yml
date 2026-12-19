@@ -288,7 +288,11 @@ jobs:
                 fi
                 if grep -Eqi 'status code (429|5[0-9]{2})|HTTP (response code: )?(429|5[0-9]{2})|Too Many Requests|Service Unavailable|Bad Gateway|Gateway Timeout|temporarily unavailable' "$log_file" && [ "$attempt" -lt 4 ]; then
                   next_attempt=$((attempt + 1))
-                  delay=$((30 * (2 ** (attempt - 1))))
+                  case "$attempt" in
+                    1) delay=30 ;;
+                    2) delay=60 ;;
+                    *) delay=120 ;;
+                  esac
                   echo "Transient Maven/repository failure; retry $next_attempt/4 after $delay seconds."
                   sleep "$delay"
                   attempt=$next_attempt
