@@ -71,11 +71,7 @@ import android.widget.Toast
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Stop
 import kotlinx.coroutines.launch
-import android.app.DownloadManager
 import android.graphics.BitmapFactory
-import android.net.Uri
-import android.os.Environment
-import android.os.Build
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -196,32 +192,7 @@ internal fun QuranReaderScreen(
     val context = LocalContext.current
     val packageIoScope = rememberCoroutineScope()
     val uriHandler = LocalUriHandler.current
-    fun enqueueExternalQuranDownload(title: String, url: String) {
-        runCatching {
-            val parsed = Uri.parse(url)
-            require(parsed.scheme == "https" && !parsed.host.isNullOrBlank()) {
-                "مصدر التنزيل يجب أن يستخدم HTTPS."
-            }
-            val remoteName = parsed.lastPathSegment?.takeIf { it.isNotBlank() } ?: "download"
-            val safeTitle = title.replace(Regex("[^\\p{L}\\p{N}._-]+"), "-").trim('-').take(64)
-            val fileName = "azkar-$safeTitle-$remoteName"
-            val request = DownloadManager.Request(parsed)
-                .setTitle(title)
-                .setDescription("سيُحفظ الملف في مجلد التنزيلات على جهازك.")
-                .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, fileName)
-            } else {
-                request.setDestinationInExternalFilesDir(context, Environment.DIRECTORY_DOWNLOADS, fileName)
-            }
-            val manager = context.getSystemService(android.content.Context.DOWNLOAD_SERVICE) as DownloadManager
-            manager.enqueue(request)
-        }.onSuccess {
-            Toast.makeText(context, "بدأ التنزيل إلى مجلد Downloads.", Toast.LENGTH_SHORT).show()
-        }.onFailure { error ->
-            Toast.makeText(context, error.message ?: "تعذر بدء التنزيل.", Toast.LENGTH_LONG).show()
-        }
-    }
+
     val prefs = remember(context) { context.getSharedPreferences("azkar_quran_reader", android.content.Context.MODE_PRIVATE) }
     val packageRepository = remember(context) { QuranOfflinePackageRepository(context.applicationContext) }
     val madinahPageDirectory = remember(context) { File(context.filesDir, "quran-ws/madinah-pages-data-v0.7.0") }
