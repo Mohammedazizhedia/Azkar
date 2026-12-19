@@ -3914,6 +3914,8 @@ private fun AzkarApp(
                 timeFormatPreference = appSettings.timeFormatPreference,
                 sessionDhikrProgress = dailyPlanSessionProgress,
                 sessionDhikrProgressDate = planSessionStateDate,
+                adhkarFontScale = appSettings.accessibility.fontScale,
+                adhkarFontFamily = appSettings.accessibility.fontFamily,
                 onBack = {
                     showStatistics = false
                     if (returnHomeAfterStatistics) {
