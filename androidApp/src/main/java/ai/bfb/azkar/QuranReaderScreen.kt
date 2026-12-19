@@ -225,6 +225,7 @@ internal fun QuranReaderScreen(
     glassOpacity: Float = 0.76f,
     glassGlow: Float = 0.24f,
     isDarkAppearance: Boolean = false,
+    paperColorArgb: Int = android.graphics.Color.WHITE,
     page: List<QuranAyahDisplay> = emptyList(),
     wordMeanings: Map<Pair<Int, Int>, QuranAyahWordMeanings> = emptyMap(),
     sharePayloads: Map<Pair<Int, Int>, QuranAyahSharePayload> = emptyMap(),
@@ -255,6 +256,7 @@ internal fun QuranReaderScreen(
     val libraryStore = remember(context) { QuranReaderLibraryStore(context.applicationContext) }
     var libraryBookmarks by remember(libraryStore) { mutableStateOf(libraryStore.bookmarks()) }
     var isFocusMode by remember { mutableStateOf(true) }
+    var readerChromeVisible by remember { mutableStateOf(true) }
     var pageZoom by remember { mutableFloatStateOf(1f) }
     var showReaderToolsMenu by remember { mutableStateOf(false) }
     var showReaderAppearance by remember { mutableStateOf(false) }
@@ -517,6 +519,7 @@ internal fun QuranReaderScreen(
     var showSurahPicker by remember { mutableStateOf(false) }
     var selectedMeaning by remember { mutableStateOf<QuranWordMeaning?>(null) }
     val resolveNativeWordTap: (String) -> Boolean = { wordKey ->
+        readerChromeVisible = !readerChromeVisible
         val parts = wordKey.split(':')
         if (parts.size >= 2) {
             val surah = parts.getOrNull(0)?.toIntOrNull()
@@ -672,6 +675,7 @@ internal fun QuranReaderScreen(
             Column(Modifier.weight(if (showStudyPane) 0.64f else 1f).fillMaxHeight()) {
         val currentSurahNumber = displayedPage.firstOrNull()?.ayah?.surahNumber ?: madinahSurahNumberForPage(selectedPage)
         val currentJuzNumber = displayedPage.firstOrNull()?.ayah?.juzNumber ?: madinahJuzNumberForPage(selectedPage)
+        if (readerChromeVisible) {
         Row(Modifier.fillMaxWidth().height(30.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Box {
                 IconButton(onClick = { showReaderToolsMenu = true }, modifier = Modifier.size(30.dp)) {
@@ -717,7 +721,8 @@ internal fun QuranReaderScreen(
             Spacer(Modifier.weight(1f))
             Text("سورة ${madinahSurahNames[currentSurahNumber]}", color = text, fontWeight = FontWeight.SemiBold, fontSize = 10.sp)
         }
-        if (isAyahSelectionMode) {
+        }
+        if (readerChromeVisible && isAyahSelectionMode) {
         HorizontalDivider(color = accent.copy(alpha = .18f))
         if (activePackage != null || madinahPagesInstalled) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -832,13 +837,14 @@ internal fun QuranReaderScreen(
                             letterLayerBytes = madinahLetterLayerBytes,
                             tajweedSchemeBytes = tajweedSchemeBytes,
                             tajweedEnabled = tajweedEnabled,
+                            paperColorArgb = paperColorArgb,
                             modifier = Modifier.fillMaxSize().padding(8.dp).graphicsLayer { scaleX = pageZoom; scaleY = pageZoom },
                             onWordTap = resolveNativeWordTap,
                             highlightWordColorRgba = nativeWordHighlightColorRgba,
                         highlightWordKeys = difficultWordKeysForPage,
                         highlightWordTextByKey = difficultWordTextByKeyForPage,
                             ayahMarkColorRgba = nativeAyahMarkColorRgba,
-                            onEmptyPageTap = {},
+                            onEmptyPageTap = { readerChromeVisible = !readerChromeVisible },
                             onPageSwipe = { delta ->
                                 val nextPage = (selectedPage + delta).coerceIn(1, 604)
                                 if (nextPage != selectedPage) {
@@ -854,13 +860,14 @@ internal fun QuranReaderScreen(
                         letterLayerBytes = madinahLetterLayerBytes,
                         tajweedSchemeBytes = tajweedSchemeBytes,
                         tajweedEnabled = tajweedEnabled,
+                        paperColorArgb = paperColorArgb,
                         modifier = Modifier.fillMaxSize().graphicsLayer { scaleX = pageZoom; scaleY = pageZoom },
                         onWordTap = resolveNativeWordTap,
                         highlightWordColorRgba = nativeWordHighlightColorRgba,
                         highlightWordKeys = difficultWordKeysForPage,
                         highlightWordTextByKey = difficultWordTextByKeyForPage,
                         ayahMarkColorRgba = nativeAyahMarkColorRgba,
-                        onEmptyPageTap = {},
+                        onEmptyPageTap = { readerChromeVisible = !readerChromeVisible },
                         onPageSwipe = { delta ->
                             val nextPage = (selectedPage + delta).coerceIn(1, 604)
                             if (nextPage != selectedPage) {
@@ -965,6 +972,7 @@ internal fun QuranReaderScreen(
                             libraryBookmarks = libraryStore.bookmarks()
                         },
                         onAyahTap = {
+                            readerChromeVisible = !readerChromeVisible
                             selectedRecitationAyah = key
                             if (payload != null) {
                                 studyTarget = payload
@@ -977,7 +985,7 @@ internal fun QuranReaderScreen(
                 }
             }
             }
-            if (isFocusMode) {
+            if (readerChromeVisible && isFocusMode) {
                 Box(
                     Modifier.fillMaxWidth().height(20.dp),
                     contentAlignment = Alignment.Center

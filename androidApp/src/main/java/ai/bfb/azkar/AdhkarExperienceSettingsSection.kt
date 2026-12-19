@@ -224,11 +224,16 @@ internal fun AdhkarExperienceSettingsSection() {
                     15f..180f
                 ) { saveBubble(bubble.copy(chainRiseDurationSeconds = it.toInt().coerceIn(15, 180))) }
                 Text(
-                    "إعدادات السلسلة تحفظ مع زر تطبيق التغييرات. الصوت المستقل ومسارات الحركة المتقدمة للفقاعات ما زالا قيد التنفيذ.",
+                    "تُطبق إعدادات السلسلة والصوت والحركة مع زر تطبيق التغييرات. يتوقف تحرك الفقاعة مؤقتًا أثناء فتح نص الذكر للقراءة.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text("الحركة", style = MaterialTheme.typography.labelLarge)
+                PreferenceSwitchRow(
+                    "تفعيل الحركة",
+                    "يطبق نمط الحركة على الفقاعة الفردية والسلسلة والفقاعة الخارجية.",
+                    bubble.motionEnabled
+                ) { saveBubble(bubble.copy(motionEnabled = it)) }
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf(BubbleMotion.STILL, BubbleMotion.GENTLE_DRIFT, BubbleMotion.WIND_FLOAT).forEach { motion ->
                         FilterChip(
@@ -245,7 +250,7 @@ internal fun AdhkarExperienceSettingsSection() {
                 PreferenceSwitchRow("الاهتزاز اللمسي", "اهتزاز خفيف عند التفاعل مع الفقاعة.", bubble.hapticsEnabled) {
                     saveBubble(bubble.copy(hapticsEnabled = it))
                 }
-                PreferenceSwitchRow("التنبيه الصوتي", "صوت مستقل يمكن إيقافه.", bubble.soundEnabled) {
+                PreferenceSwitchRow("التنبيه الصوتي", "صوت خفيف عند التفاعل مع الفقاعة وعند ظهور كل فقاعة في السلسلة.", bubble.soundEnabled) {
                     saveBubble(bubble.copy(soundEnabled = it))
                 }
                 Text(
