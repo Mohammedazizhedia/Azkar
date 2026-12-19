@@ -523,7 +523,14 @@ internal fun QuranReaderScreen(
         onImmersiveModeChange(true)
         onDispose { onImmersiveModeChange(false) }
     }
-    BackHandler(enabled = true) {\n        if (isFocusMode) {\n            isFocusMode = false\n            showCompactControls = true\n        } else {\n            onBack()\n        }\n    }
+    BackHandler(enabled = true) {
+        if (isFocusMode) {
+            isFocusMode = false
+            showCompactControls = true
+        } else {
+            onBack()
+        }
+    }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val showStudyPane = maxWidth >= 840.dp && studyTarget != null
