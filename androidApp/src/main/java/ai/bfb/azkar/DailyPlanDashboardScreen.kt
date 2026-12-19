@@ -2088,7 +2088,26 @@ internal fun DailyPlanDashboardScreen(
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
                         OutlinedTextField(value = taskTitleDraft, onValueChange = { taskTitleDraft = it.take(100) }, singleLine = true, modifier = Modifier.fillMaxWidth(), label = { Text("اسم المهمة في الخطة") })
-                        OutlinedTextField(value = taskTimeDraft, onValueChange = { taskTimeDraft = it.filter { ch -> ch.isDigit() || ch == ':' }.take(5) }, singleLine = true, modifier = Modifier.fillMaxWidth(), label = { Text("الموعد (24 ساعة، مثال 06:30)") })
+                        OutlinedTextField(
+                            value = taskTimeDraft,
+                            onValueChange = { taskTimeDraft = normalizeDailyPlanTimeInput(it) },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                            label = { Text("الموعد (24 ساعة، مثال 06:30)") },
+                            placeholder = { Text("اكتب 06:30 أو 0630") },
+                            trailingIcon = {
+                                TextButton(onClick = {
+                                    val initial = runCatching { LocalTime.parse(taskTimeDraft) }.getOrDefault(LocalTime.of(7, 30))
+                                    android.app.TimePickerDialog(
+                                        context,
+                                        { _, hour, minute -> taskTimeDraft = "%02d:%02d".format(java.util.Locale.US, hour, minute) },
+                                        initial.hour,
+                                        initial.minute,
+                                        true
+                                    ).show()
+                                }) { Text("الساعة") }
+                            }
+                        )
                         OutlinedTextField(value = taskReminderDraft, onValueChange = { taskReminderDraft = it.filter(Char::isDigit).take(2) }, singleLine = true, modifier = Modifier.fillMaxWidth(), label = { Text("التنبيه قبل الموعد بالدقائق (0–60)") })
                         if (originalTask.dhikrId != null) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
