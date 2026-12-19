@@ -20,10 +20,13 @@ class QuranRecitationLibraryStore(context: Context) {
         return File(target.parentFile, target.name + ".part")
     }
 
-    fun isDownloaded(readId: Int, surahNumber: Int): Boolean {
+    fun hasAudioFile(readId: Int, surahNumber: Int): Boolean {
         val file = fileFor(readId, surahNumber)
         return file.isFile && file.length() >= MIN_VALID_MP3_BYTES && hasMp3Header(file)
     }
+
+    fun isDownloaded(readId: Int, surahNumber: Int): Boolean =
+        hasAudioFile(readId, surahNumber) && ayahStartMillis(readId, surahNumber, 1) != null
 
     fun downloadedSurahs(readId: Int): Set<Int> = (1..114).filterTo(linkedSetOf()) { isDownloaded(readId, it) }
 
