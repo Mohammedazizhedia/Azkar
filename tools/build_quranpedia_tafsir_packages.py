@@ -22,7 +22,7 @@ AYAH_COUNTS = (
 )
 SOURCE_NAME = "Quranpedia.net"
 SOURCE_URL = "https://quranpedia.net"
-LICENSE_NAME = "Quranpedia App Use + Dataset Attribution"
+LICENSE_NAME = "Quranpedia Official Dump Usage Policy"
 LICENSE_URL = "https://quranpedia.net/api-docs#usage-policy"
 
 BOOKS = {
