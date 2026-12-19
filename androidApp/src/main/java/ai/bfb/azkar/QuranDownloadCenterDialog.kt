@@ -676,7 +676,8 @@ private fun categoryLabel(category: String): String = when (category) {
     "tafsir" -> "التفسير"
     "translation" -> "الترجمة"
     "tajweed" -> "التجويد"
-    "word_meanings" -> "معاني الكلمات"\n    "tajweed_word_meanings" -> "معاني الكلمات"
+    "word_meanings" -> "معاني الكلمات"
+    "tajweed_word_meanings" -> "معاني الكلمات"
     "recitation" -> "التلاوات الصوتية"
     else -> category
 }
