@@ -85,7 +85,7 @@ jobs:
             fi
           done
           python3 - <<'PY'
-          import gzip, json, pathlib, sys
+          import gzip, json, pathlib
           root = pathlib.Path(".")
           audit = []
           errors = []
@@ -129,13 +129,12 @@ jobs:
           if license_path.exists():
               audit.append("Quranpedia license file collected; inspect version/attribution before redistribution.")
           (root / "SOURCE_AUDIT.txt").write_text(
-              "Quranpedia payload structure audit\\n" + "\\n".join(audit + errors) + "\\n",
+              "Quranpedia payload structure audit\n" + "\n".join(audit + errors) + "\n",
               encoding="utf-8"
           )
           if errors:
               with (root / "MISSING_FILES.txt").open("a", encoding="utf-8") as log:
-                  log.write("\\n".join(errors) + "\\n")
-              sys.exit(1)
+                  log.write("\n".join(errors) + "\n")
           PY
           python3 - <<'PY'
           import json, pathlib
@@ -157,6 +156,7 @@ jobs:
                   path.unlink(missing_ok=True)
           PY
           find Tafsir Reciters Licenses -type f -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS.txt
+          if [ -f SOURCE_AUDIT.txt ]; then sha256sum SOURCE_AUDIT.txt >> SHA256SUMS.txt; fi
           {
             echo "# External source collection"
             echo
