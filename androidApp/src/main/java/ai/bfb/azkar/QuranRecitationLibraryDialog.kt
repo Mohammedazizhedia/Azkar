@@ -82,7 +82,11 @@ internal fun QuranRecitationLibraryDialog(
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
-    val availableSurahCount = surahCount.takeIf { it in 1..114 } ?: 114
+    var availableSurahs by remember(readId) { mutableStateOf<List<Int>>(emptyList()) }
+    var catalogLoading by remember(readId) { mutableStateOf(true) }
+    var catalogError by remember(readId) { mutableStateOf<String?>(null) }
+    var catalogRefresh by remember { mutableStateOf(false) }
+    val availableSurahCount = availableSurahs.size
     val store = remember(context) { QuranRecitationLibraryStore(context.applicationContext) }
     val workManager = remember(context) { WorkManager.getInstance(context.applicationContext) }
     val libraryUniqueWorkName = remember(readId) { "quran-recitation-library-$readId" }
@@ -107,6 +111,23 @@ internal fun QuranRecitationLibraryDialog(
         storageBytes = snapshot.second
         refresh = false
     }
+    LaunchedEffect(readId, catalogRefresh) {
+        catalogLoading = true
+        catalogError = null
+        runCatching {
+            withContext(Dispatchers.IO) {
+                QuranRecitationCatalog.availableSurahs(context, readId)
+            }
+        }.onSuccess { surahs ->
+            availableSurahs = surahs
+        }.onFailure { error ->
+            availableSurahs = emptyList()
+            catalogError = error.message ?: "تعذر تحميل قائمة السور ذات التوقيت."
+        }
+        catalogLoading = false
+        catalogRefresh = false
+    }
+
 
     val readTagPrefix = QuranRecitationDownloadWorker.TAG + "-" + readId + "-"
     val activeBySurah = workInfos
@@ -139,15 +160,19 @@ internal fun QuranRecitationLibraryDialog(
                 Card(colors = CardDefaults.cardColors(containerColor = accent.copy(alpha = .08f))) {
                     Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text("${downloaded.count { it <= availableSurahCount }} من $availableSurahCount سورة", color = text, fontWeight = FontWeight.SemiBold)
-                            Text("المساحة المستخدمة: ${formatRecitationBytes(storageBytes)}", color = muted, fontSize = 11.sp)
+                            val completedCount = downloaded.count { it in availableSurahs }
+                            Text("$completedCount من $availableSurahCount سورة ذات توقيت موثق", color = text, fontWeight = FontWeight.SemiBold)
+                            Text("المعلن في الفهرس: ${surahCount.coerceIn(0, 114)} • المساحة المستخدمة: ${formatRecitationBytes(storageBytes)}", color = muted, fontSize = 10.sp)
                         }
-                        Text("${(downloaded.count { it <= availableSurahCount } * 100) / availableSurahCount}٪", color = accent, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                        val completedCount = downloaded.count { it in availableSurahs }
+                        Text(if (availableSurahCount > 0) "${(completedCount * 100) / availableSurahCount}٪" else "—", color = accent, fontWeight = FontWeight.Bold, fontSize = 18.sp)
                     }
                 }
                 Text("اختر السور للتنزيل. الإيقاف يحتفظ بالجزء المكتمل ويتيح الاستئناف، والتشغيل يستخدم الملف المحلي والتوقيت المحلي.", color = muted, fontSize = 11.sp)
+                if (catalogLoading) Text("جارٍ تحميل قائمة السور ذات التوقيت الموثق…", color = muted, fontSize = 11.sp)
+                catalogError?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 11.sp) }
                 LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    items((1..availableSurahCount).toList(), key = { it }) { surah ->
+                    items(availableSurahs, key = { it }) { surah ->
                         val info = activeBySurah[surah]
                         val isDownloaded = surah in downloaded
                         val running = info?.state == WorkInfo.State.RUNNING
@@ -240,7 +265,7 @@ internal fun QuranRecitationLibraryDialog(
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(
                         onClick = {
-                            val remaining = (1..availableSurahCount).filter {
+                            val remaining = availableSurahs.filter {
                                 it !in downloaded && it !in activeBySurah
                             }
                             if (remaining.isEmpty()) {
@@ -267,7 +292,8 @@ internal fun QuranRecitationLibraryDialog(
                                 continuation.enqueue()
                             }
                         },
-                        enabled = !bulkDownloadActive && downloaded.count { it <= availableSurahCount } < availableSurahCount,
+                        enabled = !catalogLoading && catalogError == null && availableSurahs.isNotEmpty() &&
+                            !bulkDownloadActive && downloaded.count { it in availableSurahs } < availableSurahCount,
                         modifier = Modifier.weight(1.2f)
                     ) { Text(if (bulkDownloadActive) "جارٍ تنزيل المكتبة" else "تنزيل المكتبة كاملة") }
                     OutlinedButton(
@@ -282,7 +308,7 @@ internal fun QuranRecitationLibraryDialog(
                         modifier = Modifier.weight(1f)
                     ) { Text("إيقاف الكل") }
                 }
-                OutlinedButton(onClick = { refresh = true }, modifier = Modifier.fillMaxWidth()) { Text("تحديث المكتبة") }
+                OutlinedButton(onClick = { refresh = true; catalogRefresh = true }, modifier = Modifier.fillMaxWidth()) { Text("تحديث المكتبة") }
             }
         }
     }
