@@ -408,6 +408,21 @@ internal fun QuranReaderScreen(
     var renderMessage by remember { mutableStateOf<String?>(null) }
     var previewFile by remember { mutableStateOf<File?>(null) }
     var previewImage by remember { mutableStateOf<ImageBitmap?>(null) }
+    var pendingSaveFile by remember { mutableStateOf<File?>(null) }
+    val saveShareImageLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("image/png")) { uri ->
+        val file = pendingSaveFile
+        if (uri != null && file != null) {
+            runCatching {
+                context.contentResolver.openOutputStream(uri)?.use { output -> file.inputStream().use { input -> input.copyTo(output) } }
+                    ?: error("تعذر فتح ملف الحفظ.")
+            }.onSuccess {
+                Toast.makeText(context, "تم حفظ صورة الآيات.", Toast.LENGTH_SHORT).show()
+            }.onFailure {
+                Toast.makeText(context, it.message ?: "تعذر حفظ الصورة.", Toast.LENGTH_LONG).show()
+            }
+        }
+        pendingSaveFile = null
+    }
     LaunchedEffect(showTemplates, selectedPayload, selectedPayloads, selectedTemplate) {
         if (showTemplates && (selectedPayload != null || selectedPayloads.isNotEmpty())) {
             runCatching {
@@ -1494,6 +1509,7 @@ internal fun QuranReaderScreen(
                 }
             },
             confirmButton = {
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 TextButton(onClick = {
                     val payload = selectedPayload
                     val payloads = selectedPayloads
@@ -1512,7 +1528,17 @@ internal fun QuranReaderScreen(
                         }
                     }
                     showTemplates = false
-                }) { Text("إنشاء ومشاركة الصورة") }
+                }) { Text("مشاركة") }
+                TextButton(onClick = {
+                    val file = previewFile
+                    if (file != null) {
+                        pendingSaveFile = file
+                        saveShareImageLauncher.launch(if (selectedPayloads.isNotEmpty()) "azkar-ayahs-share.png" else "azkar-ayah-share.png")
+                    } else {
+                        renderMessage = "انتظر حتى تكتمل معاينة الصورة."
+                    }
+                }, enabled = previewFile != null) { Text("حفظ الصورة") }
+                }
             },
             dismissButton = { TextButton(onClick = { showTemplates = false }) { Text("إلغاء") } },
             containerColor = surface
