@@ -1,7 +1,7 @@
 ## Settings, Quran downloads and Quran Wird — 2026-12-19
 - [x] Open settings directly over the current screen; do not route through Adhkar first.
 - [x] Remove the hidden Adhkar screen behind the settings overlay.
-- [x] Replace the unexplained new-install global repetition fallback of 33 with 1; preserve existing saved user values.
+- [x] Replace the unexplained new-install global repetition fallback of 33 with 1; normalize the legacy hard-coded 33 once, then preserve any newly saved user value.
 - [x] Show actual Mushaf paper color samples.
 - [x] Check package metadata before presenting Tajweed as available.
 - [x] Split Download Center into Mushaf, Tafsir, Translation, Tajweed/word meanings and Recitation categories, including installed packages.
