@@ -32,6 +32,19 @@ class QuranRecitationOptionTest {
         assertThrows(IllegalArgumentException::class.java) { option.chapterUrl(115) }
     }
     @Test
+    fun chapterUrlRejectsSurahsOutsideTheRecitersPublishedCoverage() {
+        val option = QuranRecitationOption(
+            id = 9,
+            reciterName = "قارئ",
+            recitationName = "حفص",
+            server = "https://server7.mp3quran.net/reader",
+            surahCount = 37
+        )
+        assertEquals("https://server7.mp3quran.net/reader/037.mp3", option.chapterUrl(37))
+        assertThrows(IllegalArgumentException::class.java) { option.chapterUrl(38) }
+    }
+
+    @Test
     fun timedReciterCatalogueAcceptsOnlyHttpsMp3QuranHostsAndDeduplicatesIds() {
         val reads = org.json.JSONArray(
             """[
