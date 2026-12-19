@@ -3544,3 +3544,9 @@ This closes the data-layer implementation slice, not V2 product acceptance. Full
 - Gregorian and estimated Hijri day labels are shown; the domain contract retains bounded Hijri adjustment support. The screen currently uses the default zero-day offset pending connection to the existing user adjustment setting.
 - The prior CI failure in `DailyPlanV2ProgressControlsTest` was addressed by using `assertIsDisplayed` instead of the unresolved `assertExists` import.
 - Exact-head CI and device acceptance are pending. V1 remains authoritative; PR #124 remains Draft/open/unmerged. No APK, migration, cutover, or package/signing/version change.
+
+## 2026-12-19 — Figma screenshot audit carried into rebuild source of truth
+- Transferred `docs/FIGMA_VISUAL_AUDIT_2026-12-13.md` from the former PR #127 documentation branch.
+- The audit records the nine screens visible in the supplied composite, maps them to native Compose landmarks, and explicitly separates screenshot observations from unverified Figma variables/components.
+- Figma MCP source-layer extraction remains a separate pending task; the audit is not represented as a completed editable Figma export.
+- PR #127's unique audit document is now present on the rebuild line; the old PR can be closed as superseded after confirming the transferred file.
