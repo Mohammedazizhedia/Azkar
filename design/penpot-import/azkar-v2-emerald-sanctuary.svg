@@ -221,6 +221,6 @@
     <text x="296" y="674" text-anchor="end" class="muted tiny">تشفير • استعادة • فحص سلامة</text>
   </g>
   <g id="footer-note" class="ar">
-    <text x="1860" y="1018" text-anchor="end" fill="#9AA99F" font-size="10">Vector design source • Text remains editable • Each screen is grouped by stable layer IDs • Verify Arabic font availability after Figma import</text>
+    <text x="1860" y="1018" text-anchor="end" fill="#9AA99F" font-size="10">Vector design source • Text remains editable • Each screen is grouped by stable layer IDs • Verify Arabic font availability after Penpot import</text>
   </g>
 </svg>
