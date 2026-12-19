@@ -45,6 +45,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.sound.SoundEffectConstants
 import kotlinx.coroutines.delay
 
 private data class RisingDhikrBubble(
@@ -66,6 +68,7 @@ internal fun ChainOfBubblesOverlay(
 ) {
     val active = remember { mutableStateListOf<RisingDhikrBubble>() }
     val lifecycleOwner = LocalLifecycleOwner.current
+    val hostView = LocalView.current
     var appStarted by remember(lifecycleOwner) {
         mutableStateOf(lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED))
     }
@@ -90,6 +93,7 @@ internal fun ChainOfBubblesOverlay(
         preferences.chainCount,
         preferences.chainBubbleSizeDp,
         preferences.chainRiseDurationSeconds,
+        preferences.soundEnabled,
         candidates
     ) {
         active.clear()
@@ -117,6 +121,7 @@ internal fun ChainOfBubblesOverlay(
                     else -> .50f
                 }
                 active.add(RisingDhikrBubble(serial++, candidate, fraction))
+                if (preferences.soundEnabled) hostView.playSoundEffect(SoundEffectConstants.CLICK)
                 delay(spacingMs)
             }
             emittedChains++
