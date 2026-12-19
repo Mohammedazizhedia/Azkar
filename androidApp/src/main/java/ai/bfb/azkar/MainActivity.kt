@@ -6211,6 +6211,7 @@ private fun SettingsDialog(
                     Modifier.fillMaxWidth()
                         .clip(RoundedCornerShape(16.dp))
                         .background(palette.surface)
+                        .border(1.dp, palette.accent.copy(alpha = .16f), RoundedCornerShape(16.dp))
                         .horizontalScroll(rememberScrollState())
                         .padding(5.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -6227,8 +6228,13 @@ private fun SettingsDialog(
                         }
                         Surface(
                             modifier = Modifier.clip(RoundedCornerShape(12.dp))
+                                .border(
+                                    1.dp,
+                                    if (selected) palette.accent.copy(alpha = .42f) else Color.Transparent,
+                                    RoundedCornerShape(12.dp)
+                                )
                                 .clickable { selectedSection = key },
-                            color = if (selected) palette.accent.copy(alpha = .14f) else Color.Transparent,
+                            color = if (selected) palette.accent.copy(alpha = .18f) else Color.Transparent,
                             shape = RoundedCornerShape(12.dp)
                         ) {
                             Row(
