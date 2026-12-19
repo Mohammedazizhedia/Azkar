@@ -152,14 +152,40 @@ def build_one(source_dir, output_dir, book_id, manifest_version, verified_throug
             continue
         by_surah[surah][str(ayah)] = commentary
 
+    fallback_used = []
+    fallback_source = None
+    if book_id == 331:
+        # The Dar al-Kutub edition lacks eight ayah records. Fill only those
+        # exact keys from the separately catalogued Dar Taybah edition (book 136).
+        # Keep the mixed-edition provenance explicit; never silently relabel it.
+        fallback_source = load_source(source_dir, 136)
+        fallback_book = fallback_source.get("book") or {}
+        fallback_license = fallback_source.get("license") or {}
+        if int(fallback_book.get("id", -1)) != 136 or (fallback_book.get("language") or {}).get("code") != "ar":
+            raise RuntimeError("Ibn Kathir fallback book metadata is invalid.")
+        if fallback_license.get("source") != SOURCE_URL or not fallback_license.get("version"):
+            raise RuntimeError("Ibn Kathir fallback source marker/version is invalid.")
+        fallback_rows = {
+            (int(row["surah"]), int(row["ayah"])): row
+            for row in fallback_source.get("ayahs", [])
+        }
+        all_keys = {(surah, ayah) for surah, count in enumerate(AYAH_COUNTS, start=1) for ayah in range(1, count + 1)}
+        for surah, ayah in sorted(all_keys - seen):
+            row = fallback_rows.get((surah, ayah))
+            commentary = clean_commentary((row or {}).get("content") or [])
+            if commentary:
+                by_surah[surah][str(ayah)] = commentary
+                seen.add((surah, ayah))
+                fallback_used.append(f"{surah}:{ayah}")
+
     total = sum(len(values) for values in by_surah.values())
-    if total < spec["minimum"] or empty:
-        raise RuntimeError(
-            f"{spec['package_id']} coverage failed: {total} entries; "
-            f"empty={len(empty)}; minimum={spec['minimum']}."
-        )
     all_ayahs = {(surah, ayah) for surah, count in enumerate(AYAH_COUNTS, start=1) for ayah in range(1, count + 1)}
     missing = sorted(all_ayahs - seen)
+    if total < spec["minimum"] or missing or empty:
+        raise RuntimeError(
+            f"{spec['package_id']} coverage failed: {total} entries; "
+            f"missing={len(missing)}; empty={len(empty)}; minimum={spec['minimum']}."
+        )
 
     surah_payloads = {}
     surah_files = {}
@@ -211,6 +237,17 @@ def build_one(source_dir, output_dir, book_id, manifest_version, verified_throug
         "totalAyahCount": TOTAL_AYAHS,
         "coveragePercent": round(total * 100.0 / TOTAL_AYAHS, 4),
         "missingAyahs": [f"{s}:{a}" for s, a in missing],
+        "fallbackAyahs": fallback_used,
+        "fallbackSource": ({
+            "sourceName": SOURCE_NAME,
+            "sourceUrl": SOURCE_URL,
+            "sourceBookId": 136,
+            "bookName": (fallback_source.get("book") or {}).get("name"),
+            "publisher": (fallback_source.get("book") or {}).get("nasher"),
+            "edition": (fallback_source.get("book") or {}).get("edition"),
+            "editor": (fallback_source.get("book") or {}).get("mohaqeq"),
+            "dumpVersion": str((fallback_source.get("license") or {}).get("version", "")),
+        } if fallback_source else None),
         "sourcePublisher": publisher,
         "sourceEditor": editor,
         "sourceEdition": edition,
@@ -232,6 +269,8 @@ def build_one(source_dir, output_dir, book_id, manifest_version, verified_throug
         f"Source dump version: {source_version}",
         f"Quranpedia manifest version: {manifest_version}",
         f"Delta feed checked through: {verified_through}",
+        *(["Fallback source: Quranpedia book 136 — Dar Taybah, second edition, edited by Sami Salama.",
+           "Fallback ayah keys: " + ", ".join(fallback_used)] if fallback_used else []),
         "",
         "Arabic license notice:",
         str(license_data.get("ar", "")),
