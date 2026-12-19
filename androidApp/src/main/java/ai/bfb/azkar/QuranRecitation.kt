@@ -112,11 +112,14 @@ internal class QuranAyahAudioPlayer(context: Context) {
     private val audioManager = appContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager
     private var mediaPlayer: MediaPlayer? = null
     private var focusHeld = false
+    private val focusListener = AudioManager.OnAudioFocusChangeListener { change ->
+        if (change == AudioManager.AUDIOFOCUS_LOSS || change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) stop()
+    }
 
     fun play(url: String, startAtMillis: Int, onPlaying: (Boolean) -> Unit, onError: (String) -> Unit) {
         stop()
         @Suppress("DEPRECATION")
-        val focus = audioManager.requestAudioFocus(null, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN)
+        val focus = audioManager.requestAudioFocus(focusListener, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN)
         if (focus != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
             onError("تعذر الحصول على أولوية تشغيل الصوت.")
             return
@@ -165,7 +168,7 @@ internal class QuranAyahAudioPlayer(context: Context) {
         mediaPlayer = null
         if (focusHeld) {
             @Suppress("DEPRECATION")
-            runCatching { audioManager.abandonAudioFocus(null) }
+            runCatching { audioManager.abandonAudioFocus(focusListener) }
             focusHeld = false
         }
     }
