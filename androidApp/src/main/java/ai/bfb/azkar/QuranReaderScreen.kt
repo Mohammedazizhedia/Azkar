@@ -162,6 +162,32 @@ private fun rememberOfflineTafsirCommentary(
 }
 
 @Composable
+private fun rememberOfflineTafsirManifest(
+    store: TafsirOfflinePackageStore,
+    packageId: String
+): TafsirPackageManifest? {
+    var manifest by remember(store, packageId) { mutableStateOf<TafsirPackageManifest?>(null) }
+    LaunchedEffect(store, packageId) {
+        manifest = withContext(Dispatchers.IO) { store.installedManifest(packageId) }
+    }
+    return manifest
+}
+
+private fun offlineTafsirSourceLabel(
+    manifest: TafsirPackageManifest,
+    surahNumber: Int,
+    ayahNumber: Int
+): String {
+    val fallbackKey = "$surahNumber:$ayahNumber"
+    val fallback = manifest.fallbackSource.takeIf { fallbackKey in manifest.fallbackAyahs }
+    return if (fallback != null) {
+        "${fallback.bookName} — ${fallback.publisher} — ${fallback.edition} — التحقيق: ${fallback.editor} — ${fallback.dumpVersion} — ${manifest.sourceName} — ${manifest.licenseName}"
+    } else {
+        "${manifest.authorOrPublisher} — ${manifest.version} — ${manifest.sourceName} — ${manifest.licenseName}"
+    }
+}
+
+@Composable
 private fun rememberTafsirCoverage(
     store: TafsirOfflinePackageStore,
     packageId: String,
@@ -1033,8 +1059,17 @@ internal fun QuranReaderScreen(
                                 surahNumber = payload.surahNumber,
                                 ayahNumber = payload.ayahNumber
                             )
+                            val offlineManifest = rememberOfflineTafsirManifest(tafsirOfflineStore, selectedTafsirPackageId)
                             if (studyContentSection == "tafsir" && !offlineCommentary.isNullOrBlank()) {
                                 OfflineTafsirContent(offlineCommentary, surface, text, accent, muted)
+                                offlineManifest?.let { manifest ->
+                                    Text(
+                                        "المصدر: ${offlineTafsirSourceLabel(manifest, payload.surahNumber, payload.ayahNumber)}",
+                                        color = muted,
+                                        fontSize = 9.sp,
+                                        lineHeight = 14.sp
+                                    )
+                                }
                             } else {
                                 QuranpediaAyahContent(
                                     surahNumber = payload.surahNumber,
@@ -1434,8 +1469,17 @@ internal fun QuranReaderScreen(
                                 surahNumber = payload.surahNumber,
                                 ayahNumber = payload.ayahNumber
                             )
+                    val offlineManifest = rememberOfflineTafsirManifest(tafsirOfflineStore, selectedTafsirPackageId)
                     if (studyContentSection == "tafsir" && !offlineCommentary.isNullOrBlank()) {
                         OfflineTafsirContent(offlineCommentary, surface, text, accent, muted)
+                        offlineManifest?.let { manifest ->
+                            Text(
+                                "المصدر: ${offlineTafsirSourceLabel(manifest, payload.surahNumber, payload.ayahNumber)}",
+                                color = muted,
+                                fontSize = 9.sp,
+                                lineHeight = 14.sp
+                            )
+                        }
                     } else {
                         QuranpediaAyahContent(
                             surahNumber = payload.surahNumber,
