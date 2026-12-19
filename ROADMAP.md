@@ -2925,3 +2925,11 @@ The exact implementation contract is now recorded in `docs/daily-plan/V1_V2_PRAY
 - [x] Carry the screenshot-grounded nine-screen audit and native Compose mapping into `docs/FIGMA_VISUAL_AUDIT_2026-12-13.md` on the rebuild line.
 - [ ] Extract and inspect editable Figma frames, variables, component variants, typography, effects and prototype interactions when connector access permits; do not claim the editable Figma library is complete until verified.
 - [ ] Reconcile native Home, Adhkar, Dhikr reader, Tasbih, Favorites, Statistics, Widget Studio, Settings and Content Review screens against their actual Figma frames.
+
+
+## 2026-12-19 — V2 closeout evidence
+- [x] Author editable SVG sources and native Android vector equivalents; integrate them into the Quran Download Center (PR #141; awaiting CI/merge).
+- [ ] Import and reconcile all screen layers/components in the Figma Design file. File creation succeeded, but content import is blocked by the Figma Starter MCP call limit.
+- [ ] Complete offline Saadi, Ibn Kathir and Tabari packages only after exact source identity, payload schema and licensing metadata are verified and package coverage passes.
+- [ ] Complete full-reciter offline library manager and playback integration, with per-file integrity and cancellation/resume tests.
+- [ ] Run physical acceptance on Huawei MatePad 2023 / HarmonyOS 4.2 and Android phone; remote CI is not physical-device acceptance.
