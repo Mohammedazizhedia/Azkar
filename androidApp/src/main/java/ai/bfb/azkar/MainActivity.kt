@@ -3016,6 +3016,14 @@ private fun AzkarApp(
                     )
                 }
             }
+            if (showAzkarManagementCenter || showDailyEncyclopediaManager || showHijriOccasions || showIjtihadiCountRules || showContentManagement) {
+                // Management routes are full-screen destinations. Keep the previous Adhkar
+                // reader mounted for navigation state, but never let it show through.
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(MaterialTheme.colorScheme.background)
+                ) {
             if (showAzkarManagementCenter) {
                 AzkarAppearanceProvider(
                     fontScale = appSettings.accessibility.fontScale,
@@ -3105,6 +3113,8 @@ private fun AzkarApp(
                         onBack = { showContentManagement = false; showAzkarManagementCenter = true },
                         onContentChanged = { contentRevision++ }
                     )
+                }
+            }
                 }
             }
             if (showGroupSelection) {
