@@ -404,12 +404,13 @@ internal fun QuranReaderScreen(
             }.onFailure { isRecitationStarting = false; recitationError = it.message ?: "تعذر تشغيل الآية." }
         }
     }
-    val difficultWordKeysForPage = remember(selectedPage, displayedPage, activeWordMeanings, highlightDifficultWords) {
-        if (!highlightDifficultWords) emptySet() else displayedPage.flatMap { display ->
+    val difficultWordTextByKeyForPage = remember(selectedPage, displayedPage, activeWordMeanings, highlightDifficultWords) {
+        if (!highlightDifficultWords) emptyMap() else displayedPage.flatMap { display ->
             activeWordMeanings[display.ayah.surahNumber to display.ayah.ayahNumber]
-                ?.words?.filter { it.isDifficultWord }?.map { it.qvpWordKey }.orEmpty()
-        }.toSet()
+                ?.words?.filter { it.isDifficultWord }?.map { it.qvpWordKey to it.exactWord }.orEmpty()
+        }.toMap()
     }
+    val difficultWordKeysForPage = remember(difficultWordTextByKeyForPage) { difficultWordTextByKeyForPage.keys }
     var highlightColorIndex by remember(difficultWordColorIndex) { mutableIntStateOf(difficultWordColorIndex.coerceIn(difficultWordColors.indices)) }
     var showColorOptions by remember { mutableStateOf(false) }
     var showOrnamentalFrameSettings by remember { mutableStateOf(false) }
@@ -723,6 +724,7 @@ internal fun QuranReaderScreen(
                             onWordTap = resolveNativeWordTap,
                             highlightWordColorRgba = nativeWordHighlightColorRgba,
                         highlightWordKeys = difficultWordKeysForPage,
+                        highlightWordTextByKey = difficultWordTextByKeyForPage,
                             ayahMarkColorRgba = nativeAyahMarkColorRgba,
                             onEmptyPageTap = {},
                             onPageSwipe = { delta ->
@@ -744,6 +746,7 @@ internal fun QuranReaderScreen(
                         onWordTap = resolveNativeWordTap,
                         highlightWordColorRgba = nativeWordHighlightColorRgba,
                         highlightWordKeys = difficultWordKeysForPage,
+                        highlightWordTextByKey = difficultWordTextByKeyForPage,
                         ayahMarkColorRgba = nativeAyahMarkColorRgba,
                         onEmptyPageTap = {},
                         onPageSwipe = { delta ->
