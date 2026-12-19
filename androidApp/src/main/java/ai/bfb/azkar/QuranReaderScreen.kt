@@ -597,7 +597,7 @@ internal fun QuranReaderScreen(
                         val payloads = selectedAyahKeys.sortedWith(compareBy<Pair<Int, Int>> { it.first }.thenBy { it.second })
                             .mapNotNull { displayedSharePayloads[it] }
                         if (payloads.isNotEmpty()) {
-                            val body = payloads.joinToString("\\n\\n") { it.caption() }
+                            val body = payloads.joinToString("\n\n") { it.caption() }
                             val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
                                 type = "text/plain"
                                 putExtra(android.content.Intent.EXTRA_TEXT, body)
