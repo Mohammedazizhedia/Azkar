@@ -85,6 +85,59 @@ jobs:
             fi
           done
           python3 - <<'PY'
+          import gzip, json, pathlib, sys
+          root = pathlib.Path(".")
+          audit = []
+          errors = []
+          expected_book_ids = {
+              "tafsir-book-3.json.gz": 3,
+              "tafsir-book-4.json.gz": 4,
+              "tafsir-book-136.json.gz": 136,
+          }
+          for filename, expected_id in expected_book_ids.items():
+              path = root / "Tafsir" / filename
+              if not path.exists():
+                  errors.append(f"MISSING_TAFSIR | {filename}")
+                  continue
+              try:
+                  obj = json.loads(gzip.decompress(path.read_bytes()))
+                  book = obj.get("book") or {}
+                  rows = obj.get("ayahs")
+                  if book.get("id") != expected_id or not isinstance(rows, list):
+                      raise ValueError("unexpected book identity or ayahs schema")
+                  refs = {(int(row["surah"]), int(row["ayah"])) for row in rows}
+                  if len(refs) != len(rows):
+                      raise ValueError("duplicate surah/ayah references")
+                  count = len(refs)
+                  status = "COMPLETE" if count == 6236 else "PARTIAL"
+                  audit.append(f"{filename}: book={expected_id}; ayah_records={count}; status={status}")
+                  if expected_id in (3, 4) and count != 6236:
+                      errors.append(f"INCOMPLETE_TAFSIR | {filename} | expected 6236 unique ayahs, found {count}")
+              except Exception as exc:
+                  errors.append(f"INVALID_TAFSIR | {filename} | {exc}")
+          meanings_path = root / "Tafsir" / "meanings.json.gz"
+          if meanings_path.exists():
+              try:
+                  obj = json.loads(gzip.decompress(meanings_path.read_bytes()))
+                  rows = obj.get("data")
+                  if not isinstance(rows, list):
+                      raise ValueError("expected data array")
+                  audit.append(f"meanings.json.gz: ayah_records={len(rows)}; schema={obj.get('schema')}")
+              except Exception as exc:
+                  errors.append(f"INVALID_MEANINGS | meanings.json.gz | {exc}")
+          license_path = root / "Licenses" / "QURANPEDIA-LICENSE.md"
+          if license_path.exists():
+              audit.append("Quranpedia license file collected; inspect version/attribution before redistribution.")
+          (root / "SOURCE_AUDIT.txt").write_text(
+              "Quranpedia payload structure audit\\n" + "\\n".join(audit + errors) + "\\n",
+              encoding="utf-8"
+          )
+          if errors:
+              with (root / "MISSING_FILES.txt").open("a", encoding="utf-8") as log:
+                  log.write("\\n".join(errors) + "\\n")
+              sys.exit(1)
+          PY
+          python3 - <<'PY'
           import json, pathlib
           root = pathlib.Path(".")
           for path in sorted((root / "Reciters").glob("*.json")):
