@@ -1,3 +1,16 @@
+## 2026-12-19 — Daily Plan and Quran reliability follow-up (verification pending)
+- [x] Restore manual time entry and add explicit clock-picker actions in Adhkar/Quran plan editors and task editing.
+- [x] Add manual date entry normalization and a calendar picker for routine end dates.
+- [x] Remove the unconditional one-minute V2 projection refresh; poll refreshes only when the operational date changes.
+- [x] Align Quranics v5 and QuranEnc Al-Muyassar pinned SHA-256 values with the published package reports.
+- [x] Make the complete Quran page area behind the ornamental frame white.
+- [x] Stop presenting raw Quranpedia GZIP files as app-installable packages.
+- [ ] Exact-head CI, package-download/install verification, and visual/device acceptance on tablet and phone.
+- [ ] Add licensed, independently verified offline packages/installers for Al-Sa'di, Al-Tabari, Ibn Kathir and Al-Baghawi.
+- [ ] Verify actual whole-page difficult-word highlighting after installing Quranics v5.
+
+---
+
 ## Quran multi-ayah sharing — progress
 - [x] Share one selected ayah as image with existing templates, including 9:16 Story.
 - [x] Select multiple ayahs and compose them into one image with clear surah/ayah boundaries.
