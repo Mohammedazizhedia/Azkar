@@ -26,6 +26,8 @@ import kotlin.math.max
  * A verified Mushaf font can be injected after its redistribution terms are confirmed.
  */
 internal object QuranAyahShareCardRenderer {
+    private const val MAX_CARD_HEIGHT = 4096
+
     private data class Style(
         val top: Int,
         val bottom: Int,
@@ -80,52 +82,14 @@ internal object QuranAyahShareCardRenderer {
 
     private fun renderInternal(context: Context, payload: QuranAyahSharePayload, template: QuranAyahShareTemplate, headerOverride: String?): File {
         val width = 1080
-        val height = when (template) {
+        val baseHeight = when (template) {
             QuranAyahShareTemplate.MINIMAL_ELEGANT -> 1080
             QuranAyahShareTemplate.STORY_VERTICAL -> 1920
             else -> 1350
         }
         val colors = style(template)
-        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-        canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            shader = LinearGradient(0f, 0f, width.toFloat(), height.toFloat(), colors.top, colors.bottom, Shader.TileMode.CLAMP)
-        })
-
         val margin = 74f
-        val frame = RectF(margin, margin, width - margin, height - margin)
-        val framePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = colors.frame
-            style = Paint.Style.STROKE
-            strokeWidth = if (template == QuranAyahShareTemplate.ORNATE_FRAME) 8f else 4f
-        }
-        val radius = if (template == QuranAyahShareTemplate.MINIMAL_ELEGANT) 22f else 34f
-        canvas.drawRoundRect(frame, radius, radius, framePaint)
-        if (template == QuranAyahShareTemplate.ORNATE_FRAME) {
-            val inner = RectF(margin + 22f, margin + 22f, width - margin - 22f, height - margin - 22f)
-            framePaint.strokeWidth = 2f
-            canvas.drawRoundRect(inner, 24f, 24f, framePaint)
-            val ornament = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = colors.accent; style = Paint.Style.STROKE; strokeWidth = 3f }
-            val centerX = width / 2f
-            canvas.drawCircle(centerX, margin + 54f, 15f, ornament)
-            canvas.drawCircle(centerX, height - margin - 54f, 15f, ornament)
-        }
-
-        val titlePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = colors.accent
-            textSize = 42f
-            typeface = Typeface.create(Typeface.SERIF, Typeface.BOLD)
-            textAlign = Paint.Align.CENTER
-        }
-        val metaPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = colors.ink
-            textSize = 31f
-            typeface = Typeface.create(Typeface.SERIF, Typeface.NORMAL)
-            textAlign = Paint.Align.CENTER
-        }
         val headerY = margin + if (template == QuranAyahShareTemplate.STORY_VERTICAL) 150f else 118f
-        canvas.drawText(headerOverride ?: payload.surahArabicName, width / 2f, headerY, titlePaint)
-        canvas.drawText(if (headerOverride == null) "سورة رقم ${payload.surahNumber}  •  الآية ${payload.ayahNumber}" else "ترتيب الآيات محفوظ • نص المصحف كما ورد", width / 2f, headerY + 58f, metaPaint)
 
         val bodySize = when (template) {
             QuranAyahShareTemplate.MINIMAL_ELEGANT -> 46f
@@ -209,6 +173,50 @@ internal object QuranAyahShareCardRenderer {
         val supplementalHeight = (translationLayout?.height ?: 0) + (tafsirLayout?.height ?: 0)
         val supplementalCount = listOfNotNull(translationLayout, tafsirLayout).size
         val reservedFooter = attributionLayout.height + if (supplementalCount == 0) 95 else 155 + supplementalCount * 46
+        val supplementalMetadataCount = listOfNotNull(translationMeta, tafsirMeta).size
+        val contentBottom = headerY + 120f + verseLayout.height + 72f +
+            supplementalHeight + supplementalCount * 68f + supplementalMetadataCount * 36f
+        val requiredHeight = kotlin.math.ceil(contentBottom + 70f + attributionLayout.height + margin + 28f).toInt()
+        require(requiredHeight <= MAX_CARD_HEIGHT) {
+            "المحتوى أطول من مساحة بطاقة واحدة؛ أوقف إرفاق التفسير أو اختر آيات أقل."
+        }
+        val height = max(baseHeight, requiredHeight)
+        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = LinearGradient(0f, 0f, width.toFloat(), height.toFloat(), colors.top, colors.bottom, Shader.TileMode.CLAMP)
+        })
+        val frame = RectF(margin, margin, width - margin, height - margin)
+        val framePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = colors.frame
+            style = Paint.Style.STROKE
+            strokeWidth = if (template == QuranAyahShareTemplate.ORNATE_FRAME) 8f else 4f
+        }
+        val radius = if (template == QuranAyahShareTemplate.MINIMAL_ELEGANT) 22f else 34f
+        canvas.drawRoundRect(frame, radius, radius, framePaint)
+        if (template == QuranAyahShareTemplate.ORNATE_FRAME) {
+            val inner = RectF(margin + 22f, margin + 22f, width - margin - 22f, height - margin - 22f)
+            framePaint.strokeWidth = 2f
+            canvas.drawRoundRect(inner, 24f, 24f, framePaint)
+            val ornament = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = colors.accent; style = Paint.Style.STROKE; strokeWidth = 3f }
+            val centerX = width / 2f
+            canvas.drawCircle(centerX, margin + 54f, 15f, ornament)
+            canvas.drawCircle(centerX, height - margin - 54f, 15f, ornament)
+        }
+        val titlePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = colors.accent
+            textSize = 42f
+            typeface = Typeface.create(Typeface.SERIF, Typeface.BOLD)
+            textAlign = Paint.Align.CENTER
+        }
+        val metaPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = colors.ink
+            textSize = 31f
+            typeface = Typeface.create(Typeface.SERIF, Typeface.NORMAL)
+            textAlign = Paint.Align.CENTER
+        }
+        canvas.drawText(headerOverride ?: payload.surahArabicName, width / 2f, headerY, titlePaint)
+        canvas.drawText(if (headerOverride == null) "سورة رقم ${payload.surahNumber}  •  الآية ${payload.ayahNumber}" else "ترتيب الآيات محفوظ • نص المصحف كما ورد", width / 2f, headerY + 58f, metaPaint)
         val availableBodyHeight = (height - headerY - 130f - supplementalHeight - reservedFooter).coerceAtLeast(180f)
         var resolvedBodySize = bodySize
         while (verseLayout.height > availableBodyHeight && resolvedBodySize > 24f) {
