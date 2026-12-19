@@ -11,3 +11,7 @@ Gradle invocations in the verification and emulator jobs use:
 Non-transient compilation, test, lint, or assertion failures fail immediately and are not retried.
 
 The emulator smoke-test job is pinned to Ubuntu 24.04, uses a 45-minute job timeout and a 30-minute emulator boot allowance, and disables hardware acceleration only when the runner does not expose KVM. This keeps emulator startup failures distinct from application test failures.
+
+## Quran source verification scope
+
+The expensive Quran.ws/Hafs release reconciliation and Tanzil offline-package checks run only when the QVP/source package files change, or on an explicit workflow dispatch / `[build]` release-candidate push. Reader UI, recitation queue, tafsir, calendar, design, and settings-only PRs do not repeat the previously completed Quran source audit. The final APK candidate still forces one source-package validation before building.
