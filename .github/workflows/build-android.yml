@@ -197,15 +197,13 @@ jobs:
 
       - name: Run Android instrumentation tests
         uses: reactivecircus/android-emulator-runner@v2
-        env:
-          ANDROID_I_WANT_MY_TCG: ${{ steps.kvm.outputs.available == 'true' && 'no' || 'yes' }}
         with:
           api-level: 35
           target: default
           arch: x86_64
           profile: pixel_2
           emulator-boot-timeout: 1200
-          disable-linux-hw-accel: false
+          disable-linux-hw-accel: ${{ steps.kvm.outputs.available != 'true' }}
           disable-animations: true
           script: gradle --no-daemon --console=plain --stacktrace :androidApp:connectedDebugAndroidTest
 
