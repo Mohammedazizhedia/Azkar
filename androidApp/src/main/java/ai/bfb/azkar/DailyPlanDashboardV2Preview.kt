@@ -249,6 +249,7 @@ internal fun DailyPlanDashboardV2Screen(
             palette = palette,
             loading = loading,
             contentRevision = contentRevision,
+            operationalToday = operationalToday,
             onOpenQuran = onOpenQuran,
             onQuranRuleChanged = {
                 refreshToken++
@@ -270,6 +271,7 @@ internal fun DailyPlanDashboardV2Content(
     palette: Palette,
     loading: Boolean,
     contentRevision: Int,
+    operationalToday: LocalDate,
     onOpenQuran: (ProjectedPlanItem, java.time.LocalDate) -> Unit = { _, _ -> },
     onQuranRuleChanged: () -> Unit = {}
 ) {
@@ -450,6 +452,7 @@ internal fun DailyPlanDashboardV2Content(
                                         achievementRepository.aggregate(
                                             achievementPeriod,
                                             presentation.date,
+                                            operationalToday,
                                             ZoneId.systemDefault().id
                                         )
                                     }.getOrNull()
