@@ -13,6 +13,7 @@ import ai.bfb.azkar.domain.quran.QuranAyahLongPressTarget
 import ai.bfb.azkar.domain.quran.QuranAyahSharePayload
 import ai.bfb.azkar.domain.quran.QuranAyahReflection
 import ai.bfb.azkar.domain.quran.QuranAyahShareTemplate
+import ai.bfb.azkar.domain.quran.QuranTafsirAttribution
 import ai.bfb.azkar.domain.quran.QuranAyahWordMeanings
 import ai.bfb.azkar.domain.quran.QuranWordMeaning
 import ai.bfb.azkar.domain.quran.TajweedRule
@@ -540,7 +541,14 @@ internal fun QuranReaderScreen(
     var showTemplates by remember { mutableStateOf(false) }
     var selectedPayload by remember { mutableStateOf<QuranAyahSharePayload?>(null) }
     var selectedPayloads by remember { mutableStateOf<List<QuranAyahSharePayload>>(emptyList()) }
-    var selectedTemplate by remember { mutableStateOf(QuranAyahShareTemplate.MADINAH_CLASSIC) }
+    var selectedTemplate by remember(prefs) {
+        mutableStateOf(runCatching {
+            QuranAyahShareTemplate.valueOf(prefs.getString("share_template", QuranAyahShareTemplate.MADINAH_CLASSIC.name)!!)
+        }.getOrDefault(QuranAyahShareTemplate.MADINAH_CLASSIC))
+    }
+    var includeShareTranslation by remember(prefs) { mutableStateOf(prefs.getBoolean("share_include_translation", true)) }
+    var includeShareTafsir by remember(prefs) { mutableStateOf(prefs.getBoolean("share_include_tafsir", false)) }
+    var readySharePayloads by remember { mutableStateOf<List<QuranAyahSharePayload>>(emptyList()) }
     var renderMessage by remember { mutableStateOf<String?>(null) }
     var previewFile by remember { mutableStateOf<File?>(null) }
     var previewImage by remember { mutableStateOf<ImageBitmap?>(null) }
@@ -559,23 +567,42 @@ internal fun QuranReaderScreen(
         }
         pendingSaveFile = null
     }
-    LaunchedEffect(showTemplates, selectedPayload, selectedPayloads, selectedTemplate) {
+    LaunchedEffect(showTemplates, selectedPayload, selectedPayloads, selectedTemplate, includeShareTranslation, includeShareTafsir, selectedTafsirPackageId) {
         if (showTemplates && (selectedPayload != null || selectedPayloads.isNotEmpty())) {
             runCatching {
                 withContext(Dispatchers.IO) {
-                    val file = if (selectedPayloads.isNotEmpty()) QuranAyahShareCardRenderer.render(context, selectedPayloads, selectedTemplate)
-                        else QuranAyahShareCardRenderer.render(context, requireNotNull(selectedPayload), selectedTemplate)
+                    val sourcePayloads = if (selectedPayloads.isNotEmpty()) selectedPayloads else listOfNotNull(selectedPayload)
+                    val prepared = sourcePayloads.map { payload ->
+                        val tafsirText = if (includeShareTafsir) {
+                            tafsirOfflineStore.commentaryFor(selectedTafsirPackageId, payload.surahNumber, payload.ayahNumber)
+                        } else null
+                        payload.copy(
+                            translation = if (includeShareTranslation) payload.translation else null,
+                            tafsir = tafsirText?.let { textValue -> shareTafsirAttribution(selectedTafsirId, textValue) }
+                        )
+                    }
+                    if (includeShareTafsir && prepared.none { it.tafsir != null }) {
+                        error("لا توجد نسخة محلية من التفسير المختار لهذه الآيات. ثبّت التفسير أولًا أو أوقف خيار إرفاق التفسير.")
+                    }
+                    val file = if (prepared.size > 1) {
+                        QuranAyahShareCardRenderer.renderPages(context, prepared, selectedTemplate).first()
+                    } else {
+                        QuranAyahShareCardRenderer.render(context, prepared.first(), selectedTemplate)
+                    }
                     val bitmap = BitmapFactory.decodeFile(file.absolutePath)?.asImageBitmap()
                         ?: error("تعذر تجهيز معاينة الصورة")
-                    file to bitmap
+                    Triple(file, bitmap, prepared)
                 }
-            }.onSuccess { (file, bitmap) ->
+            }.onSuccess { (file, bitmap, prepared) ->
                 previewFile = file
                 previewImage = bitmap
+                readySharePayloads = prepared
+                renderMessage = null
             }.onFailure { renderMessage = it.message ?: "تعذر تجهيز المعاينة" }
         } else {
             previewFile = null
             previewImage = null
+            readySharePayloads = emptyList()
         }
     }
     DisposableEffect(Unit) {
