@@ -46,7 +46,10 @@ class TafsirOfflinePackageDownloadWorker(
                     FileOutputStream(target).use { output ->
                         val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
                         while (true) {
-                            if (isStopped) return Result.retry()
+                            if (isStopped) {
+                                target.delete()
+                                return Result.retry()
+                            }
                             val count = input.read(buffer)
                             if (count < 0) break
                             received += count
