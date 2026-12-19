@@ -1750,6 +1750,9 @@ internal fun QuranReaderScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     previewImage?.let { image ->
                         Image(image, contentDescription = "معاينة تصميم صورة الآية", modifier = Modifier.fillMaxWidth().heightIn(max = 250.dp), contentScale = ContentScale.Fit)
+                        if (readySharePayloads.size > 1) {
+                            Text("معاينة البطاقة الأولى من ${readySharePayloads.size} بطاقات؛ زر الحفظ ينشئ ملف ZIP يحتويها جميعًا.", color = muted, fontSize = 10.sp)
+                        }
                     }
                     renderMessage?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 10.sp) }
                     if (selectedPayloads.size > 2) {
