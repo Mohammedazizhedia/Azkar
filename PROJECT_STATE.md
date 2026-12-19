@@ -1,3 +1,15 @@
+## 2026-12-19 — Settings, Quran downloads and Wird scheduling (stacked PR pending)
+- Settings now opens as an overlay on the current destination instead of changing the selected screen to Adhkar first; the Adhkar list is not rendered underneath the settings surface.
+- New-install global repetition fallback changed from the unexplained 33 to 1. The legacy hard-coded 33 is normalized once; any value explicitly saved after migration is preserved. Source-provided and per-item counts remain higher priority.
+- Mushaf paper choices now display actual color samples with a short Arabic preview instead of text-only color labels.
+- Tajweed controls now check the installed Quran package manifest. The switch is unavailable unless the installed package contains verified tajweed ranges; the UI no longer presents an enabled control that cannot render.
+- Download Center now separates Mushaf, Tafsir, Translation, Tajweed/word meanings and Recitation categories in both available and installed views. Only Al-Muyassar is currently an installable offline tafsir; other tafsir editions remain source-only until separately packaged and verified.
+- Quran Wird now has a dedicated editor: daily sequential quantity and starting position, clock picker, canonical 1–114 surah dropdown, and daily/weekly/monthly/yearly recurrence with weekday or date selection.
+- Sequential Quran page projection now calculates ranges for any selected future day, not only today/tomorrow. Example: 10 pages/day from page 1 produces 1–10, 11–20, 21–30.
+- Exact-head Android CI and visual/device acceptance are pending. No merge or APK is claimed.
+
+---
+
 ## 2026-12-19 — Quran focus reader refinement (PR pending)
 - Quran reader now has one default focus-reading surface with no alternate full-toolbar reading mode.
 - Reader actions/settings moved into the compact upper-right hamburger menu; top metadata shows Juz on the right and Surah on the left; page number remains in a small footer.
