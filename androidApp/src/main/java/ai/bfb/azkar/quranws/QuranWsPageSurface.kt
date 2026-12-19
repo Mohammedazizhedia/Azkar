@@ -1,16 +1,18 @@
 package ai.bfb.azkar.quranws
 
+import ai.bfb.azkar.data.quranws.QuranWsTajweedScheme
+
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 import ws.quran.qvp.QvpPage
-import ws.quran.qvp.QvpEngine
+import ws.quran.qvp.QvpLayer
+import ws.quran.qvp.Selector
 import ws.quran.qvp.QvpPageView
 import ws.quran.qvp.QvpHighlightStyle
 import ws.quran.qvp.QvpTheme
@@ -42,10 +44,12 @@ fun QuranWsPageSurface(
             if (letterLayerBytes != null) runCatching { decoded.attachLetters(letterLayerBytes) }
         }
     }
-    val tajweed = remember(tajweedSchemeBytes) {
-        tajweedSchemeBytes?.let { bytes -> runCatching { QvpEngine.loadTajweed(bytes) }.getOrNull() }
+    val tajweedScheme = remember(tajweedSchemeBytes) {
+        tajweedSchemeBytes?.let { bytes ->
+            runCatching { QuranWsTajweedScheme.parse(bytes) }.getOrNull()
+        }
     }
-    var tajweedStyleHandle by remember(page) { mutableIntStateOf(0) }
+    val tajweedStyleHandles = remember(page) { mutableStateOf(emptyList<Int>()) }
     val viewRef = remember { mutableStateOf<QvpPageView?>(null) }
     val latestOnWordTap = rememberUpdatedState(onWordTap)
     val latestHighlightWordColor = rememberUpdatedState(highlightWordColorRgba)
@@ -104,18 +108,16 @@ fun QuranWsPageSurface(
         viewRef.value?.invalidate()
     }
 
-    LaunchedEffect(page, tajweed, tajweedEnabled) {
-        if (tajweedStyleHandle != 0) runCatching { page.removeStyle(tajweedStyleHandle) }
-        tajweedStyleHandle = if (tajweedEnabled && tajweed != null && page.hasLetters()) {
-            runCatching { page.styleTajweed(tajweed) }.getOrDefault(0)
+    LaunchedEffect(page, tajweedScheme, tajweedEnabled) {
+        tajweedStyleHandles.value.forEach { handle ->
+            runCatching { page.removeStyle(handle) }
+        }
+        tajweedStyleHandles.value = if (tajweedEnabled && tajweedScheme != null && page.hasLetters()) {
+            runCatching { tajweedScheme.applyTo(page) }.getOrDefault(emptyList())
         } else {
-            0
+            emptyList()
         }
         viewRef.value?.invalidate()
-    }
-
-    DisposableEffect(tajweed) {
-        onDispose { runCatching { tajweed?.close() } }
     }
 
     LaunchedEffect(page, highlightWordKeys, highlightWordColorRgba) {
