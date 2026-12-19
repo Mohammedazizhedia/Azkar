@@ -152,6 +152,19 @@ internal object QuranAyahShareCardRenderer {
                 .build()
         }
 
+        val tafsirLayout = payload.tafsir?.let { tafsir ->
+            val tafsirPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = colors.ink
+                textSize = 27f
+                typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL)
+            }
+            StaticLayout.Builder.obtain(tafsir.text, 0, tafsir.text.length, tafsirPaint, contentWidth)
+                .setAlignment(Layout.Alignment.ALIGN_OPPOSITE)
+                .setTextDirection(TextDirectionHeuristics.RTL)
+                .setIncludePad(true)
+                .setLineSpacing(7f, 1.05f)
+                .build()
+        }
         val sourcePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = colors.accent
             textSize = 18f
@@ -159,11 +172,15 @@ internal object QuranAyahShareCardRenderer {
             typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL)
         }
         val translationMeta = payload.translation?.let { "${it.translatorOrPublisher} • ${it.edition}" }
+        val tafsirMeta = payload.tafsir?.let { "${it.authorOrPublisher} • ${it.edition}" }
         val attributionText = buildString {
             append("مصدر النص: ").append(payload.quranTextSourceName).append(" • ").append(payload.quranTextSourceUrl)
             append("\nترخيص النص: ").append(payload.quranTextLicenseName).append(" • ").append(payload.quranTextLicenseUrl)
             payload.translation?.let {
                 append("\nمصدر الترجمة: ").append(it.sourceUrl).append(" • ").append(it.licenseName).append(" • ").append(it.licenseUrl)
+            }
+            payload.tafsir?.let {
+                append("\nمصدر التفسير: ").append(it.sourceUrl).append(" • ").append(it.licenseName).append(" • ").append(it.licenseUrl)
             }
         }
         val attributionPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -177,9 +194,10 @@ internal object QuranAyahShareCardRenderer {
             .setIncludePad(true)
             .setLineSpacing(4f, 1f)
             .build()
-        val translationHeight = translationLayout?.height ?: 0
-        val reservedFooter = attributionLayout.height + if (translationLayout == null) 95 else 155
-        val availableBodyHeight = (height - headerY - 130f - translationHeight - reservedFooter).coerceAtLeast(180f)
+        val supplementalHeight = (translationLayout?.height ?: 0) + (tafsirLayout?.height ?: 0)
+        val supplementalCount = listOfNotNull(translationLayout, tafsirLayout).size
+        val reservedFooter = attributionLayout.height + if (supplementalCount == 0) 95 else 155 + supplementalCount * 46
+        val availableBodyHeight = (height - headerY - 130f - supplementalHeight - reservedFooter).coerceAtLeast(180f)
         var resolvedBodySize = bodySize
         while (verseLayout.height > availableBodyHeight && resolvedBodySize > 24f) {
             resolvedBodySize = (resolvedBodySize - 2f).coerceAtLeast(24f)
@@ -191,15 +209,26 @@ internal object QuranAyahShareCardRenderer {
         verseLayout.draw(canvas)
         canvas.restore()
 
+        var supplementalTop = bodyTop + verseLayout.height + 72f
+        val dividerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = colors.accent; strokeWidth = 2f }
         translationLayout?.let { layout ->
-            val translationTop = minOf(height - margin - reservedFooter - layout.height - 54f, bodyTop + verseLayout.height + 72f)
-            val dividerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = colors.accent; strokeWidth = 2f }
-            canvas.drawLine(margin + 110f, translationTop - 30f, width - margin - 110f, translationTop - 30f, dividerPaint)
+            val top = minOf(height - margin - reservedFooter - layout.height - 54f, supplementalTop)
+            canvas.drawLine(margin + 110f, top - 22f, width - margin - 110f, top - 22f, dividerPaint)
             canvas.save()
-            canvas.translate((width - contentWidth) / 2f, translationTop)
+            canvas.translate((width - contentWidth) / 2f, top)
             layout.draw(canvas)
             canvas.restore()
-            translationMeta?.let { canvas.drawText(it, width / 2f, translationTop + layout.height + 42f, sourcePaint) }
+            translationMeta?.let { canvas.drawText(it, width / 2f, top + layout.height + 36f, sourcePaint) }
+            supplementalTop = top + layout.height + 68f
+        }
+        tafsirLayout?.let { layout ->
+            val top = minOf(height - margin - reservedFooter - layout.height - 54f, supplementalTop)
+            canvas.drawLine(margin + 110f, top - 22f, width - margin - 110f, top - 22f, dividerPaint)
+            canvas.save()
+            canvas.translate((width - contentWidth) / 2f, top)
+            layout.draw(canvas)
+            canvas.restore()
+            tafsirMeta?.let { canvas.drawText(it, width / 2f, top + layout.height + 36f, sourcePaint) }
         }
         canvas.save()
         canvas.translate((width - contentWidth) / 2f, height - margin - attributionLayout.height - 28f)
