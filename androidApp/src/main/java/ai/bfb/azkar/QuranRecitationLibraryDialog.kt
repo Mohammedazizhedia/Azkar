@@ -19,6 +19,7 @@ import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -101,6 +102,7 @@ internal fun QuranRecitationLibraryDialog(
         workManager.getWorkInfosByTagFlow(QuranRecitationDownloadWorker.TAG)
     }.collectAsState(initial = emptyList())
     var downloaded by remember(readId) { mutableStateOf<Set<Int>>(emptySet()) }
+    var selectedForQueue by remember(readId) { mutableStateOf<Set<Int>>(emptySet()) }
     var storageBytes by remember(readId) { mutableStateOf(0L) }
     var storageReloadToken by remember { mutableStateOf(0) }
     val readTagPrefix = QuranRecitationDownloadWorker.TAG + "-" + readId + "-"
@@ -196,6 +198,12 @@ internal fun QuranRecitationLibraryDialog(
                         Card(colors = CardDefaults.cardColors(containerColor = surface.copy(alpha = .9f))) {
                             Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Checkbox(
+                                        checked = surah in selectedForQueue,
+                                        onCheckedChange = { checked ->
+                                            selectedForQueue = if (checked) selectedForQueue + surah else selectedForQueue - surah
+                                        }
+                                    )
                                     Column(Modifier.weight(1f)) {
                                         Text("${surah.toString().padStart(3, '0')} • ${recitationSurahNames[surah - 1]}", color = text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
                                         Text(
@@ -272,6 +280,39 @@ internal fun QuranRecitationLibraryDialog(
                 }
                 Text("التنزيل الكامل يعمل بالتتابع لتقليل ضغط الشبكة والذاكرة. استخدم «إيقاف الكل» لإيقاف السلسلة، أو أوقف سورة منفردة خارج التنزيل الكامل؛ الأجزاء المكتملة قابلة للاستئناف.", color = muted, fontSize = 10.sp)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(
+                        onClick = {
+                            val chosen = availableSurahs.filter { it in selectedForQueue && it !in downloaded }
+                            if (chosen.isEmpty()) {
+                                Toast.makeText(context, "حدد سورة واحدة على الأقل غير منزلة.", Toast.LENGTH_SHORT).show()
+                            } else if (bulkDownloadActive) {
+                                Toast.makeText(context, "أوقف قائمة التنزيل الحالية أولًا.", Toast.LENGTH_SHORT).show()
+                            } else {
+                                val requests = chosen.map { surah ->
+                                    OneTimeWorkRequestBuilder<QuranRecitationDownloadWorker>()
+                                        .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+                                        .setInputData(workDataOf(
+                                            QuranRecitationDownloadWorker.KEY_READ_ID to readId,
+                                            QuranRecitationDownloadWorker.KEY_SURAH to surah,
+                                            QuranRecitationDownloadWorker.KEY_URL to chapterUrl(surah)
+                                        ))
+                                        .addTag(QuranRecitationDownloadWorker.TAG)
+                                        .addTag(QuranRecitationDownloadWorker.tagName(readId, surah))
+                                        .build()
+                                }
+                                var continuation = workManager.beginUniqueWork(
+                                    libraryUniqueWorkName,
+                                    ExistingWorkPolicy.REPLACE,
+                                    requests.first()
+                                )
+                                requests.drop(1).forEach { request -> continuation = continuation.then(request) }
+                                continuation.enqueue()
+                                selectedForQueue = emptySet()
+                            }
+                        },
+                        enabled = !catalogLoading && catalogError == null && selectedForQueue.any { it in availableSurahs && it !in downloaded } && !bulkDownloadActive,
+                        modifier = Modifier.weight(1f)
+                    ) { Text("تنزيل المحدد بالتوالي") }
                     Button(
                         onClick = {
                             val remaining = availableSurahs.filter {
