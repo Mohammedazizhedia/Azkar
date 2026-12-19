@@ -114,6 +114,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.gestures.awaitHorizontalTouchSlopOrCancellation
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.horizontalDrag
@@ -2404,7 +2405,15 @@ private fun AzkarApp(
                     state = listState,
                     modifier = Modifier.weight(1f)
                         .pointerInput(adhkarChromeVisible) {
-                            detectTapGestures(onTap = { adhkarChromeVisible = !adhkarChromeVisible })
+                            awaitEachGesture {
+                                val down = awaitFirstDown(requireUnconsumed = false)
+                                val up = waitForUpOrCancellation()
+                                // Only an unconsumed tap on the reading surface toggles chrome.
+                                // Counter/card controls keep their own click behavior.
+                                if (up != null && !down.isConsumed && !up.isConsumed) {
+                                    adhkarChromeVisible = !adhkarChromeVisible
+                                }
+                            }
                         }
                         .pointerInput(focusMode, focusIndex, visibleAdhkar.size) {
                         if (focusMode) {
@@ -5795,7 +5804,13 @@ private fun FocusModeDialog(
         ) {
             Box(
                 modifier = Modifier.fillMaxSize().pointerInput(chromeVisible) {
-                    detectTapGestures(onTap = { chromeVisible = !chromeVisible })
+                    awaitEachGesture {
+                        val down = awaitFirstDown(requireUnconsumed = false)
+                        val up = waitForUpOrCancellation()
+                        if (up != null && !down.isConsumed && !up.isConsumed) {
+                            chromeVisible = !chromeVisible
+                        }
+                    }
                 }
             ) {
                 Column(
