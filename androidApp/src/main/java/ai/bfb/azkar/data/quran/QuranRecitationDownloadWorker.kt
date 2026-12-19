@@ -24,8 +24,8 @@ class QuranRecitationDownloadWorker(
         val target = store.fileFor(readId, surah)
         val partial = store.partialFileFor(readId, surah)
         if (store.hasAudioFile(readId, surah)) {
-            if (store.ayahStartMillis(readId, surah, 1) != null) {
-                return Result.success(workDataOf(KEY_BYTES to target.length()))
+            if (store.hasCompleteTimingData(readId, surah)) {
+                return Result.success(workDataOf(KEY_BYTES to target.length(), KEY_READ_ID to readId, KEY_SURAH to surah))
             }
             return try {
                 val timingBytes = downloadTiming(readId, surah) ?: return Result.retry()
@@ -41,7 +41,7 @@ class QuranRecitationDownloadWorker(
         return try {
             partial.parentFile?.let { if (!it.exists()) check(it.mkdirs()) }
             val timingFile = store.timingFileFor(readId, surah)
-            if (!timingFile.isFile || store.ayahStartMillis(readId, surah, 1) == null) {
+            if (!store.hasCompleteTimingData(readId, surah)) {
                 val timingBytes = downloadTiming(readId, surah) ?: return Result.retry()
                 store.saveTimingData(readId, surah, timingBytes)
             }
@@ -60,6 +60,10 @@ class QuranRecitationDownloadWorker(
                 if (offset > 0) setRequestProperty("Range", "bytes=$offset-")
             }
             try {
+                connection.connect()
+                require(connection.url.protocol == "https" && connection.url.host.equals("mp3quran.net", ignoreCase = true)) {
+                    "تم تحويل تنزيل التلاوة إلى مضيف غير موثوق."
+                }
                 val status = connection.responseCode
                 if (status == 429 || status in 500..599) return Result.retry()
                 if (status == 416 && partial.isFile && partial.length() >= MIN_VALID_MP3_BYTES) {
@@ -125,6 +129,10 @@ class QuranRecitationDownloadWorker(
             setRequestProperty("User-Agent", "Azkar-Android")
         }
         try {
+            connection.connect()
+            require(connection.url.protocol == "https" && connection.url.host.equals("mp3quran.net", ignoreCase = true)) {
+                "تم تحويل تنزيل التوقيتات إلى مضيف غير موثوق."
+            }
             val status = connection.responseCode
             if (status == 429 || status in 500..599) return null
             if (status !in 200..299) error("تعذر تنزيل توقيتات الآيات (HTTP $status).")
