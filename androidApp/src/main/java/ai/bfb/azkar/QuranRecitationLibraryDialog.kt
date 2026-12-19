@@ -102,13 +102,20 @@ internal fun QuranRecitationLibraryDialog(
     var downloaded by remember(readId) { mutableStateOf<Set<Int>>(emptySet()) }
     var storageBytes by remember(readId) { mutableStateOf(0L) }
     var storageReloadToken by remember { mutableStateOf(0) }
+    val readTagPrefix = QuranRecitationDownloadWorker.TAG + "-" + readId + "-"
+    val activeForRead = bulkDownloadActive || workInfos.any { info ->
+        (info.state == WorkInfo.State.RUNNING || info.state == WorkInfo.State.ENQUEUED || info.state == WorkInfo.State.BLOCKED) &&
+            info.tags.any { it.startsWith(readTagPrefix) }
+    }
 
-    LaunchedEffect(readId, workInfos, storageReloadToken) {
-        val snapshot = withContext(Dispatchers.IO) {
-            store.downloadedSurahs(readId) to store.totalBytes(readId)
+    LaunchedEffect(readId, activeForRead, storageReloadToken) {
+        if (!activeForRead) {
+            val snapshot = withContext(Dispatchers.IO) {
+                store.downloadedSurahs(readId) to store.totalBytes(readId)
+            }
+            downloaded = snapshot.first
+            storageBytes = snapshot.second
         }
-        downloaded = snapshot.first
-        storageBytes = snapshot.second
     }
     LaunchedEffect(readId, catalogReloadToken) {
         catalogLoading = true
@@ -127,7 +134,6 @@ internal fun QuranRecitationLibraryDialog(
     }
 
 
-    val readTagPrefix = QuranRecitationDownloadWorker.TAG + "-" + readId + "-"
     val activeBySurah = workInfos
         .filter { it.state == WorkInfo.State.RUNNING || it.state == WorkInfo.State.ENQUEUED || it.state == WorkInfo.State.BLOCKED }
         .mapNotNull { info ->
