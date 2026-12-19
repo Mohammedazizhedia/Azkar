@@ -85,7 +85,7 @@ class QuranRecitationLibraryStoreTest {
         val store = QuranRecitationLibraryStore(context)
         org.junit.Assert.assertThrows(IllegalArgumentException::class.java) {
             store.saveTimingData(
-                987656,
+                "store-test/r4",
                 2,
                 """{"data":{"ayahs":[[1,0,18000],[2,18000,36000]]}}""".toByteArray()
             )
