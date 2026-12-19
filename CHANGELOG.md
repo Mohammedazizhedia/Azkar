@@ -1,10 +1,14 @@
+## Unreleased — 2026-12-19 — Correct timing-read identity mapping [build]
+- Corrected reciter selection to use MP3Quran's dedicated `/api/v3/ayat_timing/reads` catalogue. Timing IDs are distinct from reciter/moshaf IDs; the player now stores and requests the correct read ID with `folder_url` and `rewaya` metadata.
+- Exact-head Android CI and device playback verification remain pending.
+
 ## Unreleased — 2026-12-19 — Quran reciter audio focus fix [build]
 - Corrected Android audio-focus listener registration and release for selected-reciter playback.
 - Reader playback remains online and foreground-reader scoped; no APK is claimed until exact-head CI and playback checks pass.
 
 ## Unreleased — 2026-12-19 — Quran reciter and ayah audio integration [build]
 - Added selectable Arabic reciters and recitation editions to the Mushaf reader.
-- Ayah selection and word-level listen actions now request the selected recording's published timing and seek within its surah audio; selection is persisted. Unsupported coverage/timing fails explicitly rather than guessing.
+- Ayah selection and word-level listen actions now request the selected timing-read's published ayah start time and seek within its surah audio; selection is persisted. The player uses `/ayat_timing/reads` IDs (not the separate reciter catalogue IDs), and unsupported timing fails explicitly rather than guessing.
 - Audio streams online and is released when leaving the reader. Added chapter URL/coverage unit tests.
 - Quranpedia meaning-data import and exact Hafs word alignment remain open; automatic highlighting is not yet proven across all words. CI/device playback validation is pending.
 
