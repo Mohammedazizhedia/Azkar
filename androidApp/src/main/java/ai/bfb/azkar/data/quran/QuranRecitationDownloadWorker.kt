@@ -73,7 +73,7 @@ class QuranRecitationDownloadWorker(
                     val reportedTotal = Regex("^bytes \\*/(\\d+)$")
                         .find(connection.getHeaderField("Content-Range").orEmpty())
                         ?.groupValues?.get(1)?.toLongOrNull()
-                    if (reportedTotal == null || reportedTotal != partial.length()) {
+                    if (reportedTotal == null || reportedTotal != partial.length() || reportedTotal > MAX_FILE_BYTES) {
                         return failure("لم يتطابق حجم الملف الجزئي مع حجم التسجيل الأصلي؛ أعد التنزيل.")
                     }
                     val completed = store.promotePartial(readId, surah)
