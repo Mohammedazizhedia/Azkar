@@ -5820,8 +5820,6 @@ private fun FocusModeDialog(
                                 Icon(Icons.Default.Check, contentDescription = "إنهاء الجلسة", tint = palette.accent)
                             }
                         }
-                    } else {
-                        Spacer(Modifier.height(12.dp))
                     }
 
                     Column(
@@ -5918,8 +5916,6 @@ private fun FocusModeDialog(
                             ) { Text("إنهاء الجلسة") }
                             TextButton(onClick = onDismiss) { Text("إخفاء مؤقتًا") }
                         }
-                    } else {
-                        Spacer(Modifier.height(12.dp))
                     }
                 }
             }
