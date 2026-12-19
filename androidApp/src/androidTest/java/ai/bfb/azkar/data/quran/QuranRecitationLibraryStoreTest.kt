@@ -2,6 +2,8 @@ package ai.bfb.azkar.data.quran
 
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.json.JSONArray
+import org.json.JSONObject
 import android.content.Context
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -27,12 +29,14 @@ class QuranRecitationLibraryStoreTest {
             assertTrue(store.hasAudioFile(readId, surah))
             assertFalse(store.isDownloaded(readId, surah))
 
-            store.saveTimingData(
-                readId,
-                surah,
-                """{"ayat_timing":[{"ayah":1,"start_time":0},{"ayah":2,"start_time":18750}]}""".toByteArray()
-            )
+            val completeTiming = JSONObject().put("ayat_timing", JSONArray().apply {
+                for (ayah in 1..286) {
+                    put(JSONObject().put("ayah", ayah).put("start_time", (ayah - 1) * 18_750))
+                }
+            }).toString().toByteArray()
+            store.saveTimingData(readId, surah, completeTiming)
 
+            assertTrue(store.hasCompleteTimingData(readId, surah))
             assertTrue(store.isDownloaded(readId, surah))
             assertEquals(18750, store.ayahStartMillis(readId, surah, 2))
             assertEquals(setOf(surah), store.downloadedSurahs(readId))
@@ -43,6 +47,19 @@ class QuranRecitationLibraryStoreTest {
 
         assertFalse(store.hasAudioFile(readId, surah))
         assertEquals(null, store.ayahStartMillis(readId, surah, 2))
+    }
+
+    @Test
+    fun rejectsIncompleteTimingDataInsteadOfMarkingSurahOfflineReady() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val store = QuranRecitationLibraryStore(context)
+        org.junit.Assert.assertThrows(IllegalArgumentException::class.java) {
+            store.saveTimingData(
+                987656,
+                2,
+                """{"ayat_timing":[{"ayah":1,"start_time":0},{"ayah":2,"start_time":18000}]}""".toByteArray()
+            )
+        }
     }
 
     @Test
