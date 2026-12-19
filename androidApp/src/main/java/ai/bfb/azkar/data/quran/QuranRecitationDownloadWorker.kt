@@ -79,6 +79,7 @@ class QuranRecitationDownloadWorker(
                     if (reportedTotal == null || reportedTotal != partial.length() || reportedTotal > MAX_FILE_BYTES) {
                         return unavailable("لم يتطابق حجم الملف الجزئي مع حجم التسجيل الأصلي؛ أعد التنزيل.")
                     }
+                    if (isStopped) return Result.retry()
                     val completed = store.promotePartial(readId, surah)
                     return Result.success(workDataOf(KEY_BYTES to completed.length(), KEY_READ_ID to readId, KEY_SURAH to surah))
                 }
@@ -118,11 +119,15 @@ class QuranRecitationDownloadWorker(
                     return unavailable("تعذر استبدال الجزء السابق بملف التلاوة الكامل.")
                 }
                 var received = startingBytes
+                var interrupted = false
                 connection.inputStream.use { input ->
                     FileOutputStream(partial, append).use { output ->
                         val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
                         while (true) {
-                            if (isStopped) return Result.retry()
+                            if (isStopped) {
+                                interrupted = true
+                                break
+                            }
                             val count = input.read(buffer)
                             if (count < 0) break
                             received += count
@@ -138,6 +143,7 @@ class QuranRecitationDownloadWorker(
                         output.fd.sync()
                     }
                 }
+                if (interrupted || isStopped) return Result.retry()
                 if (declared > 0 && received - startingBytes != declared) return Result.retry()
                 if (expectedRangeBytes > 0 && received - startingBytes != expectedRangeBytes) return Result.retry()
                 if (expectedTotalBytes > 0 && received < expectedTotalBytes) return Result.retry()
