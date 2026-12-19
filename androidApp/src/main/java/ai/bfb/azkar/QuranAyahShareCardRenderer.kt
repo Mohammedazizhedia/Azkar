@@ -55,15 +55,32 @@ internal object QuranAyahShareCardRenderer {
     /** Multi-ayah composition preserves each canonical ayah string and labels its boundary. */
     fun render(context: Context, payloads: List<QuranAyahSharePayload>, template: QuranAyahShareTemplate): File {
         require(payloads.isNotEmpty()) { "اختر آية واحدة على الأقل." }
-        require(payloads.size <= 30) { "يمكن مشاركة 30 آية كحد أقصى في الصورة الواحدة." }
         val ordered = payloads.distinctBy { it.surahNumber to it.ayahNumber }
             .sortedWith(compareBy<QuranAyahSharePayload> { it.surahNumber }.thenBy { it.ayahNumber })
         val first = ordered.first()
         val combinedText = ordered.joinToString("\n\n") { item ->
             "(${item.surahArabicName} • الآية ${item.ayahNumber})\n${item.exactArabicText}"
         }
-        val batch = first.copy(surahArabicName = "آيات مختارة", exactArabicText = combinedText, translation = null)
+        val batch = first.copy(surahArabicName = "آيات مختارة", exactArabicText = combinedText, translation = null, tafsir = null)
         return renderInternal(context, batch, template, "${ordered.size} آيات مختارة")
+    }
+
+    /** Large selections are split into two-ayah cards; no text is silently clipped. */
+    fun renderPages(
+        context: Context,
+        payloads: List<QuranAyahSharePayload>,
+        template: QuranAyahShareTemplate
+    ): List<File> {
+        require(payloads.isNotEmpty()) { "اختر آية واحدة على الأقل." }
+        val ordered = payloads.distinctBy { it.surahNumber to it.ayahNumber }
+            .sortedWith(compareBy<QuranAyahSharePayload> { it.surahNumber }.thenBy { it.ayahNumber })
+        return ordered.chunked(2).mapIndexed { index, page ->
+            val first = page.first()
+            if (page.size == 1) render(context, first, template)
+            else render(context, page, template).also {
+                it.setLastModified(System.currentTimeMillis() + index)
+            }
+        }
     }
 
     private fun renderInternal(context: Context, payload: QuranAyahSharePayload, template: QuranAyahShareTemplate, headerOverride: String?): File {
@@ -242,13 +259,21 @@ internal object QuranAyahShareCardRenderer {
         return output
     }
 
-    fun share(context: Context, file: File, caption: String, chooserTitle: String = "مشاركة صورة الآية") {
-        val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
-        val send = Intent(Intent.ACTION_SEND).apply {
+    fun share(context: Context, file: File, caption: String, chooserTitle: String = "مشاركة صورة الآية") =
+        share(context, listOf(file), caption, chooserTitle)
+
+    fun share(context: Context, files: List<File>, caption: String, chooserTitle: String = "مشاركة صور الآيات") {
+        require(files.isNotEmpty())
+        val uris = ArrayList(files.map { FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", it) })
+        val send = if (uris.size == 1) Intent(Intent.ACTION_SEND) else Intent(Intent.ACTION_SEND_MULTIPLE)
+        send.apply {
             type = "image/png"
-            putExtra(Intent.EXTRA_STREAM, uri)
+            if (uris.size == 1) putExtra(Intent.EXTRA_STREAM, uris.first())
+            else putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
             putExtra(Intent.EXTRA_TEXT, caption)
-            clipData = ClipData.newUri(context.contentResolver, "صورة الآية", uri)
+            clipData = ClipData.newUri(context.contentResolver, "صور الآيات", uris.first()).apply {
+                uris.drop(1).forEach { addItem(ClipData.Item(it)) }
+            }
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         context.startActivity(Intent.createChooser(send, chooserTitle))
