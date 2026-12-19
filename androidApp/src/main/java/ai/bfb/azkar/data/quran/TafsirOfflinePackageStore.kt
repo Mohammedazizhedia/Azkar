@@ -1,3 +1,4 @@
+// CI runner and emulator recovery are centralized in .github/workflows/build-android.yml.
 package ai.bfb.azkar.data.quran
 
 import android.content.Context
