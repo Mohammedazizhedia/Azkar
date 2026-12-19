@@ -4493,7 +4493,7 @@ private fun GreetingPanel(p: Palette, scale: Float) {
 }
 
 @Composable
-private fun DhikrCard(
+internal fun DhikrCard(
     dhikr: Dhikr,
     showVerificationColors: Boolean = true,
     verificationColorStyle: String = "SIDE_BAR",
@@ -4513,7 +4513,8 @@ private fun DhikrCard(
     fontScale: Float, fontFamilyChoice: FontFamilyChoice, letterSpacing: Float, lineSpacing: Float, cardCornerRadius: Float, reduceMotion: Boolean, palette: Palette,
     onLongPressSelect: () -> Unit,
     onIncrement: () -> Unit, onDecrement: () -> Unit, onResetCounter: () -> Unit, onSetTarget: (Int) -> Unit,
-    focusMode: Boolean = false
+    focusMode: Boolean = false,
+    showManagementActions: Boolean = true
 ) {
     val fontContext = LocalContext.current
     var editTarget by remember(dhikr.id) { mutableStateOf(false) }
@@ -4580,18 +4581,20 @@ private fun DhikrCard(
                 Spacer(Modifier.width(7.dp))
             }
             Text(dhikr.title, color = palette.accent, fontSize = (13 * fontScale).sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-            Icon(
-                Icons.Default.DragHandle,
-                contentDescription = "اسحب لإعادة ترتيب الذكر",
-                tint = palette.muted,
-                modifier = Modifier.size(22.dp).dhikrReorderDragHandle(
-                    dhikrId = dhikr.id,
-                    listState = reorderListState,
-                    visibleIds = reorderVisibleIds,
-                    onDrop = onReorderDrop,
-                    onTargetChanged = onReorderTargetChanged
+            if (showManagementActions) {
+                Icon(
+                    Icons.Default.DragHandle,
+                    contentDescription = "اسحب لإعادة ترتيب الذكر",
+                    tint = palette.muted,
+                    modifier = Modifier.size(22.dp).dhikrReorderDragHandle(
+                        dhikrId = dhikr.id,
+                        listState = reorderListState,
+                        visibleIds = reorderVisibleIds,
+                        onDrop = onReorderDrop,
+                        onTargetChanged = onReorderTargetChanged
+                    )
                 )
-            )
+            }
             if (count >= target) {
                 Surface(
                     shape = RoundedCornerShape(50),
@@ -4607,21 +4610,22 @@ private fun DhikrCard(
                     }
                 }
             }
-            IconButton(onClick = onToggleFavorite) {
-                Icon(
-                    if (isFavorite) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
-                    contentDescription = if (isFavorite) "إزالة من المفضلة" else "إضافة للمفضلة",
-                    tint = if (isFavorite) palette.accent else palette.muted
-                )
-            }
-            IconButton(onClick = { showNoteDialog = true }) {
-                Icon(Icons.Default.Edit, contentDescription = "ملاحظتي", tint = if (note.isNotBlank()) palette.accent else palette.muted)
-            }
-            Box {
-                IconButton(onClick = { showMoreMenu = true }) {
-                    Icon(Icons.Default.MoreVert, contentDescription = "المزيد", tint = palette.muted)
+            if (showManagementActions) {
+                IconButton(onClick = onToggleFavorite) {
+                    Icon(
+                        if (isFavorite) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
+                        contentDescription = if (isFavorite) "إزالة من المفضلة" else "إضافة للمفضلة",
+                        tint = if (isFavorite) palette.accent else palette.muted
+                    )
                 }
-                DropdownMenu(expanded = showMoreMenu, onDismissRequest = { showMoreMenu = false }) {
+                IconButton(onClick = { showNoteDialog = true }) {
+                    Icon(Icons.Default.Edit, contentDescription = "ملاحظتي", tint = if (note.isNotBlank()) palette.accent else palette.muted)
+                }
+                Box {
+                    IconButton(onClick = { showMoreMenu = true }) {
+                        Icon(Icons.Default.MoreVert, contentDescription = "المزيد", tint = palette.muted)
+                    }
+                    DropdownMenu(expanded = showMoreMenu, onDismissRequest = { showMoreMenu = false }) {
                     DropdownMenuItem(
                         text = { Text("تعديل الذكر") },
                         leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) },
@@ -4642,6 +4646,7 @@ private fun DhikrCard(
                         leadingIcon = { Icon(Icons.Default.DeleteOutline, contentDescription = null) },
                         onClick = { showMoreMenu = false; showTrashConfirm = true }
                     )
+                    }
                 }
             }
         }
@@ -4734,8 +4739,10 @@ private fun DhikrCard(
                     IconButton(onClick = { confirmCounterReset = true }, modifier = Modifier.size(42.dp)) {
                         Icon(Icons.Default.RestartAlt, contentDescription = "تصفير العداد", tint = palette.muted)
                     }
-                    IconButton(onClick = { editTarget = true }, modifier = Modifier.size(48.dp)) {
-                        Icon(Icons.Default.Tune, contentDescription = "تعديل العدد", tint = palette.accent)
+                    if (showManagementActions) {
+                        IconButton(onClick = { editTarget = true }, modifier = Modifier.size(48.dp)) {
+                            Icon(Icons.Default.Tune, contentDescription = "تعديل العدد", tint = palette.accent)
+                        }
                     }
                 }
             }
@@ -4752,8 +4759,10 @@ private fun DhikrCard(
                 IconButton(onClick = { confirmCounterReset = true }, modifier = Modifier.size(34.dp)) {
                     Icon(Icons.Default.RestartAlt, contentDescription = "تصفير العداد", tint = palette.muted)
                 }
-                IconButton(onClick = { editTarget = true }, modifier = Modifier.size(34.dp)) {
-                    Icon(Icons.Default.Edit, contentDescription = "تعديل العدد", tint = palette.muted)
+                if (showManagementActions) {
+                    IconButton(onClick = { editTarget = true }, modifier = Modifier.size(34.dp)) {
+                        Icon(Icons.Default.Edit, contentDescription = "تعديل العدد", tint = palette.muted)
+                    }
                 }
             }
         }
@@ -4927,6 +4936,56 @@ private fun DhikrCard(
             dismissButton = { TextButton(onClick = { editTarget = false }) { Text("إلغاء") } }
         )
     }
+}
+
+@Composable
+internal fun DailyPlanDhikrCard(
+    dhikr: Dhikr,
+    target: Int,
+    count: Int,
+    palette: Palette,
+    fontScale: Float,
+    fontFamilyChoice: FontFamilyChoice,
+    onIncrement: () -> Unit,
+    onDecrement: () -> Unit,
+    onResetCounter: () -> Unit
+) {
+    val reorderState = rememberLazyListState()
+    DhikrCard(
+        dhikr = dhikr,
+        showVerificationColors = true,
+        verificationColorStyle = "SIDE_BAR",
+        onEditDhikr = {},
+        onDismissCompleted = {},
+        onMoveUp = {},
+        onMoveDown = {},
+        onReorderDrop = {},
+        isReorderTarget = false,
+        onReorderTargetChanged = {},
+        reorderListState = reorderState,
+        reorderVisibleIds = listOf(dhikr.id),
+        target = target.coerceAtLeast(1),
+        count = count.coerceAtLeast(0),
+        targetOptions = emptyList(),
+        isFavorite = false,
+        onToggleFavorite = {},
+        note = "",
+        onSaveNote = {},
+        onMoveToTrash = {},
+        fontScale = fontScale,
+        fontFamilyChoice = fontFamilyChoice,
+        letterSpacing = 0f,
+        lineSpacing = 1f,
+        cardCornerRadius = 18f,
+        reduceMotion = false,
+        palette = palette,
+        onLongPressSelect = {},
+        onIncrement = onIncrement,
+        onDecrement = onDecrement,
+        onResetCounter = onResetCounter,
+        onSetTarget = {},
+        showManagementActions = false
+    )
 }
 
 @Composable
