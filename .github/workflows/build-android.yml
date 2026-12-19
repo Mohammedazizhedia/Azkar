@@ -254,6 +254,8 @@ jobs:
 
       - name: Run Android instrumentation tests
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          AZKAR_FULL_ANDROID_TESTS: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build]')) }}
         with:
           api-level: 35
           target: default
@@ -282,12 +284,18 @@ jobs:
               done
               return "$status"
             }
-            run_gradle_with_transient_retry :androidApp:connectedDebugAndroidTest
+            if [[ "$AZKAR_FULL_ANDROID_TESTS" == "true" ]]; then
+              echo "Release candidate: run the complete Android instrumentation suite."
+              run_gradle_with_transient_retry :androidApp:connectedDebugAndroidTest
+            else
+              echo "Pull-request smoke: run the app launch instrumentation test only; the full suite is reserved for the release candidate."
+              run_gradle_with_transient_retry :androidApp:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=ai.bfb.azkar.MainActivityLaunchTest
+            fi
 
   # Explicit [build] commits on the V2 branch produce a numbered, update-compatible APK.
   build-debug:
     if: (github.event_name == 'workflow_dispatch' && inputs.build_debug_apk) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build]'))
-    needs: verify
+    needs: [verify, emulator-smoke]
     name: Build update-compatible Debug APK (pinned signing certificate)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
