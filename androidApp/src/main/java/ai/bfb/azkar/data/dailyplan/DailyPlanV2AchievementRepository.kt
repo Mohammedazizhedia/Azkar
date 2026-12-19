@@ -26,6 +26,7 @@ class DailyPlanV2AchievementRepository(
     fun aggregate(
         period: AchievementPeriod,
         asOfDate: LocalDate,
+        operationalToday: LocalDate,
         timezoneId: String,
         weights: PlanWeights = PlanWeights()
     ): AchievementPeriodSummary {
@@ -37,7 +38,7 @@ class DailyPlanV2AchievementRepository(
             val archived = archiveStore.load(date)
             when {
                 archived != null -> summaries += archived.toSummary(isClosed = true)
-                date == asOfDate && !closureStore.isClosed(date) ->
+                date == asOfDate && asOfDate == operationalToday && !closureStore.isClosed(date) ->
                     summaries += coordinator.preview(date, timezoneId).toSummary(isClosed = false)
                 // Missing history is intentionally omitted. Never reconstruct a
                 // historical day from today's rules or from the V1 store.
