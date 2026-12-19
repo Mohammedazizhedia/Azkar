@@ -6433,9 +6433,37 @@ private fun SettingsDialog(
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.background.copy(alpha = .48f)).border(1.dp, palette.accent.copy(alpha = .16f), RoundedCornerShape(16.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text("تجربة المصحف", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                         Text("لون صفحات القراءة", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                             MushafPaperTheme.values().forEach { paper ->
-                                FilterChip(selected = quranReadingPreferences.paperTheme == paper, onClick = { onUpdateQuranReadingPreferences(quranReadingPreferences.copy(paperTheme = paper)) }, label = { Text(paper.labelAr, fontSize = 10.sp) })
+                                val selected = quranReadingPreferences.paperTheme == paper
+                                val paperColor = paper.backgroundHex.takeIf { it.isNotBlank() }
+                                    ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() }
+                                    ?: palette.background
+                                val inkColor = paper.inkHex.takeIf { it.isNotBlank() }
+                                    ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() }
+                                    ?: palette.text
+                                Column(
+                                    Modifier.width(78.dp).clickable {
+                                        onUpdateQuranReadingPreferences(quranReadingPreferences.copy(paperTheme = paper))
+                                    },
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    Surface(
+                                        modifier = Modifier.fillMaxWidth().height(34.dp),
+                                        shape = RoundedCornerShape(9.dp),
+                                        color = paperColor,
+                                        border = androidx.compose.foundation.BorderStroke(
+                                            if (selected) 2.dp else 1.dp,
+                                            if (selected) palette.accent else palette.muted.copy(alpha = .45f)
+                                        )
+                                    ) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Text("بِسْمِ اللَّهِ", color = inkColor, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                                        }
+                                    }
+                                    Text(paper.labelAr, color = if (selected) palette.accent else palette.muted, fontSize = 9.sp, textAlign = TextAlign.Center)
+                                }
                             }
                         }
                         HorizontalDivider(color = palette.accent.copy(alpha = .14f))
