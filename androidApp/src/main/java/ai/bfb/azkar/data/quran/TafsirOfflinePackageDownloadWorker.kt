@@ -76,6 +76,7 @@ class TafsirOfflinePackageDownloadWorker(
 
             val installed = TafsirOfflinePackageStore(applicationContext).install(target.readBytes())
             check(installed.manifest.packageId == TafsirOfflinePackageStore.AL_MUYASSAR_PACKAGE_ID)
+            check(installed.manifest.version == EXPECTED_SOURCE_VERSION)
             check(installed.availableAyahCount() == COMPLETE_AYAH_COUNT)
             target.delete()
             setProgress(workDataOf(KEY_PROGRESS to 100))
