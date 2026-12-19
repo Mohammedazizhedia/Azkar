@@ -3632,3 +3632,9 @@ This closes the data-layer implementation slice, not V2 product acceptance. Full
 - Canonical dhikr IDs are de-duplicated across the selected day's groups. The first scheduled group owns the visible card and its placement/count target; underlying saved task memberships are not rewritten by this display projection.
 - Added unit coverage for grouped expansion, canonical duplicate suppression, group ownership/order, and preserving non-adhkar tasks.
 - Verification pending: exact-head CI, counter/closure instrumentation, and visual acceptance on tablet/phone. This is a display projection only; it does not migrate or delete plan records.
+
+## 2026-12-19 — Dhikr rule activation wired into Management Center
+- Audited the count-rule path from the management hub through the standalone rule editor, the main adhkar target resolver, and the V11 placement matrix. Rule matching uses immutable source counts; global rules reach all eligible packaged and personal adhkar, group/subgroup rules use stable placement scopes, and placement overrides remain highest priority. Manual per-dhikr targets remain protected.
+- Fixed a discoverability/activation gap: rules could be saved in the center while the app-wide ijtihadi-count mode remained disabled in Settings, making the saved rules appear ineffective. The center now exposes the activation switch and reports whether saved rules are active or merely stored.
+- Enabling/disabling from the center updates all non-manually-customized adhkar targets and synchronizes Daily Plan targets without resetting counter progress. The rule set and per-placement overrides are retained when the mode is turned off.
+- Commits: `2a85ab5` (center switch/status) and `b5813a3` (MainActivity wiring). Exact-head CI is running; no APK, merge, device acceptance, or version/signing change.
