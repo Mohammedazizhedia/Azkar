@@ -236,7 +236,7 @@ internal fun QuranRecitationLibraryDialog(
                         }
                     }
                 }
-                Text("التنزيل الكامل يعمل بالتتابع لتقليل ضغط الشبكة والذاكرة، ويحتفظ بكل جزء مكتمل أو قابل للاستئناف.", color = muted, fontSize = 10.sp)
+                Text("التنزيل الكامل يعمل بالتتابع لتقليل ضغط الشبكة والذاكرة. استخدم «إيقاف الكل» لإيقاف السلسلة، أو أوقف سورة منفردة خارج التنزيل الكامل؛ الأجزاء المكتملة قابلة للاستئناف.", color = muted, fontSize = 10.sp)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(
                         onClick = {
