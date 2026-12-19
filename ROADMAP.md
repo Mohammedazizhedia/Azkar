@@ -1,6 +1,6 @@
 ## 2026-12-19 — Daily Plan and Quran reliability follow-up (verification pending)
 - [x] Restore manual time entry and add explicit clock-picker actions in Adhkar/Quran plan editors and task editing.
-- [x] Add manual date entry normalization and a calendar picker for routine end dates.
+- [x] Add manual date entry normalization and a calendar picker for routine end dates; keep execution time optional.
 - [x] Remove the unconditional one-minute V2 projection refresh; poll refreshes only when the operational date changes.
 - [x] Align Quranics v5 and QuranEnc Al-Muyassar pinned SHA-256 values with the published package reports.
 - [x] Make the complete Quran page area behind the ornamental frame white.
