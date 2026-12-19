@@ -9,7 +9,7 @@
 
 ## Remaining acceptance work
 
-1. Align Settings with the Settings reference frame in `design/penpot-import/azkar-v2-emerald-sanctuary.svg`, preserving state, callbacks and persistence.
+1. Settings navigation now has a matte outlined rail and a clearer emerald selected state; existing settings state, callbacks and persistence remain unchanged. Complete the full visual comparison against the Settings reference frame in `design/penpot-import/azkar-v2-emerald-sanctuary.svg`.
 2. Compare Quran Reader, Daily Plan, Adhkar Management, Prayer and Settings on phone/tablet, portrait/landscape, light/dark.
 3. Verify RTL, typography, spacing, contrast, control states, and independent Quran ornament.
 4. Verify optional glass behavior and persisted preferences.
