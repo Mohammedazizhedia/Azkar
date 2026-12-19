@@ -26,7 +26,7 @@ permissions:
 jobs:
   verify:
     # Run quality verification on every push, pull request, and manual dispatch.
-    name: Verify Kotlin, tests, lint, and Quran source package (no APK)
+    name: Verify Kotlin, tests and lint; validate Quran sources when changed (no APK)
     runs-on: ubuntu-latest
     timeout-minutes: 25
 
@@ -63,25 +63,60 @@ jobs:
           test -s androidApp/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
           test -s androidApp/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
 
+      - name: Detect Quran source changes
+        id: quran_source_changes
+        shell: bash
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha || '' }}
+          PUSH_BEFORE_SHA: ${{ github.event.before || '' }}
+          FORCE_QURAN_SOURCE_VALIDATION: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build]')) }}
+        run: |
+          set -euo pipefail
+          if [[ "$FORCE_QURAN_SOURCE_VALIDATION" == "true" ]]; then
+            changed=true
+          else
+            base_sha="$PR_BASE_SHA"
+            if [[ "$GITHUB_EVENT_NAME" == "push" ]]; then base_sha="$PUSH_BEFORE_SHA"; fi
+            if [[ -z "$base_sha" || "$base_sha" =~ ^0+$ ]]; then
+              changed=true
+            else
+              git fetch --no-tags --depth=1 origin "$base_sha"
+              changed_files="$(git diff --name-only "$base_sha" "$GITHUB_SHA")"
+              if grep -Eq '^(quran-content/|scripts/(build-quran-offline-package|verify-quran-ws-page-package|test_create_quran_catalog|test_build_quran_offline_package)\.py$|androidApp/src/main/assets/quran/|androidApp/src/main/java/ai/bfb/azkar/data/quranws/|androidApp/src/main/java/ai/bfb/azkar/quranws/(QuranWsHafsTextSource|QuranWsPageStore)\.kt$|androidApp/src/(test|androidTest)/java/ai/bfb/azkar/quranws/)' <<< "$changed_files"; then
+                changed=true
+              else
+                changed=false
+              fi
+            fi
+          fi
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+          echo "Quran source validation required: $changed"
+
       - name: Set up Python for Quran package validation
+        if: steps.quran_source_changes.outputs.changed == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
       - name: Install Quran catalog publisher test dependency
+        if: steps.quran_source_changes.outputs.changed == 'true'
         run: python -m pip install --disable-pip-version-check cryptography==44.0.3
 
       - name: Test Quran catalog builder and Ed25519 signing
+        if: steps.quran_source_changes.outputs.changed == 'true'
         run: python3 -m unittest scripts.test_create_quran_catalog scripts.test_build_quran_offline_package
 
       - name: Verify Quran.ws Hafs QVP data-v0.7.0 release
+        if: steps.quran_source_changes.outputs.changed == 'true'
         run: python3 scripts/verify-quran-ws-page-package.py
 
       - name: Build and validate Tanzil offline source package
+        if: steps.quran_source_changes.outputs.changed == 'true'
         id: quran_package
         run: python3 scripts/build-quran-offline-package.py
 
       - name: Upload validated Quran offline source package
+        if: steps.quran_source_changes.outputs.changed == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: azkar-quran-offline-package-tanzil-v1.1
