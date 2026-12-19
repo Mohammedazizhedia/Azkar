@@ -194,11 +194,13 @@ internal fun QuranRecitationLibraryDialog(
                                         }) {
                                             Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
                                         }
-                                        running || waiting -> OutlinedButton(onClick = {
-                                            if (bulkDownloadActive) workManager.cancelUniqueWork(libraryUniqueWorkName)
-                                            workManager.cancelUniqueWork(QuranRecitationDownloadWorker.uniqueWorkName(readId, surah))
-                                            workManager.cancelAllWorkByTag(QuranRecitationDownloadWorker.tagName(readId, surah))
-                                        }) {
+                                        running || waiting -> OutlinedButton(
+                                            enabled = !bulkDownloadActive,
+                                            onClick = {
+                                                workManager.cancelUniqueWork(QuranRecitationDownloadWorker.uniqueWorkName(readId, surah))
+                                                workManager.cancelAllWorkByTag(QuranRecitationDownloadWorker.tagName(readId, surah))
+                                            }
+                                        ) {
                                             Icon(Icons.Default.Pause, contentDescription = "إيقاف مؤقت", modifier = Modifier.size(16.dp))
                                         }
                                         else -> Button(onClick = {
@@ -268,13 +270,17 @@ internal fun QuranRecitationLibraryDialog(
                         enabled = !bulkDownloadActive && downloaded.count { it <= availableSurahCount } < availableSurahCount,
                         modifier = Modifier.weight(1.2f)
                     ) { Text(if (bulkDownloadActive) "جارٍ تنزيل المكتبة" else "تنزيل المكتبة كاملة") }
-                    OutlinedButton(onClick = {
-                        workManager.cancelUniqueWork(libraryUniqueWorkName)
-                        activeBySurah.keys.forEach { surah ->
-                            workManager.cancelUniqueWork(QuranRecitationDownloadWorker.uniqueWorkName(readId, surah))
-                            workManager.cancelAllWorkByTag(QuranRecitationDownloadWorker.tagName(readId, surah))
-                        }
-                    }, modifier = Modifier.weight(1f)) { Text("إيقاف الكل") }
+                    OutlinedButton(
+                        onClick = {
+                            workManager.cancelUniqueWork(libraryUniqueWorkName)
+                            activeBySurah.keys.forEach { surah ->
+                                workManager.cancelUniqueWork(QuranRecitationDownloadWorker.uniqueWorkName(readId, surah))
+                                workManager.cancelAllWorkByTag(QuranRecitationDownloadWorker.tagName(readId, surah))
+                            }
+                        },
+                        enabled = bulkDownloadActive || activeBySurah.isNotEmpty(),
+                        modifier = Modifier.weight(1f)
+                    ) { Text("إيقاف الكل") }
                 }
                 OutlinedButton(onClick = { refresh = true }, modifier = Modifier.fillMaxWidth()) { Text("تحديث المكتبة") }
             }
