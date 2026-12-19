@@ -17,6 +17,7 @@ import java.nio.ByteOrder
 internal class QuranWsTajweedScheme private constructor(
     val schemeId: String,
     val riwayah: String,
+    val editionId: String,
     val editionSha256: String,
     val classCount: Int,
     val legendCount: Int,
@@ -55,8 +56,9 @@ internal class QuranWsTajweedScheme private constructor(
     }
 
     companion object {
+        const val EXPECTED_EDITION_ID = "hafs-quran-text"
         const val EXPECTED_EDITION_SHA256 =
-            "b5d29736bb3ef49d9d331c4e60a59d83fe899b921e9e8dc35911bd4a18ce55f3"
+            "79e8e8973a90e91845deaa2daff126ebe1053be72d6666a8add2316075ade14a"
 
         private const val HEADER_BYTES = 16
         private const val MAX_HEADER_BYTES = 1024 * 1024
@@ -95,11 +97,16 @@ internal class QuranWsTajweedScheme private constructor(
             }
             val schemeId = header.optString("scheme")
             val riwayah = header.optString("riwayah")
-            val editionSha256 = header.optJSONObject("edition")?.optString("sha256").orEmpty()
+            val edition = header.optJSONObject("edition")
+            val editionId = edition?.optString("id").orEmpty()
+            val editionSha256 = edition?.optString("sha256").orEmpty()
             val classes = header.optJSONArray("classes")
             val legend = header.optJSONArray("legend")
             require(schemeId == "dar-al-maarifa") { "ملف التجويد لا يطابق مخطط دار المعرفة." }
             require(riwayah == "hafs-an-asim") { "مخطط التجويد لا يطابق رواية حفص عن عاصم." }
+            require(editionId == EXPECTED_EDITION_ID) {
+                "مخطط التجويد لا يطابق طبعة نص حفص المعتمدة."
+            }
             require(editionSha256.equals(EXPECTED_EDITION_SHA256, ignoreCase = true)) {
                 "بصمة النص التي بُنيت عليها ألوان التجويد لا تطابق طبعة حفص المعتمدة."
             }
@@ -183,6 +190,7 @@ internal class QuranWsTajweedScheme private constructor(
             return QuranWsTajweedScheme(
                 schemeId = schemeId,
                 riwayah = riwayah,
+                editionId = editionId,
                 editionSha256 = editionSha256,
                 classCount = classCount,
                 legendCount = legend.length(),
