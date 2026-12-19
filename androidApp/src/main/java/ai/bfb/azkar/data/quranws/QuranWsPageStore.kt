@@ -80,6 +80,10 @@ class QuranWsPageStore(installedPackageDirectory: File) {
         const val PAGE_COUNT = 604
         const val HEADER_SIZE = 64
         const val QVP_FORMAT_VERSION = 1
+        const val QVL_HEADER_SIZE = 72
+        const val QVL_FORMAT_VERSION = 1
+        private const val QVL_FORMAT_VERSION_OFFSET = 4
+        private const val QVL_PAGE_NUMBER_OFFSET = 8
         private const val FORMAT_VERSION_OFFSET = 4
         private const val PAGE_NUMBER_OFFSET = 8
     }
