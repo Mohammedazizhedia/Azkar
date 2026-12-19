@@ -240,11 +240,12 @@ internal fun PrayerPlanGoalEditorDialog(
                 }
                 OutlinedTextField(
                     value = executionTimeText,
-                    onValueChange = { executionTimeText = normalizeDailyPlanTimeInput(it) },
+                    onValueChange = {},
+                    readOnly = true,
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     label = { Text("وقت التنفيذ الاختياري (HH:mm)") },
-                    placeholder = { Text("اكتب 01:30 أو 0130") },
+                    placeholder = { Text("اضغط لاختيار الساعة") },
                     trailingIcon = {
                         TextButton(onClick = {
                             val initial = runCatching { LocalTime.parse(executionTimeText) }.getOrDefault(LocalTime.of(20, 0))
