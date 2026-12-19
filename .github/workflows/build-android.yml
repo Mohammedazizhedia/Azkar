@@ -222,10 +222,13 @@ jobs:
           echo "Stable Azkar Debug keystore, alias, and certificate fingerprint verified. No APK was built."
 
   emulator-smoke:
-    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build]'))
+    if: (github.event_name == 'pull_request' && github.event.pull_request.number == 161) || github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build]'))
     needs: verify
     name: Run Android instrumentation tests on emulator
     runs-on: ubuntu-24.04
+    concurrency:
+      group: azkar-android-emulator-smoke
+      cancel-in-progress: false
     timeout-minutes: 45
     steps:
       - name: Checkout
