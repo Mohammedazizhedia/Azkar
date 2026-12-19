@@ -289,6 +289,24 @@ internal fun QuranReaderScreen(
             }
         }.orEmpty()
     }
+    val selectedRecitation = recitationOptions.firstOrNull { it.id == selectedRecitationId }
+    val currentRecitationAyah = selectedRecitationAyah ?: displayedPage.firstOrNull()?.ayah?.let { it.surahNumber to it.ayahNumber }
+    fun playCurrentRecitationAyah() {
+        val recitation = selectedRecitation
+        val target = currentRecitationAyah
+        if (recitation == null || target == null) { recitationError = "اختر آية من المصحف أولًا."; return }
+        if (target.first !in recitation.surahs) { recitationError = "هذا التسجيل لا يحتوي على السورة المختارة."; return }
+        recitationScope.launch {
+            isRecitationStarting = true
+            recitationError = null
+            runCatching {
+                val startMs = withContext(Dispatchers.IO) { QuranRecitationCatalog.ayahStartMillis(target.first, recitation.id, target.second) }
+                recitationPlayer.play(recitation.chapterUrl(target.first), startMs,
+                    onPlaying = { playing -> isRecitationPlaying = playing; isRecitationStarting = false },
+                    onError = { message -> recitationError = message; isRecitationStarting = false })
+            }.onFailure { isRecitationStarting = false; recitationError = it.message ?: "تعذر تشغيل الآية." }
+        }
+    }
     val difficultWordKeysForPage = remember(selectedPage, displayedPage, activeWordMeanings, highlightDifficultWords) {
         if (!highlightDifficultWords) emptySet() else displayedPage.flatMap { display ->
             activeWordMeanings[display.ayah.surahNumber to display.ayah.ayahNumber]
@@ -334,6 +352,11 @@ internal fun QuranReaderScreen(
     var selectedMeaning by remember { mutableStateOf<QuranWordMeaning?>(null) }
     val resolveNativeWordTap: (String) -> Boolean = { wordKey ->
         val parts = wordKey.split(':')
+        if (parts.size >= 2) {
+            val surah = parts.getOrNull(0)?.toIntOrNull()
+            val ayah = parts.getOrNull(1)?.toIntOrNull()
+            if (surah != null && ayah != null) selectedRecitationAyah = surah to ayah
+        }
         val meaning = if (parts.size == 3) {
             val surahNumber = parts[0].toIntOrNull()
             val ayahNumber = parts[1].toIntOrNull()
