@@ -3687,3 +3687,10 @@ This closes the data-layer implementation slice, not V2 product acceptance. Full
 - Reciter download saves the selected surah to Downloads; no full reciter library has been copied into private app storage.
 - Build 12 exact-head Android CI and device acceptance remain pending. Figma editable layers remain blocked; CC0/Apache source alternatives are documented, not yet imported as a complete design file.
 
+
+
+## 2026-12-19 — Quran vector assets and Figma import status
+- PR #141 adds two original editable SVG sources (`assets/design/svg/azkar-rosette.svg`, `azkar-divider.svg`), matching Android VectorDrawable resources, and integrates the mark/divider into `QuranDownloadCenterDialog.kt`.
+- The SVG-to-native-Compose path is implemented in the PR; exact-head CI is still running, so it is not yet merged/accepted.
+- A new Figma Design file was created: https://www.figma.com/design/AXqKfvlWpRXpF1qR7S1vq7. It is currently blank: the Starter plan MCP monthly call limit blocked import/build calls. Do not describe it as an editable completed design.
+- Physical Huawei MatePad / phone acceptance remains unperformed; automated CI cannot substitute for device testing.
