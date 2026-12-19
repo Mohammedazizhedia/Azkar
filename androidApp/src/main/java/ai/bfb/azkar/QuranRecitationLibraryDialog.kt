@@ -204,8 +204,10 @@ internal fun QuranRecitationLibraryDialog(
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = {
-                        workManager.cancelAllWorkByTag(QuranRecitationDownloadWorker.TAG)
-                    }, modifier = Modifier.weight(1f)) { Text("إيقاف كل التنزيلات") }
+                        activeBySurah.keys.forEach { surah ->
+                            workManager.cancelUniqueWork(QuranRecitationDownloadWorker.uniqueWorkName(readId, surah))
+                        }
+                    }, modifier = Modifier.weight(1f)) { Text("إيقاف تنزيلات القارئ") }
                     Button(onClick = { refresh = true }, modifier = Modifier.weight(1f)) { Text("تحديث المكتبة") }
                 }
             }
