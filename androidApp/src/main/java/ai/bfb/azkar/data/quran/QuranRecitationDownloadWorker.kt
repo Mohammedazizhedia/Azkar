@@ -27,6 +27,11 @@ class QuranRecitationDownloadWorker(
 
         return try {
             partial.parentFile?.let { if (!it.exists()) check(it.mkdirs()) }
+            val timingFile = store.timingFileFor(readId, surah)
+            if (!timingFile.isFile) {
+                val timingBytes = downloadTiming(readId, surah) ?: return Result.retry()
+                store.saveTimingData(readId, surah, timingBytes)
+            }
             val uri = URL(rawUrl)
             require(uri.protocol == "https" && uri.host.endsWith(".mp3quran.net", ignoreCase = true)) {
                 "مصدر التلاوة غير موثوق."
@@ -86,6 +91,41 @@ class QuranRecitationDownloadWorker(
         }
     }
 
+    private fun downloadTiming(readId: Int, surah: Int): ByteArray? {
+        val url = URL("https://mp3quran.net/api/v3/ayat_timing?surah=$surah&read=$readId")
+        val connection = (url.openConnection() as HttpURLConnection).apply {
+            requestMethod = "GET"
+            connectTimeout = 20_000
+            readTimeout = 30_000
+            instanceFollowRedirects = true
+            setRequestProperty("Accept", "application/json")
+            setRequestProperty("User-Agent", "Azkar-Android")
+        }
+        try {
+            val status = connection.responseCode
+            if (status == 429 || status in 500..599) return null
+            if (status !in 200..299) error("تعذر تنزيل توقيتات الآيات (HTTP $status).")
+            val length = connection.contentLengthLong
+            require(length <= MAX_TIMING_BYTES) { "حجم توقيتات التلاوة أكبر من الحد المسموح." }
+            val bytes = connection.inputStream.use { input ->
+                val output = java.io.ByteArrayOutputStream()
+                val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+                while (true) {
+                    if (isStopped) return null
+                    val count = input.read(buffer)
+                    if (count < 0) break
+                    require(output.size() + count <= MAX_TIMING_BYTES)
+                    output.write(buffer, 0, count)
+                }
+                output.toByteArray()
+            }
+            require(bytes.isNotEmpty())
+            return bytes
+        } finally {
+            connection.disconnect()
+        }
+    }
+
     private fun failure(message: String) = Result.failure(workDataOf(KEY_ERROR to message))
 
     companion object {
@@ -97,6 +137,7 @@ class QuranRecitationDownloadWorker(
         const val KEY_ERROR = "download_error"
         private const val HTTP_PARTIAL_CONTENT = 206
         private const val MAX_FILE_BYTES = 100L * 1024L * 1024L
+        private const val MAX_TIMING_BYTES = 2 * 1024 * 1024
         fun uniqueWorkName(readId: Int, surah: Int) = "quran-recitation-$readId-$surah"
     }
 }
