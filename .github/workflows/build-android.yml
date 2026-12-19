@@ -162,7 +162,7 @@ jobs:
     needs: verify
     name: Run Android instrumentation smoke tests on emulator
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
