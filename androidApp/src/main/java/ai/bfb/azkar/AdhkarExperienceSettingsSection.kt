@@ -245,7 +245,7 @@ internal fun AdhkarExperienceSettingsSection() {
                 PreferenceSwitchRow("الاهتزاز اللمسي", "اهتزاز خفيف عند التفاعل مع الفقاعة.", bubble.hapticsEnabled) {
                     saveBubble(bubble.copy(hapticsEnabled = it))
                 }
-                PreferenceSwitchRow("التنبيه الصوتي", "صوت مستقل يمكن إيقافه.", bubble.soundEnabled) {
+                PreferenceSwitchRow("التنبيه الصوتي", "صوت خفيف عند التفاعل مع الفقاعة وعند ظهور كل فقاعة في السلسلة.", bubble.soundEnabled) {
                     saveBubble(bubble.copy(soundEnabled = it))
                 }
                 Text(
