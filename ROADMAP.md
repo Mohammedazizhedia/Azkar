@@ -2939,3 +2939,12 @@ The exact implementation contract is now recorded in `docs/daily-plan/V1_V2_PRAY
 - [ ] Inspect every downloaded dump's identity, license, schema, coverage and verse/word alignment before packaging or enabling offline tafsir editions.
 - [ ] Import/reconcile editable Figma frames/components when Figma connector capacity is available; current Figma file is blank, not a completed design handoff.
 - [ ] Implement full private offline reciter library with integrity, cancellation/resume and playback tests.
+
+
+## 2026-12-19 — Quranpedia source acceptance gates
+- [x] Download and inspect official Quranpedia dumps and license.
+- [x] Verify complete 6,236-ayah coverage for Al-Sa'di and Al-Tabari dumps.
+- [x] Identify Ibn Kathir dump's 179-record shortfall and block a false full-coverage claim.
+- [x] Identify four meaning-book schemas and reject unverified fuzzy word coloring.
+- [x] Fix OpenAPI validation in the collector; [ ] verify a fresh artifact retains OpenAPI and has no false missing-file entry.
+- [ ] Complete authorized Ibn Kathir coverage, offline package installers/readers, source updates, and device acceptance.
