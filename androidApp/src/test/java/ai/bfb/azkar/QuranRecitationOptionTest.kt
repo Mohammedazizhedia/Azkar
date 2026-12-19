@@ -32,6 +32,32 @@ class QuranRecitationOptionTest {
         assertThrows(IllegalArgumentException::class.java) { option.chapterUrl(115) }
     }
     @Test
+    fun timedReciterCatalogueAcceptsOnlyHttpsMp3QuranHostsAndDeduplicatesIds() {
+        val reads = org.json.JSONArray(
+            """[
+                {"id":5,"name":"قارئ موثوق","rewaya":"حفص","folder_url":"https://server7.mp3quran.net/reader","soar_count":114},
+                {"id":6,"name":"مصدر غير موثوق","rewaya":"حفص","folder_url":"http://evil.example/audio","soar_count":114},
+                {"id":5,"name":"نسخة مكررة","rewaya":"حفص","folder_url":"https://server8.mp3quran.net/reader","soar_count":114}
+            ]"""
+        )
+        val options = QuranRecitationCatalog.parseTimedReads(reads)
+        assertEquals(1, options.size)
+        assertEquals(5, options.single().id)
+        assertEquals("https://server7.mp3quran.net/reader", options.single().server)
+    }
+
+    @Test
+    fun rejectsHttpAndLookalikeRecitationHosts() {
+        val reads = org.json.JSONArray(
+            """[
+                {"id":5,"folder_url":"http://server7.mp3quran.net/reader"},
+                {"id":6,"folder_url":"https://mp3quran.net.attacker.example/reader"}
+            ]"""
+        )
+        assertEquals(emptyList<QuranRecitationOption>(), QuranRecitationCatalog.parseTimedReads(reads))
+    }
+
+    @Test
     fun ayahTimingSkipsBasmalahAndFindsExactVerseStart() {
         val timings = org.json.JSONArray(
             """[
