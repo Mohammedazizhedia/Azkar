@@ -170,7 +170,7 @@ internal fun QuranDownloadCenterDialog(
                     Tab(selected = selectedTab == 2, onClick = { selectedTab = 2 }, text = { Text("استيراد ملف") })
                 }
                 Spacer(Modifier.height(8.dp))
-                if (selectedTab == 0) {
+                if (selectedTab == 0 || selectedTab == 1) {
                     Row(
                         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -347,49 +347,74 @@ internal fun QuranDownloadCenterDialog(
                         Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        if (installedPackage == null && !madinahPagesInstalled) {
-                            Icon(Icons.Default.Inventory2, contentDescription = null, tint = muted, modifier = Modifier.align(Alignment.CenterHorizontally))
-                            Text("لا توجد حزم قرآن مثبتة حاليًا.", color = text, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-                            Text("يمكنك استيراد ملف ZIP موثّق أو تثبيت النص القرآني وصفحات المصحف من الكتالوج الموقّع.", color = muted, textAlign = TextAlign.Center, fontSize = 12.sp)
-                        }
-                        if (madinahPagesInstalled) {
-                            Card(colors = CardDefaults.cardColors(containerColor = accent.copy(alpha = 0.08f))) {
-                                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Icon(Icons.Default.CheckCircle, contentDescription = null, tint = accent)
-                                        Text("صفحات مصحف المدينة", color = text, fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.padding(start = 8.dp))
-                                        Spacer(Modifier.weight(1f))
-                                        Text("مثبتة", color = accent, fontWeight = FontWeight.SemiBold, fontSize = 11.sp)
+                        if (selectedContentCategory == "all" || selectedContentCategory == "mushaf") {
+                            if (installedPackage == null && !madinahPagesInstalled) {
+                                Icon(Icons.Default.Inventory2, contentDescription = null, tint = muted, modifier = Modifier.align(Alignment.CenterHorizontally))
+                                Text("لا توجد حزم مصحف مثبتة حاليًا.", color = text, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                                Text("يمكنك تنزيل مصحف المدينة أو حزمة النص القرآني من قسم المصاحف.", color = muted, textAlign = TextAlign.Center, fontSize = 12.sp)
+                            }
+                            if (madinahPagesInstalled) {
+                                Card(colors = CardDefaults.cardColors(containerColor = accent.copy(alpha = 0.08f))) {
+                                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Icon(Icons.Default.CheckCircle, contentDescription = null, tint = accent)
+                                            Text("صفحات مصحف المدينة", color = text, fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.padding(start = 8.dp))
+                                            Spacer(Modifier.weight(1f))
+                                            Text("مثبتة", color = accent, fontWeight = FontWeight.SemiBold, fontSize = 11.sp)
+                                        }
+                                        Text("المصدر: Quran.ws", color = muted, fontSize = 12.sp)
+                                        Text("الإصدار: data-v0.7.0 • رواية حفص عن عاصم", color = muted, fontSize = 12.sp)
+                                        Text("604 صفحة مصحف موثّقة مع ملفات بيانات الكلمات.", color = muted, fontSize = 12.sp)
                                     }
-                                    Text("المصدر: Quran.ws", color = muted, fontSize = 12.sp)
-                                    Text("الإصدار: data-v0.7.0 • رواية حفص عن عاصم", color = muted, fontSize = 12.sp)
-                                    Text("604 صفحة مصحف موثّقة مع ملفات بيانات الكلمات.", color = muted, fontSize = 12.sp)
-                                    Text("هذه حزمة صفحات مستقلة عن حزمة النص القرآني؛ لا تستبدل النص ولا تحذف علاماتك المرجعية أو سجل القراءة.", color = muted, fontSize = 11.sp, lineHeight = 17.sp)
+                                }
+                            }
+                            if (installedPackage != null) {
+                                val manifest = installedPackage.manifest
+                                Card(colors = CardDefaults.cardColors(containerColor = accent.copy(alpha = 0.08f))) {
+                                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Icon(Icons.Default.CheckCircle, contentDescription = null, tint = accent)
+                                            Text(manifest.displayName, color = text, fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.padding(start = 8.dp))
+                                        }
+                                        Text("المصدر: ${manifest.sourceName}", color = muted, fontSize = 12.sp)
+                                        Text("الإصدار: ${manifest.sourceVersion}", color = muted, fontSize = 12.sp)
+                                        Text("الرواية: ${manifest.riwaya} • الرسم: ${manifest.script}", color = muted, fontSize = 12.sp)
+                                        Text("السور: ${manifest.surahCount} • الآيات: ${manifest.ayahCount}", color = muted, fontSize = 12.sp)
+                                        Text("الترخيص: ${manifest.licenseName}", color = muted, fontSize = 12.sp)
+                                        HorizontalDivider(color = accent.copy(alpha = 0.25f))
+                                        Text("SHA-256", color = accent, fontWeight = FontWeight.SemiBold, fontSize = 11.sp)
+                                        Text(manifest.sha256, color = muted, fontSize = 9.sp)
+                                    }
+                                }
+                                Text("هذه هي حزمة النص الأساسية التي يستخدمها القارئ. حذفها يوقف عرض النص دون اتصال حتى تثبيت حزمة أخرى.", color = muted, fontSize = 11.sp, lineHeight = 17.sp)
+                                OutlinedButton(onClick = { confirmRemove = true }, modifier = Modifier.fillMaxWidth()) {
+                                    Text("حذف حزمة النص المثبتة")
                                 }
                             }
                         }
-                        if (installedPackage != null) {
-                            val manifest = installedPackage.manifest
-                            Card(colors = CardDefaults.cardColors(containerColor = accent.copy(alpha = 0.08f))) {
-                                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Icon(Icons.Default.CheckCircle, contentDescription = null, tint = accent)
-                                        Text(manifest.displayName, color = text, fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.padding(start = 8.dp))
-                                    }
-                                    Text("المصدر: ${manifest.sourceName}", color = muted, fontSize = 12.sp)
-                                    Text("الإصدار: ${manifest.sourceVersion}", color = muted, fontSize = 12.sp)
-                                    Text("الرواية: ${manifest.riwaya} • الرسم: ${manifest.script}", color = muted, fontSize = 12.sp)
-                                    Text("السور: ${manifest.surahCount} • الآيات: ${manifest.ayahCount}", color = muted, fontSize = 12.sp)
-                                    Text("الترخيص: ${manifest.licenseName}", color = muted, fontSize = 12.sp)
-                                    HorizontalDivider(color = accent.copy(alpha = 0.25f))
-                                    Text("SHA-256", color = accent, fontWeight = FontWeight.SemiBold, fontSize = 11.sp)
-                                    Text(manifest.sha256, color = muted, fontSize = 9.sp)
-                                }
-                            }
-                            Text("هذه هي حزمة النص الأساسية التي يستخدمها القارئ. حذفها يوقف عرض النص دون اتصال حتى تثبيت حزمة أخرى.", color = muted, fontSize = 11.sp, lineHeight = 17.sp)
-                            OutlinedButton(onClick = { confirmRemove = true }, modifier = Modifier.fillMaxWidth()) {
-                                Text("حذف حزمة النص المثبتة")
-                            }
+                        if (selectedContentCategory == "all" || selectedContentCategory == "tafsir") {
+                            Text("التفاسير", color = text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                            TafsirOfflineInstallCard(
+                                surface = surface, text = text, accent = accent, muted = muted,
+                                onPackageInstalled = onPackageInstalled
+                            )
+                            Text("المثبت حاليًا دون اتصال: التفسير الميسر فقط. بقية التفاسير تظهر كمصادر خارجية حتى يكتمل تنزيلها وتثبيتها بترخيص وحزمة مستقلة.", color = muted, fontSize = 10.sp, lineHeight = 15.sp)
+                        }
+                        if (selectedContentCategory == "all" || selectedContentCategory == "tajweed_word_meanings") {
+                            Text("التجويد ومعاني الكلمات", color = text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                            QuranicsWordMeaningsInstallCard(
+                                installedPackage = installedPackage,
+                                surface = surface, text = text, accent = accent, muted = muted,
+                                onPackageInstalled = onPackageInstalled
+                            )
+                            Text("الحزمة الحالية توفر معاني الكلمات والمواضع الصعبة، ولا تعني أن نطاقات أحكام التجويد الملونة قد ثُبّتت.", color = muted, fontSize = 10.sp, lineHeight = 15.sp)
+                        }
+                        if (selectedContentCategory == "translation" || selectedContentCategory == "recitation") {
+                            InfoCard(
+                                title = "لا توجد حزمة مثبتة في هذا القسم",
+                                body = "المصادر المتاحة تظهر في تبويب المتاح. لا نعرض أي ملف على أنه مثبت دون التحقق من وجوده داخل التطبيق.",
+                                text = text, muted = muted, accent = accent
+                            )
                         }
                     }
                     else -> Column(
