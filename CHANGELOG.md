@@ -2501,3 +2501,8 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Canonical dhikr IDs are de-duplicated across the selected day's groups. The first scheduled group owns the visible card and its placement/count target; underlying saved task memberships are not rewritten by this display projection.
 - Added unit coverage for grouped expansion, canonical duplicate suppression, group ownership/order, and preserving non-adhkar tasks.
 - Verification pending: exact-head CI, counter/closure instrumentation, and visual acceptance on tablet/phone. This is a display projection only; it does not migrate or delete plan records.
+
+## 2026-12-19 — Management Center count-rule activation
+- Added an explicit on/off control and live status explanation to the conditional count-rules screen.
+- Connected the control to the app-wide ijtihadi-count mode, recalculating eligible adhkar and Daily Plan targets while preserving manual overrides, saved rules, placement overrides and counter progress.
+- Exact-head CI pending; no APK or merge.
