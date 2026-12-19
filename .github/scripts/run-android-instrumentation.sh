@@ -1,6 +1,44 @@
 #!/bin/sh
 set -eu
 
+DIAG_DIR="${RUNNER_TEMP}/azkar-emulator-diagnostics"
+mkdir -p "$DIAG_DIR"
+
+collect_emulator_diagnostics() {
+  status="${1:-unknown}"
+  echo "Instrumentation script exit status: $status" > "$DIAG_DIR/summary.txt"
+  echo "Package under test: ai.bfb.azkar.debug" >> "$DIAG_DIR/summary.txt"
+  echo "Captured at: $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$DIAG_DIR/summary.txt"
+  if [ -f "${RUNNER_TEMP}/azkar-instrumentation-results.log" ]; then
+    cp "${RUNNER_TEMP}/azkar-instrumentation-results.log" "$DIAG_DIR/instrumentation-results.log" || true
+  fi
+  if command -v adb >/dev/null 2>&1; then
+    adb devices -l > "$DIAG_DIR/adb-devices.txt" 2>&1 || true
+    adb logcat -b all -d -v threadtime > "$DIAG_DIR/logcat-all.txt" 2>&1 || true
+    adb logcat -b crash -d -v threadtime > "$DIAG_DIR/logcat-crash.txt" 2>&1 || true
+    adb shell dumpsys activity lastanr > "$DIAG_DIR/activity-lastanr.txt" 2>&1 || true
+    adb shell dumpsys activity processes > "$DIAG_DIR/activity-processes.txt" 2>&1 || true
+    adb shell dumpsys activity exit-info ai.bfb.azkar.debug > "$DIAG_DIR/azkar-exit-info.txt" 2>&1 || true
+    adb shell dumpsys meminfo ai.bfb.azkar.debug > "$DIAG_DIR/azkar-meminfo.txt" 2>&1 || true
+    adb shell dumpsys cpuinfo > "$DIAG_DIR/cpuinfo.txt" 2>&1 || true
+    adb shell ps -A -o USER,PID,PPID,NAME,ARGS > "$DIAG_DIR/processes.txt" 2>&1 || adb shell ps -A > "$DIAG_DIR/processes.txt" 2>&1 || true
+    adb shell ls -la /data/anr > "$DIAG_DIR/anr-directory.txt" 2>&1 || true
+    adb shell cat /data/anr/* > "$DIAG_DIR/anr-traces.txt" 2>&1 || true
+    adb shell pm list instrumentation > "$DIAG_DIR/instrumentations.txt" 2>&1 || true
+  fi
+  echo "Diagnostic capture completed; some protected Android files may be inaccessible on a non-root emulator." >> "$DIAG_DIR/summary.txt"
+}
+
+on_exit() {
+  result=$?
+  if [ "$result" -ne 0 ]; then
+    echo "Failure detected; capturing ANR, process, crash, and full logcat diagnostics."
+    collect_emulator_diagnostics "$result"
+  fi
+  exit "$result"
+}
+trap on_exit EXIT
+
 run_gradle_with_transient_retry() {
   attempt=1
   status=0
@@ -76,18 +114,12 @@ instrumentation_status=$?
 set -e
 cat "$TEST_LOG"
 if [ "$instrumentation_status" -ne 0 ] || grep -Eq 'FAILURES!!!|INSTRUMENTATION_FAILED|shortMsg=Process crashed' "$TEST_LOG"; then
-  echo "Android instrumentation reported a failure; collecting emulator diagnostics."
-  echo "----- Recent AndroidRuntime / fatal exception lines -----"
-  adb logcat -d -v threadtime -t 6000 | grep -E -i -C 8 'FATAL EXCEPTION|AndroidRuntime|Process:|Fatal signal|am_crash|instrumentation|NoClassDefFoundError|ExceptionInInitializerError' || true
-  echo "----- Full recent logcat (last 6000 lines) -----"
-  adb logcat -d -v threadtime -t 6000 || true
-  echo "----- Installed instrumentation packages -----"
-  adb shell pm list instrumentation || true
+  echo "Android instrumentation reported a failure; full diagnostics will be captured by the exit trap."
+  adb logcat -b crash -d -v threadtime || true
   exit 1
 fi
 if ! grep -Eq 'OK \([0-9]+ tests?\)' "$TEST_LOG"; then
   echo "Android instrumentation did not report a completed test summary."
-  echo "----- Recent AndroidRuntime / fatal exception lines -----"
-  adb logcat -d -v threadtime -t 6000 | grep -E -i -C 8 'FATAL EXCEPTION|AndroidRuntime|Process:|Fatal signal|am_crash|instrumentation' || true
+  echo "Instrumentation returned no completed test summary; full diagnostics will be captured by the exit trap."
   exit 1
 fi
