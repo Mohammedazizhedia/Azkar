@@ -277,6 +277,18 @@ jobs:
           disable-animations: true
           script: sh .github/scripts/run-android-instrumentation.sh
 
+      - name: Upload emulator ANR and stack-trace diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: azkar-emulator-diagnostics-${{ github.run_number }}
+          path: |
+            ${{ runner.temp }}/azkar-emulator-diagnostics/**
+            ${{ runner.temp }}/azkar-instrumentation-results.log
+            ${{ runner.temp }}/azkar-instrumentation-gradle.log
+          if-no-files-found: warn
+          retention-days: 14
+
   # Explicit [build] commits on the V2 branch produce a numbered, update-compatible APK.
   build-debug:
     if: (github.event_name == 'workflow_dispatch' && inputs.build_debug_apk) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build]'))
