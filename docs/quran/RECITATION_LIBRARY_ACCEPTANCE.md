@@ -6,7 +6,7 @@
 - Full-library queueing is sequential per selected recitation; individual surahs remain independently retryable.
 - Each surah audio file is stored in app-private storage and can resume only from a verified HTTP byte range.
 - A resumed response must match the requested start, declared range length, and total file size before promotion.
-- Audio and timing files are promoted atomically with rollback; oversized files are rejected.
+- Audio and timing files are each written atomically with rollback. A surah is marked offline-ready only when both the MP3 integrity check and complete timing coverage pass; oversized files are rejected.
 - Per-surah ayah timings are parsed and validated. Missing verse timing is never guessed.
 - Offline playback reads local audio and local timing without network access; streaming remains available when no private copy is installed.
 - Pause, resume, retry, delete, and library-size reporting must keep partial and installed state distinct.
