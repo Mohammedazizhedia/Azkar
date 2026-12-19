@@ -10,7 +10,7 @@
   "ayah_entry_count": 6236,
   "entries_sha256": "4db42462897b70ecf642e2a2f0d3d3c166c1f3b39ce94ee8d55559a301ac647d",
   "offline_package": "tafsir-al-muyassar-v1.0.1.zip",
-  "offline_package_sha256": "8065d91d7ba4d054791481731a13c8c2bcd26f4a1fa00868eaef22f0eb3ffe20",
+  "offline_package_sha256": "0cd9df4eab11564531a4b831ab9e08cd6ad78a274e2855eb52dfeb2ad7f6613f",
   "offline_package_size_bytes": 582039,
   "reuse_terms": "https://quranenc.com/en/home/api/terms",
   "note": "Original QuranEnc text and footnotes are preserved verbatim; only the transport format is converted to Azkar's existing offline tafsir manifest/entries schema."
