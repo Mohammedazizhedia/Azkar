@@ -24,7 +24,7 @@ class SharedPreferencesQuranReadingSettingsRepository(context: Context) {
             highlightDifficultWords = json.optBoolean("highlightDifficultWords", true),
             difficultWordColorIndex = json.optInt("difficultWordColorIndex", 0).coerceIn(0, 5),
             selectedTafsirId = json.optString("selectedTafsirId", "ar.muyassar")
-                .takeIf { it in setOf("ar.muyassar", "ar.saddi", "ar.ibn-kathir", "ar.tabari") } ?: "ar.muyassar",
+                .takeIf { it in setOf("ar.muyassar", "ar.saddi", "ar.ibn-kathir", "ar.tabari", "ar.baghawi") } ?: "ar.muyassar",
             showSurahVirtueBanner = json.optBoolean("showSurahVirtueBanner", true),
             autoCompleteWirdOnReachEnd = json.optBoolean("autoCompleteWirdOnReachEnd", true)
         )
