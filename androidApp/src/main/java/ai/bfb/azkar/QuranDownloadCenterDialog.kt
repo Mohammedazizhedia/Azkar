@@ -106,7 +106,8 @@ internal fun QuranDownloadCenterDialog(
     var refreshToken by remember { mutableIntStateOf(0) }
     var allowMetered by remember { mutableStateOf(preferences.getBoolean("allow_metered_downloads", false)) }
     var confirmRemove by remember { mutableStateOf(false) }
-    var madinahPagesInstalled by remember { mutableStateOf(false) }\n    val tajweedStore = remember(context) { QuranWsTajweedSchemeStore(context.applicationContext) }\n    var tajweedSchemeInstalled by remember { mutableStateOf(false) }\n    var tajweedSchemeBusy by remember { mutableStateOf(false) }\n    val scope = rememberCoroutineScope()
+    var madinahPagesInstalled by remember { mutableStateOf(false) }
+    val tajweedStore = remember(context) { QuranWsTajweedSchemeStore(context.applicationContext) }\n    var tajweedSchemeInstalled by remember { mutableStateOf(false) }\n    var tajweedSchemeBusy by remember { mutableStateOf(false) }\n    val scope = rememberCoroutineScope()
 
     LaunchedEffect(selectedTab, refreshToken) {
         if (selectedTab == 1) {
