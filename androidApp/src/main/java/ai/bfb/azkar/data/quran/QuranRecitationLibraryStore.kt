@@ -26,7 +26,20 @@ class QuranRecitationLibraryStore(context: Context) {
     }
 
     fun isDownloaded(readId: Int, surahNumber: Int): Boolean =
-        hasAudioFile(readId, surahNumber) && ayahStartMillis(readId, surahNumber, 1) != null
+        hasAudioFile(readId, surahNumber) && hasCompleteTimingData(readId, surahNumber)
+
+    fun hasCompleteTimingData(readId: Int, surahNumber: Int): Boolean {
+        if (surahNumber !in 1..114) return false
+        val file = timingFileFor(readId, surahNumber)
+        if (!file.isFile || file.length() !in 1..MAX_TIMING_BYTES.toLong()) return false
+        return runCatching {
+            val rows = parseTimingRows(file.readBytes())
+            val verseRows = rows.filter { it.first in 1..SURAH_AYAH_COUNTS[surahNumber - 1] }
+            verseRows.map { it.first }.toSet() == (1..SURAH_AYAH_COUNTS[surahNumber - 1]).toSet() &&
+                verseRows.map { it.first }.distinct().size == verseRows.size &&
+                verseRows.zipWithNext().all { (first, second) -> first.first < second.first && first.second <= second.second }
+        }.getOrDefault(false)
+    }
 
     fun downloadedSurahs(readId: Int): Set<Int> = (1..114).filterTo(linkedSetOf()) { isDownloaded(readId, it) }
 
@@ -35,7 +48,7 @@ class QuranRecitationLibraryStore(context: Context) {
 
 
     fun totalBytes(readId: Int): Long =
-        File(root, readId.toString()).listFiles()?.filter { it.isFile && it.extension == "mp3" }?.sumOf { it.length() } ?: 0L
+        File(root, readId.toString()).walkTopDown().filter { it.isFile }.sumOf { it.length() }
 
     fun timingFileFor(readId: Int, surahNumber: Int): File {
         require(readId > 0 && surahNumber in 1..114)
@@ -46,11 +59,18 @@ class QuranRecitationLibraryStore(context: Context) {
         require(bytes.isNotEmpty() && bytes.size <= MAX_TIMING_BYTES)
         val rows = parseTimingRows(bytes).sortedBy { it.first }
         require(rows.isNotEmpty()) { "لا تحتوي بيانات التوقيت على آيات." }
+        require(rows.all { it.first in 0..SURAH_AYAH_COUNTS[surahNumber - 1] }) {
+            "تحتوي بيانات التوقيت على رقم آية خارج السورة."
+        }
         require(rows.map { it.first }.distinct().size == rows.size) {
             "تحتوي بيانات توقيت التلاوة على آيات مكررة."
         }
         require(rows.zipWithNext().all { (first, second) -> first.second <= second.second }) {
             "ترتيب توقيتات الآيات غير صالح."
+        }
+        val verseNumbers = rows.map { it.first }.filter { it > 0 }.toSet()
+        require(verseNumbers == (1..SURAH_AYAH_COUNTS[surahNumber - 1]).toSet()) {
+            "توقيتات الآيات غير مكتملة؛ لن تُعتمد المكتبة دون جميع آيات السورة."
         }
         val target = timingFileFor(readId, surahNumber)
         target.parentFile?.let { if (!it.exists()) check(it.mkdirs()) }
@@ -122,5 +142,12 @@ class QuranRecitationLibraryStore(context: Context) {
     companion object {
         private const val MIN_VALID_MP3_BYTES = 12 * 1024L
         private const val MAX_TIMING_BYTES = 2 * 1024 * 1024
+        private val SURAH_AYAH_COUNTS = intArrayOf(
+            7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,
+            112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,
+            59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,
+            52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,
+            21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6
+        )
     }
 }
