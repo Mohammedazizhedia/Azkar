@@ -13,6 +13,7 @@ import java.io.FileOutputStream
 import java.security.MessageDigest
 import java.util.LinkedHashMap
 import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
 import java.util.zip.ZipFile
 import java.util.zip.ZipInputStream
 
@@ -27,6 +28,7 @@ class TafsirOfflinePackageStore(context: Context) {
     private val directory = File(context.applicationContext.filesDir, "quran/tafsir")
     @Volatile private var cachedMuyassar: TafsirOfflinePackage? = null
     private val surahCache = LinkedHashMap<String, Map<Int, String>>(4, 0.75f, true)
+    private val manifestCache = ConcurrentHashMap<String, TafsirPackageManifest>()
 
     fun install(archiveBytes: ByteArray): TafsirOfflinePackage {
         require(archiveBytes.isNotEmpty() && archiveBytes.size <= MAX_ARCHIVE_BYTES) {
@@ -70,6 +72,7 @@ class TafsirOfflinePackageStore(context: Context) {
             }
             val manifest = validateQuranpediaArchive(temporary, expectedPackageId)
             replaceAtomically(temporary, target)
+            manifestCache[expectedPackageId] = manifest
             synchronized(surahCache) {
                 surahCache.keys.removeAll { it.startsWith("$expectedPackageId:") }
             }
@@ -102,6 +105,21 @@ class TafsirOfflinePackageStore(context: Context) {
             cachedMuyassar = decoded
             decoded
         }.getOrNull()
+    }
+
+    /**
+     * Returns source/edition/license metadata from the exact installed archive.
+     * Quranpedia files are fully revalidated once per process before being used for share attribution.
+     */
+    fun installedManifest(packageId: String): TafsirPackageManifest? {
+        if (packageId == AL_MUYASSAR_PACKAGE_ID) return load(packageId)?.manifest
+        if (packageId !in QURANPEDIA_PACKAGES) return null
+        manifestCache[packageId]?.let { return it }
+        val file = packageFile(packageId)
+        if (!file.isFile || file.length() !in 1..MAX_ARCHIVE_BYTES.toLong()) return null
+        return runCatching { validateQuranpediaArchive(file, packageId) }
+            .getOrNull()
+            ?.also { manifestCache[packageId] = it }
     }
 
     /** Loads only the requested ayah; Quranpedia archives read/cache at most two surahs. */
@@ -150,6 +168,7 @@ class TafsirOfflinePackageStore(context: Context) {
     fun remove(packageId: String = AL_MUYASSAR_PACKAGE_ID): Boolean {
         if (packageId !in SUPPORTED_PACKAGES) return false
         if (packageId == AL_MUYASSAR_PACKAGE_ID) cachedMuyassar = null
+        manifestCache.remove(packageId)
         synchronized(surahCache) {
             surahCache.keys.removeAll { it.startsWith("$packageId:") }
         }
