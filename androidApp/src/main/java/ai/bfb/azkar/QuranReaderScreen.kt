@@ -624,7 +624,6 @@ internal fun QuranReaderScreen(
                             onWordTap = resolveNativeWordTap,
                             highlightWordColorRgba = nativeWordHighlightColorRgba,
                         highlightWordKeys = difficultWordKeysForPage,
-                            highlightWordKeys = difficultWordKeysForPage,
                             ayahMarkColorRgba = nativeAyahMarkColorRgba,
                             onEmptyPageTap = { showCompactControls = !showCompactControls },
                             onPageSwipe = { delta ->
@@ -642,6 +641,7 @@ internal fun QuranReaderScreen(
                         modifier = Modifier.fillMaxSize(),
                         onWordTap = resolveNativeWordTap,
                         highlightWordColorRgba = nativeWordHighlightColorRgba,
+                        highlightWordKeys = difficultWordKeysForPage,
                         ayahMarkColorRgba = nativeAyahMarkColorRgba,
                         onEmptyPageTap = { showCompactControls = !showCompactControls },
                         onPageSwipe = { delta ->
@@ -822,7 +822,42 @@ internal fun QuranReaderScreen(
         }
     }
 
+    if (showReciterPicker) {
+        AlertDialog(
+            onDismissRequest = { showReciterPicker = false },
+            title = { Text("اختيار القارئ والرواية", color = text) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("اختر تسجيلًا متاحًا للسورة الحالية. يبدأ التشغيل من الآية المحددة باستخدام توقيتات التسجيل.", color = muted, fontSize = 11.sp, lineHeight = 16.sp)
+                    if (recitationOptions.isEmpty()) Text(recitationLoadError ?: "لا توجد تسجيلات متاحة.", color = muted)
+                    LazyColumn(Modifier.heightIn(max = 430.dp)) {
+                        items(recitationOptions, key = { it.id }) { option ->
+                            val selected = option.id == selectedRecitationId
+                            TextButton(onClick = {
+                                selectedRecitationId = option.id
+                                prefs.edit().putInt("quran_recitation_id", option.id).apply()
+                                recitationError = null
+                                recitationPlayer.stop()
+                                isRecitationPlaying = false
+                                showReciterPicker = false
+                            }, modifier = Modifier.fillMaxWidth()) {
+                                Column(Modifier.fillMaxWidth()) {
+                                    Text(option.reciterName, color = if (selected) accent else text, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, textAlign = TextAlign.Right)
+                                    Text("${option.recitationName} • ${option.surahs.size} سورة متاحة", color = muted, fontSize = 10.sp, textAlign = TextAlign.Right)
+                                }
+                            }
+                        }
+                    }
+                    recitationLoadError?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 10.sp) }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showReciterPicker = false }) { Text("إغلاق") } },
+            containerColor = surface
+        )
+    }
+
     if (showSearchDialog && activePackage != null) {
+
         AlertDialog(
             onDismissRequest = { showSearchDialog = false },
             title = { Text("البحث في القرآن", color = text) },
@@ -1280,8 +1315,19 @@ internal fun QuranReaderScreen(
         AlertDialog(
             onDismissRequest = { showReadAloudNotice = false },
             title = { Text("اقرأها", color = text) },
-            text = { Column { readAloudTargetWord?.let { Text(it.exactWord, color = accent, fontSize = 20.sp) }; Text("ملفات التلاوة الصوتية غير مثبتة بعد. لن أستخدم نطقًا آليًا بديلًا على أنه تلاوة قرآنية.", color = muted) } },
-            confirmButton = { TextButton(onClick = { showReadAloudNotice = false; readAloudTargetWord = null }) { Text("حسنًا") } },
+            text = { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                readAloudTargetWord?.let { Text(it.exactWord, color = accent, fontSize = 20.sp) }
+                Text("استمع إلى الآية كاملة بصوت القارئ المختار. يبدأ التسجيل من موضع الآية عند توفر توقيتاتها.", color = muted)
+                TextButton(onClick = {
+                    readAloudTargetWord?.let { selectedRecitationAyah = it.surahNumber to it.ayahNumber }
+                    showReadAloudNotice = false
+                    playCurrentRecitationAyah()
+                }, enabled = selectedRecitation != null) {
+                    Icon(Icons.Default.PlayArrow, contentDescription = null)
+                    Text("تشغيل الآية بالقارئ المختار")
+                }
+            } },
+            confirmButton = { TextButton(onClick = { showReadAloudNotice = false; readAloudTargetWord = null }) { Text("إغلاق") } },
             containerColor = surface
         )
     }
