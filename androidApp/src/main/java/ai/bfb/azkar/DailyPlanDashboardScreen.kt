@@ -1247,10 +1247,13 @@ internal fun DailyPlanDashboardScreen(
     LaunchedEffect(selectedDate, today, quranWirdConfig, planReloadToken) {
         if (!quranWirdConfig.enabled || selectedDate < today) return@LaunchedEffect
         if (runCatching { closureStore.isClosed(selectedDate) }.getOrDefault(true)) return@LaunchedEffect
-        val cursorAdvancedForToday = context.getSharedPreferences("azkar_preferences", Context.MODE_PRIVATE)
-            .getBoolean("quran_wird_cursor_advanced_$today", false)
+        val markerPrefs = context.getSharedPreferences("azkar_preferences", Context.MODE_PRIVATE)
         val daysFromToday = java.time.temporal.ChronoUnit.DAYS.between(today, selectedDate).toInt()
-        val dayOffset = (daysFromToday - if (cursorAdvancedForToday) 1 else 0).coerceAtLeast(0)
+        val alreadyAdvancedDays = (0 until daysFromToday).count { offset ->
+            markerPrefs.getBoolean("quran_wird_cursor_advanced_${today.plusDays(offset.toLong())}", false)
+        }
+        // The stored cursor already includes each completed day before the selected date.
+        val dayOffset = (daysFromToday - alreadyAdvancedDays).coerceAtLeast(0)
         val existing = runCatching { store.load(selectedDate) }.getOrNull() ?: return@LaunchedEffect
         val existingIds = existing.mapTo(mutableSetOf()) { it.id }
         val hasVariableWird = existing.any { it.id.startsWith("quran_wird_var_${selectedDate}_") }
