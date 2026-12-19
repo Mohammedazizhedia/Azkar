@@ -726,21 +726,32 @@ internal fun QuranReaderScreen(
                 Icon(Icons.Default.Book, contentDescription = null, tint = accent, modifier = Modifier.size(58.dp))
                 Spacer(Modifier.height(16.dp))
                 Text(
-                    if (madinahPagesInstalled) "تعذر فتح صفحة المصحف" else "قارئ المصحف جاهز لربط الحزمة المعتمدة",
+                    when {
+                        packageLoading -> "جارٍ فحص حزمة المصحف..."
+                        isPackageBusy -> "جارٍ تجهيز حزمة المصحف..."
+                        madinahPagesInstalled -> "تعذر فتح صفحة المصحف"
+                        else -> "قارئ المصحف جاهز لربط الحزمة المعتمدة"
+                    },
                     color = text, fontSize = 18.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    madinahPageError ?: if (madinahPagesInstalled)
-                        "الحزمة موجودة، لكن الصفحة الحالية لم تُقرأ. جرّب الانتقال إلى صفحة أخرى أو أعد فتح القارئ."
-                    else
-                        "لم تُثبت بعد حزمة صفحات مصحف المدينة أو حزمة النص القرآني. لن أعرض نصًا تجريبيًا على أنه مصحف.",
+                    when {
+                        packageLoading -> "يتم فحص الحزمة المحلية في الخلفية؛ ستظهر الصفحة عند اكتمال الفحص."
+                        isPackageBusy -> "يتم التحقق من حزمة المصحف أو تحديثها في الخلفية."
+                        madinahPagesInstalled -> madinahPageError
+                            ?: "الحزمة موجودة، لكن الصفحة الحالية لم تُقرأ. جرّب الانتقال إلى صفحة أخرى أو أعد فتح القارئ."
+                        else -> "لم تُثبت بعد حزمة صفحات مصحف المدينة أو حزمة النص القرآني. لن أعرض نصًا تجريبيًا على أنه مصحف."
+                    },
                     color = muted, fontSize = 13.sp, lineHeight = 21.sp, textAlign = TextAlign.Center
                 )
                 Spacer(Modifier.height(18.dp))
-                OutlinedButton(onClick = { showDownloadCenter = true }) { Text("فتح مركز تنزيل المصحف") }
+                if (packageLoading || isPackageBusy) {
+                    CircularProgressIndicator(color = accent)
+                }
+                OutlinedButton(onClick = { showDownloadCenter = true }, enabled = !packageLoading && !isPackageBusy) { Text("فتح مركز تنزيل المصحف") }
                 Spacer(Modifier.height(8.dp))
-                OutlinedButton(onClick = { packagePicker.launch(arrayOf("application/zip", "application/octet-stream")) }) { Text("استيراد حزمة نص المصحف") }
+                OutlinedButton(onClick = { packagePicker.launch(arrayOf("application/zip", "application/octet-stream")) }, enabled = !packageLoading && !isPackageBusy) { Text("استيراد حزمة نص المصحف") }
                 Spacer(Modifier.height(8.dp))
                 OutlinedButton(onClick = { showColorOptions = true }) { Text("تخصيص لون الكلمات الصعبة") }
                 Text("حزمة الصفحات تُثبّت في مخزن مستقل عن حزمة النص، ولا تستبدلها.", color = muted, fontSize = 10.sp, lineHeight = 16.sp, textAlign = TextAlign.Center)
