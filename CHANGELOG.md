@@ -1,3 +1,11 @@
+# V2 — 2026-12-19 (offline difficult-word activation)
+
+- Generated and published `quranics-hafs-word-meanings-v5.zip` to the `quran-content` branch. Package SHA-256: `00b85ff2e15ca2447a6019c96d3e6e7adeff49a0b5ccad2cc34af77bca82b829`.
+- Verified 6,232 ayahs / 77,383 word positions against the active Hafs text; generated 17,769 low-frequency Arabic word-meaning highlights with exact offsets. Four segmentation-exception ayahs and two orthographic exception words are deliberately excluded rather than risking incorrect coloring.
+- Added a pinned-SHA WorkManager downloader/installer using the existing atomic Quran package repository. The reader automatically uses the installed package's word meanings.
+- QUL tafsir resource pages and QUL recitation library remain linked from the Download Center; tafsir offline installation and private audio-library installation remain separate unfinished gates.
+- CI/build verification for these latest Android changes is pending.
+
 # V2 — 2026-12-19 (Quran resource links and downloads)
 
 - Added a real Android DownloadManager action to save the selected reciter's current surah MP3 into Downloads.
