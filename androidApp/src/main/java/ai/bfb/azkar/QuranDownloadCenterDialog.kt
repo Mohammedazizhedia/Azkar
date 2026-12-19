@@ -9,6 +9,7 @@ import android.content.Context
 import android.app.DownloadManager
 import android.net.Uri
 import android.os.Environment
+import android.os.Build
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -91,10 +92,18 @@ internal fun QuranDownloadCenterDialog(
                 .setTitle("حزمة معاني كلمات القرآن")
                 .setDescription("Quranics — بيانات الكلمات، الإصدار 2026-11-25")
                 .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-                .setDestinationInExternalPublicDir(
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                request.setDestinationInExternalPublicDir(
                     Environment.DIRECTORY_DOWNLOADS,
                     "quranics-words-v5-20261125.zip"
                 )
+            } else {
+                request.setDestinationInExternalFilesDir(
+                    context,
+                    Environment.DIRECTORY_DOWNLOADS,
+                    "quranics-words-v5-20261125.zip"
+                )
+            }
             val manager = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
             manager.enqueue(request)
         }.onSuccess {
