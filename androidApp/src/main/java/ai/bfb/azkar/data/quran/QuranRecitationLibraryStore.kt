@@ -44,8 +44,14 @@ class QuranRecitationLibraryStore(context: Context) {
 
     fun saveTimingData(readId: Int, surahNumber: Int, bytes: ByteArray) {
         require(bytes.isNotEmpty() && bytes.size <= MAX_TIMING_BYTES)
-        val rows = parseTimingRows(bytes)
+        val rows = parseTimingRows(bytes).sortedBy { it.first }
         require(rows.isNotEmpty()) { "لا تحتوي بيانات التوقيت على آيات." }
+        require(rows.map { it.first }.distinct().size == rows.size) {
+            "تحتوي بيانات توقيت التلاوة على آيات مكررة."
+        }
+        require(rows.zipWithNext().all { (first, second) -> first.second <= second.second }) {
+            "ترتيب توقيتات الآيات غير صالح."
+        }
         val target = timingFileFor(readId, surahNumber)
         target.parentFile?.let { if (!it.exists()) check(it.mkdirs()) }
         val temporary = File(target.parentFile, target.name + ".part")
