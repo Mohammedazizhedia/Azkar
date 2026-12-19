@@ -1,3 +1,7 @@
+## Unreleased — 2026-12-19 — Verse timing parser tests [build]
+- Added deterministic tests for exact ayah start offsets, the separate basmalah timing row, and rejection of missing timing records.
+- Exact-head Android CI and real-device playback verification remain pending.
+
 ## Unreleased — 2026-12-19 — Correct timing-read identity mapping [build]
 - Corrected reciter selection to use MP3Quran's dedicated `/api/v3/ayat_timing/reads` catalogue. Timing IDs are distinct from reciter/moshaf IDs; the player now stores and requests the correct read ID with `folder_url` and `rewaya` metadata.
 - Exact-head Android CI and device playback verification remain pending.
