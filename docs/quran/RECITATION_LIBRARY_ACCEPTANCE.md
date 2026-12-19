@@ -1,29 +1,37 @@
 # Quran Recitation Library — Acceptance
 
-## Scope
-- The timed-read catalogue is cached and identifies the exact timing-read ID separately from any reciter catalogue ID.
-- The exact timed-surah IDs are fetched from the provider's per-reciter surah endpoint and cached; never infer coverage as the first N surahs from `soar_count`.
-- A selected reciter is validated against the exact published timed-surah set before enqueueing a download; if the provider list is unavailable, use a previously verified local cache or fail closed.
-- Full-library queueing is sequential per selected recitation; individual surahs remain independently retryable.
-- Each surah audio file is stored in app-private storage and can resume only from a verified HTTP byte range.
-- A resumed response must match the requested start, declared range length, and total file size before promotion.
-- Audio and timing files are each written atomically with rollback. A surah is marked offline-ready only when both the MP3 integrity check and complete timing coverage pass; oversized files are rejected.
-- Per-surah ayah timings are parsed and validated. Missing verse timing is never guessed.
-- Offline playback reads local audio and local timing without network access; streaming remains available when no private copy is installed.
-- Pause, resume, retry, delete, and library-size reporting must keep partial and installed state distinct.
+## User-facing behavior
+- Reciter catalogue and available recordings are browsable without downloading audio.
+- The app never pre-downloads audio, starts a background library download, or downloads all surahs automatically.
+- Every audio download is initiated by an explicit user action and applies only to the selected ayah/range or surah.
+- Prefer a single-ayah clip. MP3Quran v4 exposes `GET /v4/recitations/{code}/surahs/{n}/clip?ayah={ayah}` (and ayah ranges); handle its asynchronous `202` response with `Retry-After`, then follow the final `302` location safely.
+- If the provider does not support a clip for the selected recitation/ayah, clearly offer the whole-surah download as the fallback. Never silently replace an ayah request with a surah download.
+- If the clip endpoint is unavailable for that recitation, the user may explicitly choose the surah fallback; do not guess ayah offsets or fabricate a clip locally.
+- Show the selected reciter/riwayah, ayah or surah, estimated/known size when available, progress, pause/cancel, retry, and delete controls.
+- Cache catalogue metadata only as needed for browsing; audio bytes are stored only after the user chooses Download.
+
+## Provider and integrity rules
+- Migrate the recitation catalogue and timing adapter to MP3Quran API v4. Persist stable recitation codes, not v3 numeric IDs.
+- Use the exact published coverage/available-surah data; never infer coverage from a count.
+- Validate HTTPS and the final redirected host for API and audio/clip downloads.
+- Handle v4 clip responses correctly: `302` redirects to the generated MP3; `202` means wait for `Retry-After` and retry; `503 queue_full` also requires a bounded retry; `404 audio_missing` makes the clip unavailable and enables the explicit surah fallback.
+- A completed local clip/surah must pass file integrity checks and be atomically promoted from a partial file. Interrupted downloads must be safely resumable only when the server confirms the exact byte range.
+- Store ayah timing metadata only where needed for seeking within a downloaded surah. A downloaded single-ayah clip plays from its beginning and must not rely on a guessed offset.
+- Offline playback must use local files with no network request. Streaming remains available when no local copy exists.
+- Pause/cancel, resume, retry, delete, and storage reporting must distinguish partial files from completed downloads.
 
 ## Automated evidence
-- Unit tests cover timing-read parsing, exact verse lookup, no-guess behavior, URL/coverage rules, and library-store integrity.
-- Instrumentation covers app launch and storage behavior.
+- Unit tests cover v4 catalogue/recitation-code parsing, exact coverage, clip URL construction, 302/202/503/404 handling, trusted final hosts, timing parsing, and no-guess behavior.
+- Instrumentation covers app launch, user-triggered download storage, local clip/surah playback, and deletion.
 - Exact-head Android verification must pass Kotlin compilation, unit tests, Android test compilation, lint, signing-certificate verification, and emulator instrumentation.
 
 ## Device acceptance
-- Download one surah, pause midway, resume, and confirm the final file is playable.
-- Queue all published timed surahs for a recitation with 114-surah coverage and confirm sequential progress and retry behavior.
-- Test a partial-coverage recitation whose available IDs are non-contiguous; verify only the exact published IDs appear and are queued.
-- Open the library offline after one successful catalogue fetch and confirm the cached exact-surah list remains available.
-- Disable network and play from multiple ayahs using local timing.
-- Delete a downloaded surah and confirm the app returns to streaming/undownloaded state.
+- Confirm opening the reciter library causes no audio download and no background queue.
+- Download one ayah clip, play it offline, then delete it.
+- Test a recitation where clip generation is unavailable: verify that the app offers (but does not automatically start) the whole-surah fallback.
+- Download a surah only after explicit selection; pause, resume, and confirm the final file is playable.
+- Open the catalogue offline after one successful fetch and confirm cached metadata remains browsable.
+- Disable network and play a downloaded clip and a downloaded surah.
 - Verify audio focus, interruption, stop/release on reader exit, and storage accounting on Huawei MatePad and an Android phone.
 
 Do not mark device acceptance complete from CI alone.
