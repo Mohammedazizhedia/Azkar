@@ -3693,3 +3693,16 @@ This closes the data-layer implementation slice, not V2 product acceptance. Full
 - Removed the `[build]` commit-message condition from the `verify` job so ordinary pushes execute Kotlin/unit tests, Android test compilation and lint instead of being skipped.
 - APK creation remains separately gated by manual dispatch or explicit `[build]` push; this repair does not request or produce an APK.
 - PR #140 is open and unmerged. Exact PR-head workflow result is pending; no verification pass is claimed.
+
+
+## 2026-12-19 — Quran vector assets integrated
+- Added original editable SVG rosette/divider sources and matching native Android VectorDrawable resources.
+- Integrated the rosette identity mark and ornamental divider into the Quran Download Center Compose header.
+- Exact-head CI passed on the source PR head (run 50451044042); this integration branch still requires its own exact-head verification after rebasing onto the current main.
+- Figma file `https://www.figma.com/design/AXqKfvlWpRXpF1qR7S1vq7` exists but remains blank because the connected Starter monthly MCP call limit blocked design-layer import. No editable Figma handoff is claimed.
+
+
+## 2026-12-19 — External Quran source collection
+- Added a repository-hosted GitHub Actions collector for Quranpedia tafsir/meanings dumps and MP3Quran API v4 catalogues; source files are retained as a ZIP artifact, not committed into the app or treated as installed packages.
+- Collector run 50451944077 completed successfully and uploaded artifact `Azkar-V2-External-Sources` (22,585,128 bytes; expires 2027-01-18). The artifact still requires content/license/coverage inspection before any offline package integration.
+- Audio files are intentionally excluded; full private offline reciter-library installation remains open.
