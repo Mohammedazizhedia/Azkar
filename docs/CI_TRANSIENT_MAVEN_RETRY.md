@@ -1,0 +1,21 @@
+# Android CI transient repository recovery
+
+The Android verification workflow uses a Google-hosted Maven Central mirror before the canonical Maven Central endpoint. The original endpoint remains configured as a fallback.
+
+Gradle invocations in the verification and emulator jobs use:
+- no parallel project execution;
+- at most two Gradle workers;
+- up to four attempts only when logs show HTTP 429 or transient HTTP 5xx/repository-unavailable responses;
+- exponential backoff of 30, 60, then 120 seconds.
+
+Non-transient compilation, test, lint, or assertion failures fail immediately and are not retried.
+
+The emulator smoke-test and APK assembly jobs are pinned to Ubuntu 24.04. Emulator smoke tests use a 45-minute job timeout and a 30-minute boot allowance, and explicitly enables Android's TCG software-emulation mode when the runner does not expose KVM. The emulator action invokes its script with POSIX `/bin/sh`, so the script avoids Bash-only `pipefail`, `PIPESTATUS`, arithmetic syntax, and conditionals. APK assembly uses the same bounded transient retry policy. This keeps emulator startup failures distinct from application test failures.
+
+## Quran source verification scope
+
+The expensive Quran.ws/Hafs release reconciliation and Tanzil offline-package checks run only when the QVP/source package files change, or on an explicit workflow dispatch / `[build]` release-candidate push. Reader UI, recitation queue, tafsir, calendar, design, and settings-only PRs do not repeat the previously completed Quran source audit. The final APK candidate still forces one source-package validation before building.
+
+## Emulator test scope
+
+Pull requests run the Android app-launch instrumentation smoke test after the normal Kotlin/unit-test, Android-test compilation, and lint checks. The complete Android instrumentation suite runs once for an explicit release-candidate build (`[build]` push or workflow dispatch), and APK assembly waits for that full suite. This avoids running the full emulator suite repeatedly across unrelated PRs while preserving a full pre-APK test gate.
