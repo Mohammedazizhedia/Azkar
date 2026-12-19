@@ -1,8 +1,8 @@
 ## Current handover — 2026-12-19
 
-- Start from `main`; latest integrated baseline at this checkpoint is `6acf6623f7711714fc395170b566e555892c5252`.
+- Start from `main`; latest integrated baseline at this checkpoint is `057494a01780316b8a81ddd622fc5635a7ead829`.
 - PR #146 and #147 are merged. Exact-head PR verification for #146 passed; #147 verification passed. Post-merge main verification is still tracked separately.
-- Three candidate PRs are active: #150 (reciter offline library), #151 (share studio), and #152 (editable vector design handoff). Their exact-head verification runs must pass before merge.
+- Three candidate PRs are active: #153 (reciter offline library; supersedes closed #150), #151 (share studio), and #152 (editable vector design handoff). Their exact-head verification runs must pass before merge. PR #153 adds a TCG fallback because the main emulator runner could not access hardware acceleration.
 - The Figma file exists but is currently blank because the Figma Starter MCP write quota blocked canvas editing. The SVG board and design tokens are committed on PR #152 as the importable editable fallback. Do not claim a populated Figma file until it is imported.
 - Device acceptance is still required for offline package installation, actual Tajweed/word highlighting, audio lifecycle, share targets, Adhkar management readback, and V2 Daily Plan persistence.
 - The exact nine-track closure matrix is `docs/WORKSTREAM_ACCEPTANCE_2026-12-19.md`.
