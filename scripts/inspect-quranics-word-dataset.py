@@ -20,7 +20,7 @@ TAFSIR_SOURCE_URL = "https://quranics.net/ar/downloads.html"
 GLOSS_LICENSE = "CC BY 4.0"
 GLOSS_LICENSE_URL = "https://creativecommons.org/licenses/by/4.0/"
 EDITION = "Quranics Arabic word glosses v5 (2026-11-25)"
-DIFFICULTY_FREQUENCY_MAX = 5
+DIFFICULTY_FREQUENCY_MAX = 2
 SEGMENTATION_EXCEPTION_AYAHS = {(2, 181), (8, 6), (13, 37), (37, 130)}
 ORTHOGRAPHIC_EXCEPTION_WORDS = {(12, 39, 1), (12, 41, 1)}
 
