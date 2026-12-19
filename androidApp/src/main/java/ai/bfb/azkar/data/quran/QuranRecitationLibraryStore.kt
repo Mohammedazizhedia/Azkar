@@ -102,15 +102,13 @@ class QuranRecitationLibraryStore(context: Context) {
         val source = String(bytes, Charsets.UTF_8)
         val rootJson = if (source.trimStart().startsWith("[")) JSONObject().put("data", JSONArray(source))
             else JSONObject(source)
-        val rows = rootJson.optJSONArray("ayat_timing")
-            ?: rootJson.optJSONArray("timings")
-            ?: rootJson.optJSONArray("data")
-            ?: error("صيغة توقيتات التلاوة غير معروفة.")
+        val data = rootJson.optJSONObject("data") ?: rootJson
+        val rows = data.optJSONArray("ayahs") ?: error("صيغة توقيتات MP3Quran v4 غير معروفة.")
         return buildList {
             for (index in 0 until rows.length()) {
-                val row = rows.optJSONObject(index) ?: continue
-                val ayah = row.optInt("ayah", -1)
-                val start = row.optLong("start_time", -1L)
+                val row = rows.optJSONArray(index) ?: continue
+                val ayah = row.optInt(0, -1)
+                val start = row.optLong(1, -1L)
                 if (ayah >= 0 && start in 0..Int.MAX_VALUE.toLong()) add(ayah to start.toInt())
             }
         }
