@@ -49,7 +49,24 @@ internal object QuranAyahShareCardRenderer {
             Style(0xFF102A27.toInt(), 0xFF24463E.toInt(), 0xFFF7F4EC.toInt(), 0xFFD6B779.toInt(), 0xFF9C875B.toInt())
     }
 
-    fun render(context: Context, payload: QuranAyahSharePayload, template: QuranAyahShareTemplate): File {
+    fun render(context: Context, payload: QuranAyahSharePayload, template: QuranAyahShareTemplate): File =
+        renderInternal(context, payload, template, null)
+
+    /** Multi-ayah composition preserves each canonical ayah string and labels its boundary. */
+    fun render(context: Context, payloads: List<QuranAyahSharePayload>, template: QuranAyahShareTemplate): File {
+        require(payloads.isNotEmpty()) { "اختر آية واحدة على الأقل." }
+        require(payloads.size <= 30) { "يمكن مشاركة 30 آية كحد أقصى في الصورة الواحدة." }
+        val ordered = payloads.distinctBy { it.surahNumber to it.ayahNumber }
+            .sortedWith(compareBy<QuranAyahSharePayload> { it.surahNumber }.thenBy { it.ayahNumber })
+        val first = ordered.first()
+        val combinedText = ordered.joinToString("\n\n") { item ->
+            "(${item.surahArabicName} • الآية ${item.ayahNumber})\n${item.exactArabicText}"
+        }
+        val batch = first.copy(surahArabicName = "آيات مختارة", exactArabicText = combinedText, translation = null)
+        return renderInternal(context, batch, template, "${ordered.size} آيات مختارة")
+    }
+
+    private fun renderInternal(context: Context, payload: QuranAyahSharePayload, template: QuranAyahShareTemplate, headerOverride: String?): File {
         val width = 1080
         val height = when (template) {
             QuranAyahShareTemplate.MINIMAL_ELEGANT -> 1080
@@ -95,8 +112,8 @@ internal object QuranAyahShareCardRenderer {
             textAlign = Paint.Align.CENTER
         }
         val headerY = margin + if (template == QuranAyahShareTemplate.STORY_VERTICAL) 150f else 118f
-        canvas.drawText(payload.surahArabicName, width / 2f, headerY, titlePaint)
-        canvas.drawText("سورة رقم ${payload.surahNumber}  •  الآية ${payload.ayahNumber}", width / 2f, headerY + 58f, metaPaint)
+        canvas.drawText(headerOverride ?: payload.surahArabicName, width / 2f, headerY, titlePaint)
+        canvas.drawText(if (headerOverride == null) "سورة رقم ${payload.surahNumber}  •  الآية ${payload.ayahNumber}" else "ترتيب الآيات محفوظ • نص المصحف كما ورد", width / 2f, headerY + 58f, metaPaint)
 
         val bodySize = when (template) {
             QuranAyahShareTemplate.MINIMAL_ELEGANT -> 46f
