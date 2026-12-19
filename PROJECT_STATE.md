@@ -3749,3 +3749,40 @@ This closes the data-layer implementation slice, not V2 product acceptance. Full
 - Quranpedia dump version is 2026-12-12; license version is 2026-12-16. Redistribution of dumps requires Quranpedia attribution and version information.
 - Found and fixed a collector bug that treated the MP3Quran OpenAPI document as an invalid catalogue because it lacks a `data` field. Exact-head rerun is required to verify the corrected artifact.
 - No offline tafsir/meanings package is installed in the app by this source-collection step.
+
+
+## 2026-12-19 — Consolidated Azkar V2 open-workstreams correction
+
+This entry supersedes the earlier 2026-12-19 notes below where they say that tafsir installers, difficult-word installation, or the full reciter library do not exist. Those older entries describe earlier intermediate commits, not the current mainline.
+
+- Active implementation PRs: #151 share studio, #152 editable Emerald Sanctuary SVG/Figma handoff, #153 resumable full reciter library, #155 offline tafsir/difficult-word entry points, #156 V2 Achievement/date integrity + daily-plan outer-shell visual correction, #157 transient Maven CI retry, and #158 unified Hijri offset preferences. PR #150 is superseded by #153. Exact heads, CI runs, and remaining acceptance gates are tracked in docs/EXECUTION_CHECKPOINT_2026-12-19.md.
+- Offline tafsir: five in-app packages/installers now exist (Muyassar, Saadi, Tabari, Baghawi, Ibn Kathir book #331). Three Quranpedia editions cover 6,236/6,236 ayahs; Ibn Kathir #331 covers 6,228/6,236 with eight explicit gaps. The separate book #136 dump has 6,057 records and is not the installed edition. #155 repairs direct reader entry points, metered-network policy, cancellation cleanup, and the #331 coverage floor. CI and device/airplane-mode acceptance remain open.
+- Difficult words: the installed candidate is the separate Tanzil Hafs Uthmani v1.1 + Quranics v5 package, not the Quranpedia meanings dump. It uses exact QVP word keys and UTF-16 offsets validated against unchanged ayah text; 6,232 ayahs, 76,524 glosses and 17,769 rare-word highlights are reported, with four segmentation-exception ayahs and two orthographic exceptions deliberately excluded. #155 repairs the direct in-app installer route and cancellation cleanup. Device highlighting acceptance remains open.
+- Reciters: #153 implements a private sequential library using exact per-reciter timed-surah coverage, validated range/resume behavior, timing verification, and recovery-safe storage. The recitation adapter has been migrated to MP3Quran API v4 using stable recitation codes and published surah coverage; exact-head Android verification and physical playback acceptance remain open. Exact-head Android verification is pending; physical playback acceptance remains open.
+- Share studio: #151 implements per-ayah attribution, optional translation/tafsir, multi-card rendering and batch captions. Exact-head quality checks passed; emulator instrumentation is running; real share-target/device acceptance remains open.
+- Figma: #152 commits editable SVG boards/tokens and native vector assets. The actual SVG payload import into the Figma canvas is not verified; the connected write operation hit a connector call limit. Do not describe the Figma canvas as complete.
+- Daily Plan V2: the home action routes to V2, not the legacy statistics plan. The V2 archive/read model already exists; #156 hardens the existing repository in DailyPlanV2ClosureCoordinator.kt (no duplicate class), prevents historical live-preview reconstruction, validates archived axes/overall score, and blends the V2 page shell into the app background. PrayerDashboardScreen currently has no explicit gray border: its glass surfaces use borderWidth = 0.dp; physical visual confirmation remains open. V1 remains production-authoritative; no production cutover.
+- CI: #157 adds bounded retry for transient Maven 429/5xx resolution failures. Do not treat a source PR, source-collector success, Kotlin compile, or emulator smoke as physical-device acceptance.
+- Branch audit: recent settings/Wird, Quran source-assets, CSV importer, CI-trigger and V11 audit branches were compared with main; their useful changes are already present or their versions are stale. Do not merge those branches wholesale.
+- No distributable APK has been produced in this workstream. Preserve package identity, signing certificate and approved icon; build only after verified merges and release gates.
+
+
+## 2026-12-19 — Remaining V2 product backlog after the active PR batch
+
+The following are genuine roadmap items beyond PRs #151–#157; they are not included in the current implementation batch and must not be reported as complete:
+
+- Daily Plan V2 workspaces: current source already exposes CREATE, VIEW, ACHIEVEMENT and Calendar; the V2 Quran plan launch carries the exact projection/session context, records page progress and returns to the originating date/projection. Remaining acceptance is on-device authoring, open/read/return/reopen and progress verification, plus complete V1→V2 historical migration parity before any production cutover.
+- Prayer axis runtime: the typed V2 prayer-goal/progress model and dashboard exist, but recurring reminder scheduling, per-category enable/visibility settings, custom prayer-goal editing and post-prayer adhkar reminder integration still require a closed implementation and tests.
+- Hijri calendar: the separate Hijri occasions screen supports a persisted manual ±2-day offset. PR #158 unifies the legacy MainActivity key with IslamicCalendarPreferencesStore, migrates the existing value once and reports corrupt persisted values. A selectable moon-sighting authority/calculation method remains open before calling the calendar path complete.
+- Personal Dhikr library: create/edit, notes, exact Quran-source provenance, group placement and repetition-target integration exist. Safe trash/restore/permanent-delete reference guards and personal favorites integration remain open; do not add destructive deletion without checking group and plan references.
+- V2 Quran target authoring: the reader launch/session/progress bridge exists in source; finish native target authoring/editing, return-state/device acceptance and historical projection consistency.
+
+These are the next closed workstreams after the current PR/CI batch. Preserve V1 as production authority until the migration and rollback gates pass.
+
+
+## 2026-12-19 — Status correction after mainline refresh
+
+- PR #151 is merged. PR #152 is closed unmerged; SVG sources remain a handoff, while the actual Figma canvas is not verified.
+- PR #153 now uses the MP3Quran API v4 adapter with stable recitation codes and published surah coverage. Its latest exact-head Android workflow is pending; physical playback remains unverified.
+- PR #154–#158 status and current exact-head CI evidence are maintained in `docs/EXECUTION_CHECKPOINT_2026-12-19.md`; emulator startup failures are recorded separately from app-test failures.
+- V1 remains production-authoritative; no release APK or V2 production cutover is claimed.

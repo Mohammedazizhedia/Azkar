@@ -1174,3 +1174,48 @@ Status boundary: V2 closure/achievement data layer is implemented and passed one
 Safety: V1 dashboard/data, main, package ID, signing identity, version/build number, migration state and production routing are unchanged. No APK or merge.
 
 - Added Compose interaction tests for tapping an exact calendar day and invoking both month-navigation controls (`DailyPlanV2MonthCalendarViewTest`). Exact-head CI remains the acceptance gate.
+
+
+## 2026-12-19 — Azkar V2 active closure batch
+
+| ID | Workstream | Status | Exit evidence / remaining gate |
+|---|---|---|---|
+| AZV2-151 | Per-ayah share studio | CODED — QUALITY PASSED; EMULATOR RUNNING | Per-ayah source attribution, optional translation/tafsir, multi-card rendering and batch caption. Complete emulator run and real Save/Share receiver tests. |
+| AZV2-152 | Emerald Sanctuary SVG/Figma handoff | CODED — QUALITY PASSED; EMULATOR RUNNING | Editable SVG boards/tokens and native vector sources committed. Actual Figma canvas import is not complete; connector write limit blocked the payload import. |
+| AZV2-153 | Full offline reciter library | CODED — FIRST CI FAILED; COMPILE FIX COMMITTED; RETEST PENDING | Exact per-reciter timed-surah list, sequential bulk download, byte-range/resume validation, timing integrity and local storage. Run #50487604641 found a missing MaterialTheme import; fixed in 3f06c2ecd7950a4f5f21a7a7dcba256a6e23bcd4. Physical playback remains open; adapter is migrated to MP3Quran API v4 with stable recitation codes and published coverage; exact-head CI and physical playback acceptance remain open. |
+| AZV2-155 | Offline tafsir and difficult-word entry points | CODED — SOURCE COLLECTION PASSED; ANDROID CI PENDING | Five tafsir packages/installers, book #331 coverage floor 6,228, direct reader routes, metered policy and cancellation cleanup. Difficult words use exact Tanzil/Quranics QVP offsets. Device install/airplane-mode/highlight checks remain open. |
+| AZV2-156 | V2 Achievement integrity and daily-plan shell | CODED — EXACT-HEAD CI PENDING | Hardens the existing repository in DailyPlanV2ClosureCoordinator.kt; V2 archives only for history, preview only for operational today, strict axis/overall validation; blends outer page shell into app background. Prayer screen source has no explicit border. Device acceptance remains open. |
+| AZV2-157 | CI transient dependency recovery | CODED — QUALITY PASSED; EMULATOR RUNNING | Bounded retry for Maven HTTP 429/5xx; merge only after exact-head emulator run. |
+| AZV2-154 | Source-of-truth checkpoint | DOCS UPDATED — CI PENDING | Consolidated workstream register, source provenance, stale-branch audit and release gates in docs/EXECUTION_CHECKPOINT_2026-12-19.md. |
+| AZV2-158 | Hijri calendar preference unification | CODED — EXACT-HEAD CI PENDING | IslamicCalendarPreferencesStore is canonical; legacy MainActivity offset migrates once, canonical value wins, corrupt values are surfaced. Device restart test and authority/method selector remain open. |
+
+PR #150 is superseded by #153. Older notes in this tracker that say offline tafsir/word-meaning installers or the private reciter library do not exist are intermediate checkpoints and are superseded by this table. No APK or V2 production cutover is claimed. Keep V1 authoritative until migration parity, exact-head CI and device acceptance pass.
+
+
+## 2026-12-19 — Remaining V2 product backlog after the active PR batch
+
+The following are genuine roadmap items beyond PRs #151–#157; they are not included in the current implementation batch and must not be reported as complete:
+
+- Daily Plan V2 workspaces: current source already exposes CREATE, VIEW, ACHIEVEMENT and Calendar; the V2 Quran plan launch carries the exact projection/session context, records page progress and returns to the originating date/projection. Remaining acceptance is on-device authoring, open/read/return/reopen and progress verification, plus complete V1→V2 historical migration parity before any production cutover.
+- Prayer axis runtime: the typed V2 prayer-goal/progress model and dashboard exist, but recurring reminder scheduling, per-category enable/visibility settings, custom prayer-goal editing and post-prayer adhkar reminder integration still require a closed implementation and tests.
+- Hijri calendar: the separate Hijri occasions screen supports a persisted manual ±2-day offset. PR #158 unifies the legacy preference key with IslamicCalendarPreferencesStore; a selectable moon-sighting authority/calculation method remains open.
+- Personal Dhikr library: create/edit, notes, exact Quran-source provenance, group placement and repetition-target integration exist. Safe trash/restore/permanent-delete reference guards and personal favorites integration remain open; do not add destructive deletion without checking group and plan references.
+- V2 Quran target authoring: the reader launch/session/progress bridge exists in source; finish native target authoring/editing, return-state/device acceptance and historical projection consistency.
+
+These are the next closed workstreams after the current PR/CI batch. Preserve V1 as production authority until the migration and rollback gates pass.
+
+
+## 2026-12-19 — Verified active workstream status refresh
+
+| ID | Workstream | Current status | Next closure gate |
+|---|---|---|---|
+| AZV2-151 | Quran share studio | MERGED | Physical Save/Share receiver acceptance remains. |
+| AZV2-152 | SVG/Figma handoff | CLOSED UNMERGED | SVG source handoff retained; actual Figma canvas import remains open. |
+| AZV2-153 | Offline reciter library | API v4 CODED — EXACT-HEAD CI PENDING | Exact-head Android workflow, then MatePad/phone pause-resume-delete/offline playback. |
+| AZV2-154 | Source-of-truth checkpoint | DOCS REFRESHED — EXACT-HEAD CI RERUN REQUIRED | Current-main sync and fresh exact-head workflow; no APK. |
+| AZV2-155 | Tafsir/difficult-word entry points | CODED — KOTLIN/UNIT/LINT/SIGNING PASSED; EMULATOR BOOT FAILED | Rerun instrumentation on a working emulator and perform offline/device acceptance. |
+| AZV2-156 | V2 Achievement integrity / page shell | CODED — KOTLIN/UNIT/LINT/SIGNING PASSED; EMULATOR BOOT FAILED | Rerun instrumentation and verify daily-plan historical/current behavior on device. |
+| AZV2-157 | Maven transient retry | CODED — KOTLIN/UNIT/LINT/SIGNING PASSED; EMULATOR BOOT FAILED | Merge only after exact-head verification; ensure retry logic is actually exercised. |
+| AZV2-158 | Hijri preference unification | CODED — KOTLIN/UNIT/LINT/SIGNING PASSED; EMULATOR BOOT FAILED | Rerun instrumentation, restart persistence, and implement/select authority method separately. |
+
+All emulator failures above occurred before instrumentation because emulator-5554 did not boot. They are not app assertion failures. No release APK or V2 production cutover is claimed.
