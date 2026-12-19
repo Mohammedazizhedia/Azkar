@@ -42,7 +42,7 @@ class DailyPlanV2AchievementRepositoryTest {
             )
             val repository = DailyPlanV2AchievementRepository(closureStore, coordinator, archiveStore)
             check(runCatching {
-                repository.aggregate(AchievementPeriod.DAY, date, "UTC")
+                repository.aggregate(AchievementPeriod.DAY, date, date, "UTC")
             }.isFailure)
         } finally {
             closurePrefs.edit().clear().commit()
@@ -86,6 +86,55 @@ class DailyPlanV2AchievementRepositoryTest {
             }.isFailure)
         } finally {
             closurePrefs.edit().clear().commit()
+        }
+    }
+
+    @Test fun historicalOpenDayIsNotReconstructedFromCurrentRules() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val asOfDate = LocalDate.of(2099, 10, 6)
+        val operationalToday = asOfDate.plusDays(3)
+        val closurePrefs = context.getSharedPreferences("test_v2_achievement_historical_open", Context.MODE_PRIVATE)
+        val rulesPrefs = context.getSharedPreferences("test_v2_achievement_historical_rules", Context.MODE_PRIVATE)
+        val datePrefs = context.getSharedPreferences("test_v2_achievement_historical_date", Context.MODE_PRIVATE)
+        val dhikrPrefs = context.getSharedPreferences("test_v2_achievement_historical_dhikr", Context.MODE_PRIVATE)
+        val prayerPrefs = context.getSharedPreferences("test_v2_achievement_historical_prayer", Context.MODE_PRIVATE)
+        val allPrefs = listOf(closurePrefs, rulesPrefs, datePrefs, dhikrPrefs, prayerPrefs)
+        allPrefs.forEach { it.edit().clear().commit() }
+        try {
+            val closureStore = DailyPlanClosureStore(context, closurePrefs)
+            val ruleStore = DailyPlanRuleStore(context, rulesPrefs)
+            val dateProgress = DailyPlanDateProgressStore(context, datePrefs, closureStore)
+            val dhikrProgress = DailyPlanDhikrProgressStore(context, dhikrPrefs, closureStore)
+            val prayerProgress = DailyPlanV2PrayerProgressStore(context, prayerPrefs, closureStore)
+            val archiveStore = DailyPlanV2ClosureArchiveStore(context, closureStore)
+            ruleStore.save(
+                DailyPlanRuleBundle(
+                    routines = listOf(
+                        RoutineTemplateRule(
+                            id = "historical-open-rule",
+                            revision = 1,
+                            placement = PlanPlacement.UNSPECIFIED,
+                            items = listOf(PlanItem(
+                                id = "historical-open-item",
+                                axis = PlanAxis.ADHKAR,
+                                title = "ذكر تاريخي غير مغلق",
+                                target = 2
+                            )),
+                            activeFrom = asOfDate
+                        )
+                    )
+                )
+            )
+            val coordinator = DailyPlanV2ClosureCoordinator(
+                context, ruleStore, closureStore, dateProgress, dhikrProgress, prayerProgress, archiveStore
+            )
+            val repository = DailyPlanV2AchievementRepository(closureStore, coordinator, archiveStore)
+            val result = repository.aggregate(AchievementPeriod.DAY, asOfDate, operationalToday, "UTC")
+            assertEquals(0, result.includedDays)
+            assertEquals(0, result.closedDays)
+            assertEquals(0, result.axes.single { it.axis == PlanAxis.ADHKAR }.targetUnits)
+        } finally {
+            allPrefs.forEach { it.edit().clear().commit() }
         }
     }
 
@@ -167,7 +216,7 @@ class DailyPlanV2AchievementRepositoryTest {
                 coordinator,
                 archiveStore
             )
-            val weekly = repository.aggregate(AchievementPeriod.WEEK, asOfDate, "UTC")
+            val weekly = repository.aggregate(AchievementPeriod.WEEK, asOfDate, asOfDate, "UTC")
             val adhkar = weekly.axes.single { it.axis == PlanAxis.ADHKAR }
 
             assertEquals(2, weekly.includedDays)
