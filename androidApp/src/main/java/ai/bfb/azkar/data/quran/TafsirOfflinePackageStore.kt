@@ -64,15 +64,20 @@ class TafsirOfflinePackageStore(context: Context) {
         ensureDirectory()
         val target = packageFile(expectedPackageId)
         val temporary = File(directory, target.name + ".tmp")
-        sourceFile.inputStream().use { input ->
-            FileOutputStream(temporary).use { output -> input.copyTo(output) }
+        try {
+            sourceFile.inputStream().use { input ->
+                FileOutputStream(temporary).use { output -> input.copyTo(output) }
+            }
+            val manifest = validateQuranpediaArchive(temporary, expectedPackageId)
+            replaceAtomically(temporary, target)
+            synchronized(surahCache) {
+                surahCache.keys.removeAll { it.startsWith("$expectedPackageId:") }
+            }
+            return manifest
+        } catch (error: Exception) {
+            temporary.delete()
+            throw error
         }
-        val manifest = validateQuranpediaArchive(temporary, expectedPackageId)
-        replaceAtomically(temporary, target)
-        synchronized(surahCache) {
-            surahCache.keys.removeAll { it.startsWith("$expectedPackageId:") }
-        }
-        return manifest
     }
 
     fun load(packageId: String = AL_MUYASSAR_PACKAGE_ID): TafsirOfflinePackage? {
