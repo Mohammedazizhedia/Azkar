@@ -1,4 +1,5 @@
 ## 2026-12-19 — Quran recitation and reciter integration
+- Added deterministic timing-parser tests: the basmalah timing row (`ayah: 0`) is skipped, exact verse starts are returned, and missing verse timings throw instead of guessing.
 - Added an Arabic MP3Quran reciter/riwayah catalogue in the Quran reader, with persisted selection and surah coverage validation.
 - Added chapter streaming and verse-start seeking using the selected recording's published ayah timing endpoint. Tapping an ayah or word selects the playback target; the reader control starts from that ayah. Audio is streamed (not downloaded) and playback is released when the reader leaves.
 - Source contract: the player now loads `/api/v3/ayat_timing/reads`, whose records provide the timing-read `id`, reciter `name`, `rewaya`, `folder_url`, and `soar_count`; the selected timing-read ID is passed to `/api/v3/ayat_timing?surah=&read=`. This deliberately avoids confusing the separate `/reciters` catalogue ID with the timing-read ID. If the selected read has no timing for the requested ayah, playback is refused rather than seeking to a guessed position.
