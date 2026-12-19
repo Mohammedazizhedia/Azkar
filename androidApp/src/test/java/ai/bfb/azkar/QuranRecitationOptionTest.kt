@@ -47,7 +47,7 @@ class QuranRecitationOptionTest {
 
     @Test
     fun ayahTimingDoesNotGuessWhenVerseIsMissing() {
-        val timings = org.json.JSONArray("""[{"ayah":0,"start_time":0,"end_time":5587}]"")
+        val timings = org.json.JSONArray("""[{"ayah":0,"start_time":0,"end_time":5587}]""")
 
         assertThrows(IllegalStateException::class.java) {
             QuranRecitationCatalog.parseAyahStartMillis(timings, 1)
