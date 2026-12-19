@@ -63,6 +63,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalView
 import android.widget.Toast
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Stop
+import kotlinx.coroutines.launch
 import android.graphics.BitmapFactory
 import java.io.File
 import kotlinx.coroutines.Dispatchers
@@ -187,6 +190,32 @@ internal fun QuranReaderScreen(
     }
     var selectedPage by remember {
         mutableIntStateOf(prefs.getInt("last_read_page", 1).coerceIn(1, 604))
+    }
+    var recitationOptions by remember { mutableStateOf<List<QuranRecitationOption>>(emptyList()) }
+    var recitationLoadError by remember { mutableStateOf<String?>(null) }
+    var recitationLoading by remember { mutableStateOf(true) }
+    var showReciterPicker by remember { mutableStateOf(false) }
+    var selectedRecitationId by remember { mutableIntStateOf(prefs.getInt("quran_recitation_id", -1)) }
+    var selectedRecitationAyah by remember { mutableStateOf<Pair<Int, Int>?>(null) }
+    var isRecitationPlaying by remember { mutableStateOf(false) }
+    var isRecitationStarting by remember { mutableStateOf(false) }
+    var recitationError by remember { mutableStateOf<String?>(null) }
+    val recitationScope = rememberCoroutineScope()
+    val recitationPlayer = remember(context) { QuranAyahAudioPlayer(context.applicationContext) }
+    DisposableEffect(recitationPlayer) { onDispose { recitationPlayer.release() } }
+    LaunchedEffect(Unit) {
+        recitationLoading = true
+        runCatching { withContext(Dispatchers.IO) { QuranRecitationCatalog.load() } }
+            .onSuccess { options ->
+                recitationOptions = options
+                recitationLoadError = if (options.isEmpty()) "لم تُرجع مكتبة التلاوات تسجيلات متاحة." else null
+                if (options.none { it.id == selectedRecitationId }) {
+                    selectedRecitationId = options.firstOrNull()?.id ?: -1
+                    if (selectedRecitationId > 0) prefs.edit().putInt("quran_recitation_id", selectedRecitationId).apply()
+                }
+            }
+            .onFailure { recitationLoadError = it.message ?: "تعذر تحميل قائمة القراء." }
+        recitationLoading = false
     }
 
     LaunchedEffect(selectedPage, madinahPagesInstalled) {
