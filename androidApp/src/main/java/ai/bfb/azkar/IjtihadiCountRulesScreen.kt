@@ -46,6 +46,8 @@ import java.util.UUID
 @Composable
 internal fun IjtihadiCountRulesScreen(
     adhkar: List<Dhikr>,
+    useIjtihadiCounts: Boolean,
+    onSetUseIjtihadiCounts: (Boolean) -> Unit,
     onBack: () -> Unit,
     onRulesChanged: () -> Unit
 ) {
@@ -77,6 +79,29 @@ internal fun IjtihadiCountRulesScreen(
             Icon(Icons.Default.Rule, tint = MaterialTheme.colorScheme.primary, contentDescription = null)
         }
         Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text("تطبيق القواعد على الأذكار", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    Text(
+                        if (useIjtihadiCounts) "مفعّل: القواعد تعمل على كل المواضع غير المخصصة يدويًا."
+                        else "متوقف: القواعد محفوظة لكنها لن تغيّر الأعداد حتى تفعيلها.",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 10.sp
+                    )
+                }
+                Switch(checked = useIjtihadiCounts, onCheckedChange = { enabled ->
+                    onSetUseIjtihadiCounts(enabled)
+                    info = if (enabled) "تم تفعيل القواعد وإعادة تطبيقها على الأذكار غير المخصصة يدويًا."
+                    else "تم إيقاف تطبيق القواعد؛ لم تُحذف أي قاعدة أو تخصيص."
+                    error = null
+                })
+            }
+        }
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
             Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("إضافة قاعدة", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                 Text("مثال: إذا كان العدد الأصلي 3 فاجعل العدد الاجتهادي 7. اترك المجموعات دون تحديد لتطبيق القاعدة على جميع المجموعات.", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -100,7 +125,7 @@ internal fun IjtihadiCountRulesScreen(
                         runCatching { IjtihadiCountRuleEngine.validate(next); repository.saveRules(next) }
                             .onSuccess {
                                 rules = next; sourceCountText = ""; targetCountText = ""; selectedGroupIds = emptySet()
-                                error = null; info = "تم حفظ القاعدة. ستُطبّق على العناصر غير المخصصة يدويًا."; onRulesChanged()
+                                error = null; info = if (useIjtihadiCounts) "تم حفظ القاعدة وتطبيقها على الأذكار غير المخصصة يدويًا." else "تم حفظ القاعدة. فعّل تطبيق القواعد من المفتاح أعلاه لتغيير الأعداد."; onRulesChanged()
                             }
                             .onFailure { error = it.message ?: "تعذر حفظ القاعدة." }
                     }
