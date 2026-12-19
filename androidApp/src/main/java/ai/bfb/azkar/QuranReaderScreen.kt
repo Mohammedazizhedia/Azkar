@@ -295,7 +295,6 @@ internal fun QuranReaderScreen(
         val recitation = selectedRecitation
         val target = targetOverride ?: currentRecitationAyah
         if (recitation == null || target == null) { recitationError = "اختر آية من المصحف أولًا."; return }
-        if (target.first !in recitation.surahs) { recitationError = "هذا التسجيل لا يحتوي على السورة المختارة."; return }
         recitationScope.launch {
             isRecitationStarting = true
             recitationError = null
@@ -842,7 +841,7 @@ internal fun QuranReaderScreen(
                             }, modifier = Modifier.fillMaxWidth()) {
                                 Column(Modifier.fillMaxWidth()) {
                                     Text(option.reciterName, color = if (selected) accent else text, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, textAlign = TextAlign.Right)
-                                    Text("${option.recitationName} • ${option.surahs.size} سورة متاحة", color = muted, fontSize = 10.sp, textAlign = TextAlign.Right)
+                                    Text("${option.recitationName} • ${option.surahCount} سورة بتوقيت متاح", color = muted, fontSize = 10.sp, textAlign = TextAlign.Right)
                                 }
                             }
                         }
