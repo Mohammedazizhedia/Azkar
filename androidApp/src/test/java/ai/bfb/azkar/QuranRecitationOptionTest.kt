@@ -12,7 +12,7 @@ class QuranRecitationOptionTest {
             reciterName = "قارئ",
             recitationName = "حفص",
             server = "https://audio.example.test/reciter/",
-            surahs = setOf(1, 2, 114)
+            surahCount = 114
         )
 
         assertEquals("https://audio.example.test/reciter/001.mp3", option.chapterUrl(1))
@@ -20,15 +20,15 @@ class QuranRecitationOptionTest {
     }
 
     @Test
-    fun chapterUrlRejectsSurahNotInRecitationCoverage() {
+    fun chapterUrlRejectsInvalidSurahNumber() {
         val option = QuranRecitationOption(
             id = 5,
             reciterName = "قارئ",
             recitationName = "حفص",
             server = "https://audio.example.test/reciter",
-            surahs = setOf(1, 2)
+            surahCount = 114
         )
 
-        assertThrows(IllegalArgumentException::class.java) { option.chapterUrl(3) }
+        assertThrows(IllegalArgumentException::class.java) { option.chapterUrl(115) }
     }
 }
