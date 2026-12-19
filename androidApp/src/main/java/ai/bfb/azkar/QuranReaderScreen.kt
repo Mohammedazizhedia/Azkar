@@ -291,9 +291,9 @@ internal fun QuranReaderScreen(
     }
     val selectedRecitation = recitationOptions.firstOrNull { it.id == selectedRecitationId }
     val currentRecitationAyah = selectedRecitationAyah ?: displayedPage.firstOrNull()?.ayah?.let { it.surahNumber to it.ayahNumber }
-    fun playCurrentRecitationAyah() {
+    fun playCurrentRecitationAyah(targetOverride: Pair<Int, Int>? = null) {
         val recitation = selectedRecitation
-        val target = currentRecitationAyah
+        val target = targetOverride ?: currentRecitationAyah
         if (recitation == null || target == null) { recitationError = "اختر آية من المصحف أولًا."; return }
         if (target.first !in recitation.surahs) { recitationError = "هذا التسجيل لا يحتوي على السورة المختارة."; return }
         recitationScope.launch {
@@ -303,7 +303,7 @@ internal fun QuranReaderScreen(
                 val startMs = withContext(Dispatchers.IO) { QuranRecitationCatalog.ayahStartMillis(target.first, recitation.id, target.second) }
                 recitationPlayer.play(recitation.chapterUrl(target.first), startMs,
                     onPlaying = { playing -> isRecitationPlaying = playing; isRecitationStarting = false },
-                    onError = { message -> recitationError = message; isRecitationStarting = false })
+                    onError = { message -> recitationError = message; isRecitationPlaying = false; isRecitationStarting = false })
             }.onFailure { isRecitationStarting = false; recitationError = it.message ?: "تعذر تشغيل الآية." }
         }
     }
@@ -491,7 +491,7 @@ internal fun QuranReaderScreen(
                             showReaderAppearance = true
                         })
                         DropdownMenuItem(text = { Text("اختيار التفسير") }, onClick = { showReaderToolsMenu = false; showTafsirChoices = true })
-                        DropdownMenuItem(text = { Text("التلاوة الصوتية — الحزمة غير مثبتة") }, onClick = {
+                        DropdownMenuItem(text = { Text("اختيار القارئ والتلاوة") }, onClick = {
                             showReaderToolsMenu = false
                             readAloudTargetWord = null
                             showReadAloudNotice = true
@@ -1319,9 +1319,10 @@ internal fun QuranReaderScreen(
                 readAloudTargetWord?.let { Text(it.exactWord, color = accent, fontSize = 20.sp) }
                 Text("استمع إلى الآية كاملة بصوت القارئ المختار. يبدأ التسجيل من موضع الآية عند توفر توقيتاتها.", color = muted)
                 TextButton(onClick = {
-                    readAloudTargetWord?.let { selectedRecitationAyah = it.surahNumber to it.ayahNumber }
+                    val target = readAloudTargetWord?.let { it.surahNumber to it.ayahNumber }
+                    if (target != null) selectedRecitationAyah = target
                     showReadAloudNotice = false
-                    playCurrentRecitationAyah()
+                    playCurrentRecitationAyah(target)
                 }, enabled = selectedRecitation != null) {
                     Icon(Icons.Default.PlayArrow, contentDescription = null)
                     Text("تشغيل الآية بالقارئ المختار")
