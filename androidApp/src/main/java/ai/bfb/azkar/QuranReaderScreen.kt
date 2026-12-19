@@ -308,7 +308,7 @@ internal fun QuranReaderScreen(
             }.onFailure { madinahPageError = it.message ?: "تعذر تحميل صفحة المصحف وطبقة الحروف." }
         }
     }
-    LaunchedEffect(showDownloadCenter, tajweedEnabled) {
+    LaunchedEffect(showDownloadCenter) {
         if (!showDownloadCenter) {
             tajweedSchemeBytes = withContext(Dispatchers.IO) {
                 runCatching { tajweedSchemeStore.readSchemeBytes() }.getOrNull()
