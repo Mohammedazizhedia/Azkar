@@ -40,7 +40,7 @@ class QuranWsTajweedSchemeStore(context: Context) {
             ?: error("لم يعثر بيان المصدر على مخطط دار المعرفة.")
         val expectedSize = entry.getLong("bytes")
         val expectedSha256 = entry.getString("sha256")
-        require(expectedSize in 1..MAX_SCHEME_BYTES && expectedSha256.matches(SHA256_PATTERN)) {
+        require(expectedSize in 1L..MAX_SCHEME_BYTES.toLong() && expectedSha256.matches(SHA256_PATTERN)) {
             "بيانات التحقق من مخطط التجويد غير صالحة."
         }
 
@@ -104,7 +104,7 @@ class QuranWsTajweedSchemeStore(context: Context) {
             val status = connection.responseCode
             require(status in 200..299) { "تعذر تنزيل بيانات التجويد (HTTP $status)." }
             val declaredLength = connection.contentLengthLong
-            require(declaredLength <= maximumBytes) { "ملف التجويد أكبر من الحد المسموح." }
+            require(declaredLength <= maximumBytes.toLong()) { "ملف التجويد أكبر من الحد المسموح." }
             return connection.inputStream.use { input ->
                 val output = java.io.ByteArrayOutputStream()
                 val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
