@@ -20,7 +20,7 @@ class QuranWsTajweedSchemeStore(context: Context) {
     fun isInstalled(): Boolean = runCatching { readSchemeBytes() != null }.getOrDefault(false)
 
     fun readSchemeBytes(): ByteArray? {
-        if (!installedFile.isFile || installedFile.length() !in 1..MAX_SCHEME_BYTES) return null
+        if (!installedFile.isFile || installedFile.length() !in 1L..MAX_SCHEME_BYTES.toLong()) return null
         val bytes = installedFile.readBytes()
         validateScheme(bytes)
         return bytes
@@ -85,7 +85,8 @@ class QuranWsTajweedSchemeStore(context: Context) {
             require(header.optString("riwayah").contains("hafs", ignoreCase = true)) {
                 "مخطط التجويد لا يطابق رواية حفص."
             }
-            require(scheme.classCount > 0 && header.optJSONArray("legend")?.length() ?: 0 > 0) {
+            val legendCount = header.optJSONArray("legend")?.length() ?: 0
+            require(scheme.classCount > 0 && legendCount > 0) {
                 "مخطط التجويد لا يحتوي ألوانًا أو قواعد صالحة."
             }
         }
