@@ -87,6 +87,92 @@ class QuranWordMeaningTest {
         assertEquals(true, caption.contains("https://example.org/license"))
     }
 
+    @Test fun batchShareCaptionStaysCompactAndDeduplicatesSourceAttribution() {
+        val payloads = (1..30).map { ayah ->
+            QuranAyahSharePayload(
+                surahArabicName = "البقرة",
+                surahNumber = 2,
+                ayahNumber = ayah,
+                exactArabicText = "نص قرآني ثابت للاختبار.",
+                translation = QuranTranslationAttribution(
+                    text = "LONG_TRANSLATION ".repeat(500),
+                    translatorOrPublisher = "Sample Publisher",
+                    edition = "Sample English",
+                    sourceUrl = "https://example.org/translation",
+                    licenseName = "CC BY 4.0",
+                    licenseUrl = "https://creativecommons.org/licenses/by/4.0/"
+                ),
+                tafsir = QuranTafsirAttribution(
+                    text = "LONG_TAFSIR ".repeat(500),
+                    authorOrPublisher = "Sample Tafsir",
+                    edition = "Verified Edition",
+                    sourceUrl = "https://example.org/tafsir",
+                    licenseName = "CC BY 4.0",
+                    licenseUrl = "https://creativecommons.org/licenses/by/4.0/"
+                ),
+                quranTextSourceName = "Tanzil",
+                quranTextSourceUrl = "https://tanzil.net/",
+                quranTextLicenseName = "CC BY 3.0",
+                quranTextLicenseUrl = "https://creativecommons.org/licenses/by/3.0/"
+            )
+        }
+        val caption = QuranAyahSharePayload.batchCaption(payloads)
+        assertEquals(true, caption.contains("البقرة (2) — آية 30"))
+        assertEquals(true, caption.contains("Sample Publisher"))
+        assertEquals(true, caption.contains("Sample Tafsir"))
+        assertEquals(true, caption.contains("https://creativecommons.org/licenses/by/4.0/"))
+        assertEquals(false, caption.contains("LONG_TRANSLATION"))
+        assertEquals(false, caption.contains("LONG_TAFSIR"))
+        assertEquals(true, caption.length < 5_000)
+    }
+
+    @Test fun shareCaptionIncludesTafsirTextAndItsEditionAndLicenseAttribution() {
+        val payload = QuranAyahSharePayload(
+            surahArabicName = "الفاتحة", surahNumber = 1, ayahNumber = 2,
+            exactArabicText = "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ",
+            tafsir = QuranTafsirAttribution(
+                text = "الثناء على الله بصفات الكمال.",
+                authorOrPublisher = "مؤلف التفسير", edition = "الطبعة المحققة",
+                sourceUrl = "https://example.org/tafsir", licenseName = "ترخيص النشر", licenseUrl = "https://example.org/tafsir-license"
+            ),
+            quranTextSourceName = "Tanzil Project",
+            quranTextSourceUrl = "https://tanzil.net/",
+            quranTextLicenseName = "CC BY 3.0",
+            quranTextLicenseUrl = "https://creativecommons.org/licenses/by/3.0/"
+        )
+        val caption = payload.caption()
+        assertEquals(true, caption.contains("التفسير: الثناء على الله بصفات الكمال."))
+        assertEquals(true, caption.contains("مؤلف التفسير — الطبعة المحققة"))
+        assertEquals(true, caption.contains("https://example.org/tafsir-license"))
+    }
+
+    @Test fun tafsirShareAttributionUsesTheVerifiedManifestLicenseAndEditionVerbatim() {
+        val manifest = TafsirPackageManifest(
+            packageId = "quranpedia-tafsir-al-baghawi",
+            edition = TafsirEdition.AL_BAGHAWI,
+            authorOrPublisher = "الحسين بن مسعود البغوي • دار طيبة",
+            sourceName = "Quranpedia.net",
+            sourceUrl = "https://quranpedia.net",
+            licenseName = "Quranpedia Official Dump Usage Policy",
+            licenseUrl = "https://quranpedia.net/api-docs#usage-policy",
+            version = "2026-08-10+verified-2026-12-18",
+            sha256 = "a".repeat(64),
+            languageTag = "ar",
+            isOptionalDownload = true
+        )
+        val attribution = QuranTafsirAttribution.fromVerifiedManifest("شرح موثق", manifest)
+        assertEquals("Quranpedia Official Dump Usage Policy", attribution.licenseName)
+        assertEquals(manifest.version, attribution.edition)
+        assertEquals(manifest.authorOrPublisher, attribution.authorOrPublisher)
+        assertEquals(manifest.licenseUrl, attribution.licenseUrl)
+    }
+
+    @Test fun tafsirCannotBeAddedWithoutSourceAttribution() {
+        assertThrows(IllegalArgumentException::class.java) {
+            QuranTafsirAttribution("commentary", "", "edition", "https://example.org", "license", "https://example.org/license")
+        }
+    }
+
     @Test fun translationCannotBeAddedWithoutAttribution() {
         assertThrows(IllegalArgumentException::class.java) {
             QuranTranslationAttribution("translated text", "", "edition", "https://example.org", "license", "https://example.org/license")
