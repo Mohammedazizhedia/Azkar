@@ -30,6 +30,7 @@ internal object QuranRecitationCatalog {
     private const val CATALOG_PREFS = "quran_recitation_catalog"
     private const val CATALOG_JSON = "timed_reads_json"
     private const val CATALOG_FETCHED_AT = "fetched_at"
+    private const val MAX_CACHED_CATALOG_CHARS = 1_500_000
 
     fun load(context: Context? = null): List<QuranRecitationOption> {
         val preferences = context?.applicationContext?.getSharedPreferences(CATALOG_PREFS, Context.MODE_PRIVATE)
@@ -38,17 +39,32 @@ internal object QuranRecitationCatalog {
             getJsonOrArray(TIMED_READS_URL) as? JSONArray
                 ?: throw IllegalStateException("استجابة قائمة القراء ذوي التوقيت غير صحيحة.")
         }.onSuccess { fresh ->
-            preferences?.edit()?.putString(CATALOG_JSON, fresh.toString())?.apply()
-            preferences?.edit()?.putLong(CATALOG_FETCHED_AT, System.currentTimeMillis())?.apply()
+            val serialized = fresh.toString()
+            if (serialized.length <= MAX_CACHED_CATALOG_CHARS) {
+                preferences?.edit()?.putString(CATALOG_JSON, serialized)?.apply()
+                preferences?.edit()?.putLong(CATALOG_FETCHED_AT, System.currentTimeMillis())?.apply()
+            }
         }.getOrElse { error ->
-            cachedJson?.let(::JSONArray) ?: throw error
+            cachedJson?.takeIf { it.length <= MAX_CACHED_CATALOG_CHARS }
+                ?.let { runCatching { JSONArray(it) }.getOrNull() }
+                ?: throw error
         }
-        return buildList {
+        return parseTimedReads(reads)
+    }
+    internal fun parseTimedReads(reads: JSONArray): List<QuranRecitationOption> =
+        buildList {
             for (i in 0 until reads.length()) {
                 val read = reads.optJSONObject(i) ?: continue
                 val id = read.optInt("id", -1)
                 val server = read.optString("folder_url").trim()
-                if (id <= 0 || server.isBlank()) continue
+                val trusted = runCatching {
+                    val parsed = URL(server)
+                    parsed.protocol == "https" && (
+                        parsed.host.equals("mp3quran.net", ignoreCase = true) ||
+                            parsed.host.endsWith(".mp3quran.net", ignoreCase = true)
+                        )
+                }.getOrDefault(false)
+                if (id <= 0 || !trusted) continue
                 add(
                     QuranRecitationOption(
                         id = id,
@@ -59,8 +75,9 @@ internal object QuranRecitationCatalog {
                     )
                 )
             }
-        }.sortedWith(compareBy<QuranRecitationOption> { it.reciterName }.thenBy { it.recitationName })
-    }
+        }.distinctBy { it.id }
+            .sortedWith(compareBy<QuranRecitationOption> { it.reciterName }.thenBy { it.recitationName })
+
     fun ayahStartMillis(surahNumber: Int, recitationId: Int, ayahNumber: Int): Int {
         require(surahNumber in 1..114 && ayahNumber > 0)
         val url = "https://mp3quran.net/api/v3/ayat_timing?surah=$surahNumber&read=$recitationId"
