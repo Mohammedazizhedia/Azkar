@@ -26,6 +26,8 @@ fun QuranWsPageSurface(
     modifier: Modifier = Modifier,
     onWordTap: ((wordKey: String) -> Boolean)? = null,
     highlightWordColorRgba: Int = 0xFFE1A3B8.toInt(),
+    /** Exact QVP word identities to pre-highlight from verified word-meaning records. */
+    highlightWordKeys: Set<String> = emptySet(),
     ayahMarkColorRgba: Int = 0xFFD5B36AFF.toInt(),
     onPageSwipe: ((delta: Int) -> Unit)? = null,
     onEmptyPageTap: (() -> Unit)? = null
@@ -34,6 +36,7 @@ fun QuranWsPageSurface(
     val viewRef = remember { mutableStateOf<QvpPageView?>(null) }
     val latestOnWordTap = rememberUpdatedState(onWordTap)
     val latestHighlightWordColor = rememberUpdatedState(highlightWordColorRgba)
+    val latestDifficultWordKeys = rememberUpdatedState(highlightWordKeys)
     val latestAyahMarkColor = rememberUpdatedState(ayahMarkColorRgba)
     val latestOnPageSwipe = rememberUpdatedState(onPageSwipe)
     val latestOnEmptyPageTap = rememberUpdatedState(onEmptyPageTap)
@@ -85,6 +88,17 @@ fun QuranWsPageSurface(
 
     LaunchedEffect(page, ayahMarkColorRgba) {
         page.theme(QvpTheme(ayahMark = latestAyahMarkColor.value, numeral = latestAyahMarkColor.value))
+        viewRef.value?.invalidate()
+    }
+
+    LaunchedEffect(page, highlightWordKeys, highlightWordColorRgba) {
+        latestDifficultWordKeys.value.forEach { wordKey ->
+            if (wordKey.matches(Regex("^[1-9][0-9]{0,2}:[1-9][0-9]{0,2}:[1-9][0-9]{0,2}$"))) {
+                runCatching {
+                    page.highlight(page.target(wordKey), QvpHighlightStyle(band = latestHighlightWordColor.value, transitionMs = 0))
+                }
+            }
+        }
         viewRef.value?.invalidate()
     }
 
