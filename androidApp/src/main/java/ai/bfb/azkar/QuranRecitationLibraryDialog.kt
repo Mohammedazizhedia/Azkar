@@ -71,6 +71,7 @@ internal fun QuranRecitationLibraryDialog(
     readId: Int,
     reciterName: String,
     recitationName: String,
+    surahCount: Int,
     chapterUrl: (Int) -> String,
     surface: Color,
     text: Color,
@@ -79,6 +80,7 @@ internal fun QuranRecitationLibraryDialog(
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
+    val availableSurahCount = surahCount.takeIf { it in 1..114 } ?: 114
     val store = remember(context) { QuranRecitationLibraryStore(context.applicationContext) }
     val workManager = remember(context) { WorkManager.getInstance(context.applicationContext) }
     val workInfos by remember(readId) {
@@ -136,7 +138,7 @@ internal fun QuranRecitationLibraryDialog(
                 }
                 Text("اختر السور للتنزيل. الإيقاف يحتفظ بالجزء المكتمل ويتيح الاستئناف، والتشغيل يستخدم الملف المحلي والتوقيت المحلي.", color = muted, fontSize = 11.sp)
                 LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    items((1..114).toList(), key = { it }) { surah ->
+                    items((1..availableSurahCount).toList(), key = { it }) { surah ->
                         val info = activeBySurah[surah]
                         val isDownloaded = surah in downloaded
                         val running = info?.state == WorkInfo.State.RUNNING
