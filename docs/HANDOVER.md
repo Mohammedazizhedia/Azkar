@@ -1,3 +1,13 @@
+## Handover — Penpot and Emerald Sanctuary merge (2026-12-19)
+
+- PR #165 merged: `171df9f0a8403111963220c2823c29851b646097` (Penpot source handoff and corrected white Mushaf tokens).
+- PR #166 merged: `c25b46c72d395152e52366e76261815c5ad72021` (initial Emerald Sanctuary Android Compose integration).
+- Current `main`: `c25b46c72d395152e52366e76261815c5ad72021`.
+- Both exact-head verification workflows passed Kotlin/unit tests, Android test compilation, Kotlin compilation and lint; stable Debug signing verification passed. Instrumentation and APK jobs were skipped for PR events; no APK exists from this work.
+- Important boundaries: Penpot source assets are in the repository, but have not been imported into the user's external Penpot workspace. The app integration currently covers the shared Emerald palette, matte defaults and home geometric background; detailed screen-level fidelity is not complete. A saved `glassEnabled=true` preference remains unchanged.
+- Next: apply/verify detailed design on Quran Reader, Daily Plan, Adhkar Management, Prayer and Settings; test light/dark and phone/tablet; then run full main/release verification. Do not build APK before this acceptance gate.
+---
+
 ## Handover — 2026-12-19 — Build 13 preparation
 
 - PR #146 merged to `main`: `47d0f8bc286a40b5376de314004a5f3d9ae3be49`. PR #147 is merged as well.
