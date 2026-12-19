@@ -3070,6 +3070,16 @@ private fun AzkarApp(
                 ) {
                     IjtihadiCountRulesScreen(
                         adhkar = allAdhkar,
+                        useIjtihadiCounts = appSettings.useIjtihadiCounts,
+                        onSetUseIjtihadiCounts = { enabled ->
+                            appSettings = appSettings.copy(useIjtihadiCounts = enabled)
+                            persistAppSettings(appSettings)
+                            val changedItems = allAdhkar.filter { customTargets[it.id] != true }
+                            changedItems.forEach { item ->
+                                targets = targets + (item.id to if (enabled) ijtihadiDefaultTarget(item) else normalDefaultTarget(item))
+                            }
+                            syncDailyPlanDhikrTargets(changedItems.map { it.id })
+                        },
                         onBack = { showIjtihadiCountRules = false; showAzkarManagementCenter = true },
                         onRulesChanged = {
                             runCatching { ijtihadiCountRulesRepository.loadRules() }
