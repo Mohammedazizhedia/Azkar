@@ -1174,3 +1174,18 @@ Status boundary: V2 closure/achievement data layer is implemented and passed one
 Safety: V1 dashboard/data, main, package ID, signing identity, version/build number, migration state and production routing are unchanged. No APK or merge.
 
 - Added Compose interaction tests for tapping an exact calendar day and invoking both month-navigation controls (`DailyPlanV2MonthCalendarViewTest`). Exact-head CI remains the acceptance gate.
+
+
+## 2026-12-19 — Azkar V2 active closure batch
+
+| ID | Workstream | Status | Exit evidence / remaining gate |
+|---|---|---|---|
+| AZV2-151 | Per-ayah share studio | CODED — QUALITY PASSED; EMULATOR RUNNING | Per-ayah source attribution, optional translation/tafsir, multi-card rendering and batch caption. Complete emulator run and real Save/Share receiver tests. |
+| AZV2-152 | Emerald Sanctuary SVG/Figma handoff | CODED — QUALITY PASSED; EMULATOR RUNNING | Editable SVG boards/tokens and native vector sources committed. Actual Figma canvas import is not complete; connector write limit blocked the payload import. |
+| AZV2-153 | Full offline reciter library | CODED — CI RUNNING | Exact per-reciter timed-surah list, sequential bulk download, byte-range/resume validation, timing integrity and local storage. Physical playback remains open; current adapter uses deprecated v3 endpoints, so v4 stable-code migration is required before v3 retirement. |
+| AZV2-155 | Offline tafsir and difficult-word entry points | CODED — SOURCE COLLECTION PASSED; ANDROID CI PENDING | Five tafsir packages/installers, book #331 coverage floor 6,228, direct reader routes, metered policy and cancellation cleanup. Difficult words use exact Tanzil/Quranics QVP offsets. Device install/airplane-mode/highlight checks remain open. |
+| AZV2-156 | V2 Achievement integrity and daily-plan shell | CODED — EXACT-HEAD CI PENDING | Hardens the existing repository in DailyPlanV2ClosureCoordinator.kt; V2 archives only for history, preview only for operational today, strict axis/overall validation; blends outer page shell into app background. Prayer screen source has no explicit border. Device acceptance remains open. |
+| AZV2-157 | CI transient dependency recovery | CODED — QUALITY PASSED; EMULATOR RUNNING | Bounded retry for Maven HTTP 429/5xx; merge only after exact-head emulator run. |
+| AZV2-154 | Source-of-truth checkpoint | DOCS UPDATED — CI PENDING | Consolidated workstream register, source provenance, stale-branch audit and release gates in docs/EXECUTION_CHECKPOINT_2026-12-19.md. |
+
+PR #150 is superseded by #153. Older notes in this tracker that say offline tafsir/word-meaning installers or the private reciter library do not exist are intermediate checkpoints and are superseded by this table. No APK or V2 production cutover is claimed. Keep V1 authoritative until migration parity, exact-head CI and device acceptance pass.
