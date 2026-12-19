@@ -1,6 +1,6 @@
 ## Current handover — 2026-12-19
 
-- Start from `main`; latest integrated baseline at this checkpoint is `057494a01780316b8a81ddd622fc5635a7ead829`.
+- Start from `main`; latest integrated baseline at this checkpoint is `b1e674ad83ed343e0aab3cf40d95e5cadd3254c5`; the shared workflow now uses a KVM-or-TCG emulator fallback.
 - PR #146 and #147 are merged. Exact-head PR verification for #146 passed; #147 verification passed. Post-merge main verification is still tracked separately.
 - Three candidate PRs are active: #153 (reciter offline library; supersedes closed #150), #151 (share studio), and #152 (editable vector design handoff). Their exact-head verification runs must pass before merge. PR #153 adds a TCG fallback because the main emulator runner could not access hardware acceleration.
 - The Figma file exists but is currently blank because the Figma Starter MCP write quota blocked canvas editing. The SVG board and design tokens are committed on PR #152 as the importable editable fallback. Do not claim a populated Figma file until it is imported.
