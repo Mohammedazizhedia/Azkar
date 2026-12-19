@@ -50,6 +50,35 @@ class QuranRecitationLibraryStoreTest {
     }
 
     @Test
+    fun deleteRemovesAudioTimingPartialAndRecoveryFiles() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val store = QuranRecitationLibraryStore(context)
+        val readId = 987657
+        val surah = 3
+        val audio = store.fileFor(readId, surah)
+        val partial = store.partialFileFor(readId, surah)
+        val timing = store.timingFileFor(readId, surah)
+        val files = listOf(
+            audio,
+            partial,
+            File(audio.parentFile, audio.name + ".bak"),
+            timing,
+            File(timing.parentFile, timing.name + ".part"),
+            File(timing.parentFile, timing.name + ".bak")
+        )
+        try {
+            files.forEach { file ->
+                file.parentFile?.mkdirs()
+                file.writeBytes(byteArrayOf(1, 2, 3))
+            }
+            assertTrue(store.delete(readId, surah))
+            assertTrue(files.none { it.exists() })
+        } finally {
+            files.forEach { it.delete() }
+        }
+    }
+
+    @Test
     fun rejectsIncompleteTimingDataInsteadOfMarkingSurahOfflineReady() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val store = QuranRecitationLibraryStore(context)
