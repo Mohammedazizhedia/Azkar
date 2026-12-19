@@ -136,6 +136,7 @@ internal fun QuranReaderScreen(
     onExportSelectedAyahs: (List<Pair<Int, Int>>) -> Unit = {}
 ) {
     val context = LocalContext.current
+    val packageIoScope = rememberCoroutineScope()
     val uriHandler = LocalUriHandler.current
     val prefs = remember(context) { context.getSharedPreferences("azkar_quran_reader", android.content.Context.MODE_PRIVATE) }
     val packageRepository = remember(context) { QuranOfflinePackageRepository(context.applicationContext) }
@@ -185,12 +186,28 @@ internal fun QuranReaderScreen(
     var showPageJumpDialog by remember { mutableStateOf(false) }
     var pageJumpText by remember { mutableStateOf("") }
     var pageJumpError by remember { mutableStateOf<String?>(null) }
-    var installedPackage by remember(packageRepository) {
-        mutableStateOf(runCatching { packageRepository.load() }.getOrNull())
-    }
+    var installedPackage by remember(packageRepository) { mutableStateOf<ai.bfb.azkar.domain.quran.QuranOfflinePackage?>(null) }
+    var packageLoading by remember(packageRepository) { mutableStateOf(true) }
+    var isPackageBusy by remember { mutableStateOf(false) }
     var selectedPage by remember {
         mutableIntStateOf(prefs.getInt("last_read_page", 1).coerceIn(1, 604))
     }
+    fun refreshInstalledPackage(refreshPageInventory: Boolean = false) {
+        packageIoScope.launch {
+            packageLoading = true
+            val refreshed = withContext(Dispatchers.IO) {
+                runCatching { packageRepository.load() }.getOrNull() to
+                    runCatching {
+                        val pageStore = QuranWsPageStore(madinahPageDirectory)
+                        pageStore.readPageBytes(1).isNotEmpty() && pageStore.readPageBytes(604).isNotEmpty()
+                    }.getOrDefault(false)
+            }
+            installedPackage = refreshed.first
+            if (refreshPageInventory) madinahPagesInstalled = refreshed.second
+            packageLoading = false
+        }
+    }
+    LaunchedEffect(packageRepository) { refreshInstalledPackage() }
     var recitationOptions by remember { mutableStateOf<List<QuranRecitationOption>>(emptyList()) }
     var recitationLoadError by remember { mutableStateOf<String?>(null) }
     var recitationLoading by remember { mutableStateOf(true) }
@@ -233,16 +250,26 @@ internal fun QuranReaderScreen(
     var packageError by remember { mutableStateOf<String?>(null) }
     val packagePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
-            runCatching {
-                val input = context.contentResolver.openInputStream(uri) ?: error("تعذر فتح ملف المصحف")
-                packageRepository.install(input)
-            }.onSuccess { pkg ->
-                installedPackage = pkg
-                selectedPage = 1
-                prefs.edit().putInt("last_read_page", 1).apply()
-                Toast.makeText(context, "تم تثبيت حزمة المصحف وحفظها للعمل دون إنترنت.", Toast.LENGTH_LONG).show()
-            }.onFailure { error ->
-                packageError = error.message ?: "تعذر تثبيت حزمة المصحف"
+            packageIoScope.launch {
+                isPackageBusy = true
+                packageError = null
+                val result = withContext(Dispatchers.IO) {
+                    runCatching {
+                        val input = context.contentResolver.openInputStream(uri)
+                            ?: error("تعذر فتح ملف المصحف")
+                        packageRepository.install(input)
+                    }
+                }
+                result.onSuccess { pkg ->
+                    installedPackage = pkg
+                    selectedPage = 1
+                    prefs.edit().putInt("last_read_page", 1).apply()
+                    Toast.makeText(context, "تم تثبيت حزمة المصحف وحفظها للعمل دون إنترنت.", Toast.LENGTH_LONG).show()
+                }.onFailure { failure ->
+                    packageError = failure.message ?: "تعذر تثبيت حزمة المصحف"
+                }
+                isPackageBusy = false
+                packageLoading = false
             }
         }
     }
@@ -1611,10 +1638,7 @@ internal fun QuranReaderScreen(
             muted = muted,
             installedPackage = activePackage,
             onDismiss = {
-                installedPackage = runCatching { packageRepository.load() }.getOrNull()
-                madinahPagesInstalled =
-                    File(madinahPageDirectory, "001.qvp").isFile &&
-                    File(madinahPageDirectory, "604.qvp").isFile
+                refreshInstalledPackage(refreshPageInventory = true)
                 showDownloadCenter = false
             },
             onImport = {
@@ -1622,19 +1646,24 @@ internal fun QuranReaderScreen(
                 packagePicker.launch(arrayOf("application/zip", "application/octet-stream"))
             },
             onPackageInstalled = {
-                installedPackage = runCatching { packageRepository.load() }.getOrNull()
+                refreshInstalledPackage()
                 packageError = null
             },
             onRemoveInstalled = {
-                runCatching { packageRepository.removeInstalledPackage() }
-                    .onSuccess {
+                packageIoScope.launch {
+                    isPackageBusy = true
+                    val result = withContext(Dispatchers.IO) {
+                        runCatching { packageRepository.removeInstalledPackage() }
+                    }
+                    result.onSuccess {
                         installedPackage = null
                         selectedPage = 1
                         prefs.edit().putInt("last_read_page", 1).apply()
+                    }.onFailure { failure ->
+                        packageError = failure.message ?: "تعذر حذف حزمة المصحف"
                     }
-                    .onFailure { error ->
-                        packageError = error.message ?: "تعذر حذف حزمة المصحف"
-                    }
+                    isPackageBusy = false
+                }
             }
         )
     }
