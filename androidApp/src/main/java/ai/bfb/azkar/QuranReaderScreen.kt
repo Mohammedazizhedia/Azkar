@@ -260,6 +260,12 @@ internal fun QuranReaderScreen(
             }
         }.orEmpty()
     }
+    val difficultWordKeysForPage = remember(selectedPage, displayedPage, activeWordMeanings, highlightDifficultWords) {
+        if (!highlightDifficultWords) emptySet() else displayedPage.flatMap { display ->
+            activeWordMeanings[display.ayah.surahNumber to display.ayah.ayahNumber]
+                ?.words?.filter { it.isDifficultWord }?.map { it.qvpWordKey }.orEmpty()
+        }.toSet()
+    }
     var highlightColorIndex by remember(difficultWordColorIndex) { mutableIntStateOf(difficultWordColorIndex.coerceIn(difficultWordColors.indices)) }
     var showColorOptions by remember { mutableStateOf(false) }
     var showOrnamentalFrameSettings by remember { mutableStateOf(false) }
@@ -546,6 +552,8 @@ internal fun QuranReaderScreen(
                             modifier = Modifier.fillMaxSize(),
                             onWordTap = resolveNativeWordTap,
                             highlightWordColorRgba = nativeWordHighlightColorRgba,
+                        highlightWordKeys = difficultWordKeysForPage,
+                            highlightWordKeys = difficultWordKeysForPage,
                             ayahMarkColorRgba = nativeAyahMarkColorRgba,
                             onEmptyPageTap = { showCompactControls = !showCompactControls },
                             onPageSwipe = { delta ->
