@@ -19,7 +19,6 @@ import ai.bfb.azkar.domain.quran.TajweedRule
 import ai.bfb.azkar.domain.quran.QuranBookmark
 import ai.bfb.azkar.domain.quran.QuranSearchEngine
 import ai.bfb.azkar.domain.quran.QuranSearchHit
-import ai.bfb.azkar.domain.quran.TafsirOfflinePackage
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -117,10 +116,48 @@ private val difficultWordColors = listOf(
 )
 
 private fun tafsirBookId(selectedTafsirId: String): Int = when (selectedTafsirId) {
-    "ar.ibn-kathir" -> 136
+    "ar.ibn-kathir" -> 331
     "ar.tabari" -> 4
     "ar.saddi" -> 3
+    "ar.baghawi" -> 2
     else -> 2012
+}
+
+private fun tafsirPackageId(selectedTafsirId: String): String = when (selectedTafsirId) {
+    "ar.ibn-kathir" -> TafsirOfflinePackageStore.QURANPEDIA_IBN_KATHIR_PACKAGE_ID
+    "ar.tabari" -> TafsirOfflinePackageStore.QURANPEDIA_TABARI_PACKAGE_ID
+    "ar.saddi" -> TafsirOfflinePackageStore.QURANPEDIA_SAADI_PACKAGE_ID
+    "ar.baghawi" -> TafsirOfflinePackageStore.QURANPEDIA_BAGHAWI_PACKAGE_ID
+    else -> TafsirOfflinePackageStore.AL_MUYASSAR_PACKAGE_ID
+}
+
+@Composable
+private fun rememberOfflineTafsirCommentary(
+    store: TafsirOfflinePackageStore,
+    packageId: String,
+    surahNumber: Int,
+    ayahNumber: Int
+): String? {
+    var commentary by remember(store, packageId, surahNumber, ayahNumber) { mutableStateOf<String?>(null) }
+    LaunchedEffect(store, packageId, surahNumber, ayahNumber) {
+        commentary = withContext(Dispatchers.IO) {
+            store.commentaryFor(packageId, surahNumber, ayahNumber)
+        }
+    }
+    return commentary
+}
+
+@Composable
+private fun rememberTafsirCoverage(
+    store: TafsirOfflinePackageStore,
+    packageId: String,
+    refreshKey: Boolean
+): Int {
+    var coverage by remember(store, packageId) { mutableIntStateOf(0) }
+    LaunchedEffect(store, packageId, refreshKey) {
+        coverage = withContext(Dispatchers.IO) { store.coverageCount(packageId) }
+    }
+    return coverage
 }
 
 /**
@@ -214,12 +251,12 @@ internal fun QuranReaderScreen(
     var draftReaderLineSpacing by remember { mutableFloatStateOf(readerLineSpacing) }
     var showDownloadCenter by remember { mutableStateOf(false) }
     val tafsirOfflineStore = remember(context) { TafsirOfflinePackageStore(context.applicationContext) }
-    var offlineTafsirPackage by remember { mutableStateOf<TafsirOfflinePackage?>(null) }
-    LaunchedEffect(showDownloadCenter) {
-        if (!showDownloadCenter) {
-            offlineTafsirPackage = withContext(Dispatchers.IO) { tafsirOfflineStore.load() }
-        }
-    }
+    val selectedTafsirPackageId = remember(selectedTafsirId) { tafsirPackageId(selectedTafsirId) }
+    val offlineTafsirCoverage = rememberTafsirCoverage(
+        store = tafsirOfflineStore,
+        packageId = selectedTafsirPackageId,
+        refreshKey = showDownloadCenter
+    )
     var studyTarget by remember { mutableStateOf<QuranAyahSharePayload?>(null) }
     var studyPaneAvailable by remember { mutableStateOf(false) }
     var studyAyahText by remember { mutableStateOf("") }
@@ -913,8 +950,13 @@ internal fun QuranReaderScreen(
                                     label = { Text("التفسير") }
                                 )
                             }
-                            val offlineCommentary = offlineTafsirPackage?.commentaryFor(payload.surahNumber, payload.ayahNumber)
-                            if (studyContentSection == "tafsir" && selectedTafsirId == "ar.muyassar" && !offlineCommentary.isNullOrBlank()) {
+                            val offlineCommentary = rememberOfflineTafsirCommentary(
+                                store = tafsirOfflineStore,
+                                packageId = selectedTafsirPackageId,
+                                surahNumber = payload.surahNumber,
+                                ayahNumber = payload.ayahNumber
+                            )
+                            if (studyContentSection == "tafsir" && !offlineCommentary.isNullOrBlank()) {
                                 OfflineTafsirContent(offlineCommentary, surface, text, accent, muted)
                             } else {
                                 QuranpediaAyahContent(
@@ -925,7 +967,8 @@ internal fun QuranReaderScreen(
                                     height = 390.dp
                                 )
                                 Text(
-                                    if (studyContentSection == "tafsir") "لا توجد نسخة محلية مثبتة لهذا التفسير؛ يعرض المصدر المباشر عند توفر الإنترنت."
+                                    if (studyContentSection == "tafsir" && offlineTafsirCoverage > 0) "التغطية المحلية: $offlineTafsirCoverage من 6236 آية؛ الآية غير المتاحة محليًا تُعرض من المصدر المباشر."
+                                    else if (studyContentSection == "tafsir") "لا توجد نسخة محلية مثبتة لهذا التفسير؛ يعرض المصدر المباشر عند توفر الإنترنت."
                                     else "المصدر المباشر: الموسوعة القرآنية Quranpedia. يحتاج الاتصال بالإنترنت.",
                                     color = muted,
                                     fontSize = 10.sp,
@@ -1303,8 +1346,13 @@ internal fun QuranReaderScreen(
                             label = { Text("التفسير") }
                         )
                     }
-                    val offlineCommentary = offlineTafsirPackage?.commentaryFor(payload.surahNumber, payload.ayahNumber)
-                    if (studyContentSection == "tafsir" && selectedTafsirId == "ar.muyassar" && !offlineCommentary.isNullOrBlank()) {
+                    val offlineCommentary = rememberOfflineTafsirCommentary(
+                                store = tafsirOfflineStore,
+                                packageId = selectedTafsirPackageId,
+                                surahNumber = payload.surahNumber,
+                                ayahNumber = payload.ayahNumber
+                            )
+                    if (studyContentSection == "tafsir" && !offlineCommentary.isNullOrBlank()) {
                         OfflineTafsirContent(offlineCommentary, surface, text, accent, muted)
                     } else {
                         QuranpediaAyahContent(
@@ -1315,7 +1363,8 @@ internal fun QuranReaderScreen(
                             height = 340.dp
                         )
                         Text(
-                            if (studyContentSection == "tafsir") "لا توجد نسخة محلية مثبتة لهذا التفسير؛ يعرض المصدر المباشر عند توفر الإنترنت."
+                            if (studyContentSection == "tafsir" && offlineTafsirCoverage > 0) "التغطية المحلية: $offlineTafsirCoverage من 6236 آية؛ الآية غير المتاحة محليًا تُعرض من المصدر المباشر."
+                                    else if (studyContentSection == "tafsir") "لا توجد نسخة محلية مثبتة لهذا التفسير؛ يعرض المصدر المباشر عند توفر الإنترنت."
                             else "المصدر المباشر: الموسوعة القرآنية Quranpedia. يحتاج الاتصال بالإنترنت.",
                             color = muted,
                             fontSize = 10.sp
