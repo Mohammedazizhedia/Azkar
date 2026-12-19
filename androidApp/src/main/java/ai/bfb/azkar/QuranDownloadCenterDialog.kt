@@ -5,6 +5,8 @@ import ai.bfb.azkar.data.quran.QuranDownloadCenterRepository
 import ai.bfb.azkar.data.quran.isDownloadWorkWaiting
 import ai.bfb.azkar.data.quran.QuranPackageDownloadWorker
 import ai.bfb.azkar.data.quran.QuranicsWordMeaningPackageDownloadWorker
+import ai.bfb.azkar.data.quran.TafsirOfflinePackageDownloadWorker
+import ai.bfb.azkar.data.quran.TafsirOfflinePackageStore
 import ai.bfb.azkar.domain.quran.QuranOfflinePackage
 import android.content.Context
 import android.widget.Toast
@@ -258,7 +260,14 @@ internal fun QuranDownloadCenterDialog(
                         }
                         HorizontalDivider(color = accent.copy(alpha = 0.2f))
                         Text("مصادر خارجية قابلة للتنزيل", color = text, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                        Text("التفسير الميسر وتفسير السعدي متاحان بصيغ JSON وSQLite من مكتبة QUL. افتح صفحة الإصدار ثم اختر Download JSON أو Download SQLite.", color = muted, fontSize = 11.sp, lineHeight = 16.sp)
+                        TafsirOfflineInstallCard(
+                            surface = surface,
+                            text = text,
+                            accent = accent,
+                            muted = muted,
+                            onPackageInstalled = onPackageInstalled
+                        )
+                        Text("مصادر إضافية من QUL: افتح صفحة الإصدار ثم اختر Download JSON أو Download SQLite.", color = muted, fontSize = 11.sp, lineHeight = 16.sp)
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             TextButton(onClick = { uriHandler.openUri("https://qul.tarteel.ai/resources/tafsir/38") }) {
                                 Text("التفسير الميسر")
@@ -283,7 +292,7 @@ internal fun QuranDownloadCenterDialog(
                         TextButton(onClick = { uriHandler.openUri("https://qul.tarteel.ai/resources/recitation") }) {
                             Text("فتح مكتبة القراء والتلاوات")
                         }
-                        Text("تنبيه: روابط QUL تفتح صفحة المصدر لتنزيل الملف؛ لا تعني أن ملف التفسير قد ثُبّت داخل Azkar أو أصبح متاحًا دون إنترنت. التثبيت الداخلي يحتاج محوّلًا ومخزنًا مستقلين والتحقق من ترخيص كل طبعة.", color = MaterialTheme.colorScheme.error, fontSize = 10.sp, lineHeight = 15.sp)
+                        Text("التفسير الميسر من QuranEnc يُنزَّل ويُثبَّت داخل Azkar دون إنترنت. روابط QUL الإضافية تفتح صفحات المصدر ولا تعني أن تلك الطبعات الأخرى قد ثُبّتت.", color = muted, fontSize = 10.sp, lineHeight = 15.sp)
                         Text(
                             "رابط الكتالوج الرسمي مضاف تلقائيًا، ويصبح قابلًا للاستخدام فور نشر النسخة الموقّعة. حزم النص المستقلة مقيدة بمصدر Tanzil المرخّص. بيانات Quran Foundation المتاحة عبر Content Sync لا تُعاد استضافتها كحزم مستقلة؛ تُزامن كل 7 أيام عند توفر الاتصال، والتلاوات المسموح بها تُحفظ في مساحة التطبيق الخاصة ولا تُصدّر. لن تستبدل أي حزمة اختيارية نص القرآن الأساسي.",
                             color = muted,
@@ -623,6 +632,86 @@ private fun QuranicsWordMeaningsInstallCard(
                 Text(if (isInstalled) "المعاني مفعّلة" else "تنزيل وتفعيل داخل المصحف")
             }
             Text("المصدر: Quranics • معاني الكلمات CC BY 4.0 • بيانات الصرف GPL مستبعدة من الحزمة.", color = muted, fontSize = 9.sp)
+        }
+    }
+}
+
+
+@Composable
+private fun TafsirOfflineInstallCard(
+    surface: Color,
+    text: Color,
+    accent: Color,
+    muted: Color,
+    onPackageInstalled: () -> Unit
+) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val workManager = remember(context) { WorkManager.getInstance(context.applicationContext) }
+    val store = remember(context) { TafsirOfflinePackageStore(context.applicationContext) }
+    var isInstalled by remember { mutableStateOf(false) }
+    val workInfos by remember {
+        workManager.getWorkInfosForUniqueWorkFlow(TafsirOfflinePackageDownloadWorker.UNIQUE_WORK_NAME)
+    }.collectAsState(initial = emptyList())
+    val workInfo = workInfos.firstOrNull()
+    val state = workInfo?.state
+    val isRunning = state == WorkInfo.State.RUNNING
+    val isWaiting = state == WorkInfo.State.ENQUEUED || state == WorkInfo.State.BLOCKED
+    val progress = workInfo?.progress?.getInt(TafsirOfflinePackageDownloadWorker.KEY_PROGRESS, -1) ?: -1
+    val error = if (state == WorkInfo.State.FAILED) {
+        workInfo?.outputData?.getString(TafsirOfflinePackageDownloadWorker.KEY_ERROR)
+    } else null
+
+    LaunchedEffect(Unit) {
+        isInstalled = withContext(Dispatchers.IO) { store.load() != null }
+    }
+    LaunchedEffect(workInfo?.id, state) {
+        if (state == WorkInfo.State.SUCCEEDED) {
+            isInstalled = withContext(Dispatchers.IO) { store.load() != null }
+            onPackageInstalled()
+        }
+    }
+
+    Card(
+        colors = CardDefaults.cardColors(containerColor = surface),
+        shape = RoundedCornerShape(14.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+            Text("التفسير الميسر — كامل المصحف دون إنترنت", color = text, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+            Text("6,236 آية • QuranEnc.com • الإصدار 1.0.1 • النص والهوامش محفوظة كما وردت من المصدر.", color = muted, fontSize = 10.sp, lineHeight = 15.sp)
+            if (isRunning || isWaiting) {
+                LinearProgressIndicator(
+                    progress = { if (progress >= 0) progress / 100f else 0f },
+                    modifier = Modifier.fillMaxWidth(),
+                    color = accent
+                )
+                Text(if (progress >= 0) "تنزيل وتثبيت التفسير: $progress٪" else "جارٍ تنزيل التفسير والتحقق منه وتثبيته…", color = muted, fontSize = 11.sp)
+            }
+            if (isInstalled) {
+                Text("مثبّت ويعمل دون اتصال", color = accent, fontWeight = FontWeight.SemiBold, fontSize = 11.sp)
+            }
+            if (error != null) {
+                Text(error, color = MaterialTheme.colorScheme.error, fontSize = 10.sp)
+            }
+            Button(
+                onClick = {
+                    val request = OneTimeWorkRequestBuilder<TafsirOfflinePackageDownloadWorker>().build()
+                    workManager.enqueueUniqueWork(
+                        TafsirOfflinePackageDownloadWorker.UNIQUE_WORK_NAME,
+                        ExistingWorkPolicy.KEEP,
+                        request
+                    )
+                },
+                enabled = !isInstalled && !isRunning && !isWaiting,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Icon(Icons.Default.Download, contentDescription = null)
+                Text(if (isInstalled) "التفسير الميسر مفعّل" else "تنزيل وتثبيت التفسير الميسر")
+            }
+            Text("شروط المصدر: حفظ QuranEnc.com ورقم الإصدار وعدم تعديل النص أو حذف الهوامش.", color = muted, fontSize = 9.sp)
+            TextButton(onClick = { /* source is documented below */ }) {
+                Text("المصدر: QuranEnc.com")
+            }
         }
     }
 }
