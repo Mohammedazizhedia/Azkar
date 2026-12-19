@@ -128,7 +128,11 @@ class QuranRecitationLibraryStore(context: Context) {
             File(timing.parentFile, timing.name + ".part"),
             File(timing.parentFile, timing.name + ".bak")
         )
-        return files.all { file -> !file.exists() || file.delete() }
+        var complete = true
+        files.forEach { file ->
+            if (file.exists() && !file.delete()) complete = false
+        }
+        return complete
     }
 
     internal fun promotePartial(readId: Int, surahNumber: Int): File {
