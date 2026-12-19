@@ -35,6 +35,7 @@ class SharedPreferencesAdhkarExperiencePreferencesRepositoryTest {
             sizeDp = 92,
             palette = BubblePalette.LAVENDER,
             motion = BubbleMotion.WIND_FLOAT,
+            motionEnabled = false,
             soundEnabled = true,
             durationMinutes = 17,
             morningTriggerEnabled = true,
