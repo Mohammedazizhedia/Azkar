@@ -937,6 +937,50 @@ internal class DailyPlanStore(context: Context) {
     }
 }
 
+/**
+ * Expands grouped Daily Plan memberships into the same one-card-per-dhikr model used
+ * by the morning/evening reader. Canonical IDs are de-duplicated across the whole day,
+ * while the first scheduled group owns the visible card and its ordering.
+ */
+internal fun expandDailyPlanDhikrDisplayTasks(
+    tasks: List<DailyPlanTask>,
+    adhkarOptions: List<Dhikr>
+): List<DailyPlanTask> {
+    val dhikrById = adhkarOptions.associateBy { it.id }
+    val seenCanonicalIds = mutableSetOf<String>()
+    return buildList {
+        tasks.forEach { sourceTask ->
+            val memberIds = when {
+                sourceTask.dhikrIds.isNotEmpty() -> sourceTask.dhikrIds
+                sourceTask.dhikrId != null -> listOf(sourceTask.dhikrId)
+                else -> emptyList()
+            }
+            if (memberIds.isEmpty()) {
+                add(sourceTask)
+            } else {
+                memberIds.mapNotNull { memberId -> dhikrById[memberId]?.let { memberId to it } }
+                    .forEach { (memberId, dhikr) ->
+                        if (seenCanonicalIds.add(dhikr.canonicalDhikrId)) {
+                            add(
+                                sourceTask.copy(
+                                    id = if (sourceTask.dhikrIds.isNotEmpty()) "${sourceTask.id}::plan_dhikr::${memberId}" else sourceTask.id,
+                                    title = dhikr.title,
+                                    detail = sourceTask.title,
+                                    dhikrId = memberId,
+                                    dhikrIds = emptyList(),
+                                    completed = false,
+                                    completedDhikrIds = emptySet(),
+                                    benefit = dhikr.virtue,
+                                    source = dhikr.source
+                                )
+                            )
+                        }
+                    }
+            }
+        }
+    }
+}
+
 @Composable
 internal fun DailyPlanDashboardScreen(
     palette: Palette,
@@ -1342,38 +1386,7 @@ internal fun DailyPlanDashboardScreen(
     }
     val dhikrById = remember(adhkarOptions) { adhkarOptions.associateBy { it.id } }
     val dailyPlanDisplayTasks = remember(tasks, adhkarOptions) {
-        val seenCanonicalIds = mutableSetOf<String>()
-        buildList {
-            tasks.forEach { sourceTask ->
-                val memberIds = when {
-                    sourceTask.dhikrIds.isNotEmpty() -> sourceTask.dhikrIds
-                    sourceTask.dhikrId != null -> listOf(sourceTask.dhikrId)
-                    else -> emptyList()
-                }
-                if (memberIds.isEmpty()) {
-                    add(sourceTask)
-                } else {
-                    memberIds.forEach { memberId ->
-                        val dhikr = dhikrById[memberId] ?: return@forEach
-                        if (seenCanonicalIds.add(dhikr.canonicalDhikrId)) {
-                            add(
-                                sourceTask.copy(
-                                    id = if (sourceTask.dhikrIds.isNotEmpty()) "${sourceTask.id}::plan_dhikr::${memberId}" else sourceTask.id,
-                                    title = dhikr.title,
-                                    detail = sourceTask.title,
-                                    dhikrId = memberId,
-                                    dhikrIds = emptyList(),
-                                    completed = false,
-                                    completedDhikrIds = emptySet(),
-                                    benefit = dhikr.virtue,
-                                    source = dhikr.source
-                                )
-                            )
-                        }
-                    }
-                }
-            }
-        }
+        expandDailyPlanDhikrDisplayTasks(tasks, adhkarOptions)
     }
     val adhkarGroups = dailyPlanDisplayTasks.filter { it.dhikrId != null }
         .groupBy { it.detail.ifBlank { "أذكار أخرى" } }
@@ -1809,7 +1822,7 @@ internal fun DailyPlanDashboardScreen(
         }
         notice?.let { Text(it, color = palette.muted, fontSize = 10.sp) }
 
-        if (tasks.isEmpty()) {
+        if (dailyPlanDisplayTasks.isEmpty()) {
             Text(
                 "لا توجد عناصر في الخطة بعد. أضف أذكارًا محددة أو وردًا من القرآن.",
                 color = palette.muted, fontSize = 13.sp,
