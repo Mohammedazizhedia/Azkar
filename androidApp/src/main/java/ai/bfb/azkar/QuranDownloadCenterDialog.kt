@@ -557,7 +557,6 @@ private fun CatalogPackageCard(
     text: Color,
     accent: Color,
     muted: Color,
-    allowMetered: Boolean,
     onPackageInstalled: () -> Unit
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -761,7 +760,7 @@ private fun QuranicsWordMeaningsInstallCard(
                 lineHeight = 15.sp
             )
             if (isRunning || isWaiting) {
-                TextButton(onClick = { workManager.cancelUniqueWork(TafsirOfflinePackageDownloadWorker.UNIQUE_WORK_NAME) }) {
+                TextButton(onClick = { workManager.cancelUniqueWork(QuranicsWordMeaningPackageDownloadWorker.UNIQUE_WORK_NAME) }) {
                     Text("إلغاء التنزيل", color = MaterialTheme.colorScheme.error, fontSize = 10.sp)
                 }
                 LinearProgressIndicator(
