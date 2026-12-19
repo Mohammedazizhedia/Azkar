@@ -10,7 +10,7 @@ Gradle invocations in the verification and emulator jobs use:
 
 Non-transient compilation, test, lint, or assertion failures fail immediately and are not retried.
 
-The emulator smoke-test and APK assembly jobs are pinned to Ubuntu 24.04. Emulator smoke tests use a 45-minute job timeout and a 30-minute boot allowance, and explicitly enables Android's TCG software-emulation mode when the runner does not expose KVM (otherwise the emulator refuses to start). APK assembly uses the same bounded transient retry policy. This keeps emulator startup failures distinct from application test failures.
+The emulator smoke-test and APK assembly jobs are pinned to Ubuntu 24.04. Emulator smoke tests use a 45-minute job timeout and a 30-minute boot allowance, and explicitly enables Android's TCG software-emulation mode when the runner does not expose KVM. The emulator action invokes its script with POSIX `/bin/sh`, so the script avoids Bash-only `pipefail`, `PIPESTATUS`, arithmetic syntax, and conditionals. APK assembly uses the same bounded transient retry policy. This keeps emulator startup failures distinct from application test failures.
 
 ## Quran source verification scope
 
