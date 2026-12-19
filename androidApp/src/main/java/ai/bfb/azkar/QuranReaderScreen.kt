@@ -910,7 +910,16 @@ internal fun QuranReaderScreen(
                         meanings = meanings,
                         selectionMode = isAyahSelectionMode,
                         isSelected = key in selectedAyahKeys,
-                        onSelectionToggle = { selectedAyahKeys = if (key in selectedAyahKeys) selectedAyahKeys - key else selectedAyahKeys + key },
+                        onSelectionToggle = {
+                            selectedAyahKeys = when {
+                                key in selectedAyahKeys -> selectedAyahKeys - key
+                                selectedAyahKeys.size < 30 -> selectedAyahKeys + key
+                                else -> {
+                                    Toast.makeText(context, "الحد الأقصى 30 آية في عملية المشاركة الواحدة.", Toast.LENGTH_SHORT).show()
+                                    selectedAyahKeys
+                                }
+                            }
+                        },
                         highlightColor = difficultWordColors[highlightColorIndex].value,
                         surfaceColor = surface,
                         textColor = text,
