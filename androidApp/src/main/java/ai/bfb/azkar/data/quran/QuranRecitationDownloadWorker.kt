@@ -34,7 +34,7 @@ class QuranRecitationDownloadWorker(
             } catch (error: IOException) {
                 Result.retry()
             } catch (error: Exception) {
-                failure(error.message ?: "تعذر استعادة توقيتات الآيات.")
+                unavailable(error.message ?: "تعذر استعادة توقيتات الآيات.")
             }
         }
 
@@ -122,7 +122,7 @@ class QuranRecitationDownloadWorker(
                             if (count < 0) break
                             received += count
                             if (received > MAX_FILE_BYTES || (expectedTotalBytes > 0 && received > expectedTotalBytes)) {
-                                return failure("حجم ملف التلاوة تجاوز الحد المسموح.")
+                                return unavailable("حجم ملف التلاوة تجاوز الحد المسموح.")
                             }
                             output.write(buffer, 0, count)
                             val progressTotal = expectedTotalBytes.takeIf { it > 0 } ?: declared
