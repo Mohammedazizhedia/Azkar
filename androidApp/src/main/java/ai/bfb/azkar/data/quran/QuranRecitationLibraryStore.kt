@@ -56,8 +56,9 @@ class QuranRecitationLibraryStore(context: Context) {
     }
 
     fun saveTimingData(readId: Int, surahNumber: Int, bytes: ByteArray) {
+        require(readId > 0 && surahNumber in 1..114)
         require(bytes.isNotEmpty() && bytes.size <= MAX_TIMING_BYTES)
-        val rows = parseTimingRows(bytes).sortedBy { it.first }
+        val rows = parseTimingRows(bytes)
         require(rows.isNotEmpty()) { "لا تحتوي بيانات التوقيت على آيات." }
         require(rows.all { it.first in 0..SURAH_AYAH_COUNTS[surahNumber - 1] }) {
             "تحتوي بيانات التوقيت على رقم آية خارج السورة."
@@ -65,7 +66,9 @@ class QuranRecitationLibraryStore(context: Context) {
         require(rows.map { it.first }.distinct().size == rows.size) {
             "تحتوي بيانات توقيت التلاوة على آيات مكررة."
         }
-        require(rows.zipWithNext().all { (first, second) -> first.second <= second.second }) {
+        require(rows.zipWithNext().all { (first, second) ->
+            first.first < second.first && first.second <= second.second
+        }) {
             "ترتيب توقيتات الآيات غير صالح."
         }
         val verseNumbers = rows.map { it.first }.filter { it > 0 }.toSet()
