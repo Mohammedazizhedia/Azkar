@@ -3002,6 +3002,7 @@ Use docs/EXECUTION_CHECKPOINT_2026-12-19.md as the current exact-head register. 
 - [x] Keep V2 home navigation on the V2 destination; harden archive-only historical Achievement and current-day-only preview in PR #156. [ ] Exact-head CI, full Create/View/Achievement/device acceptance and V1→V2 migration parity. V1 remains authoritative.
 - [x] Remove the V2 daily-plan outer shell contrast; PrayerDashboardScreen source has no explicit border (borderWidth = 0.dp). [ ] Confirm the visual result on the actual phone/tablet build.
 - [x] Add transient Maven 429/5xx retry behavior in PR #157. [ ] Exact-head CI and merge.
+- [x] Unify Hijri manual-offset persistence and migrate the legacy preference key in PR #158. [ ] Exact-head CI, restart persistence/device check, and a selectable moon-sighting authority/calculation method.
 
 No task is 100% closed until its exact-head checks, required device acceptance, and (for Figma) actual canvas import are verified. Do not build an APK before those gates.
 
@@ -3012,7 +3013,7 @@ The following are genuine roadmap items beyond PRs #151–#157; they are not inc
 
 - Daily Plan V2 workspaces: current source already exposes CREATE, VIEW, ACHIEVEMENT and Calendar; the V2 Quran plan launch carries the exact projection/session context, records page progress and returns to the originating date/projection. Remaining acceptance is on-device authoring, open/read/return/reopen and progress verification, plus complete V1→V2 historical migration parity before any production cutover.
 - Prayer axis runtime: the typed V2 prayer-goal/progress model and dashboard exist, but recurring reminder scheduling, per-category enable/visibility settings, custom prayer-goal editing and post-prayer adhkar reminder integration still require a closed implementation and tests.
-- Hijri calendar: the separate Hijri occasions screen supports a persisted manual ±2-day offset. MainActivity currently uses the legacy key hijri_date_offset_days while IslamicCalendarPreferencesStore defines hijri_offset_days; unify this to one preference source and add the requested calendar authority/method choice before calling the calendar path complete.
+- Hijri calendar: the separate Hijri occasions screen supports a persisted manual ±2-day offset. PR #158 unifies the legacy MainActivity key with IslamicCalendarPreferencesStore and migrates the existing value once. A selectable moon-sighting authority/calculation method remains open.
 - Personal Dhikr library: create/edit, notes, exact Quran-source provenance, group placement and repetition-target integration exist. Safe trash/restore/permanent-delete reference guards and personal favorites integration remain open; do not add destructive deletion without checking group and plan references.
 - V2 Quran target authoring: the reader launch/session/progress bridge exists in source; finish native target authoring/editing, return-state/device acceptance and historical projection consistency.
 
