@@ -140,7 +140,7 @@ internal fun QuranRecitationLibraryDialog(
                     Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text("${downloaded.count { it <= availableSurahCount }} من $availableSurahCount سورة", color = text, fontWeight = FontWeight.SemiBold)
-                            Text("المساحة المستخدمة: \${formatRecitationBytes(storageBytes)}", color = muted, fontSize = 11.sp)
+                            Text("المساحة المستخدمة: ${formatRecitationBytes(storageBytes)}", color = muted, fontSize = 11.sp)
                         }
                         Text("${(downloaded.count { it <= availableSurahCount } * 100) / availableSurahCount}٪", color = accent, fontWeight = FontWeight.Bold, fontSize = 18.sp)
                     }
@@ -158,13 +158,13 @@ internal fun QuranRecitationLibraryDialog(
                             Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Column(Modifier.weight(1f)) {
-                                        Text("\${surah.toString().padStart(3, '0')} • \${recitationSurahNames[surah - 1]}", color = text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                                        Text("${surah.toString().padStart(3, '0')} • ${recitationSurahNames[surah - 1]}", color = text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
                                         Text(
                                             when {
                                                 isDownloaded -> "متاحة دون إنترنت"
                                                 running -> if (progress >= 0) "جارٍ التنزيل • $progress٪" else "جارٍ التنزيل"
                                                 waiting -> "في قائمة التنزيل"
-                                                partial > 0 -> "تنزيل متوقف • \${formatRecitationBytes(partial)} — قابل للاستئناف"
+                                                partial > 0 -> "تنزيل متوقف • ${formatRecitationBytes(partial)} — قابل للاستئناف"
                                                 else -> "غير منزلة"
                                             },
                                             color = if (isDownloaded) accent else muted,
