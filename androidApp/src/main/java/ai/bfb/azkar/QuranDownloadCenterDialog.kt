@@ -74,7 +74,8 @@ import androidx.work.WorkInfo
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
-import kotlinx.coroutines.Dispatchers\nimport kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Locale
 
@@ -107,7 +108,10 @@ internal fun QuranDownloadCenterDialog(
     var allowMetered by remember { mutableStateOf(preferences.getBoolean("allow_metered_downloads", false)) }
     var confirmRemove by remember { mutableStateOf(false) }
     var madinahPagesInstalled by remember { mutableStateOf(false) }
-    val tajweedStore = remember(context) { QuranWsTajweedSchemeStore(context.applicationContext) }\n    var tajweedSchemeInstalled by remember { mutableStateOf(false) }\n    var tajweedSchemeBusy by remember { mutableStateOf(false) }\n    val scope = rememberCoroutineScope()
+    val tajweedStore = remember(context) { QuranWsTajweedSchemeStore(context.applicationContext) }
+    var tajweedSchemeInstalled by remember { mutableStateOf(false) }
+    var tajweedSchemeBusy by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
 
     LaunchedEffect(selectedTab, refreshToken) {
         if (selectedTab == 1) {
