@@ -46,6 +46,12 @@ PR #154 is this checkpoint document. Its Android verification run `50486887911` 
 - `feat/quran-vector-assets-2026-12-19`: vector XML assets are already in main; its download-center implementation is older than main. Do not merge wholesale.
 - `work/v2-achievement-read-model-2026-12-17`: its final branch state deletes the repository while retaining a test that references it. PR #156 restores the class and adds the missing V2-only tests; do not merge this branch.
 - `work/v2-closure-archive-2026-12-17`: adds a specification document only; the archive implementation already exists in main. No code merge required.
+- `fix/settings-quran-downloads-and-wird-ux-2026-12-19-mainline` and its earlier sibling: the Wird editor, settings repository, reading-settings model, and key tests match main; differing download-center, tafsir-store/worker and Tajweed-scheme files are older than main. Do not merge either branch wholesale.
+- `integration/v2-quran-assets-sources-2026-12-19`: source-audit docs, SVG sources and the external-source collection guide are already identical in main; its workflow/UI versions are older. No merge required.
+- `fix/ci-run-verification-on-every-push-2026-12-19`: its push/PR trigger configuration is already in main; PR #157 adds the missing transient Maven retry behavior.
+- `fix/adhkar-file-import`: its CSV importer is older than main. Main already has safer Arabic-Indic digit parsing, ambiguous-count editorial review, and strict CSV quote handling. Do not roll back to this branch.
+- `audit/v11-hadith-authenticity-2026-12-09`: its review queue document is already present in main; it is an inventory/triage document, not independent hadith authentication.
+- `fix/tafsir-pins-and-license-2026-12-19`: fully behind main with no unique commits.
 - `work/v2-daily-plan-workspaces-preview-2026-12-17` and `feature/prayer-dashboard-redesign-phase1-2026-12-11`: fully behind main with no unique commits to merge.
 
 ## Safety and release gates
