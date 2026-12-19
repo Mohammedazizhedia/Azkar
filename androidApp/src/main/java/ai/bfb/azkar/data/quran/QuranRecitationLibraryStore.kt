@@ -27,6 +27,10 @@ class QuranRecitationLibraryStore(context: Context) {
 
     fun downloadedSurahs(readId: Int): Set<Int> = (1..114).filterTo(linkedSetOf()) { isDownloaded(readId, it) }
 
+    fun partialBytes(readId: Int, surahNumber: Int): Long =
+        partialFileFor(readId, surahNumber).takeIf { it.isFile }?.length() ?: 0L
+
+
     fun totalBytes(readId: Int): Long =
         File(root, readId.toString()).listFiles()?.filter { it.isFile && it.extension == "mp3" }?.sumOf { it.length() } ?: 0L
 
@@ -77,8 +81,10 @@ class QuranRecitationLibraryStore(context: Context) {
     fun delete(readId: Int, surahNumber: Int): Boolean {
         val file = fileFor(readId, surahNumber)
         val partial = partialFileFor(readId, surahNumber)
+        val timing = timingFileFor(readId, surahNumber)
         val deleted = !file.exists() || file.delete()
         partial.delete()
+        timing.delete()
         return deleted
     }
 
