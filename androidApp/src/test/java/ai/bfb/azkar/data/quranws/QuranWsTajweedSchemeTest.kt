@@ -49,7 +49,7 @@ class QuranWsTajweedSchemeTest {
             .put("format", "quran-tajweed-draws")
             .put("scheme", "dar-al-maarifa")
             .put("riwayah", "hafs-an-asim")
-            .put("edition", JSONObject().put("sha256", editionSha))
+            .put("edition", JSONObject().put("id", QuranWsTajweedScheme.EXPECTED_EDITION_ID).put("sha256", editionSha))
             .put("classes", JSONArray().put(JSONObject().put("id", "sample").put("color", "#123456")))
             .put("legend", JSONArray().put(JSONObject().put("label", "sample").put("color", "#123456")))
             .toString()
