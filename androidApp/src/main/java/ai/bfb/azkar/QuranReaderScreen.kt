@@ -139,14 +139,8 @@ private fun tafsirPackageId(selectedTafsirId: String): String = when (selectedTa
 private fun shareTafsirAttribution(
     commentary: String,
     manifest: TafsirPackageManifest
-): QuranTafsirAttribution = QuranTafsirAttribution(
-    text = commentary,
-    authorOrPublisher = manifest.authorOrPublisher,
-    edition = manifest.version,
-    sourceUrl = manifest.sourceUrl,
-    licenseName = manifest.licenseName,
-    licenseUrl = manifest.licenseUrl
-)
+): QuranTafsirAttribution =
+    QuranTafsirAttribution.fromVerifiedManifest(commentary, manifest)
 
 
 @Composable
