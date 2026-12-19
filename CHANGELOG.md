@@ -1,3 +1,9 @@
+## Unreleased — Quran multi-ayah sharing
+- Added multi-ayah image composition from the reader's selection mode, preserving canonical ayah strings and labeling each verse boundary.
+- Added plain-text sharing through Android Sharesheet; image sharing supports the existing six visual templates, including 9:16 Story.
+- The image batch currently caps selection at 30 ayahs and does not yet include per-ayah translation/tafsir overlays, custom style editing, reusable presets, or Save-to-device workflow.
+- Device rendering and share-target validation plus exact-head CI remain pending.
+
 ## Unreleased — 2026-12-19 — Flexible Arabic Quran search [build]
 - Added search-only normalization for tashkeel/combining marks, tatweel, punctuation and common Arabic spelling variants (hamza/alif, ya/alif maqsura, and ta marbuta/ha).
 - Exact Quran source text remains unchanged in all search results and display/share paths. Added focused regression tests.
