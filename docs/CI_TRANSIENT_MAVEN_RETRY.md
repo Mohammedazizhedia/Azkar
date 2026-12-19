@@ -1,3 +1,11 @@
+## Emulator instrumentation — ADB runner fallback (2026-12-19)
+
+- The serialized TCG smoke attempt booted the emulator, but Android Gradle Plugin failed to open its emulator console and instrumentation terminated before starting any tests (0 tests executed). This was a hosted emulator/console failure, not an app test failure.
+- The instrumentation script now builds the app and test APKs, installs both with ADB, resolves the installed AndroidJUnitRunner from `pm list instrumentation`, and runs either the focused launch test or the full release suite using `am instrument`. This avoids the failing AGP EmulatorConsole path while retaining real Android instrumentation.
+- A release APK remains gated on a non-empty successful instrumentation summary, no failure marker, stable signing verification, and APK identity checks.
+
+---
+
 # Android CI transient repository recovery
 
 The Android verification workflow uses a Google-hosted Maven Central mirror before the canonical Maven Central endpoint. The original endpoint remains configured as a fallback.

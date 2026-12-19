@@ -1,3 +1,11 @@
+## 2026-12-19 — Build 13 emulator runner correction
+
+- The first serialized TCG smoke run booted Android but failed before executing tests: AGP could not start its EmulatorConsole connection; report showed 0 tests and instrumentation process crash. Do not classify this as an application test failure.
+- Replaced the AGP `connectedDebugAndroidTest` invocation with explicit ADB installation of the app/test APKs and `am instrument` execution. The runner requires a successful test-count summary and rejects instrumentation failure markers.
+- Build 13 release workflow is being retriggered from main after this CI-only correction. No APK is ready until the full suite and pinned signing/package checks pass.
+
+---
+
 ## 2026-12-19 — Build 13 candidate from merged V2 main
 
 - Main baseline: `dfcf9fe458476d9b9a3076b39f9f4f3692663fc8` before this release-candidate checkpoint.

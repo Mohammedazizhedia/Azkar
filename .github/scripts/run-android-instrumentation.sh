@@ -4,7 +4,7 @@ set -eu
 run_gradle_with_transient_retry() {
   attempt=1
   status=0
-  log_file="${RUNNER_TEMP}/azkar-emulator-gradle.log"
+  log_file="${RUNNER_TEMP}/azkar-instrumentation-gradle.log"
   while [ "$attempt" -le 4 ]; do
     if gradle --no-daemon --console=plain --stacktrace --no-parallel --max-workers=2 "$@" >"$log_file" 2>&1; then
       cat "$log_file"
@@ -30,10 +30,56 @@ run_gradle_with_transient_retry() {
   return "$status"
 }
 
+# Do not use connectedDebugAndroidTest here: on this hosted TCG runner the
+# emulator boots, but AGP's EmulatorConsole connection can crash before tests
+# start. Install the exact app/test APKs and invoke AndroidJUnitRunner over ADB.
+run_gradle_with_transient_retry :androidApp:assembleDebug :androidApp:assembleDebugAndroidTest
+
+adb start-server >/dev/null
+adb wait-for-device
+boot_completed=0
+attempt=1
+while [ "$attempt" -le 180 ]; do
+  boot_completed="$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)"
+  if [ "$boot_completed" = "1" ]; then break; fi
+  sleep 2
+  attempt=$((attempt + 1))
+done
+if [ "$boot_completed" != "1" ]; then
+  echo "Android emulator did not report sys.boot_completed=1."
+  exit 1
+fi
+
+APP_APK="androidApp/build/outputs/apk/debug/androidApp-debug.apk"
+TEST_APK="androidApp/build/outputs/apk/androidTest/debug/androidApp-debug-androidTest.apk"
+test -s "$APP_APK"
+test -s "$TEST_APK"
+
+adb install -r "$APP_APK"
+adb install -r "$TEST_APK"
+
+INSTRUMENTATION="$(adb shell pm list instrumentation | tr -d '\r' | grep 'androidx.test.runner.AndroidJUnitRunner' | grep 'target=ai.bfb.azkar.debug' | sed -n 's/^instrumentation:\([^ ]*\).*/\1/p' | head -n 1)"
+if [ -z "$INSTRUMENTATION" ]; then
+  echo "Could not resolve the installed AndroidJUnitRunner for ai.bfb.azkar.debug."
+  adb shell pm list instrumentation
+  exit 1
+fi
+
+TEST_LOG="${RUNNER_TEMP}/azkar-instrumentation-results.log"
 if [ "$AZKAR_FULL_ANDROID_TESTS" = "true" ]; then
-  echo "Release candidate: run the complete Android instrumentation suite."
-  run_gradle_with_transient_retry :androidApp:connectedDebugAndroidTest
+  echo "Release candidate: run the complete Android instrumentation suite through ADB."
+  adb shell am instrument -w -r "$INSTRUMENTATION" >"$TEST_LOG" 2>&1
 else
-  echo "Pull-request smoke: run the app launch instrumentation test only; the full suite is reserved for the release candidate."
-  run_gradle_with_transient_retry :androidApp:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=ai.bfb.azkar.MainActivityLaunchTest
+  echo "Pull-request smoke: run MainActivityLaunchTest through ADB."
+  adb shell am instrument -w -r -e class ai.bfb.azkar.MainActivityLaunchTest "$INSTRUMENTATION" >"$TEST_LOG" 2>&1
+fi
+instrumentation_status=$?
+cat "$TEST_LOG"
+if [ "$instrumentation_status" -ne 0 ] || grep -Eq 'FAILURES!!!|INSTRUMENTATION_CODE: -1|INSTRUMENTATION_FAILED|shortMsg=Process crashed' "$TEST_LOG"; then
+  echo "Android instrumentation reported a failure."
+  exit 1
+fi
+if ! grep -Eq 'OK \([0-9]+ tests?\)' "$TEST_LOG"; then
+  echo "Android instrumentation did not report a completed test summary."
+  exit 1
 fi
