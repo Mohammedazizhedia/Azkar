@@ -49,6 +49,46 @@ class DailyPlanV2AchievementRepositoryTest {
         }
     }
 
+    @Test fun inconsistentOverallScoreFailsClosed() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val date = LocalDate.of(2099, 9, 2)
+        val closurePrefs = context.getSharedPreferences("test_v2_achievement_bad_overall_closure", Context.MODE_PRIVATE)
+        try {
+            closurePrefs.edit().clear().commit()
+            val closureStore = DailyPlanClosureStore(context, closurePrefs)
+            val archiveStore = DailyPlanV2ClosureArchiveStore(context, closureStore)
+            val snapshot = DailyPlanV2ClosureSnapshot(
+                date = date,
+                timezoneId = "UTC",
+                closedAtEpochMillis = 4_100_000_000_000L,
+                projectionJson = "[]",
+                progressJson = "{}",
+                prayerAccountabilityJson = "{}",
+                axisScoresJson = """[
+                    {"axis":"PRAYER","completedUnits":0,"targetUnits":0,"score":0.0},
+                    {"axis":"ADHKAR","completedUnits":1,"targetUnits":2,"score":0.5},
+                    {"axis":"QURAN","completedUnits":0,"targetUnits":0,"score":0.0}
+                ]""",
+                overallScore = 0.25,
+                recordedItemCount = 1,
+                totalItemCount = 1,
+                scoringAlgorithmVersion = 1
+            )
+            archiveStore.close(snapshot)
+            val coordinator = DailyPlanV2ClosureCoordinator(
+                context,
+                closureStore = closureStore,
+                archiveStore = archiveStore
+            )
+            val repository = DailyPlanV2AchievementRepository(closureStore, coordinator, archiveStore)
+            check(runCatching {
+                repository.aggregate(AchievementPeriod.DAY, date, "UTC")
+            }.isFailure)
+        } finally {
+            closurePrefs.edit().clear().commit()
+        }
+    }
+
     @Test fun weeklyAchievementUsesOnlyV2ArchivesAndTheOpenAsOfProjection() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val asOfDate = LocalDate.of(2099, 8, 21)
