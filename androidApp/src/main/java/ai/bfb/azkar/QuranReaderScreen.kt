@@ -611,8 +611,15 @@ internal fun QuranReaderScreen(
                             }
                         )
                     }
-                    if (includeShareTafsir && prepared.none { it.tafsir != null }) {
-                        error("لا توجد نسخة محلية من التفسير المختار لهذه الآيات. ثبّت التفسير أولًا أو أوقف خيار إرفاق التفسير.")
+                    if (includeShareTafsir) {
+                        if (tafsirManifest == null) {
+                            error("لا توجد نسخة محلية مثبتة من التفسير المختار. ثبّت التفسير أولًا أو أوقف خيار إرفاق التفسير.")
+                        }
+                        val missingTafsir = prepared.filter { it.tafsir == null }
+                        if (missingTafsir.isNotEmpty()) {
+                            val missingLabels = missingTafsir.joinToString("، ") { "${it.surahArabicName} ${it.ayahNumber}" }
+                            error("التفسير المحلي غير متاح لكل الآيات المحددة. الآيات غير المتاحة: $missingLabels")
+                        }
                     }
                     val file = if (prepared.size > 1) {
                         QuranAyahShareCardRenderer.renderPages(context, prepared, selectedTemplate).first()
