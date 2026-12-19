@@ -65,7 +65,7 @@
   <!-- Screen 02: Quran Reader -->
   <g id="screen-quran-reader" transform="translate(420 125)" class="ar">
     <rect class="screen" width="340" height="850" rx="28"/>
-    <rect x="10" y="10" width="320" height="830" rx="21" fill="#FFFDF7"/>
+    <rect x="10" y="10" width="320" height="830" rx="21" fill="#FFFFFF"/>
     <rect x="10" y="10" width="320" height="72" rx="20" fill="#F6F0E2"/>
     <text x="307" y="39" text-anchor="end" fill="#244337" class="head">سورة البقرة</text>
     <text x="307" y="60" text-anchor="end" fill="#6D796E" class="small">الجزء الأول • صفحة ٢</text>
@@ -200,7 +200,7 @@
     <g>
       <rect x="18" y="304" width="304" height="58" rx="13" class="surface"/>
       <text x="296" y="328" text-anchor="end" class="white body">قارئ المصحف</text><text x="296" y="347" text-anchor="end" class="muted tiny">ورق أبيض • خط • تباعد • إطار</text>
-      <circle cx="48" cy="333" r="12" fill="#FFFDF7" stroke="#B99A5B"/>
+      <circle cx="48" cy="333" r="12" fill="#FFFFFF" stroke="#B99A5B"/>
     </g>
     <g>
       <rect x="18" y="373" width="304" height="58" rx="13" class="surface"/>
