@@ -3303,7 +3303,6 @@ private fun AzkarApp(
                         glassOpacity = palette.surface.alpha,
                         glassGlow = palette.glassGlow,
                         isDarkAppearance = isDarkAppearance,
-                        paperColorArgb = android.graphics.Color.argb((quranColors[0].alpha * 255).toInt(), (quranColors[0].red * 255).toInt(), (quranColors[0].green * 255).toInt(), (quranColors[0].blue * 255).toInt()),
                         openAccountabilityInitially = openPrayerAccountabilityPanel,
                         initialAccountabilityPrayer = selectedAccountabilityPrayerName?.let { runCatching { ai.bfb.azkar.domain.prayer.FardPrayer.valueOf(it) }.getOrNull() },
                         onOpenPrayerDhikr = { canonicalIds ->
@@ -3470,7 +3469,8 @@ private fun AzkarApp(
                         },
                         glassOpacity = palette.surface.alpha,
                         glassGlow = palette.glassGlow,
-                        isDarkAppearance = isDarkAppearance
+                        isDarkAppearance = isDarkAppearance,
+                        paperColorArgb = android.graphics.Color.argb((quranColors[0].alpha * 255).toInt(), (quranColors[0].red * 255).toInt(), (quranColors[0].green * 255).toInt(), (quranColors[0].blue * 255).toInt())
                     )
                 }
             }
