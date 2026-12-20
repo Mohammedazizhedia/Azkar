@@ -268,7 +268,7 @@ class TafsirOfflinePackageStore(context: Context) {
                 require(manifest.fallbackSource?.publisher == "دار طيبة للنشر والتوزيع")
                 require(manifest.fallbackSource?.edition == "الثانية")
                 require(manifest.fallbackSource?.editor == "سامي سلامة")
-                require(manifest.fallbackSource?.dumpVersion == "2026-08-10")
+                require(manifest.fallbackSource?.dumpVersion == QURANPEDIA_DUMP_VERSION)
             } else {
                 require(manifest.fallbackAyahs.isEmpty() && manifest.fallbackSource == null)
             }
