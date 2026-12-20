@@ -81,14 +81,18 @@ def main() -> None:
         raise ValueError("QTD1 header length is invalid")
     header = json.loads(payload[16 : 16 + header_length].decode("utf-8"))
     edition = header.get("edition") or {}
+    edition_id = str(edition.get("id") or "").strip()
+    edition_sha256 = str(edition.get("sha256") or "").strip().lower()
     if header.get("format") != "quran-tajweed-draws":
         raise ValueError("Unexpected QTD1 format")
     if header.get("scheme") != SCHEME_ID or header.get("riwayah") != "hafs-an-asim":
         raise ValueError("QTD1 scheme or riwayah does not match the app")
-    if edition.get("id") != EDITION_ID or edition.get("sha256") != EDITION_SHA256:
+    # SHA-256 hex is case-insensitive. Normalize representation, not the digest
+    # contents; a different byte fingerprint still fails closed.
+    if edition_id != EDITION_ID or edition_sha256 != EDITION_SHA256:
         raise ValueError(
             "QTD1 text fingerprint does not match the verified KFGQPC Hafs edition: "
-            f"{edition.get('id')} / {edition.get('sha256')}"
+            f"{edition_id!r} / {edition_sha256!r}; expected {EDITION_ID} / {EDITION_SHA256}"
         )
 
     print(
