@@ -650,12 +650,27 @@ internal fun QuranReaderScreen(
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val showStudyPane = !isFocusMode && maxWidth >= 840.dp && studyTarget != null
+        val frameEnabled = if (showOrnamentalFrameSettings) frameDraftEnabled else ornamentalFrameEnabled
         SideEffect { studyPaneAvailable = maxWidth >= 840.dp }
         Row(
             if (isEmeraldSanctuaryBackground(background)) Modifier.fillMaxSize().emeraldSanctuaryBackground(background, accent)
             else with(AzkarVisualTokens) { Modifier.fillMaxSize().auroraBackground(isDarkAppearance, background) }
         ) {
-            Column(Modifier.weight(if (showStudyPane) 0.64f else 1f).fillMaxHeight()) {
+            Box(
+                Modifier.weight(if (showStudyPane) 0.64f else 1f).fillMaxHeight()
+                    .graphicsLayer { scaleX = pageZoom; scaleY = pageZoom }
+            ) {
+                QuranOrnamentalFrame(
+                    modifier = Modifier.fillMaxSize(),
+                    styleIndex = if (showOrnamentalFrameSettings) frameDraftStyle else ornamentalFrameStyle,
+                    colorIndex = if (showOrnamentalFrameSettings) frameDraftColor else ornamentalFrameColor,
+                    thickness = if (showOrnamentalFrameSettings) frameDraftThickness else ornamentalFrameThickness,
+                    density = if (showOrnamentalFrameSettings) frameDraftDensity else ornamentalFrameDensity,
+                    opacity = if (showOrnamentalFrameSettings) frameDraftOpacity else ornamentalFrameOpacity,
+                    enabled = frameEnabled,
+                    backgroundColor = Color.Transparent
+                ) {
+            Column(Modifier.fillMaxSize()) {
         val currentSurahNumber = displayedPage.firstOrNull()?.ayah?.surahNumber ?: madinahSurahNumberForPage(selectedPage)
         val currentJuzNumber = displayedPage.firstOrNull()?.ayah?.juzNumber ?: madinahJuzNumberForPage(selectedPage)
         if (readerChromeVisible) {
@@ -845,7 +860,6 @@ internal fun QuranReaderScreen(
         }
         }
         if (madinahPageBytes != null) {
-            val frameEnabled = if (showOrnamentalFrameSettings) frameDraftEnabled else ornamentalFrameEnabled
             Box(
                 Modifier.weight(1f).fillMaxWidth().pointerInput(Unit) {
                     awaitEachGesture {
@@ -873,64 +887,29 @@ internal fun QuranReaderScreen(
                     }
                 }
             ) {
-                if (frameEnabled && pageZoom > 1.04f) {
-                    QuranOrnamentalFrame(
-                        modifier = Modifier.fillMaxSize(),
-                        styleIndex = if (showOrnamentalFrameSettings) frameDraftStyle else ornamentalFrameStyle,
-                        colorIndex = if (showOrnamentalFrameSettings) frameDraftColor else ornamentalFrameColor,
-                        thickness = if (showOrnamentalFrameSettings) frameDraftThickness else ornamentalFrameThickness,
-                        density = if (showOrnamentalFrameSettings) frameDraftDensity else ornamentalFrameDensity,
-                        opacity = if (showOrnamentalFrameSettings) frameDraftOpacity else ornamentalFrameOpacity
-                    ) {
-                        QuranWsPageSurface(
-                            pageBytes = madinahPageBytes!!,
-                            letterLayerBytes = madinahLetterLayerBytes,
-                            tajweedSchemeBytes = tajweedSchemeBytes,
-                            tajweedEnabled = tajweedEnabled,
-                            paperColorArgb = paperColorArgb,
-                            modifier = Modifier.fillMaxSize().padding(8.dp).graphicsLayer { scaleX = pageZoom; scaleY = pageZoom },
-                            onWordTap = resolveNativeWordTap,
-                            highlightWordColorRgba = nativeWordHighlightColorRgba,
-                            highlightWordKeys = difficultWordKeysForPage,
-                            highlightWordTextByKey = difficultWordTextByKeyForPage,
-                            selectedAyahs = selectedAyahKeys,
-                            selectionColorRgba = 0x1B6B4BFF.toInt(),
-                            ayahMarkColorRgba = nativeAyahMarkColorRgba,
-                            onEmptyPageTap = { if (!isAyahSelectionMode) readerChromeVisible = !readerChromeVisible },
-                            onPageSwipe = { delta ->
-                                val nextPage = (selectedPage + delta).coerceIn(1, 604)
-                                if (nextPage != selectedPage) {
-                                    selectedPage = nextPage
-                                    prefs.edit().putInt("last_read_page", nextPage).apply()
-                                }
-                            }
-                        )
-                    }
-                } else {
-                    QuranWsPageSurface(
-                        pageBytes = madinahPageBytes!!,
-                        letterLayerBytes = madinahLetterLayerBytes,
-                        tajweedSchemeBytes = tajweedSchemeBytes,
-                        tajweedEnabled = tajweedEnabled,
-                        paperColorArgb = paperColorArgb,
-                        modifier = Modifier.fillMaxSize().graphicsLayer { scaleX = pageZoom; scaleY = pageZoom },
-                        onWordTap = resolveNativeWordTap,
-                        highlightWordColorRgba = nativeWordHighlightColorRgba,
-                        highlightWordKeys = difficultWordKeysForPage,
-                        highlightWordTextByKey = difficultWordTextByKeyForPage,
-                        selectedAyahs = selectedAyahKeys,
-                        selectionColorRgba = 0x1B6B4BFF.toInt(),
-                        ayahMarkColorRgba = nativeAyahMarkColorRgba,
-                        onEmptyPageTap = { readerChromeVisible = !readerChromeVisible },
-                        onPageSwipe = { delta ->
-                            val nextPage = (selectedPage + delta).coerceIn(1, 604)
-                            if (nextPage != selectedPage) {
-                                selectedPage = nextPage
-                                prefs.edit().putInt("last_read_page", nextPage).apply()
-                            }
+                QuranWsPageSurface(
+                    pageBytes = madinahPageBytes!!,
+                    letterLayerBytes = madinahLetterLayerBytes,
+                    tajweedSchemeBytes = tajweedSchemeBytes,
+                    tajweedEnabled = tajweedEnabled,
+                    paperColorArgb = paperColorArgb,
+                    modifier = Modifier.fillMaxSize(),
+                    onWordTap = resolveNativeWordTap,
+                    highlightWordColorRgba = nativeWordHighlightColorRgba,
+                    highlightWordKeys = difficultWordKeysForPage,
+                    highlightWordTextByKey = difficultWordTextByKeyForPage,
+                    selectedAyahs = selectedAyahKeys,
+                    selectionColorRgba = 0x1B6B4BFF.toInt(),
+                    ayahMarkColorRgba = nativeAyahMarkColorRgba,
+                    onEmptyPageTap = { if (!isAyahSelectionMode) readerChromeVisible = !readerChromeVisible },
+                    onPageSwipe = { delta ->
+                        val nextPage = (selectedPage + delta).coerceIn(1, 604)
+                        if (nextPage != selectedPage) {
+                            selectedPage = nextPage
+                            prefs.edit().putInt("last_read_page", nextPage).apply()
                         }
-                    )
-                }
+                    }
+                )
             }
         } else if (displayedPage.isEmpty()) {
             Column(
@@ -1052,6 +1031,8 @@ internal fun QuranReaderScreen(
                     )
                 }
             }
+            }
+                }
             }
             if (showStudyPane) {
                 val payload = studyTarget
