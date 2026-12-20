@@ -39,6 +39,8 @@ fun QuranWsPageSurface(
     highlightWordKeys: Set<String> = emptySet(),
     /** Exact source word strings keyed by the same QVP identity; mismatches are never highlighted. */
     highlightWordTextByKey: Map<String, String> = emptyMap(),
+    selectedAyahs: Set<Pair<Int, Int>> = emptySet(),
+    selectionColorRgba: Int = 0xFF1B6B4B.toInt(),
     ayahMarkColorRgba: Int = 0xFFD5B36AFF.toInt(),
     onPageSwipe: ((delta: Int) -> Unit)? = null,
     onEmptyPageTap: (() -> Unit)? = null
@@ -54,11 +56,15 @@ fun QuranWsPageSurface(
         }
     }
     val tajweedStyleHandles = remember(page) { mutableStateOf(emptyList<Int>()) }
+    val difficultWordStyleHandles = remember(page) { mutableStateOf(emptyList<Int>()) }
+    val selectedAyahStyleHandles = remember(page) { mutableStateOf(emptyList<Int>()) }
     val viewRef = remember { mutableStateOf<QvpPageView?>(null) }
     val latestOnWordTap = rememberUpdatedState(onWordTap)
     val latestHighlightWordColor = rememberUpdatedState(highlightWordColorRgba)
     val latestDifficultWordKeys = rememberUpdatedState(highlightWordKeys)
     val latestDifficultWordTexts = rememberUpdatedState(highlightWordTextByKey)
+    val latestSelectedAyahs = rememberUpdatedState(selectedAyahs)
+    val latestSelectionColor = rememberUpdatedState(selectionColorRgba)
     val latestAyahMarkColor = rememberUpdatedState(ayahMarkColorRgba)
     val latestOnPageSwipe = rememberUpdatedState(onPageSwipe)
     val latestOnEmptyPageTap = rememberUpdatedState(onEmptyPageTap)
@@ -72,16 +78,9 @@ fun QuranWsPageSurface(
                 view.paperColor = paperColorArgb
                 view.page = page
                 view.onWordTap = { word, _ ->
-                    val shouldHighlight = latestOnWordTap.value?.invoke(word.wordKey) == true
-                    if (shouldHighlight) {
-                        runCatching {
-                            page.highlight(
-                                page.target(word.wordKey),
-                                QvpHighlightStyle(band = latestHighlightWordColor.value, transitionMs = 140)
-                            )
-                            view.invalidate()
-                        }
-                    }
+                    // The caller handles study and selection. Word-meaning emphasis is
+                    // applied to the glyphs with page.style below, never as a band/box.
+                    latestOnWordTap.value?.invoke(word.wordKey)
                 }
                 view.onSwipe = { delta -> latestOnPageSwipe.value?.invoke(delta) }
                 view.onEmptyTap = { latestOnEmptyPageTap.value?.invoke() }
@@ -92,16 +91,7 @@ fun QuranWsPageSurface(
             if (view.paperColor != paperColorArgb) view.paperColor = paperColorArgb
             if (view.page !== page) view.page = page
             view.onWordTap = { word, _ ->
-                val shouldHighlight = latestOnWordTap.value?.invoke(word.wordKey) == true
-                if (shouldHighlight) {
-                    runCatching {
-                        page.highlight(
-                            page.target(word.wordKey),
-                            QvpHighlightStyle(band = latestHighlightWordColor.value, transitionMs = 140)
-                        )
-                        view.invalidate()
-                    }
-                }
+                latestOnWordTap.value?.invoke(word.wordKey)
             }
             view.onSwipe = { delta -> latestOnPageSwipe.value?.invoke(delta) }
             view.onEmptyTap = { latestOnEmptyPageTap.value?.invoke() }
@@ -126,13 +116,43 @@ fun QuranWsPageSurface(
     }
 
     LaunchedEffect(page, highlightWordKeys, highlightWordTextByKey, highlightWordColorRgba) {
+        difficultWordStyleHandles.value.forEach { handle ->
+            runCatching { page.removeStyle(handle) }
+        }
         val exactKeys = exactQvpWordKeys(page.words, latestDifficultWordTexts.value)
             .intersect(latestDifficultWordKeys.value)
-        exactKeys.forEach { wordKey ->
-            runCatching {
-                page.highlight(page.target(wordKey), QvpHighlightStyle(band = latestHighlightWordColor.value, transitionMs = 0))
+        val handles = page.words.asSequence()
+            .filter { it.wordKey in exactKeys }
+            .mapNotNull { word ->
+                runCatching {
+                    page.style(
+                        Selector.word(word.index),
+                        latestHighlightWordColor.value,
+                        transitionMs = 0,
+                        layer = QvpLayer.THEME
+                    ).takeIf { it != 0 }
+                }.getOrNull()
             }
+            .toList()
+        difficultWordStyleHandles.value = handles
+        viewRef.value?.invalidate()
+    }
+
+    LaunchedEffect(page, selectedAyahs, selectionColorRgba) {
+        selectedAyahStyleHandles.value.forEach { handle ->
+            runCatching { page.removeStyle(handle) }
         }
+        val handles = latestSelectedAyahs.value.mapNotNull { (surah, ayah) ->
+            runCatching {
+                page.style(
+                    Selector.ayah(surah, ayah),
+                    latestSelectionColor.value,
+                    transitionMs = 0,
+                    layer = QvpLayer.SELECTION
+                ).takeIf { it != 0 }
+            }.getOrNull()
+        }
+        selectedAyahStyleHandles.value = handles
         viewRef.value?.invalidate()
     }
 
