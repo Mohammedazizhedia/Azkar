@@ -367,6 +367,10 @@ private fun AzkarApp(
     val context = LocalContext.current
     val view = LocalView.current
     val activityWindow = (view.context as? ComponentActivity)?.window
+    val activity = view.context as? ComponentActivity
+    val originalRequestedOrientation = remember(activity) {
+        activity?.requestedOrientation ?: android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+    }
     val prefs = remember { context.getSharedPreferences("azkar_preferences", Context.MODE_PRIVATE) }
     val ijtihadiCountRulesRepository = remember(context) {
         SharedPreferencesIjtihadiCountRulesRepository(context.applicationContext)
@@ -1510,8 +1514,14 @@ private fun AzkarApp(
             window.statusBarColor = palette.background.toArgb()
             window.navigationBarColor = palette.background.toArgb()
             @Suppress("DEPRECATION")
-            window.decorView.systemUiVisibility = if (isColorDark(palette.background)) 0 else
-                (android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR)
+            window.decorView.systemUiVisibility = if (isQuranImmersiveMode) {
+                android.view.View.SYSTEM_UI_FLAG_FULLSCREEN or
+                    android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
+                    android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+            } else if (isColorDark(palette.background)) 0 else {
+                android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or
+                    android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+            }
         }
     }
     MaterialTheme(
@@ -3414,7 +3424,14 @@ private fun AzkarApp(
                             }
                         },
                         background = quranColors[0],
-                        onImmersiveModeChange = { isQuranImmersiveMode = it },
+                        onImmersiveModeChange = { immersive ->
+                            isQuranImmersiveMode = immersive
+                            activity?.requestedOrientation = if (immersive) {
+                                android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                            } else {
+                                originalRequestedOrientation
+                            }
+                        },
                         surface = quranColors[1],
                         accent = palette.accent,
                         text = quranColors[2],
