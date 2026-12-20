@@ -449,11 +449,16 @@ internal fun QuranReaderScreen(
             }.onFailure { isRecitationStarting = false; recitationError = it.message ?: "تعذر تشغيل الآية." }
         }
     }
-    val difficultWordTextByKeyForPage = remember(selectedPage, displayedPage, activeWordMeanings, highlightDifficultWords) {
-        if (!highlightDifficultWords) emptyMap() else displayedPage.flatMap { display ->
+    var selectedMeaning by remember { mutableStateOf<QuranWordMeaning?>(null) }
+    val difficultWordTextByKeyForPage = remember(selectedPage, displayedPage, activeWordMeanings, highlightDifficultWords, selectedMeaning) {
+        val difficultWords = if (!highlightDifficultWords) emptyMap() else displayedPage.flatMap { display ->
             activeWordMeanings[display.ayah.surahNumber to display.ayah.ayahNumber]
                 ?.words?.filter { it.isDifficultWord }?.map { it.qvpWordKey to it.exactWord }.orEmpty()
         }.toMap()
+        val selectedWord = selectedMeaning?.let { meaning ->
+            meaning.qvpWordKey to meaning.exactWord
+        }?.let { mapOf(it) }.orEmpty()
+        difficultWords + selectedWord
     }
     val difficultWordKeysForPage = remember(difficultWordTextByKeyForPage) { difficultWordTextByKeyForPage.keys }
     var highlightColorIndex by remember(difficultWordColorIndex) { mutableIntStateOf(difficultWordColorIndex.coerceIn(difficultWordColors.indices)) }
@@ -493,7 +498,6 @@ internal fun QuranReaderScreen(
         (ornamentalAyahAccent.alpha * 255).toInt()
     var showSurahPicker by remember { mutableStateOf(false) }
     var showJuzPicker by remember { mutableStateOf(false) }
-    var selectedMeaning by remember { mutableStateOf<QuranWordMeaning?>(null) }
     var isAyahSelectionMode by remember { mutableStateOf(false) }
     var selectedAyahKeys by remember { mutableStateOf<Set<Pair<Int, Int>>>(emptySet()) }
     val resolveNativeWordTap: (String) -> Boolean = { wordKey ->
