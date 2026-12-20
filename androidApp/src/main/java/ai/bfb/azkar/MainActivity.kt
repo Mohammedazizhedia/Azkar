@@ -6173,7 +6173,7 @@ private fun SettingsDialog(
         installedTafsirEdition = quranStatus.second
     }
     val prayerState = rememberPrayerSettingsUiState(context)
-    val settingsSections = listOf("general" to "عام", "experience" to "الفقاعة والستارة", "prayer" to "الصلاة", "quran" to "المصحف والورد", "groups" to "المجموعات", "items" to "كل ذكر")
+    val settingsSections = listOf("general" to "عام", "experience" to "الفقاعة والستارة", "prayer" to "الصلاة", "quran" to "المصحف والورد", "sources" to "المصادر", "groups" to "المجموعات", "items" to "كل ذكر")
     AlertDialog(
         modifier = Modifier.fillMaxWidth().widthIn(max = AzkarVisualTokens.CONTENT_MAX_WIDTH_DP.dp)
             .fillMaxHeight(0.94f),
@@ -6222,6 +6222,7 @@ private fun SettingsDialog(
                             "general" -> Icons.Default.Settings
                             "prayer" -> Icons.Default.Mosque
                             "quran" -> Icons.Default.Book
+                            "sources" -> Icons.Default.LibraryBooks
                             "groups" -> Icons.Default.Folder
                             "experience" -> Icons.Default.Tune
                             else -> Icons.Default.List
@@ -6256,6 +6257,41 @@ private fun SettingsDialog(
                 }
                 val adhkarByCategory = remember(adhkar) { adhkar.groupBy { it.categoryId } }
                 val adhkarBySubgroup = remember(adhkar) { adhkar.filter { it.subgroupId != null }.groupBy { it.subgroupId!! } }
+                val adhkarSourceReferences = remember(adhkar) {
+                    adhkar.mapNotNull { it.referenceText?.trim()?.takeIf(String::isNotBlank) }.distinct().sorted()
+                }
+                if (selectedSection == "sources") {
+                    Column(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+                            .background(palette.surface)
+                            .border(1.dp, palette.accent.copy(alpha = .16f), RoundedCornerShape(16.dp))
+                            .padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Text("مصادر المحتوى والتوثيق", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        Text("مكان واحد لمراجعة أصول المحتوى وإصداراته بدل تكرار بيانات المصدر داخل صفحات القراءة.", color = palette.muted, fontSize = 11.sp, lineHeight = 16.sp)
+                        HorizontalDivider(color = palette.accent.copy(alpha = .18f))
+                        Text("موسوعة الأذكار", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        Text("ملف المصدر المعتمد داخل التطبيق: azkar-encyclopedia-v11.source.json (V11). المراجع النصية الواردة في السجلات مجمعة أدناه.", color = palette.text, fontSize = 11.sp, lineHeight = 16.sp)
+                        Text("نص القرآن – حفص عن عاصم", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        Text("quran-ws/quran-text • الإصدار 0.1.0. النص مبني على حزمة مجمع الملك فهد UthmanicHafs-v-3.0.", color = palette.text, fontSize = 11.sp, lineHeight = 16.sp)
+                        Text("صفحات المصحف", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        Text("quran-ws/quran-engine • بيانات data-v0.7.0. الأصل: مصحف المدينة النبوية، مجمع الملك فهد، الإصدار الرابع.", color = palette.text, fontSize = 11.sp, lineHeight = 16.sp)
+                        Text("ألوان التجويد", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        Text("Quran.ws Tajweed • QTD1 v0.3.0 • مخطط دار المعرفة، مرتبط ببصمة طبعة حفص المحددة.", color = palette.text, fontSize = 11.sp, lineHeight = 16.sp)
+                        Text("التفسير ومعاني الكلمات", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        Text("Quranpedia.net. حالة التجويد: " + (if (hasTajweedMetadata) "مثبت" else "غير مثبت أو غير متاح") + "؛ التفسير المحلي: " + (installedTafsirEdition ?: "لا توجد حزمة تفسير محلية مثبتة") + ".", color = palette.text, fontSize = 11.sp, lineHeight = 16.sp)
+                        HorizontalDivider(color = palette.accent.copy(alpha = .18f))
+                        Text("مراجع الأذكار المسجلة", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        if (adhkarSourceReferences.isEmpty()) {
+                            Text("لا توجد مراجع نصية مسجلة في النسخة المحملة.", color = palette.muted, fontSize = 11.sp)
+                        } else {
+                            adhkarSourceReferences.forEachIndexed { index, reference ->
+                                Text("${index + 1}. $reference", color = palette.text, fontSize = 10.sp, lineHeight = 15.sp)
+                            }
+                        }
+                    }
+                }
                 if (selectedSection == "experience") {
                     AdhkarExperienceSettingsSection()
                 }
