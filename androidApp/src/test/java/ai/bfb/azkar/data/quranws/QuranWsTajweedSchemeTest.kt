@@ -29,7 +29,7 @@ class QuranWsTajweedSchemeTest {
     @Test
     fun pinsTheCurrentVerifiedKfgqpcHafsEditionDigest() {
         assertEquals(
-            "26e44fbe8bca81d77281fd80757af9dc30d3a52b2c6fb474ac05575a44502c76",
+            "9e8f389fd43a2b5d159d080c2153cc1b67373663a560bc4fc294267b852d4d88",
             QuranWsTajweedScheme.EXPECTED_EDITION_SHA256
         )
     }
