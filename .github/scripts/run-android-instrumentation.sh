@@ -134,6 +134,25 @@ fi
 adb install -r "$APP_APK"
 adb install -r -t "$TEST_APK"
 
+# Launch the real application directly before AndroidJUnitRunner. This keeps
+# app startup health independent from failures in the instrumentation runtime.
+LAUNCH_LOG="$DIAG_DIR/main-activity-launch.txt"
+adb logcat -c
+adb shell am force-stop ai.bfb.azkar.debug
+adb shell am start -W -n ai.bfb.azkar.debug/ai.bfb.azkar.MainActivity > "$LAUNCH_LOG" 2>&1
+sleep 12
+APP_PID="$(adb shell pidof ai.bfb.azkar.debug | tr -d '\r' || true)"
+adb shell dumpsys activity activities > "$DIAG_DIR/main-activity-state.txt" 2>&1
+adb logcat -d -v threadtime > "$DIAG_DIR/main-activity-logcat.txt"
+if [ -z "$APP_PID" ] || grep -Eq 'FATAL EXCEPTION|ANR in ai\.bfb\.azkar\.debug' "$DIAG_DIR/main-activity-logcat.txt"; then
+  echo "MainActivity did not remain alive after direct launch."
+  cat "$LAUNCH_LOG"
+  grep -E 'FATAL EXCEPTION|ANR in ai\.bfb\.azkar\.debug|Process: ai\.bfb\.azkar\.debug' "$DIAG_DIR/main-activity-logcat.txt" || true
+  exit 1
+fi
+echo "MainActivity direct launch succeeded; process $APP_PID remained alive for 12 seconds." | tee -a "$LAUNCH_LOG"
+adb shell am force-stop ai.bfb.azkar.debug
+
 # The emulator's first instrumentation bind otherwise verifies the full DEX
 # payload on the app process main thread. Precompile both installed packages
 # before launching AndroidJUnitRunner to avoid a cold-start ANR on slow runners.
