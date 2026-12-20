@@ -117,7 +117,7 @@ internal object QuranAyahShareCardRenderer {
         val translationLayout = payload.translation?.let { translation ->
             val translationPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = colors.ink
-                textSize = 30f
+                textSize = 24f
                 typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL)
             }
             StaticLayout.Builder.obtain(translation.text, 0, translation.text.length, translationPaint, contentWidth)
@@ -131,7 +131,7 @@ internal object QuranAyahShareCardRenderer {
         val tafsirLayout = payload.tafsir?.let { tafsir ->
             val tafsirPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = colors.ink
-                textSize = 27f
+                textSize = 21f
                 typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL)
             }
             StaticLayout.Builder.obtain(tafsir.text, 0, tafsir.text.length, tafsirPaint, contentWidth)
