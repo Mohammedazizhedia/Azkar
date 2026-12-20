@@ -656,6 +656,7 @@ internal fun QuranReaderScreen(
             if (isEmeraldSanctuaryBackground(background)) Modifier.fillMaxSize().emeraldSanctuaryBackground(background, accent)
             else with(AzkarVisualTokens) { Modifier.fillMaxSize().auroraBackground(isDarkAppearance, background) }
         ) {
+            if (!isFocusMode || madinahPageBytes == null) {
             Box(
                 Modifier.weight(if (showStudyPane) 0.64f else 1f).fillMaxHeight()
                     .graphicsLayer {
@@ -862,6 +863,7 @@ internal fun QuranReaderScreen(
                 }
             }
         }
+            }
         }
         if (madinahPageBytes != null) {
             val framedSurahNumber = displayedPage.firstOrNull()?.ayah?.surahNumber
