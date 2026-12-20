@@ -169,7 +169,18 @@ internal fun DailyPlanDashboardV2Screen(
         }
     }
     Column(
-        modifier = Modifier.fillMaxSize().background(palette.background).verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 12.dp).wrapContentWidth(Alignment.CenterHorizontally).widthIn(max = 1080.dp),
+        modifier = Modifier.fillMaxSize()
+            .then(
+                if (isEmeraldSanctuaryBackground(palette.background)) {
+                    Modifier.emeraldSanctuaryBackground(palette.background, palette.accent)
+                } else {
+                    Modifier.background(palette.background)
+                }
+            )
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 14.dp, vertical = 12.dp)
+            .wrapContentWidth(Alignment.CenterHorizontally)
+            .widthIn(max = 1080.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Row(
@@ -192,19 +203,40 @@ internal fun DailyPlanDashboardV2Screen(
         }
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.Center,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = { selectedDate = selectedDate.minusDays(1) }) {
-                Icon(Icons.Default.ChevronRight, contentDescription = "اليوم السابق", tint = palette.text)
+            TextButton(
+                modifier = Modifier.weight(1f),
+                onClick = {
+                    val nextDate = selectedDate.minusDays(1)
+                    selectedDate = nextDate
+                    calendarFocusDate = nextDate
+                    calendarMonth = YearMonth.from(nextDate)
+                }
+            ) {
+                Icon(Icons.Default.ChevronRight, contentDescription = null, tint = palette.text)
+                Text("اليوم السابق", color = palette.text, fontSize = 10.sp)
             }
-            TextButton(onClick = {
-                selectedDate = runCatching { currentDailyPlanOperationalDate(context) }.getOrDefault(LocalDate.now())
-                calendarFocusDate = selectedDate
-                calendarMonth = YearMonth.from(selectedDate)
-            }) { Text("اليوم", color = palette.accent) }
-            IconButton(onClick = { selectedDate = selectedDate.plusDays(1) }) {
-                Icon(Icons.Default.ChevronLeft, contentDescription = "اليوم التالي", tint = palette.text)
+            TextButton(
+                modifier = Modifier.weight(0.72f),
+                onClick = {
+                    selectedDate = runCatching { currentDailyPlanOperationalDate(context) }.getOrDefault(LocalDate.now())
+                    calendarFocusDate = selectedDate
+                    calendarMonth = YearMonth.from(selectedDate)
+                }
+            ) { Text("اليوم", color = palette.accent) }
+            TextButton(
+                modifier = Modifier.weight(1f),
+                onClick = {
+                    val nextDate = selectedDate.plusDays(1)
+                    selectedDate = nextDate
+                    calendarFocusDate = nextDate
+                    calendarMonth = YearMonth.from(nextDate)
+                }
+            ) {
+                Text("اليوم التالي", color = palette.text, fontSize = 10.sp)
+                Icon(Icons.Default.ChevronLeft, contentDescription = null, tint = palette.text)
             }
         }
         TextButton(onClick = {
