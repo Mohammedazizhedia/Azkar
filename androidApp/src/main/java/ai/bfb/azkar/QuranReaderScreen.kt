@@ -521,6 +521,8 @@ internal fun QuranReaderScreen(
     var showSurahPicker by remember { mutableStateOf(false) }
     var showJuzPicker by remember { mutableStateOf(false) }
     var selectedMeaning by remember { mutableStateOf<QuranWordMeaning?>(null) }
+    var isAyahSelectionMode by remember { mutableStateOf(false) }
+    var selectedAyahKeys by remember { mutableStateOf<Set<Pair<Int, Int>>>(emptySet()) }
     val resolveNativeWordTap: (String) -> Boolean = { wordKey ->
         val parts = wordKey.split(':')
         val surahNumber = parts.getOrNull(0)?.toIntOrNull()
@@ -576,8 +578,6 @@ internal fun QuranReaderScreen(
     var showReadAloudNotice by remember { mutableStateOf(false) }
     var readAloudTargetWord by remember { mutableStateOf<QuranWordMeaning?>(null) }
     var selectedAyahMenu by remember { mutableStateOf<QuranAyahSharePayload?>(null) }
-    var isAyahSelectionMode by remember { mutableStateOf(false) }
-    var selectedAyahKeys by remember { mutableStateOf<Set<Pair<Int, Int>>>(emptySet()) }
     var showTemplates by remember { mutableStateOf(false) }
     var selectedPayload by remember { mutableStateOf<QuranAyahSharePayload?>(null) }
     var selectedPayloads by remember { mutableStateOf<List<QuranAyahSharePayload>>(emptyList()) }
