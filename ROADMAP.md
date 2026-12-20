@@ -1,3 +1,28 @@
+## 2026-12-20 — Build 13 user-acceptance correction workstream
+
+### Implemented on the isolated branch (verification pending)
+- [x] Daily Plan V2 defaults to all V11 placements, including daily awrad/general/post-prayer adhkar; source collection and plan scheduling period are separate.
+- [x] Daily Plan time fields open the clock when the field is tapped, use a 12-hour picker and display AM/PM; routine/frequency choices are larger and clearer.
+- [x] Surface missing-count and invalid-input reasons; auto-expand selected V11 groups that require an explicit target count.
+- [x] Replace icon-only day navigation with labeled previous/next controls that update the selected date and calendar focus.
+- [x] Add direct Surah (114) and Juz (30) pickers to the Quran reader; expose page navigation outside ayah-selection mode.
+- [x] Stop the parent gesture detector from consuming one-finger swipes while retaining two-finger zoom; reduce framed page inset.
+- [x] Apply Penpot Emerald Sanctuary geometric background to Quran Reader and Daily Plan V2 while keeping Mushaf paper pure white and ornament separate.
+- [x] Validate Tafsir using streamed byte count and pinned SHA-256, not HTTP Content-Length alone.
+- [x] Pin the Tajweed QTD1 edition check to the current KFGQPC Hafs edition digest; preserve strict rejection on any mismatch.
+
+### Acceptance gates — still open
+- [ ] Exact-head Kotlin/unit tests, Android test compilation, lint and stable signing verification.
+- [ ] Emulator and physical-device verification of daily-plan save, V11 daily-awrad selection, date switching, Quran swipe/pickers and focus chrome.
+- [ ] Verify actual Tafsir download/install/offline lookup and Tajweed QTD1 file acceptance; do not bypass integrity checks.
+- [ ] Full Penpot screen fidelity and external Penpot workspace import remain open; this branch only applies the first reader/plan visual layer.
+- [ ] Clarify the reported font issue before changing font family or scale.
+- [ ] Build a new APK only after the user requests it or the verification workflow requires it.
+
+This is a source branch only. No merge, APK, emulator pass or physical-device acceptance is claimed.
+
+---
+
 ## 2026-12-19 — Penpot and Emerald Compose integration
 
 - [x] Merge PR #165: Penpot-ready SVG screen references, editable component board, canonical tokens and handoff acceptance documentation.
