@@ -77,6 +77,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     initialSelection: List<SelectedAdhkarPlacement> = emptyList(),
     initialSchedulePlacement: PlanPlacement = PlanPlacement.MORNING,
     initialScheduledAt: String? = null,
+    saveError: String? = null,
     onDismiss: () -> Unit,
     onSave: (List<SelectedAdhkarPlacement>, PlanPlacement, String?, PlanRecurrence?, LocalDate?) -> Unit
 ) {
@@ -326,6 +327,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                     if (invalidCountOverrides.isNotEmpty()) Text("الأعداد المخصصة يجب أن تكون أرقامًا أكبر من صفر.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                     if (!scheduledAtValid) Text("صيغة الساعة غير صالحة؛ اخترها من الحقل مرة أخرى.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                     if (routine && recurrence == null) Text("أكمل اختيار أيام أو تواريخ التكرار قبل الحفظ.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                    saveError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
                     Text("التكرار", style = MaterialTheme.typography.labelLarge)
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         FilterChip(modifier = Modifier.heightIn(min = 44.dp), selected = routine, onClick = { routine = true }, label = { Text("يتكرر تلقائيًا") })
