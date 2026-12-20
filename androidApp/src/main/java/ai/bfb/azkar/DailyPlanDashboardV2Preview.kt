@@ -837,10 +837,11 @@ internal fun DailyPlanDashboardV2Content(
                                                                 val placement = v11ContentPackage?.placements?.firstOrNull { it.id == placementId }
                                                                 val content = v11ContentPackage?.dhikr?.firstOrNull { it.id == contentId }
                                                                 if (placement != null && content != null) {
-                                            mutationError = null
-                                            editingAdhkar = projected
-                                        }
-                                                                else mutationError = "تعذر فتح التعديل: موضع V11 الأصلي غير متاح."
+                                                                    mutationError = null
+                                                                    editingAdhkar = projected
+                                                                } else {
+                                                                    mutationError = "تعذر فتح التعديل: موضع V11 الأصلي غير متاح."
+                                                                }
                                                             }) { Text("تعديل", fontSize = 10.sp) }
                                                             TextButton(onClick = { pendingDeleteAdhkar = projected }) {
                                                                 Text("حذف", color = androidx.compose.material3.MaterialTheme.colorScheme.error, fontSize = 10.sp)
