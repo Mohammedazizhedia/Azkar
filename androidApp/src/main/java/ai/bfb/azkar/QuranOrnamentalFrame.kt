@@ -1,6 +1,7 @@
 package ai.bfb.azkar
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -18,15 +19,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.min
 
 /**
- * Resolution-independent emerald/gold frame. Quran page pixels are kept in a
- * separately inset layer; the ornament is drawn from vector paths and is never
- * stretched from a raster asset over the page text.
+ * Renders the approved Emerald Sanctuary artwork for the default selection.
+ * Alternate palettes/styles retain the existing native vector renderer. The
+ * Quran page remains inset beneath the transparent ornament center.
  */
 @Composable
 internal fun QuranOrnamentalFrame(
@@ -61,7 +64,18 @@ internal fun QuranOrnamentalFrame(
             if (enabled) Modifier.fillMaxSize().padding(safeInset) else Modifier.fillMaxSize(),
             content = content
         )
-        if (enabled) Canvas(Modifier.fillMaxSize()) {
+        // Restore the exact approved artwork already present in drawable-nodpi.
+        // It was previously replaced by a generic Canvas approximation.
+        if (enabled && styleIndex == 0 && colorIndex == 0) {
+            Image(
+                painter = painterResource(id = R.drawable.quran_ornamental_frame_approved),
+                contentDescription = "الإطار الزخرفي المعتمد للمصحف",
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.FillBounds,
+                alpha = opacity.coerceIn(0.2f, 1f)
+            )
+        }
+        if (enabled && !(styleIndex == 0 && colorIndex == 0)) Canvas(Modifier.fillMaxSize()) {
             val short = size.minDimension
             val edge = short * 0.025f
             val inner = short * 0.052f
