@@ -17,7 +17,8 @@
 - [ ] Emulator and physical-device verification of daily-plan save, V11 daily-awrad selection, date switching, Quran swipe/pickers and focus chrome.
 - [ ] Verify actual Tafsir download/install/offline lookup and Tajweed QTD1 file acceptance; do not bypass integrity checks.
 - [ ] Full Penpot screen fidelity and external Penpot workspace import remain open; this branch only applies the first reader/plan visual layer.
-- [ ] Clarify the reported font issue before changing font family or scale.
+- [x] Align default UI typography to IBM Plex Sans Arabic; retain Readex Pro as an alternate and Amiri Quran for Quran verses.
+- [ ] Verify font size/weight/line-height on phone and tablet and clarify any remaining typography observation.
 - [ ] Build a new APK only after the user requests it or the verification workflow requires it.
 
 This is a source branch only. No merge, APK, emulator pass or physical-device acceptance is claimed.
