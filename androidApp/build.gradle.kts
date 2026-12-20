@@ -61,6 +61,8 @@ android {
         minSdk = 26
         targetSdk = 35
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // Keep the JDK-only Error Prone annotation signature out of the Android test shrinker failure path.
+        testProguardFiles("proguard-android-test-rules.pro")
         versionCode = appBuildNumber
         versionName = appVersion
         buildConfigField("String", "APP_VERSION", "\"$appVersion\"")
