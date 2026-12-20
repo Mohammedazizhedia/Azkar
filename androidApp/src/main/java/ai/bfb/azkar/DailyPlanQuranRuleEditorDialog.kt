@@ -199,25 +199,15 @@ internal fun DailyPlanQuranRuleEditorDialog(
                     )
                 }
                 OutlinedTextField(
-                    value = scheduledAtText,
+                    value = formatDailyPlanTimeForDisplay(scheduledAtText),
                     onValueChange = {},
                     readOnly = true,
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                    label = { Text("وقت قراءة الورد") },
-                    placeholder = { Text("اضغط لاختيار الساعة") },
-                    trailingIcon = {
-                        TextButton(onClick = {
-                            val initial = runCatching { LocalTime.parse(scheduledAtText) }.getOrDefault(LocalTime.of(20, 0))
-                            android.app.TimePickerDialog(
-                                context,
-                                { _, hour, minute -> scheduledAtText = "%02d:%02d".format(java.util.Locale.US, hour, minute) },
-                                initial.hour,
-                                initial.minute,
-                                true
-                            ).show()
-                        }) { Text("الساعة") }
+                    modifier = Modifier.fillMaxWidth().clickable {
+                        showDailyPlanTimePicker(context, scheduledAtText) { scheduledAtText = it }
                     },
+                    singleLine = true,
+                    label = { Text("الساعة") },
+                    placeholder = { Text("اضغط هنا لاختيار الساعة") },
                     isError = scheduledAtText.isNotBlank() && !scheduledAtValid
                 )
                 Text("الوقت اختياري؛ اتركه فارغًا إذا لم تكن تريد موعدًا محددًا.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
