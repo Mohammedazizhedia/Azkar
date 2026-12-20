@@ -106,6 +106,14 @@ test -s "$TEST_APK"
 adb install -r "$APP_APK"
 adb install -r -t "$TEST_APK"
 
+# Pre-optimize both APKs before instrumentation. The emulator ANR trace showed
+# the app main thread spending the startup window in ART DexFileVerifier /
+# DexPathList.loadDexFile; launch-time dex verification was starving startup.
+# Move this work into the explicit setup phase instead of changing app behavior.
+echo "Pre-optimizing app and instrumentation DEX before launch."
+adb shell cmd package compile -m speed -f ai.bfb.azkar.debug
+adb shell cmd package compile -m speed -f ai.bfb.azkar.debug.test
+
 INSTRUMENTATION="$(adb shell pm list instrumentation | tr -d '\r' | grep 'androidx.test.runner.AndroidJUnitRunner' | grep 'target=ai.bfb.azkar.debug' | sed -n 's/^instrumentation:\([^ ]*\).*/\1/p' | head -n 1)"
 if [ -z "$INSTRUMENTATION" ]; then
   echo "Could not resolve the installed AndroidJUnitRunner for ai.bfb.azkar.debug."
