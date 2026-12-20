@@ -4,7 +4,7 @@
 - Scope: Daily Plan V2 authoring/time/day navigation and editing an existing adhkar's plan period; Quran Reader Surah/Juz selection, chrome and gesture routing; Tafsir archive verification; Tajweed Hafs fingerprint; initial Penpot background application to Quran Reader and Daily Plan V2.
 - The source changes are committed on this branch only. The branch is not merged into PR #172 or `main`; no new APK has been built.
 - Exact-head Kotlin/unit tests, Android test compilation, lint, emulator instrumentation, actual package downloads and physical-device acceptance remain pending. Keep the current signing identity and package ID unchanged.
-- User's font observation remains pending clarification. Full Penpot workspace import and visual acceptance across all screens remain open.
+- Default UI typography now uses IBM Plex Sans Arabic; Readex Pro remains an alternate and Amiri Quran remains dedicated to Quran verses. Any remaining font-size/weight/spacing observation awaits clarification. Full Penpot workspace import and visual acceptance across all screens remain open.
 - Detailed list: `docs/BUILD13_USER_ACCEPTANCE.md`.
 
 ---
