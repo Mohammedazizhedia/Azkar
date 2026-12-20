@@ -13,7 +13,7 @@ import java.security.MessageDigest
  * The immutable CDN manifest supplies the exact size and SHA-256 for the selected scheme.
  */
 class QuranWsTajweedSchemeStore(context: Context) {
-    private val directory = File(context.applicationContext.filesDir, "quran-ws/tajweed-v0.3.0")
+    private val directory = File(context.applicationContext.filesDir, "quran-ws/tajweed-v0.3.1")
     private val installedFile = File(directory, SCHEME_FILE)
 
     fun isInstalled(): Boolean = runCatching { readSchemeBytes() != null }.getOrDefault(false)
@@ -120,11 +120,11 @@ class QuranWsTajweedSchemeStore(context: Context) {
         MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
 
     companion object {
-        const val SCHEME_VERSION = "v0.3.0"
+        const val SCHEME_VERSION = "v0.3.1"
         const val SCHEME_ID = "dar-al-maarifa"
         const val SCHEME_FILE = "dar-al-maarifa.qtd"
-        const val MANIFEST_URL = "https://cdn.quran.ws/tajweed/v0.3.0/manifest.json"
-        const val SCHEME_URL = "https://cdn.quran.ws/tajweed/v0.3.0/dar-al-maarifa.qtd"
+        const val MANIFEST_URL = "https://cdn.quran.ws/tajweed/v0.3.1/manifest.json"
+        const val SCHEME_URL = "https://cdn.quran.ws/tajweed/v0.3.1/dar-al-maarifa.qtd"
         private const val CONNECT_TIMEOUT_MS = 20_000
         private const val READ_TIMEOUT_MS = 45_000
         private const val MAX_MANIFEST_BYTES = 512 * 1024
