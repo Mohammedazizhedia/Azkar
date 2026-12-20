@@ -58,7 +58,7 @@ internal class QuranWsTajweedScheme private constructor(
     companion object {
         const val EXPECTED_EDITION_ID = "hafs-quran-text"
         const val EXPECTED_EDITION_SHA256 =
-            "79e8e8973a90e91845deaa2daff126ebe1053be72d6666a8add2316075ade14a"
+            "26e44fbe8bca81d77281fd80757af9dc30d3a52b2c6fb474ac05575a44502c76"
 
         private const val HEADER_BYTES = 16
         private const val MAX_HEADER_BYTES = 1024 * 1024
