@@ -885,13 +885,11 @@ internal fun QuranReaderScreen(
                             modifier = Modifier.fillMaxSize().padding(8.dp).graphicsLayer { scaleX = pageZoom; scaleY = pageZoom },
                             onWordTap = resolveNativeWordTap,
                             highlightWordColorRgba = nativeWordHighlightColorRgba,
-                        highlightWordKeys = difficultWordKeysForPage,
-                        highlightWordTextByKey = difficultWordTextByKeyForPage,
+                            highlightWordKeys = difficultWordKeysForPage,
+                            highlightWordTextByKey = difficultWordTextByKeyForPage,
                             selectedAyahs = selectedAyahKeys,
-                            selectionColorRgba = 0xFF1B6B4B.toInt(),
-                            selectedAyahs = selectedAyahKeys,
-                        selectionColorRgba = 0xFF1B6B4B.toInt(),
-                        ayahMarkColorRgba = nativeAyahMarkColorRgba,
+                            selectionColorRgba = 0x1B6B4BFF.toInt(),
+                            ayahMarkColorRgba = nativeAyahMarkColorRgba,
                             onEmptyPageTap = { readerChromeVisible = !readerChromeVisible },
                             onPageSwipe = { delta ->
                                 val nextPage = (selectedPage + delta).coerceIn(1, 604)
@@ -914,6 +912,8 @@ internal fun QuranReaderScreen(
                         highlightWordColorRgba = nativeWordHighlightColorRgba,
                         highlightWordKeys = difficultWordKeysForPage,
                         highlightWordTextByKey = difficultWordTextByKeyForPage,
+                        selectedAyahs = selectedAyahKeys,
+                        selectionColorRgba = 0x1B6B4BFF.toInt(),
                         ayahMarkColorRgba = nativeAyahMarkColorRgba,
                         onEmptyPageTap = { readerChromeVisible = !readerChromeVisible },
                         onPageSwipe = { delta ->
