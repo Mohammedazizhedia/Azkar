@@ -31,6 +31,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.LazyColumn
@@ -53,6 +55,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.consume
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
@@ -65,6 +70,7 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
+import kotlin.math.sqrt
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalView
 import android.widget.Toast
@@ -255,6 +261,7 @@ internal fun QuranReaderScreen(
     var libraryBookmarks by remember(libraryStore) { mutableStateOf(libraryStore.bookmarks()) }
     var isFocusMode by remember { mutableStateOf(true) }
     var readerChromeVisible by remember { mutableStateOf(true) }
+    var pageZoom by remember { mutableFloatStateOf(1f) }
     var showReaderToolsMenu by remember { mutableStateOf(false) }
     var showReaderAppearance by remember { mutableStateOf(false) }
     var readerFontScale by remember { mutableFloatStateOf(prefs.getFloat("reader_font_scale", quranFontScale).coerceIn(0.8f, 1.6f)) }
@@ -677,9 +684,9 @@ internal fun QuranReaderScreen(
         val currentSurahNumber = displayedPage.firstOrNull()?.ayah?.surahNumber ?: madinahSurahNumberForPage(selectedPage)
         val currentJuzNumber = displayedPage.firstOrNull()?.ayah?.juzNumber ?: madinahJuzNumberForPage(selectedPage)
         if (readerChromeVisible) {
-        Row(Modifier.fillMaxWidth().height(30.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().height(40.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Box {
-                IconButton(onClick = { showReaderToolsMenu = true }, modifier = Modifier.size(30.dp)) {
+                IconButton(onClick = { showReaderToolsMenu = true }, modifier = Modifier.size(36.dp)) {
                     Icon(Icons.Default.Menu, contentDescription = "قائمة المصحف والإعدادات", tint = accent)
                 }
                 DropdownMenu(expanded = showReaderToolsMenu, onDismissRequest = { showReaderToolsMenu = false }) {
@@ -834,7 +841,32 @@ internal fun QuranReaderScreen(
         }
         if (madinahPageBytes != null) {
             val frameEnabled = if (showOrnamentalFrameSettings) frameDraftEnabled else ornamentalFrameEnabled
-            Box(Modifier.weight(1f).fillMaxWidth()) {
+            Box(
+                Modifier.weight(1f).fillMaxWidth().pointerInput(Unit) {
+                    awaitEachGesture {
+                        awaitFirstDown(requireUnconsumed = false)
+                        var previousDistance = 0f
+                        do {
+                            val event = awaitPointerEvent(PointerEventPass.Main)
+                            val pressed = event.changes.filter { it.pressed }
+                            if (pressed.size >= 2) {
+                                val first = pressed[0].position
+                                val second = pressed[1].position
+                                val dx = first.x - second.x
+                                val dy = first.y - second.y
+                                val distance = sqrt(dx * dx + dy * dy)
+                                if (previousDistance > 0f && distance > 0f) {
+                                    pageZoom = (pageZoom * (distance / previousDistance)).coerceIn(1f, 1.55f)
+                                }
+                                previousDistance = distance
+                                event.changes.forEach { it.consume() }
+                            } else {
+                                previousDistance = 0f
+                            }
+                        } while (event.changes.any { it.pressed })
+                    }
+                }
+            ) {
                 if (frameEnabled) {
                     QuranOrnamentalFrame(
                         modifier = Modifier.fillMaxSize(),
@@ -850,7 +882,7 @@ internal fun QuranReaderScreen(
                             tajweedSchemeBytes = tajweedSchemeBytes,
                             tajweedEnabled = tajweedEnabled,
                             paperColorArgb = paperColorArgb,
-                            modifier = Modifier.fillMaxSize().padding(8.dp),
+                            modifier = Modifier.fillMaxSize().padding(2.dp).graphicsLayer { scaleX = pageZoom; scaleY = pageZoom },
                             onWordTap = resolveNativeWordTap,
                             highlightWordColorRgba = nativeWordHighlightColorRgba,
                         highlightWordKeys = difficultWordKeysForPage,
@@ -873,7 +905,7 @@ internal fun QuranReaderScreen(
                         tajweedSchemeBytes = tajweedSchemeBytes,
                         tajweedEnabled = tajweedEnabled,
                         paperColorArgb = paperColorArgb,
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier.fillMaxSize().graphicsLayer { scaleX = pageZoom; scaleY = pageZoom },
                         onWordTap = resolveNativeWordTap,
                         highlightWordColorRgba = nativeWordHighlightColorRgba,
                         highlightWordKeys = difficultWordKeysForPage,
