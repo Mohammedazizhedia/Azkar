@@ -111,23 +111,23 @@ test -s "$TEST_APK"
   sha256sum "$APP_APK"
   echo "DEX entries:"
   unzip -l "$APP_APK" | awk '/classes[0-9]*\\.dex$/ { print; count++; total += $1 } END { printf "DEX count: %d\\nDEX total bytes: %d\\n", count, total }'
-} > "$RUNNER_TEMP/azkar-apk-dex-report.txt"
+} > "$DIAG_DIR/apk-dex-report.txt"
 
 # This emulator is disposable. Remove every installed Azkar package variant
 # (including legacy IDs if any) so old receivers/processes cannot survive into
 # the V2 launch test. Preserve the inventory and uninstall outcomes as evidence.
-adb shell pm list packages > "$RUNNER_TEMP/azkar-packages-before-cleanup.txt"
-adb shell pm list packages | tr -d '\\r' | sed 's/^package://' | grep -i azkar > "$RUNNER_TEMP/azkar-matching-packages.txt" || true
-: > "$RUNNER_TEMP/azkar-package-cleanup.txt"
+adb shell pm list packages > "$DIAG_DIR/packages-before-cleanup.txt"
+adb shell pm list packages | tr -d '\\r' | sed 's/^package://' | grep -i azkar > "$DIAG_DIR/matching-packages.txt" || true
+: > "$DIAG_DIR/package-cleanup.txt"
 while IFS= read -r package; do
   [ -n "$package" ] || continue
-  adb shell am force-stop "$package" >> "$RUNNER_TEMP/azkar-package-cleanup.txt" 2>&1 || true
-  adb uninstall "$package" >> "$RUNNER_TEMP/azkar-package-cleanup.txt" 2>&1 || true
-done < "$RUNNER_TEMP/azkar-matching-packages.txt"
-adb shell pm list packages | tr -d '\\r' | grep -i azkar > "$RUNNER_TEMP/azkar-packages-after-cleanup.txt" || true
-if [ -s "$RUNNER_TEMP/azkar-packages-after-cleanup.txt" ]; then
+  adb shell am force-stop "$package" >> "$DIAG_DIR/package-cleanup.txt" 2>&1 || true
+  adb uninstall "$package" >> "$DIAG_DIR/package-cleanup.txt" 2>&1 || true
+done < "$DIAG_DIR/matching-packages.txt"
+adb shell pm list packages | tr -d '\\r' | grep -i azkar > "$DIAG_DIR/packages-after-cleanup.txt" || true
+if [ -s "$DIAG_DIR/packages-after-cleanup.txt" ]; then
   echo "Azkar packages remain after cleanup:"
-  cat "$RUNNER_TEMP/azkar-packages-after-cleanup.txt"
+  cat "$DIAG_DIR/packages-after-cleanup.txt"
   exit 1
 fi
 
