@@ -531,10 +531,10 @@ internal fun DailyPlanDashboardV2Content(
                                             }
                                         }
                                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                            TextButton(modifier = Modifier.weight(1f), onClick = { adhkarInitialRoutine = true; showAdhkarEditor = true }) {
+                                            TextButton(modifier = Modifier.weight(1f), onClick = { mutationError = null; adhkarInitialRoutine = true; showAdhkarEditor = true }) {
                                                 Text("إضافة روتينية", color = palette.accent, fontSize = 11.sp)
                                             }
-                                            TextButton(modifier = Modifier.weight(1f), onClick = { adhkarInitialRoutine = false; showAdhkarEditor = true }) {
+                                            TextButton(modifier = Modifier.weight(1f), onClick = { mutationError = null; adhkarInitialRoutine = false; showAdhkarEditor = true }) {
                                                 Text("إضافة غير روتينية", color = palette.muted, fontSize = 11.sp)
                                             }
                                         }
@@ -836,7 +836,10 @@ internal fun DailyPlanDashboardV2Content(
                                                                 val contentId = item.canonicalContentId
                                                                 val placement = v11ContentPackage?.placements?.firstOrNull { it.id == placementId }
                                                                 val content = v11ContentPackage?.dhikr?.firstOrNull { it.id == contentId }
-                                                                if (placement != null && content != null) editingAdhkar = projected
+                                                                if (placement != null && content != null) {
+                                            mutationError = null
+                                            editingAdhkar = projected
+                                        }
                                                                 else mutationError = "تعذر فتح التعديل: موضع V11 الأصلي غير متاح."
                                                             }) { Text("تعديل", fontSize = 10.sp) }
                                                             TextButton(onClick = { pendingDeleteAdhkar = projected }) {
@@ -1319,8 +1322,10 @@ internal fun DailyPlanDashboardV2Content(
                                     }
                                 } ?: PlanPlacement.MORNING,
                                 initialScheduledAt = editing?.item?.scheduledAt,
+                                saveError = mutationError,
                                 onDismiss = { showAdhkarEditor = false; editingAdhkar = null },
                                 onSave = { selections, schedulePlacement, scheduledAt, recurrence, activeUntil ->
+                                    mutationError = null
                                     runCatching {
                                         if (editing != null) {
                                             require(selections.size == 1) { "تعديل الموضع الحالي يقبل موضعًا واحدًا فقط." }
