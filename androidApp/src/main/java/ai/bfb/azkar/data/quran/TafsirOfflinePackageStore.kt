@@ -257,7 +257,7 @@ class TafsirOfflinePackageStore(context: Context) {
             require(manifest.sourceUrl == QURANPEDIA_SOURCE_URL)
             require(manifest.licenseName == QURANPEDIA_LICENSE_NAME)
             require(manifest.licenseUrl == QURANPEDIA_LICENSE_URL)
-            require(manifest.version.contains("2026-08-10"))
+            require(manifest.version.contains(QURANPEDIA_DUMP_VERSION))
             require(manifest.languageTag == "ar")
             if (expectedPackageId == QURANPEDIA_IBN_KATHIR_PACKAGE_ID) {
                 require(manifest.fallbackAyahs == IBN_KATHIR_FALLBACK_AYAHS)
@@ -282,6 +282,7 @@ class TafsirOfflinePackageStore(context: Context) {
             require(licenseText.contains(manifest.licenseName))
             require(licenseText.contains(manifest.licenseUrl))
             require(licenseText.contains(manifest.version))
+            require(licenseText.contains(QURANPEDIA_LICENSE_VERSION))
             require(licenseText.contains("Delta feed checked through"))
             require(licenseText.contains("Attribution", ignoreCase = true))
 
@@ -407,6 +408,8 @@ class TafsirOfflinePackageStore(context: Context) {
         private const val QURANPEDIA_SOURCE_URL = "https://quranpedia.net"
         private const val QURANPEDIA_LICENSE_NAME = "Quranpedia Official Dump Usage Policy"
         private const val QURANPEDIA_LICENSE_URL = "https://quranpedia.net/api-docs#usage-policy"
+        private const val QURANPEDIA_DUMP_VERSION = "2026-12-12"
+        private const val QURANPEDIA_LICENSE_VERSION = "2026-12-16"
         private const val COMPLETE_QURAN_AYAH_COUNT = 6236
         private const val IBN_KATHIR_MINIMUM_AYAHS = 6236
         private const val IBN_KATHIR_FALLBACK_BOOK_ID = 136
