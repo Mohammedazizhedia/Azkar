@@ -15,7 +15,6 @@ import ws.quran.qvp.QvpWord
 import ws.quran.qvp.QvpLayer
 import ws.quran.qvp.Selector
 import ws.quran.qvp.QvpPageView
-import ws.quran.qvp.QvpHighlightStyle
 import ws.quran.qvp.QvpTheme
 
 /**
