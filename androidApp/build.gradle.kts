@@ -92,9 +92,16 @@ android {
 
     buildTypes {
         debug {
-            // Keep Debug isolated from Release; CI uses a stable debug key only when explicitly provisioned.
+            // Keep Debug isolated from Release and preserve the stable signing identity.
+            // Shrink unused library code (notably the extended Compose icon catalog) so
+            // ART does not have to verify an oversized unminified DEX set on first launch.
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
+            isMinifyEnabled = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
             if (debugSigningEnabled) signingConfig = signingConfigs.getByName("debugStable")
         }
         release {
