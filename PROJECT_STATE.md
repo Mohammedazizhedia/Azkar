@@ -5,7 +5,7 @@
 - Daily Plan now defaults to the full V11 encyclopedia; schedule placement remains separate from source collection. The 12-hour picker stores HH:mm but displays AM/PM. Missing-count validation is visible and selected groups auto-expand to expose required count fields. Editing an existing adhkar now persists its new plan period; multi-item rules split only the moved item, and save failures appear inside the editor.
 - Quran Reader now exposes direct 114-surah and 30-juz pickers, shows page controls outside ayah-selection mode, and leaves one-finger swipe events available to QVP while retaining separate two-finger zoom. Page inset inside the ornamental frame is reduced; the page aspect ratio is not distorted.
 - Tafsir download no longer rejects based only on HTTP Content-Length; actual streamed size and pinned SHA-256 remain mandatory. Tajweed now pins the current KFGQPC Hafs edition digest and reports expected/actual values on mismatch.
-- **Not verified yet:** exact-head CI, emulator instrumentation, actual in-app package downloads, physical-device acceptance, and full Penpot visual fidelity. The font observation is awaiting clarification. No APK built, no merge, and V1 remains production-authoritative.
+- **Not verified yet:** exact-head CI, emulator instrumentation, actual in-app package downloads, physical-device acceptance, and full Penpot visual fidelity. The UI default font now uses IBM Plex Sans Arabic, Readex Pro remains an alternate and Quran verses retain Amiri Quran; any remaining font-size/weight/spacing observation awaits clarification. No APK built, no merge, and V1 remains production-authoritative.
 - Detailed user observations and acceptance gates: `docs/BUILD13_USER_ACCEPTANCE.md`.
 
 ---
