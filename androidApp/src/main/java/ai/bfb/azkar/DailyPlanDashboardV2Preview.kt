@@ -182,29 +182,37 @@ internal fun DailyPlanDashboardV2Screen(
             }
             Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("الخطة اليومية V2", color = palette.text, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                Text(
-                    selectedDate.format(DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", Locale("ar"))),
-                    color = palette.muted,
-                    fontSize = 10.sp,
-                    textAlign = TextAlign.Center
-                )
+                TextButton(onClick = {
+                    calendarFocusDate = selectedDate
+                    calendarMonth = YearMonth.from(selectedDate)
+                    showMonthCalendar = true
+                }) {
+                    Text(
+                        selectedDate.format(DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", Locale("ar"))),
+                        color = palette.muted,
+                        fontSize = 11.sp,
+                        textAlign = TextAlign.Center
+                    )
+                }
             }
         }
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.Center,
+            horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = { selectedDate = selectedDate.minusDays(1) }) {
-                Icon(Icons.Default.ChevronRight, contentDescription = "اليوم السابق", tint = palette.text)
+            TextButton(onClick = { selectedDate = selectedDate.minusDays(1) }) {
+                Icon(Icons.Default.ChevronRight, contentDescription = null, tint = palette.text)
+                Text("اليوم السابق", color = palette.text, fontSize = 11.sp)
             }
             TextButton(onClick = {
                 selectedDate = runCatching { currentDailyPlanOperationalDate(context) }.getOrDefault(LocalDate.now())
                 calendarFocusDate = selectedDate
                 calendarMonth = YearMonth.from(selectedDate)
-            }) { Text("اليوم", color = palette.accent) }
-            IconButton(onClick = { selectedDate = selectedDate.plusDays(1) }) {
-                Icon(Icons.Default.ChevronLeft, contentDescription = "اليوم التالي", tint = palette.text)
+            }) { Text("العودة لليوم", color = palette.accent, fontSize = 11.sp) }
+            TextButton(onClick = { selectedDate = selectedDate.plusDays(1) }) {
+                Text("اليوم التالي", color = palette.text, fontSize = 11.sp)
+                Icon(Icons.Default.ChevronLeft, contentDescription = null, tint = palette.text)
             }
         }
         TextButton(onClick = {
