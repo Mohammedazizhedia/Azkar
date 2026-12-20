@@ -696,8 +696,8 @@ internal fun DailyPlanDashboardV2Content(
                                                             fontSize = 9.sp
                                                         )
                                                         (item.scheduledAt ?: prayerGoal?.executionTime?.toString())?.let { rawTime ->
-                                                            runCatching { java.time.LocalTime.parse(rawTime) }.getOrNull()?.let { time ->
-                                                                Text("وقت التنفيذ: ${time.format(DateTimeFormatter.ofPattern("HH:mm"))}", color = palette.accent, fontSize = 9.sp)
+                                                            runCatching { java.time.LocalTime.parse(rawTime) }.getOrNull()?.let {
+                                                                Text("الساعة: ${formatDailyPlanTimeForDisplay(rawTime)}", color = palette.accent, fontSize = 9.sp)
                                                             }
                                                         }
                                                     }
