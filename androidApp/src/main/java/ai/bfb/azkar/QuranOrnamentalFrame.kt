@@ -36,6 +36,8 @@ internal fun QuranOrnamentalFrame(
     thickness: Float,
     density: Float,
     opacity: Float,
+    enabled: Boolean = true,
+    backgroundColor: Color = Color.White,
     content: @Composable BoxScope.() -> Unit
 ) {
     val palette = when (colorIndex.coerceIn(0, 4)) {
@@ -50,13 +52,16 @@ internal fun QuranOrnamentalFrame(
     val strokeScale = thickness.coerceIn(0.65f, 1.8f)
     val detailScale = density.coerceIn(0.65f, 1.6f)
 
-    BoxWithConstraints(modifier = modifier.background(Color.White)) {
-        // Base the safe area on the shorter page dimension so portrait and
-        // landscape/tablet pages retain the same visual proportions.
+    BoxWithConstraints(modifier = modifier.background(backgroundColor)) {
+        // Keep the page, reader metadata and page-number footer inside one frame.
+        // Disabling the frame removes its inset as well as its ornament.
         val shortSide = min(maxWidth.value, maxHeight.value)
         val safeInset = (shortSide * 0.075f).coerceIn(18f, 34f).dp
-        Box(Modifier.fillMaxSize().padding(safeInset), content = content)
-        Canvas(Modifier.fillMaxSize()) {
+        Box(
+            if (enabled) Modifier.fillMaxSize().padding(safeInset) else Modifier.fillMaxSize(),
+            content = content
+        )
+        if (enabled) Canvas(Modifier.fillMaxSize()) {
             val short = size.minDimension
             val edge = short * 0.025f
             val inner = short * 0.052f
