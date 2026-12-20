@@ -169,7 +169,7 @@ internal fun DailyPlanDashboardV2Screen(
         }
     }
     Column(
-        modifier = Modifier.fillMaxSize().background(palette.background).verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 12.dp).wrapContentWidth(Alignment.CenterHorizontally).widthIn(max = 1080.dp),
+        modifier = Modifier.fillMaxSize().then(if (isEmeraldSanctuaryBackground(palette.background)) Modifier.emeraldSanctuaryBackground(palette.background, palette.accent) else Modifier.background(palette.background)).verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 12.dp).wrapContentWidth(Alignment.CenterHorizontally).widthIn(max = 1080.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Row(
