@@ -57,8 +57,10 @@ internal class QuranWsTajweedScheme private constructor(
 
     companion object {
         const val EXPECTED_EDITION_ID = "hafs-quran-text"
+        // editionDigest of quran-ws/quran-tajweed:editions/hafs-quran-text.json,
+        // sourced from the KFGQPC UthmanicHafs-v-3.0 package.
         const val EXPECTED_EDITION_SHA256 =
-            "79e8e8973a90e91845deaa2daff126ebe1053be72d6666a8add2316075ade14a"
+            "9e8f389fd43a2b5d159d080c2153cc1b67373663a560bc4fc294267b852d4d88"
 
         private const val HEADER_BYTES = 16
         private const val MAX_HEADER_BYTES = 1024 * 1024
@@ -108,7 +110,7 @@ internal class QuranWsTajweedScheme private constructor(
                 "مخطط التجويد لا يطابق طبعة نص حفص المعتمدة."
             }
             require(editionSha256.equals(EXPECTED_EDITION_SHA256, ignoreCase = true)) {
-                "بصمة النص التي بُنيت عليها ألوان التجويد لا تطابق طبعة حفص المعتمدة."
+                "بصمة نص التجويد لا تطابق طبعة حفص المعتمدة. المتوقع: $EXPECTED_EDITION_SHA256 — الموجود: $editionSha256"
             }
             require(classes != null && classes.length() == classCount) {
                 "عدد فئات التلوين لا يطابق بيانات الترويسة."
