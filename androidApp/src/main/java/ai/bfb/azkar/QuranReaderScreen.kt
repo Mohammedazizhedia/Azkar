@@ -720,7 +720,7 @@ internal fun QuranReaderScreen(
         if (readerChromeVisible && isAyahSelectionMode) {
         HorizontalDivider(color = accent.copy(alpha = .18f))
         if (activePackage != null || madinahPagesInstalled) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (!isAyahSelectionMode) Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = { if (selectedPage > 1) { selectedPage--; prefs.edit().putInt("last_read_page", selectedPage).apply() } }, enabled = selectedPage > 1) {
                     Icon(Icons.Default.ChevronRight, contentDescription = "الصفحة السابقة", tint = accent)
                 }
@@ -779,14 +779,22 @@ internal fun QuranReaderScreen(
                     Text("المحدد: " + selectedAyahKeys.size + " آية", color = accent, modifier = Modifier.weight(1f), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     TextButton(onClick = { selectedAyahKeys = emptySet() }, enabled = selectedAyahKeys.isNotEmpty()) { Text("مسح") }
                     TextButton(onClick = {
-                        if (canShareSelection) {
+                        if (packageForSelection == null) {
+                            downloadCenterInitialCategory = "all"
+                            showDownloadCenter = true
+                            Toast.makeText(context, "ثبّت حزمة نص القرآن المعتمدة أولًا، وسيظل تحديد الآيات محفوظًا.", Toast.LENGTH_LONG).show()
+                        } else if (canShareSelection) {
                             selectedPayloads = selectedPayloadsForAction
                             selectedPayload = null
                             showTemplates = true
                         }
-                    }, enabled = canShareSelection) { Text("مشاركة") }
+                    }, enabled = selectedAyahKeys.isNotEmpty()) { Text("مشاركة") }
                     TextButton(onClick = {
-                        if (canShareSelection) {
+                        if (packageForSelection == null) {
+                            downloadCenterInitialCategory = "all"
+                            showDownloadCenter = true
+                            Toast.makeText(context, "ثبّت حزمة نص القرآن المعتمدة أولًا لاستخراج نص الآيات.", Toast.LENGTH_LONG).show()
+                        } else if (canShareSelection) {
                             val body = selectedPayloadsForAction.joinToString("\n\n") { it.caption() }
                             val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
                                 type = "text/plain"
@@ -794,7 +802,7 @@ internal fun QuranReaderScreen(
                             }
                             context.startActivity(android.content.Intent.createChooser(send, "مشاركة نص الآيات"))
                         }
-                    }, enabled = canShareSelection) { Text("نص") }
+                    }, enabled = selectedAyahKeys.isNotEmpty()) { Text("نص") }
                     Button(
                         onClick = {
                             if (selectedAyahKeys.isNotEmpty()) {
@@ -814,7 +822,7 @@ internal fun QuranReaderScreen(
                 }
                 if (selectedAyahKeys.isNotEmpty() && packageForSelection == null) {
                     Text(
-                        "التحديد يعمل من صفحات المصحف؛ لإضافة الآيات أو مشاركتها ثبّت حزمة نص القرآن المعتمدة من مركز التنزيل.",
+                        "الصفحة متاحة للتحديد، لكن استخراج النص والمشاركة يحتاجان حزمة القرآن المعتمدة. اضغط مشاركة أو نص لفتح التثبيت مع الاحتفاظ بالتحديد.",
                         color = muted,
                         fontSize = 9.sp,
                         lineHeight = 13.sp,
