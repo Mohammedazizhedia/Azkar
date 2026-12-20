@@ -764,37 +764,62 @@ internal fun QuranReaderScreen(
             }
             if (isAyahSelectionMode) {
 
+                val packageForSelection = activePackage
+                val selectedPayloadsForAction = if (packageForSelection == null) emptyList() else {
+                    selectedAyahKeys.sortedWith(compareBy<Pair<Int, Int>> { it.first }.thenBy { it.second })
+                        .mapNotNull { key ->
+                            packageForSelection.ayahs.firstOrNull {
+                                it.surahNumber == key.first && it.ayahNumber == key.second
+                            }?.let(packageForSelection::sharePayload)
+                        }
+                }
+                val canShareSelection = selectedAyahKeys.isNotEmpty() &&
+                    selectedPayloadsForAction.size == selectedAyahKeys.size
                 Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("المحدد: " + selectedAyahKeys.size + " آية", color = accent, modifier = Modifier.weight(1f), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                    TextButton(onClick = { selectedAyahKeys = emptySet() }, enabled = selectedAyahKeys.isNotEmpty()) { Text("مسح التحديد") }
+                    TextButton(onClick = { selectedAyahKeys = emptySet() }, enabled = selectedAyahKeys.isNotEmpty()) { Text("مسح") }
                     TextButton(onClick = {
-                        val payloads = selectedAyahKeys.sortedWith(compareBy<Pair<Int, Int>> { it.first }.thenBy { it.second })
-                            .mapNotNull { displayedSharePayloads[it] }
-                        if (payloads.isNotEmpty()) {
-                            selectedPayloads = payloads
+                        if (canShareSelection) {
+                            selectedPayloads = selectedPayloadsForAction
                             selectedPayload = null
                             showTemplates = true
                         }
-                    }, enabled = selectedAyahKeys.isNotEmpty()) { Text("مشاركة") }
+                    }, enabled = canShareSelection) { Text("مشاركة") }
                     TextButton(onClick = {
-                        val payloads = selectedAyahKeys.sortedWith(compareBy<Pair<Int, Int>> { it.first }.thenBy { it.second })
-                            .mapNotNull { displayedSharePayloads[it] }
-                        if (payloads.isNotEmpty()) {
-                            val body = payloads.joinToString("\n\n") { it.caption() }
+                        if (canShareSelection) {
+                            val body = selectedPayloadsForAction.joinToString("\n\n") { it.caption() }
                             val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
                                 type = "text/plain"
                                 putExtra(android.content.Intent.EXTRA_TEXT, body)
                             }
                             context.startActivity(android.content.Intent.createChooser(send, "مشاركة نص الآيات"))
                         }
-                    }, enabled = selectedAyahKeys.isNotEmpty()) { Text("مشاركة نص") }
-                    Button(onClick = {
-                        if (selectedAyahKeys.isNotEmpty()) {
-                            onExportSelectedAyahs(selectedAyahKeys.toList())
-                            selectedAyahKeys = emptySet()
-                            isAyahSelectionMode = false
-                        }
-                    }, enabled = selectedAyahKeys.isNotEmpty()) { Text("إضافة إلى أذكاري") }
+                    }, enabled = canShareSelection) { Text("نص") }
+                    Button(
+                        onClick = {
+                            if (selectedAyahKeys.isNotEmpty()) {
+                                if (packageForSelection == null) {
+                                    // Keep the selection and open the verified text package installer.
+                                    downloadCenterInitialCategory = "all"
+                                    showDownloadCenter = true
+                                } else {
+                                    onExportSelectedAyahs(selectedAyahKeys.toList())
+                                    selectedAyahKeys = emptySet()
+                                    isAyahSelectionMode = false
+                                }
+                            }
+                        },
+                        enabled = selectedAyahKeys.isNotEmpty()
+                    ) { Text(if (packageForSelection == null) "تثبيت نص الآيات" else "إضافة للأذكار") }
+                }
+                if (selectedAyahKeys.isNotEmpty() && packageForSelection == null) {
+                    Text(
+                        "التحديد يعمل من صفحات المصحف؛ لإضافة الآيات أو مشاركتها ثبّت حزمة نص القرآن المعتمدة من مركز التنزيل.",
+                        color = muted,
+                        fontSize = 9.sp,
+                        lineHeight = 13.sp,
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp)
+                    )
                 }
             }
             if (!isFocusMode && !isAyahSelectionMode && activeWordMeanings.isEmpty()) {
@@ -863,7 +888,7 @@ internal fun QuranReaderScreen(
                             selectedAyahs = selectedAyahKeys,
                             selectionColorRgba = 0x1B6B4BFF.toInt(),
                             ayahMarkColorRgba = nativeAyahMarkColorRgba,
-                            onEmptyPageTap = { readerChromeVisible = !readerChromeVisible },
+                            onEmptyPageTap = { if (!isAyahSelectionMode) readerChromeVisible = !readerChromeVisible },
                             onPageSwipe = { delta ->
                                 val nextPage = (selectedPage + delta).coerceIn(1, 604)
                                 if (nextPage != selectedPage) {
