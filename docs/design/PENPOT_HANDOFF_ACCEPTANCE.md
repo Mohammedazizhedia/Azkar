@@ -1,3 +1,9 @@
+## 2026-12-20 — Build 13 branch implementation status
+
+- The unmerged Build 13 correction branch applies the Emerald Sanctuary geometric background to Quran Reader and Daily Plan V2 using the canonical palette/ornament layer.
+- Quran paper remains pure white; the ornamental frame stays an independent layer. Reader controls were compacted and direct Surah/Juz selection was added; Daily Plan V2 date navigation and authoring controls were clarified.
+- This is a first implementation pass, not full Penpot fidelity. Exact-head CI, light/dark device comparison, phone/tablet layout acceptance and the external Penpot workspace import remain open.
+
 # Azkar V2 — Penpot handoff and Android acceptance
 
 ## Repository deliverables
