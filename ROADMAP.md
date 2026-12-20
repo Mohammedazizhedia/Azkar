@@ -4,6 +4,7 @@
 - [x] Daily Plan V2 defaults to all V11 placements, including daily awrad/general/post-prayer adhkar; source collection and plan scheduling period are separate.
 - [x] Daily Plan time fields open the clock when the field is tapped, use a 12-hour picker and display AM/PM; routine/frequency choices are larger and clearer.
 - [x] Surface missing-count and invalid-input reasons; auto-expand selected V11 groups that require an explicit target count.
+- [x] Persist schedule-period changes when editing existing adhkar; split only the selected item out of a multi-item rule and show repository save failures inside the editor.
 - [x] Replace icon-only day navigation with labeled previous/next controls that update the selected date and calendar focus.
 - [x] Add direct Surah (114) and Juz (30) pickers to the Quran reader; expose page navigation outside ayah-selection mode.
 - [x] Stop the parent gesture detector from consuming one-finger swipes while retaining two-finger zoom; reduce framed page inset.
