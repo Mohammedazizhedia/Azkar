@@ -4,7 +4,6 @@
 
 - `design/penpot-import/azkar-v2-emerald-sanctuary.svg` — five RTL screen reference frames, including Settings.
 - `design/penpot-import/azkar-v2-component-library.svg` — editable vector component examples.
-- `design/penpot-import/azkar-v2-mushaf-focus.svg` — dedicated portrait/landscape Mushaf focus board, independent ornament/medallion layers, glyph-color and selection-action states.
 - `design/penpot-import/tokens.json` — canonical design tokens and constraints.
 - `design/penpot-import/README.md` — import workflow and fidelity boundary.
 
@@ -18,7 +17,7 @@
 
 ## Still open
 
-- [ ] Import all source assets (including the dedicated Mushaf focus board) into the user's Penpot workspace and convert repeated patterns to native components.
+- [ ] Import the source assets into the user's Penpot workspace and convert repeated patterns to native components.
 - [x] Apply a first Settings navigation visual pass: matte outlined section rail and clearer emerald selected state; settings behavior and stored values are unchanged.
 - [ ] Complete the full Settings reference comparison and device-level visual acceptance.
 - [ ] Perform visual acceptance on phone/tablet, portrait/landscape, light/dark.
@@ -28,11 +27,3 @@
 ## Closure boundary
 
 Merged code and successful CI prove source integration and automated checks only. They do not prove hosted Penpot import, device-level visual fidelity, or release readiness.
-
-
-## Added design scope — Mushaf focus board
-- [x] Create a dedicated editable SVG reference for portrait and landscape reader compositions.
-- [x] Name the page, ornament frame, and page medallion as separate SVG groups to make layer separation explicit.
-- [x] Specify compact reader chrome, focus mode, glyph-only color states, and selected-ayah actions.
-- [ ] Import the new board into the user's hosted Penpot workspace; no hosted import is claimed.
-- [ ] Implement/verify exact frame-to-page zoom coupling, clipping, persistence, text-glyph color, selection retention, and device visual fidelity in Android.
