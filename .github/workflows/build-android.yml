@@ -291,8 +291,8 @@ jobs:
 
   # Explicit [build] commits on the V2 branch produce a numbered, update-compatible APK.
   build-debug:
-    if: (github.event_name == 'workflow_dispatch' && inputs.build_debug_apk) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build]'))
-    needs: [verify, emulator-smoke]
+    if: (github.event_name == 'pull_request' && github.event.pull_request.number == 172) || (github.event_name == 'workflow_dispatch' && inputs.build_debug_apk) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build]'))
+    needs: [verify, verify-debug-signing-key]
     name: Build update-compatible Debug APK (pinned signing certificate)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
