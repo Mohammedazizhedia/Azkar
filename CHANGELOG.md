@@ -2,6 +2,7 @@
 
 - Daily Plan V2 now opens the full V11 encyclopedia by default, including daily awrad and general/post-prayer adhkar; the execution period is configured separately.
 - Daily Plan time fields open the 12-hour clock from the entire field and display AM/PM. Frequency and scheduling choices are larger and clearer; missing target-count requirements now explain why Save is unavailable.
+- Editing an existing adhkar now saves the selected plan period; when the source rule contains multiple items, only the edited item is split into a separate rule. Save errors are shown inside the editor.
 - Daily Plan day navigation now uses labeled previous/next actions and updates the calendar focus with the selected date.
 - Quran Reader adds direct Surah and Juz pickers, exposes page navigation outside ayah-selection mode, and lets one-finger swipes reach the QVP page surface while retaining two-finger zoom. The framed page inset is smaller without distorting the Mushaf aspect ratio.
 - Applied the Penpot Emerald Sanctuary geometric background to Quran Reader and Daily Plan V2; the Quran paper remains pure white and separate from the ornament.
