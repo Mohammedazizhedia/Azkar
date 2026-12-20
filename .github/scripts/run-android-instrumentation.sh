@@ -134,6 +134,16 @@ fi
 adb install -r "$APP_APK"
 adb install -r -t "$TEST_APK"
 
+# The emulator's first instrumentation bind otherwise verifies the full DEX
+# payload on the app process main thread. Precompile both installed packages
+# before launching AndroidJUnitRunner to avoid a cold-start ANR on slow runners.
+{
+  echo "Precompiling target app with ART speed mode."
+  adb shell cmd package compile -m speed -f ai.bfb.azkar.debug
+  echo "Precompiling instrumentation package with ART speed mode."
+  adb shell cmd package compile -m speed -f ai.bfb.azkar.debug.test
+} > "$DIAG_DIR/art-precompile.txt" 2>&1
+
 # Launch the real application directly before AndroidJUnitRunner. This keeps
 # app startup health independent from failures in the instrumentation runtime.
 LAUNCH_LOG="$DIAG_DIR/main-activity-launch.txt"
@@ -153,15 +163,6 @@ fi
 echo "MainActivity direct launch succeeded; process $APP_PID remained alive for 12 seconds." | tee -a "$LAUNCH_LOG"
 adb shell am force-stop ai.bfb.azkar.debug
 
-# The emulator's first instrumentation bind otherwise verifies the full DEX
-# payload on the app process main thread. Precompile both installed packages
-# before launching AndroidJUnitRunner to avoid a cold-start ANR on slow runners.
-{
-  echo "Precompiling target app with ART speed mode."
-  adb shell cmd package compile -m speed -f ai.bfb.azkar.debug
-  echo "Precompiling instrumentation package with ART speed mode."
-  adb shell cmd package compile -m speed -f ai.bfb.azkar.debug.test
-} > "$DIAG_DIR/art-precompile.txt" 2>&1
 
 INSTRUMENTATION="$(adb shell pm list instrumentation | tr -d '\r' | grep 'androidx.test.runner.AndroidJUnitRunner' | grep 'target=ai.bfb.azkar.debug' | sed -n 's/^instrumentation:\([^ ]*\).*/\1/p' | head -n 1)"
 if [ -z "$INSTRUMENTATION" ]; then
