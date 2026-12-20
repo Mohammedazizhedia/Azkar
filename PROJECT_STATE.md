@@ -1,3 +1,15 @@
+## 2026-12-20 — Build 13 user-acceptance correction batch (unmerged)
+
+- Active branch: `fix/build13-user-acceptance-2026-12-20`, based on Build 13 candidate branch `fix/ci-isolate-legacy-azkar-packages` at `ac2d9ab9a5826db8c24db2415b1e2f8bc8600278`.
+- Implemented first-pass corrections for Daily Plan V2 authoring/time/day navigation, Quran surah/juz selection and swipe routing, Tafsir archive validation, Tajweed edition fingerprint, and Penpot Emerald Sanctuary backgrounds on Quran Reader + Daily Plan V2.
+- Daily Plan now defaults to the full V11 encyclopedia; schedule placement remains separate from source collection. The 12-hour picker stores HH:mm but displays AM/PM. Missing-count validation is visible and selected groups auto-expand to expose required count fields.
+- Quran Reader now exposes direct 114-surah and 30-juz pickers, shows page controls outside ayah-selection mode, and leaves one-finger swipe events available to QVP while retaining separate two-finger zoom. Page inset inside the ornamental frame is reduced; the page aspect ratio is not distorted.
+- Tafsir download no longer rejects based only on HTTP Content-Length; actual streamed size and pinned SHA-256 remain mandatory. Tajweed now pins the current KFGQPC Hafs edition digest and reports expected/actual values on mismatch.
+- **Not verified yet:** exact-head CI, emulator instrumentation, actual in-app package downloads, physical-device acceptance, and full Penpot visual fidelity. The font observation is awaiting clarification. No APK built, no merge, and V1 remains production-authoritative.
+- Detailed user observations and acceptance gates: `docs/BUILD13_USER_ACCEPTANCE.md`.
+
+---
+
 2026-12-19 — Penpot handoff and Emerald Compose integration merged
 
 - PR #165 merged to `main` at `171df9f0a8403111963220c2823c29851b646097`; repository-side Penpot SVG/component/tokens handoff is present. Pure-white Mushaf token is `#FFFFFF` in shared, light and dark tokens and both SVG sources. The Penpot workspace import itself is not claimed.
