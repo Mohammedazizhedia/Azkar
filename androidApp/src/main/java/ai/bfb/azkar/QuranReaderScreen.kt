@@ -53,8 +53,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.foundation.gestures.detectTransformGestures
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
@@ -257,7 +255,6 @@ internal fun QuranReaderScreen(
     var libraryBookmarks by remember(libraryStore) { mutableStateOf(libraryStore.bookmarks()) }
     var isFocusMode by remember { mutableStateOf(true) }
     var readerChromeVisible by remember { mutableStateOf(true) }
-    var pageZoom by remember { mutableFloatStateOf(1f) }
     var showReaderToolsMenu by remember { mutableStateOf(false) }
     var showReaderAppearance by remember { mutableStateOf(false) }
     var readerFontScale by remember { mutableFloatStateOf(prefs.getFloat("reader_font_scale", quranFontScale).coerceIn(0.8f, 1.6f)) }
@@ -517,6 +514,7 @@ internal fun QuranReaderScreen(
         ((ornamentalAyahAccent.blue * 255).toInt() shl 8) or
         (ornamentalAyahAccent.alpha * 255).toInt()
     var showSurahPicker by remember { mutableStateOf(false) }
+    var showJuzPicker by remember { mutableStateOf(false) }
     var selectedMeaning by remember { mutableStateOf<QuranWordMeaning?>(null) }
     val resolveNativeWordTap: (String) -> Boolean = { wordKey ->
         readerChromeVisible = !readerChromeVisible
@@ -672,7 +670,7 @@ internal fun QuranReaderScreen(
         val showStudyPane = !isFocusMode && maxWidth >= 840.dp && studyTarget != null
         SideEffect { studyPaneAvailable = maxWidth >= 840.dp }
         Row(
-            if (isEmeraldSanctuaryBackground(background)) Modifier.fillMaxSize().background(background)
+            if (isEmeraldSanctuaryBackground(background)) Modifier.fillMaxSize().emeraldSanctuaryBackground(background, accent)
             else with(AzkarVisualTokens) { Modifier.fillMaxSize().auroraBackground(isDarkAppearance, background) }
         ) {
             Column(Modifier.weight(if (showStudyPane) 0.64f else 1f).fillMaxHeight()) {
@@ -687,7 +685,8 @@ internal fun QuranReaderScreen(
                 DropdownMenu(expanded = showReaderToolsMenu, onDismissRequest = { showReaderToolsMenu = false }) {
                     DropdownMenuItem(text = { Text("البحث في القرآن") }, enabled = activePackage != null, onClick = { showReaderToolsMenu = false; showSearchDialog = true })
                     DropdownMenuItem(text = { Text("العلامات المرجعية") }, enabled = activePackage != null, onClick = { showReaderToolsMenu = false; showBookmarksDialog = true })
-                    DropdownMenuItem(text = { Text("اختيار السورة") }, enabled = activePackage != null, onClick = { showReaderToolsMenu = false; showSurahPicker = true })
+                    DropdownMenuItem(text = { Text("اختيار السورة") }, enabled = activePackage != null || madinahPagesInstalled, onClick = { showReaderToolsMenu = false; showSurahPicker = true })
+                    DropdownMenuItem(text = { Text("اختيار الجزء") }, enabled = activePackage != null || madinahPagesInstalled, onClick = { showReaderToolsMenu = false; showJuzPicker = true })
                     DropdownMenuItem(text = { Text(if (isAyahSelectionMode) "إيقاف تحديد الآيات" else "تحديد الآيات") }, enabled = activePackage != null, onClick = { showReaderToolsMenu = false; isAyahSelectionMode = !isAyahSelectionMode; selectedAyahKeys = emptySet() })
                     DropdownMenuItem(text = { Text("مركز تنزيلات المصحف") }, onClick = {
                         showReaderToolsMenu = false
@@ -720,12 +719,26 @@ internal fun QuranReaderScreen(
                     })
                 }
             }
-            Text("الجزء $currentJuzNumber", color = accent, fontWeight = FontWeight.SemiBold, fontSize = 10.sp)
+            TextButton(
+                onClick = { showJuzPicker = true },
+                enabled = activePackage != null || madinahPagesInstalled,
+                contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp),
+                modifier = Modifier.heightIn(min = 34.dp)
+            ) {
+                Text("الجزء $currentJuzNumber", color = accent, fontWeight = FontWeight.SemiBold, fontSize = 11.sp)
+            }
             Spacer(Modifier.weight(1f))
-            Text("سورة ${madinahSurahNames[currentSurahNumber]}", color = text, fontWeight = FontWeight.SemiBold, fontSize = 10.sp)
+            TextButton(
+                onClick = { showSurahPicker = true },
+                enabled = activePackage != null || madinahPagesInstalled,
+                contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp),
+                modifier = Modifier.heightIn(min = 34.dp)
+            ) {
+                Text("سورة ${madinahSurahNames[currentSurahNumber]}", color = text, fontWeight = FontWeight.SemiBold, fontSize = 11.sp)
+            }
         }
         }
-        if (readerChromeVisible && isAyahSelectionMode) {
+        if (readerChromeVisible) {
         HorizontalDivider(color = accent.copy(alpha = .18f))
         if (activePackage != null || madinahPagesInstalled) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -821,12 +834,8 @@ internal fun QuranReaderScreen(
         }
         if (madinahPageBytes != null) {
             val frameEnabled = if (showOrnamentalFrameSettings) frameDraftEnabled else ornamentalFrameEnabled
-            Box(
-                Modifier.weight(1f).fillMaxWidth().pointerInput(selectedPage) {
-                    detectTransformGestures { _, _, zoom, _ -> pageZoom = (pageZoom * zoom).coerceIn(1f, 1.55f) }
-                }
-            ) {
-                if (frameEnabled && pageZoom > 1.04f) {
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                if (frameEnabled) {
                     QuranOrnamentalFrame(
                         modifier = Modifier.fillMaxSize(),
                         styleIndex = if (showOrnamentalFrameSettings) frameDraftStyle else ornamentalFrameStyle,
@@ -841,7 +850,7 @@ internal fun QuranReaderScreen(
                             tajweedSchemeBytes = tajweedSchemeBytes,
                             tajweedEnabled = tajweedEnabled,
                             paperColorArgb = paperColorArgb,
-                            modifier = Modifier.fillMaxSize().padding(8.dp).graphicsLayer { scaleX = pageZoom; scaleY = pageZoom },
+                            modifier = Modifier.fillMaxSize().padding(8.dp),
                             onWordTap = resolveNativeWordTap,
                             highlightWordColorRgba = nativeWordHighlightColorRgba,
                         highlightWordKeys = difficultWordKeysForPage,
@@ -864,7 +873,7 @@ internal fun QuranReaderScreen(
                         tajweedSchemeBytes = tajweedSchemeBytes,
                         tajweedEnabled = tajweedEnabled,
                         paperColorArgb = paperColorArgb,
-                        modifier = Modifier.fillMaxSize().graphicsLayer { scaleX = pageZoom; scaleY = pageZoom },
+                        modifier = Modifier.fillMaxSize(),
                         onWordTap = resolveNativeWordTap,
                         highlightWordColorRgba = nativeWordHighlightColorRgba,
                         highlightWordKeys = difficultWordKeysForPage,
@@ -1308,10 +1317,10 @@ internal fun QuranReaderScreen(
         )
     }
 
-    if (showSurahPicker && activePackage != null) {
-        val surahEntries = activePackage.surahArabicNames.entries
-            .filter { (number, name) -> number in 1..114 && name.isNotBlank() }
-            .sortedBy { it.key }
+    if (showSurahPicker && (activePackage != null || madinahPagesInstalled)) {
+        val surahEntries = (1..114).map { number ->
+            number to (activePackage?.surahArabicNames?.get(number)?.takeIf { it.isNotBlank() } ?: madinahSurahNames[number])
+        }
         AlertDialog(
             onDismissRequest = { showSurahPicker = false },
             title = { Text("اختيار السورة", color = text) },
@@ -1320,21 +1329,21 @@ internal fun QuranReaderScreen(
                     modifier = Modifier.heightIn(max = 420.dp),
                     verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
-                    items(surahEntries, key = { it.key }) { entry ->
-                        val number = entry.key
-                        val name = entry.value
+                    items(surahEntries, key = { it.first }) { entry ->
+                        val number = entry.first
+                        val name = entry.second
                         TextButton(
                             onClick = {
-                                val destinationPage = activePackage.ayahs
-                                    .firstOrNull { it.surahNumber == number }
-                                    ?.pageNumber
-                                if (destinationPage != null && destinationPage in 1..604 &&
-                                    activePackage.page(destinationPage).isNotEmpty()
-                                ) {
+                                val destinationPage = activePackage?.ayahs
+                                    ?.firstOrNull { it.surahNumber == number }
+                                    ?.pageNumber ?: madinahSurahStartPages[number - 1]
+                                val pageAvailable = destinationPage in 1..604 &&
+                                    (madinahPagesInstalled || activePackage?.page(destinationPage)?.isNotEmpty() == true)
+                                if (pageAvailable) {
                                     selectedPage = destinationPage
                                     prefs.edit().putInt("last_read_page", destinationPage).apply()
                                 } else {
-                                    Toast.makeText(context, "بيانات موضع السورة غير مكتملة في حزمة المصحف.", Toast.LENGTH_LONG).show()
+                                    Toast.makeText(context, "بيانات موضع السورة غير متاحة في حزمة المصحف المثبتة.", Toast.LENGTH_LONG).show()
                                 }
                                 showSurahPicker = false
                             },
@@ -1346,6 +1355,48 @@ internal fun QuranReaderScreen(
                 }
             },
             confirmButton = { TextButton(onClick = { showSurahPicker = false }) { Text("إغلاق") } },
+            containerColor = surface
+        )
+    }
+
+    if (showJuzPicker && (activePackage != null || madinahPagesInstalled)) {
+        val juzEntries = (1..30).map { number ->
+            val page = activePackage?.ayahs
+                ?.firstOrNull { it.juzNumber == number }
+                ?.pageNumber ?: madinahJuzStartPages[number - 1]
+            number to page
+        }
+        AlertDialog(
+            onDismissRequest = { showJuzPicker = false },
+            title = { Text("اختيار الجزء", color = text) },
+            text = {
+                LazyColumn(
+                    modifier = Modifier.heightIn(max = 420.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    items(juzEntries, key = { it.first }) { entry ->
+                        val number = entry.first
+                        val destinationPage = entry.second
+                        TextButton(
+                            onClick = {
+                                val pageAvailable = destinationPage in 1..604 &&
+                                    (madinahPagesInstalled || activePackage?.page(destinationPage)?.isNotEmpty() == true)
+                                if (pageAvailable) {
+                                    selectedPage = destinationPage
+                                    prefs.edit().putInt("last_read_page", destinationPage).apply()
+                                } else {
+                                    Toast.makeText(context, "موضع الجزء غير متاح في حزمة المصحف المثبتة.", Toast.LENGTH_LONG).show()
+                                }
+                                showJuzPicker = false
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text("الجزء $number", color = text, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Right)
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showJuzPicker = false }) { Text("إغلاق") } },
             containerColor = surface
         )
     }
