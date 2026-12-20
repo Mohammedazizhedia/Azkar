@@ -412,7 +412,12 @@ class LocalContentPackageStoreTest {
         )
         val refreshed = store.installAuthoritativeDraft(newerSource)
 
-        assertEquals(newerSource, refreshed)
+        assertEquals(
+            newerSource.copy(batch = newerSource.batch.copy(
+                changeSummary = "تحديث تحويل المصدر الأصلي؛ حُفظت المراجعة السابقة وسجل التغييرات دون المساس ببيانات المستخدم."
+            )),
+            refreshed
+        )
         assertEquals(newerSource, store.readCurrent())
         assertEquals(BatchStatus.SUPERSEDED, store.readStaged(original.batch.id, 1)?.batch?.status)
         assertTrue(store.listStaged().any { it.batch.id == userStaged.batch.id })
