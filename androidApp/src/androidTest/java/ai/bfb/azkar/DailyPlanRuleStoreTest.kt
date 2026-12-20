@@ -90,7 +90,14 @@ class DailyPlanRuleStoreTest {
             assertEquals(bundle.routines, restored.routines.map { rule ->
                 rule.copy(items = rule.items.map { it.copy(completed = 2) })
             })
-            assertEquals(bundle.scheduledRules, restored.scheduledRules)
+            val expectedScheduledRules = bundle.scheduledRules.map { rule ->
+                rule.copy(items = rule.items.map { item ->
+                    if (item.id == "legacy-kahf") item.copy(
+                        quranTarget = QuranPlanTarget(QuranPlanTargetKind.SURAH, "الكهف")
+                    ) else item
+                })
+            }
+            assertEquals(expectedScheduledRules, restored.scheduledRules)
             assertEquals(
                 PrayerPlanGoal(
                     type = PrayerPlanGoalType.QIYAM,
