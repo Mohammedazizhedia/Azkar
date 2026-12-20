@@ -99,11 +99,11 @@ android {
             // ART does not have to verify an oversized unminified DEX set on first launch.
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
-            isMinifyEnabled = true
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
-            )
+            // Keep the instrumented debug target unminified. Emulator runs repeatedly
+            // fail before test execution when R8 strips Kotlin stdlib file-facade classes
+            // (MapsKt/CollectionsKt) from the target APK despite existing keep rules.
+            // This is debug/test-only; the release build configuration is unchanged.
+            isMinifyEnabled = false
             if (debugSigningEnabled) signingConfig = signingConfigs.getByName("debugStable")
         }
         release {
