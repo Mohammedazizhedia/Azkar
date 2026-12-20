@@ -2000,7 +2000,7 @@ internal fun QuranReaderScreen(
                                 val index = rowIndex * 2 + columnIndex
                                 val selected = frameDraftStyle == index
                                 Surface(
-                                    modifier = Modifier.weight(1f).clickable { frameDraftStyle = index },
+                                    modifier = Modifier.weight(1f).clickable { frameDraftStyle = index; frameDraftEnabled = true },
                                     shape = RoundedCornerShape(11.dp),
                                     color = if (selected) accent.copy(alpha = .12f) else surface,
                                     border = androidx.compose.foundation.BorderStroke(
@@ -2036,7 +2036,7 @@ internal fun QuranReaderScreen(
                                 val index = rowIndex * 3 + columnIndex
                                 val selected = frameDraftColor == index
                                 Surface(
-                                    modifier = Modifier.weight(1f).clickable { frameDraftColor = index },
+                                    modifier = Modifier.weight(1f).clickable { frameDraftColor = index; frameDraftEnabled = true },
                                     shape = RoundedCornerShape(10.dp),
                                     color = if (selected) accent.copy(alpha = .10f) else surface,
                                     border = androidx.compose.foundation.BorderStroke(
