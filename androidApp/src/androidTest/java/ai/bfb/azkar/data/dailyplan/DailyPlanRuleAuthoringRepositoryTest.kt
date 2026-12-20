@@ -59,6 +59,68 @@ class DailyPlanRuleAuthoringRepositoryTest {
         }
     }
 
+    @Test fun bulkAddRulesPersistsGeneralSourcePlacementsInTheSelectedMorningSchedule() {
+        val date = LocalDate.now().plusDays(6006)
+        val rules = context.getSharedPreferences("azkar_daily_plan_rules_v1", Context.MODE_PRIVATE)
+        val closures = context.getSharedPreferences("azkar_daily_plan_closures_v1", Context.MODE_PRIVATE)
+        val original = rules.getString("rule_bundle_v1", null)
+        val closureKey = "closed_$date"
+        val originalClosure = closures.getString(closureKey, null)
+        try {
+            val repository = DailyPlanRuleAuthoringRepository(
+                DailyPlanRuleStore(context), DailyPlanClosureStore(context)
+            )
+            repository.addRules(
+                date,
+                listOf(
+                    DailyPlanRuleDraft(
+                        ruleId = "bulk-general-source",
+                        placement = PlanPlacement.MORNING,
+                        item = PlanItem(
+                            id = "general-source-item",
+                            axis = PlanAxis.ADHKAR,
+                            title = "ورد عام ضمن خطة الصباح",
+                            canonicalContentId = "v11:general:1",
+                            sourcePlacementId = "v11:general:1--general",
+                            target = 7,
+                            scheduledAt = "07:30"
+                        ),
+                        recurrence = PlanRecurrence.Daily
+                    ),
+                    DailyPlanRuleDraft(
+                        ruleId = "bulk-morning-source",
+                        placement = PlanPlacement.MORNING,
+                        item = PlanItem(
+                            id = "morning-source-item",
+                            axis = PlanAxis.ADHKAR,
+                            title = "ذكر الصباح",
+                            canonicalContentId = "v11:morning:1",
+                            sourcePlacementId = "v11:morning:1--morning",
+                            target = 3
+                        )
+                    )
+                )
+            )
+
+            val restored = DailyPlanRuleStore(context).load()
+            val generalRoutine = restored.routines.single { it.id == "bulk-general-source" }
+            val morningOnce = restored.scheduledRules.single { it.id == "bulk-morning-source" }
+            assertEquals(PlanPlacement.MORNING, generalRoutine.placement)
+            assertEquals(PlanPlacement.MORNING, morningOnce.placement)
+            assertEquals("v11:general:1--general", generalRoutine.items.single().sourcePlacementId)
+            assertEquals("v11:morning:1--morning", morningOnce.items.single().sourcePlacementId)
+            assertEquals("07:30", generalRoutine.items.single().scheduledAt)
+            assertEquals(PlanRecurrence.Daily, generalRoutine.recurrence)
+            assertEquals(0, generalRoutine.items.single().completed)
+            assertEquals(0, morningOnce.items.single().completed)
+        } finally {
+            if (original == null) rules.edit().remove("rule_bundle_v1").commit()
+            else rules.edit().putString("rule_bundle_v1", original).commit()
+            if (originalClosure == null) closures.edit().remove(closureKey).commit()
+            else closures.edit().putString(closureKey, originalClosure).commit()
+        }
+    }
+
     @Test fun rejectsInvalidScheduledAtWithoutWritingAnyRule() {
         val date = LocalDate.now().plusDays(6004)
         val rules = context.getSharedPreferences("azkar_daily_plan_rules_v1", Context.MODE_PRIVATE)
