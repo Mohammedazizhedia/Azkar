@@ -6275,7 +6275,7 @@ private fun SettingsDialog(
                 val adhkarByCategory = remember(adhkar) { adhkar.groupBy { it.categoryId } }
                 val adhkarBySubgroup = remember(adhkar) { adhkar.filter { it.subgroupId != null }.groupBy { it.subgroupId!! } }
                 val adhkarSourceReferences = remember(adhkar) {
-                    adhkar.mapNotNull { it.referenceText?.trim()?.takeIf(String::isNotBlank) }.distinct().sorted()
+                    adhkar.mapNotNull { it.source.trim().takeIf(String::isNotBlank) }.distinct().sorted()
                 }
                 if (selectedSection == "sources") {
                     Column(
