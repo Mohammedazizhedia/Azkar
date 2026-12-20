@@ -1,5 +1,7 @@
 package ai.bfb.azkar
 
+import android.app.TimePickerDialog
+import android.content.Context
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -33,6 +35,8 @@ import ai.bfb.azkar.domain.content.DhikrPlacement
 import ai.bfb.azkar.domain.dailyplan.PlanRecurrence
 import ai.bfb.azkar.domain.dailyplan.PlanPlacement
 import java.time.LocalTime
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 import java.time.DayOfWeek
 import java.time.LocalDate
 
@@ -41,6 +45,26 @@ internal data class SelectedAdhkarPlacement(
     val placement: DhikrPlacement,
     val targetCountOverride: Int?
 )
+
+internal fun formatDailyPlanTimeForDisplay(value: String): String =
+    runCatching {
+        LocalTime.parse(value).format(DateTimeFormatter.ofPattern("hh:mm a", Locale.US))
+    }.getOrDefault(value)
+
+internal fun showDailyPlanTimePicker(
+    context: Context,
+    currentValue: String,
+    onSelected: (String) -> Unit
+) {
+    val initial = runCatching { LocalTime.parse(currentValue) }.getOrDefault(LocalTime.of(7, 30))
+    TimePickerDialog(
+        context,
+        { _, hour, minute -> onSelected("%02d:%02d".format(Locale.US, hour, minute)) },
+        initial.hour,
+        initial.minute,
+        false
+    ).show()
+}
 
 private enum class AdhkarBrowseFilter { MORNING, EVENING, ALL }
 private enum class AdhkarRoutineKind { DAILY, WEEKLY, MONTHLY, YEARLY }
@@ -56,7 +80,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     onDismiss: () -> Unit,
     onSave: (List<SelectedAdhkarPlacement>, PlanPlacement, String?, PlanRecurrence?, LocalDate?) -> Unit
 ) {
-    var filter by remember { mutableStateOf(AdhkarBrowseFilter.MORNING) }
+    var filter by remember { mutableStateOf(AdhkarBrowseFilter.ALL) }
     var query by remember { mutableStateOf("") }
     var routine by remember(initialRoutine) { mutableStateOf(initialRoutine) }
     var routineKind by remember { mutableStateOf(AdhkarRoutineKind.DAILY) }
@@ -101,6 +125,14 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
         AdhkarRoutineKind.YEARLY -> PlanRecurrence.Yearly(activeDate, activeDate.monthValue, activeDate.dayOfMonth)
     }
     val chosen = sourcePackage?.placements.orEmpty().filter { selected[it.id] == true }
+    val missingCountPlacements = chosen.filter { placement ->
+        val override = countOverrides[placement.id]?.trim()?.toIntOrNull()
+        placement.repetition.defaultCount == null && (override == null || override <= 0)
+    }
+    val invalidCountOverrides = chosen.filter { placement ->
+        val raw = countOverrides[placement.id]?.trim().orEmpty()
+        raw.isNotEmpty() && (raw.toIntOrNull() ?: 0) <= 0
+    }
     val activeUntil = activeUntilText.trim().takeIf { it.isNotEmpty() }?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
     val activeUntilValid = !routine || activeUntilText.isBlank() || (activeUntil != null && activeUntil >= activeDate)
     val scheduledAt = scheduledAtText.trim().takeIf { it.isNotEmpty() }
@@ -142,10 +174,11 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                         maxLines = 2
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                        FilterChip(selected = filter == AdhkarBrowseFilter.MORNING, onClick = { filter = AdhkarBrowseFilter.MORNING }, label = { Text("الصباح") })
-                        FilterChip(selected = filter == AdhkarBrowseFilter.EVENING, onClick = { filter = AdhkarBrowseFilter.EVENING }, label = { Text("المساء") })
-                        FilterChip(selected = filter == AdhkarBrowseFilter.ALL, onClick = { filter = AdhkarBrowseFilter.ALL }, label = { Text("تصفح الكل") })
+                        FilterChip(modifier = Modifier.heightIn(min = 40.dp), selected = filter == AdhkarBrowseFilter.ALL, onClick = { filter = AdhkarBrowseFilter.ALL }, label = { Text("كل الموسوعة") })
+                        FilterChip(modifier = Modifier.heightIn(min = 40.dp), selected = filter == AdhkarBrowseFilter.MORNING, onClick = { filter = AdhkarBrowseFilter.MORNING }, label = { Text("الصباح") })
+                        FilterChip(modifier = Modifier.heightIn(min = 40.dp), selected = filter == AdhkarBrowseFilter.EVENING, onClick = { filter = AdhkarBrowseFilter.EVENING }, label = { Text("المساء") })
                     }
+                    Text("كل الموسوعة تشمل الأوراد اليومية والأذكار العامة وأذكار الصلاة، ويمكن إدراجها صباحًا أو مساءً أو خلال اليوم.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     OutlinedTextField(
                         value = query,
                         onValueChange = { query = it },
@@ -179,6 +212,12 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                                             checked = allSectionSelected,
                                             onCheckedChange = { checked ->
                                                 sectionPlacements.forEach { selected[it.id] = checked }
+                                                if (checked) {
+                                                    expandedSections[sectionKey] = true
+                                                    sectionPlacements.filter { it.repetition.defaultCount == null }.forEach { placement ->
+                                                        expandedSubgroups["$sectionKey::${placement.subgroupId ?: "direct"}"] = true
+                                                    }
+                                                }
                                             }
                                         )
                                         Column(modifier = Modifier.weight(1f)) {
@@ -204,6 +243,9 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                                                     checked = allSubgroupSelected,
                                                     onCheckedChange = { checked ->
                                                         subgroupPlacements.forEach { selected[it.id] = checked }
+                                                        if (checked && subgroupPlacements.any { it.repetition.defaultCount == null }) {
+                                                            expandedSubgroups[subgroupKey] = true
+                                                        }
                                                     }
                                                 )
                                                 Column(modifier = Modifier.weight(1f)) {
@@ -257,43 +299,37 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                             }
                         }
                     }
-                    Text("فترة تنفيذ الذكر — مستقلة عن تصنيف الذكر في الموسوعة", style = MaterialTheme.typography.labelLarge)
+                    Text("موعد إدراج الذكر في الخطة — مستقل عن تصنيف الموسوعة", style = MaterialTheme.typography.labelLarge)
                     Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                        FilterChip(selected = schedulePlacement == PlanPlacement.MORNING, onClick = { schedulePlacement = PlanPlacement.MORNING }, label = { Text("صباحًا") })
-                        FilterChip(selected = schedulePlacement == PlanPlacement.EVENING, onClick = { schedulePlacement = PlanPlacement.EVENING }, label = { Text("مساءً") })
+                        FilterChip(modifier = Modifier.heightIn(min = 40.dp), selected = schedulePlacement == PlanPlacement.MORNING, onClick = { schedulePlacement = PlanPlacement.MORNING }, label = { Text("صباحًا") })
+                        FilterChip(modifier = Modifier.heightIn(min = 40.dp), selected = schedulePlacement == PlanPlacement.EVENING, onClick = { schedulePlacement = PlanPlacement.EVENING }, label = { Text("مساءً") })
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                        FilterChip(selected = schedulePlacement == PlanPlacement.THROUGHOUT_DAY, onClick = { schedulePlacement = PlanPlacement.THROUGHOUT_DAY }, label = { Text("خلال اليوم") })
-                        FilterChip(selected = schedulePlacement == PlanPlacement.UNSPECIFIED, onClick = { schedulePlacement = PlanPlacement.UNSPECIFIED }, label = { Text("حر") })
+                        FilterChip(modifier = Modifier.heightIn(min = 40.dp), selected = schedulePlacement == PlanPlacement.THROUGHOUT_DAY, onClick = { schedulePlacement = PlanPlacement.THROUGHOUT_DAY }, label = { Text("خلال اليوم") })
+                        FilterChip(modifier = Modifier.heightIn(min = 40.dp), selected = schedulePlacement == PlanPlacement.UNSPECIFIED, onClick = { schedulePlacement = PlanPlacement.UNSPECIFIED }, label = { Text("بدون فترة محددة") })
                     }
                     OutlinedTextField(
-                        value = scheduledAtText,
+                        value = formatDailyPlanTimeForDisplay(scheduledAtText),
                         onValueChange = {},
                         readOnly = true,
-                        modifier = Modifier.fillMaxWidth(),
-                        singleLine = true,
-                        label = { Text("وقت التنفيذ") },
-                        placeholder = { Text("اضغط لاختيار الساعة") },
-                        trailingIcon = {
-                            TextButton(onClick = {
-                                val initial = runCatching { LocalTime.parse(scheduledAtText) }.getOrDefault(LocalTime.of(7, 30))
-                                android.app.TimePickerDialog(
-                                    context,
-                                    { _, hour, minute -> scheduledAtText = "%02d:%02d".format(java.util.Locale.US, hour, minute) },
-                                    initial.hour,
-                                    initial.minute,
-                                    true
-                                ).show()
-                            }) { Text("الساعة") }
+                        modifier = Modifier.fillMaxWidth().clickable {
+                            showDailyPlanTimePicker(context, scheduledAtText) { scheduledAtText = it }
                         },
+                        singleLine = true,
+                        label = { Text("الساعة") },
+                        placeholder = { Text("اضغط هنا لاختيار الساعة") },
                         isError = scheduledAtText.isNotBlank() && !scheduledAtValid
                     )
                     Text("الوقت اختياري؛ اتركه فارغًا إذا لم تكن تريد موعدًا محددًا.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                    if (chosen.isEmpty()) Text("حدد ذكرًا واحدًا على الأقل حتى يتاح الحفظ.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                    if (missingCountPlacements.isNotEmpty()) Text("لا يمكن الحفظ بعد: ${missingCountPlacements.size} موضعًا لا يحدد المصدر عدده. أدخل العدد في الحقول التي ظهرت داخل المجموعات.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                    if (invalidCountOverrides.isNotEmpty()) Text("الأعداد المخصصة يجب أن تكون أرقامًا أكبر من صفر.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                    if (!scheduledAtValid) Text("صيغة الساعة غير صالحة؛ اخترها من الحقل مرة أخرى.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                     if (!scheduledAtValid) Text("الوقت المحفوظ غير صالح؛ اختره من الساعة مرة أخرى.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-                    Text("طريقة الإضافة", style = MaterialTheme.typography.labelLarge)
+                    Text("التكرار", style = MaterialTheme.typography.labelLarge)
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        FilterChip(selected = routine, onClick = { routine = true }, label = { Text("روتيني") })
-                        FilterChip(selected = !routine, onClick = { routine = false }, label = { Text("غير روتيني") })
+                        FilterChip(modifier = Modifier.heightIn(min = 44.dp), selected = routine, onClick = { routine = true }, label = { Text("يتكرر تلقائيًا") })
+                        FilterChip(modifier = Modifier.heightIn(min = 44.dp), selected = !routine, onClick = { routine = false }, label = { Text("مرة واحدة فقط") })
                     }
                     if (routine) {
                         OutlinedTextField(
@@ -322,10 +358,10 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                         )
                         if (!activeUntilValid) Text("تاريخ النهاية يجب أن يكون صحيحًا ولا يسبق تاريخ البداية.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                         Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                            FilterChip(selected = routineKind == AdhkarRoutineKind.DAILY, onClick = { routineKind = AdhkarRoutineKind.DAILY }, label = { Text("يومي") })
-                            FilterChip(selected = routineKind == AdhkarRoutineKind.WEEKLY, onClick = { routineKind = AdhkarRoutineKind.WEEKLY }, label = { Text("أسبوعي") })
-                            FilterChip(selected = routineKind == AdhkarRoutineKind.MONTHLY, onClick = { routineKind = AdhkarRoutineKind.MONTHLY }, label = { Text("شهري") })
-                            FilterChip(selected = routineKind == AdhkarRoutineKind.YEARLY, onClick = { routineKind = AdhkarRoutineKind.YEARLY }, label = { Text("سنوي") })
+                            FilterChip(modifier = Modifier.heightIn(min = 40.dp), selected = routineKind == AdhkarRoutineKind.DAILY, onClick = { routineKind = AdhkarRoutineKind.DAILY }, label = { Text("يومي") })
+                            FilterChip(modifier = Modifier.heightIn(min = 40.dp), selected = routineKind == AdhkarRoutineKind.WEEKLY, onClick = { routineKind = AdhkarRoutineKind.WEEKLY }, label = { Text("أسبوعي") })
+                            FilterChip(modifier = Modifier.heightIn(min = 40.dp), selected = routineKind == AdhkarRoutineKind.MONTHLY, onClick = { routineKind = AdhkarRoutineKind.MONTHLY }, label = { Text("شهري") })
+                            FilterChip(modifier = Modifier.heightIn(min = 40.dp), selected = routineKind == AdhkarRoutineKind.YEARLY, onClick = { routineKind = AdhkarRoutineKind.YEARLY }, label = { Text("سنوي") })
                         }
                         when (routineKind) {
                             AdhkarRoutineKind.DAILY -> Text("يتكرر يوميًا ابتداءً من " + activeDate + ".", style = MaterialTheme.typography.bodySmall)
@@ -336,6 +372,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                                     DayOfWeek.FRIDAY
                                 ).forEach { day ->
                                     FilterChip(
+                                        modifier = Modifier.heightIn(min = 40.dp),
                                         selected = day in weekdays,
                                         onClick = { weekdays = if (day in weekdays) weekdays - day else weekdays + day },
                                         label = { Text(adhkarDayLabel(day)) }
