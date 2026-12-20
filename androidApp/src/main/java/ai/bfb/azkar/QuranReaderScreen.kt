@@ -658,7 +658,11 @@ internal fun QuranReaderScreen(
         ) {
             Box(
                 Modifier.weight(if (showStudyPane) 0.64f else 1f).fillMaxHeight()
-                    .graphicsLayer { scaleX = pageZoom; scaleY = pageZoom }
+                    .graphicsLayer {
+                        val textPageScale = if (madinahPageBytes == null) pageZoom else 1f
+                        scaleX = textPageScale
+                        scaleY = textPageScale
+                    }
             ) {
                 QuranOrnamentalFrame(
                     modifier = Modifier.fillMaxSize(),
@@ -667,7 +671,7 @@ internal fun QuranReaderScreen(
                     thickness = if (showOrnamentalFrameSettings) frameDraftThickness else ornamentalFrameThickness,
                     density = if (showOrnamentalFrameSettings) frameDraftDensity else ornamentalFrameDensity,
                     opacity = if (showOrnamentalFrameSettings) frameDraftOpacity else ornamentalFrameOpacity,
-                    enabled = frameEnabled,
+                    enabled = frameEnabled && madinahPageBytes == null,
                     backgroundColor = Color.Transparent
                 ) {
             Column(Modifier.fillMaxSize()) {
@@ -860,8 +864,14 @@ internal fun QuranReaderScreen(
         }
         }
         if (madinahPageBytes != null) {
+            val framedSurahNumber = displayedPage.firstOrNull()?.ayah?.surahNumber
+                ?: madinahSurahNumberForPage(selectedPage)
+            val framedJuzNumber = displayedPage.firstOrNull()?.ayah?.juzNumber
+                ?: madinahJuzNumberForPage(selectedPage)
             Box(
-                Modifier.weight(1f).fillMaxWidth().pointerInput(Unit) {
+                Modifier.weight(1f).fillMaxWidth()
+                    .graphicsLayer { scaleX = pageZoom; scaleY = pageZoom }
+                    .pointerInput(Unit) {
                     awaitEachGesture {
                         awaitFirstDown(requireUnconsumed = false)
                         var event = awaitPointerEvent()
@@ -887,6 +897,18 @@ internal fun QuranReaderScreen(
                     }
                 }
             ) {
+                QuranOrnamentalFrame(
+                    modifier = Modifier.fillMaxSize(),
+                    styleIndex = if (showOrnamentalFrameSettings) frameDraftStyle else ornamentalFrameStyle,
+                    colorIndex = if (showOrnamentalFrameSettings) frameDraftColor else ornamentalFrameColor,
+                    thickness = if (showOrnamentalFrameSettings) frameDraftThickness else ornamentalFrameThickness,
+                    density = if (showOrnamentalFrameSettings) frameDraftDensity else ornamentalFrameDensity,
+                    opacity = if (showOrnamentalFrameSettings) frameDraftOpacity else ornamentalFrameOpacity,
+                    enabled = frameEnabled,
+                    backgroundColor = Color.White
+                ) {
+                    Column(Modifier.fillMaxSize()) {
+                        Box(Modifier.weight(1f).fillMaxWidth()) {
                 QuranWsPageSurface(
                     pageBytes = madinahPageBytes!!,
                     letterLayerBytes = madinahLetterLayerBytes,
@@ -909,7 +931,18 @@ internal fun QuranReaderScreen(
                             prefs.edit().putInt("last_read_page", nextPage).apply()
                         }
                     }
-                )
+                        }
+                        Row(
+                            Modifier.fillMaxWidth().height(24.dp).padding(horizontal = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text("صفحة $selectedPage", color = Color(0xFF123D32), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            Text("الجزء $framedJuzNumber", color = Color(0xFF123D32), fontSize = 9.sp)
+                            Text("سورة ${madinahSurahNames[framedSurahNumber]}", color = Color(0xFF123D32), fontSize = 9.sp)
+                        }
+                    }
+                }
             }
         } else if (displayedPage.isEmpty()) {
             Column(
