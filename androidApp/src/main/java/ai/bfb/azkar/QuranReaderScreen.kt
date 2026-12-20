@@ -875,7 +875,7 @@ internal fun QuranReaderScreen(
             val framedJuzNumber = displayedPage.firstOrNull()?.ayah?.juzNumber
                 ?: madinahJuzNumberForPage(selectedPage)
             Box(
-                Modifier.fillMaxSize()
+                Modifier.fillMaxSize() // This branch is outside RowScope; fill the reader viewport directly.
                     .graphicsLayer { scaleX = pageZoom; scaleY = pageZoom }
                     .pointerInput(Unit) {
                     awaitEachGesture {
@@ -962,7 +962,7 @@ internal fun QuranReaderScreen(
             }
         } else if (displayedPage.isEmpty()) {
             Column(
-                Modifier.fillMaxSize().padding(28.dp),
+                Modifier.fillMaxSize() // This branch is outside RowScope; fill the reader viewport directly..padding(28.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
@@ -1001,7 +1001,7 @@ internal fun QuranReaderScreen(
             }
         } else {
             LazyColumn(
-                Modifier.fillMaxSize().padding(horizontal = 14.dp),
+                Modifier.fillMaxSize() // This branch is outside RowScope; fill the reader viewport directly..padding(horizontal = 14.dp),
                 contentPadding = PaddingValues(top = if (isFocusMode) 4.dp else 8.dp, bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
