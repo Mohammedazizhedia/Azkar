@@ -1099,14 +1099,6 @@ internal fun QuranReaderScreen(
                             val offlineManifest = rememberOfflineTafsirManifest(tafsirOfflineStore, selectedTafsirPackageId, showDownloadCenter)
                             if (studyContentSection == "tafsir" && !offlineCommentary.isNullOrBlank()) {
                                 OfflineTafsirContent(offlineCommentary, surface, text, accent, muted)
-                                offlineManifest?.let { manifest ->
-                                    Text(
-                                        "المصدر: ${offlineTafsirSourceLabel(manifest, payload.surahNumber, payload.ayahNumber)}",
-                                        color = muted,
-                                        fontSize = 9.sp,
-                                        lineHeight = 14.sp
-                                    )
-                                }
                             } else {
                                 QuranpediaAyahContent(
                                     surahNumber = payload.surahNumber,
@@ -1118,7 +1110,7 @@ internal fun QuranReaderScreen(
                                 Text(
                                     if (studyContentSection == "tafsir" && offlineTafsirCoverage > 0) "التغطية المحلية: $offlineTafsirCoverage من 6236 آية؛ الآية غير المتاحة محليًا تُعرض من المصدر المباشر."
                                     else if (studyContentSection == "tafsir") "لا توجد نسخة محلية مثبتة لهذا التفسير؛ يعرض المصدر المباشر عند توفر الإنترنت."
-                                    else "المصدر المباشر: الموسوعة القرآنية Quranpedia. يحتاج الاتصال بالإنترنت.",
+                                    else "يحتاج عرض المحتوى المباشر إلى الاتصال بالإنترنت.",
                                     color = muted,
                                     fontSize = 10.sp,
                                     lineHeight = 15.sp
@@ -1131,7 +1123,6 @@ internal fun QuranReaderScreen(
                                     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                         Text(word.exactWord, color = accent, fontWeight = FontWeight.SemiBold)
                                         Text(word.meaningArabic, color = text, fontSize = 12.sp)
-                                        Text("المصدر: ${word.sourceName} • ${word.edition}", color = muted, fontSize = 9.sp)
                                     }
                                 }
                             }
@@ -1565,14 +1556,6 @@ internal fun QuranReaderScreen(
                     )
                     if (studyContentSection == "tafsir" && !offlineCommentary.isNullOrBlank()) {
                         OfflineTafsirContent(offlineCommentary, surface, text, accent, muted)
-                        offlineManifest?.let { manifest ->
-                            Text(
-                                "المصدر: ${offlineTafsirSourceLabel(manifest, payload.surahNumber, payload.ayahNumber)}",
-                                color = muted,
-                                fontSize = 9.sp,
-                                lineHeight = 14.sp
-                            )
-                        }
                     } else {
                         QuranpediaAyahContent(
                             surahNumber = payload.surahNumber,
@@ -1584,7 +1567,7 @@ internal fun QuranReaderScreen(
                         Text(
                             if (studyContentSection == "tafsir" && offlineTafsirCoverage > 0) "التغطية المحلية: $offlineTafsirCoverage من 6236 آية؛ الآية غير المتاحة محليًا تُعرض من المصدر المباشر."
                                     else if (studyContentSection == "tafsir") "لا توجد نسخة محلية مثبتة لهذا التفسير؛ يعرض المصدر المباشر عند توفر الإنترنت."
-                            else "المصدر المباشر: الموسوعة القرآنية Quranpedia. يحتاج الاتصال بالإنترنت.",
+                            else "يحتاج عرض المحتوى المباشر إلى الاتصال بالإنترنت.",
                             color = muted,
                             fontSize = 10.sp
                         )
@@ -1596,7 +1579,6 @@ internal fun QuranReaderScreen(
                             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                 Text(word.exactWord, color = accent, fontWeight = FontWeight.SemiBold)
                                 Text(word.meaningArabic, color = text, fontSize = 12.sp)
-                                Text("المصدر: ${word.sourceName} • ${word.edition}", color = muted, fontSize = 9.sp)
                             }
                         }
                     }
@@ -1628,10 +1610,6 @@ internal fun QuranReaderScreen(
                 Column {
                     Text(meaning.meaningArabic, color = text, fontSize = 17.sp)
                     Spacer(Modifier.height(8.dp))
-                    Text("المصدر: ${meaning.sourceName} • ${meaning.edition}", color = muted, fontSize = 10.sp)
-                    Text("رابط المصدر: ${meaning.sourceUrl}", color = muted, fontSize = 9.sp)
-                    Text("الترخيص: ${meaning.licenseName}", color = muted, fontSize = 10.sp)
-                    Text("رابط الترخيص: ${meaning.licenseUrl}", color = muted, fontSize = 9.sp)
                 }
             },
             confirmButton = { TextButton(onClick = { selectedMeaning = null }) { Text("إغلاق") } },
@@ -2365,7 +2343,6 @@ private fun OfflineTafsirContent(
                 lineHeight = 19.sp,
                 style = androidx.compose.ui.text.TextStyle(textDirection = TextDirection.Rtl)
             )
-            Text("المصدر: QuranEnc.com • التفسير الميسر • الإصدار 1.0.1", color = muted, fontSize = 9.sp)
         }
     }
 }
