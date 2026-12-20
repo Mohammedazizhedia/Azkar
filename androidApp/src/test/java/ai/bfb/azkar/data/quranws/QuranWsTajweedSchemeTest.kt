@@ -27,6 +27,14 @@ class QuranWsTajweedSchemeTest {
     }
 
     @Test
+    fun pinsTheCurrentVerifiedKfgqpcHafsEditionDigest() {
+        assertEquals(
+            "26e44fbe8bca81d77281fd80757af9dc30d3a52b2c6fb474ac05575a44502c76",
+            QuranWsTajweedScheme.EXPECTED_EDITION_SHA256
+        )
+    }
+
+    @Test
     fun rejectsWrongEditionDigest() {
         assertThrows(IllegalArgumentException::class.java) {
             QuranWsTajweedScheme.parse(sampleQtd1(editionSha = "00"))
