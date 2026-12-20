@@ -847,7 +847,7 @@ internal fun QuranReaderScreen(
                         awaitFirstDown(requireUnconsumed = false)
                         var previousDistance = 0f
                         do {
-                            val event = awaitPointerEvent(PointerEventPass.Main)
+                            val event = awaitPointerEvent(PointerEventPass.Initial)
                             val pressed = event.changes.filter { it.pressed }
                             if (pressed.size >= 2) {
                                 val first = pressed[0].position
