@@ -1314,7 +1314,7 @@ internal fun DailyPlanDashboardV2Content(
                                 initialSelection = initialSelection,
                                 initialSchedulePlacement = editing?.let { projected ->
                                     when (projected.placement) {
-                                        PlanPlacement.MORNING, PlanPlacement.EVENING, PlanPlacement.THROUGHOUT_DAY -> projected.placement
+                                        PlanPlacement.MORNING, PlanPlacement.EVENING, PlanPlacement.THROUGHOUT_DAY, PlanPlacement.UNSPECIFIED -> projected.placement
                                         else -> PlanPlacement.MORNING
                                     }
                                 } ?: PlanPlacement.MORNING,
@@ -1335,7 +1335,8 @@ internal fun DailyPlanDashboardV2Content(
                                                 presentation.date,
                                                 requireNotNull(editing.sourceRuleId),
                                                 editing.item.id,
-                                                replacement
+                                                replacement,
+                                                schedulePlacement
                                             )
                                         } else {
                                             val drafts = selections.map { selection ->
