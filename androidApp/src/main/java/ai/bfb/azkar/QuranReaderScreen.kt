@@ -931,6 +931,7 @@ internal fun QuranReaderScreen(
                             prefs.edit().putInt("last_read_page", nextPage).apply()
                         }
                     }
+                )
                         }
                         Row(
                             Modifier.fillMaxWidth().height(24.dp).padding(horizontal = 8.dp),
