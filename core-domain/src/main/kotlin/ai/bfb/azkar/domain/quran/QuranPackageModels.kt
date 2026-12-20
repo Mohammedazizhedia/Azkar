@@ -109,7 +109,7 @@ object QuranSearchNormalizer {
         return buildString(decomposed.length) {
             decomposed.forEach { character ->
                 when {
-                    character == '\\u0640' -> Unit // tatweel
+                    character == '\u0640' -> Unit // tatweel
                     Character.getType(character) == Character.NON_SPACING_MARK.toInt() ||
                         Character.getType(character) == Character.COMBINING_SPACING_MARK.toInt() ||
                         Character.getType(character) == Character.ENCLOSING_MARK.toInt() -> Unit
