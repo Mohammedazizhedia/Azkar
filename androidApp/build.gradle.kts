@@ -150,6 +150,8 @@ dependencies {
     testImplementation("org.json:json:20240303")
     // AndroidX Test references these annotations while R8 shrinks the instrumented test APK.
     androidTestImplementation("com.google.errorprone:error_prone_annotations:2.36.0")
+    // AndroidX Test runner uses Kotlin APIs (e.g. LazyKt) at instrumentation startup.
+    androidTestImplementation("org.jetbrains.kotlin:kotlin-stdlib:2.0.21")
     androidTestImplementation("androidx.test:runner:1.6.2")
     androidTestImplementation("androidx.test:core:1.6.1")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
