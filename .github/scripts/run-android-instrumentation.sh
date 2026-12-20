@@ -13,16 +13,28 @@ collect_emulator_diagnostics() {
     cp "${RUNNER_TEMP}/azkar-instrumentation-results.log" "$DIAG_DIR/instrumentation-results.log" || true
   fi
   if command -v adb >/dev/null 2>&1; then
+    adb devices -l > "$DIAG_DIR/adb-devices-before-root.txt" 2>&1 || true
+    adb root > "$DIAG_DIR/adb-root.txt" 2>&1 || true
+    adb wait-for-device >/dev/null 2>&1 || true
     adb devices -l > "$DIAG_DIR/adb-devices.txt" 2>&1 || true
     adb logcat -b all -d -v threadtime > "$DIAG_DIR/logcat-all.txt" 2>&1 || true
     adb logcat -b crash -d -v threadtime > "$DIAG_DIR/logcat-crash.txt" 2>&1 || true
     adb shell dumpsys activity lastanr > "$DIAG_DIR/activity-lastanr.txt" 2>&1 || true
     adb shell dumpsys activity processes > "$DIAG_DIR/activity-processes.txt" 2>&1 || true
     adb shell dumpsys activity exit-info ai.bfb.azkar.debug > "$DIAG_DIR/azkar-exit-info.txt" 2>&1 || true
+    adb shell dumpsys dropbox --print data_app_anr > "$DIAG_DIR/dropbox-data-app-anr.txt" 2>&1 || true
+    adb shell dumpsys dropbox --print system_app_anr > "$DIAG_DIR/dropbox-system-app-anr.txt" 2>&1 || true
+    TRACE_PATH="$(sed -n 's/.*trace=//p' "$DIAG_DIR/azkar-exit-info.txt" | tail -n 1 | tr -d '\r')"
+    if [ -n "$TRACE_PATH" ]; then
+      adb pull "$TRACE_PATH" "$DIAG_DIR/azkar-exit-trace.gz" > "$DIAG_DIR/azkar-exit-trace-pull.txt" 2>&1 || true
+    fi
+    adb shell ls -lt /data/tombstones > "$DIAG_DIR/tombstone-directory.txt" 2>&1 || true
+    adb pull /data/tombstones/. "$DIAG_DIR/tombstones" > "$DIAG_DIR/tombstones-pull.txt" 2>&1 || true
     adb shell dumpsys meminfo ai.bfb.azkar.debug > "$DIAG_DIR/azkar-meminfo.txt" 2>&1 || true
     adb shell dumpsys cpuinfo > "$DIAG_DIR/cpuinfo.txt" 2>&1 || true
     adb shell ps -A -o USER,PID,PPID,NAME,ARGS > "$DIAG_DIR/processes.txt" 2>&1 || adb shell ps -A > "$DIAG_DIR/processes.txt" 2>&1 || true
     adb shell ls -la /data/anr > "$DIAG_DIR/anr-directory.txt" 2>&1 || true
+    adb pull /data/anr/. "$DIAG_DIR/anr-files" > "$DIAG_DIR/anr-pull.txt" 2>&1 || true
     adb shell cat /data/anr/* > "$DIAG_DIR/anr-traces.txt" 2>&1 || true
     adb shell pm list instrumentation > "$DIAG_DIR/instrumentations.txt" 2>&1 || true
   fi
