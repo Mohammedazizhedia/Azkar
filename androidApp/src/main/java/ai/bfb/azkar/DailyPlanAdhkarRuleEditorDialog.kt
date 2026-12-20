@@ -54,9 +54,10 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     initialSchedulePlacement: PlanPlacement = PlanPlacement.MORNING,
     initialScheduledAt: String? = null,
     onDismiss: () -> Unit,
-    onSave: (List<SelectedAdhkarPlacement>, PlanPlacement, String?, PlanRecurrence?, LocalDate?) -> Unit
+    onSave: (List<SelectedAdhkarPlacement>, PlanPlacement, String?, PlanRecurrence?, LocalDate?) -> String?
 ) {
     var filter by remember { mutableStateOf(AdhkarBrowseFilter.ALL) }
+    var saveError by remember { mutableStateOf<String?>(null) }
     var query by remember { mutableStateOf("") }
     var routine by remember(initialRoutine) { mutableStateOf(initialRoutine) }
     var routineKind by remember { mutableStateOf(AdhkarRoutineKind.DAILY) }
@@ -125,6 +126,17 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     }
     val canSave = sourcePackage != null && chosen.isNotEmpty() && (!routine || recurrence != null) && activeUntilValid && scheduledAtValid &&
         missingCountPlacements.isEmpty() && !invalidCountOverrides
+    val saveBlockReason = when {
+        sourcePackage == null -> "تعذر تحميل موسوعة الأذكار V11."
+        chosen.isEmpty() -> "حدد ذكرًا واحدًا على الأقل."
+        missingCountPlacements.isNotEmpty() -> "أدخل العدد المطلوب لكل ذكر لا يملك عددًا افتراضيًا."
+        invalidCountOverrides -> "راجع الأعداد المدخلة؛ يجب أن تكون أكبر من صفر."
+        !scheduledAtValid -> "اختر وقتًا صحيحًا بصيغة AM / PM."
+        !activeUntilValid -> "تاريخ نهاية الروتين غير صالح."
+        routine && recurrence == null && routineKind == AdhkarRoutineKind.WEEKLY -> "اختر يومًا واحدًا على الأقل للتكرار الأسبوعي."
+        routine && recurrence == null && routineKind == AdhkarRoutineKind.MONTHLY -> "أدخل أيامًا صحيحة من 1 إلى 31."
+        else -> null
+    }
     fun openScheduledTimePicker() {
         val initial = runCatching { LocalTime.parse(scheduledAtText) }.getOrDefault(LocalTime.of(7, 30))
         android.app.TimePickerDialog(
@@ -406,16 +418,26 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
             }
         },
         confirmButton = {
-            TextButton(enabled = canSave, onClick = {
-                val result = chosen.map { placement ->
-                    SelectedAdhkarPlacement(
-                        content = canonical.getValue(placement.dhikrId),
-                        placement = placement,
-                        targetCountOverride = countOverrides[placement.id]?.trim()?.takeIf { it.isNotEmpty() }?.toInt()
-                    )
+            Column(horizontalAlignment = Alignment.End) {
+                saveError?.let {
+                    Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                 }
-                onSave(result, schedulePlacement, scheduledAt, recurrence, activeUntil)
-            }) { Text("حفظ الأذكار المحددة") }
+                if (!canSave && saveError == null) {
+                    saveBlockReason?.let {
+                        Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+                TextButton(enabled = canSave, onClick = {
+                    val result = chosen.map { placement ->
+                        SelectedAdhkarPlacement(
+                            content = canonical.getValue(placement.dhikrId),
+                            placement = placement,
+                            targetCountOverride = countOverrides[placement.id]?.trim()?.takeIf { it.isNotEmpty() }?.toInt()
+                        )
+                    }
+                    saveError = onSave(result, schedulePlacement, scheduledAt, recurrence, activeUntil)
+                }) { Text("حفظ الأذكار المحددة") }
+            }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("إلغاء") } }
     )
