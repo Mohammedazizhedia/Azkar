@@ -1,3 +1,14 @@
+## Handover — Build 13 user-acceptance correction batch (2026-12-20)
+
+- Branch: `fix/build13-user-acceptance-2026-12-20`; stacked on `fix/ci-isolate-legacy-azkar-packages` at Build 13 candidate head `ac2d9ab9a5826db8c24db2415b1e2f8bc8600278`.
+- Scope: Daily Plan V2 authoring/time/day navigation; Quran Reader Surah/Juz selection, chrome and gesture routing; Tafsir archive verification; Tajweed Hafs fingerprint; initial Penpot background application to Quran Reader and Daily Plan V2.
+- The source changes are committed on this branch only. The branch is not merged into PR #172 or `main`; no new APK has been built.
+- Exact-head Kotlin/unit tests, Android test compilation, lint, emulator instrumentation, actual package downloads and physical-device acceptance remain pending. Keep the current signing identity and package ID unchanged.
+- User's font observation remains pending clarification. Full Penpot workspace import and visual acceptance across all screens remain open.
+- Detailed list: `docs/BUILD13_USER_ACCEPTANCE.md`.
+
+---
+
 ## Handover — Penpot and Emerald Sanctuary merge (2026-12-19)
 
 - PR #165 merged: `171df9f0a8403111963220c2823c29851b646097` (Penpot source handoff and corrected white Mushaf tokens).
