@@ -675,7 +675,7 @@ internal fun QuranReaderScreen(
         val showStudyPane = !isFocusMode && maxWidth >= 840.dp && studyTarget != null
         SideEffect { studyPaneAvailable = maxWidth >= 840.dp }
         Row(
-            if (isEmeraldSanctuaryBackground(background)) Modifier.fillMaxSize().background(background)
+            if (isEmeraldSanctuaryBackground(background)) Modifier.fillMaxSize().emeraldSanctuaryBackground(background, accent)
             else with(AzkarVisualTokens) { Modifier.fillMaxSize().auroraBackground(isDarkAppearance, background) }
         ) {
             Column(Modifier.weight(if (showStudyPane) 0.64f else 1f).fillMaxHeight()) {
@@ -1027,7 +1027,7 @@ internal fun QuranReaderScreen(
             }
             if (readerChromeVisible && isFocusMode) {
                 Box(
-                    Modifier.fillMaxWidth().height(20.dp),
+                    Modifier.fillMaxWidth().height(14.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
