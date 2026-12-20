@@ -1,3 +1,16 @@
+## Unreleased — Build 13 user-acceptance corrections (2026-12-20)
+
+- Daily Plan V2 now opens the full V11 encyclopedia by default, including daily awrad and general/post-prayer adhkar; the execution period is configured separately.
+- Daily Plan time fields open the 12-hour clock from the entire field and display AM/PM. Frequency and scheduling choices are larger and clearer; missing target-count requirements now explain why Save is unavailable.
+- Daily Plan day navigation now uses labeled previous/next actions and updates the calendar focus with the selected date.
+- Quran Reader adds direct Surah and Juz pickers, exposes page navigation outside ayah-selection mode, and lets one-finger swipes reach the QVP page surface while retaining two-finger zoom. The framed page inset is smaller without distorting the Mushaf aspect ratio.
+- Applied the Penpot Emerald Sanctuary geometric background to Quran Reader and Daily Plan V2; the Quran paper remains pure white and separate from the ornament.
+- Tafsir downloads no longer rely on the HTTP Content-Length header; streamed size and the pinned SHA-256 remain the acceptance checks.
+- Tajweed's pinned edition digest now targets the current KFGQPC Hafs edition, with expected/actual fingerprints included in mismatch diagnostics.
+- Verification and device acceptance are pending. No APK was built and no merge is claimed.
+
+---
+
 ## Unreleased — Penpot handoff and Emerald Sanctuary Compose (2026-12-19)
 
 - Merged PR #165 with Penpot-ready RTL screen references, editable SVG component examples and canonical design tokens. Corrected Mushaf paper to pure white (`#FFFFFF`) across shared/light/dark tokens and SVG references.
