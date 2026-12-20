@@ -1331,14 +1331,18 @@ internal fun DailyPlanDashboardV2Content(
                                             }
                                             adhkarAuthoringRepository.addRules(presentation.date, drafts)
                                         }
-                                    }.onSuccess {
-                                        showAdhkarEditor = false
-                                        editingAdhkar = null
-                                        mutationError = if (editing != null) "تم تعديل الذكر مع الحفاظ على قاعدة التكرار." else "تم حفظ " + selections.size + " موضع ذكر في قواعد V2."
-                                        onQuranRuleChanged()
-                                    }.onFailure {
-                                        mutationError = it.message ?: "تعذر حفظ الأذكار المحددة."
-                                    }
+                                    }.fold(
+                                        onSuccess = {
+                                            showAdhkarEditor = false
+                                            editingAdhkar = null
+                                            mutationError = if (editing != null) "تم تعديل الذكر مع الحفاظ على قاعدة التكرار." else "تم حفظ " + selections.size + " موضع ذكر في قواعد V2."
+                                            onQuranRuleChanged()
+                                            null
+                                        },
+                                        onFailure = { failure ->
+                                            failure.message ?: "تعذر حفظ الأذكار المحددة."
+                                        }
+                                    )
                                 }
                             )
                         }
