@@ -325,7 +325,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                     if (missingCountPlacements.isNotEmpty()) Text("لا يمكن الحفظ بعد: ${missingCountPlacements.size} موضعًا لا يحدد المصدر عدده. أدخل العدد في الحقول التي ظهرت داخل المجموعات.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                     if (invalidCountOverrides.isNotEmpty()) Text("الأعداد المخصصة يجب أن تكون أرقامًا أكبر من صفر.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                     if (!scheduledAtValid) Text("صيغة الساعة غير صالحة؛ اخترها من الحقل مرة أخرى.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-                    if (!scheduledAtValid) Text("الوقت المحفوظ غير صالح؛ اختره من الساعة مرة أخرى.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                    if (routine && recurrence == null) Text("أكمل اختيار أيام أو تواريخ التكرار قبل الحفظ.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                     Text("التكرار", style = MaterialTheme.typography.labelLarge)
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         FilterChip(modifier = Modifier.heightIn(min = 44.dp), selected = routine, onClick = { routine = true }, label = { Text("يتكرر تلقائيًا") })
