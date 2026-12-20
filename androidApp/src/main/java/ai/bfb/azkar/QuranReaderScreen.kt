@@ -843,7 +843,7 @@ internal fun QuranReaderScreen(
             Box(
                 Modifier.weight(1f).fillMaxWidth().pointerInput(Unit) {
                     awaitEachGesture {
-                        awaitFirstDown(requireUnconsumed = false)
+                        awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                         var previousDistance = 0f
                         do {
                             val event = awaitPointerEvent(PointerEventPass.Initial)
