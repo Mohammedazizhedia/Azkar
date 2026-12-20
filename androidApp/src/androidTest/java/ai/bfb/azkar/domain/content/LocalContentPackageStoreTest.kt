@@ -418,7 +418,7 @@ class LocalContentPackageStoreTest {
             )),
             refreshed
         )
-        assertEquals(newerSource, store.readCurrent())
+        assertEquals(refreshed, store.readCurrent())
         assertEquals(BatchStatus.SUPERSEDED, store.readStaged(original.batch.id, 1)?.batch?.status)
         assertTrue(store.listStaged().any { it.batch.id == userStaged.batch.id })
     }
