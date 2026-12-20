@@ -33,13 +33,13 @@ fun QuranWsPageSurface(
     paperColorArgb: Int = android.graphics.Color.WHITE,
     modifier: Modifier = Modifier,
     onWordTap: ((wordKey: String) -> Boolean)? = null,
-    highlightWordColorRgba: Int = 0xFFE1A3B8.toInt(),
+    highlightWordColorRgba: Int = 0xE1A3B8FF.toInt(),
     /** Exact QVP word identities to pre-highlight from verified word-meaning records. */
     highlightWordKeys: Set<String> = emptySet(),
     /** Exact source word strings keyed by the same QVP identity; mismatches are never highlighted. */
     highlightWordTextByKey: Map<String, String> = emptyMap(),
     selectedAyahs: Set<Pair<Int, Int>> = emptySet(),
-    selectionColorRgba: Int = 0xFF1B6B4B.toInt(),
+    selectionColorRgba: Int = 0x1B6B4BFF.toInt(),
     ayahMarkColorRgba: Int = 0xFFD5B36AFF.toInt(),
     onPageSwipe: ((delta: Int) -> Unit)? = null,
     onEmptyPageTap: (() -> Unit)? = null
