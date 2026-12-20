@@ -676,7 +676,7 @@ internal fun QuranReaderScreen(
                     thickness = if (showOrnamentalFrameSettings) frameDraftThickness else ornamentalFrameThickness,
                     density = if (showOrnamentalFrameSettings) frameDraftDensity else ornamentalFrameDensity,
                     opacity = if (showOrnamentalFrameSettings) frameDraftOpacity else ornamentalFrameOpacity,
-                    enabled = frameEnabled && madinahPageBytes == null,
+                    enabled = frameEnabled,
                     backgroundColor = Color.Transparent
                 ) {
             Column(Modifier.fillMaxSize()) {
