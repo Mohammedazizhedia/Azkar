@@ -934,12 +934,21 @@ internal fun QuranReaderScreen(
                 )
                         }
                         Row(
-                            Modifier.fillMaxWidth().height(24.dp).padding(horizontal = 8.dp),
+                            Modifier.fillMaxWidth().height(30.dp).padding(horizontal = 8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Text("صفحة $selectedPage", color = Color(0xFF123D32), fontSize = 10.sp, fontWeight = FontWeight.Bold)
                             Text("الجزء $framedJuzNumber", color = Color(0xFF123D32), fontSize = 9.sp)
+                            Surface(
+                                modifier = Modifier.size(26.dp),
+                                shape = androidx.compose.foundation.shape.CircleShape,
+                                color = Color.White,
+                                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFB99A5B))
+                            ) {
+                                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                    Text(selectedPage.toString(), color = Color(0xFF123D32), fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                                }
+                            }
                             Text("سورة ${madinahSurahNames[framedSurahNumber]}", color = Color(0xFF123D32), fontSize = 9.sp)
                         }
                     }
