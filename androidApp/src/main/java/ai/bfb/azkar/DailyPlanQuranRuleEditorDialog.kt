@@ -203,7 +203,7 @@ internal fun DailyPlanQuranRuleEditorDialog(
                     onValueChange = {},
                     readOnly = true,
                     modifier = Modifier.fillMaxWidth().clickable {
-                        showDailyPlanTimePicker(context, scheduledAtText) { scheduledAtText = it }
+                        showDailyPlanTimePicker(context, scheduledAtText.ifBlank { "20:00" }) { scheduledAtText = it }
                     },
                     singleLine = true,
                     label = { Text("الساعة") },
