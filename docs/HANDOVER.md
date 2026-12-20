@@ -2245,3 +2245,10 @@ The user clarified that the next Build 13 APK must carry the complete Mushaf des
 7. Daily Plan save/readback/date navigation/progress must pass persistence tests.
 
 Do not mark this accepted from source inspection or CI alone. Required evidence: exact-head CI, emulator touch/zoom captures, and physical tablet/phone visual acceptance. This clarification is recorded as OPEN; it does not assert implementation is complete.
+
+
+## 2026-12-20 — Build 13 emulator Kotlin runtime packaging repair
+
+- Failed exact-head run: 50666160805; Kotlin/unit compilation, Android test compilation and lint passed, but emulator instrumentation failed at runner startup with repeated `NoClassDefFoundError` for `kotlin.collections.MapsKt` / `CollectionsKt`.
+- Root cause class: debug target APK runtime classpath after R8 shrinking; this is distinct from emulator boot/ANR. Existing Kotlin keep rules did not prevent the missing runtime classes in the installed target APK.
+- Repair: disable minification for the debug build type used by instrumentation. Release build configuration and signing setup are unchanged. Re-run exact-head verification and APK build before claiming success.
