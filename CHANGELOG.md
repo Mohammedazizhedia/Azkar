@@ -6,6 +6,7 @@
 - Daily Plan day navigation now uses labeled previous/next actions and updates the calendar focus with the selected date.
 - Quran Reader adds direct Surah and Juz pickers, exposes page navigation outside ayah-selection mode, and lets one-finger swipes reach the QVP page surface while retaining two-finger zoom. The framed page inset is smaller without distorting the Mushaf aspect ratio.
 - Applied the Penpot Emerald Sanctuary geometric background to Quran Reader and Daily Plan V2; the Quran paper remains pure white and separate from the ornament.
+- Aligned the app-wide UI default to IBM Plex Sans Arabic, kept Readex Pro available as the alternate, and preserved Amiri Quran for Quran verses.
 - Tafsir downloads no longer rely on the HTTP Content-Length header; streamed size and the pinned SHA-256 remain the acceptance checks.
 - Tajweed's pinned edition digest now targets the current KFGQPC Hafs edition, with expected/actual fingerprints included in mismatch diagnostics.
 - Verification and device acceptance are pending. No APK was built and no merge is claimed.
