@@ -1414,8 +1414,12 @@ private fun AzkarApp(
         if (inPlanSession && !saveDailyPlanSessionCount(completedEntry.dhikrId, completedEntry.previousCount)) return false
         if (inPlanSession) {
             planSessionCompletionUndoStack = remainingHistory
-            planSessionHiddenIds = planSessionHiddenIds - completedEntry.dhikrId
-            planSessionDismissedIds = planSessionDismissedIds - completedEntry.dhikrId
+            val sessionPlacementIds = allAdhkar.asSequence()
+                .filter { it.id in planSessionMemberIds && it.canonicalDhikrId == completedEntry.dhikrId }
+                .map { it.id }
+                .toSet()
+            planSessionHiddenIds = planSessionHiddenIds - sessionPlacementIds
+            planSessionDismissedIds = planSessionDismissedIds - sessionPlacementIds
         } else {
             completionUndoStack = remainingHistory
             val restoredHidden = hiddenCompletedIds - completedEntry.dhikrId
@@ -2890,7 +2894,7 @@ private fun AzkarApp(
                             reorderVisibleIds = visibleAdhkar.map { it.id },
                             target = target,
                             count = count,
-                            targetOptions = dhikr.targetOptions,
+                            targetOptions = if (dailyPlanSessionDhikrIds != null) emptyList() else dhikr.targetOptions,
                             isFavorite = dhikr.id in favoriteIds,
                             note = notes[dhikr.id].orEmpty(),
                             onMoveToTrash = {
@@ -3006,7 +3010,7 @@ private fun AzkarApp(
                                                     duration = SnackbarDuration.Long
                                                 )
                                                 if (result == SnackbarResult.ActionPerformed) {
-                                                    undoLastDhikrCompletion(dhikr.id)
+                                                    undoLastDhikrCompletion(undoEntry.eventId)
                                                     if (currentIndex >= 0) listState.animateScrollToItem(currentIndex)
                                                 }
                                             }
