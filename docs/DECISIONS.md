@@ -1,10 +1,18 @@
+## 2026-12-21 — Return from V1 fallback to the originating V2 date
+
+- When V2 opens a preserved V1 plan from its legacy notice, Back must return to that same V2 date.
+- Keep this route flag separate from the general "return home from V1 plan" flag so other V1 entry paths do not change.
+- Build 16 already produced an artifact; the final code follow-up uses BUILD_NUMBER 17. Keep VERSION 0.3.0-dev, app ID and stable signing key unchanged.
+
+---
+
 ## 2026-12-21 — V2 editing beside unverified legacy dates
 
 - A valid V1 date without an exact-date verified migration journal must not silently appear as an empty V2 plan or block all V2 authoring.
 - Keep the V1 source and progress untouched. Expose a separate V2 projection with a persistent notice and explicit legacy-plan route.
 - Do not merge legacy tasks/progress into V2 until the exact-date fingerprint, staged payload and identity mapping pass the verified migration gate.
 - Corrupt data, mismatched dates, incomplete staged migration payloads and fingerprint mismatches remain fail-closed.
-- Build 15 is already a verified artifact; this code follow-up uses BUILD_NUMBER 16. Keep VERSION 0.3.0-dev, app ID and stable signing key unchanged.
+- Build 16 is already a verified artifact; the return-route correction uses BUILD_NUMBER 17. Keep VERSION 0.3.0-dev, app ID and stable signing key unchanged.
 
 ---
 
