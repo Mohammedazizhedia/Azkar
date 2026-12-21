@@ -1,13 +1,14 @@
 ## 2026-12-21 — Penpot V2 screen implementation pass (PR #179 merged)
 
-- Active branch: `design/penpot-screen-fidelity-2026-12-21`, based on main `78368bd8317013606ee206abfbe5c8fcdbd94df6`.
+- Active branch: `design/penpot-followup-mainline-2026-12-21`, based on current main `58abddd3062fc480f86550dafe8904e72df93f63`. PR #179 merge commit: `79b154242158e2a0230ee9f7aecb21cdebfb1e1e`.
 - Applied the canonical Emerald Sanctuary semantic colors, default dark theme, 16dp/20dp card radii and matte geometric canvas.
 - Home reordered to progress-first; morning and Quran quick cards lead into the next-prayer card, with evening/activity access retained.
 - Daily Plan progress hero and selectable seven-day achievement calendar now follow the Penpot hierarchy.
 - Adhkar Management hub now follows the V11/group/matrix/count/review action hierarchy; the existing membership matrix and revision workflow remain the underlying behavior.
 - Settings now has the Emerald Sanctuary hero and shortcuts for Home appearance, Quran reader settings, curtain/bubble, saved accent colors and local content revision history. Up to eight saved accent colors persist locally.
 - Quran now defaults to portrait; optional landscape is a persisted setting. Existing reader content, pure-white page and approved independent ornament are preserved.
-- Remaining: whole-app encrypted backup (current local revision shortcut covers content revisions only), hosted Penpot workspace import, and phone/tablet visual acceptance. Prayer dashboard continues against the separate prayer spec.
+- Prayer follow-up now includes a Saturday-first Hijri/Gregorian month grid, date jump, row-to-date navigation and confirmed per-prayer ±30-minute correction applied to both manual and calculated schedules.
+- Remaining: whole-app encrypted backup (current local revision shortcut covers content revisions only), hosted Penpot workspace import, Qibla card comparison, and phone/tablet visual acceptance.
 - No tests, emulator, APK or physical-device validation were run, per user instruction. This branch is source-level work, not device-validated.
 - PR #179 merged to main at `79b154242158e2a0230ee9f7aecb21cdebfb1e1e` with `[skip ci]`; no tests, emulator or APK were run. Remaining gaps stay open as separate follow-up work.
 
