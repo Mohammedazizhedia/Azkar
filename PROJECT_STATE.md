@@ -7,7 +7,8 @@
 - Adhkar Management hub now follows the V11/group/matrix/count/review action hierarchy; the existing membership matrix and revision workflow remain the underlying behavior.
 - Settings now has the Emerald Sanctuary hero and shortcuts for Home appearance, Quran reader settings, curtain/bubble, saved accent colors and local content revision history. Up to eight saved accent colors persist locally.
 - Quran now defaults to portrait; optional landscape is a persisted setting. Existing reader content, pure-white page and approved independent ornament are preserved.
-- Remaining: whole-app encrypted backup (current local revision shortcut covers content revisions only), hosted Penpot workspace import, and phone/tablet visual acceptance. Prayer dashboard continues against the separate prayer spec.
+- Prayer now has tappable prayer rows that open the selected date's six-event timetable, Hijri/Gregorian date labels and date navigation; prayer-time taps open a confirmed per-prayer ±30-minute correction editor. Manual and calculated schedules both apply offsets.
+- Remaining: whole-app encrypted backup (current local revision shortcut covers content revisions only), hosted Penpot workspace import, full unified Hijri month grid/date jump, Qibla card comparison, and phone/tablet visual acceptance.
 - No tests, emulator, APK or physical-device validation were run, per user instruction. This branch is source-level work, not device-validated.
 - PR #179 remains draft/unmerged until remaining design acceptance gaps are closed.
 
