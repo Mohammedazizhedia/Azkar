@@ -144,7 +144,9 @@ internal fun DailyPlanLaunchPanel(
             }
 
             BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-                val compact = maxWidth < 520.dp
+                // Keep each action card full-width on phones and compact tablet windows.
+                // Two half-width cards forced Arabic subtitles into cramped stacked lines.
+                val compact = maxWidth < 720.dp
                 val cards = listOf(
                     Triple("إعداد الخطة", "أنشئ روتينًا أو أضف مهامًا مجدولة", Icons.Default.Tune),
                     Triple("عرض الخطة", "افتح مهام التاريخ المحدد وابدأ التنفيذ", Icons.Default.PlayArrow),
@@ -169,10 +171,8 @@ internal fun DailyPlanLaunchPanel(
                 }
                 if (compact) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Column(Modifier.weight(1f)) { launchCard(0) }
-                            Column(Modifier.weight(1f)) { launchCard(1) }
-                        }
+                        launchCard(0)
+                        launchCard(1)
                         launchCard(2)
                     }
                 } else {
