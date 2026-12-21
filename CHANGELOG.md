@@ -2669,3 +2669,9 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Quranpedia dump version is 2026-12-12; license version is 2026-12-16. Redistribution of dumps requires Quranpedia attribution and version information.
 - Found and fixed a collector bug that treated the MP3Quran OpenAPI document as an invalid catalogue because it lacks a `data` field. Exact-head rerun is required to verify the corrected artifact.
 - No offline tafsir/meanings package is installed in the app by this source-collection step.
+
+
+## 2026-12-21 — Mushaf blank-page viewport fix (Build 18)
+- Fixed the root layout defect in the existing `QuranReaderScreen.kt`: the native QVP page container inside a `Row` had no width/weight and could measure to zero width, preventing QVP page layout and leaving the Mushaf blank.
+- The page now receives the full row width in normal reading, or the remaining 36% alongside the 64% study pane.
+- PR #213 merged (`633e267f88a0bfe818419a4ac3ce6308e36906ae`). Build 18 APK-only workflow `50848695285` started; device acceptance pending.
