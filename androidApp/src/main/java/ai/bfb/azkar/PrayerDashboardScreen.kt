@@ -833,9 +833,17 @@ internal fun PrayerDashboardScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        TextButton(onClick = { prayerCalendarMonth = month.minusMonths(1) }) { Text("‹") }
+                        TextButton(onClick = {
+                            val nextMonth = month.minusMonths(1)
+                            prayerCalendarMonth = nextMonth
+                            selectedPrayerCalendarDate = nextMonth.atDay(date.dayOfMonth.coerceAtMost(nextMonth.lengthOfMonth()))
+                        }) { Text("‹") }
                         Text(month.atDay(1).format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale("ar", "EG"))) + " • " + ArabicDashboardDate.hijriUmmAlQura(month.atDay(1)), color = text, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                        TextButton(onClick = { prayerCalendarMonth = month.plusMonths(1) }) { Text("›") }
+                        TextButton(onClick = {
+                            val nextMonth = month.plusMonths(1)
+                            prayerCalendarMonth = nextMonth
+                            selectedPrayerCalendarDate = nextMonth.atDay(date.dayOfMonth.coerceAtMost(nextMonth.lengthOfMonth()))
+                        }) { Text("›") }
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                         listOf("س", "ح", "ن", "ث", "ر", "خ", "ج").forEach { label ->
@@ -928,13 +936,17 @@ internal fun PrayerDashboardScreen(
                     OutlinedTextField(
                         value = adjustmentDraft,
                         onValueChange = { value ->
-                            if (value.isEmpty() || value == "-" || value.toIntOrNull() != null) adjustmentDraft = value
+                            if (value.isEmpty() || value == "-" || value.toIntOrNull() != null) {
+                                adjustmentDraft = value
+                                settingsError = null
+                            }
                         },
                         label = { Text("التصحيح بالدقائق") },
                         supportingText = { Text("من -30 إلى +30 دقيقة") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
                         singleLine = true
                     )
+                    settingsError?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 10.sp) }
                     Text(
                         if (parsedOffset == null) "أدخل رقمًا صحيحًا بين -30 و+30."
                         else "الوقت بعد التصحيح: ${previewTime?.format(formatter) ?: "—"}",
