@@ -2359,3 +2359,5 @@ User clarified the affected route is the Adhkar shelf opened from the home scree
 - Added a sequential `الآية التالية` action, direct play/reciter actions from the ayah long-press menu, surah search/current-surah highlighting, and Juz-row expansion with two Hizb entries plus a separate open-Juz action.
 - Daily Plan V2 now uses the existing 114-name surah list when the Quran text package is not installed. Existing Juz/Hizb and time controls were reused, not rewritten.
 - No V1 runtime was restored. No APK, tests, emulator, or device validation were run. Compile/CI review and device acceptance remain pending; PR is draft and not merged.
+
+- Follow-up in the same draft PR: made the V2 Quran-target editor vertically scrollable so the time picker remains reachable, and made the whole surah/Juz/Hizb selector field open its list (not only the small trailing button). Target-kind changes now close stale menus.
