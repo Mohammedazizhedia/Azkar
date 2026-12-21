@@ -678,9 +678,13 @@ internal fun DailyPlanDashboardV2Content(
                                             (item.legacyPayload?.dhikrIds.orEmpty() +
                                                 listOfNotNull(item.legacyPayload?.dhikrId, item.canonicalContentId)).distinct()
                                         }.distinct()
-                                        val groupCompletedCount = groupDhikrIds.count { dhikrId ->
-                                            dhikrId in progress?.completedDhikrIds.orEmpty()
-                                        }
+                                        val groupCompletedCount = visibleSectionItems.sumOf { projected ->
+                                            val item = projected.item
+                                            val memberIds = (item.legacyPayload?.dhikrIds.orEmpty() +
+                                                listOfNotNull(item.legacyPayload?.dhikrId, item.canonicalContentId)).distinct()
+                                            val completedIds = progress?.taskProgress?.get(projected.projectionId)?.completedDhikrIds.orEmpty()
+                                            memberIds.count { it in completedIds }
+                                        }.coerceAtMost(groupDhikrIds.size)
                                         Row(
                                             modifier = Modifier.fillMaxWidth()
                                                 .clip(RoundedCornerShape(13.dp))
