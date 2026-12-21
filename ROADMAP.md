@@ -1,3 +1,13 @@
+## 2026-12-21 — Daily Plan V2 adhkar rendering and workspace consistency (active)
+
+- [x] Render each selected adhkar as a full Arabic reader card, not only a title or metadata row.
+- [x] Match the ordinary adhkar reader's text normalization, centered layout, 25sp body scale, and line spacing.
+- [x] Keep saved adhkar visible when the V11 package lookup is unavailable by rendering the immutable body snapshot stored with the plan item.
+- [x] Resolve the saved singular dhikr ID as well as the plural ID list and canonical ID.
+- [x] Unify Create / View / Achievement and View / Achievement subselectors with the same segmented Emerald Sanctuary card style.
+- [ ] Build and inspect this exact branch; merge only after successful build.
+- [ ] Device acceptance: confirm selected adhkar text is visible and complete, and Create / View / Achievement remain visually consistent.
+
 ## 2026-12-21 — Daily Plan, Mushaf and Settings recovery (merged; APK build in progress)
 
 - [x] Replace the duplicate missing-count prompts with one numeric input applied only to selected V11 placements lacking a source default.
