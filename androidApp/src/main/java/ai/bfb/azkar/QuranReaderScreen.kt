@@ -2480,7 +2480,8 @@ private fun QuranAyahInteractionCard(
                 number = display.ayah.ayahNumber,
                 styleIndex = ornamentalStyleIndex,
                 colorIndex = ornamentalColorIndex,
-                opacity = ornamentalOpacity
+                opacity = ornamentalOpacity,
+                markerColor = ayahMarkerAccent
             )
             Spacer(Modifier.weight(1f))
             if (selectionMode) TextButton(onClick = onSelectionToggle, contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)) { Text(if (isSelected) "محددة ✓" else "تحديد", color = if (isSelected) accent else textColor, fontSize = 10.sp) }
