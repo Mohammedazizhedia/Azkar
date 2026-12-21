@@ -46,7 +46,7 @@ data class HomeAppearanceSettings(
     val accentHex: String = "",
     val cardStyle: HomeCardStyle = HomeCardStyle.SOLID,
     val cardOpacity: Float = 0.92f,
-    val cardCornerRadius: Float = 20f,
+    val cardCornerRadius: Float = 16f,
     val iconFamily: HomeIconFamily = HomeIconFamily.SEMANTIC,
     val iconScale: Float = 1.0f,
     val followGlobalTypography: Boolean = true,
