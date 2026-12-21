@@ -1,3 +1,12 @@
+## Unreleased — Existing Mushaf settings hub and page-layout repair (2026-12-21)
+
+- Extended the existing Mushaf settings dialog in `QuranReaderScreen.kt` to open its existing page identity/ornament editor, difficult-word colors, tafsir selection, download center and recitation picker; no replacement screen or new source file.
+- Fixed the Row hierarchy that kept the Madinah image-page branch nested inside the text-reader container and caused the Build 18 Kotlin `Modifier.weight` RowScope compilation error.
+- PR #214 and PR #215 are merged. Build 18 first attempt #50848695285 failed at compilation; corrected retry #50849938736 is in progress.
+- VERSION remains `0.3.0-dev`, BUILD_NUMBER remains `18`; package ID and pinned signing identity are unchanged. No emulator or test suite run. Device acceptance and the full approved per-element Mushaf customization design remain open.
+
+---
+
 ## Unreleased — Build 17 V2 legacy return-route correction (2026-12-21)
 
 - Return to the originating V2 date after opening the preserved legacy V1 plan from its warning banner.
