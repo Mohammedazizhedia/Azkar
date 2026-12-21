@@ -52,7 +52,7 @@ class AdhkarPlanItemFactoryTest {
     }
 
     @Test
-    fun missingSourceCountRequiresExplicitPositiveOverride() {
+    fun missingSourceCountDefaultsToOneAndStillAllowsExplicitOverride() {
         val placement = DhikrPlacement(
             id = "placement-2",
             dhikrId = content.id,
@@ -65,9 +65,8 @@ class AdhkarPlanItemFactoryTest {
             )
         )
 
-        assertThrows(IllegalArgumentException::class.java) {
-            AdhkarPlanItemFactory.fromCanonical(content, placement, "plan-item-2")
-        }
+        val defaultedItem = AdhkarPlanItemFactory.fromCanonical(content, placement, "plan-item-2")
+        assertEquals(1, defaultedItem.target)
 
         val item = AdhkarPlanItemFactory.fromCanonical(
             content,
