@@ -47,9 +47,21 @@ class DailyPlanVerifiedMigrationReader(
             var effectiveOverride = currentOverride
 
             if (hasLegacyPayload) {
-                check(diagnostic!!.isLosslesslyMappable) { "بيانات V1 لا يمكن تحويلها دون فقد." }
+                if (!diagnostic!!.isLosslesslyMappable) {
+                    return@withLock openV2AlongsideLegacy(
+                        date,
+                        rules,
+                        currentOverride,
+                        "توجد مهام قديمة لا يمكن ترحيلها بأمان؛ أبقيناها في الخطة السابقة وفتحنا مساحة V2 مستقلة."
+                    )
+                }
                 val journal = journalStore.latestVerifiedForDate(date, diagnostic.sourceSha256)
-                    ?: return@withLock fallback("لا يوجد سجل ترحيل موثّق يطابق بصمة بيانات V1 لهذا اليوم.")
+                    ?: return@withLock openV2AlongsideLegacy(
+                        date,
+                        rules,
+                        currentOverride,
+                        "بيانات الخطة السابقة محفوظة ولم يكتمل توثيق ترحيلها؛ يمكنك إنشاء وعرض عناصر V2 دون تعديل الخطة القديمة."
+                    )
                 val stagedOverride = ruleStore.loadStagedMigrationOverride(journal.migrationId, date)
                     ?: return@withLock fallback("بيانات الاستثناء المرحّلة غير مكتملة.")
                 val stagedBase = progressStore.loadStagedMigrationProgressSnapshot(journal.migrationId, date)
@@ -107,6 +119,30 @@ class DailyPlanVerifiedMigrationReader(
         } catch (failure: Exception) {
             fallback(failure.message ?: failure.javaClass.simpleName)
         }
+    }
+
+    private fun openV2AlongsideLegacy(
+        date: LocalDate,
+        rules: DailyPlanRuleBundle,
+        override: PlanDateOverride?,
+        reason: String
+    ): DailyPlanDateResolution.OpenWithLegacyFallback {
+        val liveProgress = DailyPlanStagedProgressSnapshot(
+            quranPageProgress = progressStore.loadQuranPageProgress(date),
+            taskProgress = progressStore.loadTaskProgress(date),
+            projectedQuranPageProgress = progressStore.loadProjectedQuranPageProgress(date)
+        )
+        val projection = DailyPlanProjectionEngine.project(
+            date = date,
+            routines = rules.routines,
+            scheduledRules = rules.scheduledRules,
+            override = override
+        )
+        return DailyPlanDateResolution.OpenWithLegacyFallback(
+            projection = projection,
+            progress = liveProgress,
+            legacyReason = reason
+        )
     }
 
     private fun mergeOverrides(
