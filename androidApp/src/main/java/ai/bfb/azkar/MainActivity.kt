@@ -9158,51 +9158,41 @@ private fun HomeDashboardScreen(
             }
 
             Surface(
-                onClick = onOpenDailyPlan,
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(cardRadiusFor("today_plan").dp),
-                color = cardSurfaceFor("today_plan"),
-                border = androidx.compose.foundation.BorderStroke(if (cardStyleFor("today_plan") == HomeCardStyle.OUTLINED) 1.5.dp else 1.dp, cardAccentFor("today_plan").copy(alpha = .24f)),
-                shadowElevation = if (cardStyleFor("today_plan") == HomeCardStyle.ELEVATED) 6.dp else 0.dp
+                shape = RoundedCornerShape(AzkarVisualTokens.LARGE_CARD_RADIUS_DP.dp),
+                color = tokens.primary,
+                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFB99A5B)),
+                shadowElevation = 0.dp
             ) {
-                Column(Modifier.fillMaxWidth().padding(cardPaddingFor("today_plan").dp), verticalArrangement = Arrangement.spacedBy(cardSpacingFor("today_plan").dp)) {
+                Column(
+                    Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Surface(shape = RoundedCornerShape(12.dp), color = cardAccentFor("today_plan").copy(alpha = .12f)) {
-                            HomeDashboardSemanticIcon(AzkarIconKind.PLAN, cardAccentFor("today_plan"), homeIconFamily, glassIconScale * cardIconScaleFor("today_plan"))
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text("ورد اليوم", color = Color(0xFFD7B878), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            Text(
+                                if (todayPlanTasks.isEmpty()) "ابدأ خطتك اليومية" else "$planPercent٪",
+                                color = Color.White,
+                                fontSize = 28.sp,
+                                fontWeight = FontWeight.Bold
+                            )
                         }
-                        Spacer(Modifier.width(10.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text("خطة الورد اليومية", color = cardTextFor("today_plan"), fontSize = 15.sp * cardFontScaleFor("today_plan"), fontWeight = FontWeight(homeFontWeight))
-                            Text("مواعيدك • تنبيهاتك • إنجازك", color = cardMutedFor("today_plan"), fontSize = 10.sp * cardFontScaleFor("today_plan"))
-                        }
-                        Text(if (todayPlanTasks.isEmpty()) "إعداد الخطة ←" else "$planPercent%", color = cardAccentFor("today_plan"), fontSize = 15.sp * cardFontScaleFor("today_plan"), fontWeight = FontWeight(homeFontWeight))
+                        Text(
+                            if (todayPlanTasks.isEmpty()) "لا توجد مهام بعد" else "$planCompleted من ${todayPlanTasks.size} مهمة مكتملة",
+                            color = Color(0xFFB9C8BE),
+                            fontSize = 10.sp
+                        )
                     }
-                    if (todayPlanTasks.isEmpty()) {
-                        Text("تابع إنجازك اليومي، وافتح التقويم لاختيار أي تاريخ ومراجعة خطته.", color = cardMutedFor("today_plan"), fontSize = 11.sp * cardFontScaleFor("today_plan"), lineHeight = 17.sp * homeLineHeightMultiplier)
-                    } else {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("$planCompleted من ${todayPlanTasks.size} مهام مكتملة", color = cardMutedFor("today_plan"), fontSize = 10.sp * cardFontScaleFor("today_plan"), modifier = Modifier.weight(1f))
-                            Text("فتح الخطة", color = cardAccentFor("today_plan"), fontSize = 10.sp * cardFontScaleFor("today_plan"), fontWeight = FontWeight(homeFontWeight))
-                        }
-                        LinearProgressIndicator(progress = { planPercent / 100f }, modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape), color = cardAccentFor("today_plan"), trackColor = cardAccentFor("today_plan").copy(alpha = .13f))
-                        todayPlanTasks.sortedBy { it.scheduledTime ?: "99:99" }.take(3).forEach { task ->
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(if (task.completed) Icons.Default.CheckCircle else Icons.Default.Schedule, contentDescription = null, tint = if (task.completed) cardAccentFor("today_plan") else cardMutedFor("today_plan"), modifier = Modifier.size((15 * cardIconScaleFor("today_plan")).dp))
-                                Spacer(Modifier.width(7.dp))
-                                val linkedDhikrText = task.dhikrId?.let { dhikrId -> allAdhkar.firstOrNull { it.id == dhikrId }?.text }
-                                Text(linkedDhikrText ?: task.title, color = cardTextFor("today_plan"), fontSize = 9.sp * cardFontScaleFor("today_plan"), lineHeight = 13.sp * homeLineHeightMultiplier, modifier = Modifier.weight(1f), maxLines = 2)
-                                task.dhikrId?.let { id ->
-                                    val current = (counterProgress[id] ?: 0).coerceAtLeast(0)
-                                    Text("$current/${counterTargets[id] ?: task.target}", color = cardAccentFor("today_plan"), fontSize = 9.sp * cardFontScaleFor("today_plan"), fontWeight = FontWeight((homeFontWeight - 100).coerceAtLeast(400)))
-                                }
-                                Text(task.scheduledTime ?: "بدون موعد", color = cardMutedFor("today_plan"), fontSize = 9.sp * cardFontScaleFor("today_plan"))
-                            }
-                        }
-                    }
+                    LinearProgressIndicator(
+                        progress = { if (todayPlanTasks.isEmpty()) 0f else (planPercent / 100f).coerceIn(0f, 1f) },
+                        modifier = Modifier.fillMaxWidth().height(7.dp).clip(CircleShape),
+                        color = Color(0xFFD7B878),
+                        trackColor = Color.White.copy(alpha = 0.16f)
+                    )
                 }
             }
-
-            Text("وردك اليومي", color = tokens.text, fontSize = 16.sp, fontWeight = FontWeight(homeFontWeight))
+            Text("متابعة سريعة", color = tokens.text, fontSize = 16.sp, fontWeight = FontWeight(homeFontWeight))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 AuroraProgressCard(
                     modifier = Modifier.weight(1f),
@@ -9280,7 +9270,52 @@ private fun HomeDashboardScreen(
                     shadowElevation = if (cardStyleFor("weekly") == HomeCardStyle.ELEVATED) 5.dp else 0.dp
                 ) {
                     Column(Modifier.padding(cardPaddingFor("weekly").dp), verticalArrangement = Arrangement.spacedBy(cardSpacingFor("weekly").dp)) {
-                        Text("نشاط آخر 7 أيام", color = cardTextFor("weekly"), fontSize = 12.sp * cardFontScaleFor("weekly"), fontWeight = FontWeight(homeFontWeight))
+                        Surface(
+                onClick = onOpenDailyPlan,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(cardRadiusFor("today_plan").dp),
+                color = cardSurfaceFor("today_plan"),
+                border = androidx.compose.foundation.BorderStroke(if (cardStyleFor("today_plan") == HomeCardStyle.OUTLINED) 1.5.dp else 1.dp, cardAccentFor("today_plan").copy(alpha = .24f)),
+                shadowElevation = if (cardStyleFor("today_plan") == HomeCardStyle.ELEVATED) 6.dp else 0.dp
+            ) {
+                Column(Modifier.fillMaxWidth().padding(cardPaddingFor("today_plan").dp), verticalArrangement = Arrangement.spacedBy(cardSpacingFor("today_plan").dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Surface(shape = RoundedCornerShape(12.dp), color = cardAccentFor("today_plan").copy(alpha = .12f)) {
+                            HomeDashboardSemanticIcon(AzkarIconKind.PLAN, cardAccentFor("today_plan"), homeIconFamily, glassIconScale * cardIconScaleFor("today_plan"))
+                        }
+                        Spacer(Modifier.width(10.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text("خطة الورد اليومية", color = cardTextFor("today_plan"), fontSize = 15.sp * cardFontScaleFor("today_plan"), fontWeight = FontWeight(homeFontWeight))
+                            Text("مواعيدك • تنبيهاتك • إنجازك", color = cardMutedFor("today_plan"), fontSize = 10.sp * cardFontScaleFor("today_plan"))
+                        }
+                        Text(if (todayPlanTasks.isEmpty()) "إعداد الخطة ←" else "$planPercent%", color = cardAccentFor("today_plan"), fontSize = 15.sp * cardFontScaleFor("today_plan"), fontWeight = FontWeight(homeFontWeight))
+                    }
+                    if (todayPlanTasks.isEmpty()) {
+                        Text("تابع إنجازك اليومي، وافتح التقويم لاختيار أي تاريخ ومراجعة خطته.", color = cardMutedFor("today_plan"), fontSize = 11.sp * cardFontScaleFor("today_plan"), lineHeight = 17.sp * homeLineHeightMultiplier)
+                    } else {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("$planCompleted من ${todayPlanTasks.size} مهام مكتملة", color = cardMutedFor("today_plan"), fontSize = 10.sp * cardFontScaleFor("today_plan"), modifier = Modifier.weight(1f))
+                            Text("فتح الخطة", color = cardAccentFor("today_plan"), fontSize = 10.sp * cardFontScaleFor("today_plan"), fontWeight = FontWeight(homeFontWeight))
+                        }
+                        LinearProgressIndicator(progress = { planPercent / 100f }, modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape), color = cardAccentFor("today_plan"), trackColor = cardAccentFor("today_plan").copy(alpha = .13f))
+                        todayPlanTasks.sortedBy { it.scheduledTime ?: "99:99" }.take(3).forEach { task ->
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(if (task.completed) Icons.Default.CheckCircle else Icons.Default.Schedule, contentDescription = null, tint = if (task.completed) cardAccentFor("today_plan") else cardMutedFor("today_plan"), modifier = Modifier.size((15 * cardIconScaleFor("today_plan")).dp))
+                                Spacer(Modifier.width(7.dp))
+                                val linkedDhikrText = task.dhikrId?.let { dhikrId -> allAdhkar.firstOrNull { it.id == dhikrId }?.text }
+                                Text(linkedDhikrText ?: task.title, color = cardTextFor("today_plan"), fontSize = 9.sp * cardFontScaleFor("today_plan"), lineHeight = 13.sp * homeLineHeightMultiplier, modifier = Modifier.weight(1f), maxLines = 2)
+                                task.dhikrId?.let { id ->
+                                    val current = (counterProgress[id] ?: 0).coerceAtLeast(0)
+                                    Text("$current/${counterTargets[id] ?: task.target}", color = cardAccentFor("today_plan"), fontSize = 9.sp * cardFontScaleFor("today_plan"), fontWeight = FontWeight((homeFontWeight - 100).coerceAtLeast(400)))
+                                }
+                                Text(task.scheduledTime ?: "بدون موعد", color = cardMutedFor("today_plan"), fontSize = 9.sp * cardFontScaleFor("today_plan"))
+                            }
+                        }
+                    }
+                }
+            }
+
+            Text("نشاط آخر 7 أيام", color = cardTextFor("weekly"), fontSize = 12.sp * cardFontScaleFor("weekly"), fontWeight = FontWeight(homeFontWeight))
                         val maxActivity = weeklyActivity.maxOrNull()?.coerceAtLeast(1) ?: 1
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.Bottom) {
                             weeklyActivity.forEachIndexed { index, value ->
