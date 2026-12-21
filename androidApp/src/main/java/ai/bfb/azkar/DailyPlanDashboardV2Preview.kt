@@ -112,7 +112,7 @@ internal fun DailyPlanDashboardV2Screen(
     verificationColorStyle: String,
     initialSelectedDate: LocalDate? = null,
     onBack: () -> Unit,
-    onOpenAdhkar: (List<String>, LocalDate, String) -> Unit = { _, _, _ -> },
+    onOpenAdhkar: (List<String>, Map<String, Int>, LocalDate, String) -> Unit = { _, _, _, _ -> },
     onOpenQuran: (ProjectedPlanItem, LocalDate) -> Unit,
     onOpenLegacyFallback: (LocalDate) -> Unit = {}
 ) {
@@ -752,7 +752,16 @@ internal fun DailyPlanDashboardV2Content(
                                             if (groupDhikrIds.isNotEmpty()) {
                                                 TextButton(
                                                     onClick = {
-                                                        onOpenAdhkar(groupDhikrIds, presentation.date, placementLabel(section.placement))
+                                                        onOpenAdhkar(
+                                                            groupDhikrIds,
+                                                            visibleSectionItems.flatMap { projected ->
+                                                                val item = projected.item
+                                                                (item.legacyPayload?.dhikrIds.orEmpty() + listOfNotNull(item.legacyPayload?.dhikrId, item.canonicalContentId))
+                                                                    .distinct().map { id -> id to item.target.coerceAtLeast(1) }
+                                                            }.toMap(),
+                                                            presentation.date,
+                                                            placementLabel(section.placement)
+                                                        )
                                                     },
                                                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
                                                 ) {
