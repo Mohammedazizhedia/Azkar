@@ -61,7 +61,7 @@ internal object QuranAyahShareCardRenderer {
             .sortedWith(compareBy<QuranAyahSharePayload> { it.surahNumber }.thenBy { it.ayahNumber })
         val first = ordered.first()
         val combinedText = ordered.joinToString("\n\n") { item ->
-            "(${item.surahArabicName} • الآية ${item.ayahNumber})\n${item.exactArabicText}"
+            "﴿${item.exactArabicText}﴾\n[${item.surahArabicName} • الآية ${item.ayahNumber}]"
         }
         val batch = first.copy(surahArabicName = "آيات مختارة", exactArabicText = combinedText, translation = null, tafsir = null)
         return renderInternal(context, batch, template, "${ordered.size} آيات مختارة")
