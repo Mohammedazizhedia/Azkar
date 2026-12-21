@@ -6354,7 +6354,7 @@ private fun SettingsDialog(
                 ) {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text("إصدارات المحتوى المحلية", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            Text("النسخ المحلية للمحتوى", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                             Text("سجل النسخ المعتمدة • فحص السلامة • استعادة إصدار", color = palette.muted, fontSize = 9.sp)
                         }
                         Icon(Icons.Default.FolderOpen, contentDescription = null, tint = palette.accent)
