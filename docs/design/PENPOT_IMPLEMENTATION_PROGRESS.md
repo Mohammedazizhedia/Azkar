@@ -5,12 +5,12 @@ Canonical source: `docs/design/DESIGN_SOURCE_OF_TRUTH.md`.
 
 ## Implemented in this branch
 
-- Replaced the shared Emerald Sanctuary light/dark semantic colors with the canonical Penpot values; removed Aurora radial glow from the shared matte background. The separately selectable Aurora A/B palettes remain available.
+- Replaced the shared Emerald Sanctuary light/dark semantic colors with the canonical Penpot values, set dark as the fresh-install default, matched 16dp/20dp card radii, and removed Aurora radial glow from the shared matte background. The separately selectable Aurora A/B palettes remain available.
 - Aligned independent Home appearance defaults and typography colors with the Emerald Sanctuary palette while preserving explicit user-saved overrides.
 - Reordered Home to the Penpot progress-first hierarchy: daily-wird progress hero, morning and Mushaf quick cards, next-prayer card, then secondary activity/evening access. The Home title/subtitle now match the reference.
 - Updated Adhkar Management with the V11 hero and Penpot action order: group management, distribution matrix, count rules, content review, then Hijri occasions.
 - Matched Daily Plan's progress hero to the emerald/gold reference and replaced the generic seven-day bar chart with a selectable seven-day achievement calendar.
-- Updated Settings with the Emerald Sanctuary hero, direct shortcuts for Home appearance, Quran reader settings, curtain/bubble settings, and local content revision history. Added persistent saved accent-color swatches (up to eight) in Appearance Studio.
+- Updated Settings with the Emerald Sanctuary hero, direct shortcuts for Home appearance, Quran reader settings, curtain/bubble settings, saved colors, and local content revision history. Added persistent saved accent-color swatches (up to eight) in Appearance Studio.
 - Fixed the Quran orientation default: entering the reader now requests portrait. Added a persisted optional landscape setting in Quran settings; legacy preference files default safely to portrait.
 - Preserved the approved Quran frame drawable as a separate overlay and kept the Quran page white and independent. The SVG's explanatory sample text is not used as Quran content.
 
