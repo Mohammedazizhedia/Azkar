@@ -1,3 +1,12 @@
+## 2026-12-22 — Quran navigation, sharing, and Daily Plan V2 follow-up (PR #230 pending)
+
+- Source base: `main` at `9517fa5b365d3b06b4bd71d64746455387adbff0`; work branch: `fix/quran-juz-share-dailyplan-v2-2026-12-22`.
+- Quran Juz picker: tapping a Juz row now expands its two Hizb entries; opening the Juz itself is a separate action.
+- Ayah sharing: the ayah medallion and share icon open the share action directly. Text sharing now includes the exact canonical Arabic ayah text plus the Quran source/license attribution instead of using metadata-only captions.
+- Single-ayah share flow now supports repeatedly appending the next canonical ayah, then sharing the collected verses as text or through the existing multi-card image studio.
+- Daily Plan V2 Quran authoring: the Surah dropdown falls back to the built-in 114-name Madinah catalog if the offline text package is unavailable; after saving a one-time or recurring Quran item, the UI switches to the Quran View workspace.
+- PR #230 is open. Exact-head Kotlin compilation and device acceptance have not yet been confirmed; no APK or runtime acceptance is claimed.
+
 ## Handover — V2-only Daily Plan runtime cleanup (2026-12-21)
 
 - Runtime cleanup merge commit: `94c05001453b57750c97fd92d7ab8b542ab8061f`; PR #228 merged from base `5c0c46aed5fa574f6a0623a1091d7ae2adcf4e05`.
