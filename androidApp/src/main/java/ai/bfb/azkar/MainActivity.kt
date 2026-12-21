@@ -2020,7 +2020,12 @@ private fun AzkarApp(
             }
         ) {
         Box(
-            if (appSettings.themeId == ThemeId.AURORA_A) {
+            if (appSettings.themeId == ThemeId.EMERALD_SANCTUARY && customBackground == null) {
+                Modifier.fillMaxSize()
+                    .emeraldSanctuaryBackground(palette.background, palette.accent)
+                    .statusBarsPadding()
+                    .navigationBarsPadding()
+            } else if (appSettings.themeId == ThemeId.AURORA_A) {
                 Modifier.fillMaxSize().background(customBackground ?: palette.background).statusBarsPadding().navigationBarsPadding()
             } else {
                 with(AzkarVisualTokens) { Modifier.fillMaxSize().auroraBackground(isDarkAppearance, customBackground ?: palette.background).statusBarsPadding().navigationBarsPadding() }
