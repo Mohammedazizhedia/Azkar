@@ -191,7 +191,6 @@ private fun rememberTafsirCoverage(
  * Reader shell and interaction renderer. Actual ayah content is supplied only by a
  * verified offline Quran package; the screen never invents sample Quran text.
  */
-@Composable
 private fun quranAyahShareText(payloads: List<QuranAyahSharePayload>): String {
     require(payloads.isNotEmpty()) { "اختر آية واحدة على الأقل." }
     val ordered = payloads.distinctBy { it.surahNumber to it.ayahNumber }
@@ -206,6 +205,7 @@ private fun quranAyahShareText(payloads: List<QuranAyahSharePayload>): String {
     }
 }
 
+@Composable
 internal fun QuranReaderScreen(
     background: Color,
     surface: Color,
@@ -649,6 +649,9 @@ internal fun QuranReaderScreen(
             }
         }
         pendingSaveFile = null
+    }
+    LaunchedEffect(selectedAyahMenu?.surahNumber, selectedAyahMenu?.ayahNumber) {
+        if (selectedAyahMenu != null) selectedPayloads = emptyList()
     }
     LaunchedEffect(showTemplates, selectedPayload, selectedPayloads, selectedTemplate, includeShareTranslation, includeShareTafsir, selectedTafsirPackageId) {
         if (showTemplates && (selectedPayload != null || selectedPayloads.isNotEmpty())) {
@@ -2189,7 +2192,7 @@ internal fun QuranReaderScreen(
                         Toast.makeText(context, "لا توجد آية تالية متاحة في حزمة النص المثبتة.", Toast.LENGTH_SHORT).show()
                     } else {
                         val base = if (selectedPayloads.isEmpty()) listOf(payload) else selectedPayloads
-                        selectedPayloads = base + source.sharePayload(nextAyah)
+                        selectedPayloads = base + requireNotNull(source).sharePayload(nextAyah)
                     }
                 }, enabled = activePackage != null) { Text("الآية التالية") }
                 TextButton(onClick = {
