@@ -34,6 +34,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -663,7 +664,14 @@ internal fun DailyPlanDashboardV2Content(
                                             val saved = progress?.taskProgress?.get(progressId)
                                             val memberIds = item.legacyPayload?.dhikrIds.orEmpty().distinct()
                                             val prayerGoal = item.prayerGoal
-                                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                            Column(
+                                                modifier = Modifier.fillMaxWidth()
+                                                    .clip(RoundedCornerShape(14.dp))
+                                                    .background(palette.surface)
+                                                    .border(1.dp, palette.accent.copy(alpha = 0.14f), RoundedCornerShape(14.dp))
+                                                    .padding(10.dp),
+                                                verticalArrangement = Arrangement.spacedBy(5.dp)
+                                            ) {
                                                 Row(
                                                     modifier = Modifier.fillMaxWidth(),
                                                     horizontalArrangement = Arrangement.SpaceBetween
@@ -1393,7 +1401,12 @@ internal fun DailyPlanDashboardV2Content(
                                                 ).copy(scheduledAt = scheduledAt)
                                                 DailyPlanRuleDraft(
                                                     ruleId = "adhkar-" + UUID.randomUUID(),
-                                                    placement = schedulePlacement,
+                                                    placement = when (selection.placement.collection) {
+                                                        ai.bfb.azkar.domain.content.DhikrCollection.MORNING -> PlanPlacement.MORNING
+                                                        ai.bfb.azkar.domain.content.DhikrCollection.EVENING -> PlanPlacement.EVENING
+                                                        ai.bfb.azkar.domain.content.DhikrCollection.AFTER_PRAYER -> PlanPlacement.THROUGHOUT_DAY
+                                                        ai.bfb.azkar.domain.content.DhikrCollection.GENERAL -> schedulePlacement
+                                                    },
                                                     item = item,
                                                     recurrence = recurrence,
                                                     activeUntil = activeUntil
@@ -1405,7 +1418,10 @@ internal fun DailyPlanDashboardV2Content(
                                         onSuccess = {
                                             showAdhkarEditor = false
                                             editingAdhkar = null
-                                            mutationError = if (editing != null) "تم تعديل الذكر مع الحفاظ على قاعدة التكرار." else "تم حفظ " + selections.size + " موضع ذكر في قواعد V2."
+                                            // After authoring, take the user directly to the saved projection.
+                                            selectedWorkspace = DailyPlanV2Workspace.VIEW
+                                            selectedViewAxis = PlanAxis.ADHKAR
+                                            mutationError = if (editing != null) "تم تعديل الذكر مع الحفاظ على قاعدة التكرار." else "تم حفظ " + selections.size + " موضع ذكر في قواعد V2، وتظهر الآن في عرض الأذكار."
                                             onQuranRuleChanged()
                                             null
                                         },
