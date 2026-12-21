@@ -962,6 +962,8 @@ private fun AzkarApp(
     }
     fun exitDailyPlanDhikrSessionForBrowse() {
         dailyPlanSessionDhikrIds = null
+        returnToDailyPlanV2AfterDhikr = false
+        activeDailyPlanDhikrGroupTitle = null
         planSessionStateDate = null
     }
     var initialPlanDeepLinkConsumed by remember { mutableStateOf(false) }
@@ -1452,7 +1454,7 @@ private fun AzkarApp(
         selectedDhikrIds = emptySet()
         val shouldReturnToDailyPlanV2 = returnToDailyPlanV2AfterDhikr
         val shouldReturnToPrayer = returnToPrayerDashboardAfterDhikr
-                returnToDailyPlanV2AfterDhikr = false
+        returnToDailyPlanV2AfterDhikr = false
         returnToPrayerDashboardAfterDhikr = false
         prayerSessionDhikrIds = null
         dailyPlanSessionDhikrIds = null
@@ -2106,7 +2108,6 @@ private fun AzkarApp(
                                 restoreHiddenAdhkarWhenReturningHome()
                                 showDailyPlanV2 = true
                                 showHomeDashboard = false
-                            } else if (adhkarBrowseLevel == 2) {
                             } else if (adhkarBrowseLevel == 2) {
                                 if (restorationPreferences.restoreWhenLeavingAndReturning && selectedCollection in collectionsLeftSinceLastVisit) {
                                     restoreHiddenForCollection(selectedCollection)
