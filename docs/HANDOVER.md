@@ -2252,3 +2252,8 @@ Do not mark this accepted from source inspection or CI alone. Required evidence:
 - Failed exact-head run: 50666160805; Kotlin/unit compilation, Android test compilation and lint passed, but emulator instrumentation failed at runner startup with repeated `NoClassDefFoundError` for `kotlin.collections.MapsKt` / `CollectionsKt`.
 - Root cause class: debug target APK runtime classpath after R8 shrinking; this is distinct from emulator boot/ANR. Existing Kotlin keep rules did not prevent the missing runtime classes in the installed target APK.
 - Repair: disable minification for the debug build type used by instrumentation. Release build configuration and signing setup are unchanged. Re-run exact-head verification and APK build before claiming success.
+
+
+## 2026-12-21 — Adhkar shelf Back-navigation handoff
+
+User clarified the affected route is the Adhkar shelf opened from the home screen. A focused source patch adds an explicit system Back handler so Back traverses the shelf levels and returns plan/prayer sessions to their originating screen. Branch: `fix/adhkar-shelf-system-back-2026-12-21`. Pending PR review/merge. No tests, emulator, APK or device validation were performed; runtime behavior remains unverified until user checks a future build.
