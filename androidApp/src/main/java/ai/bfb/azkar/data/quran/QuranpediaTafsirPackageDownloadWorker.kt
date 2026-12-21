@@ -131,7 +131,7 @@ class QuranpediaTafsirPackageDownloadWorker(
         const val KEY_TOTAL_AYAHS = "total_ayah_count"
         const val KEY_INSTALLED_VERSION = "installed_version"
         const val TOTAL_AYAHS = 6236
-        const val PACKAGE_VERSION = "2026-08-10+verified-2026-12-18"
+        const val PACKAGE_VERSION = "2026-08-10+verified-2026-12-19"
 
         private const val MAX_DOWNLOAD_BYTES = 24L * 1024L * 1024L
         private val TRUSTED_DOWNLOAD_HOSTS = setOf("raw.githubusercontent.com", "githubusercontent.com")
@@ -158,7 +158,7 @@ class QuranpediaTafsirPackageDownloadWorker(
                 "https://raw.githubusercontent.com/Mohammedazizhedia/Azkar/quran-content/quranpedia-tafsir-ibn-kathir-dar-al-kutub.zip",
                 11_238_724L,
                 "1cdd5775af1c7e1c137eb0225f4b438ef976b98226dd4a3f9665fae237a6b1c6",
-                6228
+                6236
             )
         )
     }
