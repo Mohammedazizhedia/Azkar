@@ -80,32 +80,3 @@ object QuranSearchEngine {
             .toList()
     }
 }
-
-
-/**
- * Arabic search normalization only. Never use this output to render, export, or
- * replace Quran text: search hits always retain the exact source string.
- */
-internal object QuranSearchNormalizer {
-    fun normalizeForSearch(value: String): String {
-        val decomposed = java.text.Normalizer.normalize(value, java.text.Normalizer.Form.NFD)
-        return buildString(decomposed.length) {
-            decomposed.forEach { character ->
-                when {
-                    character == '\u0640' -> Unit // tatweel
-                    Character.getType(character) == Character.NON_SPACING_MARK.toInt() ||
-                        Character.getType(character) == Character.COMBINING_SPACING_MARK.toInt() ||
-                        Character.getType(character) == Character.ENCLOSING_MARK.toInt() -> Unit
-                    character in "أإآٱ" -> append('ا')
-                    character == 'ى' || character == 'ئ' -> append('ي')
-                    character == 'ؤ' -> append('و')
-                    character == 'ة' -> append('ه')
-                    character == 'ء' -> Unit
-                    character.isLetterOrDigit() -> append(character.lowercaseChar())
-                    character.isWhitespace() -> append(' ')
-                    else -> append(' ')
-                }
-            }
-        }.trim().replace(Regex("\\s+"), " ")
-    }
-}

@@ -103,8 +103,66 @@ TEST_APK="androidApp/build/outputs/apk/androidTest/debug/androidApp-debug-androi
 test -s "$APP_APK"
 test -s "$TEST_APK"
 
+# Record the exact APK/Dex footprint before installation so ART verification
+# time can be correlated with package size and multidex layout.
+{
+  echo "Debug APK: $APP_APK"
+  stat -c 'APK bytes: %s' "$APP_APK"
+  sha256sum "$APP_APK"
+  echo "DEX entries:"
+  unzip -l "$APP_APK" | awk '/classes[0-9]*\.dex$/ { print; count++; total += $1 } END { printf "DEX count: %d\nDEX total bytes: %d\n", count, total }'
+} > "$DIAG_DIR/apk-dex-report.txt"
+
+# This emulator is disposable. Remove every installed Azkar package variant
+# (including legacy IDs if any) so old receivers/processes cannot survive into
+# the V2 launch test. Preserve the inventory and uninstall outcomes as evidence.
+adb shell pm list packages > "$DIAG_DIR/packages-before-cleanup.txt"
+adb shell pm list packages | tr -d '\r' | sed 's/^package://' | grep -i azkar > "$DIAG_DIR/matching-packages.txt" || true
+: > "$DIAG_DIR/package-cleanup.txt"
+while IFS= read -r package; do
+  [ -n "$package" ] || continue
+  adb shell am force-stop "$package" >> "$DIAG_DIR/package-cleanup.txt" 2>&1 || true
+  adb uninstall "$package" >> "$DIAG_DIR/package-cleanup.txt" 2>&1 || true
+done < "$DIAG_DIR/matching-packages.txt"
+adb shell pm list packages | tr -d '\r' | grep -i azkar > "$DIAG_DIR/packages-after-cleanup.txt" || true
+if [ -s "$DIAG_DIR/packages-after-cleanup.txt" ]; then
+  echo "Azkar packages remain after cleanup:"
+  cat "$DIAG_DIR/packages-after-cleanup.txt"
+  exit 1
+fi
+
 adb install -r "$APP_APK"
 adb install -r -t "$TEST_APK"
+
+# The emulator's first instrumentation bind otherwise verifies the full DEX
+# payload on the app process main thread. Precompile both installed packages
+# before launching AndroidJUnitRunner to avoid a cold-start ANR on slow runners.
+{
+  echo "Precompiling target app with ART speed mode."
+  adb shell cmd package compile -m speed -f ai.bfb.azkar.debug
+  echo "Precompiling instrumentation package with ART speed mode."
+  adb shell cmd package compile -m speed -f ai.bfb.azkar.debug.test
+} > "$DIAG_DIR/art-precompile.txt" 2>&1
+
+# Launch the real application directly before AndroidJUnitRunner. This keeps
+# app startup health independent from failures in the instrumentation runtime.
+LAUNCH_LOG="$DIAG_DIR/main-activity-launch.txt"
+adb logcat -c
+adb shell am force-stop ai.bfb.azkar.debug
+adb shell am start -W -n ai.bfb.azkar.debug/ai.bfb.azkar.MainActivity > "$LAUNCH_LOG" 2>&1
+sleep 12
+APP_PID="$(adb shell pidof ai.bfb.azkar.debug | tr -d '\r' || true)"
+adb shell dumpsys activity activities > "$DIAG_DIR/main-activity-state.txt" 2>&1
+adb logcat -d -v threadtime > "$DIAG_DIR/main-activity-logcat.txt"
+if [ -z "$APP_PID" ] || grep -Eq 'FATAL EXCEPTION|ANR in ai\.bfb\.azkar\.debug' "$DIAG_DIR/main-activity-logcat.txt"; then
+  echo "MainActivity did not remain alive after direct launch."
+  cat "$LAUNCH_LOG"
+  grep -E 'FATAL EXCEPTION|ANR in ai\.bfb\.azkar\.debug|Process: ai\.bfb\.azkar\.debug' "$DIAG_DIR/main-activity-logcat.txt" || true
+  exit 1
+fi
+echo "MainActivity direct launch succeeded; process $APP_PID remained alive for 12 seconds." | tee -a "$LAUNCH_LOG"
+adb shell am force-stop ai.bfb.azkar.debug
+
 
 INSTRUMENTATION="$(adb shell pm list instrumentation | tr -d '\r' | grep 'androidx.test.runner.AndroidJUnitRunner' | grep 'target=ai.bfb.azkar.debug' | sed -n 's/^instrumentation:\([^ ]*\).*/\1/p' | head -n 1)"
 if [ -z "$INSTRUMENTATION" ]; then

@@ -33,7 +33,7 @@ data class DhikrBubblePreferences(
     val chainBubbleSizeDp: Int = 52,
     val chainRiseDurationSeconds: Int = 45,
     /** When enabled, expanded bubbles use scrollable full-text reading instead of shrinking text to fit. */
-    val longTextDisplayEnabled: Boolean = false
+    val longTextDisplayEnabled: Boolean = true
 ) {
     init {
         require(opacityPercent in 0..100)

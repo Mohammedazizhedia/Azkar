@@ -13,6 +13,7 @@ on:
       - main
       - rebuild/clean-application-2026-12-11
       - fix/v2-primary-ux-stability-2026-12-19
+      - fix/build13-mushaf-daily-plan-ux-2026-12-20
   pull_request:
 
 # Keep only the latest run for a branch/PR; superseded runs are cancelled to avoid wasting CI capacity.
@@ -121,6 +122,9 @@ jobs:
         if: steps.quran_source_changes.outputs.changed == 'true'
         run: python3 scripts/verify-quran-ws-page-package.py
 
+      - name: Verify Quran.ws Tajweed v0.3.0 payload and Hafs edition fingerprint
+        run: python3 scripts/verify-quran-ws-tajweed-scheme.py
+
       - name: Build and validate Tanzil offline source package
         if: steps.quran_source_changes.outputs.changed == 'true'
         id: quran_package
@@ -177,7 +181,7 @@ jobs:
           retention-days: 14
 
   verify-debug-signing-key:
-    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build]'))
     name: Verify the user-provided stable Debug keystore (no APK)
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -222,7 +226,7 @@ jobs:
           echo "Stable Azkar Debug keystore, alias, and certificate fingerprint verified. No APK was built."
 
   emulator-smoke:
-    if: (github.event_name == 'pull_request' && github.event.pull_request.number == 161) || github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build]'))
+    if: (github.event_name == 'pull_request' && (github.event.pull_request.number == 161 || github.event.pull_request.number == 172 || github.event.pull_request.number == 174 || github.event.pull_request.number == 176)) || github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build]'))
     needs: verify
     name: Run Android instrumentation tests on emulator
     runs-on: ubuntu-24.04
@@ -265,7 +269,7 @@ jobs:
       - name: Run Android instrumentation tests
         uses: reactivecircus/android-emulator-runner@v2
         env:
-          AZKAR_FULL_ANDROID_TESTS: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build]')) }}
+          AZKAR_FULL_ANDROID_TESTS: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build]')) || (github.event_name == 'pull_request' && github.event.pull_request.number == 174 || github.event.pull_request.number == 176) }}
           ANDROID_I_WANT_MY_TCG: ${{ steps.kvm.outputs.available != 'true' && 'yes' || '' }}
         with:
           api-level: 35
@@ -291,8 +295,11 @@ jobs:
 
   # Explicit [build] commits on the V2 branch produce a numbered, update-compatible APK.
   build-debug:
+    # APK creation is an explicit release action, not an automatic side effect of PR verification.
+    # Dispatch with build_debug_apk=true only after Penpot import and device visual acceptance are recorded.
     if: (github.event_name == 'workflow_dispatch' && inputs.build_debug_apk) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build]'))
-    needs: [verify, emulator-smoke]
+    # Never publish a candidate APK until the exact source head passes quality and emulator gates.
+    needs: [verify, verify-debug-signing-key, emulator-smoke]
     name: Build update-compatible Debug APK (pinned signing certificate)
     runs-on: ubuntu-24.04
     timeout-minutes: 30

@@ -1,3 +1,16 @@
+## 2026-12-20 — Build 13 acceptance repairs (verification pending)
+
+- Active repair branch: `fix/build13-mushaf-daily-plan-ux-2026-12-20`, based on `fix/ci-isolate-legacy-azkar-packages`. No merge to `main` and no APK build.
+- Daily Plan adhkar editor now defaults to all V11 collections, exposes Morning/Evening/After-prayer/General filters, and shows count inputs for selected placements without a source default instead of silently blocking Save. The time picker is 12-hour with AM/PM display; the entire time field opens it. Routine/day-only choices are labeled with their effect.
+- Daily Plan date text opens the month calendar; previous/next day actions now have explicit labels. Emerald Sanctuary geometric background is applied to the Daily Plan canvas.
+- Quran Reader: single-finger page swipes are no longer intercepted by the pinch detector; pinch zoom is two-finger-only and manual zoom controls remain in the menu. Surah and Juz labels are clickable selectors, with 114 surahs and 30 juz. Reader chrome/footer is compact and the Emerald Sanctuary texture stays behind the opaque white Mushaf page.
+- Quranpedia tafsir validation pins were updated to the audited dump/license versions (dump `2026-12-12`, license `2026-12-16`), including the Ibn Kathir fallback metadata. The stale fallback dump-version check was also aligned.
+- Tajweed edition digest is pinned to the canonical digest computed from the official `quran-ws/quran-tajweed` `editions/hafs-quran-text.json` using the upstream `editionDigest` canonicalization. The installer remains on published QTD v0.3.0; exact CDN payload compatibility must still be verified.
+- Penpot source remains the editable SVG/token handoff under `design/penpot-import/`, not a native hosted Penpot workspace. The two affected screens now use the geometric Emerald Sanctuary treatment; other screen-level matching and workspace import remain open.
+- Pending gates: exact-head Kotlin/unit tests, Android test compilation, Kotlin Debug/Release compilation, lint, CI artifact/package checks, runtime download/parse verification for tafsir and Tajweed, emulator/device touch verification, and physical phone/tablet visual acceptance. Font complaint remains unspecified and is not changed by guesswork.
+
+---
+
 ## Handover — Penpot and Emerald Sanctuary merge (2026-12-19)
 
 - PR #165 merged: `171df9f0a8403111963220c2823c29851b646097` (Penpot source handoff and corrected white Mushaf tokens).
@@ -2218,3 +2231,24 @@ Exact-head CI must pass Kotlin/unit tests, Android test compilation, lint and st
 - Quranpedia dump version is 2026-12-12; license version is 2026-12-16. Redistribution of dumps requires Quranpedia attribution and version information.
 - Found and fixed a collector bug that treated the MP3Quran OpenAPI document as an invalid catalogue because it lacks a `data` field. Exact-head rerun is required to verify the corrected artifact.
 - No offline tafsir/meanings package is installed in the app by this source-collection step.
+
+
+## 2026-12-20 — User-confirmed Build 13 visual acceptance clarification (OPEN)
+
+The user clarified that the next Build 13 APK must carry the complete Mushaf design, not only the Emerald background. Treat this as a hard acceptance gate:
+1. Focus mode is landscape/full-screen for the Mushaf; reduce header/footer height so the page occupies the screen. Keep Surah/Juz labels and page number compact and readable.
+2. When the user selects an ornamental frame, that exact frame must be visible in focus mode immediately. Do not leave the frame hidden after selection.
+3. Frame surrounds the page and page-number medallion/area together. On pinch zoom, page and frame scale together and ornament details become visible without clipping or obscuring Quran text.
+4. Persist frame selection and style controls (color/opacity/thickness) and verify after reopening.
+5. Difficult-word colors apply to glyphs, not rectangles/bands; selected ayahs have a distinct state.
+6. Verify selection, copy/text, image/text sharing and download recovery while preserving selected ayahs.
+7. Daily Plan save/readback/date navigation/progress must pass persistence tests.
+
+Do not mark this accepted from source inspection or CI alone. Required evidence: exact-head CI, emulator touch/zoom captures, and physical tablet/phone visual acceptance. This clarification is recorded as OPEN; it does not assert implementation is complete.
+
+
+## 2026-12-20 — Build 13 emulator Kotlin runtime packaging repair
+
+- Failed exact-head run: 50666160805; Kotlin/unit compilation, Android test compilation and lint passed, but emulator instrumentation failed at runner startup with repeated `NoClassDefFoundError` for `kotlin.collections.MapsKt` / `CollectionsKt`.
+- Root cause class: debug target APK runtime classpath after R8 shrinking; this is distinct from emulator boot/ANR. Existing Kotlin keep rules did not prevent the missing runtime classes in the installed target APK.
+- Repair: disable minification for the debug build type used by instrumentation. Release build configuration and signing setup are unchanged. Re-run exact-head verification and APK build before claiming success.

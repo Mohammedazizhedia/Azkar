@@ -1,3 +1,16 @@
+## 2026-12-20 — Build 13 acceptance repairs (verification pending)
+
+- Active repair branch: `fix/build13-mushaf-daily-plan-ux-2026-12-20`, based on `fix/ci-isolate-legacy-azkar-packages`. No merge to `main` and no APK build.
+- Daily Plan adhkar editor now defaults to all V11 collections, exposes Morning/Evening/After-prayer/General filters, and shows count inputs for selected placements without a source default instead of silently blocking Save. The time picker is 12-hour with AM/PM display; the entire time field opens it. Routine/day-only choices are labeled with their effect.
+- Daily Plan date text opens the month calendar; previous/next day actions now have explicit labels. Emerald Sanctuary geometric background is applied to the Daily Plan canvas.
+- Quran Reader: single-finger page swipes are no longer intercepted by the pinch detector; pinch zoom is two-finger-only and manual zoom controls remain in the menu. Surah and Juz labels are clickable selectors, with 114 surahs and 30 juz. Reader chrome/footer is compact and the Emerald Sanctuary texture stays behind the opaque white Mushaf page.
+- Quranpedia tafsir validation pins were updated to the audited dump/license versions (dump `2026-12-12`, license `2026-12-16`), including the Ibn Kathir fallback metadata. The stale fallback dump-version check was also aligned.
+- Tajweed edition digest is pinned to the canonical digest computed from the official `quran-ws/quran-tajweed` `editions/hafs-quran-text.json` using the upstream `editionDigest` canonicalization. The installer remains on published QTD v0.3.0; exact CDN payload compatibility must still be verified.
+- Penpot source remains the editable SVG/token handoff under `design/penpot-import/`, not a native hosted Penpot workspace. The two affected screens now use the geometric Emerald Sanctuary treatment; other screen-level matching and workspace import remain open.
+- Pending gates: exact-head Kotlin/unit tests, Android test compilation, Kotlin Debug/Release compilation, lint, CI artifact/package checks, runtime download/parse verification for tafsir and Tajweed, emulator/device touch verification, and physical phone/tablet visual acceptance. Font complaint remains unspecified and is not changed by guesswork.
+
+---
+
 ## 2026-12-19 — Penpot and Emerald Compose integration
 
 - [x] Merge PR #165: Penpot-ready SVG screen references, editable component board, canonical tokens and handoff acceptance documentation.
@@ -3067,3 +3080,19 @@ These are the next closed workstreams after the current PR/CI batch. Preserve V1
 - [ ] Resolve the CI emulator boot issue before treating instrumentation jobs as meaningful app-test results.
 - [ ] Complete actual Figma canvas import; SVG sources alone are not Figma completion.
 - [ ] Finish phone/tablet acceptance and V1→V2 migration parity before production cutover.
+
+
+## 2026-12-20 — Closed Mushaf focus + ornamental-frame acceptance gate (OPEN)
+
+This is a release-blocking requirement for the next Build 13 APK; it is not deferred to a later release.
+- [ ] Focus mode uses the full available screen in landscape, with the Mushaf page as the dominant surface and no oversized header/footer.
+- [ ] Header and footer are compact; Juz/Surah metadata and page number remain readable without taking space away from the page.
+- [ ] The selected ornamental frame is visibly rendered in focus mode. Selecting a frame must immediately show that exact frame; a selection change must not leave the frame hidden.
+- [ ] The frame composition encloses the Mushaf page and page-number medallion/area as one designed unit; it must not be a detached overlay or a generic background texture.
+- [ ] Pinch zoom scales the Mushaf and its ornamental frame together; zooming in reveals the ornament detail clearly, without clipping, covering Quran text, or distorting the page.
+- [ ] Frame style, color, opacity and thickness preferences are reflected in the actual rendered frame and persist after leaving/reopening the reader.
+- [ ] Difficult-word colors style the word glyphs themselves (not a band/box); selected ayahs remain visibly distinct.
+- [ ] Ayah selection, text extraction, image/text sharing and download-center recovery work without losing the current selection.
+- [ ] Daily Plan create/edit/save/readback, date navigation and progress are verified against persisted data.
+
+Acceptance evidence required: exact-head CI, emulator interaction tests, screenshots/video for focus landscape + selected frame + zoom states, and physical Huawei tablet/Android phone checks. Until these pass, the design and Build 13 APK are NOT accepted.

@@ -61,6 +61,8 @@ android {
         minSdk = 26
         targetSdk = 35
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // Keep the JDK-only Error Prone annotation signature out of the Android test shrinker failure path.
+        testProguardFiles("proguard-android-test-rules.pro")
         versionCode = appBuildNumber
         versionName = appVersion
         buildConfigField("String", "APP_VERSION", "\"$appVersion\"")
@@ -92,9 +94,16 @@ android {
 
     buildTypes {
         debug {
-            // Keep Debug isolated from Release; CI uses a stable debug key only when explicitly provisioned.
+            // Keep Debug isolated from Release and preserve the stable signing identity.
+            // Shrink unused library code (notably the extended Compose icon catalog) so
+            // ART does not have to verify an oversized unminified DEX set on first launch.
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
+            // Keep the instrumented debug target unminified. Emulator runs repeatedly
+            // fail before test execution when R8 strips Kotlin stdlib file-facade classes
+            // (MapsKt/CollectionsKt) from the target APK despite existing keep rules.
+            // This is debug/test-only; the release build configuration is unchanged.
+            isMinifyEnabled = false
             if (debugSigningEnabled) signingConfig = signingConfigs.getByName("debugStable")
         }
         release {
@@ -123,6 +132,9 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.10.0")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
     implementation("androidx.core:core-ktx:1.15.0")
+    // AndroidX instrumentation starts inside the target process and resolves Kotlin runtime APIs there.
+    // Keep stdlib available in the app classloader, not only in the separate androidTest APK.
+    implementation("org.jetbrains.kotlin:kotlin-stdlib:2.0.21")
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material3:material3")
@@ -139,6 +151,10 @@ dependencies {
     debugImplementation("androidx.compose.ui:ui-tooling")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
+    // AndroidX Test references these annotations while R8 shrinks the instrumented test APK.
+    androidTestImplementation("com.google.errorprone:error_prone_annotations:2.36.0")
+    // AndroidX Test runner uses Kotlin APIs (e.g. LazyKt) at instrumentation startup.
+    androidTestImplementation("org.jetbrains.kotlin:kotlin-stdlib:2.0.21")
     androidTestImplementation("androidx.test:runner:1.6.2")
     androidTestImplementation("androidx.test:core:1.6.1")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")

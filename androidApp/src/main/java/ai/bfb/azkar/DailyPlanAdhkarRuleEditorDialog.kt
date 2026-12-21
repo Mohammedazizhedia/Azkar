@@ -42,7 +42,7 @@ internal data class SelectedAdhkarPlacement(
     val targetCountOverride: Int?
 )
 
-private enum class AdhkarBrowseFilter { MORNING, EVENING, ALL }
+private enum class AdhkarBrowseFilter { MORNING, EVENING, AFTER_PRAYER, GENERAL, ALL }
 private enum class AdhkarRoutineKind { DAILY, WEEKLY, MONTHLY, YEARLY }
 
 @Composable
@@ -54,9 +54,10 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     initialSchedulePlacement: PlanPlacement = PlanPlacement.MORNING,
     initialScheduledAt: String? = null,
     onDismiss: () -> Unit,
-    onSave: (List<SelectedAdhkarPlacement>, PlanPlacement, String?, PlanRecurrence?, LocalDate?) -> Unit
+    onSave: (List<SelectedAdhkarPlacement>, PlanPlacement, String?, PlanRecurrence?, LocalDate?) -> String?
 ) {
-    var filter by remember { mutableStateOf(AdhkarBrowseFilter.MORNING) }
+    var filter by remember { mutableStateOf(AdhkarBrowseFilter.ALL) }
+    var saveError by remember { mutableStateOf<String?>(null) }
     var query by remember { mutableStateOf("") }
     var routine by remember(initialRoutine) { mutableStateOf(initialRoutine) }
     var routineKind by remember { mutableStateOf(AdhkarRoutineKind.DAILY) }
@@ -77,6 +78,8 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
             when (filter) {
                 AdhkarBrowseFilter.MORNING -> placement.collection == DhikrCollection.MORNING
                 AdhkarBrowseFilter.EVENING -> placement.collection == DhikrCollection.EVENING
+                AdhkarBrowseFilter.AFTER_PRAYER -> placement.collection == DhikrCollection.AFTER_PRAYER
+                AdhkarBrowseFilter.GENERAL -> placement.collection == DhikrCollection.GENERAL
                 AdhkarBrowseFilter.ALL -> true
             }
         }
@@ -105,13 +108,45 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     val activeUntilValid = !routine || activeUntilText.isBlank() || (activeUntil != null && activeUntil >= activeDate)
     val scheduledAt = scheduledAtText.trim().takeIf { it.isNotEmpty() }
     val scheduledAtValid = scheduledAt == null || runCatching { LocalTime.parse(scheduledAt) }.isSuccess
-    val canSave = sourcePackage != null && chosen.isNotEmpty() && (!routine || recurrence != null) && activeUntilValid && scheduledAtValid &&
-        chosen.all { placement ->
-            val raw = countOverrides[placement.id]?.trim()
-            val overrideCount = raw?.toIntOrNull()
-            if (placement.repetition.defaultCount == null) overrideCount != null && overrideCount > 0
-            else raw.isNullOrEmpty() || (overrideCount != null && overrideCount > 0)
+    val scheduledAtDisplay = scheduledAt?.let {
+        runCatching {
+            LocalTime.parse(it).format(java.time.format.DateTimeFormatter.ofPattern("hh:mm a", java.util.Locale.US))
+        }.getOrNull()
+    }.orEmpty()
+    val missingCountPlacements = chosen.filter { placement ->
+        if (placement.repetition.defaultCount != null) false
+        else {
+            val count = countOverrides[placement.id]?.trim()?.toIntOrNull()
+            count == null || count <= 0
         }
+    }
+    val invalidCountOverrides = chosen.any { placement ->
+        val raw = countOverrides[placement.id]?.trim().orEmpty()
+        raw.isNotEmpty() && (raw.toIntOrNull() ?: 0) <= 0
+    }
+    val canSave = sourcePackage != null && chosen.isNotEmpty() && (!routine || recurrence != null) && activeUntilValid && scheduledAtValid &&
+        missingCountPlacements.isEmpty() && !invalidCountOverrides
+    val saveBlockReason = when {
+        sourcePackage == null -> "تعذر تحميل موسوعة الأذكار V11."
+        chosen.isEmpty() -> "حدد ذكرًا واحدًا على الأقل."
+        missingCountPlacements.isNotEmpty() -> "أدخل العدد المطلوب لكل ذكر لا يملك عددًا افتراضيًا."
+        invalidCountOverrides -> "راجع الأعداد المدخلة؛ يجب أن تكون أكبر من صفر."
+        !scheduledAtValid -> "اختر وقتًا صحيحًا بصيغة AM / PM."
+        !activeUntilValid -> "تاريخ نهاية الروتين غير صالح."
+        routine && recurrence == null && routineKind == AdhkarRoutineKind.WEEKLY -> "اختر يومًا واحدًا على الأقل للتكرار الأسبوعي."
+        routine && recurrence == null && routineKind == AdhkarRoutineKind.MONTHLY -> "أدخل أيامًا صحيحة من 1 إلى 31."
+        else -> null
+    }
+    fun openScheduledTimePicker() {
+        val initial = runCatching { LocalTime.parse(scheduledAtText) }.getOrDefault(LocalTime.of(7, 30))
+        android.app.TimePickerDialog(
+            context,
+            { _, hour, minute -> scheduledAtText = "%02d:%02d".format(java.util.Locale.US, hour, minute) },
+            initial.hour,
+            initial.minute,
+            false
+        ).show()
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -144,7 +179,11 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                     Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                         FilterChip(selected = filter == AdhkarBrowseFilter.MORNING, onClick = { filter = AdhkarBrowseFilter.MORNING }, label = { Text("الصباح") })
                         FilterChip(selected = filter == AdhkarBrowseFilter.EVENING, onClick = { filter = AdhkarBrowseFilter.EVENING }, label = { Text("المساء") })
-                        FilterChip(selected = filter == AdhkarBrowseFilter.ALL, onClick = { filter = AdhkarBrowseFilter.ALL }, label = { Text("تصفح الكل") })
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                        FilterChip(selected = filter == AdhkarBrowseFilter.AFTER_PRAYER, onClick = { filter = AdhkarBrowseFilter.AFTER_PRAYER }, label = { Text("بعد الصلاة") })
+                        FilterChip(selected = filter == AdhkarBrowseFilter.GENERAL, onClick = { filter = AdhkarBrowseFilter.GENERAL }, label = { Text("الأوراد العامة") })
+                        FilterChip(selected = filter == AdhkarBrowseFilter.ALL, onClick = { filter = AdhkarBrowseFilter.ALL }, label = { Text("الكل") })
                     }
                     OutlinedTextField(
                         value = query,
@@ -257,44 +296,61 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                             }
                         }
                     }
-                    Text("فترة تنفيذ الذكر — مستقلة عن تصنيف الذكر في الموسوعة", style = MaterialTheme.typography.labelLarge)
+                    Text("فترة الذكر في الخطة", style = MaterialTheme.typography.labelLarge)
                     Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                         FilterChip(selected = schedulePlacement == PlanPlacement.MORNING, onClick = { schedulePlacement = PlanPlacement.MORNING }, label = { Text("صباحًا") })
                         FilterChip(selected = schedulePlacement == PlanPlacement.EVENING, onClick = { schedulePlacement = PlanPlacement.EVENING }, label = { Text("مساءً") })
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                        FilterChip(selected = schedulePlacement == PlanPlacement.THROUGHOUT_DAY, onClick = { schedulePlacement = PlanPlacement.THROUGHOUT_DAY }, label = { Text("خلال اليوم") })
-                        FilterChip(selected = schedulePlacement == PlanPlacement.UNSPECIFIED, onClick = { schedulePlacement = PlanPlacement.UNSPECIFIED }, label = { Text("حر") })
+                        FilterChip(selected = schedulePlacement == PlanPlacement.THROUGHOUT_DAY, onClick = { schedulePlacement = PlanPlacement.THROUGHOUT_DAY }, label = { Text("على مدار اليوم") })
+                        FilterChip(selected = schedulePlacement == PlanPlacement.UNSPECIFIED, onClick = { schedulePlacement = PlanPlacement.UNSPECIFIED }, label = { Text("بدون فترة") })
                     }
                     OutlinedTextField(
-                        value = scheduledAtText,
+                        value = scheduledAtDisplay,
                         onValueChange = {},
                         readOnly = true,
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().clickable { openScheduledTimePicker() },
                         singleLine = true,
-                        label = { Text("وقت التنفيذ") },
-                        placeholder = { Text("اضغط لاختيار الساعة") },
-                        trailingIcon = {
-                            TextButton(onClick = {
-                                val initial = runCatching { LocalTime.parse(scheduledAtText) }.getOrDefault(LocalTime.of(7, 30))
-                                android.app.TimePickerDialog(
-                                    context,
-                                    { _, hour, minute -> scheduledAtText = "%02d:%02d".format(java.util.Locale.US, hour, minute) },
-                                    initial.hour,
-                                    initial.minute,
-                                    true
-                                ).show()
-                            }) { Text("الساعة") }
-                        },
+                        label = { Text("موعد التنفيذ (اختياري)") },
+                        placeholder = { Text("اضغط في أي مكان لاختيار الساعة") },
+                        trailingIcon = { TextButton(onClick = { openScheduledTimePicker() }) { Text("اختيار الساعة") } },
                         isError = scheduledAtText.isNotBlank() && !scheduledAtValid
                     )
-                    Text("الوقت اختياري؛ اتركه فارغًا إذا لم تكن تريد موعدًا محددًا.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("الوقت يظهر بنظام AM / PM، ويُحفظ داخليًا بصيغة 24 ساعة.", modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                        if (scheduledAtText.isNotBlank()) TextButton(onClick = { scheduledAtText = "" }) { Text("مسح الوقت") }
+                    }
                     if (!scheduledAtValid) Text("الوقت المحفوظ غير صالح؛ اختره من الساعة مرة أخرى.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                    if (missingCountPlacements.isNotEmpty()) {
+                        Text("حدد عددًا لكل ذكر مختار لا يملك عددًا افتراضيًا قبل الحفظ:", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelMedium)
+                        LazyColumn(
+                            modifier = Modifier.fillMaxWidth().heightIn(max = 150.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            items(missingCountPlacements, key = { "missing-count:${it.id}" }) { placement ->
+                                val title = canonical[placement.dhikrId]?.titleAr ?: "ذكر غير معروف"
+                                OutlinedTextField(
+                                    value = countOverrides[placement.id].orEmpty(),
+                                    onValueChange = { value -> countOverrides[placement.id] = value.filter(Char::isDigit).take(4) },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    singleLine = true,
+                                    label = { Text("العدد المطلوب — $title") },
+                                    isError = countOverrides[placement.id].orEmpty().isNotBlank() &&
+                                        (countOverrides[placement.id]?.toIntOrNull() ?: 0) <= 0
+                                )
+                            }
+                        }
+                    }
                     Text("طريقة الإضافة", style = MaterialTheme.typography.labelLarge)
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        FilterChip(selected = routine, onClick = { routine = true }, label = { Text("روتيني") })
-                        FilterChip(selected = !routine, onClick = { routine = false }, label = { Text("غير روتيني") })
+                        FilterChip(selected = routine, onClick = { routine = true }, label = { Text("يتكرر تلقائيًا") })
+                        FilterChip(selected = !routine, onClick = { routine = false }, label = { Text("لهذا اليوم فقط") })
                     }
+                    Text(
+                        if (routine) "سيظهر الذكر في الأيام التالية حسب التكرار المختار." else "سيُضاف إلى التاريخ المحدد فقط.",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall
+                    )
                     if (routine) {
                         OutlinedTextField(
                             value = activeUntilText,
@@ -362,16 +418,26 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
             }
         },
         confirmButton = {
-            TextButton(enabled = canSave, onClick = {
-                val result = chosen.map { placement ->
-                    SelectedAdhkarPlacement(
-                        content = canonical.getValue(placement.dhikrId),
-                        placement = placement,
-                        targetCountOverride = countOverrides[placement.id]?.trim()?.takeIf { it.isNotEmpty() }?.toInt()
-                    )
+            Column(horizontalAlignment = Alignment.End) {
+                saveError?.let {
+                    Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                 }
-                onSave(result, schedulePlacement, scheduledAt, recurrence, activeUntil)
-            }) { Text("حفظ الأذكار المحددة") }
+                if (!canSave && saveError == null) {
+                    saveBlockReason?.let {
+                        Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+                TextButton(enabled = canSave, onClick = {
+                    val result = chosen.map { placement ->
+                        SelectedAdhkarPlacement(
+                            content = canonical.getValue(placement.dhikrId),
+                            placement = placement,
+                            targetCountOverride = countOverrides[placement.id]?.trim()?.takeIf { it.isNotEmpty() }?.toInt()
+                        )
+                    }
+                    saveError = onSave(result, schedulePlacement, scheduledAt, recurrence, activeUntil)
+                }) { Text("حفظ الأذكار المحددة") }
+            }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("إلغاء") } }
     )

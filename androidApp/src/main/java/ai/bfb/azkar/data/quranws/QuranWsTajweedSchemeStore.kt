@@ -56,19 +56,29 @@ class QuranWsTajweedSchemeStore(context: Context) {
             output.write(bytes)
             output.fd.sync()
         }
-        if (installedFile.exists() && !installedFile.delete()) {
+        // Preserve the last verified scheme until the replacement has been moved
+        // into place. A failed rename must never leave the reader without its old file.
+        val backup = File(directory, "$SCHEME_FILE.bak")
+        if (backup.exists()) check(backup.delete()) { "تعذر تنظيف نسخة التجويد الاحتياطية." }
+        if (installedFile.exists() && !installedFile.renameTo(backup)) {
             temporary.delete()
-            error("تعذر استبدال ملف ألوان التجويد السابق.")
+            error("تعذر حفظ نسخة ألوان التجويد السابقة.")
         }
         if (!temporary.renameTo(installedFile)) {
+            if (backup.exists()) backup.renameTo(installedFile)
             temporary.delete()
-            error("تعذر تثبيت ملف ألوان التجويد.")
+            error("تعذر تثبيت ملف ألوان التجويد؛ تمت استعادة النسخة السابقة إن وجدت.")
+        }
+        if (backup.exists() && !backup.delete()) {
+            // The new verified file is active. Keep the backup for recovery rather than
+            // turning a harmless cleanup failure into an installation failure.
         }
         return installedFile
     }
 
     fun remove() {
         installedFile.delete()
+        File(directory, "$SCHEME_FILE.bak").delete()
         installedFile.parentFile?.let { parent ->
             if (parent.isDirectory && parent.list()?.isEmpty() == true) parent.delete()
         }
