@@ -686,16 +686,26 @@ internal fun QuranReaderScreen(
         val currentSurahNumber = displayedPage.firstOrNull()?.ayah?.surahNumber ?: madinahSurahNumberForPage(selectedPage)
         val currentJuzNumber = displayedPage.firstOrNull()?.ayah?.juzNumber ?: madinahJuzNumberForPage(selectedPage)
         if (!readerChromeVisible) {
-            Row(Modifier.fillMaxWidth().height(36.dp), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { readerChromeVisible = true; showReaderToolsMenu = true }) {
-                    Icon(Icons.Default.Menu, contentDescription = "إعدادات المصحف", tint = accent)
+            // Keep a full-size, reachable menu target while reading chrome is hidden.
+            // A 36dp row used to constrain Compose's 48dp minimum touch target and
+            // made the only settings entry easy to clip or miss on phones.
+            Row(
+                Modifier.fillMaxWidth().height(52.dp).padding(horizontal = 4.dp),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(
+                    onClick = { readerChromeVisible = true; showReaderToolsMenu = true },
+                    modifier = Modifier.size(48.dp)
+                ) {
+                    Icon(Icons.Default.Menu, contentDescription = "قائمة المصحف والإعدادات", tint = accent, modifier = Modifier.size(24.dp))
                 }
             }
         }
         if (readerChromeVisible) {
-        Row(Modifier.fillMaxWidth().height(28.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().height(52.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Box {
-                IconButton(onClick = { showReaderToolsMenu = true }, modifier = Modifier.size(30.dp)) {
+                IconButton(onClick = { showReaderToolsMenu = true }, modifier = Modifier.size(48.dp)) {
                     Icon(Icons.Default.Menu, contentDescription = "قائمة المصحف والإعدادات", tint = accent)
                 }
                 DropdownMenu(expanded = showReaderToolsMenu, onDismissRequest = { showReaderToolsMenu = false }) {
