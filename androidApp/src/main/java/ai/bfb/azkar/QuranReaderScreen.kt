@@ -198,10 +198,10 @@ private fun quranAyahShareText(payloads: List<QuranAyahSharePayload>): String {
     val source = ordered.first()
     return buildString {
         append(ordered.joinToString("\n\n") { verse ->
-            "\${verse.surahArabicName} (\${verse.surahNumber}) — الآية \${verse.ayahNumber}\n\${verse.exactArabicText}"
+            "${verse.surahArabicName} (${verse.surahNumber}) — الآية ${verse.ayahNumber}\n${verse.exactArabicText}"
         })
         append("\n\nالمصادر والتراخيص:")
-        append("\nالنص القرآني: \${source.quranTextSourceName} — \${source.quranTextLicenseName} — \${source.quranTextSourceUrl} — \${source.quranTextLicenseUrl}")
+        append("\nالنص القرآني: ${source.quranTextSourceName} — ${source.quranTextLicenseName} — ${source.quranTextSourceUrl} — ${source.quranTextLicenseUrl}")
     }
 }
 
@@ -2179,7 +2179,7 @@ internal fun QuranReaderScreen(
                     }) { Text("إضافة الآية إلى الأذكار") }
                     TextButton(onClick = {
                                         if (selectedPayloads.isNotEmpty()) {
-                    Text("تم تجميع \${selectedPayloads.size} آية؛ يمكنك إضافة الآية التالية أو مشاركة المجموعة.", color = muted, fontSize = 11.sp)
+                    Text("تم تجميع ${selectedPayloads.size} آية؛ يمكنك إضافة الآية التالية أو مشاركة المجموعة.", color = muted, fontSize = 11.sp)
                 }
                 TextButton(onClick = {
                     val source = activePackage
