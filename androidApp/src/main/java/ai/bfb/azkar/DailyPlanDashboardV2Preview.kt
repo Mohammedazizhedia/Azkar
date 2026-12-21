@@ -977,10 +977,10 @@ internal fun DailyPlanDashboardV2Content(
                                                         val canonicalDhikr = v11ContentPackage?.dhikr?.firstOrNull { it.id == dhikrId }
                                                         val canonicalPlacement = v11ContentPackage?.placements?.firstOrNull { it.id == item.sourcePlacementId && it.dhikrId == dhikrId }
                                                             ?: v11ContentPackage?.placements?.firstOrNull { it.dhikrId == dhikrId }
-                                                        val displayDhikr = adhkarOptions.firstOrNull { it.id == item.canonicalContentId }
+                                                        val displayDhikr = adhkarOptions.firstOrNull { it.id == item.sourcePlacementId }
                                                             ?: canonicalDhikr?.let { content ->
                                                                 Dhikr(
-                                                                    id = content.id,
+                                                                    id = item.sourcePlacementId ?: content.id,
                                                                     title = content.titleAr,
                                                                     text = content.bodyAr,
                                                                     virtue = content.virtueAr.orEmpty(),
