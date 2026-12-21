@@ -661,11 +661,20 @@ internal fun DailyPlanDashboardV2Content(
                                         (selectedViewAxis == null || item.axis == selectedViewAxis)
                                 }
                                 if (visibleSectionItems.isNotEmpty()) {
-                                    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                    // Each plan placement is presented as a first-class group,
+                                    // matching the visual hierarchy of ordinary adhkar groups.
+                                    Column(
+                                        modifier = Modifier.fillMaxWidth()
+                                            .clip(RoundedCornerShape(18.dp))
+                                            .background(palette.surface)
+                                            .border(1.dp, palette.accent.copy(alpha = 0.18f), RoundedCornerShape(18.dp))
+                                            .padding(10.dp),
+                                        verticalArrangement = Arrangement.spacedBy(7.dp)
+                                    ) {
                                         Text(
                                             placementLabel(section.placement),
                                             color = palette.accent,
-                                            fontSize = 11.sp,
+                                            fontSize = 13.sp,
                                             fontWeight = FontWeight.Bold
                                         )
                                         visibleSectionItems.forEach { projected ->
@@ -1579,8 +1588,8 @@ internal fun DailyPlanDashboardV2Content(
 }
 
 private fun placementLabel(value: PlanPlacement): String = when (value) {
-    PlanPlacement.MORNING -> "أذكار الصباح"
-    PlanPlacement.EVENING -> "أذكار المساء"
+    PlanPlacement.MORNING -> "أوراد الصباح"
+    PlanPlacement.EVENING -> "أوراد المساء"
     PlanPlacement.THROUGHOUT_DAY -> "على مدار اليوم"
     PlanPlacement.QURAN -> "القرآن الكريم"
     PlanPlacement.PRAYER -> "الصلاة"
