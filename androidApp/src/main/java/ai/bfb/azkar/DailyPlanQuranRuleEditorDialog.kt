@@ -117,10 +117,10 @@ internal fun DailyPlanQuranRuleEditorDialog(
                         OutlinedTextField(
                             value = numericReference?.let { surahNames[it] } ?: "",
                             onValueChange = {},
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().clickable { targetMenuExpanded = true },
                             readOnly = true,
                             singleLine = true,
-                            label = { Text("اختر السورة من فهرس المصحف المثبت") },
+                            label = { Text("اختر السورة من فهرس المصحف") },
                             placeholder = { Text("114 سورة — مصدرها حزمة المصحف") },
                             trailingIcon = {
                                 TextButton(onClick = { targetMenuExpanded = true }) { Text("اختيار") }
@@ -151,7 +151,7 @@ internal fun DailyPlanQuranRuleEditorDialog(
                                 if (kind == QuranPlanTargetKind.JUZ) "الجزء $number" else "الحزب $number"
                             }.orEmpty(),
                             onValueChange = {},
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().clickable { targetMenuExpanded = true },
                             readOnly = true,
                             singleLine = true,
                             label = { Text(if (kind == QuranPlanTargetKind.JUZ) "اختر الجزء" else "اختر الحزب") },
