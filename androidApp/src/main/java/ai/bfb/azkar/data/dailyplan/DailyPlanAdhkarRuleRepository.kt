@@ -36,10 +36,11 @@ class DailyPlanAdhkarRuleRepository(
         val routineIndex = bundle.routines.indexOfFirst { it.id == ruleId }
         if (routineIndex >= 0) {
             val rule = bundle.routines[routineIndex]
-            require(rule.items.any { it.id == itemId && it.axis == PlanAxis.ADHKAR }) { "موضع الذكر غير موجود." }
+            val existingItem = rule.items.firstOrNull { it.id == itemId && it.axis == PlanAxis.ADHKAR }
+                ?: error("موضع الذكر غير موجود.")
             val targetPlacement = newPlacement ?: rule.placement
             validatePlacement(targetPlacement)
-            val updatedItem = replacement.copy(id = itemId, completed = 0)
+            val updatedItem = replacement.copy(id = itemId, completed = existingItem.completed)
             val next = bundle.routines.toMutableList()
             if (targetPlacement == rule.placement || rule.items.size == 1) {
                 next[routineIndex] = rule.copy(
@@ -65,10 +66,11 @@ class DailyPlanAdhkarRuleRepository(
             val index = bundle.scheduledRules.indexOfFirst { it.id == ruleId }
             require(index >= 0) { "قاعدة الذكر المجدولة غير موجودة." }
             val rule = bundle.scheduledRules[index]
-            require(rule.items.any { it.id == itemId && it.axis == PlanAxis.ADHKAR }) { "موضع الذكر غير موجود." }
+            val existingItem = rule.items.firstOrNull { it.id == itemId && it.axis == PlanAxis.ADHKAR }
+                ?: error("موضع الذكر غير موجود.")
             val targetPlacement = newPlacement ?: rule.placement
             validatePlacement(targetPlacement)
-            val updatedItem = replacement.copy(id = itemId, completed = 0)
+            val updatedItem = replacement.copy(id = itemId, completed = existingItem.completed)
             val next = bundle.scheduledRules.toMutableList()
             if (targetPlacement == rule.placement || rule.items.size == 1) {
                 next[index] = rule.copy(
