@@ -88,7 +88,7 @@ internal val darkPalettes = listOf(
 )
 
 internal object AzkarVisualTokens {
-    const val CARD_RADIUS_DP = 26
+    const val CARD_RADIUS_DP = 20
     const val A_CARD_RADIUS_DP = 22
     const val B_CARD_RADIUS_DP = 26
     const val A_BUTTON_RADIUS_DP = 16
@@ -141,28 +141,29 @@ internal object AzkarVisualTokens {
         gold = Color(0xFFE6C175)
     )
 
+    // Canonical Penpot Emerald Sanctuary tokens. Aurora A remains a selectable legacy palette.
     val light = Colors(
-        background = Color(0xFFF6F3FB),
+        background = Color(0xFFF3F1E9),
         surface = Color(0xFFFFFFFF),
-        surface2 = Color(0xFFEFEAF8),
-        line = Color(0xFFE0D8F0),
-        text = Color(0xFF1B1433),
-        muted = Color(0xFF7A7396),
-        primary = Color(0xFF6D4AFF),
-        secondary = Color(0xFFC026D3),
-        gold = Color(0xFFB8860B)
+        surface2 = Color(0xFFF1EEE5),
+        line = Color(0xFFD8D0BF),
+        text = Color(0xFF1C2D25),
+        muted = Color(0xFF637168),
+        primary = Color(0xFF245443),
+        secondary = Color(0xFF173C31),
+        gold = Color(0xFF8A6B35)
     )
 
     val dark = Colors(
-        background = Color(0xFF07050F),
-        surface = Color(0xFF120E24),
-        surface2 = Color(0xFF1B1535),
-        line = Color(0xFF2A2150),
-        text = Color(0xFFF2EEFF),
-        muted = Color(0xFF9A91C0),
-        primary = Color(0xFF8B6CFF),
-        secondary = Color(0xFFE879F9),
-        gold = Color(0xFFF5C55A)
+        background = Color(0xFF0A100E),
+        surface = Color(0xFF16211C),
+        surface2 = Color(0xFF1B2A23),
+        line = Color(0xFF31483B),
+        text = Color(0xFFF5F2E9),
+        muted = Color(0xFF9AA99F),
+        primary = Color(0xFF173C31),
+        secondary = Color(0xFF10251F),
+        gold = Color(0xFFB99A5B)
     )
 
     fun colors(isDark: Boolean): Colors = if (isDark) dark else light
@@ -184,13 +185,13 @@ internal object AzkarVisualTokens {
     fun palette(isDark: Boolean): Palette {
         val c = colors(isDark)
         return Palette(
-            name = "Aurora Bento",
+            name = "Emerald Sanctuary",
             background = c.background,
             surface = c.surface,
             accent = c.primary,
             text = c.text,
             muted = c.muted,
-            glassGlow = 0.12f
+            glassGlow = 0.0f
         )
     }
 
@@ -206,21 +207,7 @@ internal object AzkarVisualTokens {
 
     fun Modifier.auroraBackground(isDark: Boolean, baseBackground: Color? = null): Modifier {
         val c = colors(isDark)
-        return background(baseBackground ?: c.background).drawBehind {
-            drawRect(
-                Brush.radialGradient(
-                    colors = listOf(c.primary.copy(alpha = if (isDark) 0.28f else 0.16f), Color.Transparent),
-                    center = Offset(0f, 0f),
-                    radius = size.maxDimension * 0.92f
-                )
-            )
-            drawRect(
-                Brush.radialGradient(
-                    colors = listOf(c.secondary.copy(alpha = if (isDark) 0.16f else 0.09f), Color.Transparent),
-                    center = Offset(size.width, size.height),
-                    radius = size.maxDimension * 0.82f
-                )
-            )
-        }
+        // Penpot specifies a quiet matte canvas, not Aurora radial glow.
+        return background(baseBackground ?: c.background)
     }
 }
