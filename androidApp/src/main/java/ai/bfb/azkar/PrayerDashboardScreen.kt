@@ -789,7 +789,10 @@ internal fun PrayerDashboardScreen(
             externalError = settingsError,
             onDismiss = { if (settings != null) showPrayerSetup = false },
             onSave = { next ->
-                runCatching { repository.save(next) }
+                runCatching {
+                    prayerTimesFor(next, now?.toLocalDate() ?: LocalDate.now())
+                    repository.save(next)
+                }
                     .onSuccess {
                         settings = next
                         settingsError = null
@@ -801,6 +804,138 @@ internal fun PrayerDashboardScreen(
             }
         )
     }
+    if (showPrayerCalendarDialog) {
+        val date = selectedPrayerCalendarDate ?: LocalDate.now()
+        AlertDialog(
+            onDismissRequest = { showPrayerCalendarDialog = false },
+            title = {
+                Text(
+                    calendarFocusPrayer?.let { "تقويم ${it.arabicLabel}" } ?: "تقويم مواقيت الصلاة",
+                    color = text,
+                    fontWeight = FontWeight.Bold
+                )
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        TextButton(onClick = { selectedPrayerCalendarDate = date.minusDays(1) }) { Text("السابق") }
+                        TextButton(onClick = {
+                            DatePickerDialog(
+                                context,
+                                { _, year, month, day -> selectedPrayerCalendarDate = LocalDate.of(year, month + 1, day) },
+                                date.year,
+                                date.monthValue - 1,
+                                date.dayOfMonth
+                            ).show()
+                        }) { Text("اختيار التاريخ") }
+                        TextButton(onClick = { selectedPrayerCalendarDate = date.plusDays(1) }) { Text("التالي") }
+                    }
+                    Text(
+                        ArabicDashboardDate.weekday(date) + " • " +
+                            ArabicDashboardDate.gregorian(date) + " • " +
+                            ArabicDashboardDate.hijriUmmAlQura(date) + " هـ",
+                        color = accent,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    selectedCalendarSchedule?.let { day ->
+                        PrayerName.values().forEach { prayer ->
+                            val focused = prayer == calendarFocusPrayer
+                            Row(
+                                Modifier.fillMaxWidth()
+                                    .background(if (focused) accent.copy(alpha = .10f) else Color.Transparent, RoundedCornerShape(10.dp))
+                                    .padding(horizontal = 10.dp, vertical = 7.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(prayer.arabicLabel, color = if (focused) accent else text, fontSize = 12.sp, fontWeight = if (focused) FontWeight.Bold else FontWeight.Medium)
+                                Text(day.prayerTime(prayer).format(formatter), color = text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    } ?: Text("تعذر حساب مواقيت هذا التاريخ وفق الإعدادات المحفوظة.", color = muted, fontSize = 11.sp)
+                }
+            },
+            confirmButton = { TextButton(onClick = { showPrayerCalendarDialog = false }) { Text("إغلاق") } },
+            containerColor = surface
+        )
+    }
+    editingPrayerTime?.let { prayer ->
+        val config = settings
+        val currentOffset = config?.minuteAdjustments?.valueFor(prayer) ?: 0
+        val parsedOffset = adjustmentDraft.toIntOrNull()?.takeIf { it in -30..30 }
+        val previewTime = editingPrayerBaseTime?.plusMinutes((parsedOffset ?: 0).toLong())
+        AlertDialog(
+            onDismissRequest = { editingPrayerTime = null },
+            title = { Text("تصحيح وقت ${prayer.arabicLabel}", color = text, fontWeight = FontWeight.Bold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("الوقت الأساسي: ${editingPrayerBaseTime?.format(formatter) ?: "—"}", color = muted, fontSize = 12.sp)
+                    Text("التصحيح المحفوظ: $currentOffset دقيقة", color = muted, fontSize = 11.sp)
+                    OutlinedTextField(
+                        value = adjustmentDraft,
+                        onValueChange = { value ->
+                            if (value.isEmpty() || value == "-" || value.toIntOrNull() != null) adjustmentDraft = value
+                        },
+                        label = { Text("التصحيح بالدقائق") },
+                        supportingText = { Text("من -30 إلى +30 دقيقة") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberSigned),
+                        singleLine = true
+                    )
+                    Text(
+                        if (parsedOffset == null) "أدخل رقمًا صحيحًا بين -30 و+30."
+                        else "الوقت بعد التصحيح: ${previewTime?.format(formatter) ?: "—"}",
+                        color = if (parsedOffset == null) MaterialTheme.colorScheme.error else accent,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    enabled = config != null && parsedOffset != null && editingPrayerBaseTime != null,
+                    onClick = {
+                        val updated = requireNotNull(config).copy(
+                            minuteAdjustments = requireNotNull(config).minuteAdjustments.withValue(prayer, requireNotNull(parsedOffset))
+                        )
+                        runCatching {
+                            prayerTimesFor(updated, now?.toLocalDate() ?: LocalDate.now())
+                            repository.save(updated)
+                        }.onSuccess {
+                            settings = updated
+                            settingsError = null
+                            editingPrayerTime = null
+                        }.onFailure {
+                            settingsError = it.message ?: "تعذر تطبيق تصحيح الوقت."
+                        }
+                    }
+                ) { Text("تأكيد التعديل") }
+            },
+            dismissButton = { TextButton(onClick = { editingPrayerTime = null }) { Text("إلغاء") } },
+            containerColor = surface
+        )
+    }
+}
+
+private fun PrayerMinuteAdjustments.valueFor(prayer: PrayerName): Int = when (prayer) {
+    PrayerName.FAJR -> fajr
+    PrayerName.DHUHR -> dhuhr
+    PrayerName.ASR -> asr
+    PrayerName.MAGHRIB -> maghrib
+    PrayerName.ISHA -> isha
+    PrayerName.SUNRISE -> 0
+}
+
+private fun PrayerMinuteAdjustments.withValue(prayer: PrayerName, minutes: Int): PrayerMinuteAdjustments = when (prayer) {
+    PrayerName.FAJR -> copy(fajr = minutes)
+    PrayerName.DHUHR -> copy(dhuhr = minutes)
+    PrayerName.ASR -> copy(asr = minutes)
+    PrayerName.MAGHRIB -> copy(maghrib = minutes)
+    PrayerName.ISHA -> copy(isha = minutes)
+    PrayerName.SUNRISE -> this
 }
 
 @Composable
