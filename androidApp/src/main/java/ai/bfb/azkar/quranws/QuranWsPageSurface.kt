@@ -85,6 +85,12 @@ fun QuranWsPageSurface(
                 // Render the selected readable Mushaf paper colour; the default is pure white.
                 view.paperColor = paperColorArgb
                 view.page = page
+                // QVP may receive its page before AndroidView is attached. Re-layout and
+                // invalidate once attached so the native canvas cannot remain a white surface.
+                view.post {
+                    view.requestLayout()
+                    view.invalidate()
+                }
                 view.onWordTap = { word, _ ->
                     // The caller handles study and selection. Word-meaning emphasis is
                     // applied to the glyphs with page.style below, never as a band/box.
@@ -98,6 +104,8 @@ fun QuranWsPageSurface(
             // Re-assert the paper colour on every update so dark app themes cannot tint the mushaf.
             if (view.paperColor != paperColorArgb) view.paperColor = paperColorArgb
             if (view.page !== page) view.page = page
+            view.requestLayout()
+            view.postInvalidateOnAnimation()
             view.onWordTap = { word, _ ->
                 latestOnWordTap.value?.invoke(word.wordKey)
             }
@@ -108,7 +116,7 @@ fun QuranWsPageSurface(
 
     LaunchedEffect(page, ayahMarkColorRgba) {
         page.theme(QvpTheme(ayahMark = latestAyahMarkColor.value, numeral = latestAyahMarkColor.value))
-        viewRef.value?.invalidate()
+        viewRef.value?.postInvalidateOnAnimation()
     }
 
     LaunchedEffect(page, tajweedScheme, tajweedEnabled) {
@@ -120,7 +128,7 @@ fun QuranWsPageSurface(
         } else {
             emptyList()
         }
-        viewRef.value?.invalidate()
+        viewRef.value?.postInvalidateOnAnimation()
     }
 
     LaunchedEffect(page, highlightWordKeys, highlightWordTextByKey, highlightWordColorRgba) {
@@ -143,7 +151,7 @@ fun QuranWsPageSurface(
             }
             .toList()
         difficultWordStyleHandles.value = handles
-        viewRef.value?.invalidate()
+        viewRef.value?.postInvalidateOnAnimation()
     }
 
     LaunchedEffect(page, selectedAyahs, selectionColorRgba) {
@@ -161,7 +169,7 @@ fun QuranWsPageSurface(
             }.getOrNull()
         }
         selectedAyahStyleHandles.value = handles
-        viewRef.value?.invalidate()
+        viewRef.value?.postInvalidateOnAnimation()
     }
 
     DisposableEffect(page) {
