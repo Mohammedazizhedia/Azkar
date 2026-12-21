@@ -49,9 +49,9 @@ internal fun AzkarManagementCenterScreen(
                 Icon(Icons.Default.ArrowBack, contentDescription = "رجوع")
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text("مركز إدارة الأذكار", fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                Text("إدارة الأذكار", fontSize = 21.sp, fontWeight = FontWeight.Bold)
                 Text(
-                    "إدارة الأذكار اليومية والموسوعة والمجموعات والمناسبات من نقطة واحدة.",
+                    "الموسوعة • المجموعات • قواعد العدد • مراجعة المحتوى",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 12.sp
                 )
@@ -84,14 +84,14 @@ internal fun AzkarManagementCenterScreen(
             }
         }
         ManagementActionCard(
-            title = "التخصيص الشخصي للأذكار",
-            description = "تعديل النص والعرض ووقت القول على جهازك فقط؛ لا يغيّر موسوعة V11 ولا توزيع المجموعات المعتمد.",
+            title = "مراجعة المحتوى",
+            description = "مراجعة الاسم والنص ووقت القول والمصدر والتكرار مع سجل تغييرات واضح.",
             icon = { Icon(Icons.Default.EditNote, contentDescription = null) },
             onClick = onOpenDailyManager
         )
         ManagementActionCard(
-            title = "إدارة موسوعة الأذكار وتوزيعها",
-            description = "تعديل السجلات والمجموعات والأعداد في مراجعة محفوظة، ثم تطبيق توزيعها على هذا الجهاز مع إبقاء حالة التوثيق واضحة.",
+            title = "مصفوفة توزيع الأذكار",
+            description = "إدارة عضوية كل ذكر داخل المجموعات مع الحفاظ على المعرفات والترتيب والعدد الخاص بكل موضع.",
             icon = { Icon(Icons.Default.FolderOpen, contentDescription = null) },
             onClick = onOpenEncyclopedia
         )
@@ -102,14 +102,14 @@ internal fun AzkarManagementCenterScreen(
             onClick = onOpenOccasions
         )
         ManagementActionCard(
-            title = "قواعد الأعداد الاجتهادية",
-            description = "إنشاء قواعد شرطية بحسب العدد الأصلي والمجموعة، مع حفظ مستقل وعدم المساس بالتقدم.",
+            title = "قواعد الأعداد",
+            description = "مصدر العدد • القواعد الاجتهادية العامة • التجاوز الموضعي، دون تغيير العدد الموثق في المصدر.",
             icon = { Icon(Icons.Default.Rule, contentDescription = null) },
             onClick = onOpenCountRules
         )
         ManagementActionCard(
-            title = "المجموعات والعداد",
-            description = "إدارة مجموعاتك الشخصية وإعدادات الأعداد والتكرار والإكمال.",
+            title = "إدارة المجموعات",
+            description = "إضافة المجموعات وتعديلها وترتيبها بالسحب مع بقاء العناصر داخل مجموعاتها.",
             icon = { Icon(Icons.Default.Groups, contentDescription = null) },
             onClick = onOpenSettings
         )
