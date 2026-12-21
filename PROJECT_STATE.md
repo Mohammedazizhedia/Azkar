@@ -1,3 +1,17 @@
+## 2026-12-21 — Build 14 final integration (active PR)
+
+- Base: latest main `aefa8dd43a5bbd06a8973430797a9f2656ffeefa`, including PR #206 and the subsequent PR #207 progress-scope/import-fallback correction.
+- Selectively ported still-valid fixes from stale draft PR #173; the old branch is not merged wholesale. Current-main Surah/Juz pickers, one-finger swipe routing, V11 all-collection default, and silent missing-count=1 behavior are retained without duplication or conflicting prompts.
+- Existing adhkar can now be moved between plan periods. Moving one member out of a multi-item rule splits only that member, preserves siblings, canonical ID and completed count, and remains guarded by the closed-date mutation lock.
+- Daily Plan date navigation synchronizes the selected date with calendar focus/month; scheduled task times display AM/PM.
+- Quran wird time field opens a 12-hour picker from the whole field and displays AM/PM.
+- Tafsir download acceptance uses streamed byte count and pinned SHA-256 without requiring HTTP Content-Length. Tajweed continues strict digest validation and reports expected/actual fingerprints.
+- IBM Plex Sans Arabic is the default UI font; Readex Pro remains selectable and Amiri Quran remains dedicated to Quran text.
+- Release identity: `VERSION=0.3.0-dev`, `BUILD_NUMBER=14`; package ID and stable debug signing identity remain unchanged.
+- Build 14 APK and physical-device acceptance are pending. The source patch is not claimed as 100% runtime-verified until the app is installed and reviewed on the target device.
+
+---
+
 ## 2026-12-21 — Current main: Daily Plan and Mushaf repair batch
 
 - Main commit: `c4743af4e0b1d1f7303d64a0c1f0ad66c236c930`; repair PR #206 merged. Earlier PR #202 (Mushaf package refresh) and PR #203 (immersive adhkar chrome) are also merged. Superseded PR #204 was closed; its fixes were reapplied on latest main in #206.
