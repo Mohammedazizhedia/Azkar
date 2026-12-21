@@ -3162,7 +3162,14 @@ private fun AzkarApp(
                     onOpenEvening = { returnToDailyPlanAfterDhikr = false; restoreHiddenAdhkarWhenReturningHome(); handleAdhkarCollectionChange("evening"); showHomeDashboard = false; selectedCollection = "evening"; selectedSubgroupId = null; adhkarBrowseLevel = if (openLeafGroupsDirectly && allAdhkar.none { it.categoryId == "evening" && !it.subgroupId.isNullOrBlank() }) 2 else 1 },
                     onOpenAfterPrayer = { returnToDailyPlanAfterDhikr = false; restoreHiddenAdhkarWhenReturningHome(); handleAdhkarCollectionChange("after_prayer"); showHomeDashboard = false; selectedCollection = "after_prayer"; selectedSubgroupId = null; adhkarBrowseLevel = if (openLeafGroupsDirectly && allAdhkar.none { it.categoryId == "after_prayer" && !it.subgroupId.isNullOrBlank() }) 2 else 1 },
                     onOpenFavorites = { returnToDailyPlanAfterDhikr = false; restoreHiddenAdhkarWhenReturningHome(); handleAdhkarCollectionChange("favorites"); showHomeDashboard = false; selectedCollection = "favorites"; selectedSubgroupId = null; adhkarBrowseLevel = 2 },
-                    onOpenQuran = { showHomeDashboard = false; showQuranReader = true },
+                    onOpenQuran = {
+                        // Always leave competing destinations before mounting the reader.
+                        showHomeDashboard = false
+                        showPrayerDashboard = false
+                        showContentManagement = false
+                        showWidgetStudio = false
+                        showQuranReader = true
+                    },
                     onOpenPrayer = { returnToDailyPlanAfterPrayerDashboard = false; showHomeDashboard = false; showPrayerDashboard = true },
                     onOpenWidgets = { returnToPrayerAfterWidgetStudio = false; showHomeDashboard = false; showWidgetStudio = true },
                     onOpenSettings = { settingsInitialSection = "general"; showSettings = true },
@@ -4635,6 +4642,10 @@ private fun AzkarApp(
                 onOpenQuranReader = {
                     returnToManagementCenterAfterSettings = false
                     showSettings = false
+                    showHomeDashboard = false
+                    showPrayerDashboard = false
+                    showContentManagement = false
+                    showWidgetStudio = false
                     showQuranReader = true
                 },
                 quranReadingPreferences = quranReadingPreferences,
