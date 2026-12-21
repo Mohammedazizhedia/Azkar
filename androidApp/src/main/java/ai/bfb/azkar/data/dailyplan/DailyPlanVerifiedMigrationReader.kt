@@ -8,7 +8,7 @@ import java.time.LocalDate
 
 /**
  * Read-only gate for V2 daily-plan projection.
- * V1 remains authoritative unless the exact source and staged payload are verified.
+ * Historical records remain read-only until the exact source and staged payload are verified.
  */
 class DailyPlanVerifiedMigrationReader(
     private val dryRun: DailyPlanMigrationDryRun,
