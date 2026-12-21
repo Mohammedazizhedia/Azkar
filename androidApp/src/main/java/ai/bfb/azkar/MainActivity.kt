@@ -907,10 +907,6 @@ private fun AzkarApp(
         }
     }
 
-    var activePlanDhikrDate by remember {
-        mutableStateOf(initialPlanDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() })
-    }
-    var returnToDailyPlanAfterDhikr by remember { mutableStateOf(false) }
     var returnToDailyPlanV2AfterDhikr by remember { mutableStateOf(false) }
     var activeDailyPlanDhikrGroupTitle by remember { mutableStateOf<String?>(null) }
     var returnToPrayerDashboardAfterDhikr by remember { mutableStateOf(false) }
@@ -930,7 +926,6 @@ private fun AzkarApp(
         if (planSessionStateDate != date || planSessionMemberIds != normalizedMembers) {
             planSessionCompletionUndoStack = emptyList()
         }
-        activePlanDhikrDate = date
         runCatching { dailyPlanDhikrProgressStore.load(date) }
             .onSuccess { snapshot ->
                 dailyPlanSessionProgress = snapshot.counts
@@ -967,8 +962,6 @@ private fun AzkarApp(
     }
     fun exitDailyPlanDhikrSessionForBrowse() {
         dailyPlanSessionDhikrIds = null
-        returnToDailyPlanAfterDhikr = false
-        activePlanDhikrDate = null
         planSessionStateDate = null
     }
     var initialPlanDeepLinkConsumed by remember { mutableStateOf(false) }
@@ -976,7 +969,6 @@ private fun AzkarApp(
     var handleAdhkarCollectionChange: (String) -> Unit = {}
     fun restoreHiddenAdhkarWhenReturningHome() {
         completionUndoStack = emptyList()
-        activePlanDhikrDate = null
         planSessionStateDate = null
     }
     val selectedUserGroupDhikrOrder = remember(userDhikrGroupTree, selectedCollection) {
@@ -1153,8 +1145,7 @@ private fun AzkarApp(
     }
     handleAdhkarCollectionChange = { nextCollectionId ->
         if (dailyPlanSessionDhikrIds != null) {
-            returnToDailyPlanAfterDhikr = false
-            activePlanDhikrDate = null
+                activePlanDhikrDate = null
             planSessionStateDate = null
         }
         dailyPlanSessionDhikrIds = null
@@ -1425,7 +1416,6 @@ private fun AzkarApp(
         val targetId = sessionIds.firstOrNull() ?: return@LaunchedEffect
         val targetDhikr = selectedDhikrs.first()
         restoreHiddenAdhkarWhenReturningHome()
-        activePlanDhikrDate = planDate
         beginDailyPlanDhikrSession(planDate, sessionIds)
         returnToDailyPlanV2AfterDhikr = true
         dailyPlanV2ReturnDate = planDate
@@ -1461,22 +1451,15 @@ private fun AzkarApp(
     BackHandler(enabled = !showHomeDashboard && !showQuranReader && !showPrayerDashboard && !showWidgetStudio && !showSettings && !showContentManagement && !showDailyEncyclopediaManager && !showAzkarManagementCenter && !showHijriOccasions && !showIjtihadiCountRules && !showDailyPlanV2) {
         selectionMode = false
         selectedDhikrIds = emptySet()
-        val shouldReturnToDailyPlan = returnToDailyPlanAfterDhikr
         val shouldReturnToDailyPlanV2 = returnToDailyPlanV2AfterDhikr
         val shouldReturnToPrayer = returnToPrayerDashboardAfterDhikr
-        val planDateToRestore = activePlanDhikrDate
-        returnToDailyPlanAfterDhikr = false
-        returnToDailyPlanV2AfterDhikr = false
+                returnToDailyPlanV2AfterDhikr = false
         returnToPrayerDashboardAfterDhikr = false
         prayerSessionDhikrIds = null
         dailyPlanSessionDhikrIds = null
         restoreHiddenAdhkarWhenReturningHome()
         if (shouldReturnToDailyPlanV2) {
             activeDailyPlanDhikrGroupTitle = null
-            showDailyPlanV2 = true
-            showHomeDashboard = false
-        } else if (shouldReturnToDailyPlan) {
-            activePlanDhikrDate = planDateToRestore
             showDailyPlanV2 = true
             showHomeDashboard = false
         } else if (shouldReturnToPrayer) {
@@ -1507,16 +1490,6 @@ private fun AzkarApp(
                 dailyPlanSessionDhikrIds = null
                 prayerSessionDhikrIds = null
                 restoreHiddenAdhkarWhenReturningHome()
-                showDailyPlanV2 = true
-                showHomeDashboard = false
-            }
-            dailyPlanSessionDhikrIds != null && returnToDailyPlanAfterDhikr -> {
-                val planDateToRestore = activePlanDhikrDate
-                returnToDailyPlanAfterDhikr = false
-                dailyPlanSessionDhikrIds = null
-                prayerSessionDhikrIds = null
-                restoreHiddenAdhkarWhenReturningHome()
-                activePlanDhikrDate = planDateToRestore
                 showDailyPlanV2 = true
                 showHomeDashboard = false
             }
@@ -2134,14 +2107,7 @@ private fun AzkarApp(
                                 restoreHiddenAdhkarWhenReturningHome()
                                 showDailyPlanV2 = true
                                 showHomeDashboard = false
-                            } else if (dailyPlanSessionDhikrIds != null && returnToDailyPlanAfterDhikr) {
-                                val planDateToRestore = activePlanDhikrDate
-                                returnToDailyPlanAfterDhikr = false
-                                dailyPlanSessionDhikrIds = null
-                                restoreHiddenAdhkarWhenReturningHome()
-                                activePlanDhikrDate = planDateToRestore
-                                showDailyPlanV2 = true
-                                showHomeDashboard = false
+                            } else if (adhkarBrowseLevel == 2) {
                             } else if (adhkarBrowseLevel == 2) {
                                 if (restorationPreferences.restoreWhenLeavingAndReturning && selectedCollection in collectionsLeftSinceLastVisit) {
                                     restoreHiddenForCollection(selectedCollection)
@@ -3118,10 +3084,10 @@ private fun AzkarApp(
                         while (day in activeDays && streak < 365) { streak++; day = day.minusDays(1) }
                         streak
                     },
-                    onOpenMorning = { returnToDailyPlanAfterDhikr = false; restoreHiddenAdhkarWhenReturningHome(); handleAdhkarCollectionChange("morning"); showHomeDashboard = false; selectedCollection = "morning"; selectedSubgroupId = null; adhkarBrowseLevel = if (openLeafGroupsDirectly && allAdhkar.none { it.categoryId == "morning" && !it.subgroupId.isNullOrBlank() }) 2 else 1 },
-                    onOpenEvening = { returnToDailyPlanAfterDhikr = false; restoreHiddenAdhkarWhenReturningHome(); handleAdhkarCollectionChange("evening"); showHomeDashboard = false; selectedCollection = "evening"; selectedSubgroupId = null; adhkarBrowseLevel = if (openLeafGroupsDirectly && allAdhkar.none { it.categoryId == "evening" && !it.subgroupId.isNullOrBlank() }) 2 else 1 },
-                    onOpenAfterPrayer = { returnToDailyPlanAfterDhikr = false; restoreHiddenAdhkarWhenReturningHome(); handleAdhkarCollectionChange("after_prayer"); showHomeDashboard = false; selectedCollection = "after_prayer"; selectedSubgroupId = null; adhkarBrowseLevel = if (openLeafGroupsDirectly && allAdhkar.none { it.categoryId == "after_prayer" && !it.subgroupId.isNullOrBlank() }) 2 else 1 },
-                    onOpenFavorites = { returnToDailyPlanAfterDhikr = false; restoreHiddenAdhkarWhenReturningHome(); handleAdhkarCollectionChange("favorites"); showHomeDashboard = false; selectedCollection = "favorites"; selectedSubgroupId = null; adhkarBrowseLevel = 2 },
+                    onOpenMorning = { restoreHiddenAdhkarWhenReturningHome(); handleAdhkarCollectionChange("morning"); showHomeDashboard = false; selectedCollection = "morning"; selectedSubgroupId = null; adhkarBrowseLevel = if (openLeafGroupsDirectly && allAdhkar.none { it.categoryId == "morning" && !it.subgroupId.isNullOrBlank() }) 2 else 1 },
+                    onOpenEvening = { restoreHiddenAdhkarWhenReturningHome(); handleAdhkarCollectionChange("evening"); showHomeDashboard = false; selectedCollection = "evening"; selectedSubgroupId = null; adhkarBrowseLevel = if (openLeafGroupsDirectly && allAdhkar.none { it.categoryId == "evening" && !it.subgroupId.isNullOrBlank() }) 2 else 1 },
+                    onOpenAfterPrayer = { restoreHiddenAdhkarWhenReturningHome(); handleAdhkarCollectionChange("after_prayer"); showHomeDashboard = false; selectedCollection = "after_prayer"; selectedSubgroupId = null; adhkarBrowseLevel = if (openLeafGroupsDirectly && allAdhkar.none { it.categoryId == "after_prayer" && !it.subgroupId.isNullOrBlank() }) 2 else 1 },
+                    onOpenFavorites = { restoreHiddenAdhkarWhenReturningHome(); handleAdhkarCollectionChange("favorites"); showHomeDashboard = false; selectedCollection = "favorites"; selectedSubgroupId = null; adhkarBrowseLevel = 2 },
                     onOpenQuran = {
                         // Always leave competing destinations before mounting the reader.
                         showHomeDashboard = false
@@ -3133,7 +3099,7 @@ private fun AzkarApp(
                     onOpenPrayer = { returnToDailyPlanAfterPrayerDashboard = false; showHomeDashboard = false; showPrayerDashboard = true },
                     onOpenWidgets = { returnToPrayerAfterWidgetStudio = false; showHomeDashboard = false; showWidgetStudio = true },
                     onOpenSettings = { settingsInitialSection = "general"; showSettings = true },
-                    onOpenDailyPlan = { returnToDailyPlanAfterDhikr = false; showDailyPlanV2 = true; showHomeDashboard = false },
+                    onOpenDailyPlan = { showDailyPlanV2 = true; showHomeDashboard = false },
                     )
                 }
             }
@@ -3433,8 +3399,7 @@ private fun AzkarApp(
                                 selectedSubgroupId = null
                                 adhkarBrowseLevel = 2
                                 pendingPlanDhikrId = matched.first().id
-                                returnToDailyPlanAfterDhikr = false
-                                returnToPrayerDashboardAfterDhikr = true
+                                                                returnToPrayerDashboardAfterDhikr = true
                                 showPrayerDashboard = false
                                 showHomeDashboard = false
                                 showQuranReader = false
@@ -3604,8 +3569,7 @@ private fun AzkarApp(
                         dailyPlanSessionDhikrIds = null
                         prayerSessionDhikrIds = null
                         returnToDailyPlanAfterPrayerDashboard = false
-                        returnToDailyPlanAfterDhikr = false
-                        pendingQuranPage = null
+                                                pendingQuranPage = null
                         restoreHiddenAdhkarWhenReturningHome()
                         showHomeDashboard = true
                         showPrayerDashboard = false
@@ -3613,8 +3577,7 @@ private fun AzkarApp(
                         focusMode = false
                     },
                     onAdhkar = {
-                        returnToDailyPlanAfterDhikr = false
-                        returnToPrayerDashboardAfterDhikr = false
+                                                returnToPrayerDashboardAfterDhikr = false
                         prayerSessionDhikrIds = null
                         dailyPlanSessionDhikrIds = null
                         restoreHiddenAdhkarWhenReturningHome()
@@ -3980,8 +3943,7 @@ private fun AzkarApp(
                         dailyPlanV2ReturnDate = taskDate
                         beginDailyPlanDhikrSession(taskDate, validIds)
                         activeDailyPlanDhikrGroupTitle = groupTitle
-                        returnToDailyPlanAfterDhikr = false
-                        returnToDailyPlanV2AfterDhikr = true
+                                                returnToDailyPlanV2AfterDhikr = true
                         dailyPlanSessionDhikrIds = validIds
                         dailyPlanSessionTargetOverrides = selectedDhikrs.associate { dhikr ->
                             dhikr.canonicalDhikrId to (
