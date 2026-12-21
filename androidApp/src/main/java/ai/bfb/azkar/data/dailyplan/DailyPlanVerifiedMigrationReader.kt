@@ -37,7 +37,7 @@ class DailyPlanVerifiedMigrationReader(
                 return@withLock fallback("تعذر مطابقة حالة إغلاق اليوم مع سجل الإغلاق المحفوظ.")
             }
             if (diagnostic != null && diagnostic.errors.isNotEmpty()) {
-                return@withLock fallback("فشل فحص بيانات V1: ${diagnostic.errors.joinToString("; ")}")
+                return@withLock fallback("فشل فحص بيانات الخطة المحفوظة: ${diagnostic.errors.joinToString("; ")}")
             }
             val hasLegacyPayload = diagnostic != null &&
                 (diagnostic.legacyTaskCount > 0 || diagnostic.quranProgressCount > 0 || diagnostic.prayerRecordCount > 0)
@@ -73,7 +73,7 @@ class DailyPlanVerifiedMigrationReader(
                         PrayerAccountabilityCanonical.serialize(stagedPrayer) ==
                         PrayerAccountabilityCanonical.serialize(sourcePrayer))
                 ) {
-                    "بيانات الصلاة المرحّلة لا تطابق سجل V1 الحالي."
+                    "بيانات الصلاة المرحّلة لا تطابق السجل المحفوظ."
                 }
                 val staged = stagedBase.copy(prayerDay = stagedPrayer)
 
