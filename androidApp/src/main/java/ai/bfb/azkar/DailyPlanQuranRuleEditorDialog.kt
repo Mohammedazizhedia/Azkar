@@ -31,6 +31,8 @@ import ai.bfb.azkar.domain.dailyplan.QuranPlanTargetKind
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 private enum class QuranScheduleKind { DAILY, WEEKLY, MONTHLY, YEARLY }
 
@@ -199,27 +201,27 @@ internal fun DailyPlanQuranRuleEditorDialog(
                     )
                 }
                 OutlinedTextField(
-                    value = scheduledAtText,
+                    value = runCatching {
+                        LocalTime.parse(scheduledAtText).format(DateTimeFormatter.ofPattern("hh:mm a", Locale.US))
+                    }.getOrDefault(scheduledAtText),
                     onValueChange = {},
                     readOnly = true,
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                    label = { Text("وقت قراءة الورد") },
-                    placeholder = { Text("اضغط لاختيار الساعة") },
-                    trailingIcon = {
-                        TextButton(onClick = {
-                            val initial = runCatching { LocalTime.parse(scheduledAtText) }.getOrDefault(LocalTime.of(20, 0))
-                            android.app.TimePickerDialog(
-                                context,
-                                { _, hour, minute -> scheduledAtText = "%02d:%02d".format(java.util.Locale.US, hour, minute) },
-                                initial.hour,
-                                initial.minute,
-                                true
-                            ).show()
-                        }) { Text("الساعة") }
+                    modifier = Modifier.fillMaxWidth().clickable {
+                        val initial = runCatching { LocalTime.parse(scheduledAtText) }.getOrDefault(LocalTime.of(20, 0))
+                        android.app.TimePickerDialog(
+                            context,
+                            { _, hour, minute -> scheduledAtText = "%02d:%02d".format(Locale.US, hour, minute) },
+                            initial.hour,
+                            initial.minute,
+                            false
+                        ).show()
                     },
+                    singleLine = true,
+                    label = { Text("موعد قراءة الورد") },
+                    placeholder = { Text("اضغط في أي مكان لاختيار الساعة") },
                     isError = scheduledAtText.isNotBlank() && !scheduledAtValid
                 )
+                Text("الوقت يظهر بنظام AM / PM ويُحفظ داخليًا بصيغة 24 ساعة.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                 Text("الوقت اختياري؛ اتركه فارغًا إذا لم تكن تريد موعدًا محددًا.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                 if (!scheduledAtValid) Text("الوقت المحفوظ غير صالح؛ اختره من الساعة مرة أخرى.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                 if (initialItem == null) {
