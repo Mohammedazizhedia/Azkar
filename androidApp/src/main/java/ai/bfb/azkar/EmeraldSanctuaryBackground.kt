@@ -20,7 +20,7 @@ internal fun Modifier.emeraldSanctuaryBackground(
     background: Color,
     ornament: Color
 ): Modifier = this
-     .background(
+    .background(
         when (background) {
             Color(0xFF0A100E) -> Brush.linearGradient(listOf(Color(0xFF0A100E), Color(0xFF111B17)))
             Color(0xFFF3F1E9) -> Brush.linearGradient(listOf(Color(0xFFF3F1E9), Color(0xFFFBFAF5)))
