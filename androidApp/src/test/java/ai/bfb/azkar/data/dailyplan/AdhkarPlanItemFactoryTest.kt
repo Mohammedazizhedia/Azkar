@@ -78,6 +78,19 @@ class AdhkarPlanItemFactoryTest {
         assertEquals(7, item.target)
         assertEquals(true, item.legacyPayload?.detail?.contains("مَا تَيَسَّرَ"))
         assertEquals(true, item.legacyPayload?.detail?.contains("عدد التكرار المعتمد لهذه الخطة: 7"))
+
+        val selectablePlacement = placement.copy(
+            id = "placement-2-selectable",
+            repetition = RepetitionDefinition(
+                defaultCount = null,
+                selectionPolicy = CountSelectionPolicy.USER_SELECTABLE,
+                options = listOf(5, 7)
+            )
+        )
+        val selectableItem = AdhkarPlanItemFactory.fromCanonical(
+            content, selectablePlacement, "plan-item-2-selectable"
+        )
+        assertEquals(5, selectableItem.target)
     }
 
     @Test
