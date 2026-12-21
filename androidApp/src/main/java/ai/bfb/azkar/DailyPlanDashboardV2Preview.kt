@@ -356,7 +356,8 @@ internal fun DailyPlanDashboardV2Content(
         val installedQuran = withContext(Dispatchers.IO) {
             runCatching { QuranOfflinePackageRepository(context.applicationContext).load() }.getOrNull()
         }
-        installedSurahNames = installedQuran?.surahArabicNames.orEmpty()
+        installedSurahNames = installedQuran?.surahArabicNames
+            ?: (1..114).associateWith { madinahSurahNames[it] }
         installedAyahCounts = installedQuran?.ayahs?.groupingBy { it.surahNumber }?.eachCount().orEmpty()
         v11ContentPackage = withContext(Dispatchers.IO) {
             runCatching {

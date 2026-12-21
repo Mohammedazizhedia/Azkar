@@ -97,19 +97,19 @@ internal fun DailyPlanQuranRuleEditorDialog(
         shape = RoundedCornerShape(24.dp),
         title = { Text(if (initialItem == null) "إضافة ورد قرآني" else "تعديل الورد القرآني", color = MaterialTheme.colorScheme.onSurface) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(modifier = Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("حدد الهدف وطريقة إضافته. سيُراجع موضع المصحف المثبت قبل فتح القراءة.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (isRoutineEdit) Text("هذا ورد متكرر؛ تعديل القاعدة ينعكس على مرات ظهورها في الأيام المفتوحة. السجلات المغلقة لا تتغير.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
                 OutlinedTextField(value = title, onValueChange = { title = it }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("اسم الورد") }, placeholder = { Text("مثال: سورة الكهف") })
                 Text("نوع الهدف", style = MaterialTheme.typography.labelLarge)
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        targetChip("سورة", QuranPlanTargetKind.SURAH, kind) { kind = it }
-                        targetChip("جزء", QuranPlanTargetKind.JUZ, kind) { kind = it }
+                        targetChip("سورة", QuranPlanTargetKind.SURAH, kind) { kind = it; targetMenuExpanded = false }
+                        targetChip("جزء", QuranPlanTargetKind.JUZ, kind) { kind = it; targetMenuExpanded = false }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        targetChip("حزب", QuranPlanTargetKind.HIZB, kind) { kind = it }
-                        targetChip("صفحات", QuranPlanTargetKind.PAGES, kind) { kind = it }
+                        targetChip("حزب", QuranPlanTargetKind.HIZB, kind) { kind = it; targetMenuExpanded = false }
+                        targetChip("صفحات", QuranPlanTargetKind.PAGES, kind) { kind = it; targetMenuExpanded = false }
                     }
                 }
                 if (kind == QuranPlanTargetKind.SURAH && surahNames.keys == (1..114).toSet()) {
@@ -117,7 +117,7 @@ internal fun DailyPlanQuranRuleEditorDialog(
                         OutlinedTextField(
                             value = numericReference?.let { surahNames[it] } ?: "",
                             onValueChange = {},
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().clickable { targetMenuExpanded = true },
                             readOnly = true,
                             singleLine = true,
                             label = { Text("اختر السورة من فهرس المصحف المثبت") },
@@ -151,7 +151,7 @@ internal fun DailyPlanQuranRuleEditorDialog(
                                 if (kind == QuranPlanTargetKind.JUZ) "الجزء $number" else "الحزب $number"
                             }.orEmpty(),
                             onValueChange = {},
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().clickable { targetMenuExpanded = true },
                             readOnly = true,
                             singleLine = true,
                             label = { Text(if (kind == QuranPlanTargetKind.JUZ) "اختر الجزء" else "اختر الحزب") },

@@ -3326,3 +3326,14 @@ Acceptance evidence required: exact-head CI, emulator interaction tests, screens
 - [x] Advance build number to 18 while retaining version, package ID and signing identity.
 - [ ] Finish Build 18 APK/signature verification and upload.
 - [ ] User device acceptance: confirm the Mushaf opens and page 1 renders; then test page navigation.
+
+
+## 2026-12-22 — Quran reader and Daily Plan V2 follow-up (PR #231)
+
+- [x] Correct plain-text ayah sharing to include the canonical Quran text and separate surah/ayah reference.
+- [x] Apply the bracketed verse/reference layout to single- and multi-ayah share images.
+- [x] Add sequential next-ayah selection, direct ayah playback/reciter actions, surah search/current-surah highlight, and expandable Juz/Hizb navigation.
+- [x] Restore the V2 daily-plan surah list from the existing canonical names when the offline text package is absent.
+- [ ] Compile/CI review PR #231, then merge only after source review.
+- [ ] Device acceptance: verify share text/image output, next-ayah selection, reciter playback, surah search/highlight, Juz/Hizb navigation, and V2 plan selection/time persistence.
+- Status: draft PR #231; no APK/tests/emulator/device validation performed.

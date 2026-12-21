@@ -104,7 +104,7 @@ private fun tajweedRuleColor(rule: TajweedRule): Color = when (rule) {
 }
 
 
-private val madinahSurahNames = listOf("", "الفاتحة", "البقرة", "آل عمران", "النساء", "المائدة", "الأنعام", "الأعراف", "الأنفال", "التوبة", "يونس", "هود", "يوسف", "الرعد", "إبراهيم", "الحجر", "النحل", "الإسراء", "الكهف", "مريم", "طه", "الأنبياء", "الحج", "المؤمنون", "النور", "الفرقان", "الشعراء", "النمل", "القصص", "العنكبوت", "الروم", "لقمان", "السجدة", "الأحزاب", "سبأ", "فاطر", "يس", "الصافات", "ص", "الزمر", "غافر", "فصلت", "الشورى", "الزخرف", "الدخان", "الجاثية", "الأحقاف", "محمد", "الفتح", "الحجرات", "ق", "الذاريات", "الطور", "النجم", "القمر", "الرحمن", "الواقعة", "الحديد", "المجادلة", "الحشر", "الممتحنة", "الصف", "الجمعة", "المنافقون", "التغابن", "الطلاق", "التحريم", "الملك", "القلم", "الحاقة", "المعارج", "نوح", "الجن", "المزمل", "المدثر", "القيامة", "الإنسان", "المرسلات", "النبأ", "النازعات", "عبس", "التكوير", "الانفطار", "المطففين", "الانشقاق", "البروج", "الطارق", "الأعلى", "الغاشية", "الفجر", "البلد", "الشمس", "الليل", "الضحى", "الشرح", "التين", "العلق", "القدر", "البينة", "الزلزلة", "العاديات", "القارعة", "التكاثر", "العصر", "الهمزة", "الفيل", "قريش", "الماعون", "الكوثر", "الكافرون", "النصر", "المسد", "الإخلاص", "الفلق", "الناس")
+internal val madinahSurahNames = listOf("", "الفاتحة", "البقرة", "آل عمران", "النساء", "المائدة", "الأنعام", "الأعراف", "الأنفال", "التوبة", "يونس", "هود", "يوسف", "الرعد", "إبراهيم", "الحجر", "النحل", "الإسراء", "الكهف", "مريم", "طه", "الأنبياء", "الحج", "المؤمنون", "النور", "الفرقان", "الشعراء", "النمل", "القصص", "العنكبوت", "الروم", "لقمان", "السجدة", "الأحزاب", "سبأ", "فاطر", "يس", "الصافات", "ص", "الزمر", "غافر", "فصلت", "الشورى", "الزخرف", "الدخان", "الجاثية", "الأحقاف", "محمد", "الفتح", "الحجرات", "ق", "الذاريات", "الطور", "النجم", "القمر", "الرحمن", "الواقعة", "الحديد", "المجادلة", "الحشر", "الممتحنة", "الصف", "الجمعة", "المنافقون", "التغابن", "الطلاق", "التحريم", "الملك", "القلم", "الحاقة", "المعارج", "نوح", "الجن", "المزمل", "المدثر", "القيامة", "الإنسان", "المرسلات", "النبأ", "النازعات", "عبس", "التكوير", "الانفطار", "المطففين", "الانشقاق", "البروج", "الطارق", "الأعلى", "الغاشية", "الفجر", "البلد", "الشمس", "الليل", "الضحى", "الشرح", "التين", "العلق", "القدر", "البينة", "الزلزلة", "العاديات", "القارعة", "التكاثر", "العصر", "الهمزة", "الفيل", "قريش", "الماعون", "الكوثر", "الكافرون", "النصر", "المسد", "الإخلاص", "الفلق", "الناس")
 private val madinahSurahStartPages = intArrayOf(1, 2, 50, 77, 106, 128, 151, 177, 187, 208, 221, 235, 249, 255, 262, 267, 282, 293, 305, 312, 322, 332, 342, 350, 359, 367, 377, 385, 396, 404, 411, 415, 418, 428, 434, 440, 446, 453, 458, 467, 477, 483, 489, 496, 499, 502, 507, 511, 515, 518, 520, 523, 526, 528, 531, 534, 537, 542, 545, 549, 551, 553, 554, 556, 558, 560, 562, 564, 566, 568, 570, 572, 574, 575, 577, 578, 580, 582, 583, 585, 586, 587, 587, 589, 590, 591, 591, 592, 593, 594, 595, 595, 596, 596, 597, 597, 598, 598, 599, 599, 600, 600, 601, 601, 601, 602, 602, 602, 603, 603, 603, 604, 604, 604)
 private val madinahJuzStartPages = intArrayOf(1, 22, 42, 62, 82, 102, 121, 142, 162, 182, 201, 222, 242, 262, 282, 302, 322, 342, 362, 382, 402, 422, 442, 462, 482, 502, 522, 542, 562, 582)
 
@@ -519,6 +519,7 @@ internal fun QuranReaderScreen(
         ((ayahMarkerAccent.blue * 255).toInt() shl 8) or
         (ayahMarkerAccent.alpha * 255).toInt()
     var showSurahPicker by remember { mutableStateOf(false) }
+    var surahSearchQuery by remember { mutableStateOf("") }
     var showJuzPicker by remember { mutableStateOf(false) }
     var expandedJuzNumber by remember { mutableIntStateOf(0) }
     var isAyahSelectionMode by remember { mutableStateOf(false) }
@@ -851,6 +852,7 @@ internal fun QuranReaderScreen(
                 Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("المحدد: " + selectedAyahKeys.size + " آية", color = accent, modifier = Modifier.weight(1f), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     TextButton(onClick = { selectedAyahKeys = emptySet() }, enabled = selectedAyahKeys.isNotEmpty()) { Text("مسح") }
+                    TextButton(onClick = { val last = selectedAyahKeys.maxWithOrNull(compareBy<Pair<Int, Int>> { it.first }.thenBy { it.second }); val next = last?.let { key -> packageForSelection?.ayahs?.firstOrNull { it.surahNumber > key.first || (it.surahNumber == key.first && it.ayahNumber > key.second) } }; if (next != null && selectedAyahKeys.size < 30) selectedAyahKeys = selectedAyahKeys + (next.surahNumber to next.ayahNumber) }, enabled = selectedAyahKeys.isNotEmpty() && selectedAyahKeys.size < 30 && packageForSelection != null) { Text("الآية التالية") }
                     TextButton(onClick = {
                         if (packageForSelection == null) {
                             downloadCenterInitialCategory = "all"
@@ -868,7 +870,7 @@ internal fun QuranReaderScreen(
                             showDownloadCenter = true
                             Toast.makeText(context, "ثبّت حزمة نص القرآن المعتمدة أولًا لاستخراج نص الآيات.", Toast.LENGTH_LONG).show()
                         } else if (canShareSelection) {
-                            val body = selectedPayloadsForAction.joinToString("\n\n") { it.caption() }
+                            val body = selectedPayloadsForAction.joinToString("\n\n") { "﴿${it.exactArabicText}﴾\n[${it.surahArabicName} • الآية ${it.ayahNumber}]" }
                             val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
                                 type = "text/plain"
                                 putExtra(android.content.Intent.EXTRA_TEXT, body)
@@ -1054,6 +1056,7 @@ internal fun QuranReaderScreen(
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                     Text("المحدد: ${selectedAyahKeys.size} آية", color = Color(0xFF123D32), modifier = Modifier.weight(1f), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                     TextButton(onClick = { selectedAyahKeys = emptySet() }, enabled = selectedAyahKeys.isNotEmpty()) { Text("مسح") }
+                                    TextButton(onClick = { val last = selectedAyahKeys.maxWithOrNull(compareBy<Pair<Int, Int>> { it.first }.thenBy { it.second }); val next = last?.let { key -> packageForSelection?.ayahs?.firstOrNull { it.surahNumber > key.first || (it.surahNumber == key.first && it.ayahNumber > key.second) } }; if (next != null && selectedAyahKeys.size < 30) selectedAyahKeys = selectedAyahKeys + (next.surahNumber to next.ayahNumber) }, enabled = selectedAyahKeys.isNotEmpty() && selectedAyahKeys.size < 30 && packageForSelection != null) { Text("الآية التالية") }
                                     TextButton(
                                         onClick = {
                                             if (canShareSelection) {
@@ -1067,7 +1070,7 @@ internal fun QuranReaderScreen(
                                     TextButton(
                                         onClick = {
                                             if (canShareSelection) {
-                                                val body = selectedPayloadsForAction.joinToString("\n\n") { it.caption() }
+                                                val body = selectedPayloadsForAction.joinToString("\n\n") { "﴿${it.exactArabicText}﴾\n[${it.surahArabicName} • الآية ${it.ayahNumber}]" }
                                                 val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
                                                     type = "text/plain"
                                                     putExtra(android.content.Intent.EXTRA_TEXT, body)
@@ -1549,7 +1552,10 @@ internal fun QuranReaderScreen(
         val surahEntries = (1..114).map { number ->
             number to (activePackage?.surahArabicNames?.get(number)?.takeIf(String::isNotBlank)
                 ?: madinahSurahNames[number])
+        }.filter { (number, name) ->
+            surahSearchQuery.isBlank() || number.toString().contains(surahSearchQuery.trim()) || name.contains(surahSearchQuery.trim(), ignoreCase = true)
         }
+        val highlightedSurahNumber = displayedPage.firstOrNull()?.ayah?.surahNumber ?: currentSurahNumber
         AlertDialog(
             onDismissRequest = { showSurahPicker = false },
             title = { Text("اختيار السورة", color = text) },
@@ -1558,6 +1564,16 @@ internal fun QuranReaderScreen(
                     modifier = Modifier.heightIn(max = 420.dp),
                     verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
+                    item {
+                        OutlinedTextField(
+                            value = surahSearchQuery,
+                            onValueChange = { surahSearchQuery = it.take(40) },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            label = { Text("ابحث باسم السورة أو رقمها") },
+                            trailingIcon = { Icon(Icons.Default.Search, contentDescription = "بحث عن سورة") }
+                        )
+                    }
                     item {
                         Row(
                             Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
@@ -1575,6 +1591,7 @@ internal fun QuranReaderScreen(
                             ?.pageNumber ?: madinahSurahStartPages[number - 1]
                         Row(
                             Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp))
+                                .background(if (number == highlightedSurahNumber) accent.copy(alpha = 0.16f) else Color.Transparent)
                                 .clickable {
                                     val pageAvailable = activePackage?.page(destinationPage)?.isNotEmpty() == true || madinahPagesInstalled
                                     if (destinationPage in 1..604 && pageAvailable) {
@@ -1587,15 +1604,15 @@ internal fun QuranReaderScreen(
                                 }.padding(horizontal = 10.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(number.toString(), color = muted, fontSize = 11.sp, modifier = Modifier.weight(0.22f), textAlign = TextAlign.Center)
-                            Text(name, color = text, fontSize = 12.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(0.53f), textAlign = TextAlign.Center)
+                            Text(if (number == highlightedSurahNumber) "✓ $number" else number.toString(), color = if (number == highlightedSurahNumber) accent else muted, fontSize = 11.sp, fontWeight = if (number == highlightedSurahNumber) FontWeight.Bold else FontWeight.Normal, modifier = Modifier.weight(0.22f), textAlign = TextAlign.Center)
+                            Text(name, color = if (number == highlightedSurahNumber) accent else text, fontSize = 12.sp, fontWeight = if (number == highlightedSurahNumber) FontWeight.Bold else FontWeight.Medium, modifier = Modifier.weight(0.53f), textAlign = TextAlign.Center)
                             Text(destinationPage.toString(), color = accent, fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(0.25f), textAlign = TextAlign.Center)
                         }
                         HorizontalDivider(color = accent.copy(alpha = 0.10f))
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { showSurahPicker = false }) { Text("إغلاق") } },
+            confirmButton = { TextButton(onClick = { showSurahPicker = false; surahSearchQuery = "" }) { Text("إغلاق") } },
             containerColor = surface
         )
     }
@@ -1618,16 +1635,7 @@ internal fun QuranReaderScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 TextButton(
-                                    onClick = {
-                                        val pageAvailable = activePackage?.page(destinationPage)?.isNotEmpty() == true || madinahPagesInstalled
-                                        if (pageAvailable) {
-                                            selectedPage = destinationPage
-                                            prefs.edit().putInt("last_read_page", destinationPage).apply()
-                                            showJuzPicker = false
-                                        } else {
-                                            Toast.makeText(context, "صفحات هذا الجزء غير مثبتة بعد.", Toast.LENGTH_LONG).show()
-                                        }
-                                    },
+                                    onClick = { expandedJuzNumber = if (expandedJuzNumber == number) 0 else number },
                                     modifier = Modifier.weight(1f)
                                 ) {
                                     Text("الجزء $number — صفحة $destinationPage", color = text, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Right)
@@ -1639,6 +1647,17 @@ internal fun QuranReaderScreen(
                                 }
                             }
                             if (expandedJuzNumber == number) {
+                                TextButton(
+                                    onClick = {
+                                        val pageAvailable = activePackage?.page(destinationPage)?.isNotEmpty() == true || madinahPagesInstalled
+                                        if (pageAvailable) {
+                                            selectedPage = destinationPage
+                                            prefs.edit().putInt("last_read_page", selectedPage).apply()
+                                            showJuzPicker = false
+                                        } else Toast.makeText(context, "صفحات هذا الجزء غير مثبتة بعد.", Toast.LENGTH_LONG).show()
+                                    },
+                                    modifier = Modifier.fillMaxWidth().padding(start = 16.dp)
+                                ) { Text("فتح الجزء $number", color = accent) }
                                 (1..2).forEach { half ->
                                     val hizbNumber = (number - 1) * 2 + half
                                     val firstQuarter = (hizbNumber - 1) * 4 + 1
@@ -2141,6 +2160,8 @@ internal fun QuranReaderScreen(
             },
             confirmButton = {
                 Column(horizontalAlignment = Alignment.End) {
+                    TextButton(onClick = { selectedRecitationAyah = payload.surahNumber to payload.ayahNumber; selectedAyahMenu = null; playCurrentRecitationAyah(payload.surahNumber to payload.ayahNumber) }, enabled = selectedRecitation != null) { Icon(Icons.Default.PlayArrow, contentDescription = null); Text("تشغيل هذه الآية") }
+                    TextButton(onClick = { selectedRecitationAyah = payload.surahNumber to payload.ayahNumber; selectedAyahMenu = null; showReciterPicker = true }) { Text("اختيار القارئ لهذه الآية") }
                     TextButton(onClick = {
                         val existing = reflectionRepository.forAyah(payload.surahNumber, payload.ayahNumber).firstOrNull()
                         reflectionTarget = payload
