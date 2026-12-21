@@ -248,6 +248,7 @@ internal fun QuranReaderScreen(
     var showReaderToolsMenu by remember { mutableStateOf(false) }
     var showReaderAppearance by remember { mutableStateOf(false) }
     var readerFontScale by remember { mutableFloatStateOf(prefs.getFloat("reader_font_scale", quranFontScale).coerceIn(0.8f, 2f)) }
+    var quranWordZoomStep by remember { mutableIntStateOf(prefs.getInt("quran_word_zoom_step", 0).coerceIn(0, 8)) }
     var readerLineSpacing by remember { mutableFloatStateOf(prefs.getFloat("reader_line_spacing", lineSpacing).coerceIn(0.85f, 1.6f)) }
     var draftReaderFontScale by remember { mutableFloatStateOf(readerFontScale) }
     var draftReaderLineSpacing by remember { mutableFloatStateOf(readerLineSpacing) }
@@ -748,9 +749,9 @@ internal fun QuranReaderScreen(
                     DropdownMenuItem(text = { Text("ألوان الكلمات الصعبة") }, onClick = { showReaderToolsMenu = false; showColorOptions = true })
                     DropdownMenuItem(text = { Text("اختيار التفسير") }, onClick = { showReaderToolsMenu = false; showTafsirChoices = true })
                     DropdownMenuItem(text = { Text("اختيار القارئ والتلاوة") }, onClick = { showReaderToolsMenu = false; showReciterPicker = true })
-                    DropdownMenuItem(text = { Text("تكبير الكلمات") }, enabled = readerFontScale < 2f, onClick = { showReaderToolsMenu = false; readerFontScale = (readerFontScale + 0.1f).coerceAtMost(2f); prefs.edit().putFloat("reader_font_scale", readerFontScale).apply() })
-                    DropdownMenuItem(text = { Text("تصغير الكلمات") }, enabled = readerFontScale > 0.8f, onClick = { showReaderToolsMenu = false; readerFontScale = (readerFontScale - 0.1f).coerceAtLeast(0.8f); prefs.edit().putFloat("reader_font_scale", readerFontScale).apply() })
-                    DropdownMenuItem(text = { Text("الحجم الافتراضي للكلمات") }, enabled = readerFontScale != 1f, onClick = { showReaderToolsMenu = false; readerFontScale = 1f; prefs.edit().putFloat("reader_font_scale", 1f).apply() })
+                    DropdownMenuItem(text = { Text("تكبير الكلمات") }, enabled = readerFontScale < 2f || quranWordZoomStep < 8, onClick = { showReaderToolsMenu = false; readerFontScale = (readerFontScale + 0.1f).coerceAtMost(2f); quranWordZoomStep = (quranWordZoomStep + 1).coerceAtMost(8); prefs.edit().putFloat("reader_font_scale", readerFontScale).putInt("quran_word_zoom_step", quranWordZoomStep).apply() })
+                    DropdownMenuItem(text = { Text("تصغير الكلمات") }, enabled = readerFontScale > 0.8f || quranWordZoomStep > 0, onClick = { showReaderToolsMenu = false; readerFontScale = (readerFontScale - 0.1f).coerceAtLeast(0.8f); quranWordZoomStep = (quranWordZoomStep - 1).coerceAtLeast(0); prefs.edit().putFloat("reader_font_scale", readerFontScale).putInt("quran_word_zoom_step", quranWordZoomStep).apply() })
+                    DropdownMenuItem(text = { Text("الحجم الافتراضي للكلمات") }, enabled = readerFontScale != 1f || quranWordZoomStep != 0, onClick = { showReaderToolsMenu = false; readerFontScale = 1f; quranWordZoomStep = 0; prefs.edit().putFloat("reader_font_scale", 1f).putInt("quran_word_zoom_step", 0).apply() })
                     DropdownMenuItem(text = { Text("الانتقال إلى صفحة") }, onClick = {
                         showReaderToolsMenu = false
                         pageJumpText = selectedPage.toString()
@@ -948,6 +949,7 @@ internal fun QuranReaderScreen(
                     tajweedEnabled = tajweedEnabled,
                     paperColorArgb = paperColorArgb,
                     modifier = Modifier.fillMaxSize(),
+                    zoomStep = quranWordZoomStep,
                     onWordTap = resolveNativeWordTap,
                     highlightWordColorRgba = nativeWordHighlightColorRgba,
                     highlightWordKeys = difficultWordKeysForPage,
