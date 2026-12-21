@@ -4277,7 +4277,6 @@ private fun AzkarApp(
                         ).show()
                     }
                 },
-                initialDate = activePlanDhikrDate ?: LocalDate.now(),
                 quranWirdConfig = quranWirdScheduleConfig
             )
             }

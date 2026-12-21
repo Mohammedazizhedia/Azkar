@@ -886,7 +886,7 @@ internal fun QuranReaderScreen(
             val framedJuzNumber = displayedPage.firstOrNull()?.ayah?.juzNumber
                 ?: madinahJuzNumberForPage(selectedPage)
             Box(
-                Modifier.weight(if (showStudyPane) 0.36f else 1f).fillMaxHeight()
+                Modifier.fillMaxHeight()
                     .graphicsLayer { scaleX = pageZoom; scaleY = pageZoom }
                     .pointerInput(Unit) {
                     awaitEachGesture {
@@ -992,7 +992,7 @@ internal fun QuranReaderScreen(
             }
         } else if (displayedPage.isEmpty()) {
             Column(
-                Modifier.weight(1f).fillMaxWidth().padding(16.dp),
+                Modifier.fillMaxSize().padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
@@ -1037,7 +1037,7 @@ internal fun QuranReaderScreen(
             }
         } else {
             LazyColumn(
-                Modifier.weight(1f).fillMaxWidth().padding(horizontal = 14.dp),
+                Modifier.fillMaxSize().fillMaxWidth().padding(horizontal = 14.dp),
                 contentPadding = PaddingValues(top = if (isFocusMode) 4.dp else 8.dp, bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
