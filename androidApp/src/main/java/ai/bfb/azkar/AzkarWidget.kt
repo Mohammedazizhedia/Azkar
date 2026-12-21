@@ -384,16 +384,26 @@ class AzkarWidget : GlanceAppWidget() {
         val selectedTexts = config?.selectedContentIds.orEmpty()
             .mapNotNull { selectedId -> contentItems.firstOrNull { it.id == selectedId } }
         val linkedDhikr = if (DashboardWidgetElement.LINKED_COUNTER in elementsSafe(config)) loadLinkedDhikrWidgetData(context, config?.linkedDhikrPlacementId) else null
-        // Quran wird progress uses the same configured operational date as the Daily Plan screen.
+        // Quran wird progress is read from V2 projection identities and the V2 page-progress ledger.
         val quranWirdEnabled = DashboardWidgetElement.QURAN_WIRD_PROGRESS in elements
         val quranWirdResult = if (quranWirdEnabled) {
             val planDate = runCatching { currentDailyPlanOperationalDate(context, Instant.now()) }
                 .getOrDefault(LocalDate.now(ZoneId.systemDefault()))
-            val dailyPlanStore = DailyPlanStore(context.applicationContext)
             runCatching {
-                val tasks = dailyPlanStore.load(planDate)
-                val progress = dailyPlanStore.loadQuranProgress(planDate)
-                quranWirdWidgetItems(tasks, progress)
+                val closureStore = ai.bfb.azkar.data.dailyplan.DailyPlanClosureStore(context.applicationContext)
+                val resolver = ai.bfb.azkar.data.dailyplan.DailyPlanDashboardSourceResolver(
+                    ai.bfb.azkar.data.dailyplan.DailyPlanProjectionCoordinator(
+                        ai.bfb.azkar.data.dailyplan.DailyPlanRuleStore(context.applicationContext),
+                        closureStore,
+                        ai.bfb.azkar.data.dailyplan.DailyPlanVerifiedMigrationReader(context.applicationContext)
+                    )
+                )
+                val source = resolver.resolve(planDate) as? ai.bfb.azkar.data.dailyplan.DailyPlanDashboardSource.OpenV2
+                    ?: return@runCatching emptyList()
+                val progress = ai.bfb.azkar.data.dailyplan.DailyPlanDateProgressStore(
+                    context.applicationContext, closureStore = closureStore
+                ).loadProjectedQuranPageProgress(planDate)
+                quranWirdWidgetItems(source.projection.items, progress)
             }
         } else null
         val quranWirdLoadError = quranWirdResult?.exceptionOrNull()
