@@ -1544,7 +1544,7 @@ private fun AzkarApp(
             showHomeDashboard = false
         } else if (shouldReturnToDailyPlan) {
             activePlanDhikrDate = planDateToRestore
-            showStatistics = true
+            showDailyPlanV2 = true
             showHomeDashboard = false
         } else if (shouldReturnToPrayer) {
             showPrayerDashboard = true
@@ -1584,7 +1584,7 @@ private fun AzkarApp(
                 prayerSessionDhikrIds = null
                 restoreHiddenAdhkarWhenReturningHome()
                 activePlanDhikrDate = planDateToRestore
-                showStatistics = true
+                showDailyPlanV2 = true
                 showHomeDashboard = false
             }
             returnToPrayerDashboardAfterDhikr -> {
@@ -2207,7 +2207,7 @@ private fun AzkarApp(
                                 dailyPlanSessionDhikrIds = null
                                 restoreHiddenAdhkarWhenReturningHome()
                                 activePlanDhikrDate = planDateToRestore
-                                showStatistics = true
+                                showDailyPlanV2 = true
                                 showHomeDashboard = false
                             } else if (adhkarBrowseLevel == 2) {
                                 if (restorationPreferences.restoreWhenLeavingAndReturning && selectedCollection in collectionsLeftSinceLastVisit) {
@@ -3485,7 +3485,7 @@ private fun AzkarApp(
                                 }
                                 returnToDailyPlanAfterPrayerDashboard -> {
                                     returnToDailyPlanAfterPrayerDashboard = false
-                                    showStatistics = true
+                                    showDailyPlanV2 = true
                                     showHomeDashboard = false
                                 }
                                 else -> showHomeDashboard = true
@@ -3599,7 +3599,7 @@ private fun AzkarApp(
                             activeQuranPageRange = null
                             showQuranReader = false
                             showDailyPlanV2 = returnToV2Plan
-                            showStatistics = returnToDailyPlan && !returnToV2Plan
+                            showDailyPlanV2 = returnToDailyPlan || returnToV2Plan
                             showHomeDashboard = !returnToDailyPlan
                         },
                         initialPage = pendingQuranPage,
@@ -4177,19 +4177,6 @@ private fun AzkarApp(
                         ).show()
                     }
                 },
-                onOpenLegacyFallback = { taskDate ->
-                    dailyPlanV2ReturnDate = taskDate
-                    returnToDailyPlanV2AfterLegacy = true
-                    showDailyPlanV2 = false
-                    showStatistics = true
-                    returnHomeAfterStatistics = false
-                    showHomeDashboard = false
-                    showPrayerDashboard = false
-                    showQuranReader = false
-                    showContentManagement = false
-                    showWidgetStudio = false
-                    showSettings = false
-                }
             )
         }
 
