@@ -6331,6 +6331,21 @@ private fun SettingsDialog(
                     }
                 }
                 Surface(
+                    onClick = onOpenAppearance,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(13.dp),
+                    color = palette.surface,
+                    border = BorderStroke(1.dp, palette.accent.copy(alpha = 0.28f))
+                ) {
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text("الألوان المحفوظة", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            Text("احفظ ألوان التمييز المفضلة واستعد استخدامها", color = palette.muted, fontSize = 9.sp)
+                        }
+                        Icon(Icons.Default.Palette, contentDescription = null, tint = palette.accent)
+                    }
+                }
+                Surface(
                     onClick = onOpenContentManagement,
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(13.dp),
