@@ -1,3 +1,14 @@
+## Handover — Existing Mushaf settings and Build 18 retry (2026-12-21)
+
+- Current main: `f89a69304c58716de29f41347036bdc1172c7d64`.
+- PR #214 merged commit `28907750c8632fac160bb4256566b6863eab3dce`: extended the existing settings dialog in `QuranReaderScreen.kt` to route to existing settings surfaces. No replacement screen or new source file.
+- PR #215 merged commit `f89a69304c58716de29f41347036bdc1172c7d64`: moved the Madinah page branch out of the text-reader container and back into the parent Row, fixing the `Modifier.weight` RowScope compilation error and restoring the intended sibling layout.
+- Build 18 first attempt #50848695285 failed at Kotlin compilation at `QuranReaderScreen.kt:892`; corrected retry #50849938736 is running. Use its result before claiming the APK is ready.
+- VERSION `0.3.0-dev`, BUILD_NUMBER `18`, package `ai.bfb.azkar.debug`; preserve the pinned signing certificate. No emulator or test suite run.
+- Device acceptance is still required. The complete approved per-element Mushaf customization (surah title/number, ayah marker, index and juz ornament/color controls) remains open; do not describe the current settings dialog as fully complete.
+
+---
+
 ## Handover — Build 17 V2 legacy return route (2026-12-21)
 
 - Current main base for PR #212: `89c9593b59514e2ed4367002606b5a3805f4a8c4`.
