@@ -1,3 +1,14 @@
+## 2026-12-21 — Daily Plan reader identity and completion
+
+- Display identity is the stable placement ID; date-scoped repetition/progress identity is the canonical dhikr ID. Resolve either form at the boundary, but never use placement IDs as progress keys.
+- The plan reader preserves the explicit order of selected placements and deduplicates canonical content.
+- Repetition count is the single source of truth for adhkar completion. Do not show a second independent completion checkbox that can disagree with the visible counter.
+- Count precedence: explicit plan override, positive source default, first positive selectable source option, then 1. Never block plan creation for a missing source count.
+- The V1 migration gate remains non-destructive. When today's legacy payload is not verified, open the exact date in the legacy dashboard; do not bypass the gate or overwrite V1 data.
+- A verified QVP page image is sufficient to display the Mushaf page. QVL letter segmentation is optional enhancement and cannot make an otherwise valid page package appear absent.
+
+---
+
 ## 2026-12-15 — Quran content source selection
 
 - Prefer Quran Foundation Content Sync for the integrated offline Quran/Tajweed/tafsir pipeline: `quran_core` includes exact Uthmani text and word-level `text_uthmani_tajweed`; `tafsirs` are supported resource groups. The official font guide documents nested Tajweed markup and QCF V4 page rendering.
