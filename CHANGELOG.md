@@ -1,3 +1,14 @@
+## Unreleased — V2-only Daily Plan runtime (2026-12-21)
+
+- Removed the legacy Daily Plan dashboard UI and all navigation back to it.
+- Switched the home Daily Plan summary, reminder scheduling/validation, notification deep links, and Quran widget progress to V2 projection/progress stores.
+- Removed the V1-only calendar provider/month source and obsolete closure coordinator.
+- Retained historical task/store and migration evidence internally for lossless recovery; no legacy data was deleted or rewritten.
+- Source-level review only; no tests, APK, emulator, or device validation. No package/version/signing changes.
+
+---
+
+
 ## Unreleased — Existing Mushaf settings hub and page-layout repair (2026-12-21)
 
 - Extended the existing Mushaf settings dialog in `QuranReaderScreen.kt` to open its existing page identity/ornament editor, difficult-word colors, tafsir selection, download center and recitation picker; no replacement screen or new source file.
