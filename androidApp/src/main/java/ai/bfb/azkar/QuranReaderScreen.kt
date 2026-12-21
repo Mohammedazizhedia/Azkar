@@ -1555,7 +1555,7 @@ internal fun QuranReaderScreen(
         }.filter { (number, name) ->
             surahSearchQuery.isBlank() || number.toString().contains(surahSearchQuery.trim()) || name.contains(surahSearchQuery.trim(), ignoreCase = true)
         }
-        val highlightedSurahNumber = displayedPage.firstOrNull()?.ayah?.surahNumber ?: currentSurahNumber
+        val highlightedSurahNumber = displayedPage.firstOrNull()?.ayah?.surahNumber ?: madinahSurahNumberForPage(selectedPage)
         AlertDialog(
             onDismissRequest = { showSurahPicker = false },
             title = { Text("اختيار السورة", color = text) },
