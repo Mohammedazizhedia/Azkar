@@ -117,7 +117,7 @@ class DailyPlanClosureStore(
     fun close(snapshot: DailyPlanClosureSnapshot): DailyPlanClosureSnapshot =
         DailyPlanMutationLock.withLock {
             check(!isV2ClosedLocked(snapshot.date)) {
-                "هذا اليوم مغلق بالفعل في أرشيف V2؛ لا يمكن إنشاء سجل V1 بديل."
+                "هذا اليوم مغلق بالفعل في أرشيف الخطة الحالي؛ لا يمكن إنشاء سجل بديل."
             }
             val existing = load(snapshot.date)
             if (existing != null) {
