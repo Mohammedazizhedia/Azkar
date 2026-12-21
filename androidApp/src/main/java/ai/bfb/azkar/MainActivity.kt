@@ -3017,9 +3017,9 @@ private fun AzkarApp(
                     homeCardOverrides = appSettings.homeAppearance.cardOverrides,
                     timeFormatPreference = appSettings.timeFormatPreference,
                     background = appSettings.homeAppearance.backgroundHex.takeIf { it.isNotBlank() }
-                        ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: when (appSettings.homeAppearance.themeMode) { HomeThemeMode.DARK -> Color(0xFF0B1220); HomeThemeMode.LIGHT -> Color(0xFFF6F4ED); HomeThemeMode.FOLLOW_GLOBAL -> palette.background },
+                        ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: when (appSettings.homeAppearance.themeMode) { HomeThemeMode.DARK -> Color(0xFF0A100E); HomeThemeMode.LIGHT -> Color(0xFFF3F1E9); HomeThemeMode.FOLLOW_GLOBAL -> palette.background },
                     surface = (appSettings.homeAppearance.surfaceHex.takeIf { it.isNotBlank() }
-                        ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: when (appSettings.homeAppearance.themeMode) { HomeThemeMode.DARK -> Color(0xFF172334); HomeThemeMode.LIGHT -> Color(0xFFFFFFFF); HomeThemeMode.FOLLOW_GLOBAL -> palette.surface })
+                        ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: when (appSettings.homeAppearance.themeMode) { HomeThemeMode.DARK -> Color(0xFF16211C); HomeThemeMode.LIGHT -> Color(0xFFFFFFFF); HomeThemeMode.FOLLOW_GLOBAL -> palette.surface })
                         .copy(alpha = when (appSettings.homeAppearance.cardStyle) {
                             HomeCardStyle.GLASS -> appSettings.homeAppearance.cardOpacity
                             HomeCardStyle.OUTLINED -> 0.18f
