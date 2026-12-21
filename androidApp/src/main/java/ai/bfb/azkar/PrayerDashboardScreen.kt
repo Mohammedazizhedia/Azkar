@@ -151,6 +151,19 @@ internal fun PrayerDashboardScreen(
         Triple(now, today, PrayerCountdownCalculator.nextPrayer(now, today, tomorrow))
     } else null
     val formatter = clockFormatter(timeFormatPreference, context)
+    var showMonthlyTimetable by remember { mutableStateOf(false) }
+    var showSolarDetails by remember { mutableStateOf(false) }
+    var showAdhanFollowUp by remember { mutableStateOf(false) }
+    var showTimetableDetails by remember { mutableStateOf(false) }
+    var showAutomationDetails by remember { mutableStateOf(false) }
+    var showPrayerCalendarDialog by remember { mutableStateOf(false) }
+    var selectedPrayerCalendarDate by remember { mutableStateOf<LocalDate?>(null) }
+    var prayerCalendarMonth by remember { mutableStateOf(YearMonth.now()) }
+    var calendarFocusPrayer by remember { mutableStateOf<PrayerName?>(null) }
+    var editingPrayerTime by remember { mutableStateOf<PrayerName?>(null) }
+    var adjustmentDraft by remember(editingPrayerTime, settings) {
+        mutableStateOf(editingPrayerTime?.let { settings?.minuteAdjustments?.valueFor(it)?.toString() } ?: "0")
+    }
     val selectedCalendarSchedule = remember(settings, selectedPrayerCalendarDate) {
         val config = settings
         val date = selectedPrayerCalendarDate
@@ -165,19 +178,6 @@ internal fun PrayerDashboardScreen(
         else runCatching {
             prayerTimesFor(config.copy(minuteAdjustments = PrayerMinuteAdjustments()), date).prayerTime(prayer)
         }.getOrNull()
-    }
-    var showMonthlyTimetable by remember { mutableStateOf(false) }
-    var showSolarDetails by remember { mutableStateOf(false) }
-    var showAdhanFollowUp by remember { mutableStateOf(false) }
-    var showTimetableDetails by remember { mutableStateOf(false) }
-    var showAutomationDetails by remember { mutableStateOf(false) }
-    var showPrayerCalendarDialog by remember { mutableStateOf(false) }
-    var selectedPrayerCalendarDate by remember { mutableStateOf<LocalDate?>(null) }
-    var prayerCalendarMonth by remember { mutableStateOf(YearMonth.now()) }
-    var calendarFocusPrayer by remember { mutableStateOf<PrayerName?>(null) }
-    var editingPrayerTime by remember { mutableStateOf<PrayerName?>(null) }
-    var adjustmentDraft by remember(editingPrayerTime, settings) {
-        mutableStateOf(editingPrayerTime?.let { settings?.minuteAdjustments?.valueFor(it)?.toString() } ?: "0")
     }
     Column(
         (if (isEmeraldSanctuaryBackground(background)) Modifier.fillMaxSize().emeraldSanctuaryBackground(background, accent)
