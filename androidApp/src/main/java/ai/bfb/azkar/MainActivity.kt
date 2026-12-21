@@ -584,6 +584,13 @@ private fun AzkarApp(
     var returnToSettingsAfterWidgetStudio by remember { mutableStateOf(false) }
     var returnToSettingsAfterPrayerDashboard by remember { mutableStateOf(false) }
 
+    var returnToDailyPlanAfterPrayerDashboard by remember { mutableStateOf(false) }
+    var showPrayerDashboard by remember { mutableStateOf(openPrayerAccountability) }
+    var openPrayerAccountabilityPanel by remember { mutableStateOf(openPrayerAccountability) }
+    var selectedAccountabilityPrayerName by remember { mutableStateOf(initialPrayerName) }
+    var showHomeDashboard by remember { mutableStateOf(!openPlanFromNotification && !openPrayerAccountability) }
+    var showQuranReader by remember { mutableStateOf(false) }
+
     // All entry points must clear competing full-screen routes. Previously the reader
     // could be requested while the prayer dashboard or content manager stayed active,
     // so the Quran route condition rejected rendering and appeared blank.
@@ -601,12 +608,6 @@ private fun AzkarApp(
         showSettings = false
         showWidgetStudio = false
     }
-    var returnToDailyPlanAfterPrayerDashboard by remember { mutableStateOf(false) }
-    var showPrayerDashboard by remember { mutableStateOf(openPrayerAccountability) }
-    var openPrayerAccountabilityPanel by remember { mutableStateOf(openPrayerAccountability) }
-    var selectedAccountabilityPrayerName by remember { mutableStateOf(initialPrayerName) }
-    var showHomeDashboard by remember { mutableStateOf(!openPlanFromNotification && !openPrayerAccountability) }
-    var showQuranReader by remember { mutableStateOf(false) }
     var isQuranImmersiveMode by remember { mutableStateOf(false) }
     var pendingQuranPage by remember { mutableStateOf<Int?>(null) }
     var activeQuranTask by remember { mutableStateOf<DailyPlanTask?>(null) }
