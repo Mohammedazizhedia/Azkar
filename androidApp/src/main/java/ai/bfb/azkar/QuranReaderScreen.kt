@@ -245,10 +245,9 @@ internal fun QuranReaderScreen(
     var libraryBookmarks by remember(libraryStore) { mutableStateOf(libraryStore.bookmarks()) }
     var isFocusMode by remember { mutableStateOf(false) }
     var readerChromeVisible by remember { mutableStateOf(true) }
-    var pageZoom by remember { mutableFloatStateOf(prefs.getFloat("quran_page_zoom", 1f).coerceIn(0.75f, 2f)) }
     var showReaderToolsMenu by remember { mutableStateOf(false) }
     var showReaderAppearance by remember { mutableStateOf(false) }
-    var readerFontScale by remember { mutableFloatStateOf(prefs.getFloat("reader_font_scale", quranFontScale).coerceIn(0.8f, 1.6f)) }
+    var readerFontScale by remember { mutableFloatStateOf(prefs.getFloat("reader_font_scale", quranFontScale).coerceIn(0.8f, 2f)) }
     var readerLineSpacing by remember { mutableFloatStateOf(prefs.getFloat("reader_line_spacing", lineSpacing).coerceIn(0.85f, 1.6f)) }
     var draftReaderFontScale by remember { mutableFloatStateOf(readerFontScale) }
     var draftReaderLineSpacing by remember { mutableFloatStateOf(readerLineSpacing) }
@@ -686,14 +685,9 @@ internal fun QuranReaderScreen(
                 Modifier.weight(if (showStudyPane) 0.64f else 1f).fillMaxHeight()
                     .pointerInput(Unit) {
                         detectTransformGestures { _, _, zoomChange, _ ->
-                            pageZoom = (pageZoom * zoomChange).coerceIn(0.75f, 2f)
-                            prefs.edit().putFloat("quran_page_zoom", pageZoom).apply()
+                            readerFontScale = (readerFontScale * zoomChange).coerceIn(0.8f, 2f)
+                            prefs.edit().putFloat("reader_font_scale", readerFontScale).apply()
                         }
-                    }
-                    .graphicsLayer {
-                        val textPageScale = if (madinahPageBytes == null) pageZoom else 1f
-                        scaleX = textPageScale
-                        scaleY = textPageScale
                     }
             ) {
                 QuranOrnamentalFrame(
@@ -754,9 +748,9 @@ internal fun QuranReaderScreen(
                     DropdownMenuItem(text = { Text("ألوان الكلمات الصعبة") }, onClick = { showReaderToolsMenu = false; showColorOptions = true })
                     DropdownMenuItem(text = { Text("اختيار التفسير") }, onClick = { showReaderToolsMenu = false; showTafsirChoices = true })
                     DropdownMenuItem(text = { Text("اختيار القارئ والتلاوة") }, onClick = { showReaderToolsMenu = false; showReciterPicker = true })
-                    DropdownMenuItem(text = { Text("تكبير الصفحة") }, enabled = pageZoom < 2f, onClick = { showReaderToolsMenu = false; pageZoom = (pageZoom + 0.1f).coerceAtMost(2f); prefs.edit().putFloat("quran_page_zoom", pageZoom).apply() })
-                    DropdownMenuItem(text = { Text("تصغير الصفحة") }, enabled = pageZoom > 0.75f, onClick = { showReaderToolsMenu = false; pageZoom = (pageZoom - 0.1f).coerceAtLeast(0.75f); prefs.edit().putFloat("quran_page_zoom", pageZoom).apply() })
-                    DropdownMenuItem(text = { Text("ملاءمة الصفحة") }, enabled = pageZoom != 1f, onClick = { showReaderToolsMenu = false; pageZoom = 1f; prefs.edit().putFloat("quran_page_zoom", 1f).apply() })
+                    DropdownMenuItem(text = { Text("تكبير الكلمات") }, enabled = readerFontScale < 2f, onClick = { showReaderToolsMenu = false; readerFontScale = (readerFontScale + 0.1f).coerceAtMost(2f); prefs.edit().putFloat("reader_font_scale", readerFontScale).apply() })
+                    DropdownMenuItem(text = { Text("تصغير الكلمات") }, enabled = readerFontScale > 0.8f, onClick = { showReaderToolsMenu = false; readerFontScale = (readerFontScale - 0.1f).coerceAtLeast(0.8f); prefs.edit().putFloat("reader_font_scale", readerFontScale).apply() })
+                    DropdownMenuItem(text = { Text("الحجم الافتراضي للكلمات") }, enabled = readerFontScale != 1f, onClick = { showReaderToolsMenu = false; readerFontScale = 1f; prefs.edit().putFloat("reader_font_scale", 1f).apply() })
                     DropdownMenuItem(text = { Text("الانتقال إلى صفحة") }, onClick = {
                         showReaderToolsMenu = false
                         pageJumpText = selectedPage.toString()
@@ -915,33 +909,6 @@ internal fun QuranReaderScreen(
                 ?: madinahJuzNumberForPage(selectedPage)
             Box(
                 Modifier.weight(if (showStudyPane) 0.36f else 1f).fillMaxHeight()
-                    .graphicsLayer { scaleX = pageZoom; scaleY = pageZoom }
-                    .pointerInput(Unit) {
-                    awaitEachGesture {
-                        awaitFirstDown(requireUnconsumed = false)
-                        var event = awaitPointerEvent()
-                        while (event.changes.count { it.pressed } < 2) {
-                            if (event.changes.none { it.pressed }) return@awaitEachGesture
-                            event = awaitPointerEvent()
-                        }
-                        var previousDistance = 0f
-                        while (true) {
-                            val pointers = event.changes.filter { it.pressed }.take(2)
-                            if (pointers.size < 2) break
-                            val distance = (pointers[0].position - pointers[1].position).getDistance()
-                            if (previousDistance > 0f && distance > 0f) {
-                                val zoomChange = distance / previousDistance
-                                if (abs(zoomChange - 1f) > 0.001f) {
-                                    pageZoom = (pageZoom * zoomChange).coerceIn(0.75f, 2f)
-                                    prefs.edit().putFloat("quran_page_zoom", pageZoom).apply()
-                                }
-                            }
-                            event.changes.forEach { it.consume() }
-                            previousDistance = distance
-                            event = awaitPointerEvent()
-                        }
-                    }
-                }
             ) {
                 QuranOrnamentalFrame(
                     modifier = Modifier.fillMaxSize(),
@@ -1595,11 +1562,11 @@ internal fun QuranReaderScreen(
                     Modifier.fillMaxWidth().heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text("حجم الخط: ${(draftReaderFontScale * 100).toInt()}%", color = accent, fontWeight = FontWeight.SemiBold)
+                    Text("حجم الكلمات: ${(draftReaderFontScale * 100).toInt()}%", color = accent, fontWeight = FontWeight.SemiBold)
                     Slider(
                         value = draftReaderFontScale,
                         onValueChange = { draftReaderFontScale = it },
-                        valueRange = 0.8f..1.6f
+                        valueRange = 0.8f..2f
                     )
                     Text("تباعد السطور: ${"%.2f".format(draftReaderLineSpacing)}", color = accent, fontWeight = FontWeight.SemiBold)
                     Slider(
@@ -1607,7 +1574,7 @@ internal fun QuranReaderScreen(
                         onValueChange = { draftReaderLineSpacing = it },
                         valueRange = 0.85f..1.6f
                     )
-                    Text("تُطبّق هذه الخيارات على عرض الآيات النصي ولوحة الدراسة. صفحة مصحف المدينة المصوّرة تظل بأبعادها وخطها الأصليين.", color = muted, fontSize = 11.sp, lineHeight = 16.sp)
+                    Text("يتحكم التكبير في حجم الكلمات وإعادة توزيع السطور، لا في تكبير صورة الصفحة كلها.", color = muted, fontSize = 11.sp, lineHeight = 16.sp)
 
                     HorizontalDivider(color = accent.copy(alpha = .18f))
                     Text("لون رقم الآية والميدالية", color = accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
