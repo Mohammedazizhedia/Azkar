@@ -66,6 +66,68 @@ class DailyPlanAdhkarRuleRepositoryTest {
         }
     }
 
+    @Test fun movingOneDhikrToAnotherPeriodSplitsRuleAndPreservesProgressAndSibling() {
+        val date = LocalDate.of(2199, 4, 14)
+        val prefs = context.getSharedPreferences("adhkar_rule_move_period_test", Context.MODE_PRIVATE)
+        val closurePrefs = context.getSharedPreferences("adhkar_rule_move_period_closure_test", Context.MODE_PRIVATE)
+        val oldRules = prefs.getString("rule_bundle_v1", null)
+        val oldClosure = closurePrefs.getString("closed_$date", null)
+        try {
+            val store = DailyPlanRuleStore(context, prefs)
+            val closure = DailyPlanClosureStore(context, closurePrefs)
+            val moving = PlanItem(
+                id = "move-me",
+                axis = PlanAxis.ADHKAR,
+                title = "الذكر المنقول",
+                canonicalContentId = "v11:moving",
+                target = 5,
+                completed = 3,
+                sourcePlacementId = "placement-moving"
+            )
+            val sibling = PlanItem(
+                id = "stay-here",
+                axis = PlanAxis.ADHKAR,
+                title = "الذكر المتبقي",
+                canonicalContentId = "v11:sibling",
+                sourcePlacementId = "placement-sibling"
+            )
+            store.save(DailyPlanRuleBundle(routines = listOf(
+                RoutineTemplateRule(
+                    id = "morning-rule",
+                    revision = 4,
+                    placement = PlanPlacement.MORNING,
+                    items = listOf(moving, sibling),
+                    activeFrom = date,
+                    recurrence = PlanRecurrence.Daily
+                )
+            )))
+            val repository = DailyPlanAdhkarRuleRepository(store, closure)
+            repository.updateItem(
+                date,
+                "morning-rule",
+                "move-me",
+                moving.copy(target = 7, completed = 0),
+                PlanPlacement.EVENING
+            )
+
+            val saved = store.load().routines
+            assertEquals(2, saved.size)
+            assertEquals(PlanPlacement.MORNING, saved[0].placement)
+            assertEquals(5, saved[0].revision)
+            assertEquals(listOf("stay-here"), saved[0].items.map { it.id })
+            assertEquals(PlanPlacement.EVENING, saved[1].placement)
+            assertEquals(listOf("move-me"), saved[1].items.map { it.id })
+            assertEquals(7, saved[1].items.single().target)
+            assertEquals(3, saved[1].items.single().completed)
+            assertEquals("v11:moving", saved[1].items.single().canonicalContentId)
+        } finally {
+            if (oldRules == null) prefs.edit().remove("rule_bundle_v1").commit()
+            else prefs.edit().putString("rule_bundle_v1", oldRules).commit()
+            if (oldClosure == null) closurePrefs.edit().remove("closed_$date").commit()
+            else closurePrefs.edit().putString("closed_$date", oldClosure).commit()
+        }
+    }
+
     @Test fun rejectsMutationsForClosedDates() {
         val date = LocalDate.of(2199, 4, 13)
         val prefs = context.getSharedPreferences("adhkar_rule_closed_test", Context.MODE_PRIVATE)

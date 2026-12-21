@@ -1,3 +1,16 @@
+## Unreleased — Build 15 final consolidation (2026-12-21)
+
+- Added system Back navigation within the Adhkar shelf, matching the toolbar hierarchy and preserving return routes to Daily Plan V2, legacy plan and prayer sessions.
+- Added adhkar period editing with safe rule splitting and preservation of sibling items, canonical identity and completed progress.
+- Synchronized Daily Plan date navigation with calendar focus; scheduled times display AM/PM.
+- Made Quran wird time selection open across the whole field with a 12-hour picker.
+- Removed the tafsir Content-Length prerequisite while retaining streamed-size and pinned SHA-256 validation.
+- Improved Tajweed digest diagnostics and set IBM Plex Sans Arabic as the default UI font.
+- Build number advanced to 15; version remains 0.3.0-dev and package/signing identity remain stable.
+- Build 15 APK and device acceptance are pending.
+
+---
+
 ## Unreleased — Daily Plan and Mushaf recovery (2026-12-21)
 
 - Centralized every Mushaf entry point so competing routes cannot suppress the reader; page-package completion now refreshes the actual page inventory. Verified QVP pages remain usable without optional QVL letter segmentation.

@@ -42,9 +42,6 @@ class QuranpediaTafsirPackageDownloadWorker(
                 if (status != HttpURLConnection.HTTP_OK) {
                     return failure("تعذر تنزيل التفسير (HTTP $status).")
                 }
-                if (connection.contentLengthLong != spec.sizeBytes) {
-                    return failure("حجم حزمة التفسير لا يطابق النسخة الموثقة.")
-                }
                 var received = 0L
                 connection.inputStream.use { input ->
                     FileOutputStream(target).use { output ->

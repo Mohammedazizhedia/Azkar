@@ -1,3 +1,17 @@
+## Handover — Build 15 final consolidation (2026-12-21)
+
+- Integration branch: `fix/azkar-build15-final-mainline-2026-12-21`, based directly on latest main `d5d681c4aedbbe1ff23e69124bd7ce3d0d5d2e10`.
+- Build 14 is already verified from Actions run #50810190902 / artifact #17442310639. This follow-up is Build 15; do not overwrite or relabel Build 14.
+- Added Android system Back handling inside the Adhkar shelf; it mirrors toolbar Back and restores the originating plan/prayer route for active sessions.
+- Added adhkar period editing; moving one member splits only that member, retains siblings and preserves completed count/canonical ID.
+- Daily Plan date navigation updates calendar focus/month; scheduled times display AM/PM. Quran wird time field is fully clickable and opens a 12-hour picker.
+- Tafsir downloader checks streamed byte count + pinned SHA-256 without requiring Content-Length. Tajweed strict digest checks remain; mismatch errors include expected/actual fingerprints.
+- IBM Plex Sans Arabic is default UI font; Readex Pro remains selectable and Amiri Quran remains dedicated to Quran text.
+- Release identity: VERSION 0.3.0-dev / BUILD_NUMBER 15. Package ID and stable signing certificate unchanged.
+- Next: merge this PR, run Build 15 APK-only workflow, verify compile/package/version/signature and publish artifact. Device acceptance remains separate; no emulator is run.
+
+---
+
 ## 2026-12-21 — Main handover after PR #206
 
 - Code merge commit: `aefa8dd43a5bbd06a8973430797a9f2656ffeefa`. PR #206 and compile follow-up #207 merged; PR #202 and #203 are merged. PR #204 is superseded/closed.

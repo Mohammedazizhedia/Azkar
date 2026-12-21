@@ -1,3 +1,14 @@
+## 2026-12-21 — Build 15 release and Adhkar shelf navigation
+
+- Build 14 is already a verified artifact. Any code changes after that artifact require the next build number; use BUILD_NUMBER 15 and keep VERSION 0.3.0-dev.
+- Android system Back inside the Adhkar shelf must mirror the toolbar hierarchy, not finish the activity while a subgroup or dhikr list is open.
+- For active Daily Plan V2/legacy/prayer sessions, Back returns to the originating workspace before stepping through shelf levels.
+- Moving an adhkar between plan periods preserves canonical identity, completed count and sibling items; split only the moved item from a multi-item rule.
+- Missing source repetition counts remain silently defaulted to 1; do not restore the older extra-count validation field.
+- Keep application ID and stable debug signing certificate unchanged.
+
+---
+
 ## 2026-12-21 — Daily Plan reader identity and completion
 
 - Display identity is the stable placement ID; date-scoped repetition/progress identity is the canonical dhikr ID. Resolve either form at the boundary, but never use placement IDs as progress keys.

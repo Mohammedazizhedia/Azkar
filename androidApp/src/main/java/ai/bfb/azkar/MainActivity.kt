@@ -339,7 +339,7 @@ class MainActivity : ComponentActivity() {
             androidx.compose.runtime.CompositionLocalProvider(
                 androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Rtl,
                 androidx.compose.material3.LocalTextStyle provides androidx.compose.ui.text.TextStyle(
-                    fontFamily = AzkarFonts.readexPro(this@MainActivity),
+                    fontFamily = AzkarFonts.ibmPlexSansArabic(this@MainActivity),
                     fontFeatureSettings = "tnum"
                 )
             ) {
@@ -1557,6 +1557,64 @@ private fun AzkarApp(
     // Keep Android system Back inside the Adhkar shelf hierarchy. The toolbar arrow already
     // moves between browse levels; hardware/gesture Back must do the same instead of leaving
     // the activity while a subgroup or a dhikr list is open.
+    BackHandler(
+        enabled = !showHomeDashboard && !showQuranReader && !showPrayerDashboard &&
+            !showWidgetStudio && !showSettings && !showContentManagement &&
+            !showDailyEncyclopediaManager && !showAzkarManagementCenter &&
+            !showHijriOccasions && !showIjtihadiCountRules && !showDailyPlanV2 &&
+            !showStatistics && adhkarBrowseLevel > 0
+    ) {
+        selectionMode = false
+        selectedDhikrIds = emptySet()
+        when {
+            dailyPlanSessionDhikrIds != null && returnToDailyPlanV2AfterDhikr -> {
+                returnToDailyPlanV2AfterDhikr = false
+                activeDailyPlanDhikrGroupTitle = null
+                dailyPlanSessionDhikrIds = null
+                prayerSessionDhikrIds = null
+                restoreHiddenAdhkarWhenReturningHome()
+                showDailyPlanV2 = true
+                showHomeDashboard = false
+            }
+            dailyPlanSessionDhikrIds != null && returnToDailyPlanAfterDhikr -> {
+                val planDateToRestore = activePlanDhikrDate
+                returnToDailyPlanAfterDhikr = false
+                dailyPlanSessionDhikrIds = null
+                prayerSessionDhikrIds = null
+                restoreHiddenAdhkarWhenReturningHome()
+                activePlanDhikrDate = planDateToRestore
+                showStatistics = true
+                showHomeDashboard = false
+            }
+            returnToPrayerDashboardAfterDhikr -> {
+                returnToPrayerDashboardAfterDhikr = false
+                prayerSessionDhikrIds = null
+                dailyPlanSessionDhikrIds = null
+                restoreHiddenAdhkarWhenReturningHome()
+                showPrayerDashboard = true
+                openPrayerAccountabilityPanel = false
+                showHomeDashboard = false
+            }
+            adhkarBrowseLevel == 2 -> {
+                if (restorationPreferences.restoreWhenLeavingAndReturning && selectedCollection in collectionsLeftSinceLastVisit) {
+                    restoreHiddenForCollection(selectedCollection)
+                    collectionsLeftSinceLastVisit = collectionsLeftSinceLastVisit - selectedCollection
+                }
+                adhkarBrowseLevel = 1
+                selectedSubgroupId = null
+            }
+            else -> {
+                if (restorationPreferences.restoreWhenLeavingAndReturning && selectedCollection in collectionsLeftSinceLastVisit) {
+                    restoreHiddenForCollection(selectedCollection)
+                    collectionsLeftSinceLastVisit = collectionsLeftSinceLastVisit - selectedCollection
+                }
+                adhkarBrowseLevel = 0
+                selectedSubgroupId = null
+            }
+        }
+    }
+    // Android system Back follows the same hierarchy as the shelf's toolbar arrow.
+    // It must step out of a subgroup/list before leaving the Adhkar shelf.
     BackHandler(
         enabled = !showHomeDashboard && !showQuranReader && !showPrayerDashboard &&
             !showWidgetStudio && !showSettings && !showContentManagement &&
@@ -5542,7 +5600,7 @@ private fun AppearanceSheet(
                     }
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                         listOf(
-                            FontFamilyChoice.SYSTEM to "افتراضي",
+                            FontFamilyChoice.SYSTEM to "IBM Plex • افتراضي",
                             FontFamilyChoice.SANS to "Readex",
                             FontFamilyChoice.IBM_PLEX_ARABIC to "IBM Plex",
                             FontFamilyChoice.NOTO_KUFI_ARABIC to "كوفي",
@@ -5558,7 +5616,7 @@ private fun AppearanceSheet(
                     Text("يغيّر نصوص الأذكار فقط دون تغيير خط القوائم والإعدادات.", color = palette.muted, fontSize = 10.sp)
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                         listOf(
-                            FontFamilyChoice.SYSTEM to "افتراضي",
+                            FontFamilyChoice.SYSTEM to "IBM Plex • افتراضي",
                             FontFamilyChoice.SANS to "Readex",
                             FontFamilyChoice.IBM_PLEX_ARABIC to "IBM Plex",
                             FontFamilyChoice.NOTO_NASKH_ARABIC to "نسخ واضح",
@@ -5874,7 +5932,7 @@ private fun AppearanceSheet(
                     if (!homeAppearance.followGlobalTypography) {
                         Text("خط الصفحة الرئيسية", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                         listOf(
-                            FontFamilyChoice.SYSTEM to "النظام",
+                            FontFamilyChoice.SYSTEM to "IBM Plex • افتراضي",
                             FontFamilyChoice.IBM_PLEX_ARABIC to "IBM Plex Arabic",
                             FontFamilyChoice.NOTO_NASKH_ARABIC to "نسخ",
                             FontFamilyChoice.NOTO_KUFI_ARABIC to "كوفي",

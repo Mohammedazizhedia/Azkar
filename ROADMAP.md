@@ -1,3 +1,29 @@
+## 2026-12-21 — Build 15 final consolidation (merge/build pending)
+
+### Implemented on the integration branch
+- [x] Preserve Build 14 Mushaf/Daily Plan fixes and subsequent V2 progress-scope correction from latest main.
+- [x] Keep Android system Back inside the Adhkar shelf hierarchy and mirror toolbar Back behavior for subgroup/list and originating plan/prayer sessions.
+- [x] Move an existing adhkar between plan periods without moving siblings or losing completed progress.
+- [x] Synchronize Daily Plan day navigation with calendar focus/month; show scheduled times in AM/PM.
+- [x] Make Quran wird time field fully clickable with a 12-hour AM/PM picker.
+- [x] Validate tafsir by streamed byte count + pinned SHA-256 without relying on Content-Length.
+- [x] Improve Tajweed expected/actual digest diagnostics without weakening verification.
+- [x] Set IBM Plex Sans Arabic as default while retaining Readex Pro and Amiri Quran.
+- [x] Add regression coverage for adhkar period movement and progress preservation.
+
+### Release gate
+- [ ] Merge Build 15 integration PR into latest main.
+- [ ] Build 15 APK-only workflow passes compile, package ID, version/build and signing-certificate verification.
+- [ ] User verifies Mushaf opens and Adhkar shelf Back behavior on device.
+- [ ] User verifies Daily Plan reader/counters/date/time flows on device.
+- [ ] Complete phone/tablet and light/dark visual acceptance; CI cannot establish runtime UI acceptance.
+
+### Remaining product roadmap
+- [ ] Close remaining P0/P1 GitHub issues and workstreams without wholesale merging stale branches.
+- [ ] Preserve V1 as production authority until V1→V2 migration parity and rollback gates are accepted.
+
+---
+
 ## 2026-12-21 — Current repair batch (merged; Build 14 pending)
 
 - [x] Fix all Mushaf entry routes to clear conflicting dashboards/management screens.
