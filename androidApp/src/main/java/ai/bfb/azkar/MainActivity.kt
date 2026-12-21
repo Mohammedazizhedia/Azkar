@@ -1520,6 +1520,56 @@ private fun AzkarApp(
         }
     }
 
+    // Keep Android system Back inside the Adhkar shelf hierarchy. The toolbar arrow already
+    // moves between browse levels; hardware/gesture Back must do the same instead of leaving
+    // the activity while a subgroup or a dhikr list is open.
+    BackHandler(
+        enabled = !showHomeDashboard && !showQuranReader && !showPrayerDashboard &&
+            !showWidgetStudio && !showSettings && !showContentManagement &&
+            !showDailyEncyclopediaManager && !showAzkarManagementCenter &&
+            !showHijriOccasions && !showIjtihadiCountRules && !showDailyPlanV2 &&
+            !showStatistics && adhkarBrowseLevel > 0
+    ) {
+        selectionMode = false
+        selectedDhikrIds = emptySet()
+        when {
+            dailyPlanSessionDhikrIds != null && returnToDailyPlanAfterDhikr -> {
+                val planDateToRestore = activePlanDhikrDate
+                returnToDailyPlanAfterDhikr = false
+                dailyPlanSessionDhikrIds = null
+                prayerSessionDhikrIds = null
+                restoreHiddenAdhkarWhenReturningHome()
+                activePlanDhikrDate = planDateToRestore
+                showStatistics = true
+                showHomeDashboard = false
+            }
+            returnToPrayerDashboardAfterDhikr -> {
+                returnToPrayerDashboardAfterDhikr = false
+                prayerSessionDhikrIds = null
+                dailyPlanSessionDhikrIds = null
+                restoreHiddenAdhkarWhenReturningHome()
+                showPrayerDashboard = true
+                openPrayerAccountabilityPanel = false
+                showHomeDashboard = false
+            }
+            adhkarBrowseLevel == 2 -> {
+                if (restorationPreferences.restoreWhenLeavingAndReturning && selectedCollection in collectionsLeftSinceLastVisit) {
+                    restoreHiddenForCollection(selectedCollection)
+                    collectionsLeftSinceLastVisit = collectionsLeftSinceLastVisit - selectedCollection
+                }
+                adhkarBrowseLevel = 1
+                selectedSubgroupId = null
+            }
+            else -> {
+                if (restorationPreferences.restoreWhenLeavingAndReturning && selectedCollection in collectionsLeftSinceLastVisit) {
+                    restoreHiddenForCollection(selectedCollection)
+                    collectionsLeftSinceLastVisit = collectionsLeftSinceLastVisit - selectedCollection
+                }
+                adhkarBrowseLevel = 0
+                selectedSubgroupId = null
+            }
+        }
+    }
     SideEffect {
         activityWindow?.let { window ->
             window.statusBarColor = palette.background.toArgb()
