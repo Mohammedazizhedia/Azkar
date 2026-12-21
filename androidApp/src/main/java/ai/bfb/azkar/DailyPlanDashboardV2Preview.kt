@@ -718,7 +718,7 @@ internal fun DailyPlanDashboardV2Content(
                                         // The reader displays placement IDs; canonical IDs remain the counter/progress keys.
                                         val groupDhikrPlacementIds = visibleSectionItems.flatMap { projected ->
                                             val item = projected.item
-                                            item.sourcePlacementId?.let(::listOf)
+                                            item.sourcePlacementId?.let { listOf(it) }
                                                 ?: (item.legacyPayload?.dhikrIds.orEmpty() +
                                                     listOfNotNull(item.legacyPayload?.dhikrId, item.canonicalContentId))
                                         }.distinct()
@@ -766,7 +766,7 @@ internal fun DailyPlanDashboardV2Content(
                                                             groupDhikrPlacementIds,
                                                             visibleSectionItems.flatMap { projected ->
                                                                 val item = projected.item
-                                                                val ids = item.sourcePlacementId?.let(::listOf)
+                                                                val ids = item.sourcePlacementId?.let { listOf(it) }
                                                                     ?: (item.legacyPayload?.dhikrIds.orEmpty() +
                                                                         listOfNotNull(item.legacyPayload?.dhikrId, item.canonicalContentId))
                                                                 ids.distinct().map { id -> id to item.target.coerceAtLeast(1) }
