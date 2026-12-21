@@ -3504,7 +3504,7 @@ private fun AzkarApp(
                                 returnToPrayerDashboardAfterDhikr = true
                                 showPrayerDashboard = false
                                 showHomeDashboard = false
-                                                        showQuranReader = false
+                                showQuranReader = false
                                 showSettings = false
                             } else {
                                 scope.launch { snackbarHostState.showSnackbar("لم أجد عناصر هذه المجموعة في حزمة الأذكار الحالية.") }
@@ -4113,7 +4113,7 @@ private fun AzkarApp(
                         selectionMode = false
                         selectedDhikrIds = emptySet()
                         showDailyPlanV2 = false
-                                        showHomeDashboard = false
+                        showHomeDashboard = false
                     } else {
                         android.widget.Toast.makeText(context, "لا توجد أذكار متاحة للعرض في هذه المجموعة.", android.widget.Toast.LENGTH_SHORT).show()
                     }
