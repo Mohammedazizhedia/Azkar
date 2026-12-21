@@ -1,4 +1,4 @@
-## 2026-12-21 — Penpot screen implementation pass (PR #179, draft)
+## 2026-12-21 — Penpot screen implementation pass (PR #179 merged)
 
 - [x] Use the canonical Penpot SVG/token package on main; no older Figma/Penpot variant substitution.
 - [x] Apply Emerald Sanctuary semantic light/dark tokens, fresh-install dark default, matte geometric canvas and Penpot card radii.
@@ -11,7 +11,7 @@
 - [ ] Verify hosted Penpot workspace import and native component conversion.
 - [ ] Finish prayer/calendar/Qibla against the separate approved prayer spec.
 - [ ] Device visual acceptance (phone/tablet, light/dark, portrait/landscape, RTL). Do not run emulator/tests/APK until user authorizes.
-- PR #179 remains draft; merge only after source-level review and explicit closure of the remaining scope.
+- [x] Merge PR #179 at `79b154242158e2a0230ee9f7aecb21cdebfb1e1e` with `[skip ci]`; no tests, emulator or APK were run. Remaining backup/workspace/device-acceptance items remain open.
 
 ---
 
