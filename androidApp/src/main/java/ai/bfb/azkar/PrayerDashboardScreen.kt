@@ -182,7 +182,7 @@ internal fun PrayerDashboardScreen(
                 }
             } else if (settings == null || current == null) {
                 item {
-                    AzkarGlassSurface(modifier = Modifier.fillMaxWidth(), tint = surface.copy(alpha = 1f), accent = accent, opacity = glassOpacity, glow = glassGlow, cornerRadius = cardCornerRadius.coerceIn(8f, 30f).dp, borderWidth = 0.dp) {
+                    AzkarGlassSurface(modifier = Modifier.fillMaxWidth(), tint = surface.copy(alpha = 1f), accent = accent, opacity = glassOpacity, glow = glassGlow, cornerRadius = cardCornerRadius.coerceIn(8f, 30f).dp, borderWidth = 0.8.dp) {
                         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Text("ابدأ بإعداد مواقيت الصلاة", color = text, fontSize = 19.sp, fontWeight = FontWeight.Bold)
                             Text(settingsError ?: scheduleResult.exceptionOrNull()?.message ?: "اختر جدولًا يدويًا أو أدخل إحداثيات الموقع وطريقة الحساب.", color = muted, fontSize = 13.sp)
@@ -803,8 +803,10 @@ private fun PrayerCountdownCard(
     val remainingSeconds = seconds % 60
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(AzkarVisualTokens.LARGE_CARD_RADIUS_DP.dp),
         color = surface,
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.32f)),
+        shadowElevation = 0.dp
     ) {
         Column(
             Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 11.dp),
