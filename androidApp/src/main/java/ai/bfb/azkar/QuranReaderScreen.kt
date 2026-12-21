@@ -868,7 +868,7 @@ internal fun QuranReaderScreen(
                             showDownloadCenter = true
                             Toast.makeText(context, "ثبّت حزمة نص القرآن المعتمدة أولًا لاستخراج نص الآيات.", Toast.LENGTH_LONG).show()
                         } else if (canShareSelection) {
-                            val body = selectedPayloadsForAction.joinToString("\n\n") { it.caption() }
+                            val body = selectedPayloadsForAction.joinToString("\n\n") { "﴿${it.exactArabicText}﴾\n[${it.surahArabicName} • الآية ${it.ayahNumber}]" }
                             val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
                                 type = "text/plain"
                                 putExtra(android.content.Intent.EXTRA_TEXT, body)
@@ -1067,7 +1067,7 @@ internal fun QuranReaderScreen(
                                     TextButton(
                                         onClick = {
                                             if (canShareSelection) {
-                                                val body = selectedPayloadsForAction.joinToString("\n\n") { it.caption() }
+                                                val body = selectedPayloadsForAction.joinToString("\n\n") { "﴿${it.exactArabicText}﴾\n[${it.surahArabicName} • الآية ${it.ayahNumber}]" }
                                                 val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
                                                     type = "text/plain"
                                                     putExtra(android.content.Intent.EXTRA_TEXT, body)
