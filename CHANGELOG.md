@@ -7,7 +7,7 @@
 - Removed the tafsir Content-Length prerequisite while retaining streamed-size and pinned SHA-256 validation.
 - Improved Tajweed digest diagnostics and set IBM Plex Sans Arabic as the default UI font.
 - Build number advanced to 15; version remains 0.3.0-dev and package/signing identity remain stable.
-- Build 15 APK and device acceptance are pending.
+- Build 15 APK was successfully assembled and verified in Actions run #50813271412 (artifact #17442938905); no tests/emulator ran, and device acceptance remains pending.
 
 ---
 
