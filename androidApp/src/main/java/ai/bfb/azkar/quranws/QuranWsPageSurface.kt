@@ -18,6 +18,7 @@ import ws.quran.qvp.QvpWord
 import ws.quran.qvp.QvpLayer
 import ws.quran.qvp.Selector
 import ws.quran.qvp.QvpPageView
+import ws.quran.qvp.QvpZoomMode
 import ws.quran.qvp.QvpTheme
 
 /**
@@ -90,6 +91,7 @@ fun QuranWsPageSurface(
                         viewRef.value = view
                         view.paperColor = paperColorArgb
                         view.page = page
+                        view.zoomMode = QvpZoomMode.CONTINUOUS
                         view.onWordTap = { word, _ ->
                             latestOnWordTap.value?.invoke(word.wordKey)
                         }
@@ -126,6 +128,7 @@ fun QuranWsPageSurface(
                 runCatching {
                     if (view.paperColor != paperColorArgb) view.paperColor = paperColorArgb
                     if (view.page !== page) view.page = page
+                    if (view.zoomMode != QvpZoomMode.CONTINUOUS) view.zoomMode = QvpZoomMode.CONTINUOUS
                     view.requestLayout()
                     view.postInvalidateOnAnimation()
                     view.onWordTap = { word, _ ->
