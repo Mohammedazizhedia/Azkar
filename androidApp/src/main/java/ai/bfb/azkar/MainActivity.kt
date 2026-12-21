@@ -8966,8 +8966,8 @@ private fun HomeDashboardScreen(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text("السلام عليكم ورحمة الله", color = tokens.text, fontSize = 21.sp, fontWeight = FontWeight(homeFontWeight))
-                    Text("مساحتك اليومية للذكر والقرآن", color = tokens.muted, fontSize = 12.sp)
+                    Text("أذكار", color = tokens.text, fontSize = 21.sp, fontWeight = FontWeight(homeFontWeight))
+                    Text("رفيقك اليومي للذكر والقرآن", color = tokens.muted, fontSize = 12.sp)
                     Text(
                         ArabicDashboardDate.weekday(date) + " • " + ArabicDashboardDate.gregorian(date) + " • " + ArabicDashboardDate.hijriUmmAlQura(date) + " هـ",
                         color = tokens.muted, fontSize = 10.sp
@@ -8981,37 +8981,6 @@ private fun HomeDashboardScreen(
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(Icons.Default.Settings, contentDescription = "الإعدادات", tint = tokens.primary)
-                    }
-                }
-            }
-
-            Surface(
-                onClick = onOpenPrayer,
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(cardRadiusFor("next_prayer").dp),
-                color = cardSurfaceFor("next_prayer"),
-                border = androidx.compose.foundation.BorderStroke(if (cardStyleFor("next_prayer") == HomeCardStyle.OUTLINED) 1.5.dp else 1.dp, cardAccentFor("next_prayer").copy(alpha = .24f)),
-                shadowElevation = if (cardStyleFor("next_prayer") == HomeCardStyle.ELEVATED) 6.dp else 0.dp
-            ) {
-                Row(Modifier.fillMaxWidth().padding(cardPaddingFor("next_prayer").dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(cardSpacingFor("next_prayer").dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.Mosque, contentDescription = null, tint = cardAccentFor("next_prayer"), modifier = Modifier.size((19 * cardIconScaleFor("next_prayer")).dp))
-                            Spacer(Modifier.width(7.dp))
-                            Text("الصلاة القادمة", color = cardMutedFor("next_prayer"), fontSize = 11.sp * cardFontScaleFor("next_prayer"))
-                        }
-                        Text(nextPrayer?.name?.arabicLabel ?: "مواقيت الصلاة", color = cardTextFor("next_prayer"), fontSize = 18.sp * cardFontScaleFor("next_prayer"), fontWeight = FontWeight(homeFontWeight))
-                        Text(prayerSettings?.locationLabel ?: "اضبط موقعك", color = cardMutedFor("next_prayer"), fontSize = 10.sp * cardFontScaleFor("next_prayer"))
-                        Text(if (nextPrayer == null) "اضغط لإعداد جدولك المحلي" else "متبقي ${remainingHours} س و ${remainingMinutes} د", color = cardAccentFor("next_prayer"), fontSize = 11.sp * cardFontScaleFor("next_prayer"), fontWeight = FontWeight((homeFontWeight - 100).coerceAtLeast(400)))
-                    }
-                    Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                        Text(nextPrayer?.at?.format(formatter) ?: "—:—", color = cardTextFor("next_prayer"), fontSize = 30.sp * cardFontScaleFor("next_prayer"), fontWeight = FontWeight((homeFontWeight + 100).coerceAtMost(900)))
-                        LinearProgressIndicator(
-                            progress = { if (nextPrayer == null) 0f else (1f - (remainingSeconds / 43_200f)).coerceIn(0f, 1f) },
-                            modifier = Modifier.width(88.dp).height(5.dp).clip(CircleShape),
-                            color = cardAccentFor("next_prayer"),
-                            trackColor = tokens.surface2
-                        )
                     }
                 }
             }
@@ -9062,6 +9031,37 @@ private fun HomeDashboardScreen(
             }
 
             Text("وردك اليومي", color = tokens.text, fontSize = 16.sp, fontWeight = FontWeight(homeFontWeight))
+            Surface(
+                onClick = onOpenPrayer,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(cardRadiusFor("next_prayer").dp),
+                color = cardSurfaceFor("next_prayer"),
+                border = androidx.compose.foundation.BorderStroke(if (cardStyleFor("next_prayer") == HomeCardStyle.OUTLINED) 1.5.dp else 1.dp, cardAccentFor("next_prayer").copy(alpha = .24f)),
+                shadowElevation = if (cardStyleFor("next_prayer") == HomeCardStyle.ELEVATED) 6.dp else 0.dp
+            ) {
+                Row(Modifier.fillMaxWidth().padding(cardPaddingFor("next_prayer").dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(cardSpacingFor("next_prayer").dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.Mosque, contentDescription = null, tint = cardAccentFor("next_prayer"), modifier = Modifier.size((19 * cardIconScaleFor("next_prayer")).dp))
+                            Spacer(Modifier.width(7.dp))
+                            Text("الصلاة القادمة", color = cardMutedFor("next_prayer"), fontSize = 11.sp * cardFontScaleFor("next_prayer"))
+                        }
+                        Text(nextPrayer?.name?.arabicLabel ?: "مواقيت الصلاة", color = cardTextFor("next_prayer"), fontSize = 18.sp * cardFontScaleFor("next_prayer"), fontWeight = FontWeight(homeFontWeight))
+                        Text(prayerSettings?.locationLabel ?: "اضبط موقعك", color = cardMutedFor("next_prayer"), fontSize = 10.sp * cardFontScaleFor("next_prayer"))
+                        Text(if (nextPrayer == null) "اضغط لإعداد جدولك المحلي" else "متبقي ${remainingHours} س و ${remainingMinutes} د", color = cardAccentFor("next_prayer"), fontSize = 11.sp * cardFontScaleFor("next_prayer"), fontWeight = FontWeight((homeFontWeight - 100).coerceAtLeast(400)))
+                    }
+                    Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                        Text(nextPrayer?.at?.format(formatter) ?: "—:—", color = cardTextFor("next_prayer"), fontSize = 30.sp * cardFontScaleFor("next_prayer"), fontWeight = FontWeight((homeFontWeight + 100).coerceAtMost(900)))
+                        LinearProgressIndicator(
+                            progress = { if (nextPrayer == null) 0f else (1f - (remainingSeconds / 43_200f)).coerceIn(0f, 1f) },
+                            modifier = Modifier.width(88.dp).height(5.dp).clip(CircleShape),
+                            color = cardAccentFor("next_prayer"),
+                            trackColor = tokens.surface2
+                        )
+                    }
+                }
+            }
+
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 AuroraProgressCard(
                     modifier = Modifier.weight(1f),
