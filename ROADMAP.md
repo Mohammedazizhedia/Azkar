@@ -3126,3 +3126,10 @@ Acceptance evidence required: exact-head CI, emulator interaction tests, screens
 - [x] Preserve the superseded Figma-era README/SVG under `archive/design/legacy-figma/` rather than deleting them.
 - [x] Close PR #177 without merging; its fallback palette/background change is not the Penpot implementation and is not an approved source.
 - [ ] Continue full Penpot-to-Compose mapping and screen-level visual acceptance. No automated tests, emulator or APK for this audit.
+
+
+## 2026-12-21 — Adhkar shelf system Back (NEXT SOURCE FIX)
+
+- [x] Add an explicit Android system Back handler for the Adhkar shelf hierarchy, including subgroup/list levels and daily-plan/prayer session return paths.
+- [ ] Review and merge the focused PR.
+- [ ] User to verify the fix on device when a later APK is available. No emulator, tests or APK requested/performed for this patch.
