@@ -399,7 +399,7 @@ class AzkarWidget : GlanceAppWidget() {
                     )
                 )
                 val source = resolver.resolve(planDate) as? ai.bfb.azkar.data.dailyplan.DailyPlanDashboardSource.OpenV2
-                    ?: return@runCatching emptyList()
+                    ?: return@runCatching emptyList<QuranWirdWidgetItem>()
                 val progress = ai.bfb.azkar.data.dailyplan.DailyPlanDateProgressStore(
                     context.applicationContext, closureStore = closureStore
                 ).loadProjectedQuranPageProgress(planDate)
