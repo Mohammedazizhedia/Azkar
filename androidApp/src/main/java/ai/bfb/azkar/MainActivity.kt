@@ -4000,6 +4000,15 @@ private fun AzkarApp(
             DailyPlanDashboardV2Screen(
                 palette = palette,
                 contentRevision = contentRevision,
+                adhkarOptions = allAdhkar,
+                adhkarFontScale = fontScale,
+                adhkarFontFamily = appSettings.accessibility.adhkarFontFamily,
+                adhkarLetterSpacing = appSettings.accessibility.adhkarLetterSpacing,
+                adhkarLineSpacing = appSettings.accessibility.lineSpacing,
+                adhkarCardCornerRadius = appSettings.accessibility.cardCornerRadius,
+                reduceAdhkarMotion = appSettings.accessibility.reduceMotion,
+                showVerificationColors = showVerificationColors,
+                verificationColorStyle = verificationColorStyle,
                 onBack = {
                     showDailyPlanV2 = false
                     showHomeDashboard = true
