@@ -1084,7 +1084,13 @@ internal fun DailyPlanDashboardV2Content(
                             if (summary == null) {
                                 Text("جارٍ تجهيز ملخص الإنجاز لهذا اليوم…", color = palette.muted, fontSize = 10.sp)
                             } else {
-                                Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                                Column(
+                                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+                                        .background(palette.background.copy(alpha = 0.42f))
+                                        .border(1.dp, palette.accent.copy(alpha = 0.18f), RoundedCornerShape(18.dp))
+                                        .padding(12.dp),
+                                    verticalArrangement = Arrangement.spacedBy(7.dp)
+                                ) {
                                     Text(
                                         when (summary.period) {
                                             AchievementPeriod.DAY -> "إنجاز اليوم"
