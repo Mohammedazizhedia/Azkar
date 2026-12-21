@@ -674,7 +674,7 @@ internal fun QuranReaderScreen(
         val showStudyPane = !isFocusMode && maxWidth >= 840.dp && studyTarget != null
         val frameEnabled = false
         SideEffect { studyPaneAvailable = maxWidth >= 840.dp }
-        val currentHizbNumber = activePackage?.ayahs?.firstOrNull { it.pageNumber == selectedPage }?.hizbQuarter?.let { (it + 3) / 4 } ?: 0
+        val currentHizbNumber = displayedPage.firstOrNull()?.ayah?.hizbQuarter?.let { (it + 3) / 4 } ?: 0
         Row(
             if (isEmeraldSanctuaryBackground(background)) Modifier.fillMaxSize().emeraldSanctuaryBackground(background, accent)
             else with(AzkarVisualTokens) { Modifier.fillMaxSize().auroraBackground(isDarkAppearance, background) }
