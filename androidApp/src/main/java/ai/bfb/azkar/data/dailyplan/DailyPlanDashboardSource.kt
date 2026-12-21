@@ -27,6 +27,12 @@ sealed interface DailyPlanDashboardSource {
                     } else {
                         LegacyFallback(date, "تاريخ إسقاط V2 لا يطابق التاريخ المحدد.")
                     }
+                is DailyPlanDateResolution.OpenWithLegacyFallback ->
+                    if (resolution.projection.date == date && resolution.legacyReason.isNotBlank()) {
+                        OpenV2(date, resolution.projection, resolution.progress, resolution.legacyReason)
+                    } else {
+                        LegacyFallback(date, "تعذر التحقق من فصل بيانات V1 عن مساحة V2.")
+                    }
                 is DailyPlanDateResolution.Closed ->
                     if (resolution.snapshot.date == date) {
                         Closed(date, resolution.snapshot)
@@ -47,7 +53,8 @@ sealed interface DailyPlanDashboardSource {
     data class OpenV2(
         override val date: LocalDate,
         val projection: DailyPlanProjection,
-        val progress: DailyPlanStagedProgressSnapshot
+        val progress: DailyPlanStagedProgressSnapshot,
+        val legacyFallbackReason: String? = null
     ) : DailyPlanDashboardSource {
         init {
             require(projection.date == date) { "V2 projection date does not match dashboard date." }
