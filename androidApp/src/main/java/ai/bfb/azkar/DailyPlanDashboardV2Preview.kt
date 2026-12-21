@@ -715,12 +715,15 @@ internal fun DailyPlanDashboardV2Content(
                                             (item.legacyPayload?.dhikrIds.orEmpty() +
                                                 listOfNotNull(item.legacyPayload?.dhikrId, item.canonicalContentId)).distinct()
                                         }.distinct()
+                                        // The repetition counter is the single source of truth for adhkar completion.
+                                        // Avoid a second independent checkbox state that can disagree with the visible count.
                                         val groupCompletedCount = visibleSectionItems.sumOf { projected ->
                                             val item = projected.item
                                             val memberIds = (item.legacyPayload?.dhikrIds.orEmpty() +
                                                 listOfNotNull(item.legacyPayload?.dhikrId, item.canonicalContentId)).distinct()
-                                            val completedIds = progress?.taskProgress?.get(projected.projectionId)?.completedDhikrIds.orEmpty()
-                                            memberIds.count { it in completedIds }
+                                            memberIds.count { dhikrId ->
+                                                (dailyDhikrCounts[dhikrId] ?: 0) >= item.target.coerceAtLeast(1)
+                                            }
                                         }.coerceAtMost(groupDhikrIds.size)
                                         Row(
                                             modifier = Modifier.fillMaxWidth()
@@ -974,10 +977,10 @@ internal fun DailyPlanDashboardV2Content(
                                                         val canonicalDhikr = v11ContentPackage?.dhikr?.firstOrNull { it.id == dhikrId }
                                                         val canonicalPlacement = v11ContentPackage?.placements?.firstOrNull { it.id == item.sourcePlacementId && it.dhikrId == dhikrId }
                                                             ?: v11ContentPackage?.placements?.firstOrNull { it.dhikrId == dhikrId }
-                                                        val displayDhikr = adhkarOptions.firstOrNull { it.id == item.sourcePlacementId }
+                                                        val displayDhikr = adhkarOptions.firstOrNull { it.id == item.canonicalContentId }
                                                             ?: canonicalDhikr?.let { content ->
                                                                 Dhikr(
-                                                                    id = item.sourcePlacementId ?: content.id,
+                                                                    id = content.id,
                                                                     title = content.titleAr,
                                                                     text = content.bodyAr,
                                                                     virtue = content.virtueAr.orEmpty(),
@@ -991,37 +994,6 @@ internal fun DailyPlanDashboardV2Content(
                                                                     sourceDefaultCount = canonicalPlacement?.repetition?.defaultCount
                                                                 )
                                                             }
-                                                        Row(
-                                                            modifier = Modifier.fillMaxWidth(),
-                                                            horizontalArrangement = Arrangement.SpaceBetween,
-                                                            verticalAlignment = Alignment.CenterVertically
-                                                        ) {
-                                                            Column(modifier = Modifier.weight(1f)) {
-                                                                Text(
-                                                                    canonicalDhikr?.titleAr ?: displayDhikr?.title ?: "ذكر غير متاح",
-                                                                    color = palette.text,
-                                                                    fontSize = 12.sp,
-                                                                    fontWeight = FontWeight.SemiBold
-                                                                )
-                                                                Text(
-                                                                    canonicalPlacement?.let { placement ->
-                                                                        listOfNotNull(placement.sectionTitleAr, placement.subgroupTitleAr).joinToString(" • ")
-                                                                    }?.ifBlank { null } ?: "موضع الموسوعة غير متاح",
-                                                                    color = palette.muted,
-                                                                    fontSize = 9.sp
-                                                                )
-                                                            }
-                                                            DailyPlanV2TaskCompletionControl(
-                                                                title = canonicalDhikr?.titleAr ?: displayDhikr?.title ?: dhikrId,
-                                                                checked = checked,
-                                                                onCheckedChange = { next ->
-                                                                    runCatching {
-                                                                        progressStore.setDhikrMemberCompleted(presentation.date, progressId, dhikrId, next)
-                                                                        refreshProgress(presentation.date)
-                                                                    }.onFailure { mutationError = it.message ?: "تعذر حفظ تقدم الذكر." }
-                                                                }
-                                                            )
-                                                        }
                                                         if (displayDhikr != null) {
                                                             DailyPlanDhikrCard(
                                                                 dhikr = displayDhikr,
