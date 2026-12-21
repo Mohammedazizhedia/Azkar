@@ -6,9 +6,9 @@ import java.time.LocalDate
 
 /**
  * Production boundary for composing V2 rules for one selected date.
- * Closed dates are immutable. Safely unmigrated V1 dates may expose a separate V2
- * projection with an explicit legacy notice; corruption and incomplete staged
- * migrations remain fail-closed.
+ * Closed dates are immutable. Verified migration may supply a separate V2
+ * projection for historical dates; corruption and incomplete staged migrations
+ * remain fail-closed without opening another dashboard.
  */
 sealed interface DailyPlanDateResolution {
     data class Open(
@@ -16,9 +16,9 @@ sealed interface DailyPlanDateResolution {
         val progress: DailyPlanStagedProgressSnapshot = DailyPlanStagedProgressSnapshot(emptyList(), emptyMap())
     ) : DailyPlanDateResolution
     /**
-     * V1 data exists but has not passed the verified migration gate. V2 remains
-     * independently editable while the unchanged legacy plan stays available
-     * through its explicit legacy route; no automatic conversion is performed.
+     * Historical data has not passed the verified migration gate. The V2
+     * projection remains separate and editable; no unverified conversion or
+     * alternate dashboard route is exposed.
      */
     data class OpenWithLegacyFallback(
         val projection: DailyPlanProjection,
