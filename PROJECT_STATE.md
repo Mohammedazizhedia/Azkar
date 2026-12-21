@@ -1,3 +1,15 @@
+## 2026-12-21 — Current main: Daily Plan and Mushaf repair batch
+
+- Main commit: `c4743af4e0b1d1f7303d64a0c1f0ad66c236c930`; repair PR #206 merged. Earlier PR #202 (Mushaf package refresh) and PR #203 (immersive adhkar chrome) are also merged. Superseded PR #204 was closed; its fixes were reapplied on latest main in #206.
+- Mushaf: all entry points now clear competing full-screen routes; verified page images are sufficient even when optional letter layers are unavailable; page download completion refreshes the reader inventory.
+- Daily Plan today: verified migration fallback remains non-destructive; its action opens the exact selected date in the legacy dashboard and clears overlapping routes, so saved tasks and add/edit controls are reachable.
+- Adhkar reader: plan placements identify displayed cards; canonical dhikr IDs own date-scoped progress and counters. Session order is preserved, counter updates/undo use canonical keys, and the session hides dashboard/management chrome.
+- Counts/layout/schedule: duplicate completion checkbox removed; repetition counter is the completion source. Missing/non-positive count defaults to 1; explicit selectable options and plan overrides are retained. Compact toolbar stacks; morning/evening/sleep settings use explicit clock pickers.
+- `VERSION=0.3.0-dev`, `BUILD_NUMBER=14`; application ID and stable debug signing identity unchanged. Build 14 run #50809526415 is in progress; it assembles Debug APK only, without tests or emulator. Do not distribute Build 13 as current.
+- Device acceptance remains open: actual Mushaf page, today's plan view/add/edit, immersive adhkar order/counts, and tablet/phone layout must be confirmed on the user's device before claiming 100% runtime acceptance.
+
+---
+
 ## 2026-12-21 — Close Daily Plan V2 and Mushaf regressions (active branch)
 
 - Branch: `fix/daily-plan-v2-structure-and-selection-2026-12-21`, based on main after PR #190.
