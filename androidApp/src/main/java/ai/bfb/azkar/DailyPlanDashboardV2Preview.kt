@@ -508,6 +508,18 @@ internal fun DailyPlanDashboardV2Content(
                                 }
                             }
                         }
+                        Surface(
+                            modifier = Modifier.fillMaxWidth()
+                                .border(1.dp, palette.accent.copy(alpha = 0.20f), RoundedCornerShape(22.dp)),
+                            shape = RoundedCornerShape(22.dp),
+                            color = palette.surface.copy(alpha = 0.42f),
+                            tonalElevation = 0.dp,
+                            shadowElevation = 0.dp
+                        ) {
+                            Column(
+                                modifier = Modifier.fillMaxWidth().padding(12.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
                         if (selectedWorkspace == DailyPlanV2Workspace.CREATE) {
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Surface(
@@ -1108,6 +1120,8 @@ internal fun DailyPlanDashboardV2Content(
                                         fontSize = 9.sp
                                     )
                                 }
+                            }
+                        }
                             }
                         }
                         if (showPrayerGoalEditor) {
