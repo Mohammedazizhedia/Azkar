@@ -479,3 +479,14 @@ Dropbox ليس شرطًا ولا مصدرًا ملزمًا؛ يُستفاد من
 - [x] Correct all four Quranpedia tafsir archive sizes and SHA-256 pins from the published `quran-content/tafsir-catalog.json`; strict size and digest checks remain enabled.
 - PR #218 merged to `main` at `ebfa19479b6048e7b445dd06855d94e436c138e1`.
 - No new source files, duplicate settings screens, Quran corpus changes, APK build, emulator run, or test run in this batch. Compile/CI and physical-device interaction acceptance remain open.
+
+
+## 2026-12-21 — Reader follow-up: word zoom, navigation, highlights and tafsir validation
+
+- [x] Replace whole-page scaling with Quran.ws continuous reflow zoom so words enlarge/reflow within the page; text-reader pinch zoom adjusts the Arabic word font size and persists it.
+- [x] Make tapping a Juz row navigate to its first page; keep a separate expand control for the two Hizb entries.
+- [x] Present the Surah index as a designed three-column table: Surah number, Surah name and start page.
+- [x] Persist the difficult-word highlight color locally and apply a short 260 ms transition when verified word highlights are attached to a newly opened/navigated page.
+- [x] Align Quranpedia tafsir package version pin to the 2026-12-19 published data and correct Ibn Kathir coverage from 6,228 to 6,236 ayahs; replace generic failed-requirement output with specific validation messages.
+- [ ] Physical-device confirmation of pinch reflow, Juz navigation, Surah table layout, highlight persistence and all four tafsir installs remains open.
+- No APK build requested or produced in this batch.
