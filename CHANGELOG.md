@@ -1,3 +1,13 @@
+## Unreleased — Daily Plan and Mushaf recovery (2026-12-21)
+
+- Centralized every Mushaf entry point so competing routes cannot suppress the reader; page-package completion now refreshes the actual page inventory. Verified QVP pages remain usable without optional QVL letter segmentation.
+- Made the current-date legacy fallback explicit and actionable without bypassing the verified V1→V2 migration gate; the exact selected date opens in the legacy plan for view/add/edit.
+- Daily Plan adhkar sessions now resolve placement IDs for display and canonical IDs for counters/progress/undo, preserve selected order, and hide dashboard chrome.
+- V2 adhkar cards use one repetition counter as completion source; the duplicate completion checkbox is removed. Missing/invalid source count defaults to 1; explicit source options and plan overrides take precedence.
+- Responsive legacy plan actions and explicit 24-hour schedule pickers added. Build 14 is compiling on main; no tests or emulator run. Device acceptance remains pending.
+
+---
+
 ## Unreleased — Daily Plan V2 four-point closure pass (2026-12-21)
 
 - Added persisted readback verification for V2 rules, date-scoped progress and Dhikr repetition events.
