@@ -9018,6 +9018,11 @@ private fun HomeDashboardScreen(
     onOpenSettings: () -> Unit,
     onOpenDailyPlan: () -> Unit
 ) {
+    val isHomeDarkAppearance = when (homeThemeMode) {
+        HomeThemeMode.DARK -> true
+        HomeThemeMode.LIGHT -> false
+        HomeThemeMode.FOLLOW_GLOBAL -> isDarkAppearance
+    }
     val compactFactor = when (homeDensity) { HomeDensity.COMPACT -> 0.88f; HomeDensity.COMFORTABLE -> 1f; HomeDensity.SPACIOUS -> 1.12f }
     val effectiveCardPadding = (homeCardPadding * compactFactor).coerceIn(7f, 26f)
     val effectiveSectionSpacing = (homeSectionSpacing * compactFactor).coerceIn(5f, 27f)
@@ -9224,7 +9229,7 @@ private fun HomeDashboardScreen(
                 onClick = onOpenDailyPlan,
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(AzkarVisualTokens.LARGE_CARD_RADIUS_DP.dp),
-                color = if (isDarkAppearance) Color(0xFF173C31) else Color(0xFF245443),
+                color = if (isHomeDarkAppearance) Color(0xFF173C31) else Color(0xFF245443),
                 border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFB99A5B)),
                 shadowElevation = 0.dp
             ) {
