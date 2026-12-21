@@ -1,3 +1,16 @@
+## 2026-12-21 — Build 18: existing Mushaf settings and page rendering
+
+- [x] Extend the existing Mushaf settings dialog; do not create a replacement screen.
+- [x] Connect the existing page identity/ornament editor, difficult-word colors, tafsir selection, download center and recitation picker from the current settings dialog.
+- [x] Merge PR #214.
+- [x] Correct the reader Row hierarchy so the Madinah image page is a sibling of the text reader and its width weight is measured in RowScope; merge PR #215.
+- [x] Preserve VERSION `0.3.0-dev`, BUILD_NUMBER `18`, application ID and stable signing certificate.
+- [ ] Build 18 retry #50849938736 must pass APK assemble, package/version/signature verification and artifact upload. The first attempt #50848695285 failed at Kotlin compilation on the RowScope error now corrected by PR #215.
+- [ ] Device acceptance: confirm the Madinah page is visible, the settings menu opens, each existing settings route responds, and phone/tablet layouts remain correct.
+- [ ] Complete the approved independent customization for surah title/number, ayah marker, index and juz ornaments/colors; the current existing editor is not yet the complete approved design.
+
+---
+
 ## 2026-12-21 — Build 17: finish V2 legacy-date round trip
 
 - [x] Merge Build 16 resolver/UI repair: safely unmigrated V1 dates now expose independent V2 Create / View / Achievement.
