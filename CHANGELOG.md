@@ -1,3 +1,14 @@
+## Unreleased — Daily Plan V2-only app surface (2026-12-21)
+
+- Removed the retired V1 daily-plan dashboard composable and kept its legacy data/model helpers only for migration compatibility.
+- Removed V1 task lookup/deep-link routing and V1 Quran page-progress writes from `MainActivity.kt`.
+- Replaced the Home daily-plan card's V1 store reads with V2 projection and immutable V2 closure summary data.
+- Made reminder scheduling, validation, and deferred delivery V2-only; legacy scheduled alarms are canceled during rescheduling and legacy deferred reminders are discarded.
+- Removed the obsolete V1 missed-Dhikr reminder setting.
+- Preserve historical legacy stores and verified migration adapters internally until migration parity/readback/recovery is complete; no data deletion or automatic destructive conversion.
+- Source review only; no APK, emulator, or test suite run. Device acceptance remains pending. Release identity unchanged.
+
+---
 ## Unreleased — Existing Mushaf settings hub and page-layout repair (2026-12-21)
 
 - Extended the existing Mushaf settings dialog in `QuranReaderScreen.kt` to open its existing page identity/ornament editor, difficult-word colors, tafsir selection, download center and recitation picker; no replacement screen or new source file.
