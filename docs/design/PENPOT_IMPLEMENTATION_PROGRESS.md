@@ -29,4 +29,4 @@ Canonical source: `docs/design/DESIGN_SOURCE_OF_TRUTH.md`.
 
 ## Verification boundary
 
-No automated tests, emulator, APK build, or physical-device validation were run, per the user's instruction. PR #179 is merged; PR #180 is the clean follow-up based on current main. This branch is a source-level implementation pass and must not be described as device-validated or release-ready.
+No automated tests, emulator, APK build, or physical-device validation were run, per the user's instruction. PR #179 is merged; PR #182 is the clean follow-up based on current main. This branch is a source-level implementation pass and must not be described as device-validated or release-ready.
