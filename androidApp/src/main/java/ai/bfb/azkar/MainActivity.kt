@@ -547,11 +547,8 @@ private fun AzkarApp(
     var showSettings by remember { mutableStateOf(false) }
     var settingsInitialSection by remember { mutableStateOf("general") }
     val openPlanFromNotification = openDailyPlan
-    var showStatistics by remember { mutableStateOf(false) }
-    var returnHomeAfterStatistics by remember { mutableStateOf(false) }
     var showDailyPlanV2 by remember { mutableStateOf(openPlanFromNotification) }
     var dailyPlanV2ReturnDate by remember { mutableStateOf<LocalDate?>(null) }
-    var returnToDailyPlanV2AfterLegacy by remember { mutableStateOf(false) }
     var returnToV2PlanAfterQuran by remember { mutableStateOf(false) }
     var showTrashDialog by remember { mutableStateOf(false) }
     var showContentManagement by remember { mutableStateOf(false) }
@@ -596,7 +593,6 @@ private fun AzkarApp(
         showQuranReader = true
         showHomeDashboard = false
         showPrayerDashboard = false
-        showStatistics = false
         showDailyPlanV2 = false
         showContentManagement = false
         showDailyEncyclopediaManager = false
@@ -1273,7 +1269,7 @@ private fun AzkarApp(
         }
     }
     val isAdhkarExperienceRoute = !showHomeDashboard && !showPrayerDashboard && !showQuranReader &&
-        !showSettings && !showWidgetStudio && !showContentManagement && !showDailyEncyclopediaManager && !showAzkarManagementCenter && !showHijriOccasions && !showIjtihadiCountRules && !showStatistics && !showDailyPlanV2 &&
+        !showSettings && !showWidgetStudio && !showContentManagement && !showDailyEncyclopediaManager && !showAzkarManagementCenter && !showHijriOccasions && !showIjtihadiCountRules && !showDailyPlanV2 &&
         !showAppearance && !showFocusMode
     LaunchedEffect(isAdhkarExperienceRoute, showHomeDashboard, showPrayerDashboard, showQuranReader, showAzkarManagementCenter, showHijriOccasions, showIjtihadiCountRules) {
         if (!isAdhkarExperienceRoute) {
@@ -1498,8 +1494,6 @@ private fun AzkarApp(
         selectedSubgroupId = if (sessionIds.size == 1) targetDhikr.subgroupId else null
         dailyPlanSessionDhikrIds = sessionIds
         adhkarBrowseLevel = 2
-        showStatistics = false
-        returnHomeAfterStatistics = false
         showHomeDashboard = false
         pendingPlanDhikrId = targetId
         initialPlanDeepLinkConsumed = true
@@ -1563,7 +1557,7 @@ private fun AzkarApp(
             !showWidgetStudio && !showSettings && !showContentManagement &&
             !showDailyEncyclopediaManager && !showAzkarManagementCenter &&
             !showHijriOccasions && !showIjtihadiCountRules && !showDailyPlanV2 &&
-            !showStatistics && adhkarBrowseLevel > 0
+            adhkarBrowseLevel > 0
     ) {
         selectionMode = false
         selectedDhikrIds = emptySet()
@@ -3204,7 +3198,7 @@ private fun AzkarApp(
                     onOpenPrayer = { returnToDailyPlanAfterPrayerDashboard = false; showHomeDashboard = false; showPrayerDashboard = true },
                     onOpenWidgets = { returnToPrayerAfterWidgetStudio = false; showHomeDashboard = false; showWidgetStudio = true },
                     onOpenSettings = { settingsInitialSection = "general"; showSettings = true },
-                    onOpenDailyPlan = { returnToDailyPlanAfterDhikr = false; returnHomeAfterStatistics = false; showStatistics = false; showDailyPlanV2 = true; showHomeDashboard = false },
+                    onOpenDailyPlan = { returnToDailyPlanAfterDhikr = false; showDailyPlanV2 = true; showHomeDashboard = false },
                     )
                 }
             }
@@ -3510,8 +3504,7 @@ private fun AzkarApp(
                                 returnToPrayerDashboardAfterDhikr = true
                                 showPrayerDashboard = false
                                 showHomeDashboard = false
-                                showStatistics = false
-                                showQuranReader = false
+                                                        showQuranReader = false
                                 showSettings = false
                             } else {
                                 scope.launch { snackbarHostState.showSnackbar("لم أجد عناصر هذه المجموعة في حزمة الأذكار الحالية.") }
@@ -4090,7 +4083,6 @@ private fun AzkarApp(
                 initialSelectedDate = dailyPlanV2ReturnDate,
                 onBack = {
                     dailyPlanV2ReturnDate = null
-                    returnToDailyPlanV2AfterLegacy = false
                     showDailyPlanV2 = false
                     showHomeDashboard = true
                 },
@@ -4122,8 +4114,7 @@ private fun AzkarApp(
                         selectionMode = false
                         selectedDhikrIds = emptySet()
                         showDailyPlanV2 = false
-                        showStatistics = false
-                        showHomeDashboard = false
+                                        showHomeDashboard = false
                     } else {
                         android.widget.Toast.makeText(context, "لا توجد أذكار متاحة للعرض في هذه المجموعة.", android.widget.Toast.LENGTH_SHORT).show()
                     }
