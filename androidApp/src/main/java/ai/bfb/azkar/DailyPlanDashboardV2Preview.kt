@@ -301,7 +301,8 @@ internal fun DailyPlanDashboardV2Screen(
             onQuranRuleChanged = {
                 refreshToken++
                 runCatching { DailyPlanAlarmScheduler.scheduleUpcoming(context.applicationContext) }
-            }
+            },
+            onRetry = { refreshToken++ }
         )
     }
 }
@@ -330,7 +331,8 @@ internal fun DailyPlanDashboardV2Content(
     verificationColorStyle: String,
     onOpenAdhkar: (List<String>, Map<String, Int>, LocalDate, String) -> Unit = { _, _, _, _ -> },
     onOpenQuran: (ProjectedPlanItem, java.time.LocalDate) -> Unit = { _, _ -> },
-    onQuranRuleChanged: () -> Unit = {}
+    onQuranRuleChanged: () -> Unit = {},
+    onRetry: () -> Unit = {}
 ) {
     val context = LocalContext.current
     var selectedWorkspace by remember { mutableStateOf(DailyPlanV2Workspace.CREATE) }
@@ -1681,6 +1683,7 @@ internal fun DailyPlanDashboardV2Content(
                     is DailyPlanDashboardV2Presentation.LegacyFallback -> {
                         Text("تعذر تحميل بيانات هذا التاريخ في مساحة الخطة الحالية.", color = palette.accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                         Text("لم يتم عرض بيانات غير متحقق منها أو تغيير أي سجل محفوظ.", color = palette.muted, fontSize = 10.sp)
+                        TextButton(onClick = onRetry) { Text("إعادة المحاولة", color = palette.accent) }
                     }
                 }
             }
