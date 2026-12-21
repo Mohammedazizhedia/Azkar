@@ -1,3 +1,16 @@
+## 2026-12-21 — Remove V1 from the app-facing Daily Plan
+
+- [x] PR #227: remove V1 dashboard navigation and fallback route; V2 is the only daily-plan destination.
+- [x] Remove the V1 dashboard composable from the active Android source.
+- [x] Remove V1 task deep-link lookup and V1 Quran progress writes from `MainActivity.kt`.
+- [x] Replace Home daily-plan summary with V2 projection and V2 closure snapshot data.
+- [x] Schedule and validate reminders from V2 only; discard deferred legacy reminders and remove the V1-only missed-reminder setting.
+- [x] Keep legacy stores and typed migration adapters internal and non-destructive while historical migration is still required.
+- [ ] Confirm build/CI compile and package gates after merge; no APK requested.
+- [ ] User device acceptance for Home plan percentage/items, V2 adhkar/Quran sessions, and V2 reminders.
+- [ ] Complete historical migration parity/readback/recovery, then review and remove legacy storage/models/tests as a separate destructive-retirement task.
+
+---
 ## 2026-12-21 — Build 18: existing Mushaf settings and page rendering
 
 - [x] Extend the existing Mushaf settings dialog; do not create a replacement screen.
