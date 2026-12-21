@@ -9050,24 +9050,22 @@ private fun HomeDashboardScreen(
                     homeFontWeight = homeFontWeight,
                     cardOverride = homeCardOverrides["morning"]
                 )
-                AuroraProgressCard(
+                Surface(
+                    onClick = onOpenQuran,
                     modifier = Modifier.weight(1f),
-                    title = "أذكار المساء",
-                    subtitle = "ورد المساء",
-                    progress = eveningProgress,
-                    icon = AzkarIconKind.EVENING,
-                    onClick = onOpenEvening,
-                    colors = tokens,
-                    cardCornerRadius = homeCardCornerRadius,
-                    cardPadding = effectiveCardPadding,
-                    sectionSpacing = effectiveSectionSpacing,
-                    iconFamily = homeIconFamily,
-                    iconScale = glassIconScale,
-                    cardStyle = homeCardStyle,
-                    globalCardOpacity = homeCardOpacity,
-                    homeFontWeight = homeFontWeight,
-                    cardOverride = homeCardOverrides["evening"]
-                )
+                    shape = RoundedCornerShape(cardRadiusFor("quran").dp),
+                    color = cardSurfaceFor("quran"),
+                    border = androidx.compose.foundation.BorderStroke(if (cardStyleFor("quran") == HomeCardStyle.OUTLINED) 1.5.dp else 1.dp, cardAccentFor("quran").copy(alpha = .24f)),
+                    shadowElevation = if (cardStyleFor("quran") == HomeCardStyle.ELEVATED) 5.dp else 0.dp
+                ) {
+                    Column(Modifier.padding(cardPaddingFor("quran").dp), verticalArrangement = Arrangement.spacedBy(cardSpacingFor("quran").dp)) {
+                        Icon(Icons.Default.Book, contentDescription = null, tint = cardAccentFor("quran"), modifier = Modifier.size((26 * cardIconScaleFor("quran")).dp))
+                        Text("القرآن الكريم", color = cardTextFor("quran"), fontSize = 13.sp * cardFontScaleFor("quran"), fontWeight = FontWeight(homeFontWeight))
+                        Text("أكمل من حيث توقفت", color = cardMutedFor("quran"), fontSize = 10.sp * cardFontScaleFor("quran"))
+                        Text("آخر موضع: صفحة $lastReadPage", color = cardMutedFor("quran"), fontSize = 10.sp * cardFontScaleFor("quran"))
+                        Text("فتح المصحف ←", color = cardAccentFor("quran"), fontSize = 10.sp * cardFontScaleFor("quran"), fontWeight = FontWeight(homeFontWeight))
+                    }
+                }
             }
 
             Surface(
@@ -9126,22 +9124,24 @@ private fun HomeDashboardScreen(
                         Text("مواظبتك الحالية: $streakDays يوم", color = cardMutedFor("weekly"), fontSize = 9.sp * cardFontScaleFor("weekly"))
                     }
                 }
-                Surface(
-                    onClick = onOpenQuran,
+                AuroraProgressCard(
                     modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(cardRadiusFor("quran").dp),
-                    color = cardSurfaceFor("quran"),
-                    border = androidx.compose.foundation.BorderStroke(if (cardStyleFor("quran") == HomeCardStyle.OUTLINED) 1.5.dp else 1.dp, cardAccentFor("quran").copy(alpha = .24f)),
-                    shadowElevation = if (cardStyleFor("quran") == HomeCardStyle.ELEVATED) 5.dp else 0.dp
-                ) {
-                    Column(Modifier.padding(cardPaddingFor("quran").dp), verticalArrangement = Arrangement.spacedBy(cardSpacingFor("quran").dp)) {
-                        Icon(Icons.Default.Book, contentDescription = null, tint = cardAccentFor("quran"), modifier = Modifier.size((26 * cardIconScaleFor("quran")).dp))
-                        Text("القرآن الكريم", color = cardTextFor("quran"), fontSize = 13.sp * cardFontScaleFor("quran"), fontWeight = FontWeight(homeFontWeight))
-                        Text("أكمل من حيث توقفت", color = cardMutedFor("quran"), fontSize = 10.sp * cardFontScaleFor("quran"))
-                        Text("آخر موضع: صفحة $lastReadPage", color = cardMutedFor("quran"), fontSize = 10.sp * cardFontScaleFor("quran"))
-                        Text("فتح المصحف ←", color = cardAccentFor("quran"), fontSize = 10.sp * cardFontScaleFor("quran"), fontWeight = FontWeight(homeFontWeight))
-                    }
-                }
+                    title = "أذكار المساء",
+                    subtitle = "ورد المساء",
+                    progress = eveningProgress,
+                    icon = AzkarIconKind.EVENING,
+                    onClick = onOpenEvening,
+                    colors = tokens,
+                    cardCornerRadius = homeCardCornerRadius,
+                    cardPadding = effectiveCardPadding,
+                    sectionSpacing = effectiveSectionSpacing,
+                    iconFamily = homeIconFamily,
+                    iconScale = glassIconScale,
+                    cardStyle = homeCardStyle,
+                    globalCardOpacity = homeCardOpacity,
+                    homeFontWeight = homeFontWeight,
+                    cardOverride = homeCardOverrides["evening"]
+                )
             }
 
             Text("مكتبتك وأدواتك", color = tokens.text, fontSize = 16.sp, fontWeight = FontWeight(homeFontWeight))
