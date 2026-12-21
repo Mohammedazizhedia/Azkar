@@ -39,6 +39,7 @@ fun QuranWsPageSurface(
     modifier: Modifier = Modifier,
     zoomStep: Int = 0,
     onWordTap: ((wordKey: String) -> Boolean)? = null,
+    onWordLongPress: ((wordKey: String) -> Unit)? = null,
     highlightWordColorRgba: Int = 0xE1A3B8FF.toInt(),
     /** Exact QVP word identities to pre-highlight from verified word-meaning records. */
     highlightWordKeys: Set<String> = emptySet(),
@@ -75,6 +76,7 @@ fun QuranWsPageSurface(
     val viewRef = remember { mutableStateOf<QvpPageView?>(null) }
     var appliedZoomStep by remember(page) { mutableIntStateOf(Int.MIN_VALUE) }
     val latestOnWordTap = rememberUpdatedState(onWordTap)
+    val latestOnWordLongPress = rememberUpdatedState(onWordLongPress)
     val latestHighlightWordColor = rememberUpdatedState(highlightWordColorRgba)
     val latestDifficultWordKeys = rememberUpdatedState(highlightWordKeys)
     val latestDifficultWordTexts = rememberUpdatedState(highlightWordTextByKey)
@@ -97,6 +99,13 @@ fun QuranWsPageSurface(
                         view.zoomMode = QvpZoomMode.CONTINUOUS
                         view.onWordTap = { word, _ ->
                             latestOnWordTap.value?.invoke(word.wordKey)
+                        }
+                        view.onSelectionChanged = { selectedWordIndices ->
+                            if (selectedWordIndices.size == 1) {
+                                page.words.getOrNull(selectedWordIndices[0])?.wordKey?.let { wordKey ->
+                                    latestOnWordLongPress.value?.invoke(wordKey)
+                                }
+                            }
                         }
                         view.onSwipe = { delta -> latestOnPageSwipe.value?.invoke(delta) }
                         view.onEmptyTap = { latestOnEmptyPageTap.value?.invoke() }
@@ -148,6 +157,13 @@ fun QuranWsPageSurface(
                     view.postInvalidateOnAnimation()
                     view.onWordTap = { word, _ ->
                         latestOnWordTap.value?.invoke(word.wordKey)
+                    }
+                    view.onSelectionChanged = { selectedWordIndices ->
+                        if (selectedWordIndices.size == 1) {
+                            page.words.getOrNull(selectedWordIndices[0])?.wordKey?.let { wordKey ->
+                                latestOnWordLongPress.value?.invoke(wordKey)
+                            }
+                        }
                     }
                     view.onSwipe = { delta -> latestOnPageSwipe.value?.invoke(delta) }
                     view.onEmptyTap = { latestOnEmptyPageTap.value?.invoke() }
