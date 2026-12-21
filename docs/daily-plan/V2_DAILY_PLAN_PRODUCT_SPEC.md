@@ -97,7 +97,8 @@ Non-routine scheduling supports a specific date and optional time/due-time metad
 - Rule edits affect open/future projections only.
 - Closed-day snapshots are immutable and take precedence for historical display.
 - Date overrides are date-scoped and must not mutate source rules.
-- V1 remains the production fallback until per-date migration, parity, readback, recovery, and device acceptance gates pass.
+- The app exposes the V2 daily-plan workspaces only; no V1 dashboard or fallback navigation is available.
+- Historical legacy records remain an internal, read-only migration source until per-date parity, readback, recovery, and device acceptance gates pass. Unverified dates fail closed inside V2.
 - Never convert a V2 item into a V1 `DailyPlanTask` merely to reuse a V1 editor.
 - Do not alter package ID, signing identity, VERSION, BUILD_NUMBER, or production `main` as part of this work.
 
