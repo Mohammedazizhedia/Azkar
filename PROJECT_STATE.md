@@ -1,3 +1,17 @@
+## 2026-12-21 — Build 14 consolidated acceptance batch (active PR)
+
+- Active integration branch: `fix/azkar-build14-consolidated-2026-12-21`, based on the exact head of PR #206; PR #206 is merged to main at `c4743af4e0b1d1f7303d64a0c1f0ad66c236c930`.
+- The Build 14 integration retains PR #206's Mushaf route-state reset, QVP page inventory refresh, today's-plan fallback routing, placement-ID reader handoff, canonical counter/progress keys, duplicate completion-control removal, silent missing-count default of 1, target preservation, responsive legacy toolbar and 24-hour schedule pickers.
+- Selectively ported still-valid changes from stale draft PR #173; its 190-commit-behind branch is not merged wholesale. Quran Surah/Juz pickers and one-finger swipe routing were already present on current main and were not duplicated.
+- Added safe editing of an adhkar's plan period. When moving one item from a multi-item rule, only that item is split into a new rule; sibling items remain in the original rule, and the moved item's completed count/canonical identity are preserved. Closed-date mutation protection remains in force.
+- Daily Plan previous/next day actions now move calendar focus/month with the selected date; scheduled times display AM/PM. Quran wird time field opens the 12-hour picker across its full field.
+- Quranpedia tafsir downloads now rely on actual streamed byte count and pinned SHA-256, not HTTP Content-Length. Tajweed mismatch diagnostics show expected/actual fingerprints; existing strict digest validation remains.
+- IBM Plex Sans Arabic is the default UI font; Readex Pro remains selectable and Amiri Quran remains dedicated to Quran text.
+- Release identity: `VERSION=0.3.0-dev`, `BUILD_NUMBER=14`; package ID and stable debug signing certificate are unchanged.
+- Verification boundary: no APK built yet on this integration head. The Build 14 APK-only workflow must compile and verify package/version/signature after merge. No emulator or physical-device validation is claimed; final 100% runtime acceptance requires the user's device review.
+
+---
+
 ## 2026-12-21 — Close Daily Plan V2 and Mushaf regressions (active branch)
 
 - Branch: `fix/daily-plan-v2-structure-and-selection-2026-12-21`, based on main after PR #190.
