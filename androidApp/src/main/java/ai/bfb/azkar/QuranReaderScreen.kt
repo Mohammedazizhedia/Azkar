@@ -1599,7 +1599,7 @@ internal fun QuranReaderScreen(
                     Text("إعدادات المصحف الأخرى", color = accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                     OutlinedButton(
                         onClick = {
-                            readerFontScale = draftReaderFontScale.coerceIn(0.8f, 1.6f)
+                            readerFontScale = draftReaderFontScale.coerceIn(0.8f, 2f)
                             readerLineSpacing = draftReaderLineSpacing.coerceIn(0.85f, 1.6f)
                             prefs.edit()
                                 .putFloat("reader_font_scale", readerFontScale)
@@ -1618,7 +1618,7 @@ internal fun QuranReaderScreen(
                     ) { Text("هوية الصفحة والزخارف") }
                     OutlinedButton(
                         onClick = {
-                            readerFontScale = draftReaderFontScale.coerceIn(0.8f, 1.6f)
+                            readerFontScale = draftReaderFontScale.coerceIn(0.8f, 2f)
                             readerLineSpacing = draftReaderLineSpacing.coerceIn(0.85f, 1.6f)
                             prefs.edit().putFloat("reader_font_scale", readerFontScale)
                                 .putFloat("reader_line_spacing", readerLineSpacing).apply()
@@ -1629,7 +1629,7 @@ internal fun QuranReaderScreen(
                     ) { Text("ألوان الكلمات الصعبة") }
                     OutlinedButton(
                         onClick = {
-                            readerFontScale = draftReaderFontScale.coerceIn(0.8f, 1.6f)
+                            readerFontScale = draftReaderFontScale.coerceIn(0.8f, 2f)
                             readerLineSpacing = draftReaderLineSpacing.coerceIn(0.85f, 1.6f)
                             prefs.edit().putFloat("reader_font_scale", readerFontScale)
                                 .putFloat("reader_line_spacing", readerLineSpacing).apply()
@@ -1640,7 +1640,7 @@ internal fun QuranReaderScreen(
                     ) { Text("اختيار التفسير") }
                     OutlinedButton(
                         onClick = {
-                            readerFontScale = draftReaderFontScale.coerceIn(0.8f, 1.6f)
+                            readerFontScale = draftReaderFontScale.coerceIn(0.8f, 2f)
                             readerLineSpacing = draftReaderLineSpacing.coerceIn(0.85f, 1.6f)
                             prefs.edit().putFloat("reader_font_scale", readerFontScale)
                                 .putFloat("reader_line_spacing", readerLineSpacing).apply()
@@ -1652,7 +1652,7 @@ internal fun QuranReaderScreen(
                     ) { Text("مركز تنزيلات المصحف") }
                     OutlinedButton(
                         onClick = {
-                            readerFontScale = draftReaderFontScale.coerceIn(0.8f, 1.6f)
+                            readerFontScale = draftReaderFontScale.coerceIn(0.8f, 2f)
                             readerLineSpacing = draftReaderLineSpacing.coerceIn(0.85f, 1.6f)
                             prefs.edit().putFloat("reader_font_scale", readerFontScale)
                                 .putFloat("reader_line_spacing", readerLineSpacing).apply()
@@ -1665,7 +1665,7 @@ internal fun QuranReaderScreen(
             },
             confirmButton = {
                 TextButton(onClick = {
-                    readerFontScale = draftReaderFontScale.coerceIn(0.8f, 1.6f)
+                    readerFontScale = draftReaderFontScale.coerceIn(0.8f, 2f)
                     readerLineSpacing = draftReaderLineSpacing.coerceIn(0.85f, 1.6f)
                     prefs.edit()
                         .putFloat("reader_font_scale", readerFontScale)
