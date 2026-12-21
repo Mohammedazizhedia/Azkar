@@ -674,6 +674,7 @@ internal fun QuranReaderScreen(
         val showStudyPane = !isFocusMode && maxWidth >= 840.dp && studyTarget != null
         val frameEnabled = false
         SideEffect { studyPaneAvailable = maxWidth >= 840.dp }
+        val currentHizbNumber = activePackage?.ayahs?.firstOrNull { it.pageNumber == selectedPage }?.ayah?.hizbQuarter?.let { (it + 3) / 4 } ?: 0
         Row(
             if (isEmeraldSanctuaryBackground(background)) Modifier.fillMaxSize().emeraldSanctuaryBackground(background, accent)
             else with(AzkarVisualTokens) { Modifier.fillMaxSize().auroraBackground(isDarkAppearance, background) }
@@ -708,7 +709,6 @@ internal fun QuranReaderScreen(
             Column(Modifier.fillMaxSize()) {
         val currentSurahNumber = displayedPage.firstOrNull()?.ayah?.surahNumber ?: madinahSurahNumberForPage(selectedPage)
         val currentJuzNumber = displayedPage.firstOrNull()?.ayah?.juzNumber ?: madinahJuzNumberForPage(selectedPage)
-        val currentHizbNumber = activePackage?.ayahs?.firstOrNull { it.pageNumber == selectedPage }?.ayah?.hizbQuarter?.let { (it + 3) / 4 } ?: 0
         if (!readerChromeVisible) {
             // Keep a full-size, reachable menu target while reading chrome is hidden.
             // A 36dp row used to constrain Compose's 48dp minimum touch target and
