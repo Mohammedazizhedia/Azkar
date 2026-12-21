@@ -467,3 +467,15 @@ Dropbox ليس شرطًا ولا مصدرًا ملزمًا؛ يُستفاد من
 **الفرع:** `design/mushaf-visual-system-2026-12-18`  
 **PR:** https://github.com/Mohammedazizhedia/Azkar/pull/134  
 **حدود الدفعة:** لا تغيير في corpus القرآن أو مصدر الصفحات أو package ID أو التوقيع أو version/build، ولا إنشاء APK.
+
+
+## 2026-12-21 — Reader navigation, zoom, ayah markers and tafsir metadata fix
+
+- [x] Add pinch zoom to text and image-page reading; support zoom out to 75%, zoom in to 200%, persist zoom, and restore page fit.
+- [x] Make the image-page number open the page-jump dialog and the printed surah title open the surah index; show the start page beside each surah.
+- [x] Expand each Juz into its two Hizbs; resolve each Hizb start page from the installed verified Quran text metadata rather than guessed page offsets.
+- [x] Show the current Hizb label on the rendered page and beside the Juz when verified text metadata is installed.
+- [x] Add six high-contrast ayah-number/medallion colors in the existing reader appearance settings; apply the selection to both image-page markers and text-reader medallions.
+- [x] Correct all four Quranpedia tafsir archive sizes and SHA-256 pins from the published `quran-content/tafsir-catalog.json`; strict size and digest checks remain enabled.
+- PR #218 merged to `main` at `ebfa19479b6048e7b445dd06855d94e436c138e1`.
+- No new source files, duplicate settings screens, Quran corpus changes, APK build, emulator run, or test run in this batch. Compile/CI and physical-device interaction acceptance remain open.
