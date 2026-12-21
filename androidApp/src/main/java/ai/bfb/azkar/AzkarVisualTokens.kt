@@ -176,7 +176,7 @@ internal object AzkarVisualTokens {
             name = "Aurora A",
             background = c.background,
             surface = c.surface,
-            accent = c.gold,
+            accent = c.primary,
             text = c.text,
             muted = c.muted,
             glassGlow = 0.08f
