@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
@@ -661,13 +662,66 @@ internal fun DailyPlanDashboardV2Content(
                                         (selectedViewAxis == null || item.axis == selectedViewAxis)
                                 }
                                 if (visibleSectionItems.isNotEmpty()) {
-                                    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                        Text(
-                                            placementLabel(section.placement),
-                                            color = palette.accent,
-                                            fontSize = 11.sp,
-                                            fontWeight = FontWeight.Bold
-                                        )
+                                    // Each plan placement is presented as a first-class group,
+                                    // matching the visual hierarchy of ordinary adhkar groups.
+                                    Column(
+                                        modifier = Modifier.fillMaxWidth()
+                                            .clip(RoundedCornerShape(18.dp))
+                                            .background(palette.surface)
+                                            .border(1.dp, palette.accent.copy(alpha = 0.18f), RoundedCornerShape(18.dp))
+                                            .padding(10.dp),
+                                        verticalArrangement = Arrangement.spacedBy(7.dp)
+                                    ) {
+                                        // Collection-style group header: title, item count and
+                                        // completion summary, matching the ordinary adhkar group hierarchy.
+                                        val groupDhikrIds = visibleSectionItems.flatMap { projected ->
+                                            val item = projected.item
+                                            (item.legacyPayload?.dhikrIds.orEmpty() +
+                                                listOfNotNull(item.legacyPayload?.dhikrId, item.canonicalContentId)).distinct()
+                                        }.distinct()
+                                        val groupCompletedCount = visibleSectionItems.sumOf { projected ->
+                                            val item = projected.item
+                                            val memberIds = (item.legacyPayload?.dhikrIds.orEmpty() +
+                                                listOfNotNull(item.legacyPayload?.dhikrId, item.canonicalContentId)).distinct()
+                                            val completedIds = progress?.taskProgress?.get(projected.projectionId)?.completedDhikrIds.orEmpty()
+                                            memberIds.count { it in completedIds }
+                                        }.coerceAtMost(groupDhikrIds.size)
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth()
+                                                .clip(RoundedCornerShape(13.dp))
+                                                .background(palette.accent.copy(alpha = 0.09f))
+                                                .border(1.dp, palette.accent.copy(alpha = 0.22f), RoundedCornerShape(13.dp))
+                                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                                Text(
+                                                    placementLabel(section.placement),
+                                                    color = palette.text,
+                                                    fontSize = 15.sp,
+                                                    fontWeight = FontWeight.Bold
+                                                )
+                                                Text(
+                                                    "${groupDhikrIds.size} ذكر • ${groupCompletedCount} مكتمل",
+                                                    color = palette.muted,
+                                                    fontSize = 10.sp
+                                                )
+                                            }
+                                            Text(
+                                                if (groupDhikrIds.isEmpty()) "—" else "${(groupCompletedCount * 100 / groupDhikrIds.size).coerceIn(0, 100)}%",
+                                                color = palette.accent,
+                                                fontSize = 12.sp,
+                                                fontWeight = FontWeight.Bold
+                                            )
+                                        }
+                                        if (groupDhikrIds.isNotEmpty()) {
+                                            androidx.compose.material3.LinearProgressIndicator(
+                                                progress = { groupCompletedCount.toFloat() / groupDhikrIds.size.toFloat() },
+                                                modifier = Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(4.dp)),
+                                                color = palette.accent,
+                                                trackColor = palette.accent.copy(alpha = 0.12f)
+                                            )
+                                        }
                                         visibleSectionItems.forEach { projected ->
                                             val item = projected.item
                                             val progressId = projected.projectionId
@@ -1579,8 +1633,8 @@ internal fun DailyPlanDashboardV2Content(
 }
 
 private fun placementLabel(value: PlanPlacement): String = when (value) {
-    PlanPlacement.MORNING -> "أذكار الصباح"
-    PlanPlacement.EVENING -> "أذكار المساء"
+    PlanPlacement.MORNING -> "أوراد الصباح"
+    PlanPlacement.EVENING -> "أوراد المساء"
     PlanPlacement.THROUGHOUT_DAY -> "على مدار اليوم"
     PlanPlacement.QURAN -> "القرآن الكريم"
     PlanPlacement.PRAYER -> "الصلاة"
