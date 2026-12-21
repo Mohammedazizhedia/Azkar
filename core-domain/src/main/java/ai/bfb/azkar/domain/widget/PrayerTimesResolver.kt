@@ -21,14 +21,17 @@ fun prayerTimesFor(config: PrayerDashboardPreferences, date: LocalDate): PrayerT
             config.minuteAdjustments
         )
     }
+    val adjustments = config.minuteAdjustments
+    fun adjusted(value: String?, minutes: Int): LocalTime =
+        LocalTime.parse(requireNotNull(value)).plusMinutes(minutes.toLong())
     return PrayerTimesDay(
         date,
-        LocalTime.parse(requireNotNull(config.manualFajr)),
+        adjusted(config.manualFajr, adjustments.fajr),
         LocalTime.parse(requireNotNull(config.manualSunrise)),
-        LocalTime.parse(requireNotNull(config.manualDhuhr)),
-        LocalTime.parse(requireNotNull(config.manualAsr)),
-        LocalTime.parse(requireNotNull(config.manualMaghrib)),
-        LocalTime.parse(requireNotNull(config.manualIsha)),
+        adjusted(config.manualDhuhr, adjustments.dhuhr),
+        adjusted(config.manualAsr, adjustments.asr),
+        adjusted(config.manualMaghrib, adjustments.maghrib),
+        adjusted(config.manualIsha, adjustments.isha),
         "جدول يدوي • " + config.locationLabel
     )
 }
