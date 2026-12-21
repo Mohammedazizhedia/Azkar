@@ -4005,3 +4005,12 @@ Status: requirements recorded; implementation and visual/device acceptance are n
 - Daily Plan V2 root content now fills the available phone width rather than wrapping to child intrinsic width, reducing narrow-screen row collisions.
 - Mushaf menu touch target is 48dp in both visible and hidden-chrome states; the previous 28/36dp constrained rows could clip the minimum touch target and make settings hard to reach.
 - Source changes are committed on the follow-up branch. No build, emulator or device verification has been run. Keep this work open until compile/build evidence and user device acceptance are available.
+
+
+## 2026-12-21 — Build 18 Mushaf blank-page root-cause repair
+
+- Confirmed root cause in `QuranReaderScreen.kt`: the native QVP page `Box` is a direct child of a `Row` but had only `fillMaxHeight()` and no width/weight. With no intrinsic width it could be measured at 0px; QVP `relayout()` explicitly returns when width or height is zero, leaving the page surface blank.
+- Corrected the existing page container to use weight `1f` in normal reading and `0.36f` when the study pane occupies the other `0.64f`. No new source files, no alternate reader, and no page-data changes.
+- PR #213 merged to main as `633e267f88a0bfe818419a4ac3ce6308e36906ae`.
+- Build number advanced to 18; version remains `0.3.0-dev`; package ID and stable signing identity unchanged.
+- Build 18 APK-only run `50848695285` is in progress. No emulator or tests requested. Physical-device acceptance remains pending.
