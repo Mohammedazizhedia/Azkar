@@ -9114,7 +9114,7 @@ private fun HomeDashboardScreen(
     val todayPlanSnapshot = todayPlanV2Data?.first
     val todayPlanItems = todayPlanV2Data?.second.orEmpty()
     val todayPlanTotal = todayPlanSnapshot?.totalItemCount ?: 0
-    val planCompleted = todayPlanSnapshot?.recordedItemCount ?: 0
+    val planRecorded = todayPlanSnapshot?.recordedItemCount ?: 0
     val planPercent = ((todayPlanSnapshot?.overallScore ?: 0.0) * 100).toInt().coerceIn(0, 100)
     val planUnavailable = todayPlanV2Data == null
     LaunchedEffect(Unit) {
@@ -9204,14 +9204,14 @@ private fun HomeDashboardScreen(
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Text("ورد اليوم", color = Color(0xFFD7B878), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                             Text(
-                                if ((planUnavailable || todayPlanTotal == 0)) "ابدأ خطتك اليومية" else "$planPercent٪",
+                                if (planUnavailable) "تعذر التحميل" else if (todayPlanTotal == 0) "ابدأ خطتك اليومية" else "$planPercent٪",
                                 color = Color.White,
                                 fontSize = 28.sp,
                                 fontWeight = FontWeight.Bold
                             )
                         }
                         Text(
-                            if ((planUnavailable || todayPlanTotal == 0)) "لا توجد مهام بعد" else "$planCompleted من ${todayPlanTotal} مهمة مكتملة",
+                            if (planUnavailable) "بيانات الخطة غير متاحة" else if (todayPlanTotal == 0) "لا توجد مهام بعد" else "$planRecorded من ${todayPlanTotal} عناصر عليها إنجاز",
                             color = Color(0xFFB9C8BE),
                             fontSize = 10.sp
                         )
@@ -9333,18 +9333,18 @@ private fun HomeDashboardScreen(
                             Text("خطة الورد اليومية", color = cardTextFor("today_plan"), fontSize = 15.sp * cardFontScaleFor("today_plan"), fontWeight = FontWeight(homeFontWeight))
                             Text("مواعيدك • تنبيهاتك • إنجازك", color = cardMutedFor("today_plan"), fontSize = 10.sp * cardFontScaleFor("today_plan"))
                         }
-                        Text(if ((planUnavailable || todayPlanTotal == 0)) "إعداد الخطة ←" else "$planPercent%", color = cardAccentFor("today_plan"), fontSize = 15.sp * cardFontScaleFor("today_plan"), fontWeight = FontWeight(homeFontWeight))
+                        Text(if (planUnavailable) "غير متاح" else if (todayPlanTotal == 0) "إعداد الخطة ←" else "$planPercent%", color = cardAccentFor("today_plan"), fontSize = 15.sp * cardFontScaleFor("today_plan"), fontWeight = FontWeight(homeFontWeight))
                     }
-                    if ((planUnavailable || todayPlanTotal == 0)) {
-                        Text("تابع إنجازك اليومي، وافتح التقويم لاختيار أي تاريخ ومراجعة خطته.", color = cardMutedFor("today_plan"), fontSize = 11.sp * cardFontScaleFor("today_plan"), lineHeight = 17.sp * homeLineHeightMultiplier)
+                    if (planUnavailable || todayPlanTotal == 0) {
+                        Text(if (planUnavailable) "تعذر قراءة خطة V2 لهذا اليوم. لم نستخدم بيانات الخطة القديمة." else "تابع إنجازك اليومي، وافتح التقويم لاختيار أي تاريخ ومراجعة خطته.", color = cardMutedFor("today_plan"), fontSize = 11.sp * cardFontScaleFor("today_plan"), lineHeight = 17.sp * homeLineHeightMultiplier)
                     } else {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("$planCompleted من ${todayPlanTotal} مهام مكتملة", color = cardMutedFor("today_plan"), fontSize = 10.sp * cardFontScaleFor("today_plan"), modifier = Modifier.weight(1f))
+                            Text("$planRecorded من ${todayPlanTotal} عناصر عليها إنجاز", color = cardMutedFor("today_plan"), fontSize = 10.sp * cardFontScaleFor("today_plan"), modifier = Modifier.weight(1f))
                             Text("فتح الخطة", color = cardAccentFor("today_plan"), fontSize = 10.sp * cardFontScaleFor("today_plan"), fontWeight = FontWeight(homeFontWeight))
                         }
                         LinearProgressIndicator(progress = { planPercent / 100f }, modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape), color = cardAccentFor("today_plan"), trackColor = cardAccentFor("today_plan").copy(alpha = .13f))
                         if (todayPlanItems.isEmpty()) {
-                            Text("تم حفظ سجل اليوم أو لا توجد عناصر مجدولة للعرض.", color = cardMutedFor("today_plan"), fontSize = 10.sp * cardFontScaleFor("today_plan"))
+                            Text("لا توجد عناصر مفتوحة للعرض في هذا اليوم.", color = cardMutedFor("today_plan"), fontSize = 10.sp * cardFontScaleFor("today_plan"))
                         } else {
                             todayPlanItems.sortedBy { it.item.scheduledAt ?: "99:99" }.take(3).forEach { projected ->
                                 val item = projected.item
