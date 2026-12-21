@@ -108,7 +108,7 @@ internal class QuranWsTajweedScheme private constructor(
                 "مخطط التجويد لا يطابق طبعة نص حفص المعتمدة."
             }
             require(editionSha256.equals(EXPECTED_EDITION_SHA256, ignoreCase = true)) {
-                "بصمة النص التي بُنيت عليها ألوان التجويد لا تطابق طبعة حفص المعتمدة."
+                "بصمة نص التجويد لا تطابق طبعة حفص المعتمدة. المتوقع: $EXPECTED_EDITION_SHA256 — الموجود: $editionSha256"
             }
             require(classes != null && classes.length() == classCount) {
                 "عدد فئات التلوين لا يطابق بيانات الترويسة."
