@@ -881,8 +881,11 @@ internal fun QuranReaderScreen(
                 }
             }
         }
-            }
         }
+    }
+}
+    }
+}
         if (madinahPageBytes != null) {
             val framedSurahNumber = displayedPage.firstOrNull()?.ayah?.surahNumber
                 ?: madinahSurahNumberForPage(selectedPage)
@@ -1119,9 +1122,6 @@ internal fun QuranReaderScreen(
                     )
                 }
             }
-            }
-                }
-            }
             if (showStudyPane) {
                 val payload = studyTarget
                 if (payload != null) {
@@ -1216,8 +1216,6 @@ internal fun QuranReaderScreen(
                     }
                 }
             }
-        }
-    }
 
     if (showReciterPicker) {
         AlertDialog(
