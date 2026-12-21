@@ -351,7 +351,6 @@ class MainActivity : ComponentActivity() {
                     openPrayerAccountability = intent?.getBooleanExtra("open_prayer_accountability", false) == true,
                     initialPrayerName = intent?.getStringExtra("open_prayer_name"),
                     initialPlanDhikrId = intent?.getStringExtra("open_plan_task_dhikr_id"),
-                    initialPlanTaskId = intent?.getStringExtra("open_plan_task_id"),
                     initialPlanDate = intent?.getStringExtra("open_plan_task_date")
                 )
             }
@@ -365,7 +364,6 @@ private fun AzkarApp(
     openPrayerAccountability: Boolean = false,
     initialPrayerName: String? = null,
     initialPlanDhikrId: String? = null,
-    initialPlanTaskId: String? = null,
     initialPlanDate: String? = null
 ) {
     val context = LocalContext.current
@@ -607,9 +605,6 @@ private fun AzkarApp(
     }
     var isQuranImmersiveMode by remember { mutableStateOf(false) }
     var pendingQuranPage by remember { mutableStateOf<Int?>(null) }
-    var activeQuranTask by remember { mutableStateOf<DailyPlanTask?>(null) }
-    var activeQuranTaskDate by remember { mutableStateOf<LocalDate?>(null) }
-    var activeQuranPageRange by remember { mutableStateOf<QuranWirdPageRange?>(null) }
     var activeQuranV2Session by remember { mutableStateOf<QuranPlanSessionContext?>(null) }
     var selectedDhikrIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     var showGroupSelection by remember { mutableStateOf(false) }
@@ -914,10 +909,6 @@ private fun AzkarApp(
         }
     }
 
-    var activePlanDhikrDate by remember {
-        mutableStateOf(initialPlanDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() })
-    }
-    var returnToDailyPlanAfterDhikr by remember { mutableStateOf(false) }
     var returnToDailyPlanV2AfterDhikr by remember { mutableStateOf(false) }
     var activeDailyPlanDhikrGroupTitle by remember { mutableStateOf<String?>(null) }
     var returnToPrayerDashboardAfterDhikr by remember { mutableStateOf(false) }
@@ -937,7 +928,6 @@ private fun AzkarApp(
         if (planSessionStateDate != date || planSessionMemberIds != normalizedMembers) {
             planSessionCompletionUndoStack = emptyList()
         }
-        activePlanDhikrDate = date
         runCatching { dailyPlanDhikrProgressStore.load(date) }
             .onSuccess { snapshot ->
                 dailyPlanSessionProgress = snapshot.counts
@@ -974,8 +964,6 @@ private fun AzkarApp(
     }
     fun exitDailyPlanDhikrSessionForBrowse() {
         dailyPlanSessionDhikrIds = null
-        returnToDailyPlanAfterDhikr = false
-        activePlanDhikrDate = null
         planSessionStateDate = null
     }
     var initialPlanDeepLinkConsumed by remember { mutableStateOf(false) }
@@ -983,7 +971,6 @@ private fun AzkarApp(
     var handleAdhkarCollectionChange: (String) -> Unit = {}
     fun restoreHiddenAdhkarWhenReturningHome() {
         completionUndoStack = emptyList()
-        activePlanDhikrDate = null
         planSessionStateDate = null
     }
     val selectedUserGroupDhikrOrder = remember(userDhikrGroupTree, selectedCollection) {
@@ -1406,30 +1393,27 @@ private fun AzkarApp(
             pendingPlanDhikrId = null
         }
     }
-    LaunchedEffect(initialPlanDhikrId, initialPlanTaskId, initialPlanDate, allAdhkar, initialPlanDeepLinkConsumed) {
+    LaunchedEffect(initialPlanDhikrId, initialPlanDate, allAdhkar, initialPlanDeepLinkConsumed) {
         if (initialPlanDeepLinkConsumed) return@LaunchedEffect
+        val requestedId = initialPlanDhikrId ?: return@LaunchedEffect
         val planDate = initialPlanDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: LocalDate.now()
-        val task = initialPlanTaskId?.let { taskId ->
-            runCatching { DailyPlanStore(context).load(planDate).firstOrNull { it.id == taskId } }.getOrNull()
+        val targetDhikr = allAdhkar.firstOrNull { it.id == requestedId }
+            ?: allAdhkar.firstOrNull { it.canonicalDhikrId == requestedId }
+        if (targetDhikr == null) {
+            initialPlanDeepLinkConsumed = true
+            return@LaunchedEffect
         }
-        val sessionIds = when {
-            task?.dhikrIds?.isNotEmpty() == true -> task.dhikrIds
-            task?.dhikrId != null -> listOf(task.dhikrId)
-            initialPlanDhikrId != null -> listOf(initialPlanDhikrId)
-            else -> emptyList()
-        }.distinct()
-        val targetId = sessionIds.firstOrNull() ?: return@LaunchedEffect
-        val targetDhikr = allAdhkar.firstOrNull { it.id == targetId } ?: return@LaunchedEffect
+        val sessionIds = listOf(targetDhikr.id)
         restoreHiddenAdhkarWhenReturningHome()
-        activePlanDhikrDate = planDate
         beginDailyPlanDhikrSession(planDate, sessionIds)
-        returnToDailyPlanAfterDhikr = true
+        returnToDailyPlanV2AfterDhikr = true
         selectedCollection = targetDhikr.categoryId
-        selectedSubgroupId = if (sessionIds.size == 1) targetDhikr.subgroupId else null
+        selectedSubgroupId = targetDhikr.subgroupId
         dailyPlanSessionDhikrIds = sessionIds
         adhkarBrowseLevel = 2
+        showDailyPlanV2 = false
         showHomeDashboard = false
-        pendingPlanDhikrId = targetId
+        pendingPlanDhikrId = targetDhikr.id
         initialPlanDeepLinkConsumed = true
     }
     val snackbarHostState = remember { SnackbarHostState() }
@@ -1471,7 +1455,6 @@ private fun AzkarApp(
             showDailyPlanV2 = true
             showHomeDashboard = false
         } else if (shouldReturnToDailyPlan) {
-            activePlanDhikrDate = planDateToRestore
             showDailyPlanV2 = true
             showHomeDashboard = false
         } else if (shouldReturnToPrayer) {
@@ -1505,16 +1488,7 @@ private fun AzkarApp(
                 showDailyPlanV2 = true
                 showHomeDashboard = false
             }
-            dailyPlanSessionDhikrIds != null && returnToDailyPlanAfterDhikr -> {
-                val planDateToRestore = activePlanDhikrDate
-                returnToDailyPlanAfterDhikr = false
-                dailyPlanSessionDhikrIds = null
-                prayerSessionDhikrIds = null
-                restoreHiddenAdhkarWhenReturningHome()
-                activePlanDhikrDate = planDateToRestore
-                showDailyPlanV2 = true
-                showHomeDashboard = false
-            }
+
             returnToPrayerDashboardAfterDhikr -> {
                 returnToPrayerDashboardAfterDhikr = false
                 prayerSessionDhikrIds = null
@@ -2129,15 +2103,7 @@ private fun AzkarApp(
                                 restoreHiddenAdhkarWhenReturningHome()
                                 showDailyPlanV2 = true
                                 showHomeDashboard = false
-                            } else if (dailyPlanSessionDhikrIds != null && returnToDailyPlanAfterDhikr) {
-                                val planDateToRestore = activePlanDhikrDate
-                                returnToDailyPlanAfterDhikr = false
-                                dailyPlanSessionDhikrIds = null
-                                restoreHiddenAdhkarWhenReturningHome()
-                                activePlanDhikrDate = planDateToRestore
-                                showDailyPlanV2 = true
-                                showHomeDashboard = false
-                            } else if (adhkarBrowseLevel == 2) {
+ else if (adhkarBrowseLevel == 2) {
                                 if (restorationPreferences.restoreWhenLeavingAndReturning && selectedCollection in collectionsLeftSinceLastVisit) {
                                     restoreHiddenForCollection(selectedCollection)
                                     collectionsLeftSinceLastVisit = collectionsLeftSinceLastVisit - selectedCollection
@@ -3113,7 +3079,7 @@ private fun AzkarApp(
                         while (day in activeDays && streak < 365) { streak++; day = day.minusDays(1) }
                         streak
                     },
-                    onOpenMorning = { returnToDailyPlanAfterDhikr = false; restoreHiddenAdhkarWhenReturningHome(); handleAdhkarCollectionChange("morning"); showHomeDashboard = false; selectedCollection = "morning"; selectedSubgroupId = null; adhkarBrowseLevel = if (openLeafGroupsDirectly && allAdhkar.none { it.categoryId == "morning" && !it.subgroupId.isNullOrBlank() }) 2 else 1 },
+                    onOpenMorning = { restoreHiddenAdhkarWhenReturningHome(); handleAdhkarCollectionChange("morning"); showHomeDashboard = false; selectedCollection = "morning"; selectedSubgroupId = null; adhkarBrowseLevel = if (openLeafGroupsDirectly && allAdhkar.none { it.categoryId == "morning" && !it.subgroupId.isNullOrBlank() }) 2 else 1 },
                     onOpenEvening = { returnToDailyPlanAfterDhikr = false; restoreHiddenAdhkarWhenReturningHome(); handleAdhkarCollectionChange("evening"); showHomeDashboard = false; selectedCollection = "evening"; selectedSubgroupId = null; adhkarBrowseLevel = if (openLeafGroupsDirectly && allAdhkar.none { it.categoryId == "evening" && !it.subgroupId.isNullOrBlank() }) 2 else 1 },
                     onOpenAfterPrayer = { returnToDailyPlanAfterDhikr = false; restoreHiddenAdhkarWhenReturningHome(); handleAdhkarCollectionChange("after_prayer"); showHomeDashboard = false; selectedCollection = "after_prayer"; selectedSubgroupId = null; adhkarBrowseLevel = if (openLeafGroupsDirectly && allAdhkar.none { it.categoryId == "after_prayer" && !it.subgroupId.isNullOrBlank() }) 2 else 1 },
                     onOpenFavorites = { returnToDailyPlanAfterDhikr = false; restoreHiddenAdhkarWhenReturningHome(); handleAdhkarCollectionChange("favorites"); showHomeDashboard = false; selectedCollection = "favorites"; selectedSubgroupId = null; adhkarBrowseLevel = 2 },
@@ -3510,20 +3476,17 @@ private fun AzkarApp(
                             // A reader opened from a Daily Plan task must return to that
                             // plan so its persisted page progress is visible immediately.
                             // A reader opened from Home still returns to Home as before.
-                            val returnToDailyPlan = activeQuranTask != null || activeQuranV2Session != null
+                            val returnToDailyPlan = activeQuranV2Session != null
                             val returnToV2Plan = returnToV2PlanAfterQuran
                             returnToV2PlanAfterQuran = false
                             pendingQuranPage = null
-                            activeQuranTask = null
-                            activeQuranV2Session = null
-                            activeQuranTaskDate = null
-                            activeQuranPageRange = null
-                            showQuranReader = false
+                                                activeQuranV2Session = null
+                                                                    showQuranReader = false
                             showDailyPlanV2 = returnToDailyPlan || returnToV2Plan
-                            showHomeDashboard = !returnToDailyPlan
+                            showHomeDashboard = !(returnToDailyPlan || returnToV2Plan)
                         },
                         initialPage = pendingQuranPage,
-                        activeQuranTaskId = activeQuranTask?.id ?: activeQuranV2Session?.projectionId,
+                        activeQuranTaskId = activeQuranV2Session?.projectionId,
                         onQuranPageViewed = { page ->
                             val v2Session = activeQuranV2Session
                             if (v2Session != null) {
@@ -3541,40 +3504,7 @@ private fun AzkarApp(
                                     android.widget.Toast.makeText(context, error.message ?: "تعذر حفظ تقدم القرآن في V2.", android.widget.Toast.LENGTH_LONG).show()
                                 }
                             }
-                            val task = activeQuranTask
-                            val date = activeQuranTaskDate
-                            val range = activeQuranPageRange
-                            if (task != null && date != null && range != null) {
-                                runCatching {
-                                    DailyPlanStore(context.applicationContext).recordQuranPage(
-                                        date, task.id, page, range.firstPage, range.lastPage
-                                    )
-                                }.onSuccess {
-                                    if (quranReadingPreferences.autoCompleteWirdOnReachEnd &&
-                                        task.id.startsWith("quran_wird_var_${date}_")
-                                    ) {
-                                        runCatching {
-                                            val store = DailyPlanStore(context.applicationContext)
-                                            val variableTasks = store.load(date).filter { it.id.startsWith("quran_wird_var_${date}_") }
-                                            val progressForDate = store.loadQuranProgress(date)
-                                            val marker = "quran_wird_cursor_advanced_${date}"
-                                            if (variableTasks.isNotEmpty() &&
-                                                variableTasks.all { progressForDate[it.id]?.isComplete == true } &&
-                                                !prefs.getBoolean(marker, false)
-                                            ) {
-                                                val nextConfig = QuranWirdPlanGenerator.advanceCursorAfterCompletion(quranWirdScheduleConfig)
-                                                quranReadingSettingsRepository.saveWird(nextConfig)
-                                                quranWirdScheduleConfig = nextConfig
-                                                prefs.edit().putBoolean(marker, true).apply()
-                                            }
-                                        }.onFailure { error ->
-                                            android.widget.Toast.makeText(context, error.message ?: "تعذر تحديث موضع الورد التالي.", android.widget.Toast.LENGTH_SHORT).show()
-                                        }
-                                    }
-                                }.onFailure { error ->
-                                    android.widget.Toast.makeText(context, error.message ?: "تعذر حفظ تقدم ورد القرآن.", android.widget.Toast.LENGTH_SHORT).show()
-                                }
-                            }
+
                         },
                         cardCornerRadius = appSettings.accessibility.cardCornerRadius,
                         lineSpacing = appSettings.accessibility.lineSpacing,
@@ -3638,9 +3568,6 @@ private fun AzkarApp(
                         returnToDailyPlanAfterPrayerDashboard = false
                         returnToDailyPlanAfterDhikr = false
                         pendingQuranPage = null
-                        activeQuranTask = null
-                        activeQuranTaskDate = null
-                        activeQuranPageRange = null
                         restoreHiddenAdhkarWhenReturningHome()
                         showHomeDashboard = true
                         showPrayerDashboard = false
