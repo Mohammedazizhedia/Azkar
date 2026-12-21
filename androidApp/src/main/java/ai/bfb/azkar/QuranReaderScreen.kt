@@ -519,6 +519,7 @@ internal fun QuranReaderScreen(
         ((ayahMarkerAccent.blue * 255).toInt() shl 8) or
         (ayahMarkerAccent.alpha * 255).toInt()
     var showSurahPicker by remember { mutableStateOf(false) }
+    var surahSearchQuery by remember { mutableStateOf("") }
     var showJuzPicker by remember { mutableStateOf(false) }
     var expandedJuzNumber by remember { mutableIntStateOf(0) }
     var isAyahSelectionMode by remember { mutableStateOf(false) }
@@ -1551,7 +1552,10 @@ internal fun QuranReaderScreen(
         val surahEntries = (1..114).map { number ->
             number to (activePackage?.surahArabicNames?.get(number)?.takeIf(String::isNotBlank)
                 ?: madinahSurahNames[number])
+        }.filter { (number, name) ->
+            surahSearchQuery.isBlank() || number.toString().contains(surahSearchQuery.trim()) || name.contains(surahSearchQuery.trim(), ignoreCase = true)
         }
+        val highlightedSurahNumber = displayedPage.firstOrNull()?.ayah?.surahNumber ?: currentSurahNumber
         AlertDialog(
             onDismissRequest = { showSurahPicker = false },
             title = { Text("اختيار السورة", color = text) },
@@ -1560,6 +1564,16 @@ internal fun QuranReaderScreen(
                     modifier = Modifier.heightIn(max = 420.dp),
                     verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
+                    item {
+                        OutlinedTextField(
+                            value = surahSearchQuery,
+                            onValueChange = { surahSearchQuery = it.take(40) },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            label = { Text("ابحث باسم السورة أو رقمها") },
+                            trailingIcon = { Icon(Icons.Default.Search, contentDescription = "بحث عن سورة") }
+                        )
+                    }
                     item {
                         Row(
                             Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
@@ -1577,6 +1591,7 @@ internal fun QuranReaderScreen(
                             ?.pageNumber ?: madinahSurahStartPages[number - 1]
                         Row(
                             Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp))
+                                .background(if (number == highlightedSurahNumber) accent.copy(alpha = 0.16f) else Color.Transparent)
                                 .clickable {
                                     val pageAvailable = activePackage?.page(destinationPage)?.isNotEmpty() == true || madinahPagesInstalled
                                     if (destinationPage in 1..604 && pageAvailable) {
@@ -1589,15 +1604,15 @@ internal fun QuranReaderScreen(
                                 }.padding(horizontal = 10.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(number.toString(), color = muted, fontSize = 11.sp, modifier = Modifier.weight(0.22f), textAlign = TextAlign.Center)
-                            Text(name, color = text, fontSize = 12.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(0.53f), textAlign = TextAlign.Center)
+                            Text(if (number == highlightedSurahNumber) "✓ $number" else number.toString(), color = if (number == highlightedSurahNumber) accent else muted, fontSize = 11.sp, fontWeight = if (number == highlightedSurahNumber) FontWeight.Bold else FontWeight.Normal, modifier = Modifier.weight(0.22f), textAlign = TextAlign.Center)
+                            Text(name, color = if (number == highlightedSurahNumber) accent else text, fontSize = 12.sp, fontWeight = if (number == highlightedSurahNumber) FontWeight.Bold else FontWeight.Medium, modifier = Modifier.weight(0.53f), textAlign = TextAlign.Center)
                             Text(destinationPage.toString(), color = accent, fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(0.25f), textAlign = TextAlign.Center)
                         }
                         HorizontalDivider(color = accent.copy(alpha = 0.10f))
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { showSurahPicker = false }) { Text("إغلاق") } },
+            confirmButton = { TextButton(onClick = { showSurahPicker = false; surahSearchQuery = "" }) { Text("إغلاق") } },
             containerColor = surface
         )
     }
