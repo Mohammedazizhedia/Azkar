@@ -6,8 +6,8 @@
 - [x] Show a clear saved marker for previously added V11 placements and explain when every selected item is already saved.
 - [x] Keep ornamental Mushaf frame disabled in both reader render paths and expose Mushaf settings from the reader menu, including hidden-chrome state.
 - [x] Restrict portrait orientation to the Mushaf reader; do not lock all app screens.
-- [ ] Merge only after reviewing the exact branch diff and checking the workflow.
-- [ ] Build 13 APK-only: confirm Kotlin compilation, package/version, and the unchanged stable signing certificate; no emulator or test suite.
+- [x] Merge PR #191 and follow-up PR #192; current main commit: `c7f1f7cc02a04b6e2990f3685652212b2e862a98`.
+- [ ] Build 13 APK-only run `50777926305`: confirm Kotlin compilation, package/version, and the unchanged stable signing certificate; no emulator or test suite.
 - [ ] Device acceptance: Mushaf portrait/frame-free/settings reachable; Daily Plan morning/evening groups match ordinary adhkar cards; V11 picker preserves checked saved entries and adds new entries without overwrite.
 
 ## 2026-12-21 — Daily Plan V2 adhkar rendering and workspace consistency (active)
