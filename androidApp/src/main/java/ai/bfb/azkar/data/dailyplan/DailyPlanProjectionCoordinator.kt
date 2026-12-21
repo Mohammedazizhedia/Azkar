@@ -17,7 +17,8 @@ sealed interface DailyPlanDateResolution {
     ) : DailyPlanDateResolution
     /**
      * V1 data exists but has not passed the verified migration gate. V2 remains
-     * independently editable while the legacy plan stays available read-only.
+     * independently editable while the unchanged legacy plan stays available
+     * through its explicit legacy route; no automatic conversion is performed.
      */
     data class OpenWithLegacyFallback(
         val projection: DailyPlanProjection,
