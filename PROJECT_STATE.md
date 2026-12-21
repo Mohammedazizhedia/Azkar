@@ -1,14 +1,14 @@
 ## 2026-12-21 — Build 15 final consolidation (active PR)
 
 - Base: latest main `d5d681c4aedbbe1ff23e69124bd7ce3d0d5d2e10`. Build 14 remains available from run #50810190902, artifact `17442310639`, SHA-256 `72eed2d68283d8e2a6e97fff1d48e935fac4c16762885ec5b9e56169556d11e0`.
-- Added the missing Android system-Back handler for the Adhkar shelf: Back now follows the same hierarchy as the toolbar arrow, returns from a dhikr list to its subgroup, then from subgroup to collection, and returns correctly to the originating Daily Plan V2/legacy plan/prayer session.
+- Confirmed the single Android system-Back handler for the Adhkar shelf: Back follows the same hierarchy as the toolbar arrow, returns from a dhikr list to its subgroup, then from subgroup to collection, and returns correctly to the originating Daily Plan V2/legacy plan/prayer session. PR #210 removed the duplicate handler introduced during consolidation; the original handler remains.
 - Added safe editing of an adhkar's plan period. When moving one item from a multi-item rule, only that item is split into a new rule; siblings remain in place and the moved item's canonical ID and completed count are preserved. Closed-date mutation protection remains active.
 - Daily Plan previous/next day actions now synchronize selected date with calendar focus/month; scheduled times display AM/PM.
 - Quran wird time field opens the 12-hour picker from the full field and displays AM/PM.
 - Quranpedia tafsir download validation now uses streamed byte count and pinned SHA-256 without requiring HTTP Content-Length. Tajweed mismatch diagnostics show expected/actual fingerprints; strict digest validation remains.
 - IBM Plex Sans Arabic is the default UI font; Readex Pro remains selectable and Amiri Quran remains dedicated to Quran text.
 - Release identity for this follow-up: `VERSION=0.3.0-dev`, `BUILD_NUMBER=15`; application ID and stable debug signing certificate are unchanged.
-- Build 15 APK is pending merge and CI. Build 14 is a prior verified artifact, not the output of this integration. Device acceptance remains open; no 100% runtime claim until actual device review.
+- Build 15 APK is pending CI on latest main after PR #210 deduplication. Build 14 is a prior verified artifact, not the output of this integration. Device acceptance remains open; no 100% runtime claim until actual device review.
 
 ---
 
