@@ -11,9 +11,10 @@ import java.time.LocalDate
  * V1 task details, grouped Dhikr membership, prayer subtasks and Quran targets
  * cannot be reconstructed from a PlanItem without dropping information.
  *
- * The dashboard may render OpenV2 only when this adapter returns it. For every
- * fallback it must keep using its existing V1 store and preserve the reason for
- * diagnostics. Closed dates expose only their immutable closure snapshot.
+ * The dashboard renders OpenV2 only after this adapter validates the selected
+ * date. Safely unmigrated V1 data may accompany an independent V2 projection;
+ * other fallbacks preserve the V1 route and reason. Closed dates expose only
+ * their immutable closure snapshot.
  */
 sealed interface DailyPlanDashboardSource {
     val date: LocalDate
