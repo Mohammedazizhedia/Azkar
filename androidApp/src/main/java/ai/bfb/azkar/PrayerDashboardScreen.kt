@@ -11,6 +11,8 @@ import ai.bfb.azkar.domain.prayer.PrayerDhikrBundles
 import ai.bfb.azkar.domain.prayer.FardPrayer
 import ai.bfb.azkar.domain.settings.TimeFormatPreference
 import java.time.LocalDate
+import java.time.YearMonth
+import java.time.chrono.HijrahDate
 import java.time.Instant
 import java.time.LocalTime
 import java.time.ZoneId
@@ -170,6 +172,7 @@ internal fun PrayerDashboardScreen(
     var showAutomationDetails by remember { mutableStateOf(false) }
     var showPrayerCalendarDialog by remember { mutableStateOf(false) }
     var selectedPrayerCalendarDate by remember { mutableStateOf<LocalDate?>(null) }
+    var prayerCalendarMonth by remember { mutableStateOf(YearMonth.now()) }
     var calendarFocusPrayer by remember { mutableStateOf<PrayerName?>(null) }
     var editingPrayerTime by remember { mutableStateOf<PrayerName?>(null) }
     var adjustmentDraft by remember(editingPrayerTime, settings) {
@@ -377,6 +380,7 @@ internal fun PrayerDashboardScreen(
                             ) {
                                 TextButton(onClick = {
                                     selectedPrayerCalendarDate = today.date
+                                    prayerCalendarMonth = YearMonth.from(today.date)
                                     calendarFocusPrayer = null
                                     showPrayerCalendarDialog = true
                                 }, contentPadding = PaddingValues(0.dp)) {
@@ -390,6 +394,7 @@ internal fun PrayerDashboardScreen(
                                     Surface(
                                         onClick = {
                                             selectedPrayerCalendarDate = today.date
+                                            prayerCalendarMonth = YearMonth.from(today.date)
                                             calendarFocusPrayer = prayer
                                             showPrayerCalendarDialog = true
                                         },
@@ -806,6 +811,9 @@ internal fun PrayerDashboardScreen(
     }
     if (showPrayerCalendarDialog) {
         val date = selectedPrayerCalendarDate ?: LocalDate.now()
+        val month = prayerCalendarMonth
+        val firstDayOffset = (month.atDay(1).dayOfWeek.value + 1) % 7
+        val cellCount = ((firstDayOffset + month.lengthOfMonth() + 6) / 7) * 7
         AlertDialog(
             onDismissRequest = { showPrayerCalendarDialog = false },
             title = {
@@ -816,24 +824,65 @@ internal fun PrayerDashboardScreen(
                 )
             },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                Column(
+                    Modifier.heightIn(max = 560.dp).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     Row(
                         Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        TextButton(onClick = { selectedPrayerCalendarDate = date.minusDays(1) }) { Text("السابق") }
-                        TextButton(onClick = {
-                            DatePickerDialog(
-                                context,
-                                { _, year, month, day -> selectedPrayerCalendarDate = LocalDate.of(year, month + 1, day) },
-                                date.year,
-                                date.monthValue - 1,
-                                date.dayOfMonth
-                            ).show()
-                        }) { Text("اختيار التاريخ") }
-                        TextButton(onClick = { selectedPrayerCalendarDate = date.plusDays(1) }) { Text("التالي") }
+                        TextButton(onClick = { prayerCalendarMonth = month.minusMonths(1) }) { Text("‹") }
+                        Text(month.atDay(1).format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale("ar", "EG"))), color = text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        TextButton(onClick = { prayerCalendarMonth = month.plusMonths(1) }) { Text("›") }
                     }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                        listOf("س", "ح", "ن", "ث", "ر", "خ", "ج").forEach { label ->
+                            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { Text(label, color = muted, fontSize = 9.sp) }
+                        }
+                    }
+                    repeat(cellCount / 7) { week ->
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                            repeat(7) { weekday ->
+                                val dayNumber = week * 7 + weekday - firstDayOffset + 1
+                                if (dayNumber in 1..month.lengthOfMonth()) {
+                                    val cellDate = month.atDay(dayNumber)
+                                    val selected = cellDate == date
+                                    Surface(
+                                        onClick = { selectedPrayerCalendarDate = cellDate },
+                                        modifier = Modifier.weight(1f),
+                                        shape = RoundedCornerShape(9.dp),
+                                        color = if (selected) accent.copy(alpha = .18f) else surface,
+                                        border = BorderStroke(1.dp, if (selected) accent.copy(alpha = .72f) else muted.copy(alpha = .12f))
+                                    ) {
+                                        Column(
+                                            Modifier.padding(vertical = 5.dp),
+                                            horizontalAlignment = Alignment.CenterHorizontally,
+                                            verticalArrangement = Arrangement.spacedBy(1.dp)
+                                        ) {
+                                            Text(dayNumber.toString(), color = if (selected) accent else text, fontSize = 11.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium)
+                                            Text(HijrahDate.from(cellDate).dayOfMonth.toString(), color = muted, fontSize = 8.sp)
+                                        }
+                                    }
+                                } else {
+                                    Box(Modifier.weight(1f).height(34.dp))
+                                }
+                            }
+                        }
+                    }
+                    TextButton(onClick = {
+                        DatePickerDialog(
+                            context,
+                            { _, year, monthIndex, day ->
+                                selectedPrayerCalendarDate = LocalDate.of(year, monthIndex + 1, day)
+                                prayerCalendarMonth = YearMonth.of(year, monthIndex + 1)
+                            },
+                            date.year,
+                            date.monthValue - 1,
+                            date.dayOfMonth
+                        ).show()
+                    }, modifier = Modifier.fillMaxWidth()) { Text("الانتقال إلى تاريخ محدد") }
                     Text(
                         ArabicDashboardDate.weekday(date) + " • " +
                             ArabicDashboardDate.gregorian(date) + " • " +
@@ -842,6 +891,7 @@ internal fun PrayerDashboardScreen(
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold
                     )
+                    HorizontalDivider(color = muted.copy(alpha = .18f))
                     selectedCalendarSchedule?.let { day ->
                         PrayerName.values().forEach { prayer ->
                             val focused = prayer == calendarFocusPrayer
