@@ -12,8 +12,8 @@
 - [x] Add regression coverage for adhkar period movement and progress preservation.
 
 ### Release gate
-- [ ] Merge Build 15 integration PR into latest main.
-- [ ] Build 15 APK-only workflow passes compile, package ID, version/build and signing-certificate verification.
+- [x] Merge Build 15 integration PR #209 and remove duplicate handler via PR #210.
+- [x] Build 15 APK-only workflow passes compile, package ID, version/build and signing-certificate verification (run #50813271412; artifact #17442938905).
 - [ ] User verifies Mushaf opens and Adhkar shelf Back behavior on device.
 - [ ] User verifies Daily Plan reader/counters/date/time flows on device.
 - [ ] Complete phone/tablet and light/dark visual acceptance; CI cannot establish runtime UI acceptance.
