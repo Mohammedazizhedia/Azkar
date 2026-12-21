@@ -26,11 +26,9 @@ object AdhkarPlanItemFactory {
         }
 
         val sourceDefault = placement.repetition.defaultCount
-        require(sourceDefault != null || targetCountOverride != null) {
-            "هذا الذكر لا يملك عددًا رقميًا معتمدًا؛ حدّد العدد صراحةً قبل إضافته."
-        }
-
-        val target = targetCountOverride ?: requireNotNull(sourceDefault)
+        // A missing source count is a valid single-repetition default, not an authoring error.
+        // Explicit source counts and plan-level overrides always take precedence.
+        val target = targetCountOverride ?: sourceDefault ?: 1
         val sourceCountText = placement.repetition.sourceTextAr
             ?: placement.repetition.noteAr
         val detail = buildString {

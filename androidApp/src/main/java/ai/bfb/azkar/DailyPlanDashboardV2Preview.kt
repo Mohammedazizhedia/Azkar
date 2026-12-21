@@ -749,8 +749,7 @@ internal fun DailyPlanDashboardV2Content(
                                                 fontSize = 12.sp,
                                                 fontWeight = FontWeight.Bold
                                             )
-                                            if (groupDhikrIds.isNotEmpty() &&
-                                                section.placement in setOf(PlanPlacement.MORNING, PlanPlacement.EVENING)) {
+                                            if (groupDhikrIds.isNotEmpty()) {
                                                 TextButton(
                                                     onClick = {
                                                         onOpenAdhkar(groupDhikrIds, presentation.date, placementLabel(section.placement))
