@@ -3496,11 +3496,9 @@ private fun AzkarApp(
                         onImmersiveModeChange = { immersive ->
                             isQuranImmersiveMode = immersive
                             activity?.requestedOrientation = if (immersive) {
-                                if (quranReadingPreferences.landscapeEnabled) {
-                                    android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-                                } else {
-                                    android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-                                }
+                                // The Mushaf is a portrait-first reading surface. Do not let a
+                                // persisted landscape preference rotate the page or its frame.
+                                android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
                             } else {
                                 originalRequestedOrientation
                             }
@@ -6873,13 +6871,14 @@ private fun SettingsDialog(
                             Column(Modifier.weight(1f)) {
                                 Text("اتجاه المصحف", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                                 Text(
-                                    if (quranReadingPreferences.landscapeEnabled) "الوضع الأفقي مفعّل عند فتح القارئ." else "الوضع الرأسي هو الافتراضي. يمكنك السماح بالعرض الأفقي عند الحاجة.",
+                                    "المصحف يفتح بالوضع الرأسي لضمان وضوح الصفحة والإطار وعدم ضغط النص.",
                                     color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp
                                 )
                             }
                             Switch(
-                                checked = quranReadingPreferences.landscapeEnabled,
-                                onCheckedChange = { onUpdateQuranReadingPreferences(quranReadingPreferences.copy(landscapeEnabled = it)) }
+                                checked = false,
+                                enabled = false,
+                                onCheckedChange = { }
                             )
                         }
                         HorizontalDivider(color = palette.accent.copy(alpha = .14f))
