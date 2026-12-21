@@ -5,7 +5,6 @@
 - [x] Add `OpenWithLegacyFallback` only for safe, unmigrated/unsupported legacy payloads.
 - [x] Expose V2 Create / View / Achievement while retaining an explicit route to the untouched legacy plan.
 - [x] Keep legacy and V2 progress stores separate; no implicit conversion, deletion or duplicate progress accounting.
-- [x] Inventory 200 existing branches and 178 PRs; record branch retention decisions in `docs/archive/branches/BRANCH_INVENTORY_2026-12-21.md`.
 - [ ] Review and merge Build 16 PR.
 - [ ] Build 16 APK-only workflow must compile and verify package ID, version/build and stable signing fingerprint.
 - [ ] User device acceptance: today's date permits create/view, previous plan remains accessible, and Mushaf visibly renders.
