@@ -1,3 +1,16 @@
+## Unreleased — Build 14 consolidated acceptance fixes (2026-12-21)
+
+- Consolidated the latest Mushaf routing/page-inventory and Daily Plan reader/counter fixes from PR #206.
+- Added period editing for existing adhkar with sibling-rule splitting and progress preservation.
+- Synchronized date navigation with calendar focus; scheduled plan times now display AM/PM.
+- Made Quran wird time selection open across the entire field with a 12-hour picker.
+- Removed the HTTP Content-Length prerequisite for tafsir downloads; streamed byte count and pinned SHA-256 remain mandatory.
+- Improved Tajweed fingerprint mismatch diagnostics and set IBM Plex Sans Arabic as the default UI font.
+- Build identity advanced to 14 while retaining version 0.3.0-dev, package ID and stable signing identity.
+- APK/build and physical-device acceptance are pending; source integration is not described as runtime-complete.
+
+---
+
 ## Unreleased — Daily Plan V2 four-point closure pass (2026-12-21)
 
 - Added persisted readback verification for V2 rules, date-scoped progress and Dhikr repetition events.
