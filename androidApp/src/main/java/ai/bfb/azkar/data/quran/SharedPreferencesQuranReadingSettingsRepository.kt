@@ -20,6 +20,7 @@ class SharedPreferencesQuranReadingSettingsRepository(context: Context) {
         val json = JSONObject(raw)
         return QuranReadingPreferences(
             paperTheme = runCatching { MushafPaperTheme.valueOf(json.optString("paperTheme")) }.getOrDefault(MushafPaperTheme.PURE_WHITE).let { saved -> if (saved == MushafPaperTheme.FOLLOW_AZKAR || saved == MushafPaperTheme.NIGHT_DARK) MushafPaperTheme.PURE_WHITE else saved },
+            landscapeEnabled = json.optBoolean("landscapeEnabled", false),
             tajweedEnabled = json.optBoolean("tajweedEnabled", true),
             highlightDifficultWords = json.optBoolean("highlightDifficultWords", true),
             difficultWordColorIndex = json.optInt("difficultWordColorIndex", 0).coerceIn(0, 5),
@@ -33,6 +34,7 @@ class SharedPreferencesQuranReadingSettingsRepository(context: Context) {
     fun saveReading(value: QuranReadingPreferences) {
         val json = JSONObject()
             .put("paperTheme", value.paperTheme.name)
+            .put("landscapeEnabled", value.landscapeEnabled)
             .put("tajweedEnabled", value.tajweedEnabled)
             .put("highlightDifficultWords", value.highlightDifficultWords)
             .put("difficultWordColorIndex", value.difficultWordColorIndex)

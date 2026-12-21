@@ -49,43 +49,69 @@ internal fun AzkarManagementCenterScreen(
                 Icon(Icons.Default.ArrowBack, contentDescription = "رجوع")
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text("مركز إدارة الأذكار", fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                Text("إدارة الأذكار", fontSize = 21.sp, fontWeight = FontWeight.Bold)
                 Text(
-                    "إدارة الأذكار اليومية والموسوعة والمجموعات والمناسبات من نقطة واحدة.",
+                    "الموسوعة • المجموعات • قواعد العدد • مراجعة المحتوى",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 12.sp
                 )
             }
         }
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(AzkarVisualTokens.LARGE_CARD_RADIUS_DP.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
+            ),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.62f))
+        ) {
+            Column(
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(5.dp)
+            ) {
+                Text(
+                    "الموسوعة الشاملة V11",
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    "٢٩١ ذكرًا • معرفات ثابتة • مصدر موثق",
+                    color = MaterialTheme.colorScheme.primary,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+        }
         ManagementActionCard(
-            title = "التخصيص الشخصي للأذكار",
-            description = "تعديل النص والعرض ووقت القول على جهازك فقط؛ لا يغيّر موسوعة V11 ولا توزيع المجموعات المعتمد.",
-            icon = { Icon(Icons.Default.EditNote, contentDescription = null) },
-            onClick = onOpenDailyManager
+            title = "إدارة المجموعات",
+            description = "إضافة المجموعات وتعديلها وترتيبها بالسحب مع بقاء العناصر داخل مجموعاتها.",
+            icon = { Icon(Icons.Default.Groups, contentDescription = null) },
+            onClick = onOpenSettings
         )
         ManagementActionCard(
-            title = "إدارة موسوعة الأذكار وتوزيعها",
-            description = "تعديل السجلات والمجموعات والأعداد في مراجعة محفوظة، ثم تطبيق توزيعها على هذا الجهاز مع إبقاء حالة التوثيق واضحة.",
+            title = "مصفوفة توزيع الأذكار",
+            description = "إدارة عضوية كل ذكر داخل المجموعات مع الحفاظ على المعرفات والترتيب والعدد الخاص بكل موضع.",
             icon = { Icon(Icons.Default.FolderOpen, contentDescription = null) },
             onClick = onOpenEncyclopedia
+        )
+        ManagementActionCard(
+            title = "قواعد الأعداد",
+            description = "مصدر العدد • القواعد الاجتهادية العامة • التجاوز الموضعي، دون تغيير العدد الموثق في المصدر.",
+            icon = { Icon(Icons.Default.Rule, contentDescription = null) },
+            onClick = onOpenCountRules
+        )
+        ManagementActionCard(
+            title = "مراجعة المحتوى",
+            description = "مراجعة الاسم والنص ووقت القول والمصدر والتكرار مع سجل تغييرات واضح.",
+            icon = { Icon(Icons.Default.EditNote, contentDescription = null) },
+            onClick = onOpenDailyManager
         )
         ManagementActionCard(
             title = "المناسبات الهجرية",
             description = "استعراض المناسبات والأذكار المرتبطة بقواعد تقويمية صريحة مع ضبط التاريخ.",
             icon = { Icon(Icons.Default.CalendarMonth, contentDescription = null) },
             onClick = onOpenOccasions
-        )
-        ManagementActionCard(
-            title = "قواعد الأعداد الاجتهادية",
-            description = "إنشاء قواعد شرطية بحسب العدد الأصلي والمجموعة، مع حفظ مستقل وعدم المساس بالتقدم.",
-            icon = { Icon(Icons.Default.Rule, contentDescription = null) },
-            onClick = onOpenCountRules
-        )
-        ManagementActionCard(
-            title = "المجموعات والعداد",
-            description = "إدارة مجموعاتك الشخصية وإعدادات الأعداد والتكرار والإكمال.",
-            icon = { Icon(Icons.Default.Groups, contentDescription = null) },
-            onClick = onOpenSettings
         )
     }
 }
@@ -100,14 +126,14 @@ private fun ManagementActionCard(
     Card(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(AzkarVisualTokens.CARD_RADIUS_DP.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.16f))
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.30f))
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(15.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             icon()
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {

@@ -36,7 +36,7 @@ class SharedPreferencesSettingsRepository(
     override fun load(): AppSettings {
         val appearance = enumOrDefault(
             preferences.getString(KEY_APPEARANCE_MODE, null),
-            AppearanceMode.SYSTEM
+            AppearanceMode.DARK
         )
         val theme = preferences.getString(KEY_THEME_ID, null)
             ?.let { value -> runCatching { ThemeId.valueOf(value) }.getOrNull() }
@@ -71,7 +71,7 @@ class SharedPreferencesSettingsRepository(
             accentHex = preferences.getString(KEY_HOME_ACCENT, "").orEmpty(),
             cardStyle = enumOrDefault(preferences.getString(KEY_HOME_CARD_STYLE, null), HomeCardStyle.SOLID),
             cardOpacity = preferences.getFloat(KEY_HOME_CARD_OPACITY, 0.92f).coerceIn(0.35f, 1.0f),
-            cardCornerRadius = preferences.getFloat(KEY_HOME_CARD_RADIUS, 22f).coerceIn(10f, 32f),
+            cardCornerRadius = preferences.getFloat(KEY_HOME_CARD_RADIUS, 20f).coerceIn(10f, 32f),
             iconFamily = enumOrDefault(preferences.getString(KEY_HOME_ICON_FAMILY, null), HomeIconFamily.SEMANTIC),
             iconScale = preferences.getFloat(KEY_HOME_ICON_SCALE, 1.0f).coerceIn(0.75f, 1.6f),
             followGlobalTypography = preferences.getBoolean(KEY_HOME_FOLLOW_GLOBAL_TYPOGRAPHY, true),
@@ -85,7 +85,7 @@ class SharedPreferencesSettingsRepository(
             backgroundPositionX = preferences.getFloat(KEY_HOME_IMAGE_POSITION_X, 0.5f).coerceIn(0f, 1f),
             backgroundPositionY = preferences.getFloat(KEY_HOME_IMAGE_POSITION_Y, 0.5f).coerceIn(0f, 1f),
             backgroundFit = enumOrDefault(preferences.getString(KEY_HOME_IMAGE_FIT, null), HomeBackgroundFit.CROP),
-            overlayHex = preferences.getString(KEY_HOME_OVERLAY_HEX, "#07131B").orEmpty().takeIf { it.matches(Regex("^#[0-9A-Fa-f]{6}$")) } ?: "#07131B",
+            overlayHex = preferences.getString(KEY_HOME_OVERLAY_HEX, "#0A100E").orEmpty().takeIf { it.matches(Regex("^#[0-9A-Fa-f]{6}$")) } ?: "#0A100E",
             overlayOpacity = preferences.getFloat(KEY_HOME_OVERLAY_OPACITY, 0.38f).coerceIn(0.25f, 0.85f),
             themeMode = enumOrDefault(preferences.getString(KEY_HOME_THEME_MODE, null), HomeThemeMode.FOLLOW_GLOBAL),
             textHex = preferences.getString(KEY_HOME_TEXT, "").orEmpty().takeIf { it.isEmpty() || it.matches(Regex("^#[0-9A-Fa-f]{6}$")) }.orEmpty(),

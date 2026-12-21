@@ -108,6 +108,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.setContent
 import androidx.compose.ui.window.Dialog
 import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -544,6 +545,7 @@ private fun AzkarApp(
         }
     }
     var showSettings by remember { mutableStateOf(false) }
+    var settingsInitialSection by remember { mutableStateOf("general") }
     val openPlanFromNotification = openDailyPlan
     var showStatistics by remember { mutableStateOf(false) }
     var returnHomeAfterStatistics by remember { mutableStateOf(false) }
@@ -551,6 +553,7 @@ private fun AzkarApp(
     var returnToV2PlanAfterQuran by remember { mutableStateOf(false) }
     var showTrashDialog by remember { mutableStateOf(false) }
     var showContentManagement by remember { mutableStateOf(false) }
+    var returnToSettingsAfterContentManagement by remember { mutableStateOf(false) }
     var showDailyEncyclopediaManager by remember { mutableStateOf(false) }
     var showAzkarManagementCenter by remember { mutableStateOf(false) }
     var showHijriOccasions by remember { mutableStateOf(false) }
@@ -1476,7 +1479,15 @@ private fun AzkarApp(
     LaunchedEffect(dailyPlanSessionProgressError) {
         dailyPlanSessionProgressError?.let { snackbarHostState.showSnackbar(it) }
     }
-    BackHandler(enabled = showContentManagement) { showContentManagement = false; showAzkarManagementCenter = true }
+    BackHandler(enabled = showContentManagement) {
+        showContentManagement = false
+        if (returnToSettingsAfterContentManagement) {
+            returnToSettingsAfterContentManagement = false
+            showSettings = true
+        } else {
+            showAzkarManagementCenter = true
+        }
+    }
     BackHandler(enabled = showDailyEncyclopediaManager) { showDailyEncyclopediaManager = false; showAzkarManagementCenter = true }
     BackHandler(enabled = showHijriOccasions) { showHijriOccasions = false; showAzkarManagementCenter = true }
     BackHandler(enabled = showIjtihadiCountRules) { showIjtihadiCountRules = false; showAzkarManagementCenter = true }
@@ -3017,9 +3028,9 @@ private fun AzkarApp(
                     homeCardOverrides = appSettings.homeAppearance.cardOverrides,
                     timeFormatPreference = appSettings.timeFormatPreference,
                     background = appSettings.homeAppearance.backgroundHex.takeIf { it.isNotBlank() }
-                        ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: when (appSettings.homeAppearance.themeMode) { HomeThemeMode.DARK -> Color(0xFF0B1220); HomeThemeMode.LIGHT -> Color(0xFFF6F4ED); HomeThemeMode.FOLLOW_GLOBAL -> palette.background },
+                        ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: when (appSettings.homeAppearance.themeMode) { HomeThemeMode.DARK -> Color(0xFF0A100E); HomeThemeMode.LIGHT -> Color(0xFFF3F1E9); HomeThemeMode.FOLLOW_GLOBAL -> palette.background },
                     surface = (appSettings.homeAppearance.surfaceHex.takeIf { it.isNotBlank() }
-                        ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: when (appSettings.homeAppearance.themeMode) { HomeThemeMode.DARK -> Color(0xFF172334); HomeThemeMode.LIGHT -> Color(0xFFFFFFFF); HomeThemeMode.FOLLOW_GLOBAL -> palette.surface })
+                        ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: when (appSettings.homeAppearance.themeMode) { HomeThemeMode.DARK -> Color(0xFF16211C); HomeThemeMode.LIGHT -> Color(0xFFFFFFFF); HomeThemeMode.FOLLOW_GLOBAL -> palette.surface })
                         .copy(alpha = when (appSettings.homeAppearance.cardStyle) {
                             HomeCardStyle.GLASS -> appSettings.homeAppearance.cardOpacity
                             HomeCardStyle.OUTLINED -> 0.18f
@@ -3027,8 +3038,8 @@ private fun AzkarApp(
                         }),
                     accent = appSettings.homeAppearance.accentHex.takeIf { it.isNotBlank() }
                         ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: palette.accent,
-                    text = appSettings.homeAppearance.textHex.takeIf { it.isNotBlank() }?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: when (appSettings.homeAppearance.themeMode) { HomeThemeMode.DARK -> Color(0xFFF3F5F8); HomeThemeMode.LIGHT -> Color(0xFF1A2430); HomeThemeMode.FOLLOW_GLOBAL -> palette.text },
-                    muted = appSettings.homeAppearance.mutedHex.takeIf { it.isNotBlank() }?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: when (appSettings.homeAppearance.themeMode) { HomeThemeMode.DARK -> Color(0xFFB7C3D0); HomeThemeMode.LIGHT -> Color(0xFF526171); HomeThemeMode.FOLLOW_GLOBAL -> palette.muted },
+                    text = appSettings.homeAppearance.textHex.takeIf { it.isNotBlank() }?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: when (appSettings.homeAppearance.themeMode) { HomeThemeMode.DARK -> Color(0xFFF5F2E9); HomeThemeMode.LIGHT -> Color(0xFF1C2D25); HomeThemeMode.FOLLOW_GLOBAL -> palette.text },
+                    muted = appSettings.homeAppearance.mutedHex.takeIf { it.isNotBlank() }?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: when (appSettings.homeAppearance.themeMode) { HomeThemeMode.DARK -> Color(0xFF9AA99F); HomeThemeMode.LIGHT -> Color(0xFF637168); HomeThemeMode.FOLLOW_GLOBAL -> palette.muted },
                     glassGlow = if (appSettings.themeId == ThemeId.EMERALD_SANCTUARY) 0f else palette.glassGlow,
                     glassIconScale = appSettings.homeAppearance.iconScale,
                     homeCardCornerRadius = appSettings.homeAppearance.cardCornerRadius,
@@ -3064,7 +3075,7 @@ private fun AzkarApp(
                     onOpenQuran = { showHomeDashboard = false; showQuranReader = true },
                     onOpenPrayer = { returnToDailyPlanAfterPrayerDashboard = false; showHomeDashboard = false; showPrayerDashboard = true },
                     onOpenWidgets = { returnToPrayerAfterWidgetStudio = false; showHomeDashboard = false; showWidgetStudio = true },
-                    onOpenSettings = { showSettings = true },
+                    onOpenSettings = { settingsInitialSection = "general"; showSettings = true },
                     onOpenDailyPlan = { returnToDailyPlanAfterDhikr = false; returnHomeAfterStatistics = false; showStatistics = false; showDailyPlanV2 = true; showHomeDashboard = false },
                     )
                 }
@@ -3088,7 +3099,7 @@ private fun AzkarApp(
                         onOpenEncyclopedia = { showAzkarManagementCenter = false; showContentManagement = true },
                         onOpenOccasions = { showAzkarManagementCenter = false; showHijriOccasions = true },
                         onOpenCountRules = { showAzkarManagementCenter = false; showIjtihadiCountRules = true },
-                        onOpenSettings = { showAzkarManagementCenter = false; returnToManagementCenterAfterSettings = true; showSettings = true }
+                        onOpenSettings = { showAzkarManagementCenter = false; returnToManagementCenterAfterSettings = true; settingsInitialSection = "groups"; showSettings = true }
                     )
                 }
             }
@@ -3171,7 +3182,15 @@ private fun AzkarApp(
                     ContentManagementScreen(
                         palette = palette,
                         activeTargets = targets,
-                        onBack = { showContentManagement = false; showAzkarManagementCenter = true },
+                        onBack = {
+                            showContentManagement = false
+                            if (returnToSettingsAfterContentManagement) {
+                                returnToSettingsAfterContentManagement = false
+                                showSettings = true
+                            } else {
+                                showAzkarManagementCenter = true
+                            }
+                        },
                         onContentChanged = { contentRevision++ }
                     )
                 }
@@ -3427,7 +3446,11 @@ private fun AzkarApp(
                         onImmersiveModeChange = { immersive ->
                             isQuranImmersiveMode = immersive
                             activity?.requestedOrientation = if (immersive) {
-                                android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                                if (quranReadingPreferences.landscapeEnabled) {
+                                    android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                                } else {
+                                    android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+                                }
                             } else {
                                 originalRequestedOrientation
                             }
@@ -4453,9 +4476,10 @@ private fun AzkarApp(
                 },
                 onOpenContentManagement = {
                     returnToManagementCenterAfterSettings = false
+                    returnToSettingsAfterContentManagement = true
                     showSettings = false
                     showHomeDashboard = false
-                    showAzkarManagementCenter = true
+                    showContentManagement = true
                 },
                 onOpenAzkarManagementCenter = {
                     returnToManagementCenterAfterSettings = false
@@ -4489,6 +4513,7 @@ private fun AzkarApp(
                         .onFailure { android.widget.Toast.makeText(context, it.message ?: "تعذر حفظ إعدادات المصحف", android.widget.Toast.LENGTH_SHORT).show() }
                 },
                 quranWirdScheduleConfig = quranWirdScheduleConfig,
+                initialSection = settingsInitialSection,
                 onUpdateQuranWirdScheduleConfig = { value ->
                     runCatching { quranReadingSettingsRepository.saveWird(value) }
                         .onSuccess { quranWirdScheduleConfig = value }
@@ -5193,7 +5218,19 @@ private fun AppearanceSheet(
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp).padding(bottom = 30.dp)) {
             Text("استوديو المظهر", color = palette.text, fontSize = 22.sp, fontWeight = FontWeight.Bold)
             Text("غيّر الألوان وحجم الخط فورياً من أي شاشة.", color = palette.muted, fontSize = 13.sp)
-            var expandedStudioSections by remember { mutableStateOf(setOf("theme", "typography", "home")) }
+            var expandedStudioSections by remember { mutableStateOf(setOf("theme", "typography", "home", "accessibility")) }
+            val savedAccentColors = remember(previewContext) {
+                androidx.compose.runtime.mutableStateListOf<String>().apply {
+                    val stored = previewContext.getSharedPreferences("azkar_appearance_presets", Context.MODE_PRIVATE)
+                        .getString("saved_accent_colors", "")
+                        .orEmpty()
+                    addAll(stored.split(",").filter { it.matches(Regex("^#[0-9A-Fa-f]{6}$")) }.distinct().take(8))
+                }
+            }
+            fun persistSavedAccentColors() {
+                previewContext.getSharedPreferences("azkar_appearance_presets", Context.MODE_PRIVATE)
+                    .edit().putString("saved_accent_colors", savedAccentColors.joinToString(",")).apply()
+            }
             fun toggleStudioSection(key: String) {
                 expandedStudioSections = if (key in expandedStudioSections) expandedStudioSections - key else expandedStudioSections + key
             }
@@ -5766,6 +5803,38 @@ private fun AppearanceSheet(
                         OutlinedTextField(value = accentInput, onValueChange = { accentInput = it.take(7); if (accentInput.isEmpty() || accentInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onCustomAccent(accentInput) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("لون التمييز — HEX") })
                         OutlinedTextField(value = backgroundInput, onValueChange = { backgroundInput = it.take(7); if (backgroundInput.isEmpty() || backgroundInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onCustomBackground(backgroundInput) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("لون الخلفية — HEX") })
                     }
+                    Text("الألوان المحفوظة", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(9.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        savedAccentColors.forEach { hex ->
+                            val swatch = runCatching { Color(android.graphics.Color.parseColor(hex)) }.getOrDefault(palette.accent)
+                            Box(
+                                Modifier.size(34.dp).clip(CircleShape).background(swatch)
+                                    .border(1.dp, palette.text.copy(alpha = if (hex.equals(customAccentHex, true)) 0.9f else 0.25f), CircleShape)
+                                    .clickable { onCustomAccent(hex) },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                if (hex.equals(customAccentHex, true)) Icon(Icons.Default.Check, contentDescription = "اللون المحدد", tint = Color.White, modifier = Modifier.size(17.dp))
+                            }
+                        }
+                        if (savedAccentColors.isEmpty()) {
+                            Text("احفظ ألوانك المفضلة لتظهر هنا.", color = palette.muted, fontSize = 10.sp)
+                        }
+                    }
+                    TextButton(
+                        onClick = {
+                            val hex = customAccentHex.takeIf { it.matches(Regex("^#[0-9A-Fa-f]{6}$")) }
+                                ?: String.format(Locale.US, "#%06X", 0xFFFFFF and palette.accent.toArgb())
+                            if (hex !in savedAccentColors) {
+                                if (savedAccentColors.size >= 8) savedAccentColors.removeAt(0)
+                                savedAccentColors.add(hex)
+                                persistSavedAccentColors()
+                            }
+                        }
+                    ) { Text("حفظ لون التمييز الحالي") }
                     TextButton(onClick = { onCustomAccent(""); onCustomBackground("") }) { Text("استعادة ألوان الثيم الأصلي") }
                     HorizontalDivider(color = palette.accent.copy(alpha = .14f))
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -6151,10 +6220,11 @@ private fun SettingsDialog(
     onUpdateQuranReadingPreferences: (QuranReadingPreferences) -> Unit,
     quranWirdScheduleConfig: QuranWirdScheduleConfig,
     onUpdateQuranWirdScheduleConfig: (QuranWirdScheduleConfig) -> Unit,
+    initialSection: String = "general",
     onDismiss: () -> Unit
 ) {
     var globalText by remember(globalTarget) { mutableStateOf(globalTarget.toString()) }
-    var selectedSection by remember { mutableStateOf("general") }
+    var selectedSection by remember(initialSection) { mutableStateOf(initialSection) }
     var dashboardGroupOrderMenuId by remember { mutableStateOf<String?>(null) }
     var itemSearch by remember { mutableStateOf("") }
     var ruleSourceCountText by remember { mutableStateOf("") }
@@ -6190,7 +6260,7 @@ private fun SettingsDialog(
         installedTafsirEdition = quranStatus.second
     }
     val prayerState = rememberPrayerSettingsUiState(context)
-    val settingsSections = listOf("general" to "عام", "experience" to "الفقاعة والستارة", "prayer" to "الصلاة", "quran" to "المصحف والورد", "sources" to "المصادر", "groups" to "المجموعات", "items" to "كل ذكر")
+    val settingsSections = listOf("general" to "المظهر", "quran" to "المصحف", "experience" to "الفقاعة والستارة", "prayer" to "الصلاة", "sources" to "المصادر", "groups" to "المجموعات", "items" to "كل ذكر")
     AlertDialog(
         modifier = Modifier.fillMaxWidth().widthIn(max = AzkarVisualTokens.CONTENT_MAX_WIDTH_DP.dp)
             .fillMaxHeight(0.94f),
@@ -6199,7 +6269,7 @@ private fun SettingsDialog(
         title = {
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text("الإعدادات", color = palette.text, fontWeight = FontWeight.Bold)
-                Text("تحكم في تجربة القراءة والعدّ والمحتوى", color = palette.muted, fontSize = 11.sp)
+                Text("تحكم مستقل في تجربة القراءة والمظهر والمحتوى", color = palette.muted, fontSize = 11.sp)
             }
         },
         text = {
@@ -6224,6 +6294,94 @@ private fun SettingsDialog(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(17.dp),
+                    color = palette.accent.copy(alpha = 0.12f),
+                    border = BorderStroke(1.dp, palette.accent.copy(alpha = 0.48f))
+                ) {
+                    Column(Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 13.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(
+                            if (palette.name == "ملاذ الزمرد") "Emerald Sanctuary" else palette.name,
+                            color = palette.accent,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 15.sp
+                        )
+                        Text("أسود مطفي • زمردي عميق • ذهبي هادئ", color = palette.text, fontSize = 11.sp)
+                        Text("مظهر مستقل للرئيسية والمصحف والستارة والفقاعة", color = palette.muted, fontSize = 10.sp)
+                    }
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Surface(
+                        onClick = onOpenAppearance,
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(13.dp),
+                        color = palette.surface,
+                        border = BorderStroke(1.dp, palette.accent.copy(alpha = 0.28f))
+                    ) {
+                        Column(Modifier.padding(horizontal = 10.dp, vertical = 11.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text("الرئيسية", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            Text("لون وخلفية وبطاقات مستقلة", color = palette.muted, fontSize = 9.sp, lineHeight = 13.sp)
+                        }
+                    }
+                    Surface(
+                        onClick = { selectedSection = "quran" },
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(13.dp),
+                        color = palette.surface,
+                        border = BorderStroke(1.dp, palette.accent.copy(alpha = 0.28f))
+                    ) {
+                        Column(Modifier.padding(horizontal = 10.dp, vertical = 11.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text("قارئ المصحف", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            Text("ورق أبيض • خط • تباعد • إطار", color = palette.muted, fontSize = 9.sp, lineHeight = 13.sp)
+                        }
+                    }
+                }
+                Surface(
+                    onClick = { selectedSection = "experience" },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(13.dp),
+                    color = palette.surface,
+                    border = BorderStroke(1.dp, palette.accent.copy(alpha = 0.28f))
+                ) {
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text("الستارة الجانبية والفقاعة العائمة", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            Text("الترتيب والتثبيت والحجم والشفافية وسرعة السلسلة", color = palette.muted, fontSize = 9.sp)
+                        }
+                        Icon(Icons.Default.Tune, contentDescription = null, tint = palette.accent)
+                    }
+                }
+                Surface(
+                    onClick = onOpenAppearance,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(13.dp),
+                    color = palette.surface,
+                    border = BorderStroke(1.dp, palette.accent.copy(alpha = 0.28f))
+                ) {
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text("الألوان المحفوظة", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            Text("احفظ ألوان التمييز المفضلة واستعد استخدامها", color = palette.muted, fontSize = 9.sp)
+                        }
+                        Icon(Icons.Default.Palette, contentDescription = null, tint = palette.accent)
+                    }
+                }
+                Surface(
+                    onClick = onOpenContentManagement,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(13.dp),
+                    color = palette.surface,
+                    border = BorderStroke(1.dp, palette.accent.copy(alpha = 0.28f))
+                ) {
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text("النسخ المحلية للمحتوى", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            Text("سجل النسخ المعتمدة • فحص السلامة • استعادة إصدار", color = palette.muted, fontSize = 9.sp)
+                        }
+                        Icon(Icons.Default.FolderOpen, contentDescription = null, tint = palette.accent)
+                    }
+                }
                 Row(
                     Modifier.fillMaxWidth()
                         .clip(RoundedCornerShape(16.dp))
@@ -6343,7 +6501,7 @@ private fun SettingsDialog(
                         OutlinedButton(onClick = onOpenAzkarManagementCenter, modifier = Modifier.fillMaxWidth()) {
                             Icon(Icons.Default.FolderOpen, contentDescription = null)
                             Spacer(Modifier.width(7.dp))
-                            Text("فتح مركز إدارة الأذكار")
+                            Text("فتح سجل المحتوى والمراجعات")
                         }
                     }
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.background.copy(alpha = .48f)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -6655,6 +6813,20 @@ private fun SettingsDialog(
                                     Text(paper.labelAr, color = if (selected) palette.accent else palette.muted, fontSize = 9.sp, textAlign = TextAlign.Center)
                                 }
                             }
+                        }
+                        HorizontalDivider(color = palette.accent.copy(alpha = .14f))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("اتجاه المصحف", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                Text(
+                                    if (quranReadingPreferences.landscapeEnabled) "الوضع الأفقي مفعّل عند فتح القارئ." else "الوضع الرأسي هو الافتراضي. يمكنك السماح بالعرض الأفقي عند الحاجة.",
+                                    color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp
+                                )
+                            }
+                            Switch(
+                                checked = quranReadingPreferences.landscapeEnabled,
+                                onCheckedChange = { onUpdateQuranReadingPreferences(quranReadingPreferences.copy(landscapeEnabled = it)) }
+                            )
                         }
                         HorizontalDivider(color = palette.accent.copy(alpha = .14f))
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -8966,8 +9138,8 @@ private fun HomeDashboardScreen(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text("السلام عليكم ورحمة الله", color = tokens.text, fontSize = 21.sp, fontWeight = FontWeight(homeFontWeight))
-                    Text("مساحتك اليومية للذكر والقرآن", color = tokens.muted, fontSize = 12.sp)
+                    Text("أذكار", color = tokens.text, fontSize = 21.sp, fontWeight = FontWeight(homeFontWeight))
+                    Text("رفيقك اليومي للذكر والقرآن", color = tokens.muted, fontSize = 12.sp)
                     Text(
                         ArabicDashboardDate.weekday(date) + " • " + ArabicDashboardDate.gregorian(date) + " • " + ArabicDashboardDate.hijriUmmAlQura(date) + " هـ",
                         color = tokens.muted, fontSize = 10.sp
@@ -8981,37 +9153,6 @@ private fun HomeDashboardScreen(
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(Icons.Default.Settings, contentDescription = "الإعدادات", tint = tokens.primary)
-                    }
-                }
-            }
-
-            Surface(
-                onClick = onOpenPrayer,
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(cardRadiusFor("next_prayer").dp),
-                color = cardSurfaceFor("next_prayer"),
-                border = androidx.compose.foundation.BorderStroke(if (cardStyleFor("next_prayer") == HomeCardStyle.OUTLINED) 1.5.dp else 1.dp, cardAccentFor("next_prayer").copy(alpha = .24f)),
-                shadowElevation = if (cardStyleFor("next_prayer") == HomeCardStyle.ELEVATED) 6.dp else 0.dp
-            ) {
-                Row(Modifier.fillMaxWidth().padding(cardPaddingFor("next_prayer").dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(cardSpacingFor("next_prayer").dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.Mosque, contentDescription = null, tint = cardAccentFor("next_prayer"), modifier = Modifier.size((19 * cardIconScaleFor("next_prayer")).dp))
-                            Spacer(Modifier.width(7.dp))
-                            Text("الصلاة القادمة", color = cardMutedFor("next_prayer"), fontSize = 11.sp * cardFontScaleFor("next_prayer"))
-                        }
-                        Text(nextPrayer?.name?.arabicLabel ?: "مواقيت الصلاة", color = cardTextFor("next_prayer"), fontSize = 18.sp * cardFontScaleFor("next_prayer"), fontWeight = FontWeight(homeFontWeight))
-                        Text(prayerSettings?.locationLabel ?: "اضبط موقعك", color = cardMutedFor("next_prayer"), fontSize = 10.sp * cardFontScaleFor("next_prayer"))
-                        Text(if (nextPrayer == null) "اضغط لإعداد جدولك المحلي" else "متبقي ${remainingHours} س و ${remainingMinutes} د", color = cardAccentFor("next_prayer"), fontSize = 11.sp * cardFontScaleFor("next_prayer"), fontWeight = FontWeight((homeFontWeight - 100).coerceAtLeast(400)))
-                    }
-                    Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                        Text(nextPrayer?.at?.format(formatter) ?: "—:—", color = cardTextFor("next_prayer"), fontSize = 30.sp * cardFontScaleFor("next_prayer"), fontWeight = FontWeight((homeFontWeight + 100).coerceAtMost(900)))
-                        LinearProgressIndicator(
-                            progress = { if (nextPrayer == null) 0f else (1f - (remainingSeconds / 43_200f)).coerceIn(0f, 1f) },
-                            modifier = Modifier.width(88.dp).height(5.dp).clip(CircleShape),
-                            color = cardAccentFor("next_prayer"),
-                            trackColor = tokens.surface2
-                        )
                     }
                 }
             }
@@ -9081,24 +9222,53 @@ private fun HomeDashboardScreen(
                     homeFontWeight = homeFontWeight,
                     cardOverride = homeCardOverrides["morning"]
                 )
-                AuroraProgressCard(
+                Surface(
+                    onClick = onOpenQuran,
                     modifier = Modifier.weight(1f),
-                    title = "أذكار المساء",
-                    subtitle = "ورد المساء",
-                    progress = eveningProgress,
-                    icon = AzkarIconKind.EVENING,
-                    onClick = onOpenEvening,
-                    colors = tokens,
-                    cardCornerRadius = homeCardCornerRadius,
-                    cardPadding = effectiveCardPadding,
-                    sectionSpacing = effectiveSectionSpacing,
-                    iconFamily = homeIconFamily,
-                    iconScale = glassIconScale,
-                    cardStyle = homeCardStyle,
-                    globalCardOpacity = homeCardOpacity,
-                    homeFontWeight = homeFontWeight,
-                    cardOverride = homeCardOverrides["evening"]
-                )
+                    shape = RoundedCornerShape(cardRadiusFor("quran").dp),
+                    color = cardSurfaceFor("quran"),
+                    border = androidx.compose.foundation.BorderStroke(if (cardStyleFor("quran") == HomeCardStyle.OUTLINED) 1.5.dp else 1.dp, cardAccentFor("quran").copy(alpha = .24f)),
+                    shadowElevation = if (cardStyleFor("quran") == HomeCardStyle.ELEVATED) 5.dp else 0.dp
+                ) {
+                    Column(Modifier.padding(cardPaddingFor("quran").dp), verticalArrangement = Arrangement.spacedBy(cardSpacingFor("quran").dp)) {
+                        Icon(Icons.Default.Book, contentDescription = null, tint = cardAccentFor("quran"), modifier = Modifier.size((26 * cardIconScaleFor("quran")).dp))
+                        Text("القرآن الكريم", color = cardTextFor("quran"), fontSize = 13.sp * cardFontScaleFor("quran"), fontWeight = FontWeight(homeFontWeight))
+                        Text("أكمل من حيث توقفت", color = cardMutedFor("quran"), fontSize = 10.sp * cardFontScaleFor("quran"))
+                        Text("آخر موضع: صفحة $lastReadPage", color = cardMutedFor("quran"), fontSize = 10.sp * cardFontScaleFor("quran"))
+                        Text("فتح المصحف ←", color = cardAccentFor("quran"), fontSize = 10.sp * cardFontScaleFor("quran"), fontWeight = FontWeight(homeFontWeight))
+                    }
+                }
+            }
+
+            Surface(
+                onClick = onOpenPrayer,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(cardRadiusFor("next_prayer").dp),
+                color = cardSurfaceFor("next_prayer"),
+                border = androidx.compose.foundation.BorderStroke(if (cardStyleFor("next_prayer") == HomeCardStyle.OUTLINED) 1.5.dp else 1.dp, cardAccentFor("next_prayer").copy(alpha = .24f)),
+                shadowElevation = if (cardStyleFor("next_prayer") == HomeCardStyle.ELEVATED) 6.dp else 0.dp
+            ) {
+                Row(Modifier.fillMaxWidth().padding(cardPaddingFor("next_prayer").dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(cardSpacingFor("next_prayer").dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.Mosque, contentDescription = null, tint = cardAccentFor("next_prayer"), modifier = Modifier.size((19 * cardIconScaleFor("next_prayer")).dp))
+                            Spacer(Modifier.width(7.dp))
+                            Text("الصلاة القادمة", color = cardMutedFor("next_prayer"), fontSize = 11.sp * cardFontScaleFor("next_prayer"))
+                        }
+                        Text(nextPrayer?.name?.arabicLabel ?: "مواقيت الصلاة", color = cardTextFor("next_prayer"), fontSize = 18.sp * cardFontScaleFor("next_prayer"), fontWeight = FontWeight(homeFontWeight))
+                        Text(prayerSettings?.locationLabel ?: "اضبط موقعك", color = cardMutedFor("next_prayer"), fontSize = 10.sp * cardFontScaleFor("next_prayer"))
+                        Text(if (nextPrayer == null) "اضغط لإعداد جدولك المحلي" else "متبقي ${remainingHours} س و ${remainingMinutes} د", color = cardAccentFor("next_prayer"), fontSize = 11.sp * cardFontScaleFor("next_prayer"), fontWeight = FontWeight((homeFontWeight - 100).coerceAtLeast(400)))
+                    }
+                    Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                        Text(nextPrayer?.at?.format(formatter) ?: "—:—", color = cardTextFor("next_prayer"), fontSize = 30.sp * cardFontScaleFor("next_prayer"), fontWeight = FontWeight((homeFontWeight + 100).coerceAtMost(900)))
+                        LinearProgressIndicator(
+                            progress = { if (nextPrayer == null) 0f else (1f - (remainingSeconds / 43_200f)).coerceIn(0f, 1f) },
+                            modifier = Modifier.width(88.dp).height(5.dp).clip(CircleShape),
+                            color = cardAccentFor("next_prayer"),
+                            trackColor = tokens.surface2
+                        )
+                    }
+                }
             }
 
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -9126,22 +9296,24 @@ private fun HomeDashboardScreen(
                         Text("مواظبتك الحالية: $streakDays يوم", color = cardMutedFor("weekly"), fontSize = 9.sp * cardFontScaleFor("weekly"))
                     }
                 }
-                Surface(
-                    onClick = onOpenQuran,
+                AuroraProgressCard(
                     modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(cardRadiusFor("quran").dp),
-                    color = cardSurfaceFor("quran"),
-                    border = androidx.compose.foundation.BorderStroke(if (cardStyleFor("quran") == HomeCardStyle.OUTLINED) 1.5.dp else 1.dp, cardAccentFor("quran").copy(alpha = .24f)),
-                    shadowElevation = if (cardStyleFor("quran") == HomeCardStyle.ELEVATED) 5.dp else 0.dp
-                ) {
-                    Column(Modifier.padding(cardPaddingFor("quran").dp), verticalArrangement = Arrangement.spacedBy(cardSpacingFor("quran").dp)) {
-                        Icon(Icons.Default.Book, contentDescription = null, tint = cardAccentFor("quran"), modifier = Modifier.size((26 * cardIconScaleFor("quran")).dp))
-                        Text("القرآن الكريم", color = cardTextFor("quran"), fontSize = 13.sp * cardFontScaleFor("quran"), fontWeight = FontWeight(homeFontWeight))
-                        Text("أكمل من حيث توقفت", color = cardMutedFor("quran"), fontSize = 10.sp * cardFontScaleFor("quran"))
-                        Text("آخر موضع: صفحة $lastReadPage", color = cardMutedFor("quran"), fontSize = 10.sp * cardFontScaleFor("quran"))
-                        Text("فتح المصحف ←", color = cardAccentFor("quran"), fontSize = 10.sp * cardFontScaleFor("quran"), fontWeight = FontWeight(homeFontWeight))
-                    }
-                }
+                    title = "أذكار المساء",
+                    subtitle = "ورد المساء",
+                    progress = eveningProgress,
+                    icon = AzkarIconKind.EVENING,
+                    onClick = onOpenEvening,
+                    colors = tokens,
+                    cardCornerRadius = homeCardCornerRadius,
+                    cardPadding = effectiveCardPadding,
+                    sectionSpacing = effectiveSectionSpacing,
+                    iconFamily = homeIconFamily,
+                    iconScale = glassIconScale,
+                    cardStyle = homeCardStyle,
+                    globalCardOpacity = homeCardOpacity,
+                    homeFontWeight = homeFontWeight,
+                    cardOverride = homeCardOverrides["evening"]
+                )
             }
 
             Text("مكتبتك وأدواتك", color = tokens.text, fontSize = 16.sp, fontWeight = FontWeight(homeFontWeight))

@@ -23,6 +23,7 @@ import java.util.UUID
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -1765,21 +1766,47 @@ internal fun DailyPlanDashboardScreen(
         }
 
         Spacer(Modifier.height(8.dp))
-        Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = palette.surface) {
-            Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("نسبة إنجاز المهام خلال آخر 7 أيام", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Bottom) {
+        Surface(
+            modifier = Modifier.fillMaxWidth().border(1.dp, palette.accent.copy(alpha = .22f), RoundedCornerShape(AzkarVisualTokens.CARD_RADIUS_DP.dp)),
+            shape = RoundedCornerShape(AzkarVisualTokens.CARD_RADIUS_DP.dp),
+            color = palette.surface
+        ) {
+            Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("تقويم الإنجاز", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                    Text("آخر 7 أيام", color = palette.muted, fontSize = 9.sp)
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     weeklyPlans.forEach { (date, count, ratio) ->
-                        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(if (count < 0) "!" else if (count == 0) "—" else "${(ratio * 100).toInt()}%", color = palette.muted, fontSize = 8.sp)
-                            Box(Modifier.fillMaxWidth().height(48.dp), contentAlignment = Alignment.BottomCenter) {
-                                Box(Modifier.fillMaxWidth(.72f).fillMaxHeight().clip(RoundedCornerShape(5.dp)).background(palette.accent.copy(alpha = .10f)))
-                                Box(Modifier.fillMaxWidth(.72f).fillMaxHeight(ratio.coerceIn(0f, 1f)).clip(RoundedCornerShape(5.dp)).background(palette.accent))
+                        val isSelected = date == selectedDate
+                        Surface(
+                            onClick = { selectedDate = date },
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(10.dp),
+                            color = if (isSelected) palette.accent.copy(alpha = .16f) else palette.background.copy(alpha = .42f),
+                            border = BorderStroke(
+                                if (isSelected) 1.2.dp else 0.6.dp,
+                                if (isSelected) palette.accent.copy(alpha = .75f) else palette.muted.copy(alpha = .18f)
+                            )
+                        ) {
+                            Column(
+                                Modifier.padding(vertical = 7.dp, horizontal = 1.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(3.dp)
+                            ) {
+                                Text(date.dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, Locale("ar", "EG")), color = palette.muted, fontSize = 8.sp)
+                                Text(date.dayOfMonth.toString(), color = palette.text, fontSize = 12.sp, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium)
+                                Text(
+                                    if (count < 0) "—" else "${(ratio * 100).toInt()}٪",
+                                    color = if (count < 0) palette.muted else palette.accent,
+                                    fontSize = 8.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
                             }
-                            Text(date.dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, Locale("ar", "EG")), color = palette.muted, fontSize = 8.sp)
                         }
                     }
                 }
+                Text("اضغط على أي يوم لعرض خطته وإنجازه.", color = palette.muted, fontSize = 9.sp)
             }
         }
 

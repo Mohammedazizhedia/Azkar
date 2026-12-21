@@ -46,7 +46,7 @@ data class HomeAppearanceSettings(
     val accentHex: String = "",
     val cardStyle: HomeCardStyle = HomeCardStyle.SOLID,
     val cardOpacity: Float = 0.92f,
-    val cardCornerRadius: Float = 22f,
+    val cardCornerRadius: Float = 20f,
     val iconFamily: HomeIconFamily = HomeIconFamily.SEMANTIC,
     val iconScale: Float = 1.0f,
     val followGlobalTypography: Boolean = true,
@@ -60,7 +60,7 @@ data class HomeAppearanceSettings(
     val backgroundPositionX: Float = 0.5f,
     val backgroundPositionY: Float = 0.5f,
     val backgroundFit: HomeBackgroundFit = HomeBackgroundFit.CROP,
-    val overlayHex: String = "#07131B",
+    val overlayHex: String = "#0A100E",
     val overlayOpacity: Float = 0.38f,
     val themeMode: HomeThemeMode = HomeThemeMode.FOLLOW_GLOBAL,
     val textHex: String = "",
@@ -174,7 +174,7 @@ data class AccessibilitySettings(
 }
 
 data class AppSettings(
-    val appearanceMode: AppearanceMode = AppearanceMode.SYSTEM,
+    val appearanceMode: AppearanceMode = AppearanceMode.DARK,
     val timeFormatPreference: TimeFormatPreference = TimeFormatPreference.SYSTEM,
     val themeId: ThemeId = ThemeId.EMERALD_SANCTUARY,
     val accessibility: AccessibilitySettings = AccessibilitySettings(),

@@ -1,3 +1,18 @@
+## 2026-12-21 — Penpot V2 screen implementation pass (PR #179, draft)
+
+- Active branch: `design/penpot-screen-fidelity-2026-12-21`, based on main `78368bd8317013606ee206abfbe5c8fcdbd94df6`.
+- Applied the canonical Emerald Sanctuary semantic colors, default dark theme, 16dp/20dp card radii and matte geometric canvas.
+- Home reordered to progress-first; morning and Quran quick cards lead into the next-prayer card, with evening/activity access retained.
+- Daily Plan progress hero and selectable seven-day achievement calendar now follow the Penpot hierarchy.
+- Adhkar Management hub now follows the V11/group/matrix/count/review action hierarchy; the existing membership matrix and revision workflow remain the underlying behavior.
+- Settings now has the Emerald Sanctuary hero and shortcuts for Home appearance, Quran reader settings, curtain/bubble, saved accent colors and local content revision history. Up to eight saved accent colors persist locally.
+- Quran now defaults to portrait; optional landscape is a persisted setting. Existing reader content, pure-white page and approved independent ornament are preserved.
+- Remaining: whole-app encrypted backup (current local revision shortcut covers content revisions only), hosted Penpot workspace import, and phone/tablet visual acceptance. Prayer dashboard continues against the separate prayer spec.
+- No tests, emulator, APK or physical-device validation were run, per user instruction. This branch is source-level work, not device-validated.
+- PR #179 remains draft/unmerged until remaining design acceptance gaps are closed.
+
+---
+
 ## 2026-12-20 — Build 13 acceptance repairs (verification pending)
 
 - Active repair branch: `fix/build13-mushaf-daily-plan-ux-2026-12-20`, based on `fix/ci-isolate-legacy-azkar-packages`. No merge to `main` and no APK build.

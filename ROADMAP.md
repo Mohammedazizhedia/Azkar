@@ -1,3 +1,20 @@
+## 2026-12-21 — Penpot screen implementation pass (PR #179, draft)
+
+- [x] Use the canonical Penpot SVG/token package on main; no older Figma/Penpot variant substitution.
+- [x] Apply Emerald Sanctuary semantic light/dark tokens, fresh-install dark default, matte geometric canvas and Penpot card radii.
+- [x] Reorder Home to progress-first hierarchy and expose morning/Mushaf quick access before the prayer card.
+- [x] Align Daily Plan hero and add a selectable seven-day achievement calendar.
+- [x] Align Adhkar Management hub order with V11, group management, membership matrix, count rules and content review.
+- [x] Add Settings hero/shortcuts and locally persisted saved accent-color swatches.
+- [x] Set Quran portrait as default and add a persisted optional landscape preference; preserve pure-white page and separate approved frame.
+- [ ] Implement a full encrypted backup/restore for all app data; current local content revision/rollback is narrower.
+- [ ] Verify hosted Penpot workspace import and native component conversion.
+- [ ] Finish prayer/calendar/Qibla against the separate approved prayer spec.
+- [ ] Device visual acceptance (phone/tablet, light/dark, portrait/landscape, RTL). Do not run emulator/tests/APK until user authorizes.
+- PR #179 remains draft; merge only after source-level review and explicit closure of the remaining scope.
+
+---
+
 ## 2026-12-20 — Build 13 acceptance repairs (verification pending)
 
 - Active repair branch: `fix/build13-mushaf-daily-plan-ux-2026-12-20`, based on `fix/ci-isolate-legacy-azkar-packages`. No merge to `main` and no APK build.
