@@ -4,7 +4,7 @@
 - Switched the home Daily Plan summary, reminder scheduling/validation, notification deep links, and Quran widget progress to V2 projection/progress stores.
 - Removed the V1-only calendar provider/month source and obsolete closure coordinator.
 - Retained historical task/store and migration evidence internally for lossless recovery; no legacy data was deleted or rewritten.
-- Source-level review only; no tests, APK, emulator, or device validation. No package/version/signing changes.
+- PR #228 merged in `94c05001453b57750c97fd92d7ab8b542ab8061f`. Source-level review only; no tests, APK, emulator, or device validation. No package/version/signing changes.
 
 ---
 
