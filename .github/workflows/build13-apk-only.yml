@@ -3,7 +3,7 @@ name: Build 13 APK (no tests)
 on:
   push:
     branches:
-      - main
+      - build/build13-apk-only-2026-12-21
     paths:
       - ".github/workflows/build13-apk-only.yml"
       - "androidApp/**"
