@@ -1890,7 +1890,7 @@ internal fun DailyPlanDashboardScreen(
                             DailyPlanClosureCoordinator.closedDhikrCounterValues(it.progressSnapshotJson, dhikrId)
                         }
                         val currentCount = frozenCounter?.first ?: (dailyDhikrProgress[dhikrId] ?: 0)
-                        val currentTarget = frozenCounter?.second ?: (counterTargets[dhikrId] ?: linkedPlanDhikr.initialTarget)
+                        val currentTarget = (frozenCounter?.second ?: (counterTargets[dhikrId] ?: linkedPlanDhikr.initialTarget)).coerceAtLeast(1)
                         fun applyPlanCounterAction(action: DailyPlanDhikrProgressStore.Action) {
                             if (selectedClosure != null || selectedClosureLoad.isFailure) {
                                 notice = "هذا اليوم محفوظ أو تعذر التحقق من سجله؛ العرض متاح دون تغيير التقدم."
