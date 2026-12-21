@@ -5558,7 +5558,7 @@ private fun AppearanceSheet(
                     Text("يغيّر نصوص الأذكار فقط دون تغيير خط القوائم والإعدادات.", color = palette.muted, fontSize = 10.sp)
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                         listOf(
-                            FontFamilyChoice.SYSTEM to "افتراضي",
+                            FontFamilyChoice.SYSTEM to "IBM Plex • افتراضي",
                             FontFamilyChoice.SANS to "Readex",
                             FontFamilyChoice.IBM_PLEX_ARABIC to "IBM Plex",
                             FontFamilyChoice.NOTO_NASKH_ARABIC to "نسخ واضح",
