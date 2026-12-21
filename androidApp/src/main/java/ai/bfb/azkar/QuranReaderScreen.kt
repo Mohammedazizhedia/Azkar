@@ -703,6 +703,12 @@ internal fun QuranReaderScreen(
                     DropdownMenuItem(text = { Text("العلامات المرجعية") }, enabled = activePackage != null, onClick = { showReaderToolsMenu = false; showBookmarksDialog = true })
                     DropdownMenuItem(text = { Text("اختيار السورة") }, enabled = activePackage != null || madinahPagesInstalled, onClick = { showReaderToolsMenu = false; showSurahPicker = true })
                     DropdownMenuItem(text = { Text("اختيار الجزء") }, enabled = activePackage != null || madinahPagesInstalled, onClick = { showReaderToolsMenu = false; showJuzPicker = true })
+                    DropdownMenuItem(text = { Text("إعدادات المصحف") }, onClick = {
+                        showReaderToolsMenu = false
+                        draftReaderFontScale = readerFontScale
+                        draftReaderLineSpacing = readerLineSpacing
+                        showReaderAppearance = true
+                    })
                     DropdownMenuItem(text = { Text(if (isAyahSelectionMode) "إنهاء تحديد الآيات" else "تحديد الآيات") }, enabled = activePackage != null || madinahPagesInstalled, onClick = { showReaderToolsMenu = false; readerChromeVisible = true; isAyahSelectionMode = !isAyahSelectionMode; selectedAyahKeys = emptySet() })
                     DropdownMenuItem(text = { Text("مركز تنزيلات المصحف") }, onClick = {
                         showReaderToolsMenu = false
