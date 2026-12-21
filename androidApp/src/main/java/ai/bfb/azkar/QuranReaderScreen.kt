@@ -89,6 +89,9 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 
+private fun Color.luminanceForStudyCard(): Float =
+    (0.2126f * red + 0.7152f * green + 0.0722f * blue)
+
 private fun tajweedRuleColor(rule: TajweedRule): Color = when (rule) {
     TajweedRule.GHUNNAH -> Color(0xFF218A63)
     TajweedRule.IDGHAM -> Color(0xFF2876B8)
@@ -1928,15 +1931,60 @@ internal fun QuranReaderScreen(
     selectedMeaning?.let { meaning ->
         AlertDialog(
             onDismissRequest = { selectedMeaning = null },
-            title = { Text(meaning.exactWord, color = text, textAlign = TextAlign.Right) },
-            text = {
-                Column {
-                    Text(meaning.meaningArabic, color = text, fontSize = 17.sp)
-                    Spacer(Modifier.height(8.dp))
+            title = {
+                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("معنى الكلمة", color = accent, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                    Text("من مفردات الآية", color = muted, fontSize = 10.sp)
                 }
             },
-            confirmButton = { TextButton(onClick = { selectedMeaning = null }) { Text("إغلاق") } },
-            containerColor = surface
+            text = {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(22.dp),
+                    colors = CardDefaults.cardColors(containerColor = if (isDarkAppearance) Color(0xFF102F29) else Color(0xFFF2F7F3)),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC5A45D).copy(alpha = .72f)),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
+                ) {
+                    Column(
+                        Modifier.fillMaxWidth().padding(18.dp),
+                        verticalArrangement = Arrangement.spacedBy(13.dp)
+                    ) {
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = Color(0xFFD8BD7A).copy(alpha = if (isDarkAppearance) .18f else .25f),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD8BD7A).copy(alpha = .7f))
+                        ) {
+                            Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp)) {
+                                Text("الكلمة", color = Color(0xFFD8BD7A), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                Text(
+                                    meaning.exactWord,
+                                    color = if (isDarkAppearance) Color(0xFFF2D99A) else Color(0xFF79551A),
+                                    fontSize = 25.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Box(Modifier.width(3.dp).height(42.dp).clip(RoundedCornerShape(4.dp)).background(Color(0xFF5FAE91)))
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text("المعنى", color = Color(0xFF65B99A), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Text(
+                                    meaning.meaningArabic,
+                                    color = if (isDarkAppearance) Color(0xFFE7F1EC) else Color(0xFF24483D),
+                                    fontSize = 17.sp,
+                                    lineHeight = 27.sp,
+                                    style = androidx.compose.ui.text.TextStyle(textDirection = TextDirection.Rtl)
+                                )
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { selectedMeaning = null }) { Text("إغلاق", color = accent) } },
+            containerColor = surface,
+            shape = RoundedCornerShape(24.dp)
         )
     }
 
@@ -2661,20 +2709,29 @@ private fun OfflineTafsirContent(
     muted: Color
 ) {
     Card(
-        colors = CardDefaults.cardColors(containerColor = surface),
-        shape = RoundedCornerShape(14.dp),
+        colors = CardDefaults.cardColors(containerColor = if (surface.luminanceForStudyCard() < .5f) Color(0xFF102F29) else Color(0xFFF2F7F3)),
+        shape = RoundedCornerShape(22.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC5A45D).copy(alpha = .72f)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
-            Modifier.fillMaxWidth().heightIn(max = 340.dp).verticalScroll(rememberScrollState()).padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            Modifier.fillMaxWidth().heightIn(max = 340.dp).verticalScroll(rememberScrollState()).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(11.dp)
         ) {
-            Text("التفسير الميسر — دون إنترنت", color = accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Box(Modifier.width(4.dp).height(30.dp).clip(RoundedCornerShape(4.dp)).background(Color(0xFFD1AE63)))
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text("التفسير", color = Color(0xFFD1AE63), fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    Text("التفسير الميسر • دون إنترنت", color = muted, fontSize = 10.sp)
+                }
+            }
+            HorizontalDivider(color = Color(0xFFC5A45D).copy(alpha = .35f))
             Text(
                 android.text.Html.fromHtml(commentary, android.text.Html.FROM_HTML_MODE_COMPACT).toString(),
-                color = text,
-                fontSize = 12.sp,
-                lineHeight = 19.sp,
+                color = if (surface.luminanceForStudyCard() < .5f) Color(0xFFE7F1EC) else Color(0xFF24483D),
+                fontSize = 14.sp,
+                lineHeight = 25.sp,
                 style = androidx.compose.ui.text.TextStyle(textDirection = TextDirection.Rtl)
             )
         }
