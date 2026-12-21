@@ -5,6 +5,7 @@ import ai.bfb.azkar.data.quranws.QuranWsTajweedScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -18,6 +19,7 @@ import ws.quran.qvp.QvpWord
 import ws.quran.qvp.QvpLayer
 import ws.quran.qvp.Selector
 import ws.quran.qvp.QvpPageView
+import ws.quran.qvp.QvpZoomMode
 import ws.quran.qvp.QvpTheme
 
 /**
@@ -35,6 +37,7 @@ fun QuranWsPageSurface(
     tajweedEnabled: Boolean = false,
     paperColorArgb: Int = android.graphics.Color.WHITE,
     modifier: Modifier = Modifier,
+    zoomStep: Int = 0,
     onWordTap: ((wordKey: String) -> Boolean)? = null,
     highlightWordColorRgba: Int = 0xE1A3B8FF.toInt(),
     /** Exact QVP word identities to pre-highlight from verified word-meaning records. */
@@ -70,6 +73,7 @@ fun QuranWsPageSurface(
     val difficultWordStyleHandles = remember(page) { mutableStateOf(emptyList<Int>()) }
     val selectedAyahStyleHandles = remember(page) { mutableStateOf(emptyList<Int>()) }
     val viewRef = remember { mutableStateOf<QvpPageView?>(null) }
+    var appliedZoomStep by remember(page) { mutableIntStateOf(Int.MIN_VALUE) }
     val latestOnWordTap = rememberUpdatedState(onWordTap)
     val latestHighlightWordColor = rememberUpdatedState(highlightWordColorRgba)
     val latestDifficultWordKeys = rememberUpdatedState(highlightWordKeys)
@@ -90,6 +94,7 @@ fun QuranWsPageSurface(
                         viewRef.value = view
                         view.paperColor = paperColorArgb
                         view.page = page
+                        view.zoomMode = QvpZoomMode.CONTINUOUS
                         view.onWordTap = { word, _ ->
                             latestOnWordTap.value?.invoke(word.wordKey)
                         }
@@ -102,6 +107,10 @@ fun QuranWsPageSurface(
                         // QVP may receive its page before AndroidView is attached.
                         view.post {
                             view.requestLayout()
+                            if (view.zoomSteps.isNotEmpty()) {
+                                view.zoomToStep(zoomStep.coerceIn(0, view.zoomSteps.lastIndex))
+                                appliedZoomStep = zoomStep
+                            }
                             view.invalidate()
                         }
                     }
@@ -126,7 +135,16 @@ fun QuranWsPageSurface(
                 runCatching {
                     if (view.paperColor != paperColorArgb) view.paperColor = paperColorArgb
                     if (view.page !== page) view.page = page
+                    if (view.zoomMode != QvpZoomMode.CONTINUOUS) view.zoomMode = QvpZoomMode.CONTINUOUS
                     view.requestLayout()
+                    if (appliedZoomStep != zoomStep) {
+                        view.post {
+                            if (view.zoomSteps.isNotEmpty()) {
+                                view.zoomToStep(zoomStep.coerceIn(0, view.zoomSteps.lastIndex))
+                                appliedZoomStep = zoomStep
+                            }
+                        }
+                    }
                     view.postInvalidateOnAnimation()
                     view.onWordTap = { word, _ ->
                         latestOnWordTap.value?.invoke(word.wordKey)
@@ -181,7 +199,7 @@ fun QuranWsPageSurface(
                     page.style(
                         Selector.word(word.index),
                         latestHighlightWordColor.value,
-                        transitionMs = 0,
+                        transitionMs = 260,
                         layer = QvpLayer.THEME
                     ).takeIf { it != 0 }
                 }.getOrNull()
