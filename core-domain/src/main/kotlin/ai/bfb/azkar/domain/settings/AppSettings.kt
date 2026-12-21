@@ -174,7 +174,7 @@ data class AccessibilitySettings(
 }
 
 data class AppSettings(
-    val appearanceMode: AppearanceMode = AppearanceMode.SYSTEM,
+    val appearanceMode: AppearanceMode = AppearanceMode.DARK,
     val timeFormatPreference: TimeFormatPreference = TimeFormatPreference.SYSTEM,
     val themeId: ThemeId = ThemeId.EMERALD_SANCTUARY,
     val accessibility: AccessibilitySettings = AccessibilitySettings(),
