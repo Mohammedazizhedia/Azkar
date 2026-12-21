@@ -1,0 +1,126 @@
+name: Build 13 APK (no tests)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/build13-apk-only.yml"
+      - "androidApp/**"
+      - "core-domain/**"
+      - "gradle/**"
+      - "build.gradle.kts"
+      - "settings.gradle.kts"
+      - "gradle.properties"
+      - "VERSION"
+      - "BUILD_NUMBER"
+      - "brand/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: azkar-build13-apk-only-main
+  cancel-in-progress: false
+
+jobs:
+  build-debug-apk:
+    name: Assemble signed Build 13 APK (no tests)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      AZKAR_DEBUG_KEYSTORE_BASE64: ${{ secrets.AZKAR_KEYSTORE_BASE64 }}
+      AZKAR_DEBUG_KEYSTORE_PASSWORD: ${{ secrets.AZKAR_KEYSTORE_PASSWORD }}
+      AZKAR_DEBUG_KEY_ALIAS: ${{ secrets.AZKAR_KEY_ALIAS }}
+      AZKAR_DEBUG_KEY_PASSWORD: ${{ secrets.AZKAR_KEY_PASSWORD }}
+
+    steps:
+      - name: Checkout merged main
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: "platform-tools"
+
+      - name: Verify existing stable Debug signing key
+        shell: bash
+        run: |
+          set -euo pipefail
+          for name in AZKAR_DEBUG_KEYSTORE_BASE64 AZKAR_DEBUG_KEYSTORE_PASSWORD AZKAR_DEBUG_KEY_ALIAS AZKAR_DEBUG_KEY_PASSWORD; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::Required stable signing secret is missing: $name"
+              exit 1
+            fi
+          done
+          KEYSTORE_PATH="$RUNNER_TEMP/azkar-stable-debug.jks"
+          printf '%s' "$AZKAR_DEBUG_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          chmod 600 "$KEYSTORE_PATH"
+          keytool -list -v -keystore "$KEYSTORE_PATH" \
+            -storepass "$AZKAR_DEBUG_KEYSTORE_PASSWORD" \
+            -alias "$AZKAR_DEBUG_KEY_ALIAS" > "$RUNNER_TEMP/debug-key-info.txt"
+          ACTUAL="$(sed -n 's/^[[:space:]]*SHA256: //p' "$RUNNER_TEMP/debug-key-info.txt" | head -n 1 | tr -d ': ' | tr '[:upper:]' '[:lower:]')"
+          EXPECTED="$(tr -d '\r\n' < docs/DEBUG_SIGNING_CERT_SHA256 | tr '[:upper:]' '[:lower:]')"
+          INSTALLED="$(tr -d '\r\n' < docs/INSTALLED_DEBUG_CERT_SHA256 | tr '[:upper:]' '[:lower:]')"
+          test "$ACTUAL" = "$EXPECTED"
+          test "$ACTUAL" = "$INSTALLED"
+          echo "AZKAR_DEBUG_KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
+          echo "AZKAR_EXPECTED_CERT_SHA256=$EXPECTED" >> "$GITHUB_ENV"
+          echo "Stable installed-app signing identity verified."
+
+      - name: Assemble Debug APK only (no test or emulator tasks)
+        run: gradle --no-daemon --console=plain --stacktrace --no-parallel --max-workers=2 :androidApp:assembleDebug
+
+      - name: Verify APK package, version, and signature
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK_SOURCE="androidApp/build/outputs/apk/debug/androidApp-debug.apk"
+          test -s "$APK_SOURCE"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          AAPT="$(dirname "$APKSIGNER")/aapt"
+          SIGNATURE_INFO="$("$APKSIGNER" verify --verbose --print-certs "$APK_SOURCE")"
+          printf '%s\n' "$SIGNATURE_INFO"
+          ACTUAL="$(printf '%s\n' "$SIGNATURE_INFO" | sed -n 's/.*certificate SHA-256 digest: //p' | head -n 1 | tr -d ': ' | tr '[:upper:]' '[:lower:]')"
+          test "$ACTUAL" = "$AZKAR_EXPECTED_CERT_SHA256"
+          VERSION="$(tr -d '\r\n' < VERSION)"
+          BUILD_NUMBER="$(tr -d '\r\n' < BUILD_NUMBER)"
+          "$AAPT" dump badging "$APK_SOURCE" | grep -F "package: name='ai.bfb.azkar.debug' versionCode='$BUILD_NUMBER' versionName='${VERSION}-debug'"
+          mkdir -p dist
+          APK_NAME="Azkar_v${VERSION}_build${BUILD_NUMBER}_debug.apk"
+          cp "$APK_SOURCE" "dist/$APK_NAME"
+          printf '%s\n' "$SIGNATURE_INFO" > dist/SIGNATURE-INFO.txt
+          sha256sum "dist/$APK_NAME" > dist/SHA256SUMS.txt
+          {
+            echo "Application ID: ai.bfb.azkar.debug"
+            echo "Version: $VERSION"
+            echo "Build number: $BUILD_NUMBER"
+            echo "Signing certificate SHA-256: $ACTUAL"
+            echo "APK: $APK_NAME"
+            echo "SHA-256: $(cut -d ' ' -f1 dist/SHA256SUMS.txt)"
+            echo "Tests executed: no"
+            echo "Emulator executed: no"
+          } > dist/BUILD-INFO.txt
+
+      - name: Upload Build 13 APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: azkar-build13-debug-apk
+          path: |
+            dist/*.apk
+            dist/BUILD-INFO.txt
+            dist/SHA256SUMS.txt
+            dist/SIGNATURE-INFO.txt
+          if-no-files-found: error
+          retention-days: 14
