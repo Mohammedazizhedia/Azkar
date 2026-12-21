@@ -476,7 +476,9 @@ internal fun QuranReaderScreen(
         difficultWords + selectedWord
     }
     val difficultWordKeysForPage = remember(difficultWordTextByKeyForPage) { difficultWordTextByKeyForPage.keys }
-    var highlightColorIndex by remember(difficultWordColorIndex) { mutableIntStateOf(difficultWordColorIndex.coerceIn(difficultWordColors.indices)) }
+    var highlightColorIndex by remember(difficultWordColorIndex) {
+        mutableIntStateOf(prefs.getInt("difficult_word_color", difficultWordColorIndex).coerceIn(difficultWordColors.indices))
+    }
     var ayahMarkerColorIndex by remember { mutableIntStateOf(prefs.getInt("ayah_marker_color", 1).coerceIn(ayahMarkerColors.indices)) }
     var showColorOptions by remember { mutableStateOf(false) }
     var showOrnamentalFrameSettings by remember { mutableStateOf(false) }
@@ -1468,25 +1470,40 @@ internal fun QuranReaderScreen(
                     modifier = Modifier.heightIn(max = 420.dp),
                     verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
-                    items(surahEntries, key = { it.first }) { (number, name) ->
-                        TextButton(
-                            onClick = {
-                                val destinationPage = activePackage?.ayahs
-                                    ?.firstOrNull { it.surahNumber == number }
-                                    ?.pageNumber ?: madinahSurahStartPages[number - 1]
-                                val pageAvailable = activePackage?.page(destinationPage)?.isNotEmpty() == true || madinahPagesInstalled
-                                if (destinationPage in 1..604 && pageAvailable) {
-                                    selectedPage = destinationPage
-                                    prefs.edit().putInt("last_read_page", destinationPage).apply()
-                                } else {
-                                    Toast.makeText(context, "صفحات موضع السورة غير مثبتة بعد.", Toast.LENGTH_LONG).show()
-                                }
-                                showSurahPicker = false
-                            },
-                            modifier = Modifier.fillMaxWidth()
+                    item {
+                        Row(
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
+                                .background(accent.copy(alpha = 0.12f)).padding(horizontal = 10.dp, vertical = 9.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("$number. $name — صفحة ${activePackage?.ayahs?.firstOrNull { it.surahNumber == number }?.pageNumber ?: madinahSurahStartPages[number - 1]}", color = text, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Right)
+                            Text("رقم السورة", color = accent, fontWeight = FontWeight.Bold, fontSize = 10.sp, modifier = Modifier.weight(0.22f), textAlign = TextAlign.Center)
+                            Text("اسم السورة", color = accent, fontWeight = FontWeight.Bold, fontSize = 10.sp, modifier = Modifier.weight(0.53f), textAlign = TextAlign.Center)
+                            Text("رقم الصفحة", color = accent, fontWeight = FontWeight.Bold, fontSize = 10.sp, modifier = Modifier.weight(0.25f), textAlign = TextAlign.Center)
                         }
+                    }
+                    items(surahEntries, key = { it.first }) { (number, name) ->
+                        val destinationPage = activePackage?.ayahs
+                            ?.firstOrNull { it.surahNumber == number }
+                            ?.pageNumber ?: madinahSurahStartPages[number - 1]
+                        Row(
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp))
+                                .clickable {
+                                    val pageAvailable = activePackage?.page(destinationPage)?.isNotEmpty() == true || madinahPagesInstalled
+                                    if (destinationPage in 1..604 && pageAvailable) {
+                                        selectedPage = destinationPage
+                                        prefs.edit().putInt("last_read_page", destinationPage).apply()
+                                        showSurahPicker = false
+                                    } else {
+                                        Toast.makeText(context, "صفحات موضع السورة غير مثبتة بعد.", Toast.LENGTH_LONG).show()
+                                    }
+                                }.padding(horizontal = 10.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(number.toString(), color = muted, fontSize = 11.sp, modifier = Modifier.weight(0.22f), textAlign = TextAlign.Center)
+                            Text(name, color = text, fontSize = 12.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(0.53f), textAlign = TextAlign.Center)
+                            Text(destinationPage.toString(), color = accent, fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(0.25f), textAlign = TextAlign.Center)
+                        }
+                        HorizontalDivider(color = accent.copy(alpha = 0.10f))
                     }
                 }
             },
@@ -1507,14 +1524,31 @@ internal fun QuranReaderScreen(
                     items((1..30).toList(), key = { it }) { number ->
                         val destinationPage = madinahJuzStartPages[number - 1]
                         Column(Modifier.fillMaxWidth()) {
-                            TextButton(
-                                onClick = { expandedJuzNumber = if (expandedJuzNumber == number) 0 else number },
-                                modifier = Modifier.fillMaxWidth()
+                            Row(
+                                Modifier.fillMaxWidth().clip(RoundedCornerShape(9.dp))
+                                    .background(accent.copy(alpha = 0.07f)).padding(start = 6.dp, end = 2.dp),
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(
-                                    (if (expandedJuzNumber == number) "▾ " else "▸ ") + "الجزء $number — صفحة $destinationPage",
-                                    color = text, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Right
-                                )
+                                TextButton(
+                                    onClick = {
+                                        val pageAvailable = activePackage?.page(destinationPage)?.isNotEmpty() == true || madinahPagesInstalled
+                                        if (pageAvailable) {
+                                            selectedPage = destinationPage
+                                            prefs.edit().putInt("last_read_page", destinationPage).apply()
+                                            showJuzPicker = false
+                                        } else {
+                                            Toast.makeText(context, "صفحات هذا الجزء غير مثبتة بعد.", Toast.LENGTH_LONG).show()
+                                        }
+                                    },
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Text("الجزء $number — صفحة $destinationPage", color = text, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Right)
+                                }
+                                IconButton(onClick = {
+                                    expandedJuzNumber = if (expandedJuzNumber == number) 0 else number
+                                }) {
+                                    Text(if (expandedJuzNumber == number) "⌃" else "⌄", color = accent, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                                }
                             }
                             if (expandedJuzNumber == number) {
                                 (1..2).forEach { half ->
