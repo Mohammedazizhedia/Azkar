@@ -1405,7 +1405,10 @@ internal fun DailyPlanDashboardV2Content(
                                         onSuccess = {
                                             showAdhkarEditor = false
                                             editingAdhkar = null
-                                            mutationError = if (editing != null) "تم تعديل الذكر مع الحفاظ على قاعدة التكرار." else "تم حفظ " + selections.size + " موضع ذكر في قواعد V2."
+                                            // After authoring, take the user directly to the saved projection.
+                                            selectedWorkspace = DailyPlanV2Workspace.VIEW
+                                            selectedViewAxis = PlanAxis.ADHKAR
+                                            mutationError = if (editing != null) "تم تعديل الذكر مع الحفاظ على قاعدة التكرار." else "تم حفظ " + selections.size + " موضع ذكر في قواعد V2، وتظهر الآن في عرض الأذكار."
                                             onQuranRuleChanged()
                                             null
                                         },
