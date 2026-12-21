@@ -8,7 +8,7 @@ import java.time.LocalDate
 /**
  * Read-only presentation contract for the V2 dashboard.
  *
- * It groups projected rows without converting them to V1 DailyPlanTask values.
+ * It groups projected rows without converting them to the historical task model.
  * Progress remains date-scoped and is passed through unchanged so each native
  * V2 renderer can interpret it without mutating reusable rules.
  */
