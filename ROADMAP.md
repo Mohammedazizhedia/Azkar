@@ -1,3 +1,18 @@
+## 2026-12-21 — Daily Plan, Mushaf and Settings recovery (active)
+
+- [x] Replace the duplicate missing-count prompts with one numeric input applied only to selected V11 placements lacking a source default.
+- [x] Preserve source-defined repetition counts and existing per-item overrides during edits.
+- [x] After saving adhkar rules, open the V2 Adhkar View workspace and refresh the selected date projection.
+- [x] Restore matte emerald/gold cards around projected V2 plan items.
+- [x] Stabilize Settings dialog sizing and force RTL composition.
+- [x] Request native QVP page layout/redraw after attachment and provide a visible fallback if native view setup throws.
+- [ ] Exact-head Kotlin/Android compilation and source verification.
+- [ ] Device acceptance: enter counts, save multi-group plan, confirm all selected items appear in View; check Settings opening/press response and RTL alignment; confirm Mushaf page renders instead of white surface.
+- [ ] Complete the full approved Daily Plan V2 visual contract across Create/View/Achievement and phone/tablet light/dark layouts; current card restoration is not the full design acceptance.
+- [ ] Do not change V1 routing/data or build APK until this repair batch is reviewed and the user needs a new installable candidate.
+
+---
+
 ## 2026-12-21 — Daily Plan V2 four-point closure pass
 
 - [x] Add persistence readback verification for V2 rule bundles, date progress and Dhikr repetition events; typed prayer persistence already verifies canonical readback.
