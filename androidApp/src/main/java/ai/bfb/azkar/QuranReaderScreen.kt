@@ -851,6 +851,7 @@ internal fun QuranReaderScreen(
                 Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("المحدد: " + selectedAyahKeys.size + " آية", color = accent, modifier = Modifier.weight(1f), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     TextButton(onClick = { selectedAyahKeys = emptySet() }, enabled = selectedAyahKeys.isNotEmpty()) { Text("مسح") }
+                    TextButton(onClick = { val last = selectedAyahKeys.maxWithOrNull(compareBy<Pair<Int, Int>> { it.first }.thenBy { it.second }); val next = last?.let { key -> packageForSelection?.ayahs?.firstOrNull { it.surahNumber > key.first || (it.surahNumber == key.first && it.ayahNumber > key.second) } }; if (next != null && selectedAyahKeys.size < 30) selectedAyahKeys = selectedAyahKeys + (next.surahNumber to next.ayahNumber) }, enabled = selectedAyahKeys.isNotEmpty() && selectedAyahKeys.size < 30 && packageForSelection != null) { Text("الآية التالية") }
                     TextButton(onClick = {
                         if (packageForSelection == null) {
                             downloadCenterInitialCategory = "all"
@@ -1054,6 +1055,7 @@ internal fun QuranReaderScreen(
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                     Text("المحدد: ${selectedAyahKeys.size} آية", color = Color(0xFF123D32), modifier = Modifier.weight(1f), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                     TextButton(onClick = { selectedAyahKeys = emptySet() }, enabled = selectedAyahKeys.isNotEmpty()) { Text("مسح") }
+                    TextButton(onClick = { val last = selectedAyahKeys.maxWithOrNull(compareBy<Pair<Int, Int>> { it.first }.thenBy { it.second }); val next = last?.let { key -> packageForSelection?.ayahs?.firstOrNull { it.surahNumber > key.first || (it.surahNumber == key.first && it.ayahNumber > key.second) } }; if (next != null && selectedAyahKeys.size < 30) selectedAyahKeys = selectedAyahKeys + (next.surahNumber to next.ayahNumber) }, enabled = selectedAyahKeys.isNotEmpty() && selectedAyahKeys.size < 30 && packageForSelection != null) { Text("الآية التالية") }
                                     TextButton(
                                         onClick = {
                                             if (canShareSelection) {
