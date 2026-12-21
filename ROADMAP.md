@@ -2,6 +2,7 @@
 
 - [x] Replace the duplicate missing-count prompts with one numeric input applied only to selected V11 placements lacking a source default.
 - [x] Preserve source-defined repetition counts and existing per-item overrides during edits.
+- [x] Preserve V11 collection placement in mixed selections: Morning → Morning, Evening → Evening, after-prayer → throughout day, General → chosen period.
 - [x] After saving adhkar rules, open the V2 Adhkar View workspace and refresh the selected date projection.
 - [x] Restore matte emerald/gold cards around projected V2 plan items.
 - [x] Stabilize Settings dialog sizing and force RTL composition.
