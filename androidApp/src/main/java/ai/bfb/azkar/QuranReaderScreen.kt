@@ -222,11 +222,12 @@ internal fun QuranReaderScreen(
     var madinahPageError by remember { mutableStateOf<String?>(null) }
     var pageLoadAttempt by remember { mutableIntStateOf(0) }
     LaunchedEffect(madinahPageDirectory) {
+        // Page images are the primary reader payload. Letter segmentation is an optional
+        // interaction layer and must never prevent the Mushaf itself from opening.
         madinahPagesInstalled = withContext(Dispatchers.IO) {
             runCatching {
                 val store = QuranWsPageStore(madinahPageDirectory)
-                store.readPageBytes(1).isNotEmpty() && store.readPageBytes(604).isNotEmpty() &&
-                    store.readLetterLayerBytes(1).isNotEmpty() && store.readLetterLayerBytes(604).isNotEmpty()
+                store.readPageBytes(1).isNotEmpty() && store.readPageBytes(604).isNotEmpty()
             }.getOrDefault(false)
         }
     }
@@ -286,8 +287,7 @@ internal fun QuranReaderScreen(
                 runCatching { packageRepository.load() }.getOrNull() to
                     runCatching {
                         val pageStore = QuranWsPageStore(madinahPageDirectory)
-                        pageStore.readPageBytes(1).isNotEmpty() && pageStore.readPageBytes(604).isNotEmpty() &&
-                            pageStore.readLetterLayerBytes(1).isNotEmpty() && pageStore.readLetterLayerBytes(604).isNotEmpty()
+                        pageStore.readPageBytes(1).isNotEmpty() && pageStore.readPageBytes(604).isNotEmpty()
                     }.getOrDefault(false)
             }
             installedPackage = refreshed.first
@@ -333,13 +333,16 @@ internal fun QuranReaderScreen(
             val result = withContext(Dispatchers.IO) {
                 runCatching {
                     val store = QuranWsPageStore(madinahPageDirectory)
-                    store.readPageAndLetterLayerBytes(selectedPage)
+                    val pageBytes = store.readPageBytes(selectedPage)
+                    val letterLayerBytes = runCatching { store.readLetterLayerBytes(selectedPage) }.getOrNull()
+                    pageBytes to letterLayerBytes
                 }
             }
             result.onSuccess {
                 madinahPageBytes = it.first
                 madinahLetterLayerBytes = it.second
-            }.onFailure { madinahPageError = it.message ?: "تعذر تحميل صفحة المصحف وطبقة الحروف." }
+                madinahPageError = null
+            }.onFailure { madinahPageError = it.message ?: "تعذر تحميل صفحة المصحف." }
         }
     }
     LaunchedEffect(showDownloadCenter) {
