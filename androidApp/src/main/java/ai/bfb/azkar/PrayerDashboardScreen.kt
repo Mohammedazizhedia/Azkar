@@ -882,7 +882,7 @@ internal fun PrayerDashboardScreen(
                         },
                         label = { Text("التصحيح بالدقائق") },
                         supportingText = { Text("من -30 إلى +30 دقيقة") },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberSigned),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
                         singleLine = true
                     )
                     Text(
