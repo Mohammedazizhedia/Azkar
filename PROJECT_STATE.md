@@ -1,4 +1,17 @@
-## 2026-12-21 — Build 16 V2 legacy-date authoring repair (active PR)
+## 2026-12-21 — Build 17 final return-route correction (active PR #212)
+
+- Latest main base: `89c9593b59514e2ed4367002606b5a3805f4a8c4`. Build 16 V2 legacy-date authoring repair is merged in commit `533d7d2738255ddd2cc5c96033dab692bf0448e2`.
+- Build 16 APK-only run #50815544347 succeeded on commit `533d7d2738255ddd2cc5c96033dab692bf0448e2`; artifact #17442459580 (`azkar-build16-debug-apk`). It is an intermediate artifact, not the final requested APK: source review found the legacy-plan Back action did not return to the originating V2 date.
+- PR #212 adds a dedicated return flag: opening the preserved V1 plan from V2 and pressing Back returns to the same V2 date. Normal V1 entry/back behavior remains unchanged.
+- Build 17 is the final candidate after PR #212 merges. VERSION `0.3.0-dev`, BUILD_NUMBER `17`, application ID `ai.bfb.azkar.debug`, stable debug signing fingerprint unchanged.
+- The V2 fallback repair never auto-migrates or overwrites V1 data. Corrupt/mismatched/incomplete migration payloads remain fail-closed.
+- 201 branch refs were reviewed; old refs remain preserved, no branch history was deleted. `quran-content` remains a separate content-publishing source. Latest mainline cleanup removed the temporary Build 16 archive-index files; do not claim those files are present.
+- No emulator or test suite has been run. Build 17 must pass APK assemble/package/version/signature verification.
+- Device acceptance remains open: today's V2 Create/View, return from legacy plan, visible Mushaf page, reader session/counters and phone/tablet layout.
+
+---
+
+## 2026-12-21 — Build 16 V2 legacy-date authoring repair (merged)
 
 - Latest main base: `0e16489fb94493cb52774bdd66a0fc4b8760b951`. Build 15 PR #209 and duplicate-handler cleanup PR #210 are merged.
 - Build 15 APK-only run #50813271412 succeeded; artifact #17442938905; APK SHA-256 `d4697d41fe7ba32dea37f57e82268da792ab4ad26e11493f5b6c15f8eb1a5aa6`. It is an intermediate build, not the final requested APK, because the V2 legacy-date authoring gate was still open.
