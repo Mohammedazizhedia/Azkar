@@ -834,7 +834,7 @@ internal fun PrayerDashboardScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         TextButton(onClick = { prayerCalendarMonth = month.minusMonths(1) }) { Text("‹") }
-                        Text(month.atDay(1).format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale("ar", "EG"))), color = text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        Text(month.atDay(1).format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale("ar", "EG"))) + " • " + ArabicDashboardDate.hijriUmmAlQura(month.atDay(1)), color = text, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         TextButton(onClick = { prayerCalendarMonth = month.plusMonths(1) }) { Text("›") }
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
