@@ -113,7 +113,8 @@ internal fun DailyPlanDashboardV2Screen(
     initialSelectedDate: LocalDate? = null,
     onBack: () -> Unit,
     onOpenAdhkar: (List<String>, LocalDate, String) -> Unit = { _, _, _ -> },
-    onOpenQuran: (ProjectedPlanItem, LocalDate) -> Unit
+    onOpenQuran: (ProjectedPlanItem, LocalDate) -> Unit,
+    onOpenLegacyFallback: (LocalDate) -> Unit = {}
 ) {
     val context = LocalContext.current
     val closureStore = remember(context) { DailyPlanClosureStore(context.applicationContext) }
@@ -287,6 +288,7 @@ internal fun DailyPlanDashboardV2Screen(
             verificationColorStyle = verificationColorStyle,
             onOpenAdhkar = onOpenAdhkar,
             onOpenQuran = onOpenQuran,
+            onOpenLegacyFallback = onOpenLegacyFallback,
             onQuranRuleChanged = {
                 refreshToken++
                 runCatching { DailyPlanAlarmScheduler.scheduleUpcoming(context.applicationContext) }
@@ -319,6 +321,7 @@ internal fun DailyPlanDashboardV2Content(
     verificationColorStyle: String,
     onOpenAdhkar: (List<String>, LocalDate, String) -> Unit = { _, _, _ -> },
     onOpenQuran: (ProjectedPlanItem, java.time.LocalDate) -> Unit = { _, _ -> },
+    onOpenLegacyFallback: (LocalDate) -> Unit = {},
     onQuranRuleChanged: () -> Unit = {}
 ) {
     val context = LocalContext.current
@@ -1661,8 +1664,14 @@ internal fun DailyPlanDashboardV2Content(
                         )
                     }
                     is DailyPlanDashboardV2Presentation.LegacyFallback -> {
-                        Text("لم يتم اجتياز بوابة التحقق لهذا التاريخ؛ أبقينا V1 كما هو.", color = palette.accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                        Text("بيانات هذا اليوم ما زالت محفوظة في الخطة السابقة؛ لم نعرضها كخطة V2 غير متحققة.", color = palette.accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                         Text(presentation.reason, color = palette.muted, fontSize = 10.sp)
+                        TextButton(
+                            onClick = { onOpenLegacyFallback(presentation.date) },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text("فتح الخطة المحفوظة لهذا اليوم", color = palette.accent, fontWeight = FontWeight.Bold)
+                        }
                     }
                 }
             }
