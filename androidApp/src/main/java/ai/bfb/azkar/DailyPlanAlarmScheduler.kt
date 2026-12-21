@@ -174,8 +174,6 @@ internal object DailyPlanAlarmScheduler {
                 resolveDailyPlanOperationalDate(Instant.ofEpochMilli(now), mode, zone) { date -> prayerTimesFor(config, date) }
             }
         }.getOrDefault(Instant.ofEpochMilli(now).atZone(zone).toLocalDate())
-        val missedRemindersEnabled = app.getSharedPreferences("azkar_preferences", Context.MODE_PRIVATE)
-            .getBoolean("missed_dhikr_reminders_enabled", false)
         val scheduledIds = mutableSetOf<String>()
         // All newly scheduled plan reminders come from V2 projections and progress ledgers.
         scheduleV2Upcoming(app, manager, zone, operationalToday, now, scheduledIds)
