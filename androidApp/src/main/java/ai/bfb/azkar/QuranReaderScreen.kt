@@ -45,6 +45,7 @@ import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -661,7 +662,7 @@ internal fun QuranReaderScreen(
             if (isEmeraldSanctuaryBackground(background)) Modifier.fillMaxSize().emeraldSanctuaryBackground(background, accent)
             else with(AzkarVisualTokens) { Modifier.fillMaxSize().auroraBackground(isDarkAppearance, background) }
         ) {
-            if (!isFocusMode || madinahPageBytes == null) {
+            if (madinahPageBytes == null || showStudyPane) {
             Box(
                 Modifier.weight(if (showStudyPane) 0.64f else 1f).fillMaxHeight()
                     .graphicsLayer {
@@ -885,7 +886,7 @@ internal fun QuranReaderScreen(
             val framedJuzNumber = displayedPage.firstOrNull()?.ayah?.juzNumber
                 ?: madinahJuzNumberForPage(selectedPage)
             Box(
-                Modifier.fillMaxSize() // This branch is outside RowScope; fill the reader viewport directly.
+                Modifier.weight(if (showStudyPane) 0.36f else 1f).fillMaxHeight()
                     .graphicsLayer { scaleX = pageZoom; scaleY = pageZoom }
                     .pointerInput(Unit) {
                     awaitEachGesture {
@@ -924,6 +925,25 @@ internal fun QuranReaderScreen(
                     backgroundColor = Color.White
                 ) {
                     Column(Modifier.fillMaxSize()) {
+                        if (readerChromeVisible && !showStudyPane) {
+                            Row(
+                                Modifier.fillMaxWidth().height(42.dp).padding(horizontal = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text("المصحف • صفحة $selectedPage", color = Color(0xFF123D32), fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                                IconButton(
+                                    onClick = {
+                                        draftReaderFontScale = readerFontScale
+                                        draftReaderLineSpacing = readerLineSpacing
+                                        showReaderAppearance = true
+                                    },
+                                    modifier = Modifier.size(40.dp)
+                                ) {
+                                    Icon(Icons.Default.Settings, contentDescription = "إعدادات المصحف", tint = Color(0xFF123D32))
+                                }
+                            }
+                        }
                         Box(Modifier.weight(1f).fillMaxWidth()) {
                 QuranWsPageSurface(
                     pageBytes = madinahPageBytes!!,
@@ -972,7 +992,7 @@ internal fun QuranReaderScreen(
             }
         } else if (displayedPage.isEmpty()) {
             Column(
-                Modifier.fillMaxSize().padding(28.dp),
+                Modifier.weight(1f).fillMaxWidth().padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
@@ -1017,7 +1037,7 @@ internal fun QuranReaderScreen(
             }
         } else {
             LazyColumn(
-                Modifier.fillMaxSize().padding(horizontal = 14.dp),
+                Modifier.weight(1f).fillMaxWidth().padding(horizontal = 14.dp),
                 contentPadding = PaddingValues(top = if (isFocusMode) 4.dp else 8.dp, bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {

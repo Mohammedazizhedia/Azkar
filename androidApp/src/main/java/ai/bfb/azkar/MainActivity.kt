@@ -1276,6 +1276,10 @@ private fun AzkarApp(
     var focusMode by remember { mutableStateOf(false) }
     var adhkarChromeVisible by remember { mutableStateOf(true) }
     LaunchedEffect(isAdhkarExperienceRoute) { if (isAdhkarExperienceRoute) adhkarChromeVisible = true }
+    // Plan sessions open as an immersive reading surface on phones; a tap restores the chrome.
+    LaunchedEffect(dailyPlanSessionDhikrIds) {
+        adhkarChromeVisible = dailyPlanSessionDhikrIds == null
+    }
     var showDhikrToolsMenu by remember { mutableStateOf(false) }
     var categoryOrderMenuId by remember { mutableStateOf<String?>(null) }
     var activeCategoryDropTargetId by remember { mutableStateOf<String?>(null) }
@@ -4116,6 +4120,12 @@ private fun AzkarApp(
                             android.widget.Toast.LENGTH_LONG
                         ).show()
                     }
+                },
+                onOpenLegacyFallback = { taskDate ->
+                    dailyPlanV2ReturnDate = taskDate
+                    showDailyPlanV2 = false
+                    showStatistics = true
+                    showHomeDashboard = false
                 }
             )
         }
@@ -4127,6 +4137,7 @@ private fun AzkarApp(
             ) {
             DailyPlanDashboardScreen(
                 palette = palette,
+                initialDate = dailyPlanV2ReturnDate ?: java.time.LocalDate.now(),
                 adhkarOptions = allAdhkar,
                 counterProgress = progress,
                 counterTargets = targets,
