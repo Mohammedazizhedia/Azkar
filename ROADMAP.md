@@ -1,3 +1,21 @@
+## 2026-12-21 — Daily Plan V2 is the only app-facing runtime
+
+- [x] Remove the V1 dashboard composable and navigation entry.
+- [x] Remove the V2-to-V1 fallback button and legacy return state.
+- [x] Route the home progress summary through V2 projections and V2 date-scoped progress.
+- [x] Schedule and validate reminders from V2 projections only; reject legacy reminder intents.
+- [x] Read Quran widget progress by V2 projection identity.
+- [x] Remove V1-only calendar provider/month source and obsolete closure coordinator.
+- [x] Keep legacy data/migration records internally for safe historical recovery; do not delete user data.
+- [ ] Review and merge `cleanup/remove-v1-runtime-readers-2026-12-21`.
+- [ ] Complete remaining V2 creation/display/progress/calendar issues and user acceptance.
+- [ ] Build one APK only after the user confirms the observation list is complete and the fixes are integrated.
+
+Validation boundary: source review only; no automated tests, emulator, APK, or physical-device validation.
+
+---
+
+
 ## 2026-12-21 — Build 18: existing Mushaf settings and page rendering
 
 - [x] Extend the existing Mushaf settings dialog; do not create a replacement screen.
