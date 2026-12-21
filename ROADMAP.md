@@ -1,3 +1,30 @@
+## 2026-12-21 — Build 14 consolidated acceptance batch
+
+### Integrated in source; merge/build gate pending
+- [x] Reset competing full-screen routes before entering the Mushaf; refresh Madinah page inventory after successful installation and reload the selected page.
+- [x] Resolve V2 placement IDs to canonical adhkar records in the immersive reader while keeping canonical IDs as the sole counter/progress/undo key.
+- [x] Remove the duplicate completion checkbox; use repetition count as the single completion signal.
+- [x] Default missing/non-positive source counts to 1 silently; preserve explicit source options and plan overrides.
+- [x] Preserve task targets in the legacy reader and stack toolbar actions on compact screens.
+- [x] Add 24-hour schedule pickers for morning/evening/sleep and retain task add/edit time pickers.
+- [x] Allow moving one adhkar to another plan period without moving siblings or losing its completed count.
+- [x] Keep date navigation and month-calendar focus synchronized; show scheduled times in AM/PM.
+- [x] Make Quran wird time selection open from the whole field with AM/PM display.
+- [x] Validate tafsir by streamed byte count + pinned SHA-256; expose expected/actual Tajweed fingerprint diagnostics.
+- [x] Set IBM Plex Sans Arabic as the default UI font while retaining Readex Pro and Amiri Quran choices.
+
+### Release gate
+- [ ] Merge this consolidated PR to main.
+- [ ] Build 14 APK-only workflow passes compilation and package/version/signature checks; publish the artifact.
+- [ ] User confirms the Mushaf page opens, Daily Plan groups open in a separate reader, counters/targets/time/date behave correctly on the actual device.
+- [ ] Visual acceptance on phone and tablet, light/dark, remains separate from CI.
+
+### Still-open product work
+- [ ] Complete remaining P0/P1 workstreams recorded in the project issues and roadmap; this Build 14 batch is not a claim that the entire app roadmap is complete.
+- [ ] Keep V1 as production authority until V1→V2 migration parity and rollback gates are accepted.
+
+---
+
 ## 2026-12-21 — Close Daily Plan V2 and Mushaf regressions (active branch)
 
 - [x] Use the shared ordinary `DhikrCard` for V2 adhkar records, retaining V2 date-scoped counter persistence and separate member-completion state.
