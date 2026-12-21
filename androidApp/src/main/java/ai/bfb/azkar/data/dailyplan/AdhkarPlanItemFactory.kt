@@ -25,9 +25,9 @@ object AdhkarPlanItemFactory {
             "عدد التكرار المخصص يجب أن يكون أكبر من صفر."
         }
 
-        val sourceDefault = placement.repetition.defaultCount
-        // A missing source count is a valid single-repetition default, not an authoring error.
-        // Explicit source counts and plan-level overrides always take precedence.
+        val sourceDefault = placement.repetition.defaultCount?.takeIf { it > 0 }
+            ?: placement.repetition.options.firstOrNull { it > 0 }
+        // Missing or invalid source counts default to one; explicit source options and plan overrides win.
         val target = targetCountOverride ?: sourceDefault ?: 1
         val sourceCountText = placement.repetition.sourceTextAr
             ?: placement.repetition.noteAr

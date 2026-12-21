@@ -589,6 +589,22 @@ private fun AzkarApp(
     var selectedAccountabilityPrayerName by remember { mutableStateOf(initialPrayerName) }
     var showHomeDashboard by remember { mutableStateOf(!openPlanFromNotification && !openPrayerAccountability) }
     var showQuranReader by remember { mutableStateOf(false) }
+
+    // Every entry point must clear competing full-screen routes before mounting the reader.
+    fun openQuranReaderDestination() {
+        showQuranReader = true
+        showHomeDashboard = false
+        showPrayerDashboard = false
+        showStatistics = false
+        showDailyPlanV2 = false
+        showContentManagement = false
+        showDailyEncyclopediaManager = false
+        showAzkarManagementCenter = false
+        showHijriOccasions = false
+        showIjtihadiCountRules = false
+        showSettings = false
+        showWidgetStudio = false
+    }
     var isQuranImmersiveMode by remember { mutableStateOf(false) }
     var pendingQuranPage by remember { mutableStateOf<Int?>(null) }
     var activeQuranTask by remember { mutableStateOf<DailyPlanTask?>(null) }
@@ -1414,8 +1430,12 @@ private fun AzkarApp(
         if (inPlanSession && !saveDailyPlanSessionCount(completedEntry.dhikrId, completedEntry.previousCount)) return false
         if (inPlanSession) {
             planSessionCompletionUndoStack = remainingHistory
-            planSessionHiddenIds = planSessionHiddenIds - completedEntry.dhikrId
-            planSessionDismissedIds = planSessionDismissedIds - completedEntry.dhikrId
+            val sessionPlacementIds = allAdhkar.asSequence()
+                .filter { it.id in planSessionMemberIds && it.canonicalDhikrId == completedEntry.dhikrId }
+                .map { it.id }
+                .toSet()
+            planSessionHiddenIds = planSessionHiddenIds - sessionPlacementIds
+            planSessionDismissedIds = planSessionDismissedIds - sessionPlacementIds
         } else {
             completionUndoStack = remainingHistory
             val restoredHidden = hiddenCompletedIds - completedEntry.dhikrId
@@ -2806,9 +2826,15 @@ private fun AzkarApp(
                         }
                     } else {
                         items(renderedAdhkar, key = { it.id }) { dhikr ->
-                        val target = dailyPlanSessionTargetOverrides[dhikr.id] ?: targets[dhikr.id] ?: dhikr.initialTarget
-                        val count = if (dailyPlanSessionDhikrIds != null) {
-                            dailyPlanSessionProgress[dhikr.id] ?: 0
+                        val inPlanSession = dailyPlanSessionDhikrIds != null
+                        val sessionProgressId = dhikr.canonicalDhikrId
+                        val target = if (inPlanSession) {
+                            dailyPlanSessionTargetOverrides[sessionProgressId] ?: dhikr.initialTarget
+                        } else {
+                            targets[dhikr.id] ?: dhikr.initialTarget
+                        }
+                        val count = if (inPlanSession) {
+                            dailyPlanSessionProgress[sessionProgressId] ?: 0
                         } else {
                             progress[dhikr.id] ?: 0
                         }
@@ -2888,7 +2914,7 @@ private fun AzkarApp(
                             reorderVisibleIds = visibleAdhkar.map { it.id },
                             target = target,
                             count = count,
-                            targetOptions = dhikr.targetOptions,
+                            targetOptions = if (dailyPlanSessionDhikrIds != null) emptyList() else dhikr.targetOptions,
                             isFavorite = dhikr.id in favoriteIds,
                             note = notes[dhikr.id].orEmpty(),
                             onMoveToTrash = {
@@ -2936,21 +2962,22 @@ private fun AzkarApp(
                                 if (appSettings.accessibility.hapticsEnabled) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                                 if (appSettings.accessibility.soundEnabled) view.playSoundEffect(SoundEffectConstants.CLICK)
                                 val inPlanSession = dailyPlanSessionDhikrIds != null
+                                val progressId = if (inPlanSession) dhikr.canonicalDhikrId else dhikr.id
                                 val proposed = if (inPlanSession) count + 1 else
                                     CounterProgress(count.coerceAtLeast(0), target.coerceAtLeast(1)).increment().completed
                                 val next = if (inPlanSession) {
-                                    if (saveDailyPlanSessionCount(dhikr.id, proposed)) proposed else count
+                                    if (saveDailyPlanSessionCount(progressId, proposed)) proposed else count
                                 } else proposed
                                 if (!inPlanSession && next > count) {
                                     progress = progress + (dhikr.id to next)
                                     counterProgressRepository.save(dhikr.id, next)
                                     refreshLinkedWidgets()
                                 }
-                                recordCounterEvent(dhikr.id, if (next > count) 1 else 0, next, target)
-                                syncDailyPlanDhikr(dhikr.id, next >= target)
+                                recordCounterEvent(progressId, if (next > count) 1 else 0, next, target)
+                                syncDailyPlanDhikr(progressId, next >= target)
                                 if (next > count && next >= target) {
                                     val undoEntry = DhikrCompletionUndo(
-                                        dhikrId = dhikr.id,
+                                        dhikrId = progressId,
                                         previousCount = count.coerceAtLeast(0),
                                         target = target.coerceAtLeast(1)
                                     )
@@ -3003,7 +3030,7 @@ private fun AzkarApp(
                                                     duration = SnackbarDuration.Long
                                                 )
                                                 if (result == SnackbarResult.ActionPerformed) {
-                                                    undoLastDhikrCompletion(dhikr.id)
+                                                    undoLastDhikrCompletion(undoEntry.eventId)
                                                     if (currentIndex >= 0) listState.animateScrollToItem(currentIndex)
                                                 }
                                             }
@@ -3015,31 +3042,33 @@ private fun AzkarApp(
                                 if (appSettings.accessibility.hapticsEnabled) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                                 if (appSettings.accessibility.soundEnabled) view.playSoundEffect(SoundEffectConstants.CLICK)
                                 val inPlanSession = dailyPlanSessionDhikrIds != null
+                                val progressId = if (inPlanSession) dhikr.canonicalDhikrId else dhikr.id
                                 val proposed = if (inPlanSession) (count - 1).coerceAtLeast(0) else
                                     CounterProgress(count.coerceAtLeast(0), target.coerceAtLeast(1)).decrement().completed
                                 val next = if (inPlanSession) {
-                                    if (saveDailyPlanSessionCount(dhikr.id, proposed)) proposed else count
+                                    if (saveDailyPlanSessionCount(progressId, proposed)) proposed else count
                                 } else proposed
                                 if (!inPlanSession && next < count) {
                                     progress = progress + (dhikr.id to next)
                                     counterProgressRepository.save(dhikr.id, next)
                                     refreshLinkedWidgets()
                                 }
-                                recordCounterEvent(dhikr.id, if (next < count) -1 else 0, next, target)
-                                syncDailyPlanDhikr(dhikr.id, next >= target)
+                                recordCounterEvent(progressId, if (next < count) -1 else 0, next, target)
+                                syncDailyPlanDhikr(progressId, next >= target)
                             },
                             onResetCounter = {
                                 if (count > 0) {
                                     val inPlanSession = dailyPlanSessionDhikrIds != null
-                                    val resetSaved = !inPlanSession || saveDailyPlanSessionCount(dhikr.id, 0)
+                                    val progressId = if (inPlanSession) dhikr.canonicalDhikrId else dhikr.id
+                                    val resetSaved = !inPlanSession || saveDailyPlanSessionCount(progressId, 0)
                                     if (resetSaved) {
                                         if (!inPlanSession) {
                                             progress = progress + (dhikr.id to 0)
                                             counterProgressRepository.save(dhikr.id, 0)
                                             refreshLinkedWidgets()
                                         }
-                                        recordCounterEvent(dhikr.id, -1, 0, target)
-                                        syncDailyPlanDhikr(dhikr.id, false)
+                                        recordCounterEvent(progressId, -1, 0, target)
+                                        syncDailyPlanDhikr(progressId, false)
                                     }
                                     if (resetSaved && dailyPlanSessionDhikrIds != null) {
                                         planSessionHiddenIds = planSessionHiddenIds - dhikr.id
@@ -3071,7 +3100,8 @@ private fun AzkarApp(
                                     .putBoolean("custom_${dhikr.id}", true)
                                     .apply()
                                 syncDailyPlanDhikr(dhikr.id, count >= safeTarget)
-                            }
+                            },
+                            showManagementActions = dailyPlanSessionDhikrIds == null
                         )
                         }
                     }
@@ -3168,7 +3198,7 @@ private fun AzkarApp(
                         showPrayerDashboard = false
                         showContentManagement = false
                         showWidgetStudio = false
-                        showQuranReader = true
+                        openQuranReaderDestination()
                     },
                     onOpenPrayer = { returnToDailyPlanAfterPrayerDashboard = false; showHomeDashboard = false; showPrayerDashboard = true },
                     onOpenWidgets = { returnToPrayerAfterWidgetStudio = false; showHomeDashboard = false; showWidgetStudio = true },
@@ -3727,7 +3757,7 @@ private fun AzkarApp(
                         activeQuranTaskDate = null
                         activeQuranPageRange = null
                         showHomeDashboard = false
-                        showQuranReader = true
+                        openQuranReaderDestination()
                         showPrayerDashboard = false
                     },
                     onSettings = {
@@ -4063,7 +4093,14 @@ private fun AzkarApp(
                     showHomeDashboard = true
                 },
                 onOpenAdhkar = { memberIds, targetOverrides, taskDate, groupTitle ->
-                    val validIds = memberIds.distinct().filter { id -> allAdhkar.any { it.id == id } }
+                    val requestedIds = memberIds.distinct()
+                    // V2 passes placement IDs; legacy callers may still supply canonical IDs.
+                    // Resolve in the supplied order, then deduplicate canonical content.
+                    val selectedDhikrs = requestedIds.mapNotNull { requestedId ->
+                        allAdhkar.firstOrNull { it.id == requestedId }
+                            ?: allAdhkar.firstOrNull { it.canonicalDhikrId == requestedId }
+                    }.distinctBy { it.canonicalDhikrId }
+                    val validIds = selectedDhikrs.map { it.id }.distinct()
                     if (validIds.isNotEmpty()) {
                         dailyPlanV2ReturnDate = taskDate
                         beginDailyPlanDhikrSession(taskDate, validIds)
@@ -4071,9 +4108,13 @@ private fun AzkarApp(
                         returnToDailyPlanAfterDhikr = false
                         returnToDailyPlanV2AfterDhikr = true
                         dailyPlanSessionDhikrIds = validIds
-                        dailyPlanSessionTargetOverrides = targetOverrides.filterKeys { it in validIds }.mapValues { it.value.coerceAtLeast(1) }
+                        dailyPlanSessionTargetOverrides = selectedDhikrs.associate { dhikr ->
+                            dhikr.canonicalDhikrId to (
+                                targetOverrides[dhikr.id] ?: targetOverrides[dhikr.canonicalDhikrId] ?: dhikr.initialTarget
+                            ).coerceAtLeast(1)
+                        }
                         prayerSessionDhikrIds = null
-                        selectedCollection = allAdhkar.firstOrNull { it.id in validIds }?.categoryId ?: "morning"
+                        selectedCollection = selectedDhikrs.firstOrNull()?.categoryId ?: "morning"
                         selectedSubgroupId = null
                         adhkarBrowseLevel = 2
                         selectionMode = false
@@ -4125,7 +4166,7 @@ private fun AzkarApp(
                         returnToV2PlanAfterQuran = true
                         showDailyPlanV2 = false
                         showHomeDashboard = false
-                        showQuranReader = true
+                        openQuranReaderDestination()
                     }.onFailure { error ->
                         android.widget.Toast.makeText(
                             context,
@@ -4138,7 +4179,13 @@ private fun AzkarApp(
                     dailyPlanV2ReturnDate = taskDate
                     showDailyPlanV2 = false
                     showStatistics = true
+                    returnHomeAfterStatistics = false
                     showHomeDashboard = false
+                    showPrayerDashboard = false
+                    showQuranReader = false
+                    showContentManagement = false
+                    showWidgetStudio = false
+                    showSettings = false
                 }
             )
         }
@@ -4231,7 +4278,7 @@ private fun AzkarApp(
                         pendingQuranPage = range.firstPage
                         showStatistics = false
                         showHomeDashboard = false
-                        showQuranReader = true
+                        openQuranReaderDestination()
                     }.onFailure { error ->
                         android.widget.Toast.makeText(
                             context,
@@ -4281,7 +4328,7 @@ private fun AzkarApp(
                         pendingQuranPage = range.firstPage
                         showStatistics = false
                         showHomeDashboard = false
-                        showQuranReader = true
+                        openQuranReaderDestination()
                     }.onFailure { error ->
                         android.widget.Toast.makeText(
                             context,
@@ -4646,7 +4693,7 @@ private fun AzkarApp(
                     showPrayerDashboard = false
                     showContentManagement = false
                     showWidgetStudio = false
-                    showQuranReader = true
+                    openQuranReaderDestination()
                 },
                 quranReadingPreferences = quranReadingPreferences,
                 onUpdateQuranReadingPreferences = { value ->
