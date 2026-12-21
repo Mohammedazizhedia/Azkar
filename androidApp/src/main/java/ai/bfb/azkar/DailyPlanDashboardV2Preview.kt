@@ -1558,28 +1558,14 @@ internal fun DailyPlanDashboardV2Content(
                         }
                         if (showAdhkarEditor || editingAdhkar != null) {
                             val editing = editingAdhkar
-                            val alreadyInPlanSelections = remember(presentation, v11ContentPackage) {
-                                presentation.sections.flatMap { it.items }.mapNotNull { projected ->
-                                    val item = projected.item
-                                    if (item.axis != PlanAxis.ADHKAR) return@mapNotNull null
-                                    val placement = v11ContentPackage?.placements?.firstOrNull { it.id == item.sourcePlacementId }
-                                        ?: return@mapNotNull null
-                                    val content = v11ContentPackage.dhikr.firstOrNull { it.id == item.canonicalContentId }
-                                        ?: return@mapNotNull null
-                                    SelectedAdhkarPlacement(
-                                        content, placement,
-                                        item.target.takeIf { it != placement.repetition.defaultCount }
-                                    )
-                                }.distinctBy { it.placement.id }
-                            }
                             val initialSelection = editing?.item?.let { item ->
                                 val placement = v11ContentPackage?.placements?.firstOrNull { it.id == item.sourcePlacementId }
                                 val content = v11ContentPackage?.dhikr?.firstOrNull { it.id == item.canonicalContentId }
                                 if (placement != null && content != null) {
                                     listOf(SelectedAdhkarPlacement(content, placement, item.target.takeIf { it != placement.repetition.defaultCount }))
                                 } else emptyList()
-                            } ?: alreadyInPlanSelections
-                            val existingPlacementIds = if (editing == null) alreadyInPlanSelections.map { it.placement.id }.toSet() else emptySet()
+                            }.orEmpty()
+                            val existingPlacementIds = emptySet<String>()
                             DailyPlanAdhkarRuleEditorDialog(
                                 activeDate = presentation.date,
                                 sourcePackage = v11ContentPackage,
@@ -1645,7 +1631,7 @@ internal fun DailyPlanDashboardV2Content(
                                             // After authoring, take the user directly to the saved projection.
                                             selectedWorkspace = DailyPlanV2Workspace.VIEW
                                             selectedViewAxis = PlanAxis.ADHKAR
-                                            mutationError = if (editing != null) "تم تعديل الذكر مع الحفاظ على قاعدة التكرار." else "تمت إضافة " + (selections.size - existingPlacementIds.intersect(selections.map { it.placement.id }.toSet()).size) + " موضع جديد إلى الفترة نفسها، مع الاحتفاظ بالمحفوظ سابقًا."
+                                            mutationError = if (editing != null) "تم تعديل الذكر مع الحفاظ على قاعدة التكرار." else "تم حفظ " + selections.size + " موضع ذكر في قواعد V2."
                                             onQuranRuleChanged()
                                             null
                                         },
