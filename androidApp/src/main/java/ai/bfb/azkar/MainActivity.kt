@@ -1145,7 +1145,6 @@ private fun AzkarApp(
     }
     handleAdhkarCollectionChange = { nextCollectionId ->
         if (dailyPlanSessionDhikrIds != null) {
-                activePlanDhikrDate = null
             planSessionStateDate = null
         }
         dailyPlanSessionDhikrIds = null
