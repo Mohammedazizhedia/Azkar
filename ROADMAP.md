@@ -1,4 +1,18 @@
-## 2026-12-21 — Build 15 final consolidation (merge/build pending)
+## 2026-12-21 — Build 16: unblock V2 on unmigrated legacy dates
+
+- [x] Confirm V1 migration guard was returning `LegacyFallback` for dates with legacy tasks and no verified migration journal.
+- [x] Keep corruption, date mismatch, incomplete staged payload and fingerprint failures fail-closed.
+- [x] Add a distinct `OpenWithLegacyFallback` resolution only for safe, unmigrated/unsupported legacy payloads.
+- [x] Expose V2 Create / View / Achievement while retaining a clear route to the untouched legacy plan.
+- [x] Keep legacy and V2 progress stores separate; no implicit conversion, deletion, or duplicate progress accounting.
+- [ ] Review and merge PR #211.
+- [ ] Build 16 APK-only workflow must compile, verify package/version/build and stable signing fingerprint.
+- [ ] User device acceptance: today's date permits create/view, previous plan remains accessible, and Mushaf visibly renders.
+- [ ] Complete the broader V2 visual/functional acceptance in issues #126, #132, #133 and #135; source-level changes do not equal device acceptance.
+
+---
+
+## 2026-12-21 — Build 15 merged; APK built; device acceptance pending
 
 ### Implemented on the integration branch
 - [x] Preserve Build 14 Mushaf/Daily Plan fixes and subsequent V2 progress-scope correction from latest main.
@@ -12,8 +26,8 @@
 - [x] Add regression coverage for adhkar period movement and progress preservation.
 
 ### Release gate
-- [ ] Merge Build 15 integration PR into latest main.
-- [ ] Build 15 APK-only workflow passes compile, package ID, version/build and signing-certificate verification.
+- [x] Merge Build 15 integration PR #209 into main; merge duplicate-handler cleanup PR #210.
+- [x] Build 15 APK-only workflow #50813271412 passes compile, package ID, version/build and signing-certificate verification.
 - [ ] User verifies Mushaf opens and Adhkar shelf Back behavior on device.
 - [ ] User verifies Daily Plan reader/counters/date/time flows on device.
 - [ ] Complete phone/tablet and light/dark visual acceptance; CI cannot establish runtime UI acceptance.
