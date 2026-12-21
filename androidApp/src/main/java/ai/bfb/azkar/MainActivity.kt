@@ -9707,7 +9707,7 @@ private fun HomeDashboardTile(
     Surface(
         onClick = onClick,
         modifier = modifier.heightIn(min = 104.dp),
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(AzkarVisualTokens.CARD_RADIUS_DP.dp),
         color = Color.Transparent,
         contentColor = text,
         shadowElevation = 0.dp
@@ -9718,7 +9718,7 @@ private fun HomeDashboardTile(
             accent = accent,
             opacity = surface.alpha,
             glow = glassGlow,
-            cornerRadius = 20.dp
+            cornerRadius = AzkarVisualTokens.CARD_RADIUS_DP.dp
         ) {
             Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                 AzkarGlassIconTile(modifier = Modifier.size((34f * glassIconScale).dp), accent = accent, glow = glassGlow, enabled = surface.alpha < 0.999f || glassGlow > 0f) {
@@ -9741,7 +9741,7 @@ private fun HomeQuickAction(
     Surface(
         onClick = onClick,
         modifier = Modifier.height(42.dp),
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(AzkarVisualTokens.CARD_RADIUS_DP.dp),
         color = palette.surface,
         contentColor = palette.text,
         border = androidx.compose.foundation.BorderStroke(1.dp, palette.accent.copy(alpha = .16f)),
