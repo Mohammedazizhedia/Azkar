@@ -146,7 +146,7 @@ internal fun DailyPlanLaunchPanel(
             BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
                 // Keep each action card full-width on phones and compact tablet windows.
                 // Two half-width cards forced Arabic subtitles into cramped stacked lines.
-                val compact = maxWidth < 720.dp
+                val compact = maxWidth < 900.dp
                 val cards = listOf(
                     Triple("إعداد الخطة", "أنشئ روتينًا أو أضف مهامًا مجدولة", Icons.Default.Tune),
                     Triple("عرض الخطة", "افتح مهام التاريخ المحدد وابدأ التنفيذ", Icons.Default.PlayArrow),
