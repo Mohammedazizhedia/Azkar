@@ -1455,6 +1455,12 @@ internal fun DailyPlanDashboardV2Content(
                                 sourcePackage = v11ContentPackage,
                                 initialRoutine = editing?.origin == PlanRuleOrigin.ROUTINE || (editing == null && adhkarInitialRoutine),
                                 initialSelection = initialSelection,
+                                existingPlacementIds = if (editing == null) {
+                                    presentation.sections.flatMap { it.items }
+                                        .filter { it.item.axis == PlanAxis.ADHKAR }
+                                        .mapNotNull { it.item.sourcePlacementId }
+                                        .toSet()
+                                } else emptySet(),
                                 initialSchedulePlacement = editing?.let { projected ->
                                     when (projected.placement) {
                                         PlanPlacement.MORNING, PlanPlacement.EVENING, PlanPlacement.THROUGHOUT_DAY -> projected.placement
