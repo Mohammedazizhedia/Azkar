@@ -677,7 +677,9 @@ internal fun QuranReaderScreen(
                     thickness = if (showOrnamentalFrameSettings) frameDraftThickness else ornamentalFrameThickness,
                     density = if (showOrnamentalFrameSettings) frameDraftDensity else ornamentalFrameDensity,
                     opacity = if (showOrnamentalFrameSettings) frameDraftOpacity else ornamentalFrameOpacity,
-                    enabled = frameEnabled,
+                    // The Madinah image-page branch draws its own frame below.
+                    // Keep this text-reader frame off there to prevent two nested borders.
+                    enabled = frameEnabled && madinahPageBytes == null,
                     backgroundColor = Color.Transparent
                 ) {
             Column(Modifier.fillMaxSize()) {
