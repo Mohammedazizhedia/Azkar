@@ -2,6 +2,7 @@
 
 - Repair branch: `fix/daily-plan-mushaf-settings-recovery-2026-12-21`, based on main `b018554474421e479d9558541bc9b39d1e6aeac1` (PR #184 merge).
 - Daily Plan V2: replace the duplicate per-item missing-count prompts with one numeric field that applies only to selected V11 placements without a numeric source default; source-defined counts remain unchanged. Existing explicit overrides are preserved when editing.
+- Preserve V11 collection placement when creating mixed selections: Morning stays in Morning, Evening stays in Evening, after-prayer adhkar are placed through the day, and the editor's chosen period applies to General items.
 - After saving new adhkar rules, the existing V2 screen switches directly to the Adhkar View workspace and refreshes the date projection.
 - V2 View: restore the approved matte emerald/gold card treatment on each projected plan item without changing rule/progress stores.
 - Mushaf: request layout + redraw after the QVP native page view attaches/updates; guard native view initialization/update failures with a visible Arabic fallback instead of an empty white surface.
