@@ -1291,21 +1291,32 @@ internal fun QuranReaderScreen(
                             if (studyContentSection == "tafsir" && !offlineCommentary.isNullOrBlank()) {
                                 OfflineTafsirContent(offlineCommentary, surface, text, accent, muted)
                             } else {
-                                QuranpediaAyahContent(
-                                    surahNumber = payload.surahNumber,
-                                    ayahNumber = payload.ayahNumber,
-                                    section = studyContentSection,
-                                    bookId = if (studyContentSection == "tafsir") tafsirBookId(selectedTafsirId) else null,
-                                    height = 390.dp
-                                )
-                                Text(
-                                    if (studyContentSection == "tafsir" && offlineTafsirCoverage > 0) "التغطية المحلية: $offlineTafsirCoverage من 6236 آية؛ الآية غير المتاحة محليًا تُعرض من المصدر المباشر."
-                                    else if (studyContentSection == "tafsir") "لا توجد نسخة محلية مثبتة لهذا التفسير؛ يعرض المصدر المباشر عند توفر الإنترنت."
-                                    else "يحتاج عرض المحتوى المباشر إلى الاتصال بالإنترنت.",
-                                    color = muted,
-                                    fontSize = 10.sp,
-                                    lineHeight = 15.sp
-                                )
+                                Card(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(22.dp),
+                                    colors = CardDefaults.cardColors(containerColor = if (isDarkAppearance) Color(0xFF102F29) else Color(0xFFF2F7F3)),
+                                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC5A45D).copy(alpha = .72f)),
+                                    elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+                                ) {
+                                    Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        Text("التفسير • \${payload.surahArabicName} — الآية \${payload.ayahNumber}", color = Color(0xFFD1AE63), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                        QuranpediaAyahContent(
+                                            surahNumber = payload.surahNumber,
+                                            ayahNumber = payload.ayahNumber,
+                                            section = studyContentSection,
+                                            bookId = if (studyContentSection == "tafsir") tafsirBookId(selectedTafsirId) else null,
+                                            height = 390.dp
+                                        )
+                                        Text(
+                                            if (studyContentSection == "tafsir" && offlineTafsirCoverage > 0) "التغطية المحلية: $offlineTafsirCoverage من 6236 آية؛ الآية غير المتاحة محليًا تُعرض من المصدر المباشر."
+                                            else if (studyContentSection == "tafsir") "لا توجد نسخة محلية مثبتة لهذا التفسير؛ يعرض المصدر المباشر عند توفر الإنترنت."
+                                            else "يحتاج عرض المحتوى المباشر إلى الاتصال بالإنترنت.",
+                                            color = muted,
+                                            fontSize = 10.sp,
+                                            lineHeight = 15.sp
+                                        )
+                                    }
+                                }
                             }
                             if (studyWordMeanings.isNotEmpty()) {
                                 HorizontalDivider(color = accent.copy(alpha = .25f))
@@ -1883,20 +1894,31 @@ internal fun QuranReaderScreen(
                     if (studyContentSection == "tafsir" && !offlineCommentary.isNullOrBlank()) {
                         OfflineTafsirContent(offlineCommentary, surface, text, accent, muted)
                     } else {
-                        QuranpediaAyahContent(
-                            surahNumber = payload.surahNumber,
-                            ayahNumber = payload.ayahNumber,
-                            section = studyContentSection,
-                            bookId = if (studyContentSection == "tafsir") tafsirBookId(selectedTafsirId) else null,
-                            height = 340.dp
-                        )
-                        Text(
-                            if (studyContentSection == "tafsir" && offlineTafsirCoverage > 0) "التغطية المحلية: $offlineTafsirCoverage من 6236 آية؛ الآية غير المتاحة محليًا تُعرض من المصدر المباشر."
-                                    else if (studyContentSection == "tafsir") "لا توجد نسخة محلية مثبتة لهذا التفسير؛ يعرض المصدر المباشر عند توفر الإنترنت."
-                            else "يحتاج عرض المحتوى المباشر إلى الاتصال بالإنترنت.",
-                            color = muted,
-                            fontSize = 10.sp
-                        )
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(22.dp),
+                            colors = CardDefaults.cardColors(containerColor = if (isDarkAppearance) Color(0xFF102F29) else Color(0xFFF2F7F3)),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC5A45D).copy(alpha = .72f)),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+                        ) {
+                            Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text("التفسير • \${payload.surahArabicName} — الآية \${payload.ayahNumber}", color = Color(0xFFD1AE63), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                QuranpediaAyahContent(
+                                    surahNumber = payload.surahNumber,
+                                    ayahNumber = payload.ayahNumber,
+                                    section = studyContentSection,
+                                    bookId = if (studyContentSection == "tafsir") tafsirBookId(selectedTafsirId) else null,
+                                    height = 340.dp
+                                )
+                                Text(
+                                    if (studyContentSection == "tafsir" && offlineTafsirCoverage > 0) "التغطية المحلية: $offlineTafsirCoverage من 6236 آية؛ الآية غير المتاحة محليًا تُعرض من المصدر المباشر."
+                                            else if (studyContentSection == "tafsir") "لا توجد نسخة محلية مثبتة لهذا التفسير؛ يعرض المصدر المباشر عند توفر الإنترنت."
+                                    else "يحتاج عرض المحتوى المباشر إلى الاتصال بالإنترنت.",
+                                    color = muted,
+                                    fontSize = 10.sp
+                                )
+                            }
+                        }
                     }
                     if (studyWordMeanings.isNotEmpty()) {
                         HorizontalDivider(color = accent.copy(alpha = .25f))
