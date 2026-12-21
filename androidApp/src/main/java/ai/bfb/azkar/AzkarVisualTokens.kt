@@ -190,7 +190,7 @@ internal object AzkarVisualTokens {
             name = "Emerald Sanctuary",
             background = c.background,
             surface = c.surface,
-            accent = c.primary,
+            accent = c.gold,
             text = c.text,
             muted = c.muted,
             glassGlow = 0.0f
