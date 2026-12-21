@@ -1,4 +1,18 @@
-## 2026-12-21 — Build 15 final consolidation (active PR)
+## 2026-12-21 — Build 16 V2 legacy-date authoring repair (active PR)
+
+- Latest main base: `0e16489fb94493cb52774bdd66a0fc4b8760b951`. Build 15 PR #209 and duplicate-handler cleanup PR #210 are merged.
+- Build 15 APK-only run #50813271412 succeeded; artifact #17442938905; APK SHA-256 `d4697d41fe7ba32dea37f57e82268da792ab4ad26e11493f5b6c15f8eb1a5aa6`. It is an intermediate build, not the final requested APK, because the V2 legacy-date authoring gate was still open.
+- Root cause of "today is empty / cannot create or view": `DailyPlanVerifiedMigrationReader` returned `LegacyFallback` when V1 data existed without an exact-date verified migration journal. The V2 presentation then hid Create / View / Achievement and exposed only the legacy-plan button.
+- Build 16 repair: preserve V1 data and its fallback route, but expose an independent V2 projection and all three V2 workspaces for safely unmigrated legacy dates. The UI labels the old plan as separately preserved; no automatic migration or overwrite occurs.
+- Corrupt data, mismatched dates, incomplete staged migration payloads and fingerprint conflicts remain fail-closed.
+- Active branch: `fix/v2-plan-legacy-date-authoring-build16-2026-12-21`. Archive index: `docs/archive/branches/BRANCH_INVENTORY_2026-12-21.md`.
+- Release identity: VERSION `0.3.0-dev`, BUILD_NUMBER `16`, application ID `ai.bfb.azkar.debug`, stable debug signing fingerprint unchanged.
+- No emulator or test suite has been run. Build 16 must pass the APK-only assemble/package/version/signature gate before delivery.
+- Device acceptance remains open: visible Mushaf page, same-date plan creation/view, separate legacy access, correct adhkar reader/counters and phone/tablet layout.
+
+---
+
+## 2026-12-21 — Build 15 merged checkpoint
 
 - Base: latest main `d5d681c4aedbbe1ff23e69124bd7ce3d0d5d2e10`. Build 14 remains available from run #50810190902, artifact `17442310639`, SHA-256 `72eed2d68283d8e2a6e97fff1d48e935fac4c16762885ec5b9e56169556d11e0`.
 - Confirmed the single Android system-Back handler for the Adhkar shelf: Back follows the same hierarchy as the toolbar arrow, returns from a dhikr list to its subgroup, then from subgroup to collection, and returns correctly to the originating Daily Plan V2/legacy plan/prayer session. PR #210 removed the duplicate handler introduced during consolidation; the original handler remains.
