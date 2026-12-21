@@ -663,7 +663,14 @@ internal fun DailyPlanDashboardV2Content(
                                             val saved = progress?.taskProgress?.get(progressId)
                                             val memberIds = item.legacyPayload?.dhikrIds.orEmpty().distinct()
                                             val prayerGoal = item.prayerGoal
-                                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                            Column(
+                                                modifier = Modifier.fillMaxWidth()
+                                                    .clip(RoundedCornerShape(14.dp))
+                                                    .background(palette.surface)
+                                                    .border(1.dp, palette.accent.copy(alpha = 0.14f), RoundedCornerShape(14.dp))
+                                                    .padding(10.dp),
+                                                verticalArrangement = Arrangement.spacedBy(5.dp)
+                                            ) {
                                                 Row(
                                                     modifier = Modifier.fillMaxWidth(),
                                                     horizontalArrangement = Arrangement.SpaceBetween
