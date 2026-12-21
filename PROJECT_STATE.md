@@ -1,4 +1,4 @@
-## 2026-12-21 — Penpot V2 screen implementation pass (PR #179, draft)
+## 2026-12-21 — Penpot V2 screen implementation pass (PR #179 merged)
 
 - Active branch: `design/penpot-screen-fidelity-2026-12-21`, based on main `78368bd8317013606ee206abfbe5c8fcdbd94df6`.
 - Applied the canonical Emerald Sanctuary semantic colors, default dark theme, 16dp/20dp card radii and matte geometric canvas.
@@ -9,7 +9,7 @@
 - Quran now defaults to portrait; optional landscape is a persisted setting. Existing reader content, pure-white page and approved independent ornament are preserved.
 - Remaining: whole-app encrypted backup (current local revision shortcut covers content revisions only), hosted Penpot workspace import, and phone/tablet visual acceptance. Prayer dashboard continues against the separate prayer spec.
 - No tests, emulator, APK or physical-device validation were run, per user instruction. This branch is source-level work, not device-validated.
-- PR #179 remains draft/unmerged until remaining design acceptance gaps are closed.
+- PR #179 merged to main at `79b154242158e2a0230ee9f7aecb21cdebfb1e1e` with `[skip ci]`; no tests, emulator or APK were run. Remaining gaps stay open as separate follow-up work.
 
 ---
 
