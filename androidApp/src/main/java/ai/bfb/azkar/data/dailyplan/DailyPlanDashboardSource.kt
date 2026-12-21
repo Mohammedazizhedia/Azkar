@@ -7,9 +7,9 @@ import java.time.LocalDate
 /**
  * Lossless boundary between the V2 resolver and the dashboard.
  *
- * This deliberately does not convert V2 items into V1 DailyPlanTask values:
- * V1 task details, grouped Dhikr membership, prayer subtasks and Quran targets
- * cannot be reconstructed from a PlanItem without dropping information.
+ * This deliberately keeps the V2 projection model intact; grouped Dhikr
+ * membership, prayer subtasks and Quran targets cannot be reconstructed from a
+ * flattened item without dropping information.
  *
  * The dashboard renders OpenV2 only after this adapter validates the selected
  * date. Verified migration metadata may accompany an independent V2 projection;
