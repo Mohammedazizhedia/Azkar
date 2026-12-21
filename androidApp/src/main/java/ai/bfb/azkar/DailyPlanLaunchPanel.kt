@@ -1,5 +1,6 @@
 package ai.bfb.azkar
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -52,11 +53,13 @@ internal fun DailyPlanLaunchPanel(
     val panelShape = RoundedCornerShape(AzkarVisualTokens.LARGE_CARD_RADIUS_DP.dp)
     val hasPlan = totalItems > 0
     val safePercent = percent.coerceIn(0, 100)
+    val emeraldTheme = palette.name == "ملاذ الزمرد" || palette.name == "Emerald Sanctuary"
     val darkCanvas = palette.background.red < 0.25f
-    val heroSurface = if (darkCanvas) Color(0xFF173C31) else palette.surface
-    val heroText = if (darkCanvas) Color(0xFFF5F2E9) else palette.text
-    val heroMuted = if (darkCanvas) Color(0xFFB9C8BE) else palette.muted
-    val heroGold = if (darkCanvas) Color(0xFFD7B878) else palette.accent
+    val emeraldDarkHero = emeraldTheme && darkCanvas
+    val heroSurface = if (emeraldDarkHero) Color(0xFF173C31) else palette.surface
+    val heroText = if (emeraldDarkHero) Color(0xFFF5F2E9) else palette.text
+    val heroMuted = if (emeraldDarkHero) Color(0xFFB9C8BE) else palette.muted
+    val heroGold = if (emeraldDarkHero) Color(0xFFD7B878) else palette.accent
 
     Surface(
         modifier = Modifier
@@ -68,7 +71,9 @@ internal fun DailyPlanLaunchPanel(
         tonalElevation = 0.dp
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().emeraldSanctuaryBackground(heroSurface, heroGold).padding(horizontal = 16.dp, vertical = 16.dp),
+            modifier = Modifier.fillMaxWidth()
+                .then(if (emeraldTheme) Modifier.emeraldSanctuaryBackground(heroSurface, heroGold) else Modifier.background(heroSurface))
+                .padding(horizontal = 16.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -110,7 +115,7 @@ internal fun DailyPlanLaunchPanel(
                     progress = { safePercent / 100f },
                     modifier = Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(8.dp)),
                     color = heroGold,
-                    trackColor = if (darkCanvas) Color(0xFF30483D) else heroGold.copy(alpha = 0.12f)
+                    trackColor = if (emeraldDarkHero) Color(0xFF30483D) else heroGold.copy(alpha = 0.12f)
                 )
                 Text(
                     "$completedItems من $totalItems مهمة مكتملة",
