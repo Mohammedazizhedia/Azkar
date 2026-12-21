@@ -26,7 +26,8 @@ object AdhkarPlanItemFactory {
         }
 
         val sourceDefault = placement.repetition.defaultCount?.takeIf { it > 0 }
-        // Missing or invalid source counts default to one; explicit plan overrides win.
+            ?: placement.repetition.options.firstOrNull { it > 0 }
+        // Missing or invalid source counts default to one; explicit source options and plan overrides win.
         val target = targetCountOverride ?: sourceDefault ?: 1
         val sourceCountText = placement.repetition.sourceTextAr
             ?: placement.repetition.noteAr
