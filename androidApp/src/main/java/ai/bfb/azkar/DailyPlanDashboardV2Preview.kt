@@ -98,6 +98,8 @@ import kotlinx.coroutines.withContext
 @Composable
 internal fun DailyPlanDashboardV2Screen(
     palette: Palette,
+    adhkar: List<Dhikr>,
+    accessibility: ai.bfb.azkar.domain.settings.AccessibilitySettings,
     contentRevision: Int,
     onBack: () -> Unit,
     onOpenQuran: (ProjectedPlanItem, LocalDate) -> Unit
@@ -915,11 +917,79 @@ internal fun DailyPlanDashboardV2Content(
                                                         }
                                                     }
                                                     memberIds.forEach { dhikrId ->
-                                                        val checked = dhikrId in saved?.completedDhikrIds.orEmpty()
                                                         val canonicalDhikr = v11ContentPackage?.dhikr?.firstOrNull { it.id == dhikrId }
                                                         val canonicalPlacement = v11ContentPackage?.placements?.firstOrNull { it.id == item.sourcePlacementId && it.dhikrId == dhikrId }
                                                             ?: v11ContentPackage?.placements?.firstOrNull { it.dhikrId == dhikrId }
-                                                        Column(
+                                                        val displayDhikr = adhkar.firstOrNull {
+                                                            it.id == item.sourcePlacementId && it.canonicalDhikrId == dhikrId
+                                                        } ?: adhkar.firstOrNull { it.canonicalDhikrId == dhikrId }
+                                                        if (displayDhikr != null) {
+                                                            val repetitionCount = dailyDhikrCounts[dhikrId] ?: 0
+                                                            DailyPlanDhikrCard(
+                                                                dhikr = displayDhikr,
+                                                                target = item.target.coerceAtLeast(1),
+                                                                count = repetitionCount,
+                                                                palette = palette,
+                                                                fontScale = accessibility.fontScale,
+                                                                fontFamilyChoice = accessibility.adhkarFontFamily,
+                                                                letterSpacing = accessibility.adhkarLetterSpacing,
+                                                                lineSpacing = accessibility.lineSpacing,
+                                                                cardCornerRadius = accessibility.cardCornerRadius,
+                                                                reduceMotion = accessibility.reduceMotion,
+                                                                showVerificationColors = true,
+                                                                verificationColorStyle = "SIDE_BAR",
+                                                                onIncrement = {
+                                                                    runCatching {
+                                                                        val next = dhikrProgressStore.apply(
+                                                                            presentation.date, dhikrId, UUID.randomUUID().toString(),
+                                                                            DailyPlanDhikrProgressStore.Action.INCREMENT
+                                                                        )
+                                                                        progressStore.setDhikrMemberCompleted(
+                                                                            presentation.date, progressId, dhikrId, next >= item.target
+                                                                        )
+                                                                        refreshProgress(presentation.date)
+                                                                    }.onFailure { mutationError = it.message ?: "تعذر زيادة تكرارات الذكر." }
+                                                                },
+                                                                onDecrement = {
+                                                                    runCatching {
+                                                                        val next = dhikrProgressStore.apply(
+                                                                            presentation.date, dhikrId, UUID.randomUUID().toString(),
+                                                                            DailyPlanDhikrProgressStore.Action.DECREMENT
+                                                                        )
+                                                                        progressStore.setDhikrMemberCompleted(
+                                                                            presentation.date, progressId, dhikrId, next >= item.target
+                                                                        )
+                                                                        refreshProgress(presentation.date)
+                                                                    }.onFailure { mutationError = it.message ?: "تعذر تقليل تكرارات الذكر." }
+                                                                },
+                                                                onResetCounter = {
+                                                                    runCatching {
+                                                                        val next = dhikrProgressStore.apply(
+                                                                            presentation.date, dhikrId, UUID.randomUUID().toString(),
+                                                                            DailyPlanDhikrProgressStore.Action.RESET
+                                                                        )
+                                                                        progressStore.setDhikrMemberCompleted(
+                                                                            presentation.date, progressId, dhikrId, next >= item.target
+                                                                        )
+                                                                        refreshProgress(presentation.date)
+                                                                    }.onFailure { mutationError = it.message ?: "تعذر تصفير عداد الذكر." }
+                                                                }
+                                                            )
+                                                        } else {
+                                                            Column(
+                                                                modifier = Modifier.fillMaxWidth()
+                                                                    .clip(RoundedCornerShape(16.dp))
+                                                                    .background(palette.surface)
+                                                                    .border(1.dp, palette.accent.copy(alpha = 0.20f), RoundedCornerShape(16.dp))
+                                                                    .padding(12.dp),
+                                                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                                                            ) {
+                                                                Text(canonicalDhikr?.titleAr ?: "ذكر غير متاح في نسخة الموسوعة المثبتة", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                                                Text("نص هذا الذكر غير متاح للعرض المطابق للمجموعة. أعد مزامنة موسوعة V11.", color = palette.muted, fontSize = 11.sp)
+                                                            }
+                                                        }
+                                                    }
+                                                } else if (prayerGoal != null) {
                                                             modifier = Modifier.fillMaxWidth()
                                                                 .clip(RoundedCornerShape(16.dp))
                                                                 .background(palette.background.copy(alpha = 0.48f))
@@ -1443,18 +1513,34 @@ internal fun DailyPlanDashboardV2Content(
                         }
                         if (showAdhkarEditor || editingAdhkar != null) {
                             val editing = editingAdhkar
+                            val alreadyInPlanSelections = remember(presentation, v11ContentPackage) {
+                                presentation.sections.flatMap { it.items }.mapNotNull { projected ->
+                                    val item = projected.item
+                                    if (item.axis != PlanAxis.ADHKAR) return@mapNotNull null
+                                    val placement = v11ContentPackage?.placements?.firstOrNull { it.id == item.sourcePlacementId }
+                                        ?: return@mapNotNull null
+                                    val content = v11ContentPackage.dhikr.firstOrNull { it.id == item.canonicalContentId }
+                                        ?: return@mapNotNull null
+                                    SelectedAdhkarPlacement(
+                                        content, placement,
+                                        item.target.takeIf { it != placement.repetition.defaultCount }
+                                    )
+                                }.distinctBy { it.placement.id }
+                            }
                             val initialSelection = editing?.item?.let { item ->
                                 val placement = v11ContentPackage?.placements?.firstOrNull { it.id == item.sourcePlacementId }
                                 val content = v11ContentPackage?.dhikr?.firstOrNull { it.id == item.canonicalContentId }
                                 if (placement != null && content != null) {
                                     listOf(SelectedAdhkarPlacement(content, placement, item.target.takeIf { it != placement.repetition.defaultCount }))
                                 } else emptyList()
-                            }.orEmpty()
+                            } ?: alreadyInPlanSelections
+                            val existingPlacementIds = if (editing == null) alreadyInPlanSelections.map { it.placement.id }.toSet() else emptySet()
                             DailyPlanAdhkarRuleEditorDialog(
                                 activeDate = presentation.date,
                                 sourcePackage = v11ContentPackage,
                                 initialRoutine = editing?.origin == PlanRuleOrigin.ROUTINE || (editing == null && adhkarInitialRoutine),
                                 initialSelection = initialSelection,
+                                existingPlacementIds = existingPlacementIds,
                                 initialSchedulePlacement = editing?.let { projected ->
                                     when (projected.placement) {
                                         PlanPlacement.MORNING, PlanPlacement.EVENING, PlanPlacement.THROUGHOUT_DAY -> projected.placement
@@ -1481,7 +1567,11 @@ internal fun DailyPlanDashboardV2Content(
                                                 replacement
                                             )
                                         } else {
-                                            val drafts = selections.map { selection ->
+                                            val newSelections = selections.filterNot { it.placement.id in existingPlacementIds }
+                                            require(newSelections.isNotEmpty()) {
+                                                "كل المواضع المحددة محفوظة بالفعل. العلامة ✓ تعني أنها موجودة في الخطة؛ اختر مواضع جديدة لإضافتها."
+                                            }
+                                            val drafts = newSelections.map { selection ->
                                                 val item = AdhkarPlanItemFactory.fromCanonical(
                                                     content = selection.content,
                                                     placement = selection.placement,
@@ -1510,7 +1600,7 @@ internal fun DailyPlanDashboardV2Content(
                                             // After authoring, take the user directly to the saved projection.
                                             selectedWorkspace = DailyPlanV2Workspace.VIEW
                                             selectedViewAxis = PlanAxis.ADHKAR
-                                            mutationError = if (editing != null) "تم تعديل الذكر مع الحفاظ على قاعدة التكرار." else "تم حفظ " + selections.size + " موضع ذكر في قواعد V2، وتظهر الآن في عرض الأذكار."
+                                            mutationError = if (editing != null) "تم تعديل الذكر مع الحفاظ على قاعدة التكرار." else "تمت إضافة " + (selections.size - existingPlacementIds.intersect(selections.map { it.placement.id }.toSet()).size) + " موضع جديد إلى الفترة نفسها، مع الاحتفاظ بالمحفوظ سابقًا."
                                             onQuranRuleChanged()
                                             null
                                         },

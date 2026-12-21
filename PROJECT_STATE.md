@@ -3923,3 +3923,13 @@ Status: requirements recorded; implementation and visual/device acceptance are n
 - Daily Plan V2 morning/evening placement headings are now `أوراد الصباح` and `أوراد المساء`; each placement is wrapped in a first-class group surface while retaining per-item progress and management controls.
 - The two unidentified square controls reported below the screen remain pending visual identification; do not remove or reinterpret them without the user's screenshot.
 - Build/device acceptance is pending. No APK build or emulator run is claimed for this branch.
+
+
+## 2026-12-21 — Mushaf frame/settings, V2 group rendering, additive V11 selection
+
+- Follow-up branch: `fix/mushaf-settings-plan-group-selection-2026-12-21`, based on main at `5b1beb2a97c130414e4785a2700339fabb5cc6f6`.
+- Mushaf ornamental frames are disabled in both the text-page and Madinah-image render paths. The frame-customization menu entry is removed.
+- Mushaf settings are reachable from the reader menu through a direct `إعدادات المصحف` entry; when reader chrome is hidden, a persistent settings shortcut restores the toolbar and opens the menu.
+- Daily Plan V2 now receives the app's canonical displayed adhkar and accessibility preferences, and renders each saved V11 dhikr through the same shared `DailyPlanDhikrCard` / `DhikrCard` component used by ordinary adhkar reading. V2 date-scoped repetition and completion ledgers remain the source of progress.
+- When reopening the V11 picker to add more adhkar, placements already saved on the selected date are prechecked. Save filters out already-saved placement IDs and appends only new selections; if no new selection exists, the dialog explains that existing ✓ entries are already saved rather than surfacing a generic save failure.
+- No build or device verification has been run on this branch yet. Build APK only after merge; no emulator requested.
