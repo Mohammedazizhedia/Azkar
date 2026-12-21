@@ -219,6 +219,7 @@ internal fun QuranReaderScreen(
     var madinahLetterLayerBytes by remember { mutableStateOf<ByteArray?>(null) }
     var tajweedSchemeBytes by remember { mutableStateOf<ByteArray?>(null) }
     var madinahPageError by remember { mutableStateOf<String?>(null) }
+    var pageLoadAttempt by remember { mutableIntStateOf(0) }
     LaunchedEffect(madinahPageDirectory) {
         madinahPagesInstalled = withContext(Dispatchers.IO) {
             runCatching {
@@ -230,7 +231,7 @@ internal fun QuranReaderScreen(
     }
     val libraryStore = remember(context) { QuranReaderLibraryStore(context.applicationContext) }
     var libraryBookmarks by remember(libraryStore) { mutableStateOf(libraryStore.bookmarks()) }
-    var isFocusMode by remember { mutableStateOf(true) }
+    var isFocusMode by remember { mutableStateOf(false) }
     var readerChromeVisible by remember { mutableStateOf(true) }
     var pageZoom by remember { mutableFloatStateOf(1f) }
     var showReaderToolsMenu by remember { mutableStateOf(false) }
@@ -323,7 +324,7 @@ internal fun QuranReaderScreen(
         recitationLoading = false
     }
 
-    LaunchedEffect(selectedPage, madinahPagesInstalled) {
+    LaunchedEffect(selectedPage, madinahPagesInstalled, pageLoadAttempt) {
         madinahPageBytes = null
         madinahLetterLayerBytes = null
         madinahPageError = null
@@ -991,6 +992,12 @@ internal fun QuranReaderScreen(
                 Spacer(Modifier.height(18.dp))
                 if (packageLoading || isPackageBusy) {
                     CircularProgressIndicator(color = accent)
+                }
+                if (madinahPagesInstalled) {
+                    OutlinedButton(
+                        onClick = { pageLoadAttempt++ },
+                        enabled = !packageLoading && !isPackageBusy
+                    ) { Text("إعادة تحميل الصفحة") }
                 }
                 OutlinedButton(onClick = { showDownloadCenter = true }, enabled = !packageLoading && !isPackageBusy) { Text("فتح مركز تنزيل المصحف") }
                 Spacer(Modifier.height(8.dp))
