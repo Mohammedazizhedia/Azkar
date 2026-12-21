@@ -9160,7 +9160,7 @@ private fun HomeDashboardScreen(
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(AzkarVisualTokens.LARGE_CARD_RADIUS_DP.dp),
-                color = tokens.primary,
+                color = if (isDarkAppearance) Color(0xFF173C31) else Color(0xFF245443),
                 border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFB99A5B)),
                 shadowElevation = 0.dp
             ) {
