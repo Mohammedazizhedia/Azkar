@@ -16,12 +16,12 @@
 
 ## Snapshot
 - Branch references inventoried: 201.
-- Pull requests examined across all pages: 178.
+- Pull requests examined across all pages: 179.
 - PR #208: closed without merge; superseded by Build 15.
 - PR #209: merged to main as Build 15.
 - PR #210: merged; removed duplicate Adhkar shelf system-Back handler.
 - Build 15 APK-only run #50813271412 succeeded; artifact #17442938905; SHA-256 `d4697d41fe7ba32dea37f57e82268da792ab4ad26e11493f5b6c15f8eb1a5aa6`. It predates the V2 legacy-date repair and is not the final requested APK.
-- Build 16 candidate is isolated on `fix/v2-plan-legacy-date-authoring-build16-2026-12-21`; it preserves unmigrated V1 data while allowing separate V2 authoring.
+- Build 16 candidate PR #211 is open on `fix/v2-plan-legacy-date-authoring-build16-2026-12-21`; it preserves unmigrated V1 data while allowing separate V2 authoring.
 
 ## Branch-by-branch retention register
 
@@ -171,7 +171,7 @@
 | `fix/unify-hijri-calendar-preferences-2026-12-19` | `2f114112b18098d8be7c0ea1f091ccf8f4b741b8` | مدمج سابقًا (#158) — تاريخ محفوظ؛ لا يعاد دمجه |
 | `fix/v11-quran-surah-al-mulk-routing-2026-12-09` | `98385b58255fadfa5308eb4275b7df2d2f7dc7a0` | مدمج سابقًا (#55) — تاريخ محفوظ؛ لا يعاد دمجه |
 | `fix/v2-plan-legacy-date-authoring-2026-12-21` | `d8a386650d8298560969a75d27701c2f169912aa` | لا يوجد PR مرتبط — محفوظ تاريخيًا/غير مراجع؛ لا يعاد استخدامه إلا بمراجعة انتقائية |
-| `fix/v2-plan-legacy-date-authoring-build16-2026-12-21` | `792e9ed105ccb14bf45d8a0eb645030d73d2a8b7` | مسار V2 نشط — مرشح PR #211 |
+| `fix/v2-plan-legacy-date-authoring-build16-2026-12-21` | `caf0275b39a9e64fd4aaec5899e4f2191f25cf47` | PR مفتوح (#211) — مسار نشط |
 | `fix/v2-primary-ux-stability-2026-12-19` | `4988a41c47aff0d45ba89845d5fdbdbb74da7cbe` | مدمج سابقًا (#139) — تاريخ محفوظ؛ لا يعاد دمجه |
 | `fix/xlsx-import-fail-closed-2026-12-08` | `9894035197b52f25e97b53acde57f58410c59ca2` | مدمج سابقًا (#34) — تاريخ محفوظ؛ لا يعاد دمجه |
 | `integration/adhkar-experience-main-sync-2026-12-08` | `c6ea87e3da1b0d3cee6fb6de6e9914223babef36` | مدمج سابقًا (#41) — تاريخ محفوظ؛ لا يعاد دمجه |
