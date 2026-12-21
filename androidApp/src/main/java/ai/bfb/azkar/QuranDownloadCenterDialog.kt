@@ -574,8 +574,11 @@ private fun CatalogPackageCard(
     val isPrimaryText = item.category == QuranDownloadCenterRepository.CATEGORY_QURAN_TEXT
     val isMadinahPages = item.category == QuranDownloadCenterRepository.CATEGORY_MADINAH_PAGES
     val canDownload = isPrimaryText || isMadinahPages
-    val madinahPagesInstalled = remember(item.packageId, state) {
-        isMadinahPages && repository.isMadinahPagesInstalled()
+    var madinahPagesInstalled by remember(item.packageId) { mutableStateOf(false) }
+    LaunchedEffect(item.packageId, state) {
+        madinahPagesInstalled = if (isMadinahPages) {
+            withContext(Dispatchers.IO) { repository.isMadinahPagesInstalled() }
+        } else false
     }
     val isRunning = state == WorkInfo.State.RUNNING
     val isWaiting = isDownloadWorkWaiting(state)
@@ -585,8 +588,12 @@ private fun CatalogPackageCard(
         madinahPagesInstalled && state != WorkInfo.State.RUNNING
     }
 
-    LaunchedEffect(workInfo?.id, state) {
-        if (state == WorkInfo.State.SUCCEEDED && isPrimaryText) onPackageInstalled()
+    LaunchedEffect(workInfo?.id, state, madinahPagesInstalled) {
+        if (state == WorkInfo.State.SUCCEEDED &&
+            (isPrimaryText || (isMadinahPages && madinahPagesInstalled))
+        ) {
+            onPackageInstalled()
+        }
     }
 
     Card(colors = CardDefaults.cardColors(containerColor = surface), shape = RoundedCornerShape(16.dp)) {
