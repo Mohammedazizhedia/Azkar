@@ -3334,6 +3334,7 @@ Acceptance evidence required: exact-head CI, emulator interaction tests, screens
 - [x] Apply the bracketed verse/reference layout to single- and multi-ayah share images.
 - [x] Add sequential next-ayah selection, direct ayah playback/reciter actions, surah search/current-surah highlight, and expandable Juz/Hizb navigation.
 - [x] Restore the V2 daily-plan surah list from the existing canonical names when the offline text package is absent.
-- [ ] Compile/CI review PR #231, then merge only after source review.
+- [x] Source review completed and PR #231 merged to `main` (`78cf03361bb024bf9830bc5483194d9c168df30d`).
+- [ ] Build 19 APK from the merged commit: GitHub Actions run `50925166702` is in progress; APK signature/package verification and artifact upload are pending.
 - [ ] Device acceptance: verify share text/image output, next-ayah selection, reciter playback, surah search/highlight, Juz/Hizb navigation, and V2 plan selection/time persistence.
-- Status: draft PR #231; no APK/tests/emulator/device validation performed.
+- Status: source changes are on `main`; APK readiness is pending the exact-head build. No emulator/device acceptance claimed.
