@@ -5,7 +5,7 @@
 - Root cause of "today is empty / cannot create or view": `DailyPlanVerifiedMigrationReader` returned `LegacyFallback` when V1 data existed without an exact-date verified migration journal. The V2 presentation then hid Create / View / Achievement and exposed only the legacy-plan button.
 - Build 16 repair: preserve V1 data and its fallback route, but expose an independent V2 projection and all three V2 workspaces for safely unmigrated legacy dates. The UI labels the old plan as separately preserved; no automatic migration or overwrite occurs.
 - Corrupt data, mismatched dates, incomplete staged migration payloads and fingerprint conflicts remain fail-closed.
-- Active branch: `fix/v2-plan-legacy-date-authoring-build16-2026-12-21`. Archive index: `docs/archive/branches/BRANCH_INVENTORY_2026-12-21.md`.
+- Active integration: Build 16 legacy-date authoring repair is merged to `main`; no separate archive index is required.
 - Release identity: VERSION `0.3.0-dev`, BUILD_NUMBER `16`, application ID `ai.bfb.azkar.debug`, stable debug signing fingerprint unchanged.
 - No emulator or test suite has been run. Build 16 must pass the APK-only assemble/package/version/signature gate before delivery.
 - Device acceptance remains open: visible Mushaf page, same-date plan creation/view, separate legacy access, correct adhkar reader/counters and phone/tablet layout.
