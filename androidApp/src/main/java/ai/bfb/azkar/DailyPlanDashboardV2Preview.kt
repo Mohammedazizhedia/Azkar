@@ -499,23 +499,13 @@ internal fun DailyPlanDashboardV2Content(
                                 DailyPlanV2Workspace.VIEW to "عرض",
                                 DailyPlanV2Workspace.ACHIEVEMENT to "إنجاز"
                             ).forEach { (workspace, label) ->
-                                val selected = selectedWorkspace == workspace
-                                Surface(
-                                    modifier = Modifier.weight(1f).clip(RoundedCornerShape(14.dp))
-                                        .clickable { selectedWorkspace = workspace },
-                                    shape = RoundedCornerShape(14.dp),
-                                    color = if (selected) palette.accent.copy(alpha = 0.16f) else palette.background.copy(alpha = 0.30f),
-                                    border = androidx.compose.foundation.BorderStroke(1.dp, if (selected) palette.accent.copy(alpha = 0.55f) else palette.accent.copy(alpha = 0.12f))
-                                ) {
-                                    Text(
-                                        label,
-                                        modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp),
-                                        color = if (selected) palette.accent else palette.muted,
-                                        fontSize = 12.sp,
-                                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                                        textAlign = TextAlign.Center
-                                    )
-                                }
+                                DailyPlanV2SegmentChoice(
+                                    modifier = Modifier.weight(1f),
+                                    label = label,
+                                    selected = selectedWorkspace == workspace,
+                                    palette = palette,
+                                    onClick = { selectedWorkspace = workspace }
+                                )
                             }
                         }
                         Surface(
@@ -635,14 +625,13 @@ internal fun DailyPlanDashboardV2Content(
                                 ) {
                                     listOf(null to "الكل", PlanAxis.ADHKAR to "الأذكار", PlanAxis.QURAN to "القرآن", PlanAxis.PRAYER to "الصلاة")
                                         .forEach { (axis, label) ->
-                                            TextButton(onClick = { selectedViewAxis = axis }) {
-                                                Text(
-                                                    label,
-                                                    color = if (selectedViewAxis == axis) palette.accent else palette.muted,
-                                                    fontSize = 10.sp,
-                                                    fontWeight = if (selectedViewAxis == axis) FontWeight.Bold else FontWeight.Normal
-                                                )
-                                            }
+                                            DailyPlanV2SegmentChoice(
+                                                modifier = Modifier.weight(1f),
+                                                label = label,
+                                                selected = selectedViewAxis == axis,
+                                                palette = palette,
+                                                onClick = { selectedViewAxis = axis }
+                                            )
                                         }
                                 }
                                 val hasVisibleAxisItems = presentation.sections.any { section ->
@@ -1082,14 +1071,13 @@ internal fun DailyPlanDashboardV2Content(
                                     AchievementPeriod.MONTH to "شهري",
                                     AchievementPeriod.YEAR to "سنوي"
                                 ).forEach { (period, label) ->
-                                    TextButton(onClick = { achievementPeriod = period }) {
-                                        Text(
-                                            label,
-                                            color = if (achievementPeriod == period) palette.accent else palette.muted,
-                                            fontSize = 10.sp,
-                                            fontWeight = if (achievementPeriod == period) FontWeight.Bold else FontWeight.Normal
-                                        )
-                                    }
+                                    DailyPlanV2SegmentChoice(
+                                        modifier = Modifier.weight(1f),
+                                        label = label,
+                                        selected = achievementPeriod == period,
+                                        palette = palette,
+                                        onClick = { achievementPeriod = period }
+                                    )
                                 }
                             }
                             val summary = achievementSummary
@@ -1593,6 +1581,35 @@ private fun placementLabel(value: PlanPlacement): String = when (value) {
     PlanPlacement.UNSPECIFIED -> "أذكار بفترة حرة"
 }
 
+
+
+@Composable
+private fun DailyPlanV2SegmentChoice(
+    modifier: Modifier = Modifier,
+    label: String,
+    selected: Boolean,
+    palette: Palette,
+    onClick: () -> Unit
+) {
+    Surface(
+        modifier = modifier.clip(RoundedCornerShape(14.dp)).clickable(onClick = onClick),
+        shape = RoundedCornerShape(14.dp),
+        color = if (selected) palette.accent.copy(alpha = 0.16f) else palette.background.copy(alpha = 0.30f),
+        border = androidx.compose.foundation.BorderStroke(
+            1.dp,
+            if (selected) palette.accent.copy(alpha = 0.55f) else palette.accent.copy(alpha = 0.12f)
+        )
+    ) {
+        Text(
+            label,
+            modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp),
+            color = if (selected) palette.accent else palette.muted,
+            fontSize = 11.sp,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            textAlign = TextAlign.Center
+        )
+    }
+}
 
 /** Recover the canonical body from the immutable text snapshot stored with a V2 plan item. */
 private fun adhkarBodyFromStoredDetail(detail: String): String =
