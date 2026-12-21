@@ -190,7 +190,8 @@ internal fun QuranAyahVerseMedallion(
     number: Int,
     styleIndex: Int,
     colorIndex: Int,
-    opacity: Float = 1f
+    opacity: Float = 1f,
+    markerColor: Color? = null
 ) {
     val palette = when (colorIndex.coerceIn(0, 4)) {
         1 -> listOf(Color(0xFFB88B3D), Color(0xFFE1C47F))
@@ -199,8 +200,8 @@ internal fun QuranAyahVerseMedallion(
         4 -> listOf(Color(0xFF7A3546), Color(0xFFE0B9A0))
         else -> listOf(Color(0xFF123D32), Color(0xFFB99A5B))
     }
-    val primary = palette[0].copy(alpha = opacity.coerceIn(0.2f, 1f))
-    val secondary = palette[1].copy(alpha = opacity.coerceIn(0.2f, 1f))
+    val primary = (markerColor ?: palette[0]).copy(alpha = opacity.coerceIn(0.2f, 1f))
+    val secondary = (markerColor?.copy(alpha = 0.58f) ?: palette[1]).copy(alpha = opacity.coerceIn(0.2f, 1f))
     Box(Modifier.size(38.dp), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val center = Offset(size.width / 2f, size.height / 2f)
