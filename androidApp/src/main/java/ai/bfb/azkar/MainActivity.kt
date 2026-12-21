@@ -9221,6 +9221,7 @@ private fun HomeDashboardScreen(
             }
 
             Surface(
+                onClick = onOpenDailyPlan,
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(AzkarVisualTokens.LARGE_CARD_RADIUS_DP.dp),
                 color = if (isDarkAppearance) Color(0xFF173C31) else Color(0xFF245443),
