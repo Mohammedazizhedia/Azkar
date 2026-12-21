@@ -9271,6 +9271,28 @@ private fun HomeDashboardScreen(
                 ) {
                     Column(Modifier.padding(cardPaddingFor("weekly").dp), verticalArrangement = Arrangement.spacedBy(cardSpacingFor("weekly").dp)) {
                         Surface(
+                onClick = onOpenQuran,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(AzkarVisualTokens.CARD_RADIUS_DP.dp),
+                color = cardSurfaceFor("last_read"),
+                border = androidx.compose.foundation.BorderStroke(1.dp, cardAccentFor("last_read").copy(alpha = 0.30f)),
+                shadowElevation = 0.dp
+            ) {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 13.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Surface(shape = RoundedCornerShape(12.dp), color = cardAccentFor("last_read").copy(alpha = 0.12f)) {
+                        Icon(Icons.Default.Book, contentDescription = null, tint = cardAccentFor("last_read"), modifier = Modifier.padding(10.dp).size(21.dp))
+                    }
+                    Column(Modifier.weight(1f).padding(horizontal = 11.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("متابعة سريعة", color = cardTextFor("last_read"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        Text("آخر موضع قراءة • صفحة $lastReadPage", color = cardMutedFor("last_read"), fontSize = 10.sp)
+                    }
+                    Text("متابعة ←", color = cardAccentFor("last_read"), fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                }
+            }
+            Surface(
                 onClick = onOpenDailyPlan,
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(cardRadiusFor("today_plan").dp),
