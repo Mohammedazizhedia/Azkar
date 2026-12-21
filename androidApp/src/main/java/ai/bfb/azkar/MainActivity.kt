@@ -551,6 +551,7 @@ private fun AzkarApp(
     var returnHomeAfterStatistics by remember { mutableStateOf(false) }
     var showDailyPlanV2 by remember { mutableStateOf(openPlanFromNotification) }
     var dailyPlanV2ReturnDate by remember { mutableStateOf<LocalDate?>(null) }
+    var returnToDailyPlanV2AfterLegacy by remember { mutableStateOf(false) }
     var returnToV2PlanAfterQuran by remember { mutableStateOf(false) }
     var showTrashDialog by remember { mutableStateOf(false) }
     var showContentManagement by remember { mutableStateOf(false) }
@@ -4089,6 +4090,7 @@ private fun AzkarApp(
                 initialSelectedDate = dailyPlanV2ReturnDate,
                 onBack = {
                     dailyPlanV2ReturnDate = null
+                    returnToDailyPlanV2AfterLegacy = false
                     showDailyPlanV2 = false
                     showHomeDashboard = true
                 },
@@ -4177,6 +4179,7 @@ private fun AzkarApp(
                 },
                 onOpenLegacyFallback = { taskDate ->
                     dailyPlanV2ReturnDate = taskDate
+                    returnToDailyPlanV2AfterLegacy = true
                     showDailyPlanV2 = false
                     showStatistics = true
                     returnHomeAfterStatistics = false
@@ -4214,7 +4217,11 @@ private fun AzkarApp(
                 verificationColorStyle = verificationColorStyle,
                 onBack = {
                     showStatistics = false
-                    if (returnHomeAfterStatistics) {
+                    if (returnToDailyPlanV2AfterLegacy) {
+                        returnToDailyPlanV2AfterLegacy = false
+                        showDailyPlanV2 = true
+                        showHomeDashboard = false
+                    } else if (returnHomeAfterStatistics) {
                         restoreHiddenAdhkarWhenReturningHome()
                         showHomeDashboard = true
                         returnHomeAfterStatistics = false
