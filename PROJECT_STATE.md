@@ -3870,3 +3870,11 @@ Status: requirements recorded; implementation and visual/device acceptance are n
 - [x] Preserve the superseded Figma-era README/SVG under `archive/design/legacy-figma/` rather than deleting them.
 - [x] Close PR #177 without merging; its fallback palette/background change is not the Penpot implementation and is not an approved source.
 - [ ] Continue full Penpot-to-Compose mapping and screen-level visual acceptance. No automated tests, emulator or APK for this audit.
+
+
+## 2026-12-21 — Adhkar shelf system Back navigation fix (SOURCE PATCHED, NOT RUNTIME-VERIFIED)
+
+- User-reported defect: pressing Android system Back while browsing Adhkar opened from the home screen exits/closes the app instead of navigating back within the shelf.
+- Patched `MainActivity.kt` to give the Adhkar browse route an explicit system `BackHandler`: level 2 returns to level 1, level 1 returns to level 0, and daily-plan/prayer sessions return to their owning screen while preserving their session state.
+- The existing top-bar back behavior remains unchanged. Patch is on `fix/adhkar-shelf-system-back-2026-12-21` pending PR review/merge.
+- No emulator, automated tests, APK or device validation were run, per user instruction. Do not claim runtime verification.
