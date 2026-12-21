@@ -1,4 +1,4 @@
-name: Build 18 APK (no tests)
+name: Build 19 APK (no tests)
 
 on:
   workflow_dispatch:
@@ -21,12 +21,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: azkar-build18-apk-only-main-latest
+  group: azkar-build19-apk-only-main-latest
   cancel-in-progress: true
 
 jobs:
   build-debug-apk:
-    name: Assemble signed Build 18 APK (no tests)
+    name: Assemble signed Build 19 APK (no tests)
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     env:
@@ -114,10 +114,10 @@ jobs:
             echo "Emulator executed: no"
           } > dist/BUILD-INFO.txt
 
-      - name: Upload Build 18 APK
+      - name: Upload Build 19 APK
         uses: actions/upload-artifact@v4
         with:
-          name: azkar-build18-debug-apk
+          name: azkar-build19-debug-apk
           path: |
             dist/*.apk
             dist/BUILD-INFO.txt
