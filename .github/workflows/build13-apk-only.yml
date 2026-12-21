@@ -22,7 +22,7 @@ permissions:
 
 concurrency:
   group: azkar-build13-apk-only-main
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   build-debug-apk:
