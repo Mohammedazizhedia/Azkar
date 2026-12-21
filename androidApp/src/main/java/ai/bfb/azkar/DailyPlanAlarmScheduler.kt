@@ -241,7 +241,9 @@ internal object DailyPlanAlarmScheduler {
                     PlanAxis.QURAN -> "ورد قرآني"
                     PlanAxis.PRAYER -> "هدف صلاة"
                 }
-                val dhikrId = item.canonicalContentId.orEmpty()
+                val dhikrId = item.canonicalContentId
+                    ?: item.legacyPayload?.dhikrId
+                    ?: item.legacyPayload?.dhikrIds?.firstOrNull().orEmpty()
                 val intent = Intent(context, DailyPlanAlarmReceiver::class.java)
                     .setAction(ACTION)
                     .putExtra("is_v2_plan_task", true)
@@ -278,7 +280,7 @@ internal object DailyPlanAlarmScheduler {
         return when (item.axis) {
             PlanAxis.ADHKAR -> {
                 val ids = item.legacyPayload?.dhikrIds.orEmpty().ifEmpty {
-                    listOfNotNull(item.canonicalContentId)
+                    listOfNotNull(item.legacyPayload?.dhikrId ?: item.canonicalContentId)
                 }
                 if (ids.isEmpty()) {
                     task?.taskCompleted == true || (task?.completedUnits ?: 0) >= item.target
