@@ -122,8 +122,10 @@ class QuranDownloadCenterRepository(private val context: Context) {
         val directory = File(context.filesDir, "quran-ws/madinah-pages-${QuranWsMadinahPackageContract.VERSION}")
         return runCatching {
             val store = QuranWsPageStore(directory)
-            store.readPageAndLetterLayerBytes(1).let { it.first.isNotEmpty() && it.second.isNotEmpty() } &&
-                store.readPageAndLetterLayerBytes(604).let { it.first.isNotEmpty() && it.second.isNotEmpty() }
+            // QVP page images are the required reader payload. QVL letter segmentation is
+            // optional and must not make an otherwise valid Mushaf package appear missing.
+            store.readPageBytes(1).isNotEmpty() &&
+                store.readPageBytes(604).isNotEmpty()
         }.getOrDefault(false)
     }
 

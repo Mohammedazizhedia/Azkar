@@ -2230,8 +2230,12 @@ internal fun QuranReaderScreen(
                 packagePicker.launch(arrayOf("application/zip", "application/octet-stream"))
             },
             onPackageInstalled = {
-                refreshInstalledPackage()
+                // Refresh both the text package and the separate Madinah page inventory.
+                // The previous callback refreshed only Quran text, leaving the reader's
+                // page renderer disabled after a successful page download.
+                refreshInstalledPackage(refreshPageInventory = true)
                 packageError = null
+                pageLoadAttempt++
             },
             onRemoveInstalled = {
                 packageIoScope.launch {
