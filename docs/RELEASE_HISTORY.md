@@ -1,7 +1,7 @@
 ## 0.3.0-dev — Build 14 candidate (2026-12-21; not yet a release)
 
 - Main commit: `c4743af4e0b1d1f7303d64a0c1f0ad66c236c930`; repair PR #206 merged.
-- Build 14 APK-only workflow #50809526415 is in progress. The workflow will verify package ID `ai.bfb.azkar.debug`, version code 14, version name `0.3.0-dev-debug`, and the existing stable Debug signing certificate before upload.
+- Build 14 APK-only workflow #50810190902 succeeded. Package ID `ai.bfb.azkar.debug`, version code 14, version name `0.3.0-dev-debug`, and the existing stable Debug signing certificate were verified before upload. Artifact ID `17442310639`; APK SHA-256 `72eed2d68283d8e2a6e97fff1d48e935fac4c16762885ec5b9e56169556d11e0`.
 - No automated tests or emulator tasks are run. Device acceptance is pending; this entry is a build candidate, not a release claim.
 
 ---
