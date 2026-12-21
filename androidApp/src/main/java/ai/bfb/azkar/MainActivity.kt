@@ -4178,8 +4178,10 @@ private fun AzkarApp(
                     dailyPlanV2ReturnDate = taskDate
                     showDailyPlanV2 = false
                     showStatistics = true
+                    returnHomeAfterStatistics = false
                     showHomeDashboard = false
                     showPrayerDashboard = false
+                    showQuranReader = false
                     showContentManagement = false
                     showWidgetStudio = false
                     showSettings = false
