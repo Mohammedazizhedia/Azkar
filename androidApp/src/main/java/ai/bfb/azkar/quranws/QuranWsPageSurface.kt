@@ -95,9 +95,6 @@ fun QuranWsPageSurface(
                         view.paperColor = paperColorArgb
                         view.page = page
                         view.zoomMode = QvpZoomMode.CONTINUOUS
-                        val initialZoomStep = zoomStep.coerceIn(0, view.zoomSteps.lastIndex.coerceAtLeast(0))
-                        view.zoomToStep(initialZoomStep)
-                        appliedZoomStep = zoomStep
                         view.onWordTap = { word, _ ->
                             latestOnWordTap.value?.invoke(word.wordKey)
                         }
@@ -110,6 +107,10 @@ fun QuranWsPageSurface(
                         // QVP may receive its page before AndroidView is attached.
                         view.post {
                             view.requestLayout()
+                            if (view.zoomSteps.isNotEmpty()) {
+                                view.zoomToStep(zoomStep.coerceIn(0, view.zoomSteps.lastIndex))
+                                appliedZoomStep = zoomStep
+                            }
                             view.invalidate()
                         }
                     }
@@ -135,12 +136,15 @@ fun QuranWsPageSurface(
                     if (view.paperColor != paperColorArgb) view.paperColor = paperColorArgb
                     if (view.page !== page) view.page = page
                     if (view.zoomMode != QvpZoomMode.CONTINUOUS) view.zoomMode = QvpZoomMode.CONTINUOUS
-                    if (appliedZoomStep != zoomStep) {
-                        val requestedZoomStep = zoomStep.coerceIn(0, view.zoomSteps.lastIndex.coerceAtLeast(0))
-                        view.zoomToStep(requestedZoomStep)
-                        appliedZoomStep = zoomStep
-                    }
                     view.requestLayout()
+                    if (appliedZoomStep != zoomStep) {
+                        view.post {
+                            if (view.zoomSteps.isNotEmpty()) {
+                                view.zoomToStep(zoomStep.coerceIn(0, view.zoomSteps.lastIndex))
+                                appliedZoomStep = zoomStep
+                            }
+                        }
+                    }
                     view.postInvalidateOnAnimation()
                     view.onWordTap = { word, _ ->
                         latestOnWordTap.value?.invoke(word.wordKey)
