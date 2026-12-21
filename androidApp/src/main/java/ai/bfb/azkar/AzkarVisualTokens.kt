@@ -141,28 +141,30 @@ internal object AzkarVisualTokens {
         gold = Color(0xFFE6C175)
     )
 
+    // Canonical Penpot Emerald Sanctuary light palette.
     val light = Colors(
-        background = Color(0xFFF6F3FB),
+        background = Color(0xFFF3F1E9),
         surface = Color(0xFFFFFFFF),
-        surface2 = Color(0xFFEFEAF8),
-        line = Color(0xFFE0D8F0),
-        text = Color(0xFF1B1433),
-        muted = Color(0xFF7A7396),
-        primary = Color(0xFF6D4AFF),
-        secondary = Color(0xFFC026D3),
-        gold = Color(0xFFB8860B)
+        surface2 = Color(0xFFF1EEE5),
+        line = Color(0xFFD8D0BF),
+        text = Color(0xFF1C2D25),
+        muted = Color(0xFF637168),
+        primary = Color(0xFF245443),
+        secondary = Color(0xFF173C31),
+        gold = Color(0xFF8A6B35)
     )
 
+    // Canonical Penpot Emerald Sanctuary dark palette.
     val dark = Colors(
-        background = Color(0xFF07050F),
-        surface = Color(0xFF120E24),
-        surface2 = Color(0xFF1B1535),
-        line = Color(0xFF2A2150),
-        text = Color(0xFFF2EEFF),
-        muted = Color(0xFF9A91C0),
-        primary = Color(0xFF8B6CFF),
-        secondary = Color(0xFFE879F9),
-        gold = Color(0xFFF5C55A)
+        background = Color(0xFF0A100E),
+        surface = Color(0xFF16211C),
+        surface2 = Color(0xFF1B2A23),
+        line = Color(0xFF31483B),
+        text = Color(0xFFF5F2E9),
+        muted = Color(0xFF9AA99F),
+        primary = Color(0xFFB99A5B),
+        secondary = Color(0xFF173C31),
+        gold = Color(0xFFD7B878)
     )
 
     fun colors(isDark: Boolean): Colors = if (isDark) dark else light
@@ -184,13 +186,13 @@ internal object AzkarVisualTokens {
     fun palette(isDark: Boolean): Palette {
         val c = colors(isDark)
         return Palette(
-            name = "Aurora Bento",
+            name = "ملاذ الزمرد",
             background = c.background,
             surface = c.surface,
             accent = c.primary,
             text = c.text,
             muted = c.muted,
-            glassGlow = 0.12f
+            glassGlow = 0.06f
         )
     }
 
