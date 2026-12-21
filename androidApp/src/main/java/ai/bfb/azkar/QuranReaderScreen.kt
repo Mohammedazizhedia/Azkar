@@ -889,7 +889,7 @@ internal fun QuranReaderScreen(
             val framedJuzNumber = displayedPage.firstOrNull()?.ayah?.juzNumber
                 ?: madinahJuzNumberForPage(selectedPage)
             Box(
-                Modifier.fillMaxHeight()
+                Modifier.weight(if (showStudyPane) 0.36f else 1f).fillMaxHeight()
                     .graphicsLayer { scaleX = pageZoom; scaleY = pageZoom }
                     .pointerInput(Unit) {
                     awaitEachGesture {
