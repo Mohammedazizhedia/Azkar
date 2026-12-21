@@ -13,6 +13,7 @@ import ai.bfb.azkar.domain.settings.TimeFormatPreference
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.chrono.HijrahDate
+import java.time.temporal.ChronoField
 import java.time.Instant
 import java.time.LocalTime
 import java.time.ZoneId
@@ -870,7 +871,7 @@ internal fun PrayerDashboardScreen(
                                             verticalArrangement = Arrangement.spacedBy(1.dp)
                                         ) {
                                             Text(dayNumber.toString(), color = if (selected) accent else text, fontSize = 11.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium)
-                                            Text(HijrahDate.from(cellDate).dayOfMonth.toString(), color = muted, fontSize = 8.sp)
+                                            Text(HijrahDate.from(cellDate).get(ChronoField.DAY_OF_MONTH).toString(), color = muted, fontSize = 8.sp)
                                         }
                                     }
                                 } else {
