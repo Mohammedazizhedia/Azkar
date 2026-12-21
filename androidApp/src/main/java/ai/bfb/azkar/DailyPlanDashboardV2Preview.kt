@@ -1653,11 +1653,11 @@ internal fun DailyPlanDashboardV2Content(
                     is DailyPlanDashboardV2Presentation.LegacyFallback -> {
                         Text("بيانات هذا اليوم ما زالت محفوظة في الخطة السابقة؛ لم نعرضها كخطة V2 غير متحققة.", color = palette.accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                         Text(presentation.reason, color = palette.muted, fontSize = 10.sp)
-                        TextButton(
+                        FilledTonalButton(
                             onClick = { onOpenLegacyFallback(presentation.date) },
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text("فتح الخطة المحفوظة لهذا اليوم", color = palette.accent, fontWeight = FontWeight.Bold)
+                            Text("فتح خطة اليوم للعرض والإضافة والتعديل", fontWeight = FontWeight.Bold)
                         }
                     }
                 }
