@@ -4067,7 +4067,7 @@ private fun AzkarApp(
                 },
                 onOpenAdhkar = { memberIds, targetOverrides, taskDate, groupTitle ->
                     val requestedIds = memberIds.distinct().toSet()
-                    // V2 uses canonical content IDs while the reader displays stable placement IDs.
+                    // The V2 reader uses placement IDs; legacy callers may still supply canonical IDs.
                     // Accept either identity, then keep the exact display placements selected by the plan.
                     val selectedDhikrs = allAdhkar.filter { it.id in requestedIds || it.canonicalDhikrId in requestedIds }
                     val validIds = selectedDhikrs.map { it.id }.distinct()
