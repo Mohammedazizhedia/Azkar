@@ -1,3 +1,13 @@
+## 2026-12-21 — Daily Plan V2-only app routing and data sources
+
+- Base main before this change: `f8a46cd6532f5ba507c3e1998743ba9e62c51b26` (PR #227 already merged; V1 dashboard navigation had been removed).
+- This change removes the retired V1 dashboard composable, removes V1 deep-link/task lookup and Quran-progress writes from `MainActivity.kt`, and makes the Home daily-plan card read the V2 projection/closure summary only.
+- Daily-plan reminders now schedule and validate V2 projections only. Existing scheduled alarm IDs are canceled before the V2 window is rebuilt; deferred non-V2 reminders are discarded.
+- Removed the obsolete “missed legacy Dhikr” reminder setting because its V1-only behavior is no longer scheduled.
+- The old date-keyed store, typed compatibility payloads, and verified migration reader remain internal for safe historical migration. No legacy plan screen or route is exposed, and no old data is deleted.
+- No APK, emulator, or test suite was run. Device acceptance and the final historical-data migration/retirement gate remain open. Package ID, signing identity, VERSION and BUILD_NUMBER are unchanged.
+
+---
 ## 2026-12-21 — Existing Mushaf settings hub and page-layout repair
 
 - Latest main: `f89a69304c58716de29f41347036bdc1172c7d64`.
