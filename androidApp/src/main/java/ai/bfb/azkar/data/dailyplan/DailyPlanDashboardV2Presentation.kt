@@ -20,7 +20,8 @@ sealed interface DailyPlanDashboardV2Presentation {
         val sections: List<Section>,
         val progress: DailyPlanStagedProgressSnapshot,
         val routineRuleIds: List<String>,
-        val scheduledRuleIds: List<String>
+        val scheduledRuleIds: List<String>,
+        val legacyFallbackReason: String? = null
     ) : DailyPlanDashboardV2Presentation
 
     data class Closed(
@@ -68,7 +69,8 @@ sealed interface DailyPlanDashboardV2Presentation {
                         sections = sections,
                         progress = source.progress,
                         routineRuleIds = projection.routineRuleIds,
-                        scheduledRuleIds = projection.scheduledRuleIds
+                        scheduledRuleIds = projection.scheduledRuleIds,
+                        legacyFallbackReason = source.legacyFallbackReason
                     )
                 }
                 is DailyPlanDashboardSource.Closed ->

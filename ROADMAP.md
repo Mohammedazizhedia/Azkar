@@ -1,4 +1,19 @@
-## 2026-12-21 — Build 15 final consolidation (merge/build pending)
+## 2026-12-21 — Build 16: unblock V2 on unmigrated legacy dates
+
+- [x] Confirm V1 migration gate caused the selected legacy date to fall back and hide V2 workspaces.
+- [x] Keep corruption, date mismatch, incomplete staged payload and fingerprint failures fail-closed.
+- [x] Add `OpenWithLegacyFallback` only for safe, unmigrated/unsupported legacy payloads.
+- [x] Expose V2 Create / View / Achievement while retaining an explicit route to the untouched legacy plan.
+- [x] Keep legacy and V2 progress stores separate; no implicit conversion, deletion or duplicate progress accounting.
+- [x] Inventory 200 existing branches and 178 PRs; record branch retention decisions in `docs/archive/branches/BRANCH_INVENTORY_2026-12-21.md`.
+- [ ] Review and merge Build 16 PR.
+- [ ] Build 16 APK-only workflow must compile and verify package ID, version/build and stable signing fingerprint.
+- [ ] User device acceptance: today's date permits create/view, previous plan remains accessible, and Mushaf visibly renders.
+- [ ] Complete broader V2 visual/functional acceptance in issues #126, #132, #133 and #135; source-level changes do not equal device acceptance.
+
+---
+
+## 2026-12-21 — Build 15 merged and built; device acceptance pending
 
 ### Implemented on the integration branch
 - [x] Preserve Build 14 Mushaf/Daily Plan fixes and subsequent V2 progress-scope correction from latest main.
