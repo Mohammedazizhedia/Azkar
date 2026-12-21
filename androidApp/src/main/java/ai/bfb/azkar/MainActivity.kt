@@ -5199,7 +5199,7 @@ private fun AppearanceSheet(
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp).padding(bottom = 30.dp)) {
             Text("استوديو المظهر", color = palette.text, fontSize = 22.sp, fontWeight = FontWeight.Bold)
             Text("غيّر الألوان وحجم الخط فورياً من أي شاشة.", color = palette.muted, fontSize = 13.sp)
-            var expandedStudioSections by remember { mutableStateOf(setOf("theme", "typography", "home")) }
+            var expandedStudioSections by remember { mutableStateOf(setOf("theme", "typography", "home", "accessibility")) }
             val savedAccentColors = remember(previewContext) {
                 androidx.compose.runtime.mutableStateListOf<String>().apply {
                     val stored = previewContext.getSharedPreferences("azkar_appearance_presets", Context.MODE_PRIVATE)
