@@ -544,6 +544,7 @@ private fun AzkarApp(
         }
     }
     var showSettings by remember { mutableStateOf(false) }
+    var settingsInitialSection by remember { mutableStateOf("general") }
     val openPlanFromNotification = openDailyPlan
     var showStatistics by remember { mutableStateOf(false) }
     var returnHomeAfterStatistics by remember { mutableStateOf(false) }
@@ -3064,7 +3065,7 @@ private fun AzkarApp(
                     onOpenQuran = { showHomeDashboard = false; showQuranReader = true },
                     onOpenPrayer = { returnToDailyPlanAfterPrayerDashboard = false; showHomeDashboard = false; showPrayerDashboard = true },
                     onOpenWidgets = { returnToPrayerAfterWidgetStudio = false; showHomeDashboard = false; showWidgetStudio = true },
-                    onOpenSettings = { showSettings = true },
+                    onOpenSettings = { settingsInitialSection = "general"; showSettings = true },
                     onOpenDailyPlan = { returnToDailyPlanAfterDhikr = false; returnHomeAfterStatistics = false; showStatistics = false; showDailyPlanV2 = true; showHomeDashboard = false },
                     )
                 }
@@ -3088,7 +3089,7 @@ private fun AzkarApp(
                         onOpenEncyclopedia = { showAzkarManagementCenter = false; showContentManagement = true },
                         onOpenOccasions = { showAzkarManagementCenter = false; showHijriOccasions = true },
                         onOpenCountRules = { showAzkarManagementCenter = false; showIjtihadiCountRules = true },
-                        onOpenSettings = { showAzkarManagementCenter = false; returnToManagementCenterAfterSettings = true; showSettings = true }
+                        onOpenSettings = { showAzkarManagementCenter = false; returnToManagementCenterAfterSettings = true; settingsInitialSection = "groups"; showSettings = true }
                     )
                 }
             }
@@ -4493,6 +4494,7 @@ private fun AzkarApp(
                         .onFailure { android.widget.Toast.makeText(context, it.message ?: "تعذر حفظ إعدادات المصحف", android.widget.Toast.LENGTH_SHORT).show() }
                 },
                 quranWirdScheduleConfig = quranWirdScheduleConfig,
+                initialSection = settingsInitialSection,
                 onUpdateQuranWirdScheduleConfig = { value ->
                     runCatching { quranReadingSettingsRepository.saveWird(value) }
                         .onSuccess { quranWirdScheduleConfig = value }
@@ -6199,10 +6201,11 @@ private fun SettingsDialog(
     onUpdateQuranReadingPreferences: (QuranReadingPreferences) -> Unit,
     quranWirdScheduleConfig: QuranWirdScheduleConfig,
     onUpdateQuranWirdScheduleConfig: (QuranWirdScheduleConfig) -> Unit,
+    initialSection: String = "general",
     onDismiss: () -> Unit
 ) {
     var globalText by remember(globalTarget) { mutableStateOf(globalTarget.toString()) }
-    var selectedSection by remember { mutableStateOf("general") }
+    var selectedSection by remember(initialSection) { mutableStateOf(initialSection) }
     var dashboardGroupOrderMenuId by remember { mutableStateOf<String?>(null) }
     var itemSearch by remember { mutableStateOf("") }
     var ruleSourceCountText by remember { mutableStateOf("") }
