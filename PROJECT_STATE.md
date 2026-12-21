@@ -1,3 +1,12 @@
+## 2026-12-21 — Daily Plan V2 adhkar rendering and workspace consistency (active)
+
+- Follow-up branch: `fix/daily-plan-v2-adhkar-reader-consistency-2026-12-21`, based on current main after PR #185.
+- V2 selected adhkar now render their full Arabic body using the same Quran/adhkar text normalization and reader-scale typography as the ordinary adhkar reader.
+- The renderer resolves the canonical record when the V11 package is available and falls back to the immutable body/benefit/source snapshot stored on the plan item when the package lookup is unavailable; it no longer depends on the currently installed draft package to display saved text.
+- Dhikr member resolution also includes the singular legacy dhikr ID, preventing valid saved items from disappearing from the V2 reader list when the plural list is absent.
+- Create / View / Achievement workspace selectors and the View / Achievement subselectors now share the same Emerald Sanctuary segmented-card treatment.
+- Pending: review/build from this exact branch, merge, then verify the selected adhkar text and the three workspaces on the user's device. Full visual acceptance is not claimed before device review.
+
 ## 2026-12-21 — Daily Plan, Mushaf and Settings recovery (active)
 
 - Repair branch: `fix/daily-plan-mushaf-settings-recovery-2026-12-21`; PR #185 merged to main at `1f6a246884ad7579298cd6a82d1428966ac19ebb`, based on PR #184 merge `b018554474421e479d9558541bc9b39d1e6aeac1`.
