@@ -2802,9 +2802,15 @@ private fun AzkarApp(
                         }
                     } else {
                         items(renderedAdhkar, key = { it.id }) { dhikr ->
-                        val target = dailyPlanSessionTargetOverrides[dhikr.id] ?: targets[dhikr.id] ?: dhikr.initialTarget
-                        val count = if (dailyPlanSessionDhikrIds != null) {
-                            dailyPlanSessionProgress[dhikr.id] ?: 0
+                        val inPlanSession = dailyPlanSessionDhikrIds != null
+                        val sessionProgressId = dhikr.canonicalDhikrId
+                        val target = if (inPlanSession) {
+                            dailyPlanSessionTargetOverrides[sessionProgressId] ?: dhikr.initialTarget
+                        } else {
+                            targets[dhikr.id] ?: dhikr.initialTarget
+                        }
+                        val count = if (inPlanSession) {
+                            dailyPlanSessionProgress[sessionProgressId] ?: 0
                         } else {
                             progress[dhikr.id] ?: 0
                         }
@@ -2932,21 +2938,22 @@ private fun AzkarApp(
                                 if (appSettings.accessibility.hapticsEnabled) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                                 if (appSettings.accessibility.soundEnabled) view.playSoundEffect(SoundEffectConstants.CLICK)
                                 val inPlanSession = dailyPlanSessionDhikrIds != null
+                                val progressId = if (inPlanSession) dhikr.canonicalDhikrId else dhikr.id
                                 val proposed = if (inPlanSession) count + 1 else
                                     CounterProgress(count.coerceAtLeast(0), target.coerceAtLeast(1)).increment().completed
                                 val next = if (inPlanSession) {
-                                    if (saveDailyPlanSessionCount(dhikr.id, proposed)) proposed else count
+                                    if (saveDailyPlanSessionCount(progressId, proposed)) proposed else count
                                 } else proposed
                                 if (!inPlanSession && next > count) {
                                     progress = progress + (dhikr.id to next)
                                     counterProgressRepository.save(dhikr.id, next)
                                     refreshLinkedWidgets()
                                 }
-                                recordCounterEvent(dhikr.id, if (next > count) 1 else 0, next, target)
-                                syncDailyPlanDhikr(dhikr.id, next >= target)
+                                recordCounterEvent(progressId, if (next > count) 1 else 0, next, target)
+                                syncDailyPlanDhikr(progressId, next >= target)
                                 if (next > count && next >= target) {
                                     val undoEntry = DhikrCompletionUndo(
-                                        dhikrId = dhikr.id,
+                                        dhikrId = progressId,
                                         previousCount = count.coerceAtLeast(0),
                                         target = target.coerceAtLeast(1)
                                     )
@@ -3011,31 +3018,33 @@ private fun AzkarApp(
                                 if (appSettings.accessibility.hapticsEnabled) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                                 if (appSettings.accessibility.soundEnabled) view.playSoundEffect(SoundEffectConstants.CLICK)
                                 val inPlanSession = dailyPlanSessionDhikrIds != null
+                                val progressId = if (inPlanSession) dhikr.canonicalDhikrId else dhikr.id
                                 val proposed = if (inPlanSession) (count - 1).coerceAtLeast(0) else
                                     CounterProgress(count.coerceAtLeast(0), target.coerceAtLeast(1)).decrement().completed
                                 val next = if (inPlanSession) {
-                                    if (saveDailyPlanSessionCount(dhikr.id, proposed)) proposed else count
+                                    if (saveDailyPlanSessionCount(progressId, proposed)) proposed else count
                                 } else proposed
                                 if (!inPlanSession && next < count) {
                                     progress = progress + (dhikr.id to next)
                                     counterProgressRepository.save(dhikr.id, next)
                                     refreshLinkedWidgets()
                                 }
-                                recordCounterEvent(dhikr.id, if (next < count) -1 else 0, next, target)
-                                syncDailyPlanDhikr(dhikr.id, next >= target)
+                                recordCounterEvent(progressId, if (next < count) -1 else 0, next, target)
+                                syncDailyPlanDhikr(progressId, next >= target)
                             },
                             onResetCounter = {
                                 if (count > 0) {
                                     val inPlanSession = dailyPlanSessionDhikrIds != null
-                                    val resetSaved = !inPlanSession || saveDailyPlanSessionCount(dhikr.id, 0)
+                                    val progressId = if (inPlanSession) dhikr.canonicalDhikrId else dhikr.id
+                                    val resetSaved = !inPlanSession || saveDailyPlanSessionCount(progressId, 0)
                                     if (resetSaved) {
                                         if (!inPlanSession) {
                                             progress = progress + (dhikr.id to 0)
                                             counterProgressRepository.save(dhikr.id, 0)
                                             refreshLinkedWidgets()
                                         }
-                                        recordCounterEvent(dhikr.id, -1, 0, target)
-                                        syncDailyPlanDhikr(dhikr.id, false)
+                                        recordCounterEvent(progressId, -1, 0, target)
+                                        syncDailyPlanDhikr(progressId, false)
                                     }
                                     if (resetSaved && dailyPlanSessionDhikrIds != null) {
                                         planSessionHiddenIds = planSessionHiddenIds - dhikr.id
@@ -3067,7 +3076,8 @@ private fun AzkarApp(
                                     .putBoolean("custom_${dhikr.id}", true)
                                     .apply()
                                 syncDailyPlanDhikr(dhikr.id, count >= safeTarget)
-                            }
+                            },
+                            showManagementActions = dailyPlanSessionDhikrIds == null
                         )
                         }
                     }
@@ -4052,7 +4062,11 @@ private fun AzkarApp(
                     showHomeDashboard = true
                 },
                 onOpenAdhkar = { memberIds, targetOverrides, taskDate, groupTitle ->
-                    val validIds = memberIds.distinct().filter { id -> allAdhkar.any { it.id == id } }
+                    val requestedIds = memberIds.distinct().toSet()
+                    // V2 uses canonical content IDs while the reader displays stable placement IDs.
+                    // Accept either identity, then keep the exact display placements selected by the plan.
+                    val selectedDhikrs = allAdhkar.filter { it.id in requestedIds || it.canonicalDhikrId in requestedIds }
+                    val validIds = selectedDhikrs.map { it.id }.distinct()
                     if (validIds.isNotEmpty()) {
                         dailyPlanV2ReturnDate = taskDate
                         beginDailyPlanDhikrSession(taskDate, validIds)
@@ -4060,9 +4074,13 @@ private fun AzkarApp(
                         returnToDailyPlanAfterDhikr = false
                         returnToDailyPlanV2AfterDhikr = true
                         dailyPlanSessionDhikrIds = validIds
-                        dailyPlanSessionTargetOverrides = targetOverrides.filterKeys { it in validIds }.mapValues { it.value.coerceAtLeast(1) }
+                        dailyPlanSessionTargetOverrides = selectedDhikrs.associate { dhikr ->
+                            dhikr.canonicalDhikrId to (
+                                targetOverrides[dhikr.id] ?: targetOverrides[dhikr.canonicalDhikrId] ?: dhikr.initialTarget
+                            ).coerceAtLeast(1)
+                        }
                         prayerSessionDhikrIds = null
-                        selectedCollection = allAdhkar.firstOrNull { it.id in validIds }?.categoryId ?: "morning"
+                        selectedCollection = selectedDhikrs.firstOrNull()?.categoryId ?: "morning"
                         selectedSubgroupId = null
                         adhkarBrowseLevel = 2
                         selectionMode = false
