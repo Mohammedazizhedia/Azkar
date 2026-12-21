@@ -125,7 +125,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     }.orEmpty()
     val commonMissingCount = commonMissingCountText.trim().toIntOrNull()?.takeIf { it in 1..10000 }
     val commonMissingCountInvalid = commonMissingCountText.isNotBlank() && commonMissingCount == null
-    val missingCountPlacements = chosen.filter { placement ->
+    val missingCountPlacements = newlyChosen.filter { placement ->
         placement.repetition.defaultCount == null && commonMissingCount == null
     }
     val canSave = sourcePackage != null && newlyChosen.isNotEmpty() && (!routine || recurrence != null) && activeUntilValid && scheduledAtValid &&
@@ -272,6 +272,9 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                                                             )
                                                             Column(modifier = Modifier.weight(1f)) {
                                                                 Text(item.titleAr, style = MaterialTheme.typography.bodyMedium)
+                                                                if (placement.id in existingPlacementIds) {
+                                                                    Text("محفوظ بالفعل ✓ — سيبقى دون تكرار", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.tertiary)
+                                                                }
                                                                 Text(placement.repetition.defaultCount?.let { "العدد الافتراضي ×$it" } ?: "العدد يحتاج تحديدًا", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                                                             }
                                                         }
@@ -443,7 +446,8 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                     }
                 }
                 TextButton(enabled = canSave, onClick = {
-                    val result = chosen.map { placement ->
+                    // Existing checked placements stay visible but are never re-saved.
+                    val result = newlyChosen.map { placement ->
                         SelectedAdhkarPlacement(
                             content = canonical.getValue(placement.dhikrId),
                             placement = placement,

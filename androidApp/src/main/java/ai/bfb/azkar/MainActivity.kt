@@ -1571,6 +1571,12 @@ private fun AzkarApp(
         }
     }
     SideEffect {
+        // Keep the Mushaf portrait without forcing every other app screen into portrait.
+        activity?.requestedOrientation = if (showQuranReader) {
+            android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        } else {
+            originalRequestedOrientation
+        }
         activityWindow?.let { window ->
             window.statusBarColor = palette.background.toArgb()
             window.navigationBarColor = palette.background.toArgb()
@@ -4000,6 +4006,15 @@ private fun AzkarApp(
             DailyPlanDashboardV2Screen(
                 palette = palette,
                 contentRevision = contentRevision,
+                adhkarOptions = allAdhkar,
+                adhkarFontScale = fontScale,
+                adhkarFontFamily = appSettings.accessibility.adhkarFontFamily,
+                adhkarLetterSpacing = appSettings.accessibility.adhkarLetterSpacing,
+                adhkarLineSpacing = appSettings.accessibility.lineSpacing,
+                adhkarCardCornerRadius = appSettings.accessibility.cardCornerRadius,
+                reduceAdhkarMotion = appSettings.accessibility.reduceMotion,
+                showVerificationColors = showVerificationColors,
+                verificationColorStyle = verificationColorStyle,
                 onBack = {
                     showDailyPlanV2 = false
                     showHomeDashboard = true

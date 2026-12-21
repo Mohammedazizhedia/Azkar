@@ -1,3 +1,13 @@
+## 2026-12-21 — Close Daily Plan V2 and Mushaf regressions (active branch)
+
+- Branch: `fix/daily-plan-v2-structure-and-selection-2026-12-21`, based on main after PR #190.
+- Daily Plan V2 now routes each saved V11 adhkar record through the shared `DailyPlanDhikrCard` / ordinary `DhikrCard`, with the same font, spacing, radius, verification color, and motion settings as the ordinary group reader. Date-scoped V2 repetition actions remain connected to the V2 progress ledger; member completion remains a separate control.
+- V11 picker preselects placements already present in the selected date projection. Existing placements are shown as saved; only newly selected placements are passed to additive `addRules`, so saved rules are not resubmitted or overwritten.
+- Mushaf frame rendering remains disabled in both reader paths; the reader menu exposes direct Mushaf settings access, including when reader chrome is hidden.
+- Orientation is now scoped to the Mushaf reader only; the rest of the app retains the device's original orientation.
+- Source edits are committed on the branch. Not yet merged; no APK exists from this branch yet. Next gate: exact-head Build 13 APK-only workflow, inspect compilation logs/artifact, verify stable signing identity, then provide APK for device acceptance. No emulator or test suite requested or run.
+- Remaining device acceptance: confirm one frame-free portrait Mushaf page and reachable settings; confirm Daily Plan morning/evening groups use the ordinary adhkar cards; reopen V11 picker and verify existing checks plus append-only additions.
+
 ## 2026-12-21 — Daily Plan V2 adhkar rendering and workspace consistency (active)
 
 - Follow-up branch: `fix/daily-plan-v2-adhkar-reader-consistency-2026-12-21`, based on current main after PR #185.
