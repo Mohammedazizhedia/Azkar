@@ -766,7 +766,7 @@ internal fun QuranReaderScreen(
                 onClick = { showJuzPicker = true },
                 enabled = activePackage != null || madinahPagesInstalled,
                 contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp)
-            ) { Text("الجزء $currentJuzNumber", color = accent, fontWeight = FontWeight.SemiBold, fontSize = 10.sp) }
+            ) { Text("الجزء $currentJuzNumber" + if (currentHizbNumber > 0) " • الحزب $currentHizbNumber" else "", color = accent, fontWeight = FontWeight.SemiBold, fontSize = 10.sp) }
             Spacer(Modifier.weight(1f))
             TextButton(
                 onClick = { showSurahPicker = true },
@@ -1028,7 +1028,7 @@ internal fun QuranReaderScreen(
                                     Text(selectedPage.toString(), color = Color(0xFF123D32), fontSize = 8.sp, fontWeight = FontWeight.Bold, modifier = Modifier.clickable { pageJumpText = selectedPage.toString(); showPageJumpDialog = true })
                                 }
                             }
-                            Text("سورة ${madinahSurahNames[framedSurahNumber]}", color = Color(0xFF123D32), fontSize = 9.sp)
+                            Text("سورة ${madinahSurahNames[framedSurahNumber]}", color = Color(0xFF123D32), fontSize = 9.sp, modifier = Modifier.clickable { showSurahPicker = true })
                         }
                     }
                 }
@@ -1574,7 +1574,6 @@ internal fun QuranReaderScreen(
                     )
                     Text("تُطبّق هذه الخيارات على عرض الآيات النصي ولوحة الدراسة. صفحة مصحف المدينة المصوّرة تظل بأبعادها وخطها الأصليين.", color = muted, fontSize = 11.sp, lineHeight = 16.sp)
 
-                    HorizontalDivider(color = accent.copy(alpha = .18f))
                     HorizontalDivider(color = accent.copy(alpha = .18f))
                     Text("لون رقم الآية والميدالية", color = accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                     Text("اختر لونًا واضحًا يظهر فوق خلفية الصفحة، ويُطبّق على أرقام الآيات وعلاماتها.", color = muted, fontSize = 10.sp)
