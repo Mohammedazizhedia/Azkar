@@ -1147,8 +1147,6 @@ private fun AzkarApp(
     }
     handleAdhkarCollectionChange = { nextCollectionId ->
         if (dailyPlanSessionDhikrIds != null) {
-            returnToDailyPlanAfterDhikr = false
-            activePlanDhikrDate = null
             planSessionStateDate = null
         }
         dailyPlanSessionDhikrIds = null
@@ -1440,11 +1438,8 @@ private fun AzkarApp(
     BackHandler(enabled = !showHomeDashboard && !showQuranReader && !showPrayerDashboard && !showWidgetStudio && !showSettings && !showContentManagement && !showDailyEncyclopediaManager && !showAzkarManagementCenter && !showHijriOccasions && !showIjtihadiCountRules && !showDailyPlanV2) {
         selectionMode = false
         selectedDhikrIds = emptySet()
-        val shouldReturnToDailyPlan = returnToDailyPlanAfterDhikr
         val shouldReturnToDailyPlanV2 = returnToDailyPlanV2AfterDhikr
         val shouldReturnToPrayer = returnToPrayerDashboardAfterDhikr
-        val planDateToRestore = activePlanDhikrDate
-        returnToDailyPlanAfterDhikr = false
         returnToDailyPlanV2AfterDhikr = false
         returnToPrayerDashboardAfterDhikr = false
         prayerSessionDhikrIds = null
@@ -1452,9 +1447,6 @@ private fun AzkarApp(
         restoreHiddenAdhkarWhenReturningHome()
         if (shouldReturnToDailyPlanV2) {
             activeDailyPlanDhikrGroupTitle = null
-            showDailyPlanV2 = true
-            showHomeDashboard = false
-        } else if (shouldReturnToDailyPlan) {
             showDailyPlanV2 = true
             showHomeDashboard = false
         } else if (shouldReturnToPrayer) {
@@ -3394,7 +3386,6 @@ private fun AzkarApp(
                                 selectedSubgroupId = null
                                 adhkarBrowseLevel = 2
                                 pendingPlanDhikrId = matched.first().id
-                                returnToDailyPlanAfterDhikr = false
                                 returnToPrayerDashboardAfterDhikr = true
                                 showPrayerDashboard = false
                                 showHomeDashboard = false
@@ -3566,7 +3557,6 @@ private fun AzkarApp(
                         dailyPlanSessionDhikrIds = null
                         prayerSessionDhikrIds = null
                         returnToDailyPlanAfterPrayerDashboard = false
-                        returnToDailyPlanAfterDhikr = false
                         pendingQuranPage = null
                         restoreHiddenAdhkarWhenReturningHome()
                         showHomeDashboard = true
@@ -3575,15 +3565,11 @@ private fun AzkarApp(
                         focusMode = false
                     },
                     onAdhkar = {
-                        returnToDailyPlanAfterDhikr = false
                         returnToPrayerDashboardAfterDhikr = false
                         prayerSessionDhikrIds = null
                         dailyPlanSessionDhikrIds = null
                         restoreHiddenAdhkarWhenReturningHome()
                         pendingQuranPage = null
-                        activeQuranTask = null
-                        activeQuranTaskDate = null
-                        activeQuranPageRange = null
                         showHomeDashboard = false
                         showPrayerDashboard = false
                         showQuranReader = false
@@ -3592,18 +3578,12 @@ private fun AzkarApp(
                     onPrayer = {
                         returnToDailyPlanAfterPrayerDashboard = false
                         pendingQuranPage = null
-                        activeQuranTask = null
-                        activeQuranTaskDate = null
-                        activeQuranPageRange = null
                         showHomeDashboard = false
                         showPrayerDashboard = true
                         showQuranReader = false
                     },
                     onQuran = {
                         pendingQuranPage = null
-                        activeQuranTask = null
-                        activeQuranTaskDate = null
-                        activeQuranPageRange = null
                         showHomeDashboard = false
                         openQuranReaderDestination()
                         showPrayerDashboard = false
@@ -3951,7 +3931,6 @@ private fun AzkarApp(
                         dailyPlanV2ReturnDate = taskDate
                         beginDailyPlanDhikrSession(taskDate, validIds)
                         activeDailyPlanDhikrGroupTitle = groupTitle
-                        returnToDailyPlanAfterDhikr = false
                         returnToDailyPlanV2AfterDhikr = true
                         dailyPlanSessionDhikrIds = validIds
                         dailyPlanSessionTargetOverrides = selectedDhikrs.associate { dhikr ->
@@ -3998,9 +3977,6 @@ private fun AzkarApp(
                         )
                     }
                     resolvedRange.onSuccess { range ->
-                        activeQuranTask = null
-                        activeQuranTaskDate = null
-                        activeQuranPageRange = null
                         activeQuranV2Session = QuranPlanSessionContext.fromProjection(
                             date = taskDate,
                             projected = projected,
