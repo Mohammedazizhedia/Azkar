@@ -77,7 +77,6 @@ internal fun shouldScheduleMissedDhikrReminder(
 
 internal object DailyPlanAlarmScheduler {
     private const val PREFS = "azkar_daily_plan_alarm_ids"
-    private const val PLAN_PREFS = "azkar_daily_plans_v1"
     private const val ACTION = "ai.bfb.azkar.DAILY_PLAN_REMINDER"
     private const val PENDING_PREFS = "azkar_daily_plan_pending_reminders"
     private const val PENDING_KEY = "pending"
@@ -179,85 +178,6 @@ internal object DailyPlanAlarmScheduler {
         val missedRemindersEnabled = app.getSharedPreferences("azkar_preferences", Context.MODE_PRIVATE)
             .getBoolean("missed_dhikr_reminders_enabled", false)
         val scheduledIds = mutableSetOf<String>()
-        for (offset in 0..1) {
-            val date = operationalToday.plusDays(offset.toLong())
-            val raw = app.getSharedPreferences(PLAN_PREFS, Context.MODE_PRIVATE).getString(date.toString(), null) ?: continue
-            val tasks = runCatching { JSONArray(raw) }.getOrNull() ?: continue
-            for (index in 0 until tasks.length()) {
-                val task = runCatching { tasks.getJSONObject(index) }.getOrNull() ?: continue
-                if (task.optBoolean("completed", false)) continue
-                val time = runCatching { LocalTime.parse(task.optString("scheduledTime")) }.getOrNull() ?: continue
-                val taskId = task.optString("id").takeIf { it.isNotBlank() } ?: continue
-                val title = task.optString("title", "مهمة من خطة اليوم")
-                val detail = task.optString("detail")
-                val benefit = task.optString("benefit")
-                val source = task.optString("source")
-                val dhikrId = task.optString("dhikrId").takeIf { it.isNotBlank() }
-                val lead = task.optInt("reminderMinutes", 10).coerceIn(0, 60).toLong()
-                val dueDate = dailyPlanTaskDueDate(date, task.optInt("scheduleDayOffset", 0))
-                val dueAt = LocalDateTime.of(dueDate, time).atZone(zone).toInstant().toEpochMilli()
-                val triggerAt = dailyPlanReminderTriggerAtMillis(dueDate, time, zone, lead)
-                if (triggerAt > now) {
-                    val requestCode = ("$date:$taskId:scheduled").hashCode() and 0x7fffffff
-                    val intent = Intent(app, DailyPlanAlarmReceiver::class.java)
-                        .setAction(ACTION)
-                        .putExtra("task_title", title)
-                        .putExtra("task_detail", detail)
-                        .putExtra("task_time", time.toString())
-                        .putExtra("reminder_minutes", lead.toInt())
-                        .putExtra("task_id", taskId)
-                        .putExtra("task_date", date.toString())
-                        .putExtra("reminder_trigger_at", triggerAt)
-                        .putExtra("task_dhikr_id", dhikrId)
-                        .putExtra("open_plan_task_id", taskId)
-                    val pending = PendingIntent.getBroadcast(
-                        app, requestCode, intent,
-                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-                    )
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && manager.canScheduleExactAlarms()) {
-                        manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pending)
-                    } else {
-                        manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pending)
-                    }
-                    scheduledIds += requestCode.toString()
-                }
-                // Only explicitly prioritized Dhikr tasks receive the additional
-                // gentle missed-task reminder. Quran tasks are not changed here.
-                val missedAt = dueAt + 30L * 60_000L
-                if (shouldScheduleMissedDhikrReminder(
-                        remindersEnabled = missedRemindersEnabled,
-                        isDhikr = hasDhikrTaskMembers(dhikrId, task.optJSONArray("dhikrIds")?.length() ?: 0),
-                        isPriority = task.optBoolean("priority", false),
-                        isCompleted = task.optBoolean("completed", false),
-                        missedAtMillis = missedAt,
-                        nowMillis = now
-                    )) {
-                        val requestCode = ("$date:$taskId:missed").hashCode() and 0x7fffffff
-                        val missedIntent = Intent(app, DailyPlanAlarmReceiver::class.java)
-                            .setAction(ACTION)
-                            .putExtra("task_title", title)
-                            .putExtra("task_detail", detail)
-                            .putExtra("task_time", time.toString())
-                            .putExtra("task_id", taskId)
-                            .putExtra("task_date", date.toString())
-                            .putExtra("reminder_trigger_at", missedAt)
-                            .putExtra("task_dhikr_id", dhikrId)
-                            .putExtra("missed_reminder", true)
-                            .putExtra("task_benefit", benefit)
-                            .putExtra("task_source", source)
-                        val missedPending = PendingIntent.getBroadcast(
-                            app, requestCode, missedIntent,
-                            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-                        )
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && manager.canScheduleExactAlarms()) {
-                            manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, missedAt, missedPending)
-                        } else {
-                            manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, missedAt, missedPending)
-                        }
-                        scheduledIds += requestCode.toString()
-                    }
-                }
-            }
         // V2 has its own projection and progress ledgers. Reuse the same AlarmManager
         // and notification receiver, but never read or mutate V1 task storage for V2.
         scheduleV2Upcoming(app, manager, zone, operationalToday, now, scheduledIds)
