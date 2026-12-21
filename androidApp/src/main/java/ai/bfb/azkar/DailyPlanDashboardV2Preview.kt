@@ -671,12 +671,52 @@ internal fun DailyPlanDashboardV2Content(
                                             .padding(10.dp),
                                         verticalArrangement = Arrangement.spacedBy(7.dp)
                                     ) {
-                                        Text(
-                                            placementLabel(section.placement),
-                                            color = palette.accent,
-                                            fontSize = 13.sp,
-                                            fontWeight = FontWeight.Bold
-                                        )
+                                        // Collection-style group header: title, item count and
+                                        // completion summary, matching the ordinary adhkar group hierarchy.
+                                        val groupDhikrIds = visibleSectionItems.flatMap { projected ->
+                                            val item = projected.item
+                                            (item.legacyPayload?.dhikrIds.orEmpty() +
+                                                listOfNotNull(item.legacyPayload?.dhikrId, item.canonicalContentId)).distinct()
+                                        }.distinct()
+                                        val groupCompletedCount = groupDhikrIds.count { dhikrId ->
+                                            dhikrId in progress?.completedDhikrIds.orEmpty()
+                                        }
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth()
+                                                .clip(RoundedCornerShape(13.dp))
+                                                .background(palette.accent.copy(alpha = 0.09f))
+                                                .border(1.dp, palette.accent.copy(alpha = 0.22f), RoundedCornerShape(13.dp))
+                                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                                Text(
+                                                    placementLabel(section.placement),
+                                                    color = palette.text,
+                                                    fontSize = 15.sp,
+                                                    fontWeight = FontWeight.Bold
+                                                )
+                                                Text(
+                                                    "${groupDhikrIds.size} ذكر • ${groupCompletedCount} مكتمل",
+                                                    color = palette.muted,
+                                                    fontSize = 10.sp
+                                                )
+                                            }
+                                            Text(
+                                                if (groupDhikrIds.isEmpty()) "—" else "${(groupCompletedCount * 100 / groupDhikrIds.size).coerceIn(0, 100)}%",
+                                                color = palette.accent,
+                                                fontSize = 12.sp,
+                                                fontWeight = FontWeight.Bold
+                                            )
+                                        }
+                                        if (groupDhikrIds.isNotEmpty()) {
+                                            androidx.compose.material3.LinearProgressIndicator(
+                                                progress = { groupCompletedCount.toFloat() / groupDhikrIds.size.toFloat() },
+                                                modifier = Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(4.dp)),
+                                                color = palette.accent,
+                                                trackColor = palette.accent.copy(alpha = 0.12f)
+                                            )
+                                        }
                                         visibleSectionItems.forEach { projected ->
                                             val item = projected.item
                                             val progressId = projected.projectionId
