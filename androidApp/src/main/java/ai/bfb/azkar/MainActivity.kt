@@ -583,6 +583,24 @@ private fun AzkarApp(
     var returnToPrayerAfterWidgetStudio by remember { mutableStateOf(false) }
     var returnToSettingsAfterWidgetStudio by remember { mutableStateOf(false) }
     var returnToSettingsAfterPrayerDashboard by remember { mutableStateOf(false) }
+
+    // All entry points must clear competing full-screen routes. Previously the reader
+    // could be requested while the prayer dashboard or content manager stayed active,
+    // so the Quran route condition rejected rendering and appeared blank.
+    fun openQuranReaderDestination() {
+        showQuranReader = true
+        showHomeDashboard = false
+        showPrayerDashboard = false
+        showStatistics = false
+        showDailyPlanV2 = false
+        showContentManagement = false
+        showDailyEncyclopediaManager = false
+        showAzkarManagementCenter = false
+        showHijriOccasions = false
+        showIjtihadiCountRules = false
+        showSettings = false
+        showWidgetStudio = false
+    }
     var returnToDailyPlanAfterPrayerDashboard by remember { mutableStateOf(false) }
     var showPrayerDashboard by remember { mutableStateOf(openPrayerAccountability) }
     var openPrayerAccountabilityPanel by remember { mutableStateOf(openPrayerAccountability) }
@@ -3172,7 +3190,7 @@ private fun AzkarApp(
                     onOpenEvening = { returnToDailyPlanAfterDhikr = false; restoreHiddenAdhkarWhenReturningHome(); handleAdhkarCollectionChange("evening"); showHomeDashboard = false; selectedCollection = "evening"; selectedSubgroupId = null; adhkarBrowseLevel = if (openLeafGroupsDirectly && allAdhkar.none { it.categoryId == "evening" && !it.subgroupId.isNullOrBlank() }) 2 else 1 },
                     onOpenAfterPrayer = { returnToDailyPlanAfterDhikr = false; restoreHiddenAdhkarWhenReturningHome(); handleAdhkarCollectionChange("after_prayer"); showHomeDashboard = false; selectedCollection = "after_prayer"; selectedSubgroupId = null; adhkarBrowseLevel = if (openLeafGroupsDirectly && allAdhkar.none { it.categoryId == "after_prayer" && !it.subgroupId.isNullOrBlank() }) 2 else 1 },
                     onOpenFavorites = { returnToDailyPlanAfterDhikr = false; restoreHiddenAdhkarWhenReturningHome(); handleAdhkarCollectionChange("favorites"); showHomeDashboard = false; selectedCollection = "favorites"; selectedSubgroupId = null; adhkarBrowseLevel = 2 },
-                    onOpenQuran = { showHomeDashboard = false; showQuranReader = true },
+                    onOpenQuran = { showHomeDashboard = false; openQuranReaderDestination() },
                     onOpenPrayer = { returnToDailyPlanAfterPrayerDashboard = false; showHomeDashboard = false; showPrayerDashboard = true },
                     onOpenWidgets = { returnToPrayerAfterWidgetStudio = false; showHomeDashboard = false; showWidgetStudio = true },
                     onOpenSettings = { settingsInitialSection = "general"; showSettings = true },
@@ -3730,7 +3748,7 @@ private fun AzkarApp(
                         activeQuranTaskDate = null
                         activeQuranPageRange = null
                         showHomeDashboard = false
-                        showQuranReader = true
+                        openQuranReaderDestination()
                         showPrayerDashboard = false
                     },
                     onSettings = {
@@ -4136,7 +4154,7 @@ private fun AzkarApp(
                         returnToV2PlanAfterQuran = true
                         showDailyPlanV2 = false
                         showHomeDashboard = false
-                        showQuranReader = true
+                        openQuranReaderDestination()
                     }.onFailure { error ->
                         android.widget.Toast.makeText(
                             context,
@@ -4242,7 +4260,7 @@ private fun AzkarApp(
                         pendingQuranPage = range.firstPage
                         showStatistics = false
                         showHomeDashboard = false
-                        showQuranReader = true
+                        openQuranReaderDestination()
                     }.onFailure { error ->
                         android.widget.Toast.makeText(
                             context,
@@ -4292,7 +4310,7 @@ private fun AzkarApp(
                         pendingQuranPage = range.firstPage
                         showStatistics = false
                         showHomeDashboard = false
-                        showQuranReader = true
+                        openQuranReaderDestination()
                     }.onFailure { error ->
                         android.widget.Toast.makeText(
                             context,
@@ -4653,7 +4671,7 @@ private fun AzkarApp(
                 onOpenQuranReader = {
                     returnToManagementCenterAfterSettings = false
                     showSettings = false
-                    showQuranReader = true
+                    openQuranReaderDestination()
                 },
                 quranReadingPreferences = quranReadingPreferences,
                 onUpdateQuranReadingPreferences = { value ->
