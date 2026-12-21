@@ -881,8 +881,9 @@ internal fun QuranReaderScreen(
                 }
             }
         }
-            }
         }
+    }
+}
         if (madinahPageBytes != null) {
             val framedSurahNumber = displayedPage.firstOrNull()?.ayah?.surahNumber
                 ?: madinahSurahNumberForPage(selectedPage)
@@ -1117,9 +1118,6 @@ internal fun QuranReaderScreen(
                         fontSize = 9.sp,
                         fontWeight = FontWeight.Medium
                     )
-                }
-            }
-            }
                 }
             }
             if (showStudyPane) {
