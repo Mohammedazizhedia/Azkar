@@ -1,3 +1,13 @@
+## 2026-12-21 follow-up — V2-only app runtime
+
+- PR #227 merged the first UI cutover: no V1 dashboard route or V2-to-V1 fallback button remains.
+- Follow-up branch `cleanup/remove-v1-runtime-readers-2026-12-21` removes the remaining active readers: home summary, reminder scheduling/receiver validation, notification deep links, and Quran widget progress now resolve through V2 projections and progress ledgers.
+- V1-only calendar provider/month source and the obsolete V1 closure coordinator were removed with their isolated tests. The old dashboard composable was removed; the remaining legacy task/store definitions are retained only for read-only migration and historical record recovery.
+- No user data, old preference keys, migration journal, or historical archive was deleted or rewritten.
+- Source-level only: no tests, APK, emulator, or physical-device validation. Do not treat this as proof of runtime acceptance.
+
+---
+
 # Daily Plan V2 — Four-point closure checkpoint
 
 Date: 2026-12-21  
