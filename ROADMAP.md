@@ -1,3 +1,19 @@
+## 2026-12-21 — Current repair batch (merged; Build 14 pending)
+
+- [x] Fix all Mushaf entry routes to clear conflicting dashboards/management screens.
+- [x] Refresh Madinah page inventory after verified download; optional letter layers do not block page display.
+- [x] Make today's verified-migration fallback open the exact date in the legacy plan with clear view/add/edit action; preserve V1 data.
+- [x] Resolve adhkar placement IDs for reader display and canonical IDs for counters/progress/undo; preserve selected group order.
+- [x] Immersive plan reader hides dashboard chrome and management controls.
+- [x] Remove duplicate completion checkbox; counter drives adhkar completion.
+- [x] Default missing/invalid repetition count to 1; preserve explicit source options and plan overrides.
+- [x] Make compact legacy plan toolbar responsive and expose 24-hour schedule pickers.
+- [x] Merge PR #206 on main: `c4743af4e0b1d1f7303d64a0c1f0ad66c236c930`.
+- [ ] Build 14 APK-only workflow #50809526415: finish compile, package/version/signature checks, artifact upload.
+- [ ] Device acceptance: Mushaf page visibly renders; today's plan shows saved items and allows add/edit; selected adhkar appear in the full-screen reader in order with correct counts; tablet/phone layouts do not overlap.
+
+---
+
 ## 2026-12-21 — Close Daily Plan V2 and Mushaf regressions (active branch)
 
 - [x] Use the shared ordinary `DhikrCard` for V2 adhkar records, retaining V2 date-scoped counter persistence and separate member-completion state.
