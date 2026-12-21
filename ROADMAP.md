@@ -1,4 +1,4 @@
-## 2026-12-21 — Daily Plan, Mushaf and Settings recovery (active)
+## 2026-12-21 — Daily Plan, Mushaf and Settings recovery (merged; APK build in progress)
 
 - [x] Replace the duplicate missing-count prompts with one numeric input applied only to selected V11 placements lacking a source default.
 - [x] Preserve source-defined repetition counts and existing per-item overrides during edits.
@@ -10,7 +10,8 @@
 - [ ] Exact-head Kotlin/Android compilation and source verification.
 - [ ] Device acceptance: enter counts, save multi-group plan, confirm all selected items appear in View; check Settings opening/press response and RTL alignment; confirm Mushaf page renders instead of white surface.
 - [ ] Complete the full approved Daily Plan V2 visual contract across Create/View/Achievement and phone/tablet light/dark layouts; current card restoration is not the full design acceptance.
-- [ ] Do not change V1 routing/data or build APK until this repair batch is reviewed and the user needs a new installable candidate.
+- [x] Merge PR #185 to main at `1f6a246884ad7579298cd6a82d1428966ac19ebb`; Build 13 APK-only run `50762691102` is in progress. No tests or emulator run.
+- [ ] Device acceptance remains open; do not claim the Mushaf blank-screen issue is closed until the actual page is visible on the user's device.
 
 ---
 
