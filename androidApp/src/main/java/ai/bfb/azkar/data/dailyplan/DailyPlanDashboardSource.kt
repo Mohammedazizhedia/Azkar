@@ -12,9 +12,9 @@ import java.time.LocalDate
  * cannot be reconstructed from a PlanItem without dropping information.
  *
  * The dashboard renders OpenV2 only after this adapter validates the selected
- * date. Safely unmigrated V1 data may accompany an independent V2 projection;
- * other fallbacks preserve the V1 route and reason. Closed dates expose only
- * their immutable closure snapshot.
+ * date. Verified migration metadata may accompany an independent V2 projection;
+ * unresolved dates remain unavailable in the V2 workspace. Closed dates expose
+ * only their immutable closure snapshot.
  */
 sealed interface DailyPlanDashboardSource {
     val date: LocalDate
@@ -92,8 +92,8 @@ sealed interface DailyPlanDashboardSource {
 
 /**
  * Resolves the exact selected date without mutating either store.
- * Any exception or explicit migration fallback remains a V1 fallback; it is
- * never represented as an empty V2 plan.
+ * Any exception or incomplete migration remains an unavailable-date result; it is
+ * never represented as an empty V2 plan or routed to another dashboard.
  */
 class DailyPlanDashboardSourceResolver(
     private val coordinator: DailyPlanProjectionCoordinator
