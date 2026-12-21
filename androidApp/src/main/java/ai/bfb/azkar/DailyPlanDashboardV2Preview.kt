@@ -109,7 +109,9 @@ internal fun DailyPlanDashboardV2Screen(
     reduceAdhkarMotion: Boolean,
     showVerificationColors: Boolean,
     verificationColorStyle: String,
+    initialSelectedDate: LocalDate? = null,
     onBack: () -> Unit,
+    onOpenAdhkar: (List<String>, LocalDate, String) -> Unit = { _, _, _ -> },
     onOpenQuran: (ProjectedPlanItem, LocalDate) -> Unit
 ) {
     val context = LocalContext.current
@@ -126,7 +128,7 @@ internal fun DailyPlanDashboardV2Screen(
     var operationalToday by remember {
         mutableStateOf(runCatching { currentDailyPlanOperationalDate(context) }.getOrDefault(LocalDate.now()))
     }
-    var selectedDate by remember { mutableStateOf(operationalToday) }
+    var selectedDate by remember { mutableStateOf(initialSelectedDate ?: operationalToday) }
     var refreshToken by remember { mutableIntStateOf(0) }
     var showMonthCalendar by remember { mutableStateOf(false) }
     var calendarMonth by remember { mutableStateOf(YearMonth.from(operationalToday)) }
@@ -184,7 +186,7 @@ internal fun DailyPlanDashboardV2Screen(
         }
     }
     Column(
-        modifier = Modifier.fillMaxSize().then(if (isEmeraldSanctuaryBackground(palette.background)) Modifier.emeraldSanctuaryBackground(palette.background, palette.accent) else Modifier.background(palette.background)).verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 12.dp).wrapContentWidth(Alignment.CenterHorizontally).widthIn(max = 1080.dp),
+        modifier = Modifier.fillMaxSize().then(if (isEmeraldSanctuaryBackground(palette.background)) Modifier.emeraldSanctuaryBackground(palette.background, palette.accent) else Modifier.background(palette.background)).verticalScroll(rememberScrollState()).fillMaxWidth().widthIn(max = 1080.dp).padding(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Row(
@@ -282,6 +284,7 @@ internal fun DailyPlanDashboardV2Screen(
             reduceAdhkarMotion = reduceAdhkarMotion,
             showVerificationColors = showVerificationColors,
             verificationColorStyle = verificationColorStyle,
+            onOpenAdhkar = onOpenAdhkar,
             onOpenQuran = onOpenQuran,
             onQuranRuleChanged = {
                 refreshToken++
@@ -313,6 +316,7 @@ internal fun DailyPlanDashboardV2Content(
     reduceAdhkarMotion: Boolean,
     showVerificationColors: Boolean,
     verificationColorStyle: String,
+    onOpenAdhkar: (List<String>, LocalDate, String) -> Unit = { _, _, _ -> },
     onOpenQuran: (ProjectedPlanItem, java.time.LocalDate) -> Unit = { _, _ -> },
     onQuranRuleChanged: () -> Unit = {}
 ) {
@@ -741,6 +745,17 @@ internal fun DailyPlanDashboardV2Content(
                                                 fontSize = 12.sp,
                                                 fontWeight = FontWeight.Bold
                                             )
+                                            if (groupDhikrIds.isNotEmpty() &&
+                                                section.placement in setOf(PlanPlacement.MORNING, PlanPlacement.EVENING)) {
+                                                TextButton(
+                                                    onClick = {
+                                                        onOpenAdhkar(groupDhikrIds, presentation.date, placementLabel(section.placement))
+                                                    },
+                                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
+                                                ) {
+                                                    Text("عرض الأذكار", fontSize = 10.sp, color = palette.accent)
+                                                }
+                                            }
                                         }
                                         if (groupDhikrIds.isNotEmpty()) {
                                             androidx.compose.material3.LinearProgressIndicator(

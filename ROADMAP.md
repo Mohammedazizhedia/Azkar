@@ -3207,3 +3207,13 @@ Acceptance evidence required: exact-head CI, emulator interaction tests, screens
 - Daily Plan V2 now receives the app's canonical displayed adhkar and accessibility preferences, and renders each saved V11 dhikr through the same shared `DailyPlanDhikrCard` / `DhikrCard` component used by ordinary adhkar reading. V2 date-scoped repetition and completion ledgers remain the source of progress.
 - When reopening the V11 picker to add more adhkar, placements already saved on the selected date are prechecked. Save filters out already-saved placement IDs and appends only new selections; if no new selection exists, the dialog explains that existing ✓ entries are already saved rather than surfacing a generic save failure.
 - No build or device verification has been run on this branch yet. Build APK only after merge; no emulator requested.
+
+
+## 2026-12-21 — Daily Plan phone layout, full-screen adhkar, and Mushaf settings (NEXT ACCEPTANCE)
+
+- [x] Add a `عرض الأذكار` action to morning/evening placement groups and route the selected date's saved members into the ordinary full-screen Adhkar reader.
+- [x] Preserve the V2 date-scoped session progress and return path to the same Daily Plan screen; show `أوراد الصباح` / `أوراد المساء` in the reader title and retain group tools.
+- [x] Remove the narrow-screen intrinsic-width wrapper from the V2 dashboard content and make the reader consume the full available horizontal space.
+- [x] Restore a 48dp Mushaf menu touch target when reader chrome is hidden and visible.
+- [ ] Build/compile the exact branch head and inspect any compiler errors (no emulator requested).
+- [ ] User device acceptance: verify the two-line Daily Plan layout no longer collides, group reading uses the full screen with controls, and Mushaf settings menu opens.
