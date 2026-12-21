@@ -826,7 +826,7 @@ private fun QuranpediaTafsirInstallCards(
         Triple(TafsirOfflinePackageStore.QURANPEDIA_BAGHAWI_PACKAGE_ID, "تفسير البغوي", "6,236 آية كاملة"),
         Triple(TafsirOfflinePackageStore.QURANPEDIA_SAADI_PACKAGE_ID, "تفسير السعدي", "6,236 آية كاملة"),
         Triple(TafsirOfflinePackageStore.QURANPEDIA_TABARI_PACKAGE_ID, "تفسير الطبري", "6,236 آية كاملة"),
-        Triple(TafsirOfflinePackageStore.QURANPEDIA_IBN_KATHIR_PACKAGE_ID, "ابن كثير — دار الكتب العلمية", "6,228 من 6,236 آية")
+        Triple(TafsirOfflinePackageStore.QURANPEDIA_IBN_KATHIR_PACKAGE_ID, "ابن كثير — دار الكتب العلمية", "6,236 آية كاملة")
     )
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         packages.forEach { (packageId, label, coverageLabel) ->
