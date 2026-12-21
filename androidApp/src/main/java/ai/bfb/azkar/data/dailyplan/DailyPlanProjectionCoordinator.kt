@@ -14,6 +14,15 @@ sealed interface DailyPlanDateResolution {
         val projection: DailyPlanProjection,
         val progress: DailyPlanStagedProgressSnapshot = DailyPlanStagedProgressSnapshot(emptyList(), emptyMap())
     ) : DailyPlanDateResolution
+    /**
+     * V1 data exists but has not passed the verified migration gate. V2 remains
+     * independently editable while the legacy plan stays available read-only.
+     */
+    data class OpenWithLegacyFallback(
+        val projection: DailyPlanProjection,
+        val progress: DailyPlanStagedProgressSnapshot,
+        val legacyReason: String
+    ) : DailyPlanDateResolution
     data class Closed(val snapshot: DailyPlanClosureSnapshot) : DailyPlanDateResolution
     data class ClosedV2(val snapshot: DailyPlanV2ClosureSnapshot) : DailyPlanDateResolution
     data class LegacyFallback(val reason: String) : DailyPlanDateResolution
