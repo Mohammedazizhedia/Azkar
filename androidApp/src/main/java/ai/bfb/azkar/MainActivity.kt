@@ -553,6 +553,7 @@ private fun AzkarApp(
     var returnToV2PlanAfterQuran by remember { mutableStateOf(false) }
     var showTrashDialog by remember { mutableStateOf(false) }
     var showContentManagement by remember { mutableStateOf(false) }
+    var returnToSettingsAfterContentManagement by remember { mutableStateOf(false) }
     var showDailyEncyclopediaManager by remember { mutableStateOf(false) }
     var showAzkarManagementCenter by remember { mutableStateOf(false) }
     var showHijriOccasions by remember { mutableStateOf(false) }
@@ -3173,7 +3174,15 @@ private fun AzkarApp(
                     ContentManagementScreen(
                         palette = palette,
                         activeTargets = targets,
-                        onBack = { showContentManagement = false; showAzkarManagementCenter = true },
+                        onBack = {
+                            showContentManagement = false
+                            if (returnToSettingsAfterContentManagement) {
+                                returnToSettingsAfterContentManagement = false
+                                showSettings = true
+                            } else {
+                                showAzkarManagementCenter = true
+                            }
+                        },
                         onContentChanged = { contentRevision++ }
                     )
                 }
@@ -4459,9 +4468,10 @@ private fun AzkarApp(
                 },
                 onOpenContentManagement = {
                     returnToManagementCenterAfterSettings = false
+                    returnToSettingsAfterContentManagement = true
                     showSettings = false
                     showHomeDashboard = false
-                    showAzkarManagementCenter = true
+                    showContentManagement = true
                 },
                 onOpenAzkarManagementCenter = {
                     returnToManagementCenterAfterSettings = false
@@ -6483,7 +6493,7 @@ private fun SettingsDialog(
                         OutlinedButton(onClick = onOpenAzkarManagementCenter, modifier = Modifier.fillMaxWidth()) {
                             Icon(Icons.Default.FolderOpen, contentDescription = null)
                             Spacer(Modifier.width(7.dp))
-                            Text("فتح مركز إدارة الأذكار")
+                            Text("فتح سجل المحتوى والمراجعات")
                         }
                     }
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.background.copy(alpha = .48f)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
