@@ -94,7 +94,7 @@ class DailyPlanClosureStore(
         action()
     }
 
-    /** V2 closure marker is stored beside the V1 archive in the same atomic preferences file. */
+    /** V2 closure markers share the existing archive preferences file to preserve historical records. */
     internal fun isV2ClosedLocked(date: LocalDate): Boolean {
         val raw = preferences.getString(v2Key(date), null) ?: return false
         try {
@@ -117,7 +117,7 @@ class DailyPlanClosureStore(
     fun close(snapshot: DailyPlanClosureSnapshot): DailyPlanClosureSnapshot =
         DailyPlanMutationLock.withLock {
             check(!isV2ClosedLocked(snapshot.date)) {
-                "هذا اليوم مغلق بالفعل في أرشيف V2؛ لا يمكن إنشاء سجل V1 بديل."
+                "هذا اليوم مغلق بالفعل في أرشيف الخطة الحالي؛ لا يمكن إنشاء سجل بديل."
             }
             val existing = load(snapshot.date)
             if (existing != null) {

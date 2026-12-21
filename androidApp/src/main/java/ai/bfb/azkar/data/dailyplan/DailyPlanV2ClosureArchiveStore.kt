@@ -9,7 +9,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 
 /**
- * Immutable V2 day archive. Its marker shares the V1 closure preferences file,
+ * Immutable V2 day archive. Its marker shares the existing closure preferences file,
  * making archive persistence and the date-closed marker one atomic commit.
  *
  * The coordinator that creates this value must hold DailyPlanMutationLock while
@@ -108,7 +108,7 @@ class DailyPlanV2ClosureArchiveStore(
     fun close(snapshot: DailyPlanV2ClosureSnapshot): DailyPlanV2ClosureSnapshot =
         DailyPlanMutationLock.withLock {
             check(closureStore.load(snapshot.date) == null) {
-                "هذا اليوم مغلق بالفعل في أرشيف V1؛ لا يمكن إنشاء سجل V2 بديل."
+                "هذا اليوم مغلق بالفعل في سجل سابق؛ لا يمكن إنشاء سجل بديل."
             }
             val existing = load(snapshot.date)
             if (existing != null) {

@@ -3,7 +3,7 @@
 **Status:** Approved product direction; implementation in progress  
 **Repository:** `Mohammedazizhedia/Azkar`  
 **Integration branch:** `rebuild/clean-application-2026-12-11`  
-**Production boundary:** PR #124 remains Draft; `main` and V1 remain unchanged.
+**Runtime boundary (2026-12-21):** V2 is the only app-facing Daily Plan workspace. The old dashboard and fallback navigation are removed; historical records remain an internal read-only migration source.
 
 ## 1. Product structure
 
@@ -146,7 +146,8 @@ Use the already approved Azkar visual language:
 - [ ] Compose navigation, RTL, accessibility and state-restoration tests.
 - [ ] Exact-head GitHub Actions verification.
 - [ ] Huawei MatePad and Android phone acceptance.
-- [ ] Enable V2 per verified date only; retain V1 fallback for every unresolved date.
+- [x] Expose only V2 workspaces and remove the old dashboard/fallback route.
+- [ ] Keep unresolved historical records read-only and fail closed inside V2 until verified migration is complete; never route users to an old dashboard.
 - [ ] No merge or APK release until the corresponding gates are explicitly passed.
 
 ## 7. Current implementation checkpoint (2026-12-16)
@@ -166,13 +167,13 @@ Use the already approved Azkar visual language:
 - Existing `RoutineTemplateRule` projects every date in its active range; it currently has no weekday/frequency field.
 - Existing `PlanRecurrence` supports Once, Weekly, and Monthly for scheduled rules; it does not yet expose Daily or Yearly.
 - Existing V2 Quran one-time authoring UI exists as a limited slice; it does not complete the unified creation experience.
-- Existing V2 preview is not the production dashboard; V1 remains authoritative.
+- V2 is now the active app-facing dashboard; the former dashboard UI has been retired. This checkpoint is source-level and still requires device acceptance.
 - PR #124 is Draft/open/unmerged. Latest observed head at specification time: `42e3d7c11a52ceebf20c3c28ca094d1ca05cd9de`.
 - No claim is made here that the new unified UI, recurrence engine, exact-head CI, APK, or device acceptance is complete.
 
 ## 9. Definition of done
 
-The Daily Plan V2 is complete only when a user can create, view, and track Adhkar, Quran, and Prayer through the three workspaces; routine schedules recur on every intended date; non-routine items remain date-bound; progress is independent per date; closed history is immutable; migration is lossless with V1 fallback; and exact-head CI plus real-device acceptance pass.
+The Daily Plan V2 is complete only when a user can create, view, and track Adhkar, Quran, and Prayer through the three workspaces; routine schedules recur on every intended date; non-routine items remain date-bound; progress is independent per date; closed history is immutable; legacy migration is lossless or safely preserved as an internal read-only source without a legacy UI route; and exact-head CI plus real-device acceptance pass.
 
 ## Prayer Axis — user-approved extension (2026-12-17)
 

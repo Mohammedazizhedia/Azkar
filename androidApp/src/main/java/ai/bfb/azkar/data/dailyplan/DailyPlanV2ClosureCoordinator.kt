@@ -44,7 +44,7 @@ class DailyPlanV2ClosureCoordinator(
     ): DailyPlanV2ClosureSnapshot = DailyPlanMutationLock.withLock {
         archiveStore.load(date)?.let { return@withLock it }
         check(!closureStore.isClosed(date)) {
-            "هذا اليوم مغلق في أرشيف V1؛ لا يمكن إنشاء أرشيف V2 بديل."
+            "هذا اليوم مغلق في سجل سابق؛ لا يمكن إنشاء أرشيف بديل."
         }
         archiveStore.close(buildSnapshot(date, timezoneId, closedAtEpochMillis))
     }

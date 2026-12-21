@@ -1,3 +1,16 @@
+## Handover — V2-only Daily Plan runtime cleanup (2026-12-21)
+
+- Base `main`: `5c0c46aed5fa574f6a0623a1091d7ae2adcf4e05` (PR #227 merged).
+- Branch / PR: `cleanup/remove-v1-runtime-readers-2026-12-21` / [PR #228](https://github.com/Mohammedazizhedia/Azkar/pull/228), latest head is tracked by PR #228.
+- The old Daily Plan dashboard UI and route are removed. Home summary, V2 deep-link resolution, reminder scheduling/receiver validation, and Quran widget progress now use V2 projections/ledgers.
+- Removed V1-only month-calendar provider/source and old closure coordinator. The historical task/store model remains only because the verified migration reader needs the original serialized records; it is no longer an app-facing screen or fallback.
+- Migration journal/fingerprint/readback and legacy archive compatibility remain intact; no old keys or user records were deleted or rewritten.
+- No tests, APK, emulator, or physical-device validation were run. Package ID, VERSION, BUILD_NUMBER and signing remain unchanged.
+- Next: source-review and merge this PR; do not build until the remaining Daily Plan observations are collected and integrated.
+
+---
+
+
 ## Handover — Existing Mushaf settings and Build 18 retry (2026-12-21)
 
 - Current main: `f89a69304c58716de29f41347036bdc1172c7d64`.

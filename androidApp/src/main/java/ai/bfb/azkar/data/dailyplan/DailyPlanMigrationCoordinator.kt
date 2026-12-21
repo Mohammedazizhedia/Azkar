@@ -13,7 +13,7 @@ data class DailyPlanMigrationExecutionReport(
 
 /**
  * Stages and verifies one legacy operational date at a time.
- * Staging keys are inert: no live V2 key, V1 source, closure snapshot,
+ * Staging keys are inert: no live V2 key, historical source, closure snapshot,
  * or application read path is changed by this coordinator.
  */
 class DailyPlanMigrationCoordinator(
@@ -57,7 +57,7 @@ class DailyPlanMigrationCoordinator(
                 try {
                     val current = currentDiagnostic(date)
                     check(current.sourceSha256 == sourceFingerprint && current.isLosslesslyMappable) {
-                        "V1 source changed or became invalid before staging " + date + "."
+                        "Historical source changed or became invalid before staging " + date + "."
                     }
                     if (journal.state == DailyPlanMigrationJournalEntry.State.PREPARED) {
                         ruleStore.stageMigrationOverride(journal.migrationId, override)
@@ -78,7 +78,7 @@ class DailyPlanMigrationCoordinator(
 
                     val afterStage = currentDiagnostic(date)
                     check(afterStage.sourceSha256 == sourceFingerprint && afterStage.isLosslesslyMappable) {
-                        "V1 source changed during staging " + date + "."
+                        "Historical source changed during staging " + date + "."
                     }
                     val readBack = readBack(journal.migrationId, date)
                     val sourcePrayerDay = payload.prayerDay
@@ -87,7 +87,7 @@ class DailyPlanMigrationCoordinator(
                         (sourcePrayerDay != null && stagedPrayerDay != null &&
                             PrayerAccountabilityCanonical.serialize(sourcePrayerDay) ==
                             PrayerAccountabilityCanonical.serialize(stagedPrayerDay))
-                    ) { "Typed prayer migration readback differs from the V1 source for $date." }
+                    ) { "Typed prayer migration readback differs from the historical source for $date." }
                     val readBackFingerprint = fingerprint(date, readBack.first, readBack.second)
                     val currentJournal = journalStore.load(journal.migrationId)
                         ?: error("Migration journal disappeared for " + date + ".")
@@ -118,7 +118,7 @@ class DailyPlanMigrationCoordinator(
                         ) runCatching { journalStore.save(latest.rollback(sourceFingerprint)) }
                     }
                     throw IllegalStateException(
-                        "Daily Plan migration stopped safely at " + date + "; V1 remains authoritative.",
+                        "Daily Plan migration stopped safely at " + date + "; historical records remain unchanged.",
                         failure
                     )
                 }
@@ -128,7 +128,7 @@ class DailyPlanMigrationCoordinator(
 
     private fun currentDiagnostic(date: LocalDate): DailyPlanDateMigrationDiagnostic =
         dryRun.run().dates.singleOrNull { it.date == date }
-            ?: error("V1 source date disappeared during migration: " + date + ".")
+            ?: error("Historical source date disappeared during migration: " + date + ".")
 
     private fun readBack(
         migrationId: String,

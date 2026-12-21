@@ -1,22 +1,50 @@
 package ai.bfb.azkar
 
+import ai.bfb.azkar.data.dailyplan.ProjectedQuranPageProgress
+import ai.bfb.azkar.domain.dailyplan.PlanAxis
+import ai.bfb.azkar.domain.dailyplan.PlanItem
+import ai.bfb.azkar.domain.dailyplan.PlanPlacement
+import ai.bfb.azkar.domain.dailyplan.PlanRuleOrigin
+import ai.bfb.azkar.domain.dailyplan.ProjectedPlanItem
+import ai.bfb.azkar.domain.dailyplan.QuranPlanTarget
+import ai.bfb.azkar.domain.dailyplan.QuranPlanTargetKind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
 class DailyPlanWidgetProgressTest {
-    @Test fun widgetRowsUseExactTaskIdsAndOnlyQuranTasks() {
-        val tasks = listOf(
-            DailyPlanTask("quran-a", DailyTaskKind.QURAN_PAGES, "ورد الصفحات 10–12", "10–12", 3, false),
-            DailyPlanTask("dhikr-a", DailyTaskKind.FREE_DHIKR, "ذكر", "", 3, false, dhikrId = "dhikr-a"),
-            DailyPlanTask("quran-b", DailyTaskKind.QURAN_JUZ, "ورد الجزء", "الجزء الثاني", 1, false)
-        )
-        val progress = mapOf(
-            "quran-a" to QuranTaskPageProgress(10, 12, setOf(10, 12)),
-            "another-task" to QuranTaskPageProgress(1, 10, (1..10).toSet())
+    private fun quran(id: String, title: String, kind: QuranPlanTargetKind, reference: String) =
+        ProjectedPlanItem(
+            projectionId = id,
+            item = PlanItem(
+                id = id,
+                axis = PlanAxis.QURAN,
+                title = title,
+                quranTarget = QuranPlanTarget(kind, reference)
+            ),
+            placement = PlanPlacement.QURAN,
+            origin = PlanRuleOrigin.SCHEDULED,
+            sourceRuleId = "rule-$id"
         )
 
-        val rows = quranWirdWidgetItems(tasks, progress)
+    @Test fun widgetRowsUseExactProjectionIdsAndOnlyQuranItems() {
+        val items = listOf(
+            quran("quran-a", "ورد الصفحات 10–12", QuranPlanTargetKind.PAGES, "10-12"),
+            ProjectedPlanItem(
+                "dhikr-a",
+                PlanItem("dhikr-a", PlanAxis.ADHKAR, "ذكر"),
+                PlanPlacement.MORNING,
+                PlanRuleOrigin.SCHEDULED,
+                "rule-dhikr"
+            ),
+            quran("quran-b", "ورد الجزء", QuranPlanTargetKind.JUZ, "2")
+        )
+        val progress = mapOf(
+            "quran-a" to ProjectedQuranPageProgress("quran-a", "quran-a", 10, 12, setOf(10, 12)),
+            "another-projection" to ProjectedQuranPageProgress("another-projection", "quran-x", 1, 10, (1..10).toSet())
+        )
+
+        val rows = quranWirdWidgetItems(items, progress)
 
         assertEquals(listOf("quran-a", "quran-b"), rows.map { it.taskId })
         assertEquals(2, rows.first().visitedPages)
@@ -27,18 +55,11 @@ class DailyPlanWidgetProgressTest {
         assertNull(rows.last().percent)
     }
 
-    @Test fun missingPageRangeIsNotGuessedFromTaskTargetOrAnotherTask() {
-        val task = DailyPlanTask(
-            id = "quran-pages",
-            kind = DailyTaskKind.QURAN_PAGES,
-            title = "ورد الصفحات",
-            detail = "50–55",
-            target = 6,
-            completed = false
-        )
+    @Test fun missingPageRangeIsNotGuessedFromTargetOrAnotherProjection() {
+        val item = quran("quran-pages", "ورد الصفحات", QuranPlanTargetKind.PAGES, "50-55")
         val rows = quranWirdWidgetItems(
-            listOf(task),
-            mapOf("different-id" to QuranTaskPageProgress(1, 604, (1..604).toSet()))
+            listOf(item),
+            mapOf("different-id" to ProjectedQuranPageProgress("different-id", "other", 1, 604, (1..604).toSet()))
         )
 
         assertNull(rows.single().visitedPages)
@@ -47,18 +68,11 @@ class DailyPlanWidgetProgressTest {
         assertEquals(false, rows.single().manuallyMarkedComplete)
     }
 
-    @Test fun manualTaskFlagDoesNotImplyQuranReadingCompletion() {
-        val task = DailyPlanTask(
-            id = "quran-manual",
-            kind = DailyTaskKind.QURAN_SURAH,
-            title = "سورة",
-            detail = "البقرة",
-            target = 1,
-            completed = true
-        )
-        val item = quranWirdWidgetItems(listOf(task), emptyMap()).single()
-        assertNull(item.visitedPages)
-        assertNull(item.totalPages)
-        assertEquals(false, item.manuallyMarkedComplete)
+    @Test fun manualCompletionDoesNotImplyQuranReadingCompletion() {
+        val item = quran("quran-manual", "سورة", QuranPlanTargetKind.SURAH, "2")
+        val row = quranWirdWidgetItems(listOf(item), emptyMap()).single()
+        assertNull(row.visitedPages)
+        assertNull(row.totalPages)
+        assertEquals(false, row.manuallyMarkedComplete)
     }
 }
