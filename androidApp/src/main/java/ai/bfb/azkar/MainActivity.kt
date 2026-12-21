@@ -3027,8 +3027,8 @@ private fun AzkarApp(
                         }),
                     accent = appSettings.homeAppearance.accentHex.takeIf { it.isNotBlank() }
                         ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: palette.accent,
-                    text = appSettings.homeAppearance.textHex.takeIf { it.isNotBlank() }?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: when (appSettings.homeAppearance.themeMode) { HomeThemeMode.DARK -> Color(0xFFF3F5F8); HomeThemeMode.LIGHT -> Color(0xFF1A2430); HomeThemeMode.FOLLOW_GLOBAL -> palette.text },
-                    muted = appSettings.homeAppearance.mutedHex.takeIf { it.isNotBlank() }?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: when (appSettings.homeAppearance.themeMode) { HomeThemeMode.DARK -> Color(0xFFB7C3D0); HomeThemeMode.LIGHT -> Color(0xFF526171); HomeThemeMode.FOLLOW_GLOBAL -> palette.muted },
+                    text = appSettings.homeAppearance.textHex.takeIf { it.isNotBlank() }?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: when (appSettings.homeAppearance.themeMode) { HomeThemeMode.DARK -> Color(0xFFF5F2E9); HomeThemeMode.LIGHT -> Color(0xFF1C2D25); HomeThemeMode.FOLLOW_GLOBAL -> palette.text },
+                    muted = appSettings.homeAppearance.mutedHex.takeIf { it.isNotBlank() }?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: when (appSettings.homeAppearance.themeMode) { HomeThemeMode.DARK -> Color(0xFF9AA99F); HomeThemeMode.LIGHT -> Color(0xFF637168); HomeThemeMode.FOLLOW_GLOBAL -> palette.muted },
                     glassGlow = if (appSettings.themeId == ThemeId.EMERALD_SANCTUARY) 0f else palette.glassGlow,
                     glassIconScale = appSettings.homeAppearance.iconScale,
                     homeCardCornerRadius = appSettings.homeAppearance.cardCornerRadius,
