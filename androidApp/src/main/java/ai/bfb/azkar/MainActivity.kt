@@ -4088,7 +4088,9 @@ private fun AzkarApp(
                     val requestedIds = memberIds.distinct().toSet()
                     // The V2 reader uses placement IDs; legacy callers may still supply canonical IDs.
                     // Accept either identity, then keep the exact display placements selected by the plan.
-                    val selectedDhikrs = allAdhkar.filter { it.id in requestedIds || it.canonicalDhikrId in requestedIds }
+                    val selectedDhikrs = allAdhkar
+                        .filter { it.id in requestedIds || it.canonicalDhikrId in requestedIds }
+                        .distinctBy { it.canonicalDhikrId }
                     val validIds = selectedDhikrs.map { it.id }.distinct()
                     if (validIds.isNotEmpty()) {
                         dailyPlanV2ReturnDate = taskDate
