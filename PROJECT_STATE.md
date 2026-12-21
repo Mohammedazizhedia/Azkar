@@ -1,3 +1,14 @@
+## 2026-12-21 — Daily Plan V2 four-point closure pass (source-only)
+
+- Branch: `fix/daily-plan-v2-four-point-closure-2026-12-21`, based on main `58abddd3062fc480f86550dafe8904e72df93f63`.
+- Save/readback: rule bundle, date-progress snapshot and date-scoped Dhikr counter now verify persisted data before returning success; typed prayer ledger already verifies canonical readback.
+- Progress: V2 daily view now exposes date-scoped Dhikr repetition controls; member selection remains separate. Built-in prayer completion reads/writes the typed V2 prayer ledger; Quran progress remains keyed by date + projection ID.
+- Lifecycle: selected-date navigation, operational-date refresh, month calendar, recurring projection, immutable V2 close/archive and open/closed Achievement aggregation are already present in source.
+- Migration: per-date V1 dry-run/fingerprint/staging/journal/readback/verified-reader safeguards are present. V1 source remains intact; global retirement/cutover is intentionally blocked pending device parity, rollback-window review and explicit approval.
+- No tests, emulator, APK or physical-device validation were run. Source-level only. See `docs/daily-plan/V2_FOUR_POINT_CLOSURE_2026-12-21.md`.
+
+---
+
 ## 2026-12-21 — Penpot V2 screen implementation pass (PR #179 merged)
 
 - Active branch: `design/penpot-screen-fidelity-2026-12-21`, based on main `78368bd8317013606ee206abfbe5c8fcdbd94df6`.
