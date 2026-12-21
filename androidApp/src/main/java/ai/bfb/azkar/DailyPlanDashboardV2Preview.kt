@@ -407,6 +407,15 @@ internal fun DailyPlanDashboardV2Content(
                 ?: emptyMap()
         )
     }
+    var prayerProgressDay by remember(source) {
+        mutableStateOf(
+            (source as? DailyPlanDashboardSource.OpenV2)?.date
+                ?.let { runCatching { prayerProgressStore.load(it) }.getOrDefault(
+                    ai.bfb.azkar.domain.prayer.PrayerAccountabilityDay.empty(it)
+                ) }
+                ?: ai.bfb.azkar.domain.prayer.PrayerAccountabilityDay.empty(LocalDate.now())
+        )
+    }
     fun refreshProgress(date: java.time.LocalDate) {
         val previous = progress ?: DailyPlanStagedProgressSnapshot(emptyList(), emptyMap())
         progress = previous.copy(
@@ -414,6 +423,7 @@ internal fun DailyPlanDashboardV2Content(
             projectedQuranPageProgress = progressStore.loadProjectedQuranPageProgress(date)
         )
         dailyDhikrCounts = dhikrProgressStore.load(date).counts
+        prayerProgressDay = prayerProgressStore.load(date)
     }
 
     Surface(
@@ -981,24 +991,25 @@ internal fun DailyPlanDashboardV2Content(
                                                         horizontalArrangement = Arrangement.SpaceBetween
                                                     ) {
                                                         Text("إنجاز المهمة", color = palette.muted, fontSize = 9.sp, modifier = Modifier.padding(top = 10.dp))
+                                                        val typedPrayerItem = item.axis == PlanAxis.PRAYER &&
+                                                            item.id.startsWith("prayer-default-") &&
+                                                            item.id != "prayer-default-duha"
                                                         DailyPlanV2TaskCompletionControl(
                                                             title = item.title,
-                                                            checked = saved?.taskCompleted == true,
+                                                            checked = if (typedPrayerItem)
+                                                                isV2DefaultPrayerCompleted(prayerProgressDay, item.id)
+                                                            else saved?.taskCompleted == true,
                                                             onCheckedChange = { next ->
                                                                 runCatching {
-                                                                    // Keep the task projection and typed prayer ledger in sync for built-in
-                                                                    // prayer rows. User-authored prayer goals remain in numeric task progress.
-                                                                    progressStore.setTaskCompleted(presentation.date, progressId, next)
-                                                                    if (item.axis == PlanAxis.PRAYER &&
-                                                                        item.id.startsWith("prayer-default-") &&
-                                                                        item.id != "prayer-default-duha"
-                                                                    ) {
-                                                                        val currentDay = prayerProgressStore.load(presentation.date)
+                                                                    if (typedPrayerItem) {
                                                                         prayerProgressStore.save(
                                                                             applyV2DefaultPrayerCompletion(
-                                                                                currentDay, item.id, next, item.target
+                                                                                prayerProgressStore.load(presentation.date),
+                                                                                item.id, next, item.target
                                                                             )
                                                                         )
+                                                                    } else {
+                                                                        progressStore.setTaskCompleted(presentation.date, progressId, next)
                                                                     }
                                                                     refreshProgress(presentation.date)
                                                                 }.onFailure { mutationError = it.message ?: "تعذر حفظ تقدم المهمة." }
@@ -1578,4 +1589,30 @@ private fun applyV2DefaultPrayerCompletion(
         else -> current
     }
     return day.replace(updated)
+}
+
+
+private fun isV2DefaultPrayerCompleted(
+    day: ai.bfb.azkar.domain.prayer.PrayerAccountabilityDay,
+    itemId: String
+): Boolean {
+    val prayerName = itemId.substringAfterLast('-').uppercase()
+    val prayer = ai.bfb.azkar.domain.prayer.FardPrayer.entries.firstOrNull { it.name == prayerName }
+    if (itemId == "prayer-default-qiyam") return day.night.qiyamRakaat > 0
+    if (itemId == "prayer-default-shaf-witr") return day.night.shafAndWitrRakaat > 0
+    if (prayer == null) return false
+    val record = day.record(prayer)
+    return when {
+        itemId.startsWith("prayer-default-fard-") ->
+            record.outcome == ai.bfb.azkar.domain.prayer.PrayerOutcome.ON_TIME ||
+                record.outcome == ai.bfb.azkar.domain.prayer.PrayerOutcome.IN_JAMAAH
+        itemId.startsWith("prayer-default-rawatib-before-") ->
+            record.rawatibBeforeCompleted >= prayer.rawatibBeforeRequired
+        itemId.startsWith("prayer-default-rawatib-after-") ->
+            record.rawatibAfterCompleted >= prayer.rawatibAfterRequired
+        itemId.startsWith("prayer-default-adhan-response-") -> record.adhanResponseCompleted
+        itemId.startsWith("prayer-default-adhan-dua-") -> record.duaAfterAdhanCompleted
+        itemId.startsWith("prayer-default-post-adhkar-") -> record.postPrayerAdhkarCompleted
+        else -> false
+    }
 }
