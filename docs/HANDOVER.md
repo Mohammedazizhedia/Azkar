@@ -1,8 +1,8 @@
 ## 2026-12-21 — Main handover after PR #206
 
-- Main: `c4743af4e0b1d1f7303d64a0c1f0ad66c236c930`. PR #206 merged; PR #202 and #203 are merged. PR #204 is superseded/closed.
+- Code merge commit: `aefa8dd43a5bbd06a8973430797a9f2656ffeefa`. PR #206 and compile follow-up #207 merged; PR #202 and #203 are merged. PR #204 is superseded/closed.
 - Build candidate: `0.3.0-dev`, Build 14, application ID `ai.bfb.azkar.debug`. Stable Debug certificate SHA-256 remains the pinned existing value; package ID and signing identity were not changed.
-- Build 14 workflow #50809526415 is running the APK-only path: JDK/Gradle/SDK setup, stable key check, `:androidApp:assembleDebug`, package/version/signature verification and artifact upload. No test tasks or emulator tasks are run.
+- Build 14 workflow #50810190902 completed successfully: `:androidApp:assembleDebug`, package/version/signature verification, and artifact upload all passed. Artifact ID `17442310639`; APK SHA-256 `72eed2d68283d8e2a6e97fff1d48e935fac4c16762885ec5b9e56169556d11e0`. No test tasks or emulator tasks were run.
 - Do not distribute the earlier Build 13 artifact. Deliver only the Build 14 artifact after the workflow succeeds and the exact artifact is downloaded/verified.
 - Code changes include Mushaf route and page-refresh repair; explicit current-date legacy fallback; placement/canonical ID separation for the plan reader; canonical date-scoped counter writes/undo; immersive chrome; one counter completion source; default count 1; responsive toolbar and schedule clock pickers.
 - Physical-device acceptance is still required. Do not claim 100% runtime verification until the user sees the actual Mushaf page, today's saved plan and create/edit path, ordered full-screen adhkar and correct counts on the target tablet/phone.
