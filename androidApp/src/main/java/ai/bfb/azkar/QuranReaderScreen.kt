@@ -1216,6 +1216,7 @@ internal fun QuranReaderScreen(
                     }
                 }
             }
+        }
 
     if (showReciterPicker) {
         AlertDialog(
