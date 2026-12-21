@@ -1847,12 +1847,32 @@ internal fun DailyPlanDashboardScreen(
         }
 
         Spacer(Modifier.height(8.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("عناصر الخطة", color = palette.text, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-            OutlinedButton(onClick = { scheduleDraft = schedulePreferences; showScheduleSettings = true }) { Text("مواعيد الخطة") }
-            TextButton(onClick = { operationalDayDraft = operationalDayPreferences.mode; showOperationalDaySettings = true }) { Text("حد اليوم") }
-            OutlinedButton(onClick = { showAddPrayerTasks = true }) { Text("مهام الصلاة") }
-            FilledTonalButton(onClick = { showAdd = true }) { Icon(Icons.Default.Add, contentDescription = null); Text("إضافة") }
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val compact = maxWidth < 560.dp
+            if (compact) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("عناصر الخطة", color = palette.text, fontWeight = FontWeight.Bold)
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        OutlinedButton(modifier = Modifier.weight(1f), onClick = { scheduleDraft = schedulePreferences; showScheduleSettings = true }) { Text("المواعيد") }
+                        TextButton(modifier = Modifier.weight(1f), onClick = { operationalDayDraft = operationalDayPreferences.mode; showOperationalDaySettings = true }) { Text("حد اليوم") }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        OutlinedButton(modifier = Modifier.weight(1f), onClick = { showAddPrayerTasks = true }) { Text("مهام الصلاة") }
+                        FilledTonalButton(modifier = Modifier.weight(1f), onClick = { showAdd = true }) {
+                            Icon(Icons.Default.Add, contentDescription = null)
+                            Text("إضافة")
+                        }
+                    }
+                }
+            } else {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("عناصر الخطة", color = palette.text, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                    OutlinedButton(onClick = { scheduleDraft = schedulePreferences; showScheduleSettings = true }) { Text("مواعيد الخطة") }
+                    TextButton(onClick = { operationalDayDraft = operationalDayPreferences.mode; showOperationalDaySettings = true }) { Text("حد اليوم") }
+                    OutlinedButton(onClick = { showAddPrayerTasks = true }) { Text("مهام الصلاة") }
+                    FilledTonalButton(onClick = { showAdd = true }) { Icon(Icons.Default.Add, contentDescription = null); Text("إضافة") }
+                }
+            }
         }
         if (weeklyPlans.any { it.second < 0 }) {
             Text(
@@ -1890,7 +1910,7 @@ internal fun DailyPlanDashboardScreen(
                             DailyPlanClosureCoordinator.closedDhikrCounterValues(it.progressSnapshotJson, dhikrId)
                         }
                         val currentCount = frozenCounter?.first ?: (dailyDhikrProgress[dhikrId] ?: 0)
-                        val currentTarget = (frozenCounter?.second ?: (counterTargets[dhikrId] ?: linkedPlanDhikr.initialTarget)).coerceAtLeast(1)
+                        val currentTarget = (frozenCounter?.second ?: (counterTargets[dhikrId] ?: task.target)).coerceAtLeast(1)
                         fun applyPlanCounterAction(action: DailyPlanDhikrProgressStore.Action) {
                             if (selectedClosure != null || selectedClosureLoad.isFailure) {
                                 notice = "هذا اليوم محفوظ أو تعذر التحقق من سجله؛ العرض متاح دون تغيير التقدم."
@@ -2217,9 +2237,24 @@ internal fun DailyPlanDashboardScreen(
                 text = {
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("تُنشأ مجموعات الصباح والمساء والنوم تلقائيًا لكل يوم جديد. غيّر المواعيد دون إعادة ضبط الإنجاز.", color = palette.muted, fontSize = 11.sp)
-                        OutlinedTextField(value = scheduleDraft.morningTime, onValueChange = { scheduleDraft = scheduleDraft.copy(morningTime = it.filter { ch -> ch.isDigit() || ch == ':' }.take(5)) }, label = { Text("موعد الصباح") }, singleLine = true)
-                        OutlinedTextField(value = scheduleDraft.eveningTime, onValueChange = { scheduleDraft = scheduleDraft.copy(eveningTime = it.filter { ch -> ch.isDigit() || ch == ':' }.take(5)) }, label = { Text("موعد المساء") }, singleLine = true)
-                        OutlinedTextField(value = scheduleDraft.sleepTime, onValueChange = { scheduleDraft = scheduleDraft.copy(sleepTime = it.filter { ch -> ch.isDigit() || ch == ':' }.take(5)) }, label = { Text("أذكار النوم (00:00 افتراضيًا)") }, singleLine = true)
+                        DailyPlanScheduleTimePickerRow(
+                            label = "موعد الصباح",
+                            value = scheduleDraft.morningTime,
+                            palette = palette,
+                            onValueChange = { scheduleDraft = scheduleDraft.copy(morningTime = it) }
+                        )
+                        DailyPlanScheduleTimePickerRow(
+                            label = "موعد المساء",
+                            value = scheduleDraft.eveningTime,
+                            palette = palette,
+                            onValueChange = { scheduleDraft = scheduleDraft.copy(eveningTime = it) }
+                        )
+                        DailyPlanScheduleTimePickerRow(
+                            label = "أذكار النوم",
+                            value = scheduleDraft.sleepTime,
+                            palette = palette,
+                            onValueChange = { scheduleDraft = scheduleDraft.copy(sleepTime = it) }
+                        )
                         OutlinedTextField(value = scheduleDraft.reminderLeadMinutes.toString(), onValueChange = { value -> scheduleDraft = scheduleDraft.copy(reminderLeadMinutes = value.filter(Char::isDigit).take(2).toIntOrNull()?.coerceIn(0, 60) ?: 0) }, label = { Text("التنبيه قبل الصباح والمساء بالدقائق (0–60)") }, singleLine = true)
                     }
                 },
@@ -2589,6 +2624,43 @@ private fun AddDailyPlanTaskDialog(
         dismissButton = { TextButton(onClick = onDismiss) { Text("إلغاء") } },
         containerColor = palette.surface
     )
+}
+
+@Composable
+private fun DailyPlanScheduleTimePickerRow(
+    label: String,
+    value: String,
+    palette: Palette,
+    onValueChange: (String) -> Unit
+) {
+    val context = LocalContext.current
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        OutlinedTextField(
+            value = value,
+            onValueChange = {},
+            readOnly = true,
+            singleLine = true,
+            modifier = Modifier.weight(1f),
+            label = { Text(label) }
+        )
+        OutlinedButton(
+            onClick = {
+                val initial = runCatching { LocalTime.parse(value) }.getOrDefault(LocalTime.of(6, 0))
+                android.app.TimePickerDialog(
+                    context,
+                    { _, hour, minute -> onValueChange("%02d:%02d".format(Locale.US, hour, minute)) },
+                    initial.hour,
+                    initial.minute,
+                    true
+                ).show()
+            },
+            modifier = Modifier.heightIn(min = 52.dp)
+        ) { Text("اختيار الساعة", color = palette.accent) }
+    }
 }
 
 @Composable
