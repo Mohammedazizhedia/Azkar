@@ -2121,16 +2121,21 @@ internal fun DailyPlanDashboardScreen(
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
                         OutlinedTextField(value = taskTitleDraft, onValueChange = { taskTitleDraft = it.take(100) }, singleLine = true, modifier = Modifier.fillMaxWidth(), label = { Text("اسم المهمة في الخطة") })
-                        OutlinedTextField(
-                            value = taskTimeDraft,
-                            onValueChange = {},
-                            readOnly = true,
-                            singleLine = true,
+                        Row(
                             modifier = Modifier.fillMaxWidth(),
-                            label = { Text("الموعد (24 ساعة، مثال 06:30)") },
-                            placeholder = { Text("اضغط لاختيار الساعة") },
-                            trailingIcon = {
-                                TextButton(onClick = {
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            OutlinedTextField(
+                                value = taskTimeDraft.ifBlank { "بدون موعد" },
+                                onValueChange = {},
+                                readOnly = true,
+                                singleLine = true,
+                                modifier = Modifier.weight(1f),
+                                label = { Text("موعد المهمة") }
+                            )
+                            OutlinedButton(
+                                onClick = {
                                     val initial = runCatching { LocalTime.parse(taskTimeDraft) }.getOrDefault(LocalTime.of(7, 30))
                                     android.app.TimePickerDialog(
                                         context,
@@ -2139,9 +2144,10 @@ internal fun DailyPlanDashboardScreen(
                                         initial.minute,
                                         true
                                     ).show()
-                                }) { Text("الساعة") }
-                            }
-                        )
+                                },
+                                modifier = Modifier.heightIn(min = 52.dp)
+                            ) { Text("اختيار الساعة") }
+                        }
                         OutlinedTextField(value = taskReminderDraft, onValueChange = { taskReminderDraft = it.filter(Char::isDigit).take(2) }, singleLine = true, modifier = Modifier.fillMaxWidth(), label = { Text("التنبيه قبل الموعد بالدقائق (0–60)") })
                         if (originalTask.dhikrId != null) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
