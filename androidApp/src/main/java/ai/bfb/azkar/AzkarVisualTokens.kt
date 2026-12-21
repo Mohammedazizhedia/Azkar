@@ -190,6 +190,7 @@ internal object AzkarVisualTokens {
             name = "Emerald Sanctuary",
             background = c.background,
             surface = c.surface,
+            // Penpot reserves gold for interactive accents; emerald remains the card/surface brand.
             accent = c.gold,
             text = c.text,
             muted = c.muted,
