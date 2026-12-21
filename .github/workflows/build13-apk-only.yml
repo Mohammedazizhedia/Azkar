@@ -21,7 +21,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: azkar-build13-apk-only-main
+  group: azkar-build13-apk-only-main-latest
   cancel-in-progress: true
 
 jobs:
