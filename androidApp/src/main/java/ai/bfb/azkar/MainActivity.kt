@@ -6761,6 +6761,20 @@ private fun SettingsDialog(
                         HorizontalDivider(color = palette.accent.copy(alpha = .14f))
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
+                                Text("اتجاه المصحف", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                Text(
+                                    if (quranReadingPreferences.landscapeEnabled) "الوضع الأفقي مفعّل عند فتح القارئ." else "الوضع الرأسي هو الافتراضي. يمكنك السماح بالعرض الأفقي عند الحاجة.",
+                                    color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp
+                                )
+                            }
+                            Switch(
+                                checked = quranReadingPreferences.landscapeEnabled,
+                                onCheckedChange = { onUpdateQuranReadingPreferences(quranReadingPreferences.copy(landscapeEnabled = it)) }
+                            )
+                        }
+                        HorizontalDivider(color = palette.accent.copy(alpha = .14f))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
                                 Text("إظهار ألوان التجويد", color = palette.text, fontSize = 12.sp)
                                 Text(
                                     if (hasTajweedMetadata) "بيانات الحروف ومخطط ألوان دار المعرفة مثبتان وجاهزان."
