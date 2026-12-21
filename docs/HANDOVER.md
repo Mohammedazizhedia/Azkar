@@ -1,6 +1,6 @@
 ## Handover — V2-only Daily Plan runtime cleanup (2026-12-21)
 
-- Current `main`: `94c05001453b57750c97fd92d7ab8b542ab8061f`; PR #228 merged from base `5c0c46aed5fa574f6a0623a1091d7ae2adcf4e05`.
+- Runtime cleanup merge commit: `94c05001453b57750c97fd92d7ab8b542ab8061f`; PR #228 merged from base `5c0c46aed5fa574f6a0623a1091d7ae2adcf4e05`.
 - [PR #228](https://github.com/Mohammedazizhedia/Azkar/pull/228) is merged; cleanup branch is closed.
 - The old Daily Plan dashboard UI and route are removed. Home summary, V2 deep-link resolution, reminder scheduling/receiver validation, and Quran widget progress now use V2 projections/ledgers.
 - Removed V1-only month-calendar provider/source and old closure coordinator. The historical task/store model remains only because the verified migration reader needs the original serialized records; it is no longer an app-facing screen or fallback.
