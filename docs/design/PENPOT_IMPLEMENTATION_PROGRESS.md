@@ -5,7 +5,7 @@ Canonical source: `docs/design/DESIGN_SOURCE_OF_TRUTH.md`.
 
 ## Implemented in this branch
 
-- Replaced the shared Emerald Sanctuary light/dark semantic colors with the canonical Penpot values, set dark as the fresh-install default, matched 16dp/20dp card radii, and removed Aurora radial glow from the shared matte background. The separately selectable Aurora A/B palettes remain available.
+- Replaced the shared Emerald Sanctuary light/dark semantic colors with the canonical Penpot values, set dark as the fresh-install default, matched 16dp/20dp card radii, and kept the Emerald canvas matte. Legacy non-Emerald themes retain their radial atmosphere and selectable Aurora A/B palettes.
 - Aligned independent Home appearance defaults and typography colors with the Emerald Sanctuary palette while preserving explicit user-saved overrides.
 - Reordered Home to the Penpot progress-first hierarchy: daily-wird progress hero, morning and Mushaf quick cards, next-prayer card, then secondary activity/evening access. The Home title/subtitle now match the reference.
 - Updated Adhkar Management with the V11 hero and Penpot action order: group management, distribution matrix, count rules, content review, then Hijri occasions.
