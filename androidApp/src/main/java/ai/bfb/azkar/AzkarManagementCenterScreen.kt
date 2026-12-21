@@ -59,7 +59,7 @@ internal fun AzkarManagementCenterScreen(
         }
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(AzkarVisualTokens.B_CARD_RADIUS_DP.dp),
+            shape = RoundedCornerShape(AzkarVisualTokens.CARD_RADIUS_DP.dp),
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
             ),
@@ -126,7 +126,7 @@ private fun ManagementActionCard(
     Card(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(AzkarVisualTokens.CARD_RADIUS_DP.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.30f))
     ) {
