@@ -1,3 +1,16 @@
+## Handover — Build 14 final integration (2026-12-21)
+
+- Integration branch: `fix/azkar-build14-final-mainline-2026-12-21`, based directly on latest main `aefa8dd43a5bbd06a8973430797a9f2656ffeefa` (includes PR #206 and PR #207).
+- Ported the remaining useful, non-stale changes from PR #173 without merging its 190-commit-behind branch.
+- Added period editing for an existing adhkar; multi-item rules split only the selected item, retain siblings and preserve the completed count/canonical ID. Closed-date mutation protection remains active.
+- Daily Plan date navigation updates calendar focus/month; scheduled times show AM/PM. Quran wird time field is fully clickable and opens a 12-hour picker.
+- Tafsir downloader checks streamed byte count + pinned SHA-256 without requiring Content-Length. Tajweed strict digest checks remain; mismatch errors include expected/actual fingerprints.
+- IBM Plex Sans Arabic is the default UI font; Readex Pro remains selectable and Amiri Quran remains dedicated to Quran text.
+- Release identity: VERSION 0.3.0-dev / BUILD_NUMBER 14. Package ID and stable signing certificate unchanged.
+- Next: merge this PR, build one Build 14 APK, verify package/version/signature, then provide the APK. Device acceptance remains a separate user-side step; no emulator is run.
+
+---
+
 ## 2026-12-21 — Main handover after PR #206
 
 - Main: `c4743af4e0b1d1f7303d64a0c1f0ad66c236c930`. PR #206 merged; PR #202 and #203 are merged. PR #204 is superseded/closed.
