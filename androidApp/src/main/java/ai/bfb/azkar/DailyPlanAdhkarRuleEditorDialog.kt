@@ -296,6 +296,11 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                         }
                     }
                     Text("فترة الذكر في الخطة", style = MaterialTheme.typography.labelLarge)
+                    Text(
+                        "أذكار الصباح والمساء تُحفظ تلقائيًا في فترتها الأصلية. الاختيار أدناه يُستخدم للأوراد العامة وما لا يرتبط بفترة.",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall
+                    )
                     Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                         FilterChip(selected = schedulePlacement == PlanPlacement.MORNING, onClick = { schedulePlacement = PlanPlacement.MORNING }, label = { Text("صباحًا") })
                         FilterChip(selected = schedulePlacement == PlanPlacement.EVENING, onClick = { schedulePlacement = PlanPlacement.EVENING }, label = { Text("مساءً") })
