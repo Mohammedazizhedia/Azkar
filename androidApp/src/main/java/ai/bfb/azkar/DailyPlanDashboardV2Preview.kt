@@ -99,6 +99,15 @@ import kotlinx.coroutines.withContext
 internal fun DailyPlanDashboardV2Screen(
     palette: Palette,
     contentRevision: Int,
+    adhkarOptions: List<Dhikr>,
+    adhkarFontScale: Float,
+    adhkarFontFamily: FontFamilyChoice,
+    adhkarLetterSpacing: Float,
+    adhkarLineSpacing: Float,
+    adhkarCardCornerRadius: Float,
+    reduceAdhkarMotion: Boolean,
+    showVerificationColors: Boolean,
+    verificationColorStyle: String,
     onBack: () -> Unit,
     onOpenQuran: (ProjectedPlanItem, LocalDate) -> Unit
 ) {
@@ -263,6 +272,15 @@ internal fun DailyPlanDashboardV2Screen(
             loading = loading,
             contentRevision = contentRevision,
             operationalToday = operationalToday,
+            adhkarOptions = adhkarOptions,
+            adhkarFontScale = adhkarFontScale,
+            adhkarFontFamily = adhkarFontFamily,
+            adhkarLetterSpacing = adhkarLetterSpacing,
+            adhkarLineSpacing = adhkarLineSpacing,
+            adhkarCardCornerRadius = adhkarCardCornerRadius,
+            reduceAdhkarMotion = reduceAdhkarMotion,
+            showVerificationColors = showVerificationColors,
+            verificationColorStyle = verificationColorStyle,
             onOpenQuran = onOpenQuran,
             onQuranRuleChanged = {
                 refreshToken++
@@ -285,6 +303,15 @@ internal fun DailyPlanDashboardV2Content(
     loading: Boolean,
     contentRevision: Int,
     operationalToday: LocalDate,
+    adhkarOptions: List<Dhikr>,
+    adhkarFontScale: Float,
+    adhkarFontFamily: FontFamilyChoice,
+    adhkarLetterSpacing: Float,
+    adhkarLineSpacing: Float,
+    adhkarCardCornerRadius: Float,
+    reduceAdhkarMotion: Boolean,
+    showVerificationColors: Boolean,
+    verificationColorStyle: String,
     onOpenQuran: (ProjectedPlanItem, java.time.LocalDate) -> Unit = { _, _ -> },
     onQuranRuleChanged: () -> Unit = {}
 ) {
