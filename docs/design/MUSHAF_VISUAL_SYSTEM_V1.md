@@ -1,3 +1,7 @@
+> **Source-of-truth update — 2026-12-21:** The active shared product UI source is now the canonical Penpot-ready package documented in [DESIGN_SOURCE_OF_TRUTH.md](DESIGN_SOURCE_OF_TRUTH.md). This V1 document remains a detailed Mushaf behavior/ornament specification only. Its older Figma status and color table are historical and are superseded by `design/penpot-import/tokens.json` for current shared palettes. The approved default Mushaf ornament is the separate `quran_ornamental_frame_approved.webp` runtime asset; keep Quran paper pure white and do not replace the approved artwork with a generic background or Canvas approximation. The Penpot SVG's Quran copy is placeholder text, never Quran content.
+
+---
+
 # Azkar Mushaf — Visual System v1
 
 Status: design baseline prepared; Figma canvas authoring is pending Figma MCP quota reset. This document is the implementation source of truth until the editable Figma library is populated.

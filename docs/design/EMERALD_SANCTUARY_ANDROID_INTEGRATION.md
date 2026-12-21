@@ -19,3 +19,12 @@
 ## Evidence boundary
 
 The repository contains Penpot-importable SVG/JSON assets, not a confirmed hosted Penpot project. PR #168 is a first screen-implementation pass, not proof that every detail or device layout is accepted. No APK is claimed by this step.
+
+
+## Canonical design source audit — 2026-12-21
+
+- Authoritative source and version comparison: [DESIGN_SOURCE_OF_TRUTH.md](DESIGN_SOURCE_OF_TRUTH.md).
+- Confirmed `main/design/penpot-import/` matches the latest `design/penpot-assets-current-main-2026-12-19` assets by exact blob SHA. Older `penpot-assets-mainline` and `azkar-v2-penpot-handoff` variants are superseded.
+- The original approved Quran frame remains a separate drawable resource and is consumed by `QuranOrnamentalFrame.kt` in the approved default style/color.
+- Legacy Figma files are being preserved under `archive/design/legacy-figma/`; Penpot remains the only active shared UI handoff.
+- Full screen-level visual matching and hosted Penpot import remain open. No tests, emulator or APK were run for this audit.

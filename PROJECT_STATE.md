@@ -3842,3 +3842,16 @@ The next Build 13 APK must include the complete accepted visual and interaction 
 - Daily Plan changes must save and read back correctly, with date navigation and progress verified.
 
 Status: requirements recorded; implementation and visual/device acceptance are not yet proven. Existing geometric canvas behind a white Mushaf page is not evidence that the ornamental frame requirement is complete. PR #174 remains open/unmerged; no Build 13 APK is claimed.
+
+
+---
+
+## 2026-12-21 — Design source audit and archive
+
+- [x] Compare all available Penpot/Figma handoff variants and branch histories against the current `main` source.
+- [x] Confirm the canonical Penpot screen board, component library and semantic tokens on `main` are byte-identical (same Git blob SHAs) to the latest `design/penpot-assets-current-main-2026-12-19` branch assets.
+- [x] Reject older `penpot-assets-mainline` and `azkar-v2-penpot-handoff` variants; they have older hashes and inconsistent Mushaf paper token history.
+- [x] Pin canonical design paths, hashes, merge history, and no-substitution rules in `docs/design/DESIGN_SOURCE_OF_TRUTH.md`.
+- [x] Preserve the superseded Figma-era README/SVG under `archive/design/legacy-figma/` rather than deleting them.
+- [x] Close PR #177 without merging; its fallback palette/background change is not the Penpot implementation and is not an approved source.
+- [ ] Continue full Penpot-to-Compose mapping and screen-level visual acceptance. No automated tests, emulator or APK for this audit.

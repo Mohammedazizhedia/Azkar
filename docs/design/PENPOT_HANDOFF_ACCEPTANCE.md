@@ -27,3 +27,6 @@
 ## Closure boundary
 
 Merged code and successful CI prove source integration and automated checks only. They do not prove hosted Penpot import, device-level visual fidelity, or release readiness.
+
+
+See [DESIGN_SOURCE_OF_TRUTH.md](DESIGN_SOURCE_OF_TRUTH.md) for the canonical asset hashes, superseded variant comparison, approved Quran frame binding and archive policy.
