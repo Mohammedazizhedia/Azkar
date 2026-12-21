@@ -1514,6 +1514,73 @@ internal fun QuranReaderScreen(
                         valueRange = 0.85f..1.6f
                     )
                     Text("تُطبّق هذه الخيارات على عرض الآيات النصي ولوحة الدراسة. صفحة مصحف المدينة المصوّرة تظل بأبعادها وخطها الأصليين.", color = muted, fontSize = 11.sp, lineHeight = 16.sp)
+
+                    HorizontalDivider(color = accent.copy(alpha = .18f))
+                    Text("إعدادات المصحف الأخرى", color = accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    OutlinedButton(
+                        onClick = {
+                            readerFontScale = draftReaderFontScale.coerceIn(0.8f, 1.6f)
+                            readerLineSpacing = draftReaderLineSpacing.coerceIn(0.85f, 1.6f)
+                            prefs.edit()
+                                .putFloat("reader_font_scale", readerFontScale)
+                                .putFloat("reader_line_spacing", readerLineSpacing)
+                                .apply()
+                            showReaderAppearance = false
+                            frameDraftEnabled = ornamentalFrameEnabled
+                            frameDraftStyle = ornamentalFrameStyle
+                            frameDraftColor = ornamentalFrameColor
+                            frameDraftThickness = ornamentalFrameThickness
+                            frameDraftDensity = ornamentalFrameDensity
+                            frameDraftOpacity = ornamentalFrameOpacity
+                            showOrnamentalFrameSettings = true
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text("هوية الصفحة والزخارف") }
+                    OutlinedButton(
+                        onClick = {
+                            readerFontScale = draftReaderFontScale.coerceIn(0.8f, 1.6f)
+                            readerLineSpacing = draftReaderLineSpacing.coerceIn(0.85f, 1.6f)
+                            prefs.edit().putFloat("reader_font_scale", readerFontScale)
+                                .putFloat("reader_line_spacing", readerLineSpacing).apply()
+                            showReaderAppearance = false
+                            showColorOptions = true
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text("ألوان الكلمات الصعبة") }
+                    OutlinedButton(
+                        onClick = {
+                            readerFontScale = draftReaderFontScale.coerceIn(0.8f, 1.6f)
+                            readerLineSpacing = draftReaderLineSpacing.coerceIn(0.85f, 1.6f)
+                            prefs.edit().putFloat("reader_font_scale", readerFontScale)
+                                .putFloat("reader_line_spacing", readerLineSpacing).apply()
+                            showReaderAppearance = false
+                            showTafsirChoices = true
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text("اختيار التفسير") }
+                    OutlinedButton(
+                        onClick = {
+                            readerFontScale = draftReaderFontScale.coerceIn(0.8f, 1.6f)
+                            readerLineSpacing = draftReaderLineSpacing.coerceIn(0.85f, 1.6f)
+                            prefs.edit().putFloat("reader_font_scale", readerFontScale)
+                                .putFloat("reader_line_spacing", readerLineSpacing).apply()
+                            showReaderAppearance = false
+                            downloadCenterInitialCategory = "all"
+                            showDownloadCenter = true
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text("مركز تنزيلات المصحف") }
+                    OutlinedButton(
+                        onClick = {
+                            readerFontScale = draftReaderFontScale.coerceIn(0.8f, 1.6f)
+                            readerLineSpacing = draftReaderLineSpacing.coerceIn(0.85f, 1.6f)
+                            prefs.edit().putFloat("reader_font_scale", readerFontScale)
+                                .putFloat("reader_line_spacing", readerLineSpacing).apply()
+                            showReaderAppearance = false
+                            showReciterPicker = true
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text("القارئ والتلاوة") }
                 }
             },
             confirmButton = {
