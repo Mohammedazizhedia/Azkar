@@ -2350,3 +2350,12 @@ User clarified the affected route is the Adhkar shelf opened from the home scree
 - Fix: use `weight(1f)` for normal reading and `weight(0.36f)` beside the 64% study pane. Existing source file only; no new source files or alternate page renderer.
 - PR #213 merged to main: `633e267f88a0bfe818419a4ac3ce6308e36906ae`.
 - Build 18 APK-only run: `50848695285`, currently in progress at handover time. No emulator/tests run. User must confirm physical-device rendering; do not claim runtime acceptance before that.
+
+
+## 2026-12-22 — Quran reader and Daily Plan V2 follow-up (PR #231)
+
+- Opened draft PR #231 from `fix/quran-reader-dailyplan-v2-2026-12-22` against `main`.
+- Text sharing now emits the exact canonical ayah text with `﴿ ﴾`, followed by a separate `[surah • ayah]` reference; single- and multi-ayah image cards use the same presentation.
+- Added a sequential `الآية التالية` action, direct play/reciter actions from the ayah long-press menu, surah search/current-surah highlighting, and Juz-row expansion with two Hizb entries plus a separate open-Juz action.
+- Daily Plan V2 now uses the existing 114-name surah list when the Quran text package is not installed. Existing Juz/Hizb and time controls were reused, not rewritten.
+- No V1 runtime was restored. No APK, tests, emulator, or device validation were run. Compile/CI review and device acceptance remain pending; PR is draft and not merged.
