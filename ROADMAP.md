@@ -7,6 +7,8 @@
 - [x] Align Adhkar Management hub order with V11, group management, membership matrix, count rules and content review.
 - [x] Add Settings hero/shortcuts and locally persisted saved accent-color swatches.
 - [x] Set Quran portrait as default and add a persisted optional landscape preference; preserve pure-white page and separate approved frame.
+- [x] Add prayer-row date navigation and confirmed per-prayer minute corrections; apply offsets to manual and calculated schedules.
+- [ ] Finish unified Hijri month grid/date jump and Qibla card comparison from the separate approved prayer spec.
 - [ ] Implement a full encrypted backup/restore for all app data; current local content revision/rollback is narrower.
 - [ ] Verify hosted Penpot workspace import and native component conversion.
 - [ ] Finish prayer/calendar/Qibla against the separate approved prayer spec.
