@@ -9,6 +9,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -498,14 +499,13 @@ internal fun DailyPlanDashboardV2Content(
                                 DailyPlanV2Workspace.VIEW to "عرض",
                                 DailyPlanV2Workspace.ACHIEVEMENT to "إنجاز"
                             ).forEach { (workspace, label) ->
-                                TextButton(onClick = { selectedWorkspace = workspace }) {
-                                    Text(
-                                        label,
-                                        color = if (selectedWorkspace == workspace) palette.accent else palette.muted,
-                                        fontSize = 11.sp,
-                                        fontWeight = if (selectedWorkspace == workspace) FontWeight.Bold else FontWeight.Normal
-                                    )
-                                }
+                                DailyPlanV2SegmentChoice(
+                                    modifier = Modifier.weight(1f),
+                                    label = label,
+                                    selected = selectedWorkspace == workspace,
+                                    palette = palette,
+                                    onClick = { selectedWorkspace = workspace }
+                                )
                             }
                         }
                         Surface(
@@ -625,14 +625,13 @@ internal fun DailyPlanDashboardV2Content(
                                 ) {
                                     listOf(null to "الكل", PlanAxis.ADHKAR to "الأذكار", PlanAxis.QURAN to "القرآن", PlanAxis.PRAYER to "الصلاة")
                                         .forEach { (axis, label) ->
-                                            TextButton(onClick = { selectedViewAxis = axis }) {
-                                                Text(
-                                                    label,
-                                                    color = if (selectedViewAxis == axis) palette.accent else palette.muted,
-                                                    fontSize = 10.sp,
-                                                    fontWeight = if (selectedViewAxis == axis) FontWeight.Bold else FontWeight.Normal
-                                                )
-                                            }
+                                            DailyPlanV2SegmentChoice(
+                                                modifier = Modifier.weight(1f),
+                                                label = label,
+                                                selected = selectedViewAxis == axis,
+                                                palette = palette,
+                                                onClick = { selectedViewAxis = axis }
+                                            )
                                         }
                                 }
                                 val hasVisibleAxisItems = presentation.sections.any { section ->
@@ -673,7 +672,7 @@ internal fun DailyPlanDashboardV2Content(
                                             val item = projected.item
                                             val progressId = projected.projectionId
                                             val saved = progress?.taskProgress?.get(progressId)
-                                            val memberIds = (item.legacyPayload?.dhikrIds.orEmpty() + listOfNotNull(item.canonicalContentId)).distinct()
+                                            val memberIds = (item.legacyPayload?.dhikrIds.orEmpty() + listOfNotNull(item.legacyPayload?.dhikrId, item.canonicalContentId)).distinct()
                                             val prayerGoal = item.prayerGoal
                                             Column(
                                                 modifier = Modifier.fillMaxWidth()
@@ -939,32 +938,45 @@ internal fun DailyPlanDashboardV2Content(
                                                                     }.onFailure { mutationError = it.message ?: "تعذر زيادة تكرارات الذكر." }
                                                                 }) { Text("+", fontSize = 14.sp) }
                                                             }
-                                                            if (canonicalDhikr != null) {
+                                                            val storedBody = item.legacyPayload?.detail?.let(::adhkarBodyFromStoredDetail).orEmpty()
+                                                            val displayBody = canonicalDhikr?.bodyAr?.takeIf { it.isNotBlank() } ?: storedBody
+                                                            if (displayBody.isNotBlank()) {
+                                                                val textPresentation = remember(dhikrId, displayBody) { presentDhikrText(displayBody) }
+                                                                if (textPresentation.leadingText.isNotBlank()) {
+                                                                    Text(textPresentation.leadingText, color = palette.muted, fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                                                                }
+                                                                textPresentation.basmala?.let { basmala ->
+                                                                    Text(basmala, color = palette.accent, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 5.dp, bottom = 2.dp))
+                                                                }
                                                                 Text(
-                                                                    canonicalDhikr.bodyAr,
+                                                                    textPresentation.displayContent,
                                                                     modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),
                                                                     color = palette.text,
-                                                                    fontSize = 19.sp,
+                                                                    fontSize = 25.sp,
+                                                                    fontWeight = FontWeight.SemiBold,
                                                                     textAlign = TextAlign.Center,
-                                                                    lineHeight = 34.sp
+                                                                    lineHeight = 41.sp
                                                                 )
-                                                                canonicalDhikr.virtueAr?.takeIf { it.isNotBlank() }?.let { virtue ->
-                                                                    Text(virtue, color = palette.muted, fontSize = 11.sp, textAlign = TextAlign.Start)
-                                                                }
-                                                                canonicalDhikr.referenceText?.takeIf { it.isNotBlank() }?.let { reference ->
-                                                                    Text("المصدر: $reference", color = palette.muted, fontSize = 10.sp)
-                                                                }
-                                                                canonicalPlacement?.let { placement ->
-                                                                    val sourceCount = placement.repetition.sourceTextAr ?: placement.repetition.noteAr
-                                                                    if (!sourceCount.isNullOrBlank()) {
-                                                                        Text("العدد الوارد في المصدر: $sourceCount", color = palette.muted, fontSize = 10.sp)
-                                                                    }
-                                                                    placement.timingNoteAr?.takeIf { it.isNotBlank() }?.let { timing ->
-                                                                        Text("التوقيت: $timing", color = palette.muted, fontSize = 10.sp)
-                                                                    }
+                                                                textPresentation.referenceLabel?.let { reference ->
+                                                                    Text(reference, color = palette.accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
                                                                 }
                                                             } else {
-                                                                Text("نص هذا الذكر غير متاح في حزمة الموسوعة المثبتة. أعد مزامنة محتوى V11.", color = palette.muted, fontSize = 11.sp)
+                                                                Text("نص هذا الذكر غير محفوظ في بيانات العنصر. أعد مزامنة موسوعة V11 ثم افتح التعديل.", color = palette.muted, fontSize = 11.sp)
+                                                            }
+                                                            (canonicalDhikr?.virtueAr ?: item.legacyPayload?.benefit)?.takeIf { it.isNotBlank() }?.let { virtue ->
+                                                                Text("الفائدة والفضل: $virtue", color = palette.muted, fontSize = 11.sp, textAlign = TextAlign.Start)
+                                                            }
+                                                            (canonicalDhikr?.referenceText ?: item.legacyPayload?.source)?.takeIf { it.isNotBlank() }?.let { reference ->
+                                                                Text("المصدر: $reference", color = palette.muted, fontSize = 10.sp)
+                                                            }
+                                                            canonicalPlacement?.let { placement ->
+                                                                val sourceCount = placement.repetition.sourceTextAr ?: placement.repetition.noteAr
+                                                                if (!sourceCount.isNullOrBlank()) {
+                                                                    Text("العدد الوارد في المصدر: $sourceCount", color = palette.muted, fontSize = 10.sp)
+                                                                }
+                                                                placement.timingNoteAr?.takeIf { it.isNotBlank() }?.let { timing ->
+                                                                    Text("التوقيت: $timing", color = palette.muted, fontSize = 10.sp)
+                                                                }
                                                             }
                                                         }
                                                     }
@@ -1059,21 +1071,26 @@ internal fun DailyPlanDashboardV2Content(
                                     AchievementPeriod.MONTH to "شهري",
                                     AchievementPeriod.YEAR to "سنوي"
                                 ).forEach { (period, label) ->
-                                    TextButton(onClick = { achievementPeriod = period }) {
-                                        Text(
-                                            label,
-                                            color = if (achievementPeriod == period) palette.accent else palette.muted,
-                                            fontSize = 10.sp,
-                                            fontWeight = if (achievementPeriod == period) FontWeight.Bold else FontWeight.Normal
-                                        )
-                                    }
+                                    DailyPlanV2SegmentChoice(
+                                        modifier = Modifier.weight(1f),
+                                        label = label,
+                                        selected = achievementPeriod == period,
+                                        palette = palette,
+                                        onClick = { achievementPeriod = period }
+                                    )
                                 }
                             }
                             val summary = achievementSummary
                             if (summary == null) {
                                 Text("جارٍ تجهيز ملخص الإنجاز لهذا اليوم…", color = palette.muted, fontSize = 10.sp)
                             } else {
-                                Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                                Column(
+                                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+                                        .background(palette.background.copy(alpha = 0.42f))
+                                        .border(1.dp, palette.accent.copy(alpha = 0.18f), RoundedCornerShape(18.dp))
+                                        .padding(12.dp),
+                                    verticalArrangement = Arrangement.spacedBy(7.dp)
+                                ) {
                                     Text(
                                         when (summary.period) {
                                             AchievementPeriod.DAY -> "إنجاز اليوم"
@@ -1569,6 +1586,43 @@ private fun placementLabel(value: PlanPlacement): String = when (value) {
     PlanPlacement.PRAYER -> "الصلاة"
     PlanPlacement.UNSPECIFIED -> "أذكار بفترة حرة"
 }
+
+
+
+@Composable
+private fun DailyPlanV2SegmentChoice(
+    modifier: Modifier = Modifier,
+    label: String,
+    selected: Boolean,
+    palette: Palette,
+    onClick: () -> Unit
+) {
+    Surface(
+        modifier = modifier.clip(RoundedCornerShape(14.dp)).clickable(onClick = onClick),
+        shape = RoundedCornerShape(14.dp),
+        color = if (selected) palette.accent.copy(alpha = 0.16f) else palette.background.copy(alpha = 0.30f),
+        border = androidx.compose.foundation.BorderStroke(
+            1.dp,
+            if (selected) palette.accent.copy(alpha = 0.55f) else palette.accent.copy(alpha = 0.12f)
+        )
+    ) {
+        Text(
+            label,
+            modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp),
+            color = if (selected) palette.accent else palette.muted,
+            fontSize = 11.sp,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            textAlign = TextAlign.Center
+        )
+    }
+}
+
+/** Recover the canonical body from the immutable text snapshot stored with a V2 plan item. */
+private fun adhkarBodyFromStoredDetail(detail: String): String =
+    detail.substringBefore("\n\nعدد التكرار كما ورد في المصدر:")
+        .substringBefore("\n\nعدد التكرار المعتمد لهذه الخطة:")
+        .substringBefore("\n\nالتوقيت كما ورد في المصدر:")
+        .trim()
 
 private fun axisLabel(value: PlanAxis): String = when (value) {
     PlanAxis.PRAYER -> "الصلاة"
