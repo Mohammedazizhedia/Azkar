@@ -6325,9 +6325,9 @@ private fun SettingsDialog(
         text = {
             Column(
                 Modifier.fillMaxWidth().heightIn(min = 340.dp, max = 780.dp)
-                    .animateContentSize()
-                    // Keep gesture handling on the actual controls; a parent-level swipe
-                    // detector can compete with taps and horizontal scrolling on tablets.
+                    // Keep the settings surface dimension-stable: content-size animation was
+                    // causing the full-width dialog to shift while its sections were measured.
+                    // Gesture handling stays on the actual controls, never on this parent.
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
