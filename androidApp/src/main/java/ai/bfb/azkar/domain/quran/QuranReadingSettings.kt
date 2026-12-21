@@ -13,13 +13,13 @@ enum class MushafPaperTheme(val labelAr: String, val backgroundHex: String, val 
 
 data class QuranReadingPreferences(
     val paperTheme: MushafPaperTheme = MushafPaperTheme.PURE_WHITE,
-    val landscapeEnabled: Boolean = false,
     val tajweedEnabled: Boolean = true,
     val highlightDifficultWords: Boolean = true,
     val difficultWordColorIndex: Int = 0,
     val selectedTafsirId: String = "ar.muyassar",
     val showSurahVirtueBanner: Boolean = true,
-    val autoCompleteWirdOnReachEnd: Boolean = true
+    val autoCompleteWirdOnReachEnd: Boolean = true,
+    val landscapeEnabled: Boolean = false
 ) {
     init {
         require(difficultWordColorIndex in 0..5)
