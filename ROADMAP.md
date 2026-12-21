@@ -3096,3 +3096,16 @@ This is a release-blocking requirement for the next Build 13 APK; it is not defe
 - [ ] Daily Plan create/edit/save/readback, date navigation and progress are verified against persisted data.
 
 Acceptance evidence required: exact-head CI, emulator interaction tests, screenshots/video for focus landscape + selected frame + zoom states, and physical Huawei tablet/Android phone checks. Until these pass, the design and Build 13 APK are NOT accepted.
+
+
+---
+
+## 2026-12-21 — Design source audit and archive
+
+- [x] Compare all available Penpot/Figma handoff variants and branch histories against the current `main` source.
+- [x] Confirm the canonical Penpot screen board, component library and semantic tokens on `main` are byte-identical (same Git blob SHAs) to the latest `design/penpot-assets-current-main-2026-12-19` branch assets.
+- [x] Reject older `penpot-assets-mainline` and `azkar-v2-penpot-handoff` variants; they have older hashes and inconsistent Mushaf paper token history.
+- [x] Pin canonical design paths, hashes, merge history, and no-substitution rules in `docs/design/DESIGN_SOURCE_OF_TRUTH.md`.
+- [x] Preserve the superseded Figma-era README/SVG under `archive/design/legacy-figma/` rather than deleting them.
+- [x] Close PR #177 without merging; its fallback palette/background change is not the Penpot implementation and is not an approved source.
+- [ ] Continue full Penpot-to-Compose mapping and screen-level visual acceptance. No automated tests, emulator or APK for this audit.
