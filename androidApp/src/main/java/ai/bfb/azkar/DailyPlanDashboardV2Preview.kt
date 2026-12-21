@@ -47,6 +47,7 @@ import ai.bfb.azkar.data.dailyplan.DailyPlanProjectionCoordinator
 import ai.bfb.azkar.data.dailyplan.DailyPlanVerifiedMigrationReader
 import ai.bfb.azkar.data.dailyplan.DailyPlanDashboardV2Presentation
 import ai.bfb.azkar.data.dailyplan.DailyPlanDateProgressStore
+import ai.bfb.azkar.data.dailyplan.DailyPlanDhikrProgressStore
 import ai.bfb.azkar.data.dailyplan.DailyPlanQuranRuleRepository
 import ai.bfb.azkar.data.dailyplan.DailyPlanPrayerGoalRuleRepository
 import ai.bfb.azkar.data.dailyplan.DailyPlanRuleAuthoringRepository
@@ -319,6 +320,7 @@ internal fun DailyPlanDashboardV2Content(
         }
     }
     val progressStore = remember(context) { DailyPlanDateProgressStore(context.applicationContext) }
+    val dhikrProgressStore = remember(context) { DailyPlanDhikrProgressStore(context.applicationContext) }
     val prayerPreferencesRepository = remember(context) {
         SharedPreferencesPrayerRoutinePreferencesRepository(context.applicationContext)
     }
@@ -396,12 +398,20 @@ internal fun DailyPlanDashboardV2Content(
             )
         })
     }
+    var dailyDhikrCounts by remember(source) {
+        mutableStateOf(
+            (source as? DailyPlanDashboardSource.OpenV2)?.date
+                ?.let { runCatching { dhikrProgressStore.load(it).counts }.getOrDefault(emptyMap()) }
+                ?: emptyMap()
+        )
+    }
     fun refreshProgress(date: java.time.LocalDate) {
         val previous = progress ?: DailyPlanStagedProgressSnapshot(emptyList(), emptyMap())
         progress = previous.copy(
             taskProgress = progressStore.loadTaskProgress(date),
             projectedQuranPageProgress = progressStore.loadProjectedQuranPageProgress(date)
         )
+        dailyDhikrCounts = dhikrProgressStore.load(date).counts
     }
 
     Surface(
@@ -858,6 +868,40 @@ internal fun DailyPlanDashboardV2Content(
                                                                         }.onFailure { mutationError = it.message ?: "تعذر حفظ تقدم الذكر." }
                                                                     }
                                                                 )
+                                                            }
+                                                            val repetitionCount = dailyDhikrCounts[dhikrId] ?: 0
+                                                            Row(
+                                                                modifier = Modifier.fillMaxWidth(),
+                                                                horizontalArrangement = Arrangement.End,
+                                                                verticalAlignment = Alignment.CenterVertically
+                                                            ) {
+                                                                Text(
+                                                                    "التكرارات: $repetitionCount / ${item.target}",
+                                                                    color = palette.muted,
+                                                                    fontSize = 9.sp
+                                                                )
+                                                                TextButton(onClick = {
+                                                                    runCatching {
+                                                                        dhikrProgressStore.apply(
+                                                                            presentation.date,
+                                                                            dhikrId,
+                                                                            UUID.randomUUID().toString(),
+                                                                            DailyPlanDhikrProgressStore.Action.DECREMENT
+                                                                        )
+                                                                        refreshProgress(presentation.date)
+                                                                    }.onFailure { mutationError = it.message ?: "تعذر تقليل تكرارات الذكر." }
+                                                                }) { Text("−", fontSize = 14.sp) }
+                                                                TextButton(onClick = {
+                                                                    runCatching {
+                                                                        dhikrProgressStore.apply(
+                                                                            presentation.date,
+                                                                            dhikrId,
+                                                                            UUID.randomUUID().toString(),
+                                                                            DailyPlanDhikrProgressStore.Action.INCREMENT
+                                                                        )
+                                                                        refreshProgress(presentation.date)
+                                                                    }.onFailure { mutationError = it.message ?: "تعذر زيادة تكرارات الذكر." }
+                                                                }) { Text("+", fontSize = 14.sp) }
                                                             }
                                                             if (canonicalDhikr != null) {
                                                                 TextButton(
