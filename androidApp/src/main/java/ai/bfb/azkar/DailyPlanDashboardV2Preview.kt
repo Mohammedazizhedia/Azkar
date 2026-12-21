@@ -715,6 +715,13 @@ internal fun DailyPlanDashboardV2Content(
                                             (item.legacyPayload?.dhikrIds.orEmpty() +
                                                 listOfNotNull(item.legacyPayload?.dhikrId, item.canonicalContentId)).distinct()
                                         }.distinct()
+                                        // The reader displays placement IDs; canonical IDs remain the counter/progress keys.
+                                        val groupDhikrPlacementIds = visibleSectionItems.flatMap { projected ->
+                                            val item = projected.item
+                                            item.sourcePlacementId?.let(::listOf)
+                                                ?: (item.legacyPayload?.dhikrIds.orEmpty() +
+                                                    listOfNotNull(item.legacyPayload?.dhikrId, item.canonicalContentId))
+                                        }.distinct()
                                         // The repetition counter is the single source of truth for adhkar completion.
                                         // Avoid a second independent checkbox state that can disagree with the visible count.
                                         val groupCompletedCount = visibleSectionItems.sumOf { projected ->
@@ -756,11 +763,13 @@ internal fun DailyPlanDashboardV2Content(
                                                 TextButton(
                                                     onClick = {
                                                         onOpenAdhkar(
-                                                            groupDhikrIds,
+                                                            groupDhikrPlacementIds,
                                                             visibleSectionItems.flatMap { projected ->
                                                                 val item = projected.item
-                                                                (item.legacyPayload?.dhikrIds.orEmpty() + listOfNotNull(item.legacyPayload?.dhikrId, item.canonicalContentId))
-                                                                    .distinct().map { id -> id to item.target.coerceAtLeast(1) }
+                                                                val ids = item.sourcePlacementId?.let(::listOf)
+                                                                    ?: (item.legacyPayload?.dhikrIds.orEmpty() +
+                                                                        listOfNotNull(item.legacyPayload?.dhikrId, item.canonicalContentId))
+                                                                ids.distinct().map { id -> id to item.target.coerceAtLeast(1) }
                                                             }.toMap(),
                                                             presentation.date,
                                                             placementLabel(section.placement)
