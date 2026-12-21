@@ -2280,6 +2280,9 @@ private fun AzkarApp(
                         }
                     }
                 }
+                // In a daily-plan reading session, keep only the adhkar reader visible.
+                // A tap on the reading surface restores these controls; normal browsing is unchanged.
+                if (adhkarChromeVisible || dailyPlanSessionDhikrIds == null) {
                 if (adhkarBrowseLevel == 2) {
                     Row(
                         Modifier.fillMaxWidth().padding(horizontal = 2.dp, vertical = 3.dp),
@@ -2503,6 +2506,7 @@ private fun AzkarApp(
                             }
                         }
                     }
+                }
                 }
                 }
                 val renderedAdhkar = if (focusMode) visibleAdhkar.getOrNull(focusIndex)?.let(::listOf).orEmpty() else visibleAdhkar
