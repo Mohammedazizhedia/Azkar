@@ -51,6 +51,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     sourcePackage: ContentPackage?,
     initialRoutine: Boolean = true,
     initialSelection: List<SelectedAdhkarPlacement> = emptyList(),
+    existingPlacementIds: Set<String> = emptySet(),
     initialSchedulePlacement: PlanPlacement = PlanPlacement.MORNING,
     initialScheduledAt: String? = null,
     onDismiss: () -> Unit,
@@ -69,7 +70,12 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     val context = androidx.compose.ui.platform.LocalContext.current
     val expandedSections = remember { mutableStateMapOf<String, Boolean>() }
     val expandedSubgroups = remember { mutableStateMapOf<String, Boolean>() }
-    val selected = remember(initialSelection) { mutableStateMapOf<String, Boolean>().apply { initialSelection.forEach { put(it.placement.id, true) } } }
+    val selected = remember(initialSelection, existingPlacementIds) {
+        mutableStateMapOf<String, Boolean>().apply {
+            initialSelection.forEach { put(it.placement.id, true) }
+            existingPlacementIds.forEach { put(it, true) }
+        }
+    }
     val initialCountOverrides = remember(initialSelection) { initialSelection.associate { it.placement.id to it.targetCountOverride } }
     var commonMissingCountText by remember(initialSelection) {
         mutableStateOf(initialSelection.firstOrNull { it.placement.repetition.defaultCount == null }?.targetCountOverride?.toString().orEmpty())
@@ -107,6 +113,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
         AdhkarRoutineKind.YEARLY -> PlanRecurrence.Yearly(activeDate, activeDate.monthValue, activeDate.dayOfMonth)
     }
     val chosen = sourcePackage?.placements.orEmpty().filter { selected[it.id] == true }
+    val newlyChosen = chosen.filterNot { it.id in existingPlacementIds }
     val activeUntil = activeUntilText.trim().takeIf { it.isNotEmpty() }?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
     val activeUntilValid = !routine || activeUntilText.isBlank() || (activeUntil != null && activeUntil >= activeDate)
     val scheduledAt = scheduledAtText.trim().takeIf { it.isNotEmpty() }
@@ -121,11 +128,12 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     val missingCountPlacements = chosen.filter { placement ->
         placement.repetition.defaultCount == null && commonMissingCount == null
     }
-    val canSave = sourcePackage != null && chosen.isNotEmpty() && (!routine || recurrence != null) && activeUntilValid && scheduledAtValid &&
+    val canSave = sourcePackage != null && newlyChosen.isNotEmpty() && (!routine || recurrence != null) && activeUntilValid && scheduledAtValid &&
         missingCountPlacements.isEmpty() && !commonMissingCountInvalid
     val saveBlockReason = when {
         sourcePackage == null -> "تعذر تحميل موسوعة الأذكار V11."
         chosen.isEmpty() -> "حدد ذكرًا واحدًا على الأقل."
+        newlyChosen.isEmpty() -> "كل المواضع المحددة محفوظة بالفعل ✓. اختر أذكارًا جديدة لإضافتها إلى الفترة نفسها."
         missingCountPlacements.isNotEmpty() -> "أدخل عددًا موحدًا للأذكار التي لا يحدد المصدر عددها."
         commonMissingCountInvalid -> "العدد يجب أن يكون رقمًا صحيحًا أكبر من صفر."
         !scheduledAtValid -> "اختر وقتًا صحيحًا بصيغة AM / PM."
