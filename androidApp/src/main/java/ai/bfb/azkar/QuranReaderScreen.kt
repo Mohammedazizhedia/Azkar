@@ -575,6 +575,21 @@ internal fun QuranReaderScreen(
     var showReadAloudNotice by remember { mutableStateOf(false) }
     var readAloudTargetWord by remember { mutableStateOf<QuranWordMeaning?>(null) }
     var selectedAyahMenu by remember { mutableStateOf<QuranAyahSharePayload?>(null) }
+    val resolveNativeWordLongPress: (String) -> Unit = { wordKey ->
+        if (!isAyahSelectionMode) {
+            val parts = wordKey.split(':')
+            val surahNumber = parts.getOrNull(0)?.toIntOrNull()
+            val ayahNumber = parts.getOrNull(1)?.toIntOrNull()
+            val ayahKey = if (surahNumber != null && ayahNumber != null) surahNumber to ayahNumber else null
+            val payload = ayahKey?.let(displayedSharePayloads::get)
+            if (ayahKey != null && payload != null) {
+                selectedRecitationAyah = ayahKey
+                selectedAyahMenu = payload
+            } else {
+                Toast.makeText(context, "تعذر تحديد بيانات الآية من حزمة النص المعتمدة.", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
     var showTemplates by remember { mutableStateOf(false) }
     var selectedPayload by remember { mutableStateOf<QuranAyahSharePayload?>(null) }
     var selectedPayloads by remember { mutableStateOf<List<QuranAyahSharePayload>>(emptyList()) }
@@ -984,6 +999,7 @@ internal fun QuranReaderScreen(
                     modifier = Modifier.fillMaxSize(),
                     zoomStep = quranWordZoomStep,
                     onWordTap = resolveNativeWordTap,
+                    onWordLongPress = resolveNativeWordLongPress,
                     highlightWordColorRgba = nativeWordHighlightColorRgba,
                     highlightWordKeys = difficultWordKeysForPage,
                     highlightWordTextByKey = difficultWordTextByKeyForPage,
