@@ -13,6 +13,7 @@ enum class MushafPaperTheme(val labelAr: String, val backgroundHex: String, val 
 
 data class QuranReadingPreferences(
     val paperTheme: MushafPaperTheme = MushafPaperTheme.PURE_WHITE,
+    val landscapeEnabled: Boolean = false,
     val tajweedEnabled: Boolean = true,
     val highlightDifficultWords: Boolean = true,
     val difficultWordColorIndex: Int = 0,
