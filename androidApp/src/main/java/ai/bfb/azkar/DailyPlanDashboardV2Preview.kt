@@ -792,7 +792,6 @@ internal fun DailyPlanDashboardV2Content(
                                         visibleSectionItems.forEach { projected ->
                                             val item = projected.item
                                             val progressId = projected.projectionId
-                                            val saved = progress?.taskProgress?.get(progressId)
                                             val memberIds = (item.legacyPayload?.dhikrIds.orEmpty() + listOfNotNull(item.legacyPayload?.dhikrId, item.canonicalContentId)).distinct()
                                             val prayerGoal = item.prayerGoal
                                             Column(
@@ -982,7 +981,6 @@ internal fun DailyPlanDashboardV2Content(
                                                         }
                                                     }
                                                     memberIds.forEach { dhikrId ->
-                                                        val checked = dhikrId in saved?.completedDhikrIds.orEmpty()
                                                         val canonicalDhikr = v11ContentPackage?.dhikr?.firstOrNull { it.id == dhikrId }
                                                         val canonicalPlacement = v11ContentPackage?.placements?.firstOrNull { it.id == item.sourcePlacementId && it.dhikrId == dhikrId }
                                                             ?: v11ContentPackage?.placements?.firstOrNull { it.dhikrId == dhikrId }
