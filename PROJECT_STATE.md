@@ -3913,3 +3913,13 @@ Status: requirements recorded; implementation and visual/device acceptance are n
 - Patched `MainActivity.kt` to give the Adhkar browse route an explicit system `BackHandler`: level 2 returns to level 1, level 1 returns to level 0, and daily-plan/prayer sessions return to their owning screen while preserving their session state.
 - The existing top-bar back behavior remains unchanged. Patch is on `fix/adhkar-shelf-system-back-2026-12-21` pending PR review/merge.
 - No emulator, automated tests, APK or device validation were run, per user instruction. Do not claim runtime verification.
+
+
+## 2026-12-21 — Mushaf portrait/frame and Daily Plan wird grouping (in progress)
+
+- Follow-up branch: `fix/mushaf-portrait-and-daily-wird-groups-2026-12-21`, based on main at `5b73f874da145d79d3f46dfd339835333d95922d`.
+- Mushaf entry now requests portrait orientation regardless of a previously saved landscape preference; the settings copy/switch reflects the portrait-only behavior.
+- The text-reader ornamental frame is disabled while Madinah image pages are active, because that branch renders its own frame. This prevents the two frame layers from stacking over the page.
+- Daily Plan V2 morning/evening placement headings are now `أوراد الصباح` and `أوراد المساء`; each placement is wrapped in a first-class group surface while retaining per-item progress and management controls.
+- The two unidentified square controls reported below the screen remain pending visual identification; do not remove or reinterpret them without the user's screenshot.
+- Build/device acceptance is pending. No APK build or emulator run is claimed for this branch.
