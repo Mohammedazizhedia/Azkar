@@ -221,7 +221,12 @@ internal fun DailyPlanDashboardV2Screen(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            TextButton(onClick = { selectedDate = selectedDate.minusDays(1) }) {
+            TextButton(onClick = {
+                val nextDate = selectedDate.minusDays(1)
+                selectedDate = nextDate
+                calendarFocusDate = nextDate
+                calendarMonth = YearMonth.from(nextDate)
+            }) {
                 Icon(Icons.Default.ChevronRight, contentDescription = null, tint = palette.text)
                 Text("اليوم السابق", color = palette.text, fontSize = 11.sp)
             }
@@ -230,7 +235,12 @@ internal fun DailyPlanDashboardV2Screen(
                 calendarFocusDate = selectedDate
                 calendarMonth = YearMonth.from(selectedDate)
             }) { Text("العودة لليوم", color = palette.accent, fontSize = 11.sp) }
-            TextButton(onClick = { selectedDate = selectedDate.plusDays(1) }) {
+            TextButton(onClick = {
+                val nextDate = selectedDate.plusDays(1)
+                selectedDate = nextDate
+                calendarFocusDate = nextDate
+                calendarMonth = YearMonth.from(nextDate)
+            }) {
                 Text("اليوم التالي", color = palette.text, fontSize = 11.sp)
                 Icon(Icons.Default.ChevronLeft, contentDescription = null, tint = palette.text)
             }
@@ -835,7 +845,7 @@ internal fun DailyPlanDashboardV2Content(
                                                         )
                                                         (item.scheduledAt ?: prayerGoal?.executionTime?.toString())?.let { rawTime ->
                                                             runCatching { java.time.LocalTime.parse(rawTime) }.getOrNull()?.let { time ->
-                                                                Text("وقت التنفيذ: ${time.format(DateTimeFormatter.ofPattern("HH:mm"))}", color = palette.accent, fontSize = 9.sp)
+                                                                Text("الساعة: ${time.format(DateTimeFormatter.ofPattern("hh:mm a", Locale.US))}", color = palette.accent, fontSize = 9.sp)
                                                             }
                                                         }
                                                     }
@@ -1522,7 +1532,8 @@ internal fun DailyPlanDashboardV2Content(
                                                 presentation.date,
                                                 requireNotNull(editing.sourceRuleId),
                                                 editing.item.id,
-                                                replacement
+                                                replacement,
+                                                schedulePlacement
                                             )
                                         } else {
                                             val drafts = selections.map { selection ->
