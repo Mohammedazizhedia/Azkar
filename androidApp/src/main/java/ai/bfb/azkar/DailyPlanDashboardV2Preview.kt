@@ -1401,7 +1401,12 @@ internal fun DailyPlanDashboardV2Content(
                                                 ).copy(scheduledAt = scheduledAt)
                                                 DailyPlanRuleDraft(
                                                     ruleId = "adhkar-" + UUID.randomUUID(),
-                                                    placement = schedulePlacement,
+                                                    placement = when (selection.placement.collection) {
+                                                        ai.bfb.azkar.domain.content.DhikrCollection.MORNING -> PlanPlacement.MORNING
+                                                        ai.bfb.azkar.domain.content.DhikrCollection.EVENING -> PlanPlacement.EVENING
+                                                        ai.bfb.azkar.domain.content.DhikrCollection.AFTER_PRAYER -> PlanPlacement.THROUGHOUT_DAY
+                                                        ai.bfb.azkar.domain.content.DhikrCollection.GENERAL -> schedulePlacement
+                                                    },
                                                     item = item,
                                                     recurrence = recurrence,
                                                     activeUntil = activeUntil
