@@ -716,12 +716,6 @@ internal fun QuranReaderScreen(
                         showDownloadCenter = true
                     })
                     DropdownMenuItem(text = { Text("ألوان الكلمات الصعبة") }, onClick = { showReaderToolsMenu = false; showColorOptions = true })
-                    DropdownMenuItem(text = { Text("مظهر القراءة والخط") }, onClick = {
-                        showReaderToolsMenu = false
-                        draftReaderFontScale = readerFontScale
-                        draftReaderLineSpacing = readerLineSpacing
-                        showReaderAppearance = true
-                    })
                     DropdownMenuItem(text = { Text("اختيار التفسير") }, onClick = { showReaderToolsMenu = false; showTafsirChoices = true })
                     DropdownMenuItem(text = { Text("اختيار القارئ والتلاوة") }, onClick = { showReaderToolsMenu = false; showReciterPicker = true })
                     DropdownMenuItem(text = { Text("تكبير الصفحة") }, enabled = pageZoom < 1.55f, onClick = { showReaderToolsMenu = false; pageZoom = (pageZoom + 0.1f).coerceAtMost(1.55f) })
