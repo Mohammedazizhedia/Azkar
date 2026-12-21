@@ -1,3 +1,16 @@
+## 2026-12-21 — Daily Plan, Mushaf and Settings recovery (active)
+
+- Repair branch: `fix/daily-plan-mushaf-settings-recovery-2026-12-21`, based on main `b018554474421e479d9558541bc9b39d1e6aeac1` (PR #184 merge).
+- Daily Plan V2: replace the duplicate per-item missing-count prompts with one numeric field that applies only to selected V11 placements without a numeric source default; source-defined counts remain unchanged. Existing explicit overrides are preserved when editing.
+- After saving new adhkar rules, the existing V2 screen switches directly to the Adhkar View workspace and refreshes the date projection.
+- V2 View: restore the approved matte emerald/gold card treatment on each projected plan item without changing rule/progress stores.
+- Mushaf: request layout + redraw after the QVP native page view attaches/updates; guard native view initialization/update failures with a visible Arabic fallback instead of an empty white surface.
+- Settings: remove content-size animation from the dialog and explicitly apply RTL to its dialog composition to prevent layout-direction/size shifts.
+- Scope boundary: no V1 store changes, no data migration, no package/signing/version changes. No emulator or local test suite run. CI/compile and device acceptance are still pending; do not claim the blank Mushaf is resolved until the device shows the actual page.
+- The approved V2 visual contract remains broader than this repair batch; this batch restores card-level presentation and closes the immediate usability regressions, not the full eight-configuration visual acceptance gate.
+
+---
+
 ## 2026-12-21 — Daily Plan V2 four-point closure pass (source-only)
 
 - Branch: `fix/daily-plan-v2-four-point-closure-2026-12-21`, based on main `58abddd3062fc480f86550dafe8904e72df93f63`.
