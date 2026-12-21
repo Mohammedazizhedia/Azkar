@@ -1,3 +1,14 @@
+## 2026-12-21 — Existing Mushaf settings hub and page-layout repair
+
+- Latest main: `f89a69304c58716de29f41347036bdc1172c7d64`.
+- PR #214 merged: extended the existing `QuranReaderScreen.kt` Mushaf settings dialog with direct access to the already-existing page identity/ornament editor, difficult-word colors, tafsir selection, download center and recitation picker. No replacement screen or new source file.
+- PR #215 merged: corrected the reader Row hierarchy. The Madinah image-page branch had been nested inside the text-reader container; its `Modifier.weight` was therefore outside the RowScope and the image-page branch could be skipped when the study pane was closed.
+- Build 18 attempt #50848695285 failed at Kotlin compilation on `QuranReaderScreen.kt:892` because of that RowScope error. A fresh Build 18 attempt #50849938736 is running on the corrected main commit.
+- Release identity remains VERSION `0.3.0-dev`, BUILD_NUMBER `18`, application ID `ai.bfb.azkar.debug`, and the existing pinned signing certificate. No emulator or test suite was run.
+- Device acceptance remains open. The existing dialog links are restored, but the full approved per-element customization design (surah title/number, ayah marker, index and juz ornaments/colors) is not yet complete or accepted.
+ 
+---
+
 ## 2026-12-21 — Build 17 final return-route correction (active PR #212)
 
 - Latest main base: `89c9593b59514e2ed4367002606b5a3805f4a8c4`. Build 16 V2 legacy-date authoring repair is merged in commit `533d7d2738255ddd2cc5c96033dab692bf0448e2`.
