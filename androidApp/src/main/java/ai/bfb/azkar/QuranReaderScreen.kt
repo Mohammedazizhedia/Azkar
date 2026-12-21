@@ -674,7 +674,7 @@ internal fun QuranReaderScreen(
         val showStudyPane = !isFocusMode && maxWidth >= 840.dp && studyTarget != null
         val frameEnabled = false
         SideEffect { studyPaneAvailable = maxWidth >= 840.dp }
-        val currentHizbNumber = activePackage?.ayahs?.firstOrNull { it.pageNumber == selectedPage }?.ayah?.hizbQuarter?.let { (it + 3) / 4 } ?: 0
+        val currentHizbNumber = activePackage?.ayahs?.firstOrNull { it.pageNumber == selectedPage }?.hizbQuarter?.let { (it + 3) / 4 } ?: 0
         Row(
             if (isEmeraldSanctuaryBackground(background)) Modifier.fillMaxSize().emeraldSanctuaryBackground(background, accent)
             else with(AzkarVisualTokens) { Modifier.fillMaxSize().auroraBackground(isDarkAppearance, background) }
@@ -1110,6 +1110,7 @@ internal fun QuranReaderScreen(
                         ornamentalStyleIndex = ornamentalFrameStyle,
                         ornamentalColorIndex = ornamentalFrameColor,
                         ornamentalOpacity = ornamentalFrameOpacity,
+                        ayahMarkerColor = ayahMarkerAccent,
                         cardCornerRadius = cardCornerRadius,
                         lineSpacing = readerLineSpacing,
                         quranFontScale = readerFontScale,
@@ -2423,6 +2424,7 @@ private fun QuranAyahInteractionCard(
     ornamentalStyleIndex: Int,
     ornamentalColorIndex: Int,
     ornamentalOpacity: Float,
+    ayahMarkerColor: Color,
     cardCornerRadius: Float,
     lineSpacing: Float,
     quranFontScale: Float,
@@ -2481,7 +2483,7 @@ private fun QuranAyahInteractionCard(
                 styleIndex = ornamentalStyleIndex,
                 colorIndex = ornamentalColorIndex,
                 opacity = ornamentalOpacity,
-                markerColor = ayahMarkerAccent
+                markerColor = ayahMarkerColor
             )
             Spacer(Modifier.weight(1f))
             if (selectionMode) TextButton(onClick = onSelectionToggle, contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)) { Text(if (isSelected) "محددة ✓" else "تحديد", color = if (isSelected) accent else textColor, fontSize = 10.sp) }
