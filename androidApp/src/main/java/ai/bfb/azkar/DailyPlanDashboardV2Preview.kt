@@ -96,7 +96,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * Standalone V2 destination. It owns its date and projection lifecycle and is
- * deliberately not embedded in the legacy V1 dashboard.
+ * independently owns the active daily-plan experience.
  */
 @Composable
 internal fun DailyPlanDashboardV2Screen(
@@ -275,7 +275,7 @@ internal fun DailyPlanDashboardV2Screen(
                     onClose = { showMonthCalendar = false }
                 )
                 monthCalendarError != null -> Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("تعذر تحميل تقويم V2 من بياناته المعتمدة. لم نستخدم بيانات V1.", color = palette.muted, fontSize = 10.sp)
+                    Text("تعذر تحميل تقويم الخطة من بياناته المعتمدة.", color = palette.muted, fontSize = 10.sp)
                     TextButton(onClick = { refreshToken++ }) { Text("إعادة المحاولة", color = palette.accent) }
                 }
                 else -> Text("جارٍ تحميل الشهر من سجلات الخطة…", color = palette.muted, fontSize = 10.sp)
@@ -310,7 +310,7 @@ private enum class DailyPlanV2Workspace { CREATE, VIEW, ACHIEVEMENT }
 
 /**
  * V2 workspace content. Mutations go only to the date-scoped V2 progress
- * ledger; the legacy V1 plan store is never written from this screen.
+ * ledger; this screen uses the native plan data stores only.
  */
 @Composable
 internal fun DailyPlanDashboardV2Content(
@@ -1681,9 +1681,6 @@ internal fun DailyPlanDashboardV2Content(
                     is DailyPlanDashboardV2Presentation.LegacyFallback -> {
                         Text("تعذر تحميل بيانات هذا التاريخ في مساحة الخطة الحالية.", color = palette.accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                         Text("لم يتم عرض بيانات غير متحقق منها أو تغيير أي سجل محفوظ.", color = palette.muted, fontSize = 10.sp)
-                        TextButton(onClick = onBackToPlanHome) {
-                            Text("العودة إلى الخطة", color = palette.accent)
-                        }
                     }
                 }
             }
