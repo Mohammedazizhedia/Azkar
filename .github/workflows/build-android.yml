@@ -226,7 +226,7 @@ jobs:
           echo "Stable Azkar Debug keystore, alias, and certificate fingerprint verified. No APK was built."
 
   emulator-smoke:
-    if: (github.event_name == 'pull_request' && (github.event.pull_request.number == 161 || github.event.pull_request.number == 172 || github.event.pull_request.number == 174)) || github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build]'))
+    if: (github.event_name == 'pull_request' && (github.event.pull_request.number == 161 || github.event.pull_request.number == 172 || github.event.pull_request.number == 174 || github.event.pull_request.number == 176)) || github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build]'))
     needs: verify
     name: Run Android instrumentation tests on emulator
     runs-on: ubuntu-24.04
@@ -269,7 +269,7 @@ jobs:
       - name: Run Android instrumentation tests
         uses: reactivecircus/android-emulator-runner@v2
         env:
-          AZKAR_FULL_ANDROID_TESTS: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build]')) || (github.event_name == 'pull_request' && github.event.pull_request.number == 174) }}
+          AZKAR_FULL_ANDROID_TESTS: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build]')) || (github.event_name == 'pull_request' && github.event.pull_request.number == 174 || github.event.pull_request.number == 176) }}
           ANDROID_I_WANT_MY_TCG: ${{ steps.kvm.outputs.available != 'true' && 'yes' || '' }}
         with:
           api-level: 35

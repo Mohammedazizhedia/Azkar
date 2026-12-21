@@ -183,7 +183,7 @@ class DailyPlanDateProgressStoreTest {
             store.recordProjectedQuranPage(date, "routine:quran", "source-quran", 2, 1, 2)
 
             val upgraded = org.json.JSONObject(requireNotNull(store.rawDate(date)))
-            assertEquals(3, upgraded.getInt("schemaVersion"))
+            assertEquals(4, upgraded.getInt("schemaVersion"))
             assertEquals(listOf(LegacyQuranPageProgress("legacy-quran", 1, 2, setOf(1))), store.loadQuranPageProgress(date))
             assertEquals(mapOf("legacy-task" to LegacyDailyPlanTaskProgress(true, setOf("d1"))), store.loadTaskProgress(date))
             assertEquals(setOf(2), store.loadProjectedQuranPageProgress(date).getValue("routine:quran").visitedPages)

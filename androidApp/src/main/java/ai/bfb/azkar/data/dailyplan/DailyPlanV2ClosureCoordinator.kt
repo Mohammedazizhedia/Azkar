@@ -202,7 +202,7 @@ class DailyPlanV2ClosureCoordinator(
 
         if (prayerName != null) {
             val record = prayerDay.record(prayerName)
-            val taskUnits = task?.completedUnits ?: if (task?.taskCompleted == true) item.target else 0
+            val taskUnits = maxOf(task?.completedUnits ?: 0, if (task?.taskCompleted == true) item.target else 0)
             val typedCompleted = when {
                 id.startsWith("prayer-default-fard-") ->
                     if (record.outcome == PrayerOutcome.ON_TIME || record.outcome == PrayerOutcome.IN_JAMAAH) 1 else 0
@@ -232,7 +232,7 @@ class DailyPlanV2ClosureCoordinator(
             else -> null
         }
         if (typedNightUnits != null) {
-            val taskUnits = task?.completedUnits ?: if (task?.taskCompleted == true) item.target else 0
+            val taskUnits = maxOf(task?.completedUnits ?: 0, if (task?.taskCompleted == true) item.target else 0)
             val typedHasValue = if (id == "prayer-default-qiyam") {
                 prayerDay.night.qiyamRakaat > 0
             } else {

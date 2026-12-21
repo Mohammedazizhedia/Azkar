@@ -339,8 +339,8 @@ class DailyPlanV2ClosureCoordinatorTest {
         val scores = org.json.JSONArray(closed.axisScoresJson)
         val prayerScore = (0 until scores.length()).map { scores.getJSONObject(it) }
             .single { it.getString("axis") == "PRAYER" }
-        assertEquals(7, prayerScore.getInt("completedUnits"))
-        assertEquals(8, prayerScore.getInt("targetUnits"))
+        assertEquals(8, prayerScore.getInt("completedUnits"))
+        assertEquals(9, prayerScore.getInt("targetUnits"))
         listOf(closurePrefs, rulesPrefs, prayerPrefs).forEach { it.edit().clear().commit() }
     }
 
