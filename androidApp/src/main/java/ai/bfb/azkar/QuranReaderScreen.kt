@@ -1635,16 +1635,7 @@ internal fun QuranReaderScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 TextButton(
-                                    onClick = {
-                                        val pageAvailable = activePackage?.page(destinationPage)?.isNotEmpty() == true || madinahPagesInstalled
-                                        if (pageAvailable) {
-                                            selectedPage = destinationPage
-                                            prefs.edit().putInt("last_read_page", destinationPage).apply()
-                                            showJuzPicker = false
-                                        } else {
-                                            Toast.makeText(context, "صفحات هذا الجزء غير مثبتة بعد.", Toast.LENGTH_LONG).show()
-                                        }
-                                    },
+                                    onClick = { expandedJuzNumber = if (expandedJuzNumber == number) 0 else number },
                                     modifier = Modifier.weight(1f)
                                 ) {
                                     Text("الجزء $number — صفحة $destinationPage", color = text, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Right)
@@ -1656,6 +1647,17 @@ internal fun QuranReaderScreen(
                                 }
                             }
                             if (expandedJuzNumber == number) {
+                                TextButton(
+                                    onClick = {
+                                        val pageAvailable = activePackage?.page(destinationPage)?.isNotEmpty() == true || madinahPagesInstalled
+                                        if (pageAvailable) {
+                                            selectedPage = destinationPage
+                                            prefs.edit().putInt("last_read_page", selectedPage).apply()
+                                            showJuzPicker = false
+                                        } else Toast.makeText(context, "صفحات هذا الجزء غير مثبتة بعد.", Toast.LENGTH_LONG).show()
+                                    },
+                                    modifier = Modifier.fillMaxWidth().padding(start = 16.dp)
+                                ) { Text("فتح الجزء $number", color = accent) }
                                 (1..2).forEach { half ->
                                     val hizbNumber = (number - 1) * 2 + half
                                     val firstQuarter = (hizbNumber - 1) * 4 + 1
