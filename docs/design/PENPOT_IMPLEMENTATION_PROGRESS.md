@@ -5,23 +5,22 @@ Canonical source: `docs/design/DESIGN_SOURCE_OF_TRUTH.md`.
 
 ## Implemented in this branch
 
-- Replaced the app's shared Emerald Sanctuary light/dark color values in `AzkarVisualTokens` with the exact semantic colors from `design/penpot-import/tokens.json`.
-- Removed Aurora radial glow from the shared `auroraBackground` helper; the canonical design uses a quiet matte canvas. The separate selectable Aurora A palette remains available.
-- Aligned independent Home appearance defaults (dark/light canvas, card surface, card radius and image overlay) with the canonical Penpot tokens. Explicit user-saved overrides remain authoritative.
-- Updated the Adhkar management hub with the V11 hero panel and Penpot's action hierarchy: content review, distribution matrix, count rules, occasions and group management.
-- Preserved the approved Quran ornament drawable and its existing independent overlay binding; no placeholder Quran copy from the SVG was introduced.
+- Replaced the shared Emerald Sanctuary light/dark semantic colors with the canonical Penpot values; removed Aurora radial glow from the shared matte background. The separately selectable Aurora A/B palettes remain available.
+- Aligned independent Home appearance defaults and typography colors with the Emerald Sanctuary palette while preserving explicit user-saved overrides.
+- Reordered Home to the Penpot progress-first hierarchy: daily-wird progress hero, morning and Mushaf quick cards, next-prayer card, then secondary activity/evening access. The Home title/subtitle now match the reference.
+- Updated Adhkar Management with the V11 hero and Penpot action order: group management, distribution matrix, count rules, content review, then Hijri occasions.
+- Matched Daily Plan's progress hero to the emerald/gold reference and replaced the generic seven-day bar chart with a selectable seven-day achievement calendar.
+- Updated Settings with the Emerald Sanctuary hero, direct shortcuts for Home appearance, Quran reader settings, curtain/bubble settings, and local content revision history. Added persistent saved accent-color swatches (up to eight) in Appearance Studio.
+- Fixed the Quran orientation default: entering the reader now requests portrait. Added a persisted optional landscape setting in Quran settings; legacy preference files default safely to portrait.
+- Preserved the approved Quran frame drawable as a separate overlay and kept the Quran page white and independent. The SVG's explanatory sample text is not used as Quran content.
 
-## Not yet complete — do not mark the Penpot work closed
+## Remaining acceptance / explicit limitations
 
-- Home: finish matching the board's progress-first hierarchy, quick-entry cards, last-read and plan cards; compare compact/tablet layouts.
-- Quran Reader: compare the full reader shell, metadata, toolbar, selection/tafsir states and page-number relationship to the board while preserving verified Quran content, pure-white paper and the approved independent frame.
-- Daily Plan: complete visual comparison for progress, task cards, Hijri/Gregorian calendar, date navigation and add-task states.
-- Adhkar Management: finish matrix/reorder/review details against the board and verify every action lands on the existing functional workflow.
-- Settings: complete the full section-rail, independent appearance controls, theme choices and backup panel comparison.
-- Prayer, Calendar and Qibla: implement against the separate approved `PRAYER_CARD_CALENDAR_DESIGN_SPEC_2026-12-11.md`; this is not a sixth Penpot board.
-- Responsive acceptance: phone/tablet, portrait/landscape, light/dark, RTL, Arabic font availability and touch targets.
-- Hosted Penpot workspace import remains unverified and is not claimed by this code branch.
+- A full encrypted backup of all app data is not yet implemented. The Settings shortcut currently opens the existing local content revision/integrity/rollback workflow only; it is not represented as a whole-device backup.
+- Hosted Penpot workspace import remains unverified. The repository's canonical editable SVG/token handoff is the source used here.
+- The prayer dashboard is governed by the separate approved `PRAYER_CARD_CALENDAR_DESIGN_SPEC_2026-12-11.md`, not one of the five Penpot boards; its remaining screen-level comparison is separate work.
+- Exact visual acceptance on phone/tablet, portrait/landscape, light/dark, RTL, Arabic font availability and touch targets remains unverified without device inspection.
 
 ## Verification boundary
 
-No tests, emulator, APK build, or physical-device validation were run for this branch. This progress document is not a claim of full design fidelity or release readiness.
+No automated tests, emulator, APK build, or physical-device validation were run, per the user's instruction. This branch is a source-level implementation pass and must not be described as device-validated or release-ready.
