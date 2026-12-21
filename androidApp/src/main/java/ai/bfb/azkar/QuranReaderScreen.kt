@@ -928,7 +928,40 @@ internal fun QuranReaderScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                Text("المصحف • صفحة $selectedPage", color = Color(0xFF123D32), fontSize = 11.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.clickable { pageJumpText = selectedPage.toString(); showPageJumpDialog = true })
+                                Box {
+                                    IconButton(
+                                        onClick = { showReaderToolsMenu = true },
+                                        modifier = Modifier.size(40.dp)
+                                    ) {
+                                        Icon(Icons.Default.Menu, contentDescription = "قائمة المصحف ومشاركة الآيات", tint = Color(0xFF123D32))
+                                    }
+                                    DropdownMenu(expanded = showReaderToolsMenu, onDismissRequest = { showReaderToolsMenu = false }) {
+                                        DropdownMenuItem(
+                                            text = { Text(if (isAyahSelectionMode) "إنهاء تحديد الآيات" else "تحديد الآيات للمشاركة أو الأذكار") },
+                                            enabled = activePackage != null || madinahPagesInstalled,
+                                            onClick = {
+                                                showReaderToolsMenu = false
+                                                readerChromeVisible = true
+                                                isAyahSelectionMode = !isAyahSelectionMode
+                                                selectedAyahKeys = emptySet()
+                                            }
+                                        )
+                                        DropdownMenuItem(
+                                            text = { Text("الانتقال إلى صفحة") },
+                                            onClick = { showReaderToolsMenu = false; pageJumpText = selectedPage.toString(); showPageJumpDialog = true }
+                                        )
+                                        DropdownMenuItem(
+                                            text = { Text("إعدادات المصحف") },
+                                            onClick = {
+                                                showReaderToolsMenu = false
+                                                draftReaderFontScale = readerFontScale
+                                                draftReaderLineSpacing = readerLineSpacing
+                                                showReaderAppearance = true
+                                            }
+                                        )
+                                    }
+                                }
+                                Text("المصحف • صفحة $selectedPage", color = Color(0xFF123D32), fontSize = 11.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f).clickable { pageJumpText = selectedPage.toString(); showPageJumpDialog = true })
                                 IconButton(
                                     onClick = {
                                         draftReaderFontScale = readerFontScale
@@ -982,6 +1015,62 @@ internal fun QuranReaderScreen(
                         )
                     }
                 }
+                        }
+                        if (readerChromeVisible && isAyahSelectionMode) {
+                            val packageForSelection = activePackage
+                            val selectedPayloadsForAction = if (packageForSelection == null) emptyList() else {
+                                selectedAyahKeys.sortedWith(compareBy<Pair<Int, Int>> { it.first }.thenBy { it.second })
+                                    .mapNotNull { key ->
+                                        packageForSelection.ayahs.firstOrNull {
+                                            it.surahNumber == key.first && it.ayahNumber == key.second
+                                        }?.let(packageForSelection::sharePayload)
+                                    }
+                            }
+                            val canShareSelection = selectedAyahKeys.isNotEmpty() &&
+                                selectedPayloadsForAction.size == selectedAyahKeys.size
+                            Column(
+                                Modifier.fillMaxWidth().background(Color.White.copy(alpha = 0.96f)).padding(horizontal = 8.dp, vertical = 5.dp),
+                                verticalArrangement = Arrangement.spacedBy(3.dp)
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Text("المحدد: ${selectedAyahKeys.size} آية", color = Color(0xFF123D32), modifier = Modifier.weight(1f), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                    TextButton(onClick = { selectedAyahKeys = emptySet() }, enabled = selectedAyahKeys.isNotEmpty()) { Text("مسح") }
+                                    TextButton(
+                                        onClick = {
+                                            if (canShareSelection) {
+                                                selectedPayloads = selectedPayloadsForAction
+                                                selectedPayload = null
+                                                showTemplates = true
+                                            } else Toast.makeText(context, "ثبّت حزمة نص القرآن المعتمدة أولًا.", Toast.LENGTH_LONG).show()
+                                        },
+                                        enabled = selectedAyahKeys.isNotEmpty()
+                                    ) { Text("مشاركة صورة") }
+                                    TextButton(
+                                        onClick = {
+                                            if (canShareSelection) {
+                                                val body = selectedPayloadsForAction.joinToString("\n\n") { it.caption() }
+                                                val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                                                    type = "text/plain"
+                                                    putExtra(android.content.Intent.EXTRA_TEXT, body)
+                                                }
+                                                context.startActivity(android.content.Intent.createChooser(send, "مشاركة نص الآيات"))
+                                            } else Toast.makeText(context, "ثبّت حزمة نص القرآن المعتمدة أولًا.", Toast.LENGTH_LONG).show()
+                                        },
+                                        enabled = selectedAyahKeys.isNotEmpty()
+                                    ) { Text("مشاركة نص") }
+                                }
+                                Button(
+                                    onClick = {
+                                        if (canShareSelection) {
+                                            onExportSelectedAyahs(selectedAyahKeys.toList())
+                                            selectedAyahKeys = emptySet()
+                                            isAyahSelectionMode = false
+                                        } else Toast.makeText(context, "ثبّت حزمة نص القرآن المعتمدة أولًا لإضافة الآيات.", Toast.LENGTH_LONG).show()
+                                    },
+                                    enabled = selectedAyahKeys.isNotEmpty(),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) { Text("إضافة الآيات المحددة إلى الأذكار") }
+                            }
                         }
                         Row(
                             Modifier.fillMaxWidth().height(30.dp).padding(horizontal = 8.dp),
@@ -1975,6 +2064,10 @@ internal fun QuranReaderScreen(
                         selectedAyahMenu = null
                         showReflectionEditor = true
                     }) { Text("كتابة خاطرة أو ملاحظة") }
+                    TextButton(onClick = {
+                        onExportSelectedAyahs(listOf(payload.surahNumber to payload.ayahNumber))
+                        selectedAyahMenu = null
+                    }) { Text("إضافة الآية إلى الأذكار") }
                     TextButton(onClick = {
                         selectedPayload = payload
                         selectedPayloads = emptyList()
