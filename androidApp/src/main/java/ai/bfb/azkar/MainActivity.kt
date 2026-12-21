@@ -3591,7 +3591,6 @@ private fun AzkarApp(
                             activeQuranTaskDate = null
                             activeQuranPageRange = null
                             showQuranReader = false
-                            showDailyPlanV2 = returnToV2Plan
                             showDailyPlanV2 = returnToDailyPlan || returnToV2Plan
                             showHomeDashboard = !returnToDailyPlan
                         },
