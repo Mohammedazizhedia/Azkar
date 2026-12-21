@@ -1,6 +1,7 @@
 name: Build 13 APK (no tests)
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - main
