@@ -45,9 +45,18 @@ fun QuranWsPageSurface(
     onEmptyPageTap: (() -> Unit)? = null
 ) {
     val page = remember(pageBytes, letterLayerBytes) {
-        QvpPage(pageBytes).also { decoded ->
-            if (letterLayerBytes != null) runCatching { decoded.attachLetters(letterLayerBytes) }
-        }
+        runCatching {
+            QvpPage(pageBytes).also { decoded ->
+                if (letterLayerBytes != null) runCatching { decoded.attachLetters(letterLayerBytes) }
+            }
+        }.getOrNull()
+    }
+    if (page == null) {
+        androidx.compose.material3.Text(
+            text = "تعذر فك صفحة المصحف. أعد تحميل الصفحة أو أعد تثبيت حزمة الصفحات المعتمدة.",
+            modifier = modifier
+        )
+        return
     }
     val tajweedScheme = remember(tajweedSchemeBytes) {
         tajweedSchemeBytes?.let { bytes ->
