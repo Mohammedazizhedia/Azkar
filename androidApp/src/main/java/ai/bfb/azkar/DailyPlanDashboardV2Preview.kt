@@ -1557,11 +1557,14 @@ private fun applyV2DefaultPrayerCompletion(
     val current = day.record(prayer)
     val updated = when {
         itemId.startsWith("prayer-default-fard-") -> current.copy(
-            outcome = if (completed) ai.bfb.azkar.domain.prayer.PrayerOutcome.ON_TIME
-                else ai.bfb.azkar.domain.prayer.PrayerOutcome.NOT_RECORDED,
+            outcome = if (!completed) ai.bfb.azkar.domain.prayer.PrayerOutcome.NOT_RECORDED
+                else if (current.outcome == ai.bfb.azkar.domain.prayer.PrayerOutcome.IN_JAMAAH)
+                    ai.bfb.azkar.domain.prayer.PrayerOutcome.IN_JAMAAH
+                else ai.bfb.azkar.domain.prayer.PrayerOutcome.ON_TIME,
             missedReason = null,
             makeupCompleted = false,
-            firstJamaahCompleted = false
+            firstJamaahCompleted = completed && current.outcome == ai.bfb.azkar.domain.prayer.PrayerOutcome.IN_JAMAAH &&
+                current.firstJamaahCompleted
         )
         itemId.startsWith("prayer-default-rawatib-before-") -> current.copy(
             rawatibBeforeCompleted = if (completed) prayer.rawatibBeforeRequired else 0
