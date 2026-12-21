@@ -72,6 +72,7 @@ import java.time.YearMonth
 import ai.bfb.azkar.data.prayer.DailyPlanPrayerRoutineRepository
 import ai.bfb.azkar.data.prayer.SharedPreferencesPrayerRoutinePreferencesRepository
 import ai.bfb.azkar.domain.prayer.PrayerRoutinePreferences
+import ai.bfb.azkar.domain.settings.FontFamilyChoice
 import ai.bfb.azkar.domain.dailyplan.PlanAxis
 import ai.bfb.azkar.domain.dailyplan.AchievementPeriod
 import ai.bfb.azkar.domain.dailyplan.AchievementPeriodSummary
