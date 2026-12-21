@@ -8,7 +8,7 @@
 - Quranpedia tafsir download validation now uses streamed byte count and pinned SHA-256 without requiring HTTP Content-Length. Tajweed mismatch diagnostics show expected/actual fingerprints; strict digest validation remains.
 - IBM Plex Sans Arabic is the default UI font; Readex Pro remains selectable and Amiri Quran remains dedicated to Quran text.
 - Release identity for this follow-up: `VERSION=0.3.0-dev`, `BUILD_NUMBER=15`; application ID and stable debug signing certificate are unchanged.
-- Build 15 APK is pending CI on latest main after PR #210 deduplication. Build 14 is a prior verified artifact, not the output of this integration. Device acceptance remains open; no 100% runtime claim until actual device review.
+- Build 15 APK succeeded in Actions run #50813271412 on source SHA `1f4a7b9ffc0762ac784622385c2c74f556af45e6`; artifact #17442938905 (`azkar-build15-debug-apk`) contains `Azkar_v0.3.0-dev_build15_debug.apk`. APK SHA-256: `d4697d41fe7ba32dea37f57e82268da792ab4ad26e11493f5b6c15f8eb1a5aa6`. Verified package `ai.bfb.azkar.debug`, version `0.3.0-dev`, build 15 and signing certificate SHA-256 `57fd77f3d60faa95c362668b89c83cfe80a4ffd32f9f68edcf731d5b2064ce3c`. Build succeeded; no tests or emulator ran. Device acceptance remains open; no 100% runtime claim until actual device review.
 
 ---
 
