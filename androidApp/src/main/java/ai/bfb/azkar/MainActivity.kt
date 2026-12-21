@@ -1304,34 +1304,6 @@ private fun AzkarApp(
     var focusIndex by remember { mutableIntStateOf(0) }
     var pendingPlanDhikrId by remember { mutableStateOf(initialPlanDhikrId) }
     LaunchedEffect(selectedCollection, selectedSubgroupId, visibleAdhkar.size) { focusIndex = 0 }
-    fun syncDailyPlanDhikr(dhikrId: String, completed: Boolean) {
-        // Never redirect a late counter callback to the device's current date.
-        // Daily-plan synchronization is valid only while a plan date is explicitly active.
-        val planDate = if (dailyPlanSessionDhikrIds != null) {
-            planSessionStateDate ?: return
-        } else {
-            activePlanDhikrDate ?: return
-        }
-        scope.launch {
-            dailyPlanSyncMutex.withLock {
-                runCatching {
-                    withContext(Dispatchers.IO) {
-                        DailyPlanStore(context.applicationContext).setDhikrCompleted(
-                            planDate,
-                            dhikrId,
-                            completed
-                        )
-                    }
-                }.onFailure { failure ->
-                    android.util.Log.e(
-                        "AzkarDailyPlan",
-                        "Unable to synchronize a Dhikr completion",
-                        failure
-                    )
-                }
-            }
-        }
-    }
     fun rescheduleDailyPlanAlarmsOffMainThread() {
         scope.launch {
             dailyPlanAlarmSyncMutex.withLock {
@@ -1345,46 +1317,6 @@ private fun AzkarApp(
                         "Unable to reschedule daily-plan reminders",
                         failure
                     )
-                }
-            }
-        }
-    }
-    fun syncDailyPlanDhikrTargets(dhikrIds: Iterable<String>) {
-        val requestedIds = dhikrIds.toList()
-        if (requestedIds.isEmpty()) return
-        // Capture immutable UI state immediately. Completion is derived from this plan
-        // date's ledger, never from the unrelated lifetime/global counter map.
-        val adhkarSnapshot = allAdhkar
-        val targetSnapshot = targets
-        val planDate = activePlanDhikrDate ?: LocalDate.now()
-        scope.launch {
-            dailyPlanSyncMutex.withLock {
-                runCatching {
-                    // Keep the date-ledger read and task-completion write in one shared
-                    // mutation section so a counter tap or day closure cannot interleave.
-                    withContext(Dispatchers.IO) {
-                        DailyPlanMutationLock.withLock {
-                            val dateProgressSnapshot = dailyPlanDhikrProgressStore.load(planDate).counts
-                            val completionUpdates = GlobalDhikrTargetPlanner.buildDailyPlanCompletionUpdates(
-                                adhkar = adhkarSnapshot,
-                                requestedIds = requestedIds.toSet(),
-                                targets = targetSnapshot,
-                                dateScopedProgress = dateProgressSnapshot
-                            )
-                            if (completionUpdates.isNotEmpty()) {
-                                DailyPlanStore(context.applicationContext).setDhikrCompletions(
-                                    planDate,
-                                    completionUpdates
-                                )
-                            }
-                        }
-                    }
-                }.onFailure { failure ->
-                    android.widget.Toast.makeText(
-                        context,
-                        failure.message ?: "تعذر مزامنة إنجاز الأذكار مع الخطة اليومية",
-                        android.widget.Toast.LENGTH_LONG
-                    ).show()
                 }
             }
         }
@@ -1454,7 +1386,6 @@ private fun AzkarApp(
             refreshLinkedWidgets()
         }
         recordCounterEvent(completedEntry.dhikrId, -1, completedEntry.previousCount, completedEntry.target)
-        syncDailyPlanDhikr(completedEntry.dhikrId, completedEntry.previousCount >= completedEntry.target)
         return true
     }
     val listState = rememberLazyListState()
@@ -2969,7 +2900,6 @@ private fun AzkarApp(
                                     refreshLinkedWidgets()
                                 }
                                 recordCounterEvent(progressId, if (next > count) 1 else 0, next, target)
-                                syncDailyPlanDhikr(progressId, next >= target)
                                 if (next > count && next >= target) {
                                     val undoEntry = DhikrCompletionUndo(
                                         dhikrId = progressId,
@@ -3049,7 +2979,6 @@ private fun AzkarApp(
                                     refreshLinkedWidgets()
                                 }
                                 recordCounterEvent(progressId, if (next < count) -1 else 0, next, target)
-                                syncDailyPlanDhikr(progressId, next >= target)
                             },
                             onResetCounter = {
                                 if (count > 0) {
@@ -3063,7 +2992,6 @@ private fun AzkarApp(
                                             refreshLinkedWidgets()
                                         }
                                         recordCounterEvent(progressId, -1, 0, target)
-                                        syncDailyPlanDhikr(progressId, false)
                                     }
                                     if (resetSaved && dailyPlanSessionDhikrIds != null) {
                                         planSessionHiddenIds = planSessionHiddenIds - dhikr.id
@@ -3094,7 +3022,6 @@ private fun AzkarApp(
                                     .putInt("target_${dhikr.id}", safeTarget)
                                     .putBoolean("custom_${dhikr.id}", true)
                                     .apply()
-                                syncDailyPlanDhikr(dhikr.id, count >= safeTarget)
                             },
                             showManagementActions = dailyPlanSessionDhikrIds == null
                         )
@@ -3280,7 +3207,6 @@ private fun AzkarApp(
                             changedItems.forEach { item ->
                                 targets = targets + (item.id to if (enabled) ijtihadiDefaultTarget(item) else normalDefaultTarget(item))
                             }
-                            syncDailyPlanDhikrTargets(changedItems.map { it.id })
                         },
                         onBack = { showIjtihadiCountRules = false; showAzkarManagementCenter = true },
                         onRulesChanged = {
@@ -3291,7 +3217,6 @@ private fun AzkarApp(
                             changedItems.forEach { item ->
                                 targets = targets + (item.id to if (appSettings.useIjtihadiCounts) ijtihadiDefaultTarget(item) else normalDefaultTarget(item))
                             }
-                            syncDailyPlanDhikrTargets(changedItems.map { it.id })
                         }
                     )
                 }
@@ -3946,7 +3871,6 @@ private fun AzkarApp(
                         counterProgressRepository.save(currentDhikr.id, next)
                                 refreshLinkedWidgets()
                         recordCounterEvent(currentDhikr.id, if (next > current) 1 else 0, next, target)
-                        syncDailyPlanDhikr(currentDhikr.id, next >= target)
                         val now = System.currentTimeMillis()
                         persistFocusSession(session.copy(
                             lastActivityAtEpochMillis = now,
@@ -3961,7 +3885,6 @@ private fun AzkarApp(
                         counterProgressRepository.save(currentDhikr.id, next)
                                 refreshLinkedWidgets()
                         recordCounterEvent(currentDhikr.id, if (next < current) -1 else 0, next, target)
-                        syncDailyPlanDhikr(currentDhikr.id, next >= target)
                         persistFocusSession(session.copy(lastActivityAtEpochMillis = System.currentTimeMillis()))
                     },
                     onPrevious = {
@@ -4293,7 +4216,6 @@ private fun AzkarApp(
                     changedItems.forEach { item ->
                         targets = targets + (item.id to if (enabled) ijtihadiDefaultTarget(item) else normalDefaultTarget(item))
                     }
-                    syncDailyPlanDhikrTargets(changedItems.map { it.id })
                 },
                 ijtihadiGroupTargets = ijtihadiGroupTargets,
                 ijtihadiRules = ijtihadiCountRules,
@@ -4308,7 +4230,6 @@ private fun AzkarApp(
                             if (customTargets[item.id] != true) {
                                 val nextTarget = effectiveDefaultTarget(item)
                                 targets = targets + (item.id to nextTarget)
-                                syncDailyPlanDhikrTargets(listOf(item.id))
                             }
                         }
                     }.fold({ null }, { it.message ?: "تعذر حفظ تخصيص العدد لهذا الموضع." })
@@ -4320,7 +4241,6 @@ private fun AzkarApp(
                         ijtihadiRuleStorageError = null
                         val changedItems = allAdhkar.filter { customTargets[it.id] != true }
                         changedItems.forEach { item -> targets = targets + (item.id to effectiveDefaultTarget(item)) }
-                        syncDailyPlanDhikrTargets(changedItems.map { it.id })
                     }.fold({ null }, { it.message ?: "تعذر حفظ القواعد الشرطية." })
                 },
                 onSetIjtihadiGroupCount = { groupKey, value ->
@@ -4341,7 +4261,6 @@ private fun AzkarApp(
                             }
                         }
                         changedItems.forEach { item -> targets = targets + (item.id to ijtihadiDefaultTarget(item)) }
-                        syncDailyPlanDhikrTargets(changedItems.map { it.id })
                     }
                 },
                 targets = targets,
@@ -4403,7 +4322,6 @@ private fun AzkarApp(
                                 )
                             }
                             targets = targets + updatedTargets
-                            syncDailyPlanDhikrTargets(updatedTargets.keys)
                         }
                     }
                 },
@@ -4437,7 +4355,6 @@ private fun AzkarApp(
                                 )
                             }
                             targets = targets + updatedTargets
-                            syncDailyPlanDhikrTargets(updatedTargets.keys)
                         }
                     }
                 },
@@ -4445,7 +4362,6 @@ private fun AzkarApp(
                     targets = targets + (id to value)
                     customTargets = customTargets + (id to true)
                     prefs.edit().putInt("target_${id}", value).putBoolean("custom_${id}", true).apply()
-                    syncDailyPlanDhikrTargets(listOf(id))
                 },
                 onResetItem = { id ->
                     val item = allAdhkar.first { it.id == id }
@@ -4453,7 +4369,6 @@ private fun AzkarApp(
                     targets = targets + (id to inherited)
                     customTargets = customTargets + (id to false)
                     prefs.edit().remove("target_${id}").putBoolean("custom_${id}", false).apply()
-                    syncDailyPlanDhikrTargets(listOf(id))
                 },
                 adhkar = allAdhkar,
                 personalDhikrRecords = personalDhikrLibrary.records,
@@ -4468,7 +4383,6 @@ private fun AzkarApp(
                             customTargets = customTargets + (record.id to true)
                             prefs.edit().putInt("target_" + record.id, record.defaultRepetitionCount).putBoolean("custom_" + record.id, true).apply()
                             if (progress[record.id] == null) progress = progress + (record.id to counterProgressRepository.load(record.id))
-                            syncDailyPlanDhikrTargets(listOf(record.id))
                             true
                         }.getOrElse { failure ->
                             personalDhikrStorageError = failure.message ?: "تعذر حفظ مكتبة الأذكار الشخصية."
