@@ -4294,6 +4294,9 @@ private fun AzkarApp(
                 fontScale = appSettings.accessibility.fontScale,
                 fontFamilyChoice = appSettings.accessibility.fontFamily
             ) {
+            CompositionLocalProvider(
+                androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Rtl
+            ) {
             SettingsDialog(
                 palette = palette,
                 fontScale = fontScale,
@@ -4577,6 +4580,7 @@ private fun AzkarApp(
                     }
                 }
             )
+            }
             }
         }
                 
