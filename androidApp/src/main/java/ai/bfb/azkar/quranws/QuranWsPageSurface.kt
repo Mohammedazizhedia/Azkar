@@ -10,6 +10,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import android.widget.TextView
 import ws.quran.qvp.QvpPage
 import ws.quran.qvp.QvpWord
 import ws.quran.qvp.QvpLayer
@@ -80,37 +83,71 @@ fun QuranWsPageSurface(
     AndroidView(
         modifier = modifier,
         factory = { context ->
-            QvpPageView(context).also { view ->
-                viewRef.value = view
-                // Render the selected readable Mushaf paper colour; the default is pure white.
-                view.paperColor = paperColorArgb
-                view.page = page
-                // QVP may receive its page before AndroidView is attached. Re-layout and
-                // invalidate once attached so the native canvas cannot remain a white surface.
-                view.post {
-                    view.requestLayout()
-                    view.invalidate()
+            FrameLayout(context).apply {
+                setBackgroundColor(paperColorArgb)
+                runCatching {
+                    QvpPageView(context).also { view ->
+                        viewRef.value = view
+                        view.paperColor = paperColorArgb
+                        view.page = page
+                        view.onWordTap = { word, _ ->
+                            latestOnWordTap.value?.invoke(word.wordKey)
+                        }
+                        view.onSwipe = { delta -> latestOnPageSwipe.value?.invoke(delta) }
+                        view.onEmptyTap = { latestOnEmptyPageTap.value?.invoke() }
+                        addView(view, FrameLayout.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                            ViewGroup.LayoutParams.MATCH_PARENT
+                        ))
+                        // QVP may receive its page before AndroidView is attached.
+                        view.post {
+                            view.requestLayout()
+                            view.invalidate()
+                        }
+                    }
+                }.onFailure {
+                    viewRef.value = null
+                    addView(TextView(context).apply {
+                        text = "تعذر تشغيل عارض صفحة المصحف. أعد تحميل الصفحة."
+                        textSize = 16f
+                        gravity = android.view.Gravity.CENTER
+                        setTextColor(android.graphics.Color.DKGRAY)
+                        setPadding(24, 24, 24, 24)
+                    }, FrameLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.MATCH_PARENT
+                    ))
                 }
-                view.onWordTap = { word, _ ->
-                    // The caller handles study and selection. Word-meaning emphasis is
-                    // applied to the glyphs with page.style below, never as a band/box.
-                    latestOnWordTap.value?.invoke(word.wordKey)
-                }
-                view.onSwipe = { delta -> latestOnPageSwipe.value?.invoke(delta) }
-                view.onEmptyTap = { latestOnEmptyPageTap.value?.invoke() }
             }
         },
-        update = { view ->
-            // Re-assert the paper colour on every update so dark app themes cannot tint the mushaf.
-            if (view.paperColor != paperColorArgb) view.paperColor = paperColorArgb
-            if (view.page !== page) view.page = page
-            view.requestLayout()
-            view.postInvalidateOnAnimation()
-            view.onWordTap = { word, _ ->
-                latestOnWordTap.value?.invoke(word.wordKey)
+        update = { container ->
+            container.setBackgroundColor(paperColorArgb)
+            viewRef.value?.let { view ->
+                runCatching {
+                    if (view.paperColor != paperColorArgb) view.paperColor = paperColorArgb
+                    if (view.page !== page) view.page = page
+                    view.requestLayout()
+                    view.postInvalidateOnAnimation()
+                    view.onWordTap = { word, _ ->
+                        latestOnWordTap.value?.invoke(word.wordKey)
+                    }
+                    view.onSwipe = { delta -> latestOnPageSwipe.value?.invoke(delta) }
+                    view.onEmptyTap = { latestOnEmptyPageTap.value?.invoke() }
+                }.onFailure {
+                    viewRef.value = null
+                    container.removeAllViews()
+                    container.addView(TextView(container.context).apply {
+                        text = "تعذر تشغيل عارض صفحة المصحف. أعد تحميل الصفحة."
+                        textSize = 16f
+                        gravity = android.view.Gravity.CENTER
+                        setTextColor(android.graphics.Color.DKGRAY)
+                        setPadding(24, 24, 24, 24)
+                    }, FrameLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.MATCH_PARENT
+                    ))
+                }
             }
-            view.onSwipe = { delta -> latestOnPageSwipe.value?.invoke(delta) }
-            view.onEmptyTap = { latestOnEmptyPageTap.value?.invoke() }
         }
     )
 
