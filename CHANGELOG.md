@@ -4,7 +4,7 @@
 - Made the current-date legacy fallback explicit and actionable without bypassing the verified V1→V2 migration gate; the exact selected date opens in the legacy plan for view/add/edit.
 - Daily Plan adhkar sessions now resolve placement IDs for display and canonical IDs for counters/progress/undo, preserve selected order, and hide dashboard chrome.
 - V2 adhkar cards use one repetition counter as completion source; the duplicate completion checkbox is removed. Missing/invalid source count defaults to 1; explicit source options and plan overrides take precedence.
-- Responsive legacy plan actions and explicit 24-hour schedule pickers added. Build 14 is compiling on main; no tests or emulator run. Device acceptance remains pending.
+- Responsive legacy plan actions and explicit 24-hour schedule pickers added. Build 14 succeeded on main (workflow #50810190902); no tests or emulator run. Device acceptance remains pending.
 
 ---
 
