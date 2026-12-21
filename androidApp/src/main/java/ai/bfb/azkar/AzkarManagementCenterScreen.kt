@@ -84,10 +84,10 @@ internal fun AzkarManagementCenterScreen(
             }
         }
         ManagementActionCard(
-            title = "مراجعة المحتوى",
-            description = "مراجعة الاسم والنص ووقت القول والمصدر والتكرار مع سجل تغييرات واضح.",
-            icon = { Icon(Icons.Default.EditNote, contentDescription = null) },
-            onClick = onOpenDailyManager
+            title = "إدارة المجموعات",
+            description = "إضافة المجموعات وتعديلها وترتيبها بالسحب مع بقاء العناصر داخل مجموعاتها.",
+            icon = { Icon(Icons.Default.Groups, contentDescription = null) },
+            onClick = onOpenSettings
         )
         ManagementActionCard(
             title = "مصفوفة توزيع الأذكار",
@@ -96,22 +96,22 @@ internal fun AzkarManagementCenterScreen(
             onClick = onOpenEncyclopedia
         )
         ManagementActionCard(
-            title = "المناسبات الهجرية",
-            description = "استعراض المناسبات والأذكار المرتبطة بقواعد تقويمية صريحة مع ضبط التاريخ.",
-            icon = { Icon(Icons.Default.CalendarMonth, contentDescription = null) },
-            onClick = onOpenOccasions
-        )
-        ManagementActionCard(
             title = "قواعد الأعداد",
             description = "مصدر العدد • القواعد الاجتهادية العامة • التجاوز الموضعي، دون تغيير العدد الموثق في المصدر.",
             icon = { Icon(Icons.Default.Rule, contentDescription = null) },
             onClick = onOpenCountRules
         )
         ManagementActionCard(
-            title = "إدارة المجموعات",
-            description = "إضافة المجموعات وتعديلها وترتيبها بالسحب مع بقاء العناصر داخل مجموعاتها.",
-            icon = { Icon(Icons.Default.Groups, contentDescription = null) },
-            onClick = onOpenSettings
+            title = "مراجعة المحتوى",
+            description = "مراجعة الاسم والنص ووقت القول والمصدر والتكرار مع سجل تغييرات واضح.",
+            icon = { Icon(Icons.Default.EditNote, contentDescription = null) },
+            onClick = onOpenDailyManager
+        )
+        ManagementActionCard(
+            title = "المناسبات الهجرية",
+            description = "استعراض المناسبات والأذكار المرتبطة بقواعد تقويمية صريحة مع ضبط التاريخ.",
+            icon = { Icon(Icons.Default.CalendarMonth, contentDescription = null) },
+            onClick = onOpenOccasions
         )
     }
 }
