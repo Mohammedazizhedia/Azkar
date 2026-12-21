@@ -1000,6 +1000,20 @@ internal fun DailyPlanDashboardV2Content(
                                                                     canonicalDhikrId = content.id,
                                                                     sourceDefaultCount = canonicalPlacement?.repetition?.defaultCount
                                                                 )
+                                                            } ?: item.legacyPayload?.takeIf { it.detail.isNotBlank() }?.let { snapshot ->
+                                                                val canonicalId = item.canonicalContentId ?: snapshot.dhikrId ?: item.sourcePlacementId ?: item.id
+                                                                Dhikr(
+                                                                    id = item.sourcePlacementId ?: canonicalId,
+                                                                    title = item.title,
+                                                                    text = adhkarBodyFromStoredDetail(snapshot.detail),
+                                                                    virtue = snapshot.benefit.orEmpty(),
+                                                                    source = snapshot.source.orEmpty(),
+                                                                    initialTarget = item.target.coerceAtLeast(1),
+                                                                    categoryId = canonicalPlacement?.sectionId ?: "daily-plan",
+                                                                    categoryLabel = placementLabel(projected.placement),
+                                                                    canonicalDhikrId = canonicalId,
+                                                                    sourceDefaultCount = item.target.coerceAtLeast(1)
+                                                                )
                                                             }
                                                         if (displayDhikr != null) {
                                                             DailyPlanDhikrCard(
