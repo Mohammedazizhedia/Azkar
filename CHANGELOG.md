@@ -1,6 +1,6 @@
 ## Unreleased — Build 15 final consolidation (2026-12-21)
 
-- Added system Back navigation within the Adhkar shelf, matching the toolbar hierarchy and preserving return routes to Daily Plan V2, legacy plan and prayer sessions.
+- Retained one system-Back handler within the Adhkar shelf, matching the toolbar hierarchy and preserving return routes to Daily Plan V2, legacy plan and prayer sessions; removed a duplicate handler in PR #210.
 - Added adhkar period editing with safe rule splitting and preservation of sibling items, canonical identity and completed progress.
 - Synchronized Daily Plan date navigation with calendar focus; scheduled times display AM/PM.
 - Made Quran wird time selection open across the whole field with a 12-hour picker.
