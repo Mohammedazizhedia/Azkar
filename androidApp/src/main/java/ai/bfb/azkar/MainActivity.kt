@@ -4179,6 +4179,10 @@ private fun AzkarApp(
                     showDailyPlanV2 = false
                     showStatistics = true
                     showHomeDashboard = false
+                    showPrayerDashboard = false
+                    showContentManagement = false
+                    showWidgetStudio = false
+                    showSettings = false
                 }
             )
         }
