@@ -70,7 +70,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     val expandedSections = remember { mutableStateMapOf<String, Boolean>() }
     val expandedSubgroups = remember { mutableStateMapOf<String, Boolean>() }
     val selected = remember(initialSelection) { mutableStateMapOf<String, Boolean>().apply { initialSelection.forEach { put(it.placement.id, true) } } }
-    val countOverrides = remember(initialSelection) { mutableStateMapOf<String, String>().apply { initialSelection.forEach { it.targetCountOverride?.let { count -> put(it.placement.id, count.toString()) } } } }
+    var commonMissingCountText by remember(initialSelection) { mutableStateOf("") }
 
     val canonical = sourcePackage?.dhikr?.associateBy { it.id }.orEmpty()
     val placements = sourcePackage?.placements.orEmpty()
@@ -113,24 +113,18 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
             LocalTime.parse(it).format(java.time.format.DateTimeFormatter.ofPattern("hh:mm a", java.util.Locale.US))
         }.getOrNull()
     }.orEmpty()
+    val commonMissingCount = commonMissingCountText.trim().toIntOrNull()?.takeIf { it in 1..10000 }
+    val commonMissingCountInvalid = commonMissingCountText.isNotBlank() && commonMissingCount == null
     val missingCountPlacements = chosen.filter { placement ->
-        if (placement.repetition.defaultCount != null) false
-        else {
-            val count = countOverrides[placement.id]?.trim()?.toIntOrNull()
-            count == null || count <= 0
-        }
-    }
-    val invalidCountOverrides = chosen.any { placement ->
-        val raw = countOverrides[placement.id]?.trim().orEmpty()
-        raw.isNotEmpty() && (raw.toIntOrNull() ?: 0) <= 0
+        placement.repetition.defaultCount == null && commonMissingCount == null
     }
     val canSave = sourcePackage != null && chosen.isNotEmpty() && (!routine || recurrence != null) && activeUntilValid && scheduledAtValid &&
-        missingCountPlacements.isEmpty() && !invalidCountOverrides
+        missingCountPlacements.isEmpty() && !commonMissingCountInvalid
     val saveBlockReason = when {
         sourcePackage == null -> "تعذر تحميل موسوعة الأذكار V11."
         chosen.isEmpty() -> "حدد ذكرًا واحدًا على الأقل."
-        missingCountPlacements.isNotEmpty() -> "أدخل العدد المطلوب لكل ذكر لا يملك عددًا افتراضيًا."
-        invalidCountOverrides -> "راجع الأعداد المدخلة؛ يجب أن تكون أكبر من صفر."
+        missingCountPlacements.isNotEmpty() -> "أدخل عددًا موحدًا للأذكار التي لا يحدد المصدر عددها."
+        commonMissingCountInvalid -> "العدد يجب أن يكون رقمًا صحيحًا أكبر من صفر."
         !scheduledAtValid -> "اختر وقتًا صحيحًا بصيغة AM / PM."
         !activeUntilValid -> "تاريخ نهاية الروتين غير صالح."
         routine && recurrence == null && routineKind == AdhkarRoutineKind.WEEKLY -> "اختر يومًا واحدًا على الأقل للتكرار الأسبوعي."
@@ -277,14 +271,16 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                                                         }
                                                         Text(editorialStatusLabel(item.editorialStatus), modifier = Modifier.padding(start = 44.dp), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                                         if (selected[placement.id] == true) {
-                                                            OutlinedTextField(
-                                                                value = countOverrides[placement.id].orEmpty(),
-                                                                onValueChange = { value -> countOverrides[placement.id] = value.filter(Char::isDigit).take(4) },
-                                                                modifier = Modifier.fillMaxWidth().padding(start = 44.dp),
-                                                                singleLine = true,
-                                                                label = { Text(if (placement.repetition.defaultCount == null) "العدد مطلوب (المصدر لا يحدد رقمًا)" else "تجاوز العدد الافتراضي (اختياري)") },
-                                                                placeholder = { Text(placement.repetition.defaultCount?.toString() ?: "أدخل العدد") },
-                                                                isError = !countOverrides[placement.id].isNullOrBlank() && (countOverrides[placement.id]?.toIntOrNull() ?: 0) <= 0
+                                                            Text(
+                                                                if (placement.repetition.defaultCount != null) {
+                                                                    "العدد المعتمد في المصدر: ${placement.repetition.defaultCount}"
+                                                                } else {
+                                                                    commonMissingCount?.let { "سيُستخدم العدد الموحد: $it" }
+                                                                        ?: "سيُحدد العدد من الحقل الموحد أسفل الاختيارات"
+                                                                },
+                                                                modifier = Modifier.padding(start = 44.dp),
+                                                                style = MaterialTheme.typography.labelSmall,
+                                                                color = MaterialTheme.colorScheme.onSurfaceVariant
                                                             )
                                                         }
                                                     }
@@ -321,24 +317,27 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                         if (scheduledAtText.isNotBlank()) TextButton(onClick = { scheduledAtText = "" }) { Text("مسح الوقت") }
                     }
                     if (!scheduledAtValid) Text("الوقت المحفوظ غير صالح؛ اختره من الساعة مرة أخرى.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-                    if (missingCountPlacements.isNotEmpty()) {
-                        Text("حدد عددًا لكل ذكر مختار لا يملك عددًا افتراضيًا قبل الحفظ:", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelMedium)
-                        LazyColumn(
-                            modifier = Modifier.fillMaxWidth().heightIn(max = 150.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            items(missingCountPlacements, key = { "missing-count:${it.id}" }) { placement ->
-                                val title = canonical[placement.dhikrId]?.titleAr ?: "ذكر غير معروف"
-                                OutlinedTextField(
-                                    value = countOverrides[placement.id].orEmpty(),
-                                    onValueChange = { value -> countOverrides[placement.id] = value.filter(Char::isDigit).take(4) },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    singleLine = true,
-                                    label = { Text("العدد المطلوب — $title") },
-                                    isError = countOverrides[placement.id].orEmpty().isNotBlank() &&
-                                        (countOverrides[placement.id]?.toIntOrNull() ?: 0) <= 0
-                                )
-                            }
+                    val selectedWithoutDefault = chosen.count { it.repetition.defaultCount == null }
+                    if (selectedWithoutDefault > 0) {
+                        Text(
+                            "$selectedWithoutDefault ذكرًا لا يحدد المصدر عددًا رقميًا لها. أدخل رقمًا واحدًا وسيُطبّق عليها كلها:",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                        OutlinedTextField(
+                            value = commonMissingCountText,
+                            onValueChange = { value -> commonMissingCountText = value.filter(Char::isDigit).take(5) },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            label = { Text("العدد الموحد للأذكار") },
+                            placeholder = { Text("مثال: 1 أو 3 أو 7") },
+                            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                                keyboardType = androidx.compose.ui.text.input.KeyboardType.Number
+                            ),
+                            isError = commonMissingCountInvalid
+                        )
+                        if (commonMissingCountInvalid) {
+                            Text("أدخل عددًا صحيحًا أكبر من صفر.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelSmall)
                         }
                     }
                     Text("طريقة الإضافة", style = MaterialTheme.typography.labelLarge)
@@ -432,7 +431,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                         SelectedAdhkarPlacement(
                             content = canonical.getValue(placement.dhikrId),
                             placement = placement,
-                            targetCountOverride = countOverrides[placement.id]?.trim()?.takeIf { it.isNotEmpty() }?.toInt()
+                            targetCountOverride = if (placement.repetition.defaultCount == null) commonMissingCount else null
                         )
                     }
                     saveError = onSave(result, schedulePlacement, scheduledAt, recurrence, activeUntil)
