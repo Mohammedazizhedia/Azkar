@@ -1,4 +1,15 @@
-## Unreleased — Build 15 final consolidation (2026-12-21)
+## Unreleased — Build 16 V2 legacy-date authoring repair (2026-12-21)
+
+- Keep V2 Create / View / Achievement available when a date contains safely preserved V1 plan data without a verified migration journal.
+- Preserve the V1 plan unchanged and show an explicit route to open it; do not auto-migrate, overwrite, or merge progress.
+- Keep corruption, mismatched dates, incomplete migration stages and fingerprint mismatches on the safe fallback path.
+- Remove the duplicate Adhkar shelf system-Back handler while retaining the original route-aware handler.
+- Build number advanced to 16; version remains 0.3.0-dev and application/signing identity remain unchanged.
+- APK build and device acceptance pending.
+
+---
+
+## Build 15 — consolidated integration (2026-12-21)
 
 - Retained one system-Back handler within the Adhkar shelf, matching the toolbar hierarchy and preserving return routes to Daily Plan V2, legacy plan and prayer sessions; removed a duplicate handler in PR #210.
 - Added adhkar period editing with safe rule splitting and preservation of sibling items, canonical identity and completed progress.
@@ -7,7 +18,7 @@
 - Removed the tafsir Content-Length prerequisite while retaining streamed-size and pinned SHA-256 validation.
 - Improved Tajweed digest diagnostics and set IBM Plex Sans Arabic as the default UI font.
 - Build number advanced to 15; version remains 0.3.0-dev and package/signing identity remain stable.
-- Build 15 APK and device acceptance are pending.
+- Build 15 APK-only run #50813271412 succeeded; not final due V2 legacy-date blocker.
 
 ---
 
