@@ -2,7 +2,7 @@
 
 ### Implemented on the integration branch
 - [x] Preserve Build 14 Mushaf/Daily Plan fixes and subsequent V2 progress-scope correction from latest main.
-- [x] Keep Android system Back inside the Adhkar shelf hierarchy and mirror toolbar Back behavior for subgroup/list and originating plan/prayer sessions.
+- [x] Keep one Android system-Back handler inside the Adhkar shelf hierarchy; PR #210 removes the duplicate while preserving subgroup/list and originating plan/prayer session returns.
 - [x] Move an existing adhkar between plan periods without moving siblings or losing completed progress.
 - [x] Synchronize Daily Plan day navigation with calendar focus/month; show scheduled times in AM/PM.
 - [x] Make Quran wird time field fully clickable with a 12-hour AM/PM picker.
