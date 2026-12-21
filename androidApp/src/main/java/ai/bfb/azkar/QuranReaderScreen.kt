@@ -2327,6 +2327,7 @@ internal fun QuranReaderScreen(
         AlertDialog(onDismissRequest = { renderMessage = null }, title = { Text("مشاركة الآية") }, text = { Text(message) }, confirmButton = { TextButton(onClick = { renderMessage = null }) { Text("حسنًا") } })
     }
 }
+}
 
 @Composable
 private fun QuranAyahInteractionCard(
