@@ -9169,9 +9169,9 @@ private fun HomeDashboardScreen(
     }
     val formatter = remember(timeFormatPreference, context) { clockFormatter(timeFormatPreference, context) }
     val date = now?.toLocalDate() ?: LocalDate.now()
-    val lastReadPage = remember(context) {
-        context.getSharedPreferences("azkar_quran_reader", Context.MODE_PRIVATE).getInt("last_read_page", 1).coerceIn(1, 604)
-    }
+    // Read the saved page on each dashboard recomposition so returning from the reader refreshes the resume card.
+    val lastReadPage = context.getSharedPreferences("azkar_quran_reader", Context.MODE_PRIVATE)
+        .getInt("last_read_page", 1).coerceIn(1, 604)
     val remainingSeconds = nextPrayer?.remaining?.seconds?.coerceAtLeast(0) ?: 0
     val remainingHours = remainingSeconds / 3600
     val remainingMinutes = (remainingSeconds % 3600) / 60
