@@ -9,7 +9,8 @@
 - [x] Set Quran portrait as default and add a persisted optional landscape preference; preserve pure-white page and separate approved frame.
 - [ ] Implement a full encrypted backup/restore for all app data; current local content revision/rollback is narrower.
 - [ ] Verify hosted Penpot workspace import and native component conversion.
-- [ ] Finish prayer/calendar/Qibla against the separate approved prayer spec.
+- [x] Add prayer row-to-date navigation, Hijri/Gregorian month grid/date jump, and confirmed per-prayer minute correction for manual/calculated schedules.
+- [ ] Finish Qibla card comparison against the separate approved prayer spec.
 - [ ] Device visual acceptance (phone/tablet, light/dark, portrait/landscape, RTL). Do not run emulator/tests/APK until user authorizes.
 - [x] Merge PR #179 at `79b154242158e2a0230ee9f7aecb21cdebfb1e1e` with `[skip ci]`; no tests, emulator or APK were run. Remaining backup/workspace/device-acceptance items remain open.
 
