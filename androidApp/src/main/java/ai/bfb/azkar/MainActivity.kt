@@ -6190,7 +6190,7 @@ private fun SettingsDialog(
         installedTafsirEdition = quranStatus.second
     }
     val prayerState = rememberPrayerSettingsUiState(context)
-    val settingsSections = listOf("general" to "عام", "experience" to "الفقاعة والستارة", "prayer" to "الصلاة", "quran" to "المصحف والورد", "sources" to "المصادر", "groups" to "المجموعات", "items" to "كل ذكر")
+    val settingsSections = listOf("general" to "المظهر", "quran" to "المصحف", "experience" to "الفقاعة والستارة", "prayer" to "الصلاة", "sources" to "المصادر", "groups" to "المجموعات", "items" to "كل ذكر")
     AlertDialog(
         modifier = Modifier.fillMaxWidth().widthIn(max = AzkarVisualTokens.CONTENT_MAX_WIDTH_DP.dp)
             .fillMaxHeight(0.94f),
@@ -6199,7 +6199,7 @@ private fun SettingsDialog(
         title = {
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text("الإعدادات", color = palette.text, fontWeight = FontWeight.Bold)
-                Text("تحكم في تجربة القراءة والعدّ والمحتوى", color = palette.muted, fontSize = 11.sp)
+                Text("تحكم مستقل في تجربة القراءة والمظهر والمحتوى", color = palette.muted, fontSize = 11.sp)
             }
         },
         text = {
@@ -6224,6 +6224,64 @@ private fun SettingsDialog(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(17.dp),
+                    color = palette.accent.copy(alpha = 0.12f),
+                    border = BorderStroke(1.dp, palette.accent.copy(alpha = 0.48f))
+                ) {
+                    Column(Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 13.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(
+                            if (palette.name == "ملاذ الزمرد") "Emerald Sanctuary" else palette.name,
+                            color = palette.accent,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 15.sp
+                        )
+                        Text("أسود مطفي • زمردي عميق • ذهبي هادئ", color = palette.text, fontSize = 11.sp)
+                        Text("مظهر مستقل للرئيسية والمصحف والستارة والفقاعة", color = palette.muted, fontSize = 10.sp)
+                    }
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Surface(
+                        onClick = onOpenAppearance,
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(13.dp),
+                        color = palette.surface,
+                        border = BorderStroke(1.dp, palette.accent.copy(alpha = 0.28f))
+                    ) {
+                        Column(Modifier.padding(horizontal = 10.dp, vertical = 11.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text("الرئيسية", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            Text("لون وخلفية وبطاقات مستقلة", color = palette.muted, fontSize = 9.sp, lineHeight = 13.sp)
+                        }
+                    }
+                    Surface(
+                        onClick = { selectedSection = "quran" },
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(13.dp),
+                        color = palette.surface,
+                        border = BorderStroke(1.dp, palette.accent.copy(alpha = 0.28f))
+                    ) {
+                        Column(Modifier.padding(horizontal = 10.dp, vertical = 11.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text("قارئ المصحف", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            Text("ورق أبيض • خط • تباعد • إطار", color = palette.muted, fontSize = 9.sp, lineHeight = 13.sp)
+                        }
+                    }
+                }
+                Surface(
+                    onClick = { selectedSection = "experience" },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(13.dp),
+                    color = palette.surface,
+                    border = BorderStroke(1.dp, palette.accent.copy(alpha = 0.28f))
+                ) {
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text("الستارة الجانبية والفقاعة العائمة", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            Text("الترتيب والتثبيت والحجم والشفافية وسرعة السلسلة", color = palette.muted, fontSize = 9.sp)
+                        }
+                        Icon(Icons.Default.Tune, contentDescription = null, tint = palette.accent)
+                    }
+                }
                 Row(
                     Modifier.fillMaxWidth()
                         .clip(RoundedCornerShape(16.dp))
