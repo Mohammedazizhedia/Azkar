@@ -5194,6 +5194,18 @@ private fun AppearanceSheet(
             Text("استوديو المظهر", color = palette.text, fontSize = 22.sp, fontWeight = FontWeight.Bold)
             Text("غيّر الألوان وحجم الخط فورياً من أي شاشة.", color = palette.muted, fontSize = 13.sp)
             var expandedStudioSections by remember { mutableStateOf(setOf("theme", "typography", "home")) }
+            val savedAccentColors = remember(previewContext) {
+                androidx.compose.runtime.mutableStateListOf<String>().apply {
+                    val stored = previewContext.getSharedPreferences("azkar_appearance_presets", Context.MODE_PRIVATE)
+                        .getString("saved_accent_colors", "")
+                        .orEmpty()
+                    addAll(stored.split(",").filter { it.matches(Regex("^#[0-9A-Fa-f]{6}$")) }.distinct().take(8))
+                }
+            }
+            fun persistSavedAccentColors() {
+                previewContext.getSharedPreferences("azkar_appearance_presets", Context.MODE_PRIVATE)
+                    .edit().putString("saved_accent_colors", savedAccentColors.joinToString(",")).apply()
+            }
             fun toggleStudioSection(key: String) {
                 expandedStudioSections = if (key in expandedStudioSections) expandedStudioSections - key else expandedStudioSections + key
             }
@@ -5766,6 +5778,38 @@ private fun AppearanceSheet(
                         OutlinedTextField(value = accentInput, onValueChange = { accentInput = it.take(7); if (accentInput.isEmpty() || accentInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onCustomAccent(accentInput) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("لون التمييز — HEX") })
                         OutlinedTextField(value = backgroundInput, onValueChange = { backgroundInput = it.take(7); if (backgroundInput.isEmpty() || backgroundInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onCustomBackground(backgroundInput) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("لون الخلفية — HEX") })
                     }
+                    Text("الألوان المحفوظة", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(9.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        savedAccentColors.forEach { hex ->
+                            val swatch = runCatching { Color(android.graphics.Color.parseColor(hex)) }.getOrDefault(palette.accent)
+                            Box(
+                                Modifier.size(34.dp).clip(CircleShape).background(swatch)
+                                    .border(1.dp, palette.text.copy(alpha = if (hex.equals(customAccentHex, true)) 0.9f else 0.25f), CircleShape)
+                                    .clickable { onCustomAccent(hex) },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                if (hex.equals(customAccentHex, true)) Icon(Icons.Default.Check, contentDescription = "اللون المحدد", tint = Color.White, modifier = Modifier.size(17.dp))
+                            }
+                        }
+                        if (savedAccentColors.isEmpty()) {
+                            Text("احفظ ألوانك المفضلة لتظهر هنا.", color = palette.muted, fontSize = 10.sp)
+                        }
+                    }
+                    TextButton(
+                        onClick = {
+                            val hex = customAccentHex.takeIf { it.matches(Regex("^#[0-9A-Fa-f]{6}$")) }
+                                ?: String.format(Locale.US, "#%06X", 0xFFFFFF and palette.accent.toArgb())
+                            if (hex !in savedAccentColors) {
+                                if (savedAccentColors.size >= 8) savedAccentColors.removeAt(0)
+                                savedAccentColors.add(hex)
+                                persistSavedAccentColors()
+                            }
+                        }
+                    ) { Text("حفظ لون التمييز الحالي") }
                     TextButton(onClick = { onCustomAccent(""); onCustomBackground("") }) { Text("استعادة ألوان الثيم الأصلي") }
                     HorizontalDivider(color = palette.accent.copy(alpha = .14f))
                     Row(verticalAlignment = Alignment.CenterVertically) {
