@@ -95,8 +95,8 @@ import kotlinx.coroutines.withContext
 
 
 /**
- * Standalone V2 destination. It owns its date and projection lifecycle and is
- * deliberately not embedded in the legacy V1 dashboard.
+ * Owns its date and projection lifecycle and is the active daily-plan
+ * experience.
  */
 @Composable
 internal fun DailyPlanDashboardV2Screen(
@@ -115,7 +115,6 @@ internal fun DailyPlanDashboardV2Screen(
     onBack: () -> Unit,
     onOpenAdhkar: (List<String>, Map<String, Int>, LocalDate, String) -> Unit = { _, _, _, _ -> },
     onOpenQuran: (ProjectedPlanItem, LocalDate) -> Unit,
-    onOpenLegacyFallback: (LocalDate) -> Unit = {}
 ) {
     val context = LocalContext.current
     val closureStore = remember(context) { DailyPlanClosureStore(context.applicationContext) }
@@ -276,7 +275,7 @@ internal fun DailyPlanDashboardV2Screen(
                     onClose = { showMonthCalendar = false }
                 )
                 monthCalendarError != null -> Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("تعذر تحميل تقويم V2 من بياناته المعتمدة. لم نستخدم بيانات V1.", color = palette.muted, fontSize = 10.sp)
+                    Text("تعذر تحميل تقويم الخطة من بياناته المعتمدة.", color = palette.muted, fontSize = 10.sp)
                     TextButton(onClick = { refreshToken++ }) { Text("إعادة المحاولة", color = palette.accent) }
                 }
                 else -> Text("جارٍ تحميل الشهر من سجلات الخطة…", color = palette.muted, fontSize = 10.sp)
@@ -299,11 +298,11 @@ internal fun DailyPlanDashboardV2Screen(
             verificationColorStyle = verificationColorStyle,
             onOpenAdhkar = onOpenAdhkar,
             onOpenQuran = onOpenQuran,
-            onOpenLegacyFallback = onOpenLegacyFallback,
             onQuranRuleChanged = {
                 refreshToken++
                 runCatching { DailyPlanAlarmScheduler.scheduleUpcoming(context.applicationContext) }
-            }
+            },
+            onRetry = { refreshToken++ }
         )
     }
 }
@@ -312,7 +311,7 @@ private enum class DailyPlanV2Workspace { CREATE, VIEW, ACHIEVEMENT }
 
 /**
  * V2 workspace content. Mutations go only to the date-scoped V2 progress
- * ledger; the legacy V1 plan store is never written from this screen.
+ * ledger; this screen uses the native plan data stores only.
  */
 @Composable
 internal fun DailyPlanDashboardV2Content(
@@ -332,8 +331,8 @@ internal fun DailyPlanDashboardV2Content(
     verificationColorStyle: String,
     onOpenAdhkar: (List<String>, Map<String, Int>, LocalDate, String) -> Unit = { _, _, _, _ -> },
     onOpenQuran: (ProjectedPlanItem, java.time.LocalDate) -> Unit = { _, _ -> },
-    onOpenLegacyFallback: (LocalDate) -> Unit = {},
-    onQuranRuleChanged: () -> Unit = {}
+    onQuranRuleChanged: () -> Unit = {},
+    onRetry: () -> Unit = {}
 ) {
     val context = LocalContext.current
     var selectedWorkspace by remember { mutableStateOf(DailyPlanV2Workspace.CREATE) }
@@ -556,39 +555,6 @@ internal fun DailyPlanDashboardV2Content(
                                 )
                             }
                         }
-                        presentation.legacyFallbackReason?.let { legacyReason ->
-                            Surface(
-                                modifier = Modifier.fillMaxWidth()
-                                    .border(1.dp, palette.accent.copy(alpha = 0.22f), RoundedCornerShape(16.dp)),
-                                shape = RoundedCornerShape(16.dp),
-                                color = palette.surface.copy(alpha = 0.52f),
-                                tonalElevation = 0.dp,
-                                shadowElevation = 0.dp
-                            ) {
-                                Column(
-                                    modifier = Modifier.fillMaxWidth().padding(12.dp),
-                                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                                ) {
-                                    Text(
-                                        "الخطة السابقة محفوظة بشكل مستقل",
-                                        color = palette.accent,
-                                        fontSize = 12.sp,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                    Text(
-                                        legacyReason,
-                                        color = palette.muted,
-                                        fontSize = 10.sp
-                                    )
-                                    FilledTonalButton(
-                                        onClick = { onOpenLegacyFallback(presentation.date) },
-                                        modifier = Modifier.fillMaxWidth()
-                                    ) {
-                                        Text("فتح الخطة السابقة")
-                                    }
-                                }
-                            }
-                        }
                         Surface(
                             modifier = Modifier.fillMaxWidth()
                                 .border(1.dp, palette.accent.copy(alpha = 0.20f), RoundedCornerShape(22.dp)),
@@ -699,11 +665,7 @@ internal fun DailyPlanDashboardV2Content(
                         if (selectedWorkspace == DailyPlanV2Workspace.VIEW) {
                             if (itemCount == 0) {
                                 Text(
-                                    if (presentation.legacyFallbackReason != null) {
-                                        "لا توجد عناصر V2 لهذا التاريخ بعد. يمكنك إضافتها من مساحة الإنشاء؛ والخطة السابقة محفوظة في قسمها المستقل."
-                                    } else {
-                                        "لا توجد قواعد V2 تنطبق على هذا التاريخ."
-                                    },
+                                    "لا توجد قواعد تنطبق على هذا التاريخ. يمكنك إضافة عناصر من مساحة الإنشاء.",
                                     color = palette.muted,
                                     fontSize = 11.sp
                                 )
@@ -1719,14 +1681,9 @@ internal fun DailyPlanDashboardV2Content(
                         )
                     }
                     is DailyPlanDashboardV2Presentation.LegacyFallback -> {
-                        Text("بيانات هذا اليوم ما زالت محفوظة في الخطة السابقة؛ لم نعرضها كخطة V2 غير متحققة.", color = palette.accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-                        Text(presentation.reason, color = palette.muted, fontSize = 10.sp)
-                        FilledTonalButton(
-                            onClick = { onOpenLegacyFallback(presentation.date) },
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text("فتح خطة اليوم للعرض والإضافة والتعديل", fontWeight = FontWeight.Bold)
-                        }
+                        Text("تعذر تحميل بيانات هذا التاريخ في مساحة الخطة الحالية.", color = palette.accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                        Text("لم يتم عرض بيانات غير متحقق منها أو تغيير أي سجل محفوظ.", color = palette.muted, fontSize = 10.sp)
+                        TextButton(onClick = onRetry) { Text("إعادة المحاولة", color = palette.accent) }
                     }
                 }
             }

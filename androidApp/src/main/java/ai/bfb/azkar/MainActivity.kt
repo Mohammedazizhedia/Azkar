@@ -547,11 +547,8 @@ private fun AzkarApp(
     var showSettings by remember { mutableStateOf(false) }
     var settingsInitialSection by remember { mutableStateOf("general") }
     val openPlanFromNotification = openDailyPlan
-    var showStatistics by remember { mutableStateOf(false) }
-    var returnHomeAfterStatistics by remember { mutableStateOf(false) }
     var showDailyPlanV2 by remember { mutableStateOf(openPlanFromNotification) }
     var dailyPlanV2ReturnDate by remember { mutableStateOf<LocalDate?>(null) }
-    var returnToDailyPlanV2AfterLegacy by remember { mutableStateOf(false) }
     var returnToV2PlanAfterQuran by remember { mutableStateOf(false) }
     var showTrashDialog by remember { mutableStateOf(false) }
     var showContentManagement by remember { mutableStateOf(false) }
@@ -596,7 +593,6 @@ private fun AzkarApp(
         showQuranReader = true
         showHomeDashboard = false
         showPrayerDashboard = false
-        showStatistics = false
         showDailyPlanV2 = false
         showContentManagement = false
         showDailyEncyclopediaManager = false
@@ -1273,7 +1269,7 @@ private fun AzkarApp(
         }
     }
     val isAdhkarExperienceRoute = !showHomeDashboard && !showPrayerDashboard && !showQuranReader &&
-        !showSettings && !showWidgetStudio && !showContentManagement && !showDailyEncyclopediaManager && !showAzkarManagementCenter && !showHijriOccasions && !showIjtihadiCountRules && !showStatistics && !showDailyPlanV2 &&
+        !showSettings && !showWidgetStudio && !showContentManagement && !showDailyEncyclopediaManager && !showAzkarManagementCenter && !showHijriOccasions && !showIjtihadiCountRules && !showDailyPlanV2 &&
         !showAppearance && !showFocusMode
     LaunchedEffect(isAdhkarExperienceRoute, showHomeDashboard, showPrayerDashboard, showQuranReader, showAzkarManagementCenter, showHijriOccasions, showIjtihadiCountRules) {
         if (!isAdhkarExperienceRoute) {
@@ -1498,8 +1494,6 @@ private fun AzkarApp(
         selectedSubgroupId = if (sessionIds.size == 1) targetDhikr.subgroupId else null
         dailyPlanSessionDhikrIds = sessionIds
         adhkarBrowseLevel = 2
-        showStatistics = false
-        returnHomeAfterStatistics = false
         showHomeDashboard = false
         pendingPlanDhikrId = targetId
         initialPlanDeepLinkConsumed = true
@@ -1544,7 +1538,7 @@ private fun AzkarApp(
             showHomeDashboard = false
         } else if (shouldReturnToDailyPlan) {
             activePlanDhikrDate = planDateToRestore
-            showStatistics = true
+            showDailyPlanV2 = true
             showHomeDashboard = false
         } else if (shouldReturnToPrayer) {
             showPrayerDashboard = true
@@ -1563,7 +1557,7 @@ private fun AzkarApp(
             !showWidgetStudio && !showSettings && !showContentManagement &&
             !showDailyEncyclopediaManager && !showAzkarManagementCenter &&
             !showHijriOccasions && !showIjtihadiCountRules && !showDailyPlanV2 &&
-            !showStatistics && adhkarBrowseLevel > 0
+            adhkarBrowseLevel > 0
     ) {
         selectionMode = false
         selectedDhikrIds = emptySet()
@@ -1584,7 +1578,7 @@ private fun AzkarApp(
                 prayerSessionDhikrIds = null
                 restoreHiddenAdhkarWhenReturningHome()
                 activePlanDhikrDate = planDateToRestore
-                showStatistics = true
+                showDailyPlanV2 = true
                 showHomeDashboard = false
             }
             returnToPrayerDashboardAfterDhikr -> {
@@ -2207,7 +2201,7 @@ private fun AzkarApp(
                                 dailyPlanSessionDhikrIds = null
                                 restoreHiddenAdhkarWhenReturningHome()
                                 activePlanDhikrDate = planDateToRestore
-                                showStatistics = true
+                                showDailyPlanV2 = true
                                 showHomeDashboard = false
                             } else if (adhkarBrowseLevel == 2) {
                                 if (restorationPreferences.restoreWhenLeavingAndReturning && selectedCollection in collectionsLeftSinceLastVisit) {
@@ -3204,7 +3198,7 @@ private fun AzkarApp(
                     onOpenPrayer = { returnToDailyPlanAfterPrayerDashboard = false; showHomeDashboard = false; showPrayerDashboard = true },
                     onOpenWidgets = { returnToPrayerAfterWidgetStudio = false; showHomeDashboard = false; showWidgetStudio = true },
                     onOpenSettings = { settingsInitialSection = "general"; showSettings = true },
-                    onOpenDailyPlan = { returnToDailyPlanAfterDhikr = false; returnHomeAfterStatistics = false; showStatistics = false; showDailyPlanV2 = true; showHomeDashboard = false },
+                    onOpenDailyPlan = { returnToDailyPlanAfterDhikr = false; showDailyPlanV2 = true; showHomeDashboard = false },
                     )
                 }
             }
@@ -3485,7 +3479,7 @@ private fun AzkarApp(
                                 }
                                 returnToDailyPlanAfterPrayerDashboard -> {
                                     returnToDailyPlanAfterPrayerDashboard = false
-                                    showStatistics = true
+                                    showDailyPlanV2 = true
                                     showHomeDashboard = false
                                 }
                                 else -> showHomeDashboard = true
@@ -3510,7 +3504,6 @@ private fun AzkarApp(
                                 returnToPrayerDashboardAfterDhikr = true
                                 showPrayerDashboard = false
                                 showHomeDashboard = false
-                                showStatistics = false
                                 showQuranReader = false
                                 showSettings = false
                             } else {
@@ -3598,8 +3591,7 @@ private fun AzkarApp(
                             activeQuranTaskDate = null
                             activeQuranPageRange = null
                             showQuranReader = false
-                            showDailyPlanV2 = returnToV2Plan
-                            showStatistics = returnToDailyPlan && !returnToV2Plan
+                            showDailyPlanV2 = returnToDailyPlan || returnToV2Plan
                             showHomeDashboard = !returnToDailyPlan
                         },
                         initialPage = pendingQuranPage,
@@ -4090,7 +4082,6 @@ private fun AzkarApp(
                 initialSelectedDate = dailyPlanV2ReturnDate,
                 onBack = {
                     dailyPlanV2ReturnDate = null
-                    returnToDailyPlanV2AfterLegacy = false
                     showDailyPlanV2 = false
                     showHomeDashboard = true
                 },
@@ -4122,7 +4113,6 @@ private fun AzkarApp(
                         selectionMode = false
                         selectedDhikrIds = emptySet()
                         showDailyPlanV2 = false
-                        showStatistics = false
                         showHomeDashboard = false
                     } else {
                         android.widget.Toast.makeText(context, "لا توجد أذكار متاحة للعرض في هذه المجموعة.", android.widget.Toast.LENGTH_SHORT).show()
@@ -4177,176 +4167,7 @@ private fun AzkarApp(
                         ).show()
                     }
                 },
-                onOpenLegacyFallback = { taskDate ->
-                    dailyPlanV2ReturnDate = taskDate
-                    returnToDailyPlanV2AfterLegacy = true
-                    showDailyPlanV2 = false
-                    showStatistics = true
-                    returnHomeAfterStatistics = false
-                    showHomeDashboard = false
-                    showPrayerDashboard = false
-                    showQuranReader = false
-                    showContentManagement = false
-                    showWidgetStudio = false
-                    showSettings = false
-                }
             )
-        }
-
-        if (showStatistics && !showContentManagement && !showWidgetStudio) {
-            AzkarAppearanceProvider(
-                fontScale = appSettings.accessibility.fontScale,
-                fontFamilyChoice = appSettings.accessibility.fontFamily
-            ) {
-            DailyPlanDashboardScreen(
-                palette = palette,
-                initialDate = dailyPlanV2ReturnDate ?: java.time.LocalDate.now(),
-                adhkarOptions = allAdhkar,
-                counterProgress = progress,
-                counterTargets = targets,
-                timeFormatPreference = appSettings.timeFormatPreference,
-                sessionDhikrProgress = dailyPlanSessionProgress,
-                sessionDhikrProgressDate = planSessionStateDate,
-                adhkarFontScale = appSettings.accessibility.fontScale,
-                adhkarFontFamily = appSettings.accessibility.adhkarFontFamily,
-                adhkarLetterSpacing = appSettings.accessibility.adhkarLetterSpacing,
-                adhkarLineSpacing = appSettings.accessibility.lineSpacing,
-                adhkarCardCornerRadius = appSettings.accessibility.cardCornerRadius,
-                reduceAdhkarMotion = appSettings.accessibility.reduceMotion,
-                showVerificationColors = showVerificationColors,
-                verificationColorStyle = verificationColorStyle,
-                onBack = {
-                    showStatistics = false
-                    if (returnToDailyPlanV2AfterLegacy) {
-                        returnToDailyPlanV2AfterLegacy = false
-                        showDailyPlanV2 = true
-                        showHomeDashboard = false
-                    } else if (returnHomeAfterStatistics) {
-                        restoreHiddenAdhkarWhenReturningHome()
-                        showHomeDashboard = true
-                        returnHomeAfterStatistics = false
-                    }
-                },
-                onOpenDhikrSession = { dhikrIds, taskDate ->
-                    val validIds = allAdhkar.map { it.id }.toSet()
-                    val orderedSessionIds = dhikrIds.distinct().filter { it in validIds }
-                    val firstDhikr = allAdhkar.firstOrNull { it.id == orderedSessionIds.firstOrNull() }
-                    if (firstDhikr != null) {
-                        showStatistics = false
-                        showHomeDashboard = false
-                        restoreHiddenAdhkarWhenReturningHome()
-                        activePlanDhikrDate = taskDate
-                        beginDailyPlanDhikrSession(taskDate, orderedSessionIds)
-                        returnToDailyPlanAfterDhikr = true
-                        selectedCollection = firstDhikr.categoryId
-                        selectedSubgroupId = if (orderedSessionIds.size == 1) firstDhikr.subgroupId else null
-                        prayerSessionDhikrIds = null
-                        dailyPlanSessionDhikrIds = orderedSessionIds
-                        adhkarBrowseLevel = 2
-                        pendingPlanDhikrId = orderedSessionIds.first()
-                    }
-                },
-                onOpenPrayerAccountability = { prayerName ->
-                    selectedAccountabilityPrayerName = prayerName
-                    returnToDailyPlanAfterPrayerDashboard = true
-                    returnToSettingsAfterPrayerDashboard = false
-                    openPrayerAccountabilityPanel = true
-                    showStatistics = false
-                    showPrayerDashboard = true
-                    showHomeDashboard = false
-                    showQuranReader = false
-                },
-                onOpenQuran = { task, taskDate ->
-                    activeQuranV2Session = null
-                    val targetKind = when (task.kind) {
-                        DailyTaskKind.QURAN_SURAH -> QuranWirdTargetKind.SURAH
-                        DailyTaskKind.QURAN_JUZ -> QuranWirdTargetKind.JUZ
-                        DailyTaskKind.QURAN_HIZB -> QuranWirdTargetKind.HIZB
-                        DailyTaskKind.QURAN_PAGES -> QuranWirdTargetKind.PAGES
-                        else -> null
-                    }
-                    val resolvedRange = runCatching {
-                        val installed = requireNotNull(QuranOfflinePackageRepository(context.applicationContext).load()) {
-                            "ثبّت حزمة المصحف دون إنترنت أولاً حتى نفتح موضع الورد الصحيح."
-                        }
-                        requireNotNull(targetKind) { "نوع ورد القرآن غير مدعوم." }
-                        QuranWirdTargetResolver.resolvePageRange(
-                            corpus = installed.ayahs,
-                            surahArabicNames = installed.surahArabicNames,
-                            kind = targetKind,
-                            title = task.title,
-                            detail = task.detail
-                        )
-                    }
-                    resolvedRange.onSuccess { range ->
-                        activeQuranTask = task
-                        activeQuranTaskDate = taskDate
-                        activeQuranPageRange = range
-                        pendingQuranPage = range.firstPage
-                        showStatistics = false
-                        showHomeDashboard = false
-                        openQuranReaderDestination()
-                    }.onFailure { error ->
-                        android.widget.Toast.makeText(
-                            context,
-                            error.message ?: "تعذر تحديد موضع الورد في المصحف المثبت.",
-                            android.widget.Toast.LENGTH_LONG
-                        ).show()
-                    }
-                },
-                onOpenQuranV2 = { projected, taskDate ->
-                    val payload = projected.item.legacyPayload
-                    val nativeTarget = projected.item.quranTarget
-                    val targetKindName = nativeTarget?.kind?.name ?: payload?.quranTargetKind
-                    val targetReference = nativeTarget?.reference ?: payload?.quranTargetReference
-                    val targetKind = when (targetKindName) {
-                        "SURAH" -> QuranWirdTargetKind.SURAH
-                        "JUZ" -> QuranWirdTargetKind.JUZ
-                        "HIZB" -> QuranWirdTargetKind.HIZB
-                        "PAGES" -> QuranWirdTargetKind.PAGES
-                        else -> null
-                    }
-                    val resolvedRange = runCatching {
-                        requireNotNull(targetReference) { "عنصر القرآن لا يحمل بيانات هدف موثوقة." }
-                        requireNotNull(targetKind) { "نوع هدف القرآن غير مدعوم في هذا العنصر." }
-                        val installed = requireNotNull(QuranOfflinePackageRepository(context.applicationContext).load()) {
-                            "ثبّت حزمة المصحف دون إنترنت أولاً حتى نفتح موضع الورد الصحيح."
-                        }
-                        QuranWirdTargetResolver.resolvePageRange(
-                            corpus = installed.ayahs,
-                            surahArabicNames = installed.surahArabicNames,
-                            kind = targetKind,
-                            // The resolver consumes the stable numeric target reference;
-                            // the display title is user-authored and must never drive lookup.
-                            title = targetReference,
-                            detail = targetReference
-                        )
-                    }
-                    resolvedRange.onSuccess { range ->
-                        activeQuranTask = null
-                        activeQuranTaskDate = null
-                        activeQuranPageRange = null
-                        activeQuranV2Session = QuranPlanSessionContext.fromProjection(
-                            date = taskDate,
-                            projected = projected,
-                            firstPage = range.firstPage,
-                            lastPage = range.lastPage
-                        )
-                        pendingQuranPage = range.firstPage
-                        showStatistics = false
-                        showHomeDashboard = false
-                        openQuranReaderDestination()
-                    }.onFailure { error ->
-                        android.widget.Toast.makeText(
-                            context,
-                            error.message ?: "تعذر تحديد موضع الورد في المصحف المثبت.",
-                            android.widget.Toast.LENGTH_LONG
-                        ).show()
-                    }
-                },
-                quranWirdConfig = quranWirdScheduleConfig
-            )
-            }
         }
 
         if (showQuranExportDestinationDialog) {
