@@ -7,7 +7,7 @@
 - [x] Read Quran widget progress by V2 projection identity.
 - [x] Remove V1-only calendar provider/month source and obsolete closure coordinator.
 - [x] Keep legacy data/migration records internally for safe historical recovery; do not delete user data.
-- [ ] Review and merge `cleanup/remove-v1-runtime-readers-2026-12-21`.
+- [x] Review and merge PR #228 (`94c05001453b57750c97fd92d7ab8b542ab8061f`).
 - [ ] Complete remaining V2 creation/display/progress/calendar issues and user acceptance.
 - [ ] Build one APK only after the user confirms the observation list is complete and the fixes are integrated.
 
