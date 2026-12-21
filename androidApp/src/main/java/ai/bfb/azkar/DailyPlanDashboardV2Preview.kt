@@ -29,6 +29,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -792,6 +793,7 @@ internal fun DailyPlanDashboardV2Content(
                                         visibleSectionItems.forEach { projected ->
                                             val item = projected.item
                                             val progressId = projected.projectionId
+                                            val saved = progress?.taskProgress?.get(progressId)
                                             val memberIds = (item.legacyPayload?.dhikrIds.orEmpty() + listOfNotNull(item.legacyPayload?.dhikrId, item.canonicalContentId)).distinct()
                                             val prayerGoal = item.prayerGoal
                                             Column(
