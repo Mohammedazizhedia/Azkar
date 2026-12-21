@@ -3999,8 +3999,6 @@ private fun AzkarApp(
         if (showDailyPlanV2 && !showContentManagement && !showWidgetStudio && !showQuranReader && !showPrayerDashboard) {
             DailyPlanDashboardV2Screen(
                 palette = palette,
-                adhkar = allAdhkar,
-                accessibility = appSettings.accessibility,
                 contentRevision = contentRevision,
                 onBack = {
                     showDailyPlanV2 = false

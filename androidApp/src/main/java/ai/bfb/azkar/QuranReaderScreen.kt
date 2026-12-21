@@ -688,7 +688,7 @@ internal fun QuranReaderScreen(
         if (!readerChromeVisible) {
             Row(Modifier.fillMaxWidth().height(36.dp), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = { readerChromeVisible = true; showReaderToolsMenu = true }) {
-                    Icon(Icons.Default.Settings, contentDescription = "إعدادات المصحف", tint = accent)
+                    Icon(Icons.Default.Menu, contentDescription = "إعدادات المصحف", tint = accent)
                 }
             }
         }
