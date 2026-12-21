@@ -97,6 +97,10 @@ class DailyPlanDhikrProgressStore(
             check(preferences.edit().putString(key(date), encoded).commit()) {
                 "تعذر حفظ تكرارات الأذكار للخطة بتاريخ $date"
             }
+            val readBack = load(date)
+            check(readBack.count(dhikrId) == nextCount && eventId in readBack.appliedEventIds) {
+                "سجل تكرارات الأذكار بعد الحفظ لا يطابق العملية المطلوبة."
+            }
             nextCount
         }
     

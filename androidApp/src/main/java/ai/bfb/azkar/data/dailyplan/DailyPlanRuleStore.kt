@@ -79,6 +79,12 @@ class DailyPlanRuleStore(
         check(preferences.edit().putString(KEY_BUNDLE, encoded).commit()) {
             "تعذر حفظ قواعد الخطة اليومية."
         }
+        val rawReadBack = preferences.getString(KEY_BUNDLE, null)
+            ?: error("اختفى سجل قواعد الخطة بعد الحفظ.")
+        val readBack = decode(JSONObject(rawReadBack))
+        check(readBack == bundle) {
+            "قواعد الخطة بعد الحفظ لا تطابق البيانات المطلوبة؛ لم نعتبر العملية ناجحة."
+        }
     
         }
     }

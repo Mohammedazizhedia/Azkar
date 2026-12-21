@@ -1,3 +1,17 @@
+## 2026-12-21 — Daily Plan V2 four-point closure pass
+
+- [x] Add persistence readback verification for V2 rule bundles, date progress and Dhikr repetition events; typed prayer persistence already verifies canonical readback.
+- [x] Connect date-scoped Dhikr repetitions to the V2 daily view while keeping member-completion and global/lifetime counters separate.
+- [x] Make built-in V2 prayer completion use the typed prayer ledger; keep custom prayer goals/Duha in their typed V2 task-progress path.
+- [x] Confirm source lifecycle path: operational date, date navigation/calendar, recurrence projection, immutable closure/archive and Achievement aggregation.
+- [x] Keep V1→V2 migration non-destructive: fingerprint, stage, read back and verify each date; fall back to V1 on mismatch.
+- [ ] Final V1 retirement/cutover: requires date-by-date real-device parity, closed-history acceptance, rollback-window review and explicit approval. Do not delete or rewrite V1 keys before this gate.
+- Validation: no tests/emulator/APK/device validation run by current instruction. Source-only branch; keep PR Draft pending review.
+
+See `docs/daily-plan/V2_FOUR_POINT_CLOSURE_2026-12-21.md`.
+
+---
+
 ## 2026-12-21 — Penpot screen implementation pass (PR #179 merged)
 
 - [x] Use the canonical Penpot SVG/token package on main; no older Figma/Penpot variant substitution.

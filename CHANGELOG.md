@@ -1,3 +1,13 @@
+## Unreleased — Daily Plan V2 four-point closure pass (2026-12-21)
+
+- Added persisted readback verification for V2 rules, date-scoped progress and Dhikr repetition events.
+- Connected per-day Dhikr repetition increment/decrement controls to the V2 plan; global counters remain independent.
+- Connected built-in prayer completion controls to the typed V2 prayer-accountability ledger; custom goals remain in task progress.
+- Confirmed immutable V2 close/archive and achievement read paths; kept V1 migration fingerprinted, staged and non-destructive.
+- No automated tests, emulator, APK or device validation run. See `docs/daily-plan/V2_FOUR_POINT_CLOSURE_2026-12-21.md`.
+
+---
+
 ## Unreleased — Penpot handoff and Emerald Sanctuary Compose (2026-12-19)
 
 - Merged PR #165 with Penpot-ready RTL screen references, editable SVG component examples and canonical design tokens. Corrected Mushaf paper to pure white (`#FFFFFF`) across shared/light/dark tokens and SVG references.

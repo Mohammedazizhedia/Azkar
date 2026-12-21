@@ -355,6 +355,12 @@ class DailyPlanDateProgressStore(
         check(preferences.edit().putString(date.toString(), encoded).commit()) {
             "تعذر حفظ تقدم الخطة لتاريخ $date"
         }
+        val rawReadBack = preferences.getString(date.toString(), null)
+            ?: error("اختفى سجل تقدم الخطة بعد الحفظ.")
+        val readBack = decodeSnapshot(date, rawReadBack)
+        check(readBack == snapshot) {
+            "تقدم الخطة بعد الحفظ لا يطابق البيانات المطلوبة؛ لم نعتبر العملية ناجحة."
+        }
     }
 
     private fun encodeSnapshot(date: LocalDate, snapshot: DateProgressSnapshot): String {
