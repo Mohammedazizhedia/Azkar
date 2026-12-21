@@ -901,6 +901,8 @@ private fun AzkarApp(
         mutableStateOf(initialPlanDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() })
     }
     var returnToDailyPlanAfterDhikr by remember { mutableStateOf(false) }
+    var returnToDailyPlanV2AfterDhikr by remember { mutableStateOf(false) }
+    var activeDailyPlanDhikrGroupTitle by remember { mutableStateOf<String?>(null) }
     var returnToPrayerDashboardAfterDhikr by remember { mutableStateOf(false) }
     var prayerSessionDhikrIds by remember { mutableStateOf<Set<String>?>(null) }
     var dailyPlanSessionDhikrIds by remember { mutableStateOf<List<String>?>(null) }
@@ -1500,14 +1502,20 @@ private fun AzkarApp(
         selectionMode = false
         selectedDhikrIds = emptySet()
         val shouldReturnToDailyPlan = returnToDailyPlanAfterDhikr
+        val shouldReturnToDailyPlanV2 = returnToDailyPlanV2AfterDhikr
         val shouldReturnToPrayer = returnToPrayerDashboardAfterDhikr
         val planDateToRestore = activePlanDhikrDate
         returnToDailyPlanAfterDhikr = false
+        returnToDailyPlanV2AfterDhikr = false
         returnToPrayerDashboardAfterDhikr = false
         prayerSessionDhikrIds = null
         dailyPlanSessionDhikrIds = null
         restoreHiddenAdhkarWhenReturningHome()
-        if (shouldReturnToDailyPlan) {
+        if (shouldReturnToDailyPlanV2) {
+            activeDailyPlanDhikrGroupTitle = null
+            showDailyPlanV2 = true
+            showHomeDashboard = false
+        } else if (shouldReturnToDailyPlan) {
             activePlanDhikrDate = planDateToRestore
             showStatistics = true
             showHomeDashboard = false
@@ -1533,6 +1541,15 @@ private fun AzkarApp(
         selectionMode = false
         selectedDhikrIds = emptySet()
         when {
+            dailyPlanSessionDhikrIds != null && returnToDailyPlanV2AfterDhikr -> {
+                returnToDailyPlanV2AfterDhikr = false
+                activeDailyPlanDhikrGroupTitle = null
+                dailyPlanSessionDhikrIds = null
+                prayerSessionDhikrIds = null
+                restoreHiddenAdhkarWhenReturningHome()
+                showDailyPlanV2 = true
+                showHomeDashboard = false
+            }
             dailyPlanSessionDhikrIds != null && returnToDailyPlanAfterDhikr -> {
                 val planDateToRestore = activePlanDhikrDate
                 returnToDailyPlanAfterDhikr = false
@@ -2099,7 +2116,7 @@ private fun AzkarApp(
             ) {
                 if (!showSettings) {
                 Column(
-                    Modifier.fillMaxSize().padding(horizontal = 12.dp)
+                    Modifier.fillMaxSize().padding(horizontal = if (adhkarBrowseLevel == 2) 0.dp else 12.dp)
                         .pointerInput(isAdhkarExperienceRoute, curtainPreferences) {
                             if (isAdhkarExperienceRoute && curtainPreferences.enabled &&
                                 (curtainPreferences.openFromLeftEdge || curtainPreferences.openFromRightEdge)) {
@@ -2150,7 +2167,14 @@ private fun AzkarApp(
                     }
                     if (adhkarBrowseLevel > 0) {
                         IconButton(onClick = {
-                            if (dailyPlanSessionDhikrIds != null && returnToDailyPlanAfterDhikr) {
+                            if (dailyPlanSessionDhikrIds != null && returnToDailyPlanV2AfterDhikr) {
+                                returnToDailyPlanV2AfterDhikr = false
+                                activeDailyPlanDhikrGroupTitle = null
+                                dailyPlanSessionDhikrIds = null
+                                restoreHiddenAdhkarWhenReturningHome()
+                                showDailyPlanV2 = true
+                                showHomeDashboard = false
+                            } else if (dailyPlanSessionDhikrIds != null && returnToDailyPlanAfterDhikr) {
                                 val planDateToRestore = activePlanDhikrDate
                                 returnToDailyPlanAfterDhikr = false
                                 dailyPlanSessionDhikrIds = null
@@ -2180,7 +2204,7 @@ private fun AzkarApp(
                     Column(Modifier.weight(1f)) {
                         Text(
                             when {
-                                dailyPlanSessionDhikrIds != null -> "جلسة أذكار الخطة"
+                                dailyPlanSessionDhikrIds != null -> activeDailyPlanDhikrGroupTitle ?: "جلسة أذكار الخطة"
                                 adhkarBrowseLevel == 0 -> "الأذكار"
                                 selectedCollection == "favorites" -> "الأذكار المفضلة"
                                 selectedCollection.startsWith("custom:") -> userDhikrGroupTree?.groups?.firstOrNull { it.id == selectedCollection.removePrefix("custom:") }?.name ?: "مجموعة شخصية"
@@ -4018,6 +4042,27 @@ private fun AzkarApp(
                 onBack = {
                     showDailyPlanV2 = false
                     showHomeDashboard = true
+                },
+                onOpenAdhkar = { memberIds, taskDate, groupTitle ->
+                    val validIds = memberIds.distinct().filter { id -> allAdhkar.any { it.id == id } }
+                    if (validIds.isNotEmpty()) {
+                        beginDailyPlanDhikrSession(taskDate, validIds)
+                        activeDailyPlanDhikrGroupTitle = groupTitle
+                        returnToDailyPlanAfterDhikr = false
+                        returnToDailyPlanV2AfterDhikr = true
+                        dailyPlanSessionDhikrIds = validIds
+                        prayerSessionDhikrIds = null
+                        selectedCollection = allAdhkar.firstOrNull { it.id in validIds }?.categoryId ?: "morning"
+                        selectedSubgroupId = null
+                        adhkarBrowseLevel = 2
+                        selectionMode = false
+                        selectedDhikrIds = emptySet()
+                        showDailyPlanV2 = false
+                        showStatistics = false
+                        showHomeDashboard = false
+                    } else {
+                        android.widget.Toast.makeText(context, "لا توجد أذكار متاحة للعرض في هذه المجموعة.", android.widget.Toast.LENGTH_SHORT).show()
+                    }
                 },
                 onOpenQuran = { projected, taskDate ->
                     val payload = projected.item.legacyPayload
