@@ -2505,13 +2505,38 @@ private fun AddDailyPlanTaskDialog(
                     Text("سيظهر رابط «فتح المصحف» بجوار المهمة للانتقال إلى قارئ القرآن.", color = palette.muted, fontSize = 10.sp)
                 }
                 HorizontalDivider(color = palette.accent.copy(alpha = .15f))
-                OutlinedTextField(
-                    value = taskTime,
-                    onValueChange = { value -> taskTime = value.filter { it.isDigit() || it == ':' }.take(5) },
+                Row(
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text("موعد المهمة (24 ساعة، مثال 06:00)") },
-                    singleLine = true
-                )
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    OutlinedTextField(
+                        value = taskTime,
+                        onValueChange = {},
+                        readOnly = true,
+                        modifier = Modifier.weight(1f),
+                        label = { Text("موعد المهمة") },
+                        singleLine = true
+                    )
+                    OutlinedButton(
+                        onClick = {
+                            val initial = runCatching { LocalTime.parse(taskTime) }
+                                .getOrDefault(if (planType == "quran") LocalTime.of(20, 0) else LocalTime.of(6, 0))
+                            android.app.TimePickerDialog(
+                                context,
+                                { _, hour, minute ->
+                                    taskTime = "%02d:%02d".format(java.util.Locale.US, hour, minute)
+                                },
+                                initial.hour,
+                                initial.minute,
+                                true
+                            ).show()
+                        },
+                        modifier = Modifier.heightIn(min = 52.dp)
+                    ) {
+                        Text("اختيار الساعة")
+                    }
+                }
                 OutlinedTextField(
                     value = reminderText,
                     onValueChange = { reminderText = it.filter(Char::isDigit).take(2) },
@@ -2537,7 +2562,7 @@ private fun AddDailyPlanTaskDialog(
                                 kind = kind,
                                 title = item.title,
                                 detail = item.categoryLabel,
-                                target = 1,
+                                target = item.initialTarget.coerceAtLeast(1),
                                 completed = false,
                                 dhikrId = item.id,
                                 scheduledTime = taskTime.takeIf { it.matches(Regex("(?:[01]\\d|2[0-3]):[0-5]\\d")) },
