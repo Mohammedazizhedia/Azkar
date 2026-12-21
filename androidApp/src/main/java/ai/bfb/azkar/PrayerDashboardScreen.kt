@@ -18,6 +18,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import android.Manifest
 import android.app.AlarmManager
+import android.app.DatePickerDialog
 import android.app.NotificationManager
 import android.app.TimePickerDialog
 import android.content.Context
@@ -147,11 +148,33 @@ internal fun PrayerDashboardScreen(
         Triple(now, today, PrayerCountdownCalculator.nextPrayer(now, today, tomorrow))
     } else null
     val formatter = clockFormatter(timeFormatPreference, context)
+    val selectedCalendarSchedule = remember(settings, selectedPrayerCalendarDate) {
+        val config = settings
+        val date = selectedPrayerCalendarDate
+        if (config == null || date == null) null
+        else runCatching { prayerTimesFor(config, date) }.getOrNull()
+    }
+    val editingPrayerBaseTime = remember(settings, editingPrayerTime, now?.toLocalDate()) {
+        val config = settings
+        val prayer = editingPrayerTime
+        val date = now?.toLocalDate() ?: LocalDate.now()
+        if (config == null || prayer == null || prayer == PrayerName.SUNRISE) null
+        else runCatching {
+            prayerTimesFor(config.copy(minuteAdjustments = PrayerMinuteAdjustments()), date).prayerTime(prayer)
+        }.getOrNull()
+    }
     var showMonthlyTimetable by remember { mutableStateOf(false) }
     var showSolarDetails by remember { mutableStateOf(false) }
     var showAdhanFollowUp by remember { mutableStateOf(false) }
     var showTimetableDetails by remember { mutableStateOf(false) }
     var showAutomationDetails by remember { mutableStateOf(false) }
+    var showPrayerCalendarDialog by remember { mutableStateOf(false) }
+    var selectedPrayerCalendarDate by remember { mutableStateOf<LocalDate?>(null) }
+    var calendarFocusPrayer by remember { mutableStateOf<PrayerName?>(null) }
+    var editingPrayerTime by remember { mutableStateOf<PrayerName?>(null) }
+    var adjustmentDraft by remember(editingPrayerTime, settings) {
+        mutableStateOf(editingPrayerTime?.let { settings?.minuteAdjustments?.valueFor(it)?.toString() } ?: "0")
+    }
     Column(
         (if (isEmeraldSanctuaryBackground(background)) Modifier.fillMaxSize().emeraldSanctuaryBackground(background, accent)
          else with(AzkarVisualTokens) { Modifier.fillMaxSize().auroraBackground(isDarkAppearance, background) })
@@ -352,27 +375,45 @@ internal fun PrayerDashboardScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text("مواقيت اليوم", color = text, fontWeight = FontWeight.Bold, fontSize = 17.sp)
-                                Text("حسب إعداداتك", color = muted, fontSize = 10.sp)
+                                TextButton(onClick = {
+                                    selectedPrayerCalendarDate = today.date
+                                    calendarFocusPrayer = null
+                                    showPrayerCalendarDialog = true
+                                }, contentPadding = PaddingValues(0.dp)) {
+                                    Text("مواقيت اليوم", color = text, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                                }
+                                Text("حسب إعداداتك • اضغط على الصلاة لعرض تقويمها", color = muted, fontSize = 10.sp)
                             }
                             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 PrayerName.values().forEach { prayer ->
                                     val isNextPrayer = prayer == next.name
                                     Surface(
+                                        onClick = {
+                                            selectedPrayerCalendarDate = today.date
+                                            calendarFocusPrayer = prayer
+                                            showPrayerCalendarDialog = true
+                                        },
                                         modifier = Modifier.fillMaxWidth(),
-                                        shape = RoundedCornerShape(12.dp),
-                                        color = if (isNextPrayer) accent.copy(alpha = .10f) else Color.Transparent,
+                                        shape = RoundedCornerShape(AzkarVisualTokens.CARD_RADIUS_DP.dp),
+                                        color = if (isNextPrayer) accent.copy(alpha = .10f) else surface,
+                                        border = BorderStroke(1.dp, (if (isNextPrayer) accent else muted).copy(alpha = if (isNextPrayer) .34f else .14f))
                                     ) {
                                         Row(
-                                            Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 7.dp),
+                                            Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 5.dp),
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
                                             Text("●", color = if (isNextPrayer) accent else muted, fontSize = 10.sp)
                                             Spacer(Modifier.width(10.dp))
                                             Text(prayer.arabicLabel, color = if (isNextPrayer) accent else text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                                             if (isNextPrayer) Text("القادمة", color = accent, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                                            Spacer(Modifier.width(12.dp))
-                                            Text(today.prayerTime(prayer).format(formatter), color = text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                            Spacer(Modifier.width(8.dp))
+                                            TextButton(
+                                                onClick = { if (prayer != PrayerName.SUNRISE) editingPrayerTime = prayer },
+                                                enabled = prayer != PrayerName.SUNRISE,
+                                                contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp)
+                                            ) {
+                                                Text(today.prayerTime(prayer).format(formatter), color = text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                            }
                                         }
                                     }
                                 }
