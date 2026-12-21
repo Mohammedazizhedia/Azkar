@@ -149,9 +149,9 @@ internal object AzkarVisualTokens {
         line = Color(0xFFD8D0BF),
         text = Color(0xFF1C2D25),
         muted = Color(0xFF637168),
-        primary = Color(0xFF173C31),
-        secondary = Color(0xFF10251F),
-        gold = Color(0xFFB99A5B)
+        primary = Color(0xFF245443),
+        secondary = Color(0xFF173C31),
+        gold = Color(0xFF8A6B35)
     )
 
     val dark = Colors(
