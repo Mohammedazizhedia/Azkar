@@ -8934,6 +8934,15 @@ private fun HomeDashboardScreen(
     }
     val todayPlanItems = (todayPlanSource as? ai.bfb.azkar.data.dailyplan.DailyPlanDashboardSource.OpenV2)
         ?.projection?.items.orEmpty()
+    val todayPlanClosed = todayPlanSource is ai.bfb.azkar.data.dailyplan.DailyPlanDashboardSource.Closed ||
+        todayPlanSource is ai.bfb.azkar.data.dailyplan.DailyPlanDashboardSource.ClosedV2
+    val todayPlanUnavailable = todayPlanSource == null ||
+        todayPlanSource is ai.bfb.azkar.data.dailyplan.DailyPlanDashboardSource.LegacyFallback
+    val todayPlanEmptyLabel = when {
+        todayPlanClosed -> "هذا اليوم محفوظ في سجل الإنجاز."
+        todayPlanUnavailable -> "تعذر تحميل بيانات هذا اليوم في مساحة الخطة الحالية."
+        else -> "لا توجد مهام بعد."
+    }
     val dailyPlanDhikrProgress = remember(context, operationalDate, clock / 60_000L) {
         runCatching { DailyPlanDhikrProgressStore(context).load(operationalDate).counts }.getOrDefault(emptyMap())
     }
@@ -9037,14 +9046,14 @@ private fun HomeDashboardScreen(
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Text("ورد اليوم", color = Color(0xFFD7B878), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                             Text(
-                                if (todayPlanItems.isEmpty()) "ابدأ خطتك اليومية" else "$planPercent٪",
+                                if (todayPlanItems.isEmpty()) if (todayPlanClosed) "اليوم محفوظ" else "ابدأ خطتك اليومية" else "$planPercent٪",
                                 color = Color.White,
                                 fontSize = 28.sp,
                                 fontWeight = FontWeight.Bold
                             )
                         }
                         Text(
-                            if (todayPlanItems.isEmpty()) "لا توجد مهام بعد" else "$planCompleted من ${todayPlanItems.size} مهمة مكتملة",
+                            if (todayPlanItems.isEmpty()) todayPlanEmptyLabel else "$planCompleted من ${todayPlanItems.size} مهمة مكتملة",
                             color = Color(0xFFB9C8BE),
                             fontSize = 10.sp
                         )
@@ -9166,10 +9175,10 @@ private fun HomeDashboardScreen(
                             Text("خطة الورد اليومية", color = cardTextFor("today_plan"), fontSize = 15.sp * cardFontScaleFor("today_plan"), fontWeight = FontWeight(homeFontWeight))
                             Text("مواعيدك • تنبيهاتك • إنجازك", color = cardMutedFor("today_plan"), fontSize = 10.sp * cardFontScaleFor("today_plan"))
                         }
-                        Text(if (todayPlanItems.isEmpty()) "إعداد الخطة ←" else "$planPercent%", color = cardAccentFor("today_plan"), fontSize = 15.sp * cardFontScaleFor("today_plan"), fontWeight = FontWeight(homeFontWeight))
+                        Text(if (todayPlanItems.isEmpty()) if (todayPlanClosed) "عرض السجل ←" else "إعداد الخطة ←" else "$planPercent%", color = cardAccentFor("today_plan"), fontSize = 15.sp * cardFontScaleFor("today_plan"), fontWeight = FontWeight(homeFontWeight))
                     }
                     if (todayPlanItems.isEmpty()) {
-                        Text("تابع إنجازك اليومي، وافتح التقويم لاختيار أي تاريخ ومراجعة خطته.", color = cardMutedFor("today_plan"), fontSize = 11.sp * cardFontScaleFor("today_plan"), lineHeight = 17.sp * homeLineHeightMultiplier)
+                        Text(todayPlanEmptyLabel, color = cardMutedFor("today_plan"), fontSize = 11.sp * cardFontScaleFor("today_plan"), lineHeight = 17.sp * homeLineHeightMultiplier)
                     } else {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text("$planCompleted من ${todayPlanItems.size} مهام مكتملة", color = cardMutedFor("today_plan"), fontSize = 10.sp * cardFontScaleFor("today_plan"), modifier = Modifier.weight(1f))
