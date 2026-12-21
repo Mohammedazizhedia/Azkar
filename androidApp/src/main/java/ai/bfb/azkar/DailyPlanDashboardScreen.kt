@@ -982,5 +982,3 @@ internal fun expandDailyPlanDhikrDisplayTasks(
         }
     }
 }
-
-@Composable
