@@ -31,6 +31,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.LazyColumn
@@ -111,6 +112,15 @@ private fun madinahJuzNumberForPage(pageNumber: Int): Int =
     madinahJuzStartPages.indexOfLast { it <= pageNumber.coerceIn(1, 604) }.plus(1).coerceIn(1, 30)
 
 private data class DifficultWordColor(val label: String, val value: Color)
+private data class AyahMarkerColor(val label: String, val value: Color)
+private val ayahMarkerColors = listOf(
+    AyahMarkerColor("أزرق واضح", Color(0xFF1565C0)),
+    AyahMarkerColor("برتقالي", Color(0xFFD84315)),
+    AyahMarkerColor("بنفسجي", Color(0xFF6A1B9A)),
+    AyahMarkerColor("فيروزي داكن", Color(0xFF00796B)),
+    AyahMarkerColor("قرمزي", Color(0xFFC62828)),
+    AyahMarkerColor("وردي داكن", Color(0xFFAD1457))
+)
 private val difficultWordColors = listOf(
     DifficultWordColor("ذهبي", Color(0xFF8A5A00)),
     DifficultWordColor("فيروزي", Color(0xFF00695C)),
@@ -467,6 +477,7 @@ internal fun QuranReaderScreen(
     }
     val difficultWordKeysForPage = remember(difficultWordTextByKeyForPage) { difficultWordTextByKeyForPage.keys }
     var highlightColorIndex by remember(difficultWordColorIndex) { mutableIntStateOf(difficultWordColorIndex.coerceIn(difficultWordColors.indices)) }
+    var ayahMarkerColorIndex by remember { mutableIntStateOf(prefs.getInt("ayah_marker_color", 1).coerceIn(ayahMarkerColors.indices)) }
     var showColorOptions by remember { mutableStateOf(false) }
     var showOrnamentalFrameSettings by remember { mutableStateOf(false) }
     var ornamentalFrameEnabled by remember { mutableStateOf(prefs.getBoolean("ornamental_frame_enabled", true)) }
@@ -496,11 +507,12 @@ internal fun QuranReaderScreen(
         4 -> Color(0xFFE0B9A0)
         else -> Color(0xFFD5B36A)
     }.copy(alpha = effectiveFrameOpacity.coerceIn(0.2f, 1f))
+    val ayahMarkerAccent = ayahMarkerColors[ayahMarkerColorIndex.coerceIn(ayahMarkerColors.indices)].value
     val nativeAyahMarkColorRgba =
-        ((ornamentalAyahAccent.red * 255).toInt() shl 24) or
-        ((ornamentalAyahAccent.green * 255).toInt() shl 16) or
-        ((ornamentalAyahAccent.blue * 255).toInt() shl 8) or
-        (ornamentalAyahAccent.alpha * 255).toInt()
+        ((ayahMarkerAccent.red * 255).toInt() shl 24) or
+        ((ayahMarkerAccent.green * 255).toInt() shl 16) or
+        ((ayahMarkerAccent.blue * 255).toInt() shl 8) or
+        (ayahMarkerAccent.alpha * 255).toInt()
     var showSurahPicker by remember { mutableStateOf(false) }
     var showJuzPicker by remember { mutableStateOf(false) }
     var expandedJuzNumber by remember { mutableIntStateOf(0) }
@@ -918,7 +930,8 @@ internal fun QuranReaderScreen(
                             if (previousDistance > 0f && distance > 0f) {
                                 val zoomChange = distance / previousDistance
                                 if (abs(zoomChange - 1f) > 0.001f) {
-                                    pageZoom = (pageZoom * zoomChange).coerceIn(1f, 1.55f)
+                                    pageZoom = (pageZoom * zoomChange).coerceIn(0.75f, 2f)
+                                    prefs.edit().putFloat("quran_page_zoom", pageZoom).apply()
                                 }
                             }
                             event.changes.forEach { it.consume() }
@@ -982,6 +995,22 @@ internal fun QuranReaderScreen(
                         }
                     }
                 )
+                if (currentHizbNumber > 0) {
+                    Surface(
+                        modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
+                        color = Color.White.copy(alpha = 0.94f),
+                        shape = RoundedCornerShape(9.dp),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, ayahMarkerAccent)
+                    ) {
+                        Text(
+                            "الحزب $currentHizbNumber",
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            color = ayahMarkerAccent,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
                         }
                         Row(
                             Modifier.fillMaxWidth().height(30.dp).padding(horizontal = 8.dp),
@@ -1546,6 +1575,26 @@ internal fun QuranReaderScreen(
                     Text("تُطبّق هذه الخيارات على عرض الآيات النصي ولوحة الدراسة. صفحة مصحف المدينة المصوّرة تظل بأبعادها وخطها الأصليين.", color = muted, fontSize = 11.sp, lineHeight = 16.sp)
 
                     HorizontalDivider(color = accent.copy(alpha = .18f))
+                    HorizontalDivider(color = accent.copy(alpha = .18f))
+                    Text("لون رقم الآية والميدالية", color = accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    Text("اختر لونًا واضحًا يظهر فوق خلفية الصفحة، ويُطبّق على أرقام الآيات وعلاماتها.", color = muted, fontSize = 10.sp)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                        ayahMarkerColors.forEachIndexed { index, item ->
+                            Box(
+                                Modifier.weight(1f).height(38.dp).clip(RoundedCornerShape(9.dp))
+                                    .background(item.value)
+                                    .border(if (ayahMarkerColorIndex == index) 3.dp else 1.dp, if (ayahMarkerColorIndex == index) text else item.value, RoundedCornerShape(9.dp))
+                                    .clickable {
+                                        ayahMarkerColorIndex = index
+                                        prefs.edit().putInt("ayah_marker_color", index).apply()
+                                    },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                if (ayahMarkerColorIndex == index) Text("✓", color = Color.White, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
+                    Text(ayahMarkerColors[ayahMarkerColorIndex].label, color = text, fontSize = 10.sp)
                     Text("إعدادات المصحف الأخرى", color = accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                     OutlinedButton(
                         onClick = {
