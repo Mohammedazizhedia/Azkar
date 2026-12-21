@@ -919,118 +919,106 @@ internal fun DailyPlanDashboardV2Content(
                                                         val canonicalDhikr = v11ContentPackage?.dhikr?.firstOrNull { it.id == dhikrId }
                                                         val canonicalPlacement = v11ContentPackage?.placements?.firstOrNull { it.id == item.sourcePlacementId && it.dhikrId == dhikrId }
                                                             ?: v11ContentPackage?.placements?.firstOrNull { it.dhikrId == dhikrId }
-                                                        Column(
-                                                            modifier = Modifier.fillMaxWidth()
-                                                                .clip(RoundedCornerShape(16.dp))
-                                                                .background(palette.background.copy(alpha = 0.48f))
-                                                                .border(1.dp, palette.accent.copy(alpha = 0.20f), RoundedCornerShape(16.dp))
-                                                                .padding(horizontal = 12.dp, vertical = 12.dp),
-                                                            verticalArrangement = Arrangement.spacedBy(9.dp)
-                                                        ) {
-                                                            Row(
-                                                                modifier = Modifier.fillMaxWidth(),
-                                                                horizontalArrangement = Arrangement.SpaceBetween,
-                                                                verticalAlignment = Alignment.CenterVertically
-                                                            ) {
-                                                                Column(modifier = Modifier.weight(1f)) {
-                                                                    Text(
-                                                                        canonicalDhikr?.titleAr ?: "ذكر غير متاح في نسخة الموسوعة المثبتة",
-                                                                        color = palette.text,
-                                                                        fontSize = 12.sp,
-                                                                        fontWeight = FontWeight.SemiBold
-                                                                    )
-                                                                    Text(
-                                                                        canonicalPlacement?.let { placement ->
-                                                                            listOfNotNull(placement.sectionTitleAr, placement.subgroupTitleAr).joinToString(" • ")
-                                                                        }?.ifBlank { null } ?: "موضع الموسوعة غير متاح",
-                                                                        color = palette.muted,
-                                                                        fontSize = 9.sp
-                                                                    )
-                                                                }
-                                                                DailyPlanV2TaskCompletionControl(
-                                                                    title = canonicalDhikr?.titleAr ?: dhikrId,
-                                                                    checked = checked,
-                                                                    onCheckedChange = { next ->
-                                                                        runCatching {
-                                                                            progressStore.setDhikrMemberCompleted(presentation.date, progressId, dhikrId, next)
-                                                                            refreshProgress(presentation.date)
-                                                                        }.onFailure { mutationError = it.message ?: "تعذر حفظ تقدم الذكر." }
-                                                                    }
+                                                        val displayDhikr = adhkarOptions.firstOrNull { it.id == item.sourcePlacementId }
+                                                            ?: canonicalDhikr?.let { content ->
+                                                                Dhikr(
+                                                                    id = item.sourcePlacementId ?: content.id,
+                                                                    title = content.titleAr,
+                                                                    text = content.bodyAr,
+                                                                    virtue = content.virtueAr.orEmpty(),
+                                                                    source = content.referenceText ?: "لم يُدرج مصدر لهذا الذكر في الحزمة.",
+                                                                    initialTarget = item.target.coerceAtLeast(1),
+                                                                    categoryId = canonicalPlacement?.sectionId ?: "daily-plan",
+                                                                    categoryLabel = placementLabel(projected.placement),
+                                                                    subgroupId = canonicalPlacement?.subgroupId,
+                                                                    subgroupLabel = canonicalPlacement?.subgroupTitleAr,
+                                                                    canonicalDhikrId = content.id,
+                                                                    sourceDefaultCount = canonicalPlacement?.repetition?.defaultCount
                                                                 )
                                                             }
-                                                            val repetitionCount = dailyDhikrCounts[dhikrId] ?: 0
-                                                            Row(
-                                                                modifier = Modifier.fillMaxWidth(),
-                                                                horizontalArrangement = Arrangement.End,
-                                                                verticalAlignment = Alignment.CenterVertically
-                                                            ) {
+                                                        Row(
+                                                            modifier = Modifier.fillMaxWidth(),
+                                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                                            verticalAlignment = Alignment.CenterVertically
+                                                        ) {
+                                                            Column(modifier = Modifier.weight(1f)) {
                                                                 Text(
-                                                                    "التكرارات: $repetitionCount / ${item.target}",
+                                                                    canonicalDhikr?.titleAr ?: displayDhikr?.title ?: "ذكر غير متاح",
+                                                                    color = palette.text,
+                                                                    fontSize = 12.sp,
+                                                                    fontWeight = FontWeight.SemiBold
+                                                                )
+                                                                Text(
+                                                                    canonicalPlacement?.let { placement ->
+                                                                        listOfNotNull(placement.sectionTitleAr, placement.subgroupTitleAr).joinToString(" • ")
+                                                                    }?.ifBlank { null } ?: "موضع الموسوعة غير متاح",
                                                                     color = palette.muted,
                                                                     fontSize = 9.sp
                                                                 )
-                                                                TextButton(onClick = {
+                                                            }
+                                                            DailyPlanV2TaskCompletionControl(
+                                                                title = canonicalDhikr?.titleAr ?: displayDhikr?.title ?: dhikrId,
+                                                                checked = checked,
+                                                                onCheckedChange = { next ->
                                                                     runCatching {
-                                                                        dhikrProgressStore.apply(
-                                                                            presentation.date,
-                                                                            dhikrId,
-                                                                            UUID.randomUUID().toString(),
-                                                                            DailyPlanDhikrProgressStore.Action.DECREMENT
-                                                                        )
+                                                                        progressStore.setDhikrMemberCompleted(presentation.date, progressId, dhikrId, next)
                                                                         refreshProgress(presentation.date)
-                                                                    }.onFailure { mutationError = it.message ?: "تعذر تقليل تكرارات الذكر." }
-                                                                }) { Text("−", fontSize = 14.sp) }
-                                                                TextButton(onClick = {
+                                                                    }.onFailure { mutationError = it.message ?: "تعذر حفظ تقدم الذكر." }
+                                                                }
+                                                            )
+                                                        }
+                                                        if (displayDhikr != null) {
+                                                            DailyPlanDhikrCard(
+                                                                dhikr = displayDhikr,
+                                                                target = item.target,
+                                                                count = dailyDhikrCounts[dhikrId] ?: 0,
+                                                                palette = palette,
+                                                                fontScale = adhkarFontScale,
+                                                                fontFamilyChoice = adhkarFontFamily,
+                                                                letterSpacing = adhkarLetterSpacing,
+                                                                lineSpacing = adhkarLineSpacing,
+                                                                cardCornerRadius = adhkarCardCornerRadius,
+                                                                reduceMotion = reduceAdhkarMotion,
+                                                                showVerificationColors = showVerificationColors,
+                                                                verificationColorStyle = verificationColorStyle,
+                                                                onIncrement = {
                                                                     runCatching {
                                                                         dhikrProgressStore.apply(
-                                                                            presentation.date,
-                                                                            dhikrId,
-                                                                            UUID.randomUUID().toString(),
+                                                                            presentation.date, dhikrId, UUID.randomUUID().toString(),
                                                                             DailyPlanDhikrProgressStore.Action.INCREMENT
                                                                         )
                                                                         refreshProgress(presentation.date)
                                                                     }.onFailure { mutationError = it.message ?: "تعذر زيادة تكرارات الذكر." }
-                                                                }) { Text("+", fontSize = 14.sp) }
+                                                                },
+                                                                onDecrement = {
+                                                                    runCatching {
+                                                                        dhikrProgressStore.apply(
+                                                                            presentation.date, dhikrId, UUID.randomUUID().toString(),
+                                                                            DailyPlanDhikrProgressStore.Action.DECREMENT
+                                                                        )
+                                                                        refreshProgress(presentation.date)
+                                                                    }.onFailure { mutationError = it.message ?: "تعذر تقليل تكرارات الذكر." }
+                                                                },
+                                                                onResetCounter = {
+                                                                    runCatching {
+                                                                        dhikrProgressStore.apply(
+                                                                            presentation.date, dhikrId, UUID.randomUUID().toString(),
+                                                                            DailyPlanDhikrProgressStore.Action.RESET
+                                                                        )
+                                                                        refreshProgress(presentation.date)
+                                                                    }.onFailure { mutationError = it.message ?: "تعذر تصفير تكرارات الذكر." }
+                                                                }
+                                                            )
+                                                        } else {
+                                                            Text("نص هذا الذكر غير متاح في بيانات V11 الحالية.", color = palette.muted, fontSize = 11.sp)
+                                                        }
+                                                        canonicalPlacement?.let { placement ->
+                                                            val sourceCount = placement.repetition.sourceTextAr ?: placement.repetition.noteAr
+                                                            if (!sourceCount.isNullOrBlank()) {
+                                                                Text("العدد الوارد في المصدر: $sourceCount", color = palette.muted, fontSize = 10.sp)
                                                             }
-                                                            val storedBody = item.legacyPayload?.detail?.let(::adhkarBodyFromStoredDetail).orEmpty()
-                                                            val displayBody = canonicalDhikr?.bodyAr?.takeIf { it.isNotBlank() } ?: storedBody
-                                                            if (displayBody.isNotBlank()) {
-                                                                val textPresentation = remember(dhikrId, displayBody) { presentDhikrText(displayBody) }
-                                                                if (textPresentation.leadingText.isNotBlank()) {
-                                                                    Text(textPresentation.leadingText, color = palette.muted, fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-                                                                }
-                                                                textPresentation.basmala?.let { basmala ->
-                                                                    Text(basmala, color = palette.accent, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 5.dp, bottom = 2.dp))
-                                                                }
-                                                                Text(
-                                                                    textPresentation.displayContent,
-                                                                    modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),
-                                                                    color = palette.text,
-                                                                    fontSize = 25.sp,
-                                                                    fontWeight = FontWeight.SemiBold,
-                                                                    textAlign = TextAlign.Center,
-                                                                    lineHeight = 41.sp
-                                                                )
-                                                                textPresentation.referenceLabel?.let { reference ->
-                                                                    Text(reference, color = palette.accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-                                                                }
-                                                            } else {
-                                                                Text("نص هذا الذكر غير محفوظ في بيانات العنصر. أعد مزامنة موسوعة V11 ثم افتح التعديل.", color = palette.muted, fontSize = 11.sp)
-                                                            }
-                                                            (canonicalDhikr?.virtueAr ?: item.legacyPayload?.benefit)?.takeIf { it.isNotBlank() }?.let { virtue ->
-                                                                Text("الفائدة والفضل: $virtue", color = palette.muted, fontSize = 11.sp, textAlign = TextAlign.Start)
-                                                            }
-                                                            (canonicalDhikr?.referenceText ?: item.legacyPayload?.source)?.takeIf { it.isNotBlank() }?.let { reference ->
-                                                                Text("المصدر: $reference", color = palette.muted, fontSize = 10.sp)
-                                                            }
-                                                            canonicalPlacement?.let { placement ->
-                                                                val sourceCount = placement.repetition.sourceTextAr ?: placement.repetition.noteAr
-                                                                if (!sourceCount.isNullOrBlank()) {
-                                                                    Text("العدد الوارد في المصدر: $sourceCount", color = palette.muted, fontSize = 10.sp)
-                                                                }
-                                                                placement.timingNoteAr?.takeIf { it.isNotBlank() }?.let { timing ->
-                                                                    Text("التوقيت: $timing", color = palette.muted, fontSize = 10.sp)
-                                                                }
+                                                            placement.timingNoteAr?.takeIf { it.isNotBlank() }?.let { timing ->
+                                                                Text("التوقيت: $timing", color = palette.muted, fontSize = 10.sp)
                                                             }
                                                         }
                                                     }
