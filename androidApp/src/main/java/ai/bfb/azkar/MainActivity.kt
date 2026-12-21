@@ -9324,16 +9324,7 @@ private fun HomeDashboardScreen(
                 }
             }
 
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Surface(
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(cardRadiusFor("weekly").dp),
-                    color = cardSurfaceFor("weekly"),
-                    border = androidx.compose.foundation.BorderStroke(if (cardStyleFor("weekly") == HomeCardStyle.OUTLINED) 1.5.dp else 1.dp, cardAccentFor("weekly").copy(alpha = .24f)),
-                    shadowElevation = if (cardStyleFor("weekly") == HomeCardStyle.ELEVATED) 5.dp else 0.dp
-                ) {
-                    Column(Modifier.padding(cardPaddingFor("weekly").dp), verticalArrangement = Arrangement.spacedBy(cardSpacingFor("weekly").dp)) {
-                        Surface(
+            Surface(
                 onClick = onOpenQuran,
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(AzkarVisualTokens.CARD_RADIUS_DP.dp),
@@ -9349,10 +9340,10 @@ private fun HomeDashboardScreen(
                         Icon(Icons.Default.Book, contentDescription = null, tint = cardAccentFor("last_read"), modifier = Modifier.padding(10.dp).size(21.dp))
                     }
                     Column(Modifier.weight(1f).padding(horizontal = 11.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text("متابعة سريعة", color = cardTextFor("last_read"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                        Text("آخر موضع قراءة • صفحة $lastReadPage", color = cardMutedFor("last_read"), fontSize = 10.sp)
+                        Text("آخر موضع قراءة", color = cardTextFor("last_read"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        Text("صفحة $lastReadPage", color = cardMutedFor("last_read"), fontSize = 10.sp)
                     }
-                    Text("متابعة ←", color = cardAccentFor("last_read"), fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                    Text("متابعة القراءة ←", color = cardAccentFor("last_read"), fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
             Surface(
@@ -9399,6 +9390,16 @@ private fun HomeDashboardScreen(
                     }
                 }
             }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Surface(
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(cardRadiusFor("weekly").dp),
+                    color = cardSurfaceFor("weekly"),
+                    border = androidx.compose.foundation.BorderStroke(if (cardStyleFor("weekly") == HomeCardStyle.OUTLINED) 1.5.dp else 1.dp, cardAccentFor("weekly").copy(alpha = .24f)),
+                    shadowElevation = if (cardStyleFor("weekly") == HomeCardStyle.ELEVATED) 5.dp else 0.dp
+                ) {
+                    Column(Modifier.padding(cardPaddingFor("weekly").dp), verticalArrangement = Arrangement.spacedBy(cardSpacingFor("weekly").dp)) {
+            
 
             Text("نشاط آخر 7 أيام", color = cardTextFor("weekly"), fontSize = 12.sp * cardFontScaleFor("weekly"), fontWeight = FontWeight(homeFontWeight))
                         val maxActivity = weeklyActivity.maxOrNull()?.coerceAtLeast(1) ?: 1
