@@ -5,6 +5,7 @@ import ai.bfb.azkar.data.quranws.QuranWsTajweedScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -36,6 +37,7 @@ fun QuranWsPageSurface(
     tajweedEnabled: Boolean = false,
     paperColorArgb: Int = android.graphics.Color.WHITE,
     modifier: Modifier = Modifier,
+    zoomStep: Int = 0,
     onWordTap: ((wordKey: String) -> Boolean)? = null,
     highlightWordColorRgba: Int = 0xE1A3B8FF.toInt(),
     /** Exact QVP word identities to pre-highlight from verified word-meaning records. */
@@ -71,6 +73,7 @@ fun QuranWsPageSurface(
     val difficultWordStyleHandles = remember(page) { mutableStateOf(emptyList<Int>()) }
     val selectedAyahStyleHandles = remember(page) { mutableStateOf(emptyList<Int>()) }
     val viewRef = remember { mutableStateOf<QvpPageView?>(null) }
+    var appliedZoomStep by remember(page) { mutableIntStateOf(Int.MIN_VALUE) }
     val latestOnWordTap = rememberUpdatedState(onWordTap)
     val latestHighlightWordColor = rememberUpdatedState(highlightWordColorRgba)
     val latestDifficultWordKeys = rememberUpdatedState(highlightWordKeys)
@@ -92,6 +95,9 @@ fun QuranWsPageSurface(
                         view.paperColor = paperColorArgb
                         view.page = page
                         view.zoomMode = QvpZoomMode.CONTINUOUS
+                        val initialZoomStep = zoomStep.coerceIn(0, view.zoomSteps.lastIndex.coerceAtLeast(0))
+                        view.zoomToStep(initialZoomStep)
+                        appliedZoomStep = zoomStep
                         view.onWordTap = { word, _ ->
                             latestOnWordTap.value?.invoke(word.wordKey)
                         }
@@ -129,6 +135,11 @@ fun QuranWsPageSurface(
                     if (view.paperColor != paperColorArgb) view.paperColor = paperColorArgb
                     if (view.page !== page) view.page = page
                     if (view.zoomMode != QvpZoomMode.CONTINUOUS) view.zoomMode = QvpZoomMode.CONTINUOUS
+                    if (appliedZoomStep != zoomStep) {
+                        val requestedZoomStep = zoomStep.coerceIn(0, view.zoomSteps.lastIndex.coerceAtLeast(0))
+                        view.zoomToStep(requestedZoomStep)
+                        appliedZoomStep = zoomStep
+                    }
                     view.requestLayout()
                     view.postInvalidateOnAnimation()
                     view.onWordTap = { word, _ ->
