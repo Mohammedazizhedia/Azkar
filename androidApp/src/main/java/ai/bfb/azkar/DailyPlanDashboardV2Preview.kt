@@ -1593,6 +1593,14 @@ private fun placementLabel(value: PlanPlacement): String = when (value) {
     PlanPlacement.UNSPECIFIED -> "أذكار بفترة حرة"
 }
 
+
+/** Recover the canonical body from the immutable text snapshot stored with a V2 plan item. */
+private fun adhkarBodyFromStoredDetail(detail: String): String =
+    detail.substringBefore("\n\nعدد التكرار كما ورد في المصدر:")
+        .substringBefore("\n\nعدد التكرار المعتمد لهذه الخطة:")
+        .substringBefore("\n\nالتوقيت كما ورد في المصدر:")
+        .trim()
+
 private fun axisLabel(value: PlanAxis): String = when (value) {
     PlanAxis.PRAYER -> "الصلاة"
     PlanAxis.ADHKAR -> "الأذكار"
