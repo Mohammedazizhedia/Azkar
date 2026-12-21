@@ -1,4 +1,18 @@
-## Handover — Build 15 final consolidation (2026-12-21)
+## Handover — Build 16 V2 legacy-date repair (2026-12-21)
+
+- Current main base: `27c9bcd4e8c5b699c16967e3e60c514467d818cf`.
+- Build 15 PR #209 and cleanup PR #210 are merged. Build 15 APK-only run #50813271412 succeeded on `1f4a7b9ffc0762ac784622385c2c74f556af45e6`; it is not the final requested APK.
+- Active repair branch: `fix/v2-plan-legacy-date-authoring-2026-12-21`.
+- Root cause: the verified migration reader returned `LegacyFallback` when V1 data existed but no exact-date verified migration journal existed. The V2 UI only showed the old-plan button and hid Create / View / Achievement.
+- Repair: new `OpenWithLegacyFallback` resolution permits independent V2 authoring/projection while retaining the V1 plan and an explicit legacy access card. No data migration or overwrite is performed.
+- Fail-closed behavior remains for corrupt data, date mismatch, incomplete staged payloads, and fingerprint conflicts.
+- Build 16 identity: VERSION `0.3.0-dev`, BUILD_NUMBER `16`, application ID `ai.bfb.azkar.debug`; preserve the pinned stable debug signing certificate.
+- No tests/emulator run. Build 16 APK-only workflow must compile and verify package/version/signature. Device acceptance is still required for the Mushaf and Daily Plan.
+- Next: review/merge PR #211, build Build 16, then close remaining V2 UI/visual issues #126, #132, #133 and #135 only with real acceptance evidence.
+
+---
+
+## Handover — Build 15 merged checkpoint (2026-12-21)
 
 - Integration branch: `fix/azkar-build15-final-mainline-2026-12-21`, based directly on latest main `d5d681c4aedbbe1ff23e69124bd7ce3d0d5d2e10`.
 - Build 14 is already verified from Actions run #50810190902 / artifact #17442310639. This follow-up is Build 15; do not overwrite or relabel Build 14.
