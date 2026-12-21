@@ -1,6 +1,6 @@
 # Penpot implementation progress
 
-Baseline: `main` at `78368bd8317013606ee206abfbe5c8fcdbd94df6` (2026-12-21).
+Baseline: current `main` at `58abddd3062fc480f86550dafe8904e72df93f63` (2026-12-21). Initial screen pass merged in PR #179 (`79b154242158e2a0230ee9f7aecb21cdebfb1e1e`); this branch carries the clean follow-up delta.
 Canonical source: `docs/design/DESIGN_SOURCE_OF_TRUTH.md`.
 
 ## Implemented in this branch
@@ -29,4 +29,4 @@ Canonical source: `docs/design/DESIGN_SOURCE_OF_TRUTH.md`.
 
 ## Verification boundary
 
-No automated tests, emulator, APK build, or physical-device validation were run, per the user's instruction. This branch is a source-level implementation pass and must not be described as device-validated or release-ready.
+No automated tests, emulator, APK build, or physical-device validation were run, per the user's instruction. PR #179 is merged; PR #180 is the clean follow-up based on current main. This branch is a source-level implementation pass and must not be described as device-validated or release-ready.
