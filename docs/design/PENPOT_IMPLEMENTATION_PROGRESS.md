@@ -17,7 +17,7 @@ Canonical source: `docs/design/DESIGN_SOURCE_OF_TRUTH.md`.
 - Added the Home last-read resume card and moved the detailed daily-plan card after the prayer card to follow the board's information order.
 - Split Settings shortcuts into distinct side-curtain and floating-bubble entries.
 - Applied the matte/gold edge treatment to the prayer countdown and timetable cards.
-- Added row-to-date prayer calendar access with Hijri/Gregorian date labels, day navigation and a system date picker.
+- Added row-to-date prayer calendar access with a Saturday-first month grid showing Gregorian and Hijri day numbers, dual Hijri/Gregorian month labels, month navigation and direct date picker.
 - Added confirmed per-prayer minute correction (±30 minutes) with base/current/result preview; corrections now apply to both calculated and manual timetables and invalid time order is rejected before save.
 
 ## Remaining acceptance / explicit limitations
