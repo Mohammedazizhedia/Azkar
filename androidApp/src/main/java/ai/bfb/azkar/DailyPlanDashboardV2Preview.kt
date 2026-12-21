@@ -556,6 +556,39 @@ internal fun DailyPlanDashboardV2Content(
                                 )
                             }
                         }
+                        presentation.legacyFallbackReason?.let { legacyReason ->
+                            Surface(
+                                modifier = Modifier.fillMaxWidth()
+                                    .border(1.dp, palette.accent.copy(alpha = 0.22f), RoundedCornerShape(16.dp)),
+                                shape = RoundedCornerShape(16.dp),
+                                color = palette.surface.copy(alpha = 0.52f),
+                                tonalElevation = 0.dp,
+                                shadowElevation = 0.dp
+                            ) {
+                                Column(
+                                    modifier = Modifier.fillMaxWidth().padding(12.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Text(
+                                        "الخطة السابقة محفوظة بشكل مستقل",
+                                        color = palette.accent,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                    Text(
+                                        legacyReason,
+                                        color = palette.muted,
+                                        fontSize = 10.sp
+                                    )
+                                    FilledTonalButton(
+                                        onClick = { onOpenLegacyFallback(presentation.date) },
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Text("فتح الخطة السابقة")
+                                    }
+                                }
+                            }
+                        }
                         Surface(
                             modifier = Modifier.fillMaxWidth()
                                 .border(1.dp, palette.accent.copy(alpha = 0.20f), RoundedCornerShape(22.dp)),
@@ -665,7 +698,15 @@ internal fun DailyPlanDashboardV2Content(
                         }
                         if (selectedWorkspace == DailyPlanV2Workspace.VIEW) {
                             if (itemCount == 0) {
-                                Text("لا توجد قواعد V2 تنطبق على هذا التاريخ.", color = palette.muted, fontSize = 11.sp)
+                                Text(
+                                    if (presentation.legacyFallbackReason != null) {
+                                        "لا توجد عناصر V2 لهذا التاريخ بعد. يمكنك إضافتها من مساحة الإنشاء؛ والخطة السابقة محفوظة في قسمها المستقل."
+                                    } else {
+                                        "لا توجد قواعد V2 تنطبق على هذا التاريخ."
+                                    },
+                                    color = palette.muted,
+                                    fontSize = 11.sp
+                                )
                             } else {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
