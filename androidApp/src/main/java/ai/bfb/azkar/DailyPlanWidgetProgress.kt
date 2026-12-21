@@ -1,6 +1,10 @@
 package ai.bfb.azkar
 
-/** A widget row derived only from the selected date's canonical Daily Plan task and its saved page range. */
+import ai.bfb.azkar.data.dailyplan.ProjectedQuranPageProgress
+import ai.bfb.azkar.domain.dailyplan.PlanAxis
+import ai.bfb.azkar.domain.dailyplan.ProjectedPlanItem
+
+/** A widget row derived only from a V2 Quran projection and its projection-scoped page progress. */
 internal data class QuranWirdWidgetItem(
     val taskId: String,
     val title: String,
@@ -11,31 +15,29 @@ internal data class QuranWirdWidgetItem(
 )
 
 internal fun quranWirdWidgetItems(
-    tasks: List<DailyPlanTask>,
-    progressByTaskId: Map<String, QuranTaskPageProgress>
+    items: List<ProjectedPlanItem>,
+    progressByProjectionId: Map<String, ProjectedQuranPageProgress>
 ): List<QuranWirdWidgetItem> =
-    tasks.filter { it.kind.name.startsWith("QURAN_") }.map { task ->
-        val progress = progressByTaskId[task.id]
+    items.filter { it.item.axis == PlanAxis.QURAN }.map { projected ->
+        val progress = progressByProjectionId[projected.projectionId]
         if (progress == null) {
             QuranWirdWidgetItem(
-                taskId = task.id,
-                title = task.title,
+                taskId = projected.projectionId,
+                title = projected.item.title,
                 visitedPages = null,
                 totalPages = null,
                 percent = null,
-                // Quran task completion is page-range based in the canonical Daily Plan
-                // progress model. A stale/manual task.completed flag must not imply reading.
                 manuallyMarkedComplete = false
             )
         } else {
             val total = progress.lastPage - progress.firstPage + 1
-            val visited = progress.visitedInRange.size
+            val visited = progress.visitedPages.size
             QuranWirdWidgetItem(
-                taskId = task.id,
-                title = task.title,
+                taskId = projected.projectionId,
+                title = projected.item.title,
                 visitedPages = visited,
                 totalPages = total,
-                percent = (progress.fraction * 100).toInt(),
+                percent = (visited * 100 / total).coerceIn(0, 100),
                 manuallyMarkedComplete = false
             )
         }
