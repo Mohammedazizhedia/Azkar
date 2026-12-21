@@ -1,6 +1,16 @@
+## 2026-12-21 — V2 editing beside unverified legacy dates
+
+- A V1 date with a valid but unverified migration payload must not silently become an empty V2 plan or block all V2 authoring.
+- Keep the V1 source and its progress untouched. Expose a separate V2 projection with a persistent notice and explicit legacy-plan route.
+- Do not merge legacy tasks/progress into V2 until the exact-date fingerprint, staged payload and identity mapping pass the verified migration gate.
+- Corrupt data, mismatched dates, incomplete staged migration payloads and fingerprint mismatches remain fail-closed.
+- Build 15 has already been produced; this code follow-up uses BUILD_NUMBER 16. Keep VERSION 0.3.0-dev, app ID and stable signing key unchanged.
+
+---
+
 ## 2026-12-21 — Build 15 release and Adhkar shelf navigation
 
-- Build 14 is already a verified artifact. Any code changes after that artifact require the next build number; use BUILD_NUMBER 15 and keep VERSION 0.3.0-dev.
+- Build 15 is already a verified artifact. Any code changes after that artifact use BUILD_NUMBER 16 and keep VERSION 0.3.0-dev.
 - Android system Back inside the Adhkar shelf must mirror the toolbar hierarchy, not finish the activity while a subgroup or dhikr list is open.
 - For active Daily Plan V2/legacy/prayer sessions, Back returns to the originating workspace before stepping through shelf levels.
 - Moving an adhkar between plan periods preserves canonical identity, completed count and sibling items; split only the moved item from a multi-item rule.
