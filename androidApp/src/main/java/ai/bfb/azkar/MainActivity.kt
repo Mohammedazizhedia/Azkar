@@ -6337,19 +6337,32 @@ private fun SettingsDialog(
                         }
                     }
                 }
-                Surface(
-                    onClick = { selectedSection = "experience" },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(13.dp),
-                    color = palette.surface,
-                    border = BorderStroke(1.dp, palette.accent.copy(alpha = 0.28f))
-                ) {
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text("الستارة الجانبية والفقاعة العائمة", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                            Text("الترتيب والتثبيت والحجم والشفافية وسرعة السلسلة", color = palette.muted, fontSize = 9.sp)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Surface(
+                        onClick = { selectedSection = "experience" },
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(AzkarVisualTokens.CARD_RADIUS_DP.dp),
+                        color = palette.surface,
+                        border = BorderStroke(1.dp, palette.accent.copy(alpha = 0.28f))
+                    ) {
+                        Column(Modifier.fillMaxWidth().padding(horizontal = 11.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Icon(Icons.Default.Tune, contentDescription = null, tint = palette.accent)
+                            Text("الستارة الجانبية", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            Text("العرض • الترتيب • التثبيت", color = palette.muted, fontSize = 9.sp)
                         }
-                        Icon(Icons.Default.Tune, contentDescription = null, tint = palette.accent)
+                    }
+                    Surface(
+                        onClick = { selectedSection = "experience" },
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(AzkarVisualTokens.CARD_RADIUS_DP.dp),
+                        color = palette.surface,
+                        border = BorderStroke(1.dp, palette.accent.copy(alpha = 0.28f))
+                    ) {
+                        Column(Modifier.fillMaxWidth().padding(horizontal = 11.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Icon(Icons.Default.BubbleChart, contentDescription = null, tint = palette.accent)
+                            Text("الفقاعة العائمة", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            Text("الحجم • الشفافية • السلسلة", color = palette.muted, fontSize = 9.sp)
+                        }
                     }
                 }
                 Surface(
