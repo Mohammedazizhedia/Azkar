@@ -180,3 +180,12 @@ The signed catalog and download lifecycle work has been carried into `work/praye
 - Clarified the catalog content list: Madinah pages are available in the current signed catalog; tafsir is explicitly unavailable until a publisher-signed, licensed package exists. The decoder/domain contract is not a downloadable tafsir edition.
 - **Not yet verified:** Android compilation/CI for this new head, page rendering on phone/tablet, visual QA on first and dense Quran pages, and actual in-app catalog download/install on device. No APK was built and no release/merge was performed.
 - Next closed gate: exact-head CI, then screenshot/device acceptance at page 1, dense text pages, portrait and landscape. Worker HTTP lifecycle tests and a licensed tafsir publisher package remain separate open tasks.
+
+
+## 2026-12-21 — Quranpedia tafsir download size mismatch fixed (PR #218)
+
+- Compared the four published archive sizes and SHA-256 digests against `quran-content/tafsir-catalog.json`.
+- Updated the stale pinned values in `QuranpediaTafsirPackageDownloadWorker`: Al-Baghawi 4,432,847 bytes; Al-Saadi 3,681,049 bytes; Al-Tabari 9,724,530 bytes; Ibn Kathir 11,238,724 bytes. SHA-256 values now match the published catalog.
+- Root cause of “حجم حزمة التفسير تجاوز الحد المسموح”: the worker rejected bytes as soon as the download exceeded its stale per-package expected size, even though the actual published archive was valid and below the global 24 MiB safety ceiling.
+- Strict exact-size and SHA-256 verification are retained; this is not a relaxation of download security.
+- PR #218 merged to `main` at `ebfa19479b6048e7b445dd06855d94e436c138e1`. No Android compile, download-on-device, or APK validation was run in this batch.
