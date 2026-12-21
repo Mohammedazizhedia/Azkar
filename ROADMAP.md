@@ -9,7 +9,7 @@
 - [x] Default missing/invalid repetition count to 1; preserve explicit source options and plan overrides.
 - [x] Make compact legacy plan toolbar responsive and expose 24-hour schedule pickers.
 - [x] Merge PR #206 on main: `c4743af4e0b1d1f7303d64a0c1f0ad66c236c930`.
-- [ ] Build 14 APK-only workflow #50809526415: finish compile, package/version/signature checks, artifact upload.
+- [x] Build 14 APK-only workflow #50810190902: compile, package/version/signature verification, artifact upload all succeeded.
 - [ ] Device acceptance: Mushaf page visibly renders; today's plan shows saved items and allows add/edit; selected adhkar appear in the full-screen reader in order with correct counts; tablet/phone layouts do not overlap.
 
 ---
