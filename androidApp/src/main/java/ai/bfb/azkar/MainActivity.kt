@@ -1613,64 +1613,6 @@ private fun AzkarApp(
             }
         }
     }
-    // Android system Back follows the same hierarchy as the shelf's toolbar arrow.
-    // It must step out of a subgroup/list before leaving the Adhkar shelf.
-    BackHandler(
-        enabled = !showHomeDashboard && !showQuranReader && !showPrayerDashboard &&
-            !showWidgetStudio && !showSettings && !showContentManagement &&
-            !showDailyEncyclopediaManager && !showAzkarManagementCenter &&
-            !showHijriOccasions && !showIjtihadiCountRules && !showDailyPlanV2 &&
-            !showStatistics && adhkarBrowseLevel > 0
-    ) {
-        selectionMode = false
-        selectedDhikrIds = emptySet()
-        when {
-            dailyPlanSessionDhikrIds != null && returnToDailyPlanV2AfterDhikr -> {
-                returnToDailyPlanV2AfterDhikr = false
-                activeDailyPlanDhikrGroupTitle = null
-                dailyPlanSessionDhikrIds = null
-                prayerSessionDhikrIds = null
-                restoreHiddenAdhkarWhenReturningHome()
-                showDailyPlanV2 = true
-                showHomeDashboard = false
-            }
-            dailyPlanSessionDhikrIds != null && returnToDailyPlanAfterDhikr -> {
-                val planDateToRestore = activePlanDhikrDate
-                returnToDailyPlanAfterDhikr = false
-                dailyPlanSessionDhikrIds = null
-                prayerSessionDhikrIds = null
-                restoreHiddenAdhkarWhenReturningHome()
-                activePlanDhikrDate = planDateToRestore
-                showStatistics = true
-                showHomeDashboard = false
-            }
-            returnToPrayerDashboardAfterDhikr -> {
-                returnToPrayerDashboardAfterDhikr = false
-                prayerSessionDhikrIds = null
-                dailyPlanSessionDhikrIds = null
-                restoreHiddenAdhkarWhenReturningHome()
-                showPrayerDashboard = true
-                openPrayerAccountabilityPanel = false
-                showHomeDashboard = false
-            }
-            adhkarBrowseLevel == 2 -> {
-                if (restorationPreferences.restoreWhenLeavingAndReturning && selectedCollection in collectionsLeftSinceLastVisit) {
-                    restoreHiddenForCollection(selectedCollection)
-                    collectionsLeftSinceLastVisit = collectionsLeftSinceLastVisit - selectedCollection
-                }
-                adhkarBrowseLevel = 1
-                selectedSubgroupId = null
-            }
-            else -> {
-                if (restorationPreferences.restoreWhenLeavingAndReturning && selectedCollection in collectionsLeftSinceLastVisit) {
-                    restoreHiddenForCollection(selectedCollection)
-                    collectionsLeftSinceLastVisit = collectionsLeftSinceLastVisit - selectedCollection
-                }
-                adhkarBrowseLevel = 0
-                selectedSubgroupId = null
-            }
-        }
-    }
     SideEffect {
         // Keep the Mushaf portrait without forcing every other app screen into portrait.
         activity?.requestedOrientation = if (showQuranReader) {
