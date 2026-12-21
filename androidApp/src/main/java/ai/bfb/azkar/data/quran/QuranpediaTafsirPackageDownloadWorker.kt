@@ -81,8 +81,15 @@ class QuranpediaTafsirPackageDownloadWorker(
             val store = TafsirOfflinePackageStore(applicationContext)
             val manifest = store.installQuranpediaArchive(target, packageId)
             val installedAyahs = store.coverageCount(packageId)
-            check(manifest.packageId == packageId && installedAyahs == spec.expectedAyahs)
-            check(manifest.version == PACKAGE_VERSION)
+            require(manifest.packageId == packageId) {
+                "معرّف حزمة التفسير لا يطابق الحزمة المطلوبة."
+            }
+            require(installedAyahs == spec.expectedAyahs) {
+                "عدد الآيات المثبتة لا يطابق تغطية النسخة الموثقة."
+            }
+            require(manifest.version == PACKAGE_VERSION) {
+                "إصدار حزمة التفسير لا يطابق الإصدار الموثق."
+            }
             target.delete()
             setProgress(workDataOf(KEY_PROGRESS to 100))
             Result.success(workDataOf(
