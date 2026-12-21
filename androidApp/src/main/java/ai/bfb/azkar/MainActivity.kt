@@ -3427,7 +3427,11 @@ private fun AzkarApp(
                         onImmersiveModeChange = { immersive ->
                             isQuranImmersiveMode = immersive
                             activity?.requestedOrientation = if (immersive) {
-                                android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                                if (quranReadingPreferences.landscapeEnabled) {
+                                    android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                                } else {
+                                    android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+                                }
                             } else {
                                 originalRequestedOrientation
                             }
