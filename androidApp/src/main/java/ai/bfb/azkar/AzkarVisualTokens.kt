@@ -176,7 +176,8 @@ internal object AzkarVisualTokens {
             name = "Aurora A",
             background = c.background,
             surface = c.surface,
-            accent = c.primary,
+            // Penpot reserves gold for interactive accents; emerald remains the card/surface brand.
+            accent = c.gold,
             text = c.text,
             muted = c.muted,
             glassGlow = 0.08f
