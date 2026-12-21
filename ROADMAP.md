@@ -1,3 +1,28 @@
+## 2026-12-21 — Build 14 final integration (merge/build pending)
+
+### Implemented on the current integration branch
+- [x] Preserve the latest-main Mushaf and Daily Plan fixes from merged PR #206 and PR #207.
+- [x] Move an existing adhkar between Morning/Evening/Throughout-day/Unspecified without moving siblings or losing completion progress.
+- [x] Synchronize Daily Plan day navigation with calendar focus and month.
+- [x] Display Daily Plan scheduled times in AM/PM.
+- [x] Make Quran wird time field fully clickable with a 12-hour AM/PM picker.
+- [x] Validate Quranpedia tafsir by streamed byte count and pinned SHA-256; do not rely on Content-Length.
+- [x] Improve Tajweed digest mismatch diagnostics without weakening strict verification.
+- [x] Set IBM Plex Sans Arabic as default while retaining Readex Pro and Amiri Quran choices.
+- [x] Add a regression test for moving one adhkar while preserving siblings and progress.
+
+### Release gate
+- [ ] Merge the final integration PR into latest main.
+- [ ] Run Build 14 APK-only workflow and verify compilation, package ID, version/build number and signing certificate.
+- [ ] User verifies Mushaf opens and Daily Plan reader/counters/date/time flows on the actual device.
+- [ ] Complete phone/tablet and light/dark visual acceptance; CI cannot establish runtime UI acceptance.
+
+### Remaining product roadmap
+- [ ] Close remaining P0/P1 issues and workstreams in GitHub without merging stale branches wholesale.
+- [ ] Preserve V1 as production authority until migration parity and rollback acceptance are complete.
+
+---
+
 ## 2026-12-21 — Current repair batch (merged; Build 14 pending)
 
 - [x] Fix all Mushaf entry routes to clear conflicting dashboards/management screens.
