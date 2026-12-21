@@ -2342,6 +2342,7 @@ private fun AddDailyPlanTaskDialog(
     onDismiss: () -> Unit,
     onAdd: (List<DailyPlanTask>) -> Unit
 ) {
+    val context = LocalContext.current
     var planType by remember { mutableStateOf("adhkar") }
     var expandedCategoryIds by remember(adhkarOptions) {
         mutableStateOf(setOf(adhkarOptions.firstOrNull { it.categoryId == "morning" }?.categoryId ?: adhkarOptions.firstOrNull()?.categoryId.orEmpty()))
