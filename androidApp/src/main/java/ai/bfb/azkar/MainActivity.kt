@@ -907,6 +907,7 @@ private fun AzkarApp(
     var returnToPrayerDashboardAfterDhikr by remember { mutableStateOf(false) }
     var prayerSessionDhikrIds by remember { mutableStateOf<Set<String>?>(null) }
     var dailyPlanSessionDhikrIds by remember { mutableStateOf<List<String>?>(null) }
+    var dailyPlanSessionTargetOverrides by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
     // Completion visibility and undo belong to the active plan date and member set, not global lists.
     var planSessionStateDate by remember { mutableStateOf<LocalDate?>(null) }
     var planSessionMemberIds by remember { mutableStateOf<Set<String>>(emptySet()) }
@@ -2801,7 +2802,7 @@ private fun AzkarApp(
                         }
                     } else {
                         items(renderedAdhkar, key = { it.id }) { dhikr ->
-                        val target = targets[dhikr.id] ?: dhikr.initialTarget
+                        val target = dailyPlanSessionTargetOverrides[dhikr.id] ?: targets[dhikr.id] ?: dhikr.initialTarget
                         val count = if (dailyPlanSessionDhikrIds != null) {
                             dailyPlanSessionProgress[dhikr.id] ?: 0
                         } else {
@@ -4050,7 +4051,7 @@ private fun AzkarApp(
                     showDailyPlanV2 = false
                     showHomeDashboard = true
                 },
-                onOpenAdhkar = { memberIds, taskDate, groupTitle ->
+                onOpenAdhkar = { memberIds, targetOverrides, taskDate, groupTitle ->
                     val validIds = memberIds.distinct().filter { id -> allAdhkar.any { it.id == id } }
                     if (validIds.isNotEmpty()) {
                         dailyPlanV2ReturnDate = taskDate
@@ -4059,6 +4060,7 @@ private fun AzkarApp(
                         returnToDailyPlanAfterDhikr = false
                         returnToDailyPlanV2AfterDhikr = true
                         dailyPlanSessionDhikrIds = validIds
+                        dailyPlanSessionTargetOverrides = targetOverrides.filterKeys { it in validIds }.mapValues { it.value.coerceAtLeast(1) }
                         prayerSessionDhikrIds = null
                         selectedCollection = allAdhkar.firstOrNull { it.id in validIds }?.categoryId ?: "morning"
                         selectedSubgroupId = null
