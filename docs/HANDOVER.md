@@ -2,7 +2,7 @@
 
 - Integration branch: `fix/azkar-build15-final-mainline-2026-12-21`, based directly on latest main `d5d681c4aedbbe1ff23e69124bd7ce3d0d5d2e10`.
 - Build 14 is already verified from Actions run #50810190902 / artifact #17442310639. This follow-up is Build 15; do not overwrite or relabel Build 14.
-- Added Android system Back handling inside the Adhkar shelf; it mirrors toolbar Back and restores the originating plan/prayer route for active sessions.
+- The single Android system-Back handler inside the Adhkar shelf mirrors toolbar Back and restores the originating plan/prayer route for active sessions. PR #210 removed the duplicate handler; the original handler remains.
 - Added adhkar period editing; moving one member splits only that member, retains siblings and preserves completed count/canonical ID.
 - Daily Plan date navigation updates calendar focus/month; scheduled times display AM/PM. Quran wird time field is fully clickable and opens a 12-hour picker.
 - Tafsir downloader checks streamed byte count + pinned SHA-256 without requiring Content-Length. Tajweed strict digest checks remain; mismatch errors include expected/actual fingerprints.
