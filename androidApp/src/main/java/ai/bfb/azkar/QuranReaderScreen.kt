@@ -655,7 +655,7 @@ internal fun QuranReaderScreen(
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val showStudyPane = !isFocusMode && maxWidth >= 840.dp && studyTarget != null
-        val frameEnabled = if (showOrnamentalFrameSettings) frameDraftEnabled else ornamentalFrameEnabled
+        val frameEnabled = false
         SideEffect { studyPaneAvailable = maxWidth >= 840.dp }
         Row(
             if (isEmeraldSanctuaryBackground(background)) Modifier.fillMaxSize().emeraldSanctuaryBackground(background, accent)
@@ -679,12 +679,19 @@ internal fun QuranReaderScreen(
                     opacity = if (showOrnamentalFrameSettings) frameDraftOpacity else ornamentalFrameOpacity,
                     // The Madinah image-page branch draws its own frame below.
                     // Keep this text-reader frame off there to prevent two nested borders.
-                    enabled = frameEnabled && madinahPageBytes == null,
+                    enabled = false,
                     backgroundColor = Color.Transparent
                 ) {
             Column(Modifier.fillMaxSize()) {
         val currentSurahNumber = displayedPage.firstOrNull()?.ayah?.surahNumber ?: madinahSurahNumberForPage(selectedPage)
         val currentJuzNumber = displayedPage.firstOrNull()?.ayah?.juzNumber ?: madinahJuzNumberForPage(selectedPage)
+        if (!readerChromeVisible) {
+            Row(Modifier.fillMaxWidth().height(36.dp), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = { readerChromeVisible = true; showReaderToolsMenu = true }) {
+                    Icon(Icons.Default.Settings, contentDescription = "إعدادات المصحف", tint = accent)
+                }
+            }
+        }
         if (readerChromeVisible) {
         Row(Modifier.fillMaxWidth().height(28.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Box {
@@ -701,16 +708,6 @@ internal fun QuranReaderScreen(
                         showReaderToolsMenu = false
                         downloadCenterInitialCategory = "all"
                         showDownloadCenter = true
-                    })
-                    DropdownMenuItem(text = { Text("الإطار والزخارف") }, onClick = {
-                        showReaderToolsMenu = false
-                        frameDraftEnabled = ornamentalFrameEnabled
-                        frameDraftStyle = ornamentalFrameStyle
-                        frameDraftColor = ornamentalFrameColor
-                        frameDraftThickness = ornamentalFrameThickness
-                        frameDraftDensity = ornamentalFrameDensity
-                        frameDraftOpacity = ornamentalFrameOpacity
-                        showOrnamentalFrameSettings = true
                     })
                     DropdownMenuItem(text = { Text("ألوان الكلمات الصعبة") }, onClick = { showReaderToolsMenu = false; showColorOptions = true })
                     DropdownMenuItem(text = { Text("مظهر القراءة والخط") }, onClick = {
@@ -913,7 +910,7 @@ internal fun QuranReaderScreen(
                     thickness = if (showOrnamentalFrameSettings) frameDraftThickness else ornamentalFrameThickness,
                     density = if (showOrnamentalFrameSettings) frameDraftDensity else ornamentalFrameDensity,
                     opacity = if (showOrnamentalFrameSettings) frameDraftOpacity else ornamentalFrameOpacity,
-                    enabled = frameEnabled,
+                    enabled = false,
                     backgroundColor = Color.White
                 ) {
                     Column(Modifier.fillMaxSize()) {
