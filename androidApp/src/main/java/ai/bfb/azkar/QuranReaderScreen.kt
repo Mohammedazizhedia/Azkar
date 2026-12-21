@@ -104,7 +104,7 @@ private fun tajweedRuleColor(rule: TajweedRule): Color = when (rule) {
 }
 
 
-private val madinahSurahNames = listOf("", "الفاتحة", "البقرة", "آل عمران", "النساء", "المائدة", "الأنعام", "الأعراف", "الأنفال", "التوبة", "يونس", "هود", "يوسف", "الرعد", "إبراهيم", "الحجر", "النحل", "الإسراء", "الكهف", "مريم", "طه", "الأنبياء", "الحج", "المؤمنون", "النور", "الفرقان", "الشعراء", "النمل", "القصص", "العنكبوت", "الروم", "لقمان", "السجدة", "الأحزاب", "سبأ", "فاطر", "يس", "الصافات", "ص", "الزمر", "غافر", "فصلت", "الشورى", "الزخرف", "الدخان", "الجاثية", "الأحقاف", "محمد", "الفتح", "الحجرات", "ق", "الذاريات", "الطور", "النجم", "القمر", "الرحمن", "الواقعة", "الحديد", "المجادلة", "الحشر", "الممتحنة", "الصف", "الجمعة", "المنافقون", "التغابن", "الطلاق", "التحريم", "الملك", "القلم", "الحاقة", "المعارج", "نوح", "الجن", "المزمل", "المدثر", "القيامة", "الإنسان", "المرسلات", "النبأ", "النازعات", "عبس", "التكوير", "الانفطار", "المطففين", "الانشقاق", "البروج", "الطارق", "الأعلى", "الغاشية", "الفجر", "البلد", "الشمس", "الليل", "الضحى", "الشرح", "التين", "العلق", "القدر", "البينة", "الزلزلة", "العاديات", "القارعة", "التكاثر", "العصر", "الهمزة", "الفيل", "قريش", "الماعون", "الكوثر", "الكافرون", "النصر", "المسد", "الإخلاص", "الفلق", "الناس")
+internal val madinahSurahNames = listOf("", "الفاتحة", "البقرة", "آل عمران", "النساء", "المائدة", "الأنعام", "الأعراف", "الأنفال", "التوبة", "يونس", "هود", "يوسف", "الرعد", "إبراهيم", "الحجر", "النحل", "الإسراء", "الكهف", "مريم", "طه", "الأنبياء", "الحج", "المؤمنون", "النور", "الفرقان", "الشعراء", "النمل", "القصص", "العنكبوت", "الروم", "لقمان", "السجدة", "الأحزاب", "سبأ", "فاطر", "يس", "الصافات", "ص", "الزمر", "غافر", "فصلت", "الشورى", "الزخرف", "الدخان", "الجاثية", "الأحقاف", "محمد", "الفتح", "الحجرات", "ق", "الذاريات", "الطور", "النجم", "القمر", "الرحمن", "الواقعة", "الحديد", "المجادلة", "الحشر", "الممتحنة", "الصف", "الجمعة", "المنافقون", "التغابن", "الطلاق", "التحريم", "الملك", "القلم", "الحاقة", "المعارج", "نوح", "الجن", "المزمل", "المدثر", "القيامة", "الإنسان", "المرسلات", "النبأ", "النازعات", "عبس", "التكوير", "الانفطار", "المطففين", "الانشقاق", "البروج", "الطارق", "الأعلى", "الغاشية", "الفجر", "البلد", "الشمس", "الليل", "الضحى", "الشرح", "التين", "العلق", "القدر", "البينة", "الزلزلة", "العاديات", "القارعة", "التكاثر", "العصر", "الهمزة", "الفيل", "قريش", "الماعون", "الكوثر", "الكافرون", "النصر", "المسد", "الإخلاص", "الفلق", "الناس")
 private val madinahSurahStartPages = intArrayOf(1, 2, 50, 77, 106, 128, 151, 177, 187, 208, 221, 235, 249, 255, 262, 267, 282, 293, 305, 312, 322, 332, 342, 350, 359, 367, 377, 385, 396, 404, 411, 415, 418, 428, 434, 440, 446, 453, 458, 467, 477, 483, 489, 496, 499, 502, 507, 511, 515, 518, 520, 523, 526, 528, 531, 534, 537, 542, 545, 549, 551, 553, 554, 556, 558, 560, 562, 564, 566, 568, 570, 572, 574, 575, 577, 578, 580, 582, 583, 585, 586, 587, 587, 589, 590, 591, 591, 592, 593, 594, 595, 595, 596, 596, 597, 597, 598, 598, 599, 599, 600, 600, 601, 601, 601, 602, 602, 602, 603, 603, 603, 604, 604, 604)
 private val madinahJuzStartPages = intArrayOf(1, 22, 42, 62, 82, 102, 121, 142, 162, 182, 201, 222, 242, 262, 282, 302, 322, 342, 362, 382, 402, 422, 442, 462, 482, 502, 522, 542, 562, 582)
 
@@ -192,6 +192,20 @@ private fun rememberTafsirCoverage(
  * verified offline Quran package; the screen never invents sample Quran text.
  */
 @Composable
+private fun quranAyahShareText(payloads: List<QuranAyahSharePayload>): String {
+    require(payloads.isNotEmpty()) { "اختر آية واحدة على الأقل." }
+    val ordered = payloads.distinctBy { it.surahNumber to it.ayahNumber }
+        .sortedWith(compareBy<QuranAyahSharePayload> { it.surahNumber }.thenBy { it.ayahNumber })
+    val source = ordered.first()
+    return buildString {
+        append(ordered.joinToString("\n\n") { verse ->
+            "\${verse.surahArabicName} (\${verse.surahNumber}) — الآية \${verse.ayahNumber}\n\${verse.exactArabicText}"
+        })
+        append("\n\nالمصادر والتراخيص:")
+        append("\nالنص القرآني: \${source.quranTextSourceName} — \${source.quranTextLicenseName} — \${source.quranTextSourceUrl} — \${source.quranTextLicenseUrl}")
+    }
+}
+
 internal fun QuranReaderScreen(
     background: Color,
     surface: Color,
@@ -868,7 +882,7 @@ internal fun QuranReaderScreen(
                             showDownloadCenter = true
                             Toast.makeText(context, "ثبّت حزمة نص القرآن المعتمدة أولًا لاستخراج نص الآيات.", Toast.LENGTH_LONG).show()
                         } else if (canShareSelection) {
-                            val body = selectedPayloadsForAction.joinToString("\n\n") { it.caption() }
+                            val body = quranAyahShareText(selectedPayloadsForAction)
                             val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
                                 type = "text/plain"
                                 putExtra(android.content.Intent.EXTRA_TEXT, body)
@@ -1619,18 +1633,11 @@ internal fun QuranReaderScreen(
                             ) {
                                 TextButton(
                                     onClick = {
-                                        val pageAvailable = activePackage?.page(destinationPage)?.isNotEmpty() == true || madinahPagesInstalled
-                                        if (pageAvailable) {
-                                            selectedPage = destinationPage
-                                            prefs.edit().putInt("last_read_page", destinationPage).apply()
-                                            showJuzPicker = false
-                                        } else {
-                                            Toast.makeText(context, "صفحات هذا الجزء غير مثبتة بعد.", Toast.LENGTH_LONG).show()
-                                        }
+                                        expandedJuzNumber = if (expandedJuzNumber == number) 0 else number
                                     },
                                     modifier = Modifier.weight(1f)
                                 ) {
-                                    Text("الجزء $number — صفحة $destinationPage", color = text, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Right)
+                                    Text("الجزء $number — اضغط لعرض الحزبين", color = text, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Right)
                                 }
                                 IconButton(onClick = {
                                     expandedJuzNumber = if (expandedJuzNumber == number) 0 else number
@@ -1639,6 +1646,19 @@ internal fun QuranReaderScreen(
                                 }
                             }
                             if (expandedJuzNumber == number) {
+                                TextButton(
+                                    onClick = {
+                                        val pageAvailable = activePackage?.page(destinationPage)?.isNotEmpty() == true || madinahPagesInstalled
+                                        if (pageAvailable) {
+                                            selectedPage = destinationPage
+                                            prefs.edit().putInt("last_read_page", selectedPage).apply()
+                                            showJuzPicker = false
+                                        } else {
+                                            Toast.makeText(context, "صفحات هذا الجزء غير مثبتة بعد.", Toast.LENGTH_LONG).show()
+                                        }
+                                    },
+                                    modifier = Modifier.fillMaxWidth()
+                                ) { Text("فتح بداية الجزء $number", color = accent) }
                                 (1..2).forEach { half ->
                                     val hizbNumber = (number - 1) * 2 + half
                                     val firstQuarter = (hizbNumber - 1) * 4 + 1
@@ -2155,11 +2175,37 @@ internal fun QuranReaderScreen(
                         selectedAyahMenu = null
                     }) { Text("إضافة الآية إلى الأذكار") }
                     TextButton(onClick = {
-                        selectedPayload = payload
-                        selectedPayloads = emptyList()
-                        selectedAyahMenu = null
-                        showTemplates = true
-                    }) { Text("اختيار تصميم الصورة") }
+                                        if (selectedPayloads.isNotEmpty()) {
+                    Text("تم تجميع \${selectedPayloads.size} آية؛ يمكنك إضافة الآية التالية أو مشاركة المجموعة.", color = muted, fontSize = 11.sp)
+                }
+                TextButton(onClick = {
+                    val source = activePackage
+                    val current = selectedPayloads.lastOrNull() ?: payload
+                    val index = source?.ayahs?.indexOfFirst {
+                        it.surahNumber == current.surahNumber && it.ayahNumber == current.ayahNumber
+                    } ?: -1
+                    val nextAyah = source?.ayahs?.getOrNull(index + 1)
+                    if (nextAyah == null) {
+                        Toast.makeText(context, "لا توجد آية تالية متاحة في حزمة النص المثبتة.", Toast.LENGTH_SHORT).show()
+                    } else {
+                        val base = if (selectedPayloads.isEmpty()) listOf(payload) else selectedPayloads
+                        selectedPayloads = base + source.sharePayload(nextAyah)
+                    }
+                }, enabled = activePackage != null) { Text("الآية التالية") }
+                TextButton(onClick = {
+                    val payloads = selectedPayloads.ifEmpty { listOf(payload) }
+                    val body = quranAyahShareText(payloads)
+                    val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(android.content.Intent.EXTRA_TEXT, body)
+                    }
+                    context.startActivity(android.content.Intent.createChooser(send, "مشاركة نص الآيات"))
+                }) { Text("مشاركة النص") }
+                TextButton(onClick = {
+                    selectedPayload = payload
+                    selectedAyahMenu = null
+                    showTemplates = true
+                }) { Text("اختيار تصميم الصورة") }
                 }
             },
             dismissButton = { TextButton(onClick = { selectedAyahMenu = null }) { Text("إغلاق") } },
