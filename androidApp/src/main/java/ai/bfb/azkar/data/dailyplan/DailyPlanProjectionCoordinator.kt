@@ -6,8 +6,9 @@ import java.time.LocalDate
 
 /**
  * Production boundary for composing V2 rules for one selected date.
- * Closed dates are immutable; an optional verified migration reader gates legacy dates.
- * The legacy dashboard remains authoritative until the read gate is explicitly wired.
+ * Closed dates are immutable. Safely unmigrated V1 dates may expose a separate V2
+ * projection with an explicit legacy notice; corruption and incomplete staged
+ * migrations remain fail-closed.
  */
 sealed interface DailyPlanDateResolution {
     data class Open(
