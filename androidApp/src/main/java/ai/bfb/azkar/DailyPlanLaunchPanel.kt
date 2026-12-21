@@ -48,9 +48,14 @@ internal fun DailyPlanLaunchPanel(
     onProgress: () -> Unit,
     onCalendar: () -> Unit
 ) {
-    val panelShape = RoundedCornerShape(28.dp)
+    val panelShape = RoundedCornerShape(AzkarVisualTokens.CARD_RADIUS_DP.dp)
     val hasPlan = totalItems > 0
     val safePercent = percent.coerceIn(0, 100)
+    val darkCanvas = palette.background.red < 0.25f
+    val heroSurface = if (darkCanvas) Color(0xFF173C31) else palette.surface
+    val heroText = if (darkCanvas) Color(0xFFF5F2E9) else palette.text
+    val heroMuted = if (darkCanvas) Color(0xFFB9C8BE) else palette.muted
+    val heroGold = if (darkCanvas) Color(0xFFD7B878) else palette.accent
 
     Surface(
         modifier = Modifier
@@ -58,8 +63,8 @@ internal fun DailyPlanLaunchPanel(
             .padding(top = 8.dp, bottom = 12.dp)
             .border(1.dp, palette.accent.copy(alpha = 0.24f), panelShape),
         shape = panelShape,
-        color = palette.surface,
-        tonalElevation = 2.dp
+        color = heroSurface,
+        tonalElevation = 0.dp
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp),
@@ -68,16 +73,16 @@ internal fun DailyPlanLaunchPanel(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        "مسارك اليومي",
-                        color = palette.text,
+                        "الخطة اليومية",
+                        color = heroText,
                         fontSize = 19.sp,
                         fontWeight = FontWeight.Bold
                     )
-                    Text(dateLabel, color = palette.muted, fontSize = 11.sp)
+                    Text(dateLabel, color = heroMuted, fontSize = 11.sp)
                 }
                 Surface(
                     shape = RoundedCornerShape(16.dp),
-                    color = palette.accent.copy(alpha = 0.12f)
+                    color = Color(0xFF10251F).copy(alpha = if (darkCanvas) 0.92f else 0.08f)
                 ) {
                     Column(
                         modifier = Modifier.padding(horizontal = 13.dp, vertical = 8.dp),
@@ -86,13 +91,13 @@ internal fun DailyPlanLaunchPanel(
                     ) {
                         Text(
                             if (hasPlan) "$safePercent٪" else "ابدأ",
-                            color = palette.accent,
+                            color = heroGold,
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
                             if (hasPlan) "إنجاز اليوم" else "خطتك",
-                            color = palette.muted,
+                            color = heroMuted,
                             fontSize = 9.sp
                         )
                     }
@@ -103,12 +108,12 @@ internal fun DailyPlanLaunchPanel(
                 LinearProgressIndicator(
                     progress = { safePercent / 100f },
                     modifier = Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(8.dp)),
-                    color = palette.accent,
-                    trackColor = palette.accent.copy(alpha = 0.12f)
+                    color = heroGold,
+                    trackColor = if (darkCanvas) Color(0xFF30483D) else heroGold.copy(alpha = 0.12f)
                 )
                 Text(
                     "$completedItems من $totalItems مهمة مكتملة",
-                    color = palette.muted,
+                    color = heroMuted,
                     fontSize = 10.sp,
                     textAlign = TextAlign.End,
                     modifier = Modifier.fillMaxWidth()
