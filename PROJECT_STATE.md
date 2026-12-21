@@ -5,6 +5,7 @@
 - Ayah sharing: the ayah medallion and share icon open the share action directly. Text sharing now includes the exact canonical Arabic ayah text plus the Quran source/license attribution instead of using metadata-only captions.
 - Single-ayah share flow now supports repeatedly appending the next canonical ayah, then sharing the collected verses as text or through the existing multi-card image studio.
 - Daily Plan V2 Quran authoring: the Surah dropdown falls back to the built-in 114-name Madinah catalog if the offline text package is unavailable; after saving a one-time or recurring Quran item, the UI switches to the Quran View workspace.
+- Surah, Juz, and Hizb target fields open their dropdown when tapped anywhere on the field; the Quran time picker now exposes a visible “اختيار الساعة” action.
 - PR #230 is open. Exact-head Kotlin compilation and device acceptance have not yet been confirmed; no APK or runtime acceptance is claimed.
 
 ## 2026-12-21 — V2-only Daily Plan runtime cutover (merged)
