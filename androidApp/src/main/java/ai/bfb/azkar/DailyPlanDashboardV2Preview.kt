@@ -319,7 +319,7 @@ internal fun DailyPlanDashboardV2Content(
     reduceAdhkarMotion: Boolean,
     showVerificationColors: Boolean,
     verificationColorStyle: String,
-    onOpenAdhkar: (List<String>, LocalDate, String) -> Unit = { _, _, _ -> },
+    onOpenAdhkar: (List<String>, Map<String, Int>, LocalDate, String) -> Unit = { _, _, _, _ -> },
     onOpenQuran: (ProjectedPlanItem, java.time.LocalDate) -> Unit = { _, _ -> },
     onOpenLegacyFallback: (LocalDate) -> Unit = {},
     onQuranRuleChanged: () -> Unit = {}
