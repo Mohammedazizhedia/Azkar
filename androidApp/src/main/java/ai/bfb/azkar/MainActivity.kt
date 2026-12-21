@@ -339,7 +339,7 @@ class MainActivity : ComponentActivity() {
             androidx.compose.runtime.CompositionLocalProvider(
                 androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Rtl,
                 androidx.compose.material3.LocalTextStyle provides androidx.compose.ui.text.TextStyle(
-                    fontFamily = AzkarFonts.readexPro(this@MainActivity),
+                    fontFamily = AzkarFonts.ibmPlexSansArabic(this@MainActivity),
                     fontFeatureSettings = "tnum"
                 )
             ) {
@@ -5542,7 +5542,7 @@ private fun AppearanceSheet(
                     }
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                         listOf(
-                            FontFamilyChoice.SYSTEM to "افتراضي",
+                            FontFamilyChoice.SYSTEM to "IBM Plex • افتراضي",
                             FontFamilyChoice.SANS to "Readex",
                             FontFamilyChoice.IBM_PLEX_ARABIC to "IBM Plex",
                             FontFamilyChoice.NOTO_KUFI_ARABIC to "كوفي",
@@ -5874,7 +5874,7 @@ private fun AppearanceSheet(
                     if (!homeAppearance.followGlobalTypography) {
                         Text("خط الصفحة الرئيسية", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                         listOf(
-                            FontFamilyChoice.SYSTEM to "النظام",
+                            FontFamilyChoice.SYSTEM to "IBM Plex • افتراضي",
                             FontFamilyChoice.IBM_PLEX_ARABIC to "IBM Plex Arabic",
                             FontFamilyChoice.NOTO_NASKH_ARABIC to "نسخ",
                             FontFamilyChoice.NOTO_KUFI_ARABIC to "كوفي",
