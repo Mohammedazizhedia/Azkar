@@ -181,7 +181,7 @@ fun QuranWsPageSurface(
                     page.style(
                         Selector.word(word.index),
                         latestHighlightWordColor.value,
-                        transitionMs = 0,
+                        transitionMs = 260,
                         layer = QvpLayer.THEME
                     ).takeIf { it != 0 }
                 }.getOrNull()
