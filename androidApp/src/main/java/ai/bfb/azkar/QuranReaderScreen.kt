@@ -2709,19 +2709,23 @@ private fun QuranAyahInteractionCard(
         Column(Modifier.fillMaxWidth().padding(16.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text("سورة ${display.ayah.surahNumber}", color = accent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-            QuranAyahVerseMedallion(
-                number = display.ayah.ayahNumber,
-                styleIndex = ornamentalStyleIndex,
-                colorIndex = ornamentalColorIndex,
-                opacity = ornamentalOpacity,
-                markerColor = ayahMarkerColor
-            )
+            Box(Modifier.clickable(onClick = onAyahLongPress)) {
+                QuranAyahVerseMedallion(
+                    number = display.ayah.ayahNumber,
+                    styleIndex = ornamentalStyleIndex,
+                    colorIndex = ornamentalColorIndex,
+                    opacity = ornamentalOpacity,
+                    markerColor = ayahMarkerColor
+                )
+            }
             Spacer(Modifier.weight(1f))
             if (selectionMode) TextButton(onClick = onSelectionToggle, contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)) { Text(if (isSelected) "محددة ✓" else "تحديد", color = if (isSelected) accent else textColor, fontSize = 10.sp) }
             TextButton(onClick = onBookmark, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)) {
                 Text(if (isBookmarked) "محفوظة" else "حفظ", color = accent, fontSize = 10.sp)
             }
-            Icon(Icons.Default.Share, contentDescription = "مشاركة الآية بالضغط المطول", tint = accent, modifier = Modifier.size(18.dp))
+            IconButton(onClick = onAyahLongPress, modifier = Modifier.size(34.dp)) {
+                Icon(Icons.Default.Share, contentDescription = "مشاركة الآية", tint = accent, modifier = Modifier.size(18.dp))
+            }
         }
         Spacer(Modifier.height(10.dp))
         Text(
