@@ -9,7 +9,6 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.os.Build
-import org.json.JSONArray
 import org.json.JSONObject
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -343,8 +342,8 @@ internal class DailyPlanAlarmReceiver : BroadcastReceiver() {
                 missedRemindersEnabled = reminderSettings.getBoolean("missed_dhikr_reminders_enabled", false)
             )
         ) return
-        val isV2Task = intent.getBooleanExtra("is_v2_plan_task", false)
-        val v2Current = if (isV2Task) runCatching {
+        if (!intent.getBooleanExtra("is_v2_plan_task", false)) return
+        val v2Current = runCatching {
             val date = LocalDate.parse(taskDate)
             val closureStore = DailyPlanClosureStore(context.applicationContext)
             val resolution = DailyPlanProjectionCoordinator(
@@ -355,41 +354,14 @@ internal class DailyPlanAlarmReceiver : BroadcastReceiver() {
             val currentTime = projected.item.scheduledAt
                 ?: projected.item.prayerGoal?.executionTime?.toString()
             if (currentTime != intent.getStringExtra("task_time")) return@runCatching null
-            if (projected.item.canonicalContentId.orEmpty() != intent.getStringExtra("task_dhikr_id").orEmpty()) {
-                return@runCatching null
-            }
+            if (projected.item.canonicalContentId.orEmpty() != taskDhikrId) return@runCatching null
             val dateProgress = DailyPlanDateProgressStore(context.applicationContext, closureStore = closureStore)
             val dhikrProgress = DailyPlanDhikrProgressStore(context.applicationContext, closureStore = closureStore)
             val completed = DailyPlanAlarmScheduler.isV2ReminderItemCompleted(date, projected, dateProgress, dhikrProgress)
             projected to completed
-        }.getOrNull() else null
-        val currentTask = if (!isV2Task) runCatching {
-            val raw = context.getSharedPreferences("azkar_daily_plans_v1", Context.MODE_PRIVATE)
-                .getString(taskDate, null) ?: return@runCatching null
-            val tasks = JSONArray(raw)
-            (0 until tasks.length()).asSequence()
-                .map { tasks.optJSONObject(it) }
-                .filterNotNull()
-                .firstOrNull { it.optString("id") == taskId }
-        }.getOrNull() else null
-        val currentDhikrId = if (isV2Task) {
-            v2Current?.first?.item?.canonicalContentId.orEmpty()
-        } else {
-            currentTask?.optString("dhikrId")?.takeIf { it.isNotBlank() }.orEmpty()
-        }
-        if (isV2Task) {
-            if (v2Current == null || v2Current.second) return
-        } else {
-            val isDhikr = currentDhikrId.isNotBlank() || (currentTask?.optJSONArray("dhikrIds")?.length() ?: 0) > 0
-            if (!shouldDeliverDailyPlanReminder(
-                    taskExists = currentTask != null && currentDhikrId == taskDhikrId,
-                    isDhikr = isDhikr,
-                    taskCompleted = currentTask?.optBoolean("completed", false) ?: true,
-                    isPriority = currentTask?.optBoolean("priority", false) ?: false,
-                    missedReminder = missedReminder
-                )
-            ) return
-        }
+        }.getOrNull() ?: return
+        if (v2Current.second) return
+        val currentDhikrId = v2Current.first.item.canonicalContentId.orEmpty()
         if (!DailyPlanAlarmScheduler.notificationsAvailable(context)) {
             DailyPlanAlarmScheduler.deferReminder(context, intent)
             return
