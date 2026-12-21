@@ -70,7 +70,10 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     val expandedSections = remember { mutableStateMapOf<String, Boolean>() }
     val expandedSubgroups = remember { mutableStateMapOf<String, Boolean>() }
     val selected = remember(initialSelection) { mutableStateMapOf<String, Boolean>().apply { initialSelection.forEach { put(it.placement.id, true) } } }
-    var commonMissingCountText by remember(initialSelection) { mutableStateOf("") }
+    val initialCountOverrides = remember(initialSelection) { initialSelection.associate { it.placement.id to it.targetCountOverride } }
+    var commonMissingCountText by remember(initialSelection) {
+        mutableStateOf(initialSelection.firstOrNull { it.placement.repetition.defaultCount == null }?.targetCountOverride?.toString().orEmpty())
+    }
 
     val canonical = sourcePackage?.dhikr?.associateBy { it.id }.orEmpty()
     val placements = sourcePackage?.placements.orEmpty()
@@ -431,7 +434,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                         SelectedAdhkarPlacement(
                             content = canonical.getValue(placement.dhikrId),
                             placement = placement,
-                            targetCountOverride = if (placement.repetition.defaultCount == null) commonMissingCount else null
+                            targetCountOverride = if (placement.repetition.defaultCount == null) commonMissingCount else initialCountOverrides[placement.id]
                         )
                     }
                     saveError = onSave(result, schedulePlacement, scheduledAt, recurrence, activeUntil)
