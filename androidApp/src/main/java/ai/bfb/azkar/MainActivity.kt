@@ -4093,12 +4093,13 @@ private fun AzkarApp(
                     showHomeDashboard = true
                 },
                 onOpenAdhkar = { memberIds, targetOverrides, taskDate, groupTitle ->
-                    val requestedIds = memberIds.distinct().toSet()
+                    val requestedIds = memberIds.distinct()
                     // V2 passes placement IDs; legacy callers may still supply canonical IDs.
-                    // Resolve both identities, then keep the exact display placements selected by the plan.
-                    val selectedDhikrs = allAdhkar
-                        .filter { it.id in requestedIds || it.canonicalDhikrId in requestedIds }
-                        .distinctBy { it.canonicalDhikrId }
+                    // Resolve in the supplied order, then deduplicate canonical content.
+                    val selectedDhikrs = requestedIds.mapNotNull { requestedId ->
+                        allAdhkar.firstOrNull { it.id == requestedId }
+                            ?: allAdhkar.firstOrNull { it.canonicalDhikrId == requestedId }
+                    }.distinctBy { it.canonicalDhikrId }
                     val validIds = selectedDhikrs.map { it.id }.distinct()
                     if (validIds.isNotEmpty()) {
                         dailyPlanV2ReturnDate = taskDate
