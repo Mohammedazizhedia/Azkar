@@ -9344,17 +9344,20 @@ private fun HomeDashboardScreen(
                             Text("فتح الخطة", color = cardAccentFor("today_plan"), fontSize = 10.sp * cardFontScaleFor("today_plan"), fontWeight = FontWeight(homeFontWeight))
                         }
                         LinearProgressIndicator(progress = { planPercent / 100f }, modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape), color = cardAccentFor("today_plan"), trackColor = cardAccentFor("today_plan").copy(alpha = .13f))
-                        todayPlanTasks.sortedBy { it.scheduledTime ?: "99:99" }.take(3).forEach { task ->
+                        todayPlanItems.sortedBy { it.item.scheduledAt ?: "99:99" }.take(3).forEach { projected ->
+                            val item = projected.item
+                            val completed = todayPlanCompletionById[projected.projectionId] == true
+                            val dhikrId = item.canonicalContentId
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(if (task.completed) Icons.Default.CheckCircle else Icons.Default.Schedule, contentDescription = null, tint = if (task.completed) cardAccentFor("today_plan") else cardMutedFor("today_plan"), modifier = Modifier.size((15 * cardIconScaleFor("today_plan")).dp))
+                                Icon(if (completed) Icons.Default.CheckCircle else Icons.Default.Schedule, contentDescription = null, tint = if (completed) cardAccentFor("today_plan") else cardMutedFor("today_plan"), modifier = Modifier.size((15 * cardIconScaleFor("today_plan")).dp))
                                 Spacer(Modifier.width(7.dp))
-                                val linkedDhikrText = task.dhikrId?.let { dhikrId -> allAdhkar.firstOrNull { it.id == dhikrId }?.text }
-                                Text(linkedDhikrText ?: task.title, color = cardTextFor("today_plan"), fontSize = 9.sp * cardFontScaleFor("today_plan"), lineHeight = 13.sp * homeLineHeightMultiplier, modifier = Modifier.weight(1f), maxLines = 2)
-                                task.dhikrId?.let { id ->
-                                    val current = (counterProgress[id] ?: 0).coerceAtLeast(0)
-                                    Text("$current/${counterTargets[id] ?: task.target}", color = cardAccentFor("today_plan"), fontSize = 9.sp * cardFontScaleFor("today_plan"), fontWeight = FontWeight((homeFontWeight - 100).coerceAtLeast(400)))
+                                val linkedDhikrText = dhikrId?.let { id -> allAdhkar.firstOrNull { it.canonicalDhikrId == id || it.id == id }?.text }
+                                Text(linkedDhikrText ?: item.title, color = cardTextFor("today_plan"), fontSize = 9.sp * cardFontScaleFor("today_plan"), lineHeight = 13.sp * homeLineHeightMultiplier, modifier = Modifier.weight(1f), maxLines = 2)
+                                if (item.axis == ai.bfb.azkar.domain.dailyplan.PlanAxis.ADHKAR && dhikrId != null) {
+                                    val current = (dailyPlanDhikrProgress[dhikrId] ?: 0).coerceAtLeast(0)
+                                    Text("$current/" + item.target, color = cardAccentFor("today_plan"), fontSize = 9.sp * cardFontScaleFor("today_plan"), fontWeight = FontWeight((homeFontWeight - 100).coerceAtLeast(400)))
                                 }
-                                Text(task.scheduledTime ?: "بدون موعد", color = cardMutedFor("today_plan"), fontSize = 9.sp * cardFontScaleFor("today_plan"))
+                                Text(item.scheduledAt ?: "بدون موعد", color = cardMutedFor("today_plan"), fontSize = 9.sp * cardFontScaleFor("today_plan"))
                             }
                         }
                     }
