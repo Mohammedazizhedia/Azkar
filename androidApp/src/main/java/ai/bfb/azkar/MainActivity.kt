@@ -604,9 +604,6 @@ private fun AzkarApp(
     }
     var isQuranImmersiveMode by remember { mutableStateOf(false) }
     var pendingQuranPage by remember { mutableStateOf<Int?>(null) }
-    var activeQuranTask by remember { mutableStateOf<DailyPlanTask?>(null) }
-    var activeQuranTaskDate by remember { mutableStateOf<LocalDate?>(null) }
-    var activeQuranPageRange by remember { mutableStateOf<QuranWirdPageRange?>(null) }
     var activeQuranV2Session by remember { mutableStateOf<QuranPlanSessionContext?>(null) }
     var selectedDhikrIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     var showGroupSelection by remember { mutableStateOf(false) }
@@ -3507,20 +3504,17 @@ private fun AzkarApp(
                             // A reader opened from a Daily Plan task must return to that
                             // plan so its persisted page progress is visible immediately.
                             // A reader opened from Home still returns to Home as before.
-                            val returnToDailyPlan = activeQuranTask != null || activeQuranV2Session != null
+                            val returnToDailyPlan = activeQuranV2Session != null
                             val returnToV2Plan = returnToV2PlanAfterQuran
                             returnToV2PlanAfterQuran = false
                             pendingQuranPage = null
-                            activeQuranTask = null
                             activeQuranV2Session = null
-                            activeQuranTaskDate = null
-                            activeQuranPageRange = null
                             showQuranReader = false
                             showDailyPlanV2 = returnToDailyPlan || returnToV2Plan
                             showHomeDashboard = !returnToDailyPlan
                         },
                         initialPage = pendingQuranPage,
-                        activeQuranTaskId = activeQuranTask?.id ?: activeQuranV2Session?.projectionId,
+                        activeQuranTaskId = activeQuranV2Session?.projectionId,
                         onQuranPageViewed = { page ->
                             val v2Session = activeQuranV2Session
                             if (v2Session != null) {
@@ -3536,40 +3530,6 @@ private fun AzkarApp(
                                     )
                                 }.onFailure { error ->
                                     android.widget.Toast.makeText(context, error.message ?: "تعذر حفظ تقدم القرآن في V2.", android.widget.Toast.LENGTH_LONG).show()
-                                }
-                            }
-                            val task = activeQuranTask
-                            val date = activeQuranTaskDate
-                            val range = activeQuranPageRange
-                            if (task != null && date != null && range != null) {
-                                runCatching {
-                                    DailyPlanStore(context.applicationContext).recordQuranPage(
-                                        date, task.id, page, range.firstPage, range.lastPage
-                                    )
-                                }.onSuccess {
-                                    if (quranReadingPreferences.autoCompleteWirdOnReachEnd &&
-                                        task.id.startsWith("quran_wird_var_${date}_")
-                                    ) {
-                                        runCatching {
-                                            val store = DailyPlanStore(context.applicationContext)
-                                            val variableTasks = store.load(date).filter { it.id.startsWith("quran_wird_var_${date}_") }
-                                            val progressForDate = store.loadQuranProgress(date)
-                                            val marker = "quran_wird_cursor_advanced_${date}"
-                                            if (variableTasks.isNotEmpty() &&
-                                                variableTasks.all { progressForDate[it.id]?.isComplete == true } &&
-                                                !prefs.getBoolean(marker, false)
-                                            ) {
-                                                val nextConfig = QuranWirdPlanGenerator.advanceCursorAfterCompletion(quranWirdScheduleConfig)
-                                                quranReadingSettingsRepository.saveWird(nextConfig)
-                                                quranWirdScheduleConfig = nextConfig
-                                                prefs.edit().putBoolean(marker, true).apply()
-                                            }
-                                        }.onFailure { error ->
-                                            android.widget.Toast.makeText(context, error.message ?: "تعذر تحديث موضع الورد التالي.", android.widget.Toast.LENGTH_SHORT).show()
-                                        }
-                                    }
-                                }.onFailure { error ->
-                                    android.widget.Toast.makeText(context, error.message ?: "تعذر حفظ تقدم ورد القرآن.", android.widget.Toast.LENGTH_SHORT).show()
                                 }
                             }
                         },
@@ -3635,9 +3595,6 @@ private fun AzkarApp(
                         returnToDailyPlanAfterPrayerDashboard = false
                         returnToDailyPlanAfterDhikr = false
                         pendingQuranPage = null
-                        activeQuranTask = null
-                        activeQuranTaskDate = null
-                        activeQuranPageRange = null
                         restoreHiddenAdhkarWhenReturningHome()
                         showHomeDashboard = true
                         showPrayerDashboard = false
@@ -3651,9 +3608,6 @@ private fun AzkarApp(
                         dailyPlanSessionDhikrIds = null
                         restoreHiddenAdhkarWhenReturningHome()
                         pendingQuranPage = null
-                        activeQuranTask = null
-                        activeQuranTaskDate = null
-                        activeQuranPageRange = null
                         showHomeDashboard = false
                         showPrayerDashboard = false
                         showQuranReader = false
@@ -3662,18 +3616,12 @@ private fun AzkarApp(
                     onPrayer = {
                         returnToDailyPlanAfterPrayerDashboard = false
                         pendingQuranPage = null
-                        activeQuranTask = null
-                        activeQuranTaskDate = null
-                        activeQuranPageRange = null
                         showHomeDashboard = false
                         showPrayerDashboard = true
                         showQuranReader = false
                     },
                     onQuran = {
                         pendingQuranPage = null
-                        activeQuranTask = null
-                        activeQuranTaskDate = null
-                        activeQuranPageRange = null
                         showHomeDashboard = false
                         openQuranReaderDestination()
                         showPrayerDashboard = false
@@ -4068,9 +4016,6 @@ private fun AzkarApp(
                         )
                     }
                     resolvedRange.onSuccess { range ->
-                        activeQuranTask = null
-                        activeQuranTaskDate = null
-                        activeQuranPageRange = null
                         activeQuranV2Session = QuranPlanSessionContext.fromProjection(
                             date = taskDate,
                             projected = projected,
