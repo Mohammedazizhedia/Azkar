@@ -48,6 +48,7 @@ import ai.bfb.azkar.data.dailyplan.DailyPlanVerifiedMigrationReader
 import ai.bfb.azkar.data.dailyplan.DailyPlanDashboardV2Presentation
 import ai.bfb.azkar.data.dailyplan.DailyPlanDateProgressStore
 import ai.bfb.azkar.data.dailyplan.DailyPlanDhikrProgressStore
+import ai.bfb.azkar.data.dailyplan.DailyPlanV2PrayerProgressStore
 import ai.bfb.azkar.data.dailyplan.DailyPlanQuranRuleRepository
 import ai.bfb.azkar.data.dailyplan.DailyPlanPrayerGoalRuleRepository
 import ai.bfb.azkar.data.dailyplan.DailyPlanRuleAuthoringRepository
@@ -321,6 +322,7 @@ internal fun DailyPlanDashboardV2Content(
     }
     val progressStore = remember(context) { DailyPlanDateProgressStore(context.applicationContext) }
     val dhikrProgressStore = remember(context) { DailyPlanDhikrProgressStore(context.applicationContext) }
+    val prayerProgressStore = remember(context) { DailyPlanV2PrayerProgressStore(context.applicationContext) }
     val prayerPreferencesRepository = remember(context) {
         SharedPreferencesPrayerRoutinePreferencesRepository(context.applicationContext)
     }
@@ -984,7 +986,20 @@ internal fun DailyPlanDashboardV2Content(
                                                             checked = saved?.taskCompleted == true,
                                                             onCheckedChange = { next ->
                                                                 runCatching {
+                                                                    // Keep the task projection and typed prayer ledger in sync for built-in
+                                                                    // prayer rows. User-authored prayer goals remain in numeric task progress.
                                                                     progressStore.setTaskCompleted(presentation.date, progressId, next)
+                                                                    if (item.axis == PlanAxis.PRAYER &&
+                                                                        item.id.startsWith("prayer-default-") &&
+                                                                        item.id != "prayer-default-duha"
+                                                                    ) {
+                                                                        val currentDay = prayerProgressStore.load(presentation.date)
+                                                                        prayerProgressStore.save(
+                                                                            applyV2DefaultPrayerCompletion(
+                                                                                currentDay, item.id, next, item.target
+                                                                            )
+                                                                        )
+                                                                    }
                                                                     refreshProgress(presentation.date)
                                                                 }.onFailure { mutationError = it.message ?: "تعذر حفظ تقدم المهمة." }
                                                             }
@@ -1520,4 +1535,44 @@ private fun originLabel(value: PlanRuleOrigin): String = when (value) {
     PlanRuleOrigin.ROUTINE -> "روتين"
     PlanRuleOrigin.SCHEDULED -> "مجدول"
     PlanRuleOrigin.DATE_OVERRIDE -> "خاص بهذا اليوم"
+}
+
+
+private fun applyV2DefaultPrayerCompletion(
+    day: ai.bfb.azkar.domain.prayer.PrayerAccountabilityDay,
+    itemId: String,
+    completed: Boolean,
+    target: Int
+): ai.bfb.azkar.domain.prayer.PrayerAccountabilityDay {
+    val prayerName = itemId.substringAfterLast('-').uppercase()
+    val prayer = ai.bfb.azkar.domain.prayer.FardPrayer.entries
+        .firstOrNull { it.name == prayerName }
+    if (itemId == "prayer-default-qiyam") {
+        return day.copy(night = day.night.copy(qiyamRakaat = if (completed) maxOf(1, target) else 0))
+    }
+    if (itemId == "prayer-default-shaf-witr") {
+        return day.copy(night = day.night.copy(shafAndWitrRakaat = if (completed) maxOf(1, target).coerceAtMost(11) else 0))
+    }
+    if (prayer == null) return day
+    val current = day.record(prayer)
+    val updated = when {
+        itemId.startsWith("prayer-default-fard-") -> current.copy(
+            outcome = if (completed) ai.bfb.azkar.domain.prayer.PrayerOutcome.ON_TIME
+                else ai.bfb.azkar.domain.prayer.PrayerOutcome.NOT_RECORDED,
+            missedReason = null,
+            makeupCompleted = false,
+            firstJamaahCompleted = false
+        )
+        itemId.startsWith("prayer-default-rawatib-before-") -> current.copy(
+            rawatibBeforeCompleted = if (completed) prayer.rawatibBeforeRequired else 0
+        )
+        itemId.startsWith("prayer-default-rawatib-after-") -> current.copy(
+            rawatibAfterCompleted = if (completed) prayer.rawatibAfterRequired else 0
+        )
+        itemId.startsWith("prayer-default-adhan-response-") -> current.copy(adhanResponseCompleted = completed)
+        itemId.startsWith("prayer-default-adhan-dua-") -> current.copy(duaAfterAdhanCompleted = completed)
+        itemId.startsWith("prayer-default-post-adhkar-") -> current.copy(postPrayerAdhkarCompleted = completed)
+        else -> current
+    }
+    return day.replace(updated)
 }
