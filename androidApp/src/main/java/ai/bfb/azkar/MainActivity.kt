@@ -1571,6 +1571,12 @@ private fun AzkarApp(
         }
     }
     SideEffect {
+        // Keep the Mushaf portrait without forcing every other app screen into portrait.
+        activity?.requestedOrientation = if (showQuranReader) {
+            android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        } else {
+            originalRequestedOrientation
+        }
         activityWindow?.let { window ->
             window.statusBarColor = palette.background.toArgb()
             window.navigationBarColor = palette.background.toArgb()
