@@ -245,7 +245,7 @@ internal fun PrayerDashboardScreen(
                         opacity = glassOpacity,
                         glow = glassGlow,
                         cornerRadius = 16.dp,
-                        borderWidth = 0.dp
+                        borderWidth = 0.8.dp
                     ) {
                         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                             Text("أذكار الصلاة", color = text, fontSize = 16.sp, fontWeight = FontWeight.Bold)
@@ -301,7 +301,7 @@ internal fun PrayerDashboardScreen(
                             opacity = glassOpacity,
                             glow = glassGlow,
                             cornerRadius = 16.dp,
-                            borderWidth = 0.dp
+                            borderWidth = 0.8.dp
                         ) {
                             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                 Text("أجب المؤذن بمثل ما يقول، وعند الحيعلتين قل: لا حول ولا قوة إلا بالله، ثم صلِّ على النبي ﷺ.", color = text, fontSize = 13.sp, lineHeight = 21.sp)
@@ -340,7 +340,7 @@ internal fun PrayerDashboardScreen(
                         opacity = 1f,
                         glow = 0f,
                         cornerRadius = 16.dp,
-                        borderWidth = 0.dp
+                        borderWidth = 0.8.dp
                     ) {
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text("مسار الشمس اليوم", color = text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
@@ -367,7 +367,7 @@ internal fun PrayerDashboardScreen(
                         opacity = glassOpacity,
                         glow = glassGlow,
                         cornerRadius = 16.dp,
-                        borderWidth = 0.dp
+                        borderWidth = 0.8.dp
                     ) {
                         Column(
                             Modifier.fillMaxWidth().padding(16.dp),
@@ -455,7 +455,7 @@ internal fun PrayerDashboardScreen(
                     } else {
                         List(7) { timetableStart.plusDays(it.toLong()) }
                     }
-                    AzkarGlassSurface(modifier = Modifier.fillMaxWidth(), tint = surface.copy(alpha = 1f), accent = accent, opacity = glassOpacity, glow = glassGlow, cornerRadius = 16.dp, borderWidth = 0.dp) {
+                    AzkarGlassSurface(modifier = Modifier.fillMaxWidth(), tint = surface.copy(alpha = 1f), accent = accent, opacity = glassOpacity, glow = glassGlow, cornerRadius = 16.dp, borderWidth = 0.8.dp) {
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Text("جدول المواقيت", color = text, fontWeight = FontWeight.Bold, fontSize = 17.sp)
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -521,7 +521,7 @@ internal fun PrayerDashboardScreen(
                 }
                 if (showAutomationDetails) {
                 item {
-                    AzkarGlassSurface(modifier = Modifier.fillMaxWidth(), tint = surface.copy(alpha = 1f), accent = accent, opacity = glassOpacity, glow = glassGlow, cornerRadius = 16.dp, borderWidth = 0.dp) {
+                    AzkarGlassSurface(modifier = Modifier.fillMaxWidth(), tint = surface.copy(alpha = 1f), accent = accent, opacity = glassOpacity, glow = glassGlow, cornerRadius = 16.dp, borderWidth = 0.8.dp) {
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Text("التنبيهات والصامت الذكي", color = text, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                             Text("تنبيه قبل الصلاة، ثم تفعيل وضع عدم الإزعاج وقت الصلاة وإرجاع وضع الهاتف السابق تلقائيًا بعد المدة التي تحددها.", color = muted, fontSize = 12.sp, lineHeight = 18.sp)
@@ -749,7 +749,7 @@ internal fun PrayerDashboardScreen(
                             opacity = glassOpacity,
                             glow = glassGlow,
                             cornerRadius = AzkarDesignTokens.STANDARD_CARD_RADIUS_DP.dp,
-                            borderWidth = 0.dp
+                            borderWidth = 0.8.dp
                         ) {
                             Column(
                                 Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 16.dp),
