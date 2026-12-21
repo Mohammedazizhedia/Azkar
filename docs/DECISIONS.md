@@ -1,3 +1,13 @@
+## 2026-12-21 — Build 14 integration and stale-branch policy
+
+- Use latest `main` as the only integration base. Do not merge PR #173 wholesale because it is 190 commits behind; port only changes still absent and still compatible with the approved requirements.
+- Moving an adhkar between plan periods must preserve its canonical identity, completed count and sibling items. Split only the moved item from a multi-item rule.
+- Missing source repetition counts default silently to 1; do not restore the older extra-count validation field.
+- Keep strict Quran package integrity checks: streamed byte count and SHA-256 are authoritative; do not weaken Tajweed edition digest verification.
+- Keep VERSION 0.3.0-dev, BUILD_NUMBER 14, application ID and stable debug signing identity for this release.
+
+---
+
 ## 2026-12-21 — Daily Plan reader identity and completion
 
 - Display identity is the stable placement ID; date-scoped repetition/progress identity is the canonical dhikr ID. Resolve either form at the boundary, but never use placement IDs as progress keys.
