@@ -49,7 +49,7 @@ internal fun DailyPlanLaunchPanel(
     onProgress: () -> Unit,
     onCalendar: () -> Unit
 ) {
-    val panelShape = RoundedCornerShape(AzkarVisualTokens.CARD_RADIUS_DP.dp)
+    val panelShape = RoundedCornerShape(AzkarVisualTokens.LARGE_CARD_RADIUS_DP.dp)
     val hasPlan = totalItems > 0
     val safePercent = percent.coerceIn(0, 100)
     val darkCanvas = palette.background.red < 0.25f
