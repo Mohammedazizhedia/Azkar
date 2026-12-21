@@ -1,6 +1,6 @@
 ## 2026-12-21 — V2-only Daily Plan runtime cutover (merged)
 
-- Current `main`: `94c05001453b57750c97fd92d7ab8b542ab8061f`; PR #228 merged by squash from base `5c0c46aed5fa574f6a0623a1091d7ae2adcf4e05`.
+- Runtime cleanup merge commit: `94c05001453b57750c97fd92d7ab8b542ab8061f`; PR #228 merged by squash from base `5c0c46aed5fa574f6a0623a1091d7ae2adcf4e05`.
 - Cleanup PR: [#228](https://github.com/Mohammedazizhedia/Azkar/pull/228) merged; no active cleanup branch remains.
 - The app now exposes only the V2 daily-plan workspace: the old dashboard composable and navigation route are removed; the home summary reads V2 projections/progress; notification deep links resolve V2 projection IDs; reminder scheduling and receiver validation are V2-only; Quran widget progress reads the V2 projection-scoped page ledger.
 - Removed V1-only calendar provider/month source and the obsolete V1 closure coordinator with their isolated tests. The V1 dashboard UI tail was removed from `DailyPlanDashboardScreen.kt`; its remaining task/store model is retained solely as a read-only historical migration source.
