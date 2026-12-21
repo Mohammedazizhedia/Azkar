@@ -1,3 +1,16 @@
+## 0.3.0-dev — Build 15 candidate (2026-12-21; not yet a release)
+
+- Main source commit: `1f4a7b9ffc0762ac784622385c2c74f556af45e6` (PR #209 integration and PR #210 duplicate-handler cleanup).
+- Build 15 APK-only workflow [#50813271412](https://github.com/Mohammedazizhedia/Azkar/actions/runs/50813271412) completed successfully.
+- Artifact: `azkar-build15-debug-apk`, ID `17442938905`.
+- APK: `Azkar_v0.3.0-dev_build15_debug.apk`.
+- Application ID: `ai.bfb.azkar.debug`; version name `0.3.0-dev`; build number `15`.
+- Signing certificate SHA-256: `57fd77f3d60faa95c362668b89c83cfe80a4ffd32f9f68edcf731d5b2064ce3c`.
+- APK SHA-256: `d4697d41fe7ba32dea37f57e82268da792ab4ad26e11493f5b6c15f8eb1a5aa6`.
+- Build verification passed for compilation, package/version/build identity and signature. No tests, emulator or physical-device validation ran. Device acceptance is pending; this is a build candidate, not a release claim.
+
+---
+
 ## 0.3.0-dev — Build 14 candidate (2026-12-21; not yet a release)
 
 - Main commit: `c4743af4e0b1d1f7303d64a0c1f0ad66c236c930`; repair PR #206 merged.
