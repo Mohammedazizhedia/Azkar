@@ -88,7 +88,8 @@ internal val darkPalettes = listOf(
 )
 
 internal object AzkarVisualTokens {
-    const val CARD_RADIUS_DP = 20
+    const val CARD_RADIUS_DP = 16
+    const val LARGE_CARD_RADIUS_DP = 20
     const val A_CARD_RADIUS_DP = 22
     const val B_CARD_RADIUS_DP = 26
     const val A_BUTTON_RADIUS_DP = 16
