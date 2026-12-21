@@ -3096,3 +3096,19 @@ This is a release-blocking requirement for the next Build 13 APK; it is not defe
 - [ ] Daily Plan create/edit/save/readback, date navigation and progress are verified against persisted data.
 
 Acceptance evidence required: exact-head CI, emulator interaction tests, screenshots/video for focus landscape + selected frame + zoom states, and physical Huawei tablet/Android phone checks. Until these pass, the design and Build 13 APK are NOT accepted.
+
+
+---
+
+## 2026-12-21 — Emerald Sanctuary implementation (APK/tests intentionally paused)
+
+- [x] Align shared light/dark Compose fallback tokens with the canonical Penpot Emerald Sanctuary palettes; keep the separately selectable Aurora A/B palettes intact.
+- [x] Apply the static geometric Emerald Sanctuary canvas to the app-wide root when the canonical Emerald theme is selected and no custom background overrides it.
+- [x] Keep user-selected custom backgrounds and alternate themes on their existing rendering paths.
+- [ ] Complete screen-by-screen Penpot mapping for Home, Quran Reader, Daily Plan, Adhkar Management and Settings (typography, card hierarchy, spacing, controls, icons and responsive behavior).
+- [ ] Reconcile Prayer dashboard and reader focus layout with the detailed Penpot component board while preserving all existing behavior.
+- [ ] Verify the selected ornamental frame remains independent from the white Quran paper and that all reader selection/share/download controls retain their existing state.
+- [ ] Perform source-level review of the complete visual diff. Per the user's instruction, do not run automated tests, emulator, or build an APK in this design batch.
+- [ ] Keep Build 13 APK packaging paused until the design integration is reviewed and the user authorizes a new APK.
+
+**Design source:** `design/penpot-import/azkar-v2-emerald-sanctuary.svg`, `azkar-v2-component-library.svg`, and `tokens.json`. These are editable SVG/token handoff files; the repository does not claim a native Penpot workspace import.
