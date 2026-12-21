@@ -2160,6 +2160,8 @@ internal fun QuranReaderScreen(
             },
             confirmButton = {
                 Column(horizontalAlignment = Alignment.End) {
+                    TextButton(onClick = { selectedRecitationAyah = payload.surahNumber to payload.ayahNumber; selectedAyahMenu = null; playCurrentRecitationAyah(payload.surahNumber to payload.ayahNumber) }, enabled = selectedRecitation != null) { Icon(Icons.Default.PlayArrow, contentDescription = null); Text("تشغيل هذه الآية") }
+                    TextButton(onClick = { selectedRecitationAyah = payload.surahNumber to payload.ayahNumber; selectedAyahMenu = null; showReciterPicker = true }) { Text("اختيار القارئ لهذه الآية") }
                     TextButton(onClick = {
                         val existing = reflectionRepository.forAyah(payload.surahNumber, payload.ayahNumber).firstOrNull()
                         reflectionTarget = payload
