@@ -1479,7 +1479,15 @@ private fun AzkarApp(
     LaunchedEffect(dailyPlanSessionProgressError) {
         dailyPlanSessionProgressError?.let { snackbarHostState.showSnackbar(it) }
     }
-    BackHandler(enabled = showContentManagement) { showContentManagement = false; showAzkarManagementCenter = true }
+    BackHandler(enabled = showContentManagement) {
+        showContentManagement = false
+        if (returnToSettingsAfterContentManagement) {
+            returnToSettingsAfterContentManagement = false
+            showSettings = true
+        } else {
+            showAzkarManagementCenter = true
+        }
+    }
     BackHandler(enabled = showDailyEncyclopediaManager) { showDailyEncyclopediaManager = false; showAzkarManagementCenter = true }
     BackHandler(enabled = showHijriOccasions) { showHijriOccasions = false; showAzkarManagementCenter = true }
     BackHandler(enabled = showIjtihadiCountRules) { showIjtihadiCountRules = false; showAzkarManagementCenter = true }
