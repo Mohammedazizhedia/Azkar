@@ -289,7 +289,6 @@ internal fun DailyPlanDashboardV2Content(
     val context = LocalContext.current
     var selectedWorkspace by remember { mutableStateOf(DailyPlanV2Workspace.CREATE) }
     var selectedViewAxis by remember { mutableStateOf<PlanAxis?>(null) }
-    val expandedAdhkarDetails = remember { androidx.compose.runtime.mutableStateMapOf<String, Boolean>() }
     var achievementPeriod by remember { mutableStateOf(AchievementPeriod.DAY) }
     var achievementSummary by remember(source, achievementPeriod) { mutableStateOf<AchievementPeriodSummary?>(null) }
     val closureStore = remember(context) { DailyPlanClosureStore(context.applicationContext) }
@@ -662,7 +661,7 @@ internal fun DailyPlanDashboardV2Content(
                                             val item = projected.item
                                             val progressId = projected.projectionId
                                             val saved = progress?.taskProgress?.get(progressId)
-                                            val memberIds = item.legacyPayload?.dhikrIds.orEmpty().distinct()
+                                            val memberIds = (item.legacyPayload?.dhikrIds.orEmpty() + listOfNotNull(item.canonicalContentId)).distinct()
                                             val prayerGoal = item.prayerGoal
                                             Column(
                                                 modifier = Modifier.fillMaxWidth()
@@ -853,10 +852,15 @@ internal fun DailyPlanDashboardV2Content(
                                                     memberIds.forEach { dhikrId ->
                                                         val checked = dhikrId in saved?.completedDhikrIds.orEmpty()
                                                         val canonicalDhikr = v11ContentPackage?.dhikr?.firstOrNull { it.id == dhikrId }
-                                                        val canonicalPlacement = v11ContentPackage?.placements?.firstOrNull { it.dhikrId == dhikrId }
+                                                        val canonicalPlacement = v11ContentPackage?.placements?.firstOrNull { it.id == item.sourcePlacementId && it.dhikrId == dhikrId }
+                                                            ?: v11ContentPackage?.placements?.firstOrNull { it.dhikrId == dhikrId }
                                                         Column(
-                                                            modifier = Modifier.fillMaxWidth().padding(start = 8.dp, top = 4.dp),
-                                                            verticalArrangement = Arrangement.spacedBy(3.dp)
+                                                            modifier = Modifier.fillMaxWidth()
+                                                                .clip(RoundedCornerShape(16.dp))
+                                                                .background(palette.background.copy(alpha = 0.48f))
+                                                                .border(1.dp, palette.accent.copy(alpha = 0.20f), RoundedCornerShape(16.dp))
+                                                                .padding(horizontal = 12.dp, vertical = 12.dp),
+                                                            verticalArrangement = Arrangement.spacedBy(9.dp)
                                                         ) {
                                                             Row(
                                                                 modifier = Modifier.fillMaxWidth(),
@@ -867,8 +871,8 @@ internal fun DailyPlanDashboardV2Content(
                                                                     Text(
                                                                         canonicalDhikr?.titleAr ?: "ذكر غير متاح في نسخة الموسوعة المثبتة",
                                                                         color = palette.text,
-                                                                        fontSize = 10.sp,
-                                                                        fontWeight = FontWeight.Medium
+                                                                        fontSize = 12.sp,
+                                                                        fontWeight = FontWeight.SemiBold
                                                                     )
                                                                     Text(
                                                                         canonicalPlacement?.let { placement ->
@@ -924,31 +928,31 @@ internal fun DailyPlanDashboardV2Content(
                                                                 }) { Text("+", fontSize = 14.sp) }
                                                             }
                                                             if (canonicalDhikr != null) {
-                                                                TextButton(
-                                                                    onClick = {
-                                                                        expandedAdhkarDetails[progressId + ":" + dhikrId] =
-                                                                            expandedAdhkarDetails[progressId + ":" + dhikrId] != true
-                                                                    }
-                                                                ) {
-                                                                    Text(
-                                                                        if (expandedAdhkarDetails[progressId + ":" + dhikrId] == true) "إخفاء التفاصيل" else "عرض الذكر ومصدره",
-                                                                        fontSize = 9.sp
-                                                                    )
+                                                                Text(
+                                                                    canonicalDhikr.bodyAr,
+                                                                    modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),
+                                                                    color = palette.text,
+                                                                    fontSize = 19.sp,
+                                                                    textAlign = TextAlign.Center,
+                                                                    lineHeight = 34.sp
+                                                                )
+                                                                canonicalDhikr.virtueAr?.takeIf { it.isNotBlank() }?.let { virtue ->
+                                                                    Text(virtue, color = palette.muted, fontSize = 11.sp, textAlign = TextAlign.Start)
                                                                 }
-                                                                if (expandedAdhkarDetails[progressId + ":" + dhikrId] == true) {
-                                                                    Text(canonicalDhikr.bodyAr, color = palette.text, fontSize = 11.sp, textAlign = TextAlign.Start)
-                                                                    canonicalPlacement?.let { placement ->
-                                                                        val sourceCount = placement.repetition.sourceTextAr ?: placement.repetition.noteAr
-                                                                        if (!sourceCount.isNullOrBlank()) {
-                                                                            Text("العدد في المصدر: $sourceCount", color = palette.muted, fontSize = 9.sp)
-                                                                        }
-                                                                    }
-                                                                    Text(
-                                                                        "حالة المراجعة: ${canonicalDhikr.editorialStatus}",
-                                                                        color = palette.muted,
-                                                                        fontSize = 9.sp
-                                                                    )
+                                                                canonicalDhikr.referenceText?.takeIf { it.isNotBlank() }?.let { reference ->
+                                                                    Text("المصدر: $reference", color = palette.muted, fontSize = 10.sp)
                                                                 }
+                                                                canonicalPlacement?.let { placement ->
+                                                                    val sourceCount = placement.repetition.sourceTextAr ?: placement.repetition.noteAr
+                                                                    if (!sourceCount.isNullOrBlank()) {
+                                                                        Text("العدد الوارد في المصدر: $sourceCount", color = palette.muted, fontSize = 10.sp)
+                                                                    }
+                                                                    placement.timingNoteAr?.takeIf { it.isNotBlank() }?.let { timing ->
+                                                                        Text("التوقيت: $timing", color = palette.muted, fontSize = 10.sp)
+                                                                    }
+                                                                }
+                                                            } else {
+                                                                Text("نص هذا الذكر غير متاح في حزمة الموسوعة المثبتة. أعد مزامنة محتوى V11.", color = palette.muted, fontSize = 11.sp)
                                                             }
                                                         }
                                                     }
