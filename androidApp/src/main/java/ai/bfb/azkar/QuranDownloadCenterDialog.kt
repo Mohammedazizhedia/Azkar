@@ -463,7 +463,7 @@ internal fun QuranDownloadCenterDialog(
                                 allowMetered = allowMetered,
                                 onPackageInstalled = onPackageInstalled
                             )
-                            Text("التغطية: البغوي والسعدي والطبري كاملة؛ ابن كثير — طبعة دار الكتب العلمية — يغطي 6,228 آية، وتُعرض الآيات الثماني غير المتاحة من المصدر المباشر عند الاتصال.", color = muted, fontSize = 10.sp, lineHeight = 15.sp)
+                            Text("التغطية: البغوي والسعدي والطبري وابن كثير — طبعة دار الكتب العلمية — 6,236 آية كاملة وفق الحزم المنشورة الموثقة.", color = muted, fontSize = 10.sp, lineHeight = 15.sp)
                         }
                         if (selectedContentCategory == "all" || selectedContentCategory == "tajweed") {
                             Text("التجويد", color = text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
