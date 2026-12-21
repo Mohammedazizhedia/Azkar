@@ -5,7 +5,7 @@
 - V11 picker preselects placements already present in the selected date projection. Existing placements are shown as saved; only newly selected placements are passed to additive `addRules`, so saved rules are not resubmitted or overwritten.
 - Mushaf frame rendering remains disabled in both reader paths; the reader menu exposes direct Mushaf settings access, including when reader chrome is hidden.
 - Orientation is now scoped to the Mushaf reader only; the rest of the app retains the device's original orientation.
-- Source edits are committed on the branch. Not yet merged; no APK exists from this branch yet. Next gate: exact-head Build 13 APK-only workflow, inspect compilation logs/artifact, verify stable signing identity, then provide APK for device acceptance. No emulator or test suite requested or run.
+- PR #191 merged to main at `fab5bd8a6ab0032aac39630fea51b5138ac57700`; compile follow-up PR #192 merged at `c7f1f7cc02a04b6e2990f3685652212b2e862a98` to add the missing `FontFamilyChoice` import. Build 13 APK-only run `50777926305` is pending/running on the final main commit. The earlier run on the pre-import commit is superseded. No emulator or test suite requested or run.
 - Remaining device acceptance: confirm one frame-free portrait Mushaf page and reachable settings; confirm Daily Plan morning/evening groups use the ordinary adhkar cards; reopen V11 picker and verify existing checks plus append-only additions.
 
 ## 2026-12-21 — Daily Plan V2 adhkar rendering and workspace consistency (active)
