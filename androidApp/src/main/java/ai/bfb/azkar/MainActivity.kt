@@ -67,7 +67,6 @@ import ai.bfb.azkar.domain.quran.QuranWirdUnit
 import ai.bfb.azkar.domain.quran.QuranScheduledSurahRule
 import ai.bfb.azkar.domain.quran.QuranWirdPlanGenerator
 import ai.bfb.azkar.domain.quran.QuranWirdTargetKind
-import ai.bfb.azkar.domain.quran.QuranWirdPageRange
 import ai.bfb.azkar.domain.quran.QuranWirdTargetResolver
 import ai.bfb.azkar.domain.dailyplan.ProjectedPlanItem
 import ai.bfb.azkar.domain.dailyplan.QuranPlanSessionContext
@@ -1403,21 +1402,33 @@ private fun AzkarApp(
     LaunchedEffect(initialPlanDhikrId, initialPlanTaskId, initialPlanDate, allAdhkar, initialPlanDeepLinkConsumed) {
         if (initialPlanDeepLinkConsumed) return@LaunchedEffect
         val planDate = initialPlanDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: LocalDate.now()
-        val task = initialPlanTaskId?.let { taskId ->
-            runCatching { DailyPlanStore(context).load(planDate).firstOrNull { it.id == taskId } }.getOrNull()
+        val projectedItem = initialPlanTaskId?.let { taskId ->
+            runCatching {
+                val closureStore = ai.bfb.azkar.data.dailyplan.DailyPlanClosureStore(context.applicationContext)
+                val resolution = ai.bfb.azkar.data.dailyplan.DailyPlanProjectionCoordinator(
+                    ai.bfb.azkar.data.dailyplan.DailyPlanRuleStore(context.applicationContext),
+                    closureStore
+                ).resolve(planDate) as? ai.bfb.azkar.data.dailyplan.DailyPlanDateResolution.Open
+                    ?: return@runCatching null
+                resolution.projection.items.firstOrNull { it.projectionId == taskId }?.item
+            }.getOrNull()
         }
-        val sessionIds = when {
-            task?.dhikrIds?.isNotEmpty() == true -> task.dhikrIds
-            task?.dhikrId != null -> listOf(task.dhikrId)
-            initialPlanDhikrId != null -> listOf(initialPlanDhikrId)
-            else -> emptyList()
-        }.distinct()
+        val requestedDhikrIds = (
+            projectedItem?.legacyPayload?.dhikrIds.orEmpty() +
+                listOfNotNull(projectedItem?.canonicalContentId, initialPlanDhikrId?.takeIf { it.isNotBlank() })
+            ).distinct()
+        val selectedDhikrs = requestedDhikrIds.mapNotNull { requestedId ->
+            allAdhkar.firstOrNull { it.id == requestedId }
+                ?: allAdhkar.firstOrNull { it.canonicalDhikrId == requestedId }
+        }.distinctBy { it.canonicalDhikrId }
+        val sessionIds = selectedDhikrs.map { it.id }
         val targetId = sessionIds.firstOrNull() ?: return@LaunchedEffect
-        val targetDhikr = allAdhkar.firstOrNull { it.id == targetId } ?: return@LaunchedEffect
+        val targetDhikr = selectedDhikrs.first()
         restoreHiddenAdhkarWhenReturningHome()
         activePlanDhikrDate = planDate
         beginDailyPlanDhikrSession(planDate, sessionIds)
-        returnToDailyPlanAfterDhikr = true
+        returnToDailyPlanV2AfterDhikr = true
+        dailyPlanV2ReturnDate = planDate
         selectedCollection = targetDhikr.categoryId
         selectedSubgroupId = if (sessionIds.size == 1) targetDhikr.subgroupId else null
         dailyPlanSessionDhikrIds = sessionIds
