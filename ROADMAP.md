@@ -3286,3 +3286,12 @@ Acceptance evidence required: exact-head CI, emulator interaction tests, screens
 - [x] Restore a 48dp Mushaf menu touch target when reader chrome is hidden and visible.
 - [ ] Build/compile the exact branch head and inspect any compiler errors (no emulator requested).
 - [ ] User device acceptance: verify the two-line Daily Plan layout no longer collides, group reading uses the full screen with controls, and Mushaf settings menu opens.
+
+
+## 2026-12-21 — Mushaf blank-page repair (Build 18)
+- [x] Trace the native QVP page viewport and identify the zero-width `Row` child as the blank-page cause.
+- [x] Fix the existing `QuranReaderScreen.kt` page container width without creating replacement files.
+- [x] Merge PR #213 to `main` (`633e267f88a0bfe818419a4ac3ce6308e36906ae`).
+- [x] Advance build number to 18 while retaining version, package ID and signing identity.
+- [ ] Finish Build 18 APK/signature verification and upload.
+- [ ] User device acceptance: confirm the Mushaf opens and page 1 renders; then test page navigation.
