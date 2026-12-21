@@ -550,6 +550,7 @@ private fun AzkarApp(
     var showStatistics by remember { mutableStateOf(false) }
     var returnHomeAfterStatistics by remember { mutableStateOf(false) }
     var showDailyPlanV2 by remember { mutableStateOf(openPlanFromNotification) }
+    var dailyPlanV2ReturnDate by remember { mutableStateOf<LocalDate?>(null) }
     var returnToV2PlanAfterQuran by remember { mutableStateOf(false) }
     var showTrashDialog by remember { mutableStateOf(false) }
     var showContentManagement by remember { mutableStateOf(false) }
@@ -4039,13 +4040,16 @@ private fun AzkarApp(
                 reduceAdhkarMotion = appSettings.accessibility.reduceMotion,
                 showVerificationColors = showVerificationColors,
                 verificationColorStyle = verificationColorStyle,
+                initialSelectedDate = dailyPlanV2ReturnDate,
                 onBack = {
+                    dailyPlanV2ReturnDate = null
                     showDailyPlanV2 = false
                     showHomeDashboard = true
                 },
                 onOpenAdhkar = { memberIds, taskDate, groupTitle ->
                     val validIds = memberIds.distinct().filter { id -> allAdhkar.any { it.id == id } }
                     if (validIds.isNotEmpty()) {
+                        dailyPlanV2ReturnDate = taskDate
                         beginDailyPlanDhikrSession(taskDate, validIds)
                         activeDailyPlanDhikrGroupTitle = groupTitle
                         returnToDailyPlanAfterDhikr = false

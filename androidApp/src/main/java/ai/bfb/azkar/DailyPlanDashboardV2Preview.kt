@@ -109,6 +109,7 @@ internal fun DailyPlanDashboardV2Screen(
     reduceAdhkarMotion: Boolean,
     showVerificationColors: Boolean,
     verificationColorStyle: String,
+    initialSelectedDate: LocalDate? = null,
     onBack: () -> Unit,
     onOpenAdhkar: (List<String>, LocalDate, String) -> Unit = { _, _, _ -> },
     onOpenQuran: (ProjectedPlanItem, LocalDate) -> Unit
@@ -127,7 +128,7 @@ internal fun DailyPlanDashboardV2Screen(
     var operationalToday by remember {
         mutableStateOf(runCatching { currentDailyPlanOperationalDate(context) }.getOrDefault(LocalDate.now()))
     }
-    var selectedDate by remember { mutableStateOf(operationalToday) }
+    var selectedDate by remember { mutableStateOf(initialSelectedDate ?: operationalToday) }
     var refreshToken by remember { mutableIntStateOf(0) }
     var showMonthCalendar by remember { mutableStateOf(false) }
     var calendarMonth by remember { mutableStateOf(YearMonth.from(operationalToday)) }
@@ -744,8 +745,8 @@ internal fun DailyPlanDashboardV2Content(
                                                 fontSize = 12.sp,
                                                 fontWeight = FontWeight.Bold
                                             )
-                                            if (groupDhikrIds.isNotEmpty() && section.placement == PlanPlacement.MORNING ||
-                                                groupDhikrIds.isNotEmpty() && section.placement == PlanPlacement.EVENING) {
+                                            if (groupDhikrIds.isNotEmpty() &&
+                                                section.placement in setOf(PlanPlacement.MORNING, PlanPlacement.EVENING)) {
                                                 TextButton(
                                                     onClick = {
                                                         onOpenAdhkar(groupDhikrIds, presentation.date, placementLabel(section.placement))
