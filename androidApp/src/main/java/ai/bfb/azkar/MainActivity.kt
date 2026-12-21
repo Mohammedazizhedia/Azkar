@@ -8920,7 +8920,7 @@ private fun HomeDashboardScreen(
         runCatching { currentDailyPlanOperationalDate(context, Instant.ofEpochMilli(clock)) }
             .getOrDefault(LocalDate.now())
     }
-    val todayPlanSource = remember(context, operationalDate) {
+    val todayPlanSource = remember(context, operationalDate, clock / 60_000L) {
         runCatching {
             val closureStore = ai.bfb.azkar.data.dailyplan.DailyPlanClosureStore(context.applicationContext)
             ai.bfb.azkar.data.dailyplan.DailyPlanDashboardSourceResolver(
@@ -8934,10 +8934,10 @@ private fun HomeDashboardScreen(
     }
     val todayPlanItems = (todayPlanSource as? ai.bfb.azkar.data.dailyplan.DailyPlanDashboardSource.OpenV2)
         ?.projection?.items.orEmpty()
-    val dailyPlanDhikrProgress = remember(context, operationalDate) {
+    val dailyPlanDhikrProgress = remember(context, operationalDate, clock / 60_000L) {
         runCatching { DailyPlanDhikrProgressStore(context).load(operationalDate).counts }.getOrDefault(emptyMap())
     }
-    val todayPlanCompletionById = remember(context, operationalDate, todayPlanItems, dailyPlanDhikrProgress) {
+    val todayPlanCompletionById = remember(context, operationalDate, clock / 60_000L, todayPlanItems, dailyPlanDhikrProgress) {
         val closureStore = ai.bfb.azkar.data.dailyplan.DailyPlanClosureStore(context.applicationContext)
         val dateProgressStore = ai.bfb.azkar.data.dailyplan.DailyPlanDateProgressStore(context.applicationContext, closureStore = closureStore)
         val dhikrProgressStore = DailyPlanDhikrProgressStore(context.applicationContext, closureStore = closureStore)
