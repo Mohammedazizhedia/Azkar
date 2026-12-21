@@ -8,7 +8,7 @@
 - Tafsir downloader checks streamed byte count + pinned SHA-256 without requiring Content-Length. Tajweed strict digest checks remain; mismatch errors include expected/actual fingerprints.
 - IBM Plex Sans Arabic is default UI font; Readex Pro remains selectable and Amiri Quran remains dedicated to Quran text.
 - Release identity: VERSION 0.3.0-dev / BUILD_NUMBER 15. Package ID and stable signing certificate unchanged.
-- Next: merge this PR, run Build 15 APK-only workflow, verify compile/package/version/signature and publish artifact. Device acceptance remains separate; no emulator is run.
+- Build 15 APK-only workflow succeeded: run #50813271412, artifact #17442938905, APK SHA-256 `d4697d41fe7ba32dea37f57e82268da792ab4ad26e11493f5b6c15f8eb1a5aa6`. Package/version/build/signing checks passed. No tests or emulator ran. Device acceptance remains separate.
 
 ---
 
