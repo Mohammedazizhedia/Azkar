@@ -2319,3 +2319,10 @@ Do not mark this accepted from source inspection or CI alone. Required evidence:
 ## 2026-12-21 — Adhkar shelf Back-navigation handoff
 
 User clarified the affected route is the Adhkar shelf opened from the home screen. A focused source patch adds an explicit system Back handler so Back traverses the shelf levels and returns plan/prayer sessions to their originating screen. Branch: `fix/adhkar-shelf-system-back-2026-12-21`. Pending PR review/merge. No tests, emulator, APK or device validation were performed; runtime behavior remains unverified until user checks a future build.
+
+
+## 2026-12-21 — Mushaf blank-page repair handover (Build 18)
+- Root cause: the QVP native page host `Box` in `QuranReaderScreen.kt` was a `Row` child with `fillMaxHeight()` only. It had no width constraint or weight, so it could measure at zero width. Upstream `QvpPageView.relayout()` returns without a layout when width or height is zero; the page then appears blank.
+- Fix: use `weight(1f)` for normal reading and `weight(0.36f)` beside the 64% study pane. Existing source file only; no new source files or alternate page renderer.
+- PR #213 merged to main: `633e267f88a0bfe818419a4ac3ce6308e36906ae`.
+- Build 18 APK-only run: `50848695285`, currently in progress at handover time. No emulator/tests run. User must confirm physical-device rendering; do not claim runtime acceptance before that.
