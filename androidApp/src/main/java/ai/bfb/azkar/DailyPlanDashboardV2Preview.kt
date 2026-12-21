@@ -96,7 +96,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * Standalone V2 destination. It owns its date and projection lifecycle and is
- * independently owns the active daily-plan experience.
+ * is the active daily-plan experience.
  */
 @Composable
 internal fun DailyPlanDashboardV2Screen(
