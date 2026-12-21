@@ -25,6 +25,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -1477,9 +1478,9 @@ internal fun DailyPlanDashboardScreen(
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, contentDescription = "رجوع", tint = palette.text) }
             Column(Modifier.weight(1f)) {
-                Text("خطة الورد اليومية", color = palette.text, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                Text("مهام اليوم", color = palette.text, fontSize = 19.sp, fontWeight = FontWeight.Bold)
                 Text(
-                    if (selectedEidKindLabel != null) "$dateLabel • $selectedEidKindLabel" else dateLabel,
+                    selectedEidKindLabel ?: "تنظيم ومتابعة ورد التاريخ المحدد",
                     color = if (selectedEidKindLabel != null) palette.accent else palette.muted,
                     fontSize = 11.sp
                 )

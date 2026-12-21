@@ -189,7 +189,8 @@ internal object AzkarVisualTokens {
             name = "Emerald Sanctuary",
             background = c.background,
             surface = c.surface,
-            accent = c.primary,
+            // Penpot reserves gold for interactive accents; emerald remains the card/surface brand.
+            accent = c.gold,
             text = c.text,
             muted = c.muted,
             glassGlow = 0.0f
@@ -208,7 +209,23 @@ internal object AzkarVisualTokens {
 
     fun Modifier.auroraBackground(isDark: Boolean, baseBackground: Color? = null): Modifier {
         val c = colors(isDark)
-        // Penpot specifies a quiet matte canvas, not Aurora radial glow.
-        return background(baseBackground ?: c.background)
+        // Legacy non-Emerald themes retain their radial atmosphere. Emerald Sanctuary
+        // screens use emeraldSanctuaryBackground() and never enter this fallback.
+        return background(baseBackground ?: c.background).drawBehind {
+            drawRect(
+                Brush.radialGradient(
+                    colors = listOf(c.primary.copy(alpha = if (isDark) 0.28f else 0.16f), Color.Transparent),
+                    center = Offset(0f, 0f),
+                    radius = size.maxDimension * 0.92f
+                )
+            )
+            drawRect(
+                Brush.radialGradient(
+                    colors = listOf(c.secondary.copy(alpha = if (isDark) 0.16f else 0.09f), Color.Transparent),
+                    center = Offset(size.width, size.height),
+                    radius = size.maxDimension * 0.82f
+                )
+            )
+        }
     }
 }

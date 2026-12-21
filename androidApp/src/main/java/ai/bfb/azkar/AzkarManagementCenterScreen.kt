@@ -102,8 +102,8 @@ internal fun AzkarManagementCenterScreen(
             onClick = onOpenCountRules
         )
         ManagementActionCard(
-            title = "مراجعة المحتوى",
-            description = "مراجعة الاسم والنص ووقت القول والمصدر والتكرار مع سجل تغييرات واضح.",
+            title = "التخصيص الشخصي للأذكار",
+            description = "تعديل النص والعرض ووقت القول على جهازك فقط؛ دون تغيير موسوعة V11 أو توزيع المجموعات المعتمد.",
             icon = { Icon(Icons.Default.EditNote, contentDescription = null) },
             onClick = onOpenDailyManager
         )
