@@ -7,6 +7,9 @@ import ai.bfb.azkar.data.calendar.IslamicCalendarPreferencesStore
 import ai.bfb.azkar.data.dailyplan.DailyPlanDhikrProgressStore
 import ai.bfb.azkar.data.dailyplan.DailyPlanDateProgressStore
 import ai.bfb.azkar.data.dailyplan.DailyPlanMutationLock
+import ai.bfb.azkar.data.dailyplan.DailyPlanV2ClosureCoordinator
+import ai.bfb.azkar.data.dailyplan.DailyPlanRuleStore
+import ai.bfb.azkar.domain.dailyplan.DailyPlanProjectionEngine
 import ai.bfb.azkar.data.session.SharedPreferencesFocusSessionRepository
 import ai.bfb.azkar.data.user.SharedPreferencesFavoritesRepository
 import ai.bfb.azkar.data.user.SharedPreferencesNotesRepository
@@ -9088,28 +9091,32 @@ private fun HomeDashboardScreen(
         runCatching { currentDailyPlanOperationalDate(context, Instant.ofEpochMilli(clock)) }
             .getOrDefault(LocalDate.now())
     }
-    val todayPlanTasks = remember(context, operationalDate) {
-        runCatching { DailyPlanStore(context).load(operationalDate) }.getOrDefault(emptyList())
+    val todayPlanV2Data = remember(context, operationalDate, showDailyPlanV2) {
+        runCatching {
+            val closureCoordinator = DailyPlanV2ClosureCoordinator(context.applicationContext)
+            val closedSnapshot = closureCoordinator.loadClosed(operationalDate)
+            if (closedSnapshot != null) {
+                closedSnapshot to emptyList<ai.bfb.azkar.domain.dailyplan.ProjectedPlanItem>()
+            } else {
+                val snapshot = closureCoordinator.preview(operationalDate, ZoneId.systemDefault().id)
+                val rules = DailyPlanRuleStore(context.applicationContext).load()
+                val override = rules.dateOverrides.singleOrNull { it.date == operationalDate }
+                val projection = DailyPlanProjectionEngine.project(
+                    date = operationalDate,
+                    routines = rules.routines,
+                    scheduledRules = rules.scheduledRules,
+                    override = override
+                )
+                snapshot to projection.items
+            }
+        }.getOrNull()
     }
-    val dailyPlanDhikrProgress = remember(context, operationalDate) {
-        runCatching { DailyPlanDhikrProgressStore(context).load(operationalDate).counts }.getOrDefault(emptyMap())
-    }
-    val todayPlanQuranProgress = remember(context, operationalDate) {
-        runCatching { DailyPlanStore(context).loadQuranProgress(operationalDate) }.getOrDefault(emptyMap())
-    }
-    val todayPrayerDay = remember(context, operationalDate) {
-        runCatching { SharedPreferencesPrayerAccountabilityRepository(context).loadDay(operationalDate) }.getOrNull()
-    }
-    val todayPlanProgressValues = remember(todayPlanTasks, counterProgress, counterTargets, dailyPlanDhikrProgress, todayPlanQuranProgress, todayPrayerDay) {
-        todayPlanTasks.map {
-            dailyPlanDateScopedTaskProgress(
-                it, operationalDate, operationalDate, counterProgress, counterTargets,
-                todayPlanQuranProgress, todayPrayerDay, dailyPlanDhikrProgress, true
-            )
-        }
-    }
-    val planCompleted = todayPlanProgressValues.count { it >= 1f }
-    val planPercent = if (todayPlanProgressValues.isEmpty()) 0 else (todayPlanProgressValues.average() * 100).toInt()
+    val todayPlanSnapshot = todayPlanV2Data?.first
+    val todayPlanItems = todayPlanV2Data?.second.orEmpty()
+    val todayPlanTotal = todayPlanSnapshot?.totalItemCount ?: 0
+    val planCompleted = todayPlanSnapshot?.recordedItemCount ?: 0
+    val planPercent = ((todayPlanSnapshot?.overallScore ?: 0.0) * 100).toInt().coerceIn(0, 100)
+    val planUnavailable = todayPlanV2Data == null
     LaunchedEffect(Unit) {
         while (true) {
             clock = System.currentTimeMillis()
@@ -9197,20 +9204,20 @@ private fun HomeDashboardScreen(
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Text("ورد اليوم", color = Color(0xFFD7B878), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                             Text(
-                                if (todayPlanTasks.isEmpty()) "ابدأ خطتك اليومية" else "$planPercent٪",
+                                if ((planUnavailable || todayPlanTotal == 0)) "ابدأ خطتك اليومية" else "$planPercent٪",
                                 color = Color.White,
                                 fontSize = 28.sp,
                                 fontWeight = FontWeight.Bold
                             )
                         }
                         Text(
-                            if (todayPlanTasks.isEmpty()) "لا توجد مهام بعد" else "$planCompleted من ${todayPlanTasks.size} مهمة مكتملة",
+                            if ((planUnavailable || todayPlanTotal == 0)) "لا توجد مهام بعد" else "$planCompleted من ${todayPlanTotal} مهمة مكتملة",
                             color = Color(0xFFB9C8BE),
                             fontSize = 10.sp
                         )
                     }
                     LinearProgressIndicator(
-                        progress = { if (todayPlanTasks.isEmpty()) 0f else (planPercent / 100f).coerceIn(0f, 1f) },
+                        progress = { if ((planUnavailable || todayPlanTotal == 0)) 0f else (planPercent / 100f).coerceIn(0f, 1f) },
                         modifier = Modifier.fillMaxWidth().height(7.dp).clip(CircleShape),
                         color = Color(0xFFD7B878),
                         trackColor = Color.White.copy(alpha = 0.16f)
@@ -9326,27 +9333,28 @@ private fun HomeDashboardScreen(
                             Text("خطة الورد اليومية", color = cardTextFor("today_plan"), fontSize = 15.sp * cardFontScaleFor("today_plan"), fontWeight = FontWeight(homeFontWeight))
                             Text("مواعيدك • تنبيهاتك • إنجازك", color = cardMutedFor("today_plan"), fontSize = 10.sp * cardFontScaleFor("today_plan"))
                         }
-                        Text(if (todayPlanTasks.isEmpty()) "إعداد الخطة ←" else "$planPercent%", color = cardAccentFor("today_plan"), fontSize = 15.sp * cardFontScaleFor("today_plan"), fontWeight = FontWeight(homeFontWeight))
+                        Text(if ((planUnavailable || todayPlanTotal == 0)) "إعداد الخطة ←" else "$planPercent%", color = cardAccentFor("today_plan"), fontSize = 15.sp * cardFontScaleFor("today_plan"), fontWeight = FontWeight(homeFontWeight))
                     }
-                    if (todayPlanTasks.isEmpty()) {
+                    if ((planUnavailable || todayPlanTotal == 0)) {
                         Text("تابع إنجازك اليومي، وافتح التقويم لاختيار أي تاريخ ومراجعة خطته.", color = cardMutedFor("today_plan"), fontSize = 11.sp * cardFontScaleFor("today_plan"), lineHeight = 17.sp * homeLineHeightMultiplier)
                     } else {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("$planCompleted من ${todayPlanTasks.size} مهام مكتملة", color = cardMutedFor("today_plan"), fontSize = 10.sp * cardFontScaleFor("today_plan"), modifier = Modifier.weight(1f))
+                            Text("$planCompleted من ${todayPlanTotal} مهام مكتملة", color = cardMutedFor("today_plan"), fontSize = 10.sp * cardFontScaleFor("today_plan"), modifier = Modifier.weight(1f))
                             Text("فتح الخطة", color = cardAccentFor("today_plan"), fontSize = 10.sp * cardFontScaleFor("today_plan"), fontWeight = FontWeight(homeFontWeight))
                         }
                         LinearProgressIndicator(progress = { planPercent / 100f }, modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape), color = cardAccentFor("today_plan"), trackColor = cardAccentFor("today_plan").copy(alpha = .13f))
-                        todayPlanTasks.sortedBy { it.scheduledTime ?: "99:99" }.take(3).forEach { task ->
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(if (task.completed) Icons.Default.CheckCircle else Icons.Default.Schedule, contentDescription = null, tint = if (task.completed) cardAccentFor("today_plan") else cardMutedFor("today_plan"), modifier = Modifier.size((15 * cardIconScaleFor("today_plan")).dp))
-                                Spacer(Modifier.width(7.dp))
-                                val linkedDhikrText = task.dhikrId?.let { dhikrId -> allAdhkar.firstOrNull { it.id == dhikrId }?.text }
-                                Text(linkedDhikrText ?: task.title, color = cardTextFor("today_plan"), fontSize = 9.sp * cardFontScaleFor("today_plan"), lineHeight = 13.sp * homeLineHeightMultiplier, modifier = Modifier.weight(1f), maxLines = 2)
-                                task.dhikrId?.let { id ->
-                                    val current = (counterProgress[id] ?: 0).coerceAtLeast(0)
-                                    Text("$current/${counterTargets[id] ?: task.target}", color = cardAccentFor("today_plan"), fontSize = 9.sp * cardFontScaleFor("today_plan"), fontWeight = FontWeight((homeFontWeight - 100).coerceAtLeast(400)))
+                        if (todayPlanItems.isEmpty()) {
+                            Text("تم حفظ سجل اليوم أو لا توجد عناصر مجدولة للعرض.", color = cardMutedFor("today_plan"), fontSize = 10.sp * cardFontScaleFor("today_plan"))
+                        } else {
+                            todayPlanItems.sortedBy { it.item.scheduledAt ?: "99:99" }.take(3).forEach { projected ->
+                                val item = projected.item
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(Icons.Default.Schedule, contentDescription = null, tint = cardMutedFor("today_plan"), modifier = Modifier.size((15 * cardIconScaleFor("today_plan")).dp))
+                                    Spacer(Modifier.width(7.dp))
+                                    Text(item.title, color = cardTextFor("today_plan"), fontSize = 9.sp * cardFontScaleFor("today_plan"), lineHeight = 13.sp * homeLineHeightMultiplier, modifier = Modifier.weight(1f), maxLines = 2)
+                                    Text("الهدف " + item.target, color = cardAccentFor("today_plan"), fontSize = 9.sp * cardFontScaleFor("today_plan"), fontWeight = FontWeight((homeFontWeight - 100).coerceAtLeast(400)))
+                                    Text(item.scheduledAt ?: "بدون موعد", color = cardMutedFor("today_plan"), fontSize = 9.sp * cardFontScaleFor("today_plan"))
                                 }
-                                Text(task.scheduledTime ?: "بدون موعد", color = cardMutedFor("today_plan"), fontSize = 9.sp * cardFontScaleFor("today_plan"))
                             }
                         }
                     }
