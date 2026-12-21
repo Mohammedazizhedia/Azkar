@@ -1,3 +1,14 @@
+## 2026-12-21 — Daily Plan V2 four-point closure pass
+
+- Branch: `fix/daily-plan-v2-four-point-closure-2026-12-21`; base main `58abddd3062fc480f86550dafe8904e72df93f63`.
+- Persistence now verifies readback for rule bundles, date-progress snapshots and Dhikr counter events. Typed prayer ledger retains its canonical readback verification.
+- V2 UI now reads/writes daily Dhikr repetitions separately from member-selection completion. Built-in prayer checkboxes use the typed prayer ledger as their source of truth; custom prayer goals and Duha remain task-progress items.
+- The existing operational-day/date-navigation/calendar/recurrence/closure/archive/achievement flow was inspected and retained; V2 closure remains immutable and read-only after close.
+- V1 migration remains guarded by per-date source fingerprints, staging, journal transitions, staged readback and verified-reader rechecks. No V1 source data is deleted or rewritten. Final global cutover remains blocked on real-device parity and explicit approval.
+- No tests, emulator, APK or physical-device validation were run. This is source-level work only. Detailed record: `docs/daily-plan/V2_FOUR_POINT_CLOSURE_2026-12-21.md`.
+
+---
+
 ## 2026-12-20 — Build 13 acceptance repairs (verification pending)
 
 - Active repair branch: `fix/build13-mushaf-daily-plan-ux-2026-12-20`, based on `fix/ci-isolate-legacy-azkar-packages`. No merge to `main` and no APK build.
