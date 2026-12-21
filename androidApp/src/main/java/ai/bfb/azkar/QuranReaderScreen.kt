@@ -1299,7 +1299,7 @@ internal fun QuranReaderScreen(
                                     elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
                                 ) {
                                     Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        Text("التفسير • \${payload.surahArabicName} — الآية \${payload.ayahNumber}", color = Color(0xFFD1AE63), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                        Text("التفسير • ${payload.surahArabicName} — الآية ${payload.ayahNumber}", color = Color(0xFFD1AE63), fontWeight = FontWeight.Bold, fontSize = 13.sp)
                                         QuranpediaAyahContent(
                                             surahNumber = payload.surahNumber,
                                             ayahNumber = payload.ayahNumber,
@@ -1902,7 +1902,7 @@ internal fun QuranReaderScreen(
                             elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
                         ) {
                             Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Text("التفسير • \${payload.surahArabicName} — الآية \${payload.ayahNumber}", color = Color(0xFFD1AE63), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                Text("التفسير • ${payload.surahArabicName} — الآية ${payload.ayahNumber}", color = Color(0xFFD1AE63), fontWeight = FontWeight.Bold, fontSize = 13.sp)
                                 QuranpediaAyahContent(
                                     surahNumber = payload.surahNumber,
                                     ayahNumber = payload.ayahNumber,
