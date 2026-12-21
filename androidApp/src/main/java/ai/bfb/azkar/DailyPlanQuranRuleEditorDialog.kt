@@ -216,6 +216,18 @@ internal fun DailyPlanQuranRuleEditorDialog(
                             false
                         ).show()
                     },
+                    trailingIcon = {
+                        TextButton(onClick = {
+                            val initial = runCatching { LocalTime.parse(scheduledAtText) }.getOrDefault(LocalTime.of(20, 0))
+                            android.app.TimePickerDialog(
+                                context,
+                                { _, hour, minute -> scheduledAtText = "%02d:%02d".format(Locale.US, hour, minute) },
+                                initial.hour,
+                                initial.minute,
+                                false
+                            ).show()
+                        }) { Text("اختيار الساعة") }
+                    },
                     singleLine = true,
                     label = { Text("موعد قراءة الورد") },
                     placeholder = { Text("اضغط في أي مكان لاختيار الساعة") },
