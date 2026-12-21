@@ -177,8 +177,7 @@ internal object DailyPlanAlarmScheduler {
         val missedRemindersEnabled = app.getSharedPreferences("azkar_preferences", Context.MODE_PRIVATE)
             .getBoolean("missed_dhikr_reminders_enabled", false)
         val scheduledIds = mutableSetOf<String>()
-        // V2 has its own projection and progress ledgers. Reuse the same AlarmManager
-        // and notification receiver, but never read or mutate V1 task storage for V2.
+        // All newly scheduled plan reminders come from V2 projections and progress ledgers.
         scheduleV2Upcoming(app, manager, zone, operationalToday, now, scheduledIds)
 
         if (scheduledIds.isNotEmpty()) {
