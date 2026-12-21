@@ -1,4 +1,16 @@
-## Handover — Build 16 V2 legacy-date repair (2026-12-21)
+## Handover — Build 17 V2 legacy return route (2026-12-21)
+
+- Current main base for PR #212: `89c9593b59514e2ed4367002606b5a3805f4a8c4`.
+- Build 16 V2 date authoring repair merged in commit `533d7d2738255ddd2cc5c96033dab692bf0448e2`.
+- Build 16 APK-only run #50815544347 succeeded; artifact #17442459580 (`azkar-build16-debug-apk`). It is an intermediate build and must not be delivered as final because the V1 fallback return route needed correction.
+- PR #212 branch: `fix/v2-legacy-return-route-2026-12-21`. It tracks when V1 is opened from V2 and returns Back to the same V2 date.
+- Build 17 identity: VERSION `0.3.0-dev`, BUILD_NUMBER `17`, application ID `ai.bfb.azkar.debug`; preserve the pinned stable debug signing certificate.
+- No tests/emulator run. After PR #212 merge, Build 17 APK-only workflow must pass assemble and package/version/signature verification.
+- Device acceptance remains required for V2 today creation/view, V1 return loop, visible Mushaf rendering and phone/tablet layout.
+
+---
+
+## Handover — Build 16 V2 legacy-date repair (merged checkpoint)
 
 - Current main base at branch creation: `0e16489fb94493cb52774bdd66a0fc4b8760b951`.
 - Build 15 PR #209 and cleanup PR #210 are merged. Build 15 APK-only run #50813271412 succeeded; artifact #17442938905; APK SHA-256 `d4697d41fe7ba32dea37f57e82268da792ab4ad26e11493f5b6c15f8eb1a5aa6`. It is not the final requested APK.

@@ -1,12 +1,25 @@
-## 2026-12-21 — Build 16: unblock V2 on unmigrated legacy dates
+## 2026-12-21 — Build 17: finish V2 legacy-date round trip
+
+- [x] Merge Build 16 resolver/UI repair: safely unmigrated V1 dates now expose independent V2 Create / View / Achievement.
+- [x] Preserve the original V1 plan and its progress; no automatic migration, overwrite or progress merge.
+- [x] Build 16 APK-only run #50815544347 passed assemble, package/version/signature verification; artifact #17442459580 is intermediate, not final.
+- [x] Find and fix the return path: opening the preserved V1 plan from V2 must return to the same selected V2 date, not the Adhkar shelf.
+- [ ] Merge PR #212.
+- [ ] Build 17 APK-only workflow must compile and verify package ID, version/build and stable signing fingerprint.
+- [ ] User device acceptance: today's V2 plan can be created/viewed; opening the old plan and pressing Back returns to the same date; Mushaf visibly renders.
+- [ ] Complete broader V2 visual/functional acceptance in issues #126, #132, #133 and #135; source-level changes do not equal device acceptance.
+
+---
+
+## 2026-12-21 — Build 16 merged: unblock V2 on unmigrated legacy dates
 
 - [x] Confirm V1 migration gate caused the selected legacy date to fall back and hide V2 workspaces.
 - [x] Keep corruption, date mismatch, incomplete staged payload and fingerprint failures fail-closed.
 - [x] Add `OpenWithLegacyFallback` only for safe, unmigrated/unsupported legacy payloads.
 - [x] Expose V2 Create / View / Achievement while retaining an explicit route to the untouched legacy plan.
 - [x] Keep legacy and V2 progress stores separate; no implicit conversion, deletion or duplicate progress accounting.
-- [ ] Review and merge Build 16 PR.
-- [ ] Build 16 APK-only workflow must compile and verify package ID, version/build and stable signing fingerprint.
+- [x] Merge Build 16 PR #211.
+- [x] Build 16 APK-only workflow #50815544347 passed compile, package ID, version/build and stable signing fingerprint.
 - [ ] User device acceptance: today's date permits create/view, previous plan remains accessible, and Mushaf visibly renders.
 - [ ] Complete broader V2 visual/functional acceptance in issues #126, #132, #133 and #135; source-level changes do not equal device acceptance.
 

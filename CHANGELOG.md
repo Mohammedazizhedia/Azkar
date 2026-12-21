@@ -1,9 +1,27 @@
+## Unreleased — Build 17 V2 legacy return-route correction (2026-12-21)
+
+- Return to the originating V2 date after opening the preserved legacy V1 plan from its warning banner.
+- Keep normal V1 plan entry/back behavior unchanged.
+- Build number advanced to 17 because Build 16 artifact was already produced; version remains 0.3.0-dev and application/signing identity remain unchanged.
+- Build 17 APK and device acceptance pending.
+
+---
+
+## Build 16 — V2 legacy-date authoring repair (intermediate APK)
+
+- Keep V2 Create / View / Achievement available when a date contains safely preserved V1 plan data without a verified migration journal.
+- Preserve the V1 plan unchanged and show an explicit route to open it; do not auto-migrate, overwrite or merge progress.
+- Keep corrupt data, mismatched dates, incomplete staged migration payloads and fingerprint mismatches on the safe fallback path.
+- Build 16 APK-only run #50815544347 succeeded; artifact #17442459580. It is not final because the return route from the legacy plan needed one more correction.
+
+---
+
 ## Unreleased — Build 16 V2 legacy-date authoring repair (2026-12-21)
 
 - Keep V2 Create / View / Achievement available when a date contains safely preserved V1 plan data without a verified migration journal.
 - Preserve the V1 plan unchanged and show an explicit route to open it; do not auto-migrate, overwrite or merge progress.
 - Keep corruption, mismatched dates, incomplete staged migration payloads and fingerprint mismatches on the safe fallback path.
-- Archive the full branch/PR inventory and record which branches are merged, superseded, unreviewed or retained for content publishing.
+- Review 201 branch refs; preserve old refs and keep quran-content as a separate content-publishing source. No branch history was deleted.
 - Build number advanced to 16; version remains 0.3.0-dev and application/signing identity remain unchanged.
 - Build 16 APK and device acceptance pending.
 
