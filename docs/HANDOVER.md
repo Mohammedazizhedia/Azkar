@@ -1,3 +1,14 @@
+## Handover — Daily Plan V2-only app surface (2026-12-21)
+
+- Base main before this change: `f8a46cd6532f5ba507c3e1998743ba9e62c51b26`; PR #227 is already merged.
+- The V1 dashboard composable is removed. `MainActivity.kt` no longer reads the V1 date-keyed plan store for the Home card, adhkar deep links, or Quran page progress.
+- Home daily-plan summary now uses the V2 projection and `DailyPlanV2ClosureCoordinator` summary; closed V2 dates use their immutable snapshot. If V2 data cannot be read, the card reports unavailable rather than falling back to V1.
+- `DailyPlanAlarmScheduler` now schedules and validates V2 projections only. Rescheduling cancels previously tracked alarm IDs; deferred legacy reminders are dropped.
+- The V1-only missed-Dhikr reminder toggle is removed. Legacy data stores and migration readers remain internal and are not exposed as a screen or route.
+- No APK, emulator, or test suite was run. Build/CI and device acceptance remain unverified. Do not change package ID, signing identity, VERSION or BUILD_NUMBER.
+- Next closed gate: validate build/CI, then practical device review; only after verified historical migration should legacy stores/models/tests be deleted.
+
+---
 ## Handover — Existing Mushaf settings and Build 18 retry (2026-12-21)
 
 - Current main: `f89a69304c58716de29f41347036bdc1172c7d64`.
