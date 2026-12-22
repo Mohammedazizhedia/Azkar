@@ -2749,3 +2749,10 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Made Surah-name lookup tolerant of incomplete maps and removed the unsafe map access.
 - Moved Quran offline package parsing and target page-range resolution to the IO dispatcher when opening a Quran task, preventing heavy package decoding on the UI thread.
 - Source-only update on main; no APK, build, tests, emulator, or device validation. Runtime acceptance remains open.
+
+
+## 2026-12-22 — Daily Plan V2 Quran authoring follow-up
+- Kept the existing Quran routine/non-routine authoring flow: one-time items plus daily, weekly (selected weekdays), monthly (selected month days), and yearly recurrence.
+- Kept the existing optional time field and `HH:mm` persistence; made its picker an explicit trailing action so the read-only field has a reliable visible control.
+- Added the missing Compose `padding` import used by the existing inline target selector.
+- Source-only review; no APK, compile, tests, emulator, or device acceptance claimed.
