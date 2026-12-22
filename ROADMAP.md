@@ -1,3 +1,20 @@
+## 2026-12-22 — Q2 Mushaf interactions and share studio
+
+- [x] Trace the tafsir `Failed requirements` validator and remove the incorrect policy-review-date requirement absent from the package LICENSE generator; retain archive digest and source/license/package integrity checks.
+- [x] Redesign long-press actions as 3D cards: Share, Listen, Note.
+- [x] Listen opens the existing bottom Quran player and starts the selected ayah.
+- [x] Observe vertical swipes without consuming QVP touch handling: upward reveals the player, downward hides it; the reading area takes the remaining height.
+- [x] Replace the plain Juz/Hizb header text with a compact 3D card, reusing existing 3D settings.
+- [x] Bring text/image output choice and content selection into the existing share studio; expose Quran text, translation, tafsir and word meanings.
+- [x] Apply Quranic brackets `﴿ ﴾` and parenthesized surah/ayah reference in text and image output.
+- [x] Remove the lower share-card ornament and wrap publisher/edition metadata inside the frame; image height remains content-driven.
+- [ ] Implement the requested independent 3D ayah-number effect and its settings control.
+- [ ] Compile exact main head and verify on device: tafsir package install, long-press layout, player swipe behavior, share text/image output and all template/content combinations.
+
+Validation boundary: source changes only; no APK, tests, emulator or physical-device validation.
+
+---
+
 ## 2026-12-22 — Close Quran authoring duplication and build requested APK
 
 - [x] Keep one Quran authoring experience inside Daily Plan V2 for both routine and one-time entries.
