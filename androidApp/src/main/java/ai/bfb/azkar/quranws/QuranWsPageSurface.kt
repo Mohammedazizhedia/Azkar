@@ -33,6 +33,9 @@ import ws.quran.qvp.Selector
 import ws.quran.qvp.QvpPageView
 import ws.quran.qvp.QvpZoomMode
 import ws.quran.qvp.QvpTheme
+import ws.quran.qvp.QvpOrnaments
+import ws.quran.qvp.QvpDressSpec
+import ws.quran.qvp.QvpOrnamentRef
 
 /**
  * Hosts the Quran.ws native vector page renderer inside Compose.
@@ -66,12 +69,39 @@ fun QuranWsPageSurface(
     ayahMarker3dEnabled: Boolean = true,
     ayahMarker3dDepth: Float = 1f,
     surahFramesEnabled: Boolean = true,
-    surahHeader3dEnabled: Boolean = true
+    surahHeader3dEnabled: Boolean = true,
+    ornamentsBytes: ByteArray? = null,
+    ornamentsEnabled: Boolean = true,
+    ornamentStyle: String = "mushaf-hafs-madinah-kabir",
+    ornamentAyahMarksEnabled: Boolean = true,
+    ornamentSurahHeaderEnabled: Boolean = true,
+    ornamentPageFrameEnabled: Boolean = true
 ) {
-    val page = remember(pageBytes, letterLayerBytes) {
+    val showNativeSurahFrames = surahFramesEnabled &&
+        !(ornamentsEnabled && ornamentsBytes != null && ornamentSurahHeaderEnabled)
+    val page = remember(
+        pageBytes, letterLayerBytes, ornamentsBytes, ornamentsEnabled, ornamentStyle,
+        ornamentAyahMarksEnabled, ornamentSurahHeaderEnabled, ornamentPageFrameEnabled
+    ) {
         runCatching {
             QvpPage(pageBytes).also { decoded ->
                 if (letterLayerBytes != null) runCatching { decoded.attachLetters(letterLayerBytes) }
+                if (ornamentsEnabled && ornamentsBytes != null) {
+                    runCatching {
+                        QvpOrnaments(ornamentsBytes).use { set ->
+                            val dress = decoded.dress(
+                                set,
+                                QvpDressSpec(
+                                    style = ornamentStyle,
+                                    ayahMark = if (ornamentAyahMarksEnabled) null else QvpOrnamentRef.None,
+                                    surahHeader = if (ornamentSurahHeaderEnabled) null else QvpOrnamentRef.None,
+                                    pageFrame = if (ornamentPageFrameEnabled) null else QvpOrnamentRef.None
+                                )
+                            )
+                            if (dress == null) decoded.undress()
+                        }
+                    }
+                }
             }
         }.getOrNull()
     }
@@ -94,7 +124,7 @@ fun QuranWsPageSurface(
     val markerOverlayRef = remember { mutableStateOf<AyahMarker3dOverlay?>(null) }
     val latestMarker3dEnabled = rememberUpdatedState(ayahMarker3dEnabled)
     val latestMarker3dDepth = rememberUpdatedState(ayahMarker3dDepth)
-    val latestSurahFramesEnabled = rememberUpdatedState(surahFramesEnabled)
+    val latestSurahFramesEnabled = rememberUpdatedState(showNativeSurahFrames)
     val latestSurahHeader3dEnabled = rememberUpdatedState(surahHeader3dEnabled)
     val latestMarkerColor = rememberUpdatedState(ayahMarkColorRgba)
     val latestPaperColor = rememberUpdatedState(paperColorArgb)
@@ -120,7 +150,7 @@ fun QuranWsPageSurface(
                     QvpPageView(context).also { view ->
                         viewRef.value = view
                         view.paperColor = paperColorArgb
-                        view.surahFrames = latestSurahFramesEnabled.value
+                        view.surahFrames = showNativeSurahFrames
                         view.page = page
                         view.zoomMode = QvpZoomMode.CONTINUOUS
                         view.onWordTap = { word, _ ->
