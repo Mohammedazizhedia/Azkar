@@ -4329,3 +4329,11 @@ A push-triggered GitHub Actions run `50990918887` (`Build 19 APK (no tests)`) st
 - The Mushaf footer now keeps all three required items inside its shared 3D container: Juz/Hizb, page number, and Surah name. The Surah footer tile uses the existing Surah-card appearance preference and opens the existing Surah picker.
 - Inside the page, the printed Surah heading is not recreated as Compose text. The previous text overlay was replaced with a transparent 3D outline plaque over the existing heading; the original page lettering and Bismillah remain the source artwork.
 - Existing files only; no new renderer or source file. No tests, emulator, APK build, or device visual validation performed. Exact plaque alignment and visibility through the transparent layer remain for physical-device confirmation.
+
+
+## 2026-12-22 — Native QVP Surah-name 3D anchors
+- Working branch: `fix/qvp-surah-name-3d-anchors-2026-12-22`; based on main `6e2733ed967b02ad35cf996ff8f779e21b94dff8`. Source implementation commits: `7aa7d7473dd99836fac7d3e0d8c11aaf5fe2193f`, `d3431305b198fa03b730d4ecdc7d82222e108800`, `b8f512e754dc3d35ae4eada16a1d387258201e16`.
+- Replaced the fixed top-of-page empty plaque with a native QVP decoration overlay. It selects only `QvpDecorationKind.SURAH_NAME`, reads each decoration's page-space bounds, and maps them through the same live `QvpPageView.lineMatrix` used by the renderer. This covers every exposed Surah-name decoration on the page and follows QVP pan/zoom/layout changes; no second Surah title is drawn.
+- Kept the three footer items: Juz/Hizb, page number, and Surah name. Harmonized the Surah footer tile's light face, gold border, and elevation with the adjacent Juz/Hizb tile.
+- No tests, emulator, APK build, or device visual validation were run. Physical-device confirmation remains open for exact fit/visibility and for the QVP data's Surah-decoration coverage.
+- This entry supersedes the earlier fixed-position plaque notes below; Q3 reference branch remains untouched.
