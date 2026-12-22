@@ -2725,3 +2725,9 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 
 ### Workflow note — 2026-12-22
 - A push-triggered Build 19 APK workflow (`50990918887`) started automatically on source commit `a3eddb5b6b7d1469c7b84304aa5715178941b044`; latest observed status was Android SDK setup, before APK assembly. No manual build was requested and no artifact was confirmed. Cancellation is not exposed by the available GitHub connector.
+
+
+## 2026-12-22 — Build workflow safety
+- APK assembly is no longer triggered by ordinary pushes. The existing Build 19 workflow requires explicit workflow_dispatch or [build-apk] in the commit message.
+- A prior automatic push-triggered run (50990918887) completed and uploaded artifact 17518489606 before this guard was added. It was not manually requested. Future pushes are protected by the guard.
+- Quran multi-ayah text sharing and persisted 3D depth controls were updated on main; no device/runtime acceptance is claimed.
