@@ -729,6 +729,7 @@ internal fun QuranReaderScreen(
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val showStudyPane = !isFocusMode && maxWidth >= 840.dp && studyTarget != null
         val frameEnabled = if (showOrnamentalFrameSettings) frameDraftEnabled else ornamentalFrameEnabled
+        val cardsEnabled = if (showOrnamentalFrameSettings) frameDraft3dCardsEnabled else quran3dCardsEnabled
         SideEffect { studyPaneAvailable = maxWidth >= 840.dp }
         val currentHizbNumber = displayedPage.firstOrNull()?.ayah?.hizbQuarter?.let { (it + 3) / 4 } ?: 0
         Row(
@@ -978,10 +979,10 @@ internal fun QuranReaderScreen(
                 ) {
                     Card(
                         modifier = Modifier.fillMaxSize().padding(4.dp),
-                        shape = if (quran3dCardsEnabled) RoundedCornerShape(22.dp) else RoundedCornerShape(0.dp),
-                        colors = CardDefaults.cardColors(containerColor = if (quran3dCardsEnabled) Color(0xFFFFFEFA) else Color.Transparent),
-                        border = if (quran3dCardsEnabled) androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC6A45D)) else null,
-                        elevation = CardDefaults.cardElevation(defaultElevation = if (quran3dCardsEnabled) 10.dp else 0.dp)
+                        shape = if (cardsEnabled) RoundedCornerShape(22.dp) else RoundedCornerShape(0.dp),
+                        colors = CardDefaults.cardColors(containerColor = if (cardsEnabled) Color(0xFFFFFEFA) else Color.Transparent),
+                        border = if (cardsEnabled) androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC6A45D)) else null,
+                        elevation = CardDefaults.cardElevation(defaultElevation = if (cardsEnabled) 10.dp else 0.dp)
                     ) {
                     Column(Modifier.fillMaxSize().padding(5.dp)) {
                         if (readerChromeVisible && !showStudyPane) {
@@ -1039,10 +1040,10 @@ internal fun QuranReaderScreen(
                         Box(Modifier.weight(1f).fillMaxWidth()) {
                 Card(
                     modifier = Modifier.fillMaxSize().padding(8.dp),
-                    shape = if (quran3dCardsEnabled) RoundedCornerShape(18.dp) else RoundedCornerShape(0.dp),
-                    colors = CardDefaults.cardColors(containerColor = if (quran3dCardsEnabled) Color.White else Color.Transparent),
-                    border = if (quran3dCardsEnabled) androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC6A45D)) else null,
-                    elevation = CardDefaults.cardElevation(defaultElevation = if (quran3dCardsEnabled) 9.dp else 0.dp)
+                    shape = if (cardsEnabled) RoundedCornerShape(18.dp) else RoundedCornerShape(0.dp),
+                    colors = CardDefaults.cardColors(containerColor = if (cardsEnabled) Color.White else Color.Transparent),
+                    border = if (cardsEnabled) androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC6A45D)) else null,
+                    elevation = CardDefaults.cardElevation(defaultElevation = if (cardsEnabled) 9.dp else 0.dp)
                 ) {
                 QuranWsPageSurface(
                     pageBytes = madinahPageBytes!!,
@@ -1073,10 +1074,10 @@ internal fun QuranReaderScreen(
                 if (currentHizbNumber > 0) {
                     Box(Modifier.align(Alignment.TopEnd).padding(8.dp)) {
                         Card(
-                            shape = if (quran3dCardsEnabled) RoundedCornerShape(12.dp) else RoundedCornerShape(0.dp),
-                            colors = CardDefaults.cardColors(containerColor = if (quran3dCardsEnabled) Color.White.copy(alpha = 0.97f) else Color.Transparent),
-                            border = if (quran3dCardsEnabled) androidx.compose.foundation.BorderStroke(1.dp, ayahMarkerAccent) else null,
-                            elevation = CardDefaults.cardElevation(defaultElevation = if (quran3dCardsEnabled) 7.dp else 0.dp)
+                            shape = if (cardsEnabled) RoundedCornerShape(12.dp) else RoundedCornerShape(0.dp),
+                            colors = CardDefaults.cardColors(containerColor = if (cardsEnabled) Color.White.copy(alpha = 0.97f) else Color.Transparent),
+                            border = if (cardsEnabled) androidx.compose.foundation.BorderStroke(1.dp, ayahMarkerAccent) else null,
+                            elevation = CardDefaults.cardElevation(defaultElevation = if (cardsEnabled) 7.dp else 0.dp)
                         ) {
                             TextButton(onClick = { showHizbPicker = true }, contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp)) {
                                 Text("الحزب $currentHizbNumber  ▾", color = ayahMarkerAccent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
@@ -1193,10 +1194,10 @@ internal fun QuranReaderScreen(
                             }
                         Card(
                             modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
-                            shape = if (quran3dCardsEnabled) RoundedCornerShape(14.dp) else RoundedCornerShape(0.dp),
-                            colors = CardDefaults.cardColors(containerColor = if (quran3dCardsEnabled) Color(0xFFFCFBF7) else Color.Transparent),
+                            shape = if (cardsEnabled) RoundedCornerShape(14.dp) else RoundedCornerShape(0.dp),
+                            colors = CardDefaults.cardColors(containerColor = if (cardsEnabled) Color(0xFFFCFBF7) else Color.Transparent),
                             border = if (quran3dCardsEnabled) androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC6A45D)) else null,
-                            elevation = CardDefaults.cardElevation(defaultElevation = if (quran3dCardsEnabled) 6.dp else 0.dp)
+                            elevation = CardDefaults.cardElevation(defaultElevation = if (cardsEnabled) 6.dp else 0.dp)
                         ) {
                             Row(
                                 Modifier.fillMaxWidth().height(42.dp).padding(horizontal = 5.dp),
