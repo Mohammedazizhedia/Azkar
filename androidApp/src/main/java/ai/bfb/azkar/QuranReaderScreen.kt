@@ -974,7 +974,14 @@ internal fun QuranReaderScreen(
                     enabled = frameEnabled,
                     backgroundColor = Color.White
                 ) {
-                    Column(Modifier.fillMaxSize()) {
+                    Card(
+                        modifier = Modifier.fillMaxSize().padding(4.dp),
+                        shape = RoundedCornerShape(22.dp),
+                        colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFEFA)),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC6A45D)),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 10.dp)
+                    ) {
+                    Column(Modifier.fillMaxSize().padding(5.dp)) {
                         if (readerChromeVisible && !showStudyPane) {
                             Row(
                                 Modifier.fillMaxWidth().height(42.dp).padding(horizontal = 6.dp),
@@ -1213,6 +1220,7 @@ internal fun QuranReaderScreen(
                                 }
                             }
                         }
+                    }
                     }
                 }
             }
