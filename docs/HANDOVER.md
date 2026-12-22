@@ -1,3 +1,12 @@
+## 2026-12-22 — Q3 reference and latest-main integration
+
+- Q3 reference: branch `baseline/Q3-reference-2026-12-22`, commit `da2f7cf7dc89603e310d6b1887b39ad0d3c72fdb` (the exact main checkpoint before this integration). Keep it intact for comparison/rollback.
+- Latest-main integration branch: `fix/q3-latest-main-quran-dailyplan-2026-12-22`.
+- Ported only missing/non-conflicting PR #230 behavior. Newer Quran sharing syntax and optional source/license control remain unchanged.
+- No automated tests were run, per user instruction. APK has not yet been built in this handover.
+
+---
+
 ## 2026-12-22 — Quran sharing UI follow-up
 
 - Long-press ayah actions retain the repeated “إضافة الآية التالية” flow; selected ayahs can be shared as text or image and the selection counter remains single-line.
