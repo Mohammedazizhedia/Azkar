@@ -1,6 +1,6 @@
 ## Handover — post-Build 19 acceptance repair batch (2026-12-22)
 
-- Current branch: `main`; latest source head: `6c530c5337bde3ebd9ac96fd4873c4b0444c403d`.
+- Current branch: `main`; latest head: `e8d4f38df032d52cfc4a10aa746f87a985e09c60`. The behavior changes are in the preceding commits; the latest adds the single-ayah preview fallback.
 - Implemented in existing files only:
   - `QuranReaderScreen.kt`: removed floating/header Hizb badge and ayah-number 3D settings/overlay use; Juz + Hizb share a wider no-wrap footer card; page number is raised 3D and uses the same gold/cream framing; selection toolbar is horizontally scrollable with a one-line count and repeatable “add next ayah”; text share format updated; share studio scrolls and previews selected ayat.
   - `DailyPlanDashboardV2Preview.kt`: creation list now reads all Quran rule items from the V2 rule store, not only the current-date projection.
