@@ -4042,11 +4042,11 @@ Status: requirements recorded; implementation and visual/device acceptance are n
 
 ## Current update — 2026-12-22 Quran reader batch
 
-Main source baseline: `0af3dd0fa08dbe0f8c70f0cd146e9259b94eb94b`.
+Main source baseline: `2582d79ea1b72ba0ab362bbbbeb182d12df0dcc3`.
 
 - Added a complete in-reader media-control surface (play/pause, stop, seek, volume) and searchable reciter/riwayah and offline-surah pickers.
 - Expanded long-press actions and both text/image sharing to support optional translation, tafsir, and available word meanings with attribution; centered verse text in share cards.
 - Enabled the existing Quran ornamental-frame preference, added 3D page/navigation cards, and exposed a persisted cards on/off setting.
 - Updated Quranpedia archive sizes, SHA-256 values, and package version from the verified 2026-12-21 catalog; separated base-dump and Ibn Kathir fallback-dump version checks.
 
-**Verification status:** source changes are committed on `main`; exact-head Build 19 workflow is queued. No test suite or emulator was run. Device behavior and successful offline installation/readback of each tafsir package remain pending.
+**Verification status:** source changes are committed on `main`; exact-head Build 19 workflow `50984958956` is in progress. The prior run `50984572797` found malformed translation-tab syntax, corrected in `2582d79e`. No test suite or emulator was run. Device behavior and successful offline installation/readback of each tafsir package remain pending.
