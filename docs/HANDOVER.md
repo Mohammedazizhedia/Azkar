@@ -2413,3 +2413,5 @@ Continue directly from `main`; do not branch or create replacement files for thi
 - 3D depth is stored in `quran_3d_depth` (0.5–1.8, default 1.0), edited in the existing Mushaf appearance dialog, and applied to page/text/Surah cards, Juz/Hizb navigation cards, and the media-player card. Existing master and per-card toggles remain in place.
 - Source commits: `3d6ef51c06cc939c74f46a500f6810e63a06994b`, `480134eabb57340ee1dbe863dcc5b04e1fb3637a`, `f3625f31c8220a967edb2a6af527866b4233b558`.
 - No compile, tests, emulator, device validation, or APK build was run. Keep the roadmap acceptance items open until practical verification. Next: inspect the rest of the open V2 issues on `main`, finish source repairs in existing files, and update these same docs. Do not build an APK unless explicitly requested.
+
+- Follow-up commit `a3eddb5b6b7d1469c7b84304aa5715178941b044` performs multi-ayah tafsir lookups in one IO-context association step before the synchronous payload map. This avoids placing a suspending context switch inside a regular collection transform.
