@@ -1835,7 +1835,7 @@ internal fun QuranReaderScreen(
                                     onClick = { expandedJuzNumber = if (expandedJuzNumber == number) 0 else number },
                                     modifier = Modifier.weight(1f)
                                 ) {
-                                    Text("الجزء $number — صفحة $destinationPage", color = text, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Right)
+                                    Text("الجزء $number — اضغط لعرض الحزبين", color = text, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Right)
                                 }
                                 IconButton(onClick = {
                                     expandedJuzNumber = if (expandedJuzNumber == number) 0 else number
@@ -1854,7 +1854,7 @@ internal fun QuranReaderScreen(
                                         } else Toast.makeText(context, "صفحات هذا الجزء غير مثبتة بعد.", Toast.LENGTH_LONG).show()
                                     },
                                     modifier = Modifier.fillMaxWidth().padding(start = 16.dp)
-                                ) { Text("فتح الجزء $number", color = accent) }
+                                ) { Text("فتح بداية الجزء $number", color = accent) }
                                 (1..2).forEach { half ->
                                     val hizbNumber = (number - 1) * 2 + half
                                     val firstQuarter = (hizbNumber - 1) * 4 + 1
@@ -3190,19 +3190,23 @@ private fun QuranAyahInteractionCard(
         Column(Modifier.fillMaxWidth().padding(16.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text("سورة ${display.ayah.surahNumber}", color = accent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-            QuranAyahVerseMedallion(
-                number = display.ayah.ayahNumber,
-                styleIndex = ornamentalStyleIndex,
-                colorIndex = ornamentalColorIndex,
-                opacity = ornamentalOpacity,
-                markerColor = ayahMarkerColor
-            )
+            Box(Modifier.clickable(onClick = onAyahLongPress)) {
+                QuranAyahVerseMedallion(
+                    number = display.ayah.ayahNumber,
+                    styleIndex = ornamentalStyleIndex,
+                    colorIndex = ornamentalColorIndex,
+                    opacity = ornamentalOpacity,
+                    markerColor = ayahMarkerColor
+                )
+            }
             Spacer(Modifier.weight(1f))
             if (selectionMode) TextButton(onClick = onSelectionToggle, modifier = Modifier.widthIn(min = 58.dp), contentPadding = PaddingValues(horizontal = 3.dp, vertical = 0.dp)) { Text(if (isSelected) "محددة ✓" else "تحديد", color = if (isSelected) accent else textColor, fontSize = 10.sp, maxLines = 1, softWrap = false) }
             TextButton(onClick = onBookmark, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)) {
                 Text(if (isBookmarked) "محفوظة" else "حفظ", color = accent, fontSize = 10.sp)
             }
-            Icon(Icons.Default.Share, contentDescription = "مشاركة الآية بالضغط المطول", tint = accent, modifier = Modifier.size(18.dp))
+            IconButton(onClick = onAyahLongPress, modifier = Modifier.size(34.dp)) {
+                Icon(Icons.Default.Share, contentDescription = "مشاركة الآية", tint = accent, modifier = Modifier.size(18.dp))
+            }
         }
         Spacer(Modifier.height(10.dp))
         Text(
