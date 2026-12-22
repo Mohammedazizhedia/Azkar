@@ -1,5 +1,7 @@
 package ai.bfb.azkar
 
+// Exact-head verification trigger for post-Build 19 acceptance fixes; no runtime behavior change.
+
 import ai.bfb.azkar.data.quran.QuranOfflinePackageRepository
 import ai.bfb.azkar.data.quran.QuranRecitationLibraryStore
 import ai.bfb.azkar.data.quran.TafsirOfflinePackageStore
