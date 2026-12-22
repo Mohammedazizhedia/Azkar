@@ -235,7 +235,7 @@ fun QuranWsPageSurface(
             viewRef.value?.let { view ->
                 runCatching {
                     if (view.paperColor != paperColorArgb) view.paperColor = paperColorArgb
-                    if (view.surahFrames != latestSurahFramesEnabled.value) view.surahFrames = showNativeSurahFrames
+                    if (view.surahFrames != latestSurahFramesEnabled.value) view.surahFrames = latestSurahFramesEnabled.value
                     if (view.page !== page) view.page = page
                     if (view.zoomMode != QvpZoomMode.CONTINUOUS) view.zoomMode = QvpZoomMode.CONTINUOUS
                     view.requestLayout()
@@ -285,7 +285,7 @@ fun QuranWsPageSurface(
 
     LaunchedEffect(page, ayahMarkColorRgba, paperColorArgb, ayahMarker3dEnabled, ayahMarker3dDepth, surahFramesEnabled, surahHeader3dEnabled) {
         viewRef.value?.let { view ->
-            if (view.surahFrames != latestSurahFramesEnabled.value) view.surahFrames = showNativeSurahFrames
+            if (view.surahFrames != latestSurahFramesEnabled.value) view.surahFrames = latestSurahFramesEnabled.value
             view.postInvalidateOnAnimation()
         }
         page.theme(QvpTheme(ayahMark = latestAyahMarkColor.value, numeral = latestAyahMarkColor.value))
