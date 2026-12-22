@@ -1196,7 +1196,8 @@ internal fun QuranReaderScreen(
                                     onVolumeChange = { volume -> recitationVolume = volume; recitationPlayer.setVolume(volume) },
                                     onChooseReciter = { showReciterPicker = true },
                                     onOpenLibrary = { if (selectedRecitation != null) showRecitationLibrary = true },
-                                    accent = Color(0xFF9A7737)
+                                    accent = Color(0xFF9A7737),
+                                    depthMultiplier = effective3dDepth
                                 )
                             }
                         Card(
@@ -1384,7 +1385,8 @@ internal fun QuranReaderScreen(
                     onVolumeChange = { volume -> recitationVolume = volume; recitationPlayer.setVolume(volume) },
                     onChooseReciter = { showReciterPicker = true },
                     onOpenLibrary = { if (selectedRecitation != null) showRecitationLibrary = true },
-                    accent = accent
+                    accent = accent,
+                    depthMultiplier = effective3dDepth
                 )
             }
             if (readerChromeVisible && isFocusMode) {
@@ -3201,7 +3203,8 @@ private fun QuranReaderMediaPlayer(
     onVolumeChange: (Float) -> Unit,
     onChooseReciter: () -> Unit,
     onOpenLibrary: () -> Unit,
-    accent: Color
+    accent: Color,
+    depthMultiplier: Float = 1f
 ) {
     val safeDuration = durationMs.coerceAtLeast(0)
     val progress = if (safeDuration > 0) positionMs.coerceIn(0, safeDuration).toFloat() / safeDuration else 0f
@@ -3214,7 +3217,7 @@ private fun QuranReaderMediaPlayer(
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = Color(0xFFFAF8F1)),
         border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC7A45D).copy(alpha = .75f)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = (3f * depthMultiplier.coerceIn(0.5f, 1.8f)).dp)
     ) {
         Column(
             Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
