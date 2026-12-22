@@ -19,6 +19,7 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.TextView
 import android.graphics.Canvas
+import android.graphics.RectF
 import android.graphics.Paint
 import android.graphics.LinearGradient
 import android.graphics.Shader
@@ -64,7 +65,8 @@ fun QuranWsPageSurface(
     onVerticalSwipe: ((direction: Int) -> Unit)? = null,
     ayahMarker3dEnabled: Boolean = true,
     ayahMarker3dDepth: Float = 1f,
-    surahFramesEnabled: Boolean = true
+    surahFramesEnabled: Boolean = true,
+    surahHeader3dEnabled: Boolean = true
 ) {
     val page = remember(pageBytes, letterLayerBytes) {
         runCatching {
@@ -93,6 +95,7 @@ fun QuranWsPageSurface(
     val latestMarker3dEnabled = rememberUpdatedState(ayahMarker3dEnabled)
     val latestMarker3dDepth = rememberUpdatedState(ayahMarker3dDepth)
     val latestSurahFramesEnabled = rememberUpdatedState(surahFramesEnabled)
+    val latestSurahHeader3dEnabled = rememberUpdatedState(surahHeader3dEnabled)
     val latestMarkerColor = rememberUpdatedState(ayahMarkColorRgba)
     val latestPaperColor = rememberUpdatedState(paperColorArgb)
     var appliedZoomStep by remember(page) { mutableIntStateOf(Int.MIN_VALUE) }
@@ -157,7 +160,7 @@ fun QuranWsPageSurface(
                             ViewGroup.LayoutParams.MATCH_PARENT,
                             ViewGroup.LayoutParams.MATCH_PARENT
                         ))
-                        markerOverlayRef.value = AyahMarker3dOverlay(context, page, view, ayahMarkColorRgba, paperColorArgb, ayahMarker3dEnabled, ayahMarker3dDepth)
+                        markerOverlayRef.value = AyahMarker3dOverlay(context, page, view, ayahMarkColorRgba, paperColorArgb, ayahMarker3dEnabled, ayahMarker3dDepth, surahHeader3dEnabled)
                         addView(markerOverlayRef.value, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
                         view.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> markerOverlayRef.value?.invalidate() }
                         // The media-player dock animates the available page height. Explicitly
@@ -216,7 +219,7 @@ fun QuranWsPageSurface(
                     }
                     view.postInvalidateOnAnimation()
                     markerOverlayRef.value?.updatePage(page)
-                    markerOverlayRef.value?.updateStyle(latestMarkerColor.value, latestPaperColor.value, latestMarker3dEnabled.value, latestMarker3dDepth.value)
+                    markerOverlayRef.value?.updateStyle(latestMarkerColor.value, latestPaperColor.value, latestMarker3dEnabled.value, latestMarker3dDepth.value, latestSurahHeader3dEnabled.value)
                     markerOverlayRef.value?.invalidate()
                     view.onWordTap = { word, _ ->
                         latestOnWordTap.value?.invoke(word.wordKey)
@@ -250,14 +253,14 @@ fun QuranWsPageSurface(
         }
     )
 
-    LaunchedEffect(page, ayahMarkColorRgba, paperColorArgb, ayahMarker3dEnabled, ayahMarker3dDepth, surahFramesEnabled) {
+    LaunchedEffect(page, ayahMarkColorRgba, paperColorArgb, ayahMarker3dEnabled, ayahMarker3dDepth, surahFramesEnabled, surahHeader3dEnabled) {
         viewRef.value?.let { view ->
             if (view.surahFrames != latestSurahFramesEnabled.value) view.surahFrames = latestSurahFramesEnabled.value
             view.postInvalidateOnAnimation()
         }
         page.theme(QvpTheme(ayahMark = latestAyahMarkColor.value, numeral = latestAyahMarkColor.value))
         viewRef.value?.postInvalidateOnAnimation()
-        markerOverlayRef.value?.updateStyle(ayahMarkColorRgba, paperColorArgb, ayahMarker3dEnabled, ayahMarker3dDepth)
+        markerOverlayRef.value?.updateStyle(ayahMarkColorRgba, paperColorArgb, ayahMarker3dEnabled, ayahMarker3dDepth, surahHeader3dEnabled)
         markerOverlayRef.value?.invalidate()
     }
 
@@ -339,11 +342,13 @@ private class AyahMarker3dOverlay(
     rgba: Int,
     paperColor: Int,
     enabled: Boolean,
-    depth: Float
+    depth: Float,
+    surahHeader3dEnabled: Boolean
 ) : View(context) {
     private var markerRgba = rgba
     private var paper = paperColor
     private var isEnabled = enabled
+    private var isSurahHeader3dEnabled = surahHeader3dEnabled
     private var extrusion = depth.coerceIn(0.5f, 1.8f)
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val paperPaint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -355,6 +360,14 @@ private class AyahMarker3dOverlay(
         typeface = Typeface.create("serif", Typeface.BOLD)
     }
     private val point = FloatArray(2)
+    private val surahCardShadow = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        color = android.graphics.Color.argb(88, 38, 27, 12)
+    }
+    private val surahCardRim = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        color = android.graphics.Color.argb(205, 185, 154, 91)
+    }
 
     init {
         isClickable = false
@@ -367,17 +380,20 @@ private class AyahMarker3dOverlay(
         invalidate()
     }
 
-    fun updateStyle(rgba: Int, paperColor: Int, enabled: Boolean, depth: Float) {
+    fun updateStyle(rgba: Int, paperColor: Int, enabled: Boolean, depth: Float, surahHeader3dEnabled: Boolean) {
         markerRgba = rgba
         paper = paperColor
         isEnabled = enabled
+        isSurahHeader3dEnabled = surahHeader3dEnabled
         extrusion = depth.coerceIn(0.5f, 1.8f)
         invalidate()
     }
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        if (!isEnabled || !page.isOpen) return
+        if (!page.isOpen) return
+        val density = resources.displayMetrics.density
+        if (isEnabled) {
         val marks = runCatching { page.ayahMarks() }.getOrDefault(emptyList())
         marks.forEach { mark ->
             val matrix = runCatching { pageView.lineMatrix(mark.line) }.getOrNull() ?: return@forEach
@@ -410,6 +426,27 @@ private class AyahMarker3dOverlay(
             number.textSize = radius * 1.02f
             val baseline = point[1] - (number.ascent() + number.descent()) / 2f
             canvas.drawText(digits, point[0], baseline, number)
+        }
+        }
+        // QVP supplies exact, live geometry for every printed surah heading on this page.
+        // Draw only the raised card edge and extrusion above the ink; never cover the Quran title.
+        if (isSurahHeader3dEnabled) {
+            surahCardShadow.strokeWidth = 4f * density * extrusion
+            surahCardRim.strokeWidth = 1.15f * density
+            page.surahHeadersView().forEach { header ->
+                val left = pageView.viewOx + header.x0 * pageView.viewScale
+                val top = pageView.viewOy + header.y0 * pageView.viewScale
+                val right = pageView.viewOx + header.x1 * pageView.viewScale
+                val bottom = pageView.viewOy + header.y1 * pageView.viewScale
+                if (right - left < 8f * density || bottom - top < 5f * density) return@forEach
+                val pad = 2.2f * density
+                val radius = 5.5f * density
+                val shadowRect = RectF(left - pad + 1.8f * density, top - pad + 2.8f * density,
+                    right + pad + 1.8f * density, bottom + pad + 2.8f * density)
+                val rimRect = RectF(left - pad, top - pad, right + pad, bottom + pad)
+                canvas.drawRoundRect(shadowRect, radius, radius, surahCardShadow)
+                canvas.drawRoundRect(rimRect, radius, radius, surahCardRim)
+            }
         }
     }
 }
