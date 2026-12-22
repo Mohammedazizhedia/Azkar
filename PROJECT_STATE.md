@@ -6,7 +6,7 @@
 - Existing QVP page surface now observes vertical swipes without consuming them: swipe up reveals the player; swipe down hides it. The reader row retains remaining height when the player is hidden.
 - Replaced the plain Juz/Hizb label in the text-reader header with a compact 3D card using the existing reader appearance controls.
 - Unified text/image share selection in the existing share dialog. Content toggles cover Quran text, translation, local tafsir and word meanings; image mode retains existing template choices and preview. Quranic text uses `﴿ ﴾`; the reference follows as `(سورة الاسم: رقم الآية)`.
-- Image renderer removes the lower ornamental circle, sizes height to content, and wraps translation/tafsir publisher metadata within the frame.
+- Image renderer removes the lower ornamental circle, sizes height to content, and wraps translation/tafsir publisher metadata within the frame. The existing share studio also exposes four background presets, font scale, frame thickness and the top-ornament toggle; preview refreshes after committed adjustments.
 - Remaining: 3D treatment for the in-page ayah numeral and its independent settings control; exact-head compile/source validation and device acceptance for gestures, player, sharing and tafsir installation.
 - No APK build, automated tests, emulator or device validation performed in this pass.
 
