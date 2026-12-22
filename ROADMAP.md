@@ -1,5 +1,7 @@
 ## 2026-12-22 — Q2 Quran reader recovery (no APK)
 
+- [x] Resolve native QVP long-press for both single-word and multi-word/whole-ayah selections.
+
 - [x] Preserve Q1 Build 19 at `baseline/Q1-build19-9517fa5` (commit `9517fa5b365d3b06b4bd71d64746455387adbff0`; successful workflow #50901171493).
 - [x] Isolate Q2 repairs on `fix/Q2-quran-reader-recovery`; do not roll back or overwrite Q1.
 - [x] Remove the all-or-nothing page inventory gate: load the selected verified page directly rather than requiring pages 1 and 604.
