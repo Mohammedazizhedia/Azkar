@@ -1,3 +1,13 @@
+## 2026-12-22 — Quranpedia manifest-based source validation
+
+- Root cause confirmed from the failed GitHub Actions log: package generation stopped in `validate_freshness` because the global Quranpedia changes feed was truncated at its 1,000-row cap. The feed also contained changes for selected books even though their current official per-file dumps were already rebuilt and included those changes.
+- Replaced the global-delta gate with authoritative per-file checks against the current Quranpedia manifest: exact file size, SHA-256, Arabic source identity, book ID, and agreement between each dump's `license.version` and manifest `built_at`. The truncated global feed is no longer treated as proof that verified official dumps are stale.
+- Package provenance now records both the per-book dump build timestamp and the official manifest generation timestamp. The Android installer validates those provenance fields rather than requiring a delta-feed watermark.
+- Ibn Kathir generation now requires the exact eight approved missing ayah keys and verifies that book 136 supplies non-empty text for each; it will not silently substitute additional or different verses.
+- No tests, emulator checks, or APK build were run. The external-source collection workflow is the intended post-merge package-generation and publication step.
+ 
+---
+
 ## 2026-12-22 — Ibn Kathir validation and in-reader tafsir switching
 
 - Kept the saved default tafsir preference intact. The reader now has a separate session-only active tafsir selection; changing editions while viewing an ayah does not overwrite the saved default.
