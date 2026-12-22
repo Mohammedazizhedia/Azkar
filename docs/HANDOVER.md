@@ -2433,3 +2433,15 @@ Continue directly from `main`; do not branch or create replacement files for thi
 
 
 - Workflow-guard verification: push run 50992952187 for guard commit 8c203d6b81ddf50c4ea8e4d39df9c2ac8b73bf3e completed with conclusion `skipped`; no APK job ran from the guard change. The separate Android Verification and Release Candidate workflow was also skipped for that commit.
+
+
+## Handover — Quran persistent media player and 3D follow-up (2026-12-22)
+
+Continue from `main`; no new branch or duplicate files were created.
+- Existing Quran player is now shown by default when the verified Quran text package is loaded. It occupies the strip below the reading content and above the page footer in both reader layouts.
+- The text-reader ayah list uses `weight(1f)` so the player remains visible instead of being pushed below a full-height list.
+- The player retains play/pause, stop, seek/progress, volume slider and +/- controls, searchable reciter/riwayah picker, and offline-surah library. Selecting an ayah still sets the playback target; play without a manually selected ayah starts from the first displayed ayah.
+- Existing 3D settings now add a subtle perspective layer to the existing page/text/navigation/footer/player cards in addition to the persisted depth/elevation multiplier.
+- Audio-focus loss now updates the Compose playback state; MediaPlayer listeners are detached before release.
+- Commits: `20d3aa116220b659738cfda9c8cc8a3cc1177e6e`, `90e540f14746117d35e792512823dff82da1087f`, `17a8640473d8006115eb162644392eca040da536`.
+- Verification: push run `50996340271` and APK-only run `50996340126` both skipped; no APK, compile, tests, emulator, or device validation was performed. Keep device acceptance open. Do not build unless explicitly requested.
