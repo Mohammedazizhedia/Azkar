@@ -1,3 +1,19 @@
+## 2026-12-22 — Close Quran authoring duplication and build requested APK
+
+- [x] Keep one Quran authoring experience inside Daily Plan V2 for both routine and one-time entries.
+- [x] Confirm source path exposes daily, weekly (weekday selection), monthly (month-day selection), and yearly recurrence; optional time and end date remain available.
+- [x] Confirm supported targets: Surah, Juz, Hizb and page range.
+- [x] Confirm save routes routine rules to `createRoutineRule` and one-time entries to `addOneTimeRule` in the V2 repository.
+- [x] Keep inline searchable Surah picker and IO-bound Quran target resolution fixes.
+- [x] Remove the unused duplicate standalone Quran wird editor; retain the V2 Daily Plan editor.
+- [x] Confirm Q2 repair branch is already an ancestor of `main`; no isolated Q2 commits are left to merge.
+- [ ] Build 19 APK-only workflow must pass assemble, package/version/signature verification and artifact upload.
+- [ ] User acceptance on device: create routine and one-time entries, verify recurrence/time display, open the intended Quran location, and return to the same plan date.
+
+Validation boundary: source wiring inspected; device behavior not yet verified. APK build does not run tests or emulator.
+
+---
+
 ## 2026-12-22 — Q2 Quran reader recovery (no APK)
 
 - [x] Resolve native QVP long-press for both single-word and multi-word/whole-ayah selections.
