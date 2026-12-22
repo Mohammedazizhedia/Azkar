@@ -8,6 +8,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
@@ -234,19 +235,22 @@ internal fun DailyPlanQuranRuleEditorDialog(
                     }.getOrDefault(scheduledAtText),
                     onValueChange = {},
                     readOnly = true,
-                    modifier = Modifier.fillMaxWidth().clickable {
-                        val initial = runCatching { LocalTime.parse(scheduledAtText) }.getOrDefault(LocalTime.of(20, 0))
-                        android.app.TimePickerDialog(
-                            context,
-                            { _, hour, minute -> scheduledAtText = "%02d:%02d".format(Locale.US, hour, minute) },
-                            initial.hour,
-                            initial.minute,
-                            false
-                        ).show()
+                    modifier = Modifier.fillMaxWidth(),
+                    trailingIcon = {
+                        TextButton(onClick = {
+                            val initial = runCatching { LocalTime.parse(scheduledAtText) }.getOrDefault(LocalTime.of(20, 0))
+                            android.app.TimePickerDialog(
+                                context,
+                                { _, hour, minute -> scheduledAtText = "%02d:%02d".format(Locale.US, hour, minute) },
+                                initial.hour,
+                                initial.minute,
+                                false
+                            ).show()
+                        }) { Text("اختيار الساعة") }
                     },
                     singleLine = true,
                     label = { Text("موعد قراءة الورد") },
-                    placeholder = { Text("اضغط في أي مكان لاختيار الساعة") },
+                    placeholder = { Text("اختر الساعة أو اتركها فارغة") },
                     isError = scheduledAtText.isNotBlank() && !scheduledAtValid
                 )
                 Text("الوقت يظهر بنظام AM / PM ويُحفظ داخليًا بصيغة 24 ساعة.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
