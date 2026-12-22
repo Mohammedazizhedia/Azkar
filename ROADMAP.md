@@ -3617,3 +3617,12 @@ Acceptance evidence required: exact-head CI, emulator interaction tests, screens
 - The duplicate standalone `QuranWirdScheduleEditor.kt` remains deleted. V2 still uses `QuranWirdTargetResolver` to open the selected Surah/Juz/Hizb/page range at its correct Quran location; this resolver is not a second daily-wird UI and must remain.
 - Source commit: `ea38d0da957b27926a986d904b1979e87c45cefb`.
 - No APK built for this follow-up. Device acceptance and compile/build verification remain pending.
+
+
+## Quran reader visual closure — 2026-12-22
+
+- [x] Remove the empty screen-positioned Surah plaque and replace it with QVP-native framing of the original printed Surah headings.
+- [x] Add an independent saved enable/disable control for the Surah heading frame.
+- [ ] Device review of native frame appearance across pages with one or multiple Surah headings; refine only if the real rendered output needs it.
+- [ ] Review existing alternate page-border styles against the approved artwork before treating them as production-quality options.
+- Footer's three-card composition remains unchanged.
