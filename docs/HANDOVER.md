@@ -5,7 +5,7 @@
 
 - **Q1 baseline:** Build 19 from commit `9517fa5b365d3b06b4bd71d64746455387adbff0`; successful Actions run #50901171493. Preserved on `baseline/Q1-build19-9517fa5`.
 - **Q2 source:** updated Build 19 from commit `2582d79ea1b72ba0ab362bbbbeb182d12df0dcc3`; successful Actions run #50984958956. Main's current docs-only head when repair started: `f1ec2dff0b61d83ce368ff462e919abd52194940`.
-- **Active repair:** `fix/Q2-quran-reader-recovery`, latest repair commit `6592edf051f7cf5d3e9c04489e8a779b85a3eec6`. No changes were pushed to main and no APK workflow was triggered.
+- **Active repair:** `fix/Q2-quran-reader-recovery`, latest repair branch head `4408bb345462df4bd5eddee85afa0bd8312e9e11`. No changes were pushed to main and no APK workflow was triggered.
 - Page inventory no longer requires both endpoint pages (1 and 604); the reader probes and loads the selected page directly.
 - Player is hidden until Listen is chosen from the ayah menu; appearance settings independently control the player, page card, Quran-text card and Surah-name card. Ayah actions scroll vertically.
 - Remaining source review: verify all share/export callbacks and inspect the exact final diff. Then device acceptance is still required for visible page rendering, ayah long-press, media controls/placement and independent appearance toggles.
