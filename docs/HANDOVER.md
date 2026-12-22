@@ -2361,3 +2361,20 @@ User clarified the affected route is the Adhkar shelf opened from the home scree
 - No V1 runtime was restored. PR #231 was merged to `main` as `78cf03361bb024bf9830bc5483194d9c168df30d`. The exact-head Build 19 APK workflow (`50925166702`) started after merge and is still pending at this handover update; package/signature verification and artifact upload have not completed. No tests, emulator, or device validation were run.
 
 - Follow-up in the same draft PR: made the V2 Quran-target editor vertically scrollable so the time picker remains reachable, and made the whole surah/Juz/Hizb selector field open its list (not only the small trailing button). Target-kind changes now close stale menus.
+
+## Handover — 2026-12-22 Quran reader batch
+
+Source commit containing this batch: `924558be81ec161a3f1f9d6db58fbeae5da8d76f` (subsequent documentation commits may advance `main`).
+
+### Completed in source
+- In-reader media player controls: play/pause, stop, seek, volume, reciter choice; reciter/riwayah search and search in offline recitation downloads.
+- Long-press menu includes listening, note, tafsir/meanings/translation study, text share, image share, and export to Azkar.
+- Text and image share options can attach available translation, installed tafsir, and available word meanings with source/licence attribution. Share-card Quran text is centered.
+- Enabled existing frame preferences and added 3D page/navigation cards with a persisted master toggle; added a Hizb dropdown while retaining Juz and Surah navigation.
+- Updated Quranpedia package size/SHA pins and package version from `quran-content/tafsir-catalog.json` verified through 2026-12-21.
+
+### Pending acceptance
+- Exact-head Build 19 workflow result and APK artifact verification.
+- Device review of player placement/controls, 3D card density and settings, long-press flow, text/image shares, and Juz/Hizb navigation.
+- Install, verify, read back, and airplane-mode check each tafsir edition (Muyassar, Baghawi, Saadi, Tabari, Ibn Kathir). The checksum metadata has been refreshed in source, but a successful device install has not yet been confirmed.
+- No emulator and no test suite were run for this batch.
