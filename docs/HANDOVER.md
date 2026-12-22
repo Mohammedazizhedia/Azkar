@@ -2445,3 +2445,13 @@ Continue from `main`; no new branch or duplicate files were created.
 - Audio-focus loss now updates the Compose playback state; MediaPlayer listeners are detached before release.
 - Commits: `20d3aa116220b659738cfda9c8cc8a3cc1177e6e`, `90e540f14746117d35e792512823dff82da1087f`, `17a8640473d8006115eb162644392eca040da536`.
 - Verification: push run `50996340271` and APK-only run `50996340126` both skipped; no APK, compile, tests, emulator, or device validation was performed. Keep device acceptance open. Do not build unless explicitly requested.
+
+
+## Handover — Daily Plan V2 Quran authoring repair (2026-12-22)
+
+Continue on `main` only. Existing files were repaired; no new branch or source file was created.
+- `DailyPlanQuranRuleEditorDialog.kt`: Surah/Juz/Hizb selection is now rendered inline inside the same AlertDialog rather than a nested DropdownMenu popup. Surah list searches Arabic names and numbers. Missing map entries display a safe fallback label; no strict key-set check or `getValue` crash remains.
+- The read-only selector uses one trailing button to expand/collapse; changing target kind clears the old search query.
+- `MainActivity.kt`: opening a Quran plan task now loads/decodes the offline Quran package and resolves the target page range inside `withContext(Dispatchers.IO)`. A state guard prevents duplicate resolution taps. UI navigation and session state are updated only after the IO result returns.
+- Commits: `026d17acf1a7fc8108cc3c67af46ed179c11e12c`, `044fd7d03bf8c60f1491734af06b893e2b21240e`, `309fd9d1c79aa5b12b7084ece3e1904343dffab3`, `377dae2c79fb7d35e6aa9b6273ff22b2be95d1ac`.
+- No build, tests, emulator, or device validation. Verify authoring/save/open/return for one-time and recurring Surah/Juz/Hizb/page tasks after a user-authorized build; do not claim the crash is device-confirmed fixed yet.
