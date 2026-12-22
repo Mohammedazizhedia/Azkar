@@ -1,3 +1,17 @@
+## Handover — Daily Plan V2 Quran consolidation and requested APK (2026-12-22)
+
+- Source of truth: `main`. Before this consolidation, main was `58d01a4a357156c74da4a7f8d8bf2a4b5016255d`.
+- Q2 Quran-reader repair branch is fully contained in main's history (main ahead by 51 commits; no Q2-only commits remain). Q1 Build 19 remains preserved at `baseline/Q1-build19-9517fa5`.
+- Daily Plan V2 contains the single Quran authoring flow. Routine: daily, weekly with weekday selection, monthly with selected month days, yearly. One-time: selected date only. Optional time and optional routine end date are supported.
+- Targets: Surah, Juz, Hizb, page range. Surah picker is inline/searchable; Quran package loading/page resolution is off the UI thread.
+- V2 save wiring: routine -> `createRoutineRule`; one-time -> `addOneTimeRule`; both trigger projection refresh after successful save.
+- Removed the unused duplicate `QuranWirdScheduleEditor.kt` and four orphaned imports from MainActivity. No duplicate screen or replacement source file added.
+- Relevant commits: `394c7a900a6d70c8c61364dfa91f2ba41d3d49f1`, `b6b4b23b6eec5408a3f7ffa1d460e7d34bbcd36c`.
+- **APK requested.** The final documentation commit is marked `[build-apk]` to start Build 19 APK-only workflow. Wait for successful assemble and package/version/signature checks, then attach the uploaded artifact. This workflow does not run tests or emulator.
+- Device acceptance remains open for routine/one-time create-save-display, recurrence/time, Quran target opening and return navigation.
+
+---
+
 ## Handover — Q1/Q2 Quran reader recovery (2026-12-22; no APK)
 
 - Preserved artifact references: Q1 artifact #17480412993; earlier Q2 artifact #17515463803. No artifact was rebuilt or replaced in this pass.
