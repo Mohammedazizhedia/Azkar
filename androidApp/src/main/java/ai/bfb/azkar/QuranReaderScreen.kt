@@ -168,6 +168,46 @@ private fun tafsirPackageId(selectedTafsirId: String): String = when (selectedTa
     else -> TafsirOfflinePackageStore.AL_MUYASSAR_PACKAGE_ID
 }
 
+private fun tafsirDisplayName(tafsirId: String): String = when (tafsirId) {
+    "ar.ibn-kathir" -> "ابن كثير — دار الكتب العلمية"
+    "ar.tabari" -> "تفسير الطبري"
+    "ar.saddi" -> "تفسير السعدي"
+    "ar.baghawi" -> "تفسير البغوي"
+    else -> "التفسير الميسر"
+}
+
+@Composable
+private fun TafsirEditionSelector(
+    selectedId: String,
+    onSelect: (String) -> Unit,
+    accent: Color,
+    text: Color
+) {
+    val editions = listOf(
+        "ar.muyassar" to "الميسر",
+        "ar.ibn-kathir" to "ابن كثير",
+        "ar.tabari" to "الطبري",
+        "ar.saddi" to "السعدي",
+        "ar.baghawi" to "البغوي"
+    )
+    Row(
+        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        editions.forEach { (id, label) ->
+            FilterChip(
+                selected = selectedId == id,
+                onClick = { onSelect(id) },
+                label = { Text(label, fontSize = 10.sp) },
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = accent.copy(alpha = .16f),
+                    selectedLabelColor = text
+                )
+            )
+        }
+    }
+}
+
 private fun shareTafsirAttribution(
     commentary: String,
     manifest: TafsirPackageManifest,
@@ -269,10 +309,12 @@ internal fun QuranReaderScreen(
     var showDownloadCenter by remember { mutableStateOf(false) }
     var downloadCenterInitialCategory by remember { mutableStateOf("all") }
     val tafsirOfflineStore = remember(context) { TafsirOfflinePackageStore(context.applicationContext) }
+    var activeTafsirId by remember(selectedTafsirId) { mutableStateOf(selectedTafsirId) }
     val selectedTafsirPackageId = remember(selectedTafsirId) { tafsirPackageId(selectedTafsirId) }
+    val activeTafsirPackageId = remember(activeTafsirId) { tafsirPackageId(activeTafsirId) }
     val offlineTafsirCoverage = rememberTafsirCoverage(
         store = tafsirOfflineStore,
-        packageId = selectedTafsirPackageId,
+        packageId = activeTafsirPackageId,
         refreshKey = showDownloadCenter
     )
     var studyTarget by remember { mutableStateOf<QuranAyahSharePayload?>(null) }
@@ -845,7 +887,7 @@ internal fun QuranReaderScreen(
                         showDownloadCenter = true
                     })
                     DropdownMenuItem(text = { Text("ألوان الكلمات الصعبة") }, onClick = { showReaderToolsMenu = false; showColorOptions = true })
-                    DropdownMenuItem(text = { Text("اختيار التفسير") }, onClick = { showReaderToolsMenu = false; showTafsirChoices = true })
+                    DropdownMenuItem(text = { Text("اختيار التفسير") }, onClick = { showReaderToolsMenu = false; activeTafsirId = selectedTafsirId; showTafsirChoices = true })
                     DropdownMenuItem(text = { Text("اختيار القارئ والتلاوة") }, onClick = { showReaderToolsMenu = false; showReciterPicker = true })
                     DropdownMenuItem(text = { Text("تكبير الكلمات") }, enabled = readerFontScale < 2f || quranWordZoomStep < 8, onClick = { showReaderToolsMenu = false; readerFontScale = (readerFontScale + 0.1f).coerceAtMost(2f); quranWordZoomStep = (quranWordZoomStep + 1).coerceAtMost(8); prefs.edit().putFloat("reader_font_scale", readerFontScale).putInt("quran_word_zoom_step", quranWordZoomStep).apply() })
                     DropdownMenuItem(text = { Text("تصغير الكلمات") }, enabled = readerFontScale > 0.8f || quranWordZoomStep > 0, onClick = { showReaderToolsMenu = false; readerFontScale = (readerFontScale - 0.1f).coerceAtLeast(0.8f); quranWordZoomStep = (quranWordZoomStep - 1).coerceAtLeast(0); prefs.edit().putFloat("reader_font_scale", readerFontScale).putInt("quran_word_zoom_step", quranWordZoomStep).apply() })
@@ -1466,7 +1508,7 @@ internal fun QuranReaderScreen(
                                 )
                                 FilterChip(
                                     selected = studyContentSection == "tafsir",
-                                    onClick = { studyContentSection = "tafsir" },
+                                    onClick = { activeTafsirId = selectedTafsirId; studyContentSection = "tafsir" },
                                     label = { Text("التفسير") }
                                     )
                                     FilterChip(
@@ -1475,16 +1517,24 @@ internal fun QuranReaderScreen(
                                         label = { Text("الترجمة") }
                                 )
                             }
+                            if (studyContentSection == "tafsir") {
+                                TafsirEditionSelector(
+                                    selectedId = activeTafsirId,
+                                    onSelect = { activeTafsirId = it },
+                                    accent = accent,
+                                    text = text
+                                )
+                            }
                             val offlineCommentary = rememberOfflineTafsirCommentary(
                                 store = tafsirOfflineStore,
-                                packageId = selectedTafsirPackageId,
+                                packageId = activeTafsirPackageId,
                                 surahNumber = payload.surahNumber,
                                 ayahNumber = payload.ayahNumber
                             )
                             if (studyContentSection == "translation") {
                                 QuranTranslationStudyCard(payload, surface, text, accent, muted)
                             } else if (studyContentSection == "tafsir" && !offlineCommentary.isNullOrBlank()) {
-                                OfflineTafsirContent(offlineCommentary, surface, text, accent, muted)
+                                OfflineTafsirContent(offlineCommentary, tafsirDisplayName(activeTafsirId), surface, text, accent, muted)
                             } else {
                                 Card(
                                     modifier = Modifier.fillMaxWidth(),
@@ -1499,7 +1549,7 @@ internal fun QuranReaderScreen(
                                             surahNumber = payload.surahNumber,
                                             ayahNumber = payload.ayahNumber,
                                             section = studyContentSection,
-                                            bookId = if (studyContentSection == "tafsir") tafsirBookId(selectedTafsirId) else null,
+                                            bookId = if (studyContentSection == "tafsir") tafsirBookId(activeTafsirId) else null,
                                             height = 390.dp
                                         )
                                         Text(
@@ -2027,6 +2077,7 @@ internal fun QuranReaderScreen(
                             prefs.edit().putFloat("reader_font_scale", readerFontScale)
                                 .putFloat("reader_line_spacing", readerLineSpacing).apply()
                             showReaderAppearance = false
+                            activeTafsirId = selectedTafsirId
                             showTafsirChoices = true
                         },
                         modifier = Modifier.fillMaxWidth()
@@ -2153,7 +2204,7 @@ internal fun QuranReaderScreen(
                         )
                         FilterChip(
                             selected = studyContentSection == "tafsir",
-                            onClick = { studyContentSection = "tafsir" },
+                            onClick = { activeTafsirId = selectedTafsirId; studyContentSection = "tafsir" },
                             label = { Text("التفسير") }
                             )
                             FilterChip(
@@ -2162,16 +2213,24 @@ internal fun QuranReaderScreen(
                                 label = { Text("الترجمة") }
                         )
                     }
+                    if (studyContentSection == "tafsir") {
+                        TafsirEditionSelector(
+                            selectedId = activeTafsirId,
+                            onSelect = { activeTafsirId = it },
+                            accent = accent,
+                            text = text
+                        )
+                    }
                     val offlineCommentary = rememberOfflineTafsirCommentary(
                                 store = tafsirOfflineStore,
-                                packageId = selectedTafsirPackageId,
+                                packageId = activeTafsirPackageId,
                                 surahNumber = payload.surahNumber,
                                 ayahNumber = payload.ayahNumber
                             )
                     if (studyContentSection == "translation") {
                         QuranTranslationStudyCard(payload, surface, text, accent, muted)
                     } else if (studyContentSection == "tafsir" && !offlineCommentary.isNullOrBlank()) {
-                        OfflineTafsirContent(offlineCommentary, surface, text, accent, muted)
+                        OfflineTafsirContent(offlineCommentary, tafsirDisplayName(activeTafsirId), surface, text, accent, muted)
                     } else {
                         Card(
                             modifier = Modifier.fillMaxWidth(),
@@ -2186,7 +2245,7 @@ internal fun QuranReaderScreen(
                                     surahNumber = payload.surahNumber,
                                     ayahNumber = payload.ayahNumber,
                                     section = studyContentSection,
-                                    bookId = if (studyContentSection == "tafsir") tafsirBookId(selectedTafsirId) else null,
+                                    bookId = if (studyContentSection == "tafsir") tafsirBookId(activeTafsirId) else null,
                                     height = 340.dp
                                 )
                                 Text(
@@ -2303,6 +2362,7 @@ internal fun QuranReaderScreen(
                     TextButton(onClick = {
                         tafsirTargetWord = meaning
                         selectedWordMenu = null
+                        activeTafsirId = selectedTafsirId
                         showTafsirChoices = true
                     }) { Text("التفسير") }
                     TextButton(onClick = {
@@ -2324,12 +2384,14 @@ internal fun QuranReaderScreen(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     tafsirTargetWord?.let { Text("الكلمة: ${it.exactWord}", color = accent, fontWeight = FontWeight.Bold) }
-                    Text("الاختيار الافتراضي: " + when (selectedTafsirId) {
-                        "ar.ibn-kathir" -> "تفسير ابن كثير"
-                        "ar.tabari" -> "تفسير الطبري"
-                        "ar.saddi" -> "تفسير السعدي"
-                        else -> "التفسير الميسر"
-                    }, color = accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                    Text("التفسير الافتراضي المحفوظ: ${tafsirDisplayName(selectedTafsirId)}", color = muted, fontSize = 10.sp)
+                    Text("التفسير المعروض الآن: ${tafsirDisplayName(activeTafsirId)}", color = accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                    TafsirEditionSelector(
+                        selectedId = activeTafsirId,
+                        onSelect = { activeTafsirId = it },
+                        accent = accent,
+                        text = text
+                    )
                     tafsirTargetWord?.let { target ->
                         TextButton(onClick = {
                             val key = target.surahNumber to target.ayahNumber
@@ -2344,7 +2406,7 @@ internal fun QuranReaderScreen(
                                 showTafsirChoices = false
                                 tafsirTargetWord = null
                             } else {
-                                uriHandler.openUri("https://quranpedia.net/embed?surah=${target.surahNumber}&ayah=${target.ayahNumber}&type=tafsir&book=${tafsirBookId(selectedTafsirId)}&lock=1")
+                                uriHandler.openUri("https://quranpedia.net/embed?surah=${target.surahNumber}&ayah=${target.ayahNumber}&type=tafsir&book=${tafsirBookId(activeTafsirId)}&lock=1")
                             }
                         }) { Text("عرض التفسير داخل المصحف") }
                     }
@@ -3301,6 +3363,7 @@ private fun QuranAyahInteractionCard(
 @Composable
 private fun OfflineTafsirContent(
     commentary: String,
+    editionLabel: String,
     surface: Color,
     text: Color,
     accent: Color,
@@ -3321,7 +3384,7 @@ private fun OfflineTafsirContent(
                 Box(Modifier.width(4.dp).height(30.dp).clip(RoundedCornerShape(4.dp)).background(Color(0xFFD1AE63)))
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text("التفسير", color = Color(0xFFD1AE63), fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                    Text("التفسير الميسر • دون إنترنت", color = muted, fontSize = 10.sp)
+                    Text("$editionLabel • دون إنترنت", color = muted, fontSize = 10.sp)
                 }
             }
             HorizontalDivider(color = Color(0xFFC5A45D).copy(alpha = .35f))
