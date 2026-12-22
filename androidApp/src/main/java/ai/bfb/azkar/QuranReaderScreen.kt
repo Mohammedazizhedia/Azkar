@@ -508,6 +508,7 @@ internal fun QuranReaderScreen(
     var showOrnamentalFrameSettings by remember { mutableStateOf(false) }
     var ornamentalFrameEnabled by remember { mutableStateOf(prefs.getBoolean("ornamental_frame_enabled", true)) }
     var quran3dCardsEnabled by remember { mutableStateOf(prefs.getBoolean("quran_3d_cards_enabled", true)) }
+    var quran3dDepth by remember { mutableFloatStateOf(prefs.getFloat("quran_3d_depth", 1.0f).coerceIn(0.5f, 1.8f)) }
     var quranPageCard3dEnabled by remember { mutableStateOf(prefs.getBoolean("quran_page_card_3d_enabled", true)) }
     var quranTextCard3dEnabled by remember { mutableStateOf(prefs.getBoolean("quran_text_card_3d_enabled", true)) }
     var quranSurahCard3dEnabled by remember { mutableStateOf(prefs.getBoolean("quran_surah_card_3d_enabled", true)) }
@@ -519,6 +520,7 @@ internal fun QuranReaderScreen(
     var ornamentalFrameOpacity by remember { mutableFloatStateOf(prefs.getFloat("ornamental_frame_opacity", 0.68f).coerceIn(0.2f, 1f)) }
     var frameDraftEnabled by remember { mutableStateOf(ornamentalFrameEnabled) }
     var frameDraft3dCardsEnabled by remember { mutableStateOf(quran3dCardsEnabled) }
+    var frameDraft3dDepth by remember { mutableFloatStateOf(quran3dDepth) }
     var frameDraftPageCard3dEnabled by remember { mutableStateOf(quranPageCard3dEnabled) }
     var frameDraftTextCard3dEnabled by remember { mutableStateOf(quranTextCard3dEnabled) }
     var frameDraftSurahCard3dEnabled by remember { mutableStateOf(quranSurahCard3dEnabled) }
@@ -629,6 +631,7 @@ internal fun QuranReaderScreen(
     var showTemplates by remember { mutableStateOf(false) }
     var showTextShareOptions by remember { mutableStateOf(false) }
     var textShareTarget by remember { mutableStateOf<QuranAyahSharePayload?>(null) }
+    var textShareTargets by remember { mutableStateOf<List<QuranAyahSharePayload>>(emptyList()) }
     var selectedPayload by remember { mutableStateOf<QuranAyahSharePayload?>(null) }
     var selectedPayloads by remember { mutableStateOf<List<QuranAyahSharePayload>>(emptyList()) }
     var selectedTemplate by remember(prefs) {
@@ -736,6 +739,7 @@ internal fun QuranReaderScreen(
         val showStudyPane = !isFocusMode && maxWidth >= 840.dp && studyTarget != null
         val frameEnabled = if (showOrnamentalFrameSettings) frameDraftEnabled else ornamentalFrameEnabled
         val cardsEnabled = if (showOrnamentalFrameSettings) frameDraft3dCardsEnabled else quran3dCardsEnabled
+        val effective3dDepth = if (showOrnamentalFrameSettings) frameDraft3dDepth else quran3dDepth
         val pageCard3dEnabled = cardsEnabled && (if (showOrnamentalFrameSettings) frameDraftPageCard3dEnabled else quranPageCard3dEnabled)
         val textCard3dEnabled = cardsEnabled && (if (showOrnamentalFrameSettings) frameDraftTextCard3dEnabled else quranTextCard3dEnabled)
         val surahCard3dEnabled = cardsEnabled && (if (showOrnamentalFrameSettings) frameDraftSurahCard3dEnabled else quranSurahCard3dEnabled)
@@ -915,12 +919,9 @@ internal fun QuranReaderScreen(
                             showDownloadCenter = true
                             Toast.makeText(context, "ثبّت حزمة نص القرآن المعتمدة أولًا لاستخراج نص الآيات.", Toast.LENGTH_LONG).show()
                         } else if (canShareSelection) {
-                            val body = selectedPayloadsForAction.joinToString("\n\n") { "﴿${it.exactArabicText}﴾\n[${it.surahArabicName} • الآية ${it.ayahNumber}]" }
-                            val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
-                                type = "text/plain"
-                                putExtra(android.content.Intent.EXTRA_TEXT, body)
-                            }
-                            context.startActivity(android.content.Intent.createChooser(send, "مشاركة نص الآيات"))
+                            textShareTargets = selectedPayloadsForAction
+                            textShareTarget = null
+                            showTextShareOptions = true
                         }
                     }, enabled = selectedAyahKeys.isNotEmpty()) { Text("نص") }
                     Button(
@@ -991,7 +992,7 @@ internal fun QuranReaderScreen(
                         shape = if (pageCard3dEnabled) RoundedCornerShape(22.dp) else RoundedCornerShape(0.dp),
                         colors = CardDefaults.cardColors(containerColor = if (pageCard3dEnabled) Color(0xFFFFFEFA) else Color.Transparent),
                         border = if (pageCard3dEnabled) androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC6A45D)) else null,
-                        elevation = CardDefaults.cardElevation(defaultElevation = if (pageCard3dEnabled) 10.dp else 0.dp)
+                        elevation = CardDefaults.cardElevation(defaultElevation = if (pageCard3dEnabled) (10f * effective3dDepth).dp else 0.dp)
                     ) {
                     Column(Modifier.fillMaxSize().padding(5.dp)) {
                         if (readerChromeVisible && !showStudyPane) {
@@ -1052,7 +1053,7 @@ internal fun QuranReaderScreen(
                     shape = if (textCard3dEnabled) RoundedCornerShape(18.dp) else RoundedCornerShape(0.dp),
                     colors = CardDefaults.cardColors(containerColor = if (textCard3dEnabled) Color.White else Color.Transparent),
                     border = if (textCard3dEnabled) androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC6A45D)) else null,
-                    elevation = CardDefaults.cardElevation(defaultElevation = if (textCard3dEnabled) 9.dp else 0.dp)
+                    elevation = CardDefaults.cardElevation(defaultElevation = if (textCard3dEnabled) (9f * effective3dDepth).dp else 0.dp)
                 ) {
                 QuranWsPageSurface(
                     pageBytes = madinahPageBytes!!,
@@ -1145,12 +1146,9 @@ internal fun QuranReaderScreen(
                                     TextButton(
                                         onClick = {
                                             if (canShareSelection) {
-                                                val body = selectedPayloadsForAction.joinToString("\n\n") { "﴿${it.exactArabicText}﴾\n[${it.surahArabicName} • الآية ${it.ayahNumber}]" }
-                                                val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
-                                                    type = "text/plain"
-                                                    putExtra(android.content.Intent.EXTRA_TEXT, body)
-                                                }
-                                                context.startActivity(android.content.Intent.createChooser(send, "مشاركة نص الآيات"))
+                                                textShareTargets = selectedPayloadsForAction
+                                                textShareTarget = null
+                                                showTextShareOptions = true
                                             } else Toast.makeText(context, "ثبّت حزمة نص القرآن المعتمدة أولًا.", Toast.LENGTH_LONG).show()
                                         },
                                         enabled = selectedAyahKeys.isNotEmpty()
@@ -1231,7 +1229,7 @@ internal fun QuranReaderScreen(
                                     shape = if (surahCard3dEnabled) RoundedCornerShape(12.dp) else RoundedCornerShape(0.dp),
                                     colors = CardDefaults.cardColors(containerColor = if (surahCard3dEnabled) Color(0xFFFFFEFA) else Color.Transparent),
                                     border = if (surahCard3dEnabled) androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC6A45D)) else null,
-                                    elevation = CardDefaults.cardElevation(defaultElevation = if (surahCard3dEnabled) 6.dp else 0.dp)
+                                    elevation = CardDefaults.cardElevation(defaultElevation = if (surahCard3dEnabled) (6f * effective3dDepth).dp else 0.dp)
                                 ) {
                                     TextButton(onClick = { showSurahPicker = true }) {
                                         Text("سورة ${madinahSurahNames[framedSurahNumber]}", color = Color(0xFF123D32), fontSize = 10.sp, fontWeight = FontWeight.Bold)
@@ -2410,15 +2408,19 @@ internal fun QuranReaderScreen(
         )
     }
 
-    if (showTextShareOptions && textShareTarget != null) {
-        val target = textShareTarget!!
+    if (showTextShareOptions && (textShareTarget != null || textShareTargets.isNotEmpty())) {
+        val targets = if (textShareTargets.isNotEmpty()) textShareTargets else listOfNotNull(textShareTarget)
         AlertDialog(
-            onDismissRequest = { showTextShareOptions = false; textShareTarget = null },
-            title = { Text("خيارات مشاركة النص", color = text) },
+            onDismissRequest = {
+                showTextShareOptions = false
+                textShareTarget = null
+                textShareTargets = emptyList()
+            },
+            title = { Text(if (targets.size == 1) "خيارات مشاركة النص" else "خيارات مشاركة ${targets.size} آيات", color = text) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("${target.surahArabicName} • الآية ${target.ayahNumber}", color = accent, fontWeight = FontWeight.Bold)
-                    Text("حدد المحتوى الذي تريد إرفاقه مع نص الآية.", color = muted, fontSize = 11.sp)
+                    Text(if (targets.size == 1) "${targets.first().surahArabicName} • الآية ${targets.first().ayahNumber}" else "سيتم إرفاق المحتوى المتاح لكل آية على حدة.", color = accent, fontWeight = FontWeight.Bold)
+                    Text("حدد المحتوى الذي تريد إرفاقه مع نص الآيات.", color = muted, fontSize = 11.sp)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(checked = includeShareTranslation, onCheckedChange = {
                             includeShareTranslation = it
@@ -2450,49 +2452,63 @@ internal fun QuranReaderScreen(
                             val tafsirManifest = if (includeShareTafsir) withContext(Dispatchers.IO) {
                                 tafsirOfflineStore.installedManifest(selectedTafsirPackageId)
                             } else null
-                            val tafsirText = if (includeShareTafsir && tafsirManifest != null) withContext(Dispatchers.IO) {
-                                tafsirOfflineStore.commentaryFor(selectedTafsirPackageId, target.surahNumber, target.ayahNumber)
-                            } else null
-                            if (includeShareTafsir && (tafsirManifest == null || tafsirText == null)) {
-                                error("التفسير المختار غير مثبت أو غير متاح لهذه الآية. ثبّته أولًا أو أوقف خيار التفسير.")
+                            if (includeShareTafsir && tafsirManifest == null) {
+                                error("التفسير المختار غير مثبت. ثبّته أولًا أو أوقف خيار إرفاق التفسير.")
                             }
-                            val meanings = if (includeShareMeanings) activeWordMeanings[target.surahNumber to target.ayahNumber]?.words.orEmpty() else emptyList()
-                            val sources = meanings.map { meaning ->
-                                "${meaning.sourceName} • ${meaning.edition} • ${meaning.sourceUrl} • ${meaning.licenseName} • ${meaning.licenseUrl}"
-                            }.distinct()
-                            val prepared = target.copy(
-                                translation = if (includeShareTranslation) target.translation else null,
-                                tafsir = tafsirText?.let { value ->
-                                    tafsirManifest?.let { manifest -> shareTafsirAttribution(value, manifest, target.surahNumber, target.ayahNumber) }
-                                },
-                                wordMeanings = meanings.takeIf { it.isNotEmpty() }?.joinToString("\n") { "${it.exactWord}: ${it.meaningArabic}" },
-                                wordMeaningsSource = sources.takeIf { it.isNotEmpty() }?.joinToString("\n")
-                            )
-                            buildString {
-                                append("﴿").append(prepared.exactArabicText).append("﴾")
-                                append("\n[").append(prepared.surahArabicName).append(" • الآية ").append(prepared.ayahNumber).append("]")
-                                prepared.translation?.let { append("\n\nالترجمة:\n").append(it.text).append("\n").append(it.translatorOrPublisher).append(" • ").append(it.edition).append("\n").append(it.sourceUrl).append(" • ").append(it.licenseName).append(" • ").append(it.licenseUrl) }
-                                prepared.tafsir?.let { append("\n\nالتفسير:\n").append(it.text).append("\n").append(it.authorOrPublisher).append(" • ").append(it.edition).append("\n").append(it.sourceUrl).append(" • ").append(it.licenseName).append(" • ").append(it.licenseUrl) }
-                                prepared.wordMeanings?.let { append("\n\nمعاني الكلمات:\n").append(it) }
-                                prepared.wordMeaningsSource?.let { append("\nمصادر المعاني:\n").append(it) }
-                                append("\n\nمصدر النص: ").append(prepared.quranTextSourceName).append(" • ").append(prepared.quranTextSourceUrl)
-                                append("\nترخيص النص: ").append(prepared.quranTextLicenseName).append(" • ").append(prepared.quranTextLicenseUrl)
+                            val prepared = targets.map { target ->
+                                val tafsirText = if (includeShareTafsir) withContext(Dispatchers.IO) {
+                                    tafsirOfflineStore.commentaryFor(selectedTafsirPackageId, target.surahNumber, target.ayahNumber)
+                                } else null
+                                if (includeShareTafsir && tafsirText == null) {
+                                    error("التفسير المحلي غير متاح للآية ${target.surahArabicName} ${target.ayahNumber}.")
+                                }
+                                val meanings = if (includeShareMeanings) activeWordMeanings[target.surahNumber to target.ayahNumber]?.words.orEmpty() else emptyList()
+                                val sources = meanings.map { meaning ->
+                                    "${meaning.sourceName} • ${meaning.edition} • ${meaning.sourceUrl} • ${meaning.licenseName} • ${meaning.licenseUrl}"
+                                }.distinct()
+                                target.copy(
+                                    translation = if (includeShareTranslation) target.translation else null,
+                                    tafsir = tafsirText?.let { value ->
+                                        tafsirManifest?.let { manifest -> shareTafsirAttribution(value, manifest, target.surahNumber, target.ayahNumber) }
+                                    },
+                                    wordMeanings = meanings.takeIf { it.isNotEmpty() }?.joinToString("\n") { "${it.exactWord}: ${it.meaningArabic}" },
+                                    wordMeaningsSource = sources.takeIf { it.isNotEmpty() }?.joinToString("\n")
+                                )
+                            }
+                            prepared.joinToString("\n\n━━━━━━━━━━━━\n\n") { item ->
+                                buildString {
+                                    append("﴿").append(item.exactArabicText).append("﴾")
+                                    append("\n[").append(item.surahArabicName).append(" • الآية ").append(item.ayahNumber).append("]")
+                                    item.translation?.let { append("\n\nالترجمة:\n").append(it.text).append("\n").append(it.translatorOrPublisher).append(" • ").append(it.edition).append("\n").append(it.sourceUrl).append(" • ").append(it.licenseName).append(" • ").append(it.licenseUrl) }
+                                    item.tafsir?.let { append("\n\nالتفسير:\n").append(it.text).append("\n").append(it.authorOrPublisher).append(" • ").append(it.edition).append("\n").append(it.sourceUrl).append(" • ").append(it.licenseName).append(" • ").append(it.licenseUrl) }
+                                    item.wordMeanings?.let { append("\n\nمعاني الكلمات:\n").append(it) }
+                                    item.wordMeaningsSource?.let { append("\nمصادر المعاني:\n").append(it) }
+                                    append("\n\nمصدر النص: ").append(item.quranTextSourceName).append(" • ").append(item.quranTextSourceUrl)
+                                    append("\nترخيص النص: ").append(item.quranTextLicenseName).append(" • ").append(item.quranTextLicenseUrl)
+                                }
                             }
                         }.onSuccess { body ->
                             val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
                                 type = "text/plain"
                                 putExtra(android.content.Intent.EXTRA_TEXT, body)
                             }
-                            context.startActivity(android.content.Intent.createChooser(send, "مشاركة نص الآية ومرفقاته"))
+                            context.startActivity(android.content.Intent.createChooser(send, if (targets.size == 1) "مشاركة نص الآية ومرفقاته" else "مشاركة نص الآيات ومرفقاتها"))
                             textShareTarget = null
+                            textShareTargets = emptyList()
                         }.onFailure { error ->
-                            Toast.makeText(context, error.message ?: "تعذرت مشاركة الآية.", Toast.LENGTH_LONG).show()
+                            Toast.makeText(context, error.message ?: "تعذرت مشاركة الآيات.", Toast.LENGTH_LONG).show()
                             showTextShareOptions = true
                         }
                     }
                 }) { Text("مشاركة") }
             },
-            dismissButton = { TextButton(onClick = { showTextShareOptions = false; textShareTarget = null }) { Text("إلغاء") } },
+            dismissButton = {
+                TextButton(onClick = {
+                    showTextShareOptions = false
+                    textShareTarget = null
+                    textShareTargets = emptyList()
+                }) { Text("إلغاء") }
+            },
             containerColor = surface
         )
     }
@@ -2759,6 +2775,8 @@ internal fun QuranReaderScreen(
                             Switch(checked = checked, onCheckedChange = change)
                         }
                     }
+                    Text("عمق الظلال والبروز · ${"%.2f".format(frameDraft3dDepth)}×", color = text, fontSize = 11.sp)
+                    Slider(value = frameDraft3dDepth, onValueChange = { frameDraft3dDepth = it }, valueRange = 0.5f..1.8f)
                     HorizontalDivider(color = accent.copy(alpha = .16f))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -2873,6 +2891,7 @@ internal fun QuranReaderScreen(
                 TextButton(onClick = {
                     ornamentalFrameEnabled = frameDraftEnabled
                     quran3dCardsEnabled = frameDraft3dCardsEnabled
+                    quran3dDepth = frameDraft3dDepth.coerceIn(0.5f, 1.8f)
                     quranPageCard3dEnabled = frameDraftPageCard3dEnabled
                     quranTextCard3dEnabled = frameDraftTextCard3dEnabled
                     quranSurahCard3dEnabled = frameDraftSurahCard3dEnabled
@@ -2886,6 +2905,7 @@ internal fun QuranReaderScreen(
                     prefs.edit()
                         .putBoolean("ornamental_frame_enabled", ornamentalFrameEnabled)
                         .putBoolean("quran_3d_cards_enabled", quran3dCardsEnabled)
+                        .putFloat("quran_3d_depth", quran3dDepth)
                         .putBoolean("quran_page_card_3d_enabled", quranPageCard3dEnabled)
                         .putBoolean("quran_text_card_3d_enabled", quranTextCard3dEnabled)
                         .putBoolean("quran_surah_card_3d_enabled", quranSurahCard3dEnabled)
@@ -2904,6 +2924,7 @@ internal fun QuranReaderScreen(
                     TextButton(onClick = {
                         frameDraftEnabled = true
                         frameDraft3dCardsEnabled = true
+                        frameDraft3dDepth = 1.0f
                         frameDraftPageCard3dEnabled = true
                         frameDraftTextCard3dEnabled = true
                         frameDraftSurahCard3dEnabled = true
