@@ -127,4 +127,4 @@ jobs:
             dist/SIGNATURE-INFO.txt
           if-no-files-found: error
           retention-days: 14
-# Build request: latest-main APK after PRs 238-240; no tests or emulator.
+# Build request: Build 20 APK for merged PR #245 (Quran.ws original Mushaf ornaments); APK assembly only, no tests or emulator.
