@@ -2455,3 +2455,10 @@ Continue on `main` only. Existing files were repaired; no new branch or source f
 - `MainActivity.kt`: opening a Quran plan task now loads/decodes the offline Quran package and resolves the target page range inside `withContext(Dispatchers.IO)`. A state guard prevents duplicate resolution taps. UI navigation and session state are updated only after the IO result returns.
 - Commits: `026d17acf1a7fc8108cc3c67af46ed179c11e12c`, `044fd7d03bf8c60f1491734af06b893e2b21240e`, `309fd9d1c79aa5b12b7084ece3e1904343dffab3`, `377dae2c79fb7d35e6aa9b6273ff22b2be95d1ac`.
 - No build, tests, emulator, or device validation. Verify authoring/save/open/return for one-time and recurring Surah/Juz/Hizb/page tasks after a user-authorized build; do not claim the crash is device-confirmed fixed yet.
+
+
+## 2026-12-22 — Daily Plan V2 Quran authoring handoff
+- Mainline commit: `9941c143b4196387b6d468423a59d72c59f360a6`.
+- The existing `DailyPlanQuranRuleEditorDialog` and `DailyPlanQuranRuleRepository` already support one-time/non-routine entries and recurring rules; recurrence choices include daily, weekly weekdays, monthly day sets, and yearly. The existing time field is optional and persisted as `HH:mm`.
+- Follow-up fix: explicit trailing action opens the existing `TimePickerDialog`; the inline target selector's Compose `padding` import is present.
+- Do not recreate these flows. Remaining acceptance is compile/CI plus actual device verification of create/save/readback/projection/time/Quran open-return. No APK, tests, emulator, or device verification performed for this pass.
