@@ -1,3 +1,14 @@
+## Handover — Q2 final Mushaf/share pass (2026-12-22)
+
+- QVP-backed 3D ayah medallions use canonical ayah-mark geometry and the live line matrix; settings expose an enable switch and depth control while retaining the existing marker color palette.
+- Share-card height is content-driven with per-template minimums; no fixed poster height is forced for short content.
+- All circular ornaments are removed from the image card.
+- Text shares retain the surah/ayah reference when the Quran text toggle is off.
+- Multi-card ZIP rendering receives the same customization object as preview/direct share.
+- Build validation is pending on the exact latest main commit; device verification is still required.
+
+---
+
 ## Handover — Q2 Mushaf interactions and share studio (2026-12-22)
 
 - Source of truth: existing `main`; no branch or new source path created. Q1 baseline remains untouched.
