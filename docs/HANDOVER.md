@@ -2402,3 +2402,14 @@ Source commit containing this batch: `2582d79ea1b72ba0ab362bbbbeb182d12df0dcc3` 
 - APK SHA-256: `aea9977548f4fd90d71c077c40d14f509101dfaa6af80113c13153aa6b29eefe`.
 - Stable signing certificate SHA-256 unchanged: `57fd77f3d60faa95c362668b89c83cfe80a4ffd32f9f68edcf731d5b2064ce3c`.
 - No tests and no emulator were run. Real-device behavior and tafsir download/install/readback remain user acceptance items.
+
+
+## Handover — 2026-12-22 Quran share + 3D depth follow-up
+
+Continue directly from `main`; do not branch or create replacement files for this work.
+
+- Multi-ayah text share now opens the existing options dialog and supports translation, local tafsir, and available word meanings per ayah. Tafsir must be installed and available for every selected ayah when that option is enabled; otherwise the user receives a specific error and can retry without losing selection.
+- Single-ayah text share clears stale multi-selection state before opening the same dialog. Image share continues to use the existing template picker, preview, save/share renderer and attribution options.
+- 3D depth is stored in `quran_3d_depth` (0.5–1.8, default 1.0), edited in the existing Mushaf appearance dialog, and applied to page/text/Surah cards, Juz/Hizb navigation cards, and the media-player card. Existing master and per-card toggles remain in place.
+- Source commits: `3d6ef51c06cc939c74f46a500f6810e63a06994b`, `480134eabb57340ee1be863dcc5b04e1fb3637a`, `f3625f31c8220a967edb2a6af527866b4233b558`.
+- No compile, tests, emulator, device validation, or APK build was run. Keep the roadmap acceptance items open until practical verification. Next: inspect the rest of the open V2 issues on `main`, finish source repairs in existing files, and update these same docs. Do not build an APK unless explicitly requested.
