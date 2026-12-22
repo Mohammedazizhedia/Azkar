@@ -4042,7 +4042,7 @@ Status: requirements recorded; implementation and visual/device acceptance are n
 
 ## Current update — 2026-12-22 Quran reader batch
 
-Main source baseline: `924558be81ec161a3f1f9d6db58fbeae5da8d76f`.
+Main source baseline: `208c3426d28d36abe4fe857dfdac084d196de706`.
 
 - Added a complete in-reader media-control surface (play/pause, stop, seek, volume) and searchable reciter/riwayah and offline-surah pickers.
 - Expanded long-press actions and both text/image sharing to support optional translation, tafsir, and available word meanings with attribution; centered verse text in share cards.
