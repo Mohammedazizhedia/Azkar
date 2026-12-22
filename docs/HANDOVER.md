@@ -1,3 +1,15 @@
+## Handover — Build 19 verified (2026-12-22)
+
+- Current source: `main` at `f40d59e23613ef31cd7f9857c08b0b19909ab350`.
+- Build 19 APK-only workflow #51033612975 succeeded on the exact source head. All nine job steps passed, including stable signing-key verification, APK assembly, package/version/signature checks and artifact upload.
+- Artifact: #17536488371 (`azkar-build19-debug-apk`). APK SHA-256: `db3ab6f2d8c2ca193bd58c469604986de1df181f229aeae31a6f69764bc112b6`.
+- Identity: `ai.bfb.azkar.debug`, `0.3.0-dev`, build `19`; pinned signing certificate SHA-256: `57fd77f3d60faa95c362668b89c83cfe80a4ffd32f9f68edcf731d5b2064ce3c`.
+- This closes the source/build gate. It does not close device acceptance: no test suite, emulator or physical device was run.
+- Device checklist: Mushaf page visibility/stability; tafsir download/install; long-press Share/Listen/Note; player placement and swipe gestures; play/pause/seek/volume/reciter; 3D ayah marker toggle/depth; text/image/multi-image ZIP share and customizations.
+- Q1 baseline remains untouched. No new source files or branches were created in this repair pass.
+
+---
+
 ## Handover — Q2 final Mushaf/share pass (2026-12-22)
 
 - QVP-backed 3D ayah medallions use canonical ayah-mark geometry and the live line matrix; settings expose an enable switch and depth control while retaining the existing marker color palette.
