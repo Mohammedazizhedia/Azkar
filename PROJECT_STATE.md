@@ -1,3 +1,18 @@
+## 2026-12-22 — Q1/Q2 Quran reader recovery (source repair; no APK)
+
+- Q1's retained Actions artifact is #17480412993 (`azkar-build19-debug-apk`); Q2's earlier artifact is #17515463803. Neither artifact was rebuilt or replaced during this repair.
+- Native QVP long-press now resolves the first selected word when QVP reports a multi-word/whole-ayah selection, rather than requiring exactly one selected word. Both native view creation and update callbacks use the same behavior.
+
+- Q1 is preserved at commit `9517fa5b365d3b06b4bd71d64746455387adbff0` on `baseline/Q1-build19-9517fa5`; its Build 19 workflow run #50901171493 succeeded. Do not rewrite or delete this baseline.
+- Q2 is the updated Build 19 source at `2582d79ea1b72ba0ab362bbbbeb182d12df0dcc3` (workflow #50984958956); the current main documentation head is `f1ec2dff0b61d83ce368ff462e919abd52194940`.
+- Active repair branch: `fix/Q2-quran-reader-recovery`; latest repair branch head: `4408bb345462df4bd5eddee85afa0bd8312e9e11`.
+- Quran page loading now probes the selected page directly instead of requiring both page 1 and page 604 to exist before any page can render. This prevents a missing endpoint page from suppressing a valid current page.
+- The media player is gated by an explicit Listen action from the ayah long-press menu, remains in the reserved area below the page, and can be disabled in Quran appearance settings. Its controls are compacted.
+- Quran appearance settings now persist independent switches for the page card, Quran-text card, Surah-name card and media player. The ayah action dialog is scrollable so its complete action list remains reachable.
+- Source review only. No APK, tests, emulator or physical-device validation was run. Package ID, VERSION, BUILD_NUMBER and signing identity are unchanged. Device acceptance remains open.
+
+---
+
 ## 2026-12-21 — V2-only Daily Plan runtime cutover (merged)
 
 - Runtime cleanup merge commit: `94c05001453b57750c97fd92d7ab8b542ab8061f`; PR #228 merged by squash from base `5c0c46aed5fa574f6a0623a1091d7ae2adcf4e05`.

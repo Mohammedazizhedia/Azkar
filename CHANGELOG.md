@@ -1,3 +1,16 @@
+## Unreleased — Q2 Quran reader recovery (2026-12-22; no APK)
+
+- Fix native Mushaf long-press resolution when QVP reports a multi-word verse selection, and keep the full action list scrollable.
+
+- Preserved the earlier working Build 19 as Q1 on `baseline/Q1-build19-9517fa5`; Q2 repairs remain isolated on `fix/Q2-quran-reader-recovery`.
+- Load the selected verified Mushaf page directly; a missing page 1 or 604 no longer blocks an otherwise valid current page.
+- Gate the compact in-reader Quran media player behind the explicit Listen action from the ayah long-press menu, with a persisted enable/disable setting.
+- Add independent persisted 3D-card controls for the Quran page, Quran text and Surah name.
+- Keep the ayah long-press action list reachable with vertical scrolling.
+- No APK, tests, emulator or device validation performed.
+
+---
+
 ## Unreleased — V2-only Daily Plan runtime (2026-12-21)
 
 - Removed the legacy Daily Plan dashboard UI and all navigation back to it.

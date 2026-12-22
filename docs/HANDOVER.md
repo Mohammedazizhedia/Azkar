@@ -1,3 +1,18 @@
+## Handover — Q1/Q2 Quran reader recovery (2026-12-22; no APK)
+
+- Preserved artifact references: Q1 artifact #17480412993; earlier Q2 artifact #17515463803. No artifact was rebuilt or replaced in this pass.
+- Native QVP long-press accepts multi-word selections by resolving the first selected word to its ayah; both AndroidView factory and update callbacks are aligned.
+
+- **Q1 baseline:** Build 19 from commit `9517fa5b365d3b06b4bd71d64746455387adbff0`; successful Actions run #50901171493. Preserved on `baseline/Q1-build19-9517fa5`.
+- **Q2 source:** updated Build 19 from commit `2582d79ea1b72ba0ab362bbbbeb182d12df0dcc3`; successful Actions run #50984958956. Main's current docs-only head when repair started: `f1ec2dff0b61d83ce368ff462e919abd52194940`.
+- **Active repair:** `fix/Q2-quran-reader-recovery`, latest repair branch head `4408bb345462df4bd5eddee85afa0bd8312e9e11`. No changes were pushed to main and no APK workflow was triggered.
+- Page inventory no longer requires both endpoint pages (1 and 604); the reader probes and loads the selected page directly.
+- Player is hidden until Listen is chosen from the ayah menu; appearance settings independently control the player, page card, Quran-text card and Surah-name card. Ayah actions scroll vertically.
+- Remaining source review: verify all share/export callbacks and inspect the exact final diff. Then device acceptance is still required for visible page rendering, ayah long-press, media controls/placement and independent appearance toggles.
+- No APK, tests, emulator or physical-device validation were run. Do not build until the user separately asks.
+
+---
+
 ## Handover — V2-only Daily Plan runtime cleanup (2026-12-21)
 
 - Runtime cleanup merge commit: `94c05001453b57750c97fd92d7ab8b542ab8061f`; PR #228 merged from base `5c0c46aed5fa574f6a0623a1091d7ae2adcf4e05`.

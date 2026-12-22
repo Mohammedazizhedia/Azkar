@@ -103,8 +103,10 @@ fun QuranWsPageSurface(
                             latestOnWordTap.value?.invoke(word.wordKey)
                         }
                         view.onSelectionChanged = { selectedWordIndices ->
-                            if (selectedWordIndices.size == 1) {
-                                page.words.getOrNull(selectedWordIndices[0])?.wordKey?.let { wordKey ->
+                            if (selectedWordIndices.isNotEmpty()) {
+                                // A long press may select one word or a whole verse range.
+                                // Resolve the first selected word back to its ayah in both cases.
+                                page.words.getOrNull(selectedWordIndices.first())?.wordKey?.let { wordKey ->
                                     latestOnWordLongPress.value?.invoke(wordKey)
                                 }
                             }
@@ -161,11 +163,13 @@ fun QuranWsPageSurface(
                         latestOnWordTap.value?.invoke(word.wordKey)
                     }
                     view.onSelectionChanged = { selectedWordIndices ->
-                        if (selectedWordIndices.size == 1) {
-                            page.words.getOrNull(selectedWordIndices[0])?.wordKey?.let { wordKey ->
-                                latestOnWordLongPress.value?.invoke(wordKey)
+                        if (selectedWordIndices.isNotEmpty()) {
+                                // A long press may select one word or a whole verse range.
+                                // Resolve the first selected word back to its ayah in both cases.
+                                page.words.getOrNull(selectedWordIndices.first())?.wordKey?.let { wordKey ->
+                                    latestOnWordLongPress.value?.invoke(wordKey)
+                                }
                             }
-                        }
                     }
                     view.onSwipe = { delta -> latestOnPageSwipe.value?.invoke(delta) }
                     view.onEmptyTap = { latestOnEmptyPageTap.value?.invoke() }
