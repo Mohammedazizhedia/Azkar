@@ -235,16 +235,8 @@ internal fun QuranReaderScreen(
     var tajweedSchemeBytes by remember { mutableStateOf<ByteArray?>(null) }
     var madinahPageError by remember { mutableStateOf<String?>(null) }
     var pageLoadAttempt by remember { mutableIntStateOf(0) }
-    LaunchedEffect(madinahPageDirectory) {
-        // Page images are the primary reader payload. Letter segmentation is an optional
-        // interaction layer and must never prevent the Mushaf itself from opening.
-        madinahPagesInstalled = withContext(Dispatchers.IO) {
-            runCatching {
-                val store = QuranWsPageStore(madinahPageDirectory)
-                store.readPageBytes(1).isNotEmpty() && store.readPageBytes(604).isNotEmpty()
-            }.getOrDefault(false)
-        }
-    }
+    // The selected page is probed directly below. Do not gate the whole Mushaf on
+    // pages 1 and 604 both being present; a valid current page must remain readable.
     val libraryStore = remember(context) { QuranReaderLibraryStore(context.applicationContext) }
     var libraryBookmarks by remember(libraryStore) { mutableStateOf(libraryStore.bookmarks()) }
     var isFocusMode by remember { mutableStateOf(false) }
@@ -301,7 +293,7 @@ internal fun QuranReaderScreen(
                 runCatching { packageRepository.load() }.getOrNull() to
                     runCatching {
                         val pageStore = QuranWsPageStore(madinahPageDirectory)
-                        pageStore.readPageBytes(1).isNotEmpty() && pageStore.readPageBytes(604).isNotEmpty()
+                        pageStore.readPageBytes(selectedPage).isNotEmpty()
                     }.getOrDefault(false)
             }
             installedPackage = refreshed.first
@@ -351,24 +343,27 @@ internal fun QuranReaderScreen(
         recitationLoading = false
     }
 
-    LaunchedEffect(selectedPage, madinahPagesInstalled, pageLoadAttempt) {
+    LaunchedEffect(selectedPage, pageLoadAttempt) {
         madinahPageBytes = null
         madinahLetterLayerBytes = null
         madinahPageError = null
-        if (madinahPagesInstalled) {
-            val result = withContext(Dispatchers.IO) {
-                runCatching {
-                    val store = QuranWsPageStore(madinahPageDirectory)
-                    val pageBytes = store.readPageBytes(selectedPage)
-                    val letterLayerBytes = runCatching { store.readLetterLayerBytes(selectedPage) }.getOrNull()
-                    pageBytes to letterLayerBytes
-                }
+        val result = withContext(Dispatchers.IO) {
+            runCatching {
+                val store = QuranWsPageStore(madinahPageDirectory)
+                val pageBytes = store.readPageBytes(selectedPage)
+                require(pageBytes.isNotEmpty()) { "ملف صفحة المصحف الحالية غير موجود أو فارغ." }
+                val letterLayerBytes = runCatching { store.readLetterLayerBytes(selectedPage) }.getOrNull()
+                pageBytes to letterLayerBytes
             }
-            result.onSuccess {
-                madinahPageBytes = it.first
-                madinahLetterLayerBytes = it.second
-                madinahPageError = null
-            }.onFailure { madinahPageError = it.message ?: "تعذر تحميل صفحة المصحف." }
+        }
+        result.onSuccess {
+            madinahPageBytes = it.first
+            madinahLetterLayerBytes = it.second
+            madinahPagesInstalled = true
+            madinahPageError = null
+        }.onFailure {
+            madinahPagesInstalled = false
+            madinahPageError = it.message ?: "تعذر تحميل صفحة المصحف."
         }
     }
     LaunchedEffect(showDownloadCenter) {
@@ -1232,8 +1227,15 @@ internal fun QuranReaderScreen(
                                         Text(selectedPage.toString(), color = Color(0xFF123D32), fontSize = 9.sp, fontWeight = FontWeight.Bold, modifier = Modifier.clickable { pageJumpText = selectedPage.toString(); showPageJumpDialog = true })
                                     }
                                 }
-                                TextButton(onClick = { showSurahPicker = true }) {
-                                    Text("سورة ${madinahSurahNames[framedSurahNumber]}", color = Color(0xFF123D32), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                Card(
+                                    shape = if (surahCard3dEnabled) RoundedCornerShape(12.dp) else RoundedCornerShape(0.dp),
+                                    colors = CardDefaults.cardColors(containerColor = if (surahCard3dEnabled) Color(0xFFFFFEFA) else Color.Transparent),
+                                    border = if (surahCard3dEnabled) androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC6A45D)) else null,
+                                    elevation = CardDefaults.cardElevation(defaultElevation = if (surahCard3dEnabled) 6.dp else 0.dp)
+                                ) {
+                                    TextButton(onClick = { showSurahPicker = true }) {
+                                        Text("سورة ${madinahSurahNames[framedSurahNumber]}", color = Color(0xFF123D32), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                    }
                                 }
                             }
                         }
@@ -3176,15 +3178,15 @@ private fun QuranReaderMediaPlayer(
         return "%d:%02d".format(seconds / 60, seconds % 60)
     }
     Card(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
-        shape = RoundedCornerShape(16.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 2.dp),
+        shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = Color(0xFFFAF8F1)),
         border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC7A45D).copy(alpha = .75f)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
     ) {
         Column(
-            Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 7.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp)
+            Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
+            verticalArrangement = Arrangement.spacedBy(0.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
@@ -3203,7 +3205,7 @@ private fun QuranReaderMediaPlayer(
                 value = progress,
                 onValueChange = { if (safeDuration > 0) onSeek((it * safeDuration).toInt()) },
                 enabled = safeDuration > 0,
-                modifier = Modifier.fillMaxWidth().height(22.dp)
+                modifier = Modifier.fillMaxWidth().height(18.dp)
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(timeLabel(positionMs), color = Color(0xFF52645B), fontSize = 9.sp)
