@@ -629,10 +629,10 @@ internal fun DailyPlanDashboardV2Content(
                                             runCatching {
                                                 val bundle = DailyPlanRuleStore(context.applicationContext).load()
                                                 val routineItems = bundle.routines.flatMap { rule ->
-                                                    rule.items.map { item -> item to "روتيني" }
+                                                    rule.items.filter { it.axis == PlanAxis.QURAN }.map { item -> item to "روتيني" }
                                                 }
                                                 val scheduledItems = bundle.scheduledRules.flatMap { rule ->
-                                                    rule.items.map { item -> item to "مرة واحدة" }
+                                                    rule.items.filter { it.axis == PlanAxis.QURAN }.map { item -> item to "مرة واحدة" }
                                                 }
                                                 (routineItems + scheduledItems).distinctBy { it.first.id }
                                             }.getOrDefault(emptyList())
