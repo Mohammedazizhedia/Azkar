@@ -87,9 +87,6 @@ class QuranpediaTafsirPackageDownloadWorker(
             require(installedAyahs == spec.expectedAyahs) {
                 "عدد الآيات المثبتة لا يطابق تغطية النسخة الموثقة."
             }
-            require(manifest.version == PACKAGE_VERSION) {
-                "إصدار حزمة التفسير لا يطابق الإصدار الموثق."
-            }
             target.delete()
             setProgress(workDataOf(KEY_PROGRESS to 100))
             Result.success(workDataOf(
@@ -138,7 +135,6 @@ class QuranpediaTafsirPackageDownloadWorker(
         const val KEY_TOTAL_AYAHS = "total_ayah_count"
         const val KEY_INSTALLED_VERSION = "installed_version"
         const val TOTAL_AYAHS = 6236
-        const val PACKAGE_VERSION = "2026-08-10+verified-2026-12-21"
 
         private const val MAX_DOWNLOAD_BYTES = 24L * 1024L * 1024L
         private val TRUSTED_DOWNLOAD_HOSTS = setOf("raw.githubusercontent.com", "githubusercontent.com")
