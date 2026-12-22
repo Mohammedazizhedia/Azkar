@@ -319,6 +319,7 @@ internal fun QuranReaderScreen(
     val recitationLibraryStore = remember(context) { QuranRecitationLibraryStore(context.applicationContext) }
     var selectedRecitationCode by remember { mutableStateOf(prefs.getString("quran_recitation_code", "").orEmpty()) }
     var selectedRecitationAyah by remember { mutableStateOf<Pair<Int, Int>?>(null) }
+    var showQuranMediaPlayer by remember { mutableStateOf(false) }
     var isRecitationPlaying by remember { mutableStateOf(false) }
     var isRecitationStarting by remember { mutableStateOf(false) }
     var recitationError by remember { mutableStateOf<String?>(null) }
@@ -512,6 +513,10 @@ internal fun QuranReaderScreen(
     var showOrnamentalFrameSettings by remember { mutableStateOf(false) }
     var ornamentalFrameEnabled by remember { mutableStateOf(prefs.getBoolean("ornamental_frame_enabled", true)) }
     var quran3dCardsEnabled by remember { mutableStateOf(prefs.getBoolean("quran_3d_cards_enabled", true)) }
+    var quranPageCard3dEnabled by remember { mutableStateOf(prefs.getBoolean("quran_page_card_3d_enabled", true)) }
+    var quranTextCard3dEnabled by remember { mutableStateOf(prefs.getBoolean("quran_text_card_3d_enabled", true)) }
+    var quranSurahCard3dEnabled by remember { mutableStateOf(prefs.getBoolean("quran_surah_card_3d_enabled", true)) }
+    var quranMediaPlayerEnabled by remember { mutableStateOf(prefs.getBoolean("quran_media_player_enabled", true)) }
     var ornamentalFrameStyle by remember { mutableIntStateOf(prefs.getInt("ornamental_frame_style", 0).coerceIn(0, 3)) }
     var ornamentalFrameColor by remember { mutableIntStateOf(prefs.getInt("ornamental_frame_color", 0).coerceIn(0, 4)) }
     var ornamentalFrameThickness by remember { mutableFloatStateOf(prefs.getFloat("ornamental_frame_thickness", 0.85f).coerceIn(0.65f, 1.8f)) }
@@ -519,6 +524,10 @@ internal fun QuranReaderScreen(
     var ornamentalFrameOpacity by remember { mutableFloatStateOf(prefs.getFloat("ornamental_frame_opacity", 0.68f).coerceIn(0.2f, 1f)) }
     var frameDraftEnabled by remember { mutableStateOf(ornamentalFrameEnabled) }
     var frameDraft3dCardsEnabled by remember { mutableStateOf(quran3dCardsEnabled) }
+    var frameDraftPageCard3dEnabled by remember { mutableStateOf(quranPageCard3dEnabled) }
+    var frameDraftTextCard3dEnabled by remember { mutableStateOf(quranTextCard3dEnabled) }
+    var frameDraftSurahCard3dEnabled by remember { mutableStateOf(quranSurahCard3dEnabled) }
+    var frameDraftMediaPlayerEnabled by remember { mutableStateOf(quranMediaPlayerEnabled) }
     var frameDraftStyle by remember { mutableIntStateOf(ornamentalFrameStyle) }
     var frameDraftColor by remember { mutableIntStateOf(ornamentalFrameColor) }
     var frameDraftThickness by remember { mutableFloatStateOf(ornamentalFrameThickness) }
@@ -732,6 +741,9 @@ internal fun QuranReaderScreen(
         val showStudyPane = !isFocusMode && maxWidth >= 840.dp && studyTarget != null
         val frameEnabled = if (showOrnamentalFrameSettings) frameDraftEnabled else ornamentalFrameEnabled
         val cardsEnabled = if (showOrnamentalFrameSettings) frameDraft3dCardsEnabled else quran3dCardsEnabled
+        val pageCard3dEnabled = cardsEnabled && (if (showOrnamentalFrameSettings) frameDraftPageCard3dEnabled else quranPageCard3dEnabled)
+        val textCard3dEnabled = cardsEnabled && (if (showOrnamentalFrameSettings) frameDraftTextCard3dEnabled else quranTextCard3dEnabled)
+        val surahCard3dEnabled = cardsEnabled && (if (showOrnamentalFrameSettings) frameDraftSurahCard3dEnabled else quranSurahCard3dEnabled)
         SideEffect { studyPaneAvailable = maxWidth >= 840.dp }
         val currentHizbNumber = displayedPage.firstOrNull()?.ayah?.hizbQuarter?.let { (it + 3) / 4 } ?: 0
         Row(
@@ -981,10 +993,10 @@ internal fun QuranReaderScreen(
                 ) {
                     Card(
                         modifier = Modifier.fillMaxSize().padding(4.dp),
-                        shape = if (cardsEnabled) RoundedCornerShape(22.dp) else RoundedCornerShape(0.dp),
-                        colors = CardDefaults.cardColors(containerColor = if (cardsEnabled) Color(0xFFFFFEFA) else Color.Transparent),
-                        border = if (cardsEnabled) androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC6A45D)) else null,
-                        elevation = CardDefaults.cardElevation(defaultElevation = if (cardsEnabled) 10.dp else 0.dp)
+                        shape = if (pageCard3dEnabled) RoundedCornerShape(22.dp) else RoundedCornerShape(0.dp),
+                        colors = CardDefaults.cardColors(containerColor = if (pageCard3dEnabled) Color(0xFFFFFEFA) else Color.Transparent),
+                        border = if (pageCard3dEnabled) androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC6A45D)) else null,
+                        elevation = CardDefaults.cardElevation(defaultElevation = if (pageCard3dEnabled) 10.dp else 0.dp)
                     ) {
                     Column(Modifier.fillMaxSize().padding(5.dp)) {
                         if (readerChromeVisible && !showStudyPane) {
@@ -1042,10 +1054,10 @@ internal fun QuranReaderScreen(
                         Box(Modifier.weight(1f).fillMaxWidth()) {
                 Card(
                     modifier = Modifier.fillMaxSize().padding(8.dp),
-                    shape = if (cardsEnabled) RoundedCornerShape(18.dp) else RoundedCornerShape(0.dp),
-                    colors = CardDefaults.cardColors(containerColor = if (cardsEnabled) Color.White else Color.Transparent),
-                    border = if (cardsEnabled) androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC6A45D)) else null,
-                    elevation = CardDefaults.cardElevation(defaultElevation = if (cardsEnabled) 9.dp else 0.dp)
+                    shape = if (textCard3dEnabled) RoundedCornerShape(18.dp) else RoundedCornerShape(0.dp),
+                    colors = CardDefaults.cardColors(containerColor = if (textCard3dEnabled) Color.White else Color.Transparent),
+                    border = if (textCard3dEnabled) androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC6A45D)) else null,
+                    elevation = CardDefaults.cardElevation(defaultElevation = if (textCard3dEnabled) 9.dp else 0.dp)
                 ) {
                 QuranWsPageSurface(
                     pageBytes = madinahPageBytes!!,
@@ -1162,7 +1174,7 @@ internal fun QuranReaderScreen(
                                 ) { Text("إضافة الآيات المحددة إلى الأذكار") }
                             }
                         }
-                            if (readerChromeVisible && !isAyahSelectionMode) {
+                            if (quranMediaPlayerEnabled && showQuranMediaPlayer && !isAyahSelectionMode) {
                                 QuranReaderMediaPlayer(
                                     reciterName = selectedRecitation?.reciterName ?: "لم يتم اختيار قارئ",
                                     recitationName = selectedRecitation?.recitationName.orEmpty(),
@@ -1343,7 +1355,7 @@ internal fun QuranReaderScreen(
                 }
             }
             }
-            if (readerChromeVisible && !isAyahSelectionMode && !isFocusMode) {
+            if (quranMediaPlayerEnabled && showQuranMediaPlayer && !isAyahSelectionMode && !isFocusMode) {
                 QuranReaderMediaPlayer(
                     reciterName = selectedRecitation?.reciterName ?: "لم يتم اختيار قارئ",
                     recitationName = selectedRecitation?.recitationName.orEmpty(),
@@ -2338,7 +2350,7 @@ internal fun QuranReaderScreen(
             },
             confirmButton = {
                 Column(horizontalAlignment = Alignment.End) {
-                    TextButton(onClick = { selectedRecitationAyah = payload.surahNumber to payload.ayahNumber; selectedAyahMenu = null; playCurrentRecitationAyah(payload.surahNumber to payload.ayahNumber) }, enabled = selectedRecitation != null) { Icon(Icons.Default.PlayArrow, contentDescription = null); Text("استماع لهذه الآية") }
+                    TextButton(onClick = { selectedRecitationAyah = payload.surahNumber to payload.ayahNumber; showQuranMediaPlayer = quranMediaPlayerEnabled; selectedAyahMenu = null; playCurrentRecitationAyah(payload.surahNumber to payload.ayahNumber) }, enabled = selectedRecitation != null && quranMediaPlayerEnabled) { Icon(Icons.Default.PlayArrow, contentDescription = null); Text("استماع لهذه الآية") }
                     TextButton(onClick = {
                         textShareTarget = payload
                         selectedAyahMenu = null
@@ -2725,6 +2737,24 @@ internal fun QuranReaderScreen(
                         }
                         Switch(checked = frameDraft3dCardsEnabled, onCheckedChange = { frameDraft3dCardsEnabled = it })
                     }
+                    listOf(
+                        Triple("بطاقة صفحة المصحف", frameDraftPageCard3dEnabled) { value: Boolean -> frameDraftPageCard3dEnabled = value },
+                        Triple("بطاقة نص القرآن", frameDraftTextCard3dEnabled) { value: Boolean -> frameDraftTextCard3dEnabled = value },
+                        Triple("بطاقة اسم السورة", frameDraftSurahCard3dEnabled) { value: Boolean -> frameDraftSurahCard3dEnabled = value }
+                    ).forEach { (label, checked, change) ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(label, color = text, fontSize = 11.sp, modifier = Modifier.weight(1f))
+                            Switch(checked = checked, onCheckedChange = change)
+                        }
+                    }
+                    HorizontalDivider(color = accent.copy(alpha = .16f))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text("مشغل القرآن", color = text, fontWeight = FontWeight.SemiBold)
+                            Text("يظهر بعد اختيار الاستماع من قائمة الآية فقط", color = muted, fontSize = 10.sp)
+                        }
+                        Switch(checked = frameDraftMediaPlayerEnabled, onCheckedChange = { frameDraftMediaPlayerEnabled = it })
+                    }
 
                     Text("الطراز الزخرفي", color = accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                     val frameStyles = listOf("أندلسي", "عثماني", "مملوكي", "مشربية")
@@ -2831,6 +2861,11 @@ internal fun QuranReaderScreen(
                 TextButton(onClick = {
                     ornamentalFrameEnabled = frameDraftEnabled
                     quran3dCardsEnabled = frameDraft3dCardsEnabled
+                    quranPageCard3dEnabled = frameDraftPageCard3dEnabled
+                    quranTextCard3dEnabled = frameDraftTextCard3dEnabled
+                    quranSurahCard3dEnabled = frameDraftSurahCard3dEnabled
+                    quranMediaPlayerEnabled = frameDraftMediaPlayerEnabled
+                    if (!quranMediaPlayerEnabled) showQuranMediaPlayer = false
                     ornamentalFrameStyle = frameDraftStyle
                     ornamentalFrameColor = frameDraftColor
                     ornamentalFrameThickness = frameDraftThickness
@@ -2839,6 +2874,10 @@ internal fun QuranReaderScreen(
                     prefs.edit()
                         .putBoolean("ornamental_frame_enabled", ornamentalFrameEnabled)
                         .putBoolean("quran_3d_cards_enabled", quran3dCardsEnabled)
+                        .putBoolean("quran_page_card_3d_enabled", quranPageCard3dEnabled)
+                        .putBoolean("quran_text_card_3d_enabled", quranTextCard3dEnabled)
+                        .putBoolean("quran_surah_card_3d_enabled", quranSurahCard3dEnabled)
+                        .putBoolean("quran_media_player_enabled", quranMediaPlayerEnabled)
                         .putInt("ornamental_frame_style", ornamentalFrameStyle)
                         .putInt("ornamental_frame_color", ornamentalFrameColor)
                         .putFloat("ornamental_frame_thickness", ornamentalFrameThickness)
@@ -2853,6 +2892,10 @@ internal fun QuranReaderScreen(
                     TextButton(onClick = {
                         frameDraftEnabled = true
                         frameDraft3dCardsEnabled = true
+                        frameDraftPageCard3dEnabled = true
+                        frameDraftTextCard3dEnabled = true
+                        frameDraftSurahCard3dEnabled = true
+                        frameDraftMediaPlayerEnabled = true
                         frameDraftStyle = 0
                         frameDraftColor = 0
                         frameDraftThickness = 0.85f
