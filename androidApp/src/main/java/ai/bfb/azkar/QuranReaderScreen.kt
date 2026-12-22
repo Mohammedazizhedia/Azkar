@@ -1824,8 +1824,15 @@ internal fun QuranReaderScreen(
                                     val hizbNumber = (number - 1) * 2 + half
                                     val firstQuarter = (hizbNumber - 1) * 4 + 1
                                     val hizbPage = activePackage?.ayahs
-                                        ?.firstOrNull { it.hizbQuarter == firstQuarter }?.pageNumber
-                                    Row(Modifier.fillMaxWidth().padding(start = 18.dp)) {
+                                        ?.firstOrNull { it.hizbQuarter in firstQuarter..(firstQuarter + 3) }?.pageNumber
+                                    Card(
+                                        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, top = 2.dp, bottom = 2.dp),
+                                        shape = RoundedCornerShape(10.dp),
+                                        colors = CardDefaults.cardColors(containerColor = if (isDarkAppearance) Color(0xFF15241F) else Color(0xFFFAF7EE)),
+                                        border = androidx.compose.foundation.BorderStroke(1.dp, accent.copy(alpha = .35f)),
+                                        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+                                    ) {
+                                    Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp)) {
                                         TextButton(
                                             onClick = {
                                                 if (hizbPage != null) {
@@ -1843,6 +1850,7 @@ internal fun QuranReaderScreen(
                                                 color = accent, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Right
                                             )
                                         }
+                                    }
                                     }
                                 }
                             }
