@@ -76,6 +76,7 @@ import android.widget.Toast
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Stop
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 import android.graphics.BitmapFactory
 import java.io.File
 import java.io.FileOutputStream
@@ -321,9 +322,19 @@ internal fun QuranReaderScreen(
     var isRecitationPlaying by remember { mutableStateOf(false) }
     var isRecitationStarting by remember { mutableStateOf(false) }
     var recitationError by remember { mutableStateOf<String?>(null) }
+    var recitationPositionMs by remember { mutableIntStateOf(0) }
+    var recitationDurationMs by remember { mutableIntStateOf(0) }
+    var recitationVolume by remember { mutableFloatStateOf(0.8f) }
     val recitationScope = rememberCoroutineScope()
     val recitationPlayer = remember(context) { QuranAyahAudioPlayer(context.applicationContext) }
     DisposableEffect(recitationPlayer) { onDispose { recitationPlayer.release() } }
+    LaunchedEffect(isRecitationPlaying) {
+        while (isRecitationPlaying) {
+            recitationPositionMs = recitationPlayer.currentPositionMs()
+            recitationDurationMs = recitationPlayer.durationMs()
+            delay(400)
+        }
+    }
     LaunchedEffect(Unit) {
         recitationLoading = true
         runCatching { withContext(Dispatchers.IO) { QuranRecitationCatalog.load(context) } }
@@ -470,7 +481,13 @@ internal fun QuranReaderScreen(
                     }
                 }
                 recitationPlayer.play(playback.first, playback.second,
-                    onPlaying = { playing -> isRecitationPlaying = playing; isRecitationStarting = false },
+                    onPlaying = { playing ->
+                        isRecitationPlaying = playing
+                        isRecitationStarting = false
+                        if (playing) recitationDurationMs = recitationPlayer.durationMs()
+                        else if (recitationPlayer.durationMs() == 0) recitationPositionMs = 0
+                        recitationPlayer.setVolume(recitationVolume)
+                    },
                     onError = { message -> recitationError = message; isRecitationPlaying = false; isRecitationStarting = false })
             }.onFailure { isRecitationStarting = false; recitationError = it.message ?: "تعذر تشغيل الآية." }
         }
@@ -1102,6 +1119,38 @@ internal fun QuranReaderScreen(
                                 ) { Text("إضافة الآيات المحددة إلى الأذكار") }
                             }
                         }
+                            if (readerChromeVisible && !isAyahSelectionMode) {
+                                QuranReaderMediaPlayer(
+                                    reciterName = selectedRecitation?.reciterName ?: "لم يتم اختيار قارئ",
+                                    recitationName = selectedRecitation?.recitationName.orEmpty(),
+                                    isPlaying = isRecitationPlaying,
+                                    isStarting = isRecitationStarting,
+                                    positionMs = recitationPositionMs,
+                                    durationMs = recitationDurationMs,
+                                    volume = recitationVolume,
+                                    error = recitationError,
+                                    onPlayPause = {
+                                        if (isRecitationPlaying) {
+                                            if (recitationPlayer.pause()) isRecitationPlaying = false
+                                        } else if (recitationPlayer.resume()) {
+                                            isRecitationPlaying = true
+                                        } else {
+                                            playCurrentRecitationAyah()
+                                        }
+                                    },
+                                    onStop = {
+                                        recitationPlayer.stop()
+                                        isRecitationPlaying = false
+                                        isRecitationStarting = false
+                                        recitationPositionMs = 0
+                                    },
+                                    onSeek = { position -> recitationPlayer.seekTo(position); recitationPositionMs = position },
+                                    onVolumeChange = { volume -> recitationVolume = volume; recitationPlayer.setVolume(volume) },
+                                    onChooseReciter = { showReciterPicker = true },
+                                    onOpenLibrary = { if (selectedRecitation != null) showRecitationLibrary = true },
+                                    accent = Color(0xFF9A7737)
+                                )
+                            }
                         Row(
                             Modifier.fillMaxWidth().height(30.dp).padding(horizontal = 8.dp),
                             verticalAlignment = Alignment.CenterVertically,
@@ -1236,6 +1285,38 @@ internal fun QuranReaderScreen(
                     )
                 }
             }
+            }
+            if (readerChromeVisible && !isAyahSelectionMode && !isFocusMode) {
+                QuranReaderMediaPlayer(
+                    reciterName = selectedRecitation?.reciterName ?: "لم يتم اختيار قارئ",
+                    recitationName = selectedRecitation?.recitationName.orEmpty(),
+                    isPlaying = isRecitationPlaying,
+                    isStarting = isRecitationStarting,
+                    positionMs = recitationPositionMs,
+                    durationMs = recitationDurationMs,
+                    volume = recitationVolume,
+                    error = recitationError,
+                    onPlayPause = {
+                        if (isRecitationPlaying) {
+                            if (recitationPlayer.pause()) isRecitationPlaying = false
+                        } else if (recitationPlayer.resume()) {
+                            isRecitationPlaying = true
+                        } else {
+                            playCurrentRecitationAyah()
+                        }
+                    },
+                    onStop = {
+                        recitationPlayer.stop()
+                        isRecitationPlaying = false
+                        isRecitationStarting = false
+                        recitationPositionMs = 0
+                    },
+                    onSeek = { position -> recitationPlayer.seekTo(position); recitationPositionMs = position },
+                    onVolumeChange = { volume -> recitationVolume = volume; recitationPlayer.setVolume(volume) },
+                    onChooseReciter = { showReciterPicker = true },
+                    onOpenLibrary = { if (selectedRecitation != null) showRecitationLibrary = true },
+                    accent = accent
+                )
             }
             if (readerChromeVisible && isFocusMode) {
                 Box(
@@ -2820,3 +2901,83 @@ internal fun createShareCardsArchive(context: android.content.Context, files: Li
         throw error
     }
 }
+
+
+@Composable
+private fun QuranReaderMediaPlayer(
+    reciterName: String,
+    recitationName: String,
+    isPlaying: Boolean,
+    isStarting: Boolean,
+    positionMs: Int,
+    durationMs: Int,
+    volume: Float,
+    error: String?,
+    onPlayPause: () -> Unit,
+    onStop: () -> Unit,
+    onSeek: (Int) -> Unit,
+    onVolumeChange: (Float) -> Unit,
+    onChooseReciter: () -> Unit,
+    onOpenLibrary: () -> Unit,
+    accent: Color
+) {
+    val safeDuration = durationMs.coerceAtLeast(0)
+    val progress = if (safeDuration > 0) positionMs.coerceIn(0, safeDuration).toFloat() / safeDuration else 0f
+    fun timeLabel(value: Int): String {
+        val seconds = value.coerceAtLeast(0) / 1000
+        return "%d:%02d".format(seconds / 60, seconds % 60)
+    }
+    Card(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFFFAF8F1)),
+        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC7A45D).copy(alpha = .75f)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+    ) {
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 7.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("مشغل القرآن", color = Color(0xFF76551D), fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                    Text(
+                        if (recitationName.isBlank()) reciterName else "$reciterName • $recitationName",
+                        color = Color(0xFF33483F),
+                        fontSize = 10.sp,
+                        maxLines = 1
+                    )
+                }
+                TextButton(onClick = onChooseReciter) { Text("القارئ", color = accent, fontSize = 11.sp) }
+                TextButton(onClick = onOpenLibrary) { Text("التنزيلات", color = accent, fontSize = 11.sp) }
+            }
+            Slider(
+                value = progress,
+                onValueChange = { if (safeDuration > 0) onSeek((it * safeDuration).toInt()) },
+                enabled = safeDuration > 0,
+                modifier = Modifier.fillMaxWidth().height(22.dp)
+            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(timeLabel(positionMs), color = Color(0xFF52645B), fontSize = 9.sp)
+                Spacer(Modifier.weight(1f))
+                Text(timeLabel(safeDuration), color = Color(0xFF52645B), fontSize = 9.sp)
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = { onVolumeChange((volume - 0.1f).coerceAtLeast(0f)) }) { Text("−", color = accent, fontSize = 17.sp) }
+                Text("الصوت", color = Color(0xFF52645B), fontSize = 10.sp)
+                Slider(
+                    value = volume.coerceIn(0f, 1f),
+                    onValueChange = onVolumeChange,
+                    modifier = Modifier.weight(1f).height(22.dp)
+                )
+                TextButton(onClick = { onVolumeChange((volume + 0.1f).coerceAtMost(1f)) }) { Text("+", color = accent, fontSize = 17.sp) }
+                Button(onClick = onPlayPause, enabled = !isStarting) {
+                    Text(when { isStarting -> "جارٍ التجهيز"; isPlaying -> "إيقاف مؤقت"; else -> "تشغيل" }, fontSize = 10.sp)
+                }
+                TextButton(onClick = onStop, enabled = isPlaying || isStarting || positionMs > 0) { Text("إيقاف", color = accent, fontSize = 10.sp) }
+            }
+            if (error != null) Text(error, color = Color(0xFFB3261E), fontSize = 10.sp)
+        }
+    }
+}
+
