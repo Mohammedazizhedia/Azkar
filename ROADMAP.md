@@ -3387,3 +3387,6 @@ Acceptance evidence required: exact-head CI, emulator interaction tests, screens
 - [ ] Source compile/CI verification (not run in this user-authorized source-only pass).
 - [ ] Device acceptance: single/multi text and image sharing, attachments, export-to-Adhkar, long-press, player, independent 3D switches and depth persistence.
 - [ ] Continue remaining V2 defects from the existing roadmap; no APK build until explicitly requested.
+
+
+- **Build-policy exception to watch:** push-triggered run `50990918887` started automatically on `main`; latest status observed was Android SDK setup, before APK assembly. It was not manually triggered, and no APK artifact was confirmed. Cancel it in GitHub Actions if still active; do not initiate another build.
