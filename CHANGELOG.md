@@ -1,3 +1,16 @@
+## Unreleased — Q2 Mushaf interactions and share studio (2026-12-22)
+
+- Fixed a false tafsir package validation gate: the validator no longer requires a policy-review date that the existing package generator does not write into LICENSE.txt. Pinned archive SHA-256 and remaining provenance/integrity checks stay enabled.
+- Rebuilt the long-press ayah action surface as 3D Share / Listen / Note cards.
+- Connected Listen to the existing Quran player; vertical swipe up shows it and swipe down hides it while preserving page space.
+- Added a compact 3D Juz/Hizb card using the existing reader settings.
+- Unified text and image sharing in the current share studio, with selectable Quran text, translation, tafsir and word meanings.
+- Standardized verse display as `﴿الآية﴾` followed by `(سورة الاسم: رقم الآية)`.
+- Removed the lower image-card circle and wrapped supplemental source metadata within the frame; card height adapts to content.
+- Still open: independent 3D ayah numeral treatment/settings and exact-head/device validation. No APK or test run in this pass.
+
+---
+
 ## Unreleased — Daily Plan V2 Quran consolidation (2026-12-22)
 
 - Retain one Quran planning path inside Daily Plan V2 for routine and one-time entries.
