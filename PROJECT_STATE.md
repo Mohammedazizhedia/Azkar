@@ -1,3 +1,14 @@
+## 2026-12-22 — Q2 final source pass (build validation pending)
+
+- Added a raised 3D ayah-number medallion overlay using QVP's own ayah-mark geometry and live page line transforms; it follows the native page rather than estimating verse positions.
+- Added independent enable/disable and depth controls in Mushaf reading appearance settings; the existing color palette still controls marker color.
+- The overlay refreshes after page changes, layout changes, zoom/pan gestures and settings changes, and reuses drawing paints to limit per-frame work.
+- Share-card height now grows or shrinks with actual content within a template-specific minimum, instead of retaining the old fixed poster height.
+- Removed the remaining circular ornament from the share image. Text export always includes the surah/ayah reference even when Quran text is unchecked. Multi-image ZIP export now uses the same selected background/font/frame/ornament customization as preview and sharing.
+- Latest source head is being validated with the signed Build 19 APK workflow. No device acceptance is claimed until installation and interaction checks are performed.
+
+---
+
 ## 2026-12-22 — Quran reader/share repair pass (Q2; source only)
 
 - Latest work is on the existing `main` branch; Q1 baseline remains untouched. No new source paths or branches were created.
