@@ -1192,6 +1192,7 @@ internal fun QuranReaderScreen(
                     ayahMarker3dEnabled = false,
                     ayahMarker3dDepth = 1f,
                     surahFramesEnabled = nativeSurahHeaderFrameEnabled,
+                    surahHeader3dEnabled = surahCard3dEnabled,
                     onEmptyPageTap = { if (!isAyahSelectionMode) readerChromeVisible = !readerChromeVisible },
                     onVerticalSwipe = { direction ->
                         if (quranMediaPlayerEnabled && !isAyahSelectionMode && !isFocusMode) {
@@ -1310,14 +1311,10 @@ internal fun QuranReaderScreen(
                                     modifier = Modifier.widthIn(min = 92.dp, max = 132.dp).height(36.dp)
                                         .quran3dLayer(effective3dDepth, surahCard3dEnabled)
                                         .clickable { showSurahPicker = true },
-                                    shape = RoundedCornerShape(10.dp),
-                                    colors = CardDefaults.cardColors(
-                                        containerColor = if (surahCard3dEnabled) Color(0xFF17483B) else Color(0xFFFFFEFA)
-                                    ),
-                                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD4B36A)),
-                                    elevation = CardDefaults.cardElevation(
-                                        defaultElevation = if (surahCard3dEnabled) (6f * effective3dDepth).dp else 0.dp
-                                    )
+                                    shape = RoundedCornerShape(9.dp),
+                                    colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFEFA)),
+                                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC6A45D)),
+                                    elevation = CardDefaults.cardElevation(defaultElevation = (4f * effective3dDepth).dp)
                                 ) {
                                     Box(
                                         Modifier.fillMaxSize().padding(horizontal = 5.dp),
@@ -1325,8 +1322,8 @@ internal fun QuranReaderScreen(
                                     ) {
                                         Text(
                                             "سورة ${madinahSurahNames[framedSurahNumber]}",
-                                            color = if (surahCard3dEnabled) Color(0xFFFFF9E9) else Color(0xFF17483B),
-                                            fontSize = 9.sp,
+                                            color = Color(0xFF123D32),
+                                            fontSize = 10.sp,
                                             fontWeight = FontWeight.Bold,
                                             textAlign = TextAlign.Center,
                                             maxLines = 1,
