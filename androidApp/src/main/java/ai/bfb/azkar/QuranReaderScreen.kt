@@ -754,10 +754,11 @@ internal fun QuranReaderScreen(
         val surahCard3dEnabled = cardsEnabled && (if (showOrnamentalFrameSettings) frameDraftSurahCard3dEnabled else quranSurahCard3dEnabled)
         SideEffect { studyPaneAvailable = maxWidth >= 840.dp }
         val currentHizbNumber = displayedPage.firstOrNull()?.ayah?.hizbQuarter?.let { (it + 3) / 4 } ?: 0
-        Row(
+        Column(
             if (isEmeraldSanctuaryBackground(background)) Modifier.fillMaxSize().emeraldSanctuaryBackground(background, accent)
             else with(AzkarVisualTokens) { Modifier.fillMaxSize().auroraBackground(isDarkAppearance, background) }
         ) {
+            Row(Modifier.weight(1f).fillMaxWidth()) {
             if (madinahPageBytes == null || showStudyPane) {
             Box(
                 Modifier.weight(if (showStudyPane) 0.64f else 1f).fillMaxHeight()
@@ -842,11 +843,22 @@ internal fun QuranReaderScreen(
                 contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp)
             ) { Text("الجزء $currentJuzNumber" + if (currentHizbNumber > 0) " • الحزب $currentHizbNumber" else "", color = accent, fontWeight = FontWeight.SemiBold, fontSize = 10.sp) }
             Spacer(Modifier.weight(1f))
-            TextButton(
-                onClick = { showSurahPicker = true },
-                enabled = activePackage != null || madinahPagesInstalled,
-                contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp)
-            ) { Text("سورة ${madinahSurahNames[currentSurahNumber]}", color = text, fontWeight = FontWeight.SemiBold, fontSize = 10.sp) }
+            Card(
+                modifier = Modifier.quran3dLayer(effective3dDepth, surahCard3dEnabled)
+                    .clickable(enabled = activePackage != null || madinahPagesInstalled) { showSurahPicker = true },
+                shape = if (surahCard3dEnabled) RoundedCornerShape(12.dp) else RoundedCornerShape(0.dp),
+                colors = CardDefaults.cardColors(containerColor = if (surahCard3dEnabled) Color(0xFFFFFEFA) else Color.Transparent),
+                border = if (surahCard3dEnabled) androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC6A45D)) else null,
+                elevation = CardDefaults.cardElevation(defaultElevation = if (surahCard3dEnabled) (6f * effective3dDepth).dp else 0.dp)
+            ) {
+                Text(
+                    "سورة ${madinahSurahNames[currentSurahNumber]}",
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                    color = if (surahCard3dEnabled) Color(0xFF123D32) else text,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 10.sp
+                )
+            }
         }
         }
         if (readerChromeVisible && isAyahSelectionMode) {
@@ -1345,39 +1357,6 @@ internal fun QuranReaderScreen(
                 }
             }
             }
-            if (activePackage != null && quranMediaPlayerEnabled && showQuranMediaPlayer && !isAyahSelectionMode && !isFocusMode) {
-                QuranReaderMediaPlayer(
-                    reciterName = selectedRecitation?.reciterName ?: "لم يتم اختيار قارئ",
-                    recitationName = selectedRecitation?.recitationName.orEmpty(),
-                    isPlaying = isRecitationPlaying,
-                    isStarting = isRecitationStarting,
-                    positionMs = recitationPositionMs,
-                    durationMs = recitationDurationMs,
-                    volume = recitationVolume,
-                    error = recitationError,
-                    onPlayPause = {
-                        if (isRecitationPlaying) {
-                            if (recitationPlayer.pause()) isRecitationPlaying = false
-                        } else if (recitationPlayer.resume()) {
-                            isRecitationPlaying = true
-                        } else {
-                            playCurrentRecitationAyah()
-                        }
-                    },
-                    onStop = {
-                        recitationPlayer.stop()
-                        isRecitationPlaying = false
-                        isRecitationStarting = false
-                        recitationPositionMs = 0
-                    },
-                    onSeek = { position -> recitationPlayer.seekTo(position); recitationPositionMs = position },
-                    onVolumeChange = { volume -> recitationVolume = volume; recitationPlayer.setVolume(volume) },
-                    onChooseReciter = { showReciterPicker = true },
-                    onOpenLibrary = { if (selectedRecitation != null) showRecitationLibrary = true },
-                    accent = accent,
-                    depthMultiplier = effective3dDepth
-                )
-            }
             if (readerChromeVisible && isFocusMode) {
                 Box(
                     Modifier.fillMaxWidth().height(14.dp),
@@ -1502,6 +1481,40 @@ internal fun QuranReaderScreen(
                         }
                     }
                 }
+            }
+            }
+            if (activePackage != null && quranMediaPlayerEnabled && showQuranMediaPlayer && !isAyahSelectionMode && !isFocusMode) {
+                QuranReaderMediaPlayer(
+                    reciterName = selectedRecitation?.reciterName ?: "لم يتم اختيار قارئ",
+                    recitationName = selectedRecitation?.recitationName.orEmpty(),
+                    isPlaying = isRecitationPlaying,
+                    isStarting = isRecitationStarting,
+                    positionMs = recitationPositionMs,
+                    durationMs = recitationDurationMs,
+                    volume = recitationVolume,
+                    error = recitationError,
+                    onPlayPause = {
+                        if (isRecitationPlaying) {
+                            if (recitationPlayer.pause()) isRecitationPlaying = false
+                        } else if (recitationPlayer.resume()) {
+                            isRecitationPlaying = true
+                        } else {
+                            playCurrentRecitationAyah()
+                        }
+                    },
+                    onStop = {
+                        recitationPlayer.stop()
+                        isRecitationPlaying = false
+                        isRecitationStarting = false
+                        recitationPositionMs = 0
+                    },
+                    onSeek = { position -> recitationPlayer.seekTo(position); recitationPositionMs = position },
+                    onVolumeChange = { volume -> recitationVolume = volume; recitationPlayer.setVolume(volume) },
+                    onChooseReciter = { showReciterPicker = true },
+                    onOpenLibrary = { if (selectedRecitation != null) showRecitationLibrary = true },
+                    accent = accent,
+                    depthMultiplier = effective3dDepth
+                )
             }
         }
 
