@@ -1,3 +1,18 @@
+## 2026-12-22 — Q2 final Mushaf/share pass
+
+- [x] Add a raised 3D ayah-number medallion based on QVP's ayah-mark geometry and live line transforms.
+- [x] Add independent 3D marker enable/disable and depth controls in reader appearance settings.
+- [x] Make share-card height content-driven with template-specific minimums (not fixed poster height).
+- [x] Remove the remaining circular ornament from share images.
+- [x] Keep surah/ayah reference in text sharing even when Quran text is not selected.
+- [x] Apply the same image customization to preview, direct share and multi-card ZIP export.
+- [ ] Complete signed APK build validation from the latest source head.
+- [ ] Install and verify on device: tafsir install, long-press actions, swipe/player behavior, 3D marker settings and all share modes.
+
+Validation boundary: source changes are committed; build/device acceptance remains pending.
+
+---
+
 ## 2026-12-22 — Q2 Mushaf interactions and share studio
 
 - [x] Trace the tafsir `Failed requirements` validator and remove the incorrect policy-review-date requirement absent from the package LICENSE generator; retain archive digest and source/license/package integrity checks.
