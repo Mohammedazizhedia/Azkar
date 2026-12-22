@@ -2656,3 +2656,13 @@ Continue on `main` only. Existing files were repaired; no new branch or source f
 - `QuranReaderScreen.kt` now renders the footer's three items together: Juz/Hizb, page number, and Surah name. The Surah item is a clickable 3D tile using the existing Surah-card preference.
 - On a Surah-opening page, the in-page overlay no longer draws `سورة ...` text. It is now a transparent, fixed-size 3D plaque intended to frame the heading already present in the QVP page artwork; the existing Bismillah is untouched.
 - No source files were added. No tests, emulator, or APK build were run. Device review must confirm that the transparent plaque aligns around the printed heading without obscuring it.
+
+
+## 2026-12-22 — Optional native Surah heading frame
+
+- Branch: `fix/quran-native-surah-frame-toggle-2026-12-22`.
+- Added `surahFramesEnabled` to `QuranWsPageSurface`, connected to QVP `QvpPageView.surahFrames` for both initial view creation and subsequent setting updates.
+- Added persisted preference `quran_surah_header_frame_enabled` and an independent switch labeled `إطار اسم السورة الأصلي` in the existing Mushaf appearance dialog.
+- Removed the previous empty 152dp plaque anchored with `Alignment.TopCenter` and a fixed top padding. That overlay was not tied to the native page matrix and could not reliably track page geometry. The source-rendered Surah heading is now framed by the QVP renderer itself, without creating another Surah name.
+- Footer's Juz/Hizb, page number, and Surah name cards were not modified.
+- No tests, emulator, or APK build were run. Native visual appearance and page-by-page behavior remain pending device acceptance.
