@@ -2656,3 +2656,12 @@ Continue on `main` only. Existing files were repaired; no new branch or source f
 - `QuranReaderScreen.kt` now renders the footer's three items together: Juz/Hizb, page number, and Surah name. The Surah item is a clickable 3D tile using the existing Surah-card preference.
 - On a Surah-opening page, the in-page overlay no longer draws `سورة ...` text. It is now a transparent, fixed-size 3D plaque intended to frame the heading already present in the QVP page artwork; the existing Bismillah is untouched.
 - No source files were added. No tests, emulator, or APK build were run. Device review must confirm that the transparent plaque aligns around the printed heading without obscuring it.
+
+
+## Handover — QVP-native Surah-name 3D cards (2026-12-22)
+- Branch: `fix/qvp-surah-name-3d-anchors-2026-12-22`, based on current main `6e2733ed967b02ad35cf996ff8f779e21b94dff8`.
+- `QuranWsPageSurface.kt`: added a separate translucent 3D plaque overlay for every QVP decoration whose kind is `QvpDecorationKind.SURAH_NAME`. Bounds come from the decoration record and are transformed by `QvpPageView.lineMatrix(decoration.line)`; the overlay is invalidated on QVP touch, layout, and zoom activity. The publisher-printed Arabic lettering remains visible; no replacement title is drawn.
+- `QuranReaderScreen.kt`: removed the fixed 152×34dp top-center plaque and passed the existing enable/depth preference into the native page surface. The footer retains Juz/Hizb, page number, and Surah name; the Surah tile now shares the neighboring light/gold/raised visual treatment.
+- Source commits: `7aa7d7473dd99836fac7d3e0d8c11aaf5fe2193f`, `d3431305b198fa03b730d4ecdc7d82222e108800`, `b8f512e754dc3d35ae4eada16a1d387258201e16`.
+- No tests, emulator, APK build, or physical-device review were performed. Device visual acceptance remains open; confirm the plaque does not obscure the printed title and that all source-provided Surah-name decorations are represented.
+- This implementation supersedes prior handover notes describing a fixed top-centered plaque.
