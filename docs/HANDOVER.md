@@ -1,3 +1,16 @@
+## Handover — post-Build 19 acceptance repair batch (2026-12-22)
+
+- Current branch: `main`; latest source head: `6c530c5337bde3ebd9ac96fd4873c4b0444c403d`.
+- Implemented in existing files only:
+  - `QuranReaderScreen.kt`: removed floating/header Hizb badge and ayah-number 3D settings/overlay use; Juz + Hizb share a wider no-wrap footer card; page number is raised 3D and uses the same gold/cream framing; selection toolbar is horizontally scrollable with a one-line count and repeatable “add next ayah”; text share format updated; share studio scrolls and previews selected ayat.
+  - `DailyPlanDashboardV2Preview.kt`: creation list now reads all Quran rule items from the V2 rule store, not only the current-date projection.
+  - `MainActivity.kt`: guarded and logged synchronous session/route handoff failures when opening Quran from V2.
+- Existing renderer already calculates image height from actual content and minimum template height; no fixed-height regression was introduced.
+- No APK built. Build 19 is not a test artifact for this newer source.
+- Open acceptance gate: verify exact-head compile/tests/lint, then device-check all visual/share/create/view behaviors. The reported crash after entering Mushaf from a selected Daily Plan Quran item is not declared fixed until reproduced/retested; if it persists, collect the crash stack trace/logcat.
+
+---
+
 ## Handover — Build 19 verified (2026-12-22)
 
 - Current source: `main` at `f40d59e23613ef31cd7f9857c08b0b19909ab350`.
