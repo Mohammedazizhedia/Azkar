@@ -62,10 +62,6 @@ import ai.bfb.azkar.data.quranws.QuranWsTajweedSchemeStore
 import ai.bfb.azkar.data.quran.SharedPreferencesQuranReadingSettingsRepository
 import ai.bfb.azkar.domain.quran.QuranReadingPreferences
 import ai.bfb.azkar.domain.quran.MushafPaperTheme
-import ai.bfb.azkar.domain.quran.QuranWirdScheduleConfig
-import ai.bfb.azkar.domain.quran.QuranWirdUnit
-import ai.bfb.azkar.domain.quran.QuranScheduledSurahRule
-import ai.bfb.azkar.domain.quran.QuranWirdPlanGenerator
 import ai.bfb.azkar.domain.quran.QuranWirdTargetKind
 import ai.bfb.azkar.domain.quran.QuranWirdTargetResolver
 import ai.bfb.azkar.domain.dailyplan.ProjectedPlanItem
