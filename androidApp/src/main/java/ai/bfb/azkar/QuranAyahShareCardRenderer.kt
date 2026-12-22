@@ -103,7 +103,10 @@ internal object QuranAyahShareCardRenderer {
             textAlign = Paint.Align.CENTER
         }
         val contentWidth = (width - margin * 2 - 100f).toInt()
-        val displayVerseText = if (headerOverride == null) "﴿${payload.exactArabicText}﴾\n(سورة ${payload.surahArabicName}: ${payload.ayahNumber})" else payload.exactArabicText
+        val displayVerseText = if (headerOverride == null) {
+            if (payload.exactArabicText.isBlank()) "(سورة ${payload.surahArabicName}: ${payload.ayahNumber})"
+            else "﴿${payload.exactArabicText}﴾\n(سورة ${payload.surahArabicName}: ${payload.ayahNumber})"
+        } else payload.exactArabicText
         fun createVerseLayout(size: Float): StaticLayout {
             bodyPaint.textSize = size
             return StaticLayout.Builder.obtain(displayVerseText, 0, displayVerseText.length, bodyPaint, contentWidth)
