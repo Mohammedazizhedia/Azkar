@@ -103,7 +103,7 @@ internal object QuranAyahShareCardRenderer {
             textAlign = Paint.Align.CENTER
         }
         val contentWidth = (width - margin * 2 - 100f).toInt()
-        val displayVerseText = if (headerOverride == null) "﴿${payload.exactArabicText}﴾\\n(سورة ${payload.surahArabicName}: ${payload.ayahNumber})" else payload.exactArabicText
+        val displayVerseText = if (headerOverride == null) "﴿${payload.exactArabicText}﴾\n(سورة ${payload.surahArabicName}: ${payload.ayahNumber})" else payload.exactArabicText
         fun createVerseLayout(size: Float): StaticLayout {
             bodyPaint.textSize = size
             return StaticLayout.Builder.obtain(displayVerseText, 0, displayVerseText.length, bodyPaint, contentWidth)
@@ -237,7 +237,7 @@ internal object QuranAyahShareCardRenderer {
             typeface = Typeface.create(Typeface.SERIF, Typeface.NORMAL)
             textAlign = Paint.Align.CENTER
         }
-        canvas.drawText(headerOverride ?: payload.surahArabicName, width / 2f, headerY, titlePaint)
+        canvas.drawText(headerOverride ?: "سورة ${payload.surahArabicName}", width / 2f, headerY, titlePaint)
         canvas.drawText(if (headerOverride == null) "سورة رقم ${payload.surahNumber}  •  الآية ${payload.ayahNumber}" else "ترتيب الآيات محفوظ • نص المصحف كما ورد", width / 2f, headerY + 58f, metaPaint)
         val availableBodyHeight = (height - headerY - 130f - supplementalHeight - reservedFooter).coerceAtLeast(180f)
         var resolvedBodySize = bodySize
