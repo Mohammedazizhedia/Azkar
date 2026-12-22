@@ -6,7 +6,7 @@
 - Player: QVP surface observes vertical gestures without consuming them; upward swipe reveals, downward swipe hides. Reader area expands when the player is hidden.
 - Header: Juz/Hizb now use a compact 3D card and existing appearance controls.
 - Share: one existing dialog selects text or image, then Quran text / translation / tafsir / word meanings. Image mode includes existing template selection and preview. References use `(سورة الاسم: رقم الآية)` after the verse in Quranic brackets.
-- Image card: removed the lower circle; metadata is wrapped to the content width; calculated card height adapts to content.
+- Image card: removed the lower circle; metadata is wrapped to the content width; calculated card height adapts to content. Existing studio now offers background presets, font scale, frame thickness and top-ornament control.
 - Open: independent 3D ayah numeral effect/settings and exact-head compile/device acceptance. No APK, automated tests or emulator run during this pass.
 
 ---
