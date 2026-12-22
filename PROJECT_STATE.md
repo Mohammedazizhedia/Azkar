@@ -4294,3 +4294,9 @@ A push-triggered GitHub Actions run `50990918887` (`Build 19 APK (no tests)`) st
 - Added the 3D Surah-name plaque as an overlay inside the actual Mushaf page viewport, shown only when the displayed page begins a new Surah (ayah 1). This places the plaque over the printed Surah heading, with the page's existing Bismillah remaining below it.
 - Uses the existing Surah-card 3D preference and picker action; no new source file or alternate Quran renderer.
 - Pending visual confirmation of exact vertical alignment on device. No tests, emulator, or APK build were run.
+
+
+## 2026-12-22 — Restore the three-item Mushaf footer and frame the existing page heading
+- The Mushaf footer now keeps all three required items inside its shared 3D container: Juz/Hizb, page number, and Surah name. The Surah footer tile uses the existing Surah-card appearance preference and opens the existing Surah picker.
+- Inside the page, the printed Surah heading is not recreated as Compose text. The previous text overlay was replaced with a transparent 3D outline plaque over the existing heading; the original page lettering and Bismillah remain the source artwork.
+- Existing files only; no new renderer or source file. No tests, emulator, APK build, or device visual validation performed. Exact plaque alignment and visibility through the transparent layer remain for physical-device confirmation.

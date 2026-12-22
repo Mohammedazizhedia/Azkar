@@ -2621,3 +2621,9 @@ Continue on `main` only. Existing files were repaired; no new branch or source f
 - `QuranReaderScreen.kt`: removed the Surah-name card from the footer row and placed it as a top-centered overlay inside the Mushaf page viewport when the displayed page starts at ayah 1. It uses the existing 3D preference and opens the existing Surah picker. The original page artwork, including Bismillah, is not edited.
 - Footer retains Juz/Hizb and page number only.
 - No tests, emulator, or APK build were run. Confirm the plaque covers the printed Surah heading cleanly and leaves Bismillah visible on device; vertical offset may need visual adjustment.
+
+
+## Handover — Three-item Mushaf footer + frame the existing Surah heading (2026-12-22)
+- `QuranReaderScreen.kt` now renders the footer's three items together: Juz/Hizb, page number, and Surah name. The Surah item is a clickable 3D tile using the existing Surah-card preference.
+- On a Surah-opening page, the in-page overlay no longer draws `سورة ...` text. It is now a transparent, fixed-size 3D plaque intended to frame the heading already present in the QVP page artwork; the existing Bismillah is untouched.
+- No source files were added. No tests, emulator, or APK build were run. Device review must confirm that the transparent plaque aligns around the printed heading without obscuring it.
