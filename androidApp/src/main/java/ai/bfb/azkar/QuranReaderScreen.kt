@@ -1133,39 +1133,6 @@ internal fun QuranReaderScreen(
                     }
                 )
                 }
-                // The former floating Hizb badge is removed; Juz/Hizb now share one footer line.
-                if (false) {
-                    Box(Modifier.align(Alignment.TopEnd).padding(8.dp)) {
-                        Card(
-                            modifier = Modifier.quran3dLayer(effective3dDepth, cardsEnabled),
-                            shape = if (cardsEnabled) RoundedCornerShape(12.dp) else RoundedCornerShape(0.dp),
-                            colors = CardDefaults.cardColors(containerColor = if (cardsEnabled) Color.White.copy(alpha = 0.97f) else Color.Transparent),
-                            border = if (cardsEnabled) androidx.compose.foundation.BorderStroke(1.dp, ayahMarkerAccent) else null,
-                            elevation = CardDefaults.cardElevation(defaultElevation = if (cardsEnabled) (7f * effective3dDepth).dp else 0.dp)
-                        ) {
-                            TextButton(onClick = { showHizbPicker = true }, contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp)) {
-                                Text("الحزب $currentHizbNumber  ▾", color = ayahMarkerAccent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                            }
-                        }
-                        DropdownMenu(expanded = showHizbPicker, onDismissRequest = { showHizbPicker = false }) {
-                            (1..60).forEach { hizbNumber ->
-                                DropdownMenuItem(
-                                    text = { Text("الحزب $hizbNumber", fontWeight = if (hizbNumber == currentHizbNumber) FontWeight.Bold else FontWeight.Normal) },
-                                    onClick = {
-                                        val targetPage = activePackage?.ayahs?.firstOrNull { ((it.hizbQuarter + 3) / 4) == hizbNumber }?.pageNumber
-                                        if (targetPage != null) {
-                                            selectedPage = targetPage
-                                            prefs.edit().putInt("last_read_page", targetPage).apply()
-                                        } else {
-                                            Toast.makeText(context, "ثبّت حزمة النص القرآني للوصول إلى بداية الحزب بدقة.", Toast.LENGTH_LONG).show()
-                                        }
-                                        showHizbPicker = false
-                                    }
-                                )
-                            }
-                        }
-                    }
-                }
                         }
                         if (readerChromeVisible && isAyahSelectionMode) {
                             val packageForSelection = activePackage
