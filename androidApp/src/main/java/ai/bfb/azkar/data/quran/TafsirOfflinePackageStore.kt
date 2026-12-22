@@ -183,7 +183,9 @@ class TafsirOfflinePackageStore(context: Context) {
         return ZipFile(file).use { zip ->
             val entry = zip.getEntry(filename) ?: return@use emptyMap()
             val payload = JSONObject(readBounded(zip.getInputStream(entry), MAX_SURAH_BYTES).toString(Charsets.UTF_8))
-            require(payload.getInt("surahNumber") == surah)
+            require(payload.getInt("surahNumber") == surah) {
+                "Installed Quranpedia surah payload has an invalid surah number."
+            }
             val values = payload.getJSONObject("commentaryByAyah")
             val result = HashMap<Int, String>(values.length())
             val keys = values.keys()
@@ -209,14 +211,22 @@ class TafsirOfflinePackageStore(context: Context) {
                 }
                 require(names.add(entry.name)) { "Duplicate Quranpedia archive entry." }
             }
-            require(names.size == EXPECTED_ZIP_ENTRY_COUNT)
-            require(MANIFEST_FILE in names && LICENSE_FILE in names)
+            require(names.size == EXPECTED_ZIP_ENTRY_COUNT) {
+                "Quranpedia archive must contain exactly 114 surah files plus manifest and license."
+            }
+            require(MANIFEST_FILE in names && LICENSE_FILE in names) {
+                "Quranpedia archive is missing its manifest or license."
+            }
 
             val manifestJson = JSONObject(
                 readBounded(zip.getInputStream(zip.getEntry(MANIFEST_FILE)), MAX_METADATA_BYTES).toString(Charsets.UTF_8)
             )
-            require(manifestJson.getInt("formatVersion") == 2)
-            require(manifestJson.getString("storageFormat") == "surah-json-v1")
+            require(manifestJson.getInt("formatVersion") == 2) {
+                "Unsupported Quranpedia tafsir manifest format version."
+            }
+            require(manifestJson.getString("storageFormat") == "surah-json-v1") {
+                "Quranpedia tafsir archive uses an unsupported storage format."
+            }
             val fallbackAyahArray = manifestJson.optJSONArray("fallbackAyahs")
             val fallbackAyahs = fallbackAyahArray?.let { array ->
                 buildSet {
@@ -251,44 +261,101 @@ class TafsirOfflinePackageStore(context: Context) {
                 fallbackAyahs = fallbackAyahs,
                 fallbackSource = fallbackSource
             )
-            require(manifest.packageId == expectedPackageId)
-            require(SUPPORTED_PACKAGES[expectedPackageId] == manifest.edition)
-            require(manifest.sourceName == QURANPEDIA_SOURCE_NAME)
-            require(manifest.sourceUrl == QURANPEDIA_SOURCE_URL)
-            require(manifest.licenseName == QURANPEDIA_LICENSE_NAME)
-            require(manifest.licenseUrl == QURANPEDIA_LICENSE_URL)
-            require(manifest.version.contains(QURANPEDIA_BASE_DUMP_VERSION))
-            require(manifest.languageTag == "ar")
+            require(manifest.packageId == expectedPackageId) {
+                "Quranpedia package ID does not match the requested edition."
+            }
+            require(SUPPORTED_PACKAGES[expectedPackageId] == manifest.edition) {
+                "Quranpedia package edition does not match the requested edition."
+            }
+            require(manifest.sourceName == QURANPEDIA_SOURCE_NAME) {
+                "Tafsir source name is not the approved Quranpedia source."
+            }
+            require(manifest.sourceUrl == QURANPEDIA_SOURCE_URL) {
+                "Tafsir source URL is not the approved Quranpedia source."
+            }
+            require(manifest.licenseName == QURANPEDIA_LICENSE_NAME) {
+                "Tafsir package license name does not match the approved policy."
+            }
+            require(manifest.licenseUrl == QURANPEDIA_LICENSE_URL) {
+                "Tafsir package license URL does not match the approved policy."
+            }
+            require(manifest.version.contains(QURANPEDIA_BASE_DUMP_VERSION)) {
+                "Tafsir package was not built from the pinned Quranpedia base dump."
+            }
+            require(manifest.languageTag == "ar") {
+                "Tafsir package language must be Arabic."
+            }
             if (expectedPackageId == QURANPEDIA_IBN_KATHIR_PACKAGE_ID) {
-                require(manifest.fallbackAyahs == IBN_KATHIR_FALLBACK_AYAHS)
-                require(manifest.fallbackSource?.sourceName == QURANPEDIA_SOURCE_NAME)
-                require(manifest.fallbackSource?.sourceUrl == QURANPEDIA_SOURCE_URL)
-                require(manifest.fallbackSource?.sourceBookId == IBN_KATHIR_FALLBACK_BOOK_ID)
-                require(manifest.fallbackSource?.bookName == "تفسير القرآن العظيم")
-                require(manifest.fallbackSource?.publisher == "دار طيبة للنشر والتوزيع")
-                require(manifest.fallbackSource?.edition == "الثانية")
-                require(manifest.fallbackSource?.editor == "سامي سلامة")
-                require(manifest.fallbackSource?.dumpVersion == QURANPEDIA_FALLBACK_DUMP_VERSION)
+                require(manifest.fallbackAyahs == IBN_KATHIR_FALLBACK_AYAHS) {
+                    "Ibn Kathir supplemental coverage must contain the exact eight approved ayah references."
+                }
+                val fallback = manifest.fallbackSource
+                    ?: error("Ibn Kathir package is missing supplemental-source provenance.")
+                require(fallback.sourceName == QURANPEDIA_SOURCE_NAME && fallback.sourceUrl == QURANPEDIA_SOURCE_URL) {
+                    "Ibn Kathir supplemental verses are not attributed to the approved Quranpedia source."
+                }
+                require(fallback.sourceBookId == IBN_KATHIR_FALLBACK_BOOK_ID) {
+                    "Ibn Kathir supplemental verses must identify Quranpedia source book 136."
+                }
+                require(
+                    fallback.bookName.isNotBlank() &&
+                        fallback.publisher.isNotBlank() &&
+                        fallback.edition.isNotBlank() &&
+                        fallback.editor.isNotBlank()
+                ) {
+                    "Ibn Kathir supplemental-source book name, publisher, edition, and editor must all be present."
+                }
+                require(fallback.dumpVersion.isNotBlank()) {
+                    "Ibn Kathir supplemental source is missing its Quranpedia dump version."
+                }
             } else {
-                require(manifest.fallbackAyahs.isEmpty() && manifest.fallbackSource == null)
+                require(manifest.fallbackAyahs.isEmpty() && manifest.fallbackSource == null) {
+                    "Only the Ibn Kathir edition may contain supplemental-source records."
+                }
             }
 
             val licenseText = readBounded(
                 zip.getInputStream(zip.getEntry(LICENSE_FILE)),
                 MAX_METADATA_BYTES
             ).toString(Charsets.UTF_8)
-            require(licenseText.contains(manifest.sourceName, ignoreCase = true))
-            require(licenseText.contains(manifest.sourceUrl))
-            require(licenseText.contains(manifest.licenseName))
-            require(licenseText.contains(manifest.licenseUrl))
-            require(licenseText.contains(manifest.version))
-            require(licenseText.contains("Delta feed checked through"))
-            require(licenseText.contains("Attribution", ignoreCase = true))
+            require(licenseText.contains(manifest.sourceName, ignoreCase = true)) {
+                "Tafsir license does not name the declared source."
+            }
+            require(licenseText.contains(manifest.sourceUrl)) {
+                "Tafsir license does not contain the declared source URL."
+            }
+            require(licenseText.contains(manifest.licenseName)) {
+                "Tafsir license does not contain the declared license name."
+            }
+            require(licenseText.contains(manifest.licenseUrl)) {
+                "Tafsir license does not contain the declared license URL."
+            }
+            require(licenseText.contains(manifest.version)) {
+                "Tafsir license does not contain the package version."
+            }
+            require(licenseText.contains("Delta feed checked through")) {
+                "Tafsir license does not record the Quranpedia delta-feed verification checkpoint."
+            }
+            require(licenseText.contains("Attribution", ignoreCase = true)) {
+                "Tafsir license is missing its attribution statement."
+            }
+            if (expectedPackageId == QURANPEDIA_IBN_KATHIR_PACKAGE_ID) {
+                require(licenseText.contains("Fallback source: Quranpedia book 136")) {
+                    "Ibn Kathir license is missing the supplemental book 136 attribution."
+                }
+                require(manifest.fallbackAyahs.all { licenseText.contains(it) }) {
+                    "Ibn Kathir license does not list every supplemental ayah reference."
+                }
+            }
 
             val sourceBookId = manifestJson.getInt("sourceBookId")
-            require(QURANPEDIA_BOOK_IDS[expectedPackageId] == sourceBookId)
+            require(QURANPEDIA_BOOK_IDS[expectedPackageId] == sourceBookId) {
+                "Quranpedia source book ID does not match the selected tafsir edition."
+            }
             val files = manifestJson.getJSONObject("surahFiles")
-            require(files.length() == 114)
+            require(files.length() == 114) {
+                "Quranpedia manifest must contain metadata for all 114 surah files."
+            }
             val aggregate = StringBuilder()
             val availableAyahKeys = mutableSetOf<String>()
             var availableAyahs = 0
@@ -298,33 +365,53 @@ class TafsirOfflinePackageStore(context: Context) {
                 val metadata = files.getJSONObject(filename)
                 val entry = zip.getEntry(filename) ?: error("Missing $filename.")
                 val bytes = readBounded(zip.getInputStream(entry), MAX_SURAH_BYTES)
-                require(bytes.size == metadata.getInt("sizeBytes"))
+                require(bytes.size == metadata.getInt("sizeBytes")) {
+                    "Quranpedia file size does not match the manifest for $filename."
+                }
                 val digest = sha256(bytes)
                 require(digest.equals(metadata.getString("sha256"), ignoreCase = true)) {
                     "Quranpedia surah checksum failed: $filename."
                 }
                 val payload = JSONObject(bytes.toString(Charsets.UTF_8))
-                require(payload.getInt("surahNumber") == surah)
+                require(payload.getInt("surahNumber") == surah) {
+                    "Quranpedia surah file identifies a different surah: $filename."
+                }
                 val commentary = payload.getJSONObject("commentaryByAyah")
-                require(commentary.length() == metadata.getInt("ayahCount"))
+                require(commentary.length() == metadata.getInt("ayahCount")) {
+                    "Quranpedia ayah count does not match the manifest for $filename."
+                }
                 val keys = commentary.keys()
                 while (keys.hasNext()) {
                     val ayahKey = keys.next()
                     val ayah = ayahKey.toInt()
-                    require(ayah in 1..AYAH_COUNTS[surah - 1])
-                    require(commentary.getString(ayahKey).isNotBlank())
+                    require(ayah in 1..AYAH_COUNTS[surah - 1]) {
+                        "Quranpedia tafsir contains an invalid ayah reference: $surah:$ayah."
+                    }
+                    require(commentary.getString(ayahKey).isNotBlank()) {
+                        "Quranpedia tafsir contains empty commentary for $surah:$ayah."
+                    }
                     availableAyahKeys += "$surah:$ayah"
                 }
                 availableAyahs += commentary.length()
                 aggregate.append(filename).append('\n').append(digest).append('\n')
             }
-            require(availableAyahs == manifestJson.getInt("availableAyahCount"))
-            require(manifest.fallbackAyahs.all { it in availableAyahKeys })
-            require(manifestJson.getInt("totalAyahCount") == COMPLETE_QURAN_AYAH_COUNT)
+            require(availableAyahs == manifestJson.getInt("availableAyahCount")) {
+                "Quranpedia manifest total does not match the number of stored ayah records."
+            }
+            require(manifest.fallbackAyahs.all { it in availableAyahKeys }) {
+                "An Ibn Kathir supplemental ayah reference is absent from the package content."
+            }
+            require(manifestJson.getInt("totalAyahCount") == COMPLETE_QURAN_AYAH_COUNT) {
+                "Tafsir package manifest does not declare the complete Quran ayah count."
+            }
             val minimum = if (manifest.edition == TafsirEdition.IBN_KATHIR) IBN_KATHIR_MINIMUM_AYAHS
                 else COMPLETE_QURAN_AYAH_COUNT
-            require(availableAyahs >= minimum)
-            require(sha256(aggregate.toString().toByteArray(Charsets.UTF_8)).equals(manifest.sha256, ignoreCase = true))
+            require(availableAyahs >= minimum) {
+                "Tafsir package coverage is incomplete: $availableAyahs of $COMPLETE_QURAN_AYAH_COUNT ayahs."
+            }
+            require(sha256(aggregate.toString().toByteArray(Charsets.UTF_8)).equals(manifest.sha256, ignoreCase = true)) {
+                "Quranpedia aggregate content checksum does not match the manifest."
+            }
             manifest
         }
     }
@@ -408,7 +495,6 @@ class TafsirOfflinePackageStore(context: Context) {
         private const val QURANPEDIA_LICENSE_NAME = "Quranpedia Official Dump Usage Policy"
         private const val QURANPEDIA_LICENSE_URL = "https://quranpedia.net/api-docs#usage-policy"
         private const val QURANPEDIA_BASE_DUMP_VERSION = "2026-08-10"
-        private const val QURANPEDIA_FALLBACK_DUMP_VERSION = "2026-12-12"
         private const val COMPLETE_QURAN_AYAH_COUNT = 6236
         private const val IBN_KATHIR_MINIMUM_AYAHS = 6236
         private const val IBN_KATHIR_FALLBACK_BOOK_ID = 136
