@@ -4163,3 +4163,13 @@ A push-triggered GitHub Actions run `50990918887` (`Build 19 APK (no tests)`) st
 - The previously removed standalone `QuranWirdScheduleEditor.kt` remains absent; Quran scheduling remains owned by the V2 authoring flow. The exact remaining UI element the user identifies as the duplicate daily-wird plan still requires pinpointing before deleting any live plan entry or home navigation.
 - Source commits: `73f481453815e6d111ac9d06d879224e9770480c`, `cd05ff64cccfb28621ee3b6067ded5b88025efb8`, `f830c2a0b02b0f58e0d358de3072d57cdfbea2b6`.
 - No APK built in this follow-up. Runtime/device acceptance remains pending; do not mark the Quran page fix as device-verified.
+
+
+## 2026-12-22 — Quran reader layout stabilization
+
+- Reworked the reader container so the page/text reader occupies the flexible upper region and the media player is a separate bottom row below it. The player no longer belongs to either temporary text fallback or image-page branch, avoiding the transient top placement and layout branch switch that hid the reader.
+- The Surah selector is now rendered as a 3D card in both the fallback/text reader header and the image-page header, with its name inside the card and the full card clickable.
+- The Quran creation list and show/hide toggle remain beneath the V2 Quran creation actions.
+- The duplicate standalone `QuranWirdScheduleEditor.kt` remains deleted. V2 still uses `QuranWirdTargetResolver` to open the selected Surah/Juz/Hizb/page range at its correct Quran location; this resolver is not a second daily-wird UI and must remain.
+- Source commit: `ea38d0da957b27926a986d904b1979e87c45cefb`.
+- No APK built for this follow-up. Device acceptance and compile/build verification remain pending.
