@@ -1,3 +1,14 @@
+## 2026-12-22 — Build 20 verification gate
+
+- Current source: `main`; user-facing source fixes are present through `e8d4f38df032d52cfc4a10aa746f87a985e09c60`; current documentation/release head is being advanced for Build 20.
+- Exact-head quality workflow #51044987805 passed: unit tests, Kotlin debug/release compilation, Android test-source compilation, and debug/release lint. The workflow ran on `558188e580f78394569a4c30d5e4509cd0ce6cc0`; no APK was produced by that verification run.
+- Build number reserved as 20; version remains `0.3.0-dev`; package ID and signing certificate remain unchanged.
+- Source fixes: remove Hizb header badge; put Juz/Hizb on one non-wrapping footer row; 3D page-number card harmonized with Surah frame; remove 3D ayah medallions; exact Quran share syntax; repeatable next-ayah selection; one-line selection count; scrollable share studio; centered, content-sized share image; Quran saved-items list in Create editor with show/hide.
+- Daily Plan View → Surah → Mushaf crash is still unverified. The V2 handoff is guarded/logged, but the reader runtime failure after mounting is not declared fixed. Emulator/device acceptance is required.
+- Next gate: run emulator instrumentation and produce Build 20 only if the workflow gates pass. Then verify the View → Surah path on the user's device. Q1 remains untouched.
+
+---
+
 ## 2026-12-22 — Post-Build 19 acceptance corrections
 
 - Current source checkpoint: `main` at `48fd52264ac9d2fe1ec8f6127e40bb0b1994be41`.
