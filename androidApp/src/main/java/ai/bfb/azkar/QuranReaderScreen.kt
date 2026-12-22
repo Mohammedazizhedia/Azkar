@@ -588,7 +588,7 @@ internal fun QuranReaderScreen(
     var qvpOrnamentsEnabled by remember { mutableStateOf(prefs.getBoolean("qvp_ornaments_enabled", true)) }
     var qvpOrnamentStyle by remember { mutableStateOf(prefs.getString("qvp_ornament_style", "mushaf-hafs-madinah-kabir").orEmpty()) }
     var qvpAyahMarksEnabled by remember { mutableStateOf(prefs.getBoolean("qvp_ayah_marks_enabled", true)) }
-    var qvpSurahHeaderEnabled by remember { mutableStateOf(prefs.getBoolean("qvp_surah_header_enabled", true)) }
+    var qvpSurahHeaderEnabled by remember { mutableStateOf(prefs.getBoolean("qvp_surah_header_enabled", false)) }
     var qvpPageFrameEnabled by remember { mutableStateOf(prefs.getBoolean("qvp_page_frame_enabled", true)) }
     var quran3dCardsEnabled by remember { mutableStateOf(prefs.getBoolean("quran_3d_cards_enabled", true)) }
     var quran3dDepth by remember { mutableFloatStateOf(prefs.getFloat("quran_3d_depth", 1.0f).coerceIn(0.5f, 1.8f)) }
@@ -3092,7 +3092,7 @@ internal fun QuranReaderScreen(
                     }
                     listOf(
                         Triple("علامات الآيات الأصلية", frameDraftQvpAyahMarksEnabled) { value: Boolean -> frameDraftQvpAyahMarksEnabled = value },
-                        Triple("زخرفة اسم السورة", frameDraftQvpSurahHeaderEnabled) { value: Boolean -> frameDraftQvpSurahHeaderEnabled = value },
+                        Triple("شريط السورة الأصلي (اختياري)", frameDraftQvpSurahHeaderEnabled) { value: Boolean -> frameDraftQvpSurahHeaderEnabled = value },
                         Triple("إطار الصفحة", frameDraftQvpPageFrameEnabled) { value: Boolean -> frameDraftQvpPageFrameEnabled = value }
                     ).forEach { (label, checked, change) ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
