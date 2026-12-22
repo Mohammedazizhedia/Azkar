@@ -313,6 +313,7 @@ internal fun QuranReaderScreen(
     var recitationLoadError by remember { mutableStateOf<String?>(null) }
     var recitationLoading by remember { mutableStateOf(true) }
     var showReciterPicker by remember { mutableStateOf(false) }
+    var reciterSearchQuery by remember { mutableStateOf("") }
     var showRecitationLibrary by remember { mutableStateOf(false) }
     val recitationLibraryStore = remember(context) { QuranRecitationLibraryStore(context.applicationContext) }
     var selectedRecitationCode by remember { mutableStateOf(prefs.getString("quran_recitation_code", "").orEmpty()) }
@@ -436,6 +437,13 @@ internal fun QuranReaderScreen(
         }.orEmpty()
     }
     val selectedRecitation = recitationOptions.firstOrNull { it.code == selectedRecitationCode }
+    val filteredRecitationOptions = remember(recitationOptions, reciterSearchQuery) {
+        val query = reciterSearchQuery.trim()
+        if (query.isBlank()) recitationOptions else recitationOptions.filter { option ->
+            option.reciterName.contains(query, ignoreCase = true) ||
+                option.recitationName.contains(query, ignoreCase = true) || option.code.contains(query, ignoreCase = true)
+        }
+    }
     val currentRecitationAyah = selectedRecitationAyah ?: displayedPage.firstOrNull()?.ayah?.let { it.surahNumber to it.ayahNumber }
     fun playCurrentRecitationAyah(targetOverride: Pair<Int, Int>? = null) {
         val recitation = selectedRecitation
@@ -1362,9 +1370,18 @@ internal fun QuranReaderScreen(
                             Text("إدارة مكتبة السور دون إنترنت")
                         }
                     }
+                    OutlinedTextField(
+                        value = reciterSearchQuery,
+                        onValueChange = { reciterSearchQuery = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        label = { Text("ابحث عن القارئ أو الرواية") },
+                        placeholder = { Text("اسم القارئ أو الرواية") }
+                    )
                     if (recitationOptions.isEmpty()) Text(recitationLoadError ?: "لا توجد تسجيلات متاحة.", color = muted)
+                    else if (filteredRecitationOptions.isEmpty()) Text("لا توجد نتيجة مطابقة للبحث.", color = muted, fontSize = 11.sp)
                     LazyColumn(Modifier.heightIn(max = 430.dp)) {
-                        items(recitationOptions, key = { it.code }) { option ->
+                        items(filteredRecitationOptions, key = { it.code }) { option ->
                             val selected = option.code == selectedRecitationCode
                             TextButton(onClick = {
                                 selectedRecitationCode = option.code; prefs.edit().putString("quran_recitation_code", option.code).apply()
