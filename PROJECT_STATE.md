@@ -4105,3 +4105,13 @@ A push-triggered GitHub Actions run `50990918887` (`Build 19 APK (no tests)`) st
 
 
 - Workflow-guard verification: push run 50992952187 for guard commit 8c203d6b81ddf50c4ea8e4d39df9c2ac8b73bf3e completed with conclusion `skipped`; no APK job ran from the guard change. The separate Android Verification and Release Candidate workflow was also skipped for that commit.
+
+
+## Quran media player and 3D follow-up — 2026-12-22 (SOURCE ONLY)
+- Made the existing Quran media player visible by default whenever the verified Quran text package is available; it sits below the reading surface and above the page/navigation footer in both reader layouts. The ayah list now takes the remaining vertical space so it cannot push the player off-screen.
+- Kept the existing player and recitation catalogue: play/pause, stop, seek/progress, volume slider plus increase/decrease controls, searchable reciter/riwayah selection, and offline-surah library remain in one control surface.
+- Applied a subtle perspective tilt/depth layer to existing page, text, Juz/Hizb, Surah, footer, and media-player cards. Existing depth range and visibility controls remain; no new screen or source file was created.
+- Synchronized UI playback state when Android audio focus is lost and clear MediaPlayer listeners before release.
+- Source commits: `20d3aa116220b659738cfda9c8cc8a3cc1177e6e`, `90e540f14746117d35e792512823dff82da1087f`, `17a8640473d8006115eb162644392eca040da536`.
+- Workflow run `50996340271` completed with conclusion `skipped`; all four jobs, including APK assembly, compile/tests, and emulator, were skipped. Build 19 APK-only run `50996340126` also skipped. No APK was built and no tests/emulator were run.
+- Device/visual acceptance remains open. Next validation requires a user-authorized build and practical device review; do not claim the 3D appearance or audio playback has been verified at runtime.
