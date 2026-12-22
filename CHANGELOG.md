@@ -1,3 +1,14 @@
+## 2026-12-22 — Build 20 candidate
+
+- Completed the requested Mushaf header/footer and page-number 3D corrections; removed the incorrect ayah-number 3D treatment.
+- Quran text share now follows `{آية القرآن} [السورة : رقم الآية]`; long-press can add the next ayah repeatedly.
+- Share controls are scrollable; preview shows the selected ayah(s), with centered content and height based on actual content.
+- Daily Plan V2 Create lists all saved Quran targets behind an expand/collapse control.
+- Exact-head unit tests, Kotlin compilation, Android test-source compilation, and lint passed on the source head before the Build 20 release trigger.
+- Build 20 / emulator gate pending. Daily Plan View → Surah → Mushaf crash remains open pending runtime evidence.
+
+---
+
 ## 2026-12-22 — Post-Build 19 acceptance fixes
 
 - Refined Mushaf header/footer hierarchy: removed the Hizb header badge, aligned Juz/Hizb in one footer line, and moved the 3D raised card treatment to the page number.
