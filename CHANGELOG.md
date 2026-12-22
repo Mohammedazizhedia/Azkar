@@ -1,3 +1,13 @@
+## 2026-12-22 — Build 19
+
+- Verified signed Q2 debug APK from main commit `f40d59e23613ef31cd7f9857c08b0b19909ab350`.
+- Confirmed package `ai.bfb.azkar.debug`, version `0.3.0-dev`, build `19`, and unchanged signing certificate.
+- Added QVP-aligned 3D ayah-number medallions with independent visibility/depth settings.
+- Completed the Quran share-card sizing and customization consistency pass, retaining surah/ayah references and removing circular ornaments.
+- Build workflow #51033612975 passed APK assembly, package/version/signature verification and artifact upload. Device acceptance remains pending.
+
+---
+
 ## Unreleased — Q2 final Mushaf/share pass (2026-12-22)
 
 - Added configurable raised 3D ayah-number medallions with depth and enable/disable settings.
