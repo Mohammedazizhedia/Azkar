@@ -2999,7 +2999,7 @@ internal fun QuranReaderScreen(
             title = {
                 Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Text("هوية صفحة المصحف", color = text, fontWeight = FontWeight.Bold)
-                    Text("زخارف هادئة منسجمة مع ألوان أذكار", color = muted, fontSize = 11.sp)
+                    Text("زخارف أصلية من بيانات المصحف نفسه", color = muted, fontSize = 11.sp)
                 }
             },
             text = {
@@ -3028,8 +3028,8 @@ internal fun QuranReaderScreen(
                                         horizontalAlignment = Alignment.CenterHorizontally,
                                         verticalArrangement = Arrangement.spacedBy(4.dp)
                                     ) {
-                                        Text("معاينة الإطار", color = Color(0xFF123D32), fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                                        Text("زخرفة مستقلة عن نص المصحف", color = Color(0xFF76684F), fontSize = 9.sp)
+                                        Text("معاينة الإطار الاحتياطي", color = Color(0xFF123D32), fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                                        Text("خاص بوضع عرض النص الاحتياطي فقط", color = Color(0xFF76684F), fontSize = 9.sp)
                                     }
                                 }
                             } else {
@@ -3038,8 +3038,8 @@ internal fun QuranReaderScreen(
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
-                                    Text("بدون زخارف", color = text, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
-                                    Text("صفحة المصحف الأصلية دون إطار إضافي", color = muted, fontSize = 9.sp)
+                                    Text("الإطار الاحتياطي متوقف", color = text, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                                    Text("صفحات QVP تستخدم زخارف المصحف الأصلية", color = muted, fontSize = 9.sp)
                                 }
                             }
                         }
@@ -3147,7 +3147,7 @@ internal fun QuranReaderScreen(
                         Switch(checked = frameDraftMediaPlayerEnabled, onCheckedChange = { frameDraftMediaPlayerEnabled = it })
                     }
 
-                    Text("الطراز الزخرفي", color = accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    Text("نمط الإطار الاحتياطي", color = accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                     val frameStyles = listOf("أندلسي", "عثماني", "مملوكي", "مشربية")
                     frameStyles.chunked(2).forEachIndexed { rowIndex, labels ->
                         Row(
@@ -3180,7 +3180,7 @@ internal fun QuranReaderScreen(
                     }
 
                     HorizontalDivider(color = accent.copy(alpha = .16f))
-                    Text("ألوان الإطار", color = accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    Text("ألوان الإطار الاحتياطي", color = accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                     val frameColors = listOf(
                         "زمردي وذهبي" to Color(0xFF123D32),
                         "ذهبي" to Color(0xFFB88B3D),
@@ -3221,7 +3221,7 @@ internal fun QuranReaderScreen(
                     }
 
                     HorizontalDivider(color = accent.copy(alpha = .16f))
-                    Text("تفاصيل الزخرفة", color = accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    Text("تفاصيل الإطار الاحتياطي", color = accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                     Text("السُمك · ${"%.2f".format(frameDraftThickness)}", color = text, fontSize = 11.sp)
                     Slider(
                         value = frameDraftThickness,
