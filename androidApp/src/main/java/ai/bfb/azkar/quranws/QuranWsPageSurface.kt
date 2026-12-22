@@ -142,6 +142,7 @@ fun QuranWsPageSurface(
                         var touchStartY = 0f
                         view.setOnTouchListener { _, event ->
                             markerOverlayRef.value?.invalidate()
+                            surahNameOverlayRef.value?.invalidate()
                             when (event.actionMasked) {
                                 android.view.MotionEvent.ACTION_DOWN -> {
                                     touchStartX = event.x
@@ -177,6 +178,7 @@ fun QuranWsPageSurface(
                                 view.requestLayout()
                                 view.postInvalidateOnAnimation()
                                 markerOverlayRef.value?.invalidate()
+                                surahNameOverlayRef.value?.invalidate()
                             }
                         }
                         // QVP may receive its page before AndroidView is attached.
