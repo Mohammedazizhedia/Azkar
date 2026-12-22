@@ -2731,3 +2731,6 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - APK assembly is no longer triggered by ordinary pushes. The existing Build 19 workflow requires explicit workflow_dispatch or [build-apk] in the commit message.
 - A prior automatic push-triggered run (50990918887) completed and uploaded artifact 17518489606 before this guard was added. It was not manually requested. Future pushes are protected by the guard.
 - Quran multi-ayah text sharing and persisted 3D depth controls were updated on main; no device/runtime acceptance is claimed.
+
+
+- Workflow-guard verification: push run 50992952187 for guard commit 8c203d6b81ddf50c4ea8e4d39df9c2ac8b73bf3e completed with conclusion `skipped`; no APK job ran from the guard change. The separate Android Verification and Release Candidate workflow was also skipped for that commit.
