@@ -1,3 +1,12 @@
+## 2026-12-22 — Latest-main Quran and Daily Plan integration
+
+- Ported the remaining safe PR #230 fixes onto the current mainline without reverting newer work: robust per-surah catalog fallback, Quran View routing after save, full-field tap targets for Surah/Juz/Hizb selection, clarified Juz expand/open actions, and direct share actions from the ayah marker and share icon.
+- Preserved the current mainline Quran share format and optional source/license setting rather than replacing them with the older PR text format.
+- Created `baseline/Q3-reference-2026-12-22` at the pre-integration main commit as the protected Q3 reference.
+- No tests run. APK build pending.
+
+---
+
 ## 2026-12-22 — Quran sharing UI follow-up
 
 - Long-press ayah actions retain the repeated “إضافة الآية التالية” flow; selected ayahs can be shared as text or image and the selection counter remains single-line.
