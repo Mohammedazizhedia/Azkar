@@ -2754,8 +2754,9 @@ internal fun QuranReaderScreen(
                                         buildString {
                                             if (item.exactArabicText.isNotBlank()) {
                                                 append("﴿").append(item.exactArabicText).append("﴾")
-                                                append("\n(سورة ").append(item.surahArabicName).append(": ").append(item.ayahNumber).append(")")
+                                                append("\n")
                                             }
+                                            append("(سورة ").append(item.surahArabicName).append(": ").append(item.ayahNumber).append(")")
                                             item.translation?.let { append("\n\nالترجمة:\n").append(it.text).append("\n").append(it.translatorOrPublisher).append(" • ").append(it.edition).append("\n").append(it.sourceUrl).append(" • ").append(it.licenseName).append(" • ").append(it.licenseUrl) }
                                             item.tafsir?.let { append("\n\nالتفسير:\n").append(it.text).append("\n").append(it.authorOrPublisher).append(" • ").append(it.edition).append("\n").append(it.sourceUrl).append(" • ").append(it.licenseName).append(" • ").append(it.licenseUrl) }
                                             item.wordMeanings?.let { append("\n\nمعاني الكلمات:\n").append(it) }
@@ -2784,7 +2785,7 @@ internal fun QuranReaderScreen(
                             packageIoScope.launch {
                                 runCatching {
                                     withContext(Dispatchers.IO) {
-                                        val pages = QuranAyahShareCardRenderer.renderPages(context, prepared, selectedTemplate)
+                                        val pages = QuranAyahShareCardRenderer.renderPages(context, prepared, selectedTemplate, shareCardCustomization)
                                         createShareCardsArchive(context, pages)
                                     }
                                 }.onSuccess { archive ->
