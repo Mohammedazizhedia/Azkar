@@ -356,8 +356,9 @@ internal fun DailyPlanDashboardV2Content(
         val installedQuran = withContext(Dispatchers.IO) {
             runCatching { QuranOfflinePackageRepository(context.applicationContext).load() }.getOrNull()
         }
-        installedSurahNames = installedQuran?.surahArabicNames
-            ?: (1..114).associateWith { madinahSurahNames[it] }
+        installedSurahNames = (1..114).associateWith { number ->
+            installedQuran?.surahArabicNames?.get(number)?.takeIf(String::isNotBlank) ?: madinahSurahNames[number]
+        }
         installedAyahCounts = installedQuran?.ayahs?.groupingBy { it.surahNumber }?.eachCount().orEmpty()
         v11ContentPackage = withContext(Dispatchers.IO) {
             runCatching {
@@ -1647,6 +1648,8 @@ internal fun DailyPlanDashboardV2Content(
                                         }
                                     }.onSuccess {
                                         showQuranEditor = false
+                                        selectedWorkspace = DailyPlanV2Workspace.VIEW
+                                        selectedViewAxis = PlanAxis.QURAN
                                         mutationError = if (editingQuranItem != null) {
                                             "تم تحديث الورد مع الحفاظ على هويته وتقدمه."
                                         } else if (recurrence == null) {
