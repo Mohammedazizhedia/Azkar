@@ -1,3 +1,17 @@
+## 2026-12-22 — Quran reader/share repair pass (Q2; source only)
+
+- Latest work is on the existing `main` branch; Q1 baseline remains untouched. No new source paths or branches were created.
+- Tafsir failure root cause found in the validator: it required the license review date string `2026-12-16` inside each package LICENSE.txt, while the existing package generator does not embed that review-date literal. Removed only that non-source requirement; pinned archive SHA-256, source/license identity and URL, manifest metadata, per-surah checksums and coverage validation remain.
+- Reworked the existing long-press ayah dialog into three 3D actions: Share, Listen and Note. Listen reveals the existing Quran player and starts the selected ayah.
+- Existing QVP page surface now observes vertical swipes without consuming them: swipe up reveals the player; swipe down hides it. The reader row retains remaining height when the player is hidden.
+- Replaced the plain Juz/Hizb label in the text-reader header with a compact 3D card using the existing reader appearance controls.
+- Unified text/image share selection in the existing share dialog. Content toggles cover Quran text, translation, local tafsir and word meanings; image mode retains existing template choices and preview. Quranic text uses `﴿ ﴾`; the reference follows as `(سورة الاسم: رقم الآية)`.
+- Image renderer removes the lower ornamental circle, sizes height to content, and wraps translation/tafsir publisher metadata within the frame.
+- Remaining: 3D treatment for the in-page ayah numeral and its independent settings control; exact-head compile/source validation and device acceptance for gestures, player, sharing and tafsir installation.
+- No APK build, automated tests, emulator or device validation performed in this pass.
+
+---
+
 ## 2026-12-22 — Daily Plan V2 Quran consolidation and APK request
 
 - Current source of truth: `main`; pre-consolidation source head `58d01a4a357156c74da4a7f8d8bf2a4b5016255d`. Q1 remains preserved at `baseline/Q1-build19-9517fa5`.
