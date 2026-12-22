@@ -3,7 +3,6 @@ package ai.bfb.azkar
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -12,8 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -105,12 +102,12 @@ internal fun DailyPlanQuranRuleEditorDialog(
                 Text("نوع الهدف", style = MaterialTheme.typography.labelLarge)
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        targetChip("سورة", QuranPlanTargetKind.SURAH, kind) { kind = it; targetMenuExpanded = false }
-                        targetChip("جزء", QuranPlanTargetKind.JUZ, kind) { kind = it; targetMenuExpanded = false }
+                        targetChip("سورة", QuranPlanTargetKind.SURAH, kind) { kind = it; targetMenuExpanded = false; surahSearchQuery = "" }
+                        targetChip("جزء", QuranPlanTargetKind.JUZ, kind) { kind = it; targetMenuExpanded = false; surahSearchQuery = "" }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        targetChip("حزب", QuranPlanTargetKind.HIZB, kind) { kind = it; targetMenuExpanded = false }
-                        targetChip("صفحات", QuranPlanTargetKind.PAGES, kind) { kind = it; targetMenuExpanded = false }
+                        targetChip("حزب", QuranPlanTargetKind.HIZB, kind) { kind = it; targetMenuExpanded = false; surahSearchQuery = "" }
+                        targetChip("صفحات", QuranPlanTargetKind.PAGES, kind) { kind = it; targetMenuExpanded = false; surahSearchQuery = "" }
                     }
                 }
                 if (kind == QuranPlanTargetKind.SURAH) {
@@ -118,7 +115,7 @@ internal fun DailyPlanQuranRuleEditorDialog(
                         OutlinedTextField(
                             value = numericReference?.let { surahNames[it] ?: "السورة $it" }.orEmpty(),
                             onValueChange = {},
-                            modifier = Modifier.fillMaxWidth().clickable { targetMenuExpanded = !targetMenuExpanded },
+                            modifier = Modifier.fillMaxWidth(),
                             readOnly = true,
                             singleLine = true,
                             label = { Text("السورة المحددة") },
