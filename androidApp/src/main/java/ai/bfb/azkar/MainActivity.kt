@@ -3488,18 +3488,28 @@ private fun AzkarApp(
                         onQuranPageViewed = { page ->
                             val v2Session = activeQuranV2Session
                             if (v2Session != null) {
-                                runCatching {
-                                    v2Session.requirePageInRange(page)
-                                    DailyPlanDateProgressStore(context.applicationContext).recordProjectedQuranPage(
-                                        date = v2Session.date,
-                                        projectionId = v2Session.projectionId,
-                                        sourceItemId = v2Session.sourceItemId,
-                                        page = page,
-                                        firstPage = v2Session.firstPage,
-                                        lastPage = v2Session.lastPage
-                                    )
-                                }.onFailure { error ->
-                                    android.widget.Toast.makeText(context, error.message ?: "تعذر حفظ تقدم القرآن في V2.", android.widget.Toast.LENGTH_LONG).show()
+                                // Progress persistence touches the date ledger and closure lock.
+                                // Keep that disk work off the reader's UI thread during page changes.
+                                scope.launch(Dispatchers.IO) {
+                                    runCatching {
+                                        v2Session.requirePageInRange(page)
+                                        DailyPlanDateProgressStore(context.applicationContext).recordProjectedQuranPage(
+                                            date = v2Session.date,
+                                            projectionId = v2Session.projectionId,
+                                            sourceItemId = v2Session.sourceItemId,
+                                            page = page,
+                                            firstPage = v2Session.firstPage,
+                                            lastPage = v2Session.lastPage
+                                        )
+                                    }.onFailure { error ->
+                                        withContext(Dispatchers.Main) {
+                                            android.widget.Toast.makeText(
+                                                context,
+                                                error.message ?: "تعذر حفظ تقدم القرآن في V2.",
+                                                android.widget.Toast.LENGTH_LONG
+                                            ).show()
+                                        }
+                                    }
                                 }
                             }
                         },

@@ -1209,7 +1209,7 @@ internal fun QuranReaderScreen(
                                     elevation = CardDefaults.cardElevation(defaultElevation = (4f * effective3dDepth).dp)
                                 ) {
                                     Row(
-                                        Modifier.widthIn(min = 126.dp).padding(horizontal = 10.dp, vertical = 8.dp),
+                                        Modifier.widthIn(min = 144.dp).padding(horizontal = 10.dp, vertical = 8.dp),
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.Center
                                     ) {
