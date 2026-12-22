@@ -2895,3 +2895,10 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - The duplicate standalone `QuranWirdScheduleEditor.kt` remains deleted. V2 still uses `QuranWirdTargetResolver` to open the selected Surah/Juz/Hizb/page range at its correct Quran location; this resolver is not a second daily-wird UI and must remain.
 - Source commit: `ea38d0da957b27926a986d904b1979e87c45cefb`.
 - No APK built for this follow-up. Device acceptance and compile/build verification remain pending.
+
+
+## 2026-12-22 — Quran reader layout fix
+
+- Clipped the native Quran page to the available reading viewport so the page cannot overlap the Surah-name footer while the media player appears or disappears.
+- Triggered native QVP layout/redraw when the AndroidView viewport changes size, keeping Quran page geometry and ayah markers synchronized with the animated player dock.
+- No tests, emulator, APK build, or device validation performed.
