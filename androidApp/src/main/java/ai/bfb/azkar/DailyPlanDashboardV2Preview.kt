@@ -422,6 +422,7 @@ internal fun DailyPlanDashboardV2Content(
         )
     }
     var showQuranEditor by remember { mutableStateOf(false) }
+    var showCreatedQuranItems by remember { mutableStateOf(true) }
     var quranInitialRoutine by remember { mutableStateOf(false) }
     var editingQuranItem by remember { mutableStateOf<ProjectedPlanItem?>(null) }
     var pendingDeleteQuranRule by remember { mutableStateOf<ProjectedPlanItem?>(null) }
@@ -622,6 +623,57 @@ internal fun DailyPlanDashboardV2Content(
                                             }
                                             TextButton(modifier = Modifier.weight(1f), onClick = { quranInitialRoutine = false; showQuranEditor = true }) {
                                                 Text("إضافة غير روتينية", color = palette.muted, fontSize = 11.sp)
+                                            }
+                                        }
+                                        val createdQuranItems = presentation.sections.flatMap { it.items }
+                                            .filter { it.item.axis == PlanAxis.QURAN }
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Text(
+                                                "${createdQuranItems.size} عنصر قرآني مضاف",
+                                                color = palette.muted,
+                                                fontSize = 10.sp,
+                                                modifier = Modifier.weight(1f)
+                                            )
+                                            TextButton(onClick = { showCreatedQuranItems = !showCreatedQuranItems }) {
+                                                Text(if (showCreatedQuranItems) "إخفاء العناصر" else "إظهار العناصر", fontSize = 10.sp)
+                                                Icon(
+                                                    if (showCreatedQuranItems) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                                                    contentDescription = null,
+                                                    modifier = Modifier.size(16.dp)
+                                                )
+                                            }
+                                        }
+                                        if (showCreatedQuranItems) {
+                                            if (createdQuranItems.isEmpty()) {
+                                                Text("العناصر التي تضيفها ستظهر هنا.", color = palette.muted, fontSize = 10.sp)
+                                            } else {
+                                                createdQuranItems.forEach { projected ->
+                                                    val target = projected.item.quranTarget
+                                                    val targetLabel = when (target?.kind) {
+                                                        QuranPlanTargetKind.SURAH -> "سورة ${target.reference}"
+                                                        QuranPlanTargetKind.JUZ -> "الجزء ${target.reference}"
+                                                        QuranPlanTargetKind.HIZB -> "الحزب ${target.reference}"
+                                                        QuranPlanTargetKind.PAGES -> "الصفحات ${target.reference}"
+                                                        null -> "موضع قرآني"
+                                                    }
+                                                    Row(
+                                                        modifier = Modifier.fillMaxWidth()
+                                                            .clip(RoundedCornerShape(10.dp))
+                                                            .background(palette.surface.copy(alpha = 0.55f))
+                                                            .padding(horizontal = 10.dp, vertical = 7.dp),
+                                                        verticalAlignment = Alignment.CenterVertically
+                                                    ) {
+                                                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                                            Text(projected.item.title, color = palette.text, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                                                            Text(targetLabel, color = palette.muted, fontSize = 9.sp)
+                                                        }
+                                                        Text(
+                                                            if (projected.origin == PlanRuleOrigin.ROUTINE) "روتيني" else "مرة واحدة",
+                                                            color = palette.accent,
+                                                            fontSize = 9.sp
+                                                        )
+                                                    }
+                                                }
                                             }
                                         }
                                     }
@@ -1634,6 +1686,7 @@ internal fun DailyPlanDashboardV2Content(
                                         }
                                     }.onSuccess {
                                         showQuranEditor = false
+                                        showCreatedQuranItems = true
                                         mutationError = if (editingQuranItem != null) {
                                             "تم تحديث الورد مع الحفاظ على هويته وتقدمه."
                                         } else if (recurrence == null) {
