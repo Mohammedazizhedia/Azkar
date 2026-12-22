@@ -2907,3 +2907,9 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 ## 2026-12-22
 - Moved the Surah-name 3D plaque from the Mushaf footer into the page itself, above the existing Bismillah on pages that begin a new Surah. Removed the Surah card from the footer; retained Juz/Hizb and page number there.
 - Device visual alignment remains pending; no tests, emulator, or APK build.
+
+
+## 2026-12-22 — Mushaf footer and existing Surah heading
+- Restored Surah name as the third item in the shared 3D footer alongside Juz/Hizb and page number.
+- Replaced the in-page duplicate Surah text overlay with a transparent 3D frame around the Surah heading already printed on the Mushaf page; no extra Surah name is drawn.
+- No tests, emulator, APK build, or device validation performed.
