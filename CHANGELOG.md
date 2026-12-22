@@ -2777,3 +2777,13 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Existing V2 authoring controls remain in the plan setup workspace: separate routine/non-routine buttons, Surah/Juz/Hizb/page range selectors, search by Surah name/number, explicit time picker, recurrence selectors, and the existing V2 repositories for one-time/routine persistence.
 - Source change: `60567f9e4a770534b1049b0de1286775170bb95a`.
 - APK build is explicitly requested; run the gated APK-only workflow after the final source/doc commit. No tests or emulator are requested. Device-level save/readback and open/return acceptance remains pending until the APK is installed and exercised.
+
+
+## 2026-12-22 — Quran reader stability and Daily Plan V2 authoring follow-up
+
+- Removed the duplicate Quran media-player instance rendered inside the page-content overlay. The reader now keeps the single media-player placement below the reading content, preventing the player from being drawn over the page at the top.
+- Strengthened the Surah-name control inside its dedicated 3D card so the title is centered and fully contained in the card hit area.
+- Daily Plan V2 / Create / Quran now lists the Quran items already added for the selected date directly beneath the creation actions. The list has an explicit show/hide toggle and expands after a successful save.
+- The previously removed standalone `QuranWirdScheduleEditor.kt` remains absent; Quran scheduling remains owned by the V2 authoring flow. The exact remaining UI element the user identifies as the duplicate daily-wird plan still requires pinpointing before deleting any live plan entry or home navigation.
+- Source commits: `73f481453815e6d111ac9d06d879224e9770480c`, `cd05ff64cccfb28621ee3b6067ded5b88025efb8`, `f830c2a0b02b0f58e0d358de3072d57cdfbea2b6`.
+- No APK built in this follow-up. Runtime/device acceptance remains pending; do not mark the Quran page fix as device-verified.
