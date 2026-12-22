@@ -1,3 +1,15 @@
+## 2026-12-22 — Daily Plan Quran route and Mushaf follow-up
+
+- Current source checkpoint: `main` at `37f5b2c1caeb08abfa7c61cd660e19c7154d5ab2` (documentation entry is committed immediately after this checkpoint).
+- Mushaf footer: the Juz/Hizb card has a wider 144dp minimum and remains one non-wrapping line. Page number and Surah name retain their 3D cards.
+- Ayah marker: preserve the existing green/native Quran frame and its existing customization. Do not replace it or remove its frame; the added 3D overlay remains disabled.
+- Daily Plan V2: reader state initializes directly from the selected Quran target page rather than first loading the previously read page. Projected page-progress persistence now runs on IO instead of blocking the reader UI thread.
+- Quran creation editor: each saved Quran item now has its own show/hide switch for its target and origin details; the overall list expand/collapse remains.
+- The View → Surah → Mushaf close report is not declared fully closed without device confirmation; the route's stale-page initialization and synchronous progress write have been corrected in source.
+- No tests were run and no APK was built in this follow-up. Q1 remains untouched; no new source paths were created.
+
+---
+
 ## 2026-12-22 — Build 20 verification gate
 
 - Current source: `main`; user-facing source fixes are present through `e8d4f38df032d52cfc4a10aa746f87a985e09c60`; current documentation/release head is being advanced for Build 20.
