@@ -2641,7 +2641,7 @@ internal fun QuranReaderScreen(
             title = { Text(if (selectedPayloads.isNotEmpty()) "تخصيص مشاركة الآيات (${selectedPayloads.size})" else "تخصيص مشاركة الآية", color = text) },
             text = {
                 Column(
-                    modifier = Modifier.fillMaxWidth().heightIn(max = 560.dp).verticalScroll(rememberScrollState()),
+                    modifier = Modifier.fillMaxWidth().heightIn(max = 390.dp).verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(7.dp)
                 ) {
                     Text("ماذا تريد أن تشارك؟", color = accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
@@ -2654,8 +2654,10 @@ internal fun QuranReaderScreen(
                             sharePreviewPayloads.forEach { selected ->
                                 Text(
                                     "{" + selected.exactArabicText + "} [" + selected.surahArabicName + " : " + selected.ayahNumber + "]",
+                                    modifier = Modifier.fillMaxWidth(),
                                     color = text,
                                     fontSize = 10.sp,
+                                    textAlign = TextAlign.Center,
                                     maxLines = 3
                                 )
                             }
@@ -2674,7 +2676,17 @@ internal fun QuranReaderScreen(
                         Text("النص القرآني", color = text, fontSize = 11.sp)
                     }
                     if (shareAsImage) previewImage?.let { image ->
-                        Image(image, contentDescription = "معاينة تصميم صورة الآية", modifier = Modifier.fillMaxWidth().heightIn(max = 250.dp), contentScale = ContentScale.Fit)
+                        Box(
+                            modifier = Modifier.fillMaxWidth().heightIn(max = 210.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Image(
+                                image,
+                                contentDescription = "معاينة تصميم صورة الآية",
+                                modifier = Modifier.fillMaxWidth().heightIn(max = 210.dp),
+                                contentScale = ContentScale.Fit
+                            )
+                        }
                         if (readySharePayloads.size > 1) {
                             Text("معاينة البطاقة الأولى من ${readySharePayloads.size} بطاقات؛ زر الحفظ ينشئ ملف ZIP يحتويها جميعًا.", color = muted, fontSize = 10.sp)
                         }
@@ -2720,7 +2732,7 @@ internal fun QuranReaderScreen(
                     }
                     if (shareAsImage) {
                         Text("الخلفية", color = accent, fontWeight = FontWeight.Bold, fontSize = 11.sp)
-                        Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                             listOf("الافتراضية", "زمردية", "ليلية", "فاتحة").forEachIndexed { index, label ->
                                 FilterChip(selected = shareBackgroundIndex == index, onClick = { shareBackgroundIndex = index; prefs.edit().putInt("share_background_index", index).apply(); shareCustomizationRevision++ }, label = { Text(label, fontSize = 9.sp) })
                             }
