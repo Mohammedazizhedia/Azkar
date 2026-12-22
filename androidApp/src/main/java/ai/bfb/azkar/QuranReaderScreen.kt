@@ -586,7 +586,8 @@ internal fun QuranReaderScreen(
     var showColorOptions by remember { mutableStateOf(false) }
     var showOrnamentalFrameSettings by remember { mutableStateOf(false) }
     var ornamentalFrameEnabled by remember { mutableStateOf(prefs.getBoolean("ornamental_frame_enabled", false)) }
-    var qvpOrnamentsEnabled by remember { mutableStateOf(prefs.getBoolean("qvp_ornaments_enabled", true)) }
+    // Keep the new native ornament layer opt-in until it has passed device-level crash validation.
+    var qvpOrnamentsEnabled by remember { mutableStateOf(prefs.getBoolean("qvp_ornaments_enabled", false)) }
     var qvpOrnamentStyle by remember { mutableStateOf(prefs.getString("qvp_ornament_style", "mushaf-hafs-madinah-kabir").orEmpty()) }
     var qvpAyahMarksEnabled by remember { mutableStateOf(prefs.getBoolean("qvp_ayah_marks_enabled", true)) }
     var qvpSurahHeaderEnabled by remember { mutableStateOf(prefs.getBoolean("qvp_surah_header_enabled", false)) }
