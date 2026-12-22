@@ -8,6 +8,7 @@
 - [x] Bring text/image output choice and content selection into the existing share studio; expose Quran text, translation, tafsir and word meanings.
 - [x] Apply Quranic brackets `﴿ ﴾` and parenthesized surah/ayah reference in text and image output.
 - [x] Remove the lower share-card ornament and wrap publisher/edition metadata inside the frame; image height remains content-driven.
+- [x] Add share-image customization for background presets, font scale, frame thickness and optional top ornament.
 - [ ] Implement the requested independent 3D ayah-number effect and its settings control.
 - [ ] Compile exact main head and verify on device: tafsir package install, long-press layout, player swipe behavior, share text/image output and all template/content combinations.
 
