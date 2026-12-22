@@ -1429,6 +1429,11 @@ internal fun QuranReaderScreen(
                                     selected = studyContentSection == "tafsir",
                                     onClick = { studyContentSection = "tafsir" },
                                     label = { Text("التفسير") }
+                                    FilterChip(
+                                        selected = studyContentSection == "translation",
+                                        onClick = { studyContentSection = "translation" },
+                                        label = { Text("الترجمة") }
+                                    )
                                 )
                             }
                             val offlineCommentary = rememberOfflineTafsirCommentary(
@@ -1437,7 +1442,9 @@ internal fun QuranReaderScreen(
                                 surahNumber = payload.surahNumber,
                                 ayahNumber = payload.ayahNumber
                             )
-                            if (studyContentSection == "tafsir" && !offlineCommentary.isNullOrBlank()) {
+                            if (studyContentSection == "translation") {
+                                QuranTranslationStudyCard(payload, surface, text, accent, muted)
+                            } else if (studyContentSection == "tafsir" && !offlineCommentary.isNullOrBlank()) {
                                 OfflineTafsirContent(offlineCommentary, surface, text, accent, muted)
                             } else {
                                 Card(
@@ -2058,6 +2065,11 @@ internal fun QuranReaderScreen(
                             selected = studyContentSection == "tafsir",
                             onClick = { studyContentSection = "tafsir" },
                             label = { Text("التفسير") }
+                            FilterChip(
+                                selected = studyContentSection == "translation",
+                                onClick = { studyContentSection = "translation" },
+                                label = { Text("الترجمة") }
+                            )
                         )
                     }
                     val offlineCommentary = rememberOfflineTafsirCommentary(
@@ -2066,7 +2078,9 @@ internal fun QuranReaderScreen(
                                 surahNumber = payload.surahNumber,
                                 ayahNumber = payload.ayahNumber
                             )
-                    if (studyContentSection == "tafsir" && !offlineCommentary.isNullOrBlank()) {
+                    if (studyContentSection == "translation") {
+                        QuranTranslationStudyCard(payload, surface, text, accent, muted)
+                    } else if (studyContentSection == "tafsir" && !offlineCommentary.isNullOrBlank()) {
                         OfflineTafsirContent(offlineCommentary, surface, text, accent, muted)
                     } else {
                         Card(
@@ -3160,6 +3174,37 @@ private fun QuranReaderMediaPlayer(
                 TextButton(onClick = onStop, enabled = isPlaying || isStarting || positionMs > 0) { Text("إيقاف", color = accent, fontSize = 10.sp) }
             }
             if (error != null) Text(error, color = Color(0xFFB3261E), fontSize = 10.sp)
+        }
+    }
+}
+
+
+
+@Composable
+private fun QuranTranslationStudyCard(
+    payload: QuranAyahSharePayload,
+    surface: Color,
+    text: Color,
+    accent: Color,
+    muted: Color
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = surface),
+        border = androidx.compose.foundation.BorderStroke(1.dp, accent.copy(alpha = .45f)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+    ) {
+        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("ترجمة الآية", color = accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+            val translation = payload.translation
+            if (translation == null) {
+                Text("لا توجد ترجمة مثبتة ومرخّصة لهذه الآية حاليًا.", color = muted, fontSize = 11.sp)
+            } else {
+                Text(translation.text, color = text, fontSize = 15.sp, lineHeight = 24.sp)
+                Text("${translation.translatorOrPublisher} • ${translation.edition}", color = accent, fontSize = 10.sp)
+                Text("${translation.sourceUrl}\n${translation.licenseName} • ${translation.licenseUrl}", color = muted, fontSize = 9.sp)
+            }
         }
     }
 }
