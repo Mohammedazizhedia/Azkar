@@ -27,6 +27,7 @@ concurrency:
 jobs:
   build-debug-apk:
     name: Assemble signed Build 19 APK (no tests)
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[build-apk]')
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     env:
