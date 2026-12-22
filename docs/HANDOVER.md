@@ -1,3 +1,13 @@
+## 2026-12-22 — Quran sharing UI follow-up
+
+- Long-press ayah actions retain the repeated “إضافة الآية التالية” flow; selected ayahs can be shared as text or image and the selection counter remains single-line.
+- Text share format retains the requested braces and surah/ayah label: `{النص القرآني} [اسم السورة : رقم الآية]`.
+- Share customization content is constrained to a shorter scrollable viewport so controls remain reachable; background chips scroll horizontally.
+- Share preview is centered in its available area, and the card renderer calculates image height from verse/supplemental content with a 4096px safety ceiling.
+- No tests were run and no APK was built.
+
+---
+
 ## 2026-12-22 — Daily Plan Quran route and Mushaf follow-up
 
 - Current source checkpoint: `main` at `37f5b2c1caeb08abfa7c61cd660e19c7154d5ab2` (documentation entry is committed immediately after this checkpoint).
