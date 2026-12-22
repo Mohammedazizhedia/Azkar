@@ -1429,11 +1429,11 @@ internal fun QuranReaderScreen(
                                     selected = studyContentSection == "tafsir",
                                     onClick = { studyContentSection = "tafsir" },
                                     label = { Text("التفسير") }
+                                    )
                                     FilterChip(
                                         selected = studyContentSection == "translation",
                                         onClick = { studyContentSection = "translation" },
                                         label = { Text("الترجمة") }
-                                    )
                                 )
                             }
                             val offlineCommentary = rememberOfflineTafsirCommentary(
@@ -2073,11 +2073,11 @@ internal fun QuranReaderScreen(
                             selected = studyContentSection == "tafsir",
                             onClick = { studyContentSection = "tafsir" },
                             label = { Text("التفسير") }
+                            )
                             FilterChip(
                                 selected = studyContentSection == "translation",
                                 onClick = { studyContentSection = "translation" },
                                 label = { Text("الترجمة") }
-                            )
                         )
                     }
                     val offlineCommentary = rememberOfflineTafsirCommentary(
