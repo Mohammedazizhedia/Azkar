@@ -18,7 +18,6 @@ import android.widget.FrameLayout
 import android.widget.TextView
 import android.graphics.Canvas
 import android.graphics.Paint
-import android.graphics.RectF
 import android.graphics.LinearGradient
 import android.graphics.Shader
 import android.graphics.Typeface
@@ -198,6 +197,7 @@ fun QuranWsPageSurface(
                         }
                     }
                     view.postInvalidateOnAnimation()
+                    markerOverlayRef.value?.updatePage(page)
                     markerOverlayRef.value?.updateStyle(latestMarkerColor.value, latestPaperColor.value, latestMarker3dEnabled.value, latestMarker3dDepth.value)
                     markerOverlayRef.value?.invalidate()
                     view.onWordTap = { word, _ ->
@@ -310,7 +310,7 @@ fun QuranWsPageSurface(
  */
 private class AyahMarker3dOverlay(
     context: android.content.Context,
-    private val page: QvpPage,
+    private var page: QvpPage,
     private val pageView: QvpPageView,
     rgba: Int,
     paperColor: Int,
@@ -331,12 +331,16 @@ private class AyahMarker3dOverlay(
         typeface = Typeface.create("serif", Typeface.BOLD)
     }
     private val point = FloatArray(2)
-    private val markerRect = RectF()
 
     init {
         isClickable = false
         isFocusable = false
         setWillNotDraw(false)
+    }
+
+    fun updatePage(value: QvpPage) {
+        page = value
+        invalidate()
     }
 
     fun updateStyle(rgba: Int, paperColor: Int, enabled: Boolean, depth: Float) {
