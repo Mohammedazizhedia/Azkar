@@ -422,7 +422,18 @@ internal fun DailyPlanDashboardV2Content(
         )
     }
     var showQuranEditor by remember { mutableStateOf(false) }
-    var showCreatedQuranItems by remember { mutableStateOf(true) }
+    val createdQuranItems = remember(source, contentRevision) {
+        runCatching {
+            val bundle = DailyPlanRuleStore(context.applicationContext).load()
+            val routineItems = bundle.routines.flatMap { rule ->
+                rule.items.filter { it.axis == PlanAxis.QURAN }.map { item -> item to "روتيني" }
+            }
+            val scheduledItems = bundle.scheduledRules.flatMap { rule ->
+                rule.items.filter { it.axis == PlanAxis.QURAN }.map { item -> item to "مرة واحدة" }
+            }
+            (routineItems + scheduledItems).distinctBy { it.first.id }
+        }.getOrDefault(emptyList())
+    }
     var quranInitialRoutine by remember { mutableStateOf(false) }
     var editingQuranItem by remember { mutableStateOf<ProjectedPlanItem?>(null) }
     var pendingDeleteQuranRule by remember { mutableStateOf<ProjectedPlanItem?>(null) }
@@ -623,58 +634,6 @@ internal fun DailyPlanDashboardV2Content(
                                             }
                                             TextButton(modifier = Modifier.weight(1f), onClick = { quranInitialRoutine = false; showQuranEditor = true }) {
                                                 Text("إضافة غير روتينية", color = palette.muted, fontSize = 11.sp)
-                                            }
-                                        }
-                                        val createdQuranItems = remember(source, contentRevision) {
-                                            runCatching {
-                                                val bundle = DailyPlanRuleStore(context.applicationContext).load()
-                                                val routineItems = bundle.routines.flatMap { rule ->
-                                                    rule.items.filter { it.axis == PlanAxis.QURAN }.map { item -> item to "روتيني" }
-                                                }
-                                                val scheduledItems = bundle.scheduledRules.flatMap { rule ->
-                                                    rule.items.filter { it.axis == PlanAxis.QURAN }.map { item -> item to "مرة واحدة" }
-                                                }
-                                                (routineItems + scheduledItems).distinctBy { it.first.id }
-                                            }.getOrDefault(emptyList())
-                                        }
-                                        Row(verticalAlignment = Alignment.CenterVertically) {
-                                            Text(
-                                                "${createdQuranItems.size} سورة / ورد قرآني مضاف",
-                                                color = palette.muted,
-                                                fontSize = 10.sp,
-                                                modifier = Modifier.weight(1f)
-                                            )
-                                            TextButton(onClick = { showCreatedQuranItems = !showCreatedQuranItems }) {
-                                                Text(if (showCreatedQuranItems) "إخفاء السور والأوراد  ⌃" else "إظهار السور والأوراد  ⌄", fontSize = 10.sp)
-                                            }
-                                        }
-                                        if (showCreatedQuranItems) {
-                                            if (createdQuranItems.isEmpty()) {
-                                                Text("السور والأوراد التي تضيفها ستظهر هنا.", color = palette.muted, fontSize = 10.sp)
-                                            } else {
-                                                createdQuranItems.forEach { (item, originLabel) ->
-                                                    val target = item.quranTarget
-                                                    val targetLabel = when (target?.kind) {
-                                                        QuranPlanTargetKind.SURAH -> "سورة ${target.reference}"
-                                                        QuranPlanTargetKind.JUZ -> "الجزء ${target.reference}"
-                                                        QuranPlanTargetKind.HIZB -> "الحزب ${target.reference}"
-                                                        QuranPlanTargetKind.PAGES -> "الصفحات ${target.reference}"
-                                                        null -> "موضع قرآني"
-                                                    }
-                                                    Row(
-                                                        modifier = Modifier.fillMaxWidth()
-                                                            .clip(RoundedCornerShape(10.dp))
-                                                            .background(palette.surface.copy(alpha = 0.55f))
-                                                            .padding(horizontal = 10.dp, vertical = 7.dp),
-                                                        verticalAlignment = Alignment.CenterVertically
-                                                    ) {
-                                                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                                            Text(item.title, color = palette.text, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-                                                            Text(targetLabel, color = palette.muted, fontSize = 9.sp)
-                                                        }
-                                                        Text(originLabel, color = palette.accent, fontSize = 9.sp)
-                                                    }
-                                                }
                                             }
                                         }
                                     }
@@ -1640,6 +1599,7 @@ internal fun DailyPlanDashboardV2Content(
                                 initialRoutine = quranInitialRoutine,
                                 isRoutineEdit = editingQuranItem?.origin == PlanRuleOrigin.ROUTINE,
                                 surahNames = installedSurahNames,
+                                existingItems = createdQuranItems,
                                 onDismiss = { showQuranEditor = false; editingQuranItem = null },
                                 onSave = { title, kind, reference, scheduledAt, recurrence, activeUntil ->
                                     runCatching {
@@ -1687,7 +1647,6 @@ internal fun DailyPlanDashboardV2Content(
                                         }
                                     }.onSuccess {
                                         showQuranEditor = false
-                                        showCreatedQuranItems = true
                                         mutationError = if (editingQuranItem != null) {
                                             "تم تحديث الورد مع الحفاظ على هويته وتقدمه."
                                         } else if (recurrence == null) {

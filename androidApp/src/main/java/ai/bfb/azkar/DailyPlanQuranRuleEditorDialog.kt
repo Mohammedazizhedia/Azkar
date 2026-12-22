@@ -40,6 +40,7 @@ internal fun DailyPlanQuranRuleEditorDialog(
     activeDate: LocalDate,
     initialRoutine: Boolean = false,
     surahNames: Map<Int, String>,
+    existingItems: List<Pair<PlanItem, String>> = emptyList(),
     onDismiss: () -> Unit,
     onSave: (title: String, kind: QuranPlanTargetKind, reference: String, scheduledAt: String?, recurrence: PlanRecurrence?, activeUntil: LocalDate?) -> Unit,
     initialItem: PlanItem? = null,
@@ -57,6 +58,7 @@ internal fun DailyPlanQuranRuleEditorDialog(
     var monthDays by remember { mutableStateOf(activeDate.dayOfMonth.toString()) }
     var activeUntilText by remember { mutableStateOf("") }
     var scheduledAtText by remember(initialItem?.id) { mutableStateOf(initialItem?.scheduledAt.orEmpty()) }
+    var existingItemsExpanded by remember(initialItem?.id) { mutableStateOf(true) }
     val context = androidx.compose.ui.platform.LocalContext.current
 
     val numericReference = reference.toIntOrNull()
@@ -101,6 +103,47 @@ internal fun DailyPlanQuranRuleEditorDialog(
                 Text("حدد الهدف وطريقة إضافته. سيُراجع موضع المصحف المثبت قبل فتح القراءة.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (isRoutineEdit) Text("هذا ورد متكرر؛ تعديل القاعدة ينعكس على مرات ظهورها في الأيام المفتوحة. السجلات المغلقة لا تتغير.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
                 OutlinedTextField(value = title, onValueChange = { title = it }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("اسم الورد") }, placeholder = { Text("مثال: سورة الكهف") })
+                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    Text(
+                        "السور والأوراد المضافة في الخطة (${existingItems.size})",
+                        modifier = Modifier.weight(1f),
+                        color = MaterialTheme.colorScheme.onSurface,
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                    TextButton(onClick = { existingItemsExpanded = !existingItemsExpanded }) {
+                        Text(if (existingItemsExpanded) "إخفاء القائمة" else "إظهار القائمة")
+                    }
+                }
+                if (existingItemsExpanded) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().heightIn(max = 170.dp).verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        if (existingItems.isEmpty()) {
+                            Text("السور والأوراد التي تضيفها ستظهر هنا.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                        } else {
+                            existingItems.forEach { (item, originLabel) ->
+                                val targetLabel = when (item.quranTarget?.kind) {
+                                    QuranPlanTargetKind.SURAH -> "سورة ${item.quranTarget?.reference.orEmpty()}"
+                                    QuranPlanTargetKind.JUZ -> "الجزء ${item.quranTarget?.reference.orEmpty()}"
+                                    QuranPlanTargetKind.HIZB -> "الحزب ${item.quranTarget?.reference.orEmpty()}"
+                                    QuranPlanTargetKind.PAGES -> "الصفحات ${item.quranTarget?.reference.orEmpty()}"
+                                    null -> "موضع قرآني"
+                                }
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 4.dp),
+                                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                                ) {
+                                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                                        Text(item.title, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodySmall, maxLines = 1)
+                                        Text(targetLabel, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                                    }
+                                    Text(originLabel, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall)
+                                }
+                            }
+                        }
+                    }
+                }
                 Text("نوع الهدف", style = MaterialTheme.typography.labelLarge)
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
