@@ -2383,6 +2383,29 @@ internal fun QuranReaderScreen(
                         border = androidx.compose.foundation.BorderStroke(1.dp, accent.copy(alpha = .45f)),
                         elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
                     ) {
+                        TextButton(
+                            modifier = Modifier.fillMaxWidth(),
+                            enabled = activePackage?.ayahs?.any { it.surahNumber > payload.surahNumber || (it.surahNumber == payload.surahNumber && it.ayahNumber > payload.ayahNumber) } == true && selectedAyahKeys.size < 30,
+                            onClick = {
+                                val next = activePackage?.let { pkg ->
+                                    pkg.ayahs.firstOrNull { it.surahNumber > payload.surahNumber || (it.surahNumber == payload.surahNumber && it.ayahNumber > payload.ayahNumber) }
+                                }
+                                if (next != null) {
+                                    selectedAyahKeys = selectedAyahKeys + (payload.surahNumber to payload.ayahNumber) + (next.surahNumber to next.ayahNumber)
+                                    isAyahSelectionMode = true
+                                    readerChromeVisible = true
+                                }
+                                selectedAyahMenu = null
+                            }
+                        ) { Text("إضافة الآية التالية", color = text, fontWeight = FontWeight.Bold) }
+                    }
+                    Text("يمكن تكرار الإضافة لإلحاق الآيات التالية بالترتيب.", color = muted, fontSize = 10.sp)
+                    Card(
+                        modifier = Modifier.fillMaxWidth().quran3dLayer(quran3dDepth, quran3dCardsEnabled),
+                        shape = RoundedCornerShape(14.dp), colors = CardDefaults.cardColors(containerColor = surface),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, accent.copy(alpha = .45f)),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
+                    ) {
                         TextButton(modifier = Modifier.fillMaxWidth(), onClick = {
                             selectedPayload = payload
                             selectedPayloads = emptyList()
@@ -3148,7 +3171,7 @@ private fun QuranAyahInteractionCard(
                 markerColor = ayahMarkerColor
             )
             Spacer(Modifier.weight(1f))
-            if (selectionMode) TextButton(onClick = onSelectionToggle, contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)) { Text(if (isSelected) "محددة ✓" else "تحديد", color = if (isSelected) accent else textColor, fontSize = 10.sp) }
+            if (selectionMode) TextButton(onClick = onSelectionToggle, modifier = Modifier.widthIn(min = 58.dp), contentPadding = PaddingValues(horizontal = 3.dp, vertical = 0.dp)) { Text(if (isSelected) "محددة ✓" else "تحديد", color = if (isSelected) accent else textColor, fontSize = 10.sp, maxLines = 1, softWrap = false) }
             TextButton(onClick = onBookmark, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)) {
                 Text(if (isBookmarked) "محفوظة" else "حفظ", color = accent, fontSize = 10.sp)
             }

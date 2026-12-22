@@ -266,13 +266,16 @@ internal object QuranAyahShareCardRenderer {
         }
         canvas.drawText(headerOverride ?: "سورة ${payload.surahArabicName}", width / 2f, headerY, titlePaint)
         canvas.drawText(if (headerOverride == null) "سورة رقم ${payload.surahNumber}  •  الآية ${payload.ayahNumber}" else "ترتيب الآيات محفوظ • نص المصحف كما ورد", width / 2f, headerY + 58f, metaPaint)
-        val availableBodyHeight = (height - headerY - 130f - supplementalHeight - reservedFooter).coerceAtLeast(180f)
+        val contentAreaTop = headerY + 120f
+        val contentAreaBottom = height - margin - reservedFooter
+        val availableBodyHeight = (contentAreaBottom - contentAreaTop).coerceAtLeast(180f)
         var resolvedBodySize = bodySize
-        while (verseLayout.height > availableBodyHeight && resolvedBodySize > 24f) {
+        while (verseLayout.height + supplementalHeight + supplementalCount * 68f + 72f > availableBodyHeight && resolvedBodySize > 24f) {
             resolvedBodySize = (resolvedBodySize - 2f).coerceAtLeast(24f)
             verseLayout = createVerseLayout(resolvedBodySize)
         }
-        val bodyTop = headerY + 120f + max(0f, (availableBodyHeight - verseLayout.height) / 2f)
+        val contentBlockHeight = verseLayout.height + supplementalHeight + supplementalCount * 68f + 72f
+        val bodyTop = contentAreaTop + max(0f, (availableBodyHeight - contentBlockHeight) / 2f)
         canvas.save()
         canvas.translate((width - contentWidth) / 2f, bodyTop)
         verseLayout.draw(canvas)
