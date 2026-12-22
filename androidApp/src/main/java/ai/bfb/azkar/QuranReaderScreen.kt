@@ -295,8 +295,10 @@ internal fun QuranReaderScreen(
     var installedPackage by remember(packageRepository) { mutableStateOf<ai.bfb.azkar.domain.quran.QuranOfflinePackage?>(null) }
     var packageLoading by remember(packageRepository) { mutableStateOf(true) }
     var isPackageBusy by remember { mutableStateOf(false) }
-    var selectedPage by remember {
-        mutableIntStateOf(prefs.getInt("last_read_page", 1).coerceIn(1, 604))
+    // A Daily Plan session must mount directly on its resolved target page.
+    // Loading the previously read page first can mount an unrelated page before the target is ready.
+    var selectedPage by remember(activeQuranTaskId, initialPage) {
+        mutableIntStateOf((initialPage ?: prefs.getInt("last_read_page", 1)).coerceIn(1, 604))
     }
     fun refreshInstalledPackage(refreshPageInventory: Boolean = false) {
         packageIoScope.launch {
