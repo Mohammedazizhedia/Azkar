@@ -2914,6 +2914,10 @@ internal fun QuranReaderScreen(
                                     val caption = if (prepared.size > 1) QuranAyahSharePayload.batchCaption(prepared) else prepared.single().caption()
                                     QuranAyahShareCardRenderer.share(context, files, caption, if (files.size > 1) "مشاركة بطاقات الآيات (${files.size})" else "مشاركة صورة الآية")
                                 }
+                            }.onSuccess {
+                                // Clear the temporary selection only after the share handoff succeeds.
+                                selectedAyahKeys = emptySet()
+                                isAyahSelectionMode = false
                             }.onFailure { renderMessage = it.message ?: "تعذر تجهيز المشاركة" }
                         }
                     }
