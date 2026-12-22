@@ -2734,3 +2734,11 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 
 
 - Workflow-guard verification: push run 50992952187 for guard commit 8c203d6b81ddf50c4ea8e4d39df9c2ac8b73bf3e completed with conclusion `skipped`; no APK job ran from the guard change. The separate Android Verification and Release Candidate workflow was also skipped for that commit.
+
+
+## Unreleased — 2026-12-22 (Quran player placement and 3D follow-up)
+- The existing Quran media player is now visible by default when a verified Quran text package is loaded and is positioned below the reading surface, above the page footer.
+- The ayah list now uses remaining vertical space so it does not push the player out of view. Existing playback, seek, volume, searchable reciter selection, and offline library controls remain unified.
+- Added subtle perspective/depth layering to existing Quran page, text, navigation, footer, and player cards.
+- Improved audio-focus-loss state synchronization and MediaPlayer listener cleanup.
+- No new source files or branches. Workflow run 50996340271 and Build 19 APK-only run 50996340126 were skipped; no APK, tests, or emulator run occurred. Device acceptance remains open.
