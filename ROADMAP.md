@@ -3341,7 +3341,7 @@ Acceptance evidence required: exact-head CI, emulator interaction tests, screens
 
 ## 2026-12-22 — Quran reader controls, sharing, navigation, and tafsir integrity
 
-**Implemented on `main` (source commit `924558be81ec161a3f1f9d6db58fbeae5da8d76f`):**
+**Implemented on `main` (source commit `208c3426d28d36abe4fe857dfdac084d196de706`):**
 - In-reader audio controls: play/pause, stop, seek, volume, reciter selection; searchable reciter/riwayah picker and searchable offline surah-download list.
 - Ayah long-press actions: listen, note, text share, image share, study (tafsir/meanings/translation), and export to Azkar.
 - Text/image sharing now supports optional translation, local tafsir, and available word meanings with source attribution; centered Quran text in image renderer.
