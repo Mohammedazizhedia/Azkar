@@ -1,3 +1,17 @@
+## 2026-12-22 — Build 19 user-acceptance repair batch
+
+- Latest source head after this batch: `6c530c5337bde3ebd9ac96fd4873c4b0444c403d` (Q2 on `main`; Q1 untouched).
+- Mushaf header: removed the floating Hizb badge and removed the Hizb label from the upper Juz card.
+- Mushaf footer: Juz and Hizb now share one wider, single-line card; page number now has a raised 3D card matching the surah/Juz visual family. The 3D ayah-number overlay and its settings UI were removed; native verse numbering remains.
+- Ayah selection: the next-ayah action is explicitly an add action and can be repeated; selected count/actions are constrained to one horizontally scrollable line.
+- Text share: long-press and selection share use the requested `{ayah text} [surah : number]` format; optional Quran text can be omitted while the reference remains.
+- Share studio: customization dialog is vertically scrollable and selected ayat are previewed above the options. The renderer already computes image height from content (minimum template height plus required content height); this remains in place.
+- Daily Plan V2 creation: the surah/Quran-items list now reads all saved Quran rules, not only items projected on the currently selected date, and has a clear show/hide control.
+- Daily Plan → Mushaf: guarded synchronous session/route handoff failures, retained the plan on failure, and added an error log. This is not proof that the reported post-open device crash is fixed; physical-device retest and stack trace remain necessary if it persists.
+- No APK was built in this batch. Build 19 remains the last installable artifact; exact-head source verification is pending. Do not claim device acceptance.
+
+---
+
 ## 2026-12-22 — Build 19 verified checkpoint
 
 - Source of truth: `main`, commit `f40d59e23613ef31cd7f9857c08b0b19909ab350`.
