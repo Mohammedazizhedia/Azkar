@@ -586,7 +586,7 @@ internal fun QuranReaderScreen(
     var showOrnamentalFrameSettings by remember { mutableStateOf(false) }
     var ornamentalFrameEnabled by remember { mutableStateOf(prefs.getBoolean("ornamental_frame_enabled", false)) }
     var qvpOrnamentsEnabled by remember { mutableStateOf(prefs.getBoolean("qvp_ornaments_enabled", true)) }
-    var qvpOrnamentStyle by remember { mutableStateOf(prefs.getString("qvp_ornament_style", "hafs-madinah-kabir").orEmpty()) }
+    var qvpOrnamentStyle by remember { mutableStateOf(prefs.getString("qvp_ornament_style", "mushaf-hafs-madinah-kabir").orEmpty()) }
     var qvpAyahMarksEnabled by remember { mutableStateOf(prefs.getBoolean("qvp_ayah_marks_enabled", true)) }
     var qvpSurahHeaderEnabled by remember { mutableStateOf(prefs.getBoolean("qvp_surah_header_enabled", true)) }
     var qvpPageFrameEnabled by remember { mutableStateOf(prefs.getBoolean("qvp_page_frame_enabled", true)) }
@@ -3062,9 +3062,9 @@ internal fun QuranReaderScreen(
                     }
                     Text("طراز المصحف", color = accent, fontWeight = FontWeight.Bold, fontSize = 11.sp)
                     val qvpStyles = listOf(
-                        "hafs-madinah-kabir" to "مصحف المدينة · الكبير",
-                        "hafs-madinah-mumtaza" to "مصحف المدينة · الممتازة",
-                        "hafs-adi" to "حفص · المعتاد"
+                        "mushaf-hafs-madinah-kabir" to "مصحف المدينة · الكبير",
+                        "mushaf-hafs-madinah-mumtaza" to "مصحف المدينة · الممتازة",
+                        "mushaf-hafs-adi" to "حفص · المعتاد"
                     )
                     qvpStyles.chunked(2).forEach { rowStyles ->
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
@@ -3113,8 +3113,8 @@ internal fun QuranReaderScreen(
                     HorizontalDivider(color = accent.copy(alpha = .16f))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text("إطار اسم السورة الأصلي", color = text, fontWeight = FontWeight.SemiBold)
-                            Text("يستخدم إطار العارض حول الاسم المطبوع داخل الصفحة، دون تكراره أو تثبيت إطار في موضع الشاشة", color = muted, fontSize = 10.sp)
+                            Text("إطار السورة المطبوع الأصلي", color = text, fontWeight = FontWeight.SemiBold)
+                            Text("يظهر عند إيقاف شريط السورة المزخرف من QVP لتجنب تكرار الإطار", color = muted, fontSize = 10.sp)
                         }
                         Switch(checked = frameDraftSurahHeaderFrameEnabled, onCheckedChange = { frameDraftSurahHeaderFrameEnabled = it })
                     }
