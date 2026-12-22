@@ -1173,6 +1173,7 @@ internal fun QuranReaderScreen(
                     ayahMarker3dDepth = 1f,
                     surahNameCard3dEnabled = surahCard3dEnabled,
                     surahNameCard3dDepth = effective3dDepth,
+                    onSurahNameTap = { showSurahPicker = true },
                     onEmptyPageTap = { if (!isAyahSelectionMode) readerChromeVisible = !readerChromeVisible },
                     onVerticalSwipe = { direction ->
                         if (quranMediaPlayerEnabled && !isAyahSelectionMode && !isFocusMode) {
