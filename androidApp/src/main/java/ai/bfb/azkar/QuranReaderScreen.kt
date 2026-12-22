@@ -27,6 +27,11 @@ import ai.bfb.azkar.domain.quran.QuranSearchHit
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.border
@@ -1236,24 +1241,42 @@ internal fun QuranReaderScreen(
                                 }
                                 Card(
                                     modifier = Modifier.quran3dLayer(effective3dDepth, surahCard3dEnabled),
-                                    shape = if (surahCard3dEnabled) RoundedCornerShape(12.dp) else RoundedCornerShape(0.dp),
-                                    colors = CardDefaults.cardColors(containerColor = if (surahCard3dEnabled) Color(0xFFFFFEFA) else Color.Transparent),
-                                    border = if (surahCard3dEnabled) androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC6A45D)) else null,
-                                    elevation = CardDefaults.cardElevation(defaultElevation = if (surahCard3dEnabled) (6f * effective3dDepth).dp else 0.dp)
+                                    shape = RoundedCornerShape(13.dp),
+                                    colors = CardDefaults.cardColors(
+                                        containerColor = if (surahCard3dEnabled) Color(0xFF17483B) else Color.Transparent
+                                    ),
+                                    border = if (surahCard3dEnabled) androidx.compose.foundation.BorderStroke(1.5.dp, Color(0xFFD4B36A)) else null,
+                                    elevation = CardDefaults.cardElevation(
+                                        defaultElevation = if (surahCard3dEnabled) (8f * effective3dDepth).dp else 0.dp
+                                    )
                                 ) {
-                                    Box(
-                                        modifier = Modifier.defaultMinSize(minWidth = 88.dp).padding(horizontal = 4.dp, vertical = 2.dp)
-                                            .clickable { showSurahPicker = true },
-                                        contentAlignment = Alignment.Center
+                                    Column(
+                                        modifier = Modifier
+                                            .defaultMinSize(minWidth = 112.dp)
+                                            .padding(3.dp)
+                                            .clip(RoundedCornerShape(10.dp))
+                                            .background(if (surahCard3dEnabled) Color(0xFFFFF9E9) else Color.Transparent)
+                                            .border(
+                                                if (surahCard3dEnabled) 1.dp else 0.dp,
+                                                Color(0xFFC6A45D).copy(alpha = 0.85f),
+                                                RoundedCornerShape(10.dp)
+                                            )
+                                            .clickable { showSurahPicker = true }
+                                            .padding(horizontal = 8.dp, vertical = 5.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(1.dp)
                                     ) {
+                                        Text("۞", color = Color(0xFFB18A43), fontSize = 9.sp, lineHeight = 10.sp)
                                         Text(
                                             "سورة ${madinahSurahNames[framedSurahNumber]}",
-                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
-                                            color = Color(0xFF123D32),
-                                            fontSize = 10.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            textAlign = TextAlign.Center
+                                            color = Color(0xFF17483B),
+                                            fontSize = 11.sp,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            textAlign = TextAlign.Center,
+                                            maxLines = 1,
+                                            softWrap = false
                                         )
+                                        Text("۞", color = Color(0xFFB18A43), fontSize = 9.sp, lineHeight = 10.sp)
                                     }
                                 }
                             }
@@ -1502,7 +1525,11 @@ internal fun QuranReaderScreen(
                 }
             }
             }
-            if (activePackage != null && quranMediaPlayerEnabled && showQuranMediaPlayer && !isAyahSelectionMode && !isFocusMode) {
+            AnimatedVisibility(
+                visible = activePackage != null && quranMediaPlayerEnabled && showQuranMediaPlayer && !isAyahSelectionMode && !isFocusMode,
+                enter = fadeIn() + expandVertically(expandFrom = Alignment.Bottom),
+                exit = fadeOut() + shrinkVertically(shrinkTowards = Alignment.Bottom)
+            ) {
                 QuranReaderMediaPlayer(
                     reciterName = selectedRecitation?.reciterName ?: "لم يتم اختيار قارئ",
                     recitationName = selectedRecitation?.recitationName.orEmpty(),
