@@ -1,3 +1,16 @@
+## Unreleased — post-Build 19 acceptance fixes (2026-12-22)
+
+- Removed the floating Hizb badge and moved Juz/Hizb to a single-line wider footer card.
+- Moved the 3D treatment to the page number; removed the 3D ayah-number overlay/settings.
+- Improved multi-ayah selection, repeated next-ayah addition, and one-line selection controls.
+- Standardized Quran text share as `{exact text} [Surah : Ayah]`.
+- Made share customization scrollable and added selected-ayah preview.
+- Daily Plan Create now lists all saved Quran rules, not only the selected date's projection.
+- Guarded and logged synchronous Daily Plan → Mushaf handoff failures.
+- Exact-head verification and device acceptance are pending; no APK was built.
+
+---
+
 ## 2026-12-22 — Build 19
 
 - Verified signed Q2 debug APK from main commit `f40d59e23613ef31cd7f9857c08b0b19909ab350`.
