@@ -2614,3 +2614,10 @@ Continue on `main` only. Existing files were repaired; no new branch or source f
 - QuranWsPageSurface.kt: the AndroidView host listens for viewport size changes and requests QVP relayout/redraw so the page and ayah-marker overlay track the available height while the player animates.
 - Commits: a9fc7288b4c86c0c7e229e85c4535e07eabed12a and 2e3af8f7a4ed3262fd3a25396b43575eddca8b03.
 - No tests, emulator, APK build, or physical-device validation were performed. Keep device visual acceptance open; do not claim runtime confirmation.
+
+
+## Handover — Surah title 3D plaque placement (2026-12-22)
+- Branch: `fix/surah-title-card-inside-mushaf-page-2026-12-22`.
+- `QuranReaderScreen.kt`: removed the Surah-name card from the footer row and placed it as a top-centered overlay inside the Mushaf page viewport when the displayed page starts at ayah 1. It uses the existing 3D preference and opens the existing Surah picker. The original page artwork, including Bismillah, is not edited.
+- Footer retains Juz/Hizb and page number only.
+- No tests, emulator, or APK build were run. Confirm the plaque covers the printed Surah heading cleanly and leaves Bismillah visible on device; vertical offset may need visual adjustment.
