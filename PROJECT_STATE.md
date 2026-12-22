@@ -4124,3 +4124,9 @@ A push-triggered GitHub Actions run `50990918887` (`Build 19 APK (no tests)`) st
 - Moved offline Quran ZIP loading/decoding and page-range resolution for a Daily Plan Quran task from the UI thread to `Dispatchers.IO`, with a duplicate-tap guard. This avoids blocking the app while parsing the full corpus when opening a selected Surah/Juz/Hizb/pages target.
 - Commits: `026d17acf1a7fc8108cc3c67af46ed179c11e12c`, `044fd7d03bf8c60f1491734af06b893e2b21240e`, `309fd9d1c79aa5b12b7084ece3e1904343dffab3`, `377dae2c79fb7d35e6aa9b6273ff22b2be95d1ac`.
 - Source inspection confirms the editor no longer contains `DropdownMenu`/unsafe map lookups and the plan-open path performs package decoding in IO. No build, tests, emulator, or device run was performed; acceptance remains open until runtime verification.
+
+
+## 2026-12-22 — Quran plan authoring audit
+- Existing V2 Quran authoring already contains separate routine/non-routine entry points, Surah/Juz/Hizb/page-range targets, recurrence choices (daily/weekly/monthly/yearly), and optional time selection. These were retained rather than recreated.
+- Follow-up source fix on `main`: explicit time-picker button and missing Compose `padding` import in `DailyPlanQuranRuleEditorDialog.kt` (commit `9941c143b4196387b6d468423a59d72c59f360a6`).
+- Still OPEN: exact-head compile/CI and device acceptance for opening both add paths, selecting each recurrence, saving and reading back the rule/time, date projection, and Quran launch/return. No APK or runtime verification in this pass.
