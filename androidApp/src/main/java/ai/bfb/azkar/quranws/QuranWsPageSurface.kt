@@ -1,5 +1,7 @@
 package ai.bfb.azkar.quranws
 
+// Exact-head Build 19 validation trigger; no runtime behavior change.
+
 import ai.bfb.azkar.data.quranws.QuranWsTajweedScheme
 
 import androidx.compose.runtime.Composable
