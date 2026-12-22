@@ -2715,3 +2715,9 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Expanded ayah long-press actions and text/image sharing with optional translation, tafsir, and word meanings; corrected verse text centering in share images.
 - Added configurable 3D Quran page/navigation cards and a Hizb selector.
 - Refreshed Quranpedia tafsir package integrity pins from the 2026-12-21 verified catalog and separated base-dump and Ibn Kathir fallback-dump version validation.
+
+
+## Unreleased — 2026-12-22 (Quran share and 3D follow-up)
+- Multi-ayah text sharing now uses the same optional translation/tafsir/word-meaning attachment controls as single-ayah sharing, with per-ayah source/license attribution and missing-tafsir validation.
+- Added persisted 3D depth intensity and applied it consistently to the Quran page/text/Surah cards, navigation cards, and in-reader media player while retaining independent visibility switches.
+- Changes committed directly to `main`; no new branch or files. Source-only update: no compile, tests, emulator, device verification, or APK build performed.
