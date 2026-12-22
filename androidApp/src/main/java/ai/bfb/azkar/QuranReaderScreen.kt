@@ -623,6 +623,8 @@ internal fun QuranReaderScreen(
         }
     }
     var showTemplates by remember { mutableStateOf(false) }
+    var showTextShareOptions by remember { mutableStateOf(false) }
+    var textShareTarget by remember { mutableStateOf<QuranAyahSharePayload?>(null) }
     var selectedPayload by remember { mutableStateOf<QuranAyahSharePayload?>(null) }
     var selectedPayloads by remember { mutableStateOf<List<QuranAyahSharePayload>>(emptyList()) }
     var selectedTemplate by remember(prefs) {
@@ -2316,13 +2318,9 @@ internal fun QuranReaderScreen(
                 Column(horizontalAlignment = Alignment.End) {
                     TextButton(onClick = { selectedRecitationAyah = payload.surahNumber to payload.ayahNumber; selectedAyahMenu = null; playCurrentRecitationAyah(payload.surahNumber to payload.ayahNumber) }, enabled = selectedRecitation != null) { Icon(Icons.Default.PlayArrow, contentDescription = null); Text("استماع لهذه الآية") }
                     TextButton(onClick = {
-                        val body = "﴿${payload.exactArabicText}﴾\n[${payload.surahArabicName} • الآية ${payload.ayahNumber}]"
-                        val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
-                            type = "text/plain"
-                            putExtra(android.content.Intent.EXTRA_TEXT, body)
-                        }
-                        context.startActivity(android.content.Intent.createChooser(send, "مشاركة نص الآية"))
+                        textShareTarget = payload
                         selectedAyahMenu = null
+                        showTextShareOptions = true
                     }) { Text("مشاركة نص الآية") }
                     TextButton(onClick = {
                         val key = payload.surahNumber to payload.ayahNumber
@@ -2362,6 +2360,93 @@ internal fun QuranReaderScreen(
                 }
             },
             dismissButton = { TextButton(onClick = { selectedAyahMenu = null }) { Text("إغلاق") } },
+            containerColor = surface
+        )
+    }
+
+    if (showTextShareOptions && textShareTarget != null) {
+        val target = textShareTarget!!
+        AlertDialog(
+            onDismissRequest = { showTextShareOptions = false; textShareTarget = null },
+            title = { Text("خيارات مشاركة النص", color = text) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("${target.surahArabicName} • الآية ${target.ayahNumber}", color = accent, fontWeight = FontWeight.Bold)
+                    Text("حدد المحتوى الذي تريد إرفاقه مع نص الآية.", color = muted, fontSize = 11.sp)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = includeShareTranslation, onCheckedChange = {
+                            includeShareTranslation = it
+                            prefs.edit().putBoolean("share_include_translation", it).apply()
+                        })
+                        Text("الترجمة المتاحة", color = text, fontSize = 11.sp)
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = includeShareTafsir, onCheckedChange = {
+                            includeShareTafsir = it
+                            prefs.edit().putBoolean("share_include_tafsir", it).apply()
+                        })
+                        Text("التفسير المحلي المختار", color = text, fontSize = 11.sp)
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = includeShareMeanings, onCheckedChange = {
+                            includeShareMeanings = it
+                            prefs.edit().putBoolean("share_include_meanings", it).apply()
+                        })
+                        Text("معاني الكلمات المتاحة", color = text, fontSize = 11.sp)
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    showTextShareOptions = false
+                    packageIoScope.launch {
+                        runCatching {
+                            val tafsirManifest = if (includeShareTafsir) withContext(Dispatchers.IO) {
+                                tafsirOfflineStore.installedManifest(selectedTafsirPackageId)
+                            } else null
+                            val tafsirText = if (includeShareTafsir && tafsirManifest != null) withContext(Dispatchers.IO) {
+                                tafsirOfflineStore.commentaryFor(selectedTafsirPackageId, target.surahNumber, target.ayahNumber)
+                            } else null
+                            if (includeShareTafsir && (tafsirManifest == null || tafsirText == null)) {
+                                error("التفسير المختار غير مثبت أو غير متاح لهذه الآية. ثبّته أولًا أو أوقف خيار التفسير.")
+                            }
+                            val meanings = if (includeShareMeanings) activeWordMeanings[target.surahNumber to target.ayahNumber]?.words.orEmpty() else emptyList()
+                            val sources = meanings.map { meaning ->
+                                "${meaning.sourceName} • ${meaning.edition} • ${meaning.sourceUrl} • ${meaning.licenseName} • ${meaning.licenseUrl}"
+                            }.distinct()
+                            val prepared = target.copy(
+                                translation = if (includeShareTranslation) target.translation else null,
+                                tafsir = tafsirText?.let { value ->
+                                    tafsirManifest?.let { manifest -> shareTafsirAttribution(value, manifest, target.surahNumber, target.ayahNumber) }
+                                },
+                                wordMeanings = meanings.takeIf { it.isNotEmpty() }?.joinToString("\n") { "${it.exactWord}: ${it.meaningArabic}" },
+                                wordMeaningsSource = sources.takeIf { it.isNotEmpty() }?.joinToString("\n")
+                            )
+                            buildString {
+                                append("﴿").append(prepared.exactArabicText).append("﴾")
+                                append("\n[").append(prepared.surahArabicName).append(" • الآية ").append(prepared.ayahNumber).append("]")
+                                prepared.translation?.let { append("\n\nالترجمة:\n").append(it.text).append("\n").append(it.translatorOrPublisher).append(" • ").append(it.edition).append("\n").append(it.sourceUrl).append(" • ").append(it.licenseName).append(" • ").append(it.licenseUrl) }
+                                prepared.tafsir?.let { append("\n\nالتفسير:\n").append(it.text).append("\n").append(it.authorOrPublisher).append(" • ").append(it.edition).append("\n").append(it.sourceUrl).append(" • ").append(it.licenseName).append(" • ").append(it.licenseUrl) }
+                                prepared.wordMeanings?.let { append("\n\nمعاني الكلمات:\n").append(it) }
+                                prepared.wordMeaningsSource?.let { append("\nمصادر المعاني:\n").append(it) }
+                                append("\n\nمصدر النص: ").append(prepared.quranTextSourceName).append(" • ").append(prepared.quranTextSourceUrl)
+                                append("\nترخيص النص: ").append(prepared.quranTextLicenseName).append(" • ").append(prepared.quranTextLicenseUrl)
+                            }
+                        }.onSuccess { body ->
+                            val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                                type = "text/plain"
+                                putExtra(android.content.Intent.EXTRA_TEXT, body)
+                            }
+                            context.startActivity(android.content.Intent.createChooser(send, "مشاركة نص الآية ومرفقاته"))
+                            textShareTarget = null
+                        }.onFailure { error ->
+                            Toast.makeText(context, error.message ?: "تعذرت مشاركة الآية.", Toast.LENGTH_LONG).show()
+                            showTextShareOptions = true
+                        }
+                    }
+                }) { Text("مشاركة") }
+            },
+            dismissButton = { TextButton(onClick = { showTextShareOptions = false; textShareTarget = null }) { Text("إلغاء") } },
             containerColor = surface
         )
     }
