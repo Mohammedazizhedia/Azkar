@@ -6739,6 +6739,7 @@ private fun SettingsDialog(
                         OutlinedButton(onClick = onOpenQuranReader, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.Book, contentDescription = null); Spacer(Modifier.width(7.dp)); Text("فتح المصحف") }
                     }
                 }
+                // Quran scheduling is authored only through Daily Plan V2 to avoid a duplicate rule engine.
                 if (selectedSection == "groups") {
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         ai.bfb.azkar.ui.user.PersonalDhikrLibraryPanel(
