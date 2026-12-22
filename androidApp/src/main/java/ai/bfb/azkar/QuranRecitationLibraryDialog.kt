@@ -121,6 +121,13 @@ internal fun QuranRecitationLibraryDialog(
     }.collectAsState(initial = emptyList())
     var downloaded by remember(recitationCode) { mutableStateOf<Set<Int>>(emptySet()) }
     var selectedForQueue by remember(recitationCode) { mutableStateOf<Set<Int>>(emptySet()) }
+    var surahSearchQuery by remember(recitationCode) { mutableStateOf("") }
+    val filteredSurahs = remember(availableSurahs, surahSearchQuery) {
+        val query = surahSearchQuery.trim()
+        if (query.isBlank()) availableSurahs else availableSurahs.filter { surah ->
+            recitationSurahNames[surah - 1].contains(query, ignoreCase = true) || surah.toString().contains(query)
+        }
+    }
     var storageBytes by remember(recitationCode) { mutableStateOf(0L) }
     var clipSurah by remember(recitationCode) { mutableStateOf<Int?>(null) }
     var clipFirstAyah by remember(recitationCode) { mutableStateOf("1") }
@@ -247,8 +254,16 @@ internal fun QuranRecitationLibraryDialog(
                 }
                 if (catalogLoading) Text("جارٍ تحميل قائمة السور ذات التوقيت الموثق…", color = muted, fontSize = 11.sp)
                 catalogError?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 11.sp) }
+                OutlinedTextField(
+                    value = surahSearchQuery,
+                    onValueChange = { surahSearchQuery = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    label = { Text("ابحث باسم السورة أو رقمها") },
+                    placeholder = { Text("مثال: البقرة أو 2") }
+                )
                 LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    items(availableSurahs, key = { it }) { surah ->
+                    items(filteredSurahs, key = { it }) { surah ->
                         val info = activeBySurah[surah]
                         val isDownloaded = surah in downloaded
                         val running = info?.state == WorkInfo.State.RUNNING
