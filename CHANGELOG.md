@@ -2947,3 +2947,11 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 ## Unreleased — Native Surah heading frame toggle (2026-12-22)
 
 - Replaced the empty, fixed-position Surah plaque with the QVP-native frame around the original printed Surah header. Added a persisted independent enable/disable setting. No duplicate title is rendered; footer cards are unchanged. No tests, emulator, or APK build were run.
+
+
+## 2026-12-22 — Quran.ws original Mushaf ornaments (implementation branch)
+- Added a separate, SHA-256-pinned cache for the official `data-v0.7.0/ornaments.qvo` asset; it does not alter the verified page-package inventory.
+- Native QVP pages can now be dressed with the upstream Hafs Madinah / ordinary Hafs ornaments behind Quran ink.
+- Added independent settings for ayah medallions, surah bands, page borders, and the three Hafs styles.
+- Kept the legacy Compose frame off native QVP pages to prevent overlapping borders; the fallback text reader retains its separate optional frame.
+- No APK build, emulator run, or tests performed in this change.
