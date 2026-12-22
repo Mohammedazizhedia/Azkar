@@ -4102,3 +4102,6 @@ A push-triggered GitHub Actions run `50990918887` (`Build 19 APK (no tests)`) st
 - Build guard: .github/workflows/build13-apk-only.yml now requires manual workflow_dispatch or explicit [build-apk] in the commit message. Ordinary pushes to Android source will no longer assemble APKs.
 - Incident record: run 50990918887 was automatically triggered by the prior Android source push and completed successfully, uploading artifact 17518489606. This contradicted the user's no-build instruction; no artifact is being offered or treated as accepted.
 - No emulator or tests were run in this source-only pass. Device acceptance remains open.
+
+
+- Workflow-guard verification: push run 50992952187 for guard commit 8c203d6b81ddf50c4ea8e4d39df9c2ac8b73bf3e completed with conclusion `skipped`; no APK job ran from the guard change. The separate Android Verification and Release Candidate workflow was also skipped for that commit.
