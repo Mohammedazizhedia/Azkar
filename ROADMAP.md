@@ -3335,7 +3335,7 @@ Acceptance evidence required: exact-head CI, emulator interaction tests, screens
 - [x] Add sequential next-ayah selection, direct ayah playback/reciter actions, surah search/current-surah highlight, and expandable Juz/Hizb navigation.
 - [x] Restore the V2 daily-plan surah list from the existing canonical names when the offline text package is absent.
 - [x] Source review completed and PR #231 merged to `main` (`78cf03361bb024bf9830bc5483194d9c168df30d`).
-- [ ] Build 19 APK from the merged commit: GitHub Actions run `50925166702` is in progress; APK signature/package verification and artifact upload are pending.
+- [x] Build 19 APK from the merged PR #231 source: run `50925649992` succeeded; package/version/signature verified with the stable signing key. The current 2026-12-22 reader batch is a later source update and has its own Build 19 compile run tracked below.
 - [ ] Device acceptance: verify share text/image output, next-ayah selection, reciter playback, surah search/highlight, Juz/Hizb navigation, and V2 plan selection/time persistence.
 - Status: source changes are on `main`; APK readiness is pending the exact-head build. No emulator/device acceptance claimed.
 
@@ -3346,6 +3346,6 @@ Acceptance evidence required: exact-head CI, emulator interaction tests, screens
 - Ayah long-press actions: listen, note, text share, image share, study (tafsir/meanings/translation), and export to Azkar.
 - Text/image sharing now supports optional translation, local tafsir, and available word meanings with source attribution; centered Quran text in image renderer.
 - Enabled the configurable ornamental frame and added elevated 3D page/navigation cards with a settings toggle; added a top hizb selector and retained the juz/surah controls.
-- Refreshed all four Quranpedia archive SHA-256/size pins and the package version against `quran-content/tafsir-catalog.json` (`manifestVersion: 2026-12-21`).
+- Refreshed all four Quranpedia archive SHA-256/size pins and package version against `quran-content/tafsir-catalog.json` (`manifestVersion: 2026-12-21`); separated the base dump version (`2026-08-10`) from Ibn Kathir's fallback source dump version (`2026-12-12`) in store validation.
 
 **Still open:** exact-head Build 19 CI result; practical device acceptance for audio controls, 3D layout, share output, Juz/Hizb navigation, and install/readback of all five tafsir editions. Do not mark device acceptance complete before user verification. No emulator or test suite was run.
