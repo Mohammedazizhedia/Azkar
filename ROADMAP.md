@@ -1,3 +1,19 @@
+## 2026-12-22 — Q2 Quran reader recovery (no APK)
+
+- [x] Preserve Q1 Build 19 at `baseline/Q1-build19-9517fa5` (commit `9517fa5b365d3b06b4bd71d64746455387adbff0`; successful workflow #50901171493).
+- [x] Isolate Q2 repairs on `fix/Q2-quran-reader-recovery`; do not roll back or overwrite Q1.
+- [x] Remove the all-or-nothing page inventory gate: load the selected verified page directly rather than requiring pages 1 and 604.
+- [x] Show the Quran media player only after the user chooses Listen from the ayah action menu; add a persisted settings switch.
+- [x] Add independent persisted controls for the page card, Quran text card and Surah-name card.
+- [x] Make the long-press ayah action list scrollable on shorter screens.
+- [ ] Source-level review of the complete Q2 diff and the remaining share/export callbacks.
+- [ ] User device acceptance of page rendering, long-press actions, player placement and each independent appearance switch.
+- [ ] Build only if separately requested; this repair pass must not trigger an APK build.
+
+Validation boundary: code/documentation changes only; no build, tests, emulator or physical-device validation.
+
+---
+
 ## 2026-12-21 — Daily Plan V2 is the only app-facing runtime
 
 - [x] Remove the V1 dashboard composable and navigation entry.
