@@ -61,7 +61,7 @@ internal object QuranAyahShareCardRenderer {
             .sortedWith(compareBy<QuranAyahSharePayload> { it.surahNumber }.thenBy { it.ayahNumber })
         val first = ordered.first()
         val combinedText = ordered.joinToString("\n\n") { item ->
-            "﴿${item.exactArabicText}﴾\n[${item.surahArabicName} • الآية ${item.ayahNumber}]"
+            "﴿${item.exactArabicText}﴾\n(سورة ${item.surahArabicName}: ${item.ayahNumber})"
         }
         val batch = first.copy(surahArabicName = "آيات مختارة", exactArabicText = combinedText, translation = null, tafsir = null)
         return renderInternal(context, batch, template, "${ordered.size} آيات مختارة")
@@ -103,7 +103,7 @@ internal object QuranAyahShareCardRenderer {
             textAlign = Paint.Align.CENTER
         }
         val contentWidth = (width - margin * 2 - 100f).toInt()
-        val displayVerseText = if (headerOverride == null) "﴿${payload.exactArabicText}﴾" else payload.exactArabicText
+        val displayVerseText = if (headerOverride == null) "﴿${payload.exactArabicText}﴾\\n(سورة ${payload.surahArabicName}: ${payload.ayahNumber})" else payload.exactArabicText
         fun createVerseLayout(size: Float): StaticLayout {
             bodyPaint.textSize = size
             return StaticLayout.Builder.obtain(displayVerseText, 0, displayVerseText.length, bodyPaint, contentWidth)
@@ -216,7 +216,6 @@ internal object QuranAyahShareCardRenderer {
             val ornament = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = colors.accent; style = Paint.Style.STROKE; strokeWidth = 3f }
             val centerX = width / 2f
             canvas.drawCircle(centerX, margin + 54f, 15f, ornament)
-            canvas.drawCircle(centerX, height - margin - 54f, 15f, ornament)
         }
         val titlePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = colors.accent
