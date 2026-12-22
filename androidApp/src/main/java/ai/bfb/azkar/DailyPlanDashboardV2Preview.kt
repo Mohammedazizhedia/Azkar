@@ -635,12 +635,8 @@ internal fun DailyPlanDashboardV2Content(
                                                 modifier = Modifier.weight(1f)
                                             )
                                             TextButton(onClick = { showCreatedQuranItems = !showCreatedQuranItems }) {
-                                                Text(if (showCreatedQuranItems) "إخفاء العناصر" else "إظهار العناصر", fontSize = 10.sp)
-                                                Icon(
-                                                    if (showCreatedQuranItems) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                                                    contentDescription = null,
-                                                    modifier = Modifier.size(16.dp)
-                                                )
+                                                Text(if (showCreatedQuranItems) "إخفاء العناصر  ⌃" else "إظهار العناصر  ⌄", fontSize = 10.sp)
+
                                             }
                                         }
                                         if (showCreatedQuranItems) {
@@ -650,10 +646,10 @@ internal fun DailyPlanDashboardV2Content(
                                                 createdQuranItems.forEach { projected ->
                                                     val target = projected.item.quranTarget
                                                     val targetLabel = when (target?.kind) {
-                                                        QuranPlanTargetKind.SURAH -> "سورة ${target.reference}"
-                                                        QuranPlanTargetKind.JUZ -> "الجزء ${target.reference}"
-                                                        QuranPlanTargetKind.HIZB -> "الحزب ${target.reference}"
-                                                        QuranPlanTargetKind.PAGES -> "الصفحات ${target.reference}"
+                                                        QuranPlanTargetKind.SURAH -> "سورة ${target?.reference.orEmpty()}"
+                                                        QuranPlanTargetKind.JUZ -> "الجزء ${target?.reference.orEmpty()}"
+                                                        QuranPlanTargetKind.HIZB -> "الحزب ${target?.reference.orEmpty()}"
+                                                        QuranPlanTargetKind.PAGES -> "الصفحات ${target?.reference.orEmpty()}"
                                                         null -> "موضع قرآني"
                                                     }
                                                     Row(
