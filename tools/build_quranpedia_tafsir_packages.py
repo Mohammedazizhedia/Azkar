@@ -303,6 +303,7 @@ def build_one(source_dir, output_dir, book_id, manifest_version, manifest_genera
             "edition": (fallback_source.get("book") or {}).get("edition"),
             "editor": (fallback_source.get("book") or {}).get("mohaqeq"),
             "dumpVersion": str((fallback_source.get("license") or {}).get("version", "")),
+            "builtAt": source_file_built_at[136],
         } if fallback_source else None),
         "sourcePublisher": publisher,
         "sourceEditor": editor,
@@ -329,6 +330,7 @@ def build_one(source_dir, output_dir, book_id, manifest_version, manifest_genera
         *([f"Fallback source: Quranpedia book 136 — {(fallback_source.get('book') or {}).get('nasher')}; "
            f"edition: {(fallback_source.get('book') or {}).get('edition')}; "
            f"editor: {(fallback_source.get('book') or {}).get('mohaqeq')}.",
+           f"Fallback source dump built at: {source_file_built_at[136]}",
            "Fallback ayah keys: " + ", ".join(fallback_used)] if fallback_used else []),
         "",
         "Arabic license notice:",
