@@ -1,3 +1,12 @@
+## 2026-12-22 — Refresh pinned Quranpedia package downloads
+
+- Updated the Android download worker's pinned archive sizes and SHA-256 values for all four Quranpedia tafsir packages to match the newly published `quran-content` artifacts generated from the official manifest.
+- This is required because the worker uses pinned values directly and does not read `tafsir-catalog.json`; without this update it would reject the newly published archives before installation.
+- The new Ibn Kathir package is 6,236/6,236 ayahs with the exact eight supplemental references from book 136, and its archive hash/size now match the published catalog.
+- No tests, emulator checks, or APK build were run.
+
+---
+
 ## 2026-12-22 — Quranpedia manifest-based source validation
 
 - Root cause confirmed from the failed GitHub Actions log: package generation stopped in `validate_freshness` because the global Quranpedia changes feed was truncated at its 1,000-row cap. The feed also contained changes for selected books even though their current official per-file dumps were already rebuilt and included those changes.
