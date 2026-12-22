@@ -135,6 +135,15 @@ private fun madinahJuzNumberForPage(pageNumber: Int): Int =
 
 private data class DifficultWordColor(val label: String, val value: Color)
 private data class AyahMarkerColor(val label: String, val value: Color)
+private data class AyahSelectionColor(val label: String, val value: Color)
+private val ayahSelectionColors = listOf(
+    AyahSelectionColor("أخضر", Color(0xFF1B6B4B)),
+    AyahSelectionColor("أزرق", Color(0xFF1565C0)),
+    AyahSelectionColor("فيروزي", Color(0xFF008577)),
+    AyahSelectionColor("ذهبي", Color(0xFFB7791F)),
+    AyahSelectionColor("بنفسجي", Color(0xFF6A1B9A)),
+    AyahSelectionColor("أحمر", Color(0xFFC62828))
+)
 private val ayahMarkerColors = listOf(
     AyahMarkerColor("أزرق واضح", Color(0xFF1565C0)),
     AyahMarkerColor("برتقالي", Color(0xFFD84315)),
@@ -566,6 +575,8 @@ internal fun QuranReaderScreen(
         mutableIntStateOf(prefs.getInt("difficult_word_color", difficultWordColorIndex).coerceIn(difficultWordColors.indices))
     }
     var ayahMarkerColorIndex by remember { mutableIntStateOf(prefs.getInt("ayah_marker_color", 1).coerceIn(ayahMarkerColors.indices)) }
+    // Selection highlight is independent from ayah-number/medallion colors.
+    var ayahSelectionColorIndex by remember { mutableIntStateOf(prefs.getInt("ayah_selection_color", 0).coerceIn(ayahSelectionColors.indices)) }
     var showColorOptions by remember { mutableStateOf(false) }
     var showOrnamentalFrameSettings by remember { mutableStateOf(false) }
     var ornamentalFrameEnabled by remember { mutableStateOf(prefs.getBoolean("ornamental_frame_enabled", true)) }
@@ -615,6 +626,12 @@ internal fun QuranReaderScreen(
         ((ayahMarkerAccent.green * 255).toInt() shl 16) or
         ((ayahMarkerAccent.blue * 255).toInt() shl 8) or
         (ayahMarkerAccent.alpha * 255).toInt()
+    val ayahSelectionAccent = ayahSelectionColors[ayahSelectionColorIndex.coerceIn(ayahSelectionColors.indices)].value
+    val nativeAyahSelectionColorRgba =
+        ((ayahSelectionAccent.red * 255).toInt() shl 24) or
+        ((ayahSelectionAccent.green * 255).toInt() shl 16) or
+        ((ayahSelectionAccent.blue * 255).toInt() shl 8) or
+        (ayahSelectionAccent.alpha * 255).toInt()
     var showSurahPicker by remember { mutableStateOf(false) }
     var surahSearchQuery by remember { mutableStateOf("") }
     var showJuzPicker by remember { mutableStateOf(false) }
@@ -1170,7 +1187,7 @@ internal fun QuranReaderScreen(
                     highlightWordKeys = difficultWordKeysForPage,
                     highlightWordTextByKey = difficultWordTextByKeyForPage,
                     selectedAyahs = selectedAyahKeys,
-                    selectionColorRgba = 0x1B6B4BFF.toInt(),
+                    selectionColorRgba = nativeAyahSelectionColorRgba,
                     ayahMarkColorRgba = nativeAyahMarkColorRgba,
                     ayahMarker3dEnabled = false,
                     ayahMarker3dDepth = 1f,
@@ -2015,6 +2032,26 @@ internal fun QuranReaderScreen(
                         }
                     }
                     Text(ayahMarkerColors[ayahMarkerColorIndex].label, color = text, fontSize = 10.sp)
+                    HorizontalDivider(color = accent.copy(alpha = .18f))
+                    Text("لون تمييز الآيات المختارة", color = accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    Text("لون مؤقت يظهر أثناء اختيار عدة آيات، ويعود المصحف لطبيعته بعد المشاركة أو الإلغاء.", color = muted, fontSize = 10.sp, lineHeight = 15.sp)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                        ayahSelectionColors.forEachIndexed { index, item ->
+                            Box(
+                                Modifier.weight(1f).height(34.dp).clip(RoundedCornerShape(9.dp))
+                                    .background(item.value)
+                                    .border(if (ayahSelectionColorIndex == index) 3.dp else 1.dp, if (ayahSelectionColorIndex == index) text else item.value, RoundedCornerShape(9.dp))
+                                    .clickable {
+                                        ayahSelectionColorIndex = index
+                                        prefs.edit().putInt("ayah_selection_color", index).apply()
+                                    },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                if (ayahSelectionColorIndex == index) Text("✓", color = Color.White, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
+                    Text("اللون الحالي: " + ayahSelectionColors[ayahSelectionColorIndex].label, color = text, fontSize = 10.sp)
                     HorizontalDivider(color = accent.copy(alpha = .18f))
                     Text("إعدادات المصحف الأخرى", color = accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                     OutlinedButton(
@@ -2877,6 +2914,10 @@ internal fun QuranReaderScreen(
                                     val caption = if (prepared.size > 1) QuranAyahSharePayload.batchCaption(prepared) else prepared.single().caption()
                                     QuranAyahShareCardRenderer.share(context, files, caption, if (files.size > 1) "مشاركة بطاقات الآيات (${files.size})" else "مشاركة صورة الآية")
                                 }
+                            }.onSuccess {
+                                // Clear the temporary selection only after the share handoff succeeds.
+                                selectedAyahKeys = emptySet()
+                                isAyahSelectionMode = false
                             }.onFailure { renderMessage = it.message ?: "تعذر تجهيز المشاركة" }
                         }
                     }

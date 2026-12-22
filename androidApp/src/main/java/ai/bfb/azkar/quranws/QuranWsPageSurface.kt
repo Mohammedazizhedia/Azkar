@@ -306,7 +306,9 @@ fun QuranWsPageSurface(
                     Selector.ayah(surah, ayah),
                     latestSelectionColor.value,
                     transitionMs = 0,
-                    layer = QvpLayer.SELECTION
+                    // Keep multi-ayah selection visible while the selection UI is active.
+                    // QVP's transient SELECTION layer can be covered until that UI is dismissed.
+                    layer = QvpLayer.THEME
                 ).takeIf { it != 0 }
             }.getOrNull()
         }
