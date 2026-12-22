@@ -107,10 +107,10 @@ internal object QuranAyahShareCardRenderer {
 
     private fun renderInternal(context: Context, payload: QuranAyahSharePayload, template: QuranAyahShareTemplate, headerOverride: String?, customization: QuranAyahShareCardCustomization): File {
         val width = 1080
-        val baseHeight = when (template) {
-            QuranAyahShareTemplate.MINIMAL_ELEGANT -> 1080
-            QuranAyahShareTemplate.STORY_VERTICAL -> 1920
-            else -> 1350
+        val minimumHeight = when (template) {
+            QuranAyahShareTemplate.MINIMAL_ELEGANT -> 720
+            QuranAyahShareTemplate.STORY_VERTICAL -> 1080
+            else -> 850
         }
         val colors = style(template, customization.backgroundIndex)
         val fontScale = customization.fontScale.coerceIn(0.75f, 1.4f)
@@ -233,7 +233,7 @@ internal object QuranAyahShareCardRenderer {
         require(requiredHeight <= MAX_CARD_HEIGHT) {
             "المحتوى أطول من مساحة بطاقة واحدة؛ أوقف إرفاق التفسير أو اختر آيات أقل."
         }
-        val height = max(baseHeight, requiredHeight)
+        val height = max(minimumHeight, requiredHeight)
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), Paint(Paint.ANTI_ALIAS_FLAG).apply {
