@@ -1,5 +1,5 @@
 name: Build 20 APK (no tests)
-# User-authorized Build 20 APK for the merged latest-main Quran and Daily Plan V2 repairs.
+# User-authorized Build 20 APK retry after fixing the missing Quran ornaments repository import.
 
 on:
   workflow_dispatch:
