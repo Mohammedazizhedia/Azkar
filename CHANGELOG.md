@@ -2742,3 +2742,10 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Added subtle perspective/depth layering to existing Quran page, text, navigation, footer, and player cards.
 - Improved audio-focus-loss state synchronization and MediaPlayer listener cleanup.
 - No new source files or branches. Workflow run 50996340271 and Build 19 APK-only run 50996340126 were skipped; no APK, tests, or emulator run occurred. Device acceptance remains open.
+
+
+## Unreleased — 2026-12-22 (Daily Plan V2 Quran authoring)
+- Replaced the nested popup target menus with an inline searchable Surah selector and inline Juz/Hizb lists inside the existing Quran-plan editor dialog.
+- Made Surah-name lookup tolerant of incomplete maps and removed the unsafe map access.
+- Moved Quran offline package parsing and target page-range resolution to the IO dispatcher when opening a Quran task, preventing heavy package decoding on the UI thread.
+- Source-only update on main; no APK, build, tests, emulator, or device validation. Runtime acceptance remains open.
