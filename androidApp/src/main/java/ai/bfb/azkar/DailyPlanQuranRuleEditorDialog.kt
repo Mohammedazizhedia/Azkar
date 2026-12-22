@@ -32,6 +32,7 @@ import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
+/** Single authoring flow for routine and one-time Quran items in Daily Plan V2. */
 private enum class QuranScheduleKind { DAILY, WEEKLY, MONTHLY, YEARLY }
 
 @Composable
