@@ -190,7 +190,7 @@ internal fun DailyPlanQuranRuleEditorDialog(
                         OutlinedTextField(
                             value = numericReference?.let { surahNames[it] ?: "السورة $it" }.orEmpty(),
                             onValueChange = {},
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().clickable { targetMenuExpanded = true },
                             readOnly = true,
                             singleLine = true,
                             label = { Text("السورة المحددة") },
@@ -248,7 +248,7 @@ internal fun DailyPlanQuranRuleEditorDialog(
                                 if (kind == QuranPlanTargetKind.JUZ) "الجزء $number" else "الحزب $number"
                             }.orEmpty(),
                             onValueChange = {},
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().clickable { targetMenuExpanded = true },
                             readOnly = true,
                             singleLine = true,
                             label = { Text(if (kind == QuranPlanTargetKind.JUZ) "اختر الجزء" else "اختر الحزب") },
