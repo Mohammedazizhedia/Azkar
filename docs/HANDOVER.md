@@ -2358,7 +2358,7 @@ User clarified the affected route is the Adhkar shelf opened from the home scree
 - Text sharing now emits the exact canonical ayah text with `﴿ ﴾`, followed by a separate `[surah • ayah]` reference; single- and multi-ayah image cards use the same presentation.
 - Added a sequential `الآية التالية` action, direct play/reciter actions from the ayah long-press menu, surah search/current-surah highlighting, and Juz-row expansion with two Hizb entries plus a separate open-Juz action.
 - Daily Plan V2 now uses the existing 114-name surah list when the Quran text package is not installed. Existing Juz/Hizb and time controls were reused, not rewritten.
-- No V1 runtime was restored. PR #231 was merged to `main` as `78cf03361bb024bf9830bc5483194d9c168df30d`. The exact-head Build 19 APK workflow (`50925166702`) started after merge and is still pending at this handover update; package/signature verification and artifact upload have not completed. No tests, emulator, or device validation were run.
+- No V1 runtime was restored. PR #231 was merged to `main` as `78cf03361bb024bf9830bc5483194d9c168df30d`. The first Build 19 workflow (`50925166702`) exposed a compile error that was fixed on `main`; the corrected Build 19 workflow (`50925649992`) succeeded and verified package/version/signature. The 2026-12-22 reader batch is a later update with its own build run tracked below. No tests, emulator, or device validation were run.
 
 - Follow-up in the same draft PR: made the V2 Quran-target editor vertically scrollable so the time picker remains reachable, and made the whole surah/Juz/Hizb selector field open its list (not only the small trailing button). Target-kind changes now close stale menus.
 
