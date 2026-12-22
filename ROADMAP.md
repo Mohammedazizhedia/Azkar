@@ -3430,3 +3430,13 @@ Acceptance evidence required: exact-head CI, emulator interaction tests, screens
 - [x] Preserve daily, weekly (weekday selection), monthly (day selection), yearly recurrence, and the existing optional time field.
 - [x] Make the time-picker action explicit and repair the Compose selector padding import on `main`.
 - [ ] Verify both add paths are visible and usable in the actual V2 screen; save/read back one-time and routine Surah/Juz/Hizb/page-range entries; verify each recurrence and time across dates; open the Quran at the expected location and return to the same plan date. No task is closed before exact-head CI and device acceptance.
+
+
+## 2026-12-22 — Quran plan single-entry cleanup and APK request
+
+- Removed the duplicate standalone Quran-wird scheduling editor from Quran settings. Quran surah/juz/hizb/page-range authoring, one-time entries, recurring rules (daily/weekly/monthly/yearly), and optional time now belong to the Daily Plan V2 authoring flow only.
+- Preserved existing Quran reading preferences, the auto-complete-on-reader setting, saved settings storage, and historical data; no saved daily-plan rules or progress were deleted.
+- Renamed the home entry label from “خطة الورد اليومية” to “الخطة اليومية”; it remains the entry point and summary for Daily Plan V2, not a second scheduling engine.
+- Existing V2 authoring controls remain in the plan setup workspace: separate routine/non-routine buttons, Surah/Juz/Hizb/page range selectors, search by Surah name/number, explicit time picker, recurrence selectors, and the existing V2 repositories for one-time/routine persistence.
+- Source change: `60567f9e4a770534b1049b0de1286775170bb95a`.
+- APK build is explicitly requested; run the gated APK-only workflow after the final source/doc commit. No tests or emulator are requested. Device-level save/readback and open/return acceptance remains pending until the APK is installed and exercised.
