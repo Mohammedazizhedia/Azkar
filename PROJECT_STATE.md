@@ -4050,3 +4050,12 @@ Main source baseline: `2582d79ea1b72ba0ab362bbbbeb182d12df0dcc3`.
 - Updated Quranpedia archive sizes, SHA-256 values, and package version from the verified 2026-12-21 catalog; separated base-dump and Ibn Kathir fallback-dump version checks.
 
 **Verification status:** source changes are committed on `main`; exact-head Build 19 workflow `50984958956` is in progress. The prior run `50984572797` found malformed translation-tab syntax, corrected in `2582d79e`. No test suite or emulator was run. Device behavior and successful offline installation/readback of each tafsir package remain pending.
+
+### Build 19 result — 2026-12-22
+- Exact source commit built: `2582d79ea1b72ba0ab362bbbbeb182d12df0dcc3`.
+- GitHub Actions run `50984958956` completed its APK assembly, package/version/signature verification, and artifact upload steps successfully: https://github.com/Mohammedazizhedia/Azkar/actions/runs/50984958956
+- Artifact: `azkar-build19-debug-apk` (artifact `17515463803`).
+- APK: `Azkar_v0.3.0-dev_build19_debug.apk`; application ID `ai.bfb.azkar.debug`; version `0.3.0-dev`; build `19`.
+- APK SHA-256: `aea9977548f4fd90d71c077c40d14f509101dfaa6af80113c13153aa6b29eefe`.
+- Stable signing certificate SHA-256 unchanged: `57fd77f3d60faa95c362668b89c83cfe80a4ffd32f9f68edcf731d5b2064ce3c`.
+- No tests and no emulator were run. Real-device behavior and tafsir download/install/readback remain user acceptance items.
