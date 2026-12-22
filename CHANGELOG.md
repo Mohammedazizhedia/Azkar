@@ -1,3 +1,14 @@
+## Unreleased — Daily Plan V2 Quran consolidation (2026-12-22)
+
+- Retain one Quran planning path inside Daily Plan V2 for routine and one-time entries.
+- Support daily, weekly, monthly and yearly routine recurrence, optional time/end date, and Surah/Juz/Hizb/page-range targets.
+- Keep the searchable inline Surah selector and background Quran target resolution.
+- Remove unused duplicate `QuranWirdScheduleEditor.kt` and its orphaned imports; no replacement files created.
+- Confirm Q2 repair branch is already fully ancestral to `main`; Q1 baseline remains preserved.
+- User requested APK. Build 19 APK-only workflow is being triggered from the final documented main commit; no test or emulator run is part of this workflow.
+
+---
+
 ## Unreleased — Q2 Quran reader recovery (2026-12-22; no APK)
 
 - Fix native Mushaf long-press resolution when QVP reports a multi-word verse selection, and keep the full action list scrollable.
