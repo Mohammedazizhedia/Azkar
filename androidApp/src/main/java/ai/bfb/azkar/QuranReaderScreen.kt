@@ -1225,8 +1225,24 @@ internal fun QuranReaderScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                TextButton(onClick = { showJuzPicker = true }) {
-                                    Text("الجزء $framedJuzNumber ▾", color = Color(0xFF123D32), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                Card(
+                                    modifier = Modifier.quran3dLayer(effective3dDepth, cardsEnabled)
+                                        .clickable { showJuzPicker = true },
+                                    shape = RoundedCornerShape(9.dp),
+                                    colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFEFA)),
+                                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC6A45D)),
+                                    elevation = CardDefaults.cardElevation(defaultElevation = (4f * effective3dDepth).dp)
+                                ) {
+                                    Column(
+                                        Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(0.dp)
+                                    ) {
+                                        Text("الجزء $framedJuzNumber", color = Color(0xFF123D32), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                        if (currentHizbNumber > 0) {
+                                            Text("الحزب $currentHizbNumber", color = Color(0xFF80612D), fontSize = 8.sp, fontWeight = FontWeight.SemiBold)
+                                        }
+                                    }
                                 }
                                 Surface(
                                     modifier = Modifier.size(30.dp),
