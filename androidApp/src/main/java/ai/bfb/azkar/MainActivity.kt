@@ -604,6 +604,7 @@ private fun AzkarApp(
     var isQuranImmersiveMode by remember { mutableStateOf(false) }
     var pendingQuranPage by remember { mutableStateOf<Int?>(null) }
     var activeQuranV2Session by remember { mutableStateOf<QuranPlanSessionContext?>(null) }
+    var isResolvingQuranPlanTarget by remember { mutableStateOf(false) }
     var selectedDhikrIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     var showGroupSelection by remember { mutableStateOf(false) }
     var selectedGroupsForBatch by remember { mutableStateOf<Set<String>>(emptySet()) }
@@ -3963,49 +3964,60 @@ private fun AzkarApp(
                     }
                 },
                 onOpenQuran = { projected, taskDate ->
-                    val payload = projected.item.legacyPayload
-                    val nativeTarget = projected.item.quranTarget
-                    val targetKindName = nativeTarget?.kind?.name ?: payload?.quranTargetKind
-                    val targetReference = nativeTarget?.reference ?: payload?.quranTargetReference
-                    val targetKind = when (targetKindName) {
-                        "SURAH" -> QuranWirdTargetKind.SURAH
-                        "JUZ" -> QuranWirdTargetKind.JUZ
-                        "HIZB" -> QuranWirdTargetKind.HIZB
-                        "PAGES" -> QuranWirdTargetKind.PAGES
-                        else -> null
-                    }
-                    val resolvedRange = runCatching {
-                        requireNotNull(targetReference) { "عنصر القرآن لا يحمل بيانات هدف موثوقة." }
-                        requireNotNull(targetKind) { "نوع هدف القرآن غير مدعوم في هذا العنصر." }
-                        val installed = requireNotNull(QuranOfflinePackageRepository(context.applicationContext).load()) {
-                            "ثبّت حزمة المصحف دون إنترنت أولاً حتى نفتح موضع الورد الصحيح."
+                    if (!isResolvingQuranPlanTarget) {
+                        isResolvingQuranPlanTarget = true
+                        scope.launch {
+                            try {
+                                val resolvedRange = withContext(Dispatchers.IO) {
+                                    runCatching {
+                                        val payload = projected.item.legacyPayload
+                                        val nativeTarget = projected.item.quranTarget
+                                        val targetKindName = nativeTarget?.kind?.name ?: payload?.quranTargetKind
+                                        val targetReference = nativeTarget?.reference ?: payload?.quranTargetReference
+                                        val targetKind = when (targetKindName) {
+                                            "SURAH" -> QuranWirdTargetKind.SURAH
+                                            "JUZ" -> QuranWirdTargetKind.JUZ
+                                            "HIZB" -> QuranWirdTargetKind.HIZB
+                                            "PAGES" -> QuranWirdTargetKind.PAGES
+                                            else -> null
+                                        }
+                                        requireNotNull(targetReference) { "عنصر القرآن لا يحمل بيانات هدف موثوقة." }
+                                        requireNotNull(targetKind) { "نوع هدف القرآن غير مدعوم في هذا العنصر." }
+                                        val installed = requireNotNull(QuranOfflinePackageRepository(context.applicationContext).load()) {
+                                            "ثبّت حزمة المصحف دون إنترنت أولاً حتى نفتح موضع الورد الصحيح."
+                                        }
+                                        QuranWirdTargetResolver.resolvePageRange(
+                                            corpus = installed.ayahs,
+                                            surahArabicNames = installed.surahArabicNames,
+                                            kind = targetKind,
+                                            title = targetReference,
+                                            detail = targetReference
+                                        )
+                                    }
+                                }
+                                resolvedRange.onSuccess { range ->
+                                    activeQuranV2Session = QuranPlanSessionContext.fromProjection(
+                                        date = taskDate,
+                                        projected = projected,
+                                        firstPage = range.firstPage,
+                                        lastPage = range.lastPage
+                                    )
+                                    pendingQuranPage = range.firstPage
+                                    returnToV2PlanAfterQuran = true
+                                    showDailyPlanV2 = false
+                                    showHomeDashboard = false
+                                    openQuranReaderDestination()
+                                }.onFailure { error ->
+                                    android.widget.Toast.makeText(
+                                        context,
+                                        error.message ?: "تعذر تحديد موضع الورد في المصحف المثبت.",
+                                        android.widget.Toast.LENGTH_LONG
+                                    ).show()
+                                }
+                            } finally {
+                                isResolvingQuranPlanTarget = false
+                            }
                         }
-                        QuranWirdTargetResolver.resolvePageRange(
-                            corpus = installed.ayahs,
-                            surahArabicNames = installed.surahArabicNames,
-                            kind = targetKind,
-                            title = targetReference,
-                            detail = targetReference
-                        )
-                    }
-                    resolvedRange.onSuccess { range ->
-                        activeQuranV2Session = QuranPlanSessionContext.fromProjection(
-                            date = taskDate,
-                            projected = projected,
-                            firstPage = range.firstPage,
-                            lastPage = range.lastPage
-                        )
-                        pendingQuranPage = range.firstPage
-                        returnToV2PlanAfterQuran = true
-                        showDailyPlanV2 = false
-                        showHomeDashboard = false
-                        openQuranReaderDestination()
-                    }.onFailure { error ->
-                        android.widget.Toast.makeText(
-                            context,
-                            error.message ?: "تعذر تحديد موضع الورد في المصحف المثبت.",
-                            android.widget.Toast.LENGTH_LONG
-                        ).show()
                     }
                 },
             )
