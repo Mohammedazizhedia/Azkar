@@ -50,7 +50,8 @@ internal fun DailyPlanQuranRuleEditorDialog(
     var kind by remember(initialItem?.id) { mutableStateOf(initialItem?.quranTarget?.kind ?: QuranPlanTargetKind.SURAH) }
     var reference by remember(initialItem?.id) { mutableStateOf(initialItem?.quranTarget?.reference?.substringBefore('-').orEmpty()) }
     var pageEndReference by remember(initialItem?.id) { mutableStateOf(initialItem?.quranTarget?.reference?.substringAfter('-', "").orEmpty()) }
-    var targetMenuExpanded by remember { mutableStateOf(false) }
+    var targetMenuExpanded by remember(initialItem?.id) { mutableStateOf(false) }
+    var surahSearchQuery by remember(initialItem?.id) { mutableStateOf("") }
     var routine by remember(initialItem?.id, initialRoutine) { mutableStateOf(initialRoutine) }
     var scheduleKind by remember { mutableStateOf(QuranScheduleKind.WEEKLY) }
     var weekdays by remember { mutableStateOf(setOf(DayOfWeek.FRIDAY)) }
@@ -112,69 +113,99 @@ internal fun DailyPlanQuranRuleEditorDialog(
                         targetChip("صفحات", QuranPlanTargetKind.PAGES, kind) { kind = it; targetMenuExpanded = false }
                     }
                 }
-                if (kind == QuranPlanTargetKind.SURAH && surahNames.keys == (1..114).toSet()) {
-                    Box(modifier = Modifier.fillMaxWidth()) {
+                if (kind == QuranPlanTargetKind.SURAH) {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         OutlinedTextField(
-                            value = numericReference?.let { surahNames[it] } ?: "",
+                            value = numericReference?.let { surahNames[it] ?: "السورة $it" }.orEmpty(),
                             onValueChange = {},
-                            modifier = Modifier.fillMaxWidth().clickable { targetMenuExpanded = true },
+                            modifier = Modifier.fillMaxWidth().clickable { targetMenuExpanded = !targetMenuExpanded },
                             readOnly = true,
                             singleLine = true,
-                            label = { Text("اختر السورة من فهرس المصحف المثبت") },
-                            placeholder = { Text("114 سورة — مصدرها حزمة المصحف") },
+                            label = { Text("السورة المحددة") },
+                            placeholder = { Text("اختر من قائمة السور الـ114") },
                             trailingIcon = {
-                                TextButton(onClick = { targetMenuExpanded = true }) { Text("اختيار") }
+                                TextButton(onClick = {
+                                    targetMenuExpanded = !targetMenuExpanded
+                                    surahSearchQuery = ""
+                                }) { Text(if (targetMenuExpanded) "إغلاق القائمة" else "اختيار السورة") }
                             }
                         )
-                        DropdownMenu(
-                            expanded = targetMenuExpanded,
-                            onDismissRequest = { targetMenuExpanded = false },
-                            modifier = Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState())
-                        ) {
-                            (1..114).forEach { number ->
-                                val name = surahNames.getValue(number)
-                                DropdownMenuItem(
-                                    text = { Text("$number. $name") },
-                                    onClick = {
-                                        reference = number.toString()
-                                        if (title.isBlank()) title = name
-                                        targetMenuExpanded = false
+                        if (targetMenuExpanded) {
+                            OutlinedTextField(
+                                value = surahSearchQuery,
+                                onValueChange = { surahSearchQuery = it.take(50) },
+                                modifier = Modifier.fillMaxWidth(),
+                                singleLine = true,
+                                label = { Text("ابحث باسم السورة أو رقمها") }
+                            )
+                            Column(
+                                modifier = Modifier.fillMaxWidth().heightIn(max = 250.dp)
+                                    .verticalScroll(rememberScrollState()),
+                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                            ) {
+                                val query = surahSearchQuery.trim()
+                                val matchingSurahs = (1..114).filter { number ->
+                                    val name = surahNames[number] ?: "السورة $number"
+                                    query.isBlank() || number.toString().contains(query) || name.contains(query, ignoreCase = true)
+                                }
+                                matchingSurahs.forEach { number ->
+                                    val name = surahNames[number] ?: "السورة $number"
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth()
+                                            .clickable {
+                                                reference = number.toString()
+                                                if (title.isBlank()) title = name
+                                                targetMenuExpanded = false
+                                                surahSearchQuery = ""
+                                            }
+                                            .padding(horizontal = 10.dp, vertical = 9.dp)
+                                    ) {
+                                        Text("$number. $name", color = MaterialTheme.colorScheme.onSurface)
                                     }
-                                )
+                                }
+                                if (matchingSurahs.isEmpty()) {
+                                    Text("لا توجد سورة مطابقة للبحث.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
                             }
                         }
                     }
                 } else if (kind == QuranPlanTargetKind.JUZ || kind == QuranPlanTargetKind.HIZB) {
-                    Box(modifier = Modifier.fillMaxWidth()) {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         OutlinedTextField(
                             value = numericReference?.let { number ->
                                 if (kind == QuranPlanTargetKind.JUZ) "الجزء $number" else "الحزب $number"
                             }.orEmpty(),
                             onValueChange = {},
-                            modifier = Modifier.fillMaxWidth().clickable { targetMenuExpanded = true },
+                            modifier = Modifier.fillMaxWidth().clickable { targetMenuExpanded = !targetMenuExpanded },
                             readOnly = true,
                             singleLine = true,
                             label = { Text(if (kind == QuranPlanTargetKind.JUZ) "اختر الجزء" else "اختر الحزب") },
                             placeholder = { Text(if (kind == QuranPlanTargetKind.JUZ) "30 جزءًا" else "60 حزبًا") },
                             trailingIcon = {
-                                TextButton(onClick = { targetMenuExpanded = true }) { Text("اختيار") }
+                                TextButton(onClick = { targetMenuExpanded = !targetMenuExpanded }) {
+                                    Text(if (targetMenuExpanded) "إغلاق" else "اختيار")
+                                }
                             }
                         )
-                        DropdownMenu(
-                            expanded = targetMenuExpanded,
-                            onDismissRequest = { targetMenuExpanded = false },
-                            modifier = Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState())
-                        ) {
-                            val count = if (kind == QuranPlanTargetKind.JUZ) 30 else 60
-                            (1..count).forEach { number ->
-                                DropdownMenuItem(
-                                    text = { Text(if (kind == QuranPlanTargetKind.JUZ) "الجزء $number" else "الحزب $number") },
-                                    onClick = {
-                                        reference = number.toString()
-                                        if (title.isBlank()) title = if (kind == QuranPlanTargetKind.JUZ) "الجزء $number" else "الحزب $number"
-                                        targetMenuExpanded = false
-                                    }
-                                )
+                        if (targetMenuExpanded) {
+                            Column(
+                                modifier = Modifier.fillMaxWidth().heightIn(max = 250.dp)
+                                    .verticalScroll(rememberScrollState()),
+                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                            ) {
+                                val count = if (kind == QuranPlanTargetKind.JUZ) 30 else 60
+                                (1..count).forEach { number ->
+                                    val label = if (kind == QuranPlanTargetKind.JUZ) "الجزء $number" else "الحزب $number"
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth()
+                                            .clickable {
+                                                reference = number.toString()
+                                                if (title.isBlank()) title = label
+                                                targetMenuExpanded = false
+                                            }
+                                            .padding(horizontal = 10.dp, vertical = 9.dp)
+                                    ) { Text(label, color = MaterialTheme.colorScheme.onSurface) }
+                                }
                             }
                         }
                     }
