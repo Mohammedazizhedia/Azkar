@@ -6,7 +6,7 @@
 - Added a compact 3D Juz/Hizb card using the existing reader settings.
 - Unified text and image sharing in the current share studio, with selectable Quran text, translation, tafsir and word meanings.
 - Standardized verse display as `﴿الآية﴾` followed by `(سورة الاسم: رقم الآية)`.
-- Removed the lower image-card circle and wrapped supplemental source metadata within the frame; card height adapts to content.
+- Removed the lower image-card circle and wrapped supplemental source metadata within the frame; card height adapts to content. Added background presets, font-size scaling, frame-thickness control and optional top ornament.
 - Still open: independent 3D ayah numeral treatment/settings and exact-head/device validation. No APK or test run in this pass.
 
 ---
