@@ -24,6 +24,7 @@ SOURCE_NAME = "Quranpedia.net"
 SOURCE_URL = "https://quranpedia.net"
 LICENSE_NAME = "Quranpedia Official Dump Usage Policy"
 LICENSE_URL = "https://quranpedia.net/api-docs#usage-policy"
+BASE_DUMP_VERSION = "2026-08-10"
 
 BOOKS = {
     2: {"package_id": "quranpedia-tafsir-al-baghawi", "edition": "AL_BAGHAWI", "minimum": 6236},
@@ -267,7 +268,7 @@ def build_one(source_dir, output_dir, book_id, manifest_version, manifest_genera
     editor = book.get("mohaqeq") or "غير محدد"
     edition = book.get("edition") or "غير محدد"
     author_or_publisher = f"{author} — {publisher}؛ الطبعة: {edition}؛ التحقيق: {editor}"
-    package_version = f"{source_version}+manifest-{manifest_version}"
+    package_version = f"{BASE_DUMP_VERSION}+source-{source_version}+manifest-{manifest_version}"
 
     manifest = {
         "formatVersion": 2,
@@ -392,7 +393,7 @@ def main():
         "source": SOURCE_URL,
         "manifestVersion": manifest_version,
         "manifestGeneratedAt": manifest_generated_at,
-        "baseDumpVersion": "2026-08-10",
+        "baseDumpVersion": BASE_DUMP_VERSION,
         "freshnessVerification": "official-manifest-file-size-and-sha256",
         "verifiedSourceBooks": {
             str(book_id): source_file_built_at[book_id]
