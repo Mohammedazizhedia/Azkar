@@ -320,7 +320,7 @@ internal fun QuranReaderScreen(
     val recitationLibraryStore = remember(context) { QuranRecitationLibraryStore(context.applicationContext) }
     var selectedRecitationCode by remember { mutableStateOf(prefs.getString("quran_recitation_code", "").orEmpty()) }
     var selectedRecitationAyah by remember { mutableStateOf<Pair<Int, Int>?>(null) }
-    var showQuranMediaPlayer by remember { mutableStateOf(true) }
+    var showQuranMediaPlayer by remember { mutableStateOf(false) }
     var isRecitationPlaying by remember { mutableStateOf(false) }
     var isRecitationStarting by remember { mutableStateOf(false) }
     var recitationError by remember { mutableStateOf<String?>(null) }
@@ -1111,6 +1111,11 @@ internal fun QuranReaderScreen(
                     selectionColorRgba = 0x1B6B4BFF.toInt(),
                     ayahMarkColorRgba = nativeAyahMarkColorRgba,
                     onEmptyPageTap = { if (!isAyahSelectionMode) readerChromeVisible = !readerChromeVisible },
+                    onVerticalSwipe = { direction ->
+                        if (quranMediaPlayerEnabled && !isAyahSelectionMode && !isFocusMode) {
+                            showQuranMediaPlayer = direction < 0
+                        }
+                    },
                     onPageSwipe = { delta ->
                         val nextPage = (selectedPage + delta).coerceIn(1, 604)
                         if (nextPage != selectedPage) {
