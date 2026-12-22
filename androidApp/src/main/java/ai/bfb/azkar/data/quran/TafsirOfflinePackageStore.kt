@@ -183,7 +183,9 @@ class TafsirOfflinePackageStore(context: Context) {
         return ZipFile(file).use { zip ->
             val entry = zip.getEntry(filename) ?: return@use emptyMap()
             val payload = JSONObject(readBounded(zip.getInputStream(entry), MAX_SURAH_BYTES).toString(Charsets.UTF_8))
-            require(payload.getInt("surahNumber") == surah)
+            require(payload.getInt("surahNumber") == surah) {
+                "Installed Quranpedia surah payload has an invalid surah number."
+            }
             val values = payload.getJSONObject("commentaryByAyah")
             val result = HashMap<Int, String>(values.length())
             val keys = values.keys()
