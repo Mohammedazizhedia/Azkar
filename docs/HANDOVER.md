@@ -2378,3 +2378,12 @@ Source commit containing this batch: `2582d79ea1b72ba0ab362bbbbeb182d12df0dcc3` 
 - Device review of player placement/controls, 3D card density and settings, long-press flow, text/image shares, and Juz/Hizb navigation.
 - Install, verify, read back, and airplane-mode check each tafsir edition (Muyassar, Baghawi, Saadi, Tabari, Ibn Kathir). The checksum metadata has been refreshed in source, but a successful device install has not yet been confirmed.
 - No emulator and no test suite were run for this batch.
+
+### Build 19 result — 2026-12-22
+- Exact source commit built: `2582d79ea1b72ba0ab362bbbbeb182d12df0dcc3`.
+- GitHub Actions run `50984958956` completed its APK assembly, package/version/signature verification, and artifact upload steps successfully: https://github.com/Mohammedazizhedia/Azkar/actions/runs/50984958956
+- Artifact: `azkar-build19-debug-apk` (artifact `17515463803`).
+- APK: `Azkar_v0.3.0-dev_build19_debug.apk`; application ID `ai.bfb.azkar.debug`; version `0.3.0-dev`; build `19`.
+- APK SHA-256: `aea9977548f4fd90d71c077c40d14f509101dfaa6af80113c13153aa6b29eefe`.
+- Stable signing certificate SHA-256 unchanged: `57fd77f3d60faa95c362668b89c83cfe80a4ffd32f9f68edcf731d5b2064ce3c`.
+- No tests and no emulator were run. Real-device behavior and tafsir download/install/readback remain user acceptance items.
