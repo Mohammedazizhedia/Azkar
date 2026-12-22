@@ -395,9 +395,6 @@ private fun AzkarApp(
     var quranReadingPreferences by remember(quranReadingSettingsRepository) {
         mutableStateOf(runCatching { quranReadingSettingsRepository.loadReading() }.getOrDefault(QuranReadingPreferences()))
     }
-    var quranWirdScheduleConfig by remember(quranReadingSettingsRepository) {
-        mutableStateOf(runCatching { quranReadingSettingsRepository.loadWird() }.getOrDefault(QuranWirdScheduleConfig()))
-    }
     val settingsRepository = remember(context) {
         SharedPreferencesSettingsRepository(context.applicationContext)
     }
@@ -4373,13 +4370,7 @@ private fun AzkarApp(
                         .onSuccess { quranReadingPreferences = value }
                         .onFailure { android.widget.Toast.makeText(context, it.message ?: "تعذر حفظ إعدادات المصحف", android.widget.Toast.LENGTH_SHORT).show() }
                 },
-                quranWirdScheduleConfig = quranWirdScheduleConfig,
                 initialSection = settingsInitialSection,
-                onUpdateQuranWirdScheduleConfig = { value ->
-                    runCatching { quranReadingSettingsRepository.saveWird(value) }
-                        .onSuccess { quranWirdScheduleConfig = value }
-                        .onFailure { android.widget.Toast.makeText(context, it.message ?: "تعذر حفظ إعدادات الورد", android.widget.Toast.LENGTH_SHORT).show() }
-                },
                 onDismiss = {
                     showSettings = false
                     if (returnToManagementCenterAfterSettings) {
@@ -6080,8 +6071,6 @@ private fun SettingsDialog(
     onOpenQuranReader: () -> Unit,
     quranReadingPreferences: QuranReadingPreferences,
     onUpdateQuranReadingPreferences: (QuranReadingPreferences) -> Unit,
-    quranWirdScheduleConfig: QuranWirdScheduleConfig,
-    onUpdateQuranWirdScheduleConfig: (QuranWirdScheduleConfig) -> Unit,
     initialSection: String = "general",
     onDismiss: () -> Unit
 ) {
@@ -6749,15 +6738,6 @@ private fun SettingsDialog(
                         }
                         OutlinedButton(onClick = onOpenQuranReader, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.Book, contentDescription = null); Spacer(Modifier.width(7.dp)); Text("فتح المصحف") }
                     }
-                    QuranWirdScheduleEditor(
-                        config = quranWirdScheduleConfig,
-                        onChange = onUpdateQuranWirdScheduleConfig,
-                        surface = palette.surface,
-                        text = palette.text,
-                        accent = palette.accent,
-                        muted = palette.muted,
-                        modifier = Modifier.fillMaxWidth()
-                    )
                 }
                 if (selectedSection == "groups") {
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -9184,7 +9164,7 @@ private fun HomeDashboardScreen(
                         }
                         Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f)) {
-                            Text("خطة الورد اليومية", color = cardTextFor("today_plan"), fontSize = 15.sp * cardFontScaleFor("today_plan"), fontWeight = FontWeight(homeFontWeight))
+                            Text("الخطة اليومية", color = cardTextFor("today_plan"), fontSize = 15.sp * cardFontScaleFor("today_plan"), fontWeight = FontWeight(homeFontWeight))
                             Text("مواعيدك • تنبيهاتك • إنجازك", color = cardMutedFor("today_plan"), fontSize = 10.sp * cardFontScaleFor("today_plan"))
                         }
                         Text(if (todayPlanItems.isEmpty()) if (todayPlanClosed) "عرض السجل ←" else "إعداد الخطة ←" else "$planPercent%", color = cardAccentFor("today_plan"), fontSize = 15.sp * cardFontScaleFor("today_plan"), fontWeight = FontWeight(homeFontWeight))
