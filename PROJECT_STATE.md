@@ -4074,3 +4074,14 @@ Main source baseline: `2582d79ea1b72ba0ab362bbbbeb182d12df0dcc3`.
 - APK SHA-256: `aea9977548f4fd90d71c077c40d14f509101dfaa6af80113c13153aa6b29eefe`.
 - Stable signing certificate SHA-256 unchanged: `57fd77f3d60faa95c362668b89c83cfe80a4ffd32f9f68edcf731d5b2064ce3c`.
 - No tests and no emulator were run. Real-device behavior and tafsir download/install/readback remain user acceptance items.
+
+
+## Current work — 2026-12-22 Quran sharing and 3D completion (SOURCE ONLY)
+
+- Active source of truth remains `main`; no side branch or parallel merge path was opened. The earlier Quran recovery branch is an ancestor of current `main`, so its fixes were already present.
+- Extended the existing multi-ayah text-share action to use the same optional attachment flow as single-ayah sharing: available translation, locally installed tafsir, and available word meanings with source/license attribution. It validates tafsir availability for every selected ayah and preserves the selected set if the share operation fails.
+- Kept image sharing in the existing template/preview workflow; no duplicate share implementation or new source file was created.
+- Completed the existing 3D settings with a persisted depth multiplier (0.5×–1.8×). It scales elevation on the Mushaf page card, Quran text card, Surah card, Juz/Hizb navigation cards, and the in-reader media player. Existing master and per-card enable switches remain independent.
+- Changes are source commits on `main`: `3d6ef51c06cc939c74f46a500f6810e63a06994b`, `480134eabb57340ee1dbe863dcc5b04e1fb3637a`, and `f3625f31c8220a967edb2a6af527866b4233b558`.
+- **Not verified:** no compile, automated tests, emulator, device run, or APK build was performed. Do not mark UI/runtime acceptance complete until the user checks a future build.
+- Remaining acceptance: test single/multi-ayah text and image sharing, translation/tafsir/word-meaning attachment combinations, export to Adhkar, notes, long-press behavior, reciter search/playback, and all 3D switches/depth persistence on the tablet/phone. Also finish any non-Quran V2 defects already tracked below; no new branch or APK is authorized by this update.
