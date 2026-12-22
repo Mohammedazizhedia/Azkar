@@ -1,3 +1,18 @@
+## 2026-12-22 — Build 20 gate
+
+- [x] Quran header/footer hierarchy, page-number 3D, and removal of ayah-number 3D.
+- [x] Quran text-share syntax and repeatable next-ayah addition from long press.
+- [x] One-line selected count and scrollable share customization.
+- [x] Centered, content-driven share-card layout and selected-ayah preview.
+- [x] All saved Quran rules listed inside Daily Plan Create with show/hide.
+- [x] Exact-head quality gate passed on commit `558188e580f78394569a4c30d5e4509cd0ce6cc0`: unit tests, debug/release Kotlin compile, Android test compile, debug/release lint (workflow #51044987805).
+- [ ] Emulator instrumentation and Build 20 APK: pending workflow.
+- [ ] Physical-device acceptance, especially Daily Plan View → Surah → Mushaf crash: open. Handoff logging exists but does not prove the post-mount crash is fixed.
+
+Build number reserved: 20; version `0.3.0-dev`. Do not close the crash item without a successful reader launch and navigation test.
+
+---
+
 ## 2026-12-22 — Quran and Daily Plan acceptance follow-up
 
 - [x] Remove the floating/header Hizb badge and move Juz + Hizb into one non-wrapping footer row.
