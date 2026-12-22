@@ -2695,3 +2695,10 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Fixed the root layout defect in the existing `QuranReaderScreen.kt`: the native QVP page container inside a `Row` had no width/weight and could measure to zero width, preventing QVP page layout and leaving the Mushaf blank.
 - The page now receives the full row width in normal reading, or the remaining 36% alongside the 64% study pane.
 - PR #213 merged (`633e267f88a0bfe818419a4ac3ce6308e36906ae`). Build 18 APK-only workflow `50848695285` started; device acceptance pending.
+
+## Unreleased — 2026-12-22
+
+- Added in-reader Quran playback controls for pause/resume, stop, seek, and volume, plus searchable reciter and offline-surah selectors.
+- Expanded ayah long-press actions and text/image sharing with optional translation, tafsir, and word meanings; corrected verse text centering in share images.
+- Added configurable 3D Quran page/navigation cards and a Hizb selector.
+- Refreshed Quranpedia tafsir package integrity pins from the 2026-12-21 verified catalog.
