@@ -2419,3 +2419,14 @@ Continue directly from `main`; do not branch or create replacement files for thi
 
 ### Build workflow guard — 2026-12-22
 - Automatic push run: `50990918887` (`Build 19 APK (no tests)`), head `a3eddb5b6b7d1469c7b84304aa5715178941b044`. Last observed status: `in_progress`, Android SDK setup; APK assembly pending. This was triggered by the source push, not by a manual build request. The connected GitHub actions do not expose cancellation; if still active, cancel it from the Actions run page before assembly. No artifact is confirmed.
+
+
+## Handover — mainline continuation and build guard (2026-12-22)
+
+- Continue on main; do not create a side branch or duplicate source files for the current repair batch.
+- The system Back handler for the Adhkar shelf is already present in current MainActivity.kt. It handles subgroup/list traversal and returns active Daily Plan V2/Prayer sessions to their owner.
+- Quran multi-ayah text share uses the single-ayah attachment options (translation, installed local tafsir, available word meanings with attribution). Image sharing uses the existing template selector, preview, and renderer. Do not rebuild these flows in parallel.
+- The 3D depth multiplier is persisted in quran_3d_depth and currently scales card elevation in the reader/navigation/player surfaces. Source-level completion is not equivalent to visual acceptance.
+- Workflow guard commit: 8c203d6b81ddf50c4ea8e4d39df9c2ac8b73bf3e. The Build 19 workflow now runs only on explicit manual dispatch or commit message marker [build-apk]. Normal Android source pushes should not build an APK.
+- Incident: run 50990918887 was automatically triggered by commit a3eddb5b6b7d1469c7b84304aa5715178941b044, completed successfully, and uploaded artifact 17518489606. This was unintended and is recorded for transparency; do not offer or treat that APK as accepted.
+- No tests/emulator/device validation were run. Next work: continue source repair of the open V2 Create/View/progress/calendar items and the Quran share/player/3D acceptance list, using existing files and the main branch only. No APK unless explicitly requested.
