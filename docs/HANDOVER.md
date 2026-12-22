@@ -2364,7 +2364,7 @@ User clarified the affected route is the Adhkar shelf opened from the home scree
 
 ## Handover — 2026-12-22 Quran reader batch
 
-Source commit containing this batch: `0af3dd0fa08dbe0f8c70f0cd146e9259b94eb94b` (subsequent documentation commits may advance `main`).
+Source commit containing this batch: `2582d79ea1b72ba0ab362bbbbeb182d12df0dcc3` (subsequent documentation commits may advance `main`).
 
 ### Completed in source
 - In-reader media player controls: play/pause, stop, seek, volume, reciter choice; reciter/riwayah search and search in offline recitation downloads.
@@ -2374,7 +2374,7 @@ Source commit containing this batch: `0af3dd0fa08dbe0f8c70f0cd146e9259b94eb94b` 
 - Updated Quranpedia package size/SHA pins and package version, and separated the base-dump and Ibn Kathir fallback-dump validation versions, using `quran-content/tafsir-catalog.json` verified through 2026-12-21.
 
 ### Pending acceptance
-- Exact-head Build 19 workflow result and APK artifact verification.
+- Exact-head Build 19 workflow `50984958956` is in progress; prior compile run `50984572797` found malformed translation-tab syntax, corrected in commit `2582d79e`. APK package/signature verification and artifact upload are pending.
 - Device review of player placement/controls, 3D card density and settings, long-press flow, text/image shares, and Juz/Hizb navigation.
 - Install, verify, read back, and airplane-mode check each tafsir edition (Muyassar, Baghawi, Saadi, Tabari, Ibn Kathir). The checksum metadata has been refreshed in source, but a successful device install has not yet been confirmed.
 - No emulator and no test suite were run for this batch.
