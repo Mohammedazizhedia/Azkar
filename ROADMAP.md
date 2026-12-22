@@ -1,3 +1,18 @@
+## 2026-12-22 — Build 19 release gate
+
+- [x] Q2 source repairs committed on `main` at `f40d59e23613ef31cd7f9857c08b0b19909ab350`.
+- [x] Build 19 APK assembled from the exact main head (Actions run #51033612975).
+- [x] Stable signing key, package ID, version/build and APK signature verified.
+- [x] APK artifact uploaded (#17536488371); APK SHA-256: `db3ab6f2d8c2ca193bd58c469604986de1df181f229aeae31a6f69764bc112b6`.
+- [x] 3D ayah medallion and independent enable/depth settings implemented.
+- [x] Share-card content sizing, reference retention, circle removal and consistent preview/direct/ZIP customization implemented.
+- [ ] Device acceptance: install and verify visible page, tafsir installation, long-press actions, player swipe/show/hide and playback controls, marker settings, and text/image/multi-card sharing.
+- [ ] Close remaining Daily Plan V2 and device-reported defects only after reproducing them on the current Build 19 APK.
+
+Validation boundary: APK build/signature verified; automated tests, emulator and physical-device acceptance were not performed.
+
+---
+
 ## 2026-12-22 — Q2 final Mushaf/share pass
 
 - [x] Add a raised 3D ayah-number medallion based on QVP's ayah-mark geometry and live line transforms.
