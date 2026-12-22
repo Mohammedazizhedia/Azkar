@@ -2458,10 +2458,13 @@ internal fun QuranReaderScreen(
                             if (includeShareTafsir && tafsirManifest == null) {
                                 error("التفسير المختار غير مثبت. ثبّته أولًا أو أوقف خيار إرفاق التفسير.")
                             }
-                            val prepared = targets.map { target ->
-                                val tafsirText = if (includeShareTafsir) withContext(Dispatchers.IO) {
+                            val tafsirByAyah = if (includeShareTafsir) withContext(Dispatchers.IO) {
+                                targets.associateWith { target ->
                                     tafsirOfflineStore.commentaryFor(selectedTafsirPackageId, target.surahNumber, target.ayahNumber)
-                                } else null
+                                }
+                            } else emptyMap()
+                            val prepared = targets.map { target ->
+                                val tafsirText = tafsirByAyah[target]
                                 if (includeShareTafsir && tafsirText == null) {
                                     error("التفسير المحلي غير متاح للآية ${target.surahArabicName} ${target.ayahNumber}.")
                                 }
