@@ -3415,3 +3415,11 @@ Acceptance evidence required: exact-head CI, emulator interaction tests, screens
 - [x] Synchronize player state after audio-focus loss and detach MediaPlayer listeners during release.
 - [x] Confirm the source push triggered no APK build: run 50996340126 and workflow run 50996340271 both concluded `skipped` (all four Android workflow jobs skipped).
 - [ ] Device acceptance: verify player position on phone/tablet, reciter search, playback/pause/stop/seek/volume, offline playback, audio-focus interruption, and visual 3D depth/toggles. No APK, tests, emulator, or runtime verification was performed in this pass.
+
+
+## 2026-12-22 — Daily Plan V2 Quran target selection repair (main)
+- [x] Replace popup-based Surah/Juz/Hizb selection nested inside the editor dialog with an inline selector so option taps stay within the same dialog.
+- [x] Add Surah search by name/number and safe fallback labels for incomplete name maps.
+- [x] Remove unsafe `getValue(number)` and the brittle all-114-keys equality gate.
+- [x] Move offline Quran package loading and target page-range resolution off the UI thread; guard against repeated taps while resolving.
+- [ ] Runtime acceptance: add one-time and routine Surah, Juz, Hizb, and page-range items; verify save, display, open-at-first-page, return-to-plan, and no app closure/flicker. No build/tests/emulator/device run in this source-only pass.
