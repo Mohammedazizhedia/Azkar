@@ -252,8 +252,6 @@ internal object QuranAyahShareCardRenderer {
             framePaint.strokeWidth = 2f * frameThickness
             canvas.drawRoundRect(inner, 24f, 24f, framePaint)
             val ornament = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = colors.accent; style = Paint.Style.STROKE; strokeWidth = 3f }
-            val centerX = width / 2f
-            canvas.drawCircle(centerX, margin + 54f, 15f, ornament)
         }
         val titlePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = colors.accent
