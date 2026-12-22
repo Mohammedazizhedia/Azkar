@@ -1211,7 +1211,7 @@ internal fun QuranReaderScreen(
                                 )
                             }
                         Card(
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp).quran3dLayer(effective3dDepth, cardsEnabled),
                             shape = if (cardsEnabled) RoundedCornerShape(14.dp) else RoundedCornerShape(0.dp),
                             colors = CardDefaults.cardColors(containerColor = if (cardsEnabled) Color(0xFFFCFBF7) else Color.Transparent),
                             border = if (cardsEnabled) androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC6A45D)) else null,
