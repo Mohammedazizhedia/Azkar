@@ -837,11 +837,25 @@ internal fun QuranReaderScreen(
                     })
                 }
             }
-            TextButton(
-                onClick = { showJuzPicker = true },
-                enabled = activePackage != null || madinahPagesInstalled,
-                contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp)
-            ) { Text("الجزء $currentJuzNumber" + if (currentHizbNumber > 0) " • الحزب $currentHizbNumber" else "", color = accent, fontWeight = FontWeight.SemiBold, fontSize = 10.sp) }
+            Card(
+                modifier = Modifier.quran3dLayer(effective3dDepth, surahCard3dEnabled)
+                    .clickable(enabled = activePackage != null || madinahPagesInstalled) { showJuzPicker = true },
+                shape = RoundedCornerShape(9.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFEFA)),
+                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC6A45D)),
+                elevation = CardDefaults.cardElevation(defaultElevation = (4f * effective3dDepth).dp)
+            ) {
+                Column(
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(0.dp)
+                ) {
+                    Text("الجزء $currentJuzNumber", color = Color(0xFF123D32), fontWeight = FontWeight.Bold, fontSize = 9.sp)
+                    if (currentHizbNumber > 0) {
+                        Text("الحزب $currentHizbNumber", color = Color(0xFF80612D), fontWeight = FontWeight.SemiBold, fontSize = 8.sp)
+                    }
+                }
+            }
             Spacer(Modifier.weight(1f))
             Card(
                 modifier = Modifier.quran3dLayer(effective3dDepth, surahCard3dEnabled)
