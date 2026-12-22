@@ -63,6 +63,22 @@ internal fun DailyPlanQuranRuleEditorDialog(
     var existingItemDetailsVisibility by remember { mutableStateOf<Map<String, Boolean>>(emptyMap()) }
     val context = androidx.compose.ui.platform.LocalContext.current
 
+    // Keep selected surahs in canonical Mushaf order while preserving the positions
+    // of non-surah Quran targets in the mixed list.
+    val orderedExistingItems = remember(existingItems) {
+        val sortedSurahs = existingItems
+            .filter { it.first.quranTarget?.kind == QuranPlanTargetKind.SURAH }
+            .sortedBy { it.first.quranTarget?.reference?.toIntOrNull() ?: Int.MAX_VALUE }
+        var nextSurah = 0
+        existingItems.map { entry ->
+            if (entry.first.quranTarget?.kind == QuranPlanTargetKind.SURAH) {
+                sortedSurahs[nextSurah++]
+            } else {
+                entry
+            }
+        }
+    }
+
     val numericReference = reference.toIntOrNull()
     val range = when (kind) {
         QuranPlanTargetKind.SURAH -> 1..114
@@ -124,7 +140,7 @@ internal fun DailyPlanQuranRuleEditorDialog(
                         if (existingItems.isEmpty()) {
                             Text("السور والأوراد التي تضيفها ستظهر هنا.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                         } else {
-                            existingItems.forEach { (item, originLabel) ->
+                            orderedExistingItems.forEach { (item, originLabel) ->
                                 val targetLabel = when (item.quranTarget?.kind) {
                                     QuranPlanTargetKind.SURAH -> "سورة ${item.quranTarget?.reference.orEmpty()}"
                                     QuranPlanTargetKind.JUZ -> "الجزء ${item.quranTarget?.reference.orEmpty()}"
