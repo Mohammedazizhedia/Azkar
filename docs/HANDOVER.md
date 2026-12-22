@@ -1,3 +1,16 @@
+## Handover — Q2 Mushaf interactions and share studio (2026-12-22)
+
+- Source of truth: existing `main`; no branch or new source path created. Q1 baseline remains untouched.
+- Tafsir: removed the invalid requirement for the license policy review date literal `2026-12-16`, which the current package generator does not put in LICENSE.txt. Archive SHA-256, source/license identity and URL, manifest fields, per-surah checksums and coverage requirements remain.
+- Long press: three 3D primary actions only — Share, Listen, Note. Listen reveals the existing player and starts the selected ayah.
+- Player: QVP surface observes vertical gestures without consuming them; upward swipe reveals, downward swipe hides. Reader area expands when the player is hidden.
+- Header: Juz/Hizb now use a compact 3D card and existing appearance controls.
+- Share: one existing dialog selects text or image, then Quran text / translation / tafsir / word meanings. Image mode includes existing template selection and preview. References use `(سورة الاسم: رقم الآية)` after the verse in Quranic brackets.
+- Image card: removed the lower circle; metadata is wrapped to the content width; calculated card height adapts to content.
+- Open: independent 3D ayah numeral effect/settings and exact-head compile/device acceptance. No APK, automated tests or emulator run during this pass.
+
+---
+
 ## Handover — Daily Plan V2 Quran consolidation and requested APK (2026-12-22)
 
 - Source of truth: `main`. Before this consolidation, main was `58d01a4a357156c74da4a7f8d8bf2a4b5016255d`.
