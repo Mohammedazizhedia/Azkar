@@ -1,5 +1,8 @@
 ## Handover — Q1/Q2 Quran reader recovery (2026-12-22; no APK)
 
+- Preserved artifact references: Q1 artifact #17480412993; earlier Q2 artifact #17515463803. No artifact was rebuilt or replaced in this pass.
+- Native QVP long-press accepts multi-word selections by resolving the first selected word to its ayah; both AndroidView factory and update callbacks are aligned.
+
 - **Q1 baseline:** Build 19 from commit `9517fa5b365d3b06b4bd71d64746455387adbff0`; successful Actions run #50901171493. Preserved on `baseline/Q1-build19-9517fa5`.
 - **Q2 source:** updated Build 19 from commit `2582d79ea1b72ba0ab362bbbbeb182d12df0dcc3`; successful Actions run #50984958956. Main's current docs-only head when repair started: `f1ec2dff0b61d83ce368ff462e919abd52194940`.
 - **Active repair:** `fix/Q2-quran-reader-recovery`, latest repair commit `6592edf051f7cf5d3e9c04489e8a779b85a3eec6`. No changes were pushed to main and no APK workflow was triggered.
