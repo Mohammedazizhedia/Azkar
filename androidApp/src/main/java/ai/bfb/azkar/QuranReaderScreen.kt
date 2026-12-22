@@ -1177,39 +1177,6 @@ internal fun QuranReaderScreen(
                                 ) { Text("إضافة الآيات المحددة إلى الأذكار") }
                             }
                         }
-                            if (activePackage != null && quranMediaPlayerEnabled && showQuranMediaPlayer && !isAyahSelectionMode && !isFocusMode) {
-                                QuranReaderMediaPlayer(
-                                    reciterName = selectedRecitation?.reciterName ?: "لم يتم اختيار قارئ",
-                                    recitationName = selectedRecitation?.recitationName.orEmpty(),
-                                    isPlaying = isRecitationPlaying,
-                                    isStarting = isRecitationStarting,
-                                    positionMs = recitationPositionMs,
-                                    durationMs = recitationDurationMs,
-                                    volume = recitationVolume,
-                                    error = recitationError,
-                                    onPlayPause = {
-                                        if (isRecitationPlaying) {
-                                            if (recitationPlayer.pause()) isRecitationPlaying = false
-                                        } else if (recitationPlayer.resume()) {
-                                            isRecitationPlaying = true
-                                        } else {
-                                            playCurrentRecitationAyah()
-                                        }
-                                    },
-                                    onStop = {
-                                        recitationPlayer.stop()
-                                        isRecitationPlaying = false
-                                        isRecitationStarting = false
-                                        recitationPositionMs = 0
-                                    },
-                                    onSeek = { position -> recitationPlayer.seekTo(position); recitationPositionMs = position },
-                                    onVolumeChange = { volume -> recitationVolume = volume; recitationPlayer.setVolume(volume) },
-                                    onChooseReciter = { showReciterPicker = true },
-                                    onOpenLibrary = { if (selectedRecitation != null) showRecitationLibrary = true },
-                                    accent = Color(0xFF9A7737),
-                                    depthMultiplier = effective3dDepth
-                                )
-                            }
                         Card(
                             modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp).quran3dLayer(effective3dDepth, cardsEnabled),
                             shape = if (cardsEnabled) RoundedCornerShape(14.dp) else RoundedCornerShape(0.dp),
@@ -1243,8 +1210,19 @@ internal fun QuranReaderScreen(
                                     border = if (surahCard3dEnabled) androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC6A45D)) else null,
                                     elevation = CardDefaults.cardElevation(defaultElevation = if (surahCard3dEnabled) (6f * effective3dDepth).dp else 0.dp)
                                 ) {
-                                    TextButton(onClick = { showSurahPicker = true }) {
-                                        Text("سورة ${madinahSurahNames[framedSurahNumber]}", color = Color(0xFF123D32), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                    Box(
+                                        modifier = Modifier.defaultMinSize(minWidth = 88.dp).padding(horizontal = 4.dp, vertical = 2.dp)
+                                            .clickable { showSurahPicker = true },
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text(
+                                            "سورة ${madinahSurahNames[framedSurahNumber]}",
+                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                                            color = Color(0xFF123D32),
+                                            fontSize = 10.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            textAlign = TextAlign.Center
+                                        )
                                     }
                                 }
                             }
