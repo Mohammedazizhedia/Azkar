@@ -629,6 +629,7 @@ internal fun QuranReaderScreen(
     }
     var includeShareTranslation by remember(prefs) { mutableStateOf(prefs.getBoolean("share_include_translation", true)) }
     var includeShareTafsir by remember(prefs) { mutableStateOf(prefs.getBoolean("share_include_tafsir", false)) }
+    var includeShareMeanings by remember(prefs) { mutableStateOf(prefs.getBoolean("share_include_meanings", false)) }
     var readySharePayloads by remember { mutableStateOf<List<QuranAyahSharePayload>>(emptyList()) }
     var renderMessage by remember { mutableStateOf<String?>(null) }
     var previewFile by remember { mutableStateOf<File?>(null) }
@@ -662,7 +663,7 @@ internal fun QuranReaderScreen(
         }
         pendingSaveFile = null
     }
-    LaunchedEffect(showTemplates, selectedPayload, selectedPayloads, selectedTemplate, includeShareTranslation, includeShareTafsir, selectedTafsirPackageId) {
+    LaunchedEffect(showTemplates, selectedPayload, selectedPayloads, selectedTemplate, includeShareTranslation, includeShareTafsir, includeShareMeanings, selectedTafsirPackageId, activeWordMeanings) {
         if (showTemplates && (selectedPayload != null || selectedPayloads.isNotEmpty())) {
             runCatching {
                 withContext(Dispatchers.IO) {
@@ -674,11 +675,17 @@ internal fun QuranReaderScreen(
                         val tafsirText = if (includeShareTafsir && tafsirManifest != null) {
                             tafsirOfflineStore.commentaryFor(selectedTafsirPackageId, payload.surahNumber, payload.ayahNumber)
                         } else null
+                        val meanings = if (includeShareMeanings) activeWordMeanings[payload.surahNumber to payload.ayahNumber]?.words.orEmpty() else emptyList()
+                        val meaningSources = meanings.map { meaning ->
+                            "${meaning.sourceName} • ${meaning.edition} • ${meaning.sourceUrl} • ${meaning.licenseName} • ${meaning.licenseUrl}"
+                        }.distinct()
                         payload.copy(
                             translation = if (includeShareTranslation) payload.translation else null,
                             tafsir = tafsirText?.let { textValue ->
                                 tafsirManifest?.let { manifest -> shareTafsirAttribution(textValue, manifest, payload.surahNumber, payload.ayahNumber) }
-                            }
+                            },
+                            wordMeanings = meanings.takeIf { it.isNotEmpty() }?.joinToString("\n") { "${it.exactWord}: ${it.meaningArabic}" },
+                            wordMeaningsSource = meaningSources.takeIf { it.isNotEmpty() }?.joinToString("\n")
                         )
                     }
                     if (includeShareTafsir) {
@@ -2244,7 +2251,7 @@ internal fun QuranReaderScreen(
     selectedAyahMenu?.let { payload ->
         AlertDialog(
             onDismissRequest = { selectedAyahMenu = null },
-            title = { Text("مشاركة الآية", color = text) },
+            title = { Text("خيارات الآية", color = text) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("${payload.surahArabicName} • الآية ${payload.ayahNumber}", color = accent, fontWeight = FontWeight.Bold)
@@ -2258,7 +2265,31 @@ internal fun QuranReaderScreen(
             },
             confirmButton = {
                 Column(horizontalAlignment = Alignment.End) {
-                    TextButton(onClick = { selectedRecitationAyah = payload.surahNumber to payload.ayahNumber; selectedAyahMenu = null; playCurrentRecitationAyah(payload.surahNumber to payload.ayahNumber) }, enabled = selectedRecitation != null) { Icon(Icons.Default.PlayArrow, contentDescription = null); Text("تشغيل هذه الآية") }
+                    TextButton(onClick = { selectedRecitationAyah = payload.surahNumber to payload.ayahNumber; selectedAyahMenu = null; playCurrentRecitationAyah(payload.surahNumber to payload.ayahNumber) }, enabled = selectedRecitation != null) { Icon(Icons.Default.PlayArrow, contentDescription = null); Text("استماع لهذه الآية") }
+                    TextButton(onClick = {
+                        val body = "﴿${payload.exactArabicText}﴾\n[${payload.surahArabicName} • الآية ${payload.ayahNumber}]"
+                        val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(android.content.Intent.EXTRA_TEXT, body)
+                        }
+                        context.startActivity(android.content.Intent.createChooser(send, "مشاركة نص الآية"))
+                        selectedAyahMenu = null
+                    }) { Text("مشاركة نص الآية") }
+                    TextButton(onClick = {
+                        val key = payload.surahNumber to payload.ayahNumber
+                        val display = displayedPage.firstOrNull { it.ayah.surahNumber == key.first && it.ayah.ayahNumber == key.second }
+                        if (display != null) {
+                            studyTarget = payload
+                            studyAyahText = display.ayah.text
+                            studyPageNumber = display.ayah.pageNumber
+                            studyWordMeanings = activeWordMeanings[key]?.words.orEmpty()
+                            studyContentSection = "tafsir"
+                            studyTargetWord = null
+                        } else {
+                            showTafsirChoices = true
+                        }
+                        selectedAyahMenu = null
+                    }) { Text("التفسير والمعاني والترجمات") }
                     TextButton(onClick = { selectedRecitationAyah = payload.surahNumber to payload.ayahNumber; selectedAyahMenu = null; showReciterPicker = true }) { Text("اختيار القارئ لهذه الآية") }
                     TextButton(onClick = {
                         val existing = reflectionRepository.forAyah(payload.surahNumber, payload.ayahNumber).firstOrNull()
@@ -2390,6 +2421,13 @@ internal fun QuranReaderScreen(
                             prefs.edit().putBoolean("share_include_tafsir", it).apply()
                         })
                         Text("إرفاق التفسير المحلي المختار مع المصدر والترخيص", color = text, fontSize = 11.sp)
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = includeShareMeanings, onCheckedChange = {
+                            includeShareMeanings = it
+                            prefs.edit().putBoolean("share_include_meanings", it).apply()
+                        })
+                        Text("إرفاق معاني الكلمات المتاحة ومصادرها", color = text, fontSize = 11.sp)
                     }
                     QuranAyahShareTemplate.values().forEach { template ->
                         Row(
