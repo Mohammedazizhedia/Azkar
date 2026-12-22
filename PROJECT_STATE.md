@@ -4337,3 +4337,12 @@ A push-triggered GitHub Actions run `50990918887` (`Build 19 APK (no tests)`) st
 - Added an independent persisted `إطار اسم السورة الأصلي` switch, wired to QVP `QvpPageView.surahFrames`. The native renderer now owns framing of original Surah headers on the page; no duplicate Surah text is introduced.
 - Footer structure and its three 3D cards were not changed. Existing page-frame and card controls remain independent.
 - No tests, emulator, or APK build were run. Device visual acceptance is still required for the native frame appearance and placement.
+
+
+## Quran original ornaments — implementation in review
+- Base: `main` at `5ad2d43dbdbe12d5e6f32cf687d82429d8da45cf`.
+- Feature branch: `feat/qvp-original-mushaf-ornaments`.
+- Source: Quran.ws QVP `data-v0.7.0/ornaments.qvo`, pinned by exact size and SHA-256; cached separately from the strict page inventory.
+- Planned user controls: master enable, Hafs style choice, and independent ayah-mark / surah-header / page-frame toggles.
+- Native QVP rendering only; the legacy Compose frame is not layered over native QVP pages. Footer 3D cards and in-page 3D surah-title cards are unchanged.
+- Review status: implementation branch only; no merge, APK, device visual acceptance, tests, or emulator run claimed.
