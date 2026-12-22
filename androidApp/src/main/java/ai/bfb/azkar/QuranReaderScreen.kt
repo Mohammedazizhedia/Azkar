@@ -546,6 +546,7 @@ internal fun QuranReaderScreen(
     var showSurahPicker by remember { mutableStateOf(false) }
     var surahSearchQuery by remember { mutableStateOf("") }
     var showJuzPicker by remember { mutableStateOf(false) }
+    var showHizbPicker by remember { mutableStateOf(false) }
     var expandedJuzNumber by remember { mutableIntStateOf(0) }
     var isAyahSelectionMode by remember { mutableStateOf(false) }
     var selectedAyahKeys by remember { mutableStateOf<Set<Pair<Int, Int>>>(emptySet()) }
@@ -725,7 +726,7 @@ internal fun QuranReaderScreen(
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val showStudyPane = !isFocusMode && maxWidth >= 840.dp && studyTarget != null
-        val frameEnabled = false
+        val frameEnabled = if (showOrnamentalFrameSettings) frameDraftEnabled else ornamentalFrameEnabled
         SideEffect { studyPaneAvailable = maxWidth >= 840.dp }
         val currentHizbNumber = displayedPage.firstOrNull()?.ayah?.hizbQuarter?.let { (it + 3) / 4 } ?: 0
         Row(
@@ -751,7 +752,7 @@ internal fun QuranReaderScreen(
                     opacity = if (showOrnamentalFrameSettings) frameDraftOpacity else ornamentalFrameOpacity,
                     // The Madinah image-page branch draws its own frame below.
                     // Keep this text-reader frame off there to prevent two nested borders.
-                    enabled = false,
+                    enabled = frameEnabled,
                     backgroundColor = Color.Transparent
                 ) {
             Column(Modifier.fillMaxSize()) {
@@ -970,7 +971,7 @@ internal fun QuranReaderScreen(
                     thickness = if (showOrnamentalFrameSettings) frameDraftThickness else ornamentalFrameThickness,
                     density = if (showOrnamentalFrameSettings) frameDraftDensity else ornamentalFrameDensity,
                     opacity = if (showOrnamentalFrameSettings) frameDraftOpacity else ornamentalFrameOpacity,
-                    enabled = false,
+                    enabled = frameEnabled,
                     backgroundColor = Color.White
                 ) {
                     Column(Modifier.fillMaxSize()) {
@@ -1027,6 +1028,13 @@ internal fun QuranReaderScreen(
                             }
                         }
                         Box(Modifier.weight(1f).fillMaxWidth()) {
+                Card(
+                    modifier = Modifier.fillMaxSize().padding(8.dp),
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC6A45D)),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 9.dp)
+                ) {
                 QuranWsPageSurface(
                     pageBytes = madinahPageBytes!!,
                     letterLayerBytes = madinahLetterLayerBytes,
@@ -1052,20 +1060,36 @@ internal fun QuranReaderScreen(
                         }
                     }
                 )
+                }
                 if (currentHizbNumber > 0) {
-                    Surface(
-                        modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
-                        color = Color.White.copy(alpha = 0.94f),
-                        shape = RoundedCornerShape(9.dp),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, ayahMarkerAccent)
-                    ) {
-                        Text(
-                            "الحزب $currentHizbNumber",
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                            color = ayahMarkerAccent,
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold
-                        )
+                    Box(Modifier.align(Alignment.TopEnd).padding(8.dp)) {
+                        Card(
+                            shape = RoundedCornerShape(12.dp),
+                            colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.97f)),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, ayahMarkerAccent),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 7.dp)
+                        ) {
+                            TextButton(onClick = { showHizbPicker = true }, contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp)) {
+                                Text("الحزب $currentHizbNumber  ▾", color = ayahMarkerAccent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                        DropdownMenu(expanded = showHizbPicker, onDismissRequest = { showHizbPicker = false }) {
+                            (1..60).forEach { hizbNumber ->
+                                DropdownMenuItem(
+                                    text = { Text("الحزب $hizbNumber", fontWeight = if (hizbNumber == currentHizbNumber) FontWeight.Bold else FontWeight.Normal) },
+                                    onClick = {
+                                        val targetPage = activePackage?.ayahs?.firstOrNull { ((it.hizbQuarter + 3) / 4) == hizbNumber }?.pageNumber
+                                        if (targetPage != null) {
+                                            selectedPage = targetPage
+                                            prefs.edit().putInt("last_read_page", targetPage).apply()
+                                        } else {
+                                            Toast.makeText(context, "ثبّت حزمة النص القرآني للوصول إلى بداية الحزب بدقة.", Toast.LENGTH_LONG).show()
+                                        }
+                                        showHizbPicker = false
+                                    }
+                                )
+                            }
+                        }
                     }
                 }
                         }
@@ -1158,23 +1182,36 @@ internal fun QuranReaderScreen(
                                     accent = Color(0xFF9A7737)
                                 )
                             }
-                        Row(
-                            Modifier.fillMaxWidth().height(30.dp).padding(horizontal = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
+                        Card(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = CardDefaults.cardColors(containerColor = Color(0xFFFCFBF7)),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC6A45D)),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
                         ) {
-                            Text("الجزء $framedJuzNumber" + if (currentHizbNumber > 0) " • الحزب $currentHizbNumber" else "", color = Color(0xFF123D32), fontSize = 9.sp)
-                            Surface(
-                                modifier = Modifier.size(26.dp),
-                                shape = androidx.compose.foundation.shape.CircleShape,
-                                color = Color.White,
-                                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFB99A5B))
+                            Row(
+                                Modifier.fillMaxWidth().height(42.dp).padding(horizontal = 5.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                    Text(selectedPage.toString(), color = Color(0xFF123D32), fontSize = 8.sp, fontWeight = FontWeight.Bold, modifier = Modifier.clickable { pageJumpText = selectedPage.toString(); showPageJumpDialog = true })
+                                TextButton(onClick = { showJuzPicker = true }) {
+                                    Text("الجزء $framedJuzNumber ▾", color = Color(0xFF123D32), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                }
+                                Surface(
+                                    modifier = Modifier.size(30.dp),
+                                    shape = androidx.compose.foundation.shape.CircleShape,
+                                    color = Color.White,
+                                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFB99A5B),
+                                    )
+                                ) {
+                                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                        Text(selectedPage.toString(), color = Color(0xFF123D32), fontSize = 9.sp, fontWeight = FontWeight.Bold, modifier = Modifier.clickable { pageJumpText = selectedPage.toString(); showPageJumpDialog = true })
+                                    }
+                                }
+                                TextButton(onClick = { showSurahPicker = true }) {
+                                    Text("سورة ${madinahSurahNames[framedSurahNumber]}", color = Color(0xFF123D32), fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                 }
                             }
-                            Text("سورة ${madinahSurahNames[framedSurahNumber]}", color = Color(0xFF123D32), fontSize = 9.sp, modifier = Modifier.clickable { showSurahPicker = true })
                         }
                     }
                 }
