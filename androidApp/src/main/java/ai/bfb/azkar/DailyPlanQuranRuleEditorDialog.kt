@@ -16,6 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.Switch
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -59,6 +60,7 @@ internal fun DailyPlanQuranRuleEditorDialog(
     var activeUntilText by remember { mutableStateOf("") }
     var scheduledAtText by remember(initialItem?.id) { mutableStateOf(initialItem?.scheduledAt.orEmpty()) }
     var existingItemsExpanded by remember(initialItem?.id) { mutableStateOf(true) }
+    var existingItemDetailsVisibility by remember { mutableStateOf<Map<String, Boolean>>(emptyMap()) }
     val context = androidx.compose.ui.platform.LocalContext.current
 
     val numericReference = reference.toIntOrNull()
@@ -130,15 +132,27 @@ internal fun DailyPlanQuranRuleEditorDialog(
                                     QuranPlanTargetKind.PAGES -> "الصفحات ${item.quranTarget?.reference.orEmpty()}"
                                     null -> "موضع قرآني"
                                 }
+                                val showDetails = existingItemDetailsVisibility[item.id] ?: true
                                 Row(
                                     modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 4.dp),
                                     verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                                 ) {
                                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                                         Text(item.title, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodySmall, maxLines = 1)
-                                        Text(targetLabel, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                                        if (showDetails) {
+                                            Text(targetLabel, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                                            Text(originLabel, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall)
+                                        }
                                     }
-                                    Text(originLabel, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall)
+                                    Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
+                                        Switch(
+                                            checked = showDetails,
+                                            onCheckedChange = { visible ->
+                                                existingItemDetailsVisibility = existingItemDetailsVisibility + (item.id to visible)
+                                            }
+                                        )
+                                        Text(if (showDetails) "إخفاء" else "إظهار", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+                                    }
                                 }
                             }
                         }
