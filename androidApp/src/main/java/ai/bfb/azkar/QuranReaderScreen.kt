@@ -663,6 +663,7 @@ internal fun QuranReaderScreen(
     var includeShareTranslation by remember(prefs) { mutableStateOf(prefs.getBoolean("share_include_translation", true)) }
     var includeShareTafsir by remember(prefs) { mutableStateOf(prefs.getBoolean("share_include_tafsir", false)) }
     var includeShareMeanings by remember(prefs) { mutableStateOf(prefs.getBoolean("share_include_meanings", false)) }
+    var includeShareSources by remember(prefs) { mutableStateOf(prefs.getBoolean("share_include_sources", false)) }
     var readySharePayloads by remember { mutableStateOf<List<QuranAyahSharePayload>>(emptyList()) }
     var renderMessage by remember { mutableStateOf<String?>(null) }
     var previewFile by remember { mutableStateOf<File?>(null) }
@@ -2486,6 +2487,10 @@ internal fun QuranReaderScreen(
                         })
                         Text("معاني الكلمات المتاحة", color = text, fontSize = 11.sp)
                     }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = includeShareSources, onCheckedChange = { includeShareSources = it; prefs.edit().putBoolean("share_include_sources", it).apply() })
+                        Text("إرفاق المصادر والتراخيص", color = text, fontSize = 11.sp)
+                    }
                 }
             },
             confirmButton = {
@@ -2525,12 +2530,14 @@ internal fun QuranReaderScreen(
                             prepared.joinToString("\n\n━━━━━━━━━━━━\n\n") { item ->
                                 buildString {
                                     append("{").append(item.exactArabicText).append("} [").append(item.surahArabicName).append(" : ").append(item.ayahNumber).append("]")
-                                    item.translation?.let { append("\n\nالترجمة:\n").append(it.text).append("\n").append(it.translatorOrPublisher).append(" • ").append(it.edition).append("\n").append(it.sourceUrl).append(" • ").append(it.licenseName).append(" • ").append(it.licenseUrl) }
-                                    item.tafsir?.let { append("\n\nالتفسير:\n").append(it.text).append("\n").append(it.authorOrPublisher).append(" • ").append(it.edition).append("\n").append(it.sourceUrl).append(" • ").append(it.licenseName).append(" • ").append(it.licenseUrl) }
+                                    item.translation?.let { append("\n\nالترجمة:\n").append(it.text).append("\n").append(it.translatorOrPublisher).append(" • ").append(it.edition); if (includeShareSources) append("\n").append(it.sourceUrl).append(" • ").append(it.licenseName).append(" • ").append(it.licenseUrl) }
+                                    item.tafsir?.let { append("\n\nالتفسير:\n").append(it.text).append("\n").append(it.authorOrPublisher).append(" • ").append(it.edition); if (includeShareSources) append("\n").append(it.sourceUrl).append(" • ").append(it.licenseName).append(" • ").append(it.licenseUrl) }
                                     item.wordMeanings?.let { append("\n\nمعاني الكلمات:\n").append(it) }
-                                    item.wordMeaningsSource?.let { append("\nمصادر المعاني:\n").append(it) }
-                                    append("\n\nمصدر النص: ").append(item.quranTextSourceName).append(" • ").append(item.quranTextSourceUrl)
-                                    append("\nترخيص النص: ").append(item.quranTextLicenseName).append(" • ").append(item.quranTextLicenseUrl)
+                                    if (includeShareSources) item.wordMeaningsSource?.let { append("\nمصادر المعاني:\n").append(it) }
+                                    if (includeShareSources) {
+                                        append("\n\nمصدر النص: ").append(item.quranTextSourceName).append(" • ").append(item.quranTextSourceUrl)
+                                        append("\nترخيص النص: ").append(item.quranTextLicenseName).append(" • ").append(item.quranTextLicenseUrl)
+                                    }
                                 }
                             }
                         }.onSuccess { body ->
@@ -2714,7 +2721,11 @@ internal fun QuranReaderScreen(
                             includeShareMeanings = it
                             prefs.edit().putBoolean("share_include_meanings", it).apply()
                         })
-                        Text("إرفاق معاني الكلمات المتاحة ومصادرها", color = text, fontSize = 11.sp)
+                        Text("إرفاق معاني الكلمات المتاحة", color = text, fontSize = 11.sp)
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = includeShareSources, onCheckedChange = { includeShareSources = it; prefs.edit().putBoolean("share_include_sources", it).apply() })
+                        Text("إرفاق المصادر والتراخيص", color = text, fontSize = 11.sp)
                     }
                     if (shareAsImage) QuranAyahShareTemplate.values().forEach { template ->
                         Row(
@@ -2762,12 +2773,14 @@ internal fun QuranReaderScreen(
                                                 append("{").append(item.exactArabicText).append("} ")
                                             }
                                             append("[").append(item.surahArabicName).append(" : ").append(item.ayahNumber).append("]")
-                                            item.translation?.let { append("\n\nالترجمة:\n").append(it.text).append("\n").append(it.translatorOrPublisher).append(" • ").append(it.edition).append("\n").append(it.sourceUrl).append(" • ").append(it.licenseName).append(" • ").append(it.licenseUrl) }
-                                            item.tafsir?.let { append("\n\nالتفسير:\n").append(it.text).append("\n").append(it.authorOrPublisher).append(" • ").append(it.edition).append("\n").append(it.sourceUrl).append(" • ").append(it.licenseName).append(" • ").append(it.licenseUrl) }
+                                            item.translation?.let { append("\n\nالترجمة:\n").append(it.text).append("\n").append(it.translatorOrPublisher).append(" • ").append(it.edition); if (includeShareSources) append("\n").append(it.sourceUrl).append(" • ").append(it.licenseName).append(" • ").append(it.licenseUrl) }
+                                            item.tafsir?.let { append("\n\nالتفسير:\n").append(it.text).append("\n").append(it.authorOrPublisher).append(" • ").append(it.edition); if (includeShareSources) append("\n").append(it.sourceUrl).append(" • ").append(it.licenseName).append(" • ").append(it.licenseUrl) }
                                             item.wordMeanings?.let { append("\n\nمعاني الكلمات:\n").append(it) }
-                                            item.wordMeaningsSource?.let { append("\nمصادر المعاني:\n").append(it) }
-                                            append("\n\nمصدر النص: ").append(item.quranTextSourceName).append(" • ").append(item.quranTextSourceUrl)
-                                            append("\nترخيص النص: ").append(item.quranTextLicenseName).append(" • ").append(item.quranTextLicenseUrl)
+                                            if (includeShareSources) item.wordMeaningsSource?.let { append("\nمصادر المعاني:\n").append(it) }
+                                            if (includeShareSources) {
+                                                append("\n\nمصدر النص: ").append(item.quranTextSourceName).append(" • ").append(item.quranTextSourceUrl)
+                                                append("\nترخيص النص: ").append(item.quranTextLicenseName).append(" • ").append(item.quranTextLicenseUrl)
+                                            }
                                         }
                                     }
                                     val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(android.content.Intent.EXTRA_TEXT, body) }
