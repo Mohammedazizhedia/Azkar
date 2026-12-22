@@ -26,6 +26,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
@@ -862,9 +863,6 @@ internal fun QuranReaderScreen(
                     verticalArrangement = Arrangement.spacedBy(0.dp)
                 ) {
                     Text("الجزء $currentJuzNumber", color = Color(0xFF123D32), fontWeight = FontWeight.Bold, fontSize = 9.sp)
-                    if (currentHizbNumber > 0) {
-                        Text("الحزب $currentHizbNumber", color = Color(0xFF80612D), fontWeight = FontWeight.SemiBold, fontSize = 8.sp)
-                    }
                 }
             }
             Spacer(Modifier.weight(1f))
@@ -944,10 +942,10 @@ internal fun QuranReaderScreen(
                 }
                 val canShareSelection = selectedAyahKeys.isNotEmpty() &&
                     selectedPayloadsForAction.size == selectedAyahKeys.size
-                Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("المحدد: " + selectedAyahKeys.size + " آية", color = accent, modifier = Modifier.weight(1f), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("المحدد: " + selectedAyahKeys.size + " آية", color = accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
                     TextButton(onClick = { selectedAyahKeys = emptySet() }, enabled = selectedAyahKeys.isNotEmpty()) { Text("مسح") }
-                    TextButton(onClick = { val last = selectedAyahKeys.maxWithOrNull(compareBy<Pair<Int, Int>> { it.first }.thenBy { it.second }); val next = last?.let { key -> packageForSelection?.ayahs?.firstOrNull { it.surahNumber > key.first || (it.surahNumber == key.first && it.ayahNumber > key.second) } }; if (next != null && selectedAyahKeys.size < 30) selectedAyahKeys = selectedAyahKeys + (next.surahNumber to next.ayahNumber) }, enabled = selectedAyahKeys.isNotEmpty() && selectedAyahKeys.size < 30 && packageForSelection != null) { Text("الآية التالية") }
+                    TextButton(onClick = { val last = selectedAyahKeys.maxWithOrNull(compareBy<Pair<Int, Int>> { it.first }.thenBy { it.second }); val next = last?.let { key -> packageForSelection?.ayahs?.firstOrNull { it.surahNumber > key.first || (it.surahNumber == key.first && it.ayahNumber > key.second) } }; if (next != null && selectedAyahKeys.size < 30) selectedAyahKeys = selectedAyahKeys + (next.surahNumber to next.ayahNumber) }, enabled = selectedAyahKeys.isNotEmpty() && selectedAyahKeys.size < 30 && packageForSelection != null) { Text("إضافة الآية التالية") }
                     TextButton(onClick = {
                         if (packageForSelection == null) {
                             downloadCenterInitialCategory = "all"
@@ -1118,7 +1116,7 @@ internal fun QuranReaderScreen(
                     selectedAyahs = selectedAyahKeys,
                     selectionColorRgba = 0x1B6B4BFF.toInt(),
                     ayahMarkColorRgba = nativeAyahMarkColorRgba,
-                    ayahMarker3dEnabled = ayahMarker3dEnabled,
+                    ayahMarker3dEnabled = false,
                     ayahMarker3dDepth = ayahMarker3dDepth,
                     onEmptyPageTap = { if (!isAyahSelectionMode) readerChromeVisible = !readerChromeVisible },
                     onVerticalSwipe = { direction ->
@@ -1135,7 +1133,8 @@ internal fun QuranReaderScreen(
                     }
                 )
                 }
-                if (currentHizbNumber > 0) {
+                // The former floating Hizb badge is removed; Juz/Hizb now share one footer line.
+                if (false) {
                     Box(Modifier.align(Alignment.TopEnd).padding(8.dp)) {
                         Card(
                             modifier = Modifier.quran3dLayer(effective3dDepth, cardsEnabled),
@@ -1184,8 +1183,8 @@ internal fun QuranReaderScreen(
                                 Modifier.fillMaxWidth().background(Color.White.copy(alpha = 0.96f)).padding(horizontal = 8.dp, vertical = 5.dp),
                                 verticalArrangement = Arrangement.spacedBy(3.dp)
                             ) {
-                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    Text("المحدد: ${selectedAyahKeys.size} آية", color = Color(0xFF123D32), modifier = Modifier.weight(1f), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Text("المحدد: ${selectedAyahKeys.size} آية", color = Color(0xFF123D32), fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                                     TextButton(onClick = { selectedAyahKeys = emptySet() }, enabled = selectedAyahKeys.isNotEmpty()) { Text("مسح") }
                                     TextButton(onClick = { val last = selectedAyahKeys.maxWithOrNull(compareBy<Pair<Int, Int>> { it.first }.thenBy { it.second }); val next = last?.let { key -> packageForSelection?.ayahs?.firstOrNull { it.surahNumber > key.first || (it.surahNumber == key.first && it.ayahNumber > key.second) } }; if (next != null && selectedAyahKeys.size < 30) selectedAyahKeys = selectedAyahKeys + (next.surahNumber to next.ayahNumber) }, enabled = selectedAyahKeys.isNotEmpty() && selectedAyahKeys.size < 30 && packageForSelection != null) { Text("الآية التالية") }
                                     TextButton(
@@ -1243,26 +1242,27 @@ internal fun QuranReaderScreen(
                                     border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC6A45D)),
                                     elevation = CardDefaults.cardElevation(defaultElevation = (4f * effective3dDepth).dp)
                                 ) {
-                                    Column(
-                                        Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                                        horizontalAlignment = Alignment.CenterHorizontally,
-                                        verticalArrangement = Arrangement.spacedBy(0.dp)
+                                    Row(
+                                        Modifier.widthIn(min = 126.dp).padding(horizontal = 10.dp, vertical = 8.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.Center
                                     ) {
-                                        Text("الجزء $framedJuzNumber", color = Color(0xFF123D32), fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                                        if (currentHizbNumber > 0) {
-                                            Text("الحزب $currentHizbNumber", color = Color(0xFF80612D), fontSize = 8.sp, fontWeight = FontWeight.SemiBold)
-                                        }
+                                        Text("الجزء $framedJuzNumber", color = Color(0xFF123D32), fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                                        Spacer(Modifier.width(10.dp))
+                                        Text("الحزب $currentHizbNumber", color = Color(0xFF80612D), fontSize = 10.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
                                     }
                                 }
-                                Surface(
-                                    modifier = Modifier.size(30.dp),
-                                    shape = androidx.compose.foundation.shape.CircleShape,
-                                    color = Color.White,
-                                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFB99A5B),
-                                    )
+                                Card(
+                                    modifier = Modifier.size(width = 52.dp, height = 36.dp)
+                                        .quran3dLayer(effective3dDepth, pageCard3dEnabled)
+                                        .clickable { pageJumpText = selectedPage.toString(); showPageJumpDialog = true },
+                                    shape = RoundedCornerShape(10.dp),
+                                    colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFEFA)),
+                                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC6A45D)),
+                                    elevation = CardDefaults.cardElevation(defaultElevation = (6f * effective3dDepth).dp)
                                 ) {
                                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                        Text(selectedPage.toString(), color = Color(0xFF123D32), fontSize = 9.sp, fontWeight = FontWeight.Bold, modifier = Modifier.clickable { pageJumpText = selectedPage.toString(); showPageJumpDialog = true })
+                                        Text(selectedPage.toString(), color = Color(0xFF123D32), fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                                     }
                                 }
                                 Card(
@@ -2665,8 +2665,27 @@ internal fun QuranReaderScreen(
             onDismissRequest = { showTemplates = false },
             title = { Text(if (selectedPayloads.isNotEmpty()) "تخصيص مشاركة الآيات (${selectedPayloads.size})" else "تخصيص مشاركة الآية", color = text) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().heightIn(max = 560.dp).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(7.dp)
+                ) {
                     Text("ماذا تريد أن تشارك؟", color = accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    if (selectedPayloads.isNotEmpty()) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth().heightIn(max = 116.dp).verticalScroll(rememberScrollState())
+                                .background(surface, RoundedCornerShape(10.dp)).padding(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(5.dp)
+                        ) {
+                            selectedPayloads.forEach { selected ->
+                                Text(
+                                    "{" + selected.exactArabicText + "} [" + selected.surahArabicName + " : " + selected.ayahNumber + "]",
+                                    color = text,
+                                    fontSize = 10.sp,
+                                    maxLines = 3
+                                )
+                            }
+                        }
+                    }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         RadioButton(selected = !shareAsImage, onClick = { shareAsImage = false; prefs.edit().putBoolean("share_as_image", false).apply() })
                         Text("نص", color = text, fontSize = 12.sp)
@@ -2752,11 +2771,10 @@ internal fun QuranReaderScreen(
                                 if (!shareAsImage) {
                                     val body = prepared.joinToString("\n\n━━━━━━━━━━━━\n\n") { item ->
                                         buildString {
-                                            if (item.exactArabicText.isNotBlank()) {
-                                                append("﴿").append(item.exactArabicText).append("﴾")
-                                                append("\n")
+                                            if (includeShareQuranText && item.exactArabicText.isNotBlank()) {
+                                                append("{").append(item.exactArabicText).append("} ")
                                             }
-                                            append("(سورة ").append(item.surahArabicName).append(": ").append(item.ayahNumber).append(")")
+                                            append("[").append(item.surahArabicName).append(" : ").append(item.ayahNumber).append("]")
                                             item.translation?.let { append("\n\nالترجمة:\n").append(it.text).append("\n").append(it.translatorOrPublisher).append(" • ").append(it.edition).append("\n").append(it.sourceUrl).append(" • ").append(it.licenseName).append(" • ").append(it.licenseUrl) }
                                             item.tafsir?.let { append("\n\nالتفسير:\n").append(it.text).append("\n").append(it.authorOrPublisher).append(" • ").append(it.edition).append("\n").append(it.sourceUrl).append(" • ").append(it.licenseName).append(" • ").append(it.licenseUrl) }
                                             item.wordMeanings?.let { append("\n\nمعاني الكلمات:\n").append(it) }
