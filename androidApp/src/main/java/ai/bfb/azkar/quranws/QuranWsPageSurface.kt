@@ -20,12 +20,14 @@ import android.widget.FrameLayout
 import android.widget.TextView
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.RectF
 import android.graphics.LinearGradient
 import android.graphics.Shader
 import android.graphics.Typeface
 import android.view.View
 import kotlin.math.max
 import ws.quran.qvp.QvpPage
+import ws.quran.qvp.QvpDecorationKind
 import ws.quran.qvp.QvpWord
 import ws.quran.qvp.QvpLayer
 import ws.quran.qvp.Selector
@@ -63,7 +65,9 @@ fun QuranWsPageSurface(
     onEmptyPageTap: (() -> Unit)? = null,
     onVerticalSwipe: ((direction: Int) -> Unit)? = null,
     ayahMarker3dEnabled: Boolean = true,
-    ayahMarker3dDepth: Float = 1f
+    ayahMarker3dDepth: Float = 1f,
+    surahNameCard3dEnabled: Boolean = true,
+    surahNameCard3dDepth: Float = 1f
 ) {
     val page = remember(pageBytes, letterLayerBytes) {
         runCatching {
@@ -89,8 +93,11 @@ fun QuranWsPageSurface(
     val selectedAyahStyleHandles = remember(page) { mutableStateOf(emptyList<Int>()) }
     val viewRef = remember { mutableStateOf<QvpPageView?>(null) }
     val markerOverlayRef = remember { mutableStateOf<AyahMarker3dOverlay?>(null) }
+    val surahNameOverlayRef = remember { mutableStateOf<SurahName3dOverlay?>(null) }
     val latestMarker3dEnabled = rememberUpdatedState(ayahMarker3dEnabled)
     val latestMarker3dDepth = rememberUpdatedState(ayahMarker3dDepth)
+    val latestSurahNameCardEnabled = rememberUpdatedState(surahNameCard3dEnabled)
+    val latestSurahNameCardDepth = rememberUpdatedState(surahNameCard3dDepth)
     val latestMarkerColor = rememberUpdatedState(ayahMarkColorRgba)
     val latestPaperColor = rememberUpdatedState(paperColorArgb)
     var appliedZoomStep by remember(page) { mutableIntStateOf(Int.MIN_VALUE) }
@@ -156,7 +163,12 @@ fun QuranWsPageSurface(
                         ))
                         markerOverlayRef.value = AyahMarker3dOverlay(context, page, view, ayahMarkColorRgba, paperColorArgb, ayahMarker3dEnabled, ayahMarker3dDepth)
                         addView(markerOverlayRef.value, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-                        view.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> markerOverlayRef.value?.invalidate() }
+                        surahNameOverlayRef.value = SurahName3dOverlay(context, page, view, surahNameCard3dEnabled, surahNameCard3dDepth)
+                        addView(surahNameOverlayRef.value, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+                        view.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+                            markerOverlayRef.value?.invalidate()
+                            surahNameOverlayRef.value?.invalidate()
+                        }
                         // The media-player dock animates the available page height. Explicitly
                         // request a fresh native QVP layout whenever the AndroidView viewport
                         // changes so its page matrix and ayah-marker overlay follow that height.
@@ -176,6 +188,7 @@ fun QuranWsPageSurface(
                             }
                             view.invalidate()
                             markerOverlayRef.value?.invalidate()
+                            surahNameOverlayRef.value?.invalidate()
                         }
                     }
                 }.onFailure {
@@ -214,6 +227,9 @@ fun QuranWsPageSurface(
                     markerOverlayRef.value?.updatePage(page)
                     markerOverlayRef.value?.updateStyle(latestMarkerColor.value, latestPaperColor.value, latestMarker3dEnabled.value, latestMarker3dDepth.value)
                     markerOverlayRef.value?.invalidate()
+                    surahNameOverlayRef.value?.updateStyle(latestSurahNameCardEnabled.value, latestSurahNameCardDepth.value)
+                    surahNameOverlayRef.value?.updatePage(page)
+                    surahNameOverlayRef.value?.invalidate()
                     view.onWordTap = { word, _ ->
                         latestOnWordTap.value?.invoke(word.wordKey)
                     }
@@ -317,6 +333,61 @@ fun QuranWsPageSurface(
     }
 }
 
+
+/**
+ * Raised cards are anchored to QVP's actual SURAH_NAME decoration bounds. The same per-line
+ * matrix as the native renderer maps those page-space bounds through fit, pan, pinch and reflow.
+ * The fill stays translucent so the publisher-printed Arabic name remains the only name shown.
+ */
+private class SurahName3dOverlay(
+    context: android.content.Context,
+    private var page: QvpPage,
+    private val pageView: QvpPageView,
+    enabled: Boolean,
+    depth: Float
+) : View(context) {
+    private var isEnabled = enabled
+    private var extrusion = depth.coerceIn(0.5f, 1.8f)
+    private val matrix = android.graphics.Matrix()
+    private val bounds = RectF()
+    private val card = RectF()
+    private val shadow = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = android.graphics.Color.argb(78, 20, 35, 28) }
+    private val face = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = android.graphics.Color.argb(28, 255, 250, 232) }
+    private val rim = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 1.6f; color = android.graphics.Color.rgb(198, 157, 76) }
+    private val highlight = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 0.65f; color = android.graphics.Color.argb(190, 255, 255, 244) }
+
+    init { isClickable = false; isFocusable = false; setWillNotDraw(false) }
+
+    fun updatePage(value: QvpPage) { page = value; invalidate() }
+    fun updateStyle(enabled: Boolean, depth: Float) {
+        isEnabled = enabled
+        extrusion = depth.coerceIn(0.5f, 1.8f)
+        invalidate()
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        super.onDraw(canvas)
+        if (!isEnabled || !page.isOpen) return
+        page.decorations.asSequence()
+            .filter { it.decoration == QvpDecorationKind.SURAH_NAME && it.line >= 0 }
+            .forEach { decoration ->
+                val lineMatrix = runCatching { pageView.lineMatrix(decoration.line, matrix) }.getOrNull() ?: return@forEach
+                bounds.set(decoration.x0, decoration.y0, decoration.x1, decoration.y1)
+                lineMatrix.mapRect(bounds)
+                if (bounds.width() <= 1f || bounds.height() <= 1f) return@forEach
+                val padX = (bounds.width() * 0.12f).coerceIn(5f, 15f)
+                val padY = (bounds.height() * 0.24f).coerceIn(3f, 9f)
+                card.set(bounds.left - padX, bounds.top - padY, bounds.right + padX, bounds.bottom + padY)
+                val radius = (card.height * 0.24f).coerceIn(5f, 12f)
+                val depth = (1.1f * extrusion).coerceIn(0.6f, 2.2f)
+                canvas.drawRoundRect(RectF(card).apply { offset(depth, depth * 1.35f) }, radius, radius, shadow)
+                canvas.drawRoundRect(card, radius, radius, face)
+                canvas.drawRoundRect(card, radius, radius, rim)
+                val inner = RectF(card).apply { inset(2f, 2f) }
+                canvas.drawRoundRect(inner, (radius - 1f).coerceAtLeast(2f), (radius - 1f).coerceAtLeast(2f), highlight)
+            }
+    }
+}
 
 /**
  * Optional raised ayah-number medallions. Positions come from QVP's canonical ayah-mark
