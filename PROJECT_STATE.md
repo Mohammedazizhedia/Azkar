@@ -4287,3 +4287,10 @@ A push-triggered GitHub Actions run `50990918887` (`Build 19 APK (no tests)`) st
 - Existing Surah-card design and player placement are preserved; this change addresses their layout boundary rather than changing card styling or Quran content.
 - Source commits: a9fc7288b4c86c0c7e229e85c4535e07eabed12a, 2e3af8f7a4ed3262fd3a25396b43575eddca8b03.
 - No tests, emulator, APK build, or physical-device validation were run. Device-level visual acceptance remains open.
+
+
+## 2026-12-22 — Surah title card moved into the Mushaf page
+- Removed the Surah-name 3D card from the page footer; the footer now keeps only Juz/Hizb and page number.
+- Added the 3D Surah-name plaque as an overlay inside the actual Mushaf page viewport, shown only when the displayed page begins a new Surah (ayah 1). This places the plaque over the printed Surah heading, with the page's existing Bismillah remaining below it.
+- Uses the existing Surah-card 3D preference and picker action; no new source file or alternate Quran renderer.
+- Pending visual confirmation of exact vertical alignment on device. No tests, emulator, or APK build were run.
