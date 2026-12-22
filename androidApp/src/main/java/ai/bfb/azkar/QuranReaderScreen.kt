@@ -2358,71 +2358,68 @@ internal fun QuranReaderScreen(
     selectedAyahMenu?.let { payload ->
         AlertDialog(
             onDismissRequest = { selectedAyahMenu = null },
-            title = { Text("خيارات الآية", color = text) },
+            title = {
+                Card(
+                    modifier = Modifier.fillMaxWidth().quran3dLayer(quran3dDepth, quran3dCardsEnabled),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(containerColor = if (isDarkAppearance) Color(0xFF17372F) else Color(0xFFFFFEFA)),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC6A45D)),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+                ) {
+                    Column(Modifier.fillMaxWidth().padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("خيارات الآية", color = accent, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                        Text("سورة ${payload.surahArabicName} • الآية ${payload.ayahNumber}", color = text, fontSize = 12.sp)
+                    }
+                }
+            },
             text = {
-                Column(
-                    modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text("${payload.surahArabicName} • الآية ${payload.ayahNumber}", color = accent, fontWeight = FontWeight.Bold)
-                    Text("اختر شكل الصورة والإطار قبل المشاركة.", color = muted, fontSize = 12.sp)
-                    Text(
-                        if (payload.translation == null) "لا توجد ترجمة مرخّصة مثبتة لهذه الآية حاليًا؛ ستظهر الصورة بالنص العربي ومصدره وترخيصه فقط."
-                        else "ستظهر الترجمة مع اسم الناشر والطبعة والمصدر والترخيص.",
-                        color = muted, fontSize = 11.sp, lineHeight = 16.sp
-                    )
+                Column(Modifier.fillMaxWidth().heightIn(max = 340.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Card(
+                        modifier = Modifier.fillMaxWidth().quran3dLayer(quran3dDepth, quran3dCardsEnabled),
+                        shape = RoundedCornerShape(14.dp), colors = CardDefaults.cardColors(containerColor = surface),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, accent.copy(alpha = .45f)),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
+                    ) {
+                        TextButton(modifier = Modifier.fillMaxWidth(), onClick = {
+                            selectedPayload = payload
+                            selectedPayloads = emptyList()
+                            shareAsImage = true
+                            selectedAyahMenu = null
+                            showTemplates = true
+                        }) { Icon(Icons.Default.Share, contentDescription = null, tint = accent); Spacer(Modifier.width(8.dp)); Text("مشاركة", color = text, fontWeight = FontWeight.Bold) }
+                    }
+                    Card(
+                        modifier = Modifier.fillMaxWidth().quran3dLayer(quran3dDepth, quran3dCardsEnabled),
+                        shape = RoundedCornerShape(14.dp), colors = CardDefaults.cardColors(containerColor = surface),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, accent.copy(alpha = .45f)),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
+                    ) {
+                        TextButton(modifier = Modifier.fillMaxWidth(), enabled = selectedRecitation != null && quranMediaPlayerEnabled, onClick = {
+                            selectedRecitationAyah = payload.surahNumber to payload.ayahNumber
+                            showQuranMediaPlayer = true
+                            selectedAyahMenu = null
+                            playCurrentRecitationAyah(payload.surahNumber to payload.ayahNumber)
+                        }) { Icon(Icons.Default.PlayArrow, contentDescription = null, tint = accent); Spacer(Modifier.width(8.dp)); Text("استماع", color = text, fontWeight = FontWeight.Bold) }
+                    }
+                    Card(
+                        modifier = Modifier.fillMaxWidth().quran3dLayer(quran3dDepth, quran3dCardsEnabled),
+                        shape = RoundedCornerShape(14.dp), colors = CardDefaults.cardColors(containerColor = surface),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, accent.copy(alpha = .45f)),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
+                    ) {
+                        TextButton(modifier = Modifier.fillMaxWidth(), onClick = {
+                            val existing = reflectionRepository.forAyah(payload.surahNumber, payload.ayahNumber).firstOrNull()
+                            reflectionTarget = payload
+                            reflectionEditing = existing
+                            reflectionText = existing?.text.orEmpty()
+                            reflectionError = null
+                            selectedAyahMenu = null
+                            showReflectionEditor = true
+                        }) { Icon(Icons.Default.Book, contentDescription = null, tint = accent); Spacer(Modifier.width(8.dp)); Text("ملاحظة", color = text, fontWeight = FontWeight.Bold) }
+                    }
                 }
             },
-            confirmButton = {
-                Column(
-                    modifier = Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState()),
-                    horizontalAlignment = Alignment.End
-                ) {
-                    TextButton(onClick = { selectedRecitationAyah = payload.surahNumber to payload.ayahNumber; showQuranMediaPlayer = quranMediaPlayerEnabled; selectedAyahMenu = null; playCurrentRecitationAyah(payload.surahNumber to payload.ayahNumber) }, enabled = selectedRecitation != null && quranMediaPlayerEnabled) { Icon(Icons.Default.PlayArrow, contentDescription = null); Text("استماع لهذه الآية") }
-                    TextButton(onClick = {
-                        textShareTarget = payload
-                        textShareTargets = emptyList()
-                        selectedAyahMenu = null
-                        showTextShareOptions = true
-                    }) { Text("مشاركة نص الآية") }
-                    TextButton(onClick = {
-                        val key = payload.surahNumber to payload.ayahNumber
-                        val display = displayedPage.firstOrNull { it.ayah.surahNumber == key.first && it.ayah.ayahNumber == key.second }
-                        if (display != null) {
-                            studyTarget = payload
-                            studyAyahText = display.ayah.text
-                            studyPageNumber = display.ayah.pageNumber
-                            studyWordMeanings = activeWordMeanings[key]?.words.orEmpty()
-                            studyContentSection = "tafsir"
-                            tafsirTargetWord = null
-                        } else {
-                            showTafsirChoices = true
-                        }
-                        selectedAyahMenu = null
-                    }) { Text("التفسير والمعاني والترجمات") }
-                    TextButton(onClick = { selectedRecitationAyah = payload.surahNumber to payload.ayahNumber; selectedAyahMenu = null; showReciterPicker = true }) { Text("اختيار القارئ لهذه الآية") }
-                    TextButton(onClick = {
-                        val existing = reflectionRepository.forAyah(payload.surahNumber, payload.ayahNumber).firstOrNull()
-                        reflectionTarget = payload
-                        reflectionEditing = existing
-                        reflectionText = existing?.text.orEmpty()
-                        reflectionError = null
-                        selectedAyahMenu = null
-                        showReflectionEditor = true
-                    }) { Text("كتابة خاطرة أو ملاحظة") }
-                    TextButton(onClick = {
-                        onExportSelectedAyahs(listOf(payload.surahNumber to payload.ayahNumber))
-                        selectedAyahMenu = null
-                    }) { Text("إضافة الآية إلى الأذكار") }
-                    TextButton(onClick = {
-                        selectedPayload = payload
-                        selectedPayloads = emptyList()
-                        selectedAyahMenu = null
-                        showTemplates = true
-                    }) { Text("اختيار تصميم الصورة") }
-                }
-            },
-            dismissButton = { TextButton(onClick = { selectedAyahMenu = null }) { Text("إغلاق") } },
+            confirmButton = { TextButton(onClick = { selectedAyahMenu = null }) { Text("إغلاق") } },
             containerColor = surface
         )
     }
