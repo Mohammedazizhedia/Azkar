@@ -173,7 +173,7 @@ internal fun DailyPlanQuranRuleEditorDialog(
                                 if (kind == QuranPlanTargetKind.JUZ) "الجزء $number" else "الحزب $number"
                             }.orEmpty(),
                             onValueChange = {},
-                            modifier = Modifier.fillMaxWidth().clickable { targetMenuExpanded = !targetMenuExpanded },
+                            modifier = Modifier.fillMaxWidth(),
                             readOnly = true,
                             singleLine = true,
                             label = { Text(if (kind == QuranPlanTargetKind.JUZ) "اختر الجزء" else "اختر الحزب") },
