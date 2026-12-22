@@ -17,9 +17,9 @@ Use the official Quran.ws QVP ornament set from the same data release as the app
 The existing QVP Android 0.11.0 AAR already exposes `QvpOrnaments`, `QvpDressSpec`, and `QvpPage.dress`. The page is dressed before it is attached to `QvpPageView`; QVP paints its ornament geometry behind the printed Quran ink. The ornament set is closed after dressing because QVP retains the data required by the page.
 
 The app exposes the three Hafs styles in the QVO release:
-- `hafs-madinah-kabir` — Madinah, large.
-- `hafs-madinah-mumtaza` — Madinah, mumtaza.
-- `hafs-adi` — ordinary Hafs.
+- `mushaf-hafs-madinah-kabir` — Madinah, large.
+- `mushaf-hafs-madinah-mumtaza` — Madinah, mumtaza.
+- `mushaf-hafs-adi` — ordinary Hafs.
 
 Ayah medallions, surah bands, and page borders have independent switches. When the QVP surah band is active, the source-native surah frame is disabled for that view to avoid double frames. The old Compose frame is not layered over native QVP pages; its settings remain only for the text-rendered fallback.
 
