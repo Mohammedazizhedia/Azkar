@@ -2701,4 +2701,4 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Added in-reader Quran playback controls for pause/resume, stop, seek, and volume, plus searchable reciter and offline-surah selectors.
 - Expanded ayah long-press actions and text/image sharing with optional translation, tafsir, and word meanings; corrected verse text centering in share images.
 - Added configurable 3D Quran page/navigation cards and a Hizb selector.
-- Refreshed Quranpedia tafsir package integrity pins from the 2026-12-21 verified catalog.
+- Refreshed Quranpedia tafsir package integrity pins from the 2026-12-21 verified catalog and separated base-dump and Ibn Kathir fallback-dump version validation.
