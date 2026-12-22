@@ -2358,7 +2358,10 @@ internal fun QuranReaderScreen(
                 }
             },
             confirmButton = {
-                Column(horizontalAlignment = Alignment.End) {
+                Column(
+                    modifier = Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState()),
+                    horizontalAlignment = Alignment.End
+                ) {
                     TextButton(onClick = { selectedRecitationAyah = payload.surahNumber to payload.ayahNumber; showQuranMediaPlayer = quranMediaPlayerEnabled; selectedAyahMenu = null; playCurrentRecitationAyah(payload.surahNumber to payload.ayahNumber) }, enabled = selectedRecitation != null && quranMediaPlayerEnabled) { Icon(Icons.Default.PlayArrow, contentDescription = null); Text("استماع لهذه الآية") }
                     TextButton(onClick = {
                         textShareTarget = payload
