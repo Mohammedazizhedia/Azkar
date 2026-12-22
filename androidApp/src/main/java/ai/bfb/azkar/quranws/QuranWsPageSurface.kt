@@ -157,6 +157,16 @@ fun QuranWsPageSurface(
                         markerOverlayRef.value = AyahMarker3dOverlay(context, page, view, ayahMarkColorRgba, paperColorArgb, ayahMarker3dEnabled, ayahMarker3dDepth)
                         addView(markerOverlayRef.value, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
                         view.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> markerOverlayRef.value?.invalidate() }
+                        // The media-player dock animates the available page height. Explicitly
+                        // request a fresh native QVP layout whenever the AndroidView viewport
+                        // changes so its page matrix and ayah-marker overlay follow that height.
+                        addOnLayoutChangeListener { _, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
+                            if ((right - left) != (oldRight - oldLeft) || (bottom - top) != (oldBottom - oldTop)) {
+                                view.requestLayout()
+                                view.postInvalidateOnAnimation()
+                                markerOverlayRef.value?.invalidate()
+                            }
+                        }
                         // QVP may receive its page before AndroidView is attached.
                         view.post {
                             view.requestLayout()
