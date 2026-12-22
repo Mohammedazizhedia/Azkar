@@ -51,7 +51,8 @@ fun QuranWsPageSurface(
     selectionColorRgba: Int = 0x1B6B4BFF.toInt(),
     ayahMarkColorRgba: Int = 0xFFD5B36AFF.toInt(),
     onPageSwipe: ((delta: Int) -> Unit)? = null,
-    onEmptyPageTap: (() -> Unit)? = null
+    onEmptyPageTap: (() -> Unit)? = null,
+    onVerticalSwipe: ((direction: Int) -> Unit)? = null
 ) {
     val page = remember(pageBytes, letterLayerBytes) {
         runCatching {
@@ -87,6 +88,7 @@ fun QuranWsPageSurface(
     val latestAyahMarkColor = rememberUpdatedState(ayahMarkColorRgba)
     val latestOnPageSwipe = rememberUpdatedState(onPageSwipe)
     val latestOnEmptyPageTap = rememberUpdatedState(onEmptyPageTap)
+    val latestOnVerticalSwipe = rememberUpdatedState(onVerticalSwipe)
 
     AndroidView(
         modifier = modifier,
@@ -113,6 +115,24 @@ fun QuranWsPageSurface(
                         }
                         view.onSwipe = { delta -> latestOnPageSwipe.value?.invoke(delta) }
                         view.onEmptyTap = { latestOnEmptyPageTap.value?.invoke() }
+                        var touchStartX = 0f
+                        var touchStartY = 0f
+                        view.setOnTouchListener { _, event ->
+                            when (event.actionMasked) {
+                                android.view.MotionEvent.ACTION_DOWN -> {
+                                    touchStartX = event.x
+                                    touchStartY = event.y
+                                }
+                                android.view.MotionEvent.ACTION_UP -> {
+                                    val deltaX = event.x - touchStartX
+                                    val deltaY = event.y - touchStartY
+                                    if (kotlin.math.abs(deltaY) >= 72f && kotlin.math.abs(deltaY) > kotlin.math.abs(deltaX) * 1.2f) {
+                                        latestOnVerticalSwipe.value?.invoke(if (deltaY < 0f) -1 else 1)
+                                    }
+                                }
+                            }
+                            false
+                        }
                         addView(view, FrameLayout.LayoutParams(
                             ViewGroup.LayoutParams.MATCH_PARENT,
                             ViewGroup.LayoutParams.MATCH_PARENT
