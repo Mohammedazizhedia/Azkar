@@ -2902,3 +2902,8 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Clipped the native Quran page to the available reading viewport so the page cannot overlap the Surah-name footer while the media player appears or disappears.
 - Triggered native QVP layout/redraw when the AndroidView viewport changes size, keeping Quran page geometry and ayah markers synchronized with the animated player dock.
 - No tests, emulator, APK build, or device validation performed.
+
+
+## 2026-12-22
+- Moved the Surah-name 3D plaque from the Mushaf footer into the page itself, above the existing Bismillah on pages that begin a new Surah. Removed the Surah card from the footer; retained Juz/Hizb and page number there.
+- Device visual alignment remains pending; no tests, emulator, or APK build.
