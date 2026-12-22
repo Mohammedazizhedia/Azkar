@@ -650,6 +650,11 @@ internal fun QuranReaderScreen(
     }
     var shareAsImage by remember(prefs) { mutableStateOf(prefs.getBoolean("share_as_image", true)) }
     var includeShareQuranText by remember(prefs) { mutableStateOf(prefs.getBoolean("share_include_quran_text", true)) }
+    var shareBackgroundIndex by remember(prefs) { mutableIntStateOf(prefs.getInt("share_background_index", 0).coerceIn(0, 3)) }
+    var shareFontScale by remember(prefs) { mutableFloatStateOf(prefs.getFloat("share_font_scale", 1f).coerceIn(0.75f, 1.4f)) }
+    var shareFrameThickness by remember(prefs) { mutableFloatStateOf(prefs.getFloat("share_frame_thickness", 1f).coerceIn(0.5f, 2f)) }
+    var shareOrnamentEnabled by remember(prefs) { mutableStateOf(prefs.getBoolean("share_ornament_enabled", true)) }
+    val shareCardCustomization = QuranAyahShareCardCustomization(shareBackgroundIndex, shareFontScale, shareFrameThickness, shareOrnamentEnabled)
     var includeShareTranslation by remember(prefs) { mutableStateOf(prefs.getBoolean("share_include_translation", true)) }
     var includeShareTafsir by remember(prefs) { mutableStateOf(prefs.getBoolean("share_include_tafsir", false)) }
     var includeShareMeanings by remember(prefs) { mutableStateOf(prefs.getBoolean("share_include_meanings", false)) }
@@ -686,7 +691,7 @@ internal fun QuranReaderScreen(
         }
         pendingSaveFile = null
     }
-    LaunchedEffect(showTemplates, selectedPayload, selectedPayloads, selectedTemplate, shareAsImage, includeShareQuranText, includeShareTranslation, includeShareTafsir, includeShareMeanings, selectedTafsirPackageId, activeWordMeanings) {
+    LaunchedEffect(showTemplates, selectedPayload, selectedPayloads, selectedTemplate, shareAsImage, includeShareQuranText, includeShareTranslation, includeShareTafsir, includeShareMeanings, selectedTafsirPackageId, activeWordMeanings, shareBackgroundIndex, shareFontScale, shareFrameThickness, shareOrnamentEnabled) {
         if (showTemplates && (selectedPayload != null || selectedPayloads.isNotEmpty())) {
             runCatching {
                 withContext(Dispatchers.IO) {
@@ -724,7 +729,7 @@ internal fun QuranReaderScreen(
                     }
                     // Render only the first card for the preview. The full set is rendered
                     // once on the actual Share or Save action to avoid 30-card duplicate work.
-                    val file = if (shareAsImage) QuranAyahShareCardRenderer.render(context, prepared.first(), selectedTemplate) else null
+                    val file = if (shareAsImage) QuranAyahShareCardRenderer.render(context, prepared.first(), selectedTemplate, shareCardCustomization) else null
                     val bitmap = file?.let { BitmapFactory.decodeFile(it.absolutePath)?.asImageBitmap() }
                     if (shareAsImage && bitmap == null) error("تعذر تجهيز معاينة الصورة")
                     Triple(file, bitmap, prepared)
@@ -2697,6 +2702,22 @@ internal fun QuranReaderScreen(
                             }
                         }
                     }
+                    if (shareAsImage) {
+                        Text("الخلفية", color = accent, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                        Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                            listOf("الافتراضية", "زمردية", "ليلية", "فاتحة").forEachIndexed { index, label ->
+                                FilterChip(selected = shareBackgroundIndex == index, onClick = { shareBackgroundIndex = index; prefs.edit().putInt("share_background_index", index).apply() }, label = { Text(label, fontSize = 9.sp) })
+                            }
+                        }
+                        Text("حجم الخط · ${"%.2f".format(shareFontScale)}×", color = text, fontSize = 10.sp)
+                        Slider(value = shareFontScale, onValueChange = { shareFontScale = it }, onValueChangeFinished = { prefs.edit().putFloat("share_font_scale", shareFontScale).apply() }, valueRange = 0.75f..1.4f)
+                        Text("سُمك الإطار · ${"%.2f".format(shareFrameThickness)}×", color = text, fontSize = 10.sp)
+                        Slider(value = shareFrameThickness, onValueChange = { shareFrameThickness = it }, onValueChangeFinished = { prefs.edit().putFloat("share_frame_thickness", shareFrameThickness).apply() }, valueRange = 0.5f..2f)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(checked = shareOrnamentEnabled, onCheckedChange = { shareOrnamentEnabled = it; prefs.edit().putBoolean("share_ornament_enabled", it).apply() })
+                            Text("إظهار الزخرفة العلوية", color = text, fontSize = 10.sp)
+                        }
+                    }
                 }
             },
             confirmButton = {
@@ -2724,7 +2745,7 @@ internal fun QuranReaderScreen(
                                     val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(android.content.Intent.EXTRA_TEXT, body) }
                                     context.startActivity(android.content.Intent.createChooser(send, "مشاركة محتوى الآية كنص"))
                                 } else {
-                                    val files = withContext(Dispatchers.IO) { QuranAyahShareCardRenderer.renderPages(context, prepared, selectedTemplate) }
+                                    val files = withContext(Dispatchers.IO) { QuranAyahShareCardRenderer.renderPages(context, prepared, selectedTemplate, shareCardCustomization) }
                                     val caption = if (prepared.size > 1) QuranAyahSharePayload.batchCaption(prepared) else prepared.single().caption()
                                     QuranAyahShareCardRenderer.share(context, files, caption, if (files.size > 1) "مشاركة بطاقات الآيات (${files.size})" else "مشاركة صورة الآية")
                                 }
