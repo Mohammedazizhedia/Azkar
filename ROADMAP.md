@@ -3402,3 +3402,6 @@ Acceptance evidence required: exact-head CI, emulator interaction tests, screens
 - [ ] Continue the remaining V2 Create/View/progress/calendar defects from the existing backlog; do not open a side branch and do not build unless explicitly requested.
 
 **Unrequested automatic workflow incident:** push commit a3eddb5b6b7d1469c7b84304aa5715178941b044 triggered run 50990918887 before the workflow guard was added. It completed successfully and uploaded artifact 17518489606. This was an automatic repository workflow, not a requested build. The new guard prevents future source pushes from doing this by default.
+
+
+- Workflow-guard verification: push run 50992952187 for guard commit 8c203d6b81ddf50c4ea8e4d39df9c2ac8b73bf3e completed with conclusion `skipped`; no APK job ran from the guard change. The separate Android Verification and Release Candidate workflow was also skipped for that commit.
