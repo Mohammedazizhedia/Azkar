@@ -4278,3 +4278,12 @@ A push-triggered GitHub Actions run `50990918887` (`Build 19 APK (no tests)`) st
 - The duplicate standalone `QuranWirdScheduleEditor.kt` remains deleted. V2 still uses `QuranWirdTargetResolver` to open the selected Surah/Juz/Hizb/page range at its correct Quran location; this resolver is not a second daily-wird UI and must remain.
 - Source commit: `ea38d0da957b27926a986d904b1979e87c45cefb`.
 - No APK built for this follow-up. Device acceptance and compile/build verification remain pending.
+
+
+## 2026-12-22 — Quran page / player resize overlap correction
+
+- Repaired the image-page reader viewport so the native Quran page is clipped to its own weighted reading area; it can no longer paint into the Surah-name footer while the media-player dock expands or collapses.
+- The existing QuranWsPageSurface host now explicitly requests QVP relayout and redraw when its AndroidView viewport dimensions change, keeping the page matrix and ayah-marker overlay aligned with the resized page.
+- Existing Surah-card design and player placement are preserved; this change addresses their layout boundary rather than changing card styling or Quran content.
+- Source commits: a9fc7288b4c86c0c7e229e85c4535e07eabed12a, 2e3af8f7a4ed3262fd3a25396b43575eddca8b03.
+- No tests, emulator, APK build, or physical-device validation were run. Device-level visual acceptance remains open.

@@ -2605,3 +2605,12 @@ Continue on `main` only. Existing files were repaired; no new branch or source f
 - The duplicate standalone `QuranWirdScheduleEditor.kt` remains deleted. V2 still uses `QuranWirdTargetResolver` to open the selected Surah/Juz/Hizb/page range at its correct Quran location; this resolver is not a second daily-wird UI and must remain.
 - Source commit: `ea38d0da957b27926a986d904b1979e87c45cefb`.
 - No APK built for this follow-up. Device acceptance and compile/build verification remain pending.
+
+
+## Handover — Quran page and media-player resize overlap (2026-12-22)
+
+- Continue from branch fix/quran-player-page-clipping-2026-12-22, based on current main.
+- QuranReaderScreen.kt: the image-page viewport that hosts QuranWsPageSurface now uses clipToBounds(), separating the native page's drawing area from the Surah footer below it.
+- QuranWsPageSurface.kt: the AndroidView host listens for viewport size changes and requests QVP relayout/redraw so the page and ayah-marker overlay track the available height while the player animates.
+- Commits: a9fc7288b4c86c0c7e229e85c4535e07eabed12a and 2e3af8f7a4ed3262fd3a25396b43575eddca8b03.
+- No tests, emulator, APK build, or physical-device validation were performed. Keep device visual acceptance open; do not claim runtime confirmation.
