@@ -152,8 +152,12 @@ internal class QuranAyahAudioPlayer(context: Context) {
     private val audioManager = appContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager
     private var mediaPlayer: MediaPlayer? = null
     private var focusHeld = false
+    private var onPlayingChanged: ((Boolean) -> Unit)? = null
     private val focusListener = AudioManager.OnAudioFocusChangeListener { change ->
-        if (change == AudioManager.AUDIOFOCUS_LOSS || change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) stop()
+        if (change == AudioManager.AUDIOFOCUS_LOSS || change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
+            stop()
+            onPlayingChanged?.invoke(false)
+        }
     }
     fun play(url: String, startAtMillis: Int, onPlaying: (Boolean) -> Unit, onError: (String) -> Unit) {
         stop()
@@ -161,6 +165,7 @@ internal class QuranAyahAudioPlayer(context: Context) {
         val focus = audioManager.requestAudioFocus(focusListener, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN)
         if (focus != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) { onError("تعذر الحصول على أولوية تشغيل الصوت."); return }
         focusHeld = true
+        onPlayingChanged = onPlaying
         try {
             val player = MediaPlayer(); mediaPlayer = player; player.setAudioStreamType(AudioManager.STREAM_MUSIC)
             player.setDataSource(appContext, Uri.parse(url))
@@ -206,10 +211,24 @@ internal class QuranAyahAudioPlayer(context: Context) {
     }
 
     fun stop() {
-        runCatching { mediaPlayer?.setOnPreparedListener(null) }; runCatching { mediaPlayer?.stop() }
-        runCatching { mediaPlayer?.reset() }; runCatching { mediaPlayer?.release() }; mediaPlayer = null
-        if (focusHeld) { @Suppress("DEPRECATION") runCatching { audioManager.abandonAudioFocus(focusListener) }; focusHeld = false }
+        runCatching {
+            mediaPlayer?.setOnPreparedListener(null)
+            mediaPlayer?.setOnCompletionListener(null)
+            mediaPlayer?.setOnErrorListener(null)
+        }
+        runCatching { mediaPlayer?.stop() }
+        runCatching { mediaPlayer?.reset() }
+        runCatching { mediaPlayer?.release() }
+        mediaPlayer = null
+        if (focusHeld) {
+            @Suppress("DEPRECATION")
+            runCatching { audioManager.abandonAudioFocus(focusListener) }
+            focusHeld = false
+        }
     }
-    fun release() = stop()
+    fun release() {
+        stop()
+        onPlayingChanged = null
+    }
     companion object { private const val TAG = "QuranAyahAudioPlayer" }
 }
