@@ -3376,3 +3376,14 @@ Acceptance evidence required: exact-head CI, emulator interaction tests, screens
 - APK SHA-256: `aea9977548f4fd90d71c077c40d14f509101dfaa6af80113c13153aa6b29eefe`.
 - Stable signing certificate SHA-256 unchanged: `57fd77f3d60faa95c362668b89c83cfe80a4ffd32f9f68edcf731d5b2064ce3c`.
 - No tests and no emulator were run. Real-device behavior and tafsir download/install/readback remain user acceptance items.
+
+
+## 2026-12-22 — Quran sharing completion and 3D depth control (main)
+- [x] Route multi-ayah text sharing through the existing attachment-options dialog instead of plain-text-only sharing.
+- [x] Attach available translation, installed tafsir, and word meanings per selected ayah, retaining source and license details.
+- [x] Preserve selected ayahs and surface a clear error when requested tafsir is missing for any selected ayah.
+- [x] Add a persisted 0.5×–1.8× 3D depth control and apply it to page, text, Surah, Juz/Hizb navigation, and media-player cards.
+- [x] Keep all work on `main` and reuse the existing Quran reader/share/settings files; no new branch or source file.
+- [ ] Source compile/CI verification (not run in this user-authorized source-only pass).
+- [ ] Device acceptance: single/multi text and image sharing, attachments, export-to-Adhkar, long-press, player, independent 3D switches and depth persistence.
+- [ ] Continue remaining V2 defects from the existing roadmap; no APK build until explicitly requested.
