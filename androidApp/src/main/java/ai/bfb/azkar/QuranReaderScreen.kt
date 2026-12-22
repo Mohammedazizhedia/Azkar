@@ -1144,6 +1144,42 @@ internal fun QuranReaderScreen(
                     }
                 )
                 }
+                            if (displayedPage.firstOrNull()?.ayah?.ayahNumber == 1) {
+                                Card(
+                                    modifier = Modifier
+                                        .align(Alignment.TopCenter)
+                                        .padding(top = 38.dp)
+                                        .quran3dLayer(effective3dDepth, surahCard3dEnabled)
+                                        .clickable { showSurahPicker = true },
+                                    shape = RoundedCornerShape(12.dp),
+                                    colors = CardDefaults.cardColors(
+                                        containerColor = if (surahCard3dEnabled) Color(0xFF17483B) else Color(0xFFFFFEFA)
+                                    ),
+                                    border = androidx.compose.foundation.BorderStroke(1.5.dp, Color(0xFFD4B36A)),
+                                    elevation = CardDefaults.cardElevation(
+                                        defaultElevation = if (surahCard3dEnabled) (8f * effective3dDepth).dp else 3.dp
+                                    )
+                                ) {
+                                    Column(
+                                        modifier = Modifier
+                                            .padding(horizontal = 13.dp, vertical = 5.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(0.dp)
+                                    ) {
+                                        Text("۞", color = Color(0xFFD4B36A), fontSize = 9.sp, lineHeight = 10.sp)
+                                        Text(
+                                            "سورة ${madinahSurahNames[framedSurahNumber]}",
+                                            color = if (surahCard3dEnabled) Color(0xFFFFF9E9) else Color(0xFF17483B),
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            textAlign = TextAlign.Center,
+                                            maxLines = 1,
+                                            softWrap = false
+                                        )
+                                        Text("۞", color = Color(0xFFD4B36A), fontSize = 9.sp, lineHeight = 10.sp)
+                                    }
+                                }
+                            }
                         }
                         if (readerChromeVisible && isAyahSelectionMode) {
                             val packageForSelection = activePackage
@@ -1243,46 +1279,7 @@ internal fun QuranReaderScreen(
                                         Text(selectedPage.toString(), color = Color(0xFF123D32), fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                                     }
                                 }
-                                Card(
-                                    modifier = Modifier.quran3dLayer(effective3dDepth, surahCard3dEnabled),
-                                    shape = RoundedCornerShape(13.dp),
-                                    colors = CardDefaults.cardColors(
-                                        containerColor = if (surahCard3dEnabled) Color(0xFF17483B) else Color.Transparent
-                                    ),
-                                    border = if (surahCard3dEnabled) androidx.compose.foundation.BorderStroke(1.5.dp, Color(0xFFD4B36A)) else null,
-                                    elevation = CardDefaults.cardElevation(
-                                        defaultElevation = if (surahCard3dEnabled) (8f * effective3dDepth).dp else 0.dp
-                                    )
-                                ) {
-                                    Column(
-                                        modifier = Modifier
-                                            .defaultMinSize(minWidth = 112.dp)
-                                            .padding(3.dp)
-                                            .clip(RoundedCornerShape(10.dp))
-                                            .background(if (surahCard3dEnabled) Color(0xFFFFF9E9) else Color.Transparent)
-                                            .border(
-                                                if (surahCard3dEnabled) 1.dp else 0.dp,
-                                                Color(0xFFC6A45D).copy(alpha = 0.85f),
-                                                RoundedCornerShape(10.dp)
-                                            )
-                                            .clickable { showSurahPicker = true }
-                                            .padding(horizontal = 8.dp, vertical = 5.dp),
-                                        horizontalAlignment = Alignment.CenterHorizontally,
-                                        verticalArrangement = Arrangement.spacedBy(1.dp)
-                                    ) {
-                                        Text("۞", color = Color(0xFFB18A43), fontSize = 9.sp, lineHeight = 10.sp)
-                                        Text(
-                                            "سورة ${madinahSurahNames[framedSurahNumber]}",
-                                            color = Color(0xFF17483B),
-                                            fontSize = 11.sp,
-                                            fontWeight = FontWeight.ExtraBold,
-                                            textAlign = TextAlign.Center,
-                                            maxLines = 1,
-                                            softWrap = false
-                                        )
-                                        Text("۞", color = Color(0xFFB18A43), fontSize = 9.sp, lineHeight = 10.sp)
-                                    }
-                                }
+
                             }
                         }
                     }
