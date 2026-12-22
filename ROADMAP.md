@@ -3423,3 +3423,10 @@ Acceptance evidence required: exact-head CI, emulator interaction tests, screens
 - [x] Remove unsafe `getValue(number)` and the brittle all-114-keys equality gate.
 - [x] Move offline Quran package loading and target page-range resolution off the UI thread; guard against repeated taps while resolving.
 - [ ] Runtime acceptance: add one-time and routine Surah, Juz, Hizb, and page-range items; verify save, display, open-at-first-page, return-to-plan, and no app closure/flicker. No build/tests/emulator/device run in this source-only pass.
+
+
+## 2026-12-22 — Daily Plan V2 Quran authoring acceptance (OPEN)
+- [x] Audit and retain the existing routine/non-routine authoring flow; no rewrite from scratch.
+- [x] Preserve daily, weekly (weekday selection), monthly (day selection), yearly recurrence, and the existing optional time field.
+- [x] Make the time-picker action explicit and repair the Compose selector padding import on `main`.
+- [ ] Verify both add paths are visible and usable in the actual V2 screen; save/read back one-time and routine Surah/Juz/Hizb/page-range entries; verify each recurrence and time across dates; open the Quran at the expected location and return to the same plan date. No task is closed before exact-head CI and device acceptance.
