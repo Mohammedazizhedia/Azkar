@@ -1,3 +1,13 @@
+## 2026-12-22 — Ibn Kathir validation and in-reader tafsir switching
+
+- Kept the saved default tafsir preference intact. The reader now has a separate session-only active tafsir selection; changing editions while viewing an ayah does not overwrite the saved default.
+- Added the same five-edition selector to the in-reader tafsir chooser and both ayah-study layouts. Each newly opened tafsir view starts from the saved default, and the reader can switch editions without leaving the ayah.
+- Corrected Ibn Kathir package validation to retain the pinned primary source book 331, supplemental source book 136, the exact eight supplemental ayah keys, Arabic/source/license checks, pinned archive SHA-256, per-surah checksums, and full coverage. Supplemental publisher/edition/editor display strings are now required to be present rather than compared against brittle hard-coded spellings.
+- Replaced generic validation failures with specific messages so any remaining package mismatch identifies the failed requirement.
+- No tests, emulator checks, or APK build were run.
+
+---
+
 ## 2026-12-22 — Q3 reference and latest-main integration
 
 - Q3 reference: branch `baseline/Q3-reference-2026-12-22`, commit `da2f7cf7dc89603e310d6b1887b39ad0d3c72fdb` (the exact main checkpoint before this integration). Keep it intact for comparison/rollback.
