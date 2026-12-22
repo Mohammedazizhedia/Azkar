@@ -2721,3 +2721,7 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Multi-ayah text sharing now uses the same optional translation/tafsir/word-meaning attachment controls as single-ayah sharing, with per-ayah source/license attribution and missing-tafsir validation.
 - Added persisted 3D depth intensity and applied it consistently to the Quran page/text/Surah cards, navigation cards, and in-reader media player while retaining independent visibility switches.
 - Changes committed directly to `main`; no new branch or files. Source-only update: no compile, tests, emulator, device verification, or APK build performed.
+
+
+### Workflow note — 2026-12-22
+- A push-triggered Build 19 APK workflow (`50990918887`) started automatically on source commit `a3eddb5b6b7d1469c7b84304aa5715178941b044`; latest observed status was Android SDK setup, before APK assembly. No manual build was requested and no artifact was confirmed. Cancellation is not exposed by the available GitHub connector.
