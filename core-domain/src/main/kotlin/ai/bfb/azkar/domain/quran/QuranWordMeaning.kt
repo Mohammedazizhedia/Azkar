@@ -205,6 +205,9 @@ data class QuranAyahSharePayload(
                     payload.tafsir?.let {
                         add("التفسير: ${it.authorOrPublisher} — ${it.edition} — ${it.licenseName} — ${it.sourceUrl} — ${it.licenseUrl}")
                     }
+                    payload.wordMeaningsSource?.takeIf { it.isNotBlank() }?.let {
+                        add("معاني الكلمات: $it")
+                    }
                 }
             }.distinct()
             return buildString {
@@ -220,6 +223,7 @@ data class QuranAyahSharePayload(
         append(surahArabicName).append(" (").append(surahNumber).append(") — الآية ").append(ayahNumber)
         append("\n").append(exactArabicText)
         wordMeanings?.takeIf { it.isNotBlank() }?.let { append("\n\nمعاني الكلمات:\n").append(it) }
+        wordMeaningsSource?.takeIf { it.isNotBlank() }?.let { append("\nمصادر المعاني:\n").append(it) }
         translation?.let {
             append("\n\n").append(it.text)
             append("\nالترجمة: ").append(it.translatorOrPublisher)
