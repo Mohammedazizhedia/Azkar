@@ -2284,7 +2284,7 @@ internal fun QuranReaderScreen(
                             studyPageNumber = display.ayah.pageNumber
                             studyWordMeanings = activeWordMeanings[key]?.words.orEmpty()
                             studyContentSection = "tafsir"
-                            studyTargetWord = null
+                            tafsirTargetWord = null
                         } else {
                             showTafsirChoices = true
                         }
