@@ -5,7 +5,7 @@
 
 - Q1 is preserved at commit `9517fa5b365d3b06b4bd71d64746455387adbff0` on `baseline/Q1-build19-9517fa5`; its Build 19 workflow run #50901171493 succeeded. Do not rewrite or delete this baseline.
 - Q2 is the updated Build 19 source at `2582d79ea1b72ba0ab362bbbbeb182d12df0dcc3` (workflow #50984958956); the current main documentation head is `f1ec2dff0b61d83ce368ff462e919abd52194940`.
-- Active repair branch: `fix/Q2-quran-reader-recovery`; source repair commit: `6592edf051f7cf5d3e9c04489e8a779b85a3eec6`.
+- Active repair branch: `fix/Q2-quran-reader-recovery`; latest repair branch head: `4408bb345462df4bd5eddee85afa0bd8312e9e11`.
 - Quran page loading now probes the selected page directly instead of requiring both page 1 and page 604 to exist before any page can render. This prevents a missing endpoint page from suppressing a valid current page.
 - The media player is gated by an explicit Listen action from the ayah long-press menu, remains in the reserved area below the page, and can be disabled in Quran appearance settings. Its controls are compacted.
 - Quran appearance settings now persist independent switches for the page card, Quran-text card, Surah-name card and media player. The ayah action dialog is scrollable so its complete action list remains reachable.
