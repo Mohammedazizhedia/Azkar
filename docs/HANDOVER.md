@@ -1,3 +1,14 @@
+## Handover — Build 20 candidate and emulator gate (2026-12-22)
+
+- Build number reserved: `20`; version remains `0.3.0-dev`; package remains `ai.bfb.azkar.debug`; stable signing certificate pin is unchanged.
+- Latest completed quality gate: workflow #51044987805 on exact source head `558188e580f78394569a4c30d5e4509cd0ce6cc0`. Unit tests, Kotlin debug/release compilation, Android test-source compilation, and debug/release lint all passed. That run intentionally did not produce an APK.
+- Source corrections are in the existing files and include the requested header/footer hierarchy, page-number 3D card, removal of ayah-number 3D, text-share syntax, repeated next-ayah selection, one-line selection label, scrollable share controls, centered/content-sized image composition, and Quran target list in the Create editor.
+- Daily Plan View → Surah → Mushaf crash remains an open runtime defect. Handoff failures are logged and guarded, but the post-mount crash is not claimed fixed without a clean emulator/device launch and user acceptance.
+- This commit requests the gated emulator + Build 20 workflow. The APK must only be accepted if quality, emulator, package identity, and pinned signing checks pass.
+- Q1 baseline is preserved; no new application source paths were created.
+
+---
+
 ## Handover — Post-Build 19 acceptance corrections (2026-12-22)
 
 - Current source: `main` at `48fd52264ac9d2fe1ec8f6127e40bb0b1994be41`.
