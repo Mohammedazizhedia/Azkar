@@ -3390,3 +3390,15 @@ Acceptance evidence required: exact-head CI, emulator interaction tests, screens
 
 
 - **Build-policy exception to watch:** push-triggered run `50990918887` started automatically on `main`; latest status observed was Android SDK setup, before APK assembly. It was not manually triggered, and no APK artifact was confirmed. Cancel it in GitHub Actions if still active; do not initiate another build.
+
+
+## 2026-12-22 — Mainline consolidation and APK-trigger guard
+
+- [x] Confirm the Adhkar shelf system-Back handler is already present on main; it traverses subgroup/list levels and restores Daily Plan V2 or Prayer sessions to their owning screen. No branch transplant was needed.
+- [x] Review the current Quran single/multi text-share and image-template flows in the existing QuranReaderScreen.kt; keep the current implementation in place and do not duplicate it.
+- [x] Complete the source-only multi-ayah text-share attachment path and persisted 3D depth control as recorded above.
+- [x] Change the APK workflow so push events cannot assemble an APK by default. An APK job now runs only through explicit workflow_dispatch or a commit message containing [build-apk].
+- [ ] Device acceptance remains open for Adhkar Back, Quran text/image sharing, attachment combinations, media playback, and 3D appearance. No device acceptance is inferred from source inspection or CI.
+- [ ] Continue the remaining V2 Create/View/progress/calendar defects from the existing backlog; do not open a side branch and do not build unless explicitly requested.
+
+**Unrequested automatic workflow incident:** push commit a3eddb5b6b7d1469c7b84304aa5715178941b044 triggered run 50990918887 before the workflow guard was added. It completed successfully and uploaded artifact 17518489606. This was an automatic repository workflow, not a requested build. The new guard prevents future source pushes from doing this by default.
