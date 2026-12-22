@@ -161,8 +161,15 @@ internal object QuranAyahShareCardRenderer {
             textAlign = Paint.Align.CENTER
             typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL)
         }
-        val translationMeta = payload.translation?.let { "${it.translatorOrPublisher} • ${it.edition}" }
-        val tafsirMeta = payload.tafsir?.let { "${it.authorOrPublisher} • ${it.edition}" }
+        fun createMetadataLayout(value: String): StaticLayout =
+            StaticLayout.Builder.obtain(value, 0, value.length, sourcePaint, contentWidth)
+                .setAlignment(Layout.Alignment.ALIGN_CENTER)
+                .setTextDirection(TextDirectionHeuristics.FIRSTSTRONG_RTL)
+                .setIncludePad(true)
+                .setLineSpacing(2f, 1f)
+                .build()
+        val translationMeta = payload.translation?.let { createMetadataLayout("${it.translatorOrPublisher} • ${it.edition}") }
+        val tafsirMeta = payload.tafsir?.let { createMetadataLayout("${it.authorOrPublisher} • ${it.edition}") }
         val attributionText = buildString {
             append("مصدر النص: ").append(payload.quranTextSourceName).append(" • ").append(payload.quranTextSourceUrl)
             append("\nترخيص النص: ").append(payload.quranTextLicenseName).append(" • ").append(payload.quranTextLicenseUrl)
@@ -185,12 +192,13 @@ internal object QuranAyahShareCardRenderer {
             .setIncludePad(true)
             .setLineSpacing(4f, 1f)
             .build()
-        val supplementalHeight = (translationLayout?.height ?: 0) + (tafsirLayout?.height ?: 0) + (wordMeaningsLayout?.height ?: 0)
+        val supplementalHeight =
+            (translationLayout?.height ?: 0) + (tafsirLayout?.height ?: 0) + (wordMeaningsLayout?.height ?: 0) +
+                (translationMeta?.height ?: 0) + (tafsirMeta?.height ?: 0)
         val supplementalCount = listOfNotNull(translationLayout, tafsirLayout, wordMeaningsLayout).size
         val reservedFooter = attributionLayout.height + if (supplementalCount == 0) 95 else 155 + supplementalCount * 46
-        val supplementalMetadataCount = listOfNotNull(translationMeta, tafsirMeta, payload.wordMeaningsSource?.takeIf { it.isNotBlank() }).size
         val contentBottom = headerY + 120f + verseLayout.height + 72f +
-            supplementalHeight + supplementalCount * 68f + supplementalMetadataCount * 36f
+            supplementalHeight + supplementalCount * 68f
         val requiredHeight = kotlin.math.ceil(contentBottom + 70f + attributionLayout.height + margin + 28f).toInt()
         require(requiredHeight <= MAX_CARD_HEIGHT) {
             "المحتوى أطول من مساحة بطاقة واحدة؛ أوقف إرفاق التفسير أو اختر آيات أقل."
@@ -252,8 +260,13 @@ internal object QuranAyahShareCardRenderer {
             canvas.translate((width - contentWidth) / 2f, top)
             layout.draw(canvas)
             canvas.restore()
-            translationMeta?.let { canvas.drawText(it, width / 2f, top + layout.height + 36f, sourcePaint) }
-            supplementalTop = top + layout.height + 68f
+            translationMeta?.let { meta ->
+                canvas.save()
+                canvas.translate((width - contentWidth) / 2f, top + layout.height + 10f)
+                meta.draw(canvas)
+                canvas.restore()
+            }
+            supplementalTop = top + layout.height + (translationMeta?.height ?: 0) + 44f
         }
         tafsirLayout?.let { layout ->
             val top = minOf(height - margin - reservedFooter - layout.height - 54f, supplementalTop)
@@ -262,8 +275,13 @@ internal object QuranAyahShareCardRenderer {
             canvas.translate((width - contentWidth) / 2f, top)
             layout.draw(canvas)
             canvas.restore()
-            tafsirMeta?.let { canvas.drawText(it, width / 2f, top + layout.height + 36f, sourcePaint) }
-            supplementalTop = top + layout.height + 68f
+            tafsirMeta?.let { meta ->
+                canvas.save()
+                canvas.translate((width - contentWidth) / 2f, top + layout.height + 10f)
+                meta.draw(canvas)
+                canvas.restore()
+            }
+            supplementalTop = top + layout.height + (tafsirMeta?.height ?: 0) + 44f
         }
         wordMeaningsLayout?.let { layout ->
             val top = minOf(height - margin - reservedFooter - layout.height - 54f, supplementalTop)
