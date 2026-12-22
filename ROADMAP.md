@@ -3349,3 +3349,12 @@ Acceptance evidence required: exact-head CI, emulator interaction tests, screens
 - Refreshed all four Quranpedia archive SHA-256/size pins and package version against `quran-content/tafsir-catalog.json` (`manifestVersion: 2026-12-21`); separated the base dump version (`2026-08-10`) from Ibn Kathir's fallback source dump version (`2026-12-12`) in store validation.
 
 **Still open:** exact-head Build 19 CI run `50984958956` is compiling after the prior run `50984572797` exposed a malformed translation-tab insertion that was corrected in commit `2582d79e`; practical device acceptance for audio controls, 3D layout, share output, Juz/Hizb navigation, and install/readback of all five tafsir editions. Do not mark device acceptance complete before user verification. No emulator or test suite was run.
+
+### Build 19 result — 2026-12-22
+- Exact source commit built: `2582d79ea1b72ba0ab362bbbbeb182d12df0dcc3`.
+- GitHub Actions run `50984958956` completed its APK assembly, package/version/signature verification, and artifact upload steps successfully: https://github.com/Mohammedazizhedia/Azkar/actions/runs/50984958956
+- Artifact: `azkar-build19-debug-apk` (artifact `17515463803`).
+- APK: `Azkar_v0.3.0-dev_build19_debug.apk`; application ID `ai.bfb.azkar.debug`; version `0.3.0-dev`; build `19`.
+- APK SHA-256: `aea9977548f4fd90d71c077c40d14f509101dfaa6af80113c13153aa6b29eefe`.
+- Stable signing certificate SHA-256 unchanged: `57fd77f3d60faa95c362668b89c83cfe80a4ffd32f9f68edcf731d5b2064ce3c`.
+- No tests and no emulator were run. Real-device behavior and tafsir download/install/readback remain user acceptance items.
