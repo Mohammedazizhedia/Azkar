@@ -1145,40 +1145,26 @@ internal fun QuranReaderScreen(
                 )
                 }
                             if (displayedPage.firstOrNull()?.ayah?.ayahNumber == 1) {
+                                // Frame the Surah heading already printed in the verified Mushaf page.
+                                // Keep this plaque transparent: do not render a second Surah name.
                                 Card(
                                     modifier = Modifier
                                         .align(Alignment.TopCenter)
                                         .padding(top = 38.dp)
+                                        .width(152.dp)
+                                        .height(34.dp)
                                         .quran3dLayer(effective3dDepth, surahCard3dEnabled)
                                         .clickable { showSurahPicker = true },
                                     shape = RoundedCornerShape(12.dp),
-                                    colors = CardDefaults.cardColors(
-                                        containerColor = if (surahCard3dEnabled) Color(0xFF17483B) else Color(0xFFFFFEFA)
+                                    colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+                                    border = androidx.compose.foundation.BorderStroke(
+                                        1.5.dp,
+                                        if (surahCard3dEnabled) Color(0xFFD4B36A) else Color(0xFFB99A5A)
                                     ),
-                                    border = androidx.compose.foundation.BorderStroke(1.5.dp, Color(0xFFD4B36A)),
                                     elevation = CardDefaults.cardElevation(
-                                        defaultElevation = if (surahCard3dEnabled) (8f * effective3dDepth).dp else 3.dp
+                                        defaultElevation = if (surahCard3dEnabled) (8f * effective3dDepth).dp else 0.dp
                                     )
-                                ) {
-                                    Column(
-                                        modifier = Modifier
-                                            .padding(horizontal = 13.dp, vertical = 5.dp),
-                                        horizontalAlignment = Alignment.CenterHorizontally,
-                                        verticalArrangement = Arrangement.spacedBy(0.dp)
-                                    ) {
-                                        Text("۞", color = Color(0xFFD4B36A), fontSize = 9.sp, lineHeight = 10.sp)
-                                        Text(
-                                            "سورة ${madinahSurahNames[framedSurahNumber]}",
-                                            color = if (surahCard3dEnabled) Color(0xFFFFF9E9) else Color(0xFF17483B),
-                                            fontSize = 12.sp,
-                                            fontWeight = FontWeight.ExtraBold,
-                                            textAlign = TextAlign.Center,
-                                            maxLines = 1,
-                                            softWrap = false
-                                        )
-                                        Text("۞", color = Color(0xFFD4B36A), fontSize = 9.sp, lineHeight = 10.sp)
-                                    }
-                                }
+                                ) { }
                             }
                         }
                         if (readerChromeVisible && isAyahSelectionMode) {
@@ -1277,6 +1263,34 @@ internal fun QuranReaderScreen(
                                 ) {
                                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                                         Text(selectedPage.toString(), color = Color(0xFF123D32), fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                                    }
+                                }
+                                Card(
+                                    modifier = Modifier.widthIn(min = 92.dp, max = 132.dp).height(36.dp)
+                                        .quran3dLayer(effective3dDepth, surahCard3dEnabled)
+                                        .clickable { showSurahPicker = true },
+                                    shape = RoundedCornerShape(10.dp),
+                                    colors = CardDefaults.cardColors(
+                                        containerColor = if (surahCard3dEnabled) Color(0xFF17483B) else Color(0xFFFFFEFA)
+                                    ),
+                                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD4B36A)),
+                                    elevation = CardDefaults.cardElevation(
+                                        defaultElevation = if (surahCard3dEnabled) (6f * effective3dDepth).dp else 0.dp
+                                    )
+                                ) {
+                                    Box(
+                                        Modifier.fillMaxSize().padding(horizontal = 5.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text(
+                                            "سورة ${madinahSurahNames[framedSurahNumber]}",
+                                            color = if (surahCard3dEnabled) Color(0xFFFFF9E9) else Color(0xFF17483B),
+                                            fontSize = 9.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            textAlign = TextAlign.Center,
+                                            maxLines = 1,
+                                            softWrap = false
+                                        )
                                     }
                                 }
 
