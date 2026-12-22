@@ -625,31 +625,40 @@ internal fun DailyPlanDashboardV2Content(
                                                 Text("إضافة غير روتينية", color = palette.muted, fontSize = 11.sp)
                                             }
                                         }
-                                        val createdQuranItems = presentation.sections.flatMap { it.items }
-                                            .filter { it.item.axis == PlanAxis.QURAN }
+                                        val createdQuranItems = remember(source, contentRevision) {
+                                            runCatching {
+                                                val bundle = DailyPlanRuleStore(context.applicationContext).load()
+                                                val routineItems = bundle.routines.flatMap { rule ->
+                                                    rule.items.map { item -> item to "روتيني" }
+                                                }
+                                                val scheduledItems = bundle.scheduledRules.flatMap { rule ->
+                                                    rule.items.map { item -> item to "مرة واحدة" }
+                                                }
+                                                (routineItems + scheduledItems).distinctBy { it.first.id }
+                                            }.getOrDefault(emptyList())
+                                        }
                                         Row(verticalAlignment = Alignment.CenterVertically) {
                                             Text(
-                                                "${createdQuranItems.size} عنصر قرآني مضاف",
+                                                "${createdQuranItems.size} سورة / ورد قرآني مضاف",
                                                 color = palette.muted,
                                                 fontSize = 10.sp,
                                                 modifier = Modifier.weight(1f)
                                             )
                                             TextButton(onClick = { showCreatedQuranItems = !showCreatedQuranItems }) {
-                                                Text(if (showCreatedQuranItems) "إخفاء العناصر  ⌃" else "إظهار العناصر  ⌄", fontSize = 10.sp)
-
+                                                Text(if (showCreatedQuranItems) "إخفاء السور والأوراد  ⌃" else "إظهار السور والأوراد  ⌄", fontSize = 10.sp)
                                             }
                                         }
                                         if (showCreatedQuranItems) {
                                             if (createdQuranItems.isEmpty()) {
-                                                Text("العناصر التي تضيفها ستظهر هنا.", color = palette.muted, fontSize = 10.sp)
+                                                Text("السور والأوراد التي تضيفها ستظهر هنا.", color = palette.muted, fontSize = 10.sp)
                                             } else {
-                                                createdQuranItems.forEach { projected ->
-                                                    val target = projected.item.quranTarget
+                                                createdQuranItems.forEach { (item, originLabel) ->
+                                                    val target = item.quranTarget
                                                     val targetLabel = when (target?.kind) {
-                                                        QuranPlanTargetKind.SURAH -> "سورة ${target?.reference.orEmpty()}"
-                                                        QuranPlanTargetKind.JUZ -> "الجزء ${target?.reference.orEmpty()}"
-                                                        QuranPlanTargetKind.HIZB -> "الحزب ${target?.reference.orEmpty()}"
-                                                        QuranPlanTargetKind.PAGES -> "الصفحات ${target?.reference.orEmpty()}"
+                                                        QuranPlanTargetKind.SURAH -> "سورة ${target.reference}"
+                                                        QuranPlanTargetKind.JUZ -> "الجزء ${target.reference}"
+                                                        QuranPlanTargetKind.HIZB -> "الحزب ${target.reference}"
+                                                        QuranPlanTargetKind.PAGES -> "الصفحات ${target.reference}"
                                                         null -> "موضع قرآني"
                                                     }
                                                     Row(
@@ -660,14 +669,10 @@ internal fun DailyPlanDashboardV2Content(
                                                         verticalAlignment = Alignment.CenterVertically
                                                     ) {
                                                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                                            Text(projected.item.title, color = palette.text, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                                                            Text(item.title, color = palette.text, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                                                             Text(targetLabel, color = palette.muted, fontSize = 9.sp)
                                                         }
-                                                        Text(
-                                                            if (projected.origin == PlanRuleOrigin.ROUTINE) "روتيني" else "مرة واحدة",
-                                                            color = palette.accent,
-                                                            fontSize = 9.sp
-                                                        )
+                                                        Text(originLabel, color = palette.accent, fontSize = 9.sp)
                                                     }
                                                 }
                                             }
