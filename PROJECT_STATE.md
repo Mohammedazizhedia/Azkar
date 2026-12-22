@@ -4329,3 +4329,11 @@ A push-triggered GitHub Actions run `50990918887` (`Build 19 APK (no tests)`) st
 - The Mushaf footer now keeps all three required items inside its shared 3D container: Juz/Hizb, page number, and Surah name. The Surah footer tile uses the existing Surah-card appearance preference and opens the existing Surah picker.
 - Inside the page, the printed Surah heading is not recreated as Compose text. The previous text overlay was replaced with a transparent 3D outline plaque over the existing heading; the original page lettering and Bismillah remain the source artwork.
 - Existing files only; no new renderer or source file. No tests, emulator, APK build, or device visual validation performed. Exact plaque alignment and visibility through the transparent layer remain for physical-device confirmation.
+
+
+## 2026-12-22 — Native Surah heading frame pass
+
+- Removed the empty, screen-fixed plaque that previously appeared near the top of the Madinah page. It did not follow QVP page geometry and could frame empty space instead of the printed heading.
+- Added an independent persisted `إطار اسم السورة الأصلي` switch, wired to QVP `QvpPageView.surahFrames`. The native renderer now owns framing of original Surah headers on the page; no duplicate Surah text is introduced.
+- Footer structure and its three 3D cards were not changed. Existing page-frame and card controls remain independent.
+- No tests, emulator, or APK build were run. Device visual acceptance is still required for the native frame appearance and placement.

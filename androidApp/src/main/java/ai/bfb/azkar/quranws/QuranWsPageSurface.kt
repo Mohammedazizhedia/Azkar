@@ -63,7 +63,8 @@ fun QuranWsPageSurface(
     onEmptyPageTap: (() -> Unit)? = null,
     onVerticalSwipe: ((direction: Int) -> Unit)? = null,
     ayahMarker3dEnabled: Boolean = true,
-    ayahMarker3dDepth: Float = 1f
+    ayahMarker3dDepth: Float = 1f,
+    surahFramesEnabled: Boolean = true
 ) {
     val page = remember(pageBytes, letterLayerBytes) {
         runCatching {
@@ -91,6 +92,7 @@ fun QuranWsPageSurface(
     val markerOverlayRef = remember { mutableStateOf<AyahMarker3dOverlay?>(null) }
     val latestMarker3dEnabled = rememberUpdatedState(ayahMarker3dEnabled)
     val latestMarker3dDepth = rememberUpdatedState(ayahMarker3dDepth)
+    val latestSurahFramesEnabled = rememberUpdatedState(surahFramesEnabled)
     val latestMarkerColor = rememberUpdatedState(ayahMarkColorRgba)
     val latestPaperColor = rememberUpdatedState(paperColorArgb)
     var appliedZoomStep by remember(page) { mutableIntStateOf(Int.MIN_VALUE) }
@@ -115,6 +117,7 @@ fun QuranWsPageSurface(
                     QvpPageView(context).also { view ->
                         viewRef.value = view
                         view.paperColor = paperColorArgb
+                        view.surahFrames = latestSurahFramesEnabled.value
                         view.page = page
                         view.zoomMode = QvpZoomMode.CONTINUOUS
                         view.onWordTap = { word, _ ->
@@ -199,6 +202,7 @@ fun QuranWsPageSurface(
             viewRef.value?.let { view ->
                 runCatching {
                     if (view.paperColor != paperColorArgb) view.paperColor = paperColorArgb
+                    if (view.surahFrames != latestSurahFramesEnabled.value) view.surahFrames = latestSurahFramesEnabled.value
                     if (view.page !== page) view.page = page
                     if (view.zoomMode != QvpZoomMode.CONTINUOUS) view.zoomMode = QvpZoomMode.CONTINUOUS
                     view.requestLayout()
@@ -246,7 +250,11 @@ fun QuranWsPageSurface(
         }
     )
 
-    LaunchedEffect(page, ayahMarkColorRgba, paperColorArgb, ayahMarker3dEnabled, ayahMarker3dDepth) {
+    LaunchedEffect(page, ayahMarkColorRgba, paperColorArgb, ayahMarker3dEnabled, ayahMarker3dDepth, surahFramesEnabled) {
+        viewRef.value?.let { view ->
+            if (view.surahFrames != latestSurahFramesEnabled.value) view.surahFrames = latestSurahFramesEnabled.value
+            view.postInvalidateOnAnimation()
+        }
         page.theme(QvpTheme(ayahMark = latestAyahMarkColor.value, numeral = latestAyahMarkColor.value))
         viewRef.value?.postInvalidateOnAnimation()
         markerOverlayRef.value?.updateStyle(ayahMarkColorRgba, paperColorArgb, ayahMarker3dEnabled, ayahMarker3dDepth)
