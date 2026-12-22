@@ -1,4 +1,5 @@
 name: Build 19 APK (no tests)
+# User-authorized validation build for the latest Quran reader and Daily Plan V2 repairs.
 
 on:
   workflow_dispatch:
