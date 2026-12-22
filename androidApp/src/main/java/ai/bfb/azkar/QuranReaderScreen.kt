@@ -1932,6 +1932,10 @@ internal fun QuranReaderScreen(
                             showReaderAppearance = false
                             frameDraftEnabled = ornamentalFrameEnabled
                             frameDraft3dCardsEnabled = quran3dCardsEnabled
+                            frameDraftPageCard3dEnabled = quranPageCard3dEnabled
+                            frameDraftTextCard3dEnabled = quranTextCard3dEnabled
+                            frameDraftSurahCard3dEnabled = quranSurahCard3dEnabled
+                            frameDraftMediaPlayerEnabled = quranMediaPlayerEnabled
                             frameDraftStyle = ornamentalFrameStyle
                             frameDraftColor = ornamentalFrameColor
                             frameDraftThickness = ornamentalFrameThickness
@@ -2340,7 +2344,10 @@ internal fun QuranReaderScreen(
             onDismissRequest = { selectedAyahMenu = null },
             title = { Text("خيارات الآية", color = text) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     Text("${payload.surahArabicName} • الآية ${payload.ayahNumber}", color = accent, fontWeight = FontWeight.Bold)
                     Text("اختر شكل الصورة والإطار قبل المشاركة.", color = muted, fontSize = 12.sp)
                     Text(
