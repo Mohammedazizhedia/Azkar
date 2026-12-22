@@ -1,3 +1,11 @@
+## Handover — Post-Build 19 acceptance corrections (2026-12-22)
+
+- Current source: `main` at `48fd52264ac9d2fe1ec8f6127e40bb0b1994be41`.
+- User-tested Build 19 feedback has been translated into source corrections: Mushaf header/footer hierarchy, page-number 3D treatment, removal of ayah 3D treatment, share-text format, long-press next-ayah selection, one-line selection label, scrollable share customization, centered/content-sized share card, and Quran list moved into the Create editor.
+- The Daily Plan View → Surah → Mushaf crash is still an open runtime defect. V2 session handoff exceptions are logged and fall back to the plan, but a crash after reader mount needs device/logcat evidence and is not claimed fixed.
+- Build 19 predates this source checkpoint. No APK was built in this pass.
+- Next: run exact-head Kotlin/unit tests, compile Android test sources, run lint; then build only after verification is green and validate on device.
+
 ## Handover — post-Build 19 acceptance repair batch (2026-12-22)
 
 - Current branch: `main`; latest head: `e8d4f38df032d52cfc4a10aa746f87a985e09c60`. The behavior changes are in the preceding commits; the latest adds the single-ayah preview fallback.

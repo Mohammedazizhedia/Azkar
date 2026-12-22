@@ -1,3 +1,14 @@
+## 2026-12-22 — Quran and Daily Plan acceptance follow-up
+
+- [x] Remove the floating/header Hizb badge and move Juz + Hizb into one non-wrapping footer row.
+- [x] Apply the 3D frame treatment to the page number; disable the mistaken 3D ayah medallions.
+- [x] Match text-share output to `{verse} [Surah : ayah]`.
+- [x] Add repeated next-ayah selection from the long-press action sheet; keep selection-state labels on one line.
+- [x] Make share customization controls scrollable and center the full share-card content block while retaining content-driven card height.
+- [x] Move the existing Quran surah/wird list into the Daily Plan Create editor with expand/collapse.
+- [ ] Reproduce and close the reported crash when opening a Surah from Daily Plan View. Current source has guarded V2 session handoff/logging, but reader runtime/device acceptance is not yet verified.
+- [ ] Run exact-head Kotlin tests, Android test compilation, and lint; then perform device acceptance. No APK is built in this checkpoint.
+
 ## 2026-12-22 — Post-Build 19 acceptance fixes
 
 - [x] Remove the floating Hizb header badge and keep Juz/Hizb together in one non-wrapping footer row.

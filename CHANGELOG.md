@@ -1,3 +1,13 @@
+## 2026-12-22 — Post-Build 19 acceptance fixes
+
+- Refined Mushaf header/footer hierarchy: removed the Hizb header badge, aligned Juz/Hizb in one footer line, and moved the 3D raised card treatment to the page number.
+- Disabled the 3D ayah-number medallion.
+- Standardized Quran text sharing as `{verse} [Surah : ayah]`; added repeated next-ayah selection from long press and prevented the selection label from wrapping.
+- Made the share customization panel scrollable and centered the full content block in a content-sized share card.
+- Moved the created Quran surah/wird list into the Daily Plan V2 Create editor behind an expand/collapse control.
+- The reported View → Surah → Mushaf crash remains open pending runtime diagnosis/device acceptance. The V2 session handoff now has failure logging and a safe return to the plan.
+- No APK was built; Build 19 is older than these source changes.
+
 ## Unreleased — post-Build 19 acceptance fixes (2026-12-22)
 
 - Removed the floating Hizb badge and moved Juz/Hizb to a single-line wider footer card.

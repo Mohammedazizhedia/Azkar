@@ -1,3 +1,15 @@
+## 2026-12-22 — Post-Build 19 acceptance corrections
+
+- Current source checkpoint: `main` at `48fd52264ac9d2fe1ec8f6127e40bb0b1994be41`.
+- Quran reader: floating/header Hizb badge removed; Juz and Hizb share one non-wrapping footer line; page number uses the raised 3D card matching the Surah frame; ayah-number 3D medallion is disabled.
+- Sharing: text uses `{آية القرآن} [اسم السورة : رقم الآية]`; long-press menu can add the next ayah repeatedly; selected-state text is constrained to one line; customization panel scrolls; share-card content block is centered and its height remains content-driven.
+- Daily Plan V2: the existing Quran surah/wird list (Quran-axis items only, with routine/one-time labels) is now shown inside the Create editor behind an expand/collapse control instead of outside the editor.
+- User-reported crash remains an open acceptance defect: choosing a Surah from the View workspace opens the Mushaf and then the app stops. The V2 handoff now validates the session, logs handoff exceptions, and returns to the plan on a caught failure; this does not prove a reader/runtime crash is fixed.
+- No APK was built from this checkpoint. Build 19 predates these source changes and must not be used to judge them.
+- Required next gate: exact-head Kotlin/unit tests, Android test compilation and lint; then install and verify the new source on the user's device. Physical-device acceptance is still pending.
+
+---
+
 ## 2026-12-22 — Build 19 user-acceptance repair batch
 
 - Latest `main` head: `e8d4f38df032d52cfc4a10aa746f87a985e09c60` (Q2; Q1 untouched). The last source-behavior change is `6c530c5337bde3ebd9ac96fd4873c4b0444c403d`; later commits are verification marker and single-ayah preview correction.
