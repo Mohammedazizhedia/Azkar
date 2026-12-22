@@ -3405,3 +3405,13 @@ Acceptance evidence required: exact-head CI, emulator interaction tests, screens
 
 
 - Workflow-guard verification: push run 50992952187 for guard commit 8c203d6b81ddf50c4ea8e4d39df9c2ac8b73bf3e completed with conclusion `skipped`; no APK job ran from the guard change. The separate Android Verification and Release Candidate workflow was also skipped for that commit.
+
+
+## 2026-12-22 — Quran player placement and 3D depth follow-up (main)
+- [x] Make the existing Quran media player persistent by default when the verified Quran text package is loaded.
+- [x] Place the player directly below the reading surface and above the page footer in both reader layouts; let the ayah list consume only remaining height.
+- [x] Keep play/pause, stop, seek, volume increase/decrease, searchable reciter selection, and offline-surah library in the same player.
+- [x] Add subtle perspective/depth layering to existing Quran page/text/navigation/footer/player cards without creating parallel UI or new files.
+- [x] Synchronize player state after audio-focus loss and detach MediaPlayer listeners during release.
+- [x] Confirm the source push triggered no APK build: run 50996340126 and workflow run 50996340271 both concluded `skipped` (all four Android workflow jobs skipped).
+- [ ] Device acceptance: verify player position on phone/tablet, reciter search, playback/pause/stop/seek/volume, offline playback, audio-focus interruption, and visual 3D depth/toggles. No APK, tests, emulator, or runtime verification was performed in this pass.
