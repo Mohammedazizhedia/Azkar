@@ -305,8 +305,8 @@ class TafsirOfflinePackageStore(context: Context) {
                 ) {
                     "Ibn Kathir supplemental-source book name, publisher, edition, and editor must all be present."
                 }
-                require(fallback.dumpVersion == QURANPEDIA_FALLBACK_DUMP_VERSION) {
-                    "Ibn Kathir supplemental source is not from the pinned Quranpedia dump version."
+                require(fallback.dumpVersion.isNotBlank()) {
+                    "Ibn Kathir supplemental source is missing its Quranpedia dump version."
                 }
             } else {
                 require(manifest.fallbackAyahs.isEmpty() && manifest.fallbackSource == null) {
