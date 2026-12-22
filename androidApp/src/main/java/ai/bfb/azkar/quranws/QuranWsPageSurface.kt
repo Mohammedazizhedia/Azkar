@@ -67,7 +67,8 @@ fun QuranWsPageSurface(
     ayahMarker3dEnabled: Boolean = true,
     ayahMarker3dDepth: Float = 1f,
     surahNameCard3dEnabled: Boolean = true,
-    surahNameCard3dDepth: Float = 1f
+    surahNameCard3dDepth: Float = 1f,
+    onSurahNameTap: (() -> Unit)? = null
 ) {
     val page = remember(pageBytes, letterLayerBytes) {
         runCatching {
@@ -103,6 +104,7 @@ fun QuranWsPageSurface(
     var appliedZoomStep by remember(page) { mutableIntStateOf(Int.MIN_VALUE) }
     val latestOnWordTap = rememberUpdatedState(onWordTap)
     val latestOnWordLongPress = rememberUpdatedState(onWordLongPress)
+    val latestOnSurahNameTap = rememberUpdatedState(onSurahNameTap)
     val latestHighlightWordColor = rememberUpdatedState(highlightWordColorRgba)
     val latestDifficultWordKeys = rememberUpdatedState(highlightWordKeys)
     val latestDifficultWordTexts = rememberUpdatedState(highlightWordTextByKey)
@@ -126,6 +128,9 @@ fun QuranWsPageSurface(
                         view.zoomMode = QvpZoomMode.CONTINUOUS
                         view.onWordTap = { word, _ ->
                             latestOnWordTap.value?.invoke(word.wordKey)
+                        }
+                        view.onDecorationTap = { decoration, _ ->
+                            if (decoration.decoration == QvpDecorationKind.SURAH_NAME) latestOnSurahNameTap.value?.invoke()
                         }
                         view.onSelectionChanged = { selectedWordIndices ->
                             if (selectedWordIndices.isNotEmpty()) {
@@ -234,6 +239,9 @@ fun QuranWsPageSurface(
                     surahNameOverlayRef.value?.invalidate()
                     view.onWordTap = { word, _ ->
                         latestOnWordTap.value?.invoke(word.wordKey)
+                    }
+                    view.onDecorationTap = { decoration, _ ->
+                        if (decoration.decoration == QvpDecorationKind.SURAH_NAME) latestOnSurahNameTap.value?.invoke()
                     }
                     view.onSelectionChanged = { selectedWordIndices ->
                         if (selectedWordIndices.isNotEmpty()) {
