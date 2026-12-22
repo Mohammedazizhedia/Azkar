@@ -4039,3 +4039,14 @@ Status: requirements recorded; implementation and visual/device acceptance are n
 - PR #213 merged to main as `633e267f88a0bfe818419a4ac3ce6308e36906ae`.
 - Build number advanced to 18; version remains `0.3.0-dev`; package ID and stable signing identity unchanged.
 - Build 18 APK-only run `50848695285` is in progress. No emulator or tests requested. Physical-device acceptance remains pending.
+
+## Current update — 2026-12-22 Quran reader batch
+
+Main source baseline: `924558be81ec161a3f1f9d6db58fbeae5da8d76f`.
+
+- Added a complete in-reader media-control surface (play/pause, stop, seek, volume) and searchable reciter/riwayah and offline-surah pickers.
+- Expanded long-press actions and both text/image sharing to support optional translation, tafsir, and available word meanings with attribution; centered verse text in share cards.
+- Enabled the existing Quran ornamental-frame preference, added 3D page/navigation cards, and exposed a persisted cards on/off setting.
+- Updated Quranpedia archive sizes, SHA-256 values, and package version from the verified 2026-12-21 catalog.
+
+**Verification status:** source changes are committed on `main`; exact-head Build 19 workflow is queued. No test suite or emulator was run. Device behavior and successful offline installation/readback of each tafsir package remain pending.
