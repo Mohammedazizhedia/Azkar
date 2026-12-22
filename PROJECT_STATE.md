@@ -1,3 +1,15 @@
+## 2026-12-22 — Build 19 verified checkpoint
+
+- Source of truth: `main`, commit `f40d59e23613ef31cd7f9857c08b0b19909ab350`.
+- Build 19 APK-only workflow #51033612975 completed successfully on this exact source head. Assemble, stable signing-key check, package/version/signature verification, and artifact upload all passed.
+- APK identity: `ai.bfb.azkar.debug`, version `0.3.0-dev`, build `19`; signing certificate SHA-256 remains `57fd77f3d60faa95c362668b89c83cfe80a4ffd32f9f68edcf731d5b2064ce3c`.
+- Artifact #17536488371; APK SHA-256 `db3ab6f2d8c2ca193bd58c469604986de1df181f229aeae31a6f69764bc112b6`.
+- Source-level work in this pass is complete: tafsir validator correction; QVP-aligned 3D ayah markers and settings; long-press Share/Listen/Note; player reveal/hide gestures; Juz/Hizb 3D header; share text/image controls and content-driven image sizing; no circular image ornament; surah/ayah reference retained; consistent preview/direct/ZIP customization.
+- Build is verified, not device-tested. No automated tests or emulator tasks ran. User acceptance remains open for install, visible Mushaf page, tafsir package installation, player gestures/controls, marker settings and share output.
+- Q1 remains preserved; no Q1 changes. No new source paths were added.
+
+---
+
 ## 2026-12-22 — Q2 final source pass (build validation pending)
 
 - Added a raised 3D ayah-number medallion overlay using QVP's own ayah-mark geometry and live page line transforms; it follows the native page rather than estimating verse positions.
