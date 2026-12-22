@@ -6,6 +6,7 @@ import ai.bfb.azkar.data.quran.QuranOfflinePackageRepository
 import ai.bfb.azkar.data.quran.QuranRecitationLibraryStore
 import ai.bfb.azkar.data.quran.TafsirOfflinePackageStore
 import ai.bfb.azkar.data.quranws.QuranWsPageStore
+import ai.bfb.azkar.data.quranws.QuranWsOrnamentsRepository
 import ai.bfb.azkar.data.quranws.QuranWsTajweedSchemeStore
 import ai.bfb.azkar.quranws.QuranWsPageSurface
 import ai.bfb.azkar.data.quran.QuranReaderLibraryStore
