@@ -4115,3 +4115,12 @@ A push-triggered GitHub Actions run `50990918887` (`Build 19 APK (no tests)`) st
 - Source commits: `20d3aa116220b659738cfda9c8cc8a3cc1177e6e`, `90e540f14746117d35e792512823dff82da1087f`, `17a8640473d8006115eb162644392eca040da536`.
 - Workflow run `50996340271` completed with conclusion `skipped`; all four jobs, including APK assembly, compile/tests, and emulator, were skipped. Build 19 APK-only run `50996340126` also skipped. No APK was built and no tests/emulator were run.
 - Device/visual acceptance remains open. Next validation requires a user-authorized build and practical device review; do not claim the 3D appearance or audio playback has been verified at runtime.
+
+
+## Daily Plan V2 Quran authoring repair — 2026-12-22 (SOURCE ONLY)
+- Replaced the Surah/Juz/Hizb `DropdownMenu` popups inside the scrollable AlertDialog with an inline in-dialog selector. Surah selection now supports searching by Arabic name or number and does not open a second popup window that can be interpreted as an outside tap by the parent dialog.
+- Removed the strict `surahNames.keys == (1..114).toSet()` gate and unsafe `getValue(number)` lookup. The picker always exposes 114 positions and uses a safe fallback label if an individual name is missing; installed package names remain preferred.
+- Fixed the read-only selector to use a single explicit trailing action rather than nested click handlers; switching target type clears the previous search.
+- Moved offline Quran ZIP loading/decoding and page-range resolution for a Daily Plan Quran task from the UI thread to `Dispatchers.IO`, with a duplicate-tap guard. This avoids blocking the app while parsing the full corpus when opening a selected Surah/Juz/Hizb/pages target.
+- Commits: `026d17acf1a7fc8108cc3c67af46ed179c11e12c`, `044fd7d03bf8c60f1491734af06b893e2b21240e`, `309fd9d1c79aa5b12b7084ece3e1904343dffab3`, `377dae2c79fb7d35e6aa9b6273ff22b2be95d1ac`.
+- Source inspection confirms the editor no longer contains `DropdownMenu`/unsafe map lookups and the plan-open path performs package decoding in IO. No build, tests, emulator, or device run was performed; acceptance remains open until runtime verification.
