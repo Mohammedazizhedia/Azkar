@@ -1,3 +1,16 @@
+## 2026-12-22 — Daily Plan V2 Quran consolidation and APK request
+
+- Current source of truth: `main`; pre-consolidation source head `58d01a4a357156c74da4a7f8d8bf2a4b5016255d`. Q1 remains preserved at `baseline/Q1-build19-9517fa5`.
+- The Q2 Quran-reader repair branch is an ancestor of current `main` (main is 51 commits ahead; no Q2-only commits remain to merge). Keep Q1 baseline unchanged.
+- Daily Plan V2 Quran authoring uses one editor for routine and one-time entries: daily/weekly/monthly/yearly recurrence, selected weekdays/month days, optional end date, optional time, Surah/Juz/Hizb/page-range targets. The V2 repository persists routine and one-time rules separately.
+- Surah selection is an inline searchable list (name or number) rather than a popup nested in the dialog. Quran package decode and target-page resolution run on IO, not the UI thread.
+- Removed the unused duplicate standalone `QuranWirdScheduleEditor.kt`; removed its orphaned imports. The Daily Plan V2 Quran authoring path remains.
+- Source commits: `394c7a900a6d70c8c61364dfa91f2ba41d3d49f1` (remove obsolete imports), `b6b4b23b6eec5408a3f7ffa1d460e7d34bbcd36c` (remove duplicate editor). Build request is attached to the final handover update.
+- APK requested by user. Await Build 19 APK-only Actions result on the final `[build-apk]` commit. No tests/emulator/device acceptance are implied by APK assemble.
+- Preserve application ID `ai.bfb.azkar.debug`, VERSION/BUILD_NUMBER and stable signing identity. Q1 baseline is not overwritten.
+
+---
+
 ## 2026-12-22 — Q1/Q2 Quran reader recovery (source repair; no APK)
 
 - Q1's retained Actions artifact is #17480412993 (`azkar-build19-debug-apk`); Q2's earlier artifact is #17515463803. Neither artifact was rebuilt or replaced during this repair.
