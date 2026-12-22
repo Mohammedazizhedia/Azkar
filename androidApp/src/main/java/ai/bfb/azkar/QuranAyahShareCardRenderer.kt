@@ -264,6 +264,7 @@ internal object QuranAyahShareCardRenderer {
             layout.draw(canvas)
             canvas.restore()
             tafsirMeta?.let { canvas.drawText(it, width / 2f, top + layout.height + 36f, sourcePaint) }
+            supplementalTop = top + layout.height + 68f
         }
         wordMeaningsLayout?.let { layout ->
             val top = minOf(height - margin - reservedFooter - layout.height - 54f, supplementalTop)
