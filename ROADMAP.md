@@ -3341,11 +3341,11 @@ Acceptance evidence required: exact-head CI, emulator interaction tests, screens
 
 ## 2026-12-22 — Quran reader controls, sharing, navigation, and tafsir integrity
 
-**Implemented on `main` (source commit `0af3dd0fa08dbe0f8c70f0cd146e9259b94eb94b`):**
+**Implemented on `main` (source commit `2582d79ea1b72ba0ab362bbbbeb182d12df0dcc3`):**
 - In-reader audio controls: play/pause, stop, seek, volume, reciter selection; searchable reciter/riwayah picker and searchable offline surah-download list.
 - Ayah long-press actions: listen, note, text share, image share, study (tafsir/meanings/translation), and export to Azkar.
 - Text/image sharing now supports optional translation, local tafsir, and available word meanings with source attribution; centered Quran text in image renderer.
 - Enabled the configurable ornamental frame and added elevated 3D page/navigation cards with a settings toggle; added a top hizb selector and retained the juz/surah controls.
 - Refreshed all four Quranpedia archive SHA-256/size pins and package version against `quran-content/tafsir-catalog.json` (`manifestVersion: 2026-12-21`); separated the base dump version (`2026-08-10`) from Ibn Kathir's fallback source dump version (`2026-12-12`) in store validation.
 
-**Still open:** exact-head Build 19 CI result; practical device acceptance for audio controls, 3D layout, share output, Juz/Hizb navigation, and install/readback of all five tafsir editions. Do not mark device acceptance complete before user verification. No emulator or test suite was run.
+**Still open:** exact-head Build 19 CI run `50984958956` is compiling after the prior run `50984572797` exposed a malformed translation-tab insertion that was corrected in commit `2582d79e`; practical device acceptance for audio controls, 3D layout, share output, Juz/Hizb navigation, and install/readback of all five tafsir editions. Do not mark device acceptance complete before user verification. No emulator or test suite was run.
