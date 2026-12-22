@@ -1,5 +1,8 @@
 ## 2026-12-22 — Q1/Q2 Quran reader recovery (source repair; no APK)
 
+- Q1's retained Actions artifact is #17480412993 (`azkar-build19-debug-apk`); Q2's earlier artifact is #17515463803. Neither artifact was rebuilt or replaced during this repair.
+- Native QVP long-press now resolves the first selected word when QVP reports a multi-word/whole-ayah selection, rather than requiring exactly one selected word. Both native view creation and update callbacks use the same behavior.
+
 - Q1 is preserved at commit `9517fa5b365d3b06b4bd71d64746455387adbff0` on `baseline/Q1-build19-9517fa5`; its Build 19 workflow run #50901171493 succeeded. Do not rewrite or delete this baseline.
 - Q2 is the updated Build 19 source at `2582d79ea1b72ba0ab362bbbbeb182d12df0dcc3` (workflow #50984958956); the current main documentation head is `f1ec2dff0b61d83ce368ff462e919abd52194940`.
 - Active repair branch: `fix/Q2-quran-reader-recovery`; source repair commit: `6592edf051f7cf5d3e9c04489e8a779b85a3eec6`.
