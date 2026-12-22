@@ -3617,3 +3617,12 @@ Acceptance evidence required: exact-head CI, emulator interaction tests, screens
 - The duplicate standalone `QuranWirdScheduleEditor.kt` remains deleted. V2 still uses `QuranWirdTargetResolver` to open the selected Surah/Juz/Hizb/page range at its correct Quran location; this resolver is not a second daily-wird UI and must remain.
 - Source commit: `ea38d0da957b27926a986d904b1979e87c45cefb`.
 - No APK built for this follow-up. Device acceptance and compile/build verification remain pending.
+
+
+## 2026-12-22 — Surah-name card anchoring follow-up
+- [x] Replace the fixed top-of-page plaque with native QVP `SURAH_NAME` decoration geometry.
+- [x] Map each decoration through QVP's live line matrix so cards track the renderer's pan, zoom, and layout.
+- [x] Keep the printed Surah title as the sole title; do not draw duplicate text.
+- [x] Retain all three footer items and harmonize the Surah tile with the Juz/Hizb tile.
+- [ ] Physical-device visual acceptance: verify exact plaque padding/appearance on Surah-opening pages and pages with a Surah-name decoration in a non-opening position. Do not close visual acceptance without device evidence.
+- No tests, emulator, or APK build were run for this source update.
