@@ -1,3 +1,13 @@
+## Unreleased — Q2 final Mushaf/share pass (2026-12-22)
+
+- Added configurable raised 3D ayah-number medallions with depth and enable/disable settings.
+- Share images now size their height to selected content within each template's minimum dimensions.
+- Removed the remaining circular ornament from share cards.
+- Text exports always include the surah/ayah reference, including when Quran text is excluded.
+- Image customization now remains consistent across preview, direct sharing and multi-image ZIP export.
+
+---
+
 ## Unreleased — Q2 Mushaf interactions and share studio (2026-12-22)
 
 - Fixed a false tafsir package validation gate: the validator no longer requires a policy-review date that the existing package generator does not write into LICENSE.txt. Pinned archive SHA-256 and remaining provenance/integrity checks stay enabled.
