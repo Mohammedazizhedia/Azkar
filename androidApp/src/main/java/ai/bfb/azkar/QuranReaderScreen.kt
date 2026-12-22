@@ -574,6 +574,7 @@ internal fun QuranReaderScreen(
     var quranPageCard3dEnabled by remember { mutableStateOf(prefs.getBoolean("quran_page_card_3d_enabled", true)) }
     var quranTextCard3dEnabled by remember { mutableStateOf(prefs.getBoolean("quran_text_card_3d_enabled", true)) }
     var quranSurahCard3dEnabled by remember { mutableStateOf(prefs.getBoolean("quran_surah_card_3d_enabled", true)) }
+    var surahHeaderFrameEnabled by remember { mutableStateOf(prefs.getBoolean("quran_surah_header_frame_enabled", true)) }
     var quranMediaPlayerEnabled by remember { mutableStateOf(prefs.getBoolean("quran_media_player_enabled", true)) }
     var ornamentalFrameStyle by remember { mutableIntStateOf(prefs.getInt("ornamental_frame_style", 0).coerceIn(0, 3)) }
     var ornamentalFrameColor by remember { mutableIntStateOf(prefs.getInt("ornamental_frame_color", 0).coerceIn(0, 4)) }
@@ -586,6 +587,7 @@ internal fun QuranReaderScreen(
     var frameDraftPageCard3dEnabled by remember { mutableStateOf(quranPageCard3dEnabled) }
     var frameDraftTextCard3dEnabled by remember { mutableStateOf(quranTextCard3dEnabled) }
     var frameDraftSurahCard3dEnabled by remember { mutableStateOf(quranSurahCard3dEnabled) }
+    var frameDraftSurahHeaderFrameEnabled by remember { mutableStateOf(surahHeaderFrameEnabled) }
     var frameDraftMediaPlayerEnabled by remember { mutableStateOf(quranMediaPlayerEnabled) }
     var frameDraftStyle by remember { mutableIntStateOf(ornamentalFrameStyle) }
     var frameDraftColor by remember { mutableIntStateOf(ornamentalFrameColor) }
@@ -814,6 +816,7 @@ internal fun QuranReaderScreen(
         val pageCard3dEnabled = cardsEnabled && (if (showOrnamentalFrameSettings) frameDraftPageCard3dEnabled else quranPageCard3dEnabled)
         val textCard3dEnabled = cardsEnabled && (if (showOrnamentalFrameSettings) frameDraftTextCard3dEnabled else quranTextCard3dEnabled)
         val surahCard3dEnabled = cardsEnabled && (if (showOrnamentalFrameSettings) frameDraftSurahCard3dEnabled else quranSurahCard3dEnabled)
+        val nativeSurahHeaderFrameEnabled = if (showOrnamentalFrameSettings) frameDraftSurahHeaderFrameEnabled else surahHeaderFrameEnabled
         SideEffect { studyPaneAvailable = maxWidth >= 840.dp }
         val currentHizbNumber = displayedPage.firstOrNull()?.ayah?.hizbQuarter?.let { (it + 3) / 4 } ?: 0
         Column(
@@ -1171,6 +1174,7 @@ internal fun QuranReaderScreen(
                     ayahMarkColorRgba = nativeAyahMarkColorRgba,
                     ayahMarker3dEnabled = false,
                     ayahMarker3dDepth = 1f,
+                    surahFramesEnabled = nativeSurahHeaderFrameEnabled,
                     onEmptyPageTap = { if (!isAyahSelectionMode) readerChromeVisible = !readerChromeVisible },
                     onVerticalSwipe = { direction ->
                         if (quranMediaPlayerEnabled && !isAyahSelectionMode && !isFocusMode) {
@@ -1186,28 +1190,6 @@ internal fun QuranReaderScreen(
                     }
                 )
                 }
-                            if (displayedPage.firstOrNull()?.ayah?.ayahNumber == 1) {
-                                // Frame the Surah heading already printed in the verified Mushaf page.
-                                // Keep this plaque transparent: do not render a second Surah name.
-                                Card(
-                                    modifier = Modifier
-                                        .align(Alignment.TopCenter)
-                                        .padding(top = 38.dp)
-                                        .width(152.dp)
-                                        .height(34.dp)
-                                        .quran3dLayer(effective3dDepth, surahCard3dEnabled)
-                                        .clickable { showSurahPicker = true },
-                                    shape = RoundedCornerShape(12.dp),
-                                    colors = CardDefaults.cardColors(containerColor = Color.Transparent),
-                                    border = androidx.compose.foundation.BorderStroke(
-                                        1.5.dp,
-                                        if (surahCard3dEnabled) Color(0xFFD4B36A) else Color(0xFFB99A5A)
-                                    ),
-                                    elevation = CardDefaults.cardElevation(
-                                        defaultElevation = if (surahCard3dEnabled) (8f * effective3dDepth).dp else 0.dp
-                                    )
-                                ) { }
-                            }
                         }
                         if (readerChromeVisible && isAyahSelectionMode) {
                             val packageForSelection = activePackage
@@ -2049,6 +2031,7 @@ internal fun QuranReaderScreen(
                             frameDraftPageCard3dEnabled = quranPageCard3dEnabled
                             frameDraftTextCard3dEnabled = quranTextCard3dEnabled
                             frameDraftSurahCard3dEnabled = quranSurahCard3dEnabled
+                            frameDraftSurahHeaderFrameEnabled = surahHeaderFrameEnabled
                             frameDraftMediaPlayerEnabled = quranMediaPlayerEnabled
                             frameDraftStyle = ornamentalFrameStyle
                             frameDraftColor = ornamentalFrameColor
@@ -2994,6 +2977,14 @@ internal fun QuranReaderScreen(
                     HorizontalDivider(color = accent.copy(alpha = .16f))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text("إطار اسم السورة الأصلي", color = text, fontWeight = FontWeight.SemiBold)
+                            Text("يستخدم إطار العارض حول الاسم المطبوع داخل الصفحة، دون تكراره أو تثبيت إطار في موضع الشاشة", color = muted, fontSize = 10.sp)
+                        }
+                        Switch(checked = frameDraftSurahHeaderFrameEnabled, onCheckedChange = { frameDraftSurahHeaderFrameEnabled = it })
+                    }
+                    HorizontalDivider(color = accent.copy(alpha = .16f))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text("بطاقات الصفحة ثلاثية الأبعاد", color = text, fontWeight = FontWeight.SemiBold)
                             Text("إظهار أو إخفاء بطاقة الصفحة وإطارات الجزء والحزب واسم السورة", color = muted, fontSize = 10.sp)
                         }
@@ -3129,6 +3120,7 @@ internal fun QuranReaderScreen(
                     quranPageCard3dEnabled = frameDraftPageCard3dEnabled
                     quranTextCard3dEnabled = frameDraftTextCard3dEnabled
                     quranSurahCard3dEnabled = frameDraftSurahCard3dEnabled
+                    surahHeaderFrameEnabled = frameDraftSurahHeaderFrameEnabled
                     quranMediaPlayerEnabled = frameDraftMediaPlayerEnabled
                     showQuranMediaPlayer = quranMediaPlayerEnabled
                     ornamentalFrameStyle = frameDraftStyle
@@ -3143,6 +3135,7 @@ internal fun QuranReaderScreen(
                         .putBoolean("quran_page_card_3d_enabled", quranPageCard3dEnabled)
                         .putBoolean("quran_text_card_3d_enabled", quranTextCard3dEnabled)
                         .putBoolean("quran_surah_card_3d_enabled", quranSurahCard3dEnabled)
+                        .putBoolean("quran_surah_header_frame_enabled", surahHeaderFrameEnabled)
                         .putBoolean("quran_media_player_enabled", quranMediaPlayerEnabled)
                         .putInt("ornamental_frame_style", ornamentalFrameStyle)
                         .putInt("ornamental_frame_color", ornamentalFrameColor)
@@ -3162,6 +3155,7 @@ internal fun QuranReaderScreen(
                         frameDraftPageCard3dEnabled = true
                         frameDraftTextCard3dEnabled = true
                         frameDraftSurahCard3dEnabled = true
+                        frameDraftSurahHeaderFrameEnabled = true
                         frameDraftMediaPlayerEnabled = true
                         frameDraftStyle = 0
                         frameDraftColor = 0
