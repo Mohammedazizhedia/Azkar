@@ -343,7 +343,7 @@ internal fun QuranReaderScreen(
         recitationLoading = false
     }
 
-    LaunchedEffect(selectedPage, pageLoadAttempt) {
+    LaunchedEffect(selectedPage, madinahPagesInstalled, pageLoadAttempt) {
         madinahPageBytes = null
         madinahLetterLayerBytes = null
         madinahPageError = null
