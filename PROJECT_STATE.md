@@ -4343,6 +4343,6 @@ A push-triggered GitHub Actions run `50990918887` (`Build 19 APK (no tests)`) st
 - Base: `main` at `5ad2d43dbdbe12d5e6f32cf687d82429d8da45cf`.
 - Feature branch: `feat/qvp-original-mushaf-ornaments`.
 - Source: Quran.ws QVP `data-v0.7.0/ornaments.qvo`, pinned by exact size and SHA-256; cached separately from the strict page inventory.
-- Planned user controls: master enable, Hafs style choice, and independent ayah-mark / surah-header / page-frame toggles.
+- Implemented on the feature branch: master enable, Hafs style choice, and independent ayah-mark / surah-header / page-frame toggles. The QVP surah band defaults off to preserve the accepted in-page 3D Surah-title cards.
 - Native QVP rendering only; the legacy Compose frame is not layered over native QVP pages. Footer 3D cards and in-page 3D surah-title cards are unchanged.
 - Review status: implementation branch only; no merge, APK, device visual acceptance, tests, or emulator run claimed.
