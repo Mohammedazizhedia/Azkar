@@ -648,6 +648,8 @@ internal fun QuranReaderScreen(
             QuranAyahShareTemplate.valueOf(prefs.getString("share_template", QuranAyahShareTemplate.MADINAH_CLASSIC.name)!!)
         }.getOrDefault(QuranAyahShareTemplate.MADINAH_CLASSIC))
     }
+    var shareAsImage by remember(prefs) { mutableStateOf(prefs.getBoolean("share_as_image", true)) }
+    var includeShareQuranText by remember(prefs) { mutableStateOf(prefs.getBoolean("share_include_quran_text", true)) }
     var includeShareTranslation by remember(prefs) { mutableStateOf(prefs.getBoolean("share_include_translation", true)) }
     var includeShareTafsir by remember(prefs) { mutableStateOf(prefs.getBoolean("share_include_tafsir", false)) }
     var includeShareMeanings by remember(prefs) { mutableStateOf(prefs.getBoolean("share_include_meanings", false)) }
@@ -684,7 +686,7 @@ internal fun QuranReaderScreen(
         }
         pendingSaveFile = null
     }
-    LaunchedEffect(showTemplates, selectedPayload, selectedPayloads, selectedTemplate, includeShareTranslation, includeShareTafsir, includeShareMeanings, selectedTafsirPackageId, activeWordMeanings) {
+    LaunchedEffect(showTemplates, selectedPayload, selectedPayloads, selectedTemplate, shareAsImage, includeShareQuranText, includeShareTranslation, includeShareTafsir, includeShareMeanings, selectedTafsirPackageId, activeWordMeanings) {
         if (showTemplates && (selectedPayload != null || selectedPayloads.isNotEmpty())) {
             runCatching {
                 withContext(Dispatchers.IO) {
@@ -701,6 +703,7 @@ internal fun QuranReaderScreen(
                             "${meaning.sourceName} • ${meaning.edition} • ${meaning.sourceUrl} • ${meaning.licenseName} • ${meaning.licenseUrl}"
                         }.distinct()
                         payload.copy(
+                            exactArabicText = if (includeShareQuranText) payload.exactArabicText else "",
                             translation = if (includeShareTranslation) payload.translation else null,
                             tafsir = tafsirText?.let { textValue ->
                                 tafsirManifest?.let { manifest -> shareTafsirAttribution(textValue, manifest, payload.surahNumber, payload.ayahNumber) }
@@ -721,9 +724,9 @@ internal fun QuranReaderScreen(
                     }
                     // Render only the first card for the preview. The full set is rendered
                     // once on the actual Share or Save action to avoid 30-card duplicate work.
-                    val file = QuranAyahShareCardRenderer.render(context, prepared.first(), selectedTemplate)
-                    val bitmap = BitmapFactory.decodeFile(file.absolutePath)?.asImageBitmap()
-                        ?: error("تعذر تجهيز معاينة الصورة")
+                    val file = if (shareAsImage) QuranAyahShareCardRenderer.render(context, prepared.first(), selectedTemplate) else null
+                    val bitmap = file?.let { BitmapFactory.decodeFile(it.absolutePath)?.asImageBitmap() }
+                    if (shareAsImage && bitmap == null) error("تعذر تجهيز معاينة الصورة")
                     Triple(file, bitmap, prepared)
                 }
             }.onSuccess { (file, bitmap, prepared) ->
@@ -2610,10 +2613,23 @@ internal fun QuranReaderScreen(
     if (showTemplates && (selectedPayload != null || selectedPayloads.isNotEmpty())) {
         AlertDialog(
             onDismissRequest = { showTemplates = false },
-            title = { Text(if (selectedPayloads.isNotEmpty()) "تصميم صورة الآيات (${selectedPayloads.size})" else "تصميم صورة الآية", color = text) },
+            title = { Text(if (selectedPayloads.isNotEmpty()) "تخصيص مشاركة الآيات (${selectedPayloads.size})" else "تخصيص مشاركة الآية", color = text) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    previewImage?.let { image ->
+                Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Text("ماذا تريد أن تشارك؟", color = accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(selected = !shareAsImage, onClick = { shareAsImage = false; prefs.edit().putBoolean("share_as_image", false).apply() })
+                        Text("نص", color = text, fontSize = 12.sp)
+                        Spacer(Modifier.width(12.dp))
+                        RadioButton(selected = shareAsImage, onClick = { shareAsImage = true; prefs.edit().putBoolean("share_as_image", true).apply() })
+                        Text("صورة", color = text, fontSize = 12.sp)
+                    }
+                    Text("حدد المحتوى الذي تريد إرفاقه:", color = muted, fontSize = 11.sp)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = includeShareQuranText, onCheckedChange = { includeShareQuranText = it; prefs.edit().putBoolean("share_include_quran_text", it).apply() })
+                        Text("النص القرآني", color = text, fontSize = 11.sp)
+                    }
+                    if (shareAsImage) previewImage?.let { image ->
                         Image(image, contentDescription = "معاينة تصميم صورة الآية", modifier = Modifier.fillMaxWidth().heightIn(max = 250.dp), contentScale = ContentScale.Fit)
                         if (readySharePayloads.size > 1) {
                             Text("معاينة البطاقة الأولى من ${readySharePayloads.size} بطاقات؛ زر الحفظ ينشئ ملف ZIP يحتويها جميعًا.", color = muted, fontSize = 10.sp)
@@ -2644,7 +2660,7 @@ internal fun QuranReaderScreen(
                         })
                         Text("إرفاق معاني الكلمات المتاحة ومصادرها", color = text, fontSize = 11.sp)
                     }
-                    QuranAyahShareTemplate.values().forEach { template ->
+                    if (shareAsImage) QuranAyahShareTemplate.values().forEach { template ->
                         Row(
                             Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
                                 .background(if (selectedTemplate == template) accent.copy(alpha = .12f) else surface)
@@ -2667,24 +2683,34 @@ internal fun QuranReaderScreen(
                     if (prepared.isNotEmpty()) {
                         packageIoScope.launch {
                             runCatching {
-                                val files = withContext(Dispatchers.IO) {
-                                    QuranAyahShareCardRenderer.renderPages(context, prepared, selectedTemplate)
+                                if (!shareAsImage) {
+                                    val body = prepared.joinToString("\\n\\n━━━━━━━━━━━━\\n\\n") { item ->
+                                        buildString {
+                                            if (item.exactArabicText.isNotBlank()) {
+                                                append("﴿").append(item.exactArabicText).append("﴾")
+                                                append("\\n(سورة ").append(item.surahArabicName).append(": ").append(item.ayahNumber).append(")")
+                                            }
+                                            item.translation?.let { append("\\n\\nالترجمة:\\n").append(it.text).append("\\n").append(it.translatorOrPublisher).append(" • ").append(it.edition).append("\\n").append(it.sourceUrl).append(" • ").append(it.licenseName).append(" • ").append(it.licenseUrl) }
+                                            item.tafsir?.let { append("\\n\\nالتفسير:\\n").append(it.text).append("\\n").append(it.authorOrPublisher).append(" • ").append(it.edition).append("\\n").append(it.sourceUrl).append(" • ").append(it.licenseName).append(" • ").append(it.licenseUrl) }
+                                            item.wordMeanings?.let { append("\\n\\nمعاني الكلمات:\\n").append(it) }
+                                            item.wordMeaningsSource?.let { append("\\nمصادر المعاني:\\n").append(it) }
+                                            append("\\n\\nمصدر النص: ").append(item.quranTextSourceName).append(" • ").append(item.quranTextSourceUrl)
+                                            append("\\nترخيص النص: ").append(item.quranTextLicenseName).append(" • ").append(item.quranTextLicenseUrl)
+                                        }
+                                    }
+                                    val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(android.content.Intent.EXTRA_TEXT, body) }
+                                    context.startActivity(android.content.Intent.createChooser(send, "مشاركة محتوى الآية كنص"))
+                                } else {
+                                    val files = withContext(Dispatchers.IO) { QuranAyahShareCardRenderer.renderPages(context, prepared, selectedTemplate) }
+                                    val caption = if (prepared.size > 1) QuranAyahSharePayload.batchCaption(prepared) else prepared.single().caption()
+                                    QuranAyahShareCardRenderer.share(context, files, caption, if (files.size > 1) "مشاركة بطاقات الآيات (${files.size})" else "مشاركة صورة الآية")
                                 }
-                                val caption = if (prepared.size > 1) QuranAyahSharePayload.batchCaption(prepared) else prepared.single().caption()
-                                QuranAyahShareCardRenderer.share(
-                                    context,
-                                    files,
-                                    caption,
-                                    if (files.size > 1) "مشاركة بطاقات الآيات (${files.size})" else "مشاركة صورة الآية"
-                                )
-                            }.onFailure {
-                                renderMessage = it.message ?: "تعذر إنشاء صورة المشاركة"
-                            }
+                            }.onFailure { renderMessage = it.message ?: "تعذر تجهيز المشاركة" }
                         }
                     }
                     showTemplates = false
                 }) { Text("مشاركة") }
-                TextButton(onClick = {
+                if (shareAsImage) TextButton(onClick = {
                     val file = previewFile
                     if (file != null) {
                         if (readySharePayloads.size > 1) {
