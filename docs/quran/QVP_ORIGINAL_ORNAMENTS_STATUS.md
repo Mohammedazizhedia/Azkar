@@ -15,3 +15,11 @@
 - The reported `loadBytes` and `exceptionOrNull` unresolved references were cascading errors from that missing type/import.
 - Added the missing import only; no runtime behavior or signing configuration changed.
 - A new APK-only build attempt is being run. Device review remains pending.
+
+
+## Build 20 device crash report — safe isolation
+
+- User reported that opening the Mushaf in Build 20 closes the app.
+- Reviewed the QVP Android 0.11.0 source: its page retains the dressed ornament data, so closing the temporary `QvpOrnaments` wrapper after `dress()` is documented as supported; that is not treated as the confirmed cause.
+- Changed the newly introduced Quran.ws ornament master switch default to OFF. This restores the previously working plain QVP page path on installs without a saved preference; the user can still opt in from the ornament settings after the reader is stable.
+- Root cause remains unconfirmed until a device stack trace or successful opt-in reproduction is available. No tests or emulator are run.
