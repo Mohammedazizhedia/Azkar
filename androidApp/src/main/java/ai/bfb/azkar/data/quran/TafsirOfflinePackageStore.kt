@@ -316,11 +316,21 @@ class TafsirOfflinePackageStore(context: Context) {
                 zip.getInputStream(zip.getEntry(LICENSE_FILE)),
                 MAX_METADATA_BYTES
             ).toString(Charsets.UTF_8)
-            require(licenseText.contains(manifest.sourceName, ignoreCase = true))
-            require(licenseText.contains(manifest.sourceUrl))
-            require(licenseText.contains(manifest.licenseName))
-            require(licenseText.contains(manifest.licenseUrl))
-            require(licenseText.contains(manifest.version))
+            require(licenseText.contains(manifest.sourceName, ignoreCase = true)) {
+                "Tafsir license does not name the declared source."
+            }
+            require(licenseText.contains(manifest.sourceUrl)) {
+                "Tafsir license does not contain the declared source URL."
+            }
+            require(licenseText.contains(manifest.licenseName)) {
+                "Tafsir license does not contain the declared license name."
+            }
+            require(licenseText.contains(manifest.licenseUrl)) {
+                "Tafsir license does not contain the declared license URL."
+            }
+            require(licenseText.contains(manifest.version)) {
+                "Tafsir license does not contain the package version."
+            }
             require(licenseText.contains("Delta feed checked through")) {
                 "Tafsir license does not record the Quranpedia delta-feed verification checkpoint."
             }
@@ -353,13 +363,17 @@ class TafsirOfflinePackageStore(context: Context) {
                 val metadata = files.getJSONObject(filename)
                 val entry = zip.getEntry(filename) ?: error("Missing $filename.")
                 val bytes = readBounded(zip.getInputStream(entry), MAX_SURAH_BYTES)
-                require(bytes.size == metadata.getInt("sizeBytes"))
+                require(bytes.size == metadata.getInt("sizeBytes")) {
+                    "Quranpedia file size does not match the manifest for $filename."
+                }
                 val digest = sha256(bytes)
                 require(digest.equals(metadata.getString("sha256"), ignoreCase = true)) {
                     "Quranpedia surah checksum failed: $filename."
                 }
                 val payload = JSONObject(bytes.toString(Charsets.UTF_8))
-                require(payload.getInt("surahNumber") == surah)
+                require(payload.getInt("surahNumber") == surah) {
+                    "Quranpedia surah file identifies a different surah: $filename."
+                }
                 val commentary = payload.getJSONObject("commentaryByAyah")
                 require(commentary.length() == metadata.getInt("ayahCount")) {
                     "Quranpedia ayah count does not match the manifest for $filename."
@@ -368,8 +382,12 @@ class TafsirOfflinePackageStore(context: Context) {
                 while (keys.hasNext()) {
                     val ayahKey = keys.next()
                     val ayah = ayahKey.toInt()
-                    require(ayah in 1..AYAH_COUNTS[surah - 1])
-                    require(commentary.getString(ayahKey).isNotBlank())
+                    require(ayah in 1..AYAH_COUNTS[surah - 1]) {
+                        "Quranpedia tafsir contains an invalid ayah reference: $surah:$ayah."
+                    }
+                    require(commentary.getString(ayahKey).isNotBlank()) {
+                        "Quranpedia tafsir contains empty commentary for $surah:$ayah."
+                    }
                     availableAyahKeys += "$surah:$ayah"
                 }
                 availableAyahs += commentary.length()
