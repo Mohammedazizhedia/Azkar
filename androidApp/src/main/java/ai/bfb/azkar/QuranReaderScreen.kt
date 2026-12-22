@@ -295,10 +295,15 @@ internal fun QuranReaderScreen(
     val prefs = remember(context) { context.getSharedPreferences("azkar_quran_reader", android.content.Context.MODE_PRIVATE) }
     val packageRepository = remember(context) { QuranOfflinePackageRepository(context.applicationContext) }
     val madinahPageDirectory = remember(context) { File(context.filesDir, "quran-ws/madinah-pages-data-v0.7.0") }
+    val qvpOrnamentsRepository = remember(context) {
+        QuranWsOrnamentsRepository(File(context.filesDir, "quran-ws"))
+    }
     val tajweedSchemeStore = remember(context) { QuranWsTajweedSchemeStore(context.applicationContext) }
     var madinahPagesInstalled by remember(madinahPageDirectory) { mutableStateOf(false) }
     var madinahPageBytes by remember { mutableStateOf<ByteArray?>(null) }
     var madinahLetterLayerBytes by remember { mutableStateOf<ByteArray?>(null) }
+    var qvpOrnamentsBytes by remember { mutableStateOf<ByteArray?>(null) }
+    var qvpOrnamentsLoadError by remember { mutableStateOf<String?>(null) }
     var tajweedSchemeBytes by remember { mutableStateOf<ByteArray?>(null) }
     var madinahPageError by remember { mutableStateOf<String?>(null) }
     var pageLoadAttempt by remember { mutableIntStateOf(0) }
@@ -579,7 +584,12 @@ internal fun QuranReaderScreen(
     var ayahSelectionColorIndex by remember { mutableIntStateOf(prefs.getInt("ayah_selection_color", 0).coerceIn(ayahSelectionColors.indices)) }
     var showColorOptions by remember { mutableStateOf(false) }
     var showOrnamentalFrameSettings by remember { mutableStateOf(false) }
-    var ornamentalFrameEnabled by remember { mutableStateOf(prefs.getBoolean("ornamental_frame_enabled", true)) }
+    var ornamentalFrameEnabled by remember { mutableStateOf(prefs.getBoolean("ornamental_frame_enabled", false)) }
+    var qvpOrnamentsEnabled by remember { mutableStateOf(prefs.getBoolean("qvp_ornaments_enabled", true)) }
+    var qvpOrnamentStyle by remember { mutableStateOf(prefs.getString("qvp_ornament_style", "hafs-madinah-kabir").orEmpty()) }
+    var qvpAyahMarksEnabled by remember { mutableStateOf(prefs.getBoolean("qvp_ayah_marks_enabled", true)) }
+    var qvpSurahHeaderEnabled by remember { mutableStateOf(prefs.getBoolean("qvp_surah_header_enabled", true)) }
+    var qvpPageFrameEnabled by remember { mutableStateOf(prefs.getBoolean("qvp_page_frame_enabled", true)) }
     var quran3dCardsEnabled by remember { mutableStateOf(prefs.getBoolean("quran_3d_cards_enabled", true)) }
     var quran3dDepth by remember { mutableFloatStateOf(prefs.getFloat("quran_3d_depth", 1.0f).coerceIn(0.5f, 1.8f)) }
     var quranPageCard3dEnabled by remember { mutableStateOf(prefs.getBoolean("quran_page_card_3d_enabled", true)) }
@@ -593,6 +603,11 @@ internal fun QuranReaderScreen(
     var ornamentalFrameDensity by remember { mutableFloatStateOf(prefs.getFloat("ornamental_frame_density", 0.85f).coerceIn(0.65f, 1.6f)) }
     var ornamentalFrameOpacity by remember { mutableFloatStateOf(prefs.getFloat("ornamental_frame_opacity", 0.68f).coerceIn(0.2f, 1f)) }
     var frameDraftEnabled by remember { mutableStateOf(ornamentalFrameEnabled) }
+    var frameDraftQvpOrnamentsEnabled by remember { mutableStateOf(qvpOrnamentsEnabled) }
+    var frameDraftQvpOrnamentStyle by remember { mutableStateOf(qvpOrnamentStyle) }
+    var frameDraftQvpAyahMarksEnabled by remember { mutableStateOf(qvpAyahMarksEnabled) }
+    var frameDraftQvpSurahHeaderEnabled by remember { mutableStateOf(qvpSurahHeaderEnabled) }
+    var frameDraftQvpPageFrameEnabled by remember { mutableStateOf(qvpPageFrameEnabled) }
     var frameDraft3dCardsEnabled by remember { mutableStateOf(quran3dCardsEnabled) }
     var frameDraft3dDepth by remember { mutableFloatStateOf(quran3dDepth) }
     var frameDraftPageCard3dEnabled by remember { mutableStateOf(quranPageCard3dEnabled) }
@@ -611,6 +626,19 @@ internal fun QuranReaderScreen(
         ((selectedWordHighlightColor.green * 255).toInt() shl 16) or
         ((selectedWordHighlightColor.blue * 255).toInt() shl 8) or
         (selectedWordHighlightColor.alpha * 255).toInt()
+    LaunchedEffect(qvpOrnamentsEnabled, madinahPagesInstalled, qvpOrnamentsRepository) {
+        if (!qvpOrnamentsEnabled || !madinahPagesInstalled) {
+            qvpOrnamentsBytes = null
+            qvpOrnamentsLoadError = null
+        } else {
+            val loaded = withContext(Dispatchers.IO) {
+                runCatching { qvpOrnamentsRepository.loadBytes() }
+            }
+            qvpOrnamentsBytes = loaded.getOrNull()
+            qvpOrnamentsLoadError = loaded.exceptionOrNull()?.message
+                ?: if (loaded.getOrNull() == null) "ملف الزخارف الأصلي غير متاح حاليًا." else null
+        }
+    }
     val effectiveFrameColorIndex = if (showOrnamentalFrameSettings) frameDraftColor else ornamentalFrameColor
     val effectiveFrameOpacity = if (showOrnamentalFrameSettings) frameDraftOpacity else ornamentalFrameOpacity
     val ornamentalAyahAccent = when (effectiveFrameColorIndex) {
@@ -1099,7 +1127,9 @@ internal fun QuranReaderScreen(
                     thickness = if (showOrnamentalFrameSettings) frameDraftThickness else ornamentalFrameThickness,
                     density = if (showOrnamentalFrameSettings) frameDraftDensity else ornamentalFrameDensity,
                     opacity = if (showOrnamentalFrameSettings) frameDraftOpacity else ornamentalFrameOpacity,
-                    enabled = frameEnabled,
+                    // Native QVP pages carry their own original ornament layer; do not stack
+                    // the legacy Compose frame around them.
+                    enabled = false,
                     backgroundColor = Color.White
                 ) {
                     Card(
@@ -1193,6 +1223,12 @@ internal fun QuranReaderScreen(
                     ayahMarker3dDepth = 1f,
                     surahFramesEnabled = nativeSurahHeaderFrameEnabled,
                     surahHeader3dEnabled = surahCard3dEnabled,
+                    ornamentsBytes = qvpOrnamentsBytes,
+                    ornamentsEnabled = qvpOrnamentsEnabled,
+                    ornamentStyle = qvpOrnamentStyle,
+                    ornamentAyahMarksEnabled = qvpAyahMarksEnabled,
+                    ornamentSurahHeaderEnabled = qvpSurahHeaderEnabled,
+                    ornamentPageFrameEnabled = qvpPageFrameEnabled,
                     onEmptyPageTap = { if (!isAyahSelectionMode) readerChromeVisible = !readerChromeVisible },
                     onVerticalSwipe = { direction ->
                         if (quranMediaPlayerEnabled && !isAyahSelectionMode && !isFocusMode) {
@@ -2061,6 +2097,11 @@ internal fun QuranReaderScreen(
                                 .apply()
                             showReaderAppearance = false
                             frameDraftEnabled = ornamentalFrameEnabled
+                            frameDraftQvpOrnamentsEnabled = qvpOrnamentsEnabled
+                            frameDraftQvpOrnamentStyle = qvpOrnamentStyle
+                            frameDraftQvpAyahMarksEnabled = qvpAyahMarksEnabled
+                            frameDraftQvpSurahHeaderEnabled = qvpSurahHeaderEnabled
+                            frameDraftQvpPageFrameEnabled = qvpPageFrameEnabled
                             frameDraft3dCardsEnabled = quran3dCardsEnabled
                             frameDraftPageCard3dEnabled = quranPageCard3dEnabled
                             frameDraftTextCard3dEnabled = quranTextCard3dEnabled
@@ -3004,10 +3045,67 @@ internal fun QuranReaderScreen(
                         }
                     }
 
+                    Text("زخارف المصحف الأصلية · Quran.ws", color = accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    Text(
+                        "تُرسم داخل محرك المصحف نفسه، خلف حبر الصفحة، ولا تغطي نص القرآن. تُنزّل مرة واحدة وتُحفظ للعمل دون إنترنت.",
+                        color = muted, fontSize = 10.sp, lineHeight = 15.sp
+                    )
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text("إظهار الزخارف", color = text, fontWeight = FontWeight.SemiBold)
-                            Text("يمكن إيقافها دون التأثير على صفحة القرآن", color = muted, fontSize = 10.sp)
+                            Text("تفعيل زخارف المصحف الأصلية", color = text, fontWeight = FontWeight.SemiBold)
+                            Text("إطار الصفحة، شريط السورة، وعلامات الآيات", color = muted, fontSize = 10.sp)
+                        }
+                        Switch(checked = frameDraftQvpOrnamentsEnabled, onCheckedChange = { frameDraftQvpOrnamentsEnabled = it })
+                    }
+                    if (qvpOrnamentsLoadError != null) {
+                        Text(qvpOrnamentsLoadError.orEmpty(), color = Color(0xFFB7791F), fontSize = 10.sp)
+                    }
+                    Text("طراز المصحف", color = accent, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                    val qvpStyles = listOf(
+                        "hafs-madinah-kabir" to "مصحف المدينة · الكبير",
+                        "hafs-madinah-mumtaza" to "مصحف المدينة · الممتازة",
+                        "hafs-adi" to "حفص · المعتاد"
+                    )
+                    qvpStyles.chunked(2).forEach { rowStyles ->
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                            rowStyles.forEach { (id, label) ->
+                                val selected = frameDraftQvpOrnamentStyle == id
+                                Surface(
+                                    modifier = Modifier.weight(1f).clickable {
+                                        frameDraftQvpOrnamentStyle = id
+                                        frameDraftQvpOrnamentsEnabled = true
+                                    },
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = if (selected) accent.copy(alpha = .12f) else surface,
+                                    border = androidx.compose.foundation.BorderStroke(1.dp, if (selected) accent else accent.copy(alpha = .16f))
+                                ) {
+                                    Text(
+                                        (if (selected) "✓ " else "۞ ") + label,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp),
+                                        color = text, fontSize = 10.sp,
+                                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal
+                                    )
+                                }
+                            }
+                            if (rowStyles.size == 1) Spacer(Modifier.weight(1f))
+                        }
+                    }
+                    listOf(
+                        Triple("علامات الآيات الأصلية", frameDraftQvpAyahMarksEnabled) { value: Boolean -> frameDraftQvpAyahMarksEnabled = value },
+                        Triple("زخرفة اسم السورة", frameDraftQvpSurahHeaderEnabled) { value: Boolean -> frameDraftQvpSurahHeaderEnabled = value },
+                        Triple("إطار الصفحة", frameDraftQvpPageFrameEnabled) { value: Boolean -> frameDraftQvpPageFrameEnabled = value }
+                    ).forEach { (label, checked, change) ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(label, color = text, fontSize = 11.sp, modifier = Modifier.weight(1f))
+                            Switch(checked = checked, onCheckedChange = change)
+                        }
+                    }
+                    HorizontalDivider(color = accent.copy(alpha = .16f))
+                    Text("إطار إضافي لوضع عرض النص الاحتياطي فقط", color = accent, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text("الإطار اليدوي الاحتياطي", color = text, fontWeight = FontWeight.SemiBold)
+                            Text("لا يُستخدم مع صفحات المصحف الأصلية QVP", color = muted, fontSize = 10.sp)
                         }
                         Switch(checked = frameDraftEnabled, onCheckedChange = { frameDraftEnabled = it })
                     }
@@ -3153,6 +3251,11 @@ internal fun QuranReaderScreen(
             confirmButton = {
                 TextButton(onClick = {
                     ornamentalFrameEnabled = frameDraftEnabled
+                    qvpOrnamentsEnabled = frameDraftQvpOrnamentsEnabled
+                    qvpOrnamentStyle = frameDraftQvpOrnamentStyle
+                    qvpAyahMarksEnabled = frameDraftQvpAyahMarksEnabled
+                    qvpSurahHeaderEnabled = frameDraftQvpSurahHeaderEnabled
+                    qvpPageFrameEnabled = frameDraftQvpPageFrameEnabled
                     quran3dCardsEnabled = frameDraft3dCardsEnabled
                     quran3dDepth = frameDraft3dDepth.coerceIn(0.5f, 1.8f)
                     quranPageCard3dEnabled = frameDraftPageCard3dEnabled
@@ -3168,6 +3271,11 @@ internal fun QuranReaderScreen(
                     ornamentalFrameOpacity = frameDraftOpacity
                     prefs.edit()
                         .putBoolean("ornamental_frame_enabled", ornamentalFrameEnabled)
+                        .putBoolean("qvp_ornaments_enabled", qvpOrnamentsEnabled)
+                        .putString("qvp_ornament_style", qvpOrnamentStyle)
+                        .putBoolean("qvp_ayah_marks_enabled", qvpAyahMarksEnabled)
+                        .putBoolean("qvp_surah_header_enabled", qvpSurahHeaderEnabled)
+                        .putBoolean("qvp_page_frame_enabled", qvpPageFrameEnabled)
                         .putBoolean("quran_3d_cards_enabled", quran3dCardsEnabled)
                         .putFloat("quran_3d_depth", quran3dDepth)
                         .putBoolean("quran_page_card_3d_enabled", quranPageCard3dEnabled)
