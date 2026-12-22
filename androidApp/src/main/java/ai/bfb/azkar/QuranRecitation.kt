@@ -176,6 +176,35 @@ internal class QuranAyahAudioPlayer(context: Context) {
             player.prepareAsync()
         } catch (error: Exception) { Log.e(TAG, "Unable to prepare Quran recitation", error); stop(); onError(error.message ?: "تعذر تجهيز التلاوة.") }
     }
+    fun pause(): Boolean = runCatching {
+        val player = mediaPlayer ?: return false
+        if (!player.isPlaying) return false
+        player.pause()
+        true
+    }.getOrDefault(false)
+
+    fun resume(): Boolean = runCatching {
+        val player = mediaPlayer ?: return false
+        if (player.isPlaying) return true
+        player.start()
+        true
+    }.getOrDefault(false)
+
+    fun seekTo(positionMs: Int) {
+        runCatching {
+            val player = mediaPlayer ?: return
+            player.seekTo(positionMs.coerceIn(0, player.duration.coerceAtLeast(0)))
+        }
+    }
+
+    fun currentPositionMs(): Int = runCatching { mediaPlayer?.currentPosition ?: 0 }.getOrDefault(0)
+    fun durationMs(): Int = runCatching { mediaPlayer?.duration ?: 0 }.getOrDefault(0)
+
+    fun setVolume(volume: Float) {
+        val safeVolume = volume.coerceIn(0f, 1f)
+        runCatching { mediaPlayer?.setVolume(safeVolume, safeVolume) }
+    }
+
     fun stop() {
         runCatching { mediaPlayer?.setOnPreparedListener(null) }; runCatching { mediaPlayer?.stop() }
         runCatching { mediaPlayer?.reset() }; runCatching { mediaPlayer?.release() }; mediaPlayer = null
