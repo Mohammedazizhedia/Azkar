@@ -4085,3 +4085,5 @@ Main source baseline: `2582d79ea1b72ba0ab362bbbbeb182d12df0dcc3`.
 - Changes are source commits on `main`: `3d6ef51c06cc939c74f46a500f6810e63a06994b`, `480134eabb57340ee1dbe863dcc5b04e1fb3637a`, and `f3625f31c8220a967edb2a6af527866b4233b558`.
 - **Not verified:** no compile, automated tests, emulator, device run, or APK build was performed. Do not mark UI/runtime acceptance complete until the user checks a future build.
 - Remaining acceptance: test single/multi-ayah text and image sharing, translation/tafsir/word-meaning attachment combinations, export to Adhkar, notes, long-press behavior, reciter search/playback, and all 3D switches/depth persistence on the tablet/phone. Also finish any non-Quran V2 defects already tracked below; no new branch or APK is authorized by this update.
+
+- Follow-up source correction `a3eddb5b6b7d1469c7b84304aa5715178941b044` moves all selected-ayah tafsir reads into the IO context before assembling the multi-share payload; no suspend call remains inside the non-suspending list transform.
