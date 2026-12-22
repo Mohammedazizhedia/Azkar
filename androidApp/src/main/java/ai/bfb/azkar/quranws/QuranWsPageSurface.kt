@@ -154,6 +154,7 @@ fun QuranWsPageSurface(
                         ))
                         markerOverlayRef.value = AyahMarker3dOverlay(context, page, view, ayahMarkColorRgba, paperColorArgb, ayahMarker3dEnabled, ayahMarker3dDepth)
                         addView(markerOverlayRef.value, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+                        view.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> markerOverlayRef.value?.invalidate() }
                         // QVP may receive its page before AndroidView is attached.
                         view.post {
                             view.requestLayout()
@@ -162,6 +163,7 @@ fun QuranWsPageSurface(
                                 appliedZoomStep = zoomStep
                             }
                             view.invalidate()
+                            markerOverlayRef.value?.invalidate()
                         }
                     }
                 }.onFailure {
@@ -382,6 +384,7 @@ private class AyahMarker3dOverlay(
             border.color = android.graphics.Color.argb(220, 255, 255, 255)
             canvas.drawCircle(point[0], point[1], radius * 0.88f, border)
             val digits = mark.ayah.toString().map { ch -> if (ch in '0'..'9') "٠١٢٣٤٥٦٧٨٩"[ch - '0'] else ch }.joinToString("")
+            number.color = if ((red * 299 + green * 587 + blue * 114) / 1000 > 150) android.graphics.Color.rgb(20, 48, 40) else android.graphics.Color.WHITE
             number.textSize = radius * 1.02f
             val baseline = point[1] - (number.ascent() + number.descent()) / 2f
             canvas.drawText(digits, point[0], baseline, number)
