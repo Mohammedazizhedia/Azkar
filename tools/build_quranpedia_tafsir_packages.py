@@ -24,6 +24,7 @@ SOURCE_NAME = "Quranpedia.net"
 SOURCE_URL = "https://quranpedia.net"
 LICENSE_NAME = "Quranpedia Official Dump Usage Policy"
 LICENSE_URL = "https://quranpedia.net/api-docs#usage-policy"
+BASE_DUMP_VERSION = "2026-08-10"
 
 BOOKS = {
     2: {"package_id": "quranpedia-tafsir-al-baghawi", "edition": "AL_BAGHAWI", "minimum": 6236},
@@ -83,41 +84,81 @@ def load_source(source_dir, book_id):
     return json.loads(gzip.decompress(path.read_bytes()))
 
 
-def validate_freshness(source_dir, manifest, changes):
+def validate_freshness(source_dir, manifest):
+    """Verify every selected dump against Quranpedia's current per-file manifest.
+
+    The changes endpoint is capped at 1,000 rows per content type. A truncated
+    global delta must not invalidate official dump files that independently
+    match the current manifest's byte count and SHA-256. Per-file built_at is
+    retained in package provenance so older-but-current official files remain
+    explicitly distinguishable from newer ones.
+    """
     manifest_version = str(manifest.get("version", "")).strip()
-    if not manifest_version:
-        raise RuntimeError("Quranpedia manifest version is missing.")
-    target_ids = set(BOOKS)
-    change_sets = changes.get("changes", {})
-    tafsir_delta = change_sets.get("ayah_book_contents", {})
-    if tafsir_delta.get("truncated"):
-        raise RuntimeError("Quranpedia tafsir delta feed is truncated.")
-    changed = [
-        row for row in tafsir_delta.get("rows", [])
-        if int(row.get("book", row.get("book_id", -1))) in target_ids
-    ]
-    if changed:
-        raise RuntimeError("Selected tafsir changed; refetch required: " + json.dumps(changed[:5], ensure_ascii=False))
-    book_delta = change_sets.get("books", {})
-    if book_delta.get("truncated"):
-        raise RuntimeError("Quranpedia book metadata delta feed is truncated.")
-    changed_books = {int(row.get("book", -1)) for row in book_delta.get("rows", [])}
-    if target_ids & changed_books:
-        raise RuntimeError(f"Selected book metadata changed: {sorted(target_ids & changed_books)}")
+    manifest_generated_at = str(manifest.get("generated_at", "")).strip()
+    if not manifest_version or not manifest_generated_at:
+        raise RuntimeError("Quranpedia manifest version/generated_at is missing.")
+
+    target_ids = set(BOOKS) | {136}
     removed = {
         int(book_id)
-        for item in changes.get("removed", [])
+        for item in manifest.get("removed_books", [])
         for book_id in item.get("books", [])
     }
     if target_ids & removed:
-        raise RuntimeError(f"Quranpedia removed selected books: {sorted(target_ids & removed)}")
-    verified_through = str(changes.get("until", "")).strip()
-    if not verified_through:
-        raise RuntimeError("Quranpedia delta watermark is missing.")
-    return manifest_version, verified_through
+        raise RuntimeError(f"Quranpedia removed selected tafsir books: {sorted(target_ids & removed)}")
+
+    files = {
+        str(item.get("name", "")): item
+        for item in manifest.get("files", [])
+        if isinstance(item, dict)
+    }
+    source_file_built_at = {}
+    for book_id in sorted(target_ids):
+        filename = f"tafsir-book-{book_id}.json.gz"
+        metadata = files.get(filename)
+        if not metadata:
+            raise RuntimeError(f"Official Quranpedia manifest does not list {filename}.")
+        path = source_dir / "Tafsir" / filename
+        if not path.is_file():
+            raise RuntimeError(f"Missing official Quranpedia dump: {filename}.")
+        raw = path.read_bytes()
+        expected_size = int(metadata.get("bytes", -1))
+        expected_sha = str(metadata.get("sha256", "")).strip().lower()
+        if len(raw) != expected_size:
+            raise RuntimeError(
+                f"{filename} size mismatch: downloaded={len(raw)} manifest={expected_size}."
+            )
+        actual_sha = sha256(raw)
+        if not expected_sha or actual_sha != expected_sha:
+            raise RuntimeError(f"{filename} SHA-256 does not match the official Quranpedia manifest.")
+
+        built_at = str(metadata.get("built_at", "")).strip()
+        if len(built_at) < 10:
+            raise RuntimeError(f"{filename} has no valid per-file built_at timestamp.")
+        try:
+            source = json.loads(gzip.decompress(raw))
+        except Exception as exc:
+            raise RuntimeError(f"{filename} is not a valid gzip JSON dump: {exc}") from exc
+        book = source.get("book") or {}
+        license_data = source.get("license") or {}
+        if int(book.get("id", -1)) != book_id:
+            raise RuntimeError(f"{filename} contains the wrong Quranpedia book ID.")
+        if (book.get("language") or {}).get("code") != "ar":
+            raise RuntimeError(f"{filename} is not an Arabic tafsir dump.")
+        if license_data.get("source") != SOURCE_URL:
+            raise RuntimeError(f"{filename} does not identify the official Quranpedia source.")
+        source_version = str(license_data.get("version", "")).strip()
+        if source_version != built_at[:10]:
+            raise RuntimeError(
+                f"{filename} license.version={source_version or 'missing'} does not match "
+                f"official built_at date {built_at[:10]}."
+            )
+        source_file_built_at[book_id] = built_at
+
+    return manifest_version, manifest_generated_at, source_file_built_at
 
 
-def build_one(source_dir, output_dir, book_id, manifest_version, verified_through):
+def build_one(source_dir, output_dir, book_id, manifest_version, manifest_generated_at, source_file_built_at):
     spec = BOOKS[book_id]
     source = load_source(source_dir, book_id)
     book = source.get("book") or {}
@@ -165,18 +206,33 @@ def build_one(source_dir, output_dir, book_id, manifest_version, verified_throug
             raise RuntimeError("Ibn Kathir fallback book metadata is invalid.")
         if fallback_license.get("source") != SOURCE_URL or not fallback_license.get("version"):
             raise RuntimeError("Ibn Kathir fallback source marker/version is invalid.")
-        fallback_rows = {
-            (int(row["surah"]), int(row["ayah"])): row
-            for row in fallback_source.get("ayahs", [])
-        }
+        fallback_rows = {}
+        for row in fallback_source.get("ayahs", []):
+            key = (int(row["surah"]), int(row["ayah"]))
+            if key in fallback_rows:
+                raise RuntimeError(f"Duplicate supplemental Ibn Kathir ayah {key[0]}:{key[1]} in book 136.")
+            fallback_rows[key] = row
         all_keys = {(surah, ayah) for surah, count in enumerate(AYAH_COUNTS, start=1) for ayah in range(1, count + 1)}
-        for surah, ayah in sorted(all_keys - seen):
+        expected_fallback = {
+            (16, 73), (82, 13), (82, 14), (82, 15),
+            (82, 16), (82, 17), (82, 18), (82, 19),
+        }
+        missing_primary = all_keys - seen
+        if missing_primary != expected_fallback:
+            actual = sorted(f"{surah}:{ayah}" for surah, ayah in missing_primary)
+            expected = sorted(f"{surah}:{ayah}" for surah, ayah in expected_fallback)
+            raise RuntimeError(
+                "Ibn Kathir Dar al-Kutub source has an unexpected missing-ayah set; "
+                f"expected={expected}; actual={actual}."
+            )
+        for surah, ayah in sorted(expected_fallback):
             row = fallback_rows.get((surah, ayah))
             commentary = clean_commentary((row or {}).get("content") or [])
-            if commentary:
-                by_surah[surah][str(ayah)] = commentary
-                seen.add((surah, ayah))
-                fallback_used.append(f"{surah}:{ayah}")
+            if not commentary:
+                raise RuntimeError(f"Ibn Kathir supplemental book 136 has no text for {surah}:{ayah}.")
+            by_surah[surah][str(ayah)] = commentary
+            seen.add((surah, ayah))
+            fallback_used.append(f"{surah}:{ayah}")
 
     total = sum(len(values) for values in by_surah.values())
     all_ayahs = {(surah, ayah) for surah, count in enumerate(AYAH_COUNTS, start=1) for ayah in range(1, count + 1)}
@@ -212,7 +268,7 @@ def build_one(source_dir, output_dir, book_id, manifest_version, verified_throug
     editor = book.get("mohaqeq") or "غير محدد"
     edition = book.get("edition") or "غير محدد"
     author_or_publisher = f"{author} — {publisher}؛ الطبعة: {edition}؛ التحقيق: {editor}"
-    package_version = f"{source_version}+verified-{verified_through[:10]}"
+    package_version = f"{BASE_DUMP_VERSION}+source-{source_version}+manifest-{manifest_version}"
 
     manifest = {
         "formatVersion": 2,
@@ -232,7 +288,8 @@ def build_one(source_dir, output_dir, book_id, manifest_version, verified_throug
         "sourceBookName": book.get("name"),
         "sourceDumpVersion": source_version,
         "sourceManifestVersion": manifest_version,
-        "syncVerifiedThrough": verified_through,
+        "sourceManifestGeneratedAt": manifest_generated_at,
+        "sourceFileBuiltAt": source_file_built_at[book_id],
         "availableAyahCount": total,
         "totalAyahCount": TOTAL_AYAHS,
         "coveragePercent": round(total * 100.0 / TOTAL_AYAHS, 4),
@@ -247,6 +304,7 @@ def build_one(source_dir, output_dir, book_id, manifest_version, verified_throug
             "edition": (fallback_source.get("book") or {}).get("edition"),
             "editor": (fallback_source.get("book") or {}).get("mohaqeq"),
             "dumpVersion": str((fallback_source.get("license") or {}).get("version", "")),
+            "builtAt": source_file_built_at[136],
         } if fallback_source else None),
         "sourcePublisher": publisher,
         "sourceEditor": editor,
@@ -268,8 +326,12 @@ def build_one(source_dir, output_dir, book_id, manifest_version, verified_throug
         f"Editor: {editor}",
         f"Source dump version: {source_version}",
         f"Quranpedia manifest version: {manifest_version}",
-        f"Delta feed checked through: {verified_through}",
-        *(["Fallback source: Quranpedia book 136 — Dar Taybah, second edition, edited by Sami Salama.",
+        f"Source dump built at: {source_file_built_at[book_id]}",
+        f"Official manifest generated at: {manifest_generated_at}",
+        *([f"Fallback source: Quranpedia book 136 — {(fallback_source.get('book') or {}).get('nasher')}; "
+           f"edition: {(fallback_source.get('book') or {}).get('edition')}; "
+           f"editor: {(fallback_source.get('book') or {}).get('mohaqeq')}.",
+           f"Fallback source dump built at: {source_file_built_at[136]}",
            "Fallback ayah keys: " + ", ".join(fallback_used)] if fallback_used else []),
         "",
         "Arabic license notice:",
@@ -302,7 +364,8 @@ def build_one(source_dir, output_dir, book_id, manifest_version, verified_throug
         "publisher": publisher,
         "sourceEdition": edition,
         "sourceDumpVersion": source_version,
-        "syncVerifiedThrough": verified_through,
+        "sourceManifestGeneratedAt": manifest_generated_at,
+        "sourceFileBuiltAt": source_file_built_at[book_id],
         "availableAyahCount": total,
         "totalAyahCount": TOTAL_AYAHS,
         "coveragePercent": round(total * 100.0 / TOTAL_AYAHS, 4),
@@ -320,23 +383,30 @@ def main():
     parser.add_argument("--output-dir", required=True, type=Path)
     args = parser.parse_args()
     manifest_path = args.source_dir / "Licenses" / "manifest.json"
-    changes_path = args.source_dir / "Licenses" / "changes-since-2026-08-10.json"
-    if not manifest_path.is_file() or not changes_path.is_file():
-        raise SystemExit("Official Quranpedia manifest and changes feed are required.")
+    if not manifest_path.is_file():
+        raise SystemExit("Official Quranpedia manifest is required.")
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    changes = json.loads(changes_path.read_text(encoding="utf-8"))
-    manifest_version, verified_through = validate_freshness(args.source_dir, manifest, changes)
+    manifest_version, manifest_generated_at, source_file_built_at = validate_freshness(
+        args.source_dir, manifest
+    )
     index = {
         "source": SOURCE_URL,
         "manifestVersion": manifest_version,
-        "baseDumpVersion": "2026-08-10",
-        "verifiedThrough": verified_through,
-        "deltaBooksChecked": sorted(BOOKS),
+        "manifestGeneratedAt": manifest_generated_at,
+        "baseDumpVersion": BASE_DUMP_VERSION,
+        "freshnessVerification": "official-manifest-file-size-and-sha256",
+        "verifiedSourceBooks": {
+            str(book_id): source_file_built_at[book_id]
+            for book_id in sorted(set(BOOKS) | {136})
+        },
         "storageFormat": "surah-json-v1",
         "packages": [],
     }
     for book_id in sorted(BOOKS):
-        item = build_one(args.source_dir, args.output_dir, book_id, manifest_version, verified_through)
+        item = build_one(
+            args.source_dir, args.output_dir, book_id, manifest_version,
+            manifest_generated_at, source_file_built_at
+        )
         index["packages"].append(item)
         print(
             f"PACKAGE_OK | {item['packageId']} | {item['availableAyahCount']}/{TOTAL_AYAHS} "

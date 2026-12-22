@@ -333,8 +333,11 @@ class TafsirOfflinePackageStore(context: Context) {
             require(licenseText.contains(manifest.version)) {
                 "Tafsir license does not contain the package version."
             }
-            require(licenseText.contains("Delta feed checked through")) {
-                "Tafsir license does not record the Quranpedia delta-feed verification checkpoint."
+            require(licenseText.contains("Source dump built at:")) {
+                "Tafsir license is missing the official source dump build timestamp."
+            }
+            require(licenseText.contains("Official manifest generated at:")) {
+                "Tafsir license is missing the official manifest generation timestamp."
             }
             require(licenseText.contains("Attribution", ignoreCase = true)) {
                 "Tafsir license is missing its attribution statement."
