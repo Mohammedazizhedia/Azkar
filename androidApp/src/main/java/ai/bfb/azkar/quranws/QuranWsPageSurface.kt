@@ -72,7 +72,7 @@ fun QuranWsPageSurface(
     surahHeader3dEnabled: Boolean = true,
     ornamentsBytes: ByteArray? = null,
     ornamentsEnabled: Boolean = true,
-    ornamentStyle: String = "hafs-madinah-kabir",
+    ornamentStyle: String = "mushaf-hafs-madinah-kabir",
     ornamentAyahMarksEnabled: Boolean = true,
     ornamentSurahHeaderEnabled: Boolean = true,
     ornamentPageFrameEnabled: Boolean = true
