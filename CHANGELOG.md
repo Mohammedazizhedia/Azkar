@@ -1,3 +1,7 @@
+## Unreleased — Build 20 Mushaf crash isolation
+- Changed the newly added Quran.ws ornament layer to opt-in (default OFF) so a fresh install opens the existing native Mushaf renderer without activating the new ornament path. The feature remains available through its settings; footer and in-page 3D cards are unchanged.
+- This is a containment step, not a confirmed root-cause fix. Device logcat is still needed if the plain reader path also crashes.
+
 ## 2026-12-22 — Refresh pinned Quranpedia package downloads
 
 - Updated the Android download worker's pinned archive sizes and SHA-256 values for all four Quranpedia tafsir packages to match the newly published `quran-content` artifacts generated from the official manifest.
