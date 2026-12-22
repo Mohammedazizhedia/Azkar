@@ -2415,3 +2415,7 @@ Continue directly from `main`; do not branch or create replacement files for thi
 - No compile, tests, emulator, device validation, or APK build was run. Keep the roadmap acceptance items open until practical verification. Next: inspect the rest of the open V2 issues on `main`, finish source repairs in existing files, and update these same docs. Do not build an APK unless explicitly requested.
 
 - Follow-up commit `a3eddb5b6b7d1469c7b84304aa5715178941b044` performs multi-ayah tafsir lookups in one IO-context association step before the synchronous payload map. This avoids placing a suspending context switch inside a regular collection transform.
+
+
+### Build workflow guard — 2026-12-22
+- Automatic push run: `50990918887` (`Build 19 APK (no tests)`), head `a3eddb5b6b7d1469c7b84304aa5715178941b044`. Last observed status: `in_progress`, Android SDK setup; APK assembly pending. This was triggered by the source push, not by a manual build request. The connected GitHub actions do not expose cancellation; if still active, cancel it from the Actions run page before assembly. No artifact is confirmed.
