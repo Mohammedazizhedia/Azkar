@@ -322,6 +322,7 @@ private class AyahMarker3dOverlay(
     private var isEnabled = enabled
     private var extrusion = depth.coerceIn(0.5f, 1.8f)
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val paperPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val shadow = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = android.graphics.Color.argb(105, 0, 0, 0) }
     private val border = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 1.25f }
     private val number = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -357,7 +358,8 @@ private class AyahMarker3dOverlay(
             matrix.mapPoints(point)
             val radius = max(7f, matrix.mapRadius(mark.r))
             val coverRadius = radius * 1.22f
-            canvas.drawCircle(point[0], point[1], coverRadius, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = paper })
+            paperPaint.color = paper
+            canvas.drawCircle(point[0], point[1], coverRadius, paperPaint)
             val offset = max(1f, radius * 0.13f * extrusion)
             canvas.drawCircle(point[0] + offset, point[1] + offset, radius * 1.02f, shadow)
             val color = ((markerRgba ushr 8) or ((markerRgba and 0xFF) shl 24))
