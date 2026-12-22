@@ -2942,3 +2942,10 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Restored Surah name as the third item in the shared 3D footer alongside Juz/Hizb and page number.
 - Replaced the in-page duplicate Surah text overlay with a transparent 3D frame around the Surah heading already printed on the Mushaf page; no extra Surah name is drawn.
 - No tests, emulator, APK build, or device validation performed.
+
+
+## 2026-12-22 — QVP-anchored Surah-name cards
+- Replaced the fixed top-center empty frame with 3D plaques anchored to QVP's native `SURAH_NAME` decoration bounds and live line transforms. Original printed lettering remains the only Surah title; no duplicate Compose text is added.
+- The overlay refreshes with QVP touch/zoom and viewport layout changes. It uses the existing Surah-card enable/depth preference.
+- Restored consistent footer styling: the Surah-name tile now matches the neighboring Juz/Hizb tile's light face, gold rim, and raised treatment; all three footer items remain.
+- No tests, emulator, APK build, or device visual validation performed.
