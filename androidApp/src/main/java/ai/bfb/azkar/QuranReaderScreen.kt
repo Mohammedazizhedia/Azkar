@@ -61,6 +61,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -1099,7 +1100,10 @@ internal fun QuranReaderScreen(
                                 }
                             }
                         }
-                        Box(Modifier.weight(1f).fillMaxWidth()) {
+                        // Keep the native QVP page inside its measured reading viewport.
+                        // The player expands below this weighted region; clipping prevents the
+                        // shrinking native page from painting over the Surah footer during resize.
+                        Box(Modifier.weight(1f).fillMaxWidth().clipToBounds()) {
                 Card(
                     modifier = Modifier.fillMaxSize().padding(8.dp).quran3dLayer(effective3dDepth, textCard3dEnabled),
                     shape = if (textCard3dEnabled) RoundedCornerShape(18.dp) else RoundedCornerShape(0.dp),
