@@ -3989,17 +3989,32 @@ private fun AzkarApp(
                                     }
                                 }
                                 resolvedRange.onSuccess { range ->
-                                    activeQuranV2Session = QuranPlanSessionContext.fromProjection(
-                                        date = taskDate,
-                                        projected = projected,
-                                        firstPage = range.firstPage,
-                                        lastPage = range.lastPage
-                                    )
-                                    pendingQuranPage = range.firstPage
-                                    returnToV2PlanAfterQuran = true
-                                    showDailyPlanV2 = false
-                                    showHomeDashboard = false
-                                    openQuranReaderDestination()
+                                    runCatching {
+                                        val session = QuranPlanSessionContext.fromProjection(
+                                            date = taskDate,
+                                            projected = projected,
+                                            firstPage = range.firstPage,
+                                            lastPage = range.lastPage
+                                        )
+                                        activeQuranV2Session = session
+                                        pendingQuranPage = range.firstPage
+                                        returnToV2PlanAfterQuran = true
+                                        showDailyPlanV2 = false
+                                        showHomeDashboard = false
+                                        openQuranReaderDestination()
+                                    }.onFailure { error ->
+                                        activeQuranV2Session = null
+                                        pendingQuranPage = null
+                                        returnToV2PlanAfterQuran = false
+                                        showDailyPlanV2 = true
+                                        showHomeDashboard = false
+                                        android.util.Log.e("AzkarDailyPlanQuran", "Failed to open Quran from Daily Plan V2", error)
+                                        android.widget.Toast.makeText(
+                                            context,
+                                            error.message ?: "تعذر فتح موضع الورد في المصحف. بقيت الخطة اليومية مفتوحة.",
+                                            android.widget.Toast.LENGTH_LONG
+                                        ).show()
+                                    }
                                 }.onFailure { error ->
                                     android.widget.Toast.makeText(
                                         context,
