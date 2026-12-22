@@ -55,7 +55,10 @@ internal class QuranWsOrnamentsRepository(private val storageRoot: File) {
                 connection.disconnect()
             }
             val bytes = temporary.readBytes()
-            require(isVerified(bytes)) { "Quran ornament asset checksum or size mismatch." }
+            if (!isVerified(bytes)) {
+                temporary.delete()
+                error("Quran ornament asset checksum or size mismatch.")
+            }
             if (target.exists()) check(target.delete()) { "Cannot replace the old Quran ornament cache." }
             check(temporary.renameTo(target)) { "Cannot activate the verified Quran ornament asset." }
             bytes
