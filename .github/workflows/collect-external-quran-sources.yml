@@ -160,16 +160,16 @@ jobs:
                           audit.append(f"changes.{key}: count={value.get('count', len(rows))}; truncated={value.get('truncated', False)}")
                           if key == "ayah_book_contents":
                               if value.get("truncated"):
-                                  errors.append("TAFSIR_DELTA_TRUNCATED | Quranpedia tafsir updates are incomplete.")
+                                  audit.append("Quranpedia tafsir delta is truncated at its documented 1,000-row cap; official dump freshness is checked per file using manifest SHA-256 and built_at.")
                               relevant = [row for row in rows if int(row.get("book", -1)) in target_ids]
                               if relevant:
-                                  errors.append(f"TAFSIR_DELTA_REQUIRED | selected books changed: {relevant[:5]}")
+                                  audit.append(f"Observed selected-book tafsir delta rows: {len(relevant)}; package generation verifies the corresponding official dump files against manifest hashes.")
                               else:
                                   audit.append("No ayah_book_contents changes for selected tafsir books since 2026-08-10.")
                           if key == "books":
                               changed = [row for row in rows if int(row.get("book", -1)) in target_ids]
                               if changed:
-                                  errors.append(f"TAFSIR_BOOK_METADATA_CHANGED | {changed[:5]}")
+                                  audit.append(f"Observed selected-book metadata delta rows: {len(changed)}; official dump files remain subject to manifest hash verification.")
                   removed_ids = {int(book_id) for item in changes.get("removed", []) for book_id in item.get("books", [])}
                   if target_ids & removed_ids:
                       errors.append(f"TAFSIR_BOOK_REMOVED | {sorted(target_ids & removed_ids)}")
