@@ -2691,18 +2691,18 @@ internal fun QuranReaderScreen(
                         packageIoScope.launch {
                             runCatching {
                                 if (!shareAsImage) {
-                                    val body = prepared.joinToString("\\n\\n━━━━━━━━━━━━\\n\\n") { item ->
+                                    val body = prepared.joinToString("\n\n━━━━━━━━━━━━\n\n") { item ->
                                         buildString {
                                             if (item.exactArabicText.isNotBlank()) {
                                                 append("﴿").append(item.exactArabicText).append("﴾")
-                                                append("\\n(سورة ").append(item.surahArabicName).append(": ").append(item.ayahNumber).append(")")
+                                                append("\n(سورة ").append(item.surahArabicName).append(": ").append(item.ayahNumber).append(")")
                                             }
-                                            item.translation?.let { append("\\n\\nالترجمة:\\n").append(it.text).append("\\n").append(it.translatorOrPublisher).append(" • ").append(it.edition).append("\\n").append(it.sourceUrl).append(" • ").append(it.licenseName).append(" • ").append(it.licenseUrl) }
-                                            item.tafsir?.let { append("\\n\\nالتفسير:\\n").append(it.text).append("\\n").append(it.authorOrPublisher).append(" • ").append(it.edition).append("\\n").append(it.sourceUrl).append(" • ").append(it.licenseName).append(" • ").append(it.licenseUrl) }
-                                            item.wordMeanings?.let { append("\\n\\nمعاني الكلمات:\\n").append(it) }
-                                            item.wordMeaningsSource?.let { append("\\nمصادر المعاني:\\n").append(it) }
-                                            append("\\n\\nمصدر النص: ").append(item.quranTextSourceName).append(" • ").append(item.quranTextSourceUrl)
-                                            append("\\nترخيص النص: ").append(item.quranTextLicenseName).append(" • ").append(item.quranTextLicenseUrl)
+                                            item.translation?.let { append("\n\nالترجمة:\n").append(it.text).append("\n").append(it.translatorOrPublisher).append(" • ").append(it.edition).append("\n").append(it.sourceUrl).append(" • ").append(it.licenseName).append(" • ").append(it.licenseUrl) }
+                                            item.tafsir?.let { append("\n\nالتفسير:\n").append(it.text).append("\n").append(it.authorOrPublisher).append(" • ").append(it.edition).append("\n").append(it.sourceUrl).append(" • ").append(it.licenseName).append(" • ").append(it.licenseUrl) }
+                                            item.wordMeanings?.let { append("\n\nمعاني الكلمات:\n").append(it) }
+                                            item.wordMeaningsSource?.let { append("\nمصادر المعاني:\n").append(it) }
+                                            append("\n\nمصدر النص: ").append(item.quranTextSourceName).append(" • ").append(item.quranTextSourceUrl)
+                                            append("\nترخيص النص: ").append(item.quranTextLicenseName).append(" • ").append(item.quranTextLicenseUrl)
                                         }
                                     }
                                     val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(android.content.Intent.EXTRA_TEXT, body) }
