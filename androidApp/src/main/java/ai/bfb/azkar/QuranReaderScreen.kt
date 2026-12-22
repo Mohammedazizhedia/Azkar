@@ -514,8 +514,6 @@ internal fun QuranReaderScreen(
         mutableIntStateOf(prefs.getInt("difficult_word_color", difficultWordColorIndex).coerceIn(difficultWordColors.indices))
     }
     var ayahMarkerColorIndex by remember { mutableIntStateOf(prefs.getInt("ayah_marker_color", 1).coerceIn(ayahMarkerColors.indices)) }
-    var ayahMarker3dEnabled by remember { mutableStateOf(prefs.getBoolean("ayah_marker_3d_enabled", true)) }
-    var ayahMarker3dDepth by remember { mutableFloatStateOf(prefs.getFloat("ayah_marker_3d_depth", 1f).coerceIn(0.5f, 1.8f)) }
     var showColorOptions by remember { mutableStateOf(false) }
     var showOrnamentalFrameSettings by remember { mutableStateOf(false) }
     var ornamentalFrameEnabled by remember { mutableStateOf(prefs.getBoolean("ornamental_frame_enabled", true)) }
@@ -1117,7 +1115,7 @@ internal fun QuranReaderScreen(
                     selectionColorRgba = 0x1B6B4BFF.toInt(),
                     ayahMarkColorRgba = nativeAyahMarkColorRgba,
                     ayahMarker3dEnabled = false,
-                    ayahMarker3dDepth = ayahMarker3dDepth,
+                    ayahMarker3dDepth = 1f,
                     onEmptyPageTap = { if (!isAyahSelectionMode) readerChromeVisible = !readerChromeVisible },
                     onVerticalSwipe = { direction ->
                         if (quranMediaPlayerEnabled && !isAyahSelectionMode && !isFocusMode) {
@@ -1940,22 +1938,6 @@ internal fun QuranReaderScreen(
                     }
                     Text(ayahMarkerColors[ayahMarkerColorIndex].label, color = text, fontSize = 10.sp)
                     HorizontalDivider(color = accent.copy(alpha = .18f))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text("تأثير 3D لرقم الآية", color = text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
-                            Text("استبدال الميدالية المسطحة بميدالية بارزة قابلة للتحكم.", color = muted, fontSize = 10.sp)
-                        }
-                        Switch(checked = ayahMarker3dEnabled, onCheckedChange = {
-                            ayahMarker3dEnabled = it
-                            prefs.edit().putBoolean("ayah_marker_3d_enabled", it).apply()
-                        })
-                    }
-                    if (ayahMarker3dEnabled) {
-                        Text("عمق البروز: ${"%.1f".format(ayahMarker3dDepth)}", color = accent, fontSize = 11.sp)
-                        Slider(value = ayahMarker3dDepth, onValueChange = { ayahMarker3dDepth = it },
-                            onValueChangeFinished = { prefs.edit().putFloat("ayah_marker_3d_depth", ayahMarker3dDepth).apply() },
-                            valueRange = 0.5f..1.8f)
-                    }
                     Text("إعدادات المصحف الأخرى", color = accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                     OutlinedButton(
                         onClick = {
@@ -2516,8 +2498,7 @@ internal fun QuranReaderScreen(
                             }
                             prepared.joinToString("\n\n━━━━━━━━━━━━\n\n") { item ->
                                 buildString {
-                                    append("﴿").append(item.exactArabicText).append("﴾")
-                                    append("\n(سورة ").append(item.surahArabicName).append(": ").append(item.ayahNumber).append(")")
+                                    append("{").append(item.exactArabicText).append("} [").append(item.surahArabicName).append(" : ").append(item.ayahNumber).append("]")
                                     item.translation?.let { append("\n\nالترجمة:\n").append(it.text).append("\n").append(it.translatorOrPublisher).append(" • ").append(it.edition).append("\n").append(it.sourceUrl).append(" • ").append(it.licenseName).append(" • ").append(it.licenseUrl) }
                                     item.tafsir?.let { append("\n\nالتفسير:\n").append(it.text).append("\n").append(it.authorOrPublisher).append(" • ").append(it.edition).append("\n").append(it.sourceUrl).append(" • ").append(it.licenseName).append(" • ").append(it.licenseUrl) }
                                     item.wordMeanings?.let { append("\n\nمعاني الكلمات:\n").append(it) }
