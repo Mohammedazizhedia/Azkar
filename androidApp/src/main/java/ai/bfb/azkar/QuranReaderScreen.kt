@@ -566,7 +566,6 @@ internal fun QuranReaderScreen(
     var showSurahPicker by remember { mutableStateOf(false) }
     var surahSearchQuery by remember { mutableStateOf("") }
     var showJuzPicker by remember { mutableStateOf(false) }
-    var showHizbPicker by remember { mutableStateOf(false) }
     var expandedJuzNumber by remember { mutableIntStateOf(0) }
     var isAyahSelectionMode by remember { mutableStateOf(false) }
     var selectedAyahKeys by remember { mutableStateOf<Set<Pair<Int, Int>>>(emptySet()) }
@@ -2611,6 +2610,7 @@ internal fun QuranReaderScreen(
     }
 
     if (showTemplates && (selectedPayload != null || selectedPayloads.isNotEmpty())) {
+        val sharePreviewPayloads = if (selectedPayloads.isNotEmpty()) selectedPayloads else listOfNotNull(selectedPayload)
         AlertDialog(
             onDismissRequest = { showTemplates = false },
             title = { Text(if (selectedPayloads.isNotEmpty()) "تخصيص مشاركة الآيات (${selectedPayloads.size})" else "تخصيص مشاركة الآية", color = text) },
@@ -2620,13 +2620,13 @@ internal fun QuranReaderScreen(
                     verticalArrangement = Arrangement.spacedBy(7.dp)
                 ) {
                     Text("ماذا تريد أن تشارك؟", color = accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                    if (selectedPayloads.isNotEmpty()) {
+                    if (sharePreviewPayloads.isNotEmpty()) {
                         Column(
                             modifier = Modifier.fillMaxWidth().heightIn(max = 116.dp).verticalScroll(rememberScrollState())
                                 .background(surface, RoundedCornerShape(10.dp)).padding(8.dp),
                             verticalArrangement = Arrangement.spacedBy(5.dp)
                         ) {
-                            selectedPayloads.forEach { selected ->
+                            sharePreviewPayloads.forEach { selected ->
                                 Text(
                                     "{" + selected.exactArabicText + "} [" + selected.surahArabicName + " : " + selected.ayahNumber + "]",
                                     color = text,
