@@ -1087,7 +1087,7 @@ internal fun QuranReaderScreen(
                             shape = if (cardsEnabled) RoundedCornerShape(12.dp) else RoundedCornerShape(0.dp),
                             colors = CardDefaults.cardColors(containerColor = if (cardsEnabled) Color.White.copy(alpha = 0.97f) else Color.Transparent),
                             border = if (cardsEnabled) androidx.compose.foundation.BorderStroke(1.dp, ayahMarkerAccent) else null,
-                            elevation = CardDefaults.cardElevation(defaultElevation = if (cardsEnabled) 7.dp else 0.dp)
+                            elevation = CardDefaults.cardElevation(defaultElevation = if (cardsEnabled) (7f * effective3dDepth).dp else 0.dp)
                         ) {
                             TextButton(onClick = { showHizbPicker = true }, contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp)) {
                                 Text("الحزب $currentHizbNumber  ▾", color = ayahMarkerAccent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
@@ -1203,8 +1203,8 @@ internal fun QuranReaderScreen(
                             modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
                             shape = if (cardsEnabled) RoundedCornerShape(14.dp) else RoundedCornerShape(0.dp),
                             colors = CardDefaults.cardColors(containerColor = if (cardsEnabled) Color(0xFFFCFBF7) else Color.Transparent),
-                            border = if (quran3dCardsEnabled) androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC6A45D)) else null,
-                            elevation = CardDefaults.cardElevation(defaultElevation = if (cardsEnabled) 6.dp else 0.dp)
+                            border = if (cardsEnabled) androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC6A45D)) else null,
+                            elevation = CardDefaults.cardElevation(defaultElevation = if (cardsEnabled) (6f * effective3dDepth).dp else 0.dp)
                         ) {
                             Row(
                                 Modifier.fillMaxWidth().height(42.dp).padding(horizontal = 5.dp),
@@ -2363,6 +2363,7 @@ internal fun QuranReaderScreen(
                     TextButton(onClick = { selectedRecitationAyah = payload.surahNumber to payload.ayahNumber; showQuranMediaPlayer = quranMediaPlayerEnabled; selectedAyahMenu = null; playCurrentRecitationAyah(payload.surahNumber to payload.ayahNumber) }, enabled = selectedRecitation != null && quranMediaPlayerEnabled) { Icon(Icons.Default.PlayArrow, contentDescription = null); Text("استماع لهذه الآية") }
                     TextButton(onClick = {
                         textShareTarget = payload
+                        textShareTargets = emptyList()
                         selectedAyahMenu = null
                         showTextShareOptions = true
                     }) { Text("مشاركة نص الآية") }
