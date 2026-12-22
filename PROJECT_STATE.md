@@ -4087,3 +4087,7 @@ Main source baseline: `2582d79ea1b72ba0ab362bbbbeb182d12df0dcc3`.
 - Remaining acceptance: test single/multi-ayah text and image sharing, translation/tafsir/word-meaning attachment combinations, export to Adhkar, notes, long-press behavior, reciter search/playback, and all 3D switches/depth persistence on the tablet/phone. Also finish any non-Quran V2 defects already tracked below; no new branch or APK is authorized by this update.
 
 - Follow-up source correction `a3eddb5b6b7d1469c7b84304aa5715178941b044` moves all selected-ayah tafsir reads into the IO context before assembling the multi-share payload; no suspend call remains inside the non-suspending list transform.
+
+
+### Workflow note — 2026-12-22
+A push-triggered GitHub Actions run `50990918887` (`Build 19 APK (no tests)`) started automatically on source commit `a3eddb5b6b7d1469c7b84304aa5715178941b044`. At the latest check it was still in Android SDK setup; the APK assembly step had not started. This was not manually requested. The available GitHub connector exposes no workflow-cancel action, so cancellation must be done in GitHub Actions if the run is still active. Do not claim an APK was produced unless the run later confirms an artifact.
