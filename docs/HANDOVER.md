@@ -2364,14 +2364,14 @@ User clarified the affected route is the Adhkar shelf opened from the home scree
 
 ## Handover — 2026-12-22 Quran reader batch
 
-Source commit containing this batch: `208c3426d28d36abe4fe857dfdac084d196de706` (subsequent documentation commits may advance `main`).
+Source commit containing this batch: `0af3dd0fa08dbe0f8c70f0cd146e9259b94eb94b` (subsequent documentation commits may advance `main`).
 
 ### Completed in source
 - In-reader media player controls: play/pause, stop, seek, volume, reciter choice; reciter/riwayah search and search in offline recitation downloads.
 - Long-press menu includes listening, note, tafsir/meanings/translation study, text share, image share, and export to Azkar.
 - Text and image share options can attach available translation, installed tafsir, and available word meanings with source/licence attribution. Share-card Quran text is centered.
 - Enabled existing frame preferences and added 3D page/navigation cards with a persisted master toggle; added a top Hizb dropdown and improved the expandable nested Hizb cards under each Juz, while retaining Juz and Surah navigation.
-- Updated Quranpedia package size/SHA pins and package version from `quran-content/tafsir-catalog.json` verified through 2026-12-21.
+- Updated Quranpedia package size/SHA pins and package version, and separated the base-dump and Ibn Kathir fallback-dump validation versions, using `quran-content/tafsir-catalog.json` verified through 2026-12-21.
 
 ### Pending acceptance
 - Exact-head Build 19 workflow result and APK artifact verification.
