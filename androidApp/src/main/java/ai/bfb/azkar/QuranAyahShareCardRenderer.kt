@@ -100,14 +100,14 @@ internal object QuranAyahShareCardRenderer {
             color = colors.ink
             textSize = bodySize
             typeface = Typeface.create(Typeface.SERIF, Typeface.NORMAL)
-            textAlign = Paint.Align.RIGHT
+            textAlign = Paint.Align.CENTER
         }
         val contentWidth = (width - margin * 2 - 100f).toInt()
         val displayVerseText = if (headerOverride == null) "﴿${payload.exactArabicText}﴾" else payload.exactArabicText
         fun createVerseLayout(size: Float): StaticLayout {
             bodyPaint.textSize = size
             return StaticLayout.Builder.obtain(displayVerseText, 0, displayVerseText.length, bodyPaint, contentWidth)
-                .setAlignment(Layout.Alignment.ALIGN_OPPOSITE)
+                .setAlignment(Layout.Alignment.ALIGN_CENTER)
                 .setTextDirection(TextDirectionHeuristics.RTL)
                 .setIncludePad(true)
                 .setLineSpacing(14f, 1.15f)
@@ -142,6 +142,19 @@ internal object QuranAyahShareCardRenderer {
                 .setLineSpacing(7f, 1.05f)
                 .build()
         }
+        val wordMeaningsLayout = payload.wordMeanings?.takeIf { it.isNotBlank() }?.let { meanings ->
+            val meaningsPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = colors.ink
+                textSize = 20f
+                typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL)
+            }
+            StaticLayout.Builder.obtain(meanings, 0, meanings.length, meaningsPaint, contentWidth)
+                .setAlignment(Layout.Alignment.ALIGN_OPPOSITE)
+                .setTextDirection(TextDirectionHeuristics.RTL)
+                .setIncludePad(true)
+                .setLineSpacing(7f, 1.05f)
+                .build()
+        }
         val sourcePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = colors.accent
             textSize = 18f
@@ -159,6 +172,7 @@ internal object QuranAyahShareCardRenderer {
             payload.tafsir?.let {
                 append("\nمصدر التفسير: ").append(it.sourceUrl).append(" • ").append(it.licenseName).append(" • ").append(it.licenseUrl)
             }
+            payload.wordMeaningsSource?.takeIf { it.isNotBlank() }?.let { append("\nمصدر معاني الكلمات: ").append(it) }
         }
         val attributionPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = colors.accent
@@ -171,10 +185,10 @@ internal object QuranAyahShareCardRenderer {
             .setIncludePad(true)
             .setLineSpacing(4f, 1f)
             .build()
-        val supplementalHeight = (translationLayout?.height ?: 0) + (tafsirLayout?.height ?: 0)
-        val supplementalCount = listOfNotNull(translationLayout, tafsirLayout).size
+        val supplementalHeight = (translationLayout?.height ?: 0) + (tafsirLayout?.height ?: 0) + (wordMeaningsLayout?.height ?: 0)
+        val supplementalCount = listOfNotNull(translationLayout, tafsirLayout, wordMeaningsLayout).size
         val reservedFooter = attributionLayout.height + if (supplementalCount == 0) 95 else 155 + supplementalCount * 46
-        val supplementalMetadataCount = listOfNotNull(translationMeta, tafsirMeta).size
+        val supplementalMetadataCount = listOfNotNull(translationMeta, tafsirMeta, payload.wordMeaningsSource?.takeIf { it.isNotBlank() }).size
         val contentBottom = headerY + 120f + verseLayout.height + 72f +
             supplementalHeight + supplementalCount * 68f + supplementalMetadataCount * 36f
         val requiredHeight = kotlin.math.ceil(contentBottom + 70f + attributionLayout.height + margin + 28f).toInt()
@@ -250,6 +264,15 @@ internal object QuranAyahShareCardRenderer {
             layout.draw(canvas)
             canvas.restore()
             tafsirMeta?.let { canvas.drawText(it, width / 2f, top + layout.height + 36f, sourcePaint) }
+        }
+        wordMeaningsLayout?.let { layout ->
+            val top = minOf(height - margin - reservedFooter - layout.height - 54f, supplementalTop)
+            canvas.drawLine(margin + 110f, top - 22f, width - margin - 110f, top - 22f, dividerPaint)
+            canvas.save()
+            canvas.translate((width - contentWidth) / 2f, top)
+            layout.draw(canvas)
+            canvas.restore()
+            canvas.drawText("معاني الكلمات", width / 2f, top + layout.height + 36f, sourcePaint)
         }
         canvas.save()
         canvas.translate((width - contentWidth) / 2f, height - margin - attributionLayout.height - 28f)
