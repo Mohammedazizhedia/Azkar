@@ -127,7 +127,8 @@ internal object QuranAyahShareCardRenderer {
             color = colors.ink
             textSize = bodySize
             typeface = Typeface.create(Typeface.SERIF, Typeface.NORMAL)
-            textAlign = Paint.Align.CENTER
+            // StaticLayout ALIGN_CENTER owns horizontal alignment; avoid applying
+            // Paint.Align.CENTER a second time, which shifts RTL ayah text left.
         }
         val contentWidth = (width - margin * 2 - 100f).toInt()
         val displayVerseText = if (headerOverride == null) {
