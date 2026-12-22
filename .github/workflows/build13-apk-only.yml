@@ -1,5 +1,5 @@
-name: Build 19 APK (no tests)
-# User-authorized validation build for the latest Quran reader and Daily Plan V2 repairs.
+name: Build 20 APK (no tests)
+# User-authorized Build 20 APK for the merged latest-main Quran and Daily Plan V2 repairs.
 
 on:
   workflow_dispatch:
@@ -22,12 +22,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: azkar-build19-apk-only-main-latest
+  group: azkar-build20-apk-only-main-latest
   cancel-in-progress: true
 
 jobs:
   build-debug-apk:
-    name: Assemble signed Build 19 APK (no tests)
+    name: Assemble signed Build 20 APK (no tests)
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[build-apk]')
     runs-on: ubuntu-24.04
     timeout-minutes: 35
@@ -116,10 +116,10 @@ jobs:
             echo "Emulator executed: no"
           } > dist/BUILD-INFO.txt
 
-      - name: Upload Build 19 APK
+      - name: Upload Build 20 APK
         uses: actions/upload-artifact@v4
         with:
-          name: azkar-build19-debug-apk
+          name: azkar-build20-debug-apk
           path: |
             dist/*.apk
             dist/BUILD-INFO.txt
