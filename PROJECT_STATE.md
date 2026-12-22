@@ -4091,3 +4091,14 @@ Main source baseline: `2582d79ea1b72ba0ab362bbbbeb182d12df0dcc3`.
 
 ### Workflow note — 2026-12-22
 A push-triggered GitHub Actions run `50990918887` (`Build 19 APK (no tests)`) started automatically on source commit `a3eddb5b6b7d1469c7b84304aa5715178941b044`. At the latest check it was still in Android SDK setup; the APK assembly step had not started. This was not manually requested. The available GitHub connector exposes no workflow-cancel action, so cancellation must be done in GitHub Actions if the run is still active. Do not claim an APK was produced unless the run later confirms an artifact.
+
+
+## 2026-12-22 — Mainline execution correction
+
+- Active working branch: main only. No feature branch was created for the latest Quran sharing/3D work; existing Q1 rollback baseline remains preserved.
+- The Adhkar shelf system Back handler is already in the current MainActivity on main. It handles level-2 → level-1 → level-0 navigation and restores the owning Daily Plan V2/Prayer session when applicable.
+- Quran multi-ayah text sharing now uses the same optional translation/tafsir/word-meaning options as single-ayah sharing. Image sharing continues through the existing template/preview/renderer flow.
+- Persisted 3D depth control is applied to page, text, Surah, Juz/Hizb navigation, and media-player cards. This is source-level styling, not visual/device acceptance.
+- Build guard: .github/workflows/build13-apk-only.yml now requires manual workflow_dispatch or explicit [build-apk] in the commit message. Ordinary pushes to Android source will no longer assemble APKs.
+- Incident record: run 50990918887 was automatically triggered by the prior Android source push and completed successfully, uploading artifact 17518489606. This contradicted the user's no-build instruction; no artifact is being offered or treated as accepted.
+- No emulator or tests were run in this source-only pass. Device acceptance remains open.
