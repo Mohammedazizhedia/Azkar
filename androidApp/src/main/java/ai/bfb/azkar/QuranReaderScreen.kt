@@ -90,6 +90,15 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 
+private fun Modifier.quran3dLayer(depth: Float, enabled: Boolean = true): Modifier =
+    if (!enabled) this else graphicsLayer {
+        val strength = depth.coerceIn(0.5f, 1.8f)
+        cameraDistance = 28f * density
+        rotationX = 0.75f * strength
+        rotationY = -0.35f * strength
+        translationY = (-1.1f * strength).dp.toPx()
+    }
+
 private fun Color.luminanceForStudyCard(): Float =
     (0.2126f * red + 0.7152f * green + 0.0722f * blue)
 
@@ -311,7 +320,7 @@ internal fun QuranReaderScreen(
     val recitationLibraryStore = remember(context) { QuranRecitationLibraryStore(context.applicationContext) }
     var selectedRecitationCode by remember { mutableStateOf(prefs.getString("quran_recitation_code", "").orEmpty()) }
     var selectedRecitationAyah by remember { mutableStateOf<Pair<Int, Int>?>(null) }
-    var showQuranMediaPlayer by remember { mutableStateOf(false) }
+    var showQuranMediaPlayer by remember { mutableStateOf(true) }
     var isRecitationPlaying by remember { mutableStateOf(false) }
     var isRecitationStarting by remember { mutableStateOf(false) }
     var recitationError by remember { mutableStateOf<String?>(null) }
@@ -988,7 +997,7 @@ internal fun QuranReaderScreen(
                     backgroundColor = Color.White
                 ) {
                     Card(
-                        modifier = Modifier.fillMaxSize().padding(4.dp),
+                        modifier = Modifier.fillMaxSize().padding(4.dp).quran3dLayer(effective3dDepth, pageCard3dEnabled),
                         shape = if (pageCard3dEnabled) RoundedCornerShape(22.dp) else RoundedCornerShape(0.dp),
                         colors = CardDefaults.cardColors(containerColor = if (pageCard3dEnabled) Color(0xFFFFFEFA) else Color.Transparent),
                         border = if (pageCard3dEnabled) androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC6A45D)) else null,
@@ -1049,7 +1058,7 @@ internal fun QuranReaderScreen(
                         }
                         Box(Modifier.weight(1f).fillMaxWidth()) {
                 Card(
-                    modifier = Modifier.fillMaxSize().padding(8.dp),
+                    modifier = Modifier.fillMaxSize().padding(8.dp).quran3dLayer(effective3dDepth, textCard3dEnabled),
                     shape = if (textCard3dEnabled) RoundedCornerShape(18.dp) else RoundedCornerShape(0.dp),
                     colors = CardDefaults.cardColors(containerColor = if (textCard3dEnabled) Color.White else Color.Transparent),
                     border = if (textCard3dEnabled) androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC6A45D)) else null,
@@ -1084,6 +1093,7 @@ internal fun QuranReaderScreen(
                 if (currentHizbNumber > 0) {
                     Box(Modifier.align(Alignment.TopEnd).padding(8.dp)) {
                         Card(
+                            modifier = Modifier.quran3dLayer(effective3dDepth, cardsEnabled),
                             shape = if (cardsEnabled) RoundedCornerShape(12.dp) else RoundedCornerShape(0.dp),
                             colors = CardDefaults.cardColors(containerColor = if (cardsEnabled) Color.White.copy(alpha = 0.97f) else Color.Transparent),
                             border = if (cardsEnabled) androidx.compose.foundation.BorderStroke(1.dp, ayahMarkerAccent) else null,
@@ -1167,7 +1177,7 @@ internal fun QuranReaderScreen(
                                 ) { Text("إضافة الآيات المحددة إلى الأذكار") }
                             }
                         }
-                            if (quranMediaPlayerEnabled && showQuranMediaPlayer && !isAyahSelectionMode) {
+                            if (activePackage != null && quranMediaPlayerEnabled && showQuranMediaPlayer && !isAyahSelectionMode && !isFocusMode) {
                                 QuranReaderMediaPlayer(
                                     reciterName = selectedRecitation?.reciterName ?: "لم يتم اختيار قارئ",
                                     recitationName = selectedRecitation?.recitationName.orEmpty(),
@@ -1227,6 +1237,7 @@ internal fun QuranReaderScreen(
                                     }
                                 }
                                 Card(
+                                    modifier = Modifier.quran3dLayer(effective3dDepth, surahCard3dEnabled),
                                     shape = if (surahCard3dEnabled) RoundedCornerShape(12.dp) else RoundedCornerShape(0.dp),
                                     colors = CardDefaults.cardColors(containerColor = if (surahCard3dEnabled) Color(0xFFFFFEFA) else Color.Transparent),
                                     border = if (surahCard3dEnabled) androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC6A45D)) else null,
@@ -1289,7 +1300,7 @@ internal fun QuranReaderScreen(
             }
         } else {
             LazyColumn(
-                Modifier.fillMaxSize().fillMaxWidth().padding(horizontal = 14.dp),
+                Modifier.weight(1f).fillMaxWidth().padding(horizontal = 14.dp),
                 contentPadding = PaddingValues(top = if (isFocusMode) 4.dp else 8.dp, bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
@@ -1356,7 +1367,7 @@ internal fun QuranReaderScreen(
                 }
             }
             }
-            if (quranMediaPlayerEnabled && showQuranMediaPlayer && !isAyahSelectionMode && !isFocusMode) {
+            if (activePackage != null && quranMediaPlayerEnabled && showQuranMediaPlayer && !isAyahSelectionMode && !isFocusMode) {
                 QuranReaderMediaPlayer(
                     reciterName = selectedRecitation?.reciterName ?: "لم يتم اختيار قارئ",
                     recitationName = selectedRecitation?.recitationName.orEmpty(),
@@ -2787,7 +2798,7 @@ internal fun QuranReaderScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text("مشغل القرآن", color = text, fontWeight = FontWeight.SemiBold)
-                            Text("يظهر بعد اختيار الاستماع من قائمة الآية فقط", color = muted, fontSize = 10.sp)
+                            Text("مشغل ثابت أسفل المصحف للتحكم في التلاوة والقارئ والصوت", color = muted, fontSize = 10.sp)
                         }
                         Switch(checked = frameDraftMediaPlayerEnabled, onCheckedChange = { frameDraftMediaPlayerEnabled = it })
                     }
@@ -2902,7 +2913,7 @@ internal fun QuranReaderScreen(
                     quranTextCard3dEnabled = frameDraftTextCard3dEnabled
                     quranSurahCard3dEnabled = frameDraftSurahCard3dEnabled
                     quranMediaPlayerEnabled = frameDraftMediaPlayerEnabled
-                    if (!quranMediaPlayerEnabled) showQuranMediaPlayer = false
+                    showQuranMediaPlayer = quranMediaPlayerEnabled
                     ornamentalFrameStyle = frameDraftStyle
                     ornamentalFrameColor = frameDraftColor
                     ornamentalFrameThickness = frameDraftThickness
@@ -3216,7 +3227,7 @@ private fun QuranReaderMediaPlayer(
         return "%d:%02d".format(seconds / 60, seconds % 60)
     }
     Card(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 2.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 2.dp).quran3dLayer(depthMultiplier),
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = Color(0xFFFAF8F1)),
         border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC7A45D).copy(alpha = .75f)),
