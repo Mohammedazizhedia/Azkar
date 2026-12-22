@@ -21,7 +21,7 @@ The app exposes the three Hafs styles in the QVO release:
 - `mushaf-hafs-madinah-mumtaza` — Madinah, mumtaza.
 - `mushaf-hafs-adi` — ordinary Hafs.
 
-Ayah medallions, surah bands, and page borders have independent switches. When the QVP surah band is active, the source-native surah frame is disabled for that view to avoid double frames. The old Compose frame is not layered over native QVP pages; its settings remain only for the text-rendered fallback.
+Ayah medallions, surah bands, and page borders have independent switches. The QVP surah band is off by default to preserve the already-approved raised 3D Surah-title cards; it can be enabled explicitly. When the QVP surah band is active, the source-native surah frame is disabled for that view to avoid double frames. The old Compose frame is not layered over native QVP pages; its settings remain only for the text-rendered fallback.
 
 ## Rights and attribution
 
