@@ -16,6 +16,14 @@ import androidx.compose.ui.viewinterop.AndroidView
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.TextView
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.RectF
+import android.graphics.LinearGradient
+import android.graphics.Shader
+import android.graphics.Typeface
+import android.view.View
+import kotlin.math.max
 import ws.quran.qvp.QvpPage
 import ws.quran.qvp.QvpWord
 import ws.quran.qvp.QvpLayer
@@ -52,7 +60,9 @@ fun QuranWsPageSurface(
     ayahMarkColorRgba: Int = 0xFFD5B36AFF.toInt(),
     onPageSwipe: ((delta: Int) -> Unit)? = null,
     onEmptyPageTap: (() -> Unit)? = null,
-    onVerticalSwipe: ((direction: Int) -> Unit)? = null
+    onVerticalSwipe: ((direction: Int) -> Unit)? = null,
+    ayahMarker3dEnabled: Boolean = true,
+    ayahMarker3dDepth: Float = 1f
 ) {
     val page = remember(pageBytes, letterLayerBytes) {
         runCatching {
@@ -77,6 +87,11 @@ fun QuranWsPageSurface(
     val difficultWordStyleHandles = remember(page) { mutableStateOf(emptyList<Int>()) }
     val selectedAyahStyleHandles = remember(page) { mutableStateOf(emptyList<Int>()) }
     val viewRef = remember { mutableStateOf<QvpPageView?>(null) }
+    val markerOverlayRef = remember { mutableStateOf<AyahMarker3dOverlay?>(null) }
+    val latestMarker3dEnabled = rememberUpdatedState(ayahMarker3dEnabled)
+    val latestMarker3dDepth = rememberUpdatedState(ayahMarker3dDepth)
+    val latestMarkerColor = rememberUpdatedState(ayahMarkColorRgba)
+    val latestPaperColor = rememberUpdatedState(paperColorArgb)
     var appliedZoomStep by remember(page) { mutableIntStateOf(Int.MIN_VALUE) }
     val latestOnWordTap = rememberUpdatedState(onWordTap)
     val latestOnWordLongPress = rememberUpdatedState(onWordLongPress)
@@ -118,6 +133,7 @@ fun QuranWsPageSurface(
                         var touchStartX = 0f
                         var touchStartY = 0f
                         view.setOnTouchListener { _, event ->
+                            markerOverlayRef.value?.invalidate()
                             when (event.actionMasked) {
                                 android.view.MotionEvent.ACTION_DOWN -> {
                                     touchStartX = event.x
@@ -137,6 +153,8 @@ fun QuranWsPageSurface(
                             ViewGroup.LayoutParams.MATCH_PARENT,
                             ViewGroup.LayoutParams.MATCH_PARENT
                         ))
+                        markerOverlayRef.value = AyahMarker3dOverlay(context, page, view, ayahMarkColorRgba, paperColorArgb, ayahMarker3dEnabled, ayahMarker3dDepth)
+                        addView(markerOverlayRef.value, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
                         // QVP may receive its page before AndroidView is attached.
                         view.post {
                             view.requestLayout()
@@ -148,7 +166,8 @@ fun QuranWsPageSurface(
                         }
                     }
                 }.onFailure {
-                    viewRef.value = null
+                    markerOverlayRef.value = null
+            viewRef.value = null
                     addView(TextView(context).apply {
                         text = "تعذر تشغيل عارض صفحة المصحف. أعد تحميل الصفحة."
                         textSize = 16f
@@ -179,6 +198,8 @@ fun QuranWsPageSurface(
                         }
                     }
                     view.postInvalidateOnAnimation()
+                    markerOverlayRef.value?.updateStyle(latestMarkerColor.value, latestPaperColor.value, latestMarker3dEnabled.value, latestMarker3dDepth.value)
+                    markerOverlayRef.value?.invalidate()
                     view.onWordTap = { word, _ ->
                         latestOnWordTap.value?.invoke(word.wordKey)
                     }
@@ -211,9 +232,11 @@ fun QuranWsPageSurface(
         }
     )
 
-    LaunchedEffect(page, ayahMarkColorRgba) {
+    LaunchedEffect(page, ayahMarkColorRgba, paperColorArgb, ayahMarker3dEnabled, ayahMarker3dDepth) {
         page.theme(QvpTheme(ayahMark = latestAyahMarkColor.value, numeral = latestAyahMarkColor.value))
         viewRef.value?.postInvalidateOnAnimation()
+        markerOverlayRef.value?.updateStyle(ayahMarkColorRgba, paperColorArgb, ayahMarker3dEnabled, ayahMarker3dDepth)
+        markerOverlayRef.value?.invalidate()
     }
 
     LaunchedEffect(page, tajweedScheme, tajweedEnabled) {
@@ -276,6 +299,86 @@ fun QuranWsPageSurface(
             }
             page.close()
             viewRef.value = null
+        }
+    }
+}
+
+
+/**
+ * Optional raised ayah-number medallions. Positions come from QVP's canonical ayah-mark
+ * geometry and the live line matrix, so pan/zoom/reflow never guesses page coordinates.
+ */
+private class AyahMarker3dOverlay(
+    context: android.content.Context,
+    private val page: QvpPage,
+    private val pageView: QvpPageView,
+    rgba: Int,
+    paperColor: Int,
+    enabled: Boolean,
+    depth: Float
+) : View(context) {
+    private var markerRgba = rgba
+    private var paper = paperColor
+    private var isEnabled = enabled
+    private var extrusion = depth.coerceIn(0.5f, 1.8f)
+    private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val shadow = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = android.graphics.Color.argb(105, 0, 0, 0) }
+    private val border = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 1.25f }
+    private val number = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = android.graphics.Color.WHITE
+        textAlign = Paint.Align.CENTER
+        typeface = Typeface.create("serif", Typeface.BOLD)
+    }
+    private val point = FloatArray(2)
+    private val markerRect = RectF()
+
+    init {
+        isClickable = false
+        isFocusable = false
+        setWillNotDraw(false)
+    }
+
+    fun updateStyle(rgba: Int, paperColor: Int, enabled: Boolean, depth: Float) {
+        markerRgba = rgba
+        paper = paperColor
+        isEnabled = enabled
+        extrusion = depth.coerceIn(0.5f, 1.8f)
+        invalidate()
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        super.onDraw(canvas)
+        if (!isEnabled || !page.isOpen) return
+        val marks = runCatching { page.ayahMarks() }.getOrDefault(emptyList())
+        marks.forEach { mark ->
+            val matrix = runCatching { pageView.lineMatrix(mark.line) }.getOrNull() ?: return@forEach
+            point[0] = mark.cx
+            point[1] = mark.cy
+            matrix.mapPoints(point)
+            val radius = max(7f, matrix.mapRadius(mark.r))
+            val coverRadius = radius * 1.22f
+            canvas.drawCircle(point[0], point[1], coverRadius, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = paper })
+            val offset = max(1f, radius * 0.13f * extrusion)
+            canvas.drawCircle(point[0] + offset, point[1] + offset, radius * 1.02f, shadow)
+            val color = ((markerRgba ushr 8) or ((markerRgba and 0xFF) shl 24))
+            val red = android.graphics.Color.red(color)
+            val green = android.graphics.Color.green(color)
+            val blue = android.graphics.Color.blue(color)
+            val light = android.graphics.Color.rgb(
+                (red + (255 - red) * 0.30f).toInt(),
+                (green + (255 - green) * 0.30f).toInt(),
+                (blue + (255 - blue) * 0.30f).toInt()
+            )
+            val dark = android.graphics.Color.rgb((red * 0.58f).toInt(), (green * 0.58f).toInt(), (blue * 0.58f).toInt())
+            fill.shader = LinearGradient(point[0] - radius, point[1] - radius, point[0] + radius, point[1] + radius, light, dark, Shader.TileMode.CLAMP)
+            canvas.drawCircle(point[0], point[1], radius, fill)
+            fill.shader = null
+            border.color = android.graphics.Color.argb(220, 255, 255, 255)
+            canvas.drawCircle(point[0], point[1], radius * 0.88f, border)
+            val digits = mark.ayah.toString().map { ch -> if (ch in '0'..'9') "٠١٢٣٤٥٦٧٨٩"[ch - '0'] else ch }.joinToString("")
+            number.textSize = radius * 1.02f
+            val baseline = point[1] - (number.ascent() + number.descent()) / 2f
+            canvas.drawText(digits, point[0], baseline, number)
         }
     }
 }
