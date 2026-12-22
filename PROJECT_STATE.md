@@ -4130,3 +4130,13 @@ A push-triggered GitHub Actions run `50990918887` (`Build 19 APK (no tests)`) st
 - Existing V2 Quran authoring already contains separate routine/non-routine entry points, Surah/Juz/Hizb/page-range targets, recurrence choices (daily/weekly/monthly/yearly), and optional time selection. These were retained rather than recreated.
 - Follow-up source fix on `main`: explicit time-picker button and missing Compose `padding` import in `DailyPlanQuranRuleEditorDialog.kt` (commit `9941c143b4196387b6d468423a59d72c59f360a6`).
 - Still OPEN: exact-head compile/CI and device acceptance for opening both add paths, selecting each recurrence, saving and reading back the rule/time, date projection, and Quran launch/return. No APK or runtime verification in this pass.
+
+
+## 2026-12-22 — Quran plan single-entry cleanup and APK request
+
+- Removed the duplicate standalone Quran-wird scheduling editor from Quran settings. Quran surah/juz/hizb/page-range authoring, one-time entries, recurring rules (daily/weekly/monthly/yearly), and optional time now belong to the Daily Plan V2 authoring flow only.
+- Preserved existing Quran reading preferences, the auto-complete-on-reader setting, saved settings storage, and historical data; no saved daily-plan rules or progress were deleted.
+- Renamed the home entry label from “خطة الورد اليومية” to “الخطة اليومية”; it remains the entry point and summary for Daily Plan V2, not a second scheduling engine.
+- Existing V2 authoring controls remain in the plan setup workspace: separate routine/non-routine buttons, Surah/Juz/Hizb/page range selectors, search by Surah name/number, explicit time picker, recurrence selectors, and the existing V2 repositories for one-time/routine persistence.
+- Source change: `60567f9e4a770534b1049b0de1286775170bb95a`.
+- APK build is explicitly requested; run the gated APK-only workflow after the final source/doc commit. No tests or emulator are requested. Device-level save/readback and open/return acceptance remains pending until the APK is installed and exercised.
