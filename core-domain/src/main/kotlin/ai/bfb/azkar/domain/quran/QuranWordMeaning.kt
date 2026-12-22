@@ -171,7 +171,9 @@ data class QuranAyahSharePayload(
     val quranTextSourceName: String,
     val quranTextSourceUrl: String,
     val quranTextLicenseName: String,
-    val quranTextLicenseUrl: String
+    val quranTextLicenseUrl: String,
+    val wordMeanings: String? = null,
+    val wordMeaningsSource: String? = null
 ) {
     init {
         require(surahArabicName.isNotBlank())
@@ -217,6 +219,7 @@ data class QuranAyahSharePayload(
     fun caption(): String = buildString {
         append(surahArabicName).append(" (").append(surahNumber).append(") — الآية ").append(ayahNumber)
         append("\n").append(exactArabicText)
+        wordMeanings?.takeIf { it.isNotBlank() }?.let { append("\n\nمعاني الكلمات:\n").append(it) }
         translation?.let {
             append("\n\n").append(it.text)
             append("\nالترجمة: ").append(it.translatorOrPublisher)
