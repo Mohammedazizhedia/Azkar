@@ -957,9 +957,10 @@ internal fun QuranReaderScreen(
                             showDownloadCenter = true
                             Toast.makeText(context, "ثبّت حزمة نص القرآن المعتمدة أولًا لاستخراج نص الآيات.", Toast.LENGTH_LONG).show()
                         } else if (canShareSelection) {
-                            textShareTargets = selectedPayloadsForAction
-                            textShareTarget = null
-                            showTextShareOptions = true
+                            selectedPayloads = selectedPayloadsForAction
+                            selectedPayload = null
+                            shareAsImage = false
+                            showTemplates = true
                         }
                     }, enabled = selectedAyahKeys.isNotEmpty()) { Text("نص") }
                     Button(
@@ -1185,9 +1186,10 @@ internal fun QuranReaderScreen(
                                     TextButton(
                                         onClick = {
                                             if (canShareSelection) {
-                                                textShareTargets = selectedPayloadsForAction
-                                                textShareTarget = null
-                                                showTextShareOptions = true
+                                                selectedPayloads = selectedPayloadsForAction
+                                                selectedPayload = null
+                                                shareAsImage = false
+                                                showTemplates = true
                                             } else Toast.makeText(context, "ثبّت حزمة نص القرآن المعتمدة أولًا.", Toast.LENGTH_LONG).show()
                                         },
                                         enabled = selectedAyahKeys.isNotEmpty()
@@ -2500,7 +2502,7 @@ internal fun QuranReaderScreen(
                             prepared.joinToString("\n\n━━━━━━━━━━━━\n\n") { item ->
                                 buildString {
                                     append("﴿").append(item.exactArabicText).append("﴾")
-                                    append("\n[").append(item.surahArabicName).append(" • الآية ").append(item.ayahNumber).append("]")
+                                    append("\n(سورة ").append(item.surahArabicName).append(": ").append(item.ayahNumber).append(")")
                                     item.translation?.let { append("\n\nالترجمة:\n").append(it.text).append("\n").append(it.translatorOrPublisher).append(" • ").append(it.edition).append("\n").append(it.sourceUrl).append(" • ").append(it.licenseName).append(" • ").append(it.licenseUrl) }
                                     item.tafsir?.let { append("\n\nالتفسير:\n").append(it.text).append("\n").append(it.authorOrPublisher).append(" • ").append(it.edition).append("\n").append(it.sourceUrl).append(" • ").append(it.licenseName).append(" • ").append(it.licenseUrl) }
                                     item.wordMeanings?.let { append("\n\nمعاني الكلمات:\n").append(it) }
