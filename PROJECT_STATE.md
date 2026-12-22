@@ -1,6 +1,6 @@
 ## 2026-12-22 — Build 19 user-acceptance repair batch
 
-- Latest source head after this batch: `6c530c5337bde3ebd9ac96fd4873c4b0444c403d` (Q2 on `main`; Q1 untouched).
+- Latest `main` head: `e8d4f38df032d52cfc4a10aa746f87a985e09c60` (Q2; Q1 untouched). The last source-behavior change is `6c530c5337bde3ebd9ac96fd4873c4b0444c403d`; later commits are verification marker and single-ayah preview correction.
 - Mushaf header: removed the floating Hizb badge and removed the Hizb label from the upper Juz card.
 - Mushaf footer: Juz and Hizb now share one wider, single-line card; page number now has a raised 3D card matching the surah/Juz visual family. The 3D ayah-number overlay and its settings UI were removed; native verse numbering remains.
 - Ayah selection: the next-ayah action is explicitly an add action and can be repeated; selected count/actions are constrained to one horizontally scrollable line.
