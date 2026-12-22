@@ -1,3 +1,19 @@
+## 2026-12-22 — Post-Build 19 acceptance fixes
+
+- [x] Remove the floating Hizb header badge and keep Juz/Hizb together in one non-wrapping footer row.
+- [x] Move the raised 3D treatment from ayah numerals to the footer page number; match footer card framing.
+- [x] Make selected-ayah controls single-line and support repeated sequential next-ayah additions.
+- [x] Standardize text share to `{exact Quran text} [Surah : Ayah]`.
+- [x] Make share customization controls vertically scrollable and show selected-ayah preview above them.
+- [x] Make the Quran-items list in Daily Plan creation read all saved Quran rules, including items not projected on the selected date.
+- [x] Add a guarded/logged failure path for synchronous Daily Plan → Mushaf session handoff.
+- [ ] Exact-head Kotlin/tests/lint verification.
+- [ ] Device acceptance: footer alignment, selected-ayah UX, text/image share centering and sizing, all saved surahs visible in Create, and selecting a surah from View without a crash. If the crash persists, capture the exception/logcat before changing unrelated code.
+
+No APK was built. Build 19 is still the last available APK and does not contain this batch.
+
+---
+
 ## 2026-12-22 — Build 19 release gate
 
 - [x] Q2 source repairs committed on `main` at `f40d59e23613ef31cd7f9857c08b0b19909ab350`.
