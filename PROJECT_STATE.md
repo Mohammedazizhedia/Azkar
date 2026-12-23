@@ -2,9 +2,9 @@
 
 Working branch: `feat/daily-plan-adhkar-group-context` (PR #249 Draft/open; not merged). The current slice reuses the existing user-owned group tree and V2 authoring/progress stores. V2 plan items now carry optional group/progress-context IDs; projection deduplication is group-aware; the authoring dialog can select an existing group; the same source placement can be added to multiple groups; and schema-2 date-scoped counters keep independent counts per group while preserving schema-1 canonical counts.
 
-The V2 card counter and completion summary now read/write the selected item's group context. Legacy ungrouped items continue using the canonical date-scoped counter. No group repository migration or V1 writes were introduced.
+The V2 card counter and completion summary now read/write the selected item's group context. Full-screen reader shortcuts are split per user group, and the reader's load/save/undo counter path receives the same context ID. Legacy ungrouped items continue using the canonical date-scoped counter. No group repository migration or V1 writes were introduced.
 
-Validation boundary: source edits only. No tests, Android compilation, lint, emulator/device checks, APK build, or merge were performed. Exact-head verification remains required. Next: verify compile/static correctness, complete ordinary-reader parity and membership/order integration, then implement ijtihadi target rules and recurrence occurrence lifecycle. Mushaf remains out of scope.
+Validation boundary: source edits only. No tests, Android compilation, lint, emulator/device checks, APK build, or merge were performed. Exact-head verification remains required. Next: verify compile/static correctness, finish canonical-record membership persistence and saved hierarchy/order integration, then implement ijtihadi target rules and recurrence occurrence lifecycle. Mushaf remains out of scope.
 
 ---
 
