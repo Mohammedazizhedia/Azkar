@@ -1,3 +1,21 @@
+## 2026-12-24 — Daily Plan responsive Create + Achievement
+
+- [x] Build 27 exact-main APK compile, package/version check and stable-signature verification.
+- [x] Extract reusable Create axis cards for Adhkar, Quran and Prayer.
+- [x] Show Create cards in three columns on wide layouts and stacked cards on narrow layouts.
+- [x] Add distinct axis progress cards in Achievement without changing aggregation or persistence.
+- [x] Centralize Daily Plan card geometry and tune axis accent contrast to 4.5.
+- [x] Remove excessive stacked shadows; preserve restrained matte depth.
+- [ ] Build 28 exact-main compile and signed APK verification.
+- [ ] Review phone portrait/landscape and tablet portrait/landscape in both light and dark themes (8 configurations).
+- [ ] Finish View workspace responsive pass and validate no clipped content or touch targets below 48dp.
+- [ ] Close remaining visual defects from actual device review before visual acceptance.
+
+Scope: main only; no new route, branch, dependency, schema, migration, package ID, signing key, or Mushaf change. Plan rules, progress stores, closure/archive and V1 fallback remain unchanged.
+
+---
+
+
 ## 2026-12-24 — Emerald Sanctuary visual pass + Daily Plan V2
 
 - [x] Restore the missing Compose background import that caused Build 26 compilation to fail.
