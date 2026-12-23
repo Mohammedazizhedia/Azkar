@@ -464,7 +464,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                         SelectedAdhkarPlacement(
                             content = canonical.getValue(placement.dhikrId),
                             placement = placement,
-                            targetCountOverride = if (placement.repetition.defaultCount == null) (initialCountOverrides[placement.id] ?: 1) else initialCountOverrides[placement.id],
+                            targetCountOverride = initialCountOverrides[placement.id],
                             adhkarGroupId = selectedGroupId
                         )
                     }
