@@ -36,6 +36,8 @@ internal fun AdhkarDetailsSection(
     editorialStatusLabel: String,
     repetitionDescription: String?,
     repetitionNeedsReview: Boolean,
+    sourceDefaultCount: Int?,
+    ijtihadiTarget: Int?,
     fontScale: Float,
     backgroundColor: Color,
     accentColor: Color,
@@ -64,6 +66,8 @@ internal fun AdhkarDetailsSection(
                 Text("الفائدة والفضل", color = accentColor, fontSize = (12 * fontScale).sp, fontWeight = FontWeight.Bold)
                 Text(virtue, color = textColor, fontSize = (12 * fontScale).sp, lineHeight = (19 * fontScale).sp)
                 Text("المصدر: $source", color = mutedColor, fontSize = (10 * fontScale).sp, lineHeight = (15 * fontScale).sp)
+                Text("العدد الافتراضي في المصدر: ${sourceDefaultCount?.toString() ?: "غير محدد"}", color = mutedColor, fontSize = (10 * fontScale).sp)
+                ijtihadiTarget?.let { Text("العدد الاجتهادي المسجل: $it", color = mutedColor, fontSize = (10 * fontScale).sp) }
                 Text("حالة التوثيق: $editorialStatusLabel", color = statusColor, fontSize = (10 * fontScale).sp, fontWeight = FontWeight.SemiBold)
                 repetitionDescription?.takeIf { it.isNotBlank() }?.let {
                     Text("وصف التكرار في المصدر: $it", color = mutedColor, fontSize = (10 * fontScale).sp, lineHeight = (15 * fontScale).sp)
