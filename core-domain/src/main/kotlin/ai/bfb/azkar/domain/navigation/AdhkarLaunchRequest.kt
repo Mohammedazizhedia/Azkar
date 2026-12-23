@@ -70,6 +70,7 @@ data class AdhkarLaunchRequest(
     val planDate: LocalDate? = null,
     val taskProjectionId: String? = null,
     val taskId: String? = null,
+    val taskIds: List<String> = taskId?.let(::listOf).orEmpty(),
     val counterMode: AdhkarCounterMode,
     val returnToken: AdhkarReturnToken,
     val initialPlacementId: String? = null
@@ -93,6 +94,11 @@ data class AdhkarLaunchRequest(
         require(targetOverrides.values.all { it >= 0 }) { "Targets cannot be negative." }
         require(taskProjectionId == null || taskProjectionId.isNotBlank())
         require(taskId == null || taskId.isNotBlank())
+        require(taskIds.all(String::isNotBlank))
+        require(taskIds.distinct().size == taskIds.size) { "Task IDs must be unique." }
+        require(taskId == null || taskIds.isEmpty() || taskIds == listOf(taskId)) {
+            "A singular task ID must agree with the task ID collection."
+        }
         require(initialPlacementId == null || initialPlacementId in orderedPlacementIds)
         require(returnToken.focusedPlacementId == null || returnToken.focusedPlacementId in orderedPlacementIds) {
             "Return focus must reference a placement in this reader session."
@@ -102,7 +108,7 @@ data class AdhkarLaunchRequest(
             AdhkarCounterMode.GLOBAL_PLACEMENT -> {
                 require(planDate == null) { "Global counters cannot carry a Daily Plan date." }
                 require(progressContextId == null) { "Global counters cannot carry a plan progress context." }
-                require(taskProjectionId == null && taskId == null) {
+                require(taskProjectionId == null && taskId == null && taskIds.isEmpty()) {
                     "Global counters cannot be attached to a Daily Plan task."
                 }
                 require(returnToken.destination != AdhkarReturnDestination.DAILY_PLAN) {
