@@ -1,3 +1,14 @@
+## 10. Re-audit of existing Adhkar UI — 2026-12-23
+
+- Current `main` source contains no `AdhkarReaderScreen.kt` or `AdhkarLandingScreen.kt`; the files in section 2 are still planned work, not existing implementation.
+- The paired 3D collection cards and Daily Plan group chooser are already implemented, but their click paths still set the legacy `adhkarBrowseLevel` route in `MainActivity.kt`.
+- `DhikrCard` is the current legacy content card. It already owns many important behaviors (Arabic text presentation, optional source/virtue, personal count, target editing, favorite, note, edit/trash, completion and reordering). The replacement must preserve these via callbacks/adapters or a deliberate extraction; do not copy counter/storage logic into a second card.
+- This audit closes the ambiguity about prior UI work: **navigation/picker improvements exist; the new continuous Adhkar landing and reader do not.**
+- Next implementation boundary: create the actual new screen around the typed launch contract and session gateway, preserve the existing data/operations, and only then migrate entry routes. No fallback legacy screen is to remain after the acceptance gate.
+- No source changes, build, tests, APK, emulator or device run in this audit checkpoint.
+
+---
+
 # Azkar — App Experience Redesign Implementation Readiness
 
 **Date:** 2026-12-23  
