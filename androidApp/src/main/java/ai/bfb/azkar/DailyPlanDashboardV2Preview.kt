@@ -37,6 +37,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
@@ -107,6 +108,7 @@ internal fun DailyPlanDashboardV2Screen(
     palette: Palette,
     contentRevision: Int,
     adhkarOptions: List<Dhikr>,
+    resolveAdhkarTarget: (placementId: String, groupId: String?) -> Int,
     adhkarFontScale: Float,
     adhkarFontFamily: FontFamilyChoice,
     adhkarLetterSpacing: Float,
@@ -121,6 +123,7 @@ internal fun DailyPlanDashboardV2Screen(
     onOpenQuran: (ProjectedPlanItem, LocalDate) -> Unit,
 ) {
     val context = LocalContext.current
+    val latestResolveAdhkarTarget by rememberUpdatedState(resolveAdhkarTarget)
     val closureStore = remember(context) { DailyPlanClosureStore(context.applicationContext) }
     val resolver = remember(context, closureStore) {
         DailyPlanDashboardSourceResolver(
@@ -169,9 +172,26 @@ internal fun DailyPlanDashboardV2Screen(
     }
     var source by remember { mutableStateOf<DailyPlanDashboardSource?>(null) }
     var loading by remember { mutableStateOf(true) }
-    LaunchedEffect(selectedDate, refreshToken) {
+    LaunchedEffect(selectedDate, refreshToken, contentRevision) {
         loading = true
-        source = withContext(Dispatchers.IO) { resolver.resolve(selectedDate) }
+        val resolved = withContext(Dispatchers.IO) { resolver.resolve(selectedDate) }
+        source = when (resolved) {
+            is DailyPlanDashboardSource.OpenV2 -> resolved.copy(
+                projection = resolved.projection.copy(
+                    items = resolved.projection.items.map { projected ->
+                        val item = projected.item
+                        if (item.axis == PlanAxis.ADHKAR) {
+                            val placementId = item.sourcePlacementId ?: item.canonicalContentId
+                            val effectiveTarget = placementId?.let {
+                                latestResolveAdhkarTarget(it, item.adhkarGroupId)
+                            } ?: item.target
+                            projected.copy(item = item.copy(target = effectiveTarget.coerceAtLeast(1)))
+                        } else projected
+                    }
+                )
+            )
+            else -> resolved
+        }
         loading = false
     }
     LaunchedEffect(showMonthCalendar, calendarMonth, calendarFocusDate, operationalToday, refreshToken) {
@@ -1601,7 +1621,7 @@ internal fun DailyPlanDashboardV2Content(
                                 val placement = v11ContentPackage?.placements?.firstOrNull { it.id == item.sourcePlacementId }
                                 val content = v11ContentPackage?.dhikr?.firstOrNull { it.id == item.canonicalContentId }
                                 if (placement != null && content != null) {
-                                    listOf(SelectedAdhkarPlacement(content, placement, item.target.takeIf { it != placement.repetition.defaultCount }, item.adhkarGroupId))
+                                    listOf(SelectedAdhkarPlacement(content, placement, null, item.adhkarGroupId))
                                 } else emptyList()
                             }.orEmpty()
                             DailyPlanAdhkarRuleEditorDialog(
@@ -1636,7 +1656,7 @@ internal fun DailyPlanDashboardV2Content(
                                                 content = selection.content,
                                                 placement = selection.placement,
                                                 planItemId = editing.item.id,
-                                                targetCountOverride = selection.targetCountOverride,
+                                                targetCountOverride = resolveAdhkarTarget(selection.placement.id, selection.adhkarGroupId),
                                                 adhkarGroupId = selection.adhkarGroupId,
                                                 adhkarProgressContextId = selection.adhkarGroupId
                                             ).copy(id = editing.item.id, scheduledAt = scheduledAt)
@@ -1654,7 +1674,7 @@ internal fun DailyPlanDashboardV2Content(
                                                     content = selection.content,
                                                     placement = selection.placement,
                                                     planItemId = selection.adhkarGroupId?.let { "${selection.placement.id}::group:$it" } ?: selection.placement.id,
-                                                    targetCountOverride = selection.targetCountOverride,
+                                                    targetCountOverride = resolveAdhkarTarget(selection.placement.id, selection.adhkarGroupId),
                                                     adhkarGroupId = selection.adhkarGroupId,
                                                     adhkarProgressContextId = selection.adhkarGroupId
                                                 ).copy(scheduledAt = scheduledAt)
