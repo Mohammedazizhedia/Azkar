@@ -1,3 +1,15 @@
+## 2026-12-24 — View workspace phone fit + accessible reorder targets
+
+- Build 27 remains the latest completed APK gate. Build 28 was superseded/cancelled during the Gradle assemble step after a newer main push; signing identity verification had passed, but Build 28 produced no APK and is not treated as a compile result.
+- Daily Plan View group actions no longer require horizontal scrolling; user-group action chips stack within the section width and the overall screen remains vertically scrollable.
+- Both group and adhkar drag handles now expose a 48dp touch target while keeping the visible grip icon at 24dp. Drag/reorder calculations continue to use the center of the actual touch target.
+- Added the missing Compose Box import for the new touch-target wrapper.
+- The responsive Create cards and axis-specific Achievement progress surfaces remain in main. Build 29 will compile and sign the complete latest head.
+- Remaining acceptance: verify View group layout, all 8 phone/tablet × portrait/landscape × light/dark configurations, and actual device behavior. Do not claim device acceptance yet.
+
+---
+
+
 ## 2026-12-24 — Daily Plan responsive Create + Achievement visual pass
 
 - Build 27 completed successfully on exact main (148e01bf93a62e7d2b98c044781aee8389461124). APK package/version/signing checks passed: ai.bfb.azkar.debug, 0.3.0-dev-debug, versionCode 27; stable signing certificate SHA-256 remains 57fd77f3d60faa95c362668b89c83cfe80a4ffd32f9f68edcf731d5b2064ce3c. No tests or emulator ran.
