@@ -101,3 +101,13 @@
 - All reader exit paths clear the adapter; legacy Daily Plan paths without a typed request retain their direct-store fallback.
 - Instrumentation test source added for presentation-only reset. Not run.
 - Next: route global-placement reads/writes through the same adapter, then build the replacement reader against the unified session contract. No route replacement, build, APK, emulator or device validation.
+
+
+## 9. Global counter gateway integration — source complete
+
+- MainActivity now reads the ordinary placement progress map through GlobalPlacementAdhkarSessionGateway.
+- Standard reader increments/decrements/resets, completion undo, focus-mode counter mutations, and count preservation during target edits use the same adapter contract.
+- The adapter still persists to the existing progress_<placementId> keys. Linked-widget refresh and counter analytics remain in their prior callbacks.
+- Instrumentation test source covers global SET/decrement/reset against the legacy key; not run.
+- Both progress scopes now have gateway-backed session operations. The replacement reader UI and route migration remain outstanding. Do not remove the old UI until the new reader carries over required behaviors and is validated.
+- No build/APK/emulator/device run.
