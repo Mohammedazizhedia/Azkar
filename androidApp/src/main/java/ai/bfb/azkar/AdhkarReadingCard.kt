@@ -39,8 +39,6 @@ internal fun AdhkarReadingCard(
     verificationColorStyle: String = "SIDE_BAR",
     onEditDhikr: (Dhikr) -> Unit,
     onDismissCompleted: () -> Unit,
-    onMoveUp: () -> Unit,
-    onMoveDown: () -> Unit,
     onReorderDrop: (String) -> Unit,
     isReorderTarget: Boolean,
     onReorderTargetChanged: (String?) -> Unit,
@@ -138,8 +136,6 @@ internal fun AdhkarReadingCard(
                     onToggleFavorite = onToggleFavorite,
                     onSaveNote = onSaveNote,
                     onEditDhikr = onEditDhikr,
-                    onMoveUp = onMoveUp,
-                    onMoveDown = onMoveDown,
                     onMoveToTrash = onMoveToTrash
                 )
             }
