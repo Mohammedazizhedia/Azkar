@@ -816,7 +816,12 @@ internal fun DailyPlanDashboardV2Content(
                                                 adhkarItemsByUserGroup.forEach { (userGroupId, groupItems) ->
                                                     TextButton(
                                                         onClick = {
-                                                            val placementIds = groupItems.mapNotNull { it.item.sourcePlacementId }
+                                                            val placementIds = groupItems.flatMap { projected ->
+                                                                val item = projected.item
+                                                                item.sourcePlacementId?.let { listOf(it) }
+                                                                    ?: (item.legacyPayload?.dhikrIds.orEmpty() +
+                                                                        listOfNotNull(item.legacyPayload?.dhikrId, item.canonicalContentId))
+                                                            }.distinct()
                                                             val targetMap = groupItems.flatMap { projected ->
                                                                 val item = projected.item
                                                                 val ids = item.sourcePlacementId?.let { listOf(it) }
