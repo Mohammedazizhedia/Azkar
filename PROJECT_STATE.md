@@ -1,3 +1,12 @@
+## 2026-12-23 — Build 22 compile gate and corrective pass
+
+- Build 22 used main commit `7e1148b08f6ce1f12717f4ce0e9e16184f46fe3a`; stable debug signing-key verification passed, but Kotlin compilation failed before APK verification or upload.
+- Compiler findings: missing Compose `padding` import in `AdhkarCounterSection.kt`; missing `FontFamilyChoice` import in `AdhkarTextSurface.kt`; one stale `DailyPlanDhikrCard` call in `DailyPlanDashboardV2Preview.kt`.
+- Corrected those three source references on main. Build 22 produced no APK. The corrective source has not yet passed a fresh compile; Build 23 is the next verification gate.
+- No tests or emulator were run.
+
+---
+
 ## 2026-12-23 — Remove obsolete subgroup-list state
 
 - Removed the subgroup-list calculation that became unused when the intermediate legacy subgroup screen was retired.
