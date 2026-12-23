@@ -1081,19 +1081,34 @@ private fun AzkarApp(
             else -> null
         }
         if (userGroupId != null) {
-            val groupId = userGroupId
             runCatching {
                 val tree = userDhikrGroupRepository.loadTree()
-                val selectedGroup = tree.groups.singleOrNull { it.id == groupId }
+                val selectedGroup = tree.groups.singleOrNull { it.id == userGroupId }
                     ?: error("المجموعة لم تعد موجودة.")
+                val selectedGroupIds = buildSet {
+                    add(selectedGroup.id)
+                    if (selectedGroup.parentId == null) {
+                        tree.groups.filter { it.parentId == selectedGroup.id }.forEach { add(it.id) }
+                    }
+                }
                 val orderedGroups = ai.bfb.azkar.domain.groups.UserDhikrGroupTreeValidator.ordered(tree.groups)
-                val affectedGroupIds = orderedVisibleIds.mapNotNull { dhikrId ->
-                    orderedGroups.firstOrNull { dhikrId in it.dhikrIds }?.id
+                    .filter { it.id in selectedGroupIds }
+                val placementToCanonical = allAdhkar.associate { it.id to it.canonicalDhikrId }
+                val affectedGroupIds = orderedVisibleIds.mapNotNull { placementId ->
+                    val canonicalId = placementToCanonical[placementId] ?: placementId
+                    orderedGroups.firstOrNull { canonicalId in it.dhikrIds || placementId in it.dhikrIds }?.id
                 }.toSet()
                 val now = System.currentTimeMillis()
                 val updatedGroups = tree.groups.map { group ->
                     if (group.id !in affectedGroupIds) group else {
-                        val groupVisibleOrder = orderedVisibleIds.filter { it in group.dhikrIds }
+                        val groupVisibleOrder = orderedVisibleIds.mapNotNull { placementId ->
+                            val canonicalId = placementToCanonical[placementId] ?: placementId
+                            when {
+                                canonicalId in group.dhikrIds -> canonicalId
+                                placementId in group.dhikrIds -> placementId
+                                else -> null
+                            }
+                        }
                         val movingIds = groupVisibleOrder.toSet()
                         val iterator = groupVisibleOrder.iterator()
                         val merged = group.dhikrIds.map { id ->
@@ -1108,9 +1123,18 @@ private fun AzkarApp(
                 userDhikrGroupRepository.saveTree(
                     ai.bfb.azkar.domain.groups.UserDhikrGroupTree(updatedGroups)
                 )
-                selectedGroup.id
-            }.onSuccess { userGroupTreeRevision++ }
-                .onFailure { userGroupTreeError = it.message ?: "تعذر حفظ ترتيب أذكار المجموعة." }
+            }.onSuccess {
+                userGroupTreeRevision++
+                dailyPlanSessionDhikrIds?.let { existing ->
+                    val movingIds = orderedVisibleIds.toSet()
+                    val iterator = orderedVisibleIds.iterator()
+                    dailyPlanSessionDhikrIds = existing.map { id ->
+                        if (id in movingIds && iterator.hasNext()) iterator.next() else id
+                    }.toMutableList().also { merged ->
+                        while (iterator.hasNext()) merged.add(iterator.next())
+                    }
+                }
+            }.onFailure { userGroupTreeError = it.message ?: "تعذر حفظ ترتيب أذكار المجموعة." }
         } else {
             personalizationRepository.saveOrder(dhikrOrderScopeId(selectedCollection, selectedSubgroupId), orderedVisibleIds)
             personalizationRevision++
@@ -1130,8 +1154,12 @@ private fun AzkarApp(
         }
         val orderedGroups = ai.bfb.azkar.domain.groups.UserDhikrGroupTreeValidator.ordered(tree.groups)
             .filter { it.id in selectedIds }
-        val sourceOwner = orderedGroups.firstOrNull { sourceDhikrId in it.dhikrIds }?.id
-        val targetOwner = orderedGroups.firstOrNull { targetDhikrId in it.dhikrIds }?.id
+        fun ownerOf(placementId: String): String? {
+            val canonicalId = allAdhkar.firstOrNull { it.id == placementId }?.canonicalDhikrId ?: placementId
+            return orderedGroups.firstOrNull { canonicalId in it.dhikrIds || placementId in it.dhikrIds }?.id
+        }
+        val sourceOwner = ownerOf(sourceDhikrId)
+        val targetOwner = ownerOf(targetDhikrId)
         return sourceOwner != null && sourceOwner == targetOwner
     }
     val visibleAdhkar = remember(allAdhkar, selectedCollection, selectedSubgroupId, selectedUserGroupDhikrIds, userDhikrGroupTree, favoriteIds, hiddenCompletedIds, dismissedCompletedIds, hiddenDhikrIds, showCompletedDhikr, appSettings.completionBehavior, personalizationRevision, prayerSessionDhikrIds, dailyPlanSessionDhikrIds) {
@@ -3236,7 +3264,8 @@ private fun AzkarApp(
                                     .putBoolean("custom_${dhikr.id}", true)
                                     .apply()
                             },
-                            showManagementActions = dailyPlanSessionDhikrIds == null
+                            showManagementActions = dailyPlanSessionDhikrIds == null,
+                            showReorderHandle = dailyPlanSessionDhikrIds == null || activeAdhkarLaunchRequest?.groupId != null
                         )
                         }
                     }
