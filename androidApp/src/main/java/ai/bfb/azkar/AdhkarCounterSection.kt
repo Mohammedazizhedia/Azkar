@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.sp
 /** Counter presentation and its dialogs; all mutations remain delegated to the owning session callbacks. */
 @Composable
 internal fun AdhkarCounterSection(
+    itemKey: String,
     target: Int,
     count: Int,
     targetOptions: List<Int>,
@@ -57,9 +58,9 @@ internal fun AdhkarCounterSection(
     onResetCounter: () -> Unit,
     onSetTarget: (Int) -> Unit
 ) {
-    var confirmCounterReset by remember { mutableStateOf(false) }
-    var editTarget by remember { mutableStateOf(false) }
-    var showCountOptions by remember { mutableStateOf(false) }
+    var confirmCounterReset by remember(itemKey) { mutableStateOf(false) }
+    var editTarget by remember(itemKey) { mutableStateOf(false) }
+    var showCountOptions by remember(itemKey) { mutableStateOf(false) }
     var targetText by remember(target) { mutableStateOf(target.toString()) }
     val fraction = if (target > 0) (count.toFloat() / target).coerceIn(0f, 1f) else 0f
 
