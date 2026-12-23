@@ -1175,7 +1175,7 @@ internal fun DailyPlanDashboardV2Content(
                                                                 )
                                                             }
                                                         if (displayDhikr != null) {
-                                                            DailyPlanDhikrCard(
+                                                            DailyPlanAdhkarReadingCard(
                                                                 dhikr = displayDhikr,
                                                                 target = item.target,
                                                                 count = item.adhkarProgressContextId?.takeIf { it.isNotBlank() }?.let { contextId ->
