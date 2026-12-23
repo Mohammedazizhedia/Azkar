@@ -1233,3 +1233,18 @@ These are the next closed workstreams after the current PR/CI batch. Preserve V1
 | AZV2-158 | Hijri preference unification | CODED — KOTLIN/UNIT/LINT/SIGNING PASSED; EMULATOR BOOT FAILED | Rerun instrumentation, restart persistence, and implement/select authority method separately. |
 
 All emulator failures above occurred before instrumentation because emulator-5554 did not boot. They are not app assertion failures. No release APK or V2 production cutover is claimed.
+
+
+## 2026-12-23 — V2 Adhkar groups and lifecycle workstream
+
+| ID | Task | Status | Closure evidence |
+|---|---|---|---|
+| ADH-V2-01 | Audit existing V2 authoring, group repository, reader reuse, progress ledger, and operational-day rules | DONE — SOURCE AUDIT | Existing V11 placement picker, recurring rule editor, date-scoped counter store, user group tree, and shared ordinary Adhkar card path identified on main. |
+| ADH-V2-02 | Add user-group membership and occurrence-context identity to V2 adhkar rules | NEXT — FIRST IMPLEMENTATION | One canonical dhikr may be in multiple groups without accidental counter sharing; old progress remains readable. |
+| ADH-V2-03 | Reuse ordinary Adhkar card/full-screen reader for all V2 groups | OPEN | Same reader/card, typography, spacing, controls, and return-to-plan behavior. |
+| ADH-V2-04 | Add ijtihadi target rules with general → group → placement/dhikr precedence | OPEN | Target-only changes; completed count and historical ledger unchanged. |
+| ADH-V2-05 | Add group scheduling and occurrence-based reset | OPEN | One-time/daily/weekly/monthly/yearly + optional time; each new occurrence starts a fresh active count without deleting prior progress. |
+| ADH-V2-06 | Close partial/full progress, undo, calendar, and day-boundary acceptance | OPEN | Date/occurrence readback, immutable closed days, midnight/Fajr/Maghrib compatibility. |
+| ADH-V2-07 | User APK/device acceptance | BLOCKED — USER TRIGGER | Do not build or dispatch APK workflow until user explicitly requests it. |
+
+Safety: continue from main; no V2 rewrite, no destructive migration, no V1 historical-data mutation, no Mushaf redesign, and no unsolicited APK/build.
