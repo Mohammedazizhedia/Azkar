@@ -1,6 +1,5 @@
 package ai.bfb.azkar
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddCircle
@@ -69,7 +69,7 @@ internal fun AdhkarCounterSection(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Box(Modifier.size(190.dp).clip(CircleShape), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(190.dp).clickable(onClick = onIncrement), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(
                     progress = { fraction },
                     modifier = Modifier.fillMaxSize(),
@@ -83,7 +83,6 @@ internal fun AdhkarCounterSection(
                     Text("اضغط للتسبيح", color = palette.accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
-            Box(Modifier.size(1.dp)) { }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
                 IconButton(onClick = onDecrement, modifier = Modifier.size(48.dp)) {
                     Icon(Icons.Default.Replay, contentDescription = "تراجع عن العدّ", tint = palette.muted)
