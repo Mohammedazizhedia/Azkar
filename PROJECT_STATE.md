@@ -1,3 +1,9 @@
+## 2026-12-23 — External entry-point audit closed
+
+- Completed the remaining external entry-point check: `AzkarWidget.kt` currently exposes linked-counter increment/decrement actions only; no widget navigation/deep link to the Adhkar reader was found. `OutsideAppDhikrBubbleService` owns a separate overlay and persistent notification with stop/restore controls; it does not currently launch the in-app reader. Daily Plan reminder notification remains the confirmed external task deep link.
+- Phase 0 route inventory is now complete for the current known Home, bottom navigation, Daily Plan, Prayer, reminder notification, widget and bubble paths. State ownership/performance inventory and regression checklist remain open.
+- No source implementation changes, build, tests, APK or emulator were run.
+
 ## 2026-12-23 — Phase 0 route audit checkpoint
 
 - Confirmed the Home destination is currently a large dashboard with many shortcuts/progress cards; it is not yet the approved four-module home.

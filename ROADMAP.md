@@ -6,7 +6,7 @@
 - [x] Confirm the current bottom navigation omits Daily Plan and currently includes Settings as a fifth destination.
 - [x] Confirm the plan's current group action includes an extra “عرض المجموعة” button alongside inline dhikr cards.
 - [x] Inventory existing task axes and reusable V11/group/progress/closure foundations.
-- [~] Complete external entry-point audit for widgets, outside-app bubble, app intents and all reminder actions; route details need final confirmation.
+- [x] Complete external entry-point audit: widget only changes linked counters; outside-app bubble notification only stops/restores overlay; Daily Plan reminder is the confirmed external task deep link.
 - [ ] Complete state ownership, recomposition/load hotspot and return/back-stack map before implementation.
 - [ ] Start unified navigation contract only after Phase 0 is closed.
 

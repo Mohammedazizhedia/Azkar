@@ -3,7 +3,7 @@
 **Date:** 2026-12-23  
 **Authority:** User-approved product decisions  
 **Baseline:** `main` @ `491337b86c0d74c49b78d2fb3561db6ef28dbab7` (Build 21)  
-**Execution status:** Product scope locked; primary route audit checkpoint recorded; external entry-point/performance audit still open; implementation not started  
+**Execution status:** Product scope locked; primary route inventory closed; state/performance audit and regression checklist still open; implementation not started  
 **Build policy:** No APK/build or emulator until explicitly requested or required by an agreed validation gate.
 
 ## 1. Locked product decisions
@@ -81,6 +81,9 @@ The V2 task model already covers morning/evening adhkar, user collections, free 
 - Adhkar content is filtered/ordered in MainActivity and rendered through a LazyColumn; list virtualization exists, but the state/derived-data boundaries need profiling.
 - These are inspection candidates, not confirmed runtime bottlenecks. No profiler, emulator or physical-device measurement was run.
 
+### External entry-point confirmation
+The current Glance widget exposes linked-counter increment/decrement only; no route to the reader was found. The outside-app bubble service owns an overlay and persistent stop/restore notification, but no reader-launch action. The Daily Plan reminder notification is the external deep link that must preserve its task ID, dhikr ID and date contract.
+
 ## 4. Data and compatibility invariants
 
 - V11 canonical Arabic text, references, provenance, canonical IDs and placement IDs are read-only during UI redesign.
@@ -97,8 +100,9 @@ The V2 task model already covers morning/evening adhkar, user collections, free 
 - [x] Confirm exact main head and Build 21 baseline.
 - [x] Confirm Build 21 workflow completed; record that it was APK-only with no tests/emulator.
 - [x] Identify the Daily Plan → legacy Adhkar route seam in MainActivity.
-- [~] Map primary routes: Home shortcuts, Adhkar bottom navigation, Daily Plan V2, Prayer Dashboard and Daily Plan notification deep link.
-- [~] Record route matrix and confirmed legacy-route seam; external widgets/bubble and all reminder actions remain to be checked.
+- [x] Map primary routes: Home shortcuts, Adhkar bottom navigation, Daily Plan V2, Prayer Dashboard and Daily Plan notification deep link.
+- [x] Check external widgets and bubble: widget currently has linked-counter increment/decrement actions only; outside-app bubble notification has stop/restore controls and no in-app reader launch.
+- [x] Record route matrix and confirmed legacy-route seam.
 - [ ] Complete screen/state ownership, return/back-stack, repository/ID/counter and performance hotspot inventory.
 - [ ] Complete regression checklist before source edits.
 
