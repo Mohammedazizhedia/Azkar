@@ -231,7 +231,7 @@ internal fun DailyPlanDashboardV2Screen(
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().shadow(7.dp, RoundedCornerShape(20.dp)).clip(RoundedCornerShape(20.dp))
+            modifier = Modifier.fillMaxWidth().shadow(1.dp, RoundedCornerShape(20.dp)).clip(RoundedCornerShape(20.dp))
                 .background(palette.surface.copy(alpha = 0.96f))
                 .border(1.dp, palette.accent.copy(alpha = 0.24f), RoundedCornerShape(20.dp))
                 .padding(horizontal = 7.dp, vertical = 5.dp),
@@ -258,7 +258,7 @@ internal fun DailyPlanDashboardV2Screen(
             }
         }
         Row(
-            modifier = Modifier.fillMaxWidth().shadow(4.dp, RoundedCornerShape(16.dp)).clip(RoundedCornerShape(16.dp))
+            modifier = Modifier.fillMaxWidth().shadow(1.dp, RoundedCornerShape(16.dp)).clip(RoundedCornerShape(16.dp))
                 .background(palette.surface.copy(alpha = 0.88f))
                 .border(1.dp, palette.accent.copy(alpha = 0.16f), RoundedCornerShape(16.dp))
                 .padding(horizontal = 5.dp, vertical = 2.dp),
@@ -609,7 +609,7 @@ internal fun DailyPlanDashboardV2Content(
         shape = RoundedCornerShape(26.dp),
         color = palette.surface,
         tonalElevation = 0.dp,
-        shadowElevation = 8.dp
+        shadowElevation = 0.dp
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(16.dp),
@@ -620,7 +620,7 @@ internal fun DailyPlanDashboardV2Content(
                     .shadow(7.dp, RoundedCornerShape(20.dp))
                     .clip(RoundedCornerShape(20.dp))
                     .background(palette.background.copy(alpha = 0.34f))
-                    .border(1.dp, palette.accent.copy(alpha = 0.30f), RoundedCornerShape(20.dp))
+                    .border(1.dp, palette.accent.copy(alpha = 0.18f), RoundedCornerShape(20.dp))
                     .padding(horizontal = 13.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -628,7 +628,7 @@ internal fun DailyPlanDashboardV2Content(
                 AzkarGlassIconTile(
                     modifier = Modifier.size(52.dp),
                     accent = palette.accent,
-                    glow = 0.08f,
+                    glow = 0f,
                     enabled = true
                 ) {
                     AzkarSemanticIcon(AzkarIconKind.PLAN, tint = palette.accent, modifier = Modifier.size(27.dp))
@@ -692,11 +692,11 @@ internal fun DailyPlanDashboardV2Content(
                         }
                         Surface(
                             modifier = Modifier.fillMaxWidth()
-                                .border(1.dp, palette.accent.copy(alpha = 0.30f), RoundedCornerShape(22.dp)),
+                                .border(1.dp, palette.accent.copy(alpha = 0.16f), RoundedCornerShape(22.dp)),
                             shape = RoundedCornerShape(22.dp),
-                            color = palette.background.copy(alpha = 0.30f),
+                            color = palette.background.copy(alpha = 0.16f),
                             tonalElevation = 0.dp,
-                            shadowElevation = 5.dp
+                            shadowElevation = 0.dp
                         ) {
                             Column(
                                 modifier = Modifier.fillMaxWidth().padding(12.dp),
@@ -867,7 +867,7 @@ internal fun DailyPlanDashboardV2Content(
                                     // matching the visual hierarchy of ordinary adhkar groups.
                                     Column(
                                         modifier = Modifier.fillMaxWidth()
-                                            .shadow(7.dp, RoundedCornerShape(18.dp))
+                                            .shadow(1.dp, RoundedCornerShape(18.dp))
                                             .clip(RoundedCornerShape(18.dp))
                                             .background(palette.surface)
                                             .border(1.dp, sectionAccent.copy(alpha = 0.42f), RoundedCornerShape(18.dp))
@@ -2034,11 +2034,11 @@ private fun DailyPlanCreateAxisCard(
 ) {
     Surface(
         modifier = modifier.fillMaxWidth()
-            .border(1.dp, accent.copy(alpha = 0.38f), RoundedCornerShape(AzkarVisualTokens.DAILY_PLAN_CARD_RADIUS_DP.dp)),
+            .border(1.dp, accent.copy(alpha = 0.24f), RoundedCornerShape(AzkarVisualTokens.DAILY_PLAN_CARD_RADIUS_DP.dp)),
         shape = RoundedCornerShape(AzkarVisualTokens.DAILY_PLAN_CARD_RADIUS_DP.dp),
         color = palette.surface,
         tonalElevation = 0.dp,
-        shadowElevation = 7.dp
+        shadowElevation = 1.dp
     ) {
         Column(
             modifier = Modifier.fillMaxWidth(),
@@ -2059,7 +2059,7 @@ private fun DailyPlanCreateAxisCard(
                     AzkarGlassIconTile(
                         modifier = Modifier.size(38.dp),
                         accent = accent,
-                        glow = 0.06f,
+                        glow = 0f,
                         enabled = true
                     ) {
                         AzkarSemanticIcon(icon, tint = accent, modifier = Modifier.size(21.dp))
@@ -2069,7 +2069,7 @@ private fun DailyPlanCreateAxisCard(
                         verticalArrangement = Arrangement.spacedBy(3.dp)
                     ) {
                         Text(title, color = palette.text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                        Text(description, color = palette.muted, fontSize = 10.sp)
+                        Text(description, color = ensureContrast(palette.muted, listOf(palette.surface), minimum = 4.5), fontSize = 10.sp)
                     }
                 }
                 Row(
@@ -2088,7 +2088,7 @@ private fun DailyPlanCreateAxisCard(
                             .border(1.dp, palette.muted.copy(alpha = 0.22f), RoundedCornerShape(12.dp)),
                         onClick = onNonRoutine
                     ) {
-                        Text(nonRoutineLabel, color = palette.muted, fontSize = 10.sp)
+                        Text(nonRoutineLabel, color = ensureContrast(palette.muted, listOf(palette.surface), minimum = 4.5), fontSize = 10.sp)
                     }
                 }
                 extraAction?.invoke()
