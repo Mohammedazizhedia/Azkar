@@ -1,3 +1,20 @@
+## 2026-12-24 — Emerald Sanctuary visual pass + Daily Plan V2
+
+- [x] Restore the missing Compose background import that caused Build 26 compilation to fail.
+- [x] Raise the Daily Plan V2 workspace and give its hero/date/navigation header a layered matte surface.
+- [x] Add elevated Create cards for Adhkar, Quran, and Prayer without changing rule-authoring behavior.
+- [x] Add depth to View group/item surfaces and the Achievement summary.
+- [x] Use light/dark-aware axis accents: emerald / matte gold / calm blue.
+- [x] Strengthen the Adhkar reading-card frame and personal-counter surface.
+- [ ] Build 27: compile exact main, verify application ID/version/signature, and upload APK.
+- [ ] Review actual rendering on phone and tablet in light and dark modes; verify contrast, spacing, clipping, and scroll behavior.
+- [ ] Close any visual defects from device review before declaring the Emerald Sanctuary identity complete.
+
+Scope: main only. No new route, branch, storage schema, migration, dependency, or Quran/Mushaf change. Plan rules, progress, completion, closure/archive, and session gateways are unchanged. Source styling is implemented; runtime/device acceptance is not yet claimed.
+
+---
+
+
 ## 2026-12-24 — Content color + Daily Plan V2 visual correction
 
 - [x] Apply theme-derived, contrast-checked color to Arabic dhikr body/title and source/virtue text.
