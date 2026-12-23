@@ -3123,3 +3123,12 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - No tests, build, APK, emulator, or device validation performed.
 
 - Follow-up safeguard: the target chooser is enabled only on cards whose existing route owns target edits; Daily Plan cards continue to use their established plan-target editor, avoiding a no-op selection path.
+
+
+## Unreleased — 2026-12-23 (Cross-screen Adhkar drag ordering)
+- Added real long-press drag/drop to the Adhkar landing for collections, source subgroups, and user-owned root/subgroups.
+- Added user-group reordering in Daily Plan shortcuts and exposed group-scoped reordering in user-group reader sessions.
+- Corrected custom-group reader ordering to persist through the owning group tree, with cross-group drops blocked and hidden members preserved.
+- Added drag ordering to the personal Adhkar library while retaining search-hidden record positions.
+- Existing side-curtain, reader, and group-management drag paths continue using their existing stores. No schema migration, dependency, or new project path.
+- Source-only changes on `main`; no tests, compilation, APK, emulator, or device validation performed.
