@@ -47,12 +47,12 @@ internal fun AdhkarTextSurface(
     Column(
         Modifier.fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
-            .background(backgroundColor.copy(alpha = .42f))
-            .border(1.dp, accentColor.copy(alpha = .14f), RoundedCornerShape(18.dp))
-            .padding(horizontal = 9.dp, vertical = 8.dp),
+            .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(accentColor.copy(alpha = .13f), backgroundColor.copy(alpha = .72f), accentColor.copy(alpha = .08f))))
+            .border(1.2.dp, accentColor.copy(alpha = .38f), RoundedCornerShape(18.dp))
+            .padding(horizontal = 16.dp, vertical = 18.dp),
         verticalArrangement = Arrangement.spacedBy(5.dp)
     ) {
-        val readingModifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+        val readingModifier = Modifier.fillMaxWidth().padding(vertical = 9.dp)
             .pointerInput(itemKey) { detectTapGestures(onLongPress = { onLongPressSelect() }) }
         if (leadingText.isNotBlank()) {
             Text(
@@ -77,8 +77,8 @@ internal fun AdhkarTextSurface(
         Text(
             content,
             color = textColor,
-            fontSize = (25 * fontScale).sp,
-            lineHeight = (41 * fontScale * lineSpacing).sp,
+            fontSize = (27 * fontScale).sp,
+            lineHeight = (45 * fontScale * lineSpacing).sp,
             letterSpacing = (letterSpacing * fontScale).sp,
             fontWeight = if (fontFamilyChoice == FontFamilyChoice.AMIRI_QURAN) FontWeight.Bold else FontWeight.SemiBold,
             textAlign = TextAlign.Center,
