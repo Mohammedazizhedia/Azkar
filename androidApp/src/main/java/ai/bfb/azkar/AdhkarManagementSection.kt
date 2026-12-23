@@ -14,8 +14,6 @@ import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.ArrowUpward
-import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -45,8 +43,6 @@ internal fun AdhkarManagementSection(
     onToggleFavorite: () -> Unit,
     onSaveNote: (String) -> Unit,
     onEditDhikr: (Dhikr) -> Unit,
-    onMoveUp: () -> Unit,
-    onMoveDown: () -> Unit,
     onMoveToTrash: () -> Unit
 ) {
     var showNoteDialog by remember(item.id) { mutableStateOf(false) }
@@ -100,16 +96,6 @@ internal fun AdhkarManagementSection(
                     text = { Text("ملاحظتي") },
                     leadingIcon = { Icon(Icons.Default.Bookmark, contentDescription = null) },
                     onClick = { showMoreMenu = false; noteText = note; showNoteDialog = true }
-                )
-                DropdownMenuItem(
-                    text = { Text("تحريك لأعلى") },
-                    leadingIcon = { Icon(Icons.Default.ArrowUpward, contentDescription = null) },
-                    onClick = { showMoreMenu = false; onMoveUp() }
-                )
-                DropdownMenuItem(
-                    text = { Text("تحريك لأسفل") },
-                    leadingIcon = { Icon(Icons.Default.ArrowDownward, contentDescription = null) },
-                    onClick = { showMoreMenu = false; onMoveDown() }
                 )
                 DropdownMenuItem(
                     text = { Text("نقل إلى سلة المحذوفات") },
