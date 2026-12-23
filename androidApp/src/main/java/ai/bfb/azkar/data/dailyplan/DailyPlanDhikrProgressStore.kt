@@ -92,7 +92,7 @@ class DailyPlanDhikrProgressStore(
                 }
             } else emptyMap()
             fun readCounts(field: String): Map<String, Int> {
-                val json = root.optJSONObject(field) ?: JSONObject()
+                val json = root.getJSONObject(field)
                 return buildMap {
                     val keys = json.keys()
                     while (keys.hasNext()) {
@@ -183,7 +183,13 @@ class DailyPlanDhikrProgressStore(
                 "تعذر حفظ تكرارات الأذكار للخطة بتاريخ $date"
             }
             val readBack = load(date)
-            check(readBack.count(dhikrId, contextId) == nextCount && eventId in readBack.appliedEventIds) {
+            val expectedTotal = if (adjustTotal) {
+                (current.totalCount(dhikrId, contextId) + nextCount - currentCount).coerceAtLeast(0)
+            } else current.totalCount(dhikrId, contextId)
+            check(readBack.count(dhikrId, contextId) == nextCount &&
+                readBack.totalCount(dhikrId, contextId) == expectedTotal &&
+                eventId in readBack.appliedEventIds
+            ) {
                 "سجل تكرارات الأذكار بعد الحفظ لا يطابق العملية المطلوبة."
             }
             nextCount
