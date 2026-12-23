@@ -1,3 +1,8 @@
+## Unreleased — Daily Plan V2 cross-module counter smart-cast fix (2026-12-23)
+- Replaced two unstable smart casts of the public nullable `adhkarProgressContextId` property with safe nullable context extraction.
+- Group-context counters remain isolated; legacy counts are used only when the context ID is blank or absent.
+- Build 20 retry pending; no emulator or tests are run in the APK-only workflow.
+
 ## Unreleased — Mushaf three-stage page presentation and Build 20 recovery (2026-12-23)
 - Kept the default Hafs reader and existing settings as stage 1, reducing outer and page-card margins to near zero.
 - Added stage 2: keep the page frame and Juz/Hizb/page/Surah footer cards, hide the top toolbar, and expand the page viewport.

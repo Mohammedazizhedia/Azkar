@@ -1,3 +1,11 @@
+## 2026-12-23 — Build 20 Kotlin compile follow-up
+
+- [x] Replace cross-module nullable-property smart casts in group completion and V2 card counters with safe context extraction.
+- [ ] Retry signed Build 20 APK from current `main`; verify package/version/signature; no tests or emulator.
+- [ ] Install and check the three page stages on phone and tablet; confirm Adhkar and Daily Plan V2 behavior remains intact.
+
+---
+
 ## 2026-12-23 — Mushaf three-stage presentation + mainline Build 20 recovery
 
 - [x] Keep stage 1 as the default Hafs reader with existing settings and near-zero external/page-card spacing.

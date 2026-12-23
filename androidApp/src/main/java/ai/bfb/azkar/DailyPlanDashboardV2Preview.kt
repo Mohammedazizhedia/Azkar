@@ -847,8 +847,9 @@ internal fun DailyPlanDashboardV2Content(
                                             val memberIds = (item.legacyPayload?.dhikrIds.orEmpty() +
                                                 listOfNotNull(item.legacyPayload?.dhikrId, item.canonicalContentId)).distinct()
                                             memberIds.count { dhikrId ->
-                                                (if (item.adhkarProgressContextId.isNullOrBlank()) dailyDhikrCounts[dhikrId] ?: 0
-                                                else dailyDhikrContextCounts[DailyPlanDhikrProgress.contextKey(dhikrId, item.adhkarProgressContextId)] ?: 0) >= item.target.coerceAtLeast(1)
+                                                (item.adhkarProgressContextId?.takeIf { it.isNotBlank() }?.let { contextId ->
+                                                    dailyDhikrContextCounts[DailyPlanDhikrProgress.contextKey(dhikrId, contextId)] ?: 0
+                                                } ?: (dailyDhikrCounts[dhikrId] ?: 0)) >= item.target.coerceAtLeast(1)
                                             }
                                         }.coerceAtMost(groupDhikrIds.size)
                                         Row(
@@ -1173,8 +1174,9 @@ internal fun DailyPlanDashboardV2Content(
                                                             DailyPlanDhikrCard(
                                                                 dhikr = displayDhikr,
                                                                 target = item.target,
-                                                                count = if (item.adhkarProgressContextId.isNullOrBlank()) dailyDhikrCounts[dhikrId] ?: 0
-                                                                    else dailyDhikrContextCounts[DailyPlanDhikrProgress.contextKey(dhikrId, item.adhkarProgressContextId)] ?: 0,
+                                                                count = item.adhkarProgressContextId?.takeIf { it.isNotBlank() }?.let { contextId ->
+                                                                     dailyDhikrContextCounts[DailyPlanDhikrProgress.contextKey(dhikrId, contextId)] ?: 0
+                                                                 } ?: (dailyDhikrCounts[dhikrId] ?: 0),
                                                                 palette = palette,
                                                                 fontScale = adhkarFontScale,
                                                                 fontFamilyChoice = adhkarFontFamily,

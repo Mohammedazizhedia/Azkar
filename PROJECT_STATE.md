@@ -1,3 +1,11 @@
+## 2026-12-23 — Build 20 Kotlin compile follow-up
+
+- The first mainline recovery build removed the missing resolver-scope and progress-model import errors, then exposed two Kotlin smart-cast errors when reading the cross-module nullable `adhkarProgressContextId` property.
+- Replaced those property smart casts with safe nullable context extraction in the group completion summary and V2 adhkar card counter. Group-scoped counters still take precedence when a context ID exists; legacy canonical counts remain the fallback only for blank/missing context IDs.
+- Build 20 run `51340136869` on `6eb60b9` failed at Kotlin compilation; no APK artifact was created. Stable signing-key verification passed. Next: retry exact-main Build 20, no tests/emulator.
+
+---
+
 ## 2026-12-23 — Mushaf three-stage page presentation and Build 20 recovery
 
 - Source base: `main` at `24dad0412c17e87f16ebbb05c9daeec07ac781fb`, including merged Daily Plan V2 group-context updates (PR #249) and recurring reminder work.
