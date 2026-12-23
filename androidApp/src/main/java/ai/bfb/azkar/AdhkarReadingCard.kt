@@ -99,104 +99,115 @@ internal fun AdhkarReadingCard(
                 )
             }
     ) {
-        // Single-line header: group + dhikr identity on the right, completion in the center,
-        // and the existing management/reorder controls on the left.
+        // Three fixed visual zones keep the completion marker centered on both phones and tablets.
         Row(
             modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(5.dp)
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(
+            Box(
                 modifier = Modifier.weight(1f),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(5.dp)
+                contentAlignment = Alignment.CenterStart
             ) {
-                Text(
-                    dhikr.categoryLabel,
-                    color = palette.accent,
-                    fontSize = (10 * fontScale).sp,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    "ذكر $sequenceNumber",
-                    color = palette.muted,
-                    fontSize = 9.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1
-                )
-                Text(
-                    dhikr.title,
-                    modifier = Modifier.weight(1f),
-                    color = readingContentColor,
-                    fontSize = (11 * fontScale).sp,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text(
+                        dhikr.categoryLabel,
+                        color = palette.accent,
+                        fontSize = (9 * fontScale).sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        "ذكر $sequenceNumber",
+                        color = palette.muted,
+                        fontSize = 8.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1
+                    )
+                    Text(
+                        dhikr.title,
+                        modifier = Modifier.weight(1f, fill = false),
+                        color = readingContentColor,
+                        fontSize = (10 * fontScale).sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
 
             val statusColor = if (count >= target) {
                 ensureContrast(androidx.compose.ui.graphics.Color(0xFF2F8068), listOf(palette.surface))
             } else palette.muted
-            Row(
-                modifier = Modifier.wrapContentWidth(),
-                horizontalArrangement = Arrangement.spacedBy(3.dp),
-                verticalAlignment = Alignment.CenterVertically
+            Box(
+                modifier = Modifier.width(84.dp),
+                contentAlignment = Alignment.Center
             ) {
-                Box(Modifier.width(7.dp).height(1.dp).background(statusColor.copy(alpha = .8f)))
-                Text(
-                    if (count >= target) "مكتملة" else "غير مكتملة",
-                    color = statusColor,
-                    fontSize = 8.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1
-                )
-                Box(Modifier.size(7.dp).clip(CircleShape).background(statusColor))
-                Box(Modifier.width(7.dp).height(1.dp).background(statusColor.copy(alpha = .8f)))
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(3.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(Modifier.width(7.dp).height(1.dp).background(statusColor.copy(alpha = .8f)))
+                    Text(
+                        if (count >= target) "مكتملة" else "غير مكتملة",
+                        color = statusColor,
+                        fontSize = 8.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1
+                    )
+                    Box(Modifier.size(7.dp).clip(CircleShape).background(statusColor))
+                    Box(Modifier.width(7.dp).height(1.dp).background(statusColor.copy(alpha = .8f)))
+                }
             }
 
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(0.dp)
+            Box(
+                modifier = Modifier.weight(1f),
+                contentAlignment = Alignment.CenterEnd
             ) {
-                if (showManagementActions) {
-                    AdhkarManagementSection(
-                        item = dhikr,
-                        isFavorite = isFavorite,
-                        note = note,
-                        palette = palette,
-                        onToggleFavorite = onToggleFavorite,
-                        onSaveNote = onSaveNote,
-                        onEditDhikr = onEditDhikr,
-                        onMoveToTrash = onMoveToTrash
-                    )
-                }
-                if (showReorderHandle) {
-                    Box(
-                        modifier = Modifier.size(34.dp).clip(CircleShape)
-                            .background(palette.background.copy(alpha = .62f))
-                            .dhikrReorderDragHandle(
-                                dhikrId = dhikr.id,
-                                listState = reorderListState,
-                                visibleIds = reorderVisibleIds,
-                                onDrop = onReorderDrop,
-                                onTargetChanged = onReorderTargetChanged
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            Icons.Default.DragHandle,
-                            contentDescription = "اضغط مطولًا واسحب لإعادة ترتيب الذكر",
-                            tint = palette.muted,
-                            modifier = Modifier.size(18.dp)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(0.dp)
+                ) {
+                    if (showManagementActions) {
+                        AdhkarManagementSection(
+                            item = dhikr,
+                            isFavorite = isFavorite,
+                            note = note,
+                            palette = palette,
+                            onToggleFavorite = onToggleFavorite,
+                            onSaveNote = onSaveNote,
+                            onEditDhikr = onEditDhikr,
+                            onMoveToTrash = onMoveToTrash
                         )
+                    }
+                    if (showReorderHandle) {
+                        Box(
+                            modifier = Modifier.size(30.dp).clip(CircleShape)
+                                .background(palette.background.copy(alpha = .62f))
+                                .dhikrReorderDragHandle(
+                                    dhikrId = dhikr.id,
+                                    listState = reorderListState,
+                                    visibleIds = reorderVisibleIds,
+                                    onDrop = onReorderDrop,
+                                    onTargetChanged = onReorderTargetChanged
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                Icons.Default.DragHandle,
+                                contentDescription = "اضغط مطولًا واسحب لإعادة ترتيب الذكر",
+                                tint = palette.muted,
+                                modifier = Modifier.size(17.dp)
+                            )
+                        }
                     }
                 }
             }
         }
-                Spacer(Modifier.height(5.dp))
+        Spacer(Modifier.height(5.dp))
         val textPresentation = remember(dhikr.id, dhikr.text) { presentDhikrText(dhikr.text) }
         AdhkarTextSurface(
             leadingText = textPresentation.leadingText,
