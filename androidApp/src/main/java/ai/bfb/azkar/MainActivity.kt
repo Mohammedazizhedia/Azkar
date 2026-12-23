@@ -1688,6 +1688,8 @@ private fun AzkarApp(
                 prayerSessionDhikrIds = null
                 dailyPlanSessionDhikrIds = null
                 dailyPlanSessionContextId = null
+                activeAdhkarLaunchRequest = null
+                activeAdhkarSessionGateway = null
                 restoreHiddenAdhkarWhenReturningHome()
                 showPrayerDashboard = true
                 openPrayerAccountabilityPanel = false
