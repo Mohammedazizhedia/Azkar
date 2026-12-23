@@ -48,6 +48,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -240,7 +241,7 @@ internal fun DailyPlanDashboardV2Screen(
                 Icon(Icons.Default.ArrowBack, contentDescription = "رجوع", tint = palette.text)
             }
             Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("الخطة اليومية V2", color = palette.text, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Text("الخطة اليومية", color = palette.text, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 TextButton(onClick = {
                     calendarFocusDate = selectedDate
                     calendarMonth = YearMonth.from(selectedDate)
@@ -603,14 +604,14 @@ internal fun DailyPlanDashboardV2Content(
     }
 
     Surface(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().shadow(12.dp, RoundedCornerShape(26.dp)),
         shape = RoundedCornerShape(26.dp),
-        color = palette.background,
+        color = palette.surface,
         tonalElevation = 0.dp,
-        shadowElevation = 0.dp
+        shadowElevation = 8.dp
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(12.dp),
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Row(
@@ -685,11 +686,12 @@ internal fun DailyPlanDashboardV2Content(
                         }
                         Surface(
                             modifier = Modifier.fillMaxWidth()
-                                .border(1.dp, palette.accent.copy(alpha = 0.20f), RoundedCornerShape(22.dp)),
+                                .shadow(7.dp, RoundedCornerShape(22.dp))
+                                .border(1.dp, palette.accent.copy(alpha = 0.30f), RoundedCornerShape(22.dp)),
                             shape = RoundedCornerShape(22.dp),
-                            color = palette.surface.copy(alpha = 0.42f),
+                            color = palette.background.copy(alpha = 0.30f),
                             tonalElevation = 0.dp,
-                            shadowElevation = 0.dp
+                            shadowElevation = 5.dp
                         ) {
                             Column(
                                 modifier = Modifier.fillMaxWidth().padding(12.dp),
@@ -703,7 +705,9 @@ internal fun DailyPlanDashboardV2Content(
                                 Surface(
                                     modifier = Modifier.fillMaxWidth().border(1.dp, adhkarAccent.copy(alpha = 0.34f), RoundedCornerShape(18.dp)),
                                     shape = RoundedCornerShape(18.dp),
-                                    color = adhkarAccent.copy(alpha = 0.055f)
+                                    color = adhkarAccent.copy(alpha = 0.09f),
+                                    tonalElevation = 0.dp,
+                                    shadowElevation = 6.dp
                                 ) {
                                     Column(
                                         modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
@@ -731,7 +735,9 @@ internal fun DailyPlanDashboardV2Content(
                                 Surface(
                                     modifier = Modifier.fillMaxWidth().border(1.dp, quranAccent.copy(alpha = 0.34f), RoundedCornerShape(18.dp)),
                                     shape = RoundedCornerShape(18.dp),
-                                    color = quranAccent.copy(alpha = 0.055f)
+                                    color = quranAccent.copy(alpha = 0.09f),
+                                    tonalElevation = 0.dp,
+                                    shadowElevation = 6.dp
                                 ) {
                                     Column(
                                         modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
@@ -759,7 +765,9 @@ internal fun DailyPlanDashboardV2Content(
                                 Surface(
                                     modifier = Modifier.fillMaxWidth().border(1.dp, prayerAccent.copy(alpha = 0.34f), RoundedCornerShape(18.dp)),
                                     shape = RoundedCornerShape(18.dp),
-                                    color = prayerAccent.copy(alpha = 0.055f)
+                                    color = prayerAccent.copy(alpha = 0.09f),
+                                    tonalElevation = 0.dp,
+                                    shadowElevation = 6.dp
                                 ) {
                                     Column(
                                         modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
@@ -853,9 +861,10 @@ internal fun DailyPlanDashboardV2Content(
                                     // matching the visual hierarchy of ordinary adhkar groups.
                                     Column(
                                         modifier = Modifier.fillMaxWidth()
+                                            .shadow(7.dp, RoundedCornerShape(18.dp))
                                             .clip(RoundedCornerShape(18.dp))
                                             .background(palette.surface)
-                                            .border(1.dp, sectionAccent.copy(alpha = 0.32f), RoundedCornerShape(18.dp))
+                                            .border(1.dp, sectionAccent.copy(alpha = 0.42f), RoundedCornerShape(18.dp))
                                             .padding(10.dp),
                                         verticalArrangement = Arrangement.spacedBy(7.dp)
                                     ) {
@@ -1011,9 +1020,10 @@ internal fun DailyPlanDashboardV2Content(
                                             val prayerGoal = item.prayerGoal
                                             Column(
                                                 modifier = Modifier.fillMaxWidth()
+                                                    .shadow(3.dp, RoundedCornerShape(14.dp))
                                                     .clip(RoundedCornerShape(14.dp))
                                                     .background(palette.surface)
-                                                    .border(1.dp, sectionAccent.copy(alpha = 0.14f), RoundedCornerShape(14.dp))
+                                                    .border(1.dp, sectionAccent.copy(alpha = 0.22f), RoundedCornerShape(14.dp))
                                                     .padding(10.dp),
                                                 verticalArrangement = Arrangement.spacedBy(5.dp)
                                             ) {
@@ -1453,9 +1463,10 @@ internal fun DailyPlanDashboardV2Content(
                                 Text("جارٍ تجهيز ملخص الإنجاز لهذا اليوم…", color = palette.muted, fontSize = 10.sp)
                             } else {
                                 Column(
-                                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+                                    modifier = Modifier.fillMaxWidth().shadow(7.dp, RoundedCornerShape(18.dp))
+                                        .clip(RoundedCornerShape(18.dp))
                                         .background(palette.background.copy(alpha = 0.42f))
-                                        .border(1.dp, palette.accent.copy(alpha = 0.18f), RoundedCornerShape(18.dp))
+                                        .border(1.dp, palette.accent.copy(alpha = 0.30f), RoundedCornerShape(18.dp))
                                         .padding(12.dp),
                                     verticalArrangement = Arrangement.spacedBy(7.dp)
                                 ) {
@@ -2007,10 +2018,12 @@ private fun DailyPlanV2SegmentChoice(
     Surface(
         modifier = modifier.clip(RoundedCornerShape(14.dp)).clickable(onClick = onClick),
         shape = RoundedCornerShape(14.dp),
-        color = if (selected) palette.accent.copy(alpha = 0.16f) else palette.background.copy(alpha = 0.30f),
+        color = if (selected) palette.accent.copy(alpha = 0.22f) else palette.background.copy(alpha = 0.30f),
+        tonalElevation = 0.dp,
+        shadowElevation = if (selected) 6.dp else 0.dp,
         border = androidx.compose.foundation.BorderStroke(
             1.dp,
-            if (selected) palette.accent.copy(alpha = 0.55f) else palette.accent.copy(alpha = 0.12f)
+            if (selected) palette.accent.copy(alpha = 0.82f) else palette.accent.copy(alpha = 0.18f)
         )
     ) {
         Text(
