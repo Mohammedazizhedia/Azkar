@@ -1,3 +1,17 @@
+## 2026-12-24 — Adhkar card layout (user-approved exact arrangement)
+
+- [x] Header is a single horizontal line with three zones: group/sequence/title on the right; completion state, dashes and status dot centered; management/reorder actions on the left.
+- [x] Keep the edit control in the upper-left header actions.
+- [x] Keep the dhikr body below the header with its full reading space.
+- [x] Keep virtue/source/default-count and related metadata in the collapsed details section.
+- [x] Footer counter is one horizontal left-aligned row: minus, current/target, plus. Tapping the value still opens target choices.
+- [x] Preserve reset through a confirmed action in target options; keep focus-mode counter behavior unchanged.
+- [ ] Build 31 and verify package/version/stable signing certificate.
+- [ ] User device acceptance of the header alignment, text area, collapsed details and footer.
+- Build 30 predates the card-layout changes and is not the acceptance APK.
+
+---
+
 ## 2026-12-24 — Device screenshot defect correction
 
 - [x] Review the user's actual Build 29 screenshots and record the visible defects.
