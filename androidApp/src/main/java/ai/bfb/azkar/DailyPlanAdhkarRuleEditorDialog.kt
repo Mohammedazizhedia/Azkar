@@ -13,6 +13,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -32,6 +34,8 @@ import ai.bfb.azkar.domain.content.DhikrContent
 import ai.bfb.azkar.domain.content.DhikrPlacement
 import ai.bfb.azkar.domain.dailyplan.PlanRecurrence
 import ai.bfb.azkar.domain.dailyplan.PlanPlacement
+import ai.bfb.azkar.data.groups.SharedPreferencesUserDhikrGroupRepository
+import ai.bfb.azkar.domain.groups.UserDhikrGroupTreeValidator
 import java.time.LocalTime
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -39,7 +43,8 @@ import java.time.LocalDate
 internal data class SelectedAdhkarPlacement(
     val content: DhikrContent,
     val placement: DhikrPlacement,
-    val targetCountOverride: Int?
+    val targetCountOverride: Int?,
+    val adhkarGroupId: String? = null
 )
 
 private enum class AdhkarBrowseFilter { MORNING, EVENING, AFTER_PRAYER, GENERAL, ALL }
@@ -68,6 +73,17 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     var schedulePlacement by remember(initialSchedulePlacement) { mutableStateOf(initialSchedulePlacement) }
     var scheduledAtText by remember(initialScheduledAt) { mutableStateOf(initialScheduledAt.orEmpty()) }
     val context = androidx.compose.ui.platform.LocalContext.current
+    val userGroups = remember(context) {
+        runCatching {
+            UserDhikrGroupTreeValidator.ordered(
+                SharedPreferencesUserDhikrGroupRepository(context.applicationContext).loadTree().groups
+            )
+        }.getOrDefault(emptyList())
+    }
+    var selectedGroupId by remember(initialSelection) {
+        mutableStateOf(initialSelection.firstOrNull()?.adhkarGroupId)
+    }
+    var groupMenuExpanded by remember { mutableStateOf(false) }
     val expandedSections = remember { mutableStateMapOf<String, Boolean>() }
     val expandedSubgroups = remember { mutableStateMapOf<String, Boolean>() }
     val selected = remember(initialSelection, existingPlacementIds) {
@@ -295,6 +311,29 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                             }
                         }
                     }
+                    Text("مجموعة الذكر (اختياري)", style = MaterialTheme.typography.labelLarge)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        TextButton(onClick = { groupMenuExpanded = true }) {
+                            Text(userGroups.firstOrNull { it.id == selectedGroupId }?.name ?: "بدون مجموعة")
+                        }
+                        DropdownMenu(expanded = groupMenuExpanded, onDismissRequest = { groupMenuExpanded = false }) {
+                            DropdownMenuItem(
+                                text = { Text("بدون مجموعة") },
+                                onClick = { selectedGroupId = null; groupMenuExpanded = false }
+                            )
+                            userGroups.forEach { group ->
+                                DropdownMenuItem(
+                                    text = { Text((if (group.parentId != null) "↳ " else "") + group.name) },
+                                    onClick = { selectedGroupId = group.id; groupMenuExpanded = false }
+                                )
+                            }
+                        }
+                        Text(
+                            "سيُحفظ الذكر داخل المجموعة المختارة، ويكون عدّاده مستقلًا عن ظهوره في مجموعة أخرى.",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
                     Text("فترة الذكر في الخطة", style = MaterialTheme.typography.labelLarge)
                     Text(
                         "أذكار الصباح والمساء تُحفظ تلقائيًا في فترتها الأصلية. الاختيار أدناه يُستخدم للأوراد العامة وما لا يرتبط بفترة.",
@@ -424,7 +463,8 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                         SelectedAdhkarPlacement(
                             content = canonical.getValue(placement.dhikrId),
                             placement = placement,
-                            targetCountOverride = if (placement.repetition.defaultCount == null) (initialCountOverrides[placement.id] ?: 1) else initialCountOverrides[placement.id]
+                            targetCountOverride = if (placement.repetition.defaultCount == null) (initialCountOverrides[placement.id] ?: 1) else initialCountOverrides[placement.id],
+                            adhkarGroupId = selectedGroupId
                         )
                     }
                     saveError = onSave(result, schedulePlacement, scheduledAt, recurrence, activeUntil)
