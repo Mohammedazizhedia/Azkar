@@ -51,6 +51,7 @@ internal data class AdhkarLandingSubgroup(
 internal fun AdhkarLandingScreen(
     collections: List<AdhkarLandingCollection>,
     expandedIds: Set<String>,
+    activeDropTargetId: String?,
     backgroundColor: Color,
     surfaceColor: Color,
     accentColor: Color,
@@ -111,7 +112,7 @@ internal fun AdhkarLandingScreen(
                         modifier = Modifier.weight(2.2f).clickable { onOpenCollection(collection.id) },
                         shape = RoundedCornerShape(19.dp),
                         color = surfaceColor,
-                        border = BorderStroke(1.dp, accentColor.copy(alpha = if (expanded) .42f else .20f)),
+                        border = BorderStroke(if (activeDropTargetId == collection.id) 2.5.dp else 1.dp, accentColor.copy(alpha = if (activeDropTargetId == collection.id) .95f else if (expanded) .42f else .20f)),
                         shadowElevation = 5.dp
                     ) {
                         Row(Modifier.fillMaxWidth().padding(start = 13.dp, end = 5.dp, top = 13.dp, bottom = 13.dp), verticalAlignment = Alignment.CenterVertically) {
