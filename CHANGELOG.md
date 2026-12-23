@@ -1,3 +1,8 @@
+## Unreleased — Daily Plan V2 recurring reminder scheduling (2026-12-23)
+- Audited V2 reminder scheduling, receiver revalidation, notification availability checks, deferred replay, and boot/time-change restoration.
+- Fixed the rolling-window refresh so recurring weekly, monthly, and yearly plan items are discovered even when no reminder is due in the next two operational dates.
+- No emulator or tests were run. APK-only packaging is pending.
+
 ## Unreleased — Daily Plan V2 group membership/order (2026-12-23)
 - Merged the group-context work into `main` (PR #249, merge commit `226a2d3`).
 - Persisted V11 canonical Adhkar membership in existing user groups when authoring V2 plan rules.
