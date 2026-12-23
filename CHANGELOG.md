@@ -2,7 +2,7 @@
 
 - Personal target values are now honored from their existing saved keys even when the legacy custom-target marker is absent; target changes from the reader and settings use synchronous commits.
 - Added a configurable completed-list reset cycle: incomplete lists retain their state; fully completed lists reset and reappear only after exit and re-entry.
-- Added scope choices for parent collections with their subgroups, or subgroups independently, plus a manual single-subgroup reset action.
+- Added scope choices for parent collections with their subgroups, or subgroups independently, plus a manual single-subgroup reset action. The scope selected when completion is queued is honored on re-entry even if the setting is changed in between.
 - Resetting progress does not change target values or historical counter activity. Daily Plan and Prayer session gateways remain separate.
 - Reused existing progress and visibility stores; no schema migration, new route, dependency, package-ID or signing change.
 - Source-only implementation on `main`; no compile, tests, APK, emulator, or device validation performed.
