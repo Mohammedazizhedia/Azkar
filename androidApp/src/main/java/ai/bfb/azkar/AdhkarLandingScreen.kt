@@ -11,11 +11,11 @@ import androidx.compose.ui.input.pointer.consume
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -30,6 +30,7 @@ import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.SubdirectoryArrowLeft
 import androidx.compose.material3.Icon
@@ -186,7 +187,7 @@ internal fun AdhkarLandingScreen(
                             Column(Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
                                 collection.subgroups.forEach { subgroup ->
                                     Row(
-                                        Modifier.fillMaxWidth()
+                                        Modifier.fillMaxWidth().clickable { onOpenSubgroup(collection.id, subgroup.id) }
                                             .onGloballyPositioned { coordinates -> rowCenters["subgroup:${collection.id}:${subgroup.id}"] = coordinates.positionInRoot().y + coordinates.size.height / 2f }
                                             .padding(start = 17.dp, end = 15.dp, top = 11.dp, bottom = 11.dp),
                                         verticalAlignment = Alignment.CenterVertically
@@ -215,7 +216,7 @@ internal fun AdhkarLandingScreen(
                         .onGloballyPositioned { coordinates -> rowCenters["usergroup:${group.id}"] = coordinates.positionInRoot().y + coordinates.size.height / 2f },
                     shape = RoundedCornerShape(19.dp),
                     color = surfaceColor,
-                    border = BorderStroke(1.dp, accentColor.copy(alpha = .19f)),
+                    border = BorderStroke(if (activeDragTarget == "usergroup:${group.id}") 2.dp else 1.dp, accentColor.copy(alpha = if (activeDragTarget == "usergroup:${group.id}") .9f else .19f)),
                     shadowElevation = 4.dp
                 ) {
                     Row(Modifier.padding(horizontal = 15.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
