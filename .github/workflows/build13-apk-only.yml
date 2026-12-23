@@ -127,4 +127,4 @@ jobs:
             dist/SIGNATURE-INFO.txt
           if-no-files-found: error
           retention-days: 14
-# Build request: [build-apk] Build 24 APK for merged PR #245 (Adhkar landing and entry-route repairs); APK assembly only, no tests or emulator.
+# Build request: [build-apk] Build 24 APK for completed-list reset re-entry and subgroup reset safeguards; APK assembly only, no tests or emulator.
