@@ -3086,3 +3086,10 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Group launches preserve all projected task IDs, plus a single-task ID when applicable; the return token carries the group and a stable task anchor.
 - Extended core-domain launch validation and JVM test source for grouped task identity and invalid task-ID sets. Tests remain unrun.
 - No reader route was replaced. No build, APK, emulator or device validation was performed.
+
+
+## Unreleased — 2026-12-23 (Daily Plan reader gateway integration)
+- The active Daily Plan reader session now creates its counter adapter from the captured launch request and routes session reads/writes through it.
+- Preserved the existing presentation-only reset behavior: SET with adjustTotal=false clears the active display count without reducing cumulative totals. Full-session completion still uses the existing resetActiveSession operation.
+- Reader exits clear both the launch request and gateway. Legacy paths without a typed request retain their existing store fallback.
+- Added instrumentation test source for presentation-only reset semantics. Not run; no build/APK/emulator/device validation.
