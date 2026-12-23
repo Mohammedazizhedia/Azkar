@@ -2937,6 +2937,7 @@ private fun AzkarApp(
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.weight(1f)
+                        .padding(bottom = if (adhkarChromeVisible) 76.dp else 0.dp)
                         .pointerInput(adhkarChromeVisible) {
                             awaitEachGesture {
                                 val down = awaitFirstDown(requireUnconsumed = false)
@@ -2962,7 +2963,7 @@ private fun AzkarApp(
                         }
                     },
                     verticalArrangement = Arrangement.spacedBy(8.dp),
-                    contentPadding = PaddingValues(bottom = if (adhkarChromeVisible) 110.dp else 24.dp)
+                    contentPadding = PaddingValues(bottom = 24.dp)
                 ) {
                     if (adhkarBrowseLevel == 2 && visibleAdhkar.isEmpty()) {
                         item {
