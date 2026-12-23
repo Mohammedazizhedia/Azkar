@@ -89,7 +89,6 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     val selected = remember(initialSelection, existingPlacementIds) {
         mutableStateMapOf<String, Boolean>().apply {
             initialSelection.forEach { put(it.placement.id, true) }
-            existingPlacementIds.forEach { put(it, true) }
         }
     }
     val initialCountOverrides = remember(initialSelection) { initialSelection.associate { it.placement.id to it.targetCountOverride } }
@@ -125,8 +124,10 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
         AdhkarRoutineKind.MONTHLY -> if (validMonthDays) PlanRecurrence.MonthlyDays(activeDate, parsedMonthDays) else null
         AdhkarRoutineKind.YEARLY -> PlanRecurrence.Yearly(activeDate, activeDate.monthValue, activeDate.dayOfMonth)
     }
+    fun isExistingInSelectedGroup(placement: DhikrPlacement): Boolean =
+        "${selectedGroupId ?: "ungrouped"}|${placement.id}" in existingPlacementIds
     val chosen = sourcePackage?.placements.orEmpty().filter { selected[it.id] == true }
-    val newlyChosen = chosen.filterNot { it.id in existingPlacementIds }
+    val newlyChosen = chosen.filterNot(::isExistingInSelectedGroup)
     val activeUntil = activeUntilText.trim().takeIf { it.isNotEmpty() }?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
     val activeUntilValid = !routine || activeUntilText.isBlank() || (activeUntil != null && activeUntil >= activeDate)
     val scheduledAt = scheduledAtText.trim().takeIf { it.isNotEmpty() }
@@ -141,7 +142,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     val saveBlockReason = when {
         sourcePackage == null -> "تعذر تحميل موسوعة الأذكار V11."
         chosen.isEmpty() -> "حدد ذكرًا واحدًا على الأقل."
-        newlyChosen.isEmpty() -> "كل المواضع المحددة محفوظة بالفعل ✓. اختر أذكارًا جديدة لإضافتها إلى الفترة نفسها."
+        newlyChosen.isEmpty() -> "كل المواضع المحددة محفوظة بالفعل في هذه المجموعة ✓. اختر أذكارًا جديدة أو غيّر المجموعة."
         !scheduledAtValid -> "اختر وقتًا صحيحًا بصيغة AM / PM."
         !activeUntilValid -> "تاريخ نهاية الروتين غير صالح."
         routine && recurrence == null && routineKind == AdhkarRoutineKind.WEEKLY -> "اختر يومًا واحدًا على الأقل للتكرار الأسبوعي."
@@ -273,12 +274,12 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                                                     ) {
                                                         Row(verticalAlignment = Alignment.CenterVertically) {
                                                             Checkbox(
-                                                                checked = selected[placement.id] == true,
+                                                                checked = selected[placement.id] == true || isExistingInSelectedGroup(placement),
                                                                 onCheckedChange = { checked -> selected[placement.id] = checked }
                                                             )
                                                             Column(modifier = Modifier.weight(1f)) {
                                                                 Text(item.titleAr, style = MaterialTheme.typography.bodyMedium)
-                                                                if (placement.id in existingPlacementIds) {
+                                                                if (isExistingInSelectedGroup(placement)) {
                                                                     Text("محفوظ بالفعل ✓ — سيبقى دون تكرار", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.tertiary)
                                                                 }
                                                                 Text(placement.repetition.defaultCount?.let { "العدد الافتراضي ×$it" } ?: "العدد الافتراضي ×1 (تلقائي)", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
