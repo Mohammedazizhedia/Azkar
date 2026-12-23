@@ -4404,7 +4404,7 @@ A push-triggered GitHub Actions run `50990918887` (`Build 19 APK (no tests)`) st
 - Calendar preview and immutable closure scoring use contextual cumulative totals. The closure progress payload records both active and cumulative maps; the archived target uses the same ijtihadi resolver as the open dashboard.
 - Occurrence identity is date + projected rule/item identity + optional group context. A new date starts with a fresh ledger; partial progress and previous-date history remain. Existing operational-day preference remains the only day-boundary engine.
 - Added instrumentation test source for schema-v3 migration, group total isolation, completed-session display reset, manual reset preserving totals, and fresh-date isolation. Tests/build/lint/device checks were not run.
-- Latest source commit before this documentation refresh: `996a618738241a38d98a9cc2104aa4d891aa8711`.
+- Latest integrated source commit before this documentation refresh: `d56ef86dbb3f46f377864cfc6860000f0eaf3ed6`.
 
 
 ## 2026-12-23 — Daily Plan V2 Adhkar lifecycle checkpoint
