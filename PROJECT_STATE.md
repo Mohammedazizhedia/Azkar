@@ -4605,3 +4605,14 @@ V2 Adhkar reminder completion now reads the same group-context counter as the vi
 - [ ] Continue responsive phone/tablet and light/dark review, then connect remaining Home/Prayer/reminder origins and return restoration.
 - Source commits: `4c16f47c4699c4ddc7688b6ce5b7c7ef46cd6e95`, `0ec666bec54b79551463f1c1e923a7232e6e820f`.
 - Source-only review; no tests, compilation, APK, emulator, or device validation was performed.
+
+
+## 2026-12-23 — Adhkar responsive layout pass
+
+- [x] Separate favorite, note, and management-menu actions from the title/status row so narrow phone widths do not compress the dhikr title.
+- [x] Keep drag reorder and completion status visible in the title row; all management actions remain available in their own row.
+- [x] Reflow reader metrics below 390 dp into two compact metrics plus a full-width progress metric; retain the three-column layout on wider screens.
+- [x] Preserve existing counter, target, note, favorite, edit, trash, reorder and long-press callbacks.
+- [ ] Review light/dark contrast and tablet layout on an actual device after an approved build.
+- Source commits: `51619f08910603ad90865216f0bbf390dde3d995`, `56a4ed4f8bdfff4ca7dca17b2f3cdff052e9bd20`.
+- Source-level inspection only; no compilation, tests, APK, emulator or device validation.
