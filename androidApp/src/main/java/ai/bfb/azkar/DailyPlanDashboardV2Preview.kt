@@ -701,9 +701,9 @@ internal fun DailyPlanDashboardV2Content(
                             val prayerAccent = dailyPlanAxisAccent(PlanAxis.PRAYER, palette)
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Surface(
-                                    modifier = Modifier.fillMaxWidth().border(1.dp, palette.accent.copy(alpha = 0.18f), RoundedCornerShape(18.dp)),
+                                    modifier = Modifier.fillMaxWidth().border(1.dp, adhkarAccent.copy(alpha = 0.34f), RoundedCornerShape(18.dp)),
                                     shape = RoundedCornerShape(18.dp),
-                                    color = palette.background.copy(alpha = 0.42f)
+                                    color = adhkarAccent.copy(alpha = 0.055f)
                                 ) {
                                     Column(
                                         modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
@@ -729,9 +729,9 @@ internal fun DailyPlanDashboardV2Content(
                                     }
                                 }
                                 Surface(
-                                    modifier = Modifier.fillMaxWidth().border(1.dp, palette.accent.copy(alpha = 0.18f), RoundedCornerShape(18.dp)),
+                                    modifier = Modifier.fillMaxWidth().border(1.dp, quranAccent.copy(alpha = 0.34f), RoundedCornerShape(18.dp)),
                                     shape = RoundedCornerShape(18.dp),
-                                    color = palette.background.copy(alpha = 0.42f)
+                                    color = quranAccent.copy(alpha = 0.055f)
                                 ) {
                                     Column(
                                         modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
@@ -757,9 +757,9 @@ internal fun DailyPlanDashboardV2Content(
                                     }
                                 }
                                 Surface(
-                                    modifier = Modifier.fillMaxWidth().border(1.dp, palette.accent.copy(alpha = 0.18f), RoundedCornerShape(18.dp)),
+                                    modifier = Modifier.fillMaxWidth().border(1.dp, prayerAccent.copy(alpha = 0.34f), RoundedCornerShape(18.dp)),
                                     shape = RoundedCornerShape(18.dp),
-                                    color = palette.background.copy(alpha = 0.42f)
+                                    color = prayerAccent.copy(alpha = 0.055f)
                                 ) {
                                     Column(
                                         modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
