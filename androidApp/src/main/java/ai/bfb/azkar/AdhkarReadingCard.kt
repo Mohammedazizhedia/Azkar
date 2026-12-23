@@ -54,7 +54,8 @@ internal fun AdhkarReadingCard(
     onLongPressSelect: () -> Unit,
     onIncrement: () -> Unit, onDecrement: () -> Unit, onResetCounter: () -> Unit, onSetTarget: (Int) -> Unit,
     focusMode: Boolean = false,
-    showManagementActions: Boolean = true
+    showManagementActions: Boolean = true,
+    showReorderHandle: Boolean = showManagementActions
 ) {
     var swipeDistance by remember(dhikr.id) { mutableFloatStateOf(0f) }
     val verificationColor = editorialStatusColor(dhikr.editorialStatus)
@@ -114,10 +115,10 @@ internal fun AdhkarReadingCard(
                 )
                 Text(if (count >= target) "مكتمل" else "غير مكتمل", color = if (count >= target) palette.accent else palette.muted, fontSize = 9.sp)
             }
-            if (showManagementActions) {
+            if (showReorderHandle) {
                 Icon(
                     Icons.Default.DragHandle,
-                    contentDescription = "اسحب لإعادة ترتيب الذكر",
+                    contentDescription = "اضغط مطولًا واسحب لإعادة ترتيب الذكر",
                     tint = palette.muted,
                     modifier = Modifier.size(20.dp).dhikrReorderDragHandle(
                         dhikrId = dhikr.id,
@@ -127,6 +128,8 @@ internal fun AdhkarReadingCard(
                         onTargetChanged = onReorderTargetChanged
                     )
                 )
+            }
+            if (showManagementActions) {
                 AdhkarManagementSection(
                     item = dhikr,
                     isFavorite = isFavorite,
