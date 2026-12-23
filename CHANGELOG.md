@@ -2967,3 +2967,8 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Added independent settings for ayah medallions, surah bands, page borders, and the three Hafs styles.
 - Kept the legacy Compose frame off native QVP pages to prevent overlapping borders; the fallback text reader retains its separate optional frame.
 - No APK build, emulator run, or tests performed in this change.
+## 2026-12-23 — Daily Plan V2 Adhkar roadmap
+
+- Recorded the closed implementation plan for multi-group adhkar, ordinary-reader parity, target-only ijtihadi rules, scheduled occurrences, and progress/reset lifecycle.
+- Source audit identified the existing V11 picker, recurring rules, user group tree, ordinary reader reuse, and date-scoped progress ledger; multi-group occurrence identity and the integration between user groups and V2 authoring remain the first implementation gaps.
+- Documentation only. No source implementation, tests, APK build, workflow dispatch, or device verification in this update.
