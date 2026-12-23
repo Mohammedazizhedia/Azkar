@@ -4537,3 +4537,12 @@ V2 Adhkar reminder completion now reads the same group-context counter as the vi
 - MainActivity now captures those values in the request and return token; the singular task and first-task anchor are set only when applicable.
 - Added JVM test source for group/context separation and duplicate/conflicting task IDs. Not run.
 - No direct route replacement, build, APK, emulator or device validation. Build remains prohibited unless explicitly requested; latest recorded APK remains Build 21.
+
+
+## 2026-12-23 — Daily Plan reader gateway integration checkpoint
+
+- Active Daily Plan sessions now instantiate the typed gateway from the captured request and use it for session count reads and SET mutations; date and context are fixed at launch.
+- Existing cumulative-total semantics are preserved through the gateway's adjustTotal flag. Per-item presentation reset does not reduce totals; full-session completion still calls the existing resetActiveSession store operation.
+- All reader exit paths clear the active gateway. Older paths without a typed launch continue through the existing direct-store fallback.
+- Added instrumentation test source for presentation-only reset. Not run. No build, APK, emulator or device run.
+- Next: connect the global-placement reader path to the same gateway abstraction, then implement the new reader UI against that session contract. Do not replace the legacy reader until both paths and return behavior are validated.
