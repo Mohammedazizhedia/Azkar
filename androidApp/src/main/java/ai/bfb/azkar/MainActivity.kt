@@ -2789,6 +2789,7 @@ private fun AzkarApp(
                                     adhkarBrowseLevel = 2
                                 },
                                 onOpenFavorites = {
+                                    handleAdhkarCollectionChange("favorites")
                                     selectedCollection = "favorites"
                                     selectedSubgroupId = null
                                     activeAdhkarLaunchRequest = createGlobalAdhkarLaunch(AdhkarLaunchOrigin.ADHKAR_LANDING, "favorites", returnDestination = AdhkarReturnDestination.ADHKAR)
@@ -2797,6 +2798,7 @@ private fun AzkarApp(
                                     adhkarBrowseLevel = 2
                                 },
                                 onOpenUserGroup = { groupId ->
+                                    handleAdhkarCollectionChange("custom:$groupId")
                                     selectedCollection = "custom:$groupId"
                                     selectedSubgroupId = null
                                     activeAdhkarLaunchRequest = createGlobalAdhkarLaunch(AdhkarLaunchOrigin.ADHKAR_LANDING, "custom:$groupId", userGroupId = groupId, returnDestination = AdhkarReturnDestination.ADHKAR)
@@ -2808,6 +2810,7 @@ private fun AzkarApp(
                                     expandedCategoryIds = if (categoryId in expandedCategoryIds) expandedCategoryIds - categoryId else expandedCategoryIds + categoryId
                                 },
                                 onOpenSubgroup = { categoryId, subgroupId ->
+                                    handleAdhkarCollectionChange(categoryId)
                                     selectedCollection = categoryId
                                     selectedSubgroupId = subgroupId
                                     activeAdhkarLaunchRequest = createGlobalAdhkarLaunch(AdhkarLaunchOrigin.ADHKAR_LANDING, categoryId, subgroupId, returnDestination = AdhkarReturnDestination.ADHKAR)
