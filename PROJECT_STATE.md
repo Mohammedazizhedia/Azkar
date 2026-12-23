@@ -4520,7 +4520,7 @@ V2 Adhkar reminder completion now reads the same group-context counter as the vi
 
 ## 2026-12-23 — First Adhkar launch-contract implementation checkpoint
 
-- Source implementation is now underway on `main`; source checkpoint before this documentation update: `8c94943465d3d4d68d51bc59d803f5421e3981ba`.
+- Source implementation is now underway on `main`; source checkpoint before this documentation update: `bff7eb7ea5eb75b66885ee85bb75d9a0bce6732d`.
 - Added `core-domain/.../navigation/AdhkarLaunchRequest.kt` with typed origin, ordered placement IDs, canonical mapping, per-placement target overrides, counter mode, captured plan date and return token.
 - Added `AdhkarSessionGateway.kt` with separate adapters for global placement counters and Daily Plan date/context progress. Date-wide Daily Plan tasks retain the existing null-context behavior; custom groups keep their exact context.
 - `MainActivity.kt` now captures typed launch context for Daily Plan task and notification handoffs, while continuing to render the legacy Adhkar route. Return clears the pending request.
