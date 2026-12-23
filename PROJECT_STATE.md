@@ -4616,3 +4616,13 @@ V2 Adhkar reminder completion now reads the same group-context counter as the vi
 - [ ] Review light/dark contrast and tablet layout on an actual device after an approved build.
 - Source commits: `51619f08910603ad90865216f0bbf390dde3d995`, `56a4ed4f8bdfff4ca7dca17b2f3cdff052e9bd20`.
 - Source-level inspection only; no compilation, tests, APK, emulator or device validation.
+
+
+## 2026-12-23 — Adhkar landing visual alignment
+
+- [x] Replace the landing hero's accent-heavy linear gradient with a restrained matte vertical surface and subtle gold edge.
+- [x] Reduce card shadow elevation slightly while retaining clear hierarchy and touch targets.
+- [x] Keep landing navigation, collection expansion, favorites and drag callbacks unchanged.
+- [ ] Complete visual acceptance for light/dark themes and tablet widths on device.
+- Source commit: `e0ad9a0456978af91dbe777d48492bf4778bb2d2`.
+- Source-only review; no compilation, tests, APK, emulator or device validation.
