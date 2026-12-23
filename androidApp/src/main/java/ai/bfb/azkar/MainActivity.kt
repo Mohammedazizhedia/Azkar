@@ -4855,17 +4855,7 @@ internal fun DhikrCard(
     focusMode: Boolean = false,
     showManagementActions: Boolean = true
 ) {
-    var showNoteDialog by remember(dhikr.id) { mutableStateOf(false) }
-    var showTrashConfirm by remember(dhikr.id) { mutableStateOf(false) }
-    var showMoreMenu by remember(dhikr.id) { mutableStateOf(false) }
-    var showEditDhikr by remember(dhikr.id) { mutableStateOf(false) }
-    var editTitle by remember(dhikr.id) { mutableStateOf(dhikr.title) }
-    var editText by remember(dhikr.id) { mutableStateOf(dhikr.text) }
-    var editVirtue by remember(dhikr.id) { mutableStateOf(dhikr.virtue) }
-    var editSource by remember(dhikr.id) { mutableStateOf(dhikr.source) }
     var swipeDistance by remember(dhikr.id) { mutableFloatStateOf(0f) }
-    var noteText by remember(dhikr.id, note) { mutableStateOf(note) }
-    val fraction = if (target > 0) (count.toFloat() / target).coerceIn(0f, 1f) else 0f
     val verificationColor = editorialStatusColor(dhikr.editorialStatus)
 
     Column(
@@ -4954,49 +4944,18 @@ internal fun DhikrCard(
 
         }
         if (showManagementActions) {
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                IconButton(onClick = onToggleFavorite) {
-                    Icon(
-                        if (isFavorite) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
-                        contentDescription = if (isFavorite) "إزالة من المفضلة" else "إضافة للمفضلة",
-                        tint = if (isFavorite) palette.accent else palette.muted
-                    )
-                }
-                IconButton(onClick = { showNoteDialog = true }) {
-                    Icon(Icons.Default.Edit, contentDescription = "ملاحظتي", tint = if (note.isNotBlank()) palette.accent else palette.muted)
-                }
-                Box {
-                    IconButton(onClick = { showMoreMenu = true }) {
-                        Icon(Icons.Default.MoreVert, contentDescription = "المزيد", tint = palette.muted)
-                    }
-                    DropdownMenu(expanded = showMoreMenu, onDismissRequest = { showMoreMenu = false }) {
-                        DropdownMenuItem(
-                            text = { Text("تعديل الذكر") },
-                            leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) },
-                            onClick = { showMoreMenu = false; editTitle = dhikr.title; editText = dhikr.text; editVirtue = dhikr.virtue; editSource = dhikr.source; showEditDhikr = true }
-                        )
-                        DropdownMenuItem(
-                            text = { Text("تحريك لأعلى") },
-                            leadingIcon = { Icon(Icons.Default.ArrowUpward, contentDescription = null) },
-                            onClick = { showMoreMenu = false; onMoveUp() }
-                        )
-                        DropdownMenuItem(
-                            text = { Text("تحريك لأسفل") },
-                            leadingIcon = { Icon(Icons.Default.ArrowDownward, contentDescription = null) },
-                            onClick = { showMoreMenu = false; onMoveDown() }
-                        )
-                        DropdownMenuItem(
-                            text = { Text("نقل إلى سلة المحذوفات") },
-                            leadingIcon = { Icon(Icons.Default.DeleteOutline, contentDescription = null) },
-                            onClick = { showMoreMenu = false; showTrashConfirm = true }
-                        )
-                    }
-                }
-            }
+            AdhkarManagementSection(
+                item = dhikr,
+                isFavorite = isFavorite,
+                note = note,
+                palette = palette,
+                onToggleFavorite = onToggleFavorite,
+                onSaveNote = onSaveNote,
+                onEditDhikr = onEditDhikr,
+                onMoveUp = onMoveUp,
+                onMoveDown = onMoveDown,
+                onMoveToTrash = onMoveToTrash
+            )
         }
         Spacer(Modifier.height(5.dp))
         Text(
@@ -5069,89 +5028,6 @@ internal fun DhikrCard(
             onDecrement = onDecrement,
             onResetCounter = onResetCounter,
             onSetTarget = onSetTarget
-        )
-    }
-
-    if (showEditDhikr) {
-        AlertDialog(
-            onDismissRequest = { showEditDhikr = false },
-            title = { Text("تعديل الذكر", color = palette.text) },
-            text = {
-                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("التعديلات شخصية ومحفوظة على جهازك، ولا تغيّر النص الأصلي الموثق.", color = palette.muted, fontSize = 11.sp)
-                    OutlinedTextField(editTitle, { editTitle = it }, label = { Text("عنوان الذكر") }, singleLine = true)
-                    OutlinedTextField(editText, { editText = it }, label = { Text("نص الذكر") }, minLines = 3)
-                    OutlinedTextField(editVirtue, { editVirtue = it }, label = { Text("الفائدة والفضل") }, minLines = 2)
-                    OutlinedTextField(editSource, { editSource = it }, label = { Text("المصدر") }, minLines = 2)
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    if (editTitle.isNotBlank() && editText.isNotBlank()) {
-                        onEditDhikr(dhikr.copy(title = editTitle.trim(), text = editText.trim(), virtue = editVirtue.trim(), source = editSource.trim()))
-                    }
-                    showEditDhikr = false
-                }) { Text("حفظ التعديلات") }
-            },
-            dismissButton = { TextButton(onClick = { showEditDhikr = false }) { Text("إلغاء") } },
-            containerColor = palette.surface
-        )
-    }
-
-    if (showNoteDialog) {
-        AlertDialog(
-            onDismissRequest = {
-                noteText = note
-                showNoteDialog = false
-            },
-            title = { Text("ملاحظتي على هذا الذكر", color = palette.text) },
-            text = {
-                Column {
-                    OutlinedTextField(
-                        value = noteText,
-                        onValueChange = { noteText = it.take(2000) },
-                        modifier = Modifier.fillMaxWidth(),
-                        minLines = 4,
-                        maxLines = 7,
-                        label = { Text("ملاحظة شخصية") }
-                    )
-                    Spacer(Modifier.height(6.dp))
-                    Text("تُحفظ الملاحظة محليًا على هذا الجهاز، ولا تُضاف إلى نص الذكر.", color = palette.muted, fontSize = 10.sp)
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    onSaveNote(noteText)
-                    showNoteDialog = false
-                }) { Text("حفظ") }
-            },
-            dismissButton = {
-                Row {
-                    if (note.isNotBlank()) {
-                        TextButton(onClick = {
-                            noteText = ""
-                            onSaveNote("")
-                            showNoteDialog = false
-                        }) { Text("حذف") }
-                    }
-                    TextButton(onClick = {
-                        noteText = note
-                        showNoteDialog = false
-                    }) { Text("إلغاء") }
-                }
-            },
-            containerColor = palette.surface
-        )
-    }
-
-    if (showTrashConfirm) {
-        AlertDialog(
-            onDismissRequest = { showTrashConfirm = false },
-            title = { Text("نقل الذكر إلى سلة المحذوفات؟", color = palette.text) },
-            text = { Text("سيختفي من القوائم، ويمكنك استعادته خلال 30 يومًا من سلة المحذوفات. لن يُحذف النص الأصلي من حزمة المحتوى.", color = palette.muted) },
-            confirmButton = { TextButton(onClick = { onMoveToTrash(); showTrashConfirm = false }) { Text("نقل إلى السلة") } },
-            dismissButton = { TextButton(onClick = { showTrashConfirm = false }) { Text("إلغاء") } },
-            containerColor = palette.surface
         )
     }
 
