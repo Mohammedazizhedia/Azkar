@@ -4415,3 +4415,10 @@ The current main source already contains recurrence projection for one-time, dai
 ## 2026-12-23 — Reminder/progress context consistency
 
 V2 Adhkar reminder completion now reads the same group-context counter as the visible group card and reader. This prevents another group or the legacy canonical counter from falsely marking the current group's scheduled item complete. Regression test source added; not run. Runtime/device acceptance remains open.
+
+
+## 2026-12-23 — Group-scoped reminder completion alignment
+
+- Updated V2 Adhkar reminder completion checks to use cumulative group-context totals rather than active presentation counters. A completed session that clears the visible count no longer triggers a false reminder.
+- Added instrumentation/unit test source covering reminder suppression from cumulative group totals after an active-counter reset. Not run.
+- Latest integrated source commit before this documentation refresh: `8316a369f52ad304ad713e287d3acf6009da3181`.
