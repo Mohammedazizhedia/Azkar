@@ -4786,3 +4786,14 @@ V2 Adhkar reminder completion now reads the same group-context counter as the vi
 - Removed the obsolete `open_leaf_groups_directly` setting path, which no longer controlled any valid route.
 - Source commits: `29b8293`, `b8c07bc`, `7d07ce9`, `5691a98`, `bb9de98`.
 - Build 24 is the next APK validation gate. No emulator or device validation is claimed.
+
+
+## 2026-12-23 — Adhkar card refinement on main
+
+- Reworked the active adhkar card header: collection name, sequence number within the displayed group, recorded dhikr title, completion state, and compact favorite/edit/more actions now share one header row.
+- Moved source default count, registered ijtihadi count, source repetition statement, virtue, and source reference into the expandable details area.
+- Removed the separate target-edit icon. Tapping the target opens a labeled chooser for source, ijtihadi, source-provided options, or a custom target; completed repetitions and reset remain separate.
+- Reduced card/text-surface padding while retaining content-driven card height and the existing 3D/matte visual identity.
+- The card palette continues to inherit the selected light/dark theme palette and custom colors from the existing Appearance settings; no duplicate color-setting store was added.
+- Preserved the existing global and Daily Plan progress gateways, V11 content, favorite/note/edit/trash actions, completion handling, and group ordering. No storage migration or new route was introduced.
+- Source-only update on main. No tests, build, APK, emulator, or device validation were run, as requested.
