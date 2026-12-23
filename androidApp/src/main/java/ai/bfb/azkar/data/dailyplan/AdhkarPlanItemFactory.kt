@@ -15,7 +15,9 @@ object AdhkarPlanItemFactory {
         content: DhikrContent,
         placement: DhikrPlacement,
         planItemId: String,
-        targetCountOverride: Int? = null
+        targetCountOverride: Int? = null,
+        adhkarGroupId: String? = null,
+        adhkarProgressContextId: String? = null
     ): PlanItem {
         require(planItemId.isNotBlank()) { "معرّف عنصر الخطة مطلوب." }
         require(placement.dhikrId == content.id) {
@@ -53,6 +55,8 @@ object AdhkarPlanItemFactory {
             title = content.titleAr,
             canonicalContentId = content.id,
             sourcePlacementId = placement.id,
+            adhkarGroupId = adhkarGroupId,
+            adhkarProgressContextId = adhkarProgressContextId,
             target = target,
             legacyPayload = LegacyDailyPlanTaskPayload(
                 legacyKind = "ADHKAR",
