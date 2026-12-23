@@ -1,3 +1,17 @@
+## 2026-12-24 — Adhkar reading-card layout specification implemented
+
+- Applied the user's explicit card layout on main:
+  - One horizontal header line with three balanced zones: group + dhikr sequence/title on the right, completion state with flanking dashes and status dot centered, and existing management/reorder actions on the left. Edit remains in the upper-left header controls.
+  - Dhikr text retains the full reading area below the header.
+  - Source, virtue, and count metadata remain in the collapsed details section beneath the text.
+  - Footer counter is a single left-aligned LTR control row: minus, personal count/target (tap to change target), plus. The duplicate large increment button and separate progress strip were removed from the normal card footer; reset remains available in target options with confirmation.
+- Updated files: AdhkarReadingCard.kt, AdhkarManagementSection.kt, AdhkarCounterSection.kt. Existing callbacks/persistence and focus-mode counter behavior remain unchanged.
+- Commits: f1ac480 (initial card header/footer), 156679a (counter row), 160e075 (compact tools), a677f09 (centered three-zone header), 7d8bc6b (left header controls), b5ec7e4 (metadata width handling).
+- Build 30 passed APK assembly, package/version/signature verification and artifact upload, but its source predates this card-layout batch. It is not the requested card-layout candidate.
+- Build 31 is required for the new card layout. No tests or emulator tasks are included; user device review is still pending.
+
+---
+
 ## 2026-12-24 — Device screenshot defects and corrective pass
 
 - Reviewed the user's Build 29 device screenshots. Daily Plan V2 had excessive nested elevation/shadows and weak muted-text contrast; the Adhkar aggregate progress ratio was visually reversed by RTL bidi ordering; the bottom navigation overlay intruded into the reader viewport.
