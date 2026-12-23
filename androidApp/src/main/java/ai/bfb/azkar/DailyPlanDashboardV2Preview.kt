@@ -617,7 +617,7 @@ internal fun DailyPlanDashboardV2Content(
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth()
-                    .shadow(7.dp, RoundedCornerShape(20.dp))
+                    .shadow(1.dp, RoundedCornerShape(20.dp))
                     .clip(RoundedCornerShape(20.dp))
                     .background(palette.background.copy(alpha = 0.34f))
                     .border(1.dp, palette.accent.copy(alpha = 0.18f), RoundedCornerShape(20.dp))
@@ -1470,7 +1470,7 @@ internal fun DailyPlanDashboardV2Content(
                                 Text("جارٍ تجهيز ملخص الإنجاز لهذا اليوم…", color = palette.muted, fontSize = 10.sp)
                             } else {
                                 Column(
-                                    modifier = Modifier.fillMaxWidth().shadow(7.dp, RoundedCornerShape(18.dp))
+                                    modifier = Modifier.fillMaxWidth().shadow(1.dp, RoundedCornerShape(18.dp))
                                         .clip(RoundedCornerShape(18.dp))
                                         .background(palette.background.copy(alpha = 0.42f))
                                         .border(1.dp, palette.accent.copy(alpha = 0.30f), RoundedCornerShape(18.dp))
@@ -2137,7 +2137,7 @@ private fun DailyPlanV2SegmentChoice(
         shape = RoundedCornerShape(14.dp),
         color = if (selected) palette.accent.copy(alpha = 0.22f) else palette.background.copy(alpha = 0.30f),
         tonalElevation = 0.dp,
-        shadowElevation = if (selected) 6.dp else 0.dp,
+        shadowElevation = if (selected) 1.dp else 0.dp,
         border = androidx.compose.foundation.BorderStroke(
             1.dp,
             if (selected) palette.accent.copy(alpha = 0.82f) else palette.accent.copy(alpha = 0.18f)
