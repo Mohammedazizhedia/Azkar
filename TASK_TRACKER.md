@@ -1266,11 +1266,12 @@ All emulator failures above occurred before instrumentation because emulator-555
 | ID | Task | Status | Closure evidence |
 |---|---|---|---|
 | ADH-V2-01 | Audit existing V2 authoring, group repository, reader reuse, progress ledger, and operational-day rules | DONE — SOURCE AUDIT | Existing V11 placement picker, recurring rule editor, date-scoped counter store, user group tree, and shared ordinary Adhkar card path identified on main. |
-| ADH-V2-02 | Add user-group membership and occurrence-context identity to V2 adhkar rules | PARTIAL — FOUNDATION CODED; UI WIRING OPEN | Optional group/context identity and schema-v2 contextual counters coded; schema-v1 canonical counters remain readable. Needs authoring/projection/reader wiring and review. |
-| ADH-V2-03 | Reuse ordinary Adhkar card/full-screen reader for all V2 groups | OPEN | Same reader/card, typography, spacing, controls, and return-to-plan behavior. |
+| ADH-V2-02 | Add user-group membership and occurrence-context identity to V2 adhkar rules | CODED — MAIN INTEGRATION; DEVICE REVIEW PENDING | Group-aware authoring/projection/reader context is wired; schema-v1 canonical counters remain readable alongside schema-v2 contextual counters. |
+| ADH-V2-03 | Reuse ordinary Adhkar card/full-screen reader for all V2 groups | CODED — EXISTING PATH REUSED; DEVICE REVIEW PENDING | V2 group cards and full-screen shortcuts route through the existing ordinary Adhkar reader/card path. |
 | ADH-V2-04 | Add ijtihadi target rules with general → group → placement/dhikr precedence | OPEN | Target-only changes; completed count and historical ledger unchanged. |
 | ADH-V2-05 | Add group scheduling and occurrence-based reset | OPEN | One-time/daily/weekly/monthly/yearly + optional time; each new occurrence starts a fresh active count without deleting prior progress. |
 | ADH-V2-06 | Close partial/full progress, undo, calendar, and day-boundary acceptance | OPEN | Date/occurrence readback, immutable closed days, midnight/Fajr/Maghrib compatibility. |
 | ADH-V2-07 | User APK/device acceptance | BLOCKED — USER TRIGGER | Do not build or dispatch APK workflow until user explicitly requests it. |
+| ADH-V2-08 | Replace arrow ordering with drag-and-drop for groups and members | SOURCE CODED — REVIEW PENDING | Long-press drag handles reorder root/subgroups and selected adhkar members through the existing group controller; no build or tests run. |
 
 Safety: continue from main; no V2 rewrite, no destructive migration, no V1 historical-data mutation, no Mushaf redesign, and no unsolicited APK/build.
