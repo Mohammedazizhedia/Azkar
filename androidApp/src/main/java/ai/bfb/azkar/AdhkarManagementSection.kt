@@ -60,7 +60,6 @@ internal fun AdhkarManagementSection(
     var noteText by remember(item.id, note) { mutableStateOf(note) }
 
     Row(
-        Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.End,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -71,8 +70,14 @@ internal fun AdhkarManagementSection(
                 tint = if (isFavorite) palette.accent else palette.muted
             )
         }
-        IconButton(onClick = { noteText = note; showNoteDialog = true }) {
-            Icon(Icons.Default.Edit, contentDescription = "ملاحظتي", tint = if (note.isNotBlank()) palette.accent else palette.muted)
+        IconButton(onClick = {
+            editTitle = item.title
+            editText = item.text
+            editVirtue = item.virtue
+            editSource = item.source
+            showEditDhikr = true
+        }) {
+            Icon(Icons.Default.Edit, contentDescription = "تعديل الذكر", tint = palette.accent)
         }
         androidx.compose.foundation.layout.Box {
             IconButton(onClick = { showMoreMenu = true }) {
@@ -90,6 +95,11 @@ internal fun AdhkarManagementSection(
                         editSource = item.source
                         showEditDhikr = true
                     }
+                )
+                DropdownMenuItem(
+                    text = { Text("ملاحظتي") },
+                    leadingIcon = { Icon(Icons.Default.Bookmark, contentDescription = null) },
+                    onClick = { showMoreMenu = false; noteText = note; showNoteDialog = true }
                 )
                 DropdownMenuItem(
                     text = { Text("تحريك لأعلى") },
