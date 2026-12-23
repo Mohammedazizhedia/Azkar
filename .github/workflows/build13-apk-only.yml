@@ -135,3 +135,5 @@ jobs:
 # [build-apk] Run Build 29 after the Emerald Sanctuary and Daily Plan V2 presentation pass; APK assembly only, no tests or emulator.
 
 # [build-apk] Run Build 29 after responsive Daily Plan Create and Achievement presentation changes; APK assembly only, no tests or emulator.
+
+# [build-apk] Run Build 29 for responsive Daily Plan View and 48dp drag targets; APK assembly only, no tests or emulator.
