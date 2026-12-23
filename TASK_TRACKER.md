@@ -1,3 +1,17 @@
+## 2026-12-23 — Daily Plan V2 Adhkar group-context batch
+- [x] Extend the existing V2 PlanItem identity with optional user-group and progress-context IDs; keep old records readable.
+- [x] Include group identity in Adhkar projection deduplication so one canonical dhikr can appear in multiple user groups.
+- [x] Connect the existing user-group hierarchy to the V2 Adhkar authoring dialog; select a destination group without creating a parallel group system.
+- [x] Scope duplicate-placement checks to the selected group, allowing the same V11 placement to be added to another group.
+- [x] Persist group-scoped repetition counters in schema 2 while retaining schema 1 canonical counts and history.
+- [x] Wire V2 card counters, completion summaries, increment/decrement/reset actions to the group progress context.
+- [ ] Exact-head CI, Android test-source compilation, lint and static review.
+- [ ] Continue ordinary-reader parity and per-group item membership/ordering integration.
+- [ ] Complete ijtihadi target-rule precedence and schedule-occurrence lifecycle.
+- No tests, emulator/device checks, APK build, or merge were run. PR #249 remains Draft/open; main is unchanged.
+
+---
+
 ## 2026-12-19 — Build 13 release candidate
 - [x] Merge PR #153 offline recitation library to main.
 - [x] Merge PR #155 offline tafsir and difficult-word package flow to main.
