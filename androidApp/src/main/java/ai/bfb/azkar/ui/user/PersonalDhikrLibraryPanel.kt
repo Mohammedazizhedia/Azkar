@@ -166,8 +166,11 @@ fun PersonalDhikrLibraryPanel(
                                         val to = reordered.indexOfFirst { it.id == targetId }
                                         if (from >= 0 && to >= 0 && from != to) {
                                             val moving = reordered.removeAt(from)
-                                            reordered.add(to, moving)
-                                            onReorderRecords(reordered.map { it.id })
+                                            val targetAfterRemoval = reordered.indexOfFirst { it.id == targetId }
+                                            if (targetAfterRemoval >= 0) {
+                                                reordered.add(targetAfterRemoval, moving)
+                                                onReorderRecords(reordered.map { it.id })
+                                            }
                                         }
                                     },
                                     onTargetChanged = {}
