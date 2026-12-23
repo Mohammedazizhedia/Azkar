@@ -76,7 +76,7 @@ internal fun areV2AdhkarMembersComplete(
 ): Boolean {
     require(target > 0)
     return dhikrIds.isNotEmpty() && dhikrIds.all { dhikrId ->
-        dhikrId in completedDhikrIds || progress.count(dhikrId, contextId) >= target
+        dhikrId in completedDhikrIds || progress.totalCount(dhikrId, contextId) >= target
     }
 }
 
