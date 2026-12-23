@@ -2666,6 +2666,16 @@ private fun AzkarApp(
                             }
                             AdhkarLandingScreen(
                                 collections = landingCollections,
+                                userGroups = userDhikrGroupTree?.let { tree ->
+                                    ai.bfb.azkar.domain.groups.UserDhikrGroupTreeValidator.ordered(tree.groups).map { group ->
+                                        AdhkarLandingUserGroup(
+                                            id = group.id,
+                                            title = group.name,
+                                            count = group.dhikrIds.size,
+                                            depth = if (group.parentId == null) 0 else 1
+                                        )
+                                    }
+                                }.orEmpty(),
                                 expandedIds = expandedCategoryIds,
                                 activeDropTargetId = activeCategoryDropTargetId,
                                 backgroundColor = palette.background,
@@ -2682,6 +2692,11 @@ private fun AzkarApp(
                                 },
                                 onOpenFavorites = {
                                     selectedCollection = "favorites"
+                                    selectedSubgroupId = null
+                                    adhkarBrowseLevel = 2
+                                },
+                                onOpenUserGroup = { groupId ->
+                                    selectedCollection = "custom:$groupId"
                                     selectedSubgroupId = null
                                     adhkarBrowseLevel = 2
                                 },
