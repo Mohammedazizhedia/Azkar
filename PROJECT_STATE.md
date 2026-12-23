@@ -4376,3 +4376,12 @@ A push-triggered GitHub Actions run `50990918887` (`Build 19 APK (no tests)`) st
 - Accepted target semantics: ijtihadi settings affect the effective target only; never mutate completed count or historical progress. More specific group/dhikr placement rules override general rules.
 - Accepted reset semantics: leaving/reopening does not reset progress. Each new scheduled occurrence may begin a fresh active counter, while prior date/occurrence progress remains in history. Session completion must not erase the date ledger.
 - Implementation started on `feat/daily-plan-adhkar-group-context`: `PlanItem` now supports optional Adhkar group/progress-context IDs; rule serialization reads old records and round-trips the new fields; the progress ledger reads schema v1 and writes schema v2 with independent context counters while retaining legacy canonical counts. The factory accepts optional group/context metadata. Added regression test source for context isolation and legacy readback, plus factory metadata coverage. Tests were not run. UI authoring and reader/counter wiring remain open. No build/APK/device verification; APK workflow remains user-triggered only.
+
+
+## 2026-12-23 — Daily Plan V2 drag-ordering checkpoint
+
+- Latest main source commit: `2abf468ad261271971c2d60c2a94833af1cce97c`.
+- Replaced arrow-only group ordering with long-press drag handles for top-level groups and subgroups; reordering is persisted through the existing `UserDhikrGroupManagementController.reorderSiblings` and existing group tree.
+- Replaced arrow-only adhkar member ordering with long-press drag handles. Selected members appear in their saved order, and unselected items remain available below them; save continues through the existing membership repository path.
+- No new group repository, schema, or app-facing flow was introduced. No APK, build, tests, lint, emulator, or device verification was run. Source-level interaction review remains pending.
+- Next closed batch: implement general → group → per-placement ijtihadi target precedence without changing completed counts; then occurrence lifecycle/calendar persistence.
