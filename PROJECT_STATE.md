@@ -1,3 +1,14 @@
+## 2026-12-24 — Device screenshot defects and corrective pass
+
+- Reviewed the user's Build 29 device screenshots. Daily Plan V2 had excessive nested elevation/shadows and weak muted-text contrast; the Adhkar aggregate progress ratio was visually reversed by RTL bidi ordering; the bottom navigation overlay intruded into the reader viewport.
+- Corrected Daily Plan shell/header/workspace/card elevations to restrained depth, removed excess icon glow, strengthened card description/action contrast, and reduced selected-tab depth. No plan persistence, progress, routing, or data behavior was changed.
+- Forced the aggregate repetitions ratio to render left-to-right and reserved reader viewport height above the bottom navigation; retained the normal list scroll behavior.
+- Source commits: 2894cf1 (Daily Plan depth/contrast), b2109b4 (progress bidi order), 9a110c9 (reader viewport), f3c5153 (remaining Daily Plan shadows).
+- Build 29 completed successfully on exact SHA 866c92feb8b236658be28fbc08e368da9d2faaa4; package/version/signature verification and artifact upload passed. It predates the screenshot corrections and is not the candidate for acceptance.
+- Build 30 is the next APK-only compile/package/version/stable-signature gate. No tests or emulator tasks are included. User device acceptance remains pending.
+
+---
+
 ## 2026-12-24 — View workspace phone fit + accessible reorder targets
 
 - Build 27 remains the latest completed APK gate. Build 28 was superseded/cancelled during the Gradle assemble step after a newer main push; signing identity verification had passed, but Build 28 produced no APK and is not treated as a compile result.
