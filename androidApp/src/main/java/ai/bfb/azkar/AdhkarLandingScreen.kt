@@ -30,7 +30,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -118,7 +117,7 @@ internal fun AdhkarLandingScreen(
 
         if (collections.isNotEmpty()) {
             Text("الأوراد والمجموعات", color = textColor, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-            collections.forEachIndexed { index, collection ->
+            collections.forEach { collection ->
                 val expanded = collection.id in expandedIds
                 Column(Modifier.fillMaxWidth().animateContentSize(), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                     Surface(
