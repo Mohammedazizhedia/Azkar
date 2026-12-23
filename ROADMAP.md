@@ -3887,3 +3887,12 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [ ] Verify light/dark contrast and tablet presentation on device after authorization.
 - Source commit: `e0ad9a0456978af91dbe777d48492bf4778bb2d2`.
 - No build/tests/APK/emulator/device validation.
+
+### Adhkar source-count visibility — 2026-12-23
+
+- [x] Keep the source/default repetition count visible in the ordinary collapsed card, even while virtue/source details are folded.
+- [x] Label it separately from the effective target and personal progress; display “غير محدد” when the source has no default count.
+- [x] Keep this presentation-only; do not rewrite V11, target rules, overrides, or progress.
+- [ ] Continue Home/Prayer typed launch handoffs and return-state restoration review.
+- Source commit: `b710d7fc908140004958b6e75c60e25522635bee`.
+- No tests, compilation, APK, emulator, or device validation.
