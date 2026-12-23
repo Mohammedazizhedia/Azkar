@@ -3866,3 +3866,14 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [ ] Complete Home, Prayer, notification and Daily Plan typed handoffs/return restoration before retiring the legacy route.
 - [ ] Run approved source/build/device acceptance only when explicitly requested; no APK is authorized in this pass.
 - Source commits: `4c16f47c4699c4ddc7688b6ce5b7c7ef46cd6e95`, `0ec666bec54b79551463f1c1e923a7232e6e820f`.
+
+
+### Adhkar experience replacement — responsive layout pass (2026-12-23)
+
+- [x] Move favorite/note/management actions out of the title row to protect title space on narrow phones.
+- [x] Adapt reader progress metrics to a compact two-row layout below 390 dp and a three-column layout on wider screens.
+- [x] Preserve existing interactions and counter/session callbacks.
+- [ ] Complete real-device light/dark and tablet acceptance after authorization.
+- [ ] Finish remaining origin handoffs and return restoration before retiring legacy presentation.
+- Source commits: `51619f08910603ad90865216f0bbf390dde3d995`, `56a4ed4f8bdfff4ca7dca17b2f3cdff052e9bd20`.
+- No compilation, tests, APK, emulator or device validation in this pass.
