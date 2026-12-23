@@ -4079,3 +4079,5 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [ ] Runtime acceptance on phone and tablet remains pending. No tests, compilation, APK, emulator, or device validation were run in this pass.
 
 - Follow-up: normalized drop insertion semantics across group manager, reader, personal library, and Daily Plan group chips. Main head: `c9ca1de4ad0be3ea11f0ee8e40706bd5f015a39e`; 9 existing paths changed, no new path or branch.
+
+- Final interaction cleanup: removed the old up/down arrow reorder commands; drag handles are the reorder interaction. Source head reviewed: `d56bd45cd4ebd65145e5c324c4ed6237e508bcf9` (10 existing files changed; no new paths).
