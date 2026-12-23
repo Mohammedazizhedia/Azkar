@@ -67,9 +67,7 @@ class DailyPlanAdhkarSessionGateway(
     private val date = requireNotNull(request.planDate) {
         "Daily Plan session requires the date captured at launch."
     }
-    private val contextId = requireNotNull(request.progressContextId) {
-        "Daily Plan session requires its progress context."
-    }
+    private val contextId = request.progressContextId
     private val canonicalIds = request.canonicalDhikrIdsByPlacementId.toMap()
 
     init {
