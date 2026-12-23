@@ -3896,3 +3896,13 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [ ] Continue Home/Prayer typed launch handoffs and return-state restoration review.
 - Source commit: `b710d7fc908140004958b6e75c60e25522635bee`.
 - No tests, compilation, APK, emulator, or device validation.
+
+### Prayer-to-Adhkar typed handoff — 2026-12-23
+
+- [x] Capture Prayer post-prayer Adhkar as a typed `PRAYER_POST_PRAYER` launch with ordered placements and canonical IDs.
+- [x] Keep Prayer on the existing global-placement counter ledger; preserve the resolved target snapshot without entering Daily Plan progress.
+- [x] Restore Prayer from both toolbar Back and system Back, clearing the temporary handoff state.
+- [ ] Route Home morning/evening/favorites shortcuts and general Adhkar landing through the typed contract where appropriate.
+- [ ] Connect measured return restoration for origin list/group/item/scroll position before retiring legacy browse presentation.
+- Source commit: `80e8ec8b1e3382e43b377798cc3fcfab2b4b4c31`.
+- Source-level inspection only; no tests, compilation, APK, emulator, or device validation.
