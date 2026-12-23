@@ -1,3 +1,14 @@
+## 2026-12-23 — Reusable Arabic dhikr reading surface
+
+- Extracted the Arabic reading area into `AdhkarTextSurface.kt` and wired the active `DhikrCard` to use it.
+- Preserved the existing presentation inputs: leading/context text, optional basmala, formatted dhikr content, optional reference label, selected Arabic font, font scale, line spacing, letter spacing, matte inner surface, accent/text/muted colors.
+- Preserved long-press selection on the main reading text through the existing `onLongPressSelect` callback.
+- The component is presentation-only: it does not own counters, targets, completion, favorites, notes, edits, ordering, or persistence. This keeps the replacement card able to reuse the reading surface without duplicating session logic.
+- The legacy `DhikrCard` remains active; this is a second extraction step, not the full card replacement.
+- No build, tests, APK, emulator or device validation was run.
+
+---
+
 ## 2026-12-23 — Adhkar card behavior inventory + reusable source metadata
 
 - Audited the active `DhikrCard` call site and implementation before changing its presentation. The current card still owns the legacy visual body, so it remains in place until the replacement can cover the full behavior contract.
