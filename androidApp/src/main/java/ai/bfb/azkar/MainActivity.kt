@@ -4798,7 +4798,14 @@ internal fun DhikrCard(
                     }
                 }
             }
-            if (showManagementActions) {
+
+        }
+        if (showManagementActions) {
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 IconButton(onClick = onToggleFavorite) {
                     Icon(
                         if (isFavorite) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
@@ -4814,26 +4821,26 @@ internal fun DhikrCard(
                         Icon(Icons.Default.MoreVert, contentDescription = "المزيد", tint = palette.muted)
                     }
                     DropdownMenu(expanded = showMoreMenu, onDismissRequest = { showMoreMenu = false }) {
-                    DropdownMenuItem(
-                        text = { Text("تعديل الذكر") },
-                        leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) },
-                        onClick = { showMoreMenu = false; editTitle = dhikr.title; editText = dhikr.text; editVirtue = dhikr.virtue; editSource = dhikr.source; showEditDhikr = true }
-                    )
-                    DropdownMenuItem(
-                        text = { Text("تحريك لأعلى") },
-                        leadingIcon = { Icon(Icons.Default.ArrowUpward, contentDescription = null) },
-                        onClick = { showMoreMenu = false; onMoveUp() }
-                    )
-                    DropdownMenuItem(
-                        text = { Text("تحريك لأسفل") },
-                        leadingIcon = { Icon(Icons.Default.ArrowDownward, contentDescription = null) },
-                        onClick = { showMoreMenu = false; onMoveDown() }
-                    )
-                    DropdownMenuItem(
-                        text = { Text("نقل إلى سلة المحذوفات") },
-                        leadingIcon = { Icon(Icons.Default.DeleteOutline, contentDescription = null) },
-                        onClick = { showMoreMenu = false; showTrashConfirm = true }
-                    )
+                        DropdownMenuItem(
+                            text = { Text("تعديل الذكر") },
+                            leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) },
+                            onClick = { showMoreMenu = false; editTitle = dhikr.title; editText = dhikr.text; editVirtue = dhikr.virtue; editSource = dhikr.source; showEditDhikr = true }
+                        )
+                        DropdownMenuItem(
+                            text = { Text("تحريك لأعلى") },
+                            leadingIcon = { Icon(Icons.Default.ArrowUpward, contentDescription = null) },
+                            onClick = { showMoreMenu = false; onMoveUp() }
+                        )
+                        DropdownMenuItem(
+                            text = { Text("تحريك لأسفل") },
+                            leadingIcon = { Icon(Icons.Default.ArrowDownward, contentDescription = null) },
+                            onClick = { showMoreMenu = false; onMoveDown() }
+                        )
+                        DropdownMenuItem(
+                            text = { Text("نقل إلى سلة المحذوفات") },
+                            leadingIcon = { Icon(Icons.Default.DeleteOutline, contentDescription = null) },
+                            onClick = { showMoreMenu = false; showTrashConfirm = true }
+                        )
                     }
                 }
             }
