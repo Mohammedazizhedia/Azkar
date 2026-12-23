@@ -1,3 +1,15 @@
+## 2026-12-23 — Product decisions locked: four-section home + unified daily plan + full Adhkar replacement
+
+- User-approved product decisions: **Home = four** (Prayer, Mushaf/Quran, Adhkar, Daily Plan); **Daily Plan = all task domains** (prayer, Quran, morning/evening adhkar, user dhikr groups/awrād, custom tasks); **Adhkar = replace** (retire the legacy browsing/reading presentation as an entry path; every entry point must lead directly into the redesigned experience).
+- No APK/build, emulator, new branch, package-ID change, signing change, canonical content rewrite, or data migration is authorized by this decision.
+- Current main baseline: `491337b86c0d74c49b78d2fb3561db6ef28dbab7` (Build 21). Build 21 workflow run `51347295602` completed successfully as an APK-only run; it did not run tests or an emulator. Physical-device visual acceptance remains unverified.
+- Audit finding: the Daily Plan V2 callback `onOpenAdhkar` in `MainActivity.kt` currently prepares the selected dhikr session, sets `adhkarBrowseLevel = 2`, closes the plan and hands control to the existing Adhkar browsing route. This is the concrete legacy-route seam to replace; the paired 3D group cards in Build 21 are not the new reader.
+- Existing foundations to preserve: V11 canonical content and placement IDs; user-group tree and group-scoped progress; ijtihadi count resolution; hidden/restore history and Trash separation; existing Daily Plan V2 projection, date/progress/closure/reminder stores; existing Prayer Dashboard and accepted Mushaf reader.
+- This product decision supersedes older descriptions that treated the Adhkar redesign as only a drawer/list/bubble enhancement or treated the legacy reader as an acceptable fallback.
+- Detailed authoritative scope and closed execution gates: `docs/APP_EXPERIENCE_REDESIGN_DECISIONS_2026-12-23.md`.
+
+---
+
 ## 2026-12-23 — Adhkar collection navigation + Daily Plan group chooser redesign
 
 - Kept all V11 top-level adhkar collections in the browse index even when every member is hidden or completed; visibility no longer removes the collection entry itself.
