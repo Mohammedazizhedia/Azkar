@@ -3022,3 +3022,8 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Confirmed each operational date has a separate active progress ledger; session presentation reset preserves date totals and earlier dates remain unchanged.
 - Confirmed group-context counters and closed-date mutation protection. Existing regression test source covers these cases but was not run.
 - Optional scheduled time remains persisted; notification delivery and device acceptance are not claimed complete.
+
+
+## Unreleased — 2026-12-23 (Adhkar reminder context fix)
+- Reminder completion now checks the Adhkar item's group-scoped progress ledger instead of the legacy canonical counter.
+- Added regression test source for independent group counters and reminder suppression; not run.
