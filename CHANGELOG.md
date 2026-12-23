@@ -3132,3 +3132,5 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Added drag ordering to the personal Adhkar library while retaining search-hidden record positions.
 - Existing side-curtain, reader, and group-management drag paths continue using their existing stores. No schema migration, dependency, or new project path.
 - Source-only changes on `main`; no tests, compilation, APK, emulator, or device validation performed.
+
+- Follow-up: normalized drag/drop insertion so the dragged item lands immediately before the hovered sibling, consistently across all updated lists.
