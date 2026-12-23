@@ -22,6 +22,7 @@ import ai.bfb.azkar.data.dailyplan.DailyPlanClosureStore
 import ai.bfb.azkar.data.dailyplan.DailyPlanProjectionCoordinator
 import ai.bfb.azkar.data.dailyplan.DailyPlanDateProgressStore
 import ai.bfb.azkar.data.dailyplan.DailyPlanDhikrProgressStore
+import ai.bfb.azkar.data.dailyplan.DailyPlanDhikrProgress
 import ai.bfb.azkar.data.dailyplan.DailyPlanDateResolution
 import ai.bfb.azkar.domain.dailyplan.PlanAxis
 import ai.bfb.azkar.domain.dailyplan.ProjectedPlanItem
@@ -64,6 +65,20 @@ internal fun shouldReplayDeferredPlanReminder(
 
 internal fun hasDhikrTaskMembers(singleDhikrId: String?, groupedDhikrCount: Int): Boolean =
     !singleDhikrId.isNullOrBlank() || groupedDhikrCount > 0
+
+/** Completion checks must use the same group-scoped ledger as the visible Adhkar counter. */
+internal fun areV2AdhkarMembersComplete(
+    dhikrIds: List<String>,
+    target: Int,
+    completedDhikrIds: Set<String>,
+    progress: DailyPlanDhikrProgress,
+    contextId: String?
+): Boolean {
+    require(target > 0)
+    return dhikrIds.isNotEmpty() && dhikrIds.all { dhikrId ->
+        dhikrId in completedDhikrIds || progress.count(dhikrId, contextId) >= target
+    }
+}
 
 internal fun shouldScheduleMissedDhikrReminder(
     remindersEnabled: Boolean,
@@ -293,9 +308,13 @@ internal object DailyPlanAlarmScheduler {
                     task?.taskCompleted == true || (task?.completedUnits ?: 0) >= item.target
                 } else {
                     val counts = dhikrProgressStore.load(date)
-                    task?.taskCompleted == true || ids.all { id ->
-                        id in task?.completedDhikrIds.orEmpty() || counts.count(id) >= item.target
-                    }
+                    task?.taskCompleted == true || areV2AdhkarMembersComplete(
+                        dhikrIds = ids,
+                        target = item.target.coerceAtLeast(1),
+                        completedDhikrIds = task?.completedDhikrIds.orEmpty(),
+                        progress = counts,
+                        contextId = item.adhkarProgressContextId
+                    )
                 }
             }
             PlanAxis.QURAN -> {
