@@ -3668,3 +3668,9 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - Progress is isolated by selected operational date and, for user-created groups, by group context. A new due date starts a fresh active counter without overwriting previous dates.
 - Completing a session resets active display counters only; date totals and replay-protection history remain. Closed dates reject mutations.
 - Remaining closure gates: review notification delivery for optional scheduledAt, inspect recurrence/calendar behavior in the running app, and complete user/device acceptance. Do not create a parallel recurrence or operational-day engine.
+
+
+## 2026-12-23 — Reminder completion context correction
+
+- V2 Adhkar reminder suppression now checks the item's group-scoped progress context, consistent with its displayed counter.
+- Added test source for cross-group isolation and completion behavior. Not run; runtime/device acceptance remains open.
