@@ -63,14 +63,14 @@ internal fun AdhkarReadingCard(
     Column(
         Modifier.fillMaxWidth()
             .then(if (reduceMotion) Modifier else Modifier.animateContentSize())
-            .shadow(8.dp, RoundedCornerShape(cardCornerRadius.dp), clip = false)
+            .shadow(12.dp, RoundedCornerShape(cardCornerRadius.dp), clip = false)
             .clip(RoundedCornerShape(cardCornerRadius.dp))
             .background(palette.surface)
             .border(
                 if (isReorderTarget) 2.5.dp else if (showVerificationColors && verificationColorStyle == "BORDER") 1.5.dp else 1.dp,
                 if (isReorderTarget) palette.accent.copy(alpha = .95f)
                 else if (showVerificationColors && verificationColorStyle == "BORDER") verificationColor.copy(alpha = .82f)
-                else palette.accent.copy(alpha = .22f),
+                else palette.accent.copy(alpha = .34f),
                 RoundedCornerShape(cardCornerRadius.dp)
             )
             .drawWithContent {
