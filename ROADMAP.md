@@ -3761,3 +3761,15 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - Phase 0 is closed. No Kotlin source changes, tests, build, APK, emulator or device run occurred in this audit.
 - Next: controlled implementation-readiness review, then introduce the typed navigation/launch context and global/Daily Plan counter adapters with focused tests. Do not redirect live entry points until those contracts are covered.
 - Build remains prohibited unless the user explicitly requests it; the latest recorded APK artifact remains Build 21.
+
+
+## 2026-12-23 — First Adhkar launch-contract implementation checkpoint
+
+- [x] Add typed core-domain Adhkar launch/return request with ordered placement identity, canonical mapping, target overrides, origin and captured date/context.
+- [x] Add separate global-placement and Daily Plan date/context session gateway adapters; preserve existing storage keys and date-wide null-context behavior.
+- [x] Capture the typed request from existing Daily Plan task and notification entry points without replacing the legacy reader route.
+- [x] Add JVM and instrumentation regression test source for request validation, ledger isolation, context separation and closed-date mutation rejection.
+- [ ] Run focused tests and compile after explicit authorization; no tests/build were run in this checkpoint.
+- [ ] Extend Daily Plan callback to include stable task/group/scroll restoration metadata before direct reader navigation.
+- [ ] Integrate Prayer and Home launch origins, then replace the legacy Adhkar reader/landing and move to the approved four-destination navigation.
+- No APK, emulator or device work is part of this stage. The latest recorded APK artifact remains Build 21.
