@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
@@ -59,7 +60,7 @@ internal fun AdhkarManagementSection(
         horizontalArrangement = Arrangement.End,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        IconButton(onClick = onToggleFavorite, modifier = Modifier.size(34.dp)) {
+        IconButton(onClick = onToggleFavorite, modifier = Modifier.size(30.dp)) {
             Icon(
                 if (isFavorite) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
                 contentDescription = if (isFavorite) "إزالة من المفضلة" else "إضافة للمفضلة",
