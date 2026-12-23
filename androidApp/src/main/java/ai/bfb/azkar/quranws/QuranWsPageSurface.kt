@@ -351,11 +351,16 @@ fun QuranWsPageSurface(
 
     DisposableEffect(page) {
         onDispose {
-            viewRef.value?.let { view ->
-                if (view.page === page) view.page = null
+            // A replacement page may already be attached by AndroidView.update before
+            // this previous page's effect is disposed. Clear shared references only if
+            // this exact page is still attached; otherwise keep the live view handle.
+            val attachedView = viewRef.value
+            if (attachedView?.page === page) {
+                attachedView.page = null
+                viewRef.value = null
+                markerOverlayRef.value = null
             }
             page.close()
-            viewRef.value = null
         }
     }
 }
