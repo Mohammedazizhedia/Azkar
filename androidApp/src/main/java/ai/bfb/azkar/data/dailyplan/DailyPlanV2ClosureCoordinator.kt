@@ -120,12 +120,18 @@ class DailyPlanV2ClosureCoordinator(
         val total = projection.items.size
         val projectionJson = encodeProjection(projection)
         val progressJson = JSONObject()
-            .put("schemaVersion", 2)
+            .put("schemaVersion", 3)
             .put("dateProgress", JSONObject(dateProgressStore.archiveJson(date)))
             .put("dhikrCounts", JSONObject().apply {
-                dhikr.counts.toSortedMap().forEach { (id, count) -> put(id, count) }
+                dhikr.totalCounts.toSortedMap().forEach { (id, count) -> put(id, count) }
             })
             .put("dhikrContextualCounts", JSONObject().apply {
+                dhikr.contextualTotals.toSortedMap().forEach { (id, count) -> put(id, count) }
+            })
+            .put("dhikrActiveCounts", JSONObject().apply {
+                dhikr.counts.toSortedMap().forEach { (id, count) -> put(id, count) }
+            })
+            .put("dhikrActiveContextualCounts", JSONObject().apply {
                 dhikr.contextualCounts.toSortedMap().forEach { (id, count) -> put(id, count) }
             })
             .put("dhikrAppliedEventIds", JSONArray().apply {
@@ -159,7 +165,7 @@ class DailyPlanV2ClosureCoordinator(
             PlanAxis.ADHKAR -> {
                 val target = item.target
                 val id = item.canonicalContentId ?: item.id
-                val count = dhikr.count(id, item.adhkarProgressContextId)
+                val count = dhikr.totalCount(id, item.adhkarProgressContextId)
                 val task = progress.taskProgress[projected.projectionId]
                 val memberIds = item.legacyPayload?.dhikrIds.orEmpty()
                 // A checkbox completes the selected canonical occurrence, not one
