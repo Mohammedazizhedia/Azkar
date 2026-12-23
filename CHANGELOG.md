@@ -1,3 +1,12 @@
+## Unreleased — 2026-12-24 (View workspace fit + accessible touch targets)
+
+- Removed horizontal scrolling from Daily Plan View group action chips; chips now stack within the available width.
+- Expanded both Daily Plan reorder handles to 48dp touch targets while preserving compact 24dp visible grips.
+- Build 28 was superseded/cancelled during Gradle assembly and produced no APK. Build 29 is the next full-head compile and signing gate.
+
+---
+
+
 ## Unreleased — 2026-12-24 (Daily Plan responsive Create + Achievement)
 
 - Build 27 passed exact-main APK assembly and package/version/signing verification. No tests or emulator were run.
