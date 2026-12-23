@@ -156,7 +156,8 @@ Route state owner, launch-context resolver and counter adapters should be introd
 - [x] Verify global vs date/context counter storage and user-group V2 invariants.
 - [x] Inventory current performance candidates without claiming measurements.
 - [x] Prepare pre-migration regression checklist and proposed typed launch contract.
-- [ ] Implementation readiness review: confirm exact files/components to add or replace, then begin the approved redesign on `main`.
+- [x] Implementation readiness review: exact first-batch files and boundaries are recorded in `APP_EXPERIENCE_IMPLEMENTATION_READINESS_2026-12-23.md`.
+- [x] First typed launch/progress-gateway source slice added after this read-only audit; see the post-audit implementation checkpoint below.
 - [ ] Build/test/device gates remain separate and are not authorized by this audit.
 
 **Stop point:** Phase 0 source audit is complete. No source implementation has begun. The next work item is the first controlled implementation batch: typed route/launch context plus compatibility adapters, with focused tests before switching any user-facing entry point. No APK, build or emulator is part of this batch.
