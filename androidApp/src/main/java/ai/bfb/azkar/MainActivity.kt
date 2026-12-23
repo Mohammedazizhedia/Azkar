@@ -1490,6 +1490,7 @@ private fun AzkarApp(
             if (showSettings) drawerState.snapTo(DrawerValue.Closed) else drawerState.close()
         }
         if (!isAdhkarExperienceRoute && (showHomeDashboard || showPrayerDashboard || showQuranReader)) {
+            queueCompletedListResetOnExit()
             val leavingItems = allAdhkar.filter { it.categoryId == selectedCollection && it.id !in hiddenDhikrIds }
             val leavingComplete = leavingItems.isNotEmpty() && leavingItems.all { item ->
                 (progress[item.id] ?: 0) >= (targets[item.id] ?: item.initialTarget).coerceAtLeast(1)
