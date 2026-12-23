@@ -1537,7 +1537,11 @@ internal fun DailyPlanDashboardV2Content(
                                 existingPlacementIds = if (editing == null) {
                                     presentation.sections.flatMap { it.items }
                                         .filter { it.item.axis == PlanAxis.ADHKAR }
-                                        .mapNotNull { it.item.sourcePlacementId }
+                                        .mapNotNull { projected ->
+                                            projected.item.sourcePlacementId?.let { placementId ->
+                                                "${projected.item.adhkarGroupId ?: "ungrouped"}|$placementId"
+                                            }
+                                        }
                                         .toSet()
                                 } else emptySet(),
                                 initialSchedulePlacement = editing?.let { projected ->
