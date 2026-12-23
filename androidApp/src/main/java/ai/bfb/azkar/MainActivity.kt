@@ -1670,6 +1670,7 @@ private fun AzkarApp(
     }
 
     LaunchedEffect(
+        isAdhkarExperienceRoute,
         adhkarBrowseLevel,
         selectedCollection,
         selectedSubgroupId,
@@ -1678,7 +1679,11 @@ private fun AzkarApp(
         restorationPreferences.resetCompletedListOnReentry,
         restorationPreferences.resetScope
     ) {
-        if (adhkarBrowseLevel == 2) applyPendingCompletedListResetOnEntry()
+        // Re-entering the same collection from Home must trigger the queued reset too;
+        // collection/subgroup keys alone do not change in that navigation path.
+        if (isAdhkarExperienceRoute && adhkarBrowseLevel == 2) {
+            applyPendingCompletedListResetOnEntry()
+        }
     }
 
     fun undoLastDhikrCompletion(expectedEventId: String? = null): Boolean {
