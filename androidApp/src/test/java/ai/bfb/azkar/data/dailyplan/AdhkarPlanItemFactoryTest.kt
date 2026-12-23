@@ -116,6 +116,30 @@ class AdhkarPlanItemFactoryTest {
     }
 
     @Test
+    fun carriesOptionalGroupAndProgressContextWithoutChangingCanonicalIdentity() {
+        val placement = DhikrPlacement(
+            id = "placement-grouped",
+            dhikrId = content.id,
+            collection = DhikrCollection.GENERAL,
+            position = 4,
+            repetition = RepetitionDefinition(
+                defaultCount = 3,
+                selectionPolicy = CountSelectionPolicy.FIXED
+            )
+        )
+        val item = AdhkarPlanItemFactory.fromCanonical(
+            content = content,
+            placement = placement,
+            planItemId = "plan-item-grouped",
+            adhkarGroupId = "user-group-1",
+            adhkarProgressContextId = "group-1:placement-grouped"
+        )
+        assertEquals(content.id, item.canonicalContentId)
+        assertEquals("user-group-1", item.adhkarGroupId)
+        assertEquals("group-1:placement-grouped", item.adhkarProgressContextId)
+    }
+
+    @Test
     fun rejectsPlacementThatReferencesAnotherCanonicalRecord() {
         val placement = DhikrPlacement(
             id = "placement-wrong",
