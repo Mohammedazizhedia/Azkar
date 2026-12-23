@@ -1,3 +1,11 @@
+## 2026-12-23 — Daily Plan V2 recurring reminder closure
+
+- [x] Audit reminder scheduling and receiver validation against the current V2 projection and group-scoped progress ledger.
+- [x] Keep notifications permission-aware and defer/replay reminders when notifications are unavailable.
+- [x] Restore alarm windows after reboot, clock/time-zone changes, exact-alarm permission changes, and app replacement.
+- [x] Ensure daily rolling-window refresh continues while reminders are enabled, including gaps before weekly/monthly/yearly recurrence dates.
+- [ ] APK-only build from the resulting main head; do not run emulator. User physical-device acceptance is the next validation step.
+
 ## 2026-12-22 — Refresh pinned Quranpedia package downloads
 
 - Updated the Android download worker's pinned archive sizes and SHA-256 values for all four Quranpedia tafsir packages to match the newly published `quran-content` artifacts generated from the official manifest.
