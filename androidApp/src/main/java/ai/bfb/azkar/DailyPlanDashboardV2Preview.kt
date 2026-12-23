@@ -1505,16 +1505,41 @@ internal fun DailyPlanDashboardV2Content(
                                         color = palette.accent
                                     )
                                     summary.axes.forEach { axis ->
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.SpaceBetween
+                                        val axisAccent = dailyPlanAxisAccent(axis.axis, palette)
+                                        val axisRatio = if (axis.targetUnits > 0) {
+                                            (axis.completedUnits.toFloat() / axis.targetUnits.toFloat()).coerceIn(0f, 1f)
+                                        } else 0f
+                                        Surface(
+                                            modifier = Modifier.fillMaxWidth()
+                                                .border(1.dp, axisAccent.copy(alpha = 0.26f), RoundedCornerShape(13.dp)),
+                                            shape = RoundedCornerShape(13.dp),
+                                            color = axisAccent.copy(alpha = 0.07f),
+                                            tonalElevation = 0.dp
                                         ) {
-                                            Text(axisLabel(axis.axis), color = palette.text, fontSize = 10.sp)
-                                            Text(
-                                                "${axis.completedUnits} / ${axis.targetUnits}",
-                                                color = palette.muted,
-                                                fontSize = 10.sp
-                                            )
+                                            Column(
+                                                modifier = Modifier.fillMaxWidth().padding(horizontal = 11.dp, vertical = 9.dp),
+                                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                                            ) {
+                                                Row(
+                                                    modifier = Modifier.fillMaxWidth(),
+                                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                                    verticalAlignment = Alignment.CenterVertically
+                                                ) {
+                                                    Text(axisLabel(axis.axis), color = axisAccent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                                    Text(
+                                                        "${axis.completedUnits} / ${axis.targetUnits}",
+                                                        color = palette.text,
+                                                        fontSize = 10.sp,
+                                                        fontWeight = FontWeight.SemiBold
+                                                    )
+                                                }
+                                                LinearProgressIndicator(
+                                                    progress = { axisRatio },
+                                                    modifier = Modifier.fillMaxWidth().height(5.dp),
+                                                    color = axisAccent,
+                                                    trackColor = axisAccent.copy(alpha = 0.13f)
+                                                )
+                                            }
                                         }
                                     }
                                     Text(
