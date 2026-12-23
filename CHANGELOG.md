@@ -1,3 +1,6 @@
+## Unreleased — Mushaf page card/frame alignment
+- Align the 3D card around the Mushaf page inward when the official native page frame is enabled; restore its normal size when the frame is disabled. Footer and Surah title cards are unchanged.
+
 ## Unreleased — Build 20 Mushaf crash isolation
 - Changed the newly added Quran.ws ornament layer to opt-in (default OFF) so a fresh install opens the existing native Mushaf renderer without activating the new ornament path. The feature remains available through its settings; footer and in-page 3D cards are unchanged.
 - This is a containment step, not a confirmed root-cause fix. Device logcat is still needed if the plain reader path also crashes.
