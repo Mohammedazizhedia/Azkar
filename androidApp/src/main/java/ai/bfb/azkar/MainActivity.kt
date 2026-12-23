@@ -4917,7 +4917,6 @@ internal fun DhikrCard(
                 )
             }
     ) {
-        var showDetails by remember(dhikr.id) { mutableStateOf(false) }
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (showVerificationColors && verificationColorStyle == "SIDE_BAR") {
                 Box(Modifier.width(4.dp).height(22.dp).clip(RoundedCornerShape(4.dp)).background(verificationColor))
@@ -5041,27 +5040,27 @@ internal fun DhikrCard(
             itemKey = dhikr.id
         )
         Spacer(Modifier.height(6.dp))
-        TextButton(onClick = { showDetails = !showDetails }, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp), modifier = Modifier.align(Alignment.Start).heightIn(min = 32.dp)) {
-            Text(if (showDetails) "إخفاء الفائدة والمصدر" else "عرض الفائدة والمصدر", fontSize = 11.sp)
-            Icon(if (showDetails) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = null)
+        val editorialStatusLabel = when (dhikr.editorialStatus) {
+            ai.bfb.azkar.domain.content.EditorialStatus.VERIFIED -> "موثّق"
+            ai.bfb.azkar.domain.content.EditorialStatus.IJTIHAD -> "اجتهادي"
+            ai.bfb.azkar.domain.content.EditorialStatus.UNDER_REVIEW -> "قيد المراجعة"
+            ai.bfb.azkar.domain.content.EditorialStatus.REJECTED -> "مرفوض"
+            ai.bfb.azkar.domain.content.EditorialStatus.USER_SUBMITTED_UNVERIFIED -> "غير موثّق"
         }
-        if (showDetails) {
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(palette.background.copy(alpha = .55f)).padding(10.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text("الفائدة والفضل", color = palette.accent, fontSize = (12 * fontScale).sp, fontWeight = FontWeight.Bold)
-                Text(dhikr.virtue, color = palette.text, fontSize = (12 * fontScale).sp, lineHeight = (19 * fontScale).sp)
-                Text("المصدر: ${dhikr.source}", color = palette.muted, fontSize = (10 * fontScale).sp, lineHeight = (15 * fontScale).sp)
-                val editorialStatusLabel = when (dhikr.editorialStatus) {
-                    ai.bfb.azkar.domain.content.EditorialStatus.VERIFIED -> "موثّق"
-                    ai.bfb.azkar.domain.content.EditorialStatus.IJTIHAD -> "اجتهادي"
-                    ai.bfb.azkar.domain.content.EditorialStatus.UNDER_REVIEW -> "قيد المراجعة"
-                    ai.bfb.azkar.domain.content.EditorialStatus.REJECTED -> "مرفوض"
-                    ai.bfb.azkar.domain.content.EditorialStatus.USER_SUBMITTED_UNVERIFIED -> "غير موثّق"
-                }
-                Text("حالة التوثيق: $editorialStatusLabel", color = if (showVerificationColors) ensureContrast(verificationColor, listOf(palette.surface)) else palette.muted, fontSize = (10 * fontScale).sp, fontWeight = FontWeight.SemiBold)
-                dhikr.repetitionDescription?.takeIf { it.isNotBlank() }?.let { Text("وصف التكرار في المصدر: $it", color = palette.muted, fontSize = (10 * fontScale).sp, lineHeight = (15 * fontScale).sp) }
-                if (dhikr.repetitionNeedsReview) Text("العدد يحتاج مراجعة؛ القيمة الحالية للعداد الشخصي وليست اعتمادًا للعدد.", color = Color(0xFF9A6419), fontSize = (10 * fontScale).sp, lineHeight = (15 * fontScale).sp)
-            }
-        }
+        AdhkarDetailsSection(
+            itemKey = dhikr.id,
+            virtue = dhikr.virtue,
+            source = dhikr.source,
+            editorialStatusLabel = editorialStatusLabel,
+            repetitionDescription = dhikr.repetitionDescription,
+            repetitionNeedsReview = dhikr.repetitionNeedsReview,
+            fontScale = fontScale,
+            backgroundColor = palette.background,
+            accentColor = palette.accent,
+            textColor = palette.text,
+            mutedColor = palette.muted,
+            statusColor = if (showVerificationColors) ensureContrast(verificationColor, listOf(palette.surface)) else palette.muted
+        )
         if (focusMode) {
             Column(
                 Modifier.fillMaxWidth().padding(vertical = 12.dp),
