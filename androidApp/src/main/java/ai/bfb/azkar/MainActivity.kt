@@ -944,7 +944,7 @@ private fun AzkarApp(
         planSessionHiddenIds = emptySet()
         planSessionDismissedIds = emptySet()
     }
-    fun saveDailyPlanSessionCount(dhikrId: String, count: Int): Boolean {
+    fun saveDailyPlanSessionCount(dhikrId: String, count: Int, adjustTotal: Boolean = true): Boolean {
         // Session writes must use the date captured when the session began.
         // Falling back to the dashboard date could redirect a late callback after session exit.
         val date = planSessionStateDate ?: return false
@@ -956,12 +956,41 @@ private fun AzkarApp(
                 eventId = UUID.randomUUID().toString(),
                 action = DailyPlanDhikrProgressStore.Action.SET,
                 requestedCount = count.coerceAtLeast(0),
-                contextId = dailyPlanSessionContextId
+                contextId = dailyPlanSessionContextId,
+                adjustTotal = adjustTotal
             )
         }.onSuccess { savedCount ->
             dailyPlanSessionProgress = dailyPlanSessionProgress + (dhikrId to savedCount)
         }.onFailure { failure ->
             dailyPlanSessionProgressError = failure.message ?: "تعذر حفظ تقدم أذكار هذا اليوم"
+        }.isSuccess
+    }
+
+    fun isDailyPlanDhikrSessionComplete(updatedDhikrId: String, updatedCount: Int): Boolean {
+        val canonicalMembers = planSessionMemberIds.mapNotNull { memberId ->
+            allAdhkar.firstOrNull { it.id == memberId }?.canonicalDhikrId ?: memberId
+        }.distinct()
+        return canonicalMembers.isNotEmpty() && canonicalMembers.all { canonicalId ->
+            val memberTarget = dailyPlanSessionTargetOverrides[canonicalId]
+                ?: allAdhkar.firstOrNull { it.canonicalDhikrId == canonicalId }?.initialTarget
+                ?: 1
+            val memberCount = if (canonicalId == updatedDhikrId) updatedCount
+                else dailyPlanSessionProgress[canonicalId] ?: 0
+            memberCount >= memberTarget.coerceAtLeast(1)
+        }
+    }
+
+    fun completeDailyPlanDhikrSession(): Boolean {
+        val date = planSessionStateDate ?: return false
+        return runCatching {
+            dailyPlanDhikrProgressStore.resetActiveSession(date, dailyPlanSessionContextId)
+        }.onSuccess {
+            dailyPlanSessionProgress = dailyPlanSessionProgress.mapValues { 0 }
+            planSessionHiddenIds = emptySet()
+            planSessionDismissedIds = emptySet()
+            planSessionCompletionUndoStack = emptyList()
+        }.onFailure { failure ->
+            dailyPlanSessionProgressError = failure.message ?: "تعذر إنهاء جلسة الأذكار وحفظ إجماليها"
         }.isSuccess
     }
     fun exitDailyPlanDhikrSessionForBrowse() {
@@ -2894,7 +2923,18 @@ private fun AzkarApp(
                                     refreshLinkedWidgets()
                                 }
                                 recordCounterEvent(progressId, if (next > count) 1 else 0, next, target)
-                                if (next > count && next >= target) {
+                                val completedPlanSession = inPlanSession && next > count &&
+                                    isDailyPlanDhikrSessionComplete(progressId, next) &&
+                                    completeDailyPlanDhikrSession()
+                                if (completedPlanSession) {
+                                    scope.launch {
+                                        snackbarHostState.showSnackbar(
+                                            "اكتملت الجلسة؛ صُفّر عرض العدادات وحُفظ إجمالي التكرارات.",
+                                            duration = SnackbarDuration.Short
+                                        )
+                                    }
+                                }
+                                if (!completedPlanSession && next > count && next >= target) {
                                     val undoEntry = DhikrCompletionUndo(
                                         dhikrId = progressId,
                                         previousCount = count.coerceAtLeast(0),
@@ -2978,7 +3018,7 @@ private fun AzkarApp(
                                 if (count > 0) {
                                     val inPlanSession = dailyPlanSessionDhikrIds != null
                                     val progressId = if (inPlanSession) dhikr.canonicalDhikrId else dhikr.id
-                                    val resetSaved = !inPlanSession || saveDailyPlanSessionCount(progressId, 0)
+                                    val resetSaved = !inPlanSession || saveDailyPlanSessionCount(progressId, 0, adjustTotal = false)
                                     if (resetSaved) {
                                         if (!inPlanSession) {
                                             progress = progress + (dhikr.id to 0)
