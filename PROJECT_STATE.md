@@ -1,3 +1,14 @@
+## 2026-12-23 — Adhkar reader polish, drag/drop hit area, and ijtihadi target retention
+
+- Restored the personal counter to a single-line **completed / target** presentation; tightened footer spacing and slightly increased the reading card's top/bottom breathing room.
+- Centered the completion label between two short horizontal rules on one line.
+- Expanded the drag handle to a 44dp touch target and aligned reorder hit-testing with the exact rendered list; persisted order remains in the existing category/subgroup/user-group stores.
+- Fixed global/category target reconciliation to use the already-resolved ijtihadi count for each placement, preserving conditional-rule and placement overrides instead of replacing them with source/default counts.
+- Added focused planner regression coverage for placement/rule ijtihadi target retention. No data schema, package ID, signing key, Quran surface, or navigation change.
+- Build 24 completed successfully from main with package/version/signature verification and artifact upload; it did not include these new corrections. Build 25 is the next APK-only verification gate; no tests or emulator are run by that workflow.
+
+---
+
 ## 2026-12-23 — Preserve personal targets + completed-list reset cycle
 
 - Continued directly on `main`; latest source fix: re-entering the same adhkar route from Home now triggers the queued reset. Manual subgroup reset no longer cancels a pending parent-collection reset.

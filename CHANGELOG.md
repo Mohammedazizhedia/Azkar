@@ -1,3 +1,14 @@
+## Unreleased — 2026-12-23 (Adhkar reader correction batch)
+
+- Personal counter now displays **completed / target** on one line; footer spacing and button height are reduced.
+- Slightly increased vertical padding inside the adhkar reading card; completion status is centered between two short rules on one line.
+- Expanded the drag handle's touch target to 44dp and aligned reorder targeting with the rendered list.
+- Global/category target recalculation now retains each placement's resolved ijtihadi rule/override count instead of falling back to source defaults.
+- Added regression tests for resolved ijtihadi targets surviving global and category default changes.
+- Build 25 is the next APK-only gate; no tests or emulator in that workflow.
+
+---
+
 ## Unreleased — 2026-12-23 (Adhkar target retention and completed-list reset)
 
 - Personal target values are now honored from their existing saved keys even when the legacy custom-target marker is absent; target changes from the reader and settings use synchronous commits.

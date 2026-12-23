@@ -1,3 +1,18 @@
+## 2026-12-23 — Adhkar reader correction batch
+
+- [x] Put personal progress and target on one line; reduce personal-counter spacing and footer height.
+- [x] Add a small amount of vertical breathing room to each adhkar card.
+- [x] Center the completion label between two short rules on one line.
+- [x] Increase the reorder handle hit target and align drag targets with the rendered reader list.
+- [x] Preserve resolved ijtihadi placement/rule values when global or category defaults are recalculated.
+- [x] Add planner regression tests for ijtihadi target retention.
+- [ ] Build 25 APK-only and verify package, version, and stable signing identity.
+- [ ] Device acceptance: confirm drag/drop movement and persistence; verify personal target and ijtihadi values remain unchanged after update.
+
+All source changes are being made directly on main; no branch, new feature path, migration, or emulator. Build 24 is complete but predates this correction batch.
+
+---
+
 ## 2026-12-23 — Completed-list reset + target retention
 
 - [x] Preserve an existing personal target value even when an older custom-target marker is missing.

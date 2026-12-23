@@ -1,5 +1,5 @@
-name: Build 24 APK (no tests)
-# User-authorized APK-only handoff for Adhkar replacement UI compile-fix validation; no tests or emulator.
+name: Build 25 APK (no tests)
+# User-authorized APK-only handoff for Adhkar reader, drag/drop, and ijtihadi-target corrections; no tests or emulator.
 
 on:
   workflow_dispatch:
@@ -22,12 +22,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: azkar-build24-apk-only-main-latest
+  group: azkar-build25-apk-only-main-latest
   cancel-in-progress: true
 
 jobs:
   build-debug-apk:
-    name: Assemble signed Build 24 APK (no tests)
+    name: Assemble signed Build 25 APK (no tests)
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[build-apk]')
     runs-on: ubuntu-24.04
     timeout-minutes: 35
@@ -116,10 +116,10 @@ jobs:
             echo "Emulator executed: no"
           } > dist/BUILD-INFO.txt
 
-      - name: Upload Build 24 APK
+      - name: Upload Build 25 APK
         uses: actions/upload-artifact@v4
         with:
-          name: azkar-build24-debug-apk
+          name: azkar-build25-debug-apk
           path: |
             dist/*.apk
             dist/BUILD-INFO.txt
@@ -127,4 +127,4 @@ jobs:
             dist/SIGNATURE-INFO.txt
           if-no-files-found: error
           retention-days: 14
-# Build request: [build-apk] Build 24 APK for completed-list reset re-entry and subgroup reset safeguards; APK assembly only, no tests or emulator.
+# Build request: [build-apk] Build 25 APK for reader layout, drag/drop hit target, and ijtihadi target persistence fixes; APK assembly only, no tests or emulator.
