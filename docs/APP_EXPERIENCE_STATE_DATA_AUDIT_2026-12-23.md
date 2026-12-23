@@ -171,6 +171,14 @@ Phase 0 remains closed. The first controlled implementation slice is now present
 - Existing Daily Plan task and notification entry points now capture the request while still opening the legacy UI.
 - JVM/instrumentation test source added but not executed.
 
-Important compatibility detail: Daily Plan supports both explicit group-context counters and legacy date-wide counters where context is null. The typed contract preserves both. Before direct navigation replaces the current dashboard callback, pass stable projected task/group identity and actual scroll restoration state; the existing callback does not expose all of them.
+Important compatibility detail: Daily Plan supports both explicit group-context counters and legacy date-wide counters where context is null. The typed contract preserves both. The dashboard now passes group identity and actual progress context independently, keeps mixed contexts in separate launch batches, and preserves all projected task IDs plus a first-task return anchor. No measured scroll offset is fabricated; wiring the anchor to the dashboard's owned scroll state remains open.
 
 **Current stop point:** no live entry point has been redirected to the new reader. No build, test, APK, emulator or device validation was performed. Next work is to finish the handoff metadata and perform focused validation when authorized.
+
+
+### 8.1 Follow-up — grouped Daily Plan handoff
+
+- Group ID and progress-context ID are now separate request fields populated from their respective PlanItem properties.
+- Dashboard batches are keyed by the pair (adhkarGroupId, adhkarProgressContextId) to avoid cross-context counter contamination.
+- All projected task IDs are captured for grouped sessions; singular task and return anchor are retained where possible.
+- Tests were authored but not run. No user-facing route was redirected, and no build/APK/emulator/device run was performed.
