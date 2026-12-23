@@ -4066,3 +4066,14 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [ ] Runtime/device acceptance remains intentionally pending; no build or tests were requested in this source-only pass.
 
 - Follow-up safeguard: the target chooser is enabled only on cards whose existing route owns target edits; Daily Plan cards continue to use their established plan-target editor, avoiding a no-op selection path.
+
+
+### Cross-screen drag-and-drop ordering — 2026-12-23
+
+- [x] Real long-press drag/drop for top-level Adhkar collections and source subgroups on the redesigned landing.
+- [x] Real drag/drop for user-owned root and subgroup order on the landing and in Daily Plan group shortcuts, persisted to the canonical group tree.
+- [x] Keep group-member ordering consistent across the group manager, user-group reader, and Daily Plan group sessions; reject drops across different owning groups.
+- [x] Preserve the existing side-curtain and standard reader drag ordering; repair custom-group reader persistence to write to the owning group order.
+- [x] Add drag ordering to the personal Adhkar library, preserving non-visible records when search is active.
+- [x] Reuse existing stores and models; no new route, schema, dependency, or migration.
+- [ ] Runtime acceptance on phone and tablet remains pending. No tests, compilation, APK, emulator, or device validation were run in this pass.
