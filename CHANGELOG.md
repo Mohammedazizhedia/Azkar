@@ -1,3 +1,14 @@
+## Unreleased — 2026-12-24 (Daily Plan responsive Create + Achievement)
+
+- Build 27 passed exact-main APK assembly and package/version/signing verification. No tests or emulator were run.
+- Refactored Daily Plan Create into reusable axis cards; wide layouts use a three-card row, narrow layouts stack the cards.
+- Achievement now shows separate Adhkar/Quran/Prayer progress surfaces with axis-specific colors and tracks.
+- Centralized Daily Plan geometry tokens, raised axis contrast target to 4.5, and removed duplicated elevation.
+- Build 28 is the next compile/signature gate; device review is still pending.
+
+---
+
+
 ## Unreleased — 2026-12-24 (Emerald Sanctuary visual pass + Daily Plan V2)
 
 - Elevated the Daily Plan V2 workspace, hero/date/navigation header, Create cards, View groups/items, and Achievement summary.
