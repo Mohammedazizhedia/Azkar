@@ -16,10 +16,13 @@ import java.time.LocalDate
  */
 data class DailyPlanDhikrProgress(
     val date: LocalDate,
+    /** Active presentation counters; cleared only when a full session is completed. */
     val counts: Map<String, Int>,
     val appliedEventIds: Set<String>,
-    /** New group/placement-specific counters; legacy canonical counters remain untouched. */
-    val contextualCounts: Map<String, Int> = emptyMap()
+    val contextualCounts: Map<String, Int> = emptyMap(),
+    /** Date-scoped cumulative totals, retained when active presentation counters reset. */
+    val totalCounts: Map<String, Int> = counts,
+    val contextualTotals: Map<String, Int> = contextualCounts
 ) {
     fun count(dhikrId: String): Int = counts[dhikrId] ?: 0
 
@@ -27,9 +30,23 @@ data class DailyPlanDhikrProgress(
         if (contextId.isNullOrBlank()) count(dhikrId)
         else contextualCounts[contextKey(dhikrId, contextId)] ?: 0
 
+    fun totalCount(dhikrId: String): Int = totalCounts[dhikrId] ?: count(dhikrId)
+
+    fun totalCount(dhikrId: String, contextId: String?): Int =
+        if (contextId.isNullOrBlank()) totalCount(dhikrId)
+        else contextualTotals[contextKey(dhikrId, contextId)] ?: count(dhikrId, contextId)
+
     companion object {
         internal fun contextKey(dhikrId: String, contextId: String): String =
             "${dhikrId.length}:$dhikrId$contextId"
+
+        internal fun belongsToContext(key: String, contextId: String): Boolean {
+            val separator = key.indexOf(':')
+            if (separator <= 0) return false
+            val dhikrLength = key.substring(0, separator).toIntOrNull() ?: return false
+            val contextStart = separator + 1 + dhikrLength
+            return contextStart <= key.length && key.substring(contextStart) == contextId
+        }
     }
 }
 
@@ -74,7 +91,22 @@ class DailyPlanDhikrProgressStore(
                     }
                 }
             } else emptyMap()
-            DailyPlanDhikrProgress(date, counts, eventIds, contextualCounts)
+            fun readCounts(field: String): Map<String, Int> {
+                val json = root.optJSONObject(field) ?: JSONObject()
+                return buildMap {
+                    val keys = json.keys()
+                    while (keys.hasNext()) {
+                        val id = keys.next()
+                        require(id.isNotBlank())
+                        val count = json.getInt(id)
+                        require(count >= 0)
+                        put(id, count)
+                    }
+                }
+            }
+            val totalCounts = if (schemaVersion >= 3) readCounts("totalCounts") else counts
+            val contextualTotals = if (schemaVersion >= 3) readCounts("contextualTotals") else contextualCounts
+            DailyPlanDhikrProgress(date, counts, eventIds, contextualCounts, totalCounts, contextualTotals)
         } catch (failure: Exception) {
             throw IllegalStateException(
                 "تعذر قراءة سجل تكرارات الأذكار للخطة بتاريخ $date؛ لم نغيّر البيانات الأصلية.",
@@ -92,7 +124,8 @@ class DailyPlanDhikrProgressStore(
         eventId: String,
         action: Action,
         requestedCount: Int? = null,
-        contextId: String? = null
+        contextId: String? = null,
+        adjustTotal: Boolean = true
     ): Int {
         DailyPlanMutationLock.withLock {
         require(dhikrId.isNotBlank())
@@ -112,11 +145,21 @@ class DailyPlanDhikrProgressStore(
             }
             val nextCounts = current.counts.toMutableMap()
             val nextContextualCounts = current.contextualCounts.toMutableMap()
+            val nextTotalCounts = current.totalCounts.toMutableMap()
+            val nextContextualTotals = current.contextualTotals.toMutableMap()
             if (contextId.isNullOrBlank()) {
                 if (nextCount == 0) nextCounts.remove(dhikrId) else nextCounts[dhikrId] = nextCount
+                if (adjustTotal) {
+                    val total = (current.totalCount(dhikrId) + nextCount - currentCount).coerceAtLeast(0)
+                    if (total == 0) nextTotalCounts.remove(dhikrId) else nextTotalCounts[dhikrId] = total
+                }
             } else {
                 val scopedKey = DailyPlanDhikrProgress.contextKey(dhikrId, contextId)
                 if (nextCount == 0) nextContextualCounts.remove(scopedKey) else nextContextualCounts[scopedKey] = nextCount
+                if (adjustTotal) {
+                    val total = (current.totalCount(dhikrId, contextId) + nextCount - currentCount).coerceAtLeast(0)
+                    if (total == 0) nextContextualTotals.remove(scopedKey) else nextContextualTotals[scopedKey] = total
+                }
             }
             val nextEvents = (current.appliedEventIds + eventId).toList().takeLast(MAX_EVENT_IDS)
             val encoded = JSONObject()
@@ -127,6 +170,12 @@ class DailyPlanDhikrProgressStore(
                 })
                 .put("contextualCounts", JSONObject().apply {
                     nextContextualCounts.toSortedMap().forEach { (id, count) -> put(id, count) }
+                })
+                .put("totalCounts", JSONObject().apply {
+                    nextTotalCounts.toSortedMap().forEach { (id, count) -> put(id, count) }
+                })
+                .put("contextualTotals", JSONObject().apply {
+                    nextContextualTotals.toSortedMap().forEach { (id, count) -> put(id, count) }
                 })
                 .put("appliedEventIds", JSONArray(nextEvents))
                 .toString()
@@ -143,6 +192,43 @@ class DailyPlanDhikrProgressStore(
         }
     }
 
+    /**
+     * Clear only the active presentation counters for a completed session.
+     * Date-scoped cumulative totals and replay-protection IDs remain intact.
+     */
+    fun resetActiveSession(date: LocalDate, contextId: String?) {
+        DailyPlanMutationLock.withLock {
+            closureStore.withOpenDate(date) {
+                val current = load(date)
+                val nextCounts = current.counts.toMutableMap()
+                val nextContextualCounts = current.contextualCounts.toMutableMap()
+                if (contextId.isNullOrBlank()) {
+                    nextCounts.clear()
+                } else {
+                    nextContextualCounts.keys.filter { DailyPlanDhikrProgress.belongsToContext(it, contextId) }
+                        .forEach(nextContextualCounts::remove)
+                }
+                val encoded = JSONObject()
+                    .put("schemaVersion", SCHEMA_VERSION)
+                    .put("date", date.toString())
+                    .put("counts", JSONObject().apply { nextCounts.toSortedMap().forEach { (id, count) -> put(id, count) } })
+                    .put("contextualCounts", JSONObject().apply { nextContextualCounts.toSortedMap().forEach { (id, count) -> put(id, count) } })
+                    .put("totalCounts", JSONObject().apply { current.totalCounts.toSortedMap().forEach { (id, count) -> put(id, count) } })
+                    .put("contextualTotals", JSONObject().apply { current.contextualTotals.toSortedMap().forEach { (id, count) -> put(id, count) } })
+                    .put("appliedEventIds", JSONArray(current.appliedEventIds.toList().takeLast(MAX_EVENT_IDS)))
+                    .toString()
+                check(preferences.edit().putString(key(date), encoded).commit()) {
+                    "تعذر إنهاء جلسة الأذكار للخطة بتاريخ $date"
+                }
+                val readBack = load(date)
+                check(readBack.counts == nextCounts && readBack.contextualCounts == nextContextualCounts &&
+                    readBack.totalCounts == current.totalCounts && readBack.contextualTotals == current.contextualTotals) {
+                    "إعادة ضبط العرض غيّرت إجمالي التكرارات أو لم تُحفظ بالكامل."
+                }
+            }
+        }
+    }
+
     fun rawDate(date: LocalDate): String? = DailyPlanMutationLock.withLock { preferences.getString(key(date), null) }
 
     enum class Action { INCREMENT, DECREMENT, RESET, SET }
@@ -153,7 +239,7 @@ class DailyPlanDhikrProgressStore(
         const val PREFERENCES_NAME = "azkar_daily_plan_dhikr_progress_v1"
         const val DATE_PREFIX = "day_"
         const val LEGACY_SCHEMA_VERSION = 1
-        const val SCHEMA_VERSION = 2
+        const val SCHEMA_VERSION = 3
         const val MAX_EVENT_IDS = 4096
     }
 }
