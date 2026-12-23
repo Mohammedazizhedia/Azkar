@@ -2246,6 +2246,15 @@ private fun AzkarApp(
                                 restoreHiddenAdhkarWhenReturningHome()
                                 showDailyPlanV2 = true
                                 showHomeDashboard = false
+                            } else if (returnToPrayerDashboardAfterDhikr) {
+                                returnToPrayerDashboardAfterDhikr = false
+                                prayerSessionDhikrIds = null
+                                activeAdhkarLaunchRequest = null
+                                activeAdhkarSessionGateway = null
+                                restoreHiddenAdhkarWhenReturningHome()
+                                showPrayerDashboard = true
+                                openPrayerAccountabilityPanel = false
+                                showHomeDashboard = false
                             } else if (adhkarBrowseLevel == 2) {
                                 if (restorationPreferences.restoreWhenLeavingAndReturning && selectedCollection in collectionsLeftSinceLastVisit) {
                                     restoreHiddenForCollection(selectedCollection)
@@ -3536,13 +3545,29 @@ private fun AzkarApp(
                         onOpenPrayerDhikr = { canonicalIds ->
                             val matched = allAdhkar.filter { it.id in canonicalIds }
                             if (matched.isNotEmpty()) {
+                                val orderedIds = matched.map { it.id }.distinct()
+                                activeAdhkarLaunchRequest = AdhkarLaunchRequest(
+                                    origin = AdhkarLaunchOrigin.PRAYER_POST_PRAYER,
+                                    orderedPlacementIds = orderedIds,
+                                    canonicalDhikrIdsByPlacementId = matched.associate { it.id to it.canonicalDhikrId },
+                                    collectionId = matched.first().categoryId,
+                                    targetOverrides = matched.associate { dhikr ->
+                                        dhikr.id to (targets[dhikr.id] ?: normalDefaultTarget(dhikr)).coerceAtLeast(1)
+                                    },
+                                    counterMode = AdhkarCounterMode.GLOBAL_PLACEMENT,
+                                    returnToken = AdhkarReturnToken(
+                                        destination = AdhkarReturnDestination.PRAYER,
+                                        focusedPlacementId = orderedIds.first()
+                                    ),
+                                    initialPlacementId = orderedIds.first()
+                                )
                                 restoreHiddenAdhkarWhenReturningHome()
-                                prayerSessionDhikrIds = matched.map { it.id }.toSet()
+                                prayerSessionDhikrIds = orderedIds.toSet()
                                 selectedCollection = matched.first().categoryId
                                 selectedSubgroupId = null
                                 adhkarBrowseLevel = 2
-                                pendingPlanDhikrId = matched.first().id
-                                                                returnToPrayerDashboardAfterDhikr = true
+                                pendingPlanDhikrId = orderedIds.first()
+                                returnToPrayerDashboardAfterDhikr = true
                                 showPrayerDashboard = false
                                 showHomeDashboard = false
                                 showQuranReader = false
