@@ -4624,6 +4624,24 @@ private fun AzkarApp(
                             false
                         }
                 },
+                onReorderPersonalDhikr = { orderedVisibleIds ->
+                    val movingIds = orderedVisibleIds.toSet()
+                    val byId = personalDhikrLibrary.records.associateBy { it.id }
+                    val iterator = orderedVisibleIds.iterator()
+                    val reordered = personalDhikrLibrary.records.map { record ->
+                        if (record.id in movingIds && iterator.hasNext()) byId[iterator.next()] ?: record else record
+                    }
+                    val nextLibrary = PersonalDhikrLibrary(reordered)
+                    runCatching { personalDhikrLibraryStore.save(nextLibrary) }
+                        .onSuccess {
+                            personalDhikrLibrary = nextLibrary
+                            personalDhikrStorageError = null
+                        }
+                        .onFailure { failure ->
+                            personalDhikrStorageError = failure.message ?: "تعذر حفظ ترتيب الأذكار الشخصية."
+                            android.widget.Toast.makeText(context, personalDhikrStorageError, android.widget.Toast.LENGTH_LONG).show()
+                        }
+                },
                 userDhikrGroups = userDhikrGroupTree?.let {
                     ai.bfb.azkar.domain.groups.UserDhikrGroupTreeValidator.ordered(it.groups)
                 }.orEmpty(),
@@ -5906,6 +5924,7 @@ private fun SettingsDialog(
     personalDhikrRecords: List<PersonalDhikrRecord>,
     personalDhikrStorageError: String?,
     onSavePersonalDhikr: (PersonalDhikrRecord) -> Boolean,
+    onReorderPersonalDhikr: (List<String>) -> Unit,
     userDhikrGroups: List<ai.bfb.azkar.domain.groups.UserDhikrGroup>,
     onUserGroupTreeChanged: () -> Unit,
     onOpenAppearance: () -> Unit,
@@ -6593,6 +6612,7 @@ private fun SettingsDialog(
                             records = personalDhikrRecords,
                             storageError = personalDhikrStorageError,
                             onSaveRecord = onSavePersonalDhikr,
+                            onReorderRecords = onReorderPersonalDhikr,
                             modifier = Modifier.fillMaxWidth()
                         )
                         HorizontalDivider(color = palette.accent.copy(alpha = .16f))
