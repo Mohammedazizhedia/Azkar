@@ -3659,4 +3659,4 @@ Acceptance evidence required: exact-head CI, emulator interaction tests, screens
 - Complete/close a day; historical data remains immutable and V1 data remains untouched.
 - No APK/build unless the user explicitly requests an APK for testing.
 
-Current execution point: baseline source audit completed; Batch 1 is the next code change. No implementation commit, tests, or APK are claimed in this planning update.
+Current execution point: Batch 1 implementation has started on `feat/daily-plan-adhkar-group-context`. The first foundation slice adds optional group/progress-context identity to V2 Adhkar plan items, persists it compatibly in rule definitions, and introduces schema-v2 contextual counters while retaining schema-v1 canonical counts. The UI authoring/progress wiring is still open. No tests have been run and no APK/build has been produced.
