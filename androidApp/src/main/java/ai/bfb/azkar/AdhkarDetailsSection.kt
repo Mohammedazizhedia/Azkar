@@ -52,7 +52,7 @@ internal fun AdhkarDetailsSection(
             contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp),
             modifier = Modifier.heightIn(min = 32.dp)
         ) {
-            Text(if (expanded) "إخفاء الفائدة والمصدر" else "عرض الفائدة والمصدر", fontSize = 11.sp)
+            Text(if (expanded) "إخفاء الفائدة والمصدر والعدد" else "عرض الفائدة والمصدر والعدد", fontSize = 11.sp)
             Icon(if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = null)
         }
         if (expanded) {
