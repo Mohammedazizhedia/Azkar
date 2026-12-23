@@ -5013,54 +5013,15 @@ internal fun DhikrCard(
             color = palette.muted, fontSize = (10 * fontScale).sp, lineHeight = (15 * fontScale).sp,
             textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()
         )
-        Column(
-            Modifier.fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(2.dp)
-        ) {
-            Text(
-                "العدد الافتراضي في المصدر: ${dhikr.sourceDefaultCount?.toString() ?: "غير محدد"}",
-                color = palette.muted,
-                fontSize = (10 * fontScale).sp,
-                fontWeight = FontWeight.Medium,
-                textAlign = TextAlign.Center
-            )
-            dhikr.ijtihadiTarget?.let { defaultIjtihadi ->
-                Text(
-                    "العدد الاجتهادي المسجل: $defaultIjtihadi",
-                    color = palette.muted,
-                    fontSize = (10 * fontScale).sp,
-                    textAlign = TextAlign.Center
-                )
-            }
-            dhikr.repetitionDescription?.takeIf { it.isNotBlank() }?.let { description ->
-                Text(
-                    "بيان التكرار في المصدر: $description",
-                    color = palette.muted,
-                    fontSize = (10 * fontScale).sp,
-                    lineHeight = (14 * fontScale).sp,
-                    textAlign = TextAlign.Center
-                )
-            }
-            targetOptions.distinct().takeIf { it.isNotEmpty() }?.let { sourceOptions ->
-                Text(
-                    "خيارات التكرار في المصدر: ${sourceOptions.joinToString("، ")}",
-                    color = palette.muted,
-                    fontSize = (10 * fontScale).sp,
-                    lineHeight = (14 * fontScale).sp,
-                    textAlign = TextAlign.Center
-                )
-            }
-            if (dhikr.repetitionNeedsReview) {
-                Text(
-                    "تنبيه: العدد يحتاج مراجعة، والعدد الشخصي لا يُعد اعتمادًا للمصدر.",
-                    color = Color(0xFF9A6419),
-                    fontSize = (10 * fontScale).sp,
-                    lineHeight = (14 * fontScale).sp,
-                    textAlign = TextAlign.Center
-                )
-            }
-        }
+        AdhkarSourceMetadata(
+            sourceDefaultCount = dhikr.sourceDefaultCount,
+            ijtihadiTarget = dhikr.ijtihadiTarget,
+            repetitionDescription = dhikr.repetitionDescription,
+            targetOptions = targetOptions,
+            repetitionNeedsReview = dhikr.repetitionNeedsReview,
+            fontScale = fontScale,
+            mutedColor = palette.muted
+        )
         Spacer(Modifier.height(5.dp))
         val textPresentation = remember(dhikr.id, dhikr.text) { presentDhikrText(dhikr.text) }
         Column(
