@@ -1,3 +1,14 @@
+## 2026-12-23 — Remove legacy adhkar card from the active build path
+
+- Extracted the active reading card into `AdhkarReadingCard.kt` as the single card renderer used by the adhkar reader and Daily Plan adapter.
+- Replaced the former gradient/legacy card shell with the current matte elevated surface; retained the new text, source metadata, details, management, counter, reorder, selection, and completion behaviors.
+- Removed the old `DhikrCard` implementation from `MainActivity.kt` and removed the unused legacy `GreetingPanel`.
+- Renamed the Daily Plan adapter to `DailyPlanAdhkarReadingCard`; all active call sites now point to the replacement renderer.
+- Kept V11 content, canonical/placement data, session gateways, counter stores, personalizations, favorites, notes, trash, and visibility history intact. This is a presentation-layer replacement, not a data migration.
+- Source-level inspection confirms no `DhikrCard` or `GreetingPanel` symbol remains in the active Kotlin sources checked. Build/compile/tests/APK/emulator/device validation have not been run; do not treat this as runtime-verified.
+
+---
+
 ## 2026-12-23 — Reusable adhkar management controls
 
 - Extracted favorite, personal note, personal edit, move-up/down, and move-to-trash presentation into `AdhkarManagementSection.kt`.
