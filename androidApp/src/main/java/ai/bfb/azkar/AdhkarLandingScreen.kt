@@ -7,7 +7,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.input.pointer.consume
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.runtime.mutableFloatStateOf
@@ -189,6 +188,10 @@ internal fun AdhkarLandingScreen(
                                     Row(
                                         Modifier.fillMaxWidth().clickable { onOpenSubgroup(collection.id, subgroup.id) }
                                             .onGloballyPositioned { coordinates -> rowCenters["subgroup:${collection.id}:${subgroup.id}"] = coordinates.positionInRoot().y + coordinates.size.height / 2f }
+                                            .background(
+                                                if (activeDragTarget == "subgroup:${collection.id}:${subgroup.id}") accentColor.copy(alpha = .10f) else Color.Transparent,
+                                                RoundedCornerShape(8.dp)
+                                            )
                                             .padding(start = 17.dp, end = 15.dp, top = 11.dp, bottom = 11.dp),
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
