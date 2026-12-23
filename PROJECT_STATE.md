@@ -4405,3 +4405,8 @@ A push-triggered GitHub Actions run `50990918887` (`Build 19 APK (no tests)`) st
 - Occurrence identity is date + projected rule/item identity + optional group context. A new date starts with a fresh ledger; partial progress and previous-date history remain. Existing operational-day preference remains the only day-boundary engine.
 - Added instrumentation test source for schema-v3 migration, group total isolation, completed-session display reset, manual reset preserving totals, and fresh-date isolation. Tests/build/lint/device checks were not run.
 - Latest source commit before this documentation refresh: `996a618738241a38d98a9cc2104aa4d891aa8711`.
+
+
+## 2026-12-23 — Daily Plan V2 Adhkar lifecycle checkpoint
+
+The current main source already contains recurrence projection for one-time, daily, weekly, monthly and yearly Adhkar rules. Each selected operational date has its own repetition ledger, so each due occurrence date starts with a fresh active count while prior dates remain intact. Completing a reader session clears only its active group-context display counters and preserves cumulative date totals. Closed-date writes remain blocked. The month calendar reads date-specific projection/history. Optional scheduled time is stored, but end-to-end alarm delivery and device acceptance remain open. No tests/build/APK were run for this checkpoint.
