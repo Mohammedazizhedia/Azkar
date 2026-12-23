@@ -1,5 +1,5 @@
 name: Build 20 APK (no tests)
-# User-authorized Build 20 APK retry after making Quran.ws ornaments opt-in for Mushaf crash isolation.
+# User-authorized APK-only handoff for Daily Plan V2 recurring-reminder checkpoint; no tests or emulator.
 
 on:
   workflow_dispatch:
