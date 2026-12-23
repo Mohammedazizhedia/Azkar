@@ -964,6 +964,7 @@ private fun AzkarApp(
     }
     fun exitDailyPlanDhikrSessionForBrowse() {
         dailyPlanSessionDhikrIds = null
+        dailyPlanSessionContextId = null
         returnToDailyPlanV2AfterDhikr = false
         activeDailyPlanDhikrGroupTitle = null
         dailyPlanSessionContextId = null
@@ -1153,6 +1154,7 @@ private fun AzkarApp(
             planSessionStateDate = null
         }
         dailyPlanSessionDhikrIds = null
+        dailyPlanSessionContextId = null
         val previousCollectionId = selectedCollection
         if (nextCollectionId != previousCollectionId) {
             val previousItems = when {
@@ -1461,6 +1463,7 @@ private fun AzkarApp(
         returnToPrayerDashboardAfterDhikr = false
         prayerSessionDhikrIds = null
         dailyPlanSessionDhikrIds = null
+        dailyPlanSessionContextId = null
         restoreHiddenAdhkarWhenReturningHome()
         if (shouldReturnToDailyPlanV2) {
             activeDailyPlanDhikrGroupTitle = null
@@ -1502,6 +1505,7 @@ private fun AzkarApp(
                 returnToPrayerDashboardAfterDhikr = false
                 prayerSessionDhikrIds = null
                 dailyPlanSessionDhikrIds = null
+                dailyPlanSessionContextId = null
                 restoreHiddenAdhkarWhenReturningHome()
                 showPrayerDashboard = true
                 openPrayerAccountabilityPanel = false
@@ -3582,6 +3586,7 @@ private fun AzkarApp(
                     modifier = Modifier.align(Alignment.BottomCenter),
                     onHome = {
                         dailyPlanSessionDhikrIds = null
+                        dailyPlanSessionContextId = null
                         prayerSessionDhikrIds = null
                         returnToDailyPlanAfterPrayerDashboard = false
                                                 pendingQuranPage = null
@@ -3595,6 +3600,7 @@ private fun AzkarApp(
                                                 returnToPrayerDashboardAfterDhikr = false
                         prayerSessionDhikrIds = null
                         dailyPlanSessionDhikrIds = null
+                        dailyPlanSessionContextId = null
                         restoreHiddenAdhkarWhenReturningHome()
                         pendingQuranPage = null
                         showHomeDashboard = false
