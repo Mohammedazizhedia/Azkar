@@ -108,7 +108,7 @@ internal fun DailyPlanDashboardV2Screen(
     palette: Palette,
     contentRevision: Int,
     adhkarOptions: List<Dhikr>,
-    resolveAdhkarTarget: (placementId: String, groupId: String?) -> Int,
+    resolveAdhkarTarget: (placementId: String, groupId: String?, currentTarget: Int) -> Int,
     adhkarFontScale: Float,
     adhkarFontFamily: FontFamilyChoice,
     adhkarLetterSpacing: Float,
@@ -125,7 +125,7 @@ internal fun DailyPlanDashboardV2Screen(
     val context = LocalContext.current
     val latestResolveAdhkarTarget = rememberUpdatedState(resolveAdhkarTarget)
     val resolveAdhkarTargetForClosure: (String, String?, Int) -> Int = { placementId, groupId, _ ->
-        latestResolveAdhkarTarget.value(placementId, groupId).coerceAtLeast(1)
+        latestResolveAdhkarTarget.value(placementId, groupId, currentTarget).coerceAtLeast(1)
     }
     val closureStore = remember(context) { DailyPlanClosureStore(context.applicationContext) }
     val resolver = remember(context, closureStore) {
@@ -187,7 +187,7 @@ internal fun DailyPlanDashboardV2Screen(
                         if (item.axis == PlanAxis.ADHKAR) {
                             val placementId = item.sourcePlacementId ?: item.canonicalContentId
                             val effectiveTarget = placementId?.let {
-                                latestResolveAdhkarTarget.value(it, item.adhkarGroupId)
+                                latestResolveAdhkarTarget.value(it, item.adhkarGroupId, item.target)
                             } ?: item.target
                             projected.copy(item = item.copy(target = effectiveTarget.coerceAtLeast(1)))
                         } else projected
@@ -1669,7 +1669,11 @@ internal fun DailyPlanDashboardV2Content(
                                                 content = selection.content,
                                                 placement = selection.placement,
                                                 planItemId = editing.item.id,
-                                                targetCountOverride = resolveAdhkarTarget(selection.placement.id, selection.adhkarGroupId),
+                                                targetCountOverride = resolveAdhkarTarget(
+                                                    selection.placement.id,
+                                                    selection.adhkarGroupId,
+                                                    selection.targetCountOverride ?: selection.placement.repetition.defaultCount ?: 1
+                                                ),
                                                 adhkarGroupId = selection.adhkarGroupId,
                                                 adhkarProgressContextId = selection.adhkarGroupId
                                             ).copy(id = editing.item.id, scheduledAt = scheduledAt)
