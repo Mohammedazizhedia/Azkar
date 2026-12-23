@@ -1572,14 +1572,17 @@ private fun AzkarApp(
             selectedCollection == "favorites" || selectedCollection.startsWith("custom:")
         ) return
 
-        val subgroupOnly = restorationPreferences.resetScope ==
-            ai.bfb.azkar.domain.experience.AdhkarCompletedListResetScope.SUBGROUPS_ONLY
-        val subgroupId = if (subgroupOnly) selectedSubgroupId else null
-        if (subgroupOnly && subgroupId == null) return
-
         val pending = prefs.getStringSet(completedListResetPendingPreferenceKey, emptySet()).orEmpty()
-        val resetKey = completedListResetKey(selectedCollection, subgroupId)
-        if (resetKey !in pending) return
+        val collectionResetKey = completedListResetKey(selectedCollection)
+        val subgroupResetKey = selectedSubgroupId?.let { completedListResetKey(selectedCollection, it) }
+        val resetKey = when {
+            collectionResetKey in pending -> collectionResetKey
+            subgroupResetKey != null && subgroupResetKey in pending -> subgroupResetKey
+            else -> return
+        }
+        // The pending key captures the scope that was active when the list was completed,
+        // so changing settings before returning does not strand or broaden an existing reset.
+        val subgroupId = if (resetKey == collectionResetKey) null else selectedSubgroupId
 
         val members = allAdhkar.filter { item ->
             item.categoryId == selectedCollection &&
@@ -1590,7 +1593,10 @@ private fun AzkarApp(
         val ids = members.map { it.id }.toSet()
         val restoredHidden = hiddenCompletedIds - ids
         val restoredDismissed = dismissedCompletedIds - ids
-        val remainingPending = pending - resetKey
+        val remainingPending = pending.filterNot { key ->
+            key == resetKey ||
+                (resetKey == collectionResetKey && key.startsWith("subgroup::${selectedCollection}::"))
+        }.toSet()
 
         runCatching {
             counterProgressRepository.saveAll(ids.associateWith { 0 })
