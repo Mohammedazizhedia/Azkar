@@ -2939,7 +2939,7 @@ private fun AzkarApp(
                         item(key = "adhkar-redesigned-reader-overview") {
                             val readerIsPlanSession = dailyPlanSessionDhikrIds != null
                             val readerTargetRepetitions = renderedAdhkar.sumOf { item ->
-                                (if (readerIsPlanSession) dailyPlanSessionTargetOverrides[item.canonicalDhikrId] ?: item.initialTarget
+                                (if (readerIsPlanSession) dailyPlanSessionTargetOverrides[item.canonicalDhikrId] ?: effectiveDefaultTarget(item)
                                 else targets[item.id] ?: item.initialTarget).coerceAtLeast(1)
                             }
                             val readerCompletedRepetitions = renderedAdhkar.sumOf { item ->
@@ -2982,7 +2982,7 @@ private fun AzkarApp(
                         val inPlanSession = dailyPlanSessionDhikrIds != null
                         val sessionProgressId = dhikr.canonicalDhikrId
                         val target = if (inPlanSession) {
-                            dailyPlanSessionTargetOverrides[sessionProgressId] ?: dhikr.initialTarget
+                            dailyPlanSessionTargetOverrides[sessionProgressId] ?: effectiveDefaultTarget(dhikr)
                         } else {
                             targets[dhikr.id] ?: dhikr.initialTarget
                         }
@@ -4266,7 +4266,7 @@ private fun AzkarApp(
                         dailyPlanV2ReturnDate = taskDate
                         val resolvedTargetsByPlacement = selectedDhikrs.associate { dhikr ->
                             dhikr.id to (
-                                targetOverrides[dhikr.id] ?: targetOverrides[dhikr.canonicalDhikrId] ?: dhikr.initialTarget
+                                targetOverrides[dhikr.id] ?: targetOverrides[dhikr.canonicalDhikrId] ?: effectiveDefaultTarget(dhikr)
                             ).coerceAtLeast(1)
                         }
                         dailyPlanSessionTargetOverrides = selectedDhikrs.associate { dhikr ->
