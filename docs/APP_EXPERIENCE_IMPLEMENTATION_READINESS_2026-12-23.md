@@ -91,3 +91,13 @@
 - Every projected task ID is preserved in the launch request; taskId remains populated for single-task sessions and notification compatibility.
 - Return token preserves group ID, optional singular task ID, first-task anchor and focused placement. A scroll offset is deliberately absent because no owned scroll-state value is exposed here.
 - Regression test source added for grouped identity and invalid task ID sets; not run.
+
+
+## 8. Daily Plan gateway integration — source complete
+
+- The current Daily Plan session path now instantiates the typed gateway from the immutable launch request.
+- Active session counts are loaded through the adapter and SET writes are routed through it with the captured date/context.
+- The gateway carries the store's adjustTotal semantics, so presentation-only counter reset does not decrement cumulative totals. Full session completion remains on the existing resetActiveSession operation.
+- All reader exit paths clear the adapter; legacy Daily Plan paths without a typed request retain their direct-store fallback.
+- Instrumentation test source added for presentation-only reset. Not run.
+- Next: route global-placement reads/writes through the same adapter, then build the replacement reader against the unified session contract. No route replacement, build, APK, emulator or device validation.
