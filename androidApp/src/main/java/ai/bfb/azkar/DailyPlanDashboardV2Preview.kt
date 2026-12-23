@@ -120,7 +120,7 @@ internal fun DailyPlanDashboardV2Screen(
     verificationColorStyle: String,
     initialSelectedDate: LocalDate? = null,
     onBack: () -> Unit,
-    onOpenAdhkar: (List<String>, Map<String, Int>, LocalDate, String, String?) -> Unit = { _, _, _, _, _ -> },
+    onOpenAdhkar: (List<String>, Map<String, Int>, LocalDate, String, String?, String?, List<String>) -> Unit = { _, _, _, _, _, _, _ -> },
     onOpenQuran: (ProjectedPlanItem, LocalDate) -> Unit,
 ) {
     val context = LocalContext.current
@@ -360,7 +360,7 @@ internal fun DailyPlanDashboardV2Content(
     reduceAdhkarMotion: Boolean,
     showVerificationColors: Boolean,
     verificationColorStyle: String,
-    onOpenAdhkar: (List<String>, Map<String, Int>, LocalDate, String, String?) -> Unit = { _, _, _, _, _ -> },
+    onOpenAdhkar: (List<String>, Map<String, Int>, LocalDate, String, String?, String?, List<String>) -> Unit = { _, _, _, _, _, _, _ -> },
     onOpenQuran: (ProjectedPlanItem, java.time.LocalDate) -> Unit = { _, _ -> },
     onQuranRuleChanged: () -> Unit = {},
     onRetry: () -> Unit = {}
@@ -882,15 +882,17 @@ internal fun DailyPlanDashboardV2Content(
                                         }
                                         val adhkarItemsByUserGroup = visibleSectionItems
                                             .filter { it.item.axis == PlanAxis.ADHKAR }
-                                            .groupBy { it.item.adhkarGroupId }
+                                            .groupBy { it.item.adhkarGroupId to it.item.adhkarProgressContextId }
                                             .toList()
-                                            .sortedBy { (userGroupId, _) -> adhkarGroupOrder[userGroupId] ?: Int.MAX_VALUE }
+                                            .sortedBy { (groupKey, _) -> adhkarGroupOrder[groupKey.first] ?: Int.MAX_VALUE }
                                         if (adhkarItemsByUserGroup.isNotEmpty()) {
                                             Row(
                                                 modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                                                 horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.End)
                                             ) {
-                                                adhkarItemsByUserGroup.forEach { (userGroupId, unsortedGroupItems) ->
+                                                adhkarItemsByUserGroup.forEach { (groupKey, unsortedGroupItems) ->
+                                                    val userGroupId = groupKey.first
+                                                    val progressContextId = groupKey.second
                                                     val groupItems = unsortedGroupItems.sortedBy { projected ->
                                                         val canonicalId = projected.item.canonicalContentId
                                                         canonicalId?.let { adhkarMembershipOrder[userGroupId]?.get(it) } ?: Int.MAX_VALUE
@@ -915,7 +917,9 @@ internal fun DailyPlanDashboardV2Content(
                                                                 targetMap,
                                                                 presentation.date,
                                                                 userGroupId?.let { adhkarGroupNames[it] ?: "مجموعة محفوظة" } ?: placementLabel(section.placement),
-                                                                userGroupId
+                                                                userGroupId,
+                                                                progressContextId,
+                                                                groupItems.map { it.item.id }
                                                             )
                                                         },
                                                         contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp)
