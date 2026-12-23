@@ -114,7 +114,7 @@ internal fun DailyPlanDashboardV2Screen(
     verificationColorStyle: String,
     initialSelectedDate: LocalDate? = null,
     onBack: () -> Unit,
-    onOpenAdhkar: (List<String>, Map<String, Int>, LocalDate, String) -> Unit = { _, _, _, _ -> },
+    onOpenAdhkar: (List<String>, Map<String, Int>, LocalDate, String, String?) -> Unit = { _, _, _, _, _ -> },
     onOpenQuran: (ProjectedPlanItem, LocalDate) -> Unit,
 ) {
     val context = LocalContext.current
@@ -804,31 +804,47 @@ internal fun DailyPlanDashboardV2Content(
                                                 fontSize = 12.sp,
                                                 fontWeight = FontWeight.Bold
                                             )
-                                            if (groupDhikrIds.isNotEmpty()) {
-                                                TextButton(
-                                                    onClick = {
-                                                        onOpenAdhkar(
-                                                            groupDhikrPlacementIds,
-                                                            visibleSectionItems.flatMap { projected ->
+                                        }
+                                        val adhkarItemsByUserGroup = visibleSectionItems
+                                            .filter { it.item.axis == PlanAxis.ADHKAR }
+                                            .groupBy { it.item.adhkarGroupId }
+                                        if (adhkarItemsByUserGroup.isNotEmpty()) {
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.End)
+                                            ) {
+                                                adhkarItemsByUserGroup.forEach { (userGroupId, groupItems) ->
+                                                    TextButton(
+                                                        onClick = {
+                                                            val placementIds = groupItems.mapNotNull { it.item.sourcePlacementId }
+                                                            val targetMap = groupItems.flatMap { projected ->
                                                                 val item = projected.item
                                                                 val ids = item.sourcePlacementId?.let { listOf(it) }
                                                                     ?: (item.legacyPayload?.dhikrIds.orEmpty() +
                                                                         listOfNotNull(item.legacyPayload?.dhikrId, item.canonicalContentId))
                                                                 ids.distinct().map { id -> id to item.target.coerceAtLeast(1) }
-                                                            }.toMap(),
-                                                            presentation.date,
-                                                            placementLabel(section.placement)
+                                                            }.toMap()
+                                                            onOpenAdhkar(
+                                                                placementIds,
+                                                                targetMap,
+                                                                presentation.date,
+                                                                userGroupId?.let { adhkarGroupNames[it] ?: "مجموعة محفوظة" } ?: placementLabel(section.placement),
+                                                                userGroupId
+                                                            )
+                                                        },
+                                                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp)
+                                                    ) {
+                                                        Text(
+                                                            userGroupId?.let { "عرض ${adhkarGroupNames[it] ?: "المجموعة"}" } ?: "عرض الأذكار",
+                                                            fontSize = 9.sp,
+                                                            color = palette.accent
                                                         )
-                                                    },
-                                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
-                                                ) {
-                                                    Text("عرض الأذكار", fontSize = 10.sp, color = palette.accent)
+                                                    }
                                                 }
                                             }
                                         }
                                         if (groupDhikrIds.isNotEmpty()) {
-                                            androidx.compose.material3.LinearProgressIndicator(
-                                                progress = { groupCompletedCount.toFloat() / groupDhikrIds.size.toFloat() },
+                                            androidx.compose.material3.LinearProgressIndicator(                                                progress = { groupCompletedCount.toFloat() / groupDhikrIds.size.toFloat() },
                                                 modifier = Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(4.dp)),
                                                 color = palette.accent,
                                                 trackColor = palette.accent.copy(alpha = 0.12f)
