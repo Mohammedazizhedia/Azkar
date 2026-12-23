@@ -3071,3 +3071,11 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 ## 2026-12-23 — Group-scoped Adhkar reminders
 - Reminder completion now checks cumulative progress for the same group context as the visible counter, so a completed session's display reset does not cause a false reminder.
 - Added regression test source for group-specific cumulative reminder suppression. Not run.
+
+
+## Unreleased — 2026-12-23 (Typed Adhkar launch and session gateway)
+- Added a core-domain `AdhkarLaunchRequest` and return token carrying ordered placement IDs, canonical ID mapping, target overrides, origin, captured plan date/context and restoration metadata.
+- Added separate reader-session adapters for the existing global placement counter repository and Daily Plan date/context ledger. The Daily Plan adapter resolves canonical IDs from placement IDs and keeps ungrouped date-wide sessions compatible with the existing null-context ledger.
+- Wired current Daily Plan task and notification handoffs to capture the typed request in `MainActivity`; legacy screens and routes remain active and unchanged for now.
+- Added JVM test source for launch-contract invariants and Android instrumentation test source for ledger isolation, group-context separation and closed-date rejection. Tests were not run.
+- No storage keys, V11 content, package ID, signing configuration, accepted Mushaf visuals or user data were changed. No build, APK, emulator or device run was performed.
