@@ -157,6 +157,90 @@ class DailyPlanAdhkarRuleRepository(
             }
         }
 
+    fun reorderRoutineItemOrRule(
+        date: LocalDate,
+        sourceRuleId: String,
+        sourceItemId: String,
+        targetRuleId: String,
+        targetItemId: String
+    ) = mutateOpenDate(date) { bundle ->
+        if (sourceRuleId == targetRuleId && sourceItemId == targetItemId) return@mutateOpenDate bundle to Unit
+        val sourceIndex = bundle.routines.indexOfFirst { it.id == sourceRuleId }
+        val targetIndex = bundle.routines.indexOfFirst { it.id == targetRuleId }
+        require(sourceIndex >= 0 && targetIndex >= 0) { "قاعدة الذكر المصدر أو الهدف غير موجودة." }
+        val source = bundle.routines[sourceIndex]
+        val target = bundle.routines[targetIndex]
+        require(source.placement == target.placement) { "لا يمكن إعادة الترتيب بين فترتين مختلفتين." }
+        require(source.items.isNotEmpty() && source.items.all { it.axis == PlanAxis.ADHKAR }) { "المصدر ليس مجموعة أذكار قابلة للترتيب." }
+        require(target.items.isNotEmpty() && target.items.all { it.axis == PlanAxis.ADHKAR }) { "الهدف ليس مجموعة أذكار قابلة للترتيب." }
+        require(source.items.any { it.id == sourceItemId } && target.items.any { it.id == targetItemId }) {
+            "عنصر الذكر المصدر أو الهدف غير موجود."
+        }
+        if (sourceRuleId == targetRuleId) {
+            val items = source.items.toMutableList()
+            val from = items.indexOfFirst { it.id == sourceItemId }
+            val moving = items.removeAt(from)
+            val targetAfterRemoval = items.indexOfFirst { it.id == targetItemId }
+            require(targetAfterRemoval >= 0) { "عنصر الهدف غير موجود بعد بدء إعادة الترتيب." }
+            items.add(targetAfterRemoval, moving)
+            bundle.copy(routines = bundle.routines.toMutableList().also {
+                it[sourceIndex] = source.copy(items = items)
+            }) to Unit
+        } else {
+            require(source.items.size == 1 && target.items.size == 1) {
+                "لا يمكن فصل عنصر من قاعدة متعددة العناصر أثناء إعادة الترتيب."
+            }
+            val next = bundle.routines.toMutableList()
+            val moving = next.removeAt(sourceIndex)
+            val targetAfterRemoval = next.indexOfFirst { it.id == targetRuleId }
+            require(targetAfterRemoval >= 0)
+            next.add(targetAfterRemoval, moving)
+            bundle.copy(routines = next) to Unit
+        }
+    }
+
+    fun reorderScheduledItemOrRule(
+        date: LocalDate,
+        sourceRuleId: String,
+        sourceItemId: String,
+        targetRuleId: String,
+        targetItemId: String
+    ) = mutateOpenDate(date) { bundle ->
+        if (sourceRuleId == targetRuleId && sourceItemId == targetItemId) return@mutateOpenDate bundle to Unit
+        val sourceIndex = bundle.scheduledRules.indexOfFirst { it.id == sourceRuleId }
+        val targetIndex = bundle.scheduledRules.indexOfFirst { it.id == targetRuleId }
+        require(sourceIndex >= 0 && targetIndex >= 0) { "قاعدة الذكر المصدر أو الهدف غير موجودة." }
+        val source = bundle.scheduledRules[sourceIndex]
+        val target = bundle.scheduledRules[targetIndex]
+        require(source.placement == target.placement) { "لا يمكن إعادة الترتيب بين فترتين مختلفتين." }
+        require(source.items.isNotEmpty() && source.items.all { it.axis == PlanAxis.ADHKAR }) { "المصدر ليس مجموعة أذكار قابلة للترتيب." }
+        require(target.items.isNotEmpty() && target.items.all { it.axis == PlanAxis.ADHKAR }) { "الهدف ليس مجموعة أذكار قابلة للترتيب." }
+        require(source.items.any { it.id == sourceItemId } && target.items.any { it.id == targetItemId }) {
+            "عنصر الذكر المصدر أو الهدف غير موجود."
+        }
+        if (sourceRuleId == targetRuleId) {
+            val items = source.items.toMutableList()
+            val from = items.indexOfFirst { it.id == sourceItemId }
+            val moving = items.removeAt(from)
+            val targetAfterRemoval = items.indexOfFirst { it.id == targetItemId }
+            require(targetAfterRemoval >= 0) { "عنصر الهدف غير موجود بعد بدء إعادة الترتيب." }
+            items.add(targetAfterRemoval, moving)
+            bundle.copy(scheduledRules = bundle.scheduledRules.toMutableList().also {
+                it[sourceIndex] = source.copy(items = items)
+            }) to Unit
+        } else {
+            require(source.items.size == 1 && target.items.size == 1) {
+                "لا يمكن فصل عنصر من قاعدة متعددة العناصر أثناء إعادة الترتيب."
+            }
+            val next = bundle.scheduledRules.toMutableList()
+            val moving = next.removeAt(sourceIndex)
+            val targetAfterRemoval = next.indexOfFirst { it.id == targetRuleId }
+            require(targetAfterRemoval >= 0)
+            next.add(targetAfterRemoval, moving)
+            bundle.copy(scheduledRules = next) to Unit
+        }
+    }
+
     fun removeRoutineItem(date: LocalDate, ruleId: String, itemId: String) =
         mutateOpenDate(date) { bundle ->
             val index = bundle.routines.indexOfFirst { it.id == ruleId }
