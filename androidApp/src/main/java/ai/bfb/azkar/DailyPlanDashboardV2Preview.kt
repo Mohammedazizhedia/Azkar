@@ -228,7 +228,10 @@ internal fun DailyPlanDashboardV2Screen(
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
+                .background(palette.surface.copy(alpha = 0.94f))
+                .border(1.dp, palette.accent.copy(alpha = 0.24f), RoundedCornerShape(20.dp))
+                .padding(horizontal = 7.dp, vertical = 5.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
@@ -252,7 +255,10 @@ internal fun DailyPlanDashboardV2Screen(
             }
         }
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+                .background(palette.surface.copy(alpha = 0.78f))
+                .border(1.dp, palette.accent.copy(alpha = 0.16f), RoundedCornerShape(16.dp))
+                .padding(horizontal = 5.dp, vertical = 2.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -689,6 +695,9 @@ internal fun DailyPlanDashboardV2Content(
                                 verticalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                         if (selectedWorkspace == DailyPlanV2Workspace.CREATE) {
+                            val adhkarAccent = dailyPlanAxisAccent(PlanAxis.ADHKAR, palette)
+                            val quranAccent = dailyPlanAxisAccent(PlanAxis.QURAN, palette)
+                            val prayerAccent = dailyPlanAxisAccent(PlanAxis.PRAYER, palette)
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Surface(
                                     modifier = Modifier.fillMaxWidth().border(1.dp, palette.accent.copy(alpha = 0.18f), RoundedCornerShape(18.dp)),
@@ -700,8 +709,8 @@ internal fun DailyPlanDashboardV2Content(
                                         verticalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
                                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                                            AzkarGlassIconTile(modifier = Modifier.size(34.dp), accent = palette.accent, glow = 0.12f, enabled = true) {
-                                                AzkarSemanticIcon(AzkarIconKind.COLLECTIONS, tint = palette.accent, modifier = Modifier.size(20.dp))
+                                            AzkarGlassIconTile(modifier = Modifier.size(34.dp), accent = adhkarAccent, glow = 0.12f, enabled = true) {
+                                                AzkarSemanticIcon(AzkarIconKind.COLLECTIONS, tint = adhkarAccent, modifier = Modifier.size(20.dp))
                                             }
                                             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                                 Text("الأذكار", color = palette.text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
@@ -710,7 +719,7 @@ internal fun DailyPlanDashboardV2Content(
                                         }
                                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                             TextButton(modifier = Modifier.weight(1f), onClick = { adhkarInitialRoutine = true; showAdhkarEditor = true }) {
-                                                Text("إضافة روتينية", color = palette.accent, fontSize = 11.sp)
+                                                Text("إضافة روتينية", color = adhkarAccent, fontSize = 11.sp)
                                             }
                                             TextButton(modifier = Modifier.weight(1f), onClick = { adhkarInitialRoutine = false; showAdhkarEditor = true }) {
                                                 Text("إضافة غير روتينية", color = palette.muted, fontSize = 11.sp)
@@ -728,8 +737,8 @@ internal fun DailyPlanDashboardV2Content(
                                         verticalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
                                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                                            AzkarGlassIconTile(modifier = Modifier.size(34.dp), accent = palette.accent, glow = 0.12f, enabled = true) {
-                                                AzkarSemanticIcon(AzkarIconKind.QURAN, tint = palette.accent, modifier = Modifier.size(20.dp))
+                                            AzkarGlassIconTile(modifier = Modifier.size(34.dp), accent = quranAccent, glow = 0.12f, enabled = true) {
+                                                AzkarSemanticIcon(AzkarIconKind.QURAN, tint = quranAccent, modifier = Modifier.size(20.dp))
                                             }
                                             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                                 Text("القرآن الكريم", color = palette.text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
@@ -738,7 +747,7 @@ internal fun DailyPlanDashboardV2Content(
                                         }
                                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                             TextButton(modifier = Modifier.weight(1f), onClick = { quranInitialRoutine = true; showQuranEditor = true }) {
-                                                Text("إضافة روتينية", color = palette.accent, fontSize = 11.sp)
+                                                Text("إضافة روتينية", color = quranAccent, fontSize = 11.sp)
                                             }
                                             TextButton(modifier = Modifier.weight(1f), onClick = { quranInitialRoutine = false; showQuranEditor = true }) {
                                                 Text("إضافة غير روتينية", color = palette.muted, fontSize = 11.sp)
@@ -756,8 +765,8 @@ internal fun DailyPlanDashboardV2Content(
                                         verticalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
                                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                                            AzkarGlassIconTile(modifier = Modifier.size(34.dp), accent = palette.accent, glow = 0.12f, enabled = true) {
-                                                AzkarSemanticIcon(AzkarIconKind.PRAYER, tint = palette.accent, modifier = Modifier.size(20.dp))
+                                            AzkarGlassIconTile(modifier = Modifier.size(34.dp), accent = prayerAccent, glow = 0.12f, enabled = true) {
+                                                AzkarSemanticIcon(AzkarIconKind.PRAYER, tint = prayerAccent, modifier = Modifier.size(20.dp))
                                             }
                                             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                                 Text("الصلاة", color = palette.text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
@@ -766,7 +775,7 @@ internal fun DailyPlanDashboardV2Content(
                                         }
                                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                             TextButton(modifier = Modifier.weight(1f), onClick = { prayerGoalInitialRoutine = true; showPrayerGoalEditor = true }) {
-                                                Text("هدف روتيني", color = palette.accent, fontSize = 11.sp)
+                                                Text("هدف روتيني", color = prayerAccent, fontSize = 11.sp)
                                             }
                                             TextButton(modifier = Modifier.weight(1f), onClick = { prayerGoalInitialRoutine = false; showPrayerGoalEditor = true }) {
                                                 Text("هدف غير روتيني", color = palette.muted, fontSize = 11.sp)
@@ -833,13 +842,16 @@ internal fun DailyPlanDashboardV2Content(
                                         (selectedViewAxis == null || item.axis == selectedViewAxis)
                                 }
                                 if (visibleSectionItems.isNotEmpty()) {
+                                    val sectionAxis = visibleSectionItems.firstOrNull()?.item?.axis
+                                    val sectionAccent = dailyPlanAxisAccent(sectionAxis, palette)
+                                    val sectionPalette = palette.copy(accent = sectionAccent)
                                     // Each plan placement is presented as a first-class group,
                                     // matching the visual hierarchy of ordinary adhkar groups.
                                     Column(
                                         modifier = Modifier.fillMaxWidth()
                                             .clip(RoundedCornerShape(18.dp))
                                             .background(palette.surface)
-                                            .border(1.dp, palette.accent.copy(alpha = 0.18f), RoundedCornerShape(18.dp))
+                                            .border(1.dp, sectionAccent.copy(alpha = 0.32f), RoundedCornerShape(18.dp))
                                             .padding(10.dp),
                                         verticalArrangement = Arrangement.spacedBy(7.dp)
                                     ) {
@@ -865,8 +877,8 @@ internal fun DailyPlanDashboardV2Content(
                                         Row(
                                             modifier = Modifier.fillMaxWidth()
                                                 .clip(RoundedCornerShape(13.dp))
-                                                .background(palette.accent.copy(alpha = 0.09f))
-                                                .border(1.dp, palette.accent.copy(alpha = 0.22f), RoundedCornerShape(13.dp))
+                                                .background(sectionAccent.copy(alpha = 0.12f))
+                                                .border(1.dp, sectionAccent.copy(alpha = 0.32f), RoundedCornerShape(13.dp))
                                                 .padding(horizontal = 12.dp, vertical = 10.dp),
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
@@ -885,7 +897,7 @@ internal fun DailyPlanDashboardV2Content(
                                             }
                                             Text(
                                                 if (groupDhikrIds.isEmpty()) "—" else "${(groupCompletedCount * 100 / groupDhikrIds.size).coerceIn(0, 100)}%",
-                                                color = palette.accent,
+                                                color = sectionAccent,
                                                 fontSize = 12.sp,
                                                 fontWeight = FontWeight.Bold
                                             )
@@ -1279,7 +1291,7 @@ internal fun DailyPlanDashboardV2Content(
                                                                 count = item.adhkarProgressContextId?.takeIf { it.isNotBlank() }?.let { contextId ->
                                                                      dailyDhikrContextCounts[DailyPlanDhikrProgress.contextKey(dhikrId, contextId)] ?: 0
                                                                  } ?: (dailyDhikrCounts[dhikrId] ?: 0),
-                                                                palette = palette,
+                                                                palette = sectionPalette,
                                                                 fontScale = adhkarFontScale,
                                                                 fontFamilyChoice = adhkarFontFamily,
                                                                 letterSpacing = adhkarLetterSpacing,
@@ -1957,6 +1969,16 @@ internal fun DailyPlanDashboardV2Content(
             }
         }
     }
+}
+
+private fun dailyPlanAxisAccent(axis: PlanAxis?, palette: Palette): Color {
+    val candidate = when (axis) {
+        PlanAxis.ADHKAR -> Color(0xFF2F8068)
+        PlanAxis.QURAN -> Color(0xFFB18135)
+        PlanAxis.PRAYER -> Color(0xFF527FA8)
+        null -> palette.accent
+    }
+    return ensureContrast(candidate, listOf(palette.background, palette.surface), minimum = 3.2)
 }
 
 private fun placementLabel(value: PlanPlacement): String = when (value) {
