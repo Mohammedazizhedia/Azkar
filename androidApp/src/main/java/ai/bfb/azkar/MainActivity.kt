@@ -1463,6 +1463,12 @@ private fun AzkarApp(
         val targetDhikr = selectedDhikrs.first()
         restoreHiddenAdhkarWhenReturningHome()
         beginDailyPlanDhikrSession(planDate, sessionIds, projectedItem?.adhkarProgressContextId)
+        dailyPlanSessionTargetOverrides = selectedDhikrs.associate { dhikr ->
+            dhikr.canonicalDhikrId to (
+                if (appSettings.useIjtihadiCounts) ijtihadiDefaultTarget(dhikr, projectedItem?.adhkarGroupId)
+                else normalDefaultTarget(dhikr)
+            ).coerceAtLeast(1)
+        }
         returnToDailyPlanV2AfterDhikr = true
         dailyPlanV2ReturnDate = planDate
         selectedCollection = targetDhikr.categoryId
