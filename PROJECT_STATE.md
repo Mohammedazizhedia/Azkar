@@ -1,3 +1,16 @@
+## 2026-12-23 — Phase 0 route audit checkpoint
+
+- Confirmed the Home destination is currently a large dashboard with many shortcuts/progress cards; it is not yet the approved four-module home.
+- Confirmed bottom navigation currently has five destinations (Home, Adhkar, Prayer, Quran, Settings) and omits Daily Plan as a first-class destination. Settings should remain a secondary utility, not displace one of the four approved modules.
+- Confirmed Home morning/evening/after-prayer/favorites shortcuts enter the existing Adhkar browser by setting collection and `adhkarBrowseLevel`; the Adhkar bottom-nav callback clears competing destinations but leaves the current browse level/state in place.
+- Confirmed Daily Plan V2 group action calls `onOpenAdhkar`; MainActivity resolves placement IDs, begins a date/group-scoped session, then sets `adhkarBrowseLevel = 2` and routes to the legacy Adhkar list/reader. V2 also shows an extra group-level TextButton (“عرض المجموعة”) while individual `DailyPlanDhikrCard` items remain visible.
+- Confirmed prayer-dashboard `onOpenPrayerDhikr` also sets the legacy Adhkar route at browse level 2 and relies on boolean return flags to restore Prayer Dashboard.
+- Confirmed notification launch contract: `DailyPlanAlarmScheduler` creates a MainActivity PendingIntent with `open_daily_plan`, `open_plan_task_id`, `open_plan_task_dhikr_id`, and `open_plan_task_date`; MainActivity resolves that task and enters the same legacy Adhkar route. Preserve these extras or provide a backward-compatible adapter.
+- Confirmed in-app and outside-app bubble implementations are separate supporting surfaces. They must remain optional and must not become a second reader/navigation architecture.
+- Daily Plan task model already includes adhkar morning/evening/collection/free dhikr, Quran surah/juz/hizb/pages, obligatory prayer, and prayer-related routines. Preserve these typed task kinds and V2 projection/progress/closure stores.
+- Performance review is source-only: MainActivity owns a large amount of route and Adhkar state; HomeDashboard has a 1-second clock loop for prayer countdown and derives daily-plan completion on a minute key; Home callback progress calculations filter the full adhkar list. These are candidates for isolation/measurement, not confirmed runtime bottlenecks. No profiler/device measurement was run.
+- No Kotlin/source code changed in this audit checkpoint; no build, tests, APK or emulator were run.
+
 ## 2026-12-23 — Product decisions locked: four-section home + unified daily plan + full Adhkar replacement
 
 - User-approved product decisions: **Home = four** (Prayer, Mushaf/Quran, Adhkar, Daily Plan); **Daily Plan = all task domains** (prayer, Quran, morning/evening adhkar, user dhikr groups/awrād, custom tasks); **Adhkar = replace** (retire the legacy browsing/reading presentation as an entry path; every entry point must lead directly into the redesigned experience).

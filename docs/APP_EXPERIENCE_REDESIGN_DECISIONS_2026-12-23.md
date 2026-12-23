@@ -3,7 +3,7 @@
 **Date:** 2026-12-23  
 **Authority:** User-approved product decisions  
 **Baseline:** `main` @ `491337b86c0d74c49b78d2fb3561db6ef28dbab7` (Build 21)  
-**Execution status:** Product scope locked; source audit started; implementation not started  
+**Execution status:** Product scope locked; primary route audit checkpoint recorded; external entry-point/performance audit still open; implementation not started  
 **Build policy:** No APK/build or emulator until explicitly requested or required by an agreed validation gate.
 
 ## 1. Locked product decisions
@@ -57,6 +57,30 @@ Visual direction remains Emerald Sanctuary: deep matte surfaces, restrained non-
 - Reusable foundations include `azkar-encyclopedia-v11.source.json`, the user dhikr group repository, group-scoped progress stores, ijtihadi count rules, visibility history, Prayer Dashboard and Quran Reader.
 - Build 21 workflow run `51347295602` completed successfully as an APK-only run. No tests or emulator were run for that artifact. User visual acceptance is not established by CI.
 
+## 3A. Phase 0 — Confirmed route inventory (2026-12-23)
+
+| Entry point | Current mainline behavior | Required target |
+|---|---|---|
+| Home morning/evening/after-prayer/favorites | Sets collection + browse level and opens legacy Adhkar hierarchy/list | Launch the new collection/group/reader route directly with correct collection context |
+| Bottom navigation → Adhkar | Clears competing destinations but keeps current legacy browse level/state | Open the new Adhkar landing/collection experience predictably |
+| Daily Plan V2 group action | `onOpenAdhkar` resolves placement IDs and target overrides, begins date/group session, then sets `adhkarBrowseLevel = 2` | Open new reader directly; preserve ordered placement IDs, group progress context, target overrides, task date and return location |
+| Daily Plan V2 inline dhikr cards | Cards remain visible; a separate group-level “عرض المجموعة” TextButton also opens the list | One clear task action; remove the extra transition button and open the relevant reader context directly |
+| Prayer Dashboard → post-prayer adhkar | Sets prayer session IDs and legacy browse level 2; boolean return flag restores Prayer Dashboard | Open same new reader with Prayer return context |
+| Daily Plan notification | Scheduler sends `open_daily_plan`, task ID, dhikr ID and date to MainActivity; launch resolver starts the legacy route | Preserve notification/deep-link contract through a backward-compatible reader context adapter |
+| In-app / outside-app bubble | Separate overlay surfaces with their own current-dhikr selection and service notification | Keep optional; provide an explicit “open in reader” action that hands off to the same reader route |
+
+### Home and navigation structure gap
+Current `AzkarBottomNavigation` exposes Home, Adhkar, Prayer, Quran and Settings. Daily Plan is absent from the primary bar. Current `HomeDashboardScreen` is a large vertically scrolling dashboard with many quick-action cards, rather than the approved four first-class modules. New navigation should expose Prayer, Quran, Adhkar and Daily Plan as the four primary destinations; Settings remains a secondary utility entry.
+
+### Daily Plan integration gap
+The V2 task model already covers morning/evening adhkar, user collections, free dhikr, Quran targets and prayer/routine tasks. Do not add a parallel task model. The current V2 group header has a separate group-open button while individual adhkar cards are also displayed. The redesign should make the task/group itself the direct launch affordance and return to the same date, workspace and scroll position.
+
+### Performance review — hypotheses only
+- MainActivity is a large route/state owner; route flags and Adhkar session state are coupled in one composition.
+- HomeDashboard updates a clock every second for prayer countdown; plan completion snapshot is keyed by minute; Home progress callbacks derive counts by filtering the full Adhkar list.
+- Adhkar content is filtered/ordered in MainActivity and rendered through a LazyColumn; list virtualization exists, but the state/derived-data boundaries need profiling.
+- These are inspection candidates, not confirmed runtime bottlenecks. No profiler, emulator or physical-device measurement was run.
+
 ## 4. Data and compatibility invariants
 
 - V11 canonical Arabic text, references, provenance, canonical IDs and placement IDs are read-only during UI redesign.
@@ -73,9 +97,10 @@ Visual direction remains Emerald Sanctuary: deep matte surfaces, restrained non-
 - [x] Confirm exact main head and Build 21 baseline.
 - [x] Confirm Build 21 workflow completed; record that it was APK-only with no tests/emulator.
 - [x] Identify the Daily Plan → legacy Adhkar route seam in MainActivity.
-- [ ] Trace every Adhkar entry point: Home, Daily Plan task types, Prayer routines, shortcuts, notifications/bubble and back navigation.
-- [ ] Map existing screen composables, state owners, repositories, IDs, counter flows and expensive recomposition/load paths.
-- [ ] Record a route matrix and regression checklist before source edits.
+- [~] Map primary routes: Home shortcuts, Adhkar bottom navigation, Daily Plan V2, Prayer Dashboard and Daily Plan notification deep link.
+- [~] Record route matrix and confirmed legacy-route seam; external widgets/bubble and all reminder actions remain to be checked.
+- [ ] Complete screen/state ownership, return/back-stack, repository/ID/counter and performance hotspot inventory.
+- [ ] Complete regression checklist before source edits.
 
 ### Phase 1 — Unified navigation contract and new reader shell
 - Define one typed launch context for source collection/group, ordered placement IDs, progress-context ID, target overrides, task date and return destination.

@@ -1,3 +1,19 @@
+## 2026-12-23 — Four-module product redesign audit checkpoint
+
+- [x] Confirm mainline baseline and Build 21 workflow outcome.
+- [x] Map primary Home, bottom-navigation, Daily Plan V2, Prayer Dashboard, and Daily Plan notification entry routes into Adhkar.
+- [x] Identify the shared legacy route seam: Home shortcuts, Daily Plan V2 callback/deep link and Prayer Dashboard all feed MainActivity's existing `adhkarBrowseLevel` route.
+- [x] Confirm the current bottom navigation omits Daily Plan and currently includes Settings as a fifth destination.
+- [x] Confirm the plan's current group action includes an extra “عرض المجموعة” button alongside inline dhikr cards.
+- [x] Inventory existing task axes and reusable V11/group/progress/closure foundations.
+- [~] Complete external entry-point audit for widgets, outside-app bubble, app intents and all reminder actions; route details need final confirmation.
+- [ ] Complete state ownership, recomposition/load hotspot and return/back-stack map before implementation.
+- [ ] Start unified navigation contract only after Phase 0 is closed.
+
+**Current decision:** do not edit the legacy Adhkar screen in isolation. First create a single reader launch context and route all entry points through it, then replace the presentation. No APK/build or emulator authorized.
+
+---
+
 ## 2026-12-23 — Product decisions locked: four-section home + unified daily plan + full Adhkar replacement
 
 - User-approved product decisions: **Home = four** (Prayer, Mushaf/Quran, Adhkar, Daily Plan); **Daily Plan = all task domains** (prayer, Quran, morning/evening adhkar, user dhikr groups/awrād, custom tasks); **Adhkar = replace** (retire the legacy browsing/reading presentation as an entry path; every entry point must lead directly into the redesigned experience).
