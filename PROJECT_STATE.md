@@ -1,3 +1,15 @@
+## 2026-12-23 — Reusable dhikr counter controls
+
+- Extracted the personal counter presentation and its dialogs into `AdhkarCounterSection.kt`, then wired the active card to it.
+- Preserved focus-mode tap-to-increment, circular progress, decrement, reset confirmation, optional target editing, standard increment/decrement/reset controls, progress bar, and completion button.
+- Preserved source-provided repetition option selection and the existing `onSetTarget` callback semantics; the component does not write to storage or own progress.
+- Counter reset and target edits remain delegated to the existing session/card callbacks. Dialog visibility is keyed by the stable dhikr ID; target text refreshes when the target changes.
+- The new component receives the current `target`, `count`, and session callbacks, so global and Daily Plan counter gateways remain the owners of progress.
+- The legacy card remains active until favorite, note, personal edit, trash/undo, completion dismissal, and reorder behaviors are similarly covered and the replacement reader is reviewed end-to-end.
+- No build, tests, APK, emulator or device validation was run.
+
+---
+
 ## 2026-12-23 — Reusable expandable virtue/source details
 
 - Extracted the expandable virtue/source area into `AdhkarDetailsSection.kt` and wired the active `DhikrCard` to use it.
