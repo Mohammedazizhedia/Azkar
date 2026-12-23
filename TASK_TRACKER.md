@@ -1,3 +1,11 @@
+## 2026-12-23 — Daily Plan V2 reminder scheduling closure
+
+- [x] Review V2 reminder creation, local-time/lead calculation, completion re-check, notification channel and runtime-permission gates.
+- [x] Confirm deferred notification replay on app resume after notification permission or channel settings are restored.
+- [x] Confirm boot, time, time-zone, exact-alarm-permission and app-replacement events rebuild the upcoming schedule.
+- [x] Fix recurring-rule starvation: schedule the next operational-day window refresh whenever reminders are enabled, even when the current two-day projection contains no scheduled item. Weekly/monthly/yearly due dates can now be discovered by the rolling window.
+- [ ] Exact-head automated verification and APK-only packaging remain pending. No emulator is to be run. Physical-device acceptance follows APK delivery.
+
 ## 2026-12-23 — Latest Daily Plan V2 main checkpoint
 
 - [x] Group membership and progress-context identity are wired to the existing user-group tree and schema-v3 progress ledger.
