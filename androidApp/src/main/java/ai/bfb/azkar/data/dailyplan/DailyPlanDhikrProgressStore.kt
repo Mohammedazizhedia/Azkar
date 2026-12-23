@@ -212,7 +212,7 @@ class DailyPlanDhikrProgressStore(
                     nextCounts.clear()
                 } else {
                     nextContextualCounts.keys.filter { DailyPlanDhikrProgress.belongsToContext(it, contextId) }
-                        .forEach(nextContextualCounts::remove)
+                        .forEach { nextContextualCounts.remove(it) }
                 }
                 val encoded = JSONObject()
                     .put("schemaVersion", SCHEMA_VERSION)
