@@ -7,9 +7,9 @@
 
 ## Current implementation status — 2026-12-24
 
-Implemented on main: shared Daily Plan geometry tokens; elevated V2 shell/date surfaces; reusable Create axis cards with wide/narrow layout behavior; axis-colored Achievement progress cards; axis-colored View group/item surfaces; no horizontal scrolling for View group action chips; 48dp reorder touch targets. Build 27 passed package/version/stable-signature verification. Build 29 is the current compile/signing gate.
+Implemented on main: shared Daily Plan geometry tokens; responsive Create cards; axis-colored Achievement progress cards; View group layout and 48dp reorder targets. The user's Build 29 screenshots exposed excessive stacked elevation, weak secondary-text contrast, RTL reversal of the aggregate progress ratio, and the bottom navigation covering part of the Adhkar reader viewport. Corrective changes are now on main: restrained surface depth/contrast, LTR numeric ratio rendering, and reader viewport reservation above bottom navigation. Build 29 passed package/version/stable-signature verification but predates these corrections; Build 30 is the next APK-only verification gate.
 
-Still open: split View into clearly independent Adhkar/Quran/Prayer reading workspaces (current UI filters one shared View), full RTL/accessibility/overflow review, and all eight phone/tablet × orientation × light/dark acceptance configurations. Device review has not been completed. Do not interpret a successful APK build as visual acceptance.
+Still open: split View into clearly independent Adhkar/Quran/Prayer reading workspaces (current UI filters one shared View), full RTL/accessibility/overflow review, all eight phone/tablet × orientation × light/dark acceptance configurations, and user device acceptance of the corrective build. A successful APK build is not visual acceptance.
 
 
 ## 1. Approval and source of truth
