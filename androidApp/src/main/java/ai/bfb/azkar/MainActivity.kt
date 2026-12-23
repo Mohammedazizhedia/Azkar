@@ -2918,7 +2918,7 @@ private fun AzkarApp(
                                 if (appSettings.accessibility.soundEnabled) view.playSoundEffect(SoundEffectConstants.CLICK)
                                 val inPlanSession = dailyPlanSessionDhikrIds != null
                                 val progressId = if (inPlanSession) dhikr.canonicalDhikrId else dhikr.id
-                                val proposed = if (inPlanSession) count + 1 else
+                                val proposed = if (inPlanSession) (count + 1).coerceAtMost(target.coerceAtLeast(1)) else
                                     CounterProgress(count.coerceAtLeast(0), target.coerceAtLeast(1)).increment().completed
                                 val next = if (inPlanSession) {
                                     if (saveDailyPlanSessionCount(progressId, proposed)) proposed else count
