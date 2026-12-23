@@ -4525,6 +4525,15 @@ V2 Adhkar reminder completion now reads the same group-context counter as the vi
 - Added `AdhkarSessionGateway.kt` with separate adapters for global placement counters and Daily Plan date/context progress. Date-wide Daily Plan tasks retain the existing null-context behavior; custom groups keep their exact context.
 - `MainActivity.kt` now captures typed launch context for Daily Plan task and notification handoffs, while continuing to render the legacy Adhkar route. Return clears the pending request.
 - Added JVM and instrumentation test source. **Not run**; no Gradle build, APK, emulator or device validation was performed.
-- Known remaining integration gap: the current Daily Plan group callback does not yet pass a stable projected task/group selection plus dashboard scroll anchor. Extend that callback before migrating the dashboard to direct reader navigation.
+- Daily Plan grouped handoff metadata is now wired: group ID and progress-context ID are passed independently; groups with different contexts are split into separate launch batches; all projected task IDs are retained and the return token carries the group plus first task anchor. The UI does not yet restore a measured scroll offset because the current dashboard callback exposes no scroll-state owner.
 - Next: static review and close the launch-context handoff gaps, then run the focused tests only when build/test execution is explicitly authorized. Do not switch Home, Prayer or bottom navigation yet.
 - Build remains prohibited unless explicitly requested. Latest recorded APK remains Build 21.
+
+
+## 2026-12-23 — Daily Plan grouped handoff metadata checkpoint
+
+- Extended the immutable launch request with taskIds so one group-reader session can retain every projected task ID while preserving the singular task field for notification/single-task entry.
+- Daily Plan dashboard callback now passes groupId, the item's actual adhkarProgressContextId, and projected task IDs independently. Items are grouped by both group and progress context, preventing a mixed-context batch from sharing the wrong ledger.
+- MainActivity now captures those values in the request and return token; the singular task and first-task anchor are set only when applicable.
+- Added JVM test source for group/context separation and duplicate/conflicting task IDs. Not run.
+- No direct route replacement, build, APK, emulator or device validation. Build remains prohibited unless explicitly requested; latest recorded APK remains Build 21.
