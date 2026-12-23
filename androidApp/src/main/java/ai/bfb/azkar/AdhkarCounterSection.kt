@@ -97,10 +97,7 @@ internal fun AdhkarCounterSection(
         }
     } else {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("العداد الشخصي", color = palette.muted, fontSize = (12 * fontScale).sp, modifier = Modifier.weight(1f))
-            IconButton(onClick = onDecrement, modifier = Modifier.size(34.dp)) {
-                Icon(Icons.Default.RemoveCircleOutline, contentDescription = "إنقاص", tint = palette.accent)
-            }
+            Text("العداد الشخصي", color = palette.muted, fontSize = (12 * fontScale).sp)
             Row(
                 modifier = Modifier.then(if (allowTargetChange) Modifier.clickable { showCountOptions = true } else Modifier)
                     .padding(horizontal = 4.dp, vertical = 3.dp),
@@ -110,6 +107,10 @@ internal fun AdhkarCounterSection(
                 Text("$count", color = palette.text, fontSize = (16 * fontScale).sp, fontWeight = FontWeight.Bold)
                 Text("/", color = palette.muted, fontSize = (13 * fontScale).sp, fontWeight = FontWeight.Medium)
                 Text("$target", color = palette.accent, fontSize = (16 * fontScale).sp, fontWeight = FontWeight.Bold)
+            }
+            Spacer(Modifier.weight(1f))
+            IconButton(onClick = onDecrement, modifier = Modifier.size(34.dp)) {
+                Icon(Icons.Default.RemoveCircleOutline, contentDescription = "إنقاص", tint = palette.accent)
             }
             IconButton(onClick = onIncrement, modifier = Modifier.size(34.dp)) {
                 Icon(Icons.Default.AddCircle, contentDescription = "زيادة", tint = palette.accent)

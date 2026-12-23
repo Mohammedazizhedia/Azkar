@@ -104,16 +104,6 @@ internal fun AdhkarReadingCard(
                     Text(dhikr.title, color = palette.text, fontSize = (12 * fontScale).sp, fontWeight = FontWeight.Bold, maxLines = 1)
                 }
             }
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(horizontal = 3.dp)
-            ) {
-                val statusColor = if (count >= target) palette.accent else palette.muted
-                Box(Modifier.width(9.dp).height(1.dp).background(statusColor.copy(alpha = .8f)))
-                Text(if (count >= target) "مكتملة" else "غير مكتملة", color = statusColor, fontSize = 9.sp, fontWeight = FontWeight.SemiBold)
-                Box(Modifier.width(9.dp).height(1.dp).background(statusColor.copy(alpha = .8f)))
-            }
             if (showReorderHandle) {
                 Box(
                     modifier = Modifier.size(44.dp).clip(CircleShape)
@@ -141,6 +131,18 @@ internal fun AdhkarReadingCard(
                     onEditDhikr = onEditDhikr,
                     onMoveToTrash = onMoveToTrash
                 )
+            }
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            val statusColor = if (count >= target) palette.accent else palette.muted
+            Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.width(12.dp).height(1.dp).background(statusColor.copy(alpha = .8f)))
+                Text(if (count >= target) "مكتملة" else "غير مكتملة", color = statusColor, fontSize = 9.sp, fontWeight = FontWeight.SemiBold)
+                Box(Modifier.width(12.dp).height(1.dp).background(statusColor.copy(alpha = .8f)))
             }
         }
         Spacer(Modifier.height(5.dp))
