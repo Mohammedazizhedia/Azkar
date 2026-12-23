@@ -6,11 +6,13 @@
 - [x] Queue reset only after the whole configured list is complete; reset and reveal it on the next entry.
 - [x] Make subgroups follow the parent collection by default; offer a subgroup-only reset scope.
 - [x] Add manual reset for one subgroup without changing its targets or historical activity.
+- [x] Trigger queued reset when re-entering the same adhkar route from Home.
+- [x] Keep a queued parent reset intact when manually resetting one subgroup.
 - [x] Keep Daily Plan and Prayer session progress isolated from this global reset cycle.
 - [ ] Compile and run focused tests; no build/tests were requested or run in this source-only pass.
 - [ ] Validate complete/incomplete behavior and subgroup reset on phone and tablet.
 
-Source review head after the reset-scope follow-up: `a053c3d9a2d265f897084e57afb3146166750934`. No new paths, branches, dependencies, or migrations.
+Latest source fixes are on `main`; route re-entry and parent/subgroup pending-reset interactions received an additional source correction. Runtime verification remains pending. No new paths, branches, dependencies, or migrations.
 
 ---
 
