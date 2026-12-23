@@ -1,3 +1,16 @@
+## 2026-12-24 — Emerald Sanctuary visual pass + Daily Plan V2 (implementation in progress)
+
+- Continued from the latest main head; no branch, route, data schema, dependency, package ID, signing key, or Quran/Mushaf changes.
+- Daily Plan V2 now uses a raised outer workspace surface, a layered hero/date/navigation header, elevated Create cards, elevated View groups/items, a raised Achievement summary, and a selected-state depth treatment for workspace tabs.
+- Daily Plan axis accents now adapt between light and dark surfaces: emerald for Adhkar, matte gold for Quran, and calm blue for Prayer. Existing Create / View / Achievement behavior, projection, progress, date closure, and archive stores remain unchanged.
+- Adhkar reader cards now have stronger 3D elevation and a more defined theme frame; the personal counter strip has a raised tinted surface. Existing reader state, counts, targets, source details, and session callbacks are unchanged.
+- Build 26 failed during Kotlin compilation because AdhkarCounterSection.kt used Modifier.background without importing the extension. Added the missing import on main; stable signing-key verification had passed, but no APK was produced.
+- Relevant source commits: 66cd9ca (compile fix), 05074e7 (Daily Plan surfaces), 012a73a (reader elevation), c964170 (counter surface), ea2a9fc (Daily Plan hero/date), b26d560 (light/dark axis colors).
+- Next gate: Build 27 exact-main compile + signed APK verification. Device acceptance in both appearance modes and phone/tablet layouts remains open; do not mark the visual identity fully accepted until that review is completed.
+
+---
+
+
 ## 2026-12-24 — Adhkar content colors + Daily Plan V2 visual correction (in progress)
 
 - Confirmed the active adhkar reader and Daily Plan V2 route are wired, but the prior V2 implementation had only the three workspace tabs and a mostly single-accent/flat presentation; the approved visual direction was not fully applied. This gap is now explicitly tracked rather than treated as complete.
