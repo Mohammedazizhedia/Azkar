@@ -233,7 +233,7 @@ private fun ContentPackage.toDisplayAdhkar(): List<Dhikr> {
         }
 }
 
-private fun editorialStatusColor(status: ai.bfb.azkar.domain.content.EditorialStatus): Color = when (status) {
+internal fun editorialStatusColor(status: ai.bfb.azkar.domain.content.EditorialStatus): Color = when (status) {
     ai.bfb.azkar.domain.content.EditorialStatus.VERIFIED -> Color(0xFF27865A)
     ai.bfb.azkar.domain.content.EditorialStatus.IJTIHAD -> Color(0xFF8067B8)
     ai.bfb.azkar.domain.content.EditorialStatus.USER_SUBMITTED_UNVERIFIED -> Color(0xFFB87524)
@@ -256,7 +256,7 @@ private fun contrastRatio(first: Color, second: Color): Double {
 }
 
 /** Adjusts a foreground only as far as needed to meet WCAG AA on every supplied surface. */
-private fun ensureContrast(foreground: Color, backgrounds: List<Color>, minimum: Double = 4.5): Color {
+internal fun ensureContrast(foreground: Color, backgrounds: List<Color>, minimum: Double = 4.5): Color {
     if (backgrounds.all { contrastRatio(foreground, it) >= minimum }) return foreground
     val towardWhite = backgrounds.all { colorLuminance(it) < 0.5 }
     for (step in 1..50) {
@@ -2996,7 +2996,7 @@ private fun AzkarApp(
                                 .then(if (dhikr.id in selectedDhikrIds) Modifier.border(2.dp, palette.accent, RoundedCornerShape(24.dp)) else Modifier)
                                 .then(if (selectionMode) Modifier.clickable { selectedDhikrIds = if (dhikr.id in selectedDhikrIds) selectedDhikrIds - dhikr.id else selectedDhikrIds + dhikr.id } else Modifier)
                         ) {
-                        DhikrCard(
+                        AdhkarReadingCard(
                             dhikr = dhikr,
                             showVerificationColors = showVerificationColors,
                             verificationColorStyle = verificationColorStyle,
@@ -4815,227 +4815,7 @@ private fun Header(p: Palette, onAppearance: () -> Unit, onSettings: () -> Unit,
 }
 
 @Composable
-private fun GreetingPanel(p: Palette, scale: Float) {
-    Column(
-        Modifier.fillMaxWidth()
-            .clip(RoundedCornerShape(26.dp))
-            .background(Brush.linearGradient(listOf(p.surface.copy(alpha = .92f), p.surface.copy(alpha = .58f))))
-            .border(1.dp, p.accent.copy(alpha = .28f), RoundedCornerShape(26.dp))
-            .padding(20.dp)
-    ) {
-        Text("السَّلَامُ عَلَيْكُمْ", color = p.accent, fontSize = (13 * scale).sp, fontWeight = FontWeight.SemiBold)
-        Spacer(Modifier.height(7.dp))
-        Text("واجعل لسانك رطبًا بذكر الله", color = p.text, fontSize = (21 * scale).sp, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.height(8.dp))
-        Text("ابدأ وردك بهدوء، وتابع تقدمك ذكرًا بعد ذكر.", color = p.muted, fontSize = (13 * scale).sp)
-    }
-}
-
-@Composable
-internal fun DhikrCard(
-    dhikr: Dhikr,
-    showVerificationColors: Boolean = true,
-    verificationColorStyle: String = "SIDE_BAR",
-    onEditDhikr: (Dhikr) -> Unit,
-    onDismissCompleted: () -> Unit,
-    onMoveUp: () -> Unit,
-    onMoveDown: () -> Unit,
-    onReorderDrop: (String) -> Unit,
-    isReorderTarget: Boolean,
-    onReorderTargetChanged: (String?) -> Unit,
-    reorderListState: LazyListState,
-    reorderVisibleIds: List<String>,
-    target: Int, count: Int, targetOptions: List<Int>,
-    isFavorite: Boolean, onToggleFavorite: () -> Unit,
-    note: String, onSaveNote: (String) -> Unit,
-    onMoveToTrash: () -> Unit,
-    fontScale: Float, fontFamilyChoice: FontFamilyChoice, letterSpacing: Float, lineSpacing: Float, cardCornerRadius: Float, reduceMotion: Boolean, palette: Palette,
-    onLongPressSelect: () -> Unit,
-    onIncrement: () -> Unit, onDecrement: () -> Unit, onResetCounter: () -> Unit, onSetTarget: (Int) -> Unit,
-    focusMode: Boolean = false,
-    showManagementActions: Boolean = true
-) {
-    var swipeDistance by remember(dhikr.id) { mutableFloatStateOf(0f) }
-    val verificationColor = editorialStatusColor(dhikr.editorialStatus)
-
-    Column(
-        Modifier.fillMaxWidth().then(if (reduceMotion) Modifier else Modifier.animateContentSize())
-            .clip(RoundedCornerShape(cardCornerRadius.dp))
-            .background(
-                Brush.verticalGradient(
-                    listOf(
-                        palette.surface.copy(alpha = 1f),
-                        palette.surface.copy(alpha = .97f),
-                        palette.background.copy(alpha = .94f)
-                    )
-                )
-            )
-            .border(
-                if (isReorderTarget) 2.5.dp else if (showVerificationColors && verificationColorStyle == "BORDER") 1.5.dp else 1.dp,
-                if (isReorderTarget) palette.accent.copy(alpha = .95f)
-                else if (showVerificationColors && verificationColorStyle == "BORDER") verificationColor.copy(alpha = .82f)
-                else palette.accent.copy(alpha = .24f),
-                RoundedCornerShape(cardCornerRadius.dp)
-            )
-            .drawWithContent {
-                drawContent()
-                if (isReorderTarget) {
-                    val inset = 8.dp.toPx()
-                    drawLine(
-                        color = palette.accent,
-                        start = androidx.compose.ui.geometry.Offset(inset, 2.dp.toPx()),
-                        end = androidx.compose.ui.geometry.Offset(size.width - inset, 2.dp.toPx()),
-                        strokeWidth = 4.dp.toPx(),
-                        cap = androidx.compose.ui.graphics.StrokeCap.Round
-                    )
-                }
-            }
-            .padding(horizontal = 12.dp, vertical = 9.dp)
-            .pointerInput(dhikr.id, count, target) {
-                detectHorizontalDragGestures(
-                    onHorizontalDrag = { _, amount -> swipeDistance += amount },
-                    onDragEnd = {
-                        if (count >= target && kotlin.math.abs(swipeDistance) > 90f) onDismissCompleted()
-                        swipeDistance = 0f
-                    },
-                    onDragCancel = { swipeDistance = 0f }
-                )
-            }
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (showVerificationColors && verificationColorStyle == "SIDE_BAR") {
-                Box(Modifier.width(4.dp).height(22.dp).clip(RoundedCornerShape(4.dp)).background(verificationColor))
-                Spacer(Modifier.width(8.dp))
-            }
-            if (showVerificationColors && verificationColorStyle == "CORNER") {
-                Box(Modifier.size(8.dp).clip(CircleShape).background(verificationColor))
-                Spacer(Modifier.width(7.dp))
-            }
-            Text(dhikr.title, color = palette.accent, fontSize = (15 * fontScale).sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-            if (showManagementActions) {
-                Icon(
-                    Icons.Default.DragHandle,
-                    contentDescription = "اسحب لإعادة ترتيب الذكر",
-                    tint = palette.muted,
-                    modifier = Modifier.size(22.dp).dhikrReorderDragHandle(
-                        dhikrId = dhikr.id,
-                        listState = reorderListState,
-                        visibleIds = reorderVisibleIds,
-                        onDrop = onReorderDrop,
-                        onTargetChanged = onReorderTargetChanged
-                    )
-                )
-            }
-            if (count >= target) {
-                Surface(
-                    shape = RoundedCornerShape(50),
-                    color = palette.accent.copy(alpha = .13f)
-                ) {
-                    Row(
-                        Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Icon(Icons.Default.CheckCircle, contentDescription = null, tint = palette.accent, modifier = Modifier.size(13.dp))
-                        Text("مكتمل", color = palette.accent, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                    }
-                }
-            }
-
-        }
-        if (showManagementActions) {
-            AdhkarManagementSection(
-                item = dhikr,
-                isFavorite = isFavorite,
-                note = note,
-                palette = palette,
-                onToggleFavorite = onToggleFavorite,
-                onSaveNote = onSaveNote,
-                onEditDhikr = onEditDhikr,
-                onMoveUp = onMoveUp,
-                onMoveDown = onMoveDown,
-                onMoveToTrash = onMoveToTrash
-            )
-        }
-        Spacer(Modifier.height(5.dp))
-        Text(
-            buildString {
-                append(dhikr.categoryLabel)
-                dhikr.subgroupLabel?.takeIf { it.isNotBlank() }?.let { append(" / ").append(it) }
-            },
-            color = palette.muted, fontSize = (10 * fontScale).sp, lineHeight = (15 * fontScale).sp,
-            textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()
-        )
-        AdhkarSourceMetadata(
-            sourceDefaultCount = dhikr.sourceDefaultCount,
-            ijtihadiTarget = dhikr.ijtihadiTarget,
-            repetitionDescription = dhikr.repetitionDescription,
-            targetOptions = targetOptions,
-            repetitionNeedsReview = dhikr.repetitionNeedsReview,
-            fontScale = fontScale,
-            mutedColor = palette.muted
-        )
-        Spacer(Modifier.height(5.dp))
-        val textPresentation = remember(dhikr.id, dhikr.text) { presentDhikrText(dhikr.text) }
-        AdhkarTextSurface(
-            leadingText = textPresentation.leadingText,
-            basmala = textPresentation.basmala,
-            content = textPresentation.displayContent,
-            referenceLabel = textPresentation.referenceLabel,
-            fontScale = fontScale,
-            lineSpacing = lineSpacing,
-            letterSpacing = letterSpacing,
-            fontFamilyChoice = fontFamilyChoice,
-            backgroundColor = palette.background,
-            accentColor = palette.accent,
-            textColor = palette.text,
-            mutedColor = palette.muted,
-            onLongPressSelect = onLongPressSelect,
-            itemKey = dhikr.id
-        )
-        Spacer(Modifier.height(6.dp))
-        val editorialStatusLabel = when (dhikr.editorialStatus) {
-            ai.bfb.azkar.domain.content.EditorialStatus.VERIFIED -> "موثّق"
-            ai.bfb.azkar.domain.content.EditorialStatus.IJTIHAD -> "اجتهادي"
-            ai.bfb.azkar.domain.content.EditorialStatus.UNDER_REVIEW -> "قيد المراجعة"
-            ai.bfb.azkar.domain.content.EditorialStatus.REJECTED -> "مرفوض"
-            ai.bfb.azkar.domain.content.EditorialStatus.USER_SUBMITTED_UNVERIFIED -> "غير موثّق"
-        }
-        AdhkarDetailsSection(
-            itemKey = dhikr.id,
-            virtue = dhikr.virtue,
-            source = dhikr.source,
-            editorialStatusLabel = editorialStatusLabel,
-            repetitionDescription = dhikr.repetitionDescription,
-            repetitionNeedsReview = dhikr.repetitionNeedsReview,
-            fontScale = fontScale,
-            backgroundColor = palette.background,
-            accentColor = palette.accent,
-            textColor = palette.text,
-            mutedColor = palette.muted,
-            statusColor = if (showVerificationColors) ensureContrast(verificationColor, listOf(palette.surface)) else palette.muted
-        )
-        AdhkarCounterSection(
-            itemKey = dhikr.id,
-            target = target,
-            count = count,
-            targetOptions = targetOptions,
-            focusMode = focusMode,
-            showManagementActions = showManagementActions,
-            fontScale = fontScale,
-            palette = palette,
-            onIncrement = onIncrement,
-            onDecrement = onDecrement,
-            onResetCounter = onResetCounter,
-            onSetTarget = onSetTarget
-        )
-    }
-
-
-}
-
-@Composable
-internal fun DailyPlanDhikrCard(
+internal fun DailyPlanAdhkarReadingCard(
     dhikr: Dhikr,
     target: Int,
     count: Int,
@@ -5053,7 +4833,7 @@ internal fun DailyPlanDhikrCard(
     onResetCounter: () -> Unit
 ) {
     val reorderState = rememberLazyListState()
-    DhikrCard(
+    AdhkarReadingCard(
         dhikr = dhikr,
         showVerificationColors = showVerificationColors,
         verificationColorStyle = verificationColorStyle,
@@ -8464,7 +8244,7 @@ private fun Modifier.matrixGroupReorderDragHandle(
     }
 }
 
-private fun Modifier.dhikrReorderDragHandle(
+internal fun Modifier.dhikrReorderDragHandle(
     dhikrId: String,
     listState: LazyListState,
     visibleIds: List<String>,
