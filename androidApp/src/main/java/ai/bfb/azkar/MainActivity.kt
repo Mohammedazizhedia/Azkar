@@ -1074,6 +1074,34 @@ private fun AzkarApp(
         } else emptyList()
     }
     val selectedUserGroupDhikrIds = remember(selectedUserGroupDhikrOrder) { selectedUserGroupDhikrOrder.toSet() }
+    fun persistCurrentDhikrOrder(orderedVisibleIds: List<String>) {
+        if (selectedCollection.startsWith("custom:")) {
+            val groupId = selectedCollection.removePrefix("custom:")
+            runCatching {
+                val tree = userDhikrGroupRepository.loadTree()
+                val group = tree.groups.singleOrNull { it.id == groupId }
+                    ?: error("المجموعة لم تعد موجودة.")
+                val movingIds = orderedVisibleIds.toSet()
+                val iterator = orderedVisibleIds.iterator()
+                val merged = group.dhikrIds.map { id ->
+                    if (id in movingIds && iterator.hasNext()) iterator.next() else id
+                }.toMutableList()
+                while (iterator.hasNext()) merged.add(iterator.next())
+                val now = maxOf(System.currentTimeMillis(), group.updatedAtEpochMillis)
+                userDhikrGroupRepository.saveTree(
+                    ai.bfb.azkar.domain.groups.UserDhikrGroupTree(
+                        tree.groups.map { item ->
+                            if (item.id == groupId) item.copy(dhikrIds = merged, updatedAtEpochMillis = now) else item
+                        }
+                    )
+                )
+            }.onSuccess { userGroupTreeRevision++ }
+                .onFailure { userGroupTreeError = it.message ?: "تعذر حفظ ترتيب أذكار المجموعة." }
+        } else {
+            personalizationRepository.saveOrder(dhikrOrderScopeId(selectedCollection, selectedSubgroupId), orderedVisibleIds)
+            personalizationRevision++
+        }
+    }
     val visibleAdhkar = remember(allAdhkar, selectedCollection, selectedSubgroupId, selectedUserGroupDhikrIds, userDhikrGroupTree, favoriteIds, hiddenCompletedIds, dismissedCompletedIds, hiddenDhikrIds, showCompletedDhikr, appSettings.completionBehavior, personalizationRevision, prayerSessionDhikrIds, dailyPlanSessionDhikrIds) {
         val planSessionIds = dailyPlanSessionDhikrIds
         val selectedItems = if (planSessionIds != null) {
@@ -2957,8 +2985,7 @@ private fun AzkarApp(
                                 val index = reordered.indexOfFirst { it.id == dhikr.id }
                                 if (index > 0) {
                                     java.util.Collections.swap(reordered, index, index - 1)
-                                    personalizationRepository.saveOrder(dhikrOrderScopeId(selectedCollection, selectedSubgroupId), reordered.map { it.id })
-                                    personalizationRevision++
+                                    persistCurrentDhikrOrder(reordered.map { it.id })
                                 }
                             },
                             onMoveDown = {
@@ -2979,11 +3006,7 @@ private fun AzkarApp(
                                 if (fromIndex >= 0 && toIndex >= 0 && fromIndex != toIndex) {
                                     val moving = reordered.removeAt(fromIndex)
                                     reordered.add(toIndex, moving)
-                                    personalizationRepository.saveOrder(
-                                        dhikrOrderScopeId(selectedCollection, selectedSubgroupId),
-                                        reordered.map { it.id }
-                                    )
-                                    personalizationRevision++
+                                    persistCurrentDhikrOrder(reordered.map { it.id })
                                 }
                             },
                             reorderListState = listState,
