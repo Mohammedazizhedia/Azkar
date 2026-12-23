@@ -46,6 +46,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ai.bfb.azkar.data.dailyplan.DailyPlanAdhkarRuleRepository
+import ai.bfb.azkar.data.groups.SharedPreferencesUserDhikrGroupRepository
 import ai.bfb.azkar.data.dailyplan.DailyPlanDashboardSource
 import ai.bfb.azkar.data.dailyplan.DailyPlanDashboardSourceResolver
 import ai.bfb.azkar.data.dailyplan.DailyPlanProjectionCoordinator
@@ -372,6 +373,12 @@ internal fun DailyPlanDashboardV2Content(
     }
     val progressStore = remember(context) { DailyPlanDateProgressStore(context.applicationContext) }
     val dhikrProgressStore = remember(context) { DailyPlanDhikrProgressStore(context.applicationContext) }
+    val adhkarGroupNames = remember(context) {
+        runCatching {
+            SharedPreferencesUserDhikrGroupRepository(context.applicationContext)
+                .loadTree().groups.associate { it.id to it.name }
+        }.getOrDefault(emptyMap())
+    }
     val prayerProgressStore = remember(context) { DailyPlanV2PrayerProgressStore(context.applicationContext) }
     val prayerPreferencesRepository = remember(context) {
         SharedPreferencesPrayerRoutinePreferencesRepository(context.applicationContext)
@@ -870,6 +877,13 @@ internal fun DailyPlanDashboardV2Content(
                                                             color = palette.muted,
                                                             fontSize = 9.sp
                                                         )
+                                                        item.adhkarGroupId?.let { groupId ->
+                                                            Text(
+                                                                "المجموعة: ${adhkarGroupNames[groupId] ?: "مجموعة محفوظة"}",
+                                                                color = palette.accent,
+                                                                fontSize = 9.sp
+                                                            )
+                                                        }
                                                         (item.scheduledAt ?: prayerGoal?.executionTime?.toString())?.let { rawTime ->
                                                             runCatching { java.time.LocalTime.parse(rawTime) }.getOrNull()?.let { time ->
                                                                 Text("الساعة: ${time.format(DateTimeFormatter.ofPattern("hh:mm a", Locale.US))}", color = palette.accent, fontSize = 9.sp)
