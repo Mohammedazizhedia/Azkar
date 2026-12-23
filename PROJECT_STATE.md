@@ -1,3 +1,16 @@
+## 2026-12-24 — Daily Plan responsive Create + Achievement visual pass
+
+- Build 27 completed successfully on exact main (148e01bf93a62e7d2b98c044781aee8389461124). APK package/version/signing checks passed: ai.bfb.azkar.debug, 0.3.0-dev-debug, versionCode 27; stable signing certificate SHA-256 remains 57fd77f3d60faa95c362668b89c83cfe80a4ffd32f9f68edcf731d5b2064ce3c. No tests or emulator ran.
+- Daily Plan Create now uses a reusable axis-card component. On wide layouts (>=660dp) Adhkar/Quran/Prayer cards are arranged side-by-side; on narrow layouts they stack vertically. Routine and non-routine actions remain unchanged, as does the prayer-settings action.
+- Achievement now renders a distinct axis-colored progress surface for each axis, with a separate progress track and completed/target figures. Period aggregation and stored progress are unchanged.
+- Centralized Daily Plan geometry tokens in AzkarVisualTokens; axis accent contrast target raised to 4.5. Removed stacked duplicate elevation so matte cards keep controlled depth.
+- Context7 checked the Material3 LinearProgressIndicator lambda/trackColor API before use.
+- Source commits after Build 27: d5245ca (responsive Create), 7d016ab (axis Achievement cards), ef22ef4 (shared geometry tokens), bdd5bdd (contrast + tokens), e4a6a1f (controlled surface depth).
+- Next: Build 28 exact-main compile and signed APK verification. Device review across phone/tablet and light/dark remains open; no visual acceptance is claimed yet.
+
+---
+
+
 ## 2026-12-24 — Emerald Sanctuary visual pass + Daily Plan V2 (implementation in progress)
 
 - Continued from the latest main head; no branch, route, data schema, dependency, package ID, signing key, or Quran/Mushaf changes.
