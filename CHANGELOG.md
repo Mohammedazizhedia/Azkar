@@ -3136,3 +3136,6 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Follow-up: normalized drag/drop insertion so the dragged item lands immediately before the hovered sibling, consistently across all updated lists.
 
 - Removed the old up/down arrow reorder menu actions; drag handles are the direct reorder interaction.
+
+- Added drag/drop ordering for Daily Plan Adhkar rule items and individual members inside user-defined groups. Mutations use existing stores and preserve closed-date protection.
+- Removed Adhkar up/down reorder arrows; Quran and prayer ordering controls are unchanged.
