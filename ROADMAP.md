@@ -1,3 +1,18 @@
+## 2026-12-24 — View workspace fit + accessible touch targets
+
+- [x] Remove horizontal scrolling from View group action chips; allow them to stack within the available width.
+- [x] Increase Daily Plan group and adhkar drag touch targets to 48dp without enlarging the visible grip.
+- [x] Keep drag calculations anchored to the expanded target center.
+- [ ] Build 29 exact-main compile, package/version verification and stable-signature check.
+- [ ] Review View and Create on phone portrait/landscape and tablet portrait/landscape in light and dark (8 configurations).
+- [ ] Verify no clipping, horizontal overflow, or touch targets below 48dp.
+- [ ] Close remaining visual defects from device review before accepting the Emerald Sanctuary V2 implementation.
+
+Build 28 was cancelled during assembly when a newer main push superseded it; it produced no APK and is not counted as a successful or failed compile. Build 27 is the last completed APK gate.
+
+---
+
+
 ## 2026-12-24 — Daily Plan responsive Create + Achievement
 
 - [x] Build 27 exact-main APK compile, package/version check and stable-signature verification.
