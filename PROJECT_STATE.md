@@ -4813,3 +4813,5 @@ V2 Adhkar reminder completion now reads the same group-context counter as the vi
 - Source-level inspection only. No tests, compilation, APK, emulator, or device validation were run.
 
 - Follow-up review: all drop handlers now insert immediately before the hovered sibling (consistent with landing/curtain ordering), rather than shifting past the hovered row when dragging downward. Main head at review: `c9ca1de4ad0be3ea11f0ee8e40706bd5f015a39e` (24 commits ahead of the prior confirmed baseline, no divergence). Changed paths: 9 existing files only.
+
+- Final interaction cleanup: removed the legacy “تحريك لأعلى/لأسفل” menu actions and their callback path; reordering is now performed by the drag handle rather than arrow commands. Final source head before documentation commits: `d56bd45cd4ebd65145e5c324c4ed6237e508bcf9`; comparison against the previous confirmed baseline shows 30 commits ahead, 0 behind, and 10 existing files changed.
