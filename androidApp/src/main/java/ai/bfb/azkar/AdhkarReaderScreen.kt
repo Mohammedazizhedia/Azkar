@@ -53,7 +53,7 @@ internal fun AdhkarReaderScreen(
                         ReaderMetric(value = "$completedItems", label = "مكتمل", accent = accentColor, text = textColor, muted = mutedColor, modifier = Modifier.weight(1f))
                     }
                     ReaderMetric(
-                        value = "$completedRepetitions / $targetRepetitions",
+                        value = "\u200E$completedRepetitions / $targetRepetitions\u200E",
                         label = "التقدم",
                         accent = accentColor,
                         text = textColor,
