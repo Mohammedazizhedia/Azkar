@@ -1635,7 +1635,8 @@ private fun AzkarApp(
         val restoredHidden = hiddenCompletedIds - ids
         val restoredDismissed = dismissedCompletedIds - ids
         val pending = prefs.getStringSet(completedListResetPendingPreferenceKey, emptySet()).orEmpty()
-            .filterNot { it == completedListResetKey(categoryId) || it == completedListResetKey(categoryId, subgroupId) }
+            // A manual subgroup reset must not cancel a parent collection reset already queued.
+            .filterNot { it == completedListResetKey(categoryId, subgroupId) }
             .toSet()
         runCatching {
             counterProgressRepository.saveAll(ids.associateWith { 0 })
