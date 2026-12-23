@@ -219,7 +219,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                                     DhikrCollection.GENERAL -> "أذكار عامة"
                                 }
                             item(key = "section:$sectionKey") {
-                                val allSectionSelected = sectionPlacements.all { selected[it.id] == true }
+                                val allSectionSelected = sectionPlacements.all { selected[it.id] == true || isExistingInSelectedGroup(it) }
                                 val sectionExpanded = expandedSections[sectionKey] == true
                                 Column(
                                     modifier = Modifier.fillMaxWidth(),
@@ -234,7 +234,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                                         )
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(sectionTitle, style = MaterialTheme.typography.titleSmall)
-                                            Text("${sectionPlacements.size} ذكرًا • ${sectionPlacements.count { selected[it.id] == true }} محدد", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            Text("${sectionPlacements.size} ذكرًا • ${sectionPlacements.count { selected[it.id] == true || isExistingInSelectedGroup(it) }} محدد", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         }
                                         TextButton(onClick = { expandedSections[sectionKey] = !sectionExpanded }) {
                                             Text(if (sectionExpanded) "طي المجموعة" else "فتح المجموعة")
@@ -246,7 +246,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                                             val subgroupTitle = subgroupPlacements.first().subgroupTitleAr?.takeIf(String::isNotBlank) ?: "أذكار المجموعة"
                                             val subgroupKey = "$sectionKey::$subgroupId"
                                             val subgroupExpanded = expandedSubgroups[subgroupKey] == true
-                                            val allSubgroupSelected = subgroupPlacements.all { selected[it.id] == true }
+                                            val allSubgroupSelected = subgroupPlacements.all { selected[it.id] == true || isExistingInSelectedGroup(it) }
                                             Row(
                                                 modifier = Modifier.fillMaxWidth().padding(start = 18.dp),
                                                 verticalAlignment = Alignment.CenterVertically
@@ -259,7 +259,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                                                 )
                                                 Column(modifier = Modifier.weight(1f)) {
                                                     Text(subgroupTitle, style = MaterialTheme.typography.bodyMedium)
-                                                    Text("${subgroupPlacements.size} ذكر • ${subgroupPlacements.count { selected[it.id] == true }} محدد", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                                    Text("${subgroupPlacements.size} ذكر • ${subgroupPlacements.count { selected[it.id] == true || isExistingInSelectedGroup(it) }} محدد", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                                 }
                                                 TextButton(onClick = { expandedSubgroups[subgroupKey] = !subgroupExpanded }) {
                                                     Text(if (subgroupExpanded) "طي" else "فتح")
