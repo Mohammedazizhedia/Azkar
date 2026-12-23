@@ -2753,7 +2753,12 @@ private fun AzkarApp(
                                     .map { (id, entries) ->
                                         AdhkarLandingSubgroup(id, entries.first().subgroupLabel.orEmpty(), entries.size)
                                     }
-                                    .sortedBy { it.title }
+                                    .let { values ->
+                                        val saved = prefs.getString("adhkar_subgroup_order_$categoryId", null)
+                                            ?.split("|")?.filter { it.isNotBlank() }.orEmpty()
+                                        val rank = saved.withIndex().associate { it.value to it.index }
+                                        values.sortedBy { subgroup -> rank[subgroup.id] ?: Int.MAX_VALUE }
+                                    }
                                 AdhkarLandingCollection(categoryId, categoryLabel, count, subgroups)
                             }
                             AdhkarLandingScreen(
@@ -2764,7 +2769,8 @@ private fun AzkarApp(
                                             id = group.id,
                                             title = group.name,
                                             count = group.dhikrIds.size,
-                                            depth = if (group.parentId == null) 0 else 1
+                                            depth = if (group.parentId == null) 0 else 1,
+                                            parentId = group.parentId
                                         )
                                     }
                                 }.orEmpty(),
@@ -2818,19 +2824,36 @@ private fun AzkarApp(
                                     returnToHomeDashboardAfterReader = false
                                     adhkarBrowseLevel = 2
                                 },
-                                dragHandle = { categoryId, visibleIds ->
-                                    Icon(
-                                        Icons.Default.DragHandle,
-                                        contentDescription = "اسحب لإعادة ترتيب الفئة",
-                                        tint = palette.muted,
-                                        modifier = Modifier.size(21.dp).dhikrReorderDragHandle(
-                                            dhikrId = categoryId,
-                                            listState = listState,
-                                            visibleIds = visibleIds,
-                                            onDrop = { targetId -> moveDrawerCategoryTo(categoryId, targetId) },
-                                            onTargetChanged = { activeCategoryDropTargetId = it }
-                                        )
-                                    )
+                                onReorder = { draggedId, targetId ->
+                                    when {
+                                        draggedId.startsWith("subgroup:") && targetId.startsWith("subgroup:") -> {
+                                            val draggedParts = draggedId.removePrefix("subgroup:").split(":", limit = 2)
+                                            val targetParts = targetId.removePrefix("subgroup:").split(":", limit = 2)
+                                            if (draggedParts.size == 2 && targetParts.size == 2 && draggedParts[0] == targetParts[0]) {
+                                                moveSubgroupTo(draggedParts[0], draggedParts[1], targetParts[1])
+                                            }
+                                        }
+                                        draggedId.startsWith("usergroup:") && targetId.startsWith("usergroup:") -> {
+                                            val draggedGroupId = draggedId.removePrefix("usergroup:")
+                                            val targetGroupId = targetId.removePrefix("usergroup:")
+                                            val tree = runCatching { userDhikrGroupRepository.loadTree() }.getOrNull()
+                                            val draggedGroup = tree?.groups?.firstOrNull { it.id == draggedGroupId }
+                                            val targetGroup = tree?.groups?.firstOrNull { it.id == targetGroupId }
+                                            if (draggedGroup != null && targetGroup != null && draggedGroup.parentId == targetGroup.parentId) {
+                                                val siblingIds = tree.groups.filter { it.parentId == draggedGroup.parentId }
+                                                    .sortedBy { it.position }.map { it.id }
+                                                val reordered = CurtainOrder.moveBefore(siblingIds, draggedGroupId, targetGroupId)
+                                                if (reordered != null) runCatching {
+                                                    userDhikrGroupRepository.saveTree(
+                                                        ai.bfb.azkar.domain.groups.UserDhikrGroupOperations.reorderSiblings(
+                                                            tree, draggedGroup.parentId, reordered
+                                                        )
+                                                    )
+                                                }.onSuccess { userGroupTreeRevision++ }
+                                            }
+                                        }
+                                        else -> moveDrawerCategoryTo(draggedId, targetId)
+                                    }
                                 }
                             )
                         }
