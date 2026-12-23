@@ -1,3 +1,17 @@
+## 2026-12-23 — Adhkar UI re-audit and next closed gate
+
+- [x] Recheck `main` after the typed launch/gateway work before creating UI files.
+- [x] Confirm no `AdhkarReaderScreen` or `AdhkarLandingScreen` replacement screen exists in the current Android source tree.
+- [x] Distinguish prior 3D collection/group cards from the requested full reader redesign: those cards are navigation/picker improvements and still enter the legacy browse route.
+- [x] Confirm `DhikrCard` remains the legacy card implementation with existing counter, note, favorite, source/virtue and management behaviors that must be preserved.
+- [ ] Implement one actual Adhkar experience: landing/collections → group contents → focused reader, using existing V11 placements and typed launch/gateway contracts.
+- [ ] Wire Daily Plan and Prayer first, then Home and bottom navigation; preserve return destination/date/group/task/focus metadata.
+- [ ] Remove legacy route only after parity and regression gates are satisfied.
+
+**Current stop point:** audit is complete; no new reader UI or route redirection has been committed in this checkpoint. Next work is implementation of the real screen, not another round of route documentation. No build/tests/APK/emulator.
+
+---
+
 ## 2026-12-23 — Four-module product redesign audit checkpoint
 
 - [x] Confirm mainline baseline and Build 21 workflow outcome.
