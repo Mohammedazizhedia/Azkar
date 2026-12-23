@@ -3626,3 +3626,37 @@ Acceptance evidence required: exact-head CI, emulator interaction tests, screens
 - [ ] Device review of native frame appearance across pages with one or multiple Surah headings; refine only if the real rendered output needs it.
 - [ ] Review existing alternate page-border styles against the approved artwork before treating them as production-quality options.
 - Footer's three-card composition remains unchanged.
+
+
+## 2026-12-23 — Daily Plan V2 Adhkar groups, rules, and reset lifecycle (ACTIVE)
+
+**Baseline verified on `main` at `2da9863f15757180f71253a118ac273346bbb82a`.** Continue the existing V2 implementation; no rewrite.
+
+### Accepted behavior
+- Add and manage multiple user-owned Adhkar groups and multiple canonical or personal adhkar in each group.
+- A dhikr may be placed in more than one group. Preserve one canonical content record and stable placement/context identities; do not duplicate encyclopedia content.
+- Render every group and dhikr using the same ordinary Adhkar reader/card experience, including full Arabic text, count controls, progress, and full-screen reading.
+- Keep the original/source count separate from the effective target. Ijtihadi rules modify the target only; they never rewrite completed repetitions or historical progress.
+- Rule precedence: general rule → group rule → per-dhikr/per-placement override. A more specific rule wins; retain the original source count and allow reset/revert of overrides.
+- Group scheduling supports one-time and recurring appearances (daily/selected weekdays/month days/yearly), optional time, and the applicable morning/evening/throughout-day placement.
+- Progress is retained when leaving/reopening the plan. A new scheduled occurrence gets a fresh occurrence counter while prior progress remains in history. Completing a session resets only its active presentation/session counter as explicitly configured; it does not erase the date ledger or lifetime/history totals.
+- Operational-day boundary follows the existing user preference (midnight, Fajr, or Maghrib mode); do not introduce a second day-boundary engine.
+- Preserve closed-day immutability, V1 historical records, stable package/signing identity, and existing Mushaf UI.
+
+### Closed implementation batches
+1. **Group and progress identity foundation (FIRST):** inspect existing group tree and V2 rule/progress wiring; add group membership/placement to V2 authoring; ensure the same canonical dhikr can appear in separate group contexts without sharing an unintended counter. Provide backward-compatible readback for existing date-scoped progress keys.
+2. **Group authoring and ordinary reader parity:** create/rename/reorder/hide groups; add existing V11 placements or personal adhkar; reorder members; reuse the ordinary Adhkar card/reader component and keep the plan date/return path.
+3. **Ijtihadi target rules:** general, group, and per-placement/dhikr rules; explicit precedence and source/effective target display; target-only recalculation; preserve completed count on target changes.
+4. **Scheduling and occurrence lifecycle:** one-time/daily/weekly/monthly/yearly, optional time, morning/evening/custom timing; occurrence identity and fresh counters without deleting earlier progress; day-boundary integration.
+5. **Progress, calendar, and closure:** partial completion, undo, session completion, next occurrence, historical read-only view, daily summaries and calendar consistency.
+6. **Closed acceptance review:** source review and exact-head quality checks where appropriate; then stop for user APK request and device testing. No APK is built or workflow dispatched by the assistant.
+
+### Exit criteria
+- Add multiple groups and multiple adhkar; add one canonical dhikr to two groups and verify separate placement/count contexts.
+- Confirm the ordinary reader design and full-width layout are reused.
+- Change a target while partially complete; completed count remains unchanged and remaining count recalculates correctly.
+- Leave/reopen, cross a scheduled occurrence and operational-day boundary; old progress remains readable and the new occurrence starts correctly.
+- Complete/close a day; historical data remains immutable and V1 data remains untouched.
+- No APK/build unless the user explicitly requests an APK for testing.
+
+Current execution point: baseline source audit completed; Batch 1 is the next code change. No implementation commit, tests, or APK are claimed in this planning update.
