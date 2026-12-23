@@ -1,3 +1,14 @@
+## 2026-12-23 — Adhkar collection navigation + Daily Plan group chooser redesign
+
+- Kept all V11 top-level adhkar collections in the browse index even when every member is hidden or completed; visibility no longer removes the collection entry itself.
+- Replaced the old single-row collection tile with paired 3D cards: the main collection card occupies about 69% of the row, and a matching “عرض المجموعة” card opens all entries in that collection. Subgroup expansion, drag ordering, and hidden/completed item semantics remain intact.
+- Daily Plan V2 adhkar picker now presents morning/evening as prominent paired cards, opens source sections by default, and shows saved user groups as paired 3D selection/view cards. The view card previews existing group members without changing the selected destination group.
+- Group membership continues through the existing user-group repository and group-scoped progress context; no new group store, canonical content edits, or counter migrations.
+- Source commits: browse UI `675fc946471c40d6924bcfa38c1bae7faf3c568c`; plan group cards `5e4908d3b968d5433d91331f5e302f0b239f8f83`; default-open section picker `3d693beaed6954fd95cabf17d919dd2682841bbd`.
+- Build 21 is queued from the exact mainline source. APK-only workflow; no tests and no emulator. Device acceptance remains pending.
+
+---
+
 ## 2026-12-23 — Build 20 signed APK success
 
 - Built from source commit `c0e0979500ef662d88070d28d1d813ef3c0bf52a` on `main`; workflow run [#51340801602](https://github.com/Mohammedazizhedia/Azkar/actions/runs/51340801602) completed successfully.
