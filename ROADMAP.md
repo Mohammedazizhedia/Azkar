@@ -3917,3 +3917,11 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [ ] Extend stable return-state restoration to other Adhkar drawer/collection navigation paths, then complete the old-reader replacement review.
 - Source commits: `130ca23667c25286cf701f9790a4d6734225ee12`, `eec2dc0ac137846a00c84f673e06fb2baefb4ae6`.
 - Source-level verification only; no tests, compilation, APK, emulator, or device validation.
+
+### Prayer system-Back handoff cleanup — 2026-12-23
+
+- [x] Clear the typed Prayer launch request and active session gateway on Android system Back, matching the toolbar Back path.
+- [x] Confirm Home morning/evening/after-prayer/favorites shortcuts and Adhkar landing collection/favorites/user-group/subgroup entries already use the typed global-placement launch helper.
+- [ ] Continue validating restoration and legacy reader responsibilities before retiring the old presentation.
+- Source commit: `5071abf885b8923ae0db5910e20e7c83ceae7ca9`.
+- No tests, compilation, APK, emulator, or device validation.
