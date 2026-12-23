@@ -152,7 +152,7 @@ internal fun AdhkarLandingScreen(
             Text("اختر الورد أو المجموعة، ثم انتقل مباشرة إلى الأذكار.", color = mutedColor, fontSize = 12.sp, lineHeight = 19.sp)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Surface(shape = RoundedCornerShape(50), color = accentColor.copy(alpha = .10f), border = BorderStroke(1.dp, accentColor.copy(alpha = .20f))) {
-                    Text("\${collections.size} مجموعات", Modifier.padding(horizontal = 11.dp, vertical = 6.dp), color = accentColor, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                    Text("${collections.size} مجموعات", Modifier.padding(horizontal = 11.dp, vertical = 6.dp), color = accentColor, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
                 }
                 if (favoriteCount > 0) {
                     Surface(shape = RoundedCornerShape(50), color = surfaceColor, border = BorderStroke(1.dp, accentColor.copy(alpha = .18f))) {
@@ -192,7 +192,7 @@ internal fun AdhkarLandingScreen(
                             Spacer(Modifier.size(9.dp))
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 Text(collection.title, color = textColor, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                                Text("\${collection.count} ذكر", color = mutedColor, fontSize = 11.sp)
+                                Text("${collection.count} ذكر", color = mutedColor, fontSize = 11.sp)
                             }
                             dragHandle(collection.id, collections.map { it.id })
                             if (collection.subgroups.isNotEmpty()) {
@@ -226,7 +226,7 @@ internal fun AdhkarLandingScreen(
                                     Icon(Icons.Default.SubdirectoryArrowLeft, contentDescription = null, tint = accentColor.copy(alpha = .8f), modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.size(9.dp))
                                     Text(subgroup.title, color = textColor, modifier = Modifier.weight(1f), fontSize = 12.sp, fontWeight = FontWeight.Medium)
-                                    Text("\${subgroup.count} ذكر", color = mutedColor, fontSize = 10.sp)
+                                    Text("${subgroup.count} ذكر", color = mutedColor, fontSize = 10.sp)
                                 }
                             }
                         }
