@@ -1610,7 +1610,6 @@ private fun AzkarApp(
                 returnToDailyPlanV2AfterDhikr = false
                 activeDailyPlanDhikrGroupTitle = null
                 activeAdhkarLaunchRequest = null
-
                 activeAdhkarSessionGateway = null
                 dailyPlanSessionDhikrIds = null
                 dailyPlanSessionContextId = null
@@ -2231,7 +2230,6 @@ private fun AzkarApp(
                                 returnToDailyPlanV2AfterDhikr = false
                                 activeDailyPlanDhikrGroupTitle = null
                                 activeAdhkarLaunchRequest = null
-
                                 activeAdhkarSessionGateway = null
                                 dailyPlanSessionDhikrIds = null
                                 dailyPlanSessionContextId = null
