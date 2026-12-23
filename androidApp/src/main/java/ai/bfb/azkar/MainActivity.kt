@@ -924,18 +924,31 @@ private fun AzkarApp(
     var dailyPlanSessionProgressError by remember { mutableStateOf<String?>(null) }
     // Typed launch survives the legacy reader route and becomes the sole handoff contract.
     var activeAdhkarLaunchRequest by remember { mutableStateOf<AdhkarLaunchRequest?>(null) }
+    var activeAdhkarSessionGateway by remember { mutableStateOf<AdhkarSessionGateway?>(null) }
     fun beginDailyPlanDhikrSession(date: LocalDate, memberIds: List<String>, contextId: String? = null) {
         val normalizedMembers = memberIds.toSet()
         if (planSessionStateDate != date || planSessionStateContextId != contextId || planSessionMemberIds != normalizedMembers) {
             planSessionCompletionUndoStack = emptyList()
+        }
+        val launchRequest = activeAdhkarLaunchRequest?.takeIf {
+            it.counterMode == AdhkarCounterMode.DAILY_PLAN_DATE_CONTEXT &&
+                it.planDate == date && it.progressContextId == contextId
+        }
+        activeAdhkarSessionGateway = launchRequest?.let {
+            AdhkarSessionGatewayFactory.create(it, counterProgressRepository, dailyPlanDhikrProgressStore)
         }
         runCatching { dailyPlanDhikrProgressStore.load(date) }
             .onSuccess { snapshot ->
                 val canonicalIds = memberIds.mapNotNull { memberId ->
                     allAdhkar.firstOrNull { it.id == memberId }?.canonicalDhikrId ?: memberId
                 }.distinct()
+                val placementByCanonicalId = launchRequest?.canonicalDhikrIdsByPlacementId
+                    ?.entries?.associateBy({ it.value }, { it.key }).orEmpty()
                 dailyPlanSessionProgress = canonicalIds.associateWith { canonicalId ->
-                    snapshot.count(canonicalId, contextId)
+                    val placementId = placementByCanonicalId[canonicalId]
+                    if (placementId != null) activeAdhkarSessionGateway?.count(placementId)
+                        ?: snapshot.count(canonicalId, contextId)
+                    else snapshot.count(canonicalId, contextId)
                 }
                 dailyPlanSessionProgressError = null
             }
@@ -957,15 +970,31 @@ private fun AzkarApp(
         val date = planSessionStateDate ?: return false
         if (dailyPlanSessionProgressError != null) return false
         return runCatching {
-            dailyPlanDhikrProgressStore.apply(
-                date = date,
-                dhikrId = dhikrId,
-                eventId = UUID.randomUUID().toString(),
-                action = DailyPlanDhikrProgressStore.Action.SET,
-                requestedCount = count.coerceAtLeast(0),
-                contextId = dailyPlanSessionContextId,
-                adjustTotal = adjustTotal
-            )
+            val request = activeAdhkarLaunchRequest?.takeIf {
+                it.planDate == date && it.progressContextId == dailyPlanSessionContextId
+            }
+            val placementId = request?.canonicalDhikrIdsByPlacementId
+                ?.entries?.firstOrNull { it.value == dhikrId }?.key
+            val gateway = activeAdhkarSessionGateway
+            if (gateway != null && placementId != null) {
+                gateway.apply(
+                    placementId = placementId,
+                    eventId = UUID.randomUUID().toString(),
+                    action = AdhkarCounterAction.SET,
+                    requestedCount = count.coerceAtLeast(0),
+                    adjustTotal = adjustTotal
+                )
+            } else {
+                dailyPlanDhikrProgressStore.apply(
+                    date = date,
+                    dhikrId = dhikrId,
+                    eventId = UUID.randomUUID().toString(),
+                    action = DailyPlanDhikrProgressStore.Action.SET,
+                    requestedCount = count.coerceAtLeast(0),
+                    contextId = dailyPlanSessionContextId,
+                    adjustTotal = adjustTotal
+                )
+            }
         }.onSuccess { savedCount ->
             dailyPlanSessionProgress = dailyPlanSessionProgress + (dhikrId to savedCount)
         }.onFailure { failure ->
@@ -1005,6 +1034,7 @@ private fun AzkarApp(
     }
     fun exitDailyPlanDhikrSessionForBrowse() {
         activeAdhkarLaunchRequest = null
+        activeAdhkarSessionGateway = null
         dailyPlanSessionDhikrIds = null
         dailyPlanSessionContextId = null
         returnToDailyPlanV2AfterDhikr = false
@@ -1546,6 +1576,7 @@ private fun AzkarApp(
         returnToPrayerDashboardAfterDhikr = false
         prayerSessionDhikrIds = null
         activeAdhkarLaunchRequest = null
+        activeAdhkarSessionGateway = null
         dailyPlanSessionDhikrIds = null
         dailyPlanSessionContextId = null
         restoreHiddenAdhkarWhenReturningHome()
