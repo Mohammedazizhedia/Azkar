@@ -23,3 +23,10 @@
 - Reviewed the QVP Android 0.11.0 source: its page retains the dressed ornament data, so closing the temporary `QvpOrnaments` wrapper after `dress()` is documented as supported; that is not treated as the confirmed cause.
 - Changed the newly introduced Quran.ws ornament master switch default to OFF. This restores the previously working plain QVP page path on installs without a saved preference; the user can still opt in from the ornament settings after the reader is stable.
 - Root cause remains unconfirmed until a device stack trace or successful opt-in reproduction is available. No tests or emulator are run.
+
+
+## Mushaf page 3D card alignment
+
+- The 3D card directly wrapping the rendered QVP Mushaf page uses a larger inset while the official native page frame is active, bringing the visible card edge inward so it no longer protrudes beyond the frame.
+- When the native page frame is disabled (or ornaments are inactive/not loaded), the card returns to its normal 8dp inset and natural size.
+- Footer cards and in-page Surah heading cards are unchanged. No tests/emulator/device visual validation performed.
