@@ -15,7 +15,6 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -39,10 +38,7 @@ internal fun AdhkarReaderScreen(
     val fraction = if (targetRepetitions > 0) (completedRepetitions.toFloat() / targetRepetitions).coerceIn(0f, 1f) else 0f
     Column(
         Modifier.fillMaxWidth()
-            .background(
-                Brush.verticalGradient(listOf(surfaceColor, surfaceColor.copy(alpha = .98f), surfaceColor.copy(alpha = .94f))),
-                RoundedCornerShape(22.dp)
-            )
+            .background(surfaceColor, RoundedCornerShape(22.dp))
             .border(1.dp, accentColor.copy(alpha = .20f), RoundedCornerShape(22.dp))
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(9.dp)
