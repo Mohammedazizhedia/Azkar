@@ -120,7 +120,8 @@ class DailyPlanV2ClosureCoordinator(
         val total = projection.items.size
         val projectionJson = encodeProjection(projection)
         val progressJson = JSONObject()
-            .put("schemaVersion", 3)
+            .put("schemaVersion", 1)
+            .put("dhikrLedgerSchemaVersion", 3)
             .put("dateProgress", JSONObject(dateProgressStore.archiveJson(date)))
             .put("dhikrCounts", JSONObject().apply {
                 dhikr.totalCounts.toSortedMap().forEach { (id, count) -> put(id, count) }
