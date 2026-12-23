@@ -5013,17 +5013,44 @@ internal fun DhikrCard(
             color = palette.muted, fontSize = (10 * fontScale).sp, lineHeight = (15 * fontScale).sp,
             textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()
         )
-        Row(
+        Column(
             Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             Text(
                 "العدد الافتراضي في المصدر: ${dhikr.sourceDefaultCount?.toString() ?: "غير محدد"}",
                 color = palette.muted,
                 fontSize = (10 * fontScale).sp,
-                fontWeight = FontWeight.Medium
+                fontWeight = FontWeight.Medium,
+                textAlign = TextAlign.Center
             )
+            dhikr.ijtihadiTarget?.let { defaultIjtihadi ->
+                Text(
+                    "العدد الاجتهادي المسجل: $defaultIjtihadi",
+                    color = palette.muted,
+                    fontSize = (10 * fontScale).sp,
+                    textAlign = TextAlign.Center
+                )
+            }
+            dhikr.repetitionDescription?.takeIf { it.isNotBlank() }?.let { description ->
+                Text(
+                    "بيان التكرار في المصدر: $description",
+                    color = palette.muted,
+                    fontSize = (10 * fontScale).sp,
+                    lineHeight = (14 * fontScale).sp,
+                    textAlign = TextAlign.Center
+                )
+            }
+            if (dhikr.repetitionNeedsReview) {
+                Text(
+                    "تنبيه: العدد يحتاج مراجعة، والعدد الشخصي لا يُعد اعتمادًا للمصدر.",
+                    color = Color(0xFF9A6419),
+                    fontSize = (10 * fontScale).sp,
+                    lineHeight = (14 * fontScale).sp,
+                    textAlign = TextAlign.Center
+                )
+            }
         }
         Spacer(Modifier.height(5.dp))
         val textPresentation = remember(dhikr.id, dhikr.text) { presentDhikrText(dhikr.text) }
