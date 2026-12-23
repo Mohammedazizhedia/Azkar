@@ -3768,6 +3768,7 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Add typed core-domain Adhkar launch/return request with ordered placement identity, canonical mapping, target overrides, origin and captured date/context.
 - [x] Add separate global-placement and Daily Plan date/context session gateway adapters; preserve existing storage keys and date-wide null-context behavior.
 - [x] Capture the typed request from existing Daily Plan task and notification entry points without replacing the legacy reader route.
+- [x] Preserve collection identity, exact plan date, optional group context, placement-level targets and focused placement in the request; validate that notification return dates match the launched date.
 - [x] Add JVM and instrumentation regression test source for request validation, ledger isolation, context separation and closed-date mutation rejection.
 - [ ] Run focused tests and compile after explicit authorization; no tests/build were run in this checkpoint.
 - [ ] Extend Daily Plan callback to include stable task/group/scroll restoration metadata before direct reader navigation.
