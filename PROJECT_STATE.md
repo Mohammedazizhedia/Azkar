@@ -4811,3 +4811,5 @@ V2 Adhkar reminder completion now reads the same group-context counter as the vi
 - No new project path, storage schema, dependency, or data migration was added. Existing user group, subgroup, collection, personalization, and personal-library stores remain in use.
 - Source commits: `c0ac4fe`, `78f2489`, `6f8b7a1`, `7a411ff`, `40e82ed`, `5bf2472`, `cbd8ea6`, `2b3705d`, `1c11261`, `a7dab1b`, `9c5568e`, `6453949`, `2c9c614`, `0fde6d5`.
 - Source-level inspection only. No tests, compilation, APK, emulator, or device validation were run.
+
+- Follow-up review: all drop handlers now insert immediately before the hovered sibling (consistent with landing/curtain ordering), rather than shifting past the hovered row when dragging downward. Main head at review: `c9ca1de4ad0be3ea11f0ee8e40706bd5f015a39e` (24 commits ahead of the prior confirmed baseline, no divergence). Changed paths: 9 existing files only.
