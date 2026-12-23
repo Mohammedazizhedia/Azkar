@@ -3093,3 +3093,11 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Preserved the existing presentation-only reset behavior: SET with adjustTotal=false clears the active display count without reducing cumulative totals. Full-session completion still uses the existing resetActiveSession operation.
 - Reader exits clear both the launch request and gateway. Legacy paths without a typed request retain their existing store fallback.
 - Added instrumentation test source for presentation-only reset semantics. Not run; no build/APK/emulator/device validation.
+
+
+## Unreleased — 2026-12-23 (Global Adhkar gateway integration)
+- Global Adhkar progress initialization now reads placement counts through GlobalPlacementAdhkarSessionGateway.
+- Standard reader increment/decrement/reset, completion undo, and focus-mode counter writes now pass through the gateway; the existing progress_<placementId> SharedPreferences keys remain unchanged.
+- Target edits preserve the current count through the gateway. Linked-widget refresh and counter analytics remain in their existing flows.
+- Added instrumentation test source for SET/decrement/reset against the legacy placement key. Not run.
+- No visible route/UI replacement, build, APK, emulator or device validation.
