@@ -998,9 +998,9 @@ private fun AzkarApp(
         dailyPlanSessionContextId = null
         returnToDailyPlanV2AfterDhikr = false
         activeDailyPlanDhikrGroupTitle = null
-        dailyPlanSessionContextId = null
         planSessionStateDate = null
         planSessionStateContextId = null
+        planSessionCompletionUndoStack = emptyList()
     }
     var initialPlanDeepLinkConsumed by remember { mutableStateOf(false) }
     // Assigned below, after progress/targets are available. The callback runs only from user navigation.
