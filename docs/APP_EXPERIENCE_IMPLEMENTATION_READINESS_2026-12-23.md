@@ -78,6 +78,16 @@
 - [x] Captured typed launch context in `MainActivity.kt` for existing Daily Plan task and notification entry points. The legacy reader remains the visible route.
 - [x] Preserved collection identity, plan date, optional group progress context, placement-level target overrides and focused placement; notification return date must match the captured plan date.
 - [ ] Execute focused tests and compile; not run because this checkpoint does not authorize a build/test run.
-- [ ] Extend the Daily Plan callback to pass stable projected task ID, group ID and scroll restoration anchor; the current callback provides only member IDs, target map, date, title and progress context.
+- [x] Extend the Daily Plan callback to pass group ID and actual progress-context ID separately, all projected task IDs, and a stable first-task return anchor. Mixed progress contexts are split into separate launch batches.
+- [ ] Connect the return anchor to a real dashboard scroll-state owner; no scroll offset is currently available from this dashboard callback.
 
-**Current stop point:** typed contract, adapters and test source are committed on `main`; live route replacement has not started. Next is a small handoff-metadata completion, then focused validation when authorized. No APK, build, emulator or device run.
+**Current stop point:** typed contract, adapters and Daily Plan grouped handoff metadata are committed on `main`; live route replacement has not started. Next is to connect the captured return anchor to the dashboard's actual scroll state, then integrate the new reader with its session gateway before any route is redirected. Focused validation remains pending authorization. No APK, build, emulator or device run.
+
+
+## 7. Grouped Daily Plan handoff — source complete
+
+- The callback now distinguishes adhkarGroupId from adhkarProgressContextId instead of treating the group ID as the progress context.
+- Dashboard launch batches are grouped by both values, so a group with legacy/null-context items and explicit-context items cannot be opened against one incorrect counter context.
+- Every projected task ID is preserved in the launch request; taskId remains populated for single-task sessions and notification compatibility.
+- Return token preserves group ID, optional singular task ID, first-task anchor and focused placement. A scroll offset is deliberately absent because no owned scroll-state value is exposed here.
+- Regression test source added for grouped identity and invalid task ID sets; not run.
