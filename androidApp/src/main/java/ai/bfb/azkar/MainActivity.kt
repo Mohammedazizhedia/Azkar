@@ -910,6 +910,7 @@ private fun AzkarApp(
     var dailyPlanSessionContextId by remember { mutableStateOf<String?>(null) }
     // Completion visibility and undo belong to the active plan date and member set, not global lists.
     var planSessionStateDate by remember { mutableStateOf<LocalDate?>(null) }
+    var planSessionStateContextId by remember { mutableStateOf<String?>(null) }
     var planSessionMemberIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     var planSessionHiddenIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     var planSessionDismissedIds by remember { mutableStateOf<Set<String>>(emptySet()) }
@@ -918,7 +919,7 @@ private fun AzkarApp(
     var dailyPlanSessionProgressError by remember { mutableStateOf<String?>(null) }
     fun beginDailyPlanDhikrSession(date: LocalDate, memberIds: List<String>, contextId: String? = null) {
         val normalizedMembers = memberIds.toSet()
-        if (planSessionStateDate != date || planSessionMemberIds != normalizedMembers) {
+        if (planSessionStateDate != date || planSessionStateContextId != contextId || planSessionMemberIds != normalizedMembers) {
             planSessionCompletionUndoStack = emptyList()
         }
         runCatching { dailyPlanDhikrProgressStore.load(date) }
@@ -936,6 +937,7 @@ private fun AzkarApp(
                 dailyPlanSessionProgressError = failure.message ?: "تعذر قراءة تقدم أذكار هذا اليوم"
             }
         planSessionStateDate = date
+        planSessionStateContextId = contextId
         planSessionMemberIds = normalizedMembers
         dailyPlanSessionContextId = contextId
         // Reopening the same plan shows every member again without changing counters/history.
@@ -969,13 +971,16 @@ private fun AzkarApp(
         activeDailyPlanDhikrGroupTitle = null
         dailyPlanSessionContextId = null
         planSessionStateDate = null
+        planSessionStateContextId = null
     }
     var initialPlanDeepLinkConsumed by remember { mutableStateOf(false) }
     // Assigned below, after progress/targets are available. The callback runs only from user navigation.
     var handleAdhkarCollectionChange: (String) -> Unit = {}
     fun restoreHiddenAdhkarWhenReturningHome() {
         completionUndoStack = emptyList()
+        planSessionCompletionUndoStack = emptyList()
         planSessionStateDate = null
+        planSessionStateContextId = null
     }
     val selectedUserGroupDhikrOrder = remember(userDhikrGroupTree, selectedCollection) {
         if (selectedCollection.startsWith("custom:")) {
