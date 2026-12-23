@@ -79,7 +79,7 @@ class DailyPlanDhikrProgressStore(
             val eventIds = (0 until events.length()).map { events.getString(it) }.toSet()
             require(eventIds.size == events.length()) { "Duplicate Daily Plan Dhikr event IDs" }
             val contextualCounts = if (schemaVersion >= 2) {
-                val contextualJson = root.optJSONObject("contextualCounts") ?: JSONObject()
+                val contextualJson = root.getJSONObject("contextualCounts")
                 buildMap {
                     val keys = contextualJson.keys()
                     while (keys.hasNext()) {
@@ -106,6 +106,8 @@ class DailyPlanDhikrProgressStore(
             }
             val totalCounts = if (schemaVersion >= 3) readCounts("totalCounts") else counts
             val contextualTotals = if (schemaVersion >= 3) readCounts("contextualTotals") else contextualCounts
+            require(counts.all { (id, count) -> (totalCounts[id] ?: 0) >= count })
+            require(contextualCounts.all { (id, count) -> (contextualTotals[id] ?: 0) >= count })
             DailyPlanDhikrProgress(date, counts, eventIds, contextualCounts, totalCounts, contextualTotals)
         } catch (failure: Exception) {
             throw IllegalStateException(
