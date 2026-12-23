@@ -245,7 +245,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                                 }
                             item(key = "section:$sectionKey") {
                                 val allSectionSelected = sectionPlacements.all { selected[it.id] == true || isExistingInSelectedGroup(it) }
-                                val sectionExpanded = expandedSections[sectionKey] == true
+                                val sectionExpanded = expandedSections[sectionKey] != false
                                 Column(
                                     modifier = Modifier.fillMaxWidth(),
                                     verticalArrangement = Arrangement.spacedBy(5.dp)
