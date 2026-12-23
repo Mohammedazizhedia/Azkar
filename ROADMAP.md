@@ -4064,3 +4064,5 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Reduce excess horizontal/vertical padding and retain content-driven card sizing.
 - [x] Reuse the existing Appearance palette and individual color controls consistently across adhkar cards.
 - [ ] Runtime/device acceptance remains intentionally pending; no build or tests were requested in this source-only pass.
+
+- Follow-up safeguard: the target chooser is enabled only on cards whose existing route owns target edits; Daily Plan cards continue to use their established plan-target editor, avoiding a no-op selection path.
