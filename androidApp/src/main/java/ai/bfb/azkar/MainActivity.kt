@@ -1720,7 +1720,7 @@ private fun AzkarApp(
                     restoreHiddenForCollection(selectedCollection)
                     collectionsLeftSinceLastVisit = collectionsLeftSinceLastVisit - selectedCollection
                 }
-                adhkarBrowseLevel = 1
+                adhkarBrowseLevel = 0
                 selectedSubgroupId = null
             }
             else -> {
@@ -2066,10 +2066,10 @@ private fun AzkarApp(
                                 textColor = palette.text,
                                 muted = palette.muted,
                                 surface = palette.surface,
-                                selected = selectedSubgroupId == null && adhkarBrowseLevel == 1,
+                                selected = selectedSubgroupId == null && adhkarBrowseLevel == 0,
                                 showIcon = curtainPreferences.showIcons,
                                 showLabel = curtainPreferences.showLabels
-                            ) { selectedSubgroupId = null; adhkarBrowseLevel = 1; scope.launch { drawerState.close() } }
+                            ) { selectedSubgroupId = null; adhkarBrowseLevel = 0; scope.launch { drawerState.close() } }
                             drawerSubgroups.forEach { sub ->
                                 val subgroupId = sub.subgroupId.orEmpty()
                                 val subgroupEntries = allAdhkar.filter { it.categoryId == selectedCollection && it.subgroupId == subgroupId }
@@ -2355,7 +2355,7 @@ private fun AzkarApp(
                                     restoreHiddenForCollection(selectedCollection)
                                     collectionsLeftSinceLastVisit = collectionsLeftSinceLastVisit - selectedCollection
                                 }
-                                adhkarBrowseLevel = 1
+                                adhkarBrowseLevel = 0
                                 selectedSubgroupId = null
                             } else {
                                 if (restorationPreferences.restoreWhenLeavingAndReturning && selectedCollection in collectionsLeftSinceLastVisit) {
@@ -2385,7 +2385,6 @@ private fun AzkarApp(
                                 dailyPlanSessionDhikrIds != null -> "${visibleAdhkar.size} ذكر من خطة هذا اليوم"
                                 adhkarBrowseLevel == 0 -> "${allAdhkar.map { it.categoryId }.distinct().size} مجموعات رئيسية"
                                 selectedCollection.startsWith("custom:") -> "${visibleAdhkar.size} ذكر داخل المجموعة"
-                                adhkarBrowseLevel == 1 -> "${allAdhkar.count { it.categoryId == selectedCollection && it.subgroupId != null }.let { count -> if (count == 0) visibleAdhkar.size else allAdhkar.filter { it.categoryId == selectedCollection && it.subgroupId != null }.mapNotNull { it.subgroupId }.distinct().size }} تصنيفات فرعية"
                                 else -> "${visibleAdhkar.size} ذكر"
                             },
                             color = palette.muted,
@@ -2851,89 +2850,6 @@ private fun AzkarApp(
                                     )
                                 }
                             )
-                        }
-                    } else if (adhkarBrowseLevel == 1) {
-                        if (currentSubgroups.isEmpty()) {
-                            item(key = "open-category-adhkar") {
-                                Surface(
-                                    modifier = Modifier.fillMaxWidth().clickable { adhkarBrowseLevel = 2 }.animateContentSize(),
-                                    shape = RoundedCornerShape(16.dp),
-                                    color = palette.surface,
-                                    border = androidx.compose.foundation.BorderStroke(1.dp, palette.accent.copy(alpha = .15f))
-                                ) {
-                                    Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                                        Icon(Icons.Default.AutoStories, contentDescription = null, tint = palette.accent)
-                                        Spacer(Modifier.width(10.dp))
-                                        Text("عرض أذكار هذه المجموعة", color = palette.text, modifier = Modifier.weight(1f), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                                        Icon(Icons.Default.ChevronLeft, contentDescription = null, tint = palette.accent)
-                                    }
-                                }
-                            }
-                        } else {
-                            item(key = "show-all-category-adhkar") {
-                                Surface(
-                                    modifier = Modifier.fillMaxWidth().clickable {
-                                        selectedSubgroupId = null
-                                        adhkarBrowseLevel = 2
-                                    },
-                                    shape = RoundedCornerShape(15.dp),
-                                    color = palette.accent.copy(alpha = .09f),
-                                    border = androidx.compose.foundation.BorderStroke(1.dp, palette.accent.copy(alpha = .22f))
-                                ) {
-                                    Row(Modifier.padding(horizontal = 14.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
-                                        Icon(Icons.Default.AutoStories, contentDescription = null, tint = palette.accent)
-                                        Spacer(Modifier.width(10.dp))
-                                        Text("عرض كل أذكار المجموعة بما فيها المجموعات الفرعية", color = palette.text, modifier = Modifier.weight(1f), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                                        Icon(Icons.Default.ChevronLeft, contentDescription = null, tint = palette.accent)
-                                    }
-                                }
-                            }
-                            items(currentSubgroups, key = { it.first }) { (subgroupId, subgroupLabel, count) ->
-                                Surface(
-                                    modifier = Modifier.fillMaxWidth().clickable {
-                                        selectedSubgroupId = subgroupId
-                                        adhkarBrowseLevel = 2
-                                    }.drawWithContent {
-                                        drawContent()
-                                        if (activeSubgroupDropTargetId == subgroupId) {
-                                            val inset = 8.dp.toPx()
-                                            drawLine(
-                                                color = palette.accent,
-                                                start = androidx.compose.ui.geometry.Offset(inset, 2.dp.toPx()),
-                                                end = androidx.compose.ui.geometry.Offset(size.width - inset, 2.dp.toPx()),
-                                                strokeWidth = 4.dp.toPx(),
-                                                cap = androidx.compose.ui.graphics.StrokeCap.Round
-                                            )
-                                        }
-                                    },
-                                    shape = RoundedCornerShape(15.dp),
-                                    color = palette.surface,
-                                    border = androidx.compose.foundation.BorderStroke(
-                                        if (activeSubgroupDropTargetId == subgroupId) 2.5.dp else 1.dp,
-                                        palette.accent.copy(alpha = if (activeSubgroupDropTargetId == subgroupId) .95f else .12f)
-                                    )
-                                ) {
-                                    Row(Modifier.padding(horizontal = 14.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
-                                        Icon(Icons.Default.Folder, contentDescription = null, tint = palette.accent)
-                                        Spacer(Modifier.width(10.dp))
-                                        Text(subgroupLabel, color = palette.text, modifier = Modifier.weight(1f), fontSize = 13.sp, fontWeight = FontWeight.Medium)
-                                        Icon(
-                                            Icons.Default.DragHandle,
-                                            contentDescription = "اسحب لإعادة ترتيب المجموعة الفرعية",
-                                            tint = palette.muted,
-                                            modifier = Modifier.size(22.dp).dhikrReorderDragHandle(
-                                                dhikrId = subgroupId,
-                                                listState = listState,
-                                                visibleIds = currentSubgroups.map { it.first },
-                                                onDrop = { targetId -> moveSubgroupTo(selectedCollection, subgroupId, targetId) },
-                                                onTargetChanged = { activeSubgroupDropTargetId = it }
-                                            )
-                                        )
-                                        Text("${count} ذكر", color = palette.muted, fontSize = 12.sp, fontWeight = FontWeight.Medium)
-                                        Icon(Icons.Default.ChevronLeft, contentDescription = "فتح المجموعة الفرعية", tint = palette.accent)
-                                    }
-                                }
-                            }
                         }
                     } else {
                         item(key = "adhkar-redesigned-reader-overview") {
