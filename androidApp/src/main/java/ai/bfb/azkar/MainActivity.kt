@@ -2667,6 +2667,7 @@ private fun AzkarApp(
                             AdhkarLandingScreen(
                                 collections = landingCollections,
                                 expandedIds = expandedCategoryIds,
+                                activeDropTargetId = activeCategoryDropTargetId,
                                 backgroundColor = palette.background,
                                 surfaceColor = palette.surface,
                                 accentColor = palette.accent,
@@ -2818,7 +2819,10 @@ private fun AzkarApp(
                                 readerIsPlanSession -> activeDailyPlanDhikrGroupTitle ?: "جلسة أذكار الخطة"
                                 selectedCollection == "favorites" -> "الأذكار المفضلة"
                                 selectedCollection.startsWith("custom:") -> userDhikrGroupTree?.groups?.firstOrNull { it.id == selectedCollection.removePrefix("custom:") }?.name ?: "مجموعة شخصية"
-                                else -> renderedAdhkar.firstOrNull()?.categoryLabel ?: "الأذكار"
+                                selectedSubgroupId != null -> renderedAdhkar.firstOrNull()?.subgroupLabel ?: "المجموعة الفرعية"
+                                else -> renderedAdhkar.firstOrNull()?.let { item ->
+                                    prefs.getString("adhkar_category_alias_${item.categoryId}", null)?.trim()?.takeIf { it.isNotEmpty() } ?: item.categoryLabel
+                                } ?: "الأذكار"
                             }
                             AdhkarReaderScreen(
                                 title = readerTitle,
