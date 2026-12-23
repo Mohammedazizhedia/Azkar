@@ -1,3 +1,14 @@
+## Follow-up — QVP page lifecycle after appearance changes
+
+- Fixed page cleanup so disposal of an old QVP page only clears the shared page-view and marker-overlay references when that exact page is still attached.
+- This prevents an old effect cleanup from clearing the live view reference after the replacement page has already been attached. The old page is still closed normally.
+- This targets the reported crash on Mushaf open/page turns after changing page and frame settings. Device reproduction and stack-trace confirmation remain pending.
+
+## Follow-up — word-meanings download stages
+
+- The Quranics word-meanings worker now publishes explicit verification and installation stages after byte download reaches 99%.
+- The download center displays the active stage instead of appearing frozen at 99% while checksum validation and package installation run.
+
 # Quran.ws original Mushaf ornaments — merge and APK handoff
 
 - PR: [#245](https://github.com/Mohammedazizhedia/Azkar/pull/245) — merged into `main`.
