@@ -123,9 +123,9 @@ internal fun DailyPlanDashboardV2Screen(
     onOpenQuran: (ProjectedPlanItem, LocalDate) -> Unit,
 ) {
     val context = LocalContext.current
-    val latestResolveAdhkarTarget by rememberUpdatedState(resolveAdhkarTarget)
+    val latestResolveAdhkarTarget = rememberUpdatedState(resolveAdhkarTarget)
     val resolveAdhkarTargetForClosure: (String, String?, Int) -> Int = { placementId, groupId, _ ->
-        latestResolveAdhkarTarget(placementId, groupId).coerceAtLeast(1)
+        latestResolveAdhkarTarget.value(placementId, groupId).coerceAtLeast(1)
     }
     val closureStore = remember(context) { DailyPlanClosureStore(context.applicationContext) }
     val resolver = remember(context, closureStore) {
@@ -187,7 +187,7 @@ internal fun DailyPlanDashboardV2Screen(
                         if (item.axis == PlanAxis.ADHKAR) {
                             val placementId = item.sourcePlacementId ?: item.canonicalContentId
                             val effectiveTarget = placementId?.let {
-                                latestResolveAdhkarTarget(it, item.adhkarGroupId)
+                                latestResolveAdhkarTarget.value(it, item.adhkarGroupId)
                             } ?: item.target
                             projected.copy(item = item.copy(target = effectiveTarget.coerceAtLeast(1)))
                         } else projected
