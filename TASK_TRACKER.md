@@ -1,3 +1,14 @@
+## 2026-12-23 — Daily Plan V2 on main: group membership and ordering
+- [x] Merge the existing group-context implementation into `main` (PR #249, merge commit `226a2d3`).
+- [x] Persist selected V11 canonical dhikr IDs into the selected existing user-group tree when creating/editing Daily Plan V2 Adhkar rules.
+- [x] Preserve existing group membership and append new canonical records without duplicates.
+- [x] Render group shortcuts in the saved two-level group order and render each group's plan items in its saved membership order.
+- [ ] Replace legacy arrow-only group/member reordering controls with drag-and-drop while retaining accessible alternatives.
+- [ ] Complete ijtihadi target-rule precedence and schedule-occurrence lifecycle.
+- No tests, Android compilation, lint, emulator/device checks, or APK build were run.
+
+---
+
 ## 2026-12-23 — Daily Plan V2 Adhkar group-context batch
 - [x] Extend the existing V2 PlanItem identity with optional user-group and progress-context IDs; keep old records readable.
 - [x] Include group identity in Adhkar projection deduplication so one canonical dhikr can appear in multiple user groups.
