@@ -894,7 +894,9 @@ internal fun QuranReaderScreen(
         val nativeSurahHeaderFrameEnabled = if (showOrnamentalFrameSettings) frameDraftSurahHeaderFrameEnabled else surahHeaderFrameEnabled
         // Align the page 3D card to the native QVP frame when it is active.
         val nativePageFrameVisible = qvpOrnamentsEnabled && qvpOrnamentsBytes != null && qvpPageFrameEnabled
-        val pageSurfaceCardInset = if (nativePageFrameVisible) 18.dp else 8.dp
+        val pageSurfaceCardInset = if (pagePresentationStage == 0) {
+            if (nativePageFrameVisible) 2.dp else 1.dp
+        } else 0.dp
         SideEffect { studyPaneAvailable = maxWidth >= 840.dp }
         val currentHizbNumber = displayedPage.firstOrNull()?.ayah?.hizbQuarter?.let { (it + 3) / 4 } ?: 0
         Column(
@@ -1231,11 +1233,12 @@ internal fun QuranReaderScreen(
                         // shrinking native page from painting over the Surah footer during resize.
                         Box(Modifier.weight(1f).fillMaxWidth().clipToBounds()) {
                 Card(
-                    modifier = Modifier.fillMaxSize().padding(pageSurfaceCardInset).quran3dLayer(effective3dDepth, textCard3dEnabled),
-                    shape = if (textCard3dEnabled) RoundedCornerShape(18.dp) else RoundedCornerShape(0.dp),
-                    colors = CardDefaults.cardColors(containerColor = if (textCard3dEnabled) Color.White else Color.Transparent),
-                    border = if (textCard3dEnabled) androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC6A45D)) else null,
-                    elevation = CardDefaults.cardElevation(defaultElevation = if (textCard3dEnabled) (9f * effective3dDepth).dp else 0.dp)
+                    modifier = Modifier.fillMaxSize().padding(pageSurfaceCardInset)
+                        .quran3dLayer(effective3dDepth, textCard3dEnabled && pagePresentationStage < 2),
+                    shape = if (textCard3dEnabled && pagePresentationStage < 2) RoundedCornerShape(18.dp) else RoundedCornerShape(0.dp),
+                    colors = CardDefaults.cardColors(containerColor = if (textCard3dEnabled && pagePresentationStage < 2) Color.White else Color.Transparent),
+                    border = if (textCard3dEnabled && pagePresentationStage < 2) androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC6A45D)) else null,
+                    elevation = CardDefaults.cardElevation(defaultElevation = if (textCard3dEnabled && pagePresentationStage < 2) (9f * effective3dDepth).dp else 0.dp)
                 ) {
                 QuranWsPageSurface(
                     pageBytes = madinahPageBytes!!,
@@ -1335,7 +1338,7 @@ internal fun QuranReaderScreen(
                                 ) { Text("إضافة الآيات المحددة إلى الأذكار") }
                             }
                         }
-                        if (readerChromeVisible) Card(
+                        if (readerChromeVisible || pagePresentationStage == 1) Card(
                             modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp).quran3dLayer(effective3dDepth, cardsEnabled),
                             shape = if (cardsEnabled) RoundedCornerShape(14.dp) else RoundedCornerShape(0.dp),
                             colors = CardDefaults.cardColors(containerColor = if (cardsEnabled) Color(0xFFFCFBF7) else Color.Transparent),

@@ -1,7 +1,7 @@
 ## Unreleased — Mushaf three-stage page presentation and Build 20 recovery (2026-12-23)
-- Kept the default Hafs reader and its existing settings as stage 1 while reducing external whitespace.
-- Added stage 2: keep the page frame and expand the page viewport by hiding reader chrome.
-- Added stage 3: page-only focus by hiding the outer card/frame and reader chrome, without changing page data or printed layout.
+- Kept the default Hafs reader and existing settings as stage 1, reducing outer and page-card margins to near zero.
+- Added stage 2: keep the page frame and Juz/Hizb/page/Surah footer cards, hide the top toolbar, and expand the page viewport.
+- Added stage 3: hide toolbar/footer and remove inner/outer card frames and the QVP page frame, without changing page data or printed layout.
 - Stage changes are pinch-driven at the fitted page; native zoom/reflow remains available when zoomed.
 - Repaired the Daily Plan V2 resolver callback scope and missing progress-model import that blocked the previous Build 20 Kotlin compile.
 - Build verification and physical-device acceptance are pending; no emulator is used.

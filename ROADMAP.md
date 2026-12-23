@@ -1,8 +1,8 @@
 ## 2026-12-23 — Mushaf three-stage presentation + mainline Build 20 recovery
 
-- [x] Keep stage 1 as the default Hafs reader with existing settings and near-zero outer spacing.
-- [x] Add stage 2: retain the page frame and expand the page viewport by hiding reader chrome.
-- [x] Add stage 3: hide the outer card/frame and reader chrome while preserving the same printed page layout.
+- [x] Keep stage 1 as the default Hafs reader with existing settings and near-zero external/page-card spacing.
+- [x] Add stage 2: keep the page frame and navigation footer cards, hide the top toolbar, and expand the page viewport.
+- [x] Add stage 3: hide toolbar/footer and remove inner/outer card frames and the QVP page frame while preserving the printed page layout.
 - [x] Use pinch transitions only at the fitted page; preserve native zoom/reflow while zoomed.
 - [x] Repair Daily Plan V2 resolver scope and progress-model import errors from the failed Build 20 compile.
 - [ ] Exact-main Build 20 APK verification and stable-signature check; no emulator.

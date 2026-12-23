@@ -1,7 +1,7 @@
 ## 2026-12-23 — Mushaf three-stage page presentation and Build 20 recovery
 
-- Source base: `main` at `fcc6f46003b6d1dc94e49cd5b3b8bca6755f1081`, including merged Daily Plan V2 group-context updates (PR #249) and recurring reminder work.
-- Stage 1 is the default Hafs reader with existing settings and near-zero outer margins. Stage 2 keeps the page frame while hiding reader chrome and expanding the page viewport. Stage 3 removes the outer card/frame and reader chrome for page-only focus. Pinch stage changes occur at the fitted printed page; native zoom/reflow remains available when the page is zoomed.
+- Source base: `main` at `24dad0412c17e87f16ebbb05c9daeec07ac781fb`, including merged Daily Plan V2 group-context updates (PR #249) and recurring reminder work.
+- Stage 1 is the default Hafs reader with existing settings, the original reader chrome, and near-zero external/page-card margins. Stage 2 hides the top toolbar, retains the page frame and Juz/Hizb/page/Surah footer cards, and expands the page viewport. Stage 3 hides reader chrome and both page-card frames for page-only focus. Pinch stage changes occur at the fitted printed page; native zoom/reflow remains available when zoomed.
 - Page bytes, verse order, printed page layout, user preferences, QVP zoom-step preference, Quran data, and non-reader features remain unchanged. Stage selection is temporary and resets to the default when the reader is reopened.
 - Repaired the resolver-scope and progress-model import errors found in the failed Build 20 attempt. Exact-main APK build is the verification gate; no emulator is used.
 - Build 20 on `fcc6f46` failed during Kotlin compilation in `DailyPlanDashboardV2Preview.kt`; no APK artifact was produced. Last successful signed APK remains Build 19 from `f40d59e`.
