@@ -1,3 +1,13 @@
+## 2026-12-23 — Adhkar landing coverage follow-up
+
+- Extended the new landing to render saved user groups in `UserDhikrGroupTreeValidator.ordered` hierarchy order, including one-level subgroup indentation and each group's current member count. Selecting a user group opens the same existing `custom:<groupId>` reader context; no group membership or storage changes.
+- Canonical collection cards now expand/collapse their subgroup choices in place; subgroup taps open that exact subgroup, and “عرض المجموعة” opens all items. Leaf collections open directly. This avoids sending the new landing back through the old level-1 subgroup chooser.
+- Existing personal-group ordering and management remain owned by the current group repository/management UI; this landing displays the persisted order and does not add a second reorder store.
+- The level-2 reader progress header and existing `DhikrCard` callbacks remain in place. The old per-dhikr card body is still a known unfinished presentation migration.
+- No build/tests/APK/emulator/device validation was run.
+
+---
+
 ## 2026-12-23 — Adhkar replacement UI, first live slice
 
 - Added and wired `AdhkarLandingScreen.kt`: the main Adhkar entry now uses the new landing presentation for canonical V11 collections, with count chips, favorite shortcut, expandable subgroups, direct collection/open-all actions and the existing drag-reorder callback.
