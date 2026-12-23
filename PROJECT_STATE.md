@@ -1,3 +1,14 @@
+## 2026-12-23 — Adhkar new-reader UI audit (source-confirmed)
+
+- Rechecked the current `main` source after commit `15c2912691796baa430cf7e9baa39a1089d16aef` before starting UI work.
+- Confirmed there is **no implemented replacement Adhkar landing/reader screen** yet. `AdhkarReaderScreen.kt` and `AdhkarLandingScreen.kt` are listed as future files in the readiness plan but do not exist in the Android source directory.
+- Existing paired 3D collection cards and Daily Plan group chooser are prior navigation/picker improvements only. They still lead to `MainActivity`'s legacy `adhkarBrowseLevel` list route.
+- Existing `DhikrCard` is a feature-rich legacy card (text, source/virtue, favorite, notes, management actions and counter); it is not the replacement reader experience. Preserve its behaviors during migration, but do not treat it as the new screen.
+- Next implementation slice: add the actual unified Adhkar landing + group-content + focused-reader presentation, then connect it to the already committed typed launch request and gateway. Do not redirect routes until the new screen can preserve all required actions and return state.
+- No Kotlin source changed in this audit checkpoint. No build, tests, APK, emulator or device run.
+
+---
+
 ## 2026-12-23 — External entry-point audit closed
 
 - Completed the remaining external entry-point check: `AzkarWidget.kt` currently exposes linked-counter increment/decrement actions only; no widget navigation/deep link to the Adhkar reader was found. `OutsideAppDhikrBubbleService` owns a separate overlay and persistent notification with stop/restore controls; it does not currently launch the in-app reader. Daily Plan reminder notification remains the confirmed external task deep link.
