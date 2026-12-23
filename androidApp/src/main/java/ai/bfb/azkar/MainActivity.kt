@@ -2781,7 +2781,6 @@ private fun AzkarApp(
                                 }.orEmpty(),
                                 expandedIds = expandedCategoryIds,
                                 activeDropTargetId = activeCategoryDropTargetId,
-                                backgroundColor = palette.background,
                                 surfaceColor = palette.surface,
                                 accentColor = palette.accent,
                                 textColor = palette.text,
