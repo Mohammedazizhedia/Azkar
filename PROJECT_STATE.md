@@ -4410,3 +4410,8 @@ A push-triggered GitHub Actions run `50990918887` (`Build 19 APK (no tests)`) st
 ## 2026-12-23 — Daily Plan V2 Adhkar lifecycle checkpoint
 
 The current main source already contains recurrence projection for one-time, daily, weekly, monthly and yearly Adhkar rules. Each selected operational date has its own repetition ledger, so each due occurrence date starts with a fresh active count while prior dates remain intact. Completing a reader session clears only its active group-context display counters and preserves cumulative date totals. Closed-date writes remain blocked. The month calendar reads date-specific projection/history. Optional scheduled time is stored, but end-to-end alarm delivery and device acceptance remain open. No tests/build/APK were run for this checkpoint.
+
+
+## 2026-12-23 — Reminder/progress context consistency
+
+V2 Adhkar reminder completion now reads the same group-context counter as the visible group card and reader. This prevents another group or the legacy canonical counter from falsely marking the current group's scheduled item complete. Regression test source added; not run. Runtime/device acceptance remains open.
