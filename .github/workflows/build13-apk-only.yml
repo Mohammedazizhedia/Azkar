@@ -1,5 +1,6 @@
 name: Build 26 APK (no tests)
 # User-authorized APK-only handoff for Adhkar content colors and Daily Plan V2 visual correction; no tests or emulator.
+# [build-apk] Exact-main compile and signed Build 26 artifact gate.
 
 on:
   workflow_dispatch:
