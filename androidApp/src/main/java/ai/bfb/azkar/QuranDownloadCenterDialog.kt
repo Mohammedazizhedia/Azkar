@@ -744,6 +744,13 @@ private fun QuranicsWordMeaningsInstallCard(
     val isRunning = state == WorkInfo.State.RUNNING
     val isWaiting = state == WorkInfo.State.ENQUEUED || state == WorkInfo.State.BLOCKED
     val progress = workInfo?.progress?.getInt(QuranicsWordMeaningPackageDownloadWorker.KEY_PROGRESS, -1) ?: -1
+    val stage = workInfo?.progress?.getString(QuranicsWordMeaningPackageDownloadWorker.KEY_STAGE)
+    val progressLabel = when (stage) {
+        QuranicsWordMeaningPackageDownloadWorker.STAGE_VERIFYING -> "اكتمل التنزيل؛ جارٍ التحقق من سلامة الحزمة…"
+        QuranicsWordMeaningPackageDownloadWorker.STAGE_INSTALLING -> "تم التحقق؛ جارٍ تثبيت المعاني داخل المصحف…"
+        QuranicsWordMeaningPackageDownloadWorker.STAGE_COMPLETE -> "اكتمل التنزيل والتثبيت."
+        else -> if (progress >= 0) "تنزيل الحزمة: $progress٪" else "جارٍ تنزيل الحزمة…"
+    }
     val error = if (state == WorkInfo.State.FAILED) {
         workInfo?.outputData?.getString(QuranicsWordMeaningPackageDownloadWorker.KEY_ERROR)
     } else null
@@ -775,7 +782,7 @@ private fun QuranicsWordMeaningsInstallCard(
                     modifier = Modifier.fillMaxWidth(),
                     color = accent
                 )
-                Text(if (progress >= 0) "تنزيل وتثبيت الحزمة: $progress٪" else "جارٍ تنزيل الحزمة والتحقق منها وتثبيتها…", color = muted, fontSize = 11.sp)
+                Text(progressLabel, color = muted, fontSize = 11.sp)
             }
             if (isInstalled) {
                 Text("مفعّلة داخل القارئ — $installedCount موضعًا ملوّنًا", color = accent, fontWeight = FontWeight.SemiBold, fontSize = 11.sp)

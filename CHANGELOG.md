@@ -1,3 +1,8 @@
+## Unreleased — QVP page lifecycle and word-meanings download progress
+
+- Fixed QVP page cleanup to retain the active Android page-view reference when the previous page is disposed after a replacement has already been attached. This addresses the reported crash after changing Mushaf page/frame appearance settings; device validation is still pending.
+- Added explicit verification and installation progress stages for the Quranics word-meanings package, so the download center no longer appears stuck at 99% while checksum validation and installation run.
+
 ## Unreleased — Mushaf page card/frame alignment
 - Align the 3D card around the Mushaf page inward when the official native page frame is enabled; restore its normal size when the frame is disabled. Footer and Surah title cards are unchanged.
 

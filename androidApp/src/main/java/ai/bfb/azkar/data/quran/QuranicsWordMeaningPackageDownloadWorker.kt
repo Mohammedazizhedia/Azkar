@@ -75,6 +75,12 @@ class QuranicsWordMeaningPackageDownloadWorker(
                 connection.disconnect()
             }
 
+            setProgress(workDataOf(
+                KEY_STAGE to STAGE_VERIFYING,
+                KEY_PROGRESS to 99,
+                KEY_PROGRESS_BYTES to EXPECTED_SIZE_BYTES,
+                KEY_PROGRESS_TOTAL to EXPECTED_SIZE_BYTES
+            ))
             if (target.length() != EXPECTED_SIZE_BYTES) {
                 target.delete()
                 return Result.retry()
@@ -85,6 +91,12 @@ class QuranicsWordMeaningPackageDownloadWorker(
                 return Result.failure(workDataOf(KEY_ERROR to "فشل التحقق من بصمة حزمة المعاني."))
             }
 
+            setProgress(workDataOf(
+                KEY_STAGE to STAGE_INSTALLING,
+                KEY_PROGRESS to 99,
+                KEY_PROGRESS_BYTES to EXPECTED_SIZE_BYTES,
+                KEY_PROGRESS_TOTAL to EXPECTED_SIZE_BYTES
+            ))
             val installed = target.inputStream().use { input ->
                 QuranOfflinePackageRepository(applicationContext).install(
                     input,
@@ -103,6 +115,7 @@ class QuranicsWordMeaningPackageDownloadWorker(
             val highlightedWords = installed.wordMeanings.values.sumOf { ayah -> ayah.words.count { it.isDifficultWord } }
             target.delete()
             setProgress(workDataOf(
+                KEY_STAGE to STAGE_COMPLETE,
                 KEY_PROGRESS to 100,
                 KEY_PROGRESS_BYTES to EXPECTED_SIZE_BYTES,
                 KEY_PROGRESS_TOTAL to EXPECTED_SIZE_BYTES
@@ -137,6 +150,10 @@ class QuranicsWordMeaningPackageDownloadWorker(
     companion object {
         const val UNIQUE_WORK_NAME = "quranics-word-meanings-v5"
         const val KEY_PROGRESS = "download_progress"
+        const val KEY_STAGE = "download_stage"
+        const val STAGE_VERIFYING = "verifying"
+        const val STAGE_INSTALLING = "installing"
+        const val STAGE_COMPLETE = "complete"
         const val KEY_PROGRESS_BYTES = "download_progress_bytes"
         const val KEY_PROGRESS_TOTAL = "download_progress_total"
         const val KEY_ERROR = "error"
