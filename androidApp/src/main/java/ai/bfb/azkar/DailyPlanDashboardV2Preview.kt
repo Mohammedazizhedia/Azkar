@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -759,13 +760,6 @@ internal fun DailyPlanDashboardV2Content(
                                             (item.legacyPayload?.dhikrIds.orEmpty() +
                                                 listOfNotNull(item.legacyPayload?.dhikrId, item.canonicalContentId)).distinct()
                                         }.distinct()
-                                        // The reader displays placement IDs; canonical IDs remain the counter/progress keys.
-                                        val groupDhikrPlacementIds = visibleSectionItems.flatMap { projected ->
-                                            val item = projected.item
-                                            item.sourcePlacementId?.let { listOf(it) }
-                                                ?: (item.legacyPayload?.dhikrIds.orEmpty() +
-                                                    listOfNotNull(item.legacyPayload?.dhikrId, item.canonicalContentId))
-                                        }.distinct()
                                         // The repetition counter is the single source of truth for adhkar completion.
                                         // Avoid a second independent checkbox state that can disagree with the visible count.
                                         val groupCompletedCount = visibleSectionItems.sumOf { projected ->
@@ -810,7 +804,7 @@ internal fun DailyPlanDashboardV2Content(
                                             .groupBy { it.item.adhkarGroupId }
                                         if (adhkarItemsByUserGroup.isNotEmpty()) {
                                             Row(
-                                                modifier = Modifier.fillMaxWidth(),
+                                                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                                                 horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.End)
                                             ) {
                                                 adhkarItemsByUserGroup.forEach { (userGroupId, groupItems) ->
