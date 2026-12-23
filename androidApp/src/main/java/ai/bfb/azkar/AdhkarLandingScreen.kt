@@ -60,7 +60,6 @@ internal fun AdhkarLandingScreen(
     userGroups: List<AdhkarLandingUserGroup>,
     expandedIds: Set<String>,
     activeDropTargetId: String?,
-    backgroundColor: Color,
     surfaceColor: Color,
     accentColor: Color,
     textColor: Color,
