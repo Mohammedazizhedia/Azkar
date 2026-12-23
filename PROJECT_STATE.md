@@ -1,3 +1,13 @@
+## 2026-12-23 — Daily Plan V2 Adhkar group-context implementation
+
+Working branch: `feat/daily-plan-adhkar-group-context` (PR #249 Draft/open; not merged). The current slice reuses the existing user-owned group tree and V2 authoring/progress stores. V2 plan items now carry optional group/progress-context IDs; projection deduplication is group-aware; the authoring dialog can select an existing group; the same source placement can be added to multiple groups; and schema-2 date-scoped counters keep independent counts per group while preserving schema-1 canonical counts.
+
+The V2 card counter and completion summary now read/write the selected item's group context. Legacy ungrouped items continue using the canonical date-scoped counter. No group repository migration or V1 writes were introduced.
+
+Validation boundary: source edits only. No tests, Android compilation, lint, emulator/device checks, APK build, or merge were performed. Exact-head verification remains required. Next: verify compile/static correctness, complete ordinary-reader parity and membership/order integration, then implement ijtihadi target rules and recurrence occurrence lifecycle. Mushaf remains out of scope.
+
+---
+
 ## 2026-12-22 — Refresh pinned Quranpedia package downloads
 
 - Updated the Android download worker's pinned archive sizes and SHA-256 values for all four Quranpedia tafsir packages to match the newly published `quran-content` artifacts generated from the official manifest.
