@@ -3877,3 +3877,13 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [ ] Finish remaining origin handoffs and return restoration before retiring legacy presentation.
 - Source commits: `51619f08910603ad90865216f0bbf390dde3d995`, `56a4ed4f8bdfff4ca7dca17b2f3cdff052e9bd20`.
 - No compilation, tests, APK, emulator or device validation in this pass.
+
+
+### Adhkar experience replacement — landing visual alignment (2026-12-23)
+
+- [x] Align the groups landing hero with the matte surface system and restrained accent edge.
+- [x] Reduce excess card elevation without removing the established card hierarchy.
+- [x] Preserve collection, subgroup, favorites and reorder behavior.
+- [ ] Verify light/dark contrast and tablet presentation on device after authorization.
+- Source commit: `e0ad9a0456978af91dbe777d48492bf4778bb2d2`.
+- No build/tests/APK/emulator/device validation.
