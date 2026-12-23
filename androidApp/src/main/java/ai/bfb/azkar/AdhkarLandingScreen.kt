@@ -3,6 +3,7 @@ package ai.bfb.azkar
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -25,7 +26,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -77,16 +77,7 @@ internal fun AdhkarLandingScreen(
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(13.dp)) {
         Column(
             Modifier.fillMaxWidth()
-                .background(
-                    Brush.verticalGradient(
-                        listOf(
-                            surfaceColor,
-                            surfaceColor.copy(alpha = .98f),
-                            backgroundColor.copy(alpha = .96f)
-                        )
-                    ),
-                    RoundedCornerShape(24.dp)
-                )
+                .background(surfaceColor, RoundedCornerShape(24.dp))
                 .border(1.dp, accentColor.copy(alpha = .18f), RoundedCornerShape(24.dp))
                 .padding(horizontal = 18.dp, vertical = 19.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
