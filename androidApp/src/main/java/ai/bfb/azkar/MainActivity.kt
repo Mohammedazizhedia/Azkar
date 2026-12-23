@@ -4717,12 +4717,20 @@ internal fun DhikrCard(
     Column(
         Modifier.fillMaxWidth().then(if (reduceMotion) Modifier else Modifier.animateContentSize())
             .clip(RoundedCornerShape(cardCornerRadius.dp))
-            .background(Brush.linearGradient(listOf(Color.White.copy(alpha = .12f + palette.glassGlow * .10f), palette.surface.copy(alpha = 1f).copy(alpha = palette.surface.alpha), palette.accent.copy(alpha = .035f + palette.glassGlow * .06f))))
+            .background(
+                Brush.verticalGradient(
+                    listOf(
+                        palette.surface.copy(alpha = 1f),
+                        palette.surface.copy(alpha = .97f),
+                        palette.background.copy(alpha = .94f)
+                    )
+                )
+            )
             .border(
                 if (isReorderTarget) 2.5.dp else if (showVerificationColors && verificationColorStyle == "BORDER") 1.5.dp else 1.dp,
                 if (isReorderTarget) palette.accent.copy(alpha = .95f)
                 else if (showVerificationColors && verificationColorStyle == "BORDER") verificationColor.copy(alpha = .82f)
-                else palette.accent.copy(alpha = (.12f + palette.glassGlow * .24f).coerceIn(.12f, .38f)),
+                else palette.accent.copy(alpha = .24f),
                 RoundedCornerShape(cardCornerRadius.dp)
             )
             .drawWithContent {
@@ -4760,7 +4768,7 @@ internal fun DhikrCard(
                 Box(Modifier.size(8.dp).clip(CircleShape).background(verificationColor))
                 Spacer(Modifier.width(7.dp))
             }
-            Text(dhikr.title, color = palette.accent, fontSize = (13 * fontScale).sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Text(dhikr.title, color = palette.accent, fontSize = (15 * fontScale).sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             if (showManagementActions) {
                 Icon(
                     Icons.Default.DragHandle,
