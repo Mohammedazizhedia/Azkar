@@ -1,3 +1,13 @@
+## 2026-12-23 — Daily Plan V2 Adhkar group-context implementation
+
+Working branch: `feat/daily-plan-adhkar-group-context` (PR #249 Draft/open; not merged). The current slice reuses the existing user-owned group tree and V2 authoring/progress stores. V2 plan items now carry optional group/progress-context IDs; projection deduplication is group-aware; the authoring dialog can select an existing group; the same source placement can be added to multiple groups; and schema-2 date-scoped counters keep independent counts per group while preserving schema-1 canonical counts.
+
+The V2 card counter and completion summary now read/write the selected item's group context. Full-screen reader shortcuts are split per user group, and the reader's load/save/undo counter path receives the same context ID. Legacy ungrouped items continue using the canonical date-scoped counter. No group repository migration or V1 writes were introduced.
+
+Validation boundary: source edits only. No tests, Android compilation, lint, emulator/device checks, APK build, or merge were performed. Exact-head verification remains required. Next: verify compile/static correctness, finish canonical-record membership persistence and saved hierarchy/order integration, then implement ijtihadi target rules and recurrence occurrence lifecycle. Mushaf remains out of scope.
+
+---
+
 ## 2026-12-22 — Refresh pinned Quranpedia package downloads
 
 - Updated the Android download worker's pinned archive sizes and SHA-256 values for all four Quranpedia tafsir packages to match the newly published `quran-content` artifacts generated from the official manifest.
@@ -4357,4 +4367,4 @@ A push-triggered GitHub Actions run `50990918887` (`Build 19 APK (no tests)`) st
 - Current authoring supports source V11 placement selection and one-time/recurring rules; user-owned group management exists separately. Integration of those groups into the Daily Plan V2 authoring/projection lifecycle is the next implementation task.
 - Accepted target semantics: ijtihadi settings affect the effective target only; never mutate completed count or historical progress. More specific group/dhikr placement rules override general rules.
 - Accepted reset semantics: leaving/reopening does not reset progress. Each new scheduled occurrence may begin a fresh active counter, while prior date/occurrence progress remains in history. Session completion must not erase the date ledger.
-- No implementation code, tests, build, APK, or device verification is claimed by this checkpoint. APK workflow remains user-triggered only.
+- Implementation started on `feat/daily-plan-adhkar-group-context`: `PlanItem` now supports optional Adhkar group/progress-context IDs; rule serialization reads old records and round-trips the new fields; the progress ledger reads schema v1 and writes schema v2 with independent context counters while retaining legacy canonical counts. The factory accepts optional group/context metadata. Added regression test source for context isolation and legacy readback, plus factory metadata coverage. Tests were not run. UI authoring and reader/counter wiring remain open. No build/APK/device verification; APK workflow remains user-triggered only.

@@ -3659,4 +3659,4 @@ Acceptance evidence required: exact-head CI, emulator interaction tests, screens
 - Complete/close a day; historical data remains immutable and V1 data remains untouched.
 - No APK/build unless the user explicitly requests an APK for testing.
 
-Current execution point: baseline source audit completed; Batch 1 is the next code change. No implementation commit, tests, or APK are claimed in this planning update.
+Current execution point: Batch 1 is partially implemented on `feat/daily-plan-adhkar-group-context` (PR #249, Draft/open). The V2 authoring dialog can choose an existing user group; group-aware duplicate checks and projection identity allow the same source placement in multiple groups; V2 cards and full-screen reader counter load/save/undo use the selected group context; schema-v2 contextual counters preserve schema-v1 canonical data. Still open in Batch 1/2: persist V11 canonical records as actual group membership and honor the saved hierarchy/order throughout plan display. No tests, Android compilation, lint, device checks, APK build, or merge have been performed.

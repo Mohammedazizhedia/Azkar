@@ -907,6 +907,7 @@ private fun AzkarApp(
     var prayerSessionDhikrIds by remember { mutableStateOf<Set<String>?>(null) }
     var dailyPlanSessionDhikrIds by remember { mutableStateOf<List<String>?>(null) }
     var dailyPlanSessionTargetOverrides by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
+    var dailyPlanSessionContextId by remember { mutableStateOf<String?>(null) }
     // Completion visibility and undo belong to the active plan date and member set, not global lists.
     var planSessionStateDate by remember { mutableStateOf<LocalDate?>(null) }
     var planSessionMemberIds by remember { mutableStateOf<Set<String>>(emptySet()) }
@@ -915,14 +916,19 @@ private fun AzkarApp(
     var planSessionCompletionUndoStack by remember { mutableStateOf<List<DhikrCompletionUndo>>(emptyList()) }
     var dailyPlanSessionProgress by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
     var dailyPlanSessionProgressError by remember { mutableStateOf<String?>(null) }
-    fun beginDailyPlanDhikrSession(date: LocalDate, memberIds: List<String>) {
+    fun beginDailyPlanDhikrSession(date: LocalDate, memberIds: List<String>, contextId: String? = null) {
         val normalizedMembers = memberIds.toSet()
         if (planSessionStateDate != date || planSessionMemberIds != normalizedMembers) {
             planSessionCompletionUndoStack = emptyList()
         }
         runCatching { dailyPlanDhikrProgressStore.load(date) }
             .onSuccess { snapshot ->
-                dailyPlanSessionProgress = snapshot.counts
+                val canonicalIds = memberIds.mapNotNull { memberId ->
+                    allAdhkar.firstOrNull { it.id == memberId }?.canonicalDhikrId ?: memberId
+                }.distinct()
+                dailyPlanSessionProgress = canonicalIds.associateWith { canonicalId ->
+                    snapshot.count(canonicalId, contextId)
+                }
                 dailyPlanSessionProgressError = null
             }
             .onFailure { failure ->
@@ -931,6 +937,7 @@ private fun AzkarApp(
             }
         planSessionStateDate = date
         planSessionMemberIds = normalizedMembers
+        dailyPlanSessionContextId = contextId
         // Reopening the same plan shows every member again without changing counters/history.
         planSessionHiddenIds = emptySet()
         planSessionDismissedIds = emptySet()
@@ -946,7 +953,8 @@ private fun AzkarApp(
                 dhikrId = dhikrId,
                 eventId = UUID.randomUUID().toString(),
                 action = DailyPlanDhikrProgressStore.Action.SET,
-                requestedCount = count.coerceAtLeast(0)
+                requestedCount = count.coerceAtLeast(0),
+                contextId = dailyPlanSessionContextId
             )
         }.onSuccess { savedCount ->
             dailyPlanSessionProgress = dailyPlanSessionProgress + (dhikrId to savedCount)
@@ -956,8 +964,10 @@ private fun AzkarApp(
     }
     fun exitDailyPlanDhikrSessionForBrowse() {
         dailyPlanSessionDhikrIds = null
+        dailyPlanSessionContextId = null
         returnToDailyPlanV2AfterDhikr = false
         activeDailyPlanDhikrGroupTitle = null
+        dailyPlanSessionContextId = null
         planSessionStateDate = null
     }
     var initialPlanDeepLinkConsumed by remember { mutableStateOf(false) }
@@ -1144,6 +1154,7 @@ private fun AzkarApp(
             planSessionStateDate = null
         }
         dailyPlanSessionDhikrIds = null
+        dailyPlanSessionContextId = null
         val previousCollectionId = selectedCollection
         if (nextCollectionId != previousCollectionId) {
             val previousItems = when {
@@ -1411,7 +1422,7 @@ private fun AzkarApp(
         val targetId = sessionIds.firstOrNull() ?: return@LaunchedEffect
         val targetDhikr = selectedDhikrs.first()
         restoreHiddenAdhkarWhenReturningHome()
-        beginDailyPlanDhikrSession(planDate, sessionIds)
+        beginDailyPlanDhikrSession(planDate, sessionIds, projectedItem?.adhkarProgressContextId)
         returnToDailyPlanV2AfterDhikr = true
         dailyPlanV2ReturnDate = planDate
         selectedCollection = targetDhikr.categoryId
@@ -1452,6 +1463,7 @@ private fun AzkarApp(
         returnToPrayerDashboardAfterDhikr = false
         prayerSessionDhikrIds = null
         dailyPlanSessionDhikrIds = null
+        dailyPlanSessionContextId = null
         restoreHiddenAdhkarWhenReturningHome()
         if (shouldReturnToDailyPlanV2) {
             activeDailyPlanDhikrGroupTitle = null
@@ -1483,6 +1495,7 @@ private fun AzkarApp(
                 returnToDailyPlanV2AfterDhikr = false
                 activeDailyPlanDhikrGroupTitle = null
                 dailyPlanSessionDhikrIds = null
+                dailyPlanSessionContextId = null
                 prayerSessionDhikrIds = null
                 restoreHiddenAdhkarWhenReturningHome()
                 showDailyPlanV2 = true
@@ -1492,6 +1505,7 @@ private fun AzkarApp(
                 returnToPrayerDashboardAfterDhikr = false
                 prayerSessionDhikrIds = null
                 dailyPlanSessionDhikrIds = null
+                dailyPlanSessionContextId = null
                 restoreHiddenAdhkarWhenReturningHome()
                 showPrayerDashboard = true
                 openPrayerAccountabilityPanel = false
@@ -2099,6 +2113,7 @@ private fun AzkarApp(
                                 returnToDailyPlanV2AfterDhikr = false
                                 activeDailyPlanDhikrGroupTitle = null
                                 dailyPlanSessionDhikrIds = null
+                                dailyPlanSessionContextId = null
                                 restoreHiddenAdhkarWhenReturningHome()
                                 showDailyPlanV2 = true
                                 showHomeDashboard = false
@@ -3571,6 +3586,7 @@ private fun AzkarApp(
                     modifier = Modifier.align(Alignment.BottomCenter),
                     onHome = {
                         dailyPlanSessionDhikrIds = null
+                        dailyPlanSessionContextId = null
                         prayerSessionDhikrIds = null
                         returnToDailyPlanAfterPrayerDashboard = false
                                                 pendingQuranPage = null
@@ -3584,6 +3600,7 @@ private fun AzkarApp(
                                                 returnToPrayerDashboardAfterDhikr = false
                         prayerSessionDhikrIds = null
                         dailyPlanSessionDhikrIds = null
+                        dailyPlanSessionContextId = null
                         restoreHiddenAdhkarWhenReturningHome()
                         pendingQuranPage = null
                         showHomeDashboard = false
@@ -3934,7 +3951,7 @@ private fun AzkarApp(
                     showDailyPlanV2 = false
                     showHomeDashboard = true
                 },
-                onOpenAdhkar = { memberIds, targetOverrides, taskDate, groupTitle ->
+                onOpenAdhkar = { memberIds, targetOverrides, taskDate, groupTitle, groupContextId ->
                     val requestedIds = memberIds.distinct()
                     // V2 passes placement IDs; legacy callers may still supply canonical IDs.
                     // Resolve in the supplied order, then deduplicate canonical content.
@@ -3945,7 +3962,7 @@ private fun AzkarApp(
                     val validIds = selectedDhikrs.map { it.id }.distinct()
                     if (validIds.isNotEmpty()) {
                         dailyPlanV2ReturnDate = taskDate
-                        beginDailyPlanDhikrSession(taskDate, validIds)
+                        beginDailyPlanDhikrSession(taskDate, validIds, groupContextId)
                         activeDailyPlanDhikrGroupTitle = groupTitle
                                                 returnToDailyPlanV2AfterDhikr = true
                         dailyPlanSessionDhikrIds = validIds

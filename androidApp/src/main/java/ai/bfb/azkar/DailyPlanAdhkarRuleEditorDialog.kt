@@ -13,6 +13,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -32,6 +34,8 @@ import ai.bfb.azkar.domain.content.DhikrContent
 import ai.bfb.azkar.domain.content.DhikrPlacement
 import ai.bfb.azkar.domain.dailyplan.PlanRecurrence
 import ai.bfb.azkar.domain.dailyplan.PlanPlacement
+import ai.bfb.azkar.data.groups.SharedPreferencesUserDhikrGroupRepository
+import ai.bfb.azkar.domain.groups.UserDhikrGroupTreeValidator
 import java.time.LocalTime
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -39,7 +43,8 @@ import java.time.LocalDate
 internal data class SelectedAdhkarPlacement(
     val content: DhikrContent,
     val placement: DhikrPlacement,
-    val targetCountOverride: Int?
+    val targetCountOverride: Int?,
+    val adhkarGroupId: String? = null
 )
 
 private enum class AdhkarBrowseFilter { MORNING, EVENING, AFTER_PRAYER, GENERAL, ALL }
@@ -68,12 +73,22 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     var schedulePlacement by remember(initialSchedulePlacement) { mutableStateOf(initialSchedulePlacement) }
     var scheduledAtText by remember(initialScheduledAt) { mutableStateOf(initialScheduledAt.orEmpty()) }
     val context = androidx.compose.ui.platform.LocalContext.current
+    val userGroups = remember(context) {
+        runCatching {
+            UserDhikrGroupTreeValidator.ordered(
+                SharedPreferencesUserDhikrGroupRepository(context.applicationContext).loadTree().groups
+            )
+        }.getOrDefault(emptyList())
+    }
+    var selectedGroupId by remember(initialSelection) {
+        mutableStateOf(initialSelection.firstOrNull()?.adhkarGroupId)
+    }
+    var groupMenuExpanded by remember { mutableStateOf(false) }
     val expandedSections = remember { mutableStateMapOf<String, Boolean>() }
     val expandedSubgroups = remember { mutableStateMapOf<String, Boolean>() }
     val selected = remember(initialSelection, existingPlacementIds) {
         mutableStateMapOf<String, Boolean>().apply {
             initialSelection.forEach { put(it.placement.id, true) }
-            existingPlacementIds.forEach { put(it, true) }
         }
     }
     val initialCountOverrides = remember(initialSelection) { initialSelection.associate { it.placement.id to it.targetCountOverride } }
@@ -109,8 +124,10 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
         AdhkarRoutineKind.MONTHLY -> if (validMonthDays) PlanRecurrence.MonthlyDays(activeDate, parsedMonthDays) else null
         AdhkarRoutineKind.YEARLY -> PlanRecurrence.Yearly(activeDate, activeDate.monthValue, activeDate.dayOfMonth)
     }
+    fun isExistingInSelectedGroup(placement: DhikrPlacement): Boolean =
+        "${selectedGroupId ?: "ungrouped"}|${placement.id}" in existingPlacementIds
     val chosen = sourcePackage?.placements.orEmpty().filter { selected[it.id] == true }
-    val newlyChosen = chosen.filterNot { it.id in existingPlacementIds }
+    val newlyChosen = chosen.filterNot(::isExistingInSelectedGroup)
     val activeUntil = activeUntilText.trim().takeIf { it.isNotEmpty() }?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
     val activeUntilValid = !routine || activeUntilText.isBlank() || (activeUntil != null && activeUntil >= activeDate)
     val scheduledAt = scheduledAtText.trim().takeIf { it.isNotEmpty() }
@@ -125,7 +142,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     val saveBlockReason = when {
         sourcePackage == null -> "تعذر تحميل موسوعة الأذكار V11."
         chosen.isEmpty() -> "حدد ذكرًا واحدًا على الأقل."
-        newlyChosen.isEmpty() -> "كل المواضع المحددة محفوظة بالفعل ✓. اختر أذكارًا جديدة لإضافتها إلى الفترة نفسها."
+        newlyChosen.isEmpty() -> "كل المواضع المحددة محفوظة بالفعل في هذه المجموعة ✓. اختر أذكارًا جديدة أو غيّر المجموعة."
         !scheduledAtValid -> "اختر وقتًا صحيحًا بصيغة AM / PM."
         !activeUntilValid -> "تاريخ نهاية الروتين غير صالح."
         routine && recurrence == null && routineKind == AdhkarRoutineKind.WEEKLY -> "اختر يومًا واحدًا على الأقل للتكرار الأسبوعي."
@@ -202,7 +219,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                                     DhikrCollection.GENERAL -> "أذكار عامة"
                                 }
                             item(key = "section:$sectionKey") {
-                                val allSectionSelected = sectionPlacements.all { selected[it.id] == true }
+                                val allSectionSelected = sectionPlacements.all { selected[it.id] == true || isExistingInSelectedGroup(it) }
                                 val sectionExpanded = expandedSections[sectionKey] == true
                                 Column(
                                     modifier = Modifier.fillMaxWidth(),
@@ -217,7 +234,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                                         )
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(sectionTitle, style = MaterialTheme.typography.titleSmall)
-                                            Text("${sectionPlacements.size} ذكرًا • ${sectionPlacements.count { selected[it.id] == true }} محدد", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            Text("${sectionPlacements.size} ذكرًا • ${sectionPlacements.count { selected[it.id] == true || isExistingInSelectedGroup(it) }} محدد", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         }
                                         TextButton(onClick = { expandedSections[sectionKey] = !sectionExpanded }) {
                                             Text(if (sectionExpanded) "طي المجموعة" else "فتح المجموعة")
@@ -229,7 +246,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                                             val subgroupTitle = subgroupPlacements.first().subgroupTitleAr?.takeIf(String::isNotBlank) ?: "أذكار المجموعة"
                                             val subgroupKey = "$sectionKey::$subgroupId"
                                             val subgroupExpanded = expandedSubgroups[subgroupKey] == true
-                                            val allSubgroupSelected = subgroupPlacements.all { selected[it.id] == true }
+                                            val allSubgroupSelected = subgroupPlacements.all { selected[it.id] == true || isExistingInSelectedGroup(it) }
                                             Row(
                                                 modifier = Modifier.fillMaxWidth().padding(start = 18.dp),
                                                 verticalAlignment = Alignment.CenterVertically
@@ -242,7 +259,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                                                 )
                                                 Column(modifier = Modifier.weight(1f)) {
                                                     Text(subgroupTitle, style = MaterialTheme.typography.bodyMedium)
-                                                    Text("${subgroupPlacements.size} ذكر • ${subgroupPlacements.count { selected[it.id] == true }} محدد", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                                    Text("${subgroupPlacements.size} ذكر • ${subgroupPlacements.count { selected[it.id] == true || isExistingInSelectedGroup(it) }} محدد", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                                 }
                                                 TextButton(onClick = { expandedSubgroups[subgroupKey] = !subgroupExpanded }) {
                                                     Text(if (subgroupExpanded) "طي" else "فتح")
@@ -257,12 +274,12 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                                                     ) {
                                                         Row(verticalAlignment = Alignment.CenterVertically) {
                                                             Checkbox(
-                                                                checked = selected[placement.id] == true,
+                                                                checked = selected[placement.id] == true || isExistingInSelectedGroup(placement),
                                                                 onCheckedChange = { checked -> selected[placement.id] = checked }
                                                             )
                                                             Column(modifier = Modifier.weight(1f)) {
                                                                 Text(item.titleAr, style = MaterialTheme.typography.bodyMedium)
-                                                                if (placement.id in existingPlacementIds) {
+                                                                if (isExistingInSelectedGroup(placement)) {
                                                                     Text("محفوظ بالفعل ✓ — سيبقى دون تكرار", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.tertiary)
                                                                 }
                                                                 Text(placement.repetition.defaultCount?.let { "العدد الافتراضي ×$it" } ?: "العدد الافتراضي ×1 (تلقائي)", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
@@ -294,6 +311,29 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                                 }
                             }
                         }
+                    }
+                    Text("مجموعة الذكر (اختياري)", style = MaterialTheme.typography.labelLarge)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        TextButton(onClick = { groupMenuExpanded = true }) {
+                            Text(userGroups.firstOrNull { it.id == selectedGroupId }?.name ?: "بدون مجموعة")
+                        }
+                        DropdownMenu(expanded = groupMenuExpanded, onDismissRequest = { groupMenuExpanded = false }) {
+                            DropdownMenuItem(
+                                text = { Text("بدون مجموعة") },
+                                onClick = { selectedGroupId = null; groupMenuExpanded = false }
+                            )
+                            userGroups.forEach { group ->
+                                DropdownMenuItem(
+                                    text = { Text((if (group.parentId != null) "↳ " else "") + group.name) },
+                                    onClick = { selectedGroupId = group.id; groupMenuExpanded = false }
+                                )
+                            }
+                        }
+                        Text(
+                            "سيُحفظ الذكر داخل المجموعة المختارة، ويكون عدّاده مستقلًا عن ظهوره في مجموعة أخرى.",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodySmall
+                        )
                     }
                     Text("فترة الذكر في الخطة", style = MaterialTheme.typography.labelLarge)
                     Text(
@@ -424,7 +464,8 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                         SelectedAdhkarPlacement(
                             content = canonical.getValue(placement.dhikrId),
                             placement = placement,
-                            targetCountOverride = if (placement.repetition.defaultCount == null) (initialCountOverrides[placement.id] ?: 1) else initialCountOverrides[placement.id]
+                            targetCountOverride = if (placement.repetition.defaultCount == null) (initialCountOverrides[placement.id] ?: 1) else initialCountOverrides[placement.id],
+                            adhkarGroupId = selectedGroupId
                         )
                     }
                     saveError = onSave(result, schedulePlacement, scheduledAt, recurrence, activeUntil)

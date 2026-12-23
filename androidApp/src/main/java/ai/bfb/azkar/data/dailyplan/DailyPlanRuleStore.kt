@@ -282,6 +282,8 @@ class DailyPlanRuleStore(
                 put("title", item.title)
                 put("canonicalContentId", item.canonicalContentId)
                 put("sourcePlacementId", item.sourcePlacementId)
+                put("adhkarGroupId", item.adhkarGroupId)
+                put("adhkarProgressContextId", item.adhkarProgressContextId)
                 put("target", item.target)
                 put("scheduledAt", item.scheduledAt)
                 put("sourceTemplateId", item.sourceTemplateId)
@@ -340,6 +342,8 @@ class DailyPlanRuleStore(
                 title = item.getString("title"),
                 canonicalContentId = item.optString("canonicalContentId").takeIf { it.isNotBlank() && it != "null" },
                 sourcePlacementId = item.optString("sourcePlacementId").takeIf { it.isNotBlank() && it != "null" },
+                adhkarGroupId = item.optString("adhkarGroupId").takeIf { it.isNotBlank() && it != "null" },
+                adhkarProgressContextId = item.optString("adhkarProgressContextId").takeIf { it.isNotBlank() && it != "null" },
                 target = item.getInt("target"),
                 completed = 0,
                 scheduledAt = item.optString("scheduledAt").takeIf { it.isNotBlank() && it != "null" },

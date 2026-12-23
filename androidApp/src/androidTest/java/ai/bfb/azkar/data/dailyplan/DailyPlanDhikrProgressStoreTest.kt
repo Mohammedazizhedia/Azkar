@@ -103,6 +103,36 @@ class DailyPlanDhikrProgressStoreTest {
         }
     }
 
+    @Test fun groupContextsKeepIndependentCountersAndReadLegacyCanonicalProgress() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val prefs = context.getSharedPreferences("azkar_daily_plan_dhikr_progress_v1", Context.MODE_PRIVATE)
+        val date = LocalDate.of(2099, 7, 8)
+        val key = "day_$date"
+        val original = prefs.getString(key, null)
+        val legacy = """{"schemaVersion":1,"date":"2099-07-08","counts":{"dhikr-shared":4},"appliedEventIds":[]}"""
+        try {
+            prefs.edit().putString(key, legacy).commit()
+            val store = DailyPlanDhikrProgressStore(context)
+            assertEquals(4, store.load(date).count("dhikr-shared"))
+            assertEquals(0, store.load(date).count("dhikr-shared", "group-a"))
+            assertEquals(1, store.apply(
+                date, "dhikr-shared", "group-a-event", DailyPlanDhikrProgressStore.Action.INCREMENT,
+                contextId = "group-a"
+            ))
+            assertEquals(1, store.apply(
+                date, "dhikr-shared", "group-b-event", DailyPlanDhikrProgressStore.Action.INCREMENT,
+                contextId = "group-b"
+            ))
+            val reloaded = DailyPlanDhikrProgressStore(context).load(date)
+            assertEquals(4, reloaded.count("dhikr-shared"))
+            assertEquals(1, reloaded.count("dhikr-shared", "group-a"))
+            assertEquals(1, reloaded.count("dhikr-shared", "group-b"))
+            assertEquals(2, org.json.JSONObject(store.rawDate(date)!!).getInt("schemaVersion"))
+        } finally {
+            restore(prefs, key, original)
+        }
+    }
+
     @Test fun corruptLedgerIsNotOverwritten() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val prefs = context.getSharedPreferences("azkar_daily_plan_dhikr_progress_v1", Context.MODE_PRIVATE)
