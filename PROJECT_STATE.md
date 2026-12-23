@@ -1,3 +1,14 @@
+## 2026-12-23 — Mushaf three-stage page presentation and Build 20 recovery
+
+- Source base: `main` at `fcc6f46003b6d1dc94e49cd5b3b8bca6755f1081`, including merged Daily Plan V2 group-context updates (PR #249) and recurring reminder work.
+- Stage 1 is the default Hafs reader with existing settings and near-zero outer margins. Stage 2 keeps the page frame while hiding reader chrome and expanding the page viewport. Stage 3 removes the outer card/frame and reader chrome for page-only focus. Pinch stage changes occur at the fitted printed page; native zoom/reflow remains available when the page is zoomed.
+- Page bytes, verse order, printed page layout, user preferences, QVP zoom-step preference, Quran data, and non-reader features remain unchanged. Stage selection is temporary and resets to the default when the reader is reopened.
+- Repaired the resolver-scope and progress-model import errors found in the failed Build 20 attempt. Exact-main APK build is the verification gate; no emulator is used.
+- Build 20 on `fcc6f46` failed during Kotlin compilation in `DailyPlanDashboardV2Preview.kt`; no APK artifact was produced. Last successful signed APK remains Build 19 from `f40d59e`.
+- Phone/tablet visual acceptance remains pending until installation. Continue on `main`; no new branch or parallel reader implementation.
+
+---
+
 ## 2026-12-23 — Daily Plan V2 recurring reminder window checkpoint
 
 - Reviewed the V2 alarm path end to end: saved projection → local-time trigger (10-minute lead) → receiver re-resolves the current open-date projection and completion ledger before notifying.
@@ -14,13 +25,13 @@ Next: replace arrow-only ordering controls with drag-and-drop in the existing gr
 
 ---
 
-## 2026-12-23 — Daily Plan V2 Adhkar group-context implementation
+## 2026-12-23 — Daily Plan V2 Adhkar group-context implementation (historical pre-merge note; superseded)
 
-Working branch: `feat/daily-plan-adhkar-group-context` (PR #249 Draft/open; not merged). The current slice reuses the existing user-owned group tree and V2 authoring/progress stores. V2 plan items now carry optional group/progress-context IDs; projection deduplication is group-aware; the authoring dialog can select an existing group; the same source placement can be added to multiple groups; and schema-2 date-scoped counters keep independent counts per group while preserving schema-1 canonical counts.
+Historical implementation note from before PR #249 merged into `main`; the authoritative merged state is recorded in the Main branch checkpoint above. The current slice reuses the existing user-owned group tree and V2 authoring/progress stores. V2 plan items now carry optional group/progress-context IDs; projection deduplication is group-aware; the authoring dialog can select an existing group; the same source placement can be added to multiple groups; and schema-2 date-scoped counters keep independent counts per group while preserving schema-1 canonical counts.
 
 The V2 card counter and completion summary now read/write the selected item's group context. Full-screen reader shortcuts are split per user group, and the reader's load/save/undo counter path receives the same context ID. Legacy ungrouped items continue using the canonical date-scoped counter. No group repository migration or V1 writes were introduced.
 
-Validation boundary: source edits only. No tests, Android compilation, lint, emulator/device checks, APK build, or merge were performed. Exact-head verification remains required. Next: verify compile/static correctness, finish canonical-record membership persistence and saved hierarchy/order integration, then implement ijtihadi target rules and recurrence occurrence lifecycle. Mushaf remains out of scope.
+Historical pre-merge validation note: at that time only source edits had been made. PR #249 later merged into `main`; the merged group membership/order state and subsequent verification boundary are recorded in the newer checkpoints above. Remaining V2 work continues from the current mainline roadmap.
 
 ---
 

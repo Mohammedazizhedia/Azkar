@@ -1,3 +1,11 @@
+## Unreleased — Mushaf three-stage page presentation and Build 20 recovery (2026-12-23)
+- Kept the default Hafs reader and its existing settings as stage 1 while reducing external whitespace.
+- Added stage 2: keep the page frame and expand the page viewport by hiding reader chrome.
+- Added stage 3: page-only focus by hiding the outer card/frame and reader chrome, without changing page data or printed layout.
+- Stage changes are pinch-driven at the fitted page; native zoom/reflow remains available when zoomed.
+- Repaired the Daily Plan V2 resolver callback scope and missing progress-model import that blocked the previous Build 20 Kotlin compile.
+- Build verification and physical-device acceptance are pending; no emulator is used.
+
 ## Unreleased — Daily Plan V2 recurring reminder scheduling (2026-12-23)
 - Audited V2 reminder scheduling, receiver revalidation, notification availability checks, deferred replay, and boot/time-change restoration.
 - Fixed the rolling-window refresh so recurring weekly, monthly, and yearly plan items are discovered even when no reminder is due in the next two operational dates.
@@ -17,7 +25,7 @@
 - Added optional group and progress-context identity to V2 Adhkar plan items and projection deduplication.
 - Added schema-2 date-scoped group counters with backward-compatible schema-1 reads; existing canonical counts remain intact.
 - Connected V2 Adhkar cards and completion summaries to group-scoped counters.
-- Verification, device acceptance and APK build have not been run; PR #249 remains Draft/open and unmerged.
+- PR #249 is merged into `main` (merge commit `226a2d3`). Exact-head Build 20 compilation later exposed missing resolver scope and progress-model import references; recovery is tracked in the newest entry above.
 
 ---
 

@@ -58,6 +58,7 @@ import ai.bfb.azkar.data.dailyplan.DailyPlanVerifiedMigrationReader
 import ai.bfb.azkar.data.dailyplan.DailyPlanDashboardV2Presentation
 import ai.bfb.azkar.data.dailyplan.DailyPlanDateProgressStore
 import ai.bfb.azkar.data.dailyplan.DailyPlanDhikrProgressStore
+import ai.bfb.azkar.data.dailyplan.DailyPlanDhikrProgress
 import ai.bfb.azkar.data.dailyplan.DailyPlanV2PrayerProgressStore
 import ai.bfb.azkar.data.dailyplan.DailyPlanQuranRuleRepository
 import ai.bfb.azkar.data.dailyplan.DailyPlanPrayerGoalRuleRepository
@@ -316,6 +317,7 @@ internal fun DailyPlanDashboardV2Screen(
             contentRevision = contentRevision,
             operationalToday = operationalToday,
             adhkarOptions = adhkarOptions,
+            resolveAdhkarTarget = resolveAdhkarTarget,
             adhkarFontScale = adhkarFontScale,
             adhkarFontFamily = adhkarFontFamily,
             adhkarLetterSpacing = adhkarLetterSpacing,
@@ -349,6 +351,7 @@ internal fun DailyPlanDashboardV2Content(
     contentRevision: Int,
     operationalToday: LocalDate,
     adhkarOptions: List<Dhikr>,
+    resolveAdhkarTarget: (placementId: String, groupId: String?, currentTarget: Int) -> Int,
     adhkarFontScale: Float,
     adhkarFontFamily: FontFamilyChoice,
     adhkarLetterSpacing: Float,
@@ -363,6 +366,10 @@ internal fun DailyPlanDashboardV2Content(
     onRetry: () -> Unit = {}
 ) {
     val context = LocalContext.current
+    val latestResolveAdhkarTarget = rememberUpdatedState(resolveAdhkarTarget)
+    val resolveAdhkarTargetForClosure: (String, String?, Int) -> Int = { placementId, groupId, currentTarget ->
+        latestResolveAdhkarTarget.value(placementId, groupId, currentTarget).coerceAtLeast(1)
+    }
     var selectedWorkspace by remember { mutableStateOf(DailyPlanV2Workspace.CREATE) }
     var selectedViewAxis by remember { mutableStateOf<PlanAxis?>(null) }
     var achievementPeriod by remember { mutableStateOf(AchievementPeriod.DAY) }
@@ -1691,7 +1698,11 @@ internal fun DailyPlanDashboardV2Content(
                                                     content = selection.content,
                                                     placement = selection.placement,
                                                     planItemId = selection.adhkarGroupId?.let { "${selection.placement.id}::group:$it" } ?: selection.placement.id,
-                                                    targetCountOverride = resolveAdhkarTarget(selection.placement.id, selection.adhkarGroupId),
+                                                    targetCountOverride = resolveAdhkarTarget(
+                                                     selection.placement.id,
+                                                     selection.adhkarGroupId,
+                                                     selection.targetCountOverride ?: selection.placement.repetition.defaultCount ?: 1
+                                                 ),
                                                     adhkarGroupId = selection.adhkarGroupId,
                                                     adhkarProgressContextId = selection.adhkarGroupId
                                                 ).copy(scheduledAt = scheduledAt)

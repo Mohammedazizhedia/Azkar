@@ -25,6 +25,7 @@ import android.graphics.LinearGradient
 import android.graphics.Shader
 import android.graphics.Typeface
 import android.view.View
+import android.view.ScaleGestureDetector
 import kotlin.math.max
 import ws.quran.qvp.QvpPage
 import ws.quran.qvp.QvpWord
@@ -66,6 +67,8 @@ fun QuranWsPageSurface(
     onPageSwipe: ((delta: Int) -> Unit)? = null,
     onEmptyPageTap: (() -> Unit)? = null,
     onVerticalSwipe: ((direction: Int) -> Unit)? = null,
+    /** Called at the fitted printed page: +1 advances a presentation stage, -1 returns one stage. */
+    onPresentationPinchAtFit: ((direction: Int) -> Boolean)? = null,
     ayahMarker3dEnabled: Boolean = true,
     ayahMarker3dDepth: Float = 1f,
     surahFramesEnabled: Boolean = true,
@@ -140,6 +143,7 @@ fun QuranWsPageSurface(
     val latestOnPageSwipe = rememberUpdatedState(onPageSwipe)
     val latestOnEmptyPageTap = rememberUpdatedState(onEmptyPageTap)
     val latestOnVerticalSwipe = rememberUpdatedState(onVerticalSwipe)
+    val latestOnPresentationPinchAtFit = rememberUpdatedState(onPresentationPinchAtFit)
 
     AndroidView(
         modifier = modifier,
@@ -169,19 +173,67 @@ fun QuranWsPageSurface(
                         view.onEmptyTap = { latestOnEmptyPageTap.value?.invoke() }
                         var touchStartX = 0f
                         var touchStartY = 0f
+                        var touchHadMultiplePointers = false
+                        var presentationPinchAtFit = false
+                        var presentationPinchHandled = false
+                        val presentationScaleDetector = ScaleGestureDetector(context, object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
+                            override fun onScaleBegin(detector: ScaleGestureDetector): Boolean {
+                                presentationPinchAtFit = view.zoom.step == 0 && view.zoom.zoom <= 1.01f
+                                presentationPinchHandled = false
+                                return true
+                            }
+
+                            override fun onScale(detector: ScaleGestureDetector): Boolean {
+                                if (!presentationPinchHandled && presentationPinchAtFit) {
+                                    val direction = when {
+                                        detector.scaleFactor < 0.995f -> 1
+                                        detector.scaleFactor > 1.005f -> -1
+                                        else -> 0
+                                    }
+                                    if (direction != 0) {
+                                        presentationPinchHandled = true
+                                        if (latestOnPresentationPinchAtFit.value?.invoke(direction) == true) {
+                                            // Stop QVP's own pinch only for the stage-switch gesture.
+                                            // Normal zoom/reflow and all one-finger interactions remain intact.
+                                            view.zoomEnabled = false
+                                        }
+                                    }
+                                }
+                                return true
+                            }
+
+                            override fun onScaleEnd(detector: ScaleGestureDetector) {
+                                view.zoomEnabled = true
+                                presentationPinchAtFit = false
+                                presentationPinchHandled = false
+                            }
+                        })
                         view.setOnTouchListener { _, event ->
+                            if (event.actionMasked == android.view.MotionEvent.ACTION_POINTER_DOWN) {
+                                touchHadMultiplePointers = true
+                            }
+                            presentationScaleDetector.onTouchEvent(event)
                             markerOverlayRef.value?.invalidate()
                             when (event.actionMasked) {
                                 android.view.MotionEvent.ACTION_DOWN -> {
                                     touchStartX = event.x
                                     touchStartY = event.y
+                                    touchHadMultiplePointers = false
                                 }
                                 android.view.MotionEvent.ACTION_UP -> {
-                                    val deltaX = event.x - touchStartX
-                                    val deltaY = event.y - touchStartY
-                                    if (kotlin.math.abs(deltaY) >= 72f && kotlin.math.abs(deltaY) > kotlin.math.abs(deltaX) * 1.2f) {
-                                        latestOnVerticalSwipe.value?.invoke(if (deltaY < 0f) -1 else 1)
+                                    if (!touchHadMultiplePointers) {
+                                        val deltaX = event.x - touchStartX
+                                        val deltaY = event.y - touchStartY
+                                        if (kotlin.math.abs(deltaY) >= 72f && kotlin.math.abs(deltaY) > kotlin.math.abs(deltaX) * 1.2f) {
+                                            latestOnVerticalSwipe.value?.invoke(if (deltaY < 0f) -1 else 1)
+                                        }
                                     }
+                                    touchHadMultiplePointers = false
+                                    view.zoomEnabled = true
+                                }
+                                android.view.MotionEvent.ACTION_CANCEL -> {
+                                    touchHadMultiplePointers = false
+                                    view.zoomEnabled = true
                                 }
                             }
                             false

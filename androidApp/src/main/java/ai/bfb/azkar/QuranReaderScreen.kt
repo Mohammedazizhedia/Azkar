@@ -314,6 +314,10 @@ internal fun QuranReaderScreen(
     var libraryBookmarks by remember(libraryStore) { mutableStateOf(libraryStore.bookmarks()) }
     var isFocusMode by remember { mutableStateOf(false) }
     var readerChromeVisible by remember { mutableStateOf(true) }
+    // Three temporary page-presentation stages; stage 0 is the unchanged Hafs default.
+    var pagePresentationStage by remember { mutableIntStateOf(0) }
+    var pagePresentationChromeBefore by remember { mutableStateOf(true) }
+    var pagePresentationPlayerBefore by remember { mutableStateOf(false) }
     var showReaderToolsMenu by remember { mutableStateOf(false) }
     var showReaderAppearance by remember { mutableStateOf(false) }
     var readerFontScale by remember { mutableFloatStateOf(prefs.getFloat("reader_font_scale", quranFontScale).coerceIn(0.8f, 2f)) }
@@ -856,7 +860,31 @@ internal fun QuranReaderScreen(
     BackHandler(enabled = true, onBack = onBack)
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val showStudyPane = !isFocusMode && maxWidth >= 840.dp && studyTarget != null
+        val showStudyPane = pagePresentationStage == 0 && !isFocusMode && maxWidth >= 840.dp && studyTarget != null
+        val onPagePresentationPinchAtFit: (Int) -> Boolean = { direction ->
+            if (isAyahSelectionMode || showReaderAppearance || showDownloadCenter) {
+                false
+            } else {
+                val nextStage = (pagePresentationStage + direction).coerceIn(0, 2)
+                if (nextStage == pagePresentationStage) {
+                    false
+                } else {
+                    if (pagePresentationStage == 0 && nextStage == 1) {
+                        pagePresentationChromeBefore = readerChromeVisible
+                        pagePresentationPlayerBefore = showQuranMediaPlayer
+                        readerChromeVisible = false
+                        showQuranMediaPlayer = false
+                        showReaderToolsMenu = false
+                    }
+                    if (pagePresentationStage == 1 && nextStage == 0) {
+                        readerChromeVisible = pagePresentationChromeBefore
+                        showQuranMediaPlayer = pagePresentationPlayerBefore
+                    }
+                    pagePresentationStage = nextStage
+                    true
+                }
+            }
+        }
         val frameEnabled = if (showOrnamentalFrameSettings) frameDraftEnabled else ornamentalFrameEnabled
         val cardsEnabled = if (showOrnamentalFrameSettings) frameDraft3dCardsEnabled else quran3dCardsEnabled
         val effective3dDepth = if (showOrnamentalFrameSettings) frameDraft3dDepth else quran3dDepth
@@ -1138,13 +1166,14 @@ internal fun QuranReaderScreen(
                     backgroundColor = Color.White
                 ) {
                     Card(
-                        modifier = Modifier.fillMaxSize().padding(4.dp).quran3dLayer(effective3dDepth, pageCard3dEnabled),
-                        shape = if (pageCard3dEnabled) RoundedCornerShape(22.dp) else RoundedCornerShape(0.dp),
-                        colors = CardDefaults.cardColors(containerColor = if (pageCard3dEnabled) Color(0xFFFFFEFA) else Color.Transparent),
-                        border = if (pageCard3dEnabled) androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC6A45D)) else null,
-                        elevation = CardDefaults.cardElevation(defaultElevation = if (pageCard3dEnabled) (10f * effective3dDepth).dp else 0.dp)
+                        modifier = Modifier.fillMaxSize().padding(if (pagePresentationStage == 0) 2.dp else 0.dp)
+                            .quran3dLayer(effective3dDepth, pageCard3dEnabled && pagePresentationStage < 2),
+                        shape = if (pageCard3dEnabled && pagePresentationStage < 2) RoundedCornerShape(22.dp) else RoundedCornerShape(0.dp),
+                        colors = CardDefaults.cardColors(containerColor = if (pageCard3dEnabled && pagePresentationStage < 2) Color(0xFFFFFEFA) else Color.Transparent),
+                        border = if (pageCard3dEnabled && pagePresentationStage < 2) androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC6A45D)) else null,
+                        elevation = CardDefaults.cardElevation(defaultElevation = if (pageCard3dEnabled && pagePresentationStage < 2) (10f * effective3dDepth).dp else 0.dp)
                     ) {
-                    Column(Modifier.fillMaxSize().padding(5.dp)) {
+                    Column(Modifier.fillMaxSize().padding(if (pagePresentationStage == 0) 2.dp else 0.dp)) {
                         if (readerChromeVisible && !showStudyPane) {
                             Row(
                                 Modifier.fillMaxWidth().height(42.dp).padding(horizontal = 6.dp),
@@ -1233,10 +1262,11 @@ internal fun QuranReaderScreen(
                     ornamentStyle = qvpOrnamentStyle,
                     ornamentAyahMarksEnabled = qvpAyahMarksEnabled,
                     ornamentSurahHeaderEnabled = qvpSurahHeaderEnabled,
-                    ornamentPageFrameEnabled = qvpPageFrameEnabled,
+                    ornamentPageFrameEnabled = qvpPageFrameEnabled && pagePresentationStage < 2,
+                    onPresentationPinchAtFit = onPagePresentationPinchAtFit,
                     onEmptyPageTap = { if (!isAyahSelectionMode) readerChromeVisible = !readerChromeVisible },
                     onVerticalSwipe = { direction ->
-                        if (quranMediaPlayerEnabled && !isAyahSelectionMode && !isFocusMode) {
+                        if (quranMediaPlayerEnabled && !isAyahSelectionMode && !isFocusMode && pagePresentationStage == 0) {
                             showQuranMediaPlayer = direction < 0
                         }
                     },
@@ -1305,7 +1335,7 @@ internal fun QuranReaderScreen(
                                 ) { Text("إضافة الآيات المحددة إلى الأذكار") }
                             }
                         }
-                        Card(
+                        if (readerChromeVisible) Card(
                             modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp).quran3dLayer(effective3dDepth, cardsEnabled),
                             shape = if (cardsEnabled) RoundedCornerShape(14.dp) else RoundedCornerShape(0.dp),
                             colors = CardDefaults.cardColors(containerColor = if (cardsEnabled) Color(0xFFFCFBF7) else Color.Transparent),
