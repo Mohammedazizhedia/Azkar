@@ -4643,3 +4643,12 @@ V2 Adhkar reminder completion now reads the same group-context counter as the vi
 - Source commit: `80e8ec8b1e3382e43b377798cc3fcfab2b4b4c31`.
 - Source-level checks confirmed the Prayer origin, global ledger mode, return token, toolbar return branch, and persistent collapsed-card source count. No tests, compilation, APK, emulator, or device validation.
 - Home morning/evening/favorites shortcuts and the general Adhkar landing still use legacy browse navigation; they remain the next handoff/replacement target.
+
+## 2026-12-23 — Home and Adhkar landing typed navigation
+
+- Added one global-session launch builder for Home shortcuts and the redesigned Adhkar landing. It captures ordered placement IDs, canonical IDs, effective target snapshots, origin, collection/group identity, and the existing global-placement counter mode.
+- Home morning/evening/after-prayer/favorites shortcuts now launch with `HOME_SHORTCUT` and a Home return destination.
+- Landing collection, all-items, subgroup, favorites, and user-group entry points now launch with `ADHKAR_LANDING` and an Adhkar landing return destination. User-group placements retain tree display order.
+- Both toolbar Back and system Back now honor those return destinations. Landing returns restore the captured LazyColumn index and pixel offset after the landing list is re-mounted.
+- Source commits: `130ca23667c25286cf701f9790a4d6734225ee12` and `eec2dc0ac137846a00c84f673e06fb2baefb4ae6`.
+- Source-level checks passed for all four Home origins, landing origins, canonical identity, target snapshots, global counter mode, both return paths, and scroll restoration. No tests, compilation, APK, emulator, or device validation.
