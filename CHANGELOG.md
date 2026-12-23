@@ -2967,4 +2967,3 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Added independent settings for ayah medallions, surah bands, page borders, and the three Hafs styles.
 - Kept the legacy Compose frame off native QVP pages to prevent overlapping borders; the fallback text reader retains its separate optional frame.
 - No APK build, emulator run, or tests performed in this change.
-undefined
