@@ -4855,7 +4855,6 @@ internal fun DhikrCard(
     focusMode: Boolean = false,
     showManagementActions: Boolean = true
 ) {
-    val fontContext = LocalContext.current
     var editTarget by remember(dhikr.id) { mutableStateOf(false) }
     var confirmCounterReset by remember(dhikr.id) { mutableStateOf(false) }
     var showCountOptions by remember(dhikr.id) { mutableStateOf(false) }
