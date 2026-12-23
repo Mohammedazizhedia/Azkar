@@ -3008,3 +3008,10 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Connected open V2 Adhkar projections to the existing ijtihadi count resolver, including global, source hierarchy, user-created group, and per-placement scopes.
 - Target changes are projection-only and do not rewrite completed repetitions or historical progress; closed snapshots remain immutable.
 - Editing an existing Adhkar rule now re-resolves its target instead of carrying a stale computed target as an override. No tests, compilation, lint, emulator, device validation, or APK build were performed.
+
+
+## 2026-12-23 — Daily Plan V2 occurrence and session progress
+- Added schema-v3 active counters plus cumulative date/context totals with backward-compatible reads from schemas 1 and 2.
+- Completing all Adhkar in a group session resets only active display counters and unhides cards; cumulative totals and target settings remain. Partial sessions resume, and a new date starts fresh.
+- Scoped session undo state to date and group context. Calendar previews and immutable day-close scoring now use contextual cumulative totals and the resolved ijtihadi target.
+- Added instrumentation test source for migration, independent totals, session reset and date isolation. No tests, compilation, lint, emulator/device checks, or APK build were run.
