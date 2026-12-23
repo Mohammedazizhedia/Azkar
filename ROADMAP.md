@@ -1,3 +1,14 @@
+## 2026-12-23 — Adhkar landing group coverage follow-up
+
+- [x] Display saved user groups in their persisted hierarchical order on the new landing.
+- [x] Open saved user groups through the existing `custom:<groupId>` selection and progress context.
+- [x] Expand/collapse canonical subgroups in the landing and open the selected subgroup directly.
+- [x] Open all canonical collection entries directly without passing through the legacy level-1 subgroup screen.
+- [ ] Replace the legacy `DhikrCard` visual body while preserving all existing actions and counter behavior.
+- [ ] Complete the reader's full card/list layout and restore exact scroll anchor/offset on return.
+
+---
+
 ## 2026-12-23 — Adhkar replacement UI, first live slice
 
 - [x] Add and wire the new canonical collection landing instead of the old paired root collection rows.
