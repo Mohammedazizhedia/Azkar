@@ -15,11 +15,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddCircle
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.RemoveCircleOutline
 import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material.icons.filled.RestartAlt
-import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -50,6 +48,8 @@ internal fun AdhkarCounterSection(
     target: Int,
     count: Int,
     targetOptions: List<Int>,
+    sourceDefaultCount: Int?,
+    ijtihadiTarget: Int?,
     focusMode: Boolean,
     showManagementActions: Boolean,
     fontScale: Float,
@@ -60,9 +60,8 @@ internal fun AdhkarCounterSection(
     onSetTarget: (Int) -> Unit
 ) {
     var confirmCounterReset by remember(itemKey) { mutableStateOf(false) }
-    var editTarget by remember(itemKey) { mutableStateOf(false) }
     var showCountOptions by remember(itemKey) { mutableStateOf(false) }
-    var targetText by remember(target) { mutableStateOf(target.toString()) }
+    var customTargetText by remember(itemKey) { mutableStateOf("") }
     val fraction = if (target > 0) (count.toFloat() / target).coerceIn(0f, 1f) else 0f
 
     if (focusMode) {
@@ -106,26 +105,23 @@ internal fun AdhkarCounterSection(
             IconButton(onClick = onDecrement, modifier = Modifier.size(34.dp)) {
                 Icon(Icons.Default.RemoveCircleOutline, contentDescription = "إنقاص", tint = palette.accent)
             }
-            Text("$count / $target", color = palette.text, fontSize = (17 * fontScale).sp, fontWeight = FontWeight.Bold)
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.clickable { showCountOptions = true }.padding(horizontal = 9.dp, vertical = 5.dp)
+            ) {
+                Text("$count", color = palette.text, fontSize = (17 * fontScale).sp, fontWeight = FontWeight.Bold)
+                Text("من", color = palette.muted, fontSize = 9.sp)
+                Text("$target", color = palette.accent, fontSize = (16 * fontScale).sp, fontWeight = FontWeight.Bold)
+            }
             IconButton(onClick = onIncrement, modifier = Modifier.size(34.dp)) {
                 Icon(Icons.Default.AddCircle, contentDescription = "زيادة", tint = palette.accent)
             }
             IconButton(onClick = { confirmCounterReset = true }, modifier = Modifier.size(34.dp)) {
                 Icon(Icons.Default.RestartAlt, contentDescription = "تصفير العداد", tint = palette.muted)
             }
-            if (showManagementActions) {
-                IconButton(onClick = { editTarget = true }, modifier = Modifier.size(34.dp)) {
-                    Icon(Icons.Default.Edit, contentDescription = "تعديل العدد", tint = palette.muted)
-                }
-            }
         }
     }
 
-    if (targetOptions.size > 1) {
-        TextButton(onClick = { showCountOptions = true }) {
-            Text("اختيار عدد التكرار من الخيارات الواردة")
-        }
-    }
     if (!focusMode) {
         LinearProgressIndicator(
             progress = { fraction },
@@ -150,19 +146,42 @@ internal fun AdhkarCounterSection(
             title = { Text("اختيار عدد التكرار", color = palette.text) },
             text = {
                 Column {
-                    targetOptions.forEach { option ->
+                    val choices = buildList {
+                        sourceDefaultCount?.takeIf { it > 0 }?.let { add("عدد المصدر" to it) }
+                        ijtihadiTarget?.takeIf { it > 0 }?.let { add("عدد اجتهادي مسجل" to it) }
+                        targetOptions.distinct().filter { it > 0 }.forEach { value ->
+                            if (none { it.second == value }) add("اختيار وارد في المصدر" to value)
+                        }
+                        if (none { it.second == target }) add("الهدف الحالي" to target)
+                    }
+                    choices.forEach { (label, option) ->
                         TextButton(
                             onClick = {
-                                // The existing target update path stores an item override
-                                // while preserving the completed count.
                                 onSetTarget(option)
                                 showCountOptions = false
                             },
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text(if (option == target) "$option — العدد الحالي" else option.toString(), color = palette.text)
+                            Text("$label: $option${if (option == target) " • الحالي" else ""}", color = palette.text)
                         }
                     }
+                    OutlinedTextField(
+                        value = customTargetText,
+                        onValueChange = { customTargetText = it.filter(Char::isDigit).take(6) },
+                        label = { Text("هدف مخصص") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    TextButton(
+                        onClick = {
+                            customTargetText.toIntOrNull()?.takeIf { it > 0 }?.let(onSetTarget)
+                            if (customTargetText.toIntOrNull()?.let { it > 0 } == true) {
+                                customTargetText = ""
+                                showCountOptions = false
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text("اعتماد الهدف المخصص", color = palette.accent) }
                 }
             },
             confirmButton = { TextButton(onClick = { showCountOptions = false }) { Text("إغلاق") } },
@@ -179,27 +198,6 @@ internal fun AdhkarCounterSection(
             },
             dismissButton = { TextButton(onClick = { confirmCounterReset = false }) { Text("إلغاء") } },
             containerColor = palette.surface
-        )
-    }
-    if (editTarget) {
-        AlertDialog(
-            onDismissRequest = { editTarget = false },
-            title = { Text("تعديل عدد التكرار") },
-            text = {
-                OutlinedTextField(
-                    value = targetText,
-                    onValueChange = { targetText = it.filter(Char::isDigit).take(5) },
-                    label = { Text("العدد المستهدف") },
-                    singleLine = true
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    targetText.toIntOrNull()?.takeIf { it > 0 }?.let(onSetTarget)
-                    editTarget = false
-                }) { Text("حفظ") }
-            },
-            dismissButton = { TextButton(onClick = { editTarget = false }) { Text("إلغاء") } }
         )
     }
 }
