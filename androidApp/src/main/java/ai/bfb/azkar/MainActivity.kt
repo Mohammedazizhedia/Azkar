@@ -130,6 +130,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -2876,7 +2877,7 @@ private fun AzkarApp(
                                 onToggleFocusMode = { focusMode = !focusMode; adhkarChromeVisible = !focusMode }
                             )
                         }
-                        items(renderedAdhkar, key = { it.id }) { dhikr ->
+                        itemsIndexed(renderedAdhkar, key = { _, item -> item.id }) { index, dhikr ->
                         val inPlanSession = dailyPlanSessionDhikrIds != null
                         val sessionProgressId = dhikr.canonicalDhikrId
                         val target = if (inPlanSession) {
@@ -2896,6 +2897,7 @@ private fun AzkarApp(
                         ) {
                         AdhkarReadingCard(
                             dhikr = dhikr,
+                            sequenceNumber = index + 1,
                             showVerificationColors = showVerificationColors,
                             verificationColorStyle = verificationColorStyle,
                             onEditDhikr = { edited -> personalizationRepository.save(edited); personalizationRevision++ },
