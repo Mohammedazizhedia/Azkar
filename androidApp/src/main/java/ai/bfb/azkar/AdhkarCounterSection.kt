@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -35,6 +36,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
@@ -98,53 +101,43 @@ internal fun AdhkarCounterSection(
             }
         }
     } else {
-        Row(
-            modifier = Modifier.fillMaxWidth().shadow(4.dp, RoundedCornerShape(12.dp)).clip(RoundedCornerShape(12.dp))
-                .background(palette.accent.copy(alpha = .10f))
-                .padding(horizontal = 8.dp, vertical = 2.dp),
-            verticalAlignment = Alignment.CenterVertically
+        Box(
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+            contentAlignment = Alignment.CenterEnd
         ) {
-            Text("العداد الشخصي", color = palette.muted, fontSize = (12 * fontScale).sp)
-            Row(
-                modifier = Modifier.then(if (allowTargetChange) Modifier.clickable { showCountOptions = true } else Modifier)
-                    .padding(horizontal = 4.dp, vertical = 3.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(3.dp)
-            ) {
-                Text("$count", color = ensureContrast(palette.accent, listOf(palette.surface), minimum = 4.5), fontSize = (16 * fontScale).sp, fontWeight = FontWeight.Bold)
-                Text("/", color = palette.muted, fontSize = (13 * fontScale).sp, fontWeight = FontWeight.Medium)
-                Text("$target", color = palette.text, fontSize = (16 * fontScale).sp, fontWeight = FontWeight.Bold)
-            }
-            Spacer(Modifier.weight(1f))
-            IconButton(onClick = onDecrement, modifier = Modifier.size(34.dp)) {
-                Icon(Icons.Default.RemoveCircleOutline, contentDescription = "إنقاص", tint = palette.accent)
-            }
-            IconButton(onClick = onIncrement, modifier = Modifier.size(34.dp)) {
-                Icon(Icons.Default.AddCircle, contentDescription = "زيادة", tint = palette.accent)
-            }
-            IconButton(onClick = { confirmCounterReset = true }, modifier = Modifier.size(34.dp)) {
-                Icon(Icons.Default.RestartAlt, contentDescription = "تصفير العداد", tint = palette.muted)
+            androidx.compose.runtime.CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(18.dp))
+                        .background(palette.accent.copy(alpha = .10f))
+                        .padding(horizontal = 5.dp, vertical = 2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                ) {
+                    IconButton(onClick = onDecrement, modifier = Modifier.size(34.dp)) {
+                        Icon(Icons.Default.RemoveCircleOutline, contentDescription = "إنقاص", tint = palette.accent)
+                    }
+                    Text(
+                        text = "$count / $target",
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable { if (allowTargetChange) showCountOptions = true }
+                            .padding(horizontal = 5.dp, vertical = 4.dp)
+                            .widthIn(min = 48.dp),
+                        color = ensureContrast(palette.accent, listOf(palette.surface), minimum = 4.5),
+                        fontSize = (15 * fontScale).sp,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        maxLines = 1
+                    )
+                    IconButton(onClick = onIncrement, modifier = Modifier.size(34.dp)) {
+                        Icon(Icons.Default.AddCircle, contentDescription = "زيادة", tint = palette.accent)
+                    }
+                }
             }
         }
     }
 
-    if (!focusMode) {
-        LinearProgressIndicator(
-            progress = { fraction },
-            modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape),
-            color = palette.accent,
-            trackColor = palette.accent.copy(alpha = .16f)
-        )
-        Spacer(Modifier.height(4.dp))
-        Button(
-            onClick = onIncrement,
-            modifier = Modifier.fillMaxWidth().height(40.dp),
-            shape = RoundedCornerShape(AzkarVisualTokens.BUTTON_RADIUS_DP.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = palette.accent.copy(alpha = .18f), contentColor = palette.text)
-        ) {
-            Text(if (count >= target) "اكتمل الورد" else "اضغط للتسبيح", fontSize = (13 * fontScale).sp)
-        }
-    }
 
     if (showCountOptions && allowTargetChange) {
         AlertDialog(
@@ -178,6 +171,9 @@ internal fun AdhkarCounterSection(
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
+                    TextButton(onClick = { showCountOptions = false; confirmCounterReset = true }, modifier = Modifier.fillMaxWidth()) {
+                        Text("تصفير العداد", color = palette.muted)
+                    }
                     TextButton(
                         onClick = {
                             customTargetText.toIntOrNull()?.takeIf { it > 0 }?.let(onSetTarget)
