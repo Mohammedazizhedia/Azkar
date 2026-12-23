@@ -5042,6 +5042,15 @@ internal fun DhikrCard(
                     textAlign = TextAlign.Center
                 )
             }
+            targetOptions.distinct().takeIf { it.isNotEmpty() }?.let { sourceOptions ->
+                Text(
+                    "خيارات التكرار في المصدر: ${sourceOptions.joinToString("، ")}",
+                    color = palette.muted,
+                    fontSize = (10 * fontScale).sp,
+                    lineHeight = (14 * fontScale).sp,
+                    textAlign = TextAlign.Center
+                )
+            }
             if (dhikr.repetitionNeedsReview) {
                 Text(
                     "تنبيه: العدد يحتاج مراجعة، والعدد الشخصي لا يُعد اعتمادًا للمصدر.",
