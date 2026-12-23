@@ -3751,3 +3751,13 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 
 - V2 Adhkar reminder suppression now checks the item's group-scoped progress context, consistent with its displayed counter.
 - Added test source for cross-group isolation and completion behavior. Not run; runtime/device acceptance remains open.
+
+
+## 2026-12-23 — App experience redesign Phase 0 closed
+
+- Product decisions remain locked: Home has four first-class destinations; Daily Plan is the unified day dashboard; Adhkar is a full replacement of the legacy browse/read experience.
+- Read-only route/state/data audit completed against `main` @ `92585c8f9c53e86ec5700e03ffd6998825ea3892`.
+- State ownership, back behavior, notification and Prayer handoffs, global-vs-plan counter invariants, user-group V2 protection, performance candidates and pre-migration regression checklist are recorded in `docs/APP_EXPERIENCE_STATE_DATA_AUDIT_2026-12-23.md`.
+- Phase 0 is closed. No Kotlin source changes, tests, build, APK, emulator or device run occurred in this audit.
+- Next: controlled implementation-readiness review, then introduce the typed navigation/launch context and global/Daily Plan counter adapters with focused tests. Do not redirect live entry points until those contracts are covered.
+- Build remains prohibited unless the user explicitly requests it; the latest recorded APK artifact remains Build 21.
