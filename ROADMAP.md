@@ -1,3 +1,18 @@
+## 2026-12-23 — Adhkar replacement UI, first live slice
+
+- [x] Add and wire the new canonical collection landing instead of the old paired root collection rows.
+- [x] Preserve collection ordering drag handles, expansion, subgroup opening, open-all action and favorites entry.
+- [x] Add a reader progress surface showing collection/session, item completion, repetition progress and focus-mode action.
+- [x] Reuse the typed launch/gateway-backed session and existing counter callbacks; do not create a second progress store.
+- [ ] Replace the legacy `DhikrCard` presentation with the new reader card while preserving all management, verification, note, favorite, target, completion and reorder actions.
+- [ ] Replace the remaining level-1 subgroup presentation and bring saved user groups into the landing with their hierarchy/order.
+- [ ] Complete return-state restoration and verify all Home, Daily Plan, Prayer and notification entry/exit paths.
+- [ ] Run focused tests/compile and device acceptance only at the approved validation gate; no APK requested in this slice.
+
+**Current boundary:** the canonical landing and reader progress header are live in source. The legacy dhikr card body and subgroup chooser remain; do not call the redesign complete until both are replaced and parity is checked. No build/tests/APK/emulator.
+
+---
+
 ## 2026-12-23 — Adhkar UI re-audit and next closed gate
 
 - [x] Recheck `main` after the typed launch/gateway work before creating UI files.
