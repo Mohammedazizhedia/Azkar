@@ -133,3 +133,5 @@ jobs:
 # Build 28 trigger marker: [build-apk] responsive Daily Plan Create and Achievement visual pass.
 
 # [build-apk] Run Build 28 after the Emerald Sanctuary and Daily Plan V2 presentation pass; APK assembly only, no tests or emulator.
+
+# [build-apk] Run Build 28 after responsive Daily Plan Create and Achievement presentation changes; APK assembly only, no tests or emulator.
