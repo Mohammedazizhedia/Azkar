@@ -964,6 +964,7 @@ private fun AzkarApp(
     }
     fun exitDailyPlanDhikrSessionForBrowse() {
         dailyPlanSessionDhikrIds = null
+        dailyPlanSessionContextId = null
         returnToDailyPlanV2AfterDhikr = false
         activeDailyPlanDhikrGroupTitle = null
         dailyPlanSessionContextId = null
@@ -1492,6 +1493,7 @@ private fun AzkarApp(
                 returnToDailyPlanV2AfterDhikr = false
                 activeDailyPlanDhikrGroupTitle = null
                 dailyPlanSessionDhikrIds = null
+                dailyPlanSessionContextId = null
                 prayerSessionDhikrIds = null
                 restoreHiddenAdhkarWhenReturningHome()
                 showDailyPlanV2 = true
@@ -2108,6 +2110,7 @@ private fun AzkarApp(
                                 returnToDailyPlanV2AfterDhikr = false
                                 activeDailyPlanDhikrGroupTitle = null
                                 dailyPlanSessionDhikrIds = null
+                                dailyPlanSessionContextId = null
                                 restoreHiddenAdhkarWhenReturningHome()
                                 showDailyPlanV2 = true
                                 showHomeDashboard = false
