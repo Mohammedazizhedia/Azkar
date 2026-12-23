@@ -1,3 +1,17 @@
+## 2026-12-24 — Adhkar card correction pass 2
+
+- [x] Restore visible card color treatment and elevated styling.
+- [x] Increase the actual dhikr reading surface and its inner spacing.
+- [x] Put both completion dashes before the completion word; keep the status dot after it and center the group.
+- [x] Restore the tasbih progress bar and full-width tasbih action card.
+- [x] Restore the personal counter reset control in the footer.
+- [x] Keep footer controls on one line: minus, current/target, plus, reset.
+- [ ] Build 32 and verify package/version/stable signing certificate.
+- [ ] User device acceptance of color, card size, tasbih card and reset placement.
+- Build 31 is superseded for this pass; do not use it for acceptance.
+
+---
+
 ## 2026-12-24 — Adhkar card layout (user-approved exact arrangement)
 
 - [x] Header is a single horizontal line with three zones: group/sequence/title on the right; completion state, dashes and status dot centered; management/reorder actions on the left.
