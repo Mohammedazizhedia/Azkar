@@ -3064,8 +3064,11 @@ private fun AzkarApp(
                                 val toIndex = reordered.indexOfFirst { it.id == targetId }
                                 if (fromIndex >= 0 && toIndex >= 0 && fromIndex != toIndex && sameCurrentUserGroup(dhikr.id, targetId)) {
                                     val moving = reordered.removeAt(fromIndex)
-                                    reordered.add(toIndex, moving)
-                                    persistCurrentDhikrOrder(reordered.map { it.id })
+                                    val targetAfterRemoval = reordered.indexOfFirst { it.id == targetId }
+                                    if (targetAfterRemoval >= 0) {
+                                        reordered.add(targetAfterRemoval, moving)
+                                        persistCurrentDhikrOrder(reordered.map { it.id })
+                                    }
                                 }
                             },
                             reorderListState = listState,
