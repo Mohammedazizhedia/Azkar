@@ -1,3 +1,13 @@
+## 2026-12-23 — Reusable adhkar management controls
+
+- Extracted favorite, personal note, personal edit, move-up/down, and move-to-trash presentation into `AdhkarManagementSection.kt`.
+- Preserved the existing owner callbacks for favorite persistence, note save/delete, personal Dhikr copy editing, ordering, and trash/undo flow. The component owns only dialog/menu presentation state.
+- Kept drag/drop reorder handle and completion swipe/dismiss behavior in the active card; neither behavior was moved or changed in this step.
+- Wired the existing `DhikrCard` to the reusable management section and removed its corresponding local dialog/editor state.
+- The legacy card remains active while parity is completed and reviewed. No build, tests, APK, emulator, or device validation was run.
+
+---
+
 ## 2026-12-23 — Reusable dhikr counter controls
 
 - Extracted the personal counter presentation and its dialogs into `AdhkarCounterSection.kt`, then wired the active card to it.
