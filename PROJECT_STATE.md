@@ -4595,3 +4595,13 @@ V2 Adhkar reminder completion now reads the same group-context counter as the vi
 - Kept the same composable and callback contract; counter persistence, target editing, favorites, notes, edit/trash, completion dismissal, and reorder actions remain on their existing paths.
 - This is the first visual pass, not completion of the full reader redesign. Responsive layout refinement and entry/return-state acceptance remain open.
 - No build, tests, APK, emulator, or device validation was run.
+
+
+## 2026-12-23 — Adhkar reader visual pass 2
+
+- [x] Give the Arabic dhikr text its own inset matte reading surface with a restrained accent edge; preserve long-press selection, Arabic text presentation, basmala, and reference rendering.
+- [x] Align the reader summary panel with the matte visual system and reduce the previous accent-glow gradient.
+- [x] Keep all existing card callbacks and counter/session persistence paths unchanged.
+- [ ] Continue responsive phone/tablet and light/dark review, then connect remaining Home/Prayer/reminder origins and return restoration.
+- Source commits: `4c16f47c4699c4ddc7688b6ce5b7c7ef46cd6e95`, `0ec666bec54b79551463f1c1e923a7232e6e820f`.
+- Source-only review; no tests, compilation, APK, emulator, or device validation was performed.
