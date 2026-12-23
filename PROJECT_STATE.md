@@ -4504,3 +4504,15 @@ V2 Adhkar reminder completion now reads the same group-context counter as the vi
 
 
 - Follow-up: session targets are loaded before the reader session begins; if all active counts already satisfy the current targets (including after a target reduction), the session is reconciled as complete on reopen and only active presentation counters are cleared. Schema-2 contextual counters now have explicit migration test source. No tests were run.
+
+
+## 2026-12-23 — Current app experience redesign checkpoint
+
+- Source of truth: GitHub `main`; audited head: `92585c8f9c53e86ec5700e03ffd6998825ea3892` before the documentation-only Phase 0 closure commits.
+- Phase 0 route/state/data audit is complete. Detailed record: `docs/APP_EXPERIENCE_STATE_DATA_AUDIT_2026-12-23.md`.
+- Confirmed architectural issue: app routing, legacy Adhkar browsing and Daily Plan/Prayer session handoffs are coupled inside `MainActivity.kt`. The new design must introduce one typed launch/return context before retiring legacy routes.
+- Data safety invariants verified from source: global placement counters and Daily Plan date/context counters are separate ledgers; Daily Plan session reset preserves cumulative totals; closed dates reject writes; V2 user-group tree is canonical and protects itself against stale/corrupt V1 projection data.
+- Existing tests cover Daily Plan date/context isolation, replay safety, closure immutability, session reset/totals, group repository compatibility and reminder completion. These tests were inspected but not run in this audit.
+- Performance observations are source-level candidates only; no profiler/device measurements were performed.
+- No Kotlin source changed. No tests, build, APK, emulator or device validation was run. Do not build unless explicitly requested.
+- Next work: implementation-readiness review and exact file/component boundary, followed by a small typed-route/launch-context batch with focused tests before any UI entry-point migration.
