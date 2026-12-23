@@ -463,6 +463,8 @@ internal fun DailyPlanDashboardV2Content(
         }
     }
     val adhkarGroupDragCenters = remember { mutableStateMapOf<String, Float>() }
+    val adhkarRuleDragCenters = remember { mutableStateMapOf<String, Float>() }
+    val adhkarMemberDragCenters = remember { mutableStateMapOf<String, Float>() }
     val prayerProgressStore = remember(context) { DailyPlanV2PrayerProgressStore(context.applicationContext) }
     val prayerPreferencesRepository = remember(context) {
         SharedPreferencesPrayerRoutinePreferencesRepository(context.applicationContext)
@@ -1140,37 +1142,48 @@ internal fun DailyPlanDashboardV2Content(
                                                     val adhkarRuleId = projected.sourceRuleId
                                                     if (adhkarRuleId != null && projected.origin != PlanRuleOrigin.DATE_OVERRIDE) {
                                                         Row(
-                                                            modifier = Modifier.fillMaxWidth(),
-                                                            horizontalArrangement = Arrangement.End
+                                                            modifier = Modifier.fillMaxWidth().onGloballyPositioned { coordinates ->
+                                                                adhkarRuleDragCenters["rule::${item.id}"] = coordinates.positionInRoot().y + coordinates.size.height / 2f
+                                                            },
+                                                            horizontalArrangement = Arrangement.End,
+                                                            verticalAlignment = Alignment.CenterVertically
                                                         ) {
-                                                            TextButton(onClick = {
-                                                                runCatching {
-                                                                    if (projected.origin == PlanRuleOrigin.ROUTINE) {
-                                                                        adhkarRuleRepository.moveRoutineItemOrRule(presentation.date, adhkarRuleId, item.id, -1)
-                                                                    } else {
-                                                                        adhkarRuleRepository.moveScheduledItemOrRule(presentation.date, adhkarRuleId, item.id, -1)
+                                                            if (item.adhkarGroupId.isNullOrBlank()) {
+                                                                val ruleSiblingIds = visibleSectionItems.filter { candidate ->
+                                                                    candidate.item.axis == PlanAxis.ADHKAR &&
+                                                                        candidate.item.adhkarGroupId.isNullOrBlank() &&
+                                                                        candidate.sourceRuleId != null &&
+                                                                        candidate.origin != PlanRuleOrigin.DATE_OVERRIDE
+                                                                }.map { "rule::${it.item.id}" }
+                                                                DailyPlanVerticalDragHandle(
+                                                                    itemId = "rule::${item.id}",
+                                                                    siblingIds = ruleSiblingIds,
+                                                                    rowCenters = adhkarRuleDragCenters,
+                                                                    accent = palette.accent,
+                                                                    onDrop = { targetKey ->
+                                                                        val targetProjected = visibleSectionItems.firstOrNull { "rule::${it.item.id}" == targetKey }
+                                                                        val targetRuleId = targetProjected?.sourceRuleId
+                                                                        if (targetRuleId != null) {
+                                                                            runCatching {
+                                                                                if (projected.origin == PlanRuleOrigin.ROUTINE &&
+                                                                                    targetProjected.origin == PlanRuleOrigin.ROUTINE) {
+                                                                                    adhkarRuleRepository.reorderRoutineItemOrRule(
+                                                                                        presentation.date, adhkarRuleId, item.id,
+                                                                                        targetRuleId, targetProjected.item.id
+                                                                                    )
+                                                                                } else if (projected.origin != PlanRuleOrigin.ROUTINE &&
+                                                                                    targetProjected.origin != PlanRuleOrigin.ROUTINE) {
+                                                                                    adhkarRuleRepository.reorderScheduledItemOrRule(
+                                                                                        presentation.date, adhkarRuleId, item.id,
+                                                                                        targetRuleId, targetProjected.item.id
+                                                                                    )
+                                                                                } else error("لا يمكن إعادة الترتيب بين نوعي قاعدة مختلفين.")
+                                                                            }.onSuccess { onQuranRuleChanged() }
+                                                                                .onFailure { mutationError = it.message ?: "تعذر إعادة ترتيب الذكر." }
+                                                                        }
                                                                     }
-                                                                }.onSuccess {
-                                                                    mutationError = "تم تقديم الذكر في ترتيب المجموعة."
-                                                                    onQuranRuleChanged()
-                                                                }.onFailure {
-                                                                    mutationError = it.message ?: "تعذر تغيير ترتيب الذكر."
-                                                                }
-                                                            }) { Text("↑", fontSize = 12.sp) }
-                                                            TextButton(onClick = {
-                                                                runCatching {
-                                                                    if (projected.origin == PlanRuleOrigin.ROUTINE) {
-                                                                        adhkarRuleRepository.moveRoutineItemOrRule(presentation.date, adhkarRuleId, item.id, 1)
-                                                                    } else {
-                                                                        adhkarRuleRepository.moveScheduledItemOrRule(presentation.date, adhkarRuleId, item.id, 1)
-                                                                    }
-                                                                }.onSuccess {
-                                                                    mutationError = "تم تأخير الذكر في ترتيب المجموعة."
-                                                                    onQuranRuleChanged()
-                                                                }.onFailure {
-                                                                    mutationError = it.message ?: "تعذر تغيير ترتيب الذكر."
-                                                                }
-                                                            }) { Text("↓", fontSize = 12.sp) }
+                                                                )
+                                                            }
                                                             TextButton(onClick = {
                                                                 val placementId = item.sourcePlacementId
                                                                 val contentId = item.canonicalContentId
@@ -1220,6 +1233,46 @@ internal fun DailyPlanDashboardV2Content(
                                                                 )
                                                             }
                                                         if (displayDhikr != null) {
+                                                            val userGroupId = item.adhkarGroupId
+                                                            if (!userGroupId.isNullOrBlank()) {
+                                                                val memberSiblingIds = visibleSectionItems
+                                                                    .filter { it.item.axis == PlanAxis.ADHKAR && it.item.adhkarGroupId == userGroupId }
+                                                                    .flatMap { candidate ->
+                                                                        candidate.item.legacyPayload?.dhikrIds.orEmpty() +
+                                                                            listOfNotNull(candidate.item.legacyPayload?.dhikrId, candidate.item.canonicalContentId)
+                                                                    }.distinct()
+                                                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                                                                    DailyPlanVerticalDragHandle(
+                                                                        itemId = "member::${userGroupId}::${dhikrId}",
+                                                                        siblingIds = memberSiblingIds.map { "member::${userGroupId}::${it}" },
+                                                                        rowCenters = adhkarMemberDragCenters,
+                                                                        accent = palette.accent,
+                                                                        onDrop = { targetKey ->
+                                                                            val targetDhikrId = targetKey.substringAfter("member::${userGroupId}::")
+                                                                            runCatching {
+                                                                                val tree = userDhikrGroupRepository.loadTree()
+                                                                                val group = tree.groups.singleOrNull { it.id == userGroupId }
+                                                                                    ?: error("المجموعة لم تعد موجودة.")
+                                                                                val ids = group.dhikrIds.toMutableList()
+                                                                                val from = ids.indexOf(dhikrId)
+                                                                                val target = ids.indexOf(targetDhikrId)
+                                                                                require(from >= 0 && target >= 0 && from != target) { "تعذر تحديد موضع الذكر داخل المجموعة." }
+                                                                                val moving = ids.removeAt(from)
+                                                                                val targetAfterRemoval = ids.indexOf(targetDhikrId)
+                                                                                require(targetAfterRemoval >= 0)
+                                                                                ids.add(targetAfterRemoval, moving)
+                                                                                val now = maxOf(System.currentTimeMillis(), group.updatedAtEpochMillis)
+                                                                                userDhikrGroupRepository.saveTree(
+                                                                                    tree.copy(groups = tree.groups.map { value ->
+                                                                                        if (value.id == userGroupId) value.copy(dhikrIds = ids, updatedAtEpochMillis = now) else value
+                                                                                    })
+                                                                                )
+                                                                                adhkarGroupStructureRevision++
+                                                                            }.onFailure { mutationError = it.message ?: "تعذر إعادة ترتيب أذكار المجموعة." }
+                                                                        }
+                                                                    )
+                                                                }
+                                                            }
                                                             DailyPlanAdhkarReadingCard(
                                                                 dhikr = displayDhikr,
                                                                 target = item.target,
@@ -2066,6 +2119,50 @@ private fun DailyPlanGroupDragHandle(
                         targetId = siblingIds.asSequence()
                             .filter { it != itemId && rowCenters.containsKey(it) }
                             .minByOrNull { kotlin.math.abs((rowCenters[it] ?: Float.MAX_VALUE) - draggedCenterX) }
+                    },
+                    onDragEnd = {
+                        targetId?.takeIf { it != itemId }?.let(onDrop)
+                        targetId = null
+                    },
+                    onDragCancel = { targetId = null }
+                )
+            }
+    )
+}
+
+
+@Composable
+private fun DailyPlanVerticalDragHandle(
+    itemId: String,
+    siblingIds: List<String>,
+    rowCenters: MutableMap<String, Float>,
+    accent: androidx.compose.ui.graphics.Color,
+    onDrop: (String) -> Unit
+) {
+    var handleCenterY by remember(itemId) { mutableFloatStateOf(0f) }
+    Icon(
+        Icons.Default.DragHandle,
+        contentDescription = "اضغط مطولًا واسحب لإعادة ترتيب الذكر",
+        tint = accent,
+        modifier = Modifier.size(26.dp)
+            .onGloballyPositioned { coordinates ->
+                handleCenterY = coordinates.positionInRoot().y + coordinates.size.height / 2f
+                rowCenters[itemId] = handleCenterY
+            }
+            .pointerInput(itemId, siblingIds) {
+                var draggedCenterY = 0f
+                var targetId: String? = null
+                detectDragGesturesAfterLongPress(
+                    onDragStart = { touch ->
+                        draggedCenterY = handleCenterY + touch.y - size.height / 2f
+                        targetId = itemId
+                    },
+                    onDrag = { change, dragAmount ->
+                        change.consume()
+                        draggedCenterY += dragAmount.y
+                        targetId = siblingIds.asSequence()
+                            .filter { it != itemId && rowCenters.containsKey(it) }
+                            .minByOrNull { kotlin.math.abs((rowCenters[it] ?: Float.MAX_VALUE) - draggedCenterY) }
                     },
                     onDragEnd = {
                         targetId?.takeIf { it != itemId }?.let(onDrop)
