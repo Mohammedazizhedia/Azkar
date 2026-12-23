@@ -1062,21 +1062,27 @@ private fun AzkarApp(
     }
     fun normalDefaultTarget(item: Dhikr): Int =
         (item.subgroupId?.let { subgroupTargets[it] } ?: categoryTargets[item.categoryId] ?: item.initialTarget).coerceAtLeast(1)
-    fun ijtihadiDefaultTarget(item: Dhikr): Int {
+    fun ijtihadiDefaultTarget(item: Dhikr, userGroupId: String? = null): Int {
+        val selectedUserGroup = userGroupId?.let { id -> userDhikrGroupTree?.groups?.firstOrNull { it.id == id } }
+        val parentUserGroup = selectedUserGroup?.parentId?.let { parentId ->
+            userDhikrGroupTree?.groups?.firstOrNull { it.id == parentId }
+        }
         val resolved = IjtihadiCountRuleEngine.resolve(
             sourceCount = item.sourceDefaultCount,
             groupId = item.categoryId,
             rules = ijtihadiCountRules,
             placementOverride = ijtihadiPlacementOverrides[item.id],
             sourceFileIjtihadiCount = item.ijtihadiTarget,
-            placementGroupIds = setOfNotNull(item.categoryId, item.subgroupId),
+            placementGroupIds = setOfNotNull(item.categoryId, item.subgroupId, parentUserGroup?.id, selectedUserGroup?.id),
             placementGroupDepths = buildMap {
                 put(item.categoryId, 1)
                 item.subgroupId?.let { put(it, 2) }
+                parentUserGroup?.let { put(it.id, 3) }
+                selectedUserGroup?.let { put(it.id, if (it.parentId == null) 3 else 4) }
             }
         )
         val legacyGroupTarget = item.subgroupId?.let { ijtihadiGroupTargets["subgroup:$it"] }
-            ?: ijtihadiGroupTargets["section:${item.categoryId}"]
+            ?: ijtihadiGroupTargets["section:" + item.categoryId]
         return when (resolved.origin) {
             DhikrCountOrigin.PLACEMENT_OVERRIDE, DhikrCountOrigin.IJTIHADI_RULE -> resolved.effectiveCount
             DhikrCountOrigin.SOURCE_FILE_IJTIHADI, DhikrCountOrigin.SOURCE -> legacyGroupTarget ?: resolved.effectiveCount
@@ -3937,6 +3943,10 @@ private fun AzkarApp(
                 palette = palette,
                 contentRevision = contentRevision,
                 adhkarOptions = allAdhkar,
+                resolveAdhkarTarget = { placementId, groupId ->
+                    val item = allAdhkar.firstOrNull { it.id == placementId || it.canonicalDhikrId == placementId }
+                    item?.let { if (appSettings.useIjtihadiCounts) ijtihadiDefaultTarget(it, groupId) else normalDefaultTarget(it) } ?: 1
+                },
                 adhkarFontScale = fontScale,
                 adhkarFontFamily = appSettings.accessibility.adhkarFontFamily,
                 adhkarLetterSpacing = appSettings.accessibility.adhkarLetterSpacing,
@@ -4355,6 +4365,9 @@ private fun AzkarApp(
                             false
                         }
                 },
+                userDhikrGroups = userDhikrGroupTree?.let {
+                    ai.bfb.azkar.domain.groups.UserDhikrGroupTreeValidator.ordered(it.groups)
+                }.orEmpty(),
                 onUserGroupTreeChanged = { userGroupTreeRevision++ },
                 onOpenAppearance = {
                     returnToManagementCenterAfterSettings = false
@@ -6099,6 +6112,7 @@ private fun SettingsDialog(
     personalDhikrRecords: List<PersonalDhikrRecord>,
     personalDhikrStorageError: String?,
     onSavePersonalDhikr: (PersonalDhikrRecord) -> Boolean,
+    userDhikrGroups: List<ai.bfb.azkar.domain.groups.UserDhikrGroup>,
     onUserGroupTreeChanged: () -> Unit,
     onOpenAppearance: () -> Unit,
     onOpenDailyEncyclopediaManager: () -> Unit,
@@ -6447,13 +6461,14 @@ private fun SettingsDialog(
                             })
                             Text("تطبيق على كل الأذكار", color = palette.text, fontSize = 11.sp)
                         }
-                        val ruleScopes = remember(adhkarByCategory, adhkarBySubgroup) {
+                        val ruleScopes = remember(adhkarByCategory, adhkarBySubgroup, userDhikrGroups) {
                             buildList {
                                 adhkarByCategory.forEach { (id, items) -> add(id to items.first().categoryLabel) }
                                 adhkarBySubgroup.forEach { (id, items) ->
                                     val sample = items.first()
                                     add(id to (sample.categoryLabel + " / " + (sample.subgroupLabel ?: id)))
                                 }
+                                userDhikrGroups.forEach { group -> add(group.id to ("مجموعة شخصية / " + group.name)) }
                             }.distinctBy { it.first }
                         }
                         if (!ruleIsGlobal) {
