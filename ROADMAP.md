@@ -10,7 +10,7 @@
 - [ ] Compile and run focused tests; no build/tests were requested or run in this source-only pass.
 - [ ] Validate complete/incomplete behavior and subgroup reset on phone and tablet.
 
-Source review head before documentation: `d18d6a1f459303d0dab73fd21f30ae877913b84e`. No new paths, branches, dependencies, or migrations.
+Source review head after the reset-scope follow-up: `a053c3d9a2d265f897084e57afb3146166750934`. No new paths, branches, dependencies, or migrations.
 
 ---
 
