@@ -4085,7 +4085,7 @@ private fun AzkarApp(
                     showDailyPlanV2 = false
                     showHomeDashboard = true
                 },
-                onOpenAdhkar = { memberIds, targetOverrides, taskDate, groupTitle, groupContextId ->
+                onOpenAdhkar = { memberIds, targetOverrides, taskDate, groupTitle, groupId, progressContextId, taskIds ->
                     val requestedIds = memberIds.distinct()
                     // V2 passes placement IDs; legacy callers may still supply canonical IDs.
                     // Resolve in the supplied order, then deduplicate canonical content.
@@ -4109,19 +4109,24 @@ private fun AzkarApp(
                             orderedPlacementIds = validIds,
                             canonicalDhikrIdsByPlacementId = selectedDhikrs.associate { it.id to it.canonicalDhikrId },
                             collectionId = selectedDhikrs.first().categoryId,
-                            progressContextId = groupContextId,
+                            groupId = groupId,
+                            progressContextId = progressContextId,
                             targetOverrides = resolvedTargetsByPlacement,
                             planDate = taskDate,
+                            taskId = taskIds.singleOrNull(),
+                            taskIds = taskIds,
                             counterMode = AdhkarCounterMode.DAILY_PLAN_DATE_CONTEXT,
                             returnToken = AdhkarReturnToken(
                                 destination = AdhkarReturnDestination.DAILY_PLAN,
                                 planDate = taskDate,
-                                groupId = null,
+                                taskId = taskIds.singleOrNull(),
+                                groupId = groupId,
+                                scrollAnchorId = taskIds.firstOrNull(),
                                 focusedPlacementId = validIds.firstOrNull()
                             ),
                             initialPlacementId = validIds.firstOrNull()
                         )
-                        beginDailyPlanDhikrSession(taskDate, validIds, groupContextId)
+                        beginDailyPlanDhikrSession(taskDate, validIds, progressContextId)
                         if (isDailyPlanDhikrSessionComplete()) completeDailyPlanDhikrSession()
                         activeDailyPlanDhikrGroupTitle = groupTitle
                         returnToDailyPlanV2AfterDhikr = true
