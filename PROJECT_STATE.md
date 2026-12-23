@@ -4385,3 +4385,12 @@ A push-triggered GitHub Actions run `50990918887` (`Build 19 APK (no tests)`) st
 - Replaced arrow-only adhkar member ordering with long-press drag handles. Selected members appear in their saved order, and unselected items remain available below them; save continues through the existing membership repository path.
 - No new group repository, schema, or app-facing flow was introduced. No APK, build, tests, lint, emulator, or device verification was run. Source-level interaction review remains pending.
 - Next closed batch: implement general → group → per-placement ijtihadi target precedence without changing completed counts; then occurrence lifecycle/calendar persistence.
+
+
+## 2026-12-23 — Daily Plan V2 ijtihadi target checkpoint
+
+- Open V2 Adhkar projections now resolve their effective target using the existing ijtihadi rule engine and existing placement override storage.
+- Rule scopes now include global rules, V11 section/subgroup scopes, and user-created group/subgroup scopes. Placement-specific overrides retain highest specificity through the existing resolver.
+- Targets are recalculated when an open V2 date is resolved and when an Adhkar rule is authored/edited. Only `PlanItem.target` is changed in the projection; the contextual/date progress store and completed counts are not rewritten. Closed snapshots are not recalculated.
+- Editing an existing V2 adhkar rule no longer mistakes its previously resolved target for a manual per-placement override; the current rule engine is consulted again.
+- No tests, compilation, lint, emulator/device checks, or APK build were run. Next: audit date/occurrence-keyed progress and session completion/reset behavior before changing recurrence lifecycle.
