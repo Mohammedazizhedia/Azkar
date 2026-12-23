@@ -4054,3 +4054,13 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - Removed the obsolete `open_leaf_groups_directly` setting path, which no longer controlled any valid route.
 - Source commits: `29b8293`, `b8c07bc`, `7d07ce9`, `5691a98`, `bb9de98`.
 - Build 24 is the next APK validation gate. No emulator or device validation is claimed.
+
+
+## 2026-12-23 — Adhkar card UI refinement
+
+- [x] Compact unified card header with group name, per-group sequence, recorded title, completion state, and management actions.
+- [x] Fold source defaults and repetition statement into expandable virtue/source details.
+- [x] Make target number the chooser entry point; distinguish source, ijtihadi, source options, and custom target while keeping progress/reset separate.
+- [x] Reduce excess horizontal/vertical padding and retain content-driven card sizing.
+- [x] Reuse the existing Appearance palette and individual color controls consistently across adhkar cards.
+- [ ] Runtime/device acceptance remains intentionally pending; no build or tests were requested in this source-only pass.
