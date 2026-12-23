@@ -1,3 +1,14 @@
+## Unreleased — 2026-12-24 (Emerald Sanctuary visual pass + Daily Plan V2)
+
+- Elevated the Daily Plan V2 workspace, hero/date/navigation header, Create cards, View groups/items, and Achievement summary.
+- Added light/dark-aware Adhkar, Quran, and Prayer axis accents using emerald, matte gold, and calm blue.
+- Strengthened Adhkar reader-card elevation/frame and the personal counter surface.
+- Fixed the missing Compose background import that blocked Build 26 compilation. Build 26 failed before APK verification/upload; Build 27 is the next exact-main signed APK gate.
+- No plan data, counters, targets, progress stores, closure/archive behavior, navigation, package identity, signing identity, or Mushaf changes.
+
+---
+
+
 ## Unreleased — 2026-12-24 (Adhkar content color + Daily Plan V2)
 
 - Adhkar Arabic body, title, virtue/source details and completion status now use theme-aware, contrast-checked color roles.
