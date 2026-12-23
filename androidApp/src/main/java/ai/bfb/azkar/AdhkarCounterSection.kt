@@ -52,6 +52,7 @@ internal fun AdhkarCounterSection(
     ijtihadiTarget: Int?,
     focusMode: Boolean,
     showManagementActions: Boolean,
+    allowTargetChange: Boolean,
     fontScale: Float,
     palette: Palette,
     onIncrement: () -> Unit,
@@ -80,7 +81,7 @@ internal fun AdhkarCounterSection(
                 )
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Text("$count", color = palette.text, fontSize = 36.sp, fontWeight = FontWeight.Bold)
-                    Text("من $target", color = palette.muted, fontSize = 13.sp, fontWeight = FontWeight.Medium, modifier = Modifier.clickable { showCountOptions = true })
+                    Text("من $target", color = palette.muted, fontSize = 13.sp, fontWeight = FontWeight.Medium, modifier = Modifier.then(if (allowTargetChange) Modifier.clickable { showCountOptions = true } else Modifier))
                     Text("اضغط للتسبيح", color = palette.accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
@@ -102,7 +103,7 @@ internal fun AdhkarCounterSection(
             }
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.clickable { showCountOptions = true }.padding(horizontal = 9.dp, vertical = 5.dp)
+                modifier = Modifier.then(if (allowTargetChange) Modifier.clickable { showCountOptions = true } else Modifier).padding(horizontal = 9.dp, vertical = 5.dp)
             ) {
                 Text("$count", color = palette.text, fontSize = (17 * fontScale).sp, fontWeight = FontWeight.Bold)
                 Text("من", color = palette.muted, fontSize = 9.sp)
@@ -135,7 +136,7 @@ internal fun AdhkarCounterSection(
         }
     }
 
-    if (showCountOptions) {
+    if (showCountOptions && allowTargetChange) {
         AlertDialog(
             onDismissRequest = { showCountOptions = false },
             title = { Text("اختيار عدد التكرار", color = palette.text) },
