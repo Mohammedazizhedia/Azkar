@@ -962,7 +962,9 @@ internal fun DailyPlanDashboardV2Content(
                                                                         val from = ids.indexOf(source.id)
                                                                         val to = ids.indexOf(target.id)
                                                                         if (from >= 0 && to >= 0 && from != to) {
-                                                                            ids.add(to, ids.removeAt(from))
+                                                                            val moving = ids.removeAt(from)
+                                                                            val targetAfterRemoval = ids.indexOf(target.id)
+                                                                            if (targetAfterRemoval >= 0) ids.add(targetAfterRemoval, moving)
                                                                             userDhikrGroupRepository.saveTree(
                                                                                 UserDhikrGroupOperations.reorderSiblings(tree, source.parentId, ids)
                                                                             )
