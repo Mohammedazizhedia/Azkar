@@ -1,4 +1,4 @@
-name: Build 23 APK (no tests)
+name: Build 24 APK (no tests)
 # User-authorized APK-only handoff for Adhkar replacement UI compile-fix validation; no tests or emulator.
 
 on:
@@ -22,12 +22,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: azkar-build23-apk-only-main-latest
+  group: azkar-build24-apk-only-main-latest
   cancel-in-progress: true
 
 jobs:
   build-debug-apk:
-    name: Assemble signed Build 23 APK (no tests)
+    name: Assemble signed Build 24 APK (no tests)
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[build-apk]')
     runs-on: ubuntu-24.04
     timeout-minutes: 35
@@ -116,10 +116,10 @@ jobs:
             echo "Emulator executed: no"
           } > dist/BUILD-INFO.txt
 
-      - name: Upload Build 23 APK
+      - name: Upload Build 24 APK
         uses: actions/upload-artifact@v4
         with:
-          name: azkar-build23-debug-apk
+          name: azkar-build24-debug-apk
           path: |
             dist/*.apk
             dist/BUILD-INFO.txt
@@ -127,4 +127,4 @@ jobs:
             dist/SIGNATURE-INFO.txt
           if-no-files-found: error
           retention-days: 14
-# Build request: [build-apk] Build 23 APK for merged PR #245 (Quran.ws original Mushaf ornaments); APK assembly only, no tests or emulator.
+# Build request: [build-apk] Build 24 APK for merged PR #245 (Adhkar landing and entry-route repairs); APK assembly only, no tests or emulator.
