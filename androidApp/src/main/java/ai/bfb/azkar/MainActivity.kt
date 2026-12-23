@@ -4854,6 +4854,18 @@ internal fun DhikrCard(
             color = palette.muted, fontSize = (10 * fontScale).sp, lineHeight = (15 * fontScale).sp,
             textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()
         )
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                "العدد الافتراضي في المصدر: ${dhikr.sourceDefaultCount?.toString() ?: "غير محدد"}",
+                color = palette.muted,
+                fontSize = (10 * fontScale).sp,
+                fontWeight = FontWeight.Medium
+            )
+        }
         Spacer(Modifier.height(5.dp))
         val textPresentation = remember(dhikr.id, dhikr.text) { presentDhikrText(dhikr.text) }
         Column(
