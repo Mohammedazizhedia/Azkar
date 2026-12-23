@@ -605,7 +605,7 @@ internal fun DailyPlanDashboardV2Content(
     }
 
     Surface(
-        modifier = Modifier.fillMaxWidth().shadow(12.dp, RoundedCornerShape(26.dp)),
+        modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(26.dp),
         color = palette.surface,
         tonalElevation = 0.dp,
@@ -692,7 +692,6 @@ internal fun DailyPlanDashboardV2Content(
                         }
                         Surface(
                             modifier = Modifier.fillMaxWidth()
-                                .shadow(7.dp, RoundedCornerShape(22.dp))
                                 .border(1.dp, palette.accent.copy(alpha = 0.30f), RoundedCornerShape(22.dp)),
                             shape = RoundedCornerShape(22.dp),
                             color = palette.background.copy(alpha = 0.30f),
@@ -2034,7 +2033,6 @@ private fun DailyPlanCreateAxisCard(
 ) {
     Surface(
         modifier = modifier.fillMaxWidth()
-            .shadow(AzkarVisualTokens.DAILY_PLAN_CARD_ELEVATION_DP.dp, RoundedCornerShape(AzkarVisualTokens.DAILY_PLAN_CARD_RADIUS_DP.dp))
             .border(1.dp, accent.copy(alpha = 0.38f), RoundedCornerShape(AzkarVisualTokens.DAILY_PLAN_CARD_RADIUS_DP.dp)),
         shape = RoundedCornerShape(AzkarVisualTokens.DAILY_PLAN_CARD_RADIUS_DP.dp),
         color = palette.surface,
@@ -2046,9 +2044,8 @@ private fun DailyPlanCreateAxisCard(
             verticalArrangement = Arrangement.spacedBy(9.dp)
         ) {
             Box(
-                modifier = Modifier.fillMaxWidth().height(4.dp)
+                modifier = Modifier.fillMaxWidth().height(AzkarVisualTokens.DAILY_PLAN_ACCENT_BAR_HEIGHT_DP.dp)
                     .background(accent.copy(alpha = 0.88f))
-                    .height(AzkarVisualTokens.DAILY_PLAN_ACCENT_BAR_HEIGHT_DP.dp)
             )
             Column(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 10.dp),
