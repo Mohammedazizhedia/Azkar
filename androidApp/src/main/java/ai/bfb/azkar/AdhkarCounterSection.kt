@@ -92,11 +92,6 @@ internal fun AdhkarCounterSection(
                 IconButton(onClick = { confirmCounterReset = true }, modifier = Modifier.size(42.dp)) {
                     Icon(Icons.Default.RestartAlt, contentDescription = "تصفير العداد", tint = palette.muted)
                 }
-                if (showManagementActions) {
-                    IconButton(onClick = { editTarget = true }, modifier = Modifier.size(48.dp)) {
-                        Icon(Icons.Default.Tune, contentDescription = "تعديل العدد", tint = palette.accent)
-                    }
-                }
             }
         }
     } else {
