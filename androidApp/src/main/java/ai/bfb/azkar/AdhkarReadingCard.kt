@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.sp
 @Composable
 internal fun AdhkarReadingCard(
     dhikr: Dhikr,
+    sequenceNumber: Int = 1,
     showVerificationColors: Boolean = true,
     verificationColorStyle: String = "SIDE_BAR",
     onEditDhikr: (Dhikr) -> Unit,
@@ -84,7 +85,7 @@ internal fun AdhkarReadingCard(
                     )
                 }
             }
-            .padding(horizontal = 16.dp, vertical = 14.dp)
+            .padding(horizontal = 10.dp, vertical = 9.dp)
             .pointerInput(dhikr.id, count, target) {
                 detectHorizontalDragGestures(
                     onHorizontalDrag = { _, amount -> swipeDistance += amount },
@@ -96,22 +97,29 @@ internal fun AdhkarReadingCard(
                 )
             }
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (showVerificationColors && verificationColorStyle == "SIDE_BAR") {
-                Box(Modifier.width(4.dp).height(22.dp).clip(RoundedCornerShape(4.dp)).background(verificationColor))
-                Spacer(Modifier.width(8.dp))
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(dhikr.categoryLabel, color = palette.accent, fontSize = (11 * fontScale).sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("ذكر $sequenceNumber", color = palette.muted, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                    Text(dhikr.title, color = palette.text, fontSize = (12 * fontScale).sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                }
             }
-            if (showVerificationColors && verificationColorStyle == "CORNER") {
-                Box(Modifier.size(8.dp).clip(CircleShape).background(verificationColor))
-                Spacer(Modifier.width(7.dp))
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Icon(
+                    if (count >= target) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked,
+                    contentDescription = if (count >= target) "مكتمل" else "غير مكتمل",
+                    tint = if (count >= target) palette.accent else palette.muted,
+                    modifier = Modifier.size(18.dp)
+                )
+                Text(if (count >= target) "مكتمل" else "غير مكتمل", color = if (count >= target) palette.accent else palette.muted, fontSize = 9.sp)
             }
-            Text(dhikr.title, color = palette.accent, fontSize = (15 * fontScale).sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             if (showManagementActions) {
                 Icon(
                     Icons.Default.DragHandle,
                     contentDescription = "اسحب لإعادة ترتيب الذكر",
                     tint = palette.muted,
-                    modifier = Modifier.size(22.dp).dhikrReorderDragHandle(
+                    modifier = Modifier.size(20.dp).dhikrReorderDragHandle(
                         dhikrId = dhikr.id,
                         listState = reorderListState,
                         visibleIds = reorderVisibleIds,
@@ -119,56 +127,20 @@ internal fun AdhkarReadingCard(
                         onTargetChanged = onReorderTargetChanged
                     )
                 )
+                AdhkarManagementSection(
+                    item = dhikr,
+                    isFavorite = isFavorite,
+                    note = note,
+                    palette = palette,
+                    onToggleFavorite = onToggleFavorite,
+                    onSaveNote = onSaveNote,
+                    onEditDhikr = onEditDhikr,
+                    onMoveUp = onMoveUp,
+                    onMoveDown = onMoveDown,
+                    onMoveToTrash = onMoveToTrash
+                )
             }
-            if (count >= target) {
-                Surface(
-                    shape = RoundedCornerShape(50),
-                    color = palette.accent.copy(alpha = .13f)
-                ) {
-                    Row(
-                        Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Icon(Icons.Default.CheckCircle, contentDescription = null, tint = palette.accent, modifier = Modifier.size(13.dp))
-                        Text("مكتمل", color = palette.accent, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                    }
-                }
-            }
-
         }
-        if (showManagementActions) {
-            AdhkarManagementSection(
-                item = dhikr,
-                isFavorite = isFavorite,
-                note = note,
-                palette = palette,
-                onToggleFavorite = onToggleFavorite,
-                onSaveNote = onSaveNote,
-                onEditDhikr = onEditDhikr,
-                onMoveUp = onMoveUp,
-                onMoveDown = onMoveDown,
-                onMoveToTrash = onMoveToTrash
-            )
-        }
-        Spacer(Modifier.height(5.dp))
-        Text(
-            buildString {
-                append(dhikr.categoryLabel)
-                dhikr.subgroupLabel?.takeIf { it.isNotBlank() }?.let { append(" / ").append(it) }
-            },
-            color = palette.muted, fontSize = (10 * fontScale).sp, lineHeight = (15 * fontScale).sp,
-            textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()
-        )
-        AdhkarSourceMetadata(
-            sourceDefaultCount = dhikr.sourceDefaultCount,
-            ijtihadiTarget = dhikr.ijtihadiTarget,
-            repetitionDescription = dhikr.repetitionDescription,
-            targetOptions = targetOptions,
-            repetitionNeedsReview = dhikr.repetitionNeedsReview,
-            fontScale = fontScale,
-            mutedColor = palette.muted
-        )
         Spacer(Modifier.height(5.dp))
         val textPresentation = remember(dhikr.id, dhikr.text) { presentDhikrText(dhikr.text) }
         AdhkarTextSurface(
@@ -202,6 +174,8 @@ internal fun AdhkarReadingCard(
             editorialStatusLabel = editorialStatusLabel,
             repetitionDescription = dhikr.repetitionDescription,
             repetitionNeedsReview = dhikr.repetitionNeedsReview,
+            sourceDefaultCount = dhikr.sourceDefaultCount,
+            ijtihadiTarget = dhikr.ijtihadiTarget,
             fontScale = fontScale,
             backgroundColor = palette.background,
             accentColor = palette.accent,
@@ -214,6 +188,8 @@ internal fun AdhkarReadingCard(
             target = target,
             count = count,
             targetOptions = targetOptions,
+            sourceDefaultCount = dhikr.sourceDefaultCount,
+            ijtihadiTarget = dhikr.ijtihadiTarget,
             focusMode = focusMode,
             showManagementActions = showManagementActions,
             fontScale = fontScale,
