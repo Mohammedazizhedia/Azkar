@@ -103,7 +103,7 @@ internal fun AdhkarReadingCard(
                 Text(dhikr.categoryLabel, color = palette.accent, fontSize = (11 * fontScale).sp, fontWeight = FontWeight.Bold, maxLines = 1)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("ذكر $sequenceNumber", color = palette.muted, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
-                    Text(dhikr.title, color = palette.text, fontSize = (12 * fontScale).sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                    Text(dhikr.title, color = readingContentColor, fontSize = (12 * fontScale).sp, fontWeight = FontWeight.Bold, maxLines = 1)
                 }
             }
             if (showReorderHandle) {
@@ -140,7 +140,7 @@ internal fun AdhkarReadingCard(
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            val statusColor = if (count >= target) palette.accent else palette.muted
+            val statusColor = if (count >= target) ensureContrast(androidx.compose.ui.graphics.Color(0xFF2F8068), listOf(palette.surface)) else palette.muted
             Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.width(12.dp).height(1.dp).background(statusColor.copy(alpha = .8f)))
                 Text(if (count >= target) "مكتملة" else "غير مكتملة", color = statusColor, fontSize = 9.sp, fontWeight = FontWeight.SemiBold)
@@ -185,7 +185,7 @@ internal fun AdhkarReadingCard(
             fontScale = fontScale,
             backgroundColor = palette.background,
             accentColor = palette.accent,
-            textColor = palette.text,
+            textColor = readingContentColor,
             mutedColor = palette.muted,
             statusColor = if (showVerificationColors) ensureContrast(verificationColor, listOf(palette.surface)) else palette.muted
         )
