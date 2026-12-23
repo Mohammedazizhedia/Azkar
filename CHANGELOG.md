@@ -1,3 +1,13 @@
+## Unreleased — 2026-12-24 (Adhkar content color + Daily Plan V2)
+
+- Adhkar Arabic body, title, virtue/source details and completion status now use theme-aware, contrast-checked color roles.
+- Personal counter is visually separated from the card body; completed and target values are differentiated, including focus mode.
+- Daily Plan V2 Create cards now distinguish Adhkar, Quran and Prayer with coordinated axis colors. View groups, headings, progress controls, drag affordances and embedded adhkar cards follow their axis color.
+- Framed the date header/navigation with the approved matte elevated surface language. No changes to plan rules, progress, closure/archive, session gateways, navigation or stored data.
+- Compile, light/dark device review and Build 26 remain pending.
+
+---
+
 ## Unreleased — 2026-12-23 (Adhkar reader correction batch)
 
 - Personal counter now displays **completed / target** on one line; footer spacing and button height are reduced.
