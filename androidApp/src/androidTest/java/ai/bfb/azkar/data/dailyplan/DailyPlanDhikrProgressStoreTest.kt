@@ -114,6 +114,7 @@ class DailyPlanDhikrProgressStoreTest {
             prefs.edit().putString(key, legacy).commit()
             val store = DailyPlanDhikrProgressStore(context)
             assertEquals(4, store.load(date).count("dhikr-shared"))
+            assertEquals(4, store.load(date).totalCount("dhikr-shared"))
             assertEquals(0, store.load(date).count("dhikr-shared", "group-a"))
             assertEquals(1, store.apply(
                 date, "dhikr-shared", "group-a-event", DailyPlanDhikrProgressStore.Action.INCREMENT,
@@ -127,7 +128,53 @@ class DailyPlanDhikrProgressStoreTest {
             assertEquals(4, reloaded.count("dhikr-shared"))
             assertEquals(1, reloaded.count("dhikr-shared", "group-a"))
             assertEquals(1, reloaded.count("dhikr-shared", "group-b"))
-            assertEquals(2, org.json.JSONObject(store.rawDate(date)!!).getInt("schemaVersion"))
+            assertEquals(3, org.json.JSONObject(store.rawDate(date)!!).getInt("schemaVersion"))
+        } finally {
+            restore(prefs, key, original)
+        }
+    }
+
+    @Test fun completedSessionClearsActiveContextButPreservesDateTotals() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val prefs = context.getSharedPreferences("azkar_daily_plan_dhikr_progress_v1", Context.MODE_PRIVATE)
+        val date = LocalDate.of(2099, 8, 9)
+        val key = "day_$date"
+        val original = prefs.getString(key, null)
+        try {
+            val store = DailyPlanDhikrProgressStore(context)
+            store.apply(date, "dhikr-shared", "a-1", DailyPlanDhikrProgressStore.Action.INCREMENT, contextId = "group-a")
+            store.apply(date, "dhikr-shared", "a-2", DailyPlanDhikrProgressStore.Action.INCREMENT, contextId = "group-a")
+            store.apply(date, "dhikr-shared", "b-1", DailyPlanDhikrProgressStore.Action.INCREMENT, contextId = "group-b")
+
+            store.resetActiveSession(date, "group-a")
+
+            val reloaded = DailyPlanDhikrProgressStore(context).load(date)
+            assertEquals(0, reloaded.count("dhikr-shared", "group-a"))
+            assertEquals(2, reloaded.totalCount("dhikr-shared", "group-a"))
+            assertEquals(1, reloaded.count("dhikr-shared", "group-b"))
+            assertEquals(1, reloaded.totalCount("dhikr-shared", "group-b"))
+        } finally {
+            restore(prefs, key, original)
+        }
+    }
+
+    @Test fun presentationResetCanPreserveTotalsAndNewDateStartsFresh() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val prefs = context.getSharedPreferences("azkar_daily_plan_dhikr_progress_v1", Context.MODE_PRIVATE)
+        val date = LocalDate.of(2099, 8, 10)
+        val key = "day_$date"
+        val original = prefs.getString(key, null)
+        try {
+            val store = DailyPlanDhikrProgressStore(context)
+            store.apply(date, "dhikr-reset", "first", DailyPlanDhikrProgressStore.Action.INCREMENT, contextId = "group-a")
+            store.apply(date, "dhikr-reset", "display-reset", DailyPlanDhikrProgressStore.Action.SET,
+                requestedCount = 0, contextId = "group-a", adjustTotal = false)
+
+            val sameDay = store.load(date)
+            assertEquals(0, sameDay.count("dhikr-reset", "group-a"))
+            assertEquals(1, sameDay.totalCount("dhikr-reset", "group-a"))
+            assertEquals(0, store.load(date.plusDays(1)).count("dhikr-reset", "group-a"))
+            assertEquals(0, store.load(date.plusDays(1)).totalCount("dhikr-reset", "group-a"))
         } finally {
             restore(prefs, key, original)
         }
