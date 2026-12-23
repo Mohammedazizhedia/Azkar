@@ -4626,3 +4626,11 @@ V2 Adhkar reminder completion now reads the same group-context counter as the vi
 - [ ] Complete visual acceptance for light/dark themes and tablet widths on device.
 - Source commit: `e0ad9a0456978af91dbe777d48492bf4778bb2d2`.
 - Source-only review; no compilation, tests, APK, emulator or device validation.
+
+## 2026-12-23 — Adhkar source-count visibility (collapsed card)
+
+- The ordinary Adhkar card now always shows the original/default repetition count as compact metadata, independently of the expandable virtue/source details.
+- The label explicitly distinguishes the source default from the active personal/effective target shown by the counter; missing source defaults are shown as “غير محدد” rather than inferred.
+- This is display-only: no V11 content, target resolution, user overrides, counter progress, or persistence keys were changed.
+- Source commit: `b710d7fc908140004958b6e75c60e25522635bee`.
+- Source-level review only; no tests, compilation, APK, emulator, or device validation.
