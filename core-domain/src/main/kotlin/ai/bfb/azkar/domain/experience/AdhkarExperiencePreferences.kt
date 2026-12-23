@@ -135,9 +135,18 @@ data class AdhkarCurtainPreferences(
     }
 }
 
+enum class AdhkarCompletedListResetScope {
+    ALL_COLLECTIONS,
+    SUBGROUPS_ONLY
+}
+
 data class HiddenAdhkarRestorationPreferences(
     val restoreWhenLeavingIncompleteCategory: Boolean = false,
-    val restoreWhenLeavingAndReturning: Boolean = false
+    val restoreWhenLeavingAndReturning: Boolean = false,
+    /** Reset completed repetitions and reveal the list only after it is opened again. */
+    val resetCompletedListOnReentry: Boolean = true,
+    /** Either reset whole source collections with their subgroups, or subgroups individually. */
+    val resetScope: AdhkarCompletedListResetScope = AdhkarCompletedListResetScope.ALL_COLLECTIONS
 )
 
 /**
@@ -154,6 +163,12 @@ object HiddenAdhkarRestorationPolicy {
         preferences: HiddenAdhkarRestorationPreferences,
         didLeaveCategory: Boolean
     ): Boolean = preferences.restoreWhenLeavingAndReturning && didLeaveCategory
+
+    fun shouldResetCompletedListOnReentry(
+        preferences: HiddenAdhkarRestorationPreferences,
+        listWasCompleted: Boolean,
+        didLeaveList: Boolean
+    ): Boolean = preferences.resetCompletedListOnReentry && listWasCompleted && didLeaveList
 }
 
 interface AdhkarExperiencePreferencesRepository {
