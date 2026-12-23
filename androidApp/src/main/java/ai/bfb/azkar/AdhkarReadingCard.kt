@@ -57,6 +57,8 @@ internal fun AdhkarReadingCard(
 ) {
     var swipeDistance by remember(dhikr.id) { mutableFloatStateOf(0f) }
     val verificationColor = editorialStatusColor(dhikr.editorialStatus)
+    // Give the actual Arabic body its own theme-derived color instead of leaving all card content monochrome.
+    val readingContentColor = ensureContrast(palette.accent, listOf(palette.background), minimum = 4.5)
 
     Column(
         Modifier.fillMaxWidth()
@@ -158,7 +160,7 @@ internal fun AdhkarReadingCard(
             fontFamilyChoice = fontFamilyChoice,
             backgroundColor = palette.background,
             accentColor = palette.accent,
-            textColor = palette.text,
+            textColor = readingContentColor,
             mutedColor = palette.muted,
             onLongPressSelect = onLongPressSelect,
             itemKey = dhikr.id
