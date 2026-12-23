@@ -3925,3 +3925,12 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [ ] Continue validating restoration and legacy reader responsibilities before retiring the old presentation.
 - Source commit: `5071abf885b8923ae0db5910e20e7c83ceae7ca9`.
 - No tests, compilation, APK, emulator, or device validation.
+
+### Folded source repetition metadata — 2026-12-23
+
+- [x] Keep source default count visible while virtue/source details are folded.
+- [x] Also expose recorded ijtihadi count, source repetition description, and editorial-review warning in the compact folded summary.
+- [x] Keep this informational only; do not apply it automatically over a user's selected target or alter counter progress.
+- [ ] Continue the DhikrCard behavior audit and replace the legacy card presentation only after all existing actions are covered.
+- Source commit: `c25a4212c67cb5b9242df0436314304f72b04e92`.
+- No tests, compilation, APK, emulator, or device validation.
