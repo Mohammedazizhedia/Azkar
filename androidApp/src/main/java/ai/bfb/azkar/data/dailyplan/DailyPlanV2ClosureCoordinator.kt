@@ -27,7 +27,9 @@ class DailyPlanV2ClosureCoordinator(
     private val prayerProgressStore: DailyPlanV2PrayerProgressStore =
         DailyPlanV2PrayerProgressStore(context.applicationContext, closureStore = closureStore),
     private val archiveStore: DailyPlanV2ClosureArchiveStore =
-        DailyPlanV2ClosureArchiveStore(context.applicationContext, closureStore)
+        DailyPlanV2ClosureArchiveStore(context.applicationContext, closureStore),
+    private val resolveAdhkarTarget: (placementId: String, groupId: String?, currentTarget: Int) -> Int =
+        { _, _, currentTarget -> currentTarget }
 ) {
     /** Preview is read-only and valid only while the selected date remains open. */
     fun preview(date: LocalDate, timezoneId: String): DailyPlanV2ClosureSnapshot =
@@ -59,11 +61,23 @@ class DailyPlanV2ClosureCoordinator(
         require(runCatching { ZoneId.of(timezoneId) }.isSuccess) { "Invalid timezone ID." }
         val rules = ruleStore.load()
         val override = rules.dateOverrides.singleOrNull { it.date == date }
-        val projection = DailyPlanProjectionEngine.project(
+        val baseProjection = DailyPlanProjectionEngine.project(
             date = date,
             routines = rules.routines,
             scheduledRules = rules.scheduledRules,
             override = override
+        )
+        val projection = baseProjection.copy(
+            items = baseProjection.items.map { projected ->
+                val item = projected.item
+                if (item.axis == PlanAxis.ADHKAR) {
+                    val placementId = item.sourcePlacementId ?: item.canonicalContentId
+                    val target = placementId?.let {
+                        resolveAdhkarTarget(it, item.adhkarGroupId, item.target)
+                    } ?: item.target
+                    projected.copy(item = item.copy(target = target.coerceAtLeast(1)))
+                } else projected
+            }
         )
         val progress = dateProgressStore.loadForArchive(date)
         val dhikr = dhikrProgressStore.load(date)
