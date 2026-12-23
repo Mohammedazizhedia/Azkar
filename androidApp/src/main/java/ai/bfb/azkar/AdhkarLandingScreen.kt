@@ -45,11 +45,19 @@ internal data class AdhkarLandingSubgroup(
     val count: Int
 )
 
+internal data class AdhkarLandingUserGroup(
+    val id: String,
+    val title: String,
+    val count: Int,
+    val depth: Int
+)
+
 
 /** UI-only landing renderer. Navigation, ordering and persisted state stay in MainActivity. */
 @Composable
 internal fun AdhkarLandingScreen(
     collections: List<AdhkarLandingCollection>,
+    userGroups: List<AdhkarLandingUserGroup>,
     expandedIds: Set<String>,
     activeDropTargetId: String?,
     backgroundColor: Color,
@@ -60,6 +68,7 @@ internal fun AdhkarLandingScreen(
     favoriteCount: Int,
     onOpenCollection: (String) -> Unit,
     onOpenFavorites: () -> Unit,
+    onOpenUserGroup: (String) -> Unit,
     onOpenAll: (String) -> Unit,
     onToggleExpanded: (String) -> Unit,
     onOpenSubgroup: (String, String) -> Unit,
@@ -101,6 +110,28 @@ internal fun AdhkarLandingScreen(
                     Spacer(Modifier.size(10.dp))
                     Text("الأذكار المفضلة", color = textColor, modifier = Modifier.weight(1f), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     Text("$favoriteCount", color = mutedColor, fontSize = 11.sp)
+                }
+            }
+        }
+        if (userGroups.isNotEmpty()) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("مجموعاتي", color = textColor, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                userGroups.forEach { group ->
+                    Surface(
+                        Modifier.fillMaxWidth().padding(start = if (group.depth == 1) 18.dp else 0.dp)
+                            .clickable { onOpenUserGroup(group.id) },
+                        shape = RoundedCornerShape(16.dp),
+                        color = surfaceColor,
+                        border = BorderStroke(1.dp, accentColor.copy(alpha = .18f)),
+                        shadowElevation = 3.dp
+                    ) {
+                        Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.FolderOpen, contentDescription = null, tint = accentColor, modifier = Modifier.size(19.dp))
+                            Spacer(Modifier.size(9.dp))
+                            Text(group.title, color = textColor, modifier = Modifier.weight(1f), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            Text("${group.count} ذكر", color = mutedColor, fontSize = 10.sp)
+                        }
+                    }
                 }
             }
         }
