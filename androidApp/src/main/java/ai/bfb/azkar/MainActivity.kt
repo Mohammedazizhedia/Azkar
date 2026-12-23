@@ -411,6 +411,16 @@ private fun AzkarApp(
     val counterProgressRepository = remember(context) {
         SharedPreferencesCounterProgressRepository(context.applicationContext)
     }
+    val globalAdhkarSessionGateway = remember(counterProgressRepository) {
+        GlobalPlacementAdhkarSessionGateway(counterProgressRepository)
+    }
+    fun saveGlobalPlacementCount(placementId: String, count: Int): Int =
+        globalAdhkarSessionGateway.apply(
+            placementId = placementId,
+            eventId = UUID.randomUUID().toString(),
+            action = AdhkarCounterAction.SET,
+            requestedCount = count.coerceAtLeast(0)
+        )
     val dailyPlanDhikrProgressStore = remember(context) {
         DailyPlanDhikrProgressStore(context.applicationContext)
     }
@@ -1179,8 +1189,8 @@ private fun AzkarApp(
             }
         })
     }
-    var progress by remember(counterProgressRepository, allAdhkar) {
-        mutableStateOf(counterProgressRepository.loadAll(allAdhkar.map { it.id }))
+    var progress by remember(globalAdhkarSessionGateway, allAdhkar) {
+        mutableStateOf(allAdhkar.associate { it.id to globalAdhkarSessionGateway.count(it.id) })
     }
     val collectionItemsForProgress = remember(allAdhkar, selectedCollection, selectedSubgroupId, selectedUserGroupDhikrIds, userDhikrGroupTree, favoriteIds, hiddenDhikrIds) {
         val selectedItems = when {
@@ -1456,7 +1466,7 @@ private fun AzkarApp(
         }
         if (!inPlanSession) {
             progress = progress + (completedEntry.dhikrId to completedEntry.previousCount)
-            counterProgressRepository.save(completedEntry.dhikrId, completedEntry.previousCount)
+            saveGlobalPlacementCount(completedEntry.dhikrId, completedEntry.previousCount)
             refreshLinkedWidgets()
         }
         recordCounterEvent(completedEntry.dhikrId, -1, completedEntry.previousCount, completedEntry.target)
@@ -3027,12 +3037,12 @@ private fun AzkarApp(
                                     CounterProgress(count.coerceAtLeast(0), target.coerceAtLeast(1)).increment().completed
                                 val next = if (inPlanSession) {
                                     if (saveDailyPlanSessionCount(progressId, proposed)) proposed else count
+                                } else if (proposed > count) {
+                                    saveGlobalPlacementCount(dhikr.id, proposed).also {
+                                        progress = progress + (dhikr.id to it)
+                                        refreshLinkedWidgets()
+                                    }
                                 } else proposed
-                                if (!inPlanSession && next > count) {
-                                    progress = progress + (dhikr.id to next)
-                                    counterProgressRepository.save(dhikr.id, next)
-                                    refreshLinkedWidgets()
-                                }
                                 recordCounterEvent(progressId, if (next > count) 1 else 0, next, target)
                                 val completedPlanSession = inPlanSession && next > count &&
                                     isDailyPlanDhikrSessionComplete(progressId, next) &&
@@ -3117,12 +3127,12 @@ private fun AzkarApp(
                                     CounterProgress(count.coerceAtLeast(0), target.coerceAtLeast(1)).decrement().completed
                                 val next = if (inPlanSession) {
                                     if (saveDailyPlanSessionCount(progressId, proposed)) proposed else count
+                                } else if (proposed < count) {
+                                    saveGlobalPlacementCount(dhikr.id, proposed).also {
+                                        progress = progress + (dhikr.id to it)
+                                        refreshLinkedWidgets()
+                                    }
                                 } else proposed
-                                if (!inPlanSession && next < count) {
-                                    progress = progress + (dhikr.id to next)
-                                    counterProgressRepository.save(dhikr.id, next)
-                                    refreshLinkedWidgets()
-                                }
                                 recordCounterEvent(progressId, if (next < count) -1 else 0, next, target)
                             },
                             onResetCounter = {
@@ -3132,8 +3142,7 @@ private fun AzkarApp(
                                     val resetSaved = !inPlanSession || saveDailyPlanSessionCount(progressId, 0, adjustTotal = false)
                                     if (resetSaved) {
                                         if (!inPlanSession) {
-                                            progress = progress + (dhikr.id to 0)
-                                            counterProgressRepository.save(dhikr.id, 0)
+                                            progress = progress + (dhikr.id to saveGlobalPlacementCount(dhikr.id, 0))
                                             refreshLinkedWidgets()
                                         }
                                         recordCounterEvent(progressId, -1, 0, target)
@@ -3158,8 +3167,7 @@ private fun AzkarApp(
                                 targets = targets + (dhikr.id to safeTarget)
                                 // Target edits preserve the active counter without mutating the other counter scope.
                                 if (dailyPlanSessionDhikrIds == null) {
-                                    progress = progress + (dhikr.id to count)
-                                    counterProgressRepository.save(dhikr.id, count)
+                                    progress = progress + (dhikr.id to saveGlobalPlacementCount(dhikr.id, count))
                                     refreshLinkedWidgets()
                                 }
                                 customTargets = customTargets + (dhikr.id to true)
@@ -3971,9 +3979,11 @@ private fun AzkarApp(
                     onIncrement = {
                         val target = targets[currentDhikr.id] ?: currentDhikr.initialTarget
                         val current = progress[currentDhikr.id] ?: 0
-                        val next = CounterProgress(current.coerceAtLeast(0), target.coerceAtLeast(1)).increment().completed
+                        val next = saveGlobalPlacementCount(
+                            currentDhikr.id,
+                            CounterProgress(current.coerceAtLeast(0), target.coerceAtLeast(1)).increment().completed
+                        )
                         progress = progress + (currentDhikr.id to next)
-                        counterProgressRepository.save(currentDhikr.id, next)
                                 refreshLinkedWidgets()
                         recordCounterEvent(currentDhikr.id, if (next > current) 1 else 0, next, target)
                         val now = System.currentTimeMillis()
@@ -3985,9 +3995,11 @@ private fun AzkarApp(
                     onDecrement = {
                         val target = targets[currentDhikr.id] ?: currentDhikr.initialTarget
                         val current = progress[currentDhikr.id] ?: 0
-                        val next = CounterProgress(current.coerceAtLeast(0), target.coerceAtLeast(1)).decrement().completed
+                        val next = saveGlobalPlacementCount(
+                            currentDhikr.id,
+                            CounterProgress(current.coerceAtLeast(0), target.coerceAtLeast(1)).decrement().completed
+                        )
                         progress = progress + (currentDhikr.id to next)
-                        counterProgressRepository.save(currentDhikr.id, next)
                                 refreshLinkedWidgets()
                         recordCounterEvent(currentDhikr.id, if (next < current) -1 else 0, next, target)
                         persistFocusSession(session.copy(lastActivityAtEpochMillis = System.currentTimeMillis()))
