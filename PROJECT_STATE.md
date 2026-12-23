@@ -4587,3 +4587,11 @@ V2 Adhkar reminder completion now reads the same group-context counter as the vi
 - Added instrumentation test source for global SET/decrement/reset. Not run.
 - The Daily Plan and global counter paths now both use the gateway abstraction, but the new reader UI is not yet wired to these operations. Legacy UI remains active until the replacement is integrated and validated.
 - No build, APK, emulator or device run. Latest recorded APK remains Build 21.
+
+
+## Adhkar reader UI — first visual replacement pass (2026-12-23)
+
+- Updated the existing active `DhikrCard` surface in `MainActivity.kt`: removed the glossy glass-gradient treatment in favor of a restrained matte layered surface, a quieter gold edge, and clearer title hierarchy.
+- Kept the same composable and callback contract; counter persistence, target editing, favorites, notes, edit/trash, completion dismissal, and reorder actions remain on their existing paths.
+- This is the first visual pass, not completion of the full reader redesign. Responsive layout refinement and entry/return-state acceptance remain open.
+- No build, tests, APK, emulator, or device validation was run.
