@@ -1,5 +1,7 @@
 package ai.bfb.azkar
 
+import ai.bfb.azkar.domain.settings.FontFamilyChoice
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
