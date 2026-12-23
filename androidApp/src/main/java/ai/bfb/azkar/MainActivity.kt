@@ -2867,7 +2867,7 @@ private fun AzkarApp(
                                             val tree = runCatching { userDhikrGroupRepository.loadTree() }.getOrNull()
                                             val draggedGroup = tree?.groups?.firstOrNull { it.id == draggedGroupId }
                                             val targetGroup = tree?.groups?.firstOrNull { it.id == targetGroupId }
-                                            if (draggedGroup != null && targetGroup != null && draggedGroup.parentId == targetGroup.parentId) {
+                                            if (tree != null && draggedGroup != null && targetGroup != null && draggedGroup.parentId == targetGroup.parentId) {
                                                 val siblingIds = tree.groups.filter { it.parentId == draggedGroup.parentId }
                                                     .sortedBy { it.position }.map { it.id }
                                                 val reordered = CurtainOrder.moveBefore(siblingIds, draggedGroupId, targetGroupId)
