@@ -78,9 +78,16 @@ internal fun AdhkarLandingScreen(
         Column(
             Modifier.fillMaxWidth()
                 .background(
-                    Brush.linearGradient(listOf(surfaceColor, backgroundColor, accentColor.copy(alpha = .07f))),
+                    Brush.verticalGradient(
+                        listOf(
+                            surfaceColor,
+                            surfaceColor.copy(alpha = .98f),
+                            backgroundColor.copy(alpha = .96f)
+                        )
+                    ),
                     RoundedCornerShape(24.dp)
                 )
+                .border(1.dp, accentColor.copy(alpha = .18f), RoundedCornerShape(24.dp))
                 .padding(horizontal = 18.dp, vertical = 19.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
@@ -123,7 +130,7 @@ internal fun AdhkarLandingScreen(
                         shape = RoundedCornerShape(16.dp),
                         color = surfaceColor,
                         border = BorderStroke(1.dp, accentColor.copy(alpha = .18f)),
-                        shadowElevation = 3.dp
+                        shadowElevation = 2.dp
                     ) {
                         Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.FolderOpen, contentDescription = null, tint = accentColor, modifier = Modifier.size(19.dp))
@@ -144,7 +151,7 @@ internal fun AdhkarLandingScreen(
                         shape = RoundedCornerShape(19.dp),
                         color = surfaceColor,
                         border = BorderStroke(if (activeDropTargetId == collection.id) 2.5.dp else 1.dp, accentColor.copy(alpha = if (activeDropTargetId == collection.id) .95f else if (expanded) .42f else .20f)),
-                        shadowElevation = 5.dp
+                        shadowElevation = 3.dp
                     ) {
                         Row(Modifier.fillMaxWidth().padding(start = 13.dp, end = 5.dp, top = 13.dp, bottom = 13.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.FolderOpen, contentDescription = null, tint = accentColor, modifier = Modifier.size(22.dp))
