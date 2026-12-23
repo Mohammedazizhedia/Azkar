@@ -19,6 +19,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
@@ -83,7 +84,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     var selectedGroupId by remember(initialSelection) {
         mutableStateOf(initialSelection.firstOrNull()?.adhkarGroupId)
     }
-    var groupMenuExpanded by remember { mutableStateOf(false) }
+    var previewUserGroupId by remember { mutableStateOf<String?>(null) }
     val expandedSections = remember { mutableStateMapOf<String, Boolean>() }
     val expandedSubgroups = remember { mutableStateMapOf<String, Boolean>() }
     val selected = remember(initialSelection, existingPlacementIds) {
@@ -188,9 +189,33 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 2
                     )
-                    Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                        FilterChip(selected = filter == AdhkarBrowseFilter.MORNING, onClick = { filter = AdhkarBrowseFilter.MORNING }, label = { Text("الصباح") })
-                        FilterChip(selected = filter == AdhkarBrowseFilter.EVENING, onClick = { filter = AdhkarBrowseFilter.EVENING }, label = { Text("المساء") })
+                    Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                        listOf(
+                            AdhkarBrowseFilter.MORNING to "أذكار الصباح",
+                            AdhkarBrowseFilter.EVENING to "أذكار المساء"
+                        ).forEach { (period, label) ->
+                            Surface(
+                                modifier = Modifier.weight(1f).clickable { filter = period },
+                                shape = RoundedCornerShape(15.dp),
+                                color = if (filter == period) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+                                contentColor = MaterialTheme.colorScheme.onSurface,
+                                tonalElevation = if (filter == period) 3.dp else 1.dp,
+                                shadowElevation = 5.dp,
+                                border = androidx.compose.foundation.BorderStroke(
+                                    1.dp,
+                                    MaterialTheme.colorScheme.primary.copy(alpha = if (filter == period) .58f else .20f)
+                                )
+                            ) {
+                                Column(
+                                    modifier = Modifier.fillMaxWidth().padding(vertical = 13.dp, horizontal = 8.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(3.dp)
+                                ) {
+                                    Text(label, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+                                    Text(if (filter == period) "محدد" else "اضغط للعرض", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                                }
+                            }
+                        }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                         FilterChip(selected = filter == AdhkarBrowseFilter.AFTER_PRAYER, onClick = { filter = AdhkarBrowseFilter.AFTER_PRAYER }, label = { Text("بعد الصلاة") })
@@ -312,29 +337,99 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                             }
                         }
                     }
-                    Text("مجموعة الذكر (اختياري)", style = MaterialTheme.typography.labelLarge)
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        TextButton(onClick = { groupMenuExpanded = true }) {
-                            Text(userGroups.firstOrNull { it.id == selectedGroupId }?.name ?: "بدون مجموعة")
-                        }
-                        DropdownMenu(expanded = groupMenuExpanded, onDismissRequest = { groupMenuExpanded = false }) {
-                            DropdownMenuItem(
-                                text = { Text("بدون مجموعة") },
-                                onClick = { selectedGroupId = null; groupMenuExpanded = false }
-                            )
-                            userGroups.forEach { group ->
-                                DropdownMenuItem(
-                                    text = { Text((if (group.parentId != null) "↳ " else "") + group.name) },
-                                    onClick = { selectedGroupId = group.id; groupMenuExpanded = false }
-                                )
+                    Text("مجموعة الأذكار التي ستُضاف إليها", style = MaterialTheme.typography.labelLarge)
+                    Text(
+                        "اختر مجموعة محفوظة مثل الصباح أو المساء أو مجموعاتك اليومية. كارت العرض يفتح محتويات المجموعة دون تغيير الاختيار.",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                        userGroups.forEach { group ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(7.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Surface(
+                                    modifier = Modifier.weight(2.2f).clickable { selectedGroupId = group.id },
+                                    shape = RoundedCornerShape(17.dp),
+                                    color = if (selectedGroupId == group.id) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+                                    contentColor = MaterialTheme.colorScheme.onSurface,
+                                    tonalElevation = if (selectedGroupId == group.id) 3.dp else 1.dp,
+                                    shadowElevation = if (selectedGroupId == group.id) 8.dp else 5.dp,
+                                    border = androidx.compose.foundation.BorderStroke(
+                                        if (selectedGroupId == group.id) 1.7.dp else 1.dp,
+                                        MaterialTheme.colorScheme.primary.copy(alpha = if (selectedGroupId == group.id) .62f else .20f)
+                                    )
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth().padding(horizontal = 11.dp, vertical = 13.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                            Text((if (group.parentId != null) "↳ " else "") + group.name, style = MaterialTheme.typography.titleSmall)
+                                            Text("${group.dhikrIds.size} ذكر محفوظ", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        }
+                                        Text(if (selectedGroupId == group.id) "محدد ✓" else "اختيار", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                                    }
+                                }
+                                Surface(
+                                    modifier = Modifier.weight(1f).clickable {
+                                        previewUserGroupId = if (previewUserGroupId == group.id) null else group.id
+                                    },
+                                    shape = RoundedCornerShape(17.dp),
+                                    color = MaterialTheme.colorScheme.surface,
+                                    contentColor = MaterialTheme.colorScheme.onSurface,
+                                    tonalElevation = 1.dp,
+                                    shadowElevation = 5.dp,
+                                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = .20f))
+                                ) {
+                                    Column(
+                                        modifier = Modifier.fillMaxWidth().padding(horizontal = 5.dp, vertical = 11.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(5.dp)
+                                    ) {
+                                        Text("◉", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleMedium)
+                                        Text(if (previewUserGroupId == group.id) "إخفاء العرض" else "عرض المجموعة", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                                    }
+                                }
+                            }
+                            if (previewUserGroupId == group.id) {
+                                val previewItems = group.dhikrIds.mapNotNull { id -> canonical[id]?.let { id to it } }
+                                Surface(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(15.dp),
+                                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .55f),
+                                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = .18f))
+                                ) {
+                                    Column(
+                                        modifier = Modifier.fillMaxWidth().padding(11.dp),
+                                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        Text("محتويات ${group.name}", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+                                        if (previewItems.isEmpty()) {
+                                            Text("المجموعة فارغة حاليًا أو تحتوي على مواضع غير موجودة في حزمة V11 الحالية.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        } else {
+                                            previewItems.take(8).forEachIndexed { index, (_, item) ->
+                                                Text("${index + 1}. ${item.titleAr}", style = MaterialTheme.typography.bodySmall)
+                                            }
+                                            if (previewItems.size > 8) Text("و${previewItems.size - 8} أذكار أخرى…", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        }
+                                    }
+                                }
                             }
                         }
-                        Text(
-                            "سيُحفظ الذكر داخل المجموعة المختارة، ويكون عدّاده مستقلًا عن ظهوره في مجموعة أخرى.",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.bodySmall
+                        FilterChip(
+                            selected = selectedGroupId == null,
+                            onClick = { selectedGroupId = null },
+                            label = { Text("بدون مجموعة") }
                         )
                     }
+                    Text(
+                        "سيُحفظ الذكر داخل المجموعة المختارة، ويظل عدّاده مستقلًا عن ظهوره في مجموعة أخرى.",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall
+                    )
                     Text("فترة الذكر في الخطة", style = MaterialTheme.typography.labelLarge)
                     Text(
                         "أذكار الصباح والمساء تُحفظ تلقائيًا في فترتها الأصلية. الاختيار أدناه يُستخدم للأوراد العامة وما لا يرتبط بفترة.",
