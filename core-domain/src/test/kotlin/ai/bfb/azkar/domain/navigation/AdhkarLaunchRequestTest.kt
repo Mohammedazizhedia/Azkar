@@ -78,23 +78,13 @@ class AdhkarLaunchRequestTest {
     }
 
     @Test
-    fun dailyPlanRequestRejectsMissingDateOrContextOrCanonicalMapping() {
+    fun dailyPlanRequestRejectsMissingDateOrCanonicalMappingAndAllowsDateWideContext() {
         assertThrows(IllegalArgumentException::class.java) {
             AdhkarLaunchRequest(
                 origin = AdhkarLaunchOrigin.DAILY_PLAN_TASK,
                 orderedPlacementIds = listOf("p-1"),
                 canonicalDhikrIdsByPlacementId = mapOf("p-1" to "d-1"),
                 progressContextId = "ctx",
-                counterMode = AdhkarCounterMode.DAILY_PLAN_DATE_CONTEXT,
-                returnToken = returnToken()
-            )
-        }
-        assertThrows(IllegalArgumentException::class.java) {
-            AdhkarLaunchRequest(
-                origin = AdhkarLaunchOrigin.DAILY_PLAN_TASK,
-                orderedPlacementIds = listOf("p-1"),
-                canonicalDhikrIdsByPlacementId = mapOf("p-1" to "d-1"),
-                planDate = date,
                 counterMode = AdhkarCounterMode.DAILY_PLAN_DATE_CONTEXT,
                 returnToken = returnToken()
             )
@@ -110,6 +100,15 @@ class AdhkarLaunchRequestTest {
                 returnToken = returnToken()
             )
         }
+        val dateWide = AdhkarLaunchRequest(
+            origin = AdhkarLaunchOrigin.DAILY_PLAN_TASK,
+            orderedPlacementIds = listOf("p-1"),
+            canonicalDhikrIdsByPlacementId = mapOf("p-1" to "d-1"),
+            planDate = date,
+            counterMode = AdhkarCounterMode.DAILY_PLAN_DATE_CONTEXT,
+            returnToken = returnToken()
+        )
+        assertEquals(null, dateWide.progressContextId)
     }
 
     @Test
