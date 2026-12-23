@@ -70,7 +70,7 @@ data class AdhkarLaunchRequest(
     val planDate: LocalDate? = null,
     val taskProjectionId: String? = null,
     val taskId: String? = null,
-    val taskIds: List<String> = taskId?.let(::listOf).orEmpty(),
+    val taskIds: List<String> = taskId?.let { listOf(it) }.orEmpty(),
     val counterMode: AdhkarCounterMode,
     val returnToken: AdhkarReturnToken,
     val initialPlacementId: String? = null
