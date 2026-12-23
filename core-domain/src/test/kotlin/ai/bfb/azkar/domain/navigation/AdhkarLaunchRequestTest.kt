@@ -134,6 +134,37 @@ class AdhkarLaunchRequestTest {
     }
 
     @Test
+    fun dailyPlanLaunchRejectsMismatchedReturnDateAndUnknownReturnFocus() {
+        assertThrows(IllegalArgumentException::class.java) {
+            AdhkarLaunchRequest(
+                origin = AdhkarLaunchOrigin.DAILY_PLAN_TASK,
+                orderedPlacementIds = listOf("p-1"),
+                canonicalDhikrIdsByPlacementId = mapOf("p-1" to "d-1"),
+                planDate = date,
+                counterMode = AdhkarCounterMode.DAILY_PLAN_DATE_CONTEXT,
+                returnToken = AdhkarReturnToken(
+                    destination = AdhkarReturnDestination.DAILY_PLAN,
+                    planDate = date.plusDays(1)
+                )
+            )
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            AdhkarLaunchRequest(
+                origin = AdhkarLaunchOrigin.DAILY_PLAN_TASK,
+                orderedPlacementIds = listOf("p-1"),
+                canonicalDhikrIdsByPlacementId = mapOf("p-1" to "d-1"),
+                planDate = date,
+                counterMode = AdhkarCounterMode.DAILY_PLAN_DATE_CONTEXT,
+                returnToken = AdhkarReturnToken(
+                    destination = AdhkarReturnDestination.DAILY_PLAN,
+                    planDate = date,
+                    focusedPlacementId = "missing"
+                )
+            )
+        }
+    }
+
+    @Test
     fun dailyPlanReturnTokenMustKeepItsOriginalDate() {
         assertThrows(IllegalArgumentException::class.java) {
             AdhkarReturnToken(destination = AdhkarReturnDestination.DAILY_PLAN)
