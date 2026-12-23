@@ -3784,4 +3784,16 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Capture the group and first task anchor in the return token; no scroll offset is fabricated.
 - [x] Keep mixed progress contexts in separate launch batches.
 - [ ] Wire return-token restoration to a dashboard-owned scroll state.
+- [x] Route active Daily Plan session reads/writes through the typed gateway while preserving presentation-only reset and cumulative totals.
 - [ ] Run focused tests/compile only after explicit authorization. No build/APK/emulator/device run.
+
+
+### 2026-12-23 — Daily Plan gateway integration closed
+
+- [x] Instantiate the Daily Plan session adapter from the captured launch request.
+- [x] Route active session count reads and writes through the adapter using the captured date/context.
+- [x] Preserve presentation-only reset semantics (active count cleared, cumulative total retained) and existing full-session reset behavior.
+- [x] Clear the gateway on all reader exits; retain direct-store fallback for legacy flows without a typed request.
+- [ ] Connect ordinary global-placement counter reads/writes to the same session abstraction.
+- [ ] Build the replacement Adhkar reader on this contract; keep current visible route until validation.
+- No tests/build/APK/emulator/device run.
