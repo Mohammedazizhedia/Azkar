@@ -25,7 +25,8 @@ interface AdhkarSessionGateway {
         placementId: String,
         eventId: String,
         action: AdhkarCounterAction,
-        requestedCount: Int? = null
+        requestedCount: Int? = null,
+        adjustTotal: Boolean = true
     ): Int
 }
 
@@ -39,7 +40,8 @@ class GlobalPlacementAdhkarSessionGateway(
         placementId: String,
         eventId: String,
         action: AdhkarCounterAction,
-        requestedCount: Int?
+        requestedCount: Int?,
+        adjustTotal: Boolean
     ): Int {
         require(eventId.isNotBlank()) { "Counter event ID must not be blank." }
         val current = repository.load(placementId)
@@ -86,7 +88,8 @@ class DailyPlanAdhkarSessionGateway(
         placementId: String,
         eventId: String,
         action: AdhkarCounterAction,
-        requestedCount: Int?
+        requestedCount: Int?,
+        adjustTotal: Boolean
     ): Int {
         val storeAction = when (action) {
             AdhkarCounterAction.INCREMENT -> DailyPlanDhikrProgressStore.Action.INCREMENT
@@ -100,7 +103,8 @@ class DailyPlanAdhkarSessionGateway(
             eventId = eventId,
             action = storeAction,
             requestedCount = requestedCount,
-            contextId = contextId
+            contextId = contextId,
+            adjustTotal = adjustTotal
         )
     }
 
