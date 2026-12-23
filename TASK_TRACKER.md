@@ -1279,3 +1279,13 @@ All emulator failures above occurred before instrumentation because emulator-555
 | ADH-V2-08 | Replace arrow ordering with drag-and-drop for groups and members | SOURCE CODED — REVIEW PENDING | Long-press drag handles reorder root/subgroups and selected adhkar members through the existing group controller; no build or tests run. |
 
 Safety: continue from main; no V2 rewrite, no destructive migration, no V1 historical-data mutation, no Mushaf redesign, and no unsolicited APK/build.
+
+
+## 2026-12-23 — Adhkar occurrence lifecycle source review
+
+- Confirmed that routine and scheduled Adhkar rules already project against the selected date, including one-time, daily, selected-weekday, monthly-day and yearly recurrence.
+- Confirmed the active repetition ledger is keyed by operational plan date; a later occurrence date starts with a fresh active count while the earlier date remains readable in its own ledger.
+- Confirmed session completion clears only active presentation counts for the selected group context and preserves date totals; closed dates reject further writes.
+- Existing regression source covers new-date isolation, contextual group counters, session-total preservation and closed-date mutation rejection. Tests remain unrun by instruction.
+- Optional scheduledAt is persisted in the rule item; actual notification timing/receiver acceptance remains a separate gate and is not marked complete here.
+- No second recurrence or day-boundary engine was introduced. No build, tests, emulator, device check or APK.
