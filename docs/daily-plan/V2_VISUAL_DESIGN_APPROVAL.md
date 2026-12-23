@@ -1,9 +1,16 @@
 # Azkar V2 — Approved Visual Design Contract
 
-**Status:** User-approved visual direction; Android implementation pending  
+**Status:** User-approved visual direction; Android implementation in progress on main (acceptance not complete)  
 **Approved:** 2026-12-18  
-**Integration branch:** `rebuild/clean-application-2026-12-11`  
+**Active integration line:** `main` (single source of truth)  
 **Scope:** Daily Plan V2 only. V1, production routing, package identity, signing and stored data remain unchanged.
+
+## Current implementation status — 2026-12-24
+
+Implemented on main: shared Daily Plan geometry tokens; elevated V2 shell/date surfaces; reusable Create axis cards with wide/narrow layout behavior; axis-colored Achievement progress cards; axis-colored View group/item surfaces; no horizontal scrolling for View group action chips; 48dp reorder touch targets. Build 27 passed package/version/stable-signature verification. Build 29 is the current compile/signing gate.
+
+Still open: split View into clearly independent Adhkar/Quran/Prayer reading workspaces (current UI filters one shared View), full RTL/accessibility/overflow review, and all eight phone/tablet × orientation × light/dark acceptance configurations. Device review has not been completed. Do not interpret a successful APK build as visual acceptance.
+
 
 ## 1. Approval and source of truth
 
