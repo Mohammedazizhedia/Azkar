@@ -124,7 +124,7 @@ internal fun DailyPlanDashboardV2Screen(
 ) {
     val context = LocalContext.current
     val latestResolveAdhkarTarget = rememberUpdatedState(resolveAdhkarTarget)
-    val resolveAdhkarTargetForClosure: (String, String?, Int) -> Int = { placementId, groupId, _ ->
+    val resolveAdhkarTargetForClosure: (String, String?, Int) -> Int = { placementId, groupId, currentTarget ->
         latestResolveAdhkarTarget.value(placementId, groupId, currentTarget).coerceAtLeast(1)
     }
     val closureStore = remember(context) { DailyPlanClosureStore(context.applicationContext) }
