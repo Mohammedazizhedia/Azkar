@@ -5057,6 +5057,7 @@ internal fun DhikrCard(
             statusColor = if (showVerificationColors) ensureContrast(verificationColor, listOf(palette.surface)) else palette.muted
         )
         AdhkarCounterSection(
+            itemKey = dhikr.id,
             target = target,
             count = count,
             targetOptions = targetOptions,
