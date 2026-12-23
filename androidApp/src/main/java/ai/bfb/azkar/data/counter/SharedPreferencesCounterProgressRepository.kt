@@ -26,6 +26,19 @@ class SharedPreferencesCounterProgressRepository(
         preferences.edit().putInt(progressKey(placementId), completed).apply()
     }
 
+    /** Atomically resets/updates a set of placement counters without touching target overrides or totals. */
+    fun saveAll(progress: Map<String, Int>) {
+        progress.forEach { (placementId, completed) ->
+            require(placementId.isNotBlank()) { "placementId must not be blank" }
+            require(completed >= 0) { "completed must not be negative" }
+        }
+        val editor = preferences.edit()
+        progress.forEach { (placementId, completed) ->
+            editor.putInt(progressKey(placementId), completed)
+        }
+        check(editor.commit()) { "Unable to persist counter progress batch" }
+    }
+
     private fun progressKey(placementId: String) = "$PROGRESS_PREFIX$placementId"
 
     companion object {
