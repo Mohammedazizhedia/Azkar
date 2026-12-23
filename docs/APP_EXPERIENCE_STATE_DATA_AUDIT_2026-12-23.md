@@ -160,3 +160,16 @@ Route state owner, launch-context resolver and counter adapters should be introd
 - [ ] Build/test/device gates remain separate and are not authorized by this audit.
 
 **Stop point:** Phase 0 source audit is complete. No source implementation has begun. The next work item is the first controlled implementation batch: typed route/launch context plus compatibility adapters, with focused tests before switching any user-facing entry point. No APK, build or emulator is part of this batch.
+
+
+## 8. Post-audit implementation checkpoint
+
+Phase 0 remains closed. The first controlled implementation slice is now present on `main`:
+- Typed launch request and return token added in core-domain.
+- Separate global-placement and Daily Plan date/context adapters added; no storage format changes.
+- Existing Daily Plan task and notification entry points now capture the request while still opening the legacy UI.
+- JVM/instrumentation test source added but not executed.
+
+Important compatibility detail: Daily Plan supports both explicit group-context counters and legacy date-wide counters where context is null. The typed contract preserves both. Before direct navigation replaces the current dashboard callback, pass stable projected task/group identity and actual scroll restoration state; the existing callback does not expose all of them.
+
+**Current stop point:** no live entry point has been redirected to the new reader. No build, test, APK, emulator or device validation was performed. Next work is to finish the handoff metadata and perform focused validation when authorized.
