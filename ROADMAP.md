@@ -3847,3 +3847,12 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Add global gateway mutation test source; not run.
 - [ ] Build the new Adhkar reader UI on the unified session contract and migrate entry points only after validation.
 - No tests/build/APK/emulator/device run.
+
+
+### Adhkar experience replacement — active
+
+- [x] First visual pass on the active dhikr card: matte layered surface, restrained gold border, clearer title hierarchy; existing interaction callbacks retained.
+- [ ] Complete the redesigned reading layout for phone/tablet and light/dark modes.
+- [ ] Verify all entry points (home, Daily Plan, prayer/reminder) use the typed launch contract and return to the originating group/item.
+- [ ] Validate counter/session behavior and remove remaining legacy presentation only after acceptance.
+- Validation status: source-only change; no build/tests/APK/emulator run.
