@@ -2685,10 +2685,14 @@ private fun AzkarApp(
                                 mutedColor = palette.muted,
                                 favoriteCount = favoriteIds.size,
                                 onOpenCollection = { categoryId ->
-                                    selectedCollection = categoryId
-                                    selectedSubgroupId = null
                                     val hasSubgroups = landingCollections.firstOrNull { it.id == categoryId }?.subgroups?.isNotEmpty() == true
-                                    adhkarBrowseLevel = if (openLeafGroupsDirectly && !hasSubgroups) 2 else 1
+                                    if (hasSubgroups) {
+                                        expandedCategoryIds = if (categoryId in expandedCategoryIds) expandedCategoryIds - categoryId else expandedCategoryIds + categoryId
+                                    } else {
+                                        selectedCollection = categoryId
+                                        selectedSubgroupId = null
+                                        adhkarBrowseLevel = 2
+                                    }
                                 },
                                 onOpenFavorites = {
                                     selectedCollection = "favorites"
