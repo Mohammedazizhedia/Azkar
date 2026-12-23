@@ -91,6 +91,32 @@ class AdhkarSessionGatewayTest {
     }
 
     @Test
+    fun dailyPlanGatewayCanResetPresentationCountWithoutReducingCumulativeTotal() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val dailyPrefs = context.getSharedPreferences("adhkar_gateway_reset_total_test", Context.MODE_PRIVATE)
+        val closurePrefs = context.getSharedPreferences("adhkar_gateway_reset_total_closure_test", Context.MODE_PRIVATE)
+        val key = "day_$date"
+        val old = dailyPrefs.getString(key, null)
+        try {
+            val store = DailyPlanDhikrProgressStore(context, dailyPrefs, DailyPlanClosureStore(context, closurePrefs))
+            val gateway = DailyPlanAdhkarSessionGateway(request(), store)
+            gateway.apply("placement-a", "before-reset", AdhkarCounterAction.INCREMENT)
+
+            assertEquals(0, gateway.apply(
+                placementId = "placement-a",
+                eventId = "presentation-reset",
+                action = AdhkarCounterAction.SET,
+                requestedCount = 0,
+                adjustTotal = false
+            ))
+            assertEquals(0, gateway.count("placement-a"))
+            assertEquals(1, store.load(date).totalCount("canonical-dhikr", "daily-context"))
+        } finally {
+            restore(dailyPrefs, key, old)
+        }
+    }
+
+    @Test
     fun dailyPlanContextsRemainIndependentForTheSameCanonicalDhikr() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val dailyPrefs = context.getSharedPreferences("adhkar_gateway_context_test", Context.MODE_PRIVATE)
