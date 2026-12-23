@@ -2996,3 +2996,9 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Added a schema-v2 contextual progress map. Existing schema-v1 canonical counters remain readable and are retained when contextual counters are written.
 - Added regression test source for independent group counters, legacy counter readback, and factory metadata. Tests were not run.
 - UI authoring, projection, and reader wiring remain open. No APK/build was produced.
+
+
+## 2026-12-23 — Daily Plan V2 drag-and-drop ordering
+- Replaced group and subgroup arrow ordering controls with long-press drag handles backed by the existing group-tree reorder operation.
+- Replaced adhkar member arrow ordering controls with long-press drag handles; selected adhkar are displayed in saved order ahead of unselected choices.
+- No new group storage path was added. No tests, compilation, lint, emulator, device validation, or APK build were performed.
