@@ -3079,3 +3079,10 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Wired current Daily Plan task and notification handoffs to capture the typed request in `MainActivity`; legacy screens and routes remain active and unchanged for now.
 - Added JVM test source for launch-contract invariants and Android instrumentation test source for ledger isolation, group-context separation and closed-date rejection. Tests were not run.
 - No storage keys, V11 content, package ID, signing configuration, accepted Mushaf visuals or user data were changed. No build, APK, emulator or device run was performed.
+
+
+## Unreleased — 2026-12-23 (Daily Plan Adhkar handoff metadata)
+- Daily Plan group launch now carries the stable user-group ID separately from the actual progress-context ID; the dashboard groups launch batches by both so mixed contexts are never silently combined.
+- Group launches preserve all projected task IDs, plus a single-task ID when applicable; the return token carries the group and a stable task anchor.
+- Extended core-domain launch validation and JVM test source for grouped task identity and invalid task-ID sets. Tests remain unrun.
+- No reader route was replaced. No build, APK, emulator or device validation was performed.
