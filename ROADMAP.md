@@ -3797,3 +3797,13 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [ ] Connect ordinary global-placement counter reads/writes to the same session abstraction.
 - [ ] Build the replacement Adhkar reader on this contract; keep current visible route until validation.
 - No tests/build/APK/emulator/device run.
+
+
+### 2026-12-23 — Global gateway integration closed
+
+- [x] Global placement counts are initialized through the global gateway.
+- [x] Standard reader mutations, completion undo and focus-mode counter writes use the gateway.
+- [x] Preserve legacy placement storage keys and existing widget/analytics side effects.
+- [x] Add global gateway mutation test source; not run.
+- [ ] Build the new Adhkar reader UI on the unified session contract and migrate entry points only after validation.
+- No tests/build/APK/emulator/device run.
