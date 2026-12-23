@@ -94,6 +94,9 @@ data class AdhkarLaunchRequest(
         require(taskProjectionId == null || taskProjectionId.isNotBlank())
         require(taskId == null || taskId.isNotBlank())
         require(initialPlacementId == null || initialPlacementId in orderedPlacementIds)
+        require(returnToken.focusedPlacementId == null || returnToken.focusedPlacementId in orderedPlacementIds) {
+            "Return focus must reference a placement in this reader session."
+        }
 
         when (counterMode) {
             AdhkarCounterMode.GLOBAL_PLACEMENT -> {
@@ -110,6 +113,11 @@ data class AdhkarLaunchRequest(
                 }
                 require(canonicalDhikrIdsByPlacementId.keys.containsAll(orderedPlacementIds)) {
                     "Daily Plan counters require canonical identity for every placement."
+                }
+                if (returnToken.destination == AdhkarReturnDestination.DAILY_PLAN) {
+                    require(returnToken.planDate == planDate) {
+                        "The Daily Plan return date must match the captured session date."
+                    }
                 }
             }
         }
