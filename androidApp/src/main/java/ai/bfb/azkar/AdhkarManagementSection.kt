@@ -59,14 +59,14 @@ internal fun AdhkarManagementSection(
         horizontalArrangement = Arrangement.End,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        IconButton(onClick = onToggleFavorite) {
+        IconButton(onClick = onToggleFavorite, modifier = Modifier.size(34.dp)) {
             Icon(
                 if (isFavorite) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
                 contentDescription = if (isFavorite) "إزالة من المفضلة" else "إضافة للمفضلة",
                 tint = if (isFavorite) palette.accent else palette.muted
             )
         }
-        IconButton(onClick = {
+        IconButton(modifier = Modifier.size(34.dp), onClick = {
             editTitle = item.title
             editText = item.text
             editVirtue = item.virtue
@@ -76,7 +76,7 @@ internal fun AdhkarManagementSection(
             Icon(Icons.Default.Edit, contentDescription = "تعديل الذكر", tint = palette.accent)
         }
         androidx.compose.foundation.layout.Box {
-            IconButton(onClick = { showMoreMenu = true }) {
+            IconButton(modifier = Modifier.size(34.dp), onClick = { showMoreMenu = true }) {
                 Icon(Icons.Default.MoreVert, contentDescription = "المزيد", tint = palette.muted)
             }
             DropdownMenu(expanded = showMoreMenu, onDismissRequest = { showMoreMenu = false }) {
