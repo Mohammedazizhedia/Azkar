@@ -1,6 +1,6 @@
-name: Build 28 APK (no tests)
-# User-authorized APK-only handoff for responsive Daily Plan Create and Achievement visual pass; no tests or emulator.
-# [build-apk] Exact-main compile and signed Build 28 artifact gate.
+name: Build 29 APK (no tests)
+# User-authorized APK-only handoff for Daily Plan responsive View and accessible touch-target pass; no tests or emulator.
+# [build-apk] Exact-main compile and signed Build 29 artifact gate.
 
 on:
   workflow_dispatch:
@@ -23,12 +23,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: azkar-build28-apk-only-main-latest
+  group: azkar-build29-apk-only-main-latest
   cancel-in-progress: true
 
 jobs:
   build-debug-apk:
-    name: Assemble signed Build 28 APK (no tests)
+    name: Assemble signed Build 29 APK (no tests)
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[build-apk]')
     runs-on: ubuntu-24.04
     timeout-minutes: 35
@@ -117,10 +117,10 @@ jobs:
             echo "Emulator executed: no"
           } > dist/BUILD-INFO.txt
 
-      - name: Upload Build 28 APK
+      - name: Upload Build 29 APK
         uses: actions/upload-artifact@v4
         with:
-          name: azkar-build28-debug-apk
+          name: azkar-build29-debug-apk
           path: |
             dist/*.apk
             dist/BUILD-INFO.txt
@@ -128,10 +128,10 @@ jobs:
             dist/SIGNATURE-INFO.txt
           if-no-files-found: error
           retention-days: 14
-# Build request: [build-apk] Build 28 APK for reader layout, drag/drop hit target, and ijtihadi target persistence fixes; APK assembly only, no tests or emulator.
+# Build request: [build-apk] Build 29 APK for reader layout, drag/drop hit target, and ijtihadi target persistence fixes; APK assembly only, no tests or emulator.
 
-# Build 28 trigger marker: [build-apk] responsive Daily Plan Create and Achievement visual pass.
+# Build 29 trigger marker: [build-apk] Daily Plan responsive View and accessible touch-target pass.
 
-# [build-apk] Run Build 28 after the Emerald Sanctuary and Daily Plan V2 presentation pass; APK assembly only, no tests or emulator.
+# [build-apk] Run Build 29 after the Emerald Sanctuary and Daily Plan V2 presentation pass; APK assembly only, no tests or emulator.
 
-# [build-apk] Run Build 28 after responsive Daily Plan Create and Achievement presentation changes; APK assembly only, no tests or emulator.
+# [build-apk] Run Build 29 after responsive Daily Plan Create and Achievement presentation changes; APK assembly only, no tests or emulator.
