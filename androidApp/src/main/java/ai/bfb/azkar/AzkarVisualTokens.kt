@@ -106,6 +106,15 @@ internal object AzkarVisualTokens {
     const val QURAN_FONT_SIZE_SP = 22
     const val QURAN_LINE_HEIGHT_SP = 45
 
+    // Daily Plan V2: shared matte-card geometry and depth.
+    const val DAILY_PLAN_OUTER_RADIUS_DP = 26
+    const val DAILY_PLAN_CARD_RADIUS_DP = 20
+    const val DAILY_PLAN_CARD_ELEVATION_DP = 7
+    const val DAILY_PLAN_SECTION_GAP_DP = 12
+    const val DAILY_PLAN_AXIS_GAP_DP = 10
+    const val DAILY_PLAN_ACCENT_BAR_HEIGHT_DP = 4
+    const val DAILY_PLAN_MIN_TOUCH_TARGET_DP = 48
+
     data class Colors(
         val background: Color,
         val surface: Color,
