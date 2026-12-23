@@ -1,3 +1,11 @@
+## 2026-12-23 — Daily Plan V2 recurring reminder window checkpoint
+
+- Reviewed the V2 alarm path end to end: saved projection → local-time trigger (10-minute lead) → receiver re-resolves the current open-date projection and completion ledger before notifying.
+- Notification permission, app-level notification disablement, and channel disablement are checked. When unavailable, the reminder is deferred for up to 12 hours and replayed on app resume after permission/settings are restored. Boot/time/time-zone/exact-alarm/package-replacement events rebuild the rolling schedule.
+- Fixed a recurrence gap: the daily operational-boundary refresh is now scheduled whenever plan reminders are enabled, even if no item is due today or tomorrow. Weekly/monthly/yearly occurrences can therefore enter the rolling two-day alarm window instead of being missed indefinitely.
+- Exact alarms are used only when permitted; otherwise the scheduler uses the inexact idle-allowed fallback. No emulator was run.
+- Remaining release boundary: exact-head automated verification is not run in this slice; APK-only build is the next step, with no tests or emulator. Physical-device acceptance remains with the user after installing the APK.
+
 ## 2026-12-23 — Main branch checkpoint
 
 Daily Plan V2 Adhkar group-context work is now merged into `main` (PR #249, merge commit `226a2d3`). The dashboard now persists selected V11 canonical dhikr IDs into the selected existing user-group tree, appending only missing members. Group shortcuts follow the saved hierarchy order; items within a group follow the saved membership order. The implementation reuses `SharedPreferencesUserDhikrGroupRepository` and existing group operations; no parallel group system was introduced.
