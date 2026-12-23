@@ -1,3 +1,13 @@
+## 2026-12-23 — Adhkar replacement UI, first live slice
+
+- Added and wired `AdhkarLandingScreen.kt`: the main Adhkar entry now uses the new landing presentation for canonical V11 collections, with count chips, favorite shortcut, expandable subgroups, direct collection/open-all actions and the existing drag-reorder callback.
+- Added `AdhkarReaderScreen.kt` and integrated it at the top of the active group/session list. It shows the current collection/session, item completion, completed repetitions, target repetitions and progress, with a direct focus-mode toggle.
+- Home shortcuts, Daily Plan and Prayer paths that already enter the shared Adhkar route now receive the reader progress surface at level 2; their existing return/session state and gateway-backed counter operations remain owned by MainActivity.
+- Existing `DhikrCard` remains underneath the new reader summary for this slice so favorite, notes, source/virtue, edit/trash, reorder, target, completion, haptics and counter behavior are not lost. **The legacy per-dhikr card presentation has not yet been retired**; the next slice must replace/restyle that body while preserving those callbacks, then close the level-1 subgroup screen and user-group landing coverage.
+- No V11 source, counter key, group tree, daily-plan projection or prayer data was changed. No build, tests, APK, emulator or device validation was run.
+
+---
+
 ## 2026-12-23 — Adhkar new-reader UI audit (source-confirmed)
 
 - Rechecked the current `main` source after commit `15c2912691796baa430cf7e9baa39a1089d16aef` before starting UI work.
