@@ -124,6 +124,9 @@ internal fun DailyPlanDashboardV2Screen(
 ) {
     val context = LocalContext.current
     val latestResolveAdhkarTarget by rememberUpdatedState(resolveAdhkarTarget)
+    val resolveAdhkarTargetForClosure: (String, String?, Int) -> Int = { placementId, groupId, _ ->
+        latestResolveAdhkarTarget(placementId, groupId).coerceAtLeast(1)
+    }
     val closureStore = remember(context) { DailyPlanClosureStore(context.applicationContext) }
     val resolver = remember(context, closureStore) {
         DailyPlanDashboardSourceResolver(
@@ -149,7 +152,8 @@ internal fun DailyPlanDashboardV2Screen(
             resolver = resolver,
             closureCoordinator = DailyPlanV2ClosureCoordinator(
                 context.applicationContext,
-                closureStore = closureStore
+                closureStore = closureStore,
+                resolveAdhkarTarget = resolveAdhkarTargetForClosure
             )
         )
     }
@@ -368,7 +372,11 @@ internal fun DailyPlanDashboardV2Content(
         DailyPlanV2ClosureArchiveStore(context.applicationContext, closureStore)
     }
     val closureCoordinator = remember(context) {
-        DailyPlanV2ClosureCoordinator(context.applicationContext, closureStore = closureStore)
+        DailyPlanV2ClosureCoordinator(
+            context.applicationContext,
+            closureStore = closureStore,
+            resolveAdhkarTarget = resolveAdhkarTargetForClosure
+        )
     }
     val achievementRepository = remember(context) {
         DailyPlanV2AchievementRepository(closureStore, closureCoordinator, archiveStore)
@@ -507,7 +515,12 @@ internal fun DailyPlanDashboardV2Content(
     var editingQuranItem by remember { mutableStateOf<ProjectedPlanItem?>(null) }
     var pendingDeleteQuranRule by remember { mutableStateOf<ProjectedPlanItem?>(null) }
     var showCloseConfirmation by remember { mutableStateOf(false) }
-    val v2ClosureCoordinator = remember(context) { ai.bfb.azkar.data.dailyplan.DailyPlanV2ClosureCoordinator(context.applicationContext) }
+    val v2ClosureCoordinator = remember(context) {
+        ai.bfb.azkar.data.dailyplan.DailyPlanV2ClosureCoordinator(
+            context.applicationContext,
+            resolveAdhkarTarget = resolveAdhkarTargetForClosure
+        )
+    }
     var showAdhkarEditor by remember { mutableStateOf(false) }
     var pendingDeleteAdhkar by remember { mutableStateOf<ProjectedPlanItem?>(null) }
     var editingAdhkar by remember { mutableStateOf<ProjectedPlanItem?>(null) }
