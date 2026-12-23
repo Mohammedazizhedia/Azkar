@@ -4346,3 +4346,15 @@ A push-triggered GitHub Actions run `50990918887` (`Build 19 APK (no tests)`) st
 - Implemented on the feature branch: master enable, Hafs style choice, and independent ayah-mark / surah-header / page-frame toggles. The QVP surah band defaults off to preserve the accepted in-page 3D Surah-title cards.
 - Native QVP rendering only; the legacy Compose frame is not layered over native QVP pages. Footer 3D cards and in-page 3D surah-title cards are unchanged.
 - Review status: implementation branch only; no merge, APK, device visual acceptance, tests, or emulator run claimed.
+
+
+## 2026-12-23 — Daily Plan V2 Adhkar workstream checkpoint
+
+- Source of truth inspected: `main` at `2da9863f15757180f71253a118ac273346bbb82a`.
+- Existing pieces confirmed: V2 V11 adhkar placement picker; recurring/one-time adhkar rule editor; date-scoped `DailyPlanDhikrProgressStore`; user-owned group tree/repository and management controller; existing V2 group surfaces; V2 reader route reuses the ordinary Adhkar card/reader component.
+- Important implementation boundary: the current adhkar progress ledger is keyed by canonical dhikr ID. Before enabling the same dhikr in multiple groups with independent targets, add a stable occurrence/placement context key and a backward-compatible path for existing ledger entries. Do not simply replace or discard old counters.
+- The rule editor already carries a target-count override value in its selection model; inspect and complete the actual editable rule UI and precedence before describing ijtihadi rules as finished.
+- Current authoring supports source V11 placement selection and one-time/recurring rules; user-owned group management exists separately. Integration of those groups into the Daily Plan V2 authoring/projection lifecycle is the next implementation task.
+- Accepted target semantics: ijtihadi settings affect the effective target only; never mutate completed count or historical progress. More specific group/dhikr placement rules override general rules.
+- Accepted reset semantics: leaving/reopening does not reset progress. Each new scheduled occurrence may begin a fresh active counter, while prior date/occurrence progress remains in history. Session completion must not erase the date ledger.
+- No implementation code, tests, build, APK, or device verification is claimed by this checkpoint. APK workflow remains user-triggered only.
