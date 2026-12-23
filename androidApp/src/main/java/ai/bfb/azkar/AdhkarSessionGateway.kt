@@ -47,9 +47,9 @@ class GlobalPlacementAdhkarSessionGateway(
             AdhkarCounterAction.INCREMENT -> Math.addExact(current, 1)
             AdhkarCounterAction.DECREMENT -> (current - 1).coerceAtLeast(0)
             AdhkarCounterAction.RESET -> 0
-            AdhkarCounterAction.SET -> requestedCount.also {
-                require(it != null && it >= 0) { "SET requires a non-negative count." }
-            }!!
+            AdhkarCounterAction.SET -> requireNotNull(requestedCount) {
+                "SET requires a non-negative count."
+            }.also { require(it >= 0) { "SET requires a non-negative count." } }
         }
         repository.save(placementId, next)
         return next
