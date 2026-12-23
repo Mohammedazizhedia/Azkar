@@ -4797,3 +4797,5 @@ V2 Adhkar reminder completion now reads the same group-context counter as the vi
 - The card palette continues to inherit the selected light/dark theme palette and custom colors from the existing Appearance settings; no duplicate color-setting store was added.
 - Preserved the existing global and Daily Plan progress gateways, V11 content, favorite/note/edit/trash actions, completion handling, and group ordering. No storage migration or new route was introduced.
 - Source-only update on main. No tests, build, APK, emulator, or device validation were run, as requested.
+
+- Follow-up safeguard: the target chooser is enabled only on cards whose existing route owns target edits; Daily Plan cards continue to use their established plan-target editor, avoiding a no-op selection path.
