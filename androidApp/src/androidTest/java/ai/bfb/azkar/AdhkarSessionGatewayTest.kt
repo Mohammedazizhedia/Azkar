@@ -65,6 +65,32 @@ class AdhkarSessionGatewayTest {
     }
 
     @Test
+    fun globalGatewaySetAndResetKeepTheLegacyPlacementKey() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val prefs = context.getSharedPreferences("adhkar_gateway_global_mutations_test", Context.MODE_PRIVATE)
+        val old = prefs.getInt("progress-placement-a", -1)
+        try {
+            prefs.edit().remove("progress-placement-a").commit()
+            val repository = SharedPreferencesCounterProgressRepository(context, prefs)
+            val gateway = GlobalPlacementAdhkarSessionGateway(repository)
+
+            assertEquals(4, gateway.apply(
+                placementId = "placement-a",
+                eventId = "global-set",
+                action = AdhkarCounterAction.SET,
+                requestedCount = 4
+            ))
+            assertEquals(3, gateway.apply("placement-a", "global-decrement", AdhkarCounterAction.DECREMENT))
+            assertEquals(0, gateway.apply("placement-a", "global-reset", AdhkarCounterAction.RESET))
+            assertEquals(0, prefs.getInt("progress-placement-a", -1))
+            assertFalse(prefs.contains("progress-canonical-dhikr"))
+        } finally {
+            if (old < 0) prefs.edit().remove("progress-placement-a").commit()
+            else prefs.edit().putInt("progress-placement-a", old).commit()
+        }
+    }
+
+    @Test
     fun dailyPlanGatewayUsesCapturedDateCanonicalIdentityAndContextOnly() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val globalPrefs = context.getSharedPreferences("adhkar_gateway_global_test", Context.MODE_PRIVATE)
