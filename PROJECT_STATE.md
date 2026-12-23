@@ -4421,4 +4421,7 @@ V2 Adhkar reminder completion now reads the same group-context counter as the vi
 
 - Updated V2 Adhkar reminder completion checks to use cumulative group-context totals rather than active presentation counters. A completed session that clears the visible count no longer triggers a false reminder.
 - Added instrumentation/unit test source covering reminder suppression from cumulative group totals after an active-counter reset. Not run.
-- Latest integrated source commit before this documentation refresh: `8316a369f52ad304ad713e287d3acf6009da3181`.
+- Latest integrated source commit before this documentation refresh: `5e360dddb35a1bdd7c54f5885828187a7b30be5c`.
+
+
+- Follow-up: session targets are loaded before the reader session begins; if all active counts already satisfy the current targets (including after a target reduction), the session is reconciled as complete on reopen and only active presentation counters are cleared. Schema-2 contextual counters now have explicit migration test source. No tests were run.
