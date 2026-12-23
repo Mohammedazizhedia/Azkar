@@ -3027,3 +3027,8 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 ## Unreleased — 2026-12-23 (Adhkar reminder context fix)
 - Reminder completion now checks the Adhkar item's group-scoped progress ledger instead of the legacy canonical counter.
 - Added regression test source for independent group counters and reminder suppression; not run.
+
+
+## 2026-12-23 — Group-scoped Adhkar reminders
+- Reminder completion now checks cumulative progress for the same group context as the visible counter, so a completed session's display reset does not cause a false reminder.
+- Added regression test source for group-specific cumulative reminder suppression. Not run.
