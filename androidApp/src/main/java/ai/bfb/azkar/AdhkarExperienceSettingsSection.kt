@@ -352,7 +352,7 @@ internal fun AdhkarExperienceSettingsSection(
         Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
             Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("استعادة الأذكار المخفية", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-                Text("إعدادان مستقلان؛ لا يغيّران تقدم العدّ ولا يحذفان أي ذكر.", style = MaterialTheme.typography.bodySmall)
+                Text("تحكم في استعادة الظهور وتصفير إنجاز القائمة، دون حذف الأذكار أو تغيير أهدافها.", style = MaterialTheme.typography.bodySmall)
                 PreferenceSwitchRow("استعادة عند الخروج من فئة غير مكتملة", "يعيد إظهار المخفي عند مغادرة الفئة قبل إكمال أذكارها.", restoration.restoreWhenLeavingIncompleteCategory) {
                     saveRestoration(restoration.copy(restoreWhenLeavingIncompleteCategory = it))
                 }
@@ -367,6 +367,14 @@ internal fun AdhkarExperienceSettingsSection(
                     saveRestoration(restoration.copy(resetCompletedListOnReentry = it))
                 }
                 Text("نطاق إعادة التصفير", style = MaterialTheme.typography.labelLarge)
+                Text(
+                    if (restoration.resetScope == AdhkarCompletedListResetScope.ALL_COLLECTIONS)
+                        "العامة والفرعية: تظل الفرعيات على حالها حتى تكتمل القائمة الرئيسية كلها، ثم تُعاد جميعها عند الرجوع."
+                    else
+                        "الفرعية فقط: كل مجموعة فرعية تُصفّر وتظهر من جديد بعد اكتمالها والخروج منها ثم فتحها.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     FilterChip(
                         selected = restoration.resetScope == AdhkarCompletedListResetScope.ALL_COLLECTIONS,
