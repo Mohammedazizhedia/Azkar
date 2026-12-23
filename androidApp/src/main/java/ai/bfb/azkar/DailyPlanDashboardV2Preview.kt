@@ -48,6 +48,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ai.bfb.azkar.data.dailyplan.DailyPlanAdhkarRuleRepository
 import ai.bfb.azkar.data.groups.SharedPreferencesUserDhikrGroupRepository
+import ai.bfb.azkar.domain.groups.UserDhikrGroupOperations
+import ai.bfb.azkar.domain.groups.UserDhikrGroupTree
 import ai.bfb.azkar.data.dailyplan.DailyPlanDashboardSource
 import ai.bfb.azkar.data.dailyplan.DailyPlanDashboardSourceResolver
 import ai.bfb.azkar.data.dailyplan.DailyPlanProjectionCoordinator
@@ -374,6 +376,36 @@ internal fun DailyPlanDashboardV2Content(
     }
     val progressStore = remember(context) { DailyPlanDateProgressStore(context.applicationContext) }
     val dhikrProgressStore = remember(context) { DailyPlanDhikrProgressStore(context.applicationContext) }
+    val userDhikrGroupRepository = remember(context) {
+        SharedPreferencesUserDhikrGroupRepository(context.applicationContext)
+    }
+    fun persistAdhkarGroupMembership(selections: List<SelectedAdhkarPlacement>) {
+        val additions = selections
+            .filter { !it.adhkarGroupId.isNullOrBlank() }
+            .groupBy { requireNotNull(it.adhkarGroupId) }
+            .mapValues { (_, values) -> values.map { it.content.id }.distinct() }
+        if (additions.isEmpty()) return
+        val originalTree = userDhikrGroupRepository.loadTree()
+        var updatedTree = originalTree
+        additions.forEach { (groupId, canonicalDhikrIds) ->
+            canonicalDhikrIds.forEach { canonicalId ->
+                val group = updatedTree.groups.singleOrNull { it.id == groupId }
+                    ?: error("المجموعة المختارة لم تعد موجودة. أعد فتح الاختيار.")
+                if (canonicalId !in group.dhikrIds) {
+                    val now = maxOf(System.currentTimeMillis(), group.updatedAtEpochMillis)
+                    updatedTree = UserDhikrGroupOperations.addDhikr(
+                        updatedTree,
+                        groupId,
+                        canonicalId,
+                        now
+                    )
+                }
+            }
+        }
+        if (updatedTree != originalTree) {
+            userDhikrGroupRepository.saveTree(updatedTree)
+        }
+    }
     val adhkarGroupNames = remember(context) {
         runCatching {
             SharedPreferencesUserDhikrGroupRepository(context.applicationContext)
@@ -1601,6 +1633,7 @@ internal fun DailyPlanDashboardV2Content(
                                                 replacement,
                                                 schedulePlacement
                                             )
+                                            persistAdhkarGroupMembership(selections)
                                         } else {
                                             val drafts = selections.map { selection ->
                                                 val item = AdhkarPlanItemFactory.fromCanonical(
@@ -1625,6 +1658,7 @@ internal fun DailyPlanDashboardV2Content(
                                                 )
                                             }
                                             adhkarAuthoringRepository.addRules(presentation.date, drafts)
+                                            persistAdhkarGroupMembership(selections)
                                         }
                                     }.fold(
                                         onSuccess = {
