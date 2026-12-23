@@ -937,6 +937,7 @@ private fun AzkarApp(
     var activeAdhkarSessionGateway by remember { mutableStateOf<AdhkarSessionGateway?>(null) }
     var returnToAdhkarLandingAfterReader by remember { mutableStateOf(false) }
     var returnToHomeDashboardAfterReader by remember { mutableStateOf(false) }
+    var pendingAdhkarReturnPosition by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     fun beginDailyPlanDhikrSession(date: LocalDate, memberIds: List<String>, contextId: String? = null) {
         val normalizedMembers = memberIds.toSet()
         if (planSessionStateDate != date || planSessionStateContextId != contextId || planSessionMemberIds != normalizedMembers) {
@@ -1518,6 +1519,16 @@ private fun AzkarApp(
         )
     }
     var activeReorderTargetId by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(pendingAdhkarReturnPosition, adhkarBrowseLevel) {
+        val position = pendingAdhkarReturnPosition ?: return@LaunchedEffect
+        if (adhkarBrowseLevel != 0) return@LaunchedEffect
+        withFrameNanos { }
+        val itemCount = listState.layoutInfo.totalItemsCount
+        if (itemCount > 0) {
+            listState.scrollToItem(position.first.coerceIn(0, itemCount - 1), position.second)
+        }
+        pendingAdhkarReturnPosition = null
+    }
     LaunchedEffect(pendingPlanDhikrId, visibleAdhkar) {
         val targetId = pendingPlanDhikrId ?: return@LaunchedEffect
         val targetIndex = visibleAdhkar.indexOfFirst { it.id == targetId }
@@ -1684,6 +1695,9 @@ private fun AzkarApp(
             }
             returnToAdhkarLandingAfterReader -> {
                 returnToAdhkarLandingAfterReader = false
+                pendingAdhkarReturnPosition = activeAdhkarLaunchRequest?.returnToken?.takeIf { it.destination == AdhkarReturnDestination.ADHKAR }?.let { token ->
+                    token.scrollAnchorId?.toIntOrNull()?.let { index -> index to (token.scrollOffsetPx ?: 0) }
+                }
                 activeAdhkarLaunchRequest = null
                 activeAdhkarSessionGateway = null
                 adhkarBrowseLevel = 0
@@ -2318,6 +2332,9 @@ private fun AzkarApp(
                                 showHomeDashboard = false
                             } else if (returnToAdhkarLandingAfterReader) {
                                 returnToAdhkarLandingAfterReader = false
+                                pendingAdhkarReturnPosition = activeAdhkarLaunchRequest?.returnToken?.takeIf { it.destination == AdhkarReturnDestination.ADHKAR }?.let { token ->
+                    token.scrollAnchorId?.toIntOrNull()?.let { index -> index to (token.scrollOffsetPx ?: 0) }
+                }
                                 activeAdhkarLaunchRequest = null
                                 activeAdhkarSessionGateway = null
                                 adhkarBrowseLevel = 0
