@@ -4849,30 +4849,39 @@ internal fun DhikrCard(
         )
         Spacer(Modifier.height(5.dp))
         val textPresentation = remember(dhikr.id, dhikr.text) { presentDhikrText(dhikr.text) }
-        val quranTextModifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
-            .pointerInput(dhikr.id) { detectTapGestures(onLongPress = { onLongPressSelect() }) }
-        if (textPresentation.leadingText.isNotBlank()) {
-            Text(textPresentation.leadingText, color = palette.muted, fontSize = (12 * fontScale).sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-        }
-        textPresentation.basmala?.let { basmala ->
+        Column(
+            Modifier.fillMaxWidth()
+                .clip(RoundedCornerShape(18.dp))
+                .background(palette.background.copy(alpha = .42f))
+                .border(1.dp, palette.accent.copy(alpha = .14f), RoundedCornerShape(18.dp))
+                .padding(horizontal = 12.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(5.dp)
+        ) {
+            val quranTextModifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+                .pointerInput(dhikr.id) { detectTapGestures(onLongPress = { onLongPressSelect() }) }
+            if (textPresentation.leadingText.isNotBlank()) {
+                Text(textPresentation.leadingText, color = palette.muted, fontSize = (12 * fontScale).sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+            }
+            textPresentation.basmala?.let { basmala ->
+                Text(
+                    basmala, color = palette.accent,
+                    fontSize = (18 * fontScale).sp, fontWeight = FontWeight.SemiBold,
+                    textAlign = TextAlign.Center, fontFamily = AzkarFonts.forChoice(fontContext, fontFamilyChoice),
+                    modifier = Modifier.fillMaxWidth().padding(top = 5.dp, bottom = 2.dp)
+                )
+            }
             Text(
-                basmala, color = palette.accent,
-                fontSize = (18 * fontScale).sp, fontWeight = FontWeight.SemiBold,
+                textPresentation.displayContent, color = palette.text, fontSize = (25 * fontScale).sp,
+                lineHeight = (41 * fontScale * lineSpacing).sp, letterSpacing = (letterSpacing * fontScale).sp,
+                fontWeight = if (fontFamilyChoice == FontFamilyChoice.AMIRI_QURAN) FontWeight.Bold else FontWeight.SemiBold,
                 textAlign = TextAlign.Center, fontFamily = AzkarFonts.forChoice(fontContext, fontFamilyChoice),
-                modifier = Modifier.fillMaxWidth().padding(top = 5.dp, bottom = 2.dp)
+                modifier = quranTextModifier
             )
-        }
-        Text(
-            textPresentation.displayContent, color = palette.text, fontSize = (25 * fontScale).sp,
-            lineHeight = (41 * fontScale * lineSpacing).sp, letterSpacing = (letterSpacing * fontScale).sp,
-            fontWeight = if (fontFamilyChoice == FontFamilyChoice.AMIRI_QURAN) FontWeight.Bold else FontWeight.SemiBold,
-            textAlign = TextAlign.Center, fontFamily = AzkarFonts.forChoice(fontContext, fontFamilyChoice),
-            modifier = quranTextModifier
-        )
-        textPresentation.referenceLabel?.let { reference ->
-            Text(reference, color = palette.accent, fontSize = (11 * fontScale).sp,
-                fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 4.dp))
+            textPresentation.referenceLabel?.let { reference ->
+                Text(reference, color = palette.accent, fontSize = (11 * fontScale).sp,
+                    fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 4.dp))
+            }
         }
         Spacer(Modifier.height(6.dp))
         TextButton(onClick = { showDetails = !showDetails }, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp), modifier = Modifier.align(Alignment.Start).heightIn(min = 32.dp)) {
