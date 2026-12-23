@@ -114,6 +114,33 @@ class AdhkarSessionGatewayTest {
     }
 
     @Test
+    fun dailyPlanGatewayPreservesLegacyDateWideCounterContext() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val dailyPrefs = context.getSharedPreferences("adhkar_gateway_date_wide_test", Context.MODE_PRIVATE)
+        val closurePrefs = context.getSharedPreferences("adhkar_gateway_date_wide_closure_test", Context.MODE_PRIVATE)
+        val dateWide = date.plusDays(2)
+        val key = "day_$dateWide"
+        val old = dailyPrefs.getString(key, null)
+        try {
+            val base = request()
+            val launch = base.copy(
+                planDate = dateWide,
+                groupId = null,
+                progressContextId = null,
+                returnToken = base.returnToken.copy(planDate = dateWide, groupId = null)
+            )
+            val store = DailyPlanDhikrProgressStore(context, dailyPrefs, DailyPlanClosureStore(context, closurePrefs))
+            val gateway = DailyPlanAdhkarSessionGateway(launch, store)
+
+            assertEquals(1, gateway.apply("placement-a", "date-wide-event", AdhkarCounterAction.INCREMENT))
+            assertEquals(1, gateway.count("placement-b"))
+            assertEquals(1, store.load(dateWide).count("canonical-dhikr"))
+        } finally {
+            restore(dailyPrefs, key, old)
+        }
+    }
+
+    @Test
     fun dailyPlanGatewayRejectsMutationAfterDateClosure() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val dailyPrefs = context.getSharedPreferences("adhkar_gateway_closed_test", Context.MODE_PRIVATE)
