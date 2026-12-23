@@ -4676,3 +4676,10 @@ V2 Adhkar reminder completion now reads the same group-context counter as the vi
 - Explicit task targets still take precedence. Source default and source ijtihadi values remain informational metadata; this does not rewrite source records or user overrides.
 - Source commit: `5eb9694e98fc9b796948768167bd2857b5a3c031`.
 - Source-level review only; no tests, compilation, APK, emulator, or device validation.
+
+## 2026-12-23 — Folded source repetition options
+
+- The compact folded repetition summary now also lists source-provided selectable repetition options, separately from the current personal target.
+- Source default count, recorded ijtihadi count, source repetition description, selectable options, and editorial-review warning remain visible without opening the virtue/source details.
+- Source commit: `2814679d5dafa988d2fc4125f27dd1fa69db5dd4`.
+- Display-only; no V11 content, target selection, or counter data changed. No tests, compilation, APK, emulator, or device validation.
