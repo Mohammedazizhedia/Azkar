@@ -1,3 +1,13 @@
+## Unreleased — Daily Plan V2 Adhkar group-scoped authoring and counters (2026-12-23)
+- Connected V2 Adhkar authoring to the existing user-created group hierarchy.
+- Made source-placement duplicate checks group-aware so one canonical dhikr can be scheduled in more than one group.
+- Added optional group and progress-context identity to V2 Adhkar plan items and projection deduplication.
+- Added schema-2 date-scoped group counters with backward-compatible schema-1 reads; existing canonical counts remain intact.
+- Connected V2 Adhkar cards and completion summaries to group-scoped counters.
+- Verification, device acceptance and APK build have not been run; PR #249 remains Draft/open and unmerged.
+
+---
+
 ## Unreleased — QVP page lifecycle and word-meanings download progress
 
 - Fixed QVP page cleanup to retain the active Android page-view reference when the previous page is disposed after a replacement has already been attached. This addresses the reported crash after changing Mushaf page/frame appearance settings; device validation is still pending.
