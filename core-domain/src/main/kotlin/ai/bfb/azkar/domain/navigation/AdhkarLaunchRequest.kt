@@ -105,8 +105,8 @@ data class AdhkarLaunchRequest(
             }
             AdhkarCounterMode.DAILY_PLAN_DATE_CONTEXT -> {
                 require(planDate != null) { "Daily Plan counters require the captured task date." }
-                require(!progressContextId.isNullOrBlank()) {
-                    "Daily Plan counters require their exact progress context."
+                require(progressContextId == null || progressContextId.isNotBlank()) {
+                    "A Daily Plan progress context must be null or non-blank."
                 }
                 require(canonicalDhikrIdsByPlacementId.keys.containsAll(orderedPlacementIds)) {
                     "Daily Plan counters require canonical identity for every placement."
