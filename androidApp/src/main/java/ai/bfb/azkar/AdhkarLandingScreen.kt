@@ -5,6 +5,17 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.consume
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -50,7 +61,8 @@ internal data class AdhkarLandingUserGroup(
     val id: String,
     val title: String,
     val count: Int,
-    val depth: Int
+    val depth: Int,
+    val parentId: String? = null
 )
 
 /** Navigation and persisted state stay in MainActivity; this is the single redesigned entry surface. */
@@ -70,8 +82,10 @@ internal fun AdhkarLandingScreen(
     onOpenUserGroup: (String) -> Unit,
     onToggleExpanded: (String) -> Unit,
     onOpenSubgroup: (String, String) -> Unit,
-    dragHandle: @Composable (String, List<String>) -> Unit
+    onReorder: (String, String) -> Unit
 ) {
+    val rowCenters = remember { mutableStateMapOf<String, Float>() }
+    var activeDragTarget by remember { mutableStateOf<String?>(null) }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(13.dp)) {
         Column(
             Modifier.fillMaxWidth()
@@ -121,12 +135,14 @@ internal fun AdhkarLandingScreen(
                 val expanded = collection.id in expandedIds
                 Column(Modifier.fillMaxWidth().animateContentSize(), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                     Surface(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().onGloballyPositioned { coordinates ->
+                            rowCenters[collection.id] = coordinates.positionInRoot().y + coordinates.size.height / 2f
+                        },
                         shape = RoundedCornerShape(22.dp),
                         color = surfaceColor,
                         border = BorderStroke(
-                            if (activeDropTargetId == collection.id) 2.dp else 1.dp,
-                            accentColor.copy(alpha = if (activeDropTargetId == collection.id) .9f else .24f)
+                            if (activeDragTarget == collection.id || activeDropTargetId == collection.id) 2.dp else 1.dp,
+                            accentColor.copy(alpha = if (activeDragTarget == collection.id || activeDropTargetId == collection.id) .9f else .24f)
                         ),
                         shadowElevation = 7.dp
                     ) {
@@ -147,7 +163,7 @@ internal fun AdhkarLandingScreen(
                                 Text(collection.title, color = textColor, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                                 Text("${collection.count} ذكر  •  ${collection.subgroups.size} أقسام فرعية", color = mutedColor, fontSize = 10.sp)
                             }
-                            dragHandle(collection.id, collections.map { it.id })
+                            LandingDragHandle(collection.id, collections.map { it.id }, rowCenters, accentColor, { target -> onReorder(collection.id, target) }, { activeDragTarget = it })
                             Icon(Icons.Default.ArrowForwardIos, contentDescription = "فتح ${collection.title}", tint = accentColor, modifier = Modifier.size(14.dp))
                             if (collection.subgroups.isNotEmpty()) {
                                 IconButton(onClick = { onToggleExpanded(collection.id) }) {
@@ -170,7 +186,8 @@ internal fun AdhkarLandingScreen(
                             Column(Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
                                 collection.subgroups.forEach { subgroup ->
                                     Row(
-                                        Modifier.fillMaxWidth().clickable { onOpenSubgroup(collection.id, subgroup.id) }
+                                        Modifier.fillMaxWidth()
+                                            .onGloballyPositioned { coordinates -> rowCenters["subgroup:${collection.id}:${subgroup.id}"] = coordinates.positionInRoot().y + coordinates.size.height / 2f }
                                             .padding(start = 17.dp, end = 15.dp, top = 11.dp, bottom = 11.dp),
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
@@ -178,6 +195,7 @@ internal fun AdhkarLandingScreen(
                                         Spacer(Modifier.size(10.dp))
                                         Text(subgroup.title, color = textColor, modifier = Modifier.weight(1f), fontSize = 12.sp, fontWeight = FontWeight.Medium)
                                         Text("${subgroup.count} ذكر", color = mutedColor, fontSize = 10.sp)
+                                        LandingDragHandle("subgroup:${collection.id}:${subgroup.id}", collection.subgroups.map { "subgroup:${collection.id}:${it.id}" }, rowCenters, accentColor, { target -> onReorder("subgroup:${collection.id}:${subgroup.id}", target) }, { activeDragTarget = it })
                                         Spacer(Modifier.size(8.dp))
                                         Icon(Icons.Default.ArrowForwardIos, contentDescription = null, tint = mutedColor, modifier = Modifier.size(11.dp))
                                     }
@@ -194,7 +212,7 @@ internal fun AdhkarLandingScreen(
             userGroups.forEach { group ->
                 Surface(
                     Modifier.fillMaxWidth().padding(start = if (group.depth == 1) 18.dp else 0.dp)
-                        .clickable { onOpenUserGroup(group.id) },
+                        .onGloballyPositioned { coordinates -> rowCenters["usergroup:${group.id}"] = coordinates.positionInRoot().y + coordinates.size.height / 2f },
                     shape = RoundedCornerShape(19.dp),
                     color = surfaceColor,
                     border = BorderStroke(1.dp, accentColor.copy(alpha = .19f)),
@@ -203,13 +221,65 @@ internal fun AdhkarLandingScreen(
                     Row(Modifier.padding(horizontal = 15.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.FolderOpen, contentDescription = null, tint = accentColor, modifier = Modifier.size(20.dp))
                         Spacer(Modifier.size(10.dp))
-                        Text(group.title, color = textColor, modifier = Modifier.weight(1f), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        Text(group.title, color = textColor, modifier = Modifier.weight(1f).clickable { onOpenUserGroup(group.id) }, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                         Text("${group.count} ذكر", color = mutedColor, fontSize = 10.sp)
+                        val siblings = userGroups.filter { it.parentId == group.parentId }.map { "usergroup:${it.id}" }
+                        LandingDragHandle("usergroup:${group.id}", siblings, rowCenters, accentColor, { target -> onReorder("usergroup:${group.id}", target) }, { activeDragTarget = it })
                         Spacer(Modifier.size(8.dp))
-                        Icon(Icons.Default.ArrowForwardIos, contentDescription = null, tint = accentColor, modifier = Modifier.size(12.dp))
+                        Icon(Icons.Default.ArrowForwardIos, contentDescription = null, tint = accentColor, modifier = Modifier.size(12.dp).clickable { onOpenUserGroup(group.id) })
                     }
                 }
             }
         }
     }
+}
+
+
+@Composable
+private fun LandingDragHandle(
+    itemId: String,
+    siblingIds: List<String>,
+    rowCenters: Map<String, Float>,
+    accent: Color,
+    onDrop: (String) -> Unit,
+    onTargetChanged: (String?) -> Unit
+) {
+    var handleCenterY by remember(itemId) { mutableFloatStateOf(0f) }
+    Icon(
+        Icons.Default.DragHandle,
+        contentDescription = "اضغط مطولًا واسحب لإعادة الترتيب",
+        tint = accent,
+        modifier = Modifier.size(28.dp)
+            .onGloballyPositioned { coordinates ->
+                handleCenterY = coordinates.positionInRoot().y + coordinates.size.height / 2f
+            }
+            .pointerInput(itemId, siblingIds, rowCenters) {
+                var draggedCenterY = 0f
+                var targetId: String? = null
+                detectDragGesturesAfterLongPress(
+                    onDragStart = { touch ->
+                        draggedCenterY = handleCenterY + touch.y - size.height / 2f
+                        targetId = itemId
+                        onTargetChanged(itemId)
+                    },
+                    onDrag = { change, dragAmount ->
+                        change.consume()
+                        draggedCenterY += dragAmount.y
+                        targetId = siblingIds.asSequence()
+                            .filter { it != itemId && rowCenters.containsKey(it) }
+                            .minByOrNull { kotlin.math.abs((rowCenters[it] ?: Float.MAX_VALUE) - draggedCenterY) }
+                        onTargetChanged(targetId)
+                    },
+                    onDragEnd = {
+                        targetId?.takeIf { it != itemId }?.let(onDrop)
+                        targetId = null
+                        onTargetChanged(null)
+                    },
+                    onDragCancel = {
+                        targetId = null
+                        onTargetChanged(null)
+                    }
+                )
+            }
+    )
 }
