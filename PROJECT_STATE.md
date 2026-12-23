@@ -1,3 +1,13 @@
+## 2026-12-24 — Adhkar content colors + Daily Plan V2 visual correction (in progress)
+
+- Confirmed the active adhkar reader and Daily Plan V2 route are wired, but the prior V2 implementation had only the three workspace tabs and a mostly single-accent/flat presentation; the approved visual direction was not fully applied. This gap is now explicitly tracked rather than treated as complete.
+- Adhkar cards now use a contrast-checked theme accent for the Arabic body, title, virtue/source details, and completed state. The personal counter uses a tinted strip with separately colored completed and target values; focus-mode count follows the same contrast rule.
+- Daily Plan V2 now has a framed date/header area, distinct axis colors for Adhkar/Quran/Prayer, tinted Create cards, and axis-colored View group borders, headings, progress controls, drag affordances, and embedded adhkar cards. Existing Create/View/Achievement workspaces, projection, progress stores, closure/archive behavior, and navigation are unchanged.
+- Source commits: 445208e, fd53f3e, 6c9a761, 809b08c, d9c318c, 45b2387, 94051cf. Compile/device acceptance is still pending; do not claim this visual pass is runtime-verified.
+- Next: compile exact main, inspect the rendered plan/card surfaces in light and dark modes, then issue Build 26 for device review. No tests/emulator are part of the APK-only workflow.
+
+---
+
 ## 2026-12-23 — Adhkar reader polish, drag/drop hit area, and ijtihadi target retention
 
 - Restored the personal counter to a single-line **completed / target** presentation; tightened footer spacing and slightly increased the reading card's top/bottom breathing room.
