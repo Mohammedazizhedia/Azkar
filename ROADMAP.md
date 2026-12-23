@@ -1,3 +1,16 @@
+## 2026-12-24 — Device screenshot defect correction
+
+- [x] Review the user's actual Build 29 screenshots and record the visible defects.
+- [x] Reduce stacked elevation across the Daily Plan shell, date/navigation surfaces, workspace container, axis cards and selected workspace state.
+- [x] Improve contrast for Create-card descriptions and secondary actions.
+- [x] Keep aggregate repetition numerator/denominator in left-to-right order inside the RTL reader.
+- [x] Reserve the Adhkar reader viewport above the persistent bottom navigation so the bar no longer covers reading cards.
+- [ ] Build 30 exact-main APK; verify package, version and stable signing certificate.
+- [ ] User device review of Daily Plan and Adhkar reader after installing Build 30; close only after screenshot acceptance.
+- Build 29 is successful but predates these corrections; it is not the acceptance candidate. No tests or emulator are included in the APK-only gate.
+
+---
+
 ## 2026-12-24 — View workspace fit + accessible touch targets
 
 - [x] Remove horizontal scrolling from View group action chips; allow them to stack within the available width.
