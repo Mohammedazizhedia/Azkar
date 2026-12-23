@@ -1,11 +1,15 @@
-## 2026-12-23 — Daily Plan V2 on main: group membership and ordering
-- [x] Merge the existing group-context implementation into `main` (PR #249, merge commit `226a2d3`).
-- [x] Persist selected V11 canonical dhikr IDs into the selected existing user-group tree when creating/editing Daily Plan V2 Adhkar rules.
-- [x] Preserve existing group membership and append new canonical records without duplicates.
-- [x] Render group shortcuts in the saved two-level group order and render each group's plan items in its saved membership order.
-- [ ] Replace legacy arrow-only group/member reordering controls with drag-and-drop while retaining accessible alternatives.
-- [ ] Complete ijtihadi target-rule precedence and schedule-occurrence lifecycle.
-- No tests, Android compilation, lint, emulator/device checks, or APK build were run.
+## 2026-12-23 — Latest Daily Plan V2 main checkpoint
+
+- [x] Group membership and progress-context identity are wired to the existing user-group tree and schema-v3 progress ledger.
+- [x] Replace arrow ordering with long-press drag-and-drop for root groups, subgroups, and selected adhkar members.
+- [x] Resolve open-date Adhkar targets through the existing ijtihadi engine: global, V11 section/subgroup, user-group, and per-placement scopes.
+- [x] Apply the same resolved target to dashboard projection, calendar preview, and immutable day-close scoring.
+- [x] Separate active session counters from date-scoped cumulative totals. Partial sessions retain active progress; full session completion resets only the display counters and unhides cards; totals remain for calendar/archive scoring.
+- [x] Scope session undo state to date + group context. New operational dates receive fresh counters; prior dates and closed snapshots remain intact.
+- [x] Add instrumentation source coverage for schema-v3 migration, independent group totals, completed-session reset, preserved totals, and new-date isolation.
+- [ ] Exact-head build/test/lint and physical-device acceptance remain unrun. No APK was built.
+
+This checkpoint supersedes earlier 2026-12-23 entries below that still list drag ordering, target precedence, or occurrence lifecycle as open. Continue directly on main; no new branch or parallel workstream.
 
 ---
 
@@ -1266,11 +1270,11 @@ All emulator failures above occurred before instrumentation because emulator-555
 | ID | Task | Status | Closure evidence |
 |---|---|---|---|
 | ADH-V2-01 | Audit existing V2 authoring, group repository, reader reuse, progress ledger, and operational-day rules | DONE — SOURCE AUDIT | Existing V11 placement picker, recurring rule editor, date-scoped counter store, user group tree, and shared ordinary Adhkar card path identified on main. |
-| ADH-V2-02 | Add user-group membership and occurrence-context identity to V2 adhkar rules | CODED — MAIN INTEGRATION; DEVICE REVIEW PENDING | Group-aware authoring/projection/reader context is wired; schema-v1 canonical counters remain readable alongside schema-v2 contextual counters. |
+| ADH-V2-02 | Add user-group membership and occurrence-context identity to V2 adhkar rules | CODED — MAIN INTEGRATION; DEVICE REVIEW PENDING | Group-aware authoring/projection/reader context is wired; schema-v1/2 data migrates on read into schema-v3 active and cumulative counters. |
 | ADH-V2-03 | Reuse ordinary Adhkar card/full-screen reader for all V2 groups | CODED — EXISTING PATH REUSED; DEVICE REVIEW PENDING | V2 group cards and full-screen shortcuts route through the existing ordinary Adhkar reader/card path. |
-| ADH-V2-04 | Add ijtihadi target rules with general → group → placement/dhikr precedence | SOURCE CODED — MAIN INTEGRATION; REVIEW PENDING | Open V2 projection resolves targets through the existing ijtihadi engine; global, source section/subgroup, user-group and placement scopes feed only `PlanItem.target`, not completed counts or history. |
-| ADH-V2-05 | Add group scheduling and occurrence-based reset | OPEN | One-time/daily/weekly/monthly/yearly + optional time; each new occurrence starts a fresh active count without deleting prior progress. |
-| ADH-V2-06 | Close partial/full progress, undo, calendar, and day-boundary acceptance | OPEN | Date/occurrence readback, immutable closed days, midnight/Fajr/Maghrib compatibility. |
+| ADH-V2-04 | Add ijtihadi target rules with general → group → placement/dhikr precedence | SOURCE CODED — MAIN INTEGRATION; REVIEW PENDING | Existing resolver is applied to open projections, calendar previews, and day-close scoring; target changes do not rewrite active or cumulative counts. |
+| ADH-V2-05 | Add group scheduling and occurrence-based reset | SOURCE CODED — DATE/CONTEXT LIFECYCLE | Existing recurrence projection is keyed with date-scoped progress; partial sessions retain active counts, full completion resets active presentation only, and cumulative date totals remain. |
+| ADH-V2-06 | Close partial/full progress, undo, calendar, and day-boundary acceptance | SOURCE CODED — REVIEW/DEVICE ACCEPTANCE OPEN | Contextual totals feed calendar preview and immutable closure scoring; undo is scoped to date/group context; existing operational-day boundary remains authoritative. |
 | ADH-V2-07 | User APK/device acceptance | BLOCKED — USER TRIGGER | Do not build or dispatch APK workflow until user explicitly requests it. |
 | ADH-V2-08 | Replace arrow ordering with drag-and-drop for groups and members | SOURCE CODED — REVIEW PENDING | Long-press drag handles reorder root/subgroups and selected adhkar members through the existing group controller; no build or tests run. |
 
