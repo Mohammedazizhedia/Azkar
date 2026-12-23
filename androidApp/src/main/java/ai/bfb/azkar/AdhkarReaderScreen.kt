@@ -3,6 +3,7 @@ package ai.bfb.azkar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -48,10 +49,29 @@ internal fun AdhkarReaderScreen(
     ) {
         Text(title, color = textColor, fontSize = 19.sp, fontWeight = FontWeight.Bold)
         Text(subtitle, color = mutedColor, fontSize = 11.sp)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ReaderMetric(value = "$itemCount", label = "ذكر", accent = accentColor, text = textColor, muted = mutedColor, modifier = Modifier.weight(1f))
-            ReaderMetric(value = "$completedItems", label = "مكتمل", accent = accentColor, text = textColor, muted = mutedColor, modifier = Modifier.weight(1f))
-            ReaderMetric(value = "$completedRepetitions / $targetRepetitions", label = "التقدم", accent = accentColor, text = textColor, muted = mutedColor, modifier = Modifier.weight(1f))
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            if (maxWidth < 390.dp) {
+                Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        ReaderMetric(value = "$itemCount", label = "ذكر", accent = accentColor, text = textColor, muted = mutedColor, modifier = Modifier.weight(1f))
+                        ReaderMetric(value = "$completedItems", label = "مكتمل", accent = accentColor, text = textColor, muted = mutedColor, modifier = Modifier.weight(1f))
+                    }
+                    ReaderMetric(
+                        value = "$completedRepetitions / $targetRepetitions",
+                        label = "التقدم",
+                        accent = accentColor,
+                        text = textColor,
+                        muted = mutedColor,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            } else {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ReaderMetric(value = "$itemCount", label = "ذكر", accent = accentColor, text = textColor, muted = mutedColor, modifier = Modifier.weight(1f))
+                    ReaderMetric(value = "$completedItems", label = "مكتمل", accent = accentColor, text = textColor, muted = mutedColor, modifier = Modifier.weight(1f))
+                    ReaderMetric(value = "$completedRepetitions / $targetRepetitions", label = "التقدم", accent = accentColor, text = textColor, muted = mutedColor, modifier = Modifier.weight(1f))
+                }
+            }
         }
         LinearProgressIndicator(
             progress = { fraction },
