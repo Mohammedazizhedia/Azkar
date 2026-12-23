@@ -5,8 +5,9 @@
 - [x] Scope duplicate-placement checks to the selected group, allowing the same V11 placement to be added to another group.
 - [x] Persist group-scoped repetition counters in schema 2 while retaining schema 1 canonical counts and history.
 - [x] Wire V2 card counters, completion summaries, increment/decrement/reset actions to the group progress context.
+- [x] Open full-screen Adhkar reading per selected user group and keep its count load/save/undo actions on that same date-scoped context.
 - [ ] Exact-head CI, Android test-source compilation, lint and static review.
-- [ ] Continue ordinary-reader parity and per-group item membership/ordering integration.
+- [ ] Finish persisting the selected V11 canonical records as group membership and honor the saved group hierarchy/order throughout the plan display.
 - [ ] Complete ijtihadi target-rule precedence and schedule-occurrence lifecycle.
 - No tests, emulator/device checks, APK build, or merge were run. PR #249 remains Draft/open; main is unchanged.
 
