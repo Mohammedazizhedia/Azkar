@@ -5,7 +5,7 @@
 - [x] Resolve open-date Adhkar targets through the existing ijtihadi engine: global, V11 section/subgroup, user-group, and per-placement scopes.
 - [x] Apply the same resolved target to dashboard projection, calendar preview, and immutable day-close scoring.
 - [x] Separate active session counters from date-scoped cumulative totals. Partial sessions retain active progress; full session completion resets only the display counters and unhides cards; totals remain for calendar/archive scoring and reminder suppression.
-- [x] Scope session undo state to date + group context. New operational dates receive fresh counters; prior dates and closed snapshots remain intact.
+- [x] Scope session undo state to date + group context. New operational dates receive fresh counters; prior dates and closed snapshots remain intact. Reopening a session already complete under its current target also clears only active presentation counters.
 - [x] Add instrumentation source coverage for schema-v3 migration, independent group totals, completed-session reset, preserved totals, and new-date isolation.
 - [ ] Exact-head build/test/lint and physical-device acceptance remain unrun. No APK was built.
 
