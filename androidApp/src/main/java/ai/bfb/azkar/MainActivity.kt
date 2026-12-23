@@ -3994,9 +3994,10 @@ private fun AzkarApp(
                 palette = palette,
                 contentRevision = contentRevision,
                 adhkarOptions = allAdhkar,
-                resolveAdhkarTarget = { placementId, groupId ->
+                resolveAdhkarTarget = { placementId, groupId, currentTarget ->
                     val item = allAdhkar.firstOrNull { it.id == placementId || it.canonicalDhikrId == placementId }
-                    item?.let { if (appSettings.useIjtihadiCounts) ijtihadiDefaultTarget(it, groupId) else normalDefaultTarget(it) } ?: 1
+                    item?.let { if (appSettings.useIjtihadiCounts) ijtihadiDefaultTarget(it, groupId) else normalDefaultTarget(it) }
+                        ?: currentTarget.coerceAtLeast(1)
                 },
                 adhkarFontScale = fontScale,
                 adhkarFontFamily = appSettings.accessibility.adhkarFontFamily,
