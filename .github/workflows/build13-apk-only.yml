@@ -131,3 +131,5 @@ jobs:
 # Build request: [build-apk] Build 27 APK for reader layout, drag/drop hit target, and ijtihadi target persistence fixes; APK assembly only, no tests or emulator.
 
 # Build 27 trigger marker: [build-apk] Emerald Sanctuary visual pass and Daily Plan V2.
+
+# [build-apk] Run Build 27 after the Emerald Sanctuary and Daily Plan V2 presentation pass; APK assembly only, no tests or emulator.
