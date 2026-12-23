@@ -2251,14 +2251,11 @@ private fun DailyPlanGroupDragHandle(
     onDrop: (String) -> Unit
 ) {
     var handleCenterX by remember(itemId) { mutableFloatStateOf(0f) }
-    Icon(
-        Icons.Default.DragHandle,
-        contentDescription = "اضغط مطولًا واسحب لإعادة ترتيب المجموعة",
-        tint = accent,
-        modifier = Modifier.size(26.dp)
+    Box(
+        modifier = Modifier.size(AzkarVisualTokens.DAILY_PLAN_MIN_TOUCH_TARGET_DP.dp)
             .onGloballyPositioned { coordinates ->
                 handleCenterX = coordinates.positionInRoot().x + coordinates.size.width / 2f
-                rowCenters[itemId] = coordinates.positionInRoot().x + coordinates.size.width / 2f
+                rowCenters[itemId] = handleCenterX
             }
             .pointerInput(itemId, siblingIds) {
                 var draggedCenterX = 0f
@@ -2281,8 +2278,16 @@ private fun DailyPlanGroupDragHandle(
                     },
                     onDragCancel = { targetId = null }
                 )
-            }
-    )
+            },
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            Icons.Default.DragHandle,
+            contentDescription = "اضغط مطولًا واسحب لإعادة ترتيب المجموعة",
+            tint = accent,
+            modifier = Modifier.size(24.dp)
+        )
+    }
 }
 
 
@@ -2295,11 +2300,8 @@ private fun DailyPlanVerticalDragHandle(
     onDrop: (String) -> Unit
 ) {
     var handleCenterY by remember(itemId) { mutableFloatStateOf(0f) }
-    Icon(
-        Icons.Default.DragHandle,
-        contentDescription = "اضغط مطولًا واسحب لإعادة ترتيب الذكر",
-        tint = accent,
-        modifier = Modifier.size(26.dp)
+    Box(
+        modifier = Modifier.size(AzkarVisualTokens.DAILY_PLAN_MIN_TOUCH_TARGET_DP.dp)
             .onGloballyPositioned { coordinates ->
                 handleCenterY = coordinates.positionInRoot().y + coordinates.size.height / 2f
                 rowCenters[itemId] = handleCenterY
@@ -2325,6 +2327,14 @@ private fun DailyPlanVerticalDragHandle(
                     },
                     onDragCancel = { targetId = null }
                 )
-            }
-    )
+            },
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            Icons.Default.DragHandle,
+            contentDescription = "اضغط مطولًا واسحب لإعادة ترتيب الذكر",
+            tint = accent,
+            modifier = Modifier.size(24.dp)
+        )
+    }
 }
