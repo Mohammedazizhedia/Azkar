@@ -193,8 +193,9 @@ internal object DailyPlanAlarmScheduler {
         // All newly scheduled plan reminders come from V2 projections and progress ledgers.
         scheduleV2Upcoming(app, manager, zone, operationalToday, now, scheduledIds)
 
-        if (scheduledIds.isNotEmpty()) {
-            // Refresh the rolling two-day window at the configured operational boundary.
+        if (remindersEnabled) {
+            // Refresh the rolling two-day window daily, even when no task is due today or tomorrow.
+            // This lets weekly, monthly, and yearly recurrence rules enter the two-day alarm window.
             val refreshAtInstant = runCatching {
                 when (mode) {
                     OperationalDayMode.MIDNIGHT_TO_MIDNIGHT ->
