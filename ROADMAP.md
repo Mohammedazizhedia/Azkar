@@ -3943,3 +3943,9 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [ ] Continue the DhikrCard behavior audit before retiring the legacy card presentation.
 - Source commit: `5eb9694e98fc9b796948768167bd2857b5a3c031`.
 - No tests, compilation, APK, emulator, or device validation.
+
+### Folded source repetition options — 2026-12-23
+
+- [x] Keep source-provided selectable repetition options visible in the folded card summary, distinct from the active personal target.
+- Source commit: `2814679d5dafa988d2fc4125f27dd1fa69db5dd4`.
+- No tests, compilation, APK, emulator, or device validation.
