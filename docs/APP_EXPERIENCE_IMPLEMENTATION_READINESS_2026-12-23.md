@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-23  
 **Base:** `main` after Phase 0 audit documentation  
-**Status:** File boundary and first implementation slice defined; no source implementation started.
+**Status:** First implementation slice committed on main; validation pending; legacy UI routes remain active.
 
 ## 1. Existing design documents and authority
 
@@ -68,3 +68,15 @@
 - No merging the old Adhkar feature branch into main.
 
 **Next execution point:** first implementation batch (domain launch contract + tests, then Android session gateway + tests). The first route remains unchanged until these gates are satisfied.
+
+
+## 6. First implementation checkpoint — source written
+
+- [x] Added `core-domain/.../navigation/AdhkarLaunchRequest.kt` and JVM regression test source.
+- [x] Added `AdhkarSessionGateway.kt` with global and Daily Plan adapters; no repository keys or schemas changed.
+- [x] Added Android instrumentation test source for global/plan isolation, date/context separation and closed-date rejection.
+- [x] Captured typed launch context in `MainActivity.kt` for existing Daily Plan task and notification entry points. The legacy reader remains the visible route.
+- [ ] Execute focused tests and compile; not run because this checkpoint does not authorize a build/test run.
+- [ ] Extend the Daily Plan callback to pass stable projected task ID, group ID and scroll restoration anchor; the current callback provides only member IDs, target map, date, title and progress context.
+
+**Current stop point:** typed contract, adapters and test source are committed on `main`; live route replacement has not started. Next is a small handoff-metadata completion, then focused validation when authorized. No APK, build, emulator or device run.
