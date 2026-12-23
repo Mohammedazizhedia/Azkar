@@ -156,4 +156,4 @@ The lanes are audit/design work first. Source changes must be serialized where t
 - Targeted tests and build checks pass before an APK validation request; physical-device visual acceptance remains separate from CI.
 
 ## 8. Current stop point
-**Phase 0 source audit is complete; no implementation/build has started.** The next batch is a controlled implementation-readiness review, followed by typed route/launch context and compatibility adapters on `main`. The first code batch must not replace user-facing routes until its focused tests cover launch parsing, return tokens and counter-mode isolation. No APK/build or emulator is authorized by this audit.
+**Phase 0 source audit is complete; no implementation/build has started.** The implementation-readiness review and exact file boundary are now documented in [APP_EXPERIENCE_IMPLEMENTATION_READINESS_2026-12-23.md](APP_EXPERIENCE_IMPLEMENTATION_READINESS_2026-12-23.md). Next is the first controlled source batch: typed launch request + tests, then the global/Daily Plan session gateway + tests. Live routes remain unchanged until those gates pass. No APK/build or emulator is authorized.
