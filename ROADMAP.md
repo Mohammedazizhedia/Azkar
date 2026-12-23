@@ -1,3 +1,18 @@
+## 2026-12-24 — Content color + Daily Plan V2 visual correction
+
+- [x] Apply theme-derived, contrast-checked color to Arabic dhikr body/title and source/virtue text.
+- [x] Differentiate personal completed count, target, progress, and completed state in the adhkar card.
+- [x] Add distinct Adhkar/Quran/Prayer accents and tinted Create cards in Daily Plan V2.
+- [x] Apply axis color to View group framing, headings, progress controls, reorder affordances, and embedded adhkar cards.
+- [x] Frame the Daily Plan date header and date navigation as elevated surfaces.
+- [ ] Compile exact main and resolve any Kotlin/Compose issues.
+- [ ] Review phone/tablet and light/dark rendering; confirm color contrast and no clipping.
+- [ ] Build 26 APK-only after compile, verify package/version/signing identity and artifact.
+
+Scope remains main only. No new branch, route, storage schema, migration, dependency, or Quran/Mushaf change. Daily Plan data/progress/closure behavior is unchanged; this is a presentation pass, not a claim that all responsive acceptance configurations are complete.
+
+---
+
 ## 2026-12-23 — Adhkar reader correction batch
 
 - [x] Put personal progress and target on one line; reduce personal-counter spacing and footer height.
