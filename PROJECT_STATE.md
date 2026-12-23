@@ -1,3 +1,16 @@
+## 2026-12-23 — Preserve personal targets + completed-list reset cycle
+
+- Continued directly on `main`; source review head before this documentation update: `d18d6a1f459303d0dab73fd21f30ae877913b84e`.
+- Personal per-placement target loading now honors an existing `target_<placementId>` value even if an older `custom_<placementId>` marker is absent. Target edits from the reader and settings now use synchronous SharedPreferences commits so the chosen value is durably written before the UI reports it as saved.
+- Added a completed-list reset preference, enabled by default, with two scopes: **العامة والفرعية** (a subgroup follows its parent; all members reset only after the complete parent collection is left and opened again) and **الفرعية فقط** (each subgroup resets independently after its own completion/exit/re-entry).
+- Incomplete lists keep their completed/remaining state. A completed list is queued on exit, then its counters are set to zero and completed/dismissed placements are shown again only on the next entry. The target overrides and historical counter activity are not reset.
+- Added a settings action to reset one subgroup independently. It clears that subgroup's session progress/hidden state while preserving its target values and historical activity.
+- Daily Plan date/context sessions and Prayer handoff sessions are excluded from this global collection reset path; their existing session gateways remain authoritative.
+- Reused the existing `progress_<placementId>` keys, existing visibility-history repository, and existing Adhkar experience preference store. No new route, branch, storage schema, dependency, content rewrite, or package/signing change.
+- Source-level review only. No compile, tests, APK, emulator, or device validation was run. Runtime acceptance remains pending.
+
+---
+
 ## 2026-12-23 — Build 22 compile gate and corrective pass
 
 - Build 22 used main commit `7e1148b08f6ce1f12717f4ce0e9e16184f46fe3a`; stable debug signing-key verification passed, but Kotlin compilation failed before APK verification or upload.
