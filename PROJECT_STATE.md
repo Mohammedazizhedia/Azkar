@@ -4546,3 +4546,13 @@ V2 Adhkar reminder completion now reads the same group-context counter as the vi
 - All reader exit paths clear the active gateway. Older paths without a typed launch continue through the existing direct-store fallback.
 - Added instrumentation test source for presentation-only reset. Not run. No build, APK, emulator or device run.
 - Next: connect the global-placement reader path to the same gateway abstraction, then implement the new reader UI against that session contract. Do not replace the legacy reader until both paths and return behavior are validated.
+
+
+## 2026-12-23 — Global Adhkar gateway integration checkpoint
+
+- Global progress map initialization now reads through GlobalPlacementAdhkarSessionGateway.
+- Standard Adhkar increment/decrement/reset, completion undo, focus-mode increment/decrement and count preservation during target edits now write through the gateway.
+- Existing SharedPreferencesCounterProgressRepository and progress_<placementId> key format are unchanged; widget refresh and analytics callbacks remain in place.
+- Added instrumentation test source for global SET/decrement/reset. Not run.
+- The Daily Plan and global counter paths now both use the gateway abstraction, but the new reader UI is not yet wired to these operations. Legacy UI remains active until the replacement is integrated and validated.
+- No build, APK, emulator or device run. Latest recorded APK remains Build 21.
