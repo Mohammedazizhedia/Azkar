@@ -13,15 +13,15 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ArrowDownward
-import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
@@ -44,11 +44,17 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -93,6 +99,12 @@ fun UserDhikrGroupManagementPanel(
     var memberSelection by remember { mutableStateOf<Set<String>>(emptySet()) }
     var pendingDelete by remember { mutableStateOf<UserDhikrGroup?>(null) }
     var reparentMenuId by remember { mutableStateOf<String?>(null) }
+    val groupBounds = remember { mutableStateMapOf<String, Rect>() }
+    var groupDragCenterY by remember { mutableStateOf(0f) }
+    val latestTree by rememberUpdatedState(tree)
+    val memberBounds = remember { mutableStateMapOf<String, Rect>() }
+    val latestMemberOrder by rememberUpdatedState(memberOrder)
+    val latestMemberSelection by rememberUpdatedState(memberSelection)
 
     fun refresh() {
         runCatching { controller.load() }
@@ -109,6 +121,39 @@ fun UserDhikrGroupManagementPanel(
     }
     fun orderedSiblings(parentId: String?): List<UserDhikrGroup> =
         tree.groups.filter { it.parentId == parentId }.sortedBy { it.position }
+
+    fun groupDragModifier(groupId: String, parentId: String?): Modifier =
+        Modifier.pointerInput(groupId, parentId) {
+            var targetId = groupId
+            detectDragGesturesAfterLongPress(
+                onDragStart = {
+                    groupDragCenterY = groupBounds[groupId]?.center?.y ?: 0f
+                    targetId = groupId
+                },
+                onDrag = { change, dragAmount ->
+                    change.consume()
+                    groupDragCenterY += dragAmount.y
+                    val siblings = latestTree.groups.filter { it.parentId == parentId && it.id != groupId }
+                    targetId = siblings.mapNotNull { sibling ->
+                        groupBounds[sibling.id]?.let { sibling.id to kotlin.math.abs(it.center.y - groupDragCenterY) }
+                    }.minByOrNull { it.second }?.first ?: groupId
+                },
+                onDragEnd = {
+                    if (targetId != groupId) {
+                        val ids = latestTree.groups.filter { it.parentId == parentId }
+                            .sortedBy { it.position }.map { it.id }.toMutableList()
+                        val from = ids.indexOf(groupId)
+                        val to = ids.indexOf(targetId)
+                        if (from >= 0 && to >= 0) {
+                            ids.add(to, ids.removeAt(from))
+                            mutate { controller.reorderSiblings(parentId, ids) }
+                        }
+                    }
+                }
+            )
+        }
+
+    fun groupBoundsCallback(groupId: String): (Rect) -> Unit = { groupBounds[groupId] = it }
 
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -158,18 +203,8 @@ fun UserDhikrGroupManagementPanel(
                         onMembers = { pendingMembersGroup = root; memberSelection = root.dhikrIds.toSet(); memberOrder = root.dhikrIds; memberSearch = "" },
                         onDelete = { pendingDelete = root },
                         onCreateChild = { creatingParentId = root.id; editingGroup = null; groupName = ""; groupDescription = ""; groupColor = root.colorHex; groupEditorOpen = true },
-                        onMoveUp = {
-                            val siblings = orderedSiblings(null)
-                            val index = siblings.indexOfFirst { it.id == root.id }
-                            if (index > 0) mutate { controller.reorderSiblings(null, siblings.map { it.id }.toMutableList().also { java.util.Collections.swap(it, index, index - 1) }) }
-                        },
-                        onMoveDown = {
-                            val siblings = orderedSiblings(null)
-                            val index = siblings.indexOfFirst { it.id == root.id }
-                            if (index >= 0 && index < siblings.lastIndex) mutate { controller.reorderSiblings(null, siblings.map { it.id }.toMutableList().also { java.util.Collections.swap(it, index, index + 1) }) }
-                        },
-                        canMoveUp = root.position > 0,
-                        canMoveDown = root.position < (orderedSiblings(null).size - 1),
+                        dragHandleModifier = groupDragModifier(root.id, null),
+                        onBoundsChanged = groupBoundsCallback(root.id),
                         onReparent = null
                     )
                     if (isExpanded) {
@@ -184,18 +219,8 @@ fun UserDhikrGroupManagementPanel(
                                     onMembers = { pendingMembersGroup = child; memberSelection = child.dhikrIds.toSet(); memberOrder = child.dhikrIds; memberSearch = "" },
                                     onDelete = { pendingDelete = child },
                                     onCreateChild = {},
-                                    onMoveUp = {
-                                        val siblings = orderedSiblings(root.id)
-                                        val index = siblings.indexOfFirst { it.id == child.id }
-                                        if (index > 0) mutate { controller.reorderSiblings(root.id, siblings.map { it.id }.toMutableList().also { java.util.Collections.swap(it, index, index - 1) }) }
-                                    },
-                                    onMoveDown = {
-                                        val siblings = orderedSiblings(root.id)
-                                        val index = siblings.indexOfFirst { it.id == child.id }
-                                        if (index >= 0 && index < siblings.lastIndex) mutate { controller.reorderSiblings(root.id, siblings.map { it.id }.toMutableList().also { java.util.Collections.swap(it, index, index + 1) }) }
-                                    },
-                                    canMoveUp = child.position > 0,
-                                    canMoveDown = child.position < (children.size - 1),
+                                    dragHandleModifier = groupDragModifier(child.id, root.id),
+                                    onBoundsChanged = groupBoundsCallback(child.id),
                                     onReparent = { reparentMenuId = child.id }
                                 )
                             }
@@ -286,10 +311,20 @@ fun UserDhikrGroupManagementPanel(
                         val query = memberSearch.trim()
                         if (query.isBlank()) dhikrOptions else dhikrOptions.filter { it.second.contains(query, ignoreCase = true) }
                     }
+                    val orderedDhikrOptions = remember(filteredDhikrOptions, memberSelection, memberOrder) {
+                        filteredDhikrOptions.filter { it.first in memberSelection }
+                            .sortedBy { memberOrder.indexOf(it.first).let { index -> if (index < 0) Int.MAX_VALUE else index } } +
+                            filteredDhikrOptions.filterNot { it.first in memberSelection }
+                    }
                     LazyColumn(Modifier.fillMaxWidth().heightIn(max = 380.dp)) {
-                    items(filteredDhikrOptions, key = { it.first }) { (id, title) ->
+                    items(orderedDhikrOptions, key = { it.first }) { (id, title) ->
                         Row(
-                            Modifier.fillMaxWidth().padding(vertical = 3.dp),
+                            Modifier.fillMaxWidth().padding(vertical = 3.dp)
+                                .onGloballyPositioned { coordinates ->
+                                    val position = coordinates.positionInRoot()
+                                    memberBounds[id] = Rect(position.x, position.y,
+                                        position.x + coordinates.size.width, position.y + coordinates.size.height)
+                                },
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Checkbox(
@@ -301,13 +336,37 @@ fun UserDhikrGroupManagementPanel(
                             )
                             Text(title, modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface, fontSize = 12.sp)
                             if (id in memberSelection) {
-                                val orderIndex = memberOrder.indexOf(id)
-                                IconButton(onClick = {
-                                    if (orderIndex > 0) memberOrder = memberOrder.toMutableList().also { java.util.Collections.swap(it, orderIndex, orderIndex - 1) }
-                                }, enabled = orderIndex > 0, modifier = Modifier.size(28.dp)) { Icon(Icons.Default.ArrowUpward, contentDescription = "رفع الذكر") }
-                                IconButton(onClick = {
-                                    if (orderIndex >= 0 && orderIndex < memberOrder.lastIndex) memberOrder = memberOrder.toMutableList().also { java.util.Collections.swap(it, orderIndex, orderIndex + 1) }
-                                }, enabled = orderIndex >= 0 && orderIndex < memberOrder.lastIndex, modifier = Modifier.size(28.dp)) { Icon(Icons.Default.ArrowDownward, contentDescription = "خفض الذكر") }
+                                Icon(
+                                    Icons.Default.DragHandle,
+                                    contentDescription = "اسحب لترتيب الذكر",
+                                    modifier = Modifier.size(28.dp).pointerInput(id) {
+                                        var dragCenterY = 0f
+                                        var targetId = id
+                                        detectDragGesturesAfterLongPress(
+                                            onDragStart = {
+                                                dragCenterY = memberBounds[id]?.center?.y ?: 0f
+                                                targetId = id
+                                            },
+                                            onDrag = { change, dragAmount ->
+                                                change.consume()
+                                                dragCenterY += dragAmount.y
+                                                targetId = latestMemberSelection.filter { it != id }
+                                                    .mapNotNull { candidate -> memberBounds[candidate]?.let {
+                                                        candidate to kotlin.math.abs(it.center.y - dragCenterY)
+                                                    } }.minByOrNull { it.second }?.first ?: id
+                                            },
+                                            onDragEnd = {
+                                                val current = latestMemberOrder.filter { it in latestMemberSelection }.toMutableList()
+                                                val from = current.indexOf(id)
+                                                val to = current.indexOf(targetId)
+                                                if (from >= 0 && to >= 0 && from != to) {
+                                                    current.add(to, current.removeAt(from))
+                                                    memberOrder = current + (latestMemberSelection - current.toSet()).toList()
+                                                }
+                                            }
+                                        )
+                                    }
+                                )
                                 Box {
                                     IconButton(
                                         onClick = { movingDhikrId = id },
@@ -377,16 +436,20 @@ private fun GroupManagementRow(
     onMembers: () -> Unit,
     onDelete: () -> Unit,
     onCreateChild: () -> Unit,
-    onMoveUp: () -> Unit,
-    onMoveDown: () -> Unit,
-    canMoveUp: Boolean,
-    canMoveDown: Boolean,
+    dragHandleModifier: Modifier,
+    onBoundsChanged: (Rect) -> Unit,
     onReparent: (() -> Unit)?
 ) {
     val tint = runCatching { Color(android.graphics.Color.parseColor(group.colorHex)) }
         .getOrDefault(MaterialTheme.colorScheme.primary)
     Row(
-        Modifier.fillMaxWidth().background(tint.copy(alpha = .09f), RoundedCornerShape(12.dp)).padding(6.dp),
+        Modifier.fillMaxWidth()
+            .onGloballyPositioned { coordinates ->
+                val position = coordinates.positionInRoot()
+                onBoundsChanged(Rect(position.x, position.y,
+                    position.x + coordinates.size.width, position.y + coordinates.size.height))
+            }
+            .background(tint.copy(alpha = .09f), RoundedCornerShape(12.dp)).padding(6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (onReparent == null) {
@@ -400,8 +463,8 @@ private fun GroupManagementRow(
             Text(group.name, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
             Text(subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
         }
-        IconButton(onClick = onMoveUp, enabled = canMoveUp, modifier = Modifier.size(30.dp)) { Icon(Icons.Default.ArrowUpward, contentDescription = "رفع") }
-        IconButton(onClick = onMoveDown, enabled = canMoveDown, modifier = Modifier.size(30.dp)) { Icon(Icons.Default.ArrowDownward, contentDescription = "خفض") }
+        Icon(Icons.Default.DragHandle, contentDescription = "اسحب لترتيب المجموعة",
+            modifier = Modifier.size(30.dp).then(dragHandleModifier))
         IconButton(onClick = onMembers, modifier = Modifier.size(30.dp)) { Icon(Icons.Default.GroupAdd, contentDescription = "إدارة الأذكار") }
         if (onReparent == null) {
             IconButton(onClick = onCreateChild, modifier = Modifier.size(30.dp)) { Icon(Icons.Default.Add, contentDescription = "إضافة مجموعة فرعية") }
