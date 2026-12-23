@@ -3,7 +3,7 @@
 **Date:** 2026-12-23  
 **Authority:** User-approved product decisions  
 **Source audit baseline:** `main` @ `92585c8f9c53e86ec5700e03ffd6998825ea3892`; the latest recorded APK artifact remains Build 21  
-**Execution status:** Product scope locked; route/state/data audit and regression checklist documented; implementation not started  
+**Execution status:** Product scope locked; Phase 0 audit closed; typed Adhkar launch contract and separate progress gateways implemented on main; validation pending  
 **Build policy:** No APK/build or emulator until explicitly requested or required by an agreed validation gate.
 
 ## 1. Locked product decisions
