@@ -76,6 +76,7 @@
 - [x] Added `AdhkarSessionGateway.kt` with global and Daily Plan adapters; no repository keys or schemas changed.
 - [x] Added Android instrumentation test source for global/plan isolation, date/context separation and closed-date rejection.
 - [x] Captured typed launch context in `MainActivity.kt` for existing Daily Plan task and notification entry points. The legacy reader remains the visible route.
+- [x] Preserved collection identity, plan date, optional group progress context, placement-level target overrides and focused placement; notification return date must match the captured plan date.
 - [ ] Execute focused tests and compile; not run because this checkpoint does not authorize a build/test run.
 - [ ] Extend the Daily Plan callback to pass stable projected task ID, group ID and scroll restoration anchor; the current callback provides only member IDs, target map, date, title and progress context.
 
