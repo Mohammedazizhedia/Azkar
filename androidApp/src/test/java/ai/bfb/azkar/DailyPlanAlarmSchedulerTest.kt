@@ -37,6 +37,32 @@ class DailyPlanAlarmSchedulerTest {
     @Test fun eligiblePrioritizedDhikrGetsOneFutureMissedReminder() {
         assertEquals(true, shouldScheduleMissedDhikrReminder(true, true, true, false, 10_001L, 10_000L))
     }
+    @Test fun groupedReminderCompletionUsesItsOwnContextualCounter() {
+        val date = LocalDate.of(2026, 12, 23)
+        val progress = ai.bfb.azkar.data.dailyplan.DailyPlanDhikrProgress(
+            date = date,
+            counts = mapOf("shared" to 5),
+            appliedEventIds = emptySet(),
+            contextualCounts = mapOf(
+                ai.bfb.azkar.data.dailyplan.DailyPlanDhikrProgress.contextKey("shared", "group-a") to 2,
+                ai.bfb.azkar.data.dailyplan.DailyPlanDhikrProgress.contextKey("shared", "group-b") to 7
+            )
+        )
+        assertFalse(areV2AdhkarMembersComplete(listOf("shared"), 5, emptySet(), progress, "group-a"))
+        assertTrue(areV2AdhkarMembersComplete(listOf("shared"), 5, emptySet(), progress, "group-b"))
+        assertTrue(areV2AdhkarMembersComplete(listOf("shared"), 5, emptySet(), progress, null))
+    }
+
+    @Test fun completedMemberSnapshotAlsoSuppressesGroupedReminder() {
+        val progress = ai.bfb.azkar.data.dailyplan.DailyPlanDhikrProgress(
+            date = LocalDate.of(2026, 12, 23),
+            counts = emptyMap(),
+            appliedEventIds = emptySet()
+        )
+        assertTrue(areV2AdhkarMembersComplete(listOf("one", "two"), 3, setOf("one", "two"), progress, "group-a"))
+        assertFalse(areV2AdhkarMembersComplete(listOf("one", "two"), 3, setOf("one"), progress, "group-a"))
+    }
+
     @Test fun groupReminderIsSuppressedWhenAllMembersAreComplete() {
         assertEquals(false, shouldDeliverDailyPlanReminder(true, true, true, false, false))
         assertEquals(true, shouldDeliverDailyPlanReminder(true, true, false, false, false))
