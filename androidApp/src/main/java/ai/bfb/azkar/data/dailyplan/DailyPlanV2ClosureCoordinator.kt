@@ -71,7 +71,7 @@ class DailyPlanV2ClosureCoordinator(
 
         val axisTotals = PlanAxis.entries.associateWith { axis ->
             projection.items.filter { it.item.axis == axis }.fold(0 to 0) { total, projected ->
-                val (completed, target) = itemProgress(projected, progress, dhikr.counts, prayer)
+                val (completed, target) = itemProgress(projected, progress, dhikr, prayer)
                 (total.first + completed) to (total.second + target)
             }
         }
@@ -99,17 +99,20 @@ class DailyPlanV2ClosureCoordinator(
             } / activeWeight
 
         val perItemProgress = projection.items.map { item ->
-            val (completed, target) = itemProgress(item, progress, dhikr.counts, prayer)
+            val (completed, target) = itemProgress(item, progress, dhikr, prayer)
             completed to target
         }
         val recorded = perItemProgress.count { it.first > 0 }
         val total = projection.items.size
         val projectionJson = encodeProjection(projection)
         val progressJson = JSONObject()
-            .put("schemaVersion", 1)
+            .put("schemaVersion", 2)
             .put("dateProgress", JSONObject(dateProgressStore.archiveJson(date)))
             .put("dhikrCounts", JSONObject().apply {
                 dhikr.counts.toSortedMap().forEach { (id, count) -> put(id, count) }
+            })
+            .put("dhikrContextualCounts", JSONObject().apply {
+                dhikr.contextualCounts.toSortedMap().forEach { (id, count) -> put(id, count) }
             })
             .put("dhikrAppliedEventIds", JSONArray().apply {
                 dhikr.appliedEventIds.sorted().forEach { put(it) }
@@ -134,7 +137,7 @@ class DailyPlanV2ClosureCoordinator(
     private fun itemProgress(
         projected: ProjectedPlanItem,
         progress: DailyPlanStagedProgressSnapshot,
-        dhikrCounts: Map<String, Int>,
+        dhikr: DailyPlanDhikrProgress,
         prayerDay: PrayerAccountabilityDay
     ): Pair<Int, Int> {
         val item = projected.item
@@ -142,7 +145,7 @@ class DailyPlanV2ClosureCoordinator(
             PlanAxis.ADHKAR -> {
                 val target = item.target
                 val id = item.canonicalContentId ?: item.id
-                val count = dhikrCounts[id] ?: 0
+                val count = dhikr.count(id, item.adhkarProgressContextId)
                 val task = progress.taskProgress[projected.projectionId]
                 val memberIds = item.legacyPayload?.dhikrIds.orEmpty()
                 // A checkbox completes the selected canonical occurrence, not one
