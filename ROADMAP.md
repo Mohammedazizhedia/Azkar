@@ -4077,3 +4077,5 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Add drag ordering to the personal Adhkar library, preserving non-visible records when search is active.
 - [x] Reuse existing stores and models; no new route, schema, dependency, or migration.
 - [ ] Runtime acceptance on phone and tablet remains pending. No tests, compilation, APK, emulator, or device validation were run in this pass.
+
+- Follow-up: normalized drop insertion semantics across group manager, reader, personal library, and Daily Plan group chips. Main head: `c9ca1de4ad0be3ea11f0ee8e40706bd5f015a39e`; 9 existing paths changed, no new path or branch.
