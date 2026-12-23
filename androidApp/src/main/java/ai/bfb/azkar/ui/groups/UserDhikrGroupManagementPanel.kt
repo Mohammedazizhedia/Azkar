@@ -145,8 +145,12 @@ fun UserDhikrGroupManagementPanel(
                         val from = ids.indexOf(groupId)
                         val to = ids.indexOf(targetId)
                         if (from >= 0 && to >= 0) {
-                            ids.add(to, ids.removeAt(from))
-                            mutate { controller.reorderSiblings(parentId, ids) }
+                            val moving = ids.removeAt(from)
+                            val targetAfterRemoval = ids.indexOf(targetId)
+                            if (targetAfterRemoval >= 0) {
+                                ids.add(targetAfterRemoval, moving)
+                                mutate { controller.reorderSiblings(parentId, ids) }
+                            }
                         }
                     }
                 }
