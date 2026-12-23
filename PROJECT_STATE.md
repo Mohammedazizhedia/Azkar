@@ -1,3 +1,13 @@
+## 2026-12-23 — Adhkar card behavior inventory + reusable source metadata
+
+- Audited the active `DhikrCard` call site and implementation before changing its presentation. The current card still owns the legacy visual body, so it remains in place until the replacement can cover the full behavior contract.
+- Recorded the behavior contract for the replacement: personal counter increment/decrement/reset/target edit and source target options; focus-mode counter; favorite; personal note save/delete; personal text/title/virtue/source edit; move-to-trash with undo/restore; completed-item dismissal with undo; completion hide/undo behavior; long-press selection; drag/drop reorder plus existing up/down actions; source/virtue details; source repetition metadata; verification indicator; haptics/sound; and completion progress.
+- Extracted the source repetition facts into reusable `AdhkarSourceMetadata.kt` and wired the existing card to it. It continues to show source default count, source ijtihadi count, source repetition description/options and review warning separately from the personal target/progress. This is a presentation extraction only; no content, count, or persistence semantics changed.
+- The extracted component is a building block for the replacement reader, not completion of the card redesign. Legacy `DhikrCard` remains active until every behavior above is represented in the new presentation and entry paths are covered.
+- No build, tests, APK, emulator or device validation was run.
+
+---
+
 ## 2026-12-23 — Adhkar landing coverage follow-up
 
 - Extended the new landing to render saved user groups in `UserDhikrGroupTreeValidator.ordered` hierarchy order, including one-level subgroup indentation and each group's current member count. Selecting a user group opens the same existing `custom:<groupId>` reader context; no group membership or storage changes.
