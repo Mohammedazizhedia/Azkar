@@ -1,3 +1,13 @@
+## 11. First live Adhkar UI slice — 2026-12-23
+
+- Added `AdhkarLandingScreen.kt` and wired the root canonical collection route to it. The screen receives the existing ordered V11 category snapshot and emits navigation actions; it does not own persistence. Collection drag reorder, expansion, subgroup selection, open-all and favorites entry remain connected to existing state/actions.
+- Added `AdhkarReaderScreen.kt` and inserted its progress header before the existing rendered dhikr list. It uses the already-resolved global or Daily Plan session maps and toggles the existing focus mode; it does not create a parallel counter.
+- Existing level-2 launches from Daily Plan/Prayer/Home now render this progress surface because they share the same MainActivity route. Typed request, return metadata and session gateway remain the source of counter context.
+- Incomplete parity: `DhikrCard` is still the current body renderer and level-1 subgroup selection still uses its previous presentation. Saved personal group hierarchy is still exposed through the existing curtain/drawer, not yet represented on the new landing. These are explicit next tasks, not completed claims.
+- No content/data migration, no new navigation architecture, no build/tests/APK/emulator/device run.
+
+---
+
 ## 10. Re-audit of existing Adhkar UI — 2026-12-23
 
 - Current `main` source contains no `AdhkarReaderScreen.kt` or `AdhkarLandingScreen.kt`; the files in section 2 are still planned work, not existing implementation.
