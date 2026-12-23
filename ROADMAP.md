@@ -3856,3 +3856,13 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [ ] Verify all entry points (home, Daily Plan, prayer/reminder) use the typed launch contract and return to the originating group/item.
 - [ ] Validate counter/session behavior and remove remaining legacy presentation only after acceptance.
 - Validation status: source-only change; no build/tests/APK/emulator run.
+
+
+### Adhkar experience replacement — visual pass 2 (2026-12-23)
+
+- [x] Place Arabic dhikr text, basmala, and source reference inside a dedicated inset matte reading surface.
+- [x] Align the reader summary header with the matte palette and restrained edge treatment.
+- [ ] Finish responsive phone/tablet and light/dark refinement.
+- [ ] Complete Home, Prayer, notification and Daily Plan typed handoffs/return restoration before retiring the legacy route.
+- [ ] Run approved source/build/device acceptance only when explicitly requested; no APK is authorized in this pass.
+- Source commits: `4c16f47c4699c4ddc7688b6ce5b7c7ef46cd6e95`, `0ec666bec54b79551463f1c1e923a7232e6e820f`.
