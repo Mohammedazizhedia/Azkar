@@ -1289,3 +1289,10 @@ Safety: continue from main; no V2 rewrite, no destructive migration, no V1 histo
 - Existing regression source covers new-date isolation, contextual group counters, session-total preservation and closed-date mutation rejection. Tests remain unrun by instruction.
 - Optional scheduledAt is persisted in the rule item; actual notification timing/receiver acceptance remains a separate gate and is not marked complete here.
 - No second recurrence or day-boundary engine was introduced. No build, tests, emulator, device check or APK.
+
+
+## 2026-12-23 — Group-scoped Adhkar reminder completion fix
+
+- Fixed V2 reminder suppression to read the projected Adhkar item's own progress context, matching the counter shown in its user-created group.
+- Added unit-test source proving a completed count in another group or the legacy canonical counter cannot incorrectly suppress this group's reminder; a completed group-context count does suppress it.
+- Test source was added but not run. No build, emulator, device check or APK.
