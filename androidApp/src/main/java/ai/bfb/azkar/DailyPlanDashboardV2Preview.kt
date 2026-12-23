@@ -2034,9 +2034,9 @@ private fun DailyPlanCreateAxisCard(
 ) {
     Surface(
         modifier = modifier.fillMaxWidth()
-            .shadow(8.dp, RoundedCornerShape(20.dp))
-            .border(1.dp, accent.copy(alpha = 0.38f), RoundedCornerShape(20.dp)),
-        shape = RoundedCornerShape(20.dp),
+            .shadow(AzkarVisualTokens.DAILY_PLAN_CARD_ELEVATION_DP.dp, RoundedCornerShape(AzkarVisualTokens.DAILY_PLAN_CARD_RADIUS_DP.dp))
+            .border(1.dp, accent.copy(alpha = 0.38f), RoundedCornerShape(AzkarVisualTokens.DAILY_PLAN_CARD_RADIUS_DP.dp)),
+        shape = RoundedCornerShape(AzkarVisualTokens.DAILY_PLAN_CARD_RADIUS_DP.dp),
         color = palette.surface,
         tonalElevation = 0.dp,
         shadowElevation = 7.dp
@@ -2048,6 +2048,7 @@ private fun DailyPlanCreateAxisCard(
             Box(
                 modifier = Modifier.fillMaxWidth().height(4.dp)
                     .background(accent.copy(alpha = 0.88f))
+                    .height(AzkarVisualTokens.DAILY_PLAN_ACCENT_BAR_HEIGHT_DP.dp)
             )
             Column(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 10.dp),
@@ -2111,7 +2112,7 @@ private fun dailyPlanAxisAccent(axis: PlanAxis?, palette: Palette): Color {
         PlanAxis.PRAYER -> if (darkSurface) Color(0xFF91BDE0) else Color(0xFF527FA8)
         null -> palette.accent
     }
-    return ensureContrast(candidate, listOf(palette.background, palette.surface), minimum = 3.2)
+    return ensureContrast(candidate, listOf(palette.background, palette.surface), minimum = 4.5)
 }
 
 private fun placementLabel(value: PlanPlacement): String = when (value) {
