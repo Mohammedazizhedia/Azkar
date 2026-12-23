@@ -105,6 +105,9 @@ data class AdhkarLaunchRequest(
                 require(taskProjectionId == null && taskId == null) {
                     "Global counters cannot be attached to a Daily Plan task."
                 }
+                require(returnToken.destination != AdhkarReturnDestination.DAILY_PLAN) {
+                    "A Daily Plan return must use the Daily Plan progress ledger."
+                }
             }
             AdhkarCounterMode.DAILY_PLAN_DATE_CONTEXT -> {
                 require(planDate != null) { "Daily Plan counters require the captured task date." }
@@ -124,6 +127,9 @@ data class AdhkarLaunchRequest(
         if (origin == AdhkarLaunchOrigin.NOTIFICATION) {
             require(counterMode == AdhkarCounterMode.DAILY_PLAN_DATE_CONTEXT) {
                 "Daily Plan notifications must open a date-scoped session."
+            }
+            require(returnToken.destination == AdhkarReturnDestination.DAILY_PLAN) {
+                "Daily Plan notifications must return to their Daily Plan date."
             }
         }
     }
