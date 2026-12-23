@@ -3934,3 +3934,12 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [ ] Continue the DhikrCard behavior audit and replace the legacy card presentation only after all existing actions are covered.
 - Source commit: `c25a4212c67cb5b9242df0436314304f72b04e92`.
 - No tests, compilation, APK, emulator, or device validation.
+
+### Daily Plan effective-target fallback — 2026-12-23
+
+- [x] Preserve explicit targets supplied by Daily Plan tasks.
+- [x] When a task omits its target, resolve the active effective default (category/subgroup and ijtihadi rules) instead of falling back to the raw package initial value.
+- [x] Use the same fallback in the session summary and individual reader card.
+- [ ] Continue the DhikrCard behavior audit before retiring the legacy card presentation.
+- Source commit: `5eb9694e98fc9b796948768167bd2857b5a3c031`.
+- No tests, compilation, APK, emulator, or device validation.
