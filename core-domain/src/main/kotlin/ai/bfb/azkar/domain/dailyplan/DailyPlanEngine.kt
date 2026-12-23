@@ -50,6 +50,10 @@ data class PlanItem(
     val quranTarget: QuranPlanTarget? = null,
     /** Stable source matrix placement ID; distinguishes valid memberships of one canonical record. */
     val sourcePlacementId: String? = null,
+    /** Optional user-owned group identity; null keeps legacy/source collection behavior. */
+    val adhkarGroupId: String? = null,
+    /** Stable per-group/per-placement counter context; null preserves the legacy canonical counter. */
+    val adhkarProgressContextId: String? = null,
     /** Typed metadata for a user-authored Prayer-axis goal. */
     val prayerGoal: PrayerPlanGoal? = null
 ) {
@@ -60,6 +64,11 @@ data class PlanItem(
         require(completed >= 0)
         require(canonicalContentId == null || canonicalContentId.isNotBlank())
         require(sourcePlacementId == null || sourcePlacementId.isNotBlank())
+        require(adhkarGroupId == null || adhkarGroupId.isNotBlank())
+        require(adhkarProgressContextId == null || adhkarProgressContextId.isNotBlank())
+        require((adhkarGroupId == null && adhkarProgressContextId == null) || axis == PlanAxis.ADHKAR) {
+            "Only Adhkar-axis plan items may carry group/progress context metadata."
+        }
         require(quranTarget == null || axis == PlanAxis.QURAN) {
             "Only Quran-axis plan items may carry a Quran target."
         }
