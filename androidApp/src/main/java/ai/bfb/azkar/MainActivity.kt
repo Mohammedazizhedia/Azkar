@@ -2797,6 +2797,45 @@ private fun AzkarApp(
                             }
                         }
                     } else {
+                        item(key = "adhkar-redesigned-reader-overview") {
+                            val readerIsPlanSession = dailyPlanSessionDhikrIds != null
+                            val readerTargetRepetitions = renderedAdhkar.sumOf { item ->
+                                (if (readerIsPlanSession) dailyPlanSessionTargetOverrides[item.canonicalDhikrId] ?: item.initialTarget
+                                else targets[item.id] ?: item.initialTarget).coerceAtLeast(1)
+                            }
+                            val readerCompletedRepetitions = renderedAdhkar.sumOf { item ->
+                                (if (readerIsPlanSession) dailyPlanSessionProgress[item.canonicalDhikrId] ?: 0
+                                else progress[item.id] ?: 0).coerceAtLeast(0)
+                            }
+                            val readerCompletedItems = renderedAdhkar.count { item ->
+                                val targetValue = if (readerIsPlanSession) dailyPlanSessionTargetOverrides[item.canonicalDhikrId] ?: item.initialTarget
+                                    else targets[item.id] ?: item.initialTarget
+                                val countValue = if (readerIsPlanSession) dailyPlanSessionProgress[item.canonicalDhikrId] ?: 0
+                                    else progress[item.id] ?: 0
+                                countValue >= targetValue.coerceAtLeast(1)
+                            }
+                            val readerTitle = when {
+                                readerIsPlanSession -> activeDailyPlanDhikrGroupTitle ?: "جلسة أذكار الخطة"
+                                selectedCollection == "favorites" -> "الأذكار المفضلة"
+                                selectedCollection.startsWith("custom:") -> userDhikrGroupTree?.groups?.firstOrNull { it.id == selectedCollection.removePrefix("custom:") }?.name ?: "مجموعة شخصية"
+                                else -> renderedAdhkar.firstOrNull()?.categoryLabel ?: "الأذكار"
+                            }
+                            AdhkarReaderScreen(
+                                title = readerTitle,
+                                subtitle = if (readerIsPlanSession) "جلسة مرتبطة بالخطة اليومية — التقدم محفوظ في سياق هذه الجلسة"
+                                    else "اقرأ بهدوء، وتابع إنجاز كل ذكر دون فقد ترتيب المجموعة.",
+                                itemCount = renderedAdhkar.size,
+                                completedItems = readerCompletedItems,
+                                completedRepetitions = readerCompletedRepetitions,
+                                targetRepetitions = readerTargetRepetitions,
+                                accentColor = palette.accent,
+                                surfaceColor = palette.surface,
+                                textColor = palette.text,
+                                mutedColor = palette.muted,
+                                focusMode = focusMode,
+                                onToggleFocusMode = { focusMode = !focusMode; adhkarChromeVisible = !focusMode }
+                            )
+                        }
                         items(renderedAdhkar, key = { it.id }) { dhikr ->
                         val inPlanSession = dailyPlanSessionDhikrIds != null
                         val sessionProgressId = dhikr.canonicalDhikrId
