@@ -2,8 +2,8 @@
 
 **Date:** 2026-12-23  
 **Authority:** User-approved product decisions  
-**Baseline:** `main` @ `491337b86c0d74c49b78d2fb3561db6ef28dbab7` (Build 21)  
-**Execution status:** Product scope locked; primary route inventory closed; state/performance audit and regression checklist still open; implementation not started  
+**Source audit baseline:** `main` @ `92585c8f9c53e86ec5700e03ffd6998825ea3892`; the latest recorded APK artifact remains Build 21  
+**Execution status:** Product scope locked; route/state/data audit and regression checklist documented; implementation not started  
 **Build policy:** No APK/build or emulator until explicitly requested or required by an agreed validation gate.
 
 ## 1. Locked product decisions
@@ -49,7 +49,7 @@ Visual direction remains Emerald Sanctuary: deep matte surfaces, restrained non-
 
 ## 3. Audit baseline on main
 
-- `main` currently points to `491337b86c0d74c49b78d2fb3561db6ef28dbab7`; Build 21 is the latest recorded mainline build.
+- The current source audit baseline is `main` @ `92585c8f9c53e86ec5700e03ffd6998825ea3892`. Build 21 remains the latest recorded APK artifact; the intervening commits are documentation-only.
 - Build 21 introduced paired 3D cards in the Adhkar collection browser and Daily Plan group chooser. It did not replace the complete Adhkar reader experience.
 - `MainActivity.kt` currently routes Daily Plan's `onOpenAdhkar` callback through the legacy Adhkar browsing state (`adhkarBrowseLevel = 2`). This is a confirmed route that must be replaced by the new reader destination.
 - `DailyPlanDashboardScreen.kt` defines task kinds covering morning/evening adhkar, user collections, free dhikr, Quran targets and prayer routines.
@@ -103,8 +103,9 @@ The current Glance widget exposes linked-counter increment/decrement only; no ro
 - [x] Map primary routes: Home shortcuts, Adhkar bottom navigation, Daily Plan V2, Prayer Dashboard and Daily Plan notification deep link.
 - [x] Check external widgets and bubble: widget currently has linked-counter increment/decrement actions only; outside-app bubble notification has stop/restore controls and no in-app reader launch.
 - [x] Record route matrix and confirmed legacy-route seam.
-- [ ] Complete screen/state ownership, return/back-stack, repository/ID/counter and performance hotspot inventory.
-- [ ] Complete regression checklist before source edits.
+- [x] Complete screen/state ownership, return/back-stack, repository/ID/counter and performance hotspot inventory; see [state/data audit](APP_EXPERIENCE_STATE_DATA_AUDIT_2026-12-23.md).
+- [x] Prepare the pre-migration regression checklist and typed launch-context proposal.
+- [ ] Complete implementation-readiness review and confirm the exact first source batch before changing user-facing routes.
 
 ### Phase 1 — Unified navigation contract and new reader shell
 - Define one typed launch context for source collection/group, ordered placement IDs, progress-context ID, target overrides, task date and return destination.
@@ -155,4 +156,4 @@ The lanes are audit/design work first. Source changes must be serialized where t
 - Targeted tests and build checks pass before an APK validation request; physical-device visual acceptance remains separate from CI.
 
 ## 8. Current stop point
-**No implementation/build has started under this approval.** The next source action is to finish Phase 0's route and performance inventory on the current `main`, then implement the unified route contract before replacing screens.
+**Phase 0 source audit is complete; no implementation/build has started.** The next batch is a controlled implementation-readiness review, followed by typed route/launch context and compatibility adapters on `main`. The first code batch must not replace user-facing routes until its focused tests cover launch parsing, return tokens and counter-mode isolation. No APK/build or emulator is authorized by this audit.
