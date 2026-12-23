@@ -4652,3 +4652,11 @@ V2 Adhkar reminder completion now reads the same group-context counter as the vi
 - Both toolbar Back and system Back now honor those return destinations. Landing returns restore the captured LazyColumn index and pixel offset after the landing list is re-mounted.
 - Source commits: `130ca23667c25286cf701f9790a4d6734225ee12` and `eec2dc0ac137846a00c84f673e06fb2baefb4ae6`.
 - Source-level checks passed for all four Home origins, landing origins, canonical identity, target snapshots, global counter mode, both return paths, and scroll restoration. No tests, compilation, APK, emulator, or device validation.
+
+## 2026-12-23 — Prayer system-Back handoff cleanup
+
+- Fixed the system Back return branch for Prayer-origin Adhkar sessions: it now clears `activeAdhkarLaunchRequest` and `activeAdhkarSessionGateway` before restoring the Prayer dashboard.
+- This aligns system Back with the existing Adhkar toolbar Back behavior and prevents stale Prayer launch context from leaking into the next reader session.
+- Home shortcut and Adhkar landing entry points were reviewed and already create typed global-placement launch requests; no duplicate navigation path was added.
+- Source commit: `5071abf885b8923ae0db5910e20e7c83ceae7ca9`.
+- Source-level inspection only; no tests, compilation, APK, emulator, or device validation.
