@@ -14,9 +14,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowForwardIos
 import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.SubdirectoryArrowLeft
 import androidx.compose.material3.Icon
@@ -52,8 +54,7 @@ internal data class AdhkarLandingUserGroup(
     val depth: Int
 )
 
-
-/** UI-only landing renderer. Navigation, ordering and persisted state stay in MainActivity. */
+/** Navigation and persisted state stay in MainActivity; this is the single redesigned entry surface. */
 @Composable
 internal fun AdhkarLandingScreen(
     collections: List<AdhkarLandingCollection>,
@@ -68,7 +69,6 @@ internal fun AdhkarLandingScreen(
     onOpenCollection: (String) -> Unit,
     onOpenFavorites: () -> Unit,
     onOpenUserGroup: (String) -> Unit,
-    onOpenAll: (String) -> Unit,
     onToggleExpanded: (String) -> Unit,
     onOpenSubgroup: (String, String) -> Unit,
     dragHandle: @Composable (String, List<String>) -> Unit
@@ -76,116 +76,138 @@ internal fun AdhkarLandingScreen(
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(13.dp)) {
         Column(
             Modifier.fillMaxWidth()
-                .background(surfaceColor, RoundedCornerShape(24.dp))
-                .border(1.dp, accentColor.copy(alpha = .18f), RoundedCornerShape(24.dp))
-                .padding(horizontal = 18.dp, vertical = 19.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+                .background(surfaceColor, RoundedCornerShape(26.dp))
+                .border(1.dp, accentColor.copy(alpha = .28f), RoundedCornerShape(26.dp))
+                .padding(horizontal = 19.dp, vertical = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(7.dp)
         ) {
-            Text("السَّلَامُ عَلَيْكُمْ", color = accentColor, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-            Text("مساحة الأذكار", color = textColor, fontSize = 23.sp, fontWeight = FontWeight.Bold)
-            Text("اختر الورد أو المجموعة، ثم انتقل مباشرة إلى الأذكار.", color = mutedColor, fontSize = 12.sp, lineHeight = 19.sp)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Surface(shape = RoundedCornerShape(50), color = accentColor.copy(alpha = .10f), border = BorderStroke(1.dp, accentColor.copy(alpha = .20f))) {
-                    Text("${collections.size} مجموعات", Modifier.padding(horizontal = 11.dp, vertical = 6.dp), color = accentColor, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+            Text("وِرْدُكَ اليومي", color = accentColor, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text("الأذكار", color = textColor, fontSize = 27.sp, fontWeight = FontWeight.ExtraBold)
+            Text("اختر الورد لفتح القارئ مباشرة، أو وسّع السهم لاستعراض أقسامه.", color = mutedColor, fontSize = 12.sp, lineHeight = 19.sp)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Surface(shape = RoundedCornerShape(50), color = accentColor.copy(alpha = .12f), border = BorderStroke(1.dp, accentColor.copy(alpha = .25f))) {
+                    Text("${collections.size} أوراد", Modifier.padding(horizontal = 11.dp, vertical = 6.dp), color = accentColor, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 }
                 if (favoriteCount > 0) {
-                    Surface(shape = RoundedCornerShape(50), color = surfaceColor, border = BorderStroke(1.dp, accentColor.copy(alpha = .18f))) {
-                        Text("$favoriteCount مفضلة", Modifier.padding(horizontal = 11.dp, vertical = 6.dp), color = mutedColor, fontSize = 10.sp)
+                    Surface(shape = RoundedCornerShape(50), color = surfaceColor, border = BorderStroke(1.dp, accentColor.copy(alpha = .22f))) {
+                        Text("${favoriteCount} مفضلة", Modifier.padding(horizontal = 11.dp, vertical = 6.dp), color = mutedColor, fontSize = 10.sp)
                     }
                 }
             }
         }
+
         if (favoriteCount > 0) {
             Surface(
                 Modifier.fillMaxWidth().clickable(onClick = onOpenFavorites),
-                shape = RoundedCornerShape(17.dp),
-                color = accentColor.copy(alpha = .08f),
-                border = BorderStroke(1.dp, accentColor.copy(alpha = .20f))
+                shape = RoundedCornerShape(19.dp),
+                color = accentColor.copy(alpha = .10f),
+                border = BorderStroke(1.dp, accentColor.copy(alpha = .25f)),
+                shadowElevation = 5.dp
             ) {
-                Row(Modifier.padding(horizontal = 15.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.AutoStories, contentDescription = null, tint = accentColor)
-                    Spacer(Modifier.size(10.dp))
-                    Text("الأذكار المفضلة", color = textColor, modifier = Modifier.weight(1f), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                    Text("$favoriteCount", color = mutedColor, fontSize = 11.sp)
-                }
-            }
-        }
-        if (userGroups.isNotEmpty()) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("مجموعاتي", color = textColor, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                userGroups.forEach { group ->
-                    Surface(
-                        Modifier.fillMaxWidth().padding(start = if (group.depth == 1) 18.dp else 0.dp)
-                            .clickable { onOpenUserGroup(group.id) },
-                        shape = RoundedCornerShape(16.dp),
-                        color = surfaceColor,
-                        border = BorderStroke(1.dp, accentColor.copy(alpha = .18f)),
-                        shadowElevation = 2.dp
-                    ) {
-                        Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.FolderOpen, contentDescription = null, tint = accentColor, modifier = Modifier.size(19.dp))
-                            Spacer(Modifier.size(9.dp))
-                            Text(group.title, color = textColor, modifier = Modifier.weight(1f), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                            Text("${group.count} ذكر", color = mutedColor, fontSize = 10.sp)
-                        }
+                Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.Favorite, contentDescription = null, tint = accentColor, modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.size(11.dp))
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text("الأذكار المفضلة", color = textColor, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        Text("${favoriteCount} ذكر محفوظ", color = mutedColor, fontSize = 10.sp)
                     }
+                    Icon(Icons.Default.ArrowForwardIos, contentDescription = "فتح المفضلة", tint = accentColor, modifier = Modifier.size(14.dp))
                 }
             }
         }
-        collections.forEach { collection ->
-            val expanded = collection.id in expandedIds
-            Column(Modifier.fillMaxWidth().animateContentSize(), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+
+        if (collections.isNotEmpty()) {
+            Text("الأوراد والمجموعات", color = textColor, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            collections.forEachIndexed { index, collection ->
+                val expanded = collection.id in expandedIds
+                Column(Modifier.fillMaxWidth().animateContentSize(), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                     Surface(
-                        modifier = Modifier.weight(2.2f).clickable { onOpenCollection(collection.id) },
-                        shape = RoundedCornerShape(19.dp),
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(22.dp),
                         color = surfaceColor,
-                        border = BorderStroke(if (activeDropTargetId == collection.id) 2.5.dp else 1.dp, accentColor.copy(alpha = if (activeDropTargetId == collection.id) .95f else if (expanded) .42f else .20f)),
-                        shadowElevation = 3.dp
+                        border = BorderStroke(
+                            if (activeDropTargetId == collection.id) 2.dp else 1.dp,
+                            accentColor.copy(alpha = if (activeDropTargetId == collection.id) .9f else .24f)
+                        ),
+                        shadowElevation = 7.dp
                     ) {
-                        Row(Modifier.fillMaxWidth().padding(start = 13.dp, end = 5.dp, top = 13.dp, bottom = 13.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.FolderOpen, contentDescription = null, tint = accentColor, modifier = Modifier.size(22.dp))
-                            Spacer(Modifier.size(9.dp))
-                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                Text(collection.title, color = textColor, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                                Text("${collection.count} ذكر", color = mutedColor, fontSize = 11.sp)
+                        Row(
+                            Modifier.fillMaxWidth().clickable { onOpenCollection(collection.id) }
+                                .padding(start = 15.dp, end = 7.dp, top = 14.dp, bottom = 14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(11.dp)
+                        ) {
+                            Surface(
+                                shape = RoundedCornerShape(15.dp),
+                                color = accentColor.copy(alpha = .12f),
+                                border = BorderStroke(1.dp, accentColor.copy(alpha = .20f))
+                            ) {
+                                Icon(Icons.Default.FolderOpen, contentDescription = null, tint = accentColor, modifier = Modifier.padding(11.dp).size(22.dp))
+                            }
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text(collection.title, color = textColor, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                                Text("${collection.count} ذكر  •  ${collection.subgroups.size} أقسام فرعية", color = mutedColor, fontSize = 10.sp)
                             }
                             dragHandle(collection.id, collections.map { it.id })
+                            Icon(Icons.Default.ArrowForwardIos, contentDescription = "فتح ${collection.title}", tint = accentColor, modifier = Modifier.size(14.dp))
                             if (collection.subgroups.isNotEmpty()) {
                                 IconButton(onClick = { onToggleExpanded(collection.id) }) {
-                                    Icon(if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = if (expanded) "طي المجموعات الفرعية" else "فتح المجموعات الفرعية", tint = accentColor)
+                                    Icon(
+                                        if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                                        contentDescription = if (expanded) "طي الأقسام الفرعية" else "عرض الأقسام الفرعية",
+                                        tint = accentColor
+                                    )
                                 }
                             }
                         }
                     }
-                    Surface(
-                        modifier = Modifier.weight(1f).clickable { onOpenAll(collection.id) },
-                        shape = RoundedCornerShape(19.dp),
-                        color = surfaceColor,
-                        border = BorderStroke(1.dp, accentColor.copy(alpha = .20f)),
-                        shadowElevation = 5.dp
-                    ) {
-                        Column(Modifier.fillMaxWidth().padding(horizontal = 5.dp, vertical = 11.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                            Icon(Icons.Default.AutoStories, contentDescription = null, tint = accentColor, modifier = Modifier.size(22.dp))
-                            Text("عرض المجموعة", color = textColor, fontSize = 10.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                    if (expanded && collection.subgroups.isNotEmpty()) {
+                        Surface(
+                            Modifier.fillMaxWidth().padding(start = 13.dp),
+                            shape = RoundedCornerShape(18.dp),
+                            color = surfaceColor.copy(alpha = .78f),
+                            border = BorderStroke(1.dp, accentColor.copy(alpha = .17f))
+                        ) {
+                            Column(Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
+                                collection.subgroups.forEach { subgroup ->
+                                    Row(
+                                        Modifier.fillMaxWidth().clickable { onOpenSubgroup(collection.id, subgroup.id) }
+                                            .padding(start = 17.dp, end = 15.dp, top = 11.dp, bottom = 11.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Icon(Icons.Default.SubdirectoryArrowLeft, contentDescription = null, tint = accentColor.copy(alpha = .85f), modifier = Modifier.size(17.dp))
+                                        Spacer(Modifier.size(10.dp))
+                                        Text(subgroup.title, color = textColor, modifier = Modifier.weight(1f), fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                                        Text("${subgroup.count} ذكر", color = mutedColor, fontSize = 10.sp)
+                                        Spacer(Modifier.size(8.dp))
+                                        Icon(Icons.Default.ArrowForwardIos, contentDescription = null, tint = mutedColor, modifier = Modifier.size(11.dp))
+                                    }
+                                }
+                            }
                         }
                     }
                 }
-                if (expanded) {
-                    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(17.dp), color = surfaceColor.copy(alpha = .76f), border = BorderStroke(1.dp, accentColor.copy(alpha = .13f))) {
-                        Column(Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
-                            collection.subgroups.forEach { subgroup ->
-                                Row(
-                                    Modifier.fillMaxWidth().clickable { onOpenSubgroup(collection.id, subgroup.id) }.padding(start = 22.dp, end = 14.dp, top = 10.dp, bottom = 10.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Icon(Icons.Default.SubdirectoryArrowLeft, contentDescription = null, tint = accentColor.copy(alpha = .8f), modifier = Modifier.size(16.dp))
-                                    Spacer(Modifier.size(9.dp))
-                                    Text(subgroup.title, color = textColor, modifier = Modifier.weight(1f), fontSize = 12.sp, fontWeight = FontWeight.Medium)
-                                    Text("${subgroup.count} ذكر", color = mutedColor, fontSize = 10.sp)
-                                }
-                            }
-                        }
+            }
+        }
+
+        if (userGroups.isNotEmpty()) {
+            Text("مجموعاتي", color = textColor, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            userGroups.forEach { group ->
+                Surface(
+                    Modifier.fillMaxWidth().padding(start = if (group.depth == 1) 18.dp else 0.dp)
+                        .clickable { onOpenUserGroup(group.id) },
+                    shape = RoundedCornerShape(19.dp),
+                    color = surfaceColor,
+                    border = BorderStroke(1.dp, accentColor.copy(alpha = .19f)),
+                    shadowElevation = 4.dp
+                ) {
+                    Row(Modifier.padding(horizontal = 15.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.FolderOpen, contentDescription = null, tint = accentColor, modifier = Modifier.size(20.dp))
+                        Spacer(Modifier.size(10.dp))
+                        Text(group.title, color = textColor, modifier = Modifier.weight(1f), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        Text("${group.count} ذكر", color = mutedColor, fontSize = 10.sp)
+                        Spacer(Modifier.size(8.dp))
+                        Icon(Icons.Default.ArrowForwardIos, contentDescription = null, tint = accentColor, modifier = Modifier.size(12.dp))
                     }
                 }
             }
