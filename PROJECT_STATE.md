@@ -1,3 +1,18 @@
+## 2026-12-24 — Adhkar card visual correction pass 2
+
+- User rejected the prior card pass because the visible colors/design were missing, the tasbih action card and reset control were removed, and the reading body area was too small.
+- Corrected on main:
+  - Restored a visible theme-accent 3D card treatment and stronger border; reading surface now has a colored gradient/border and increased internal space, with larger Arabic text and line height.
+  - Completion marker now places both short dashes before the completion word, with its status dot after the word, centered in the header.
+  - Restored the personal counter reset icon in the footer row.
+  - Restored the progress indicator and full-width tasbih action card below the counter.
+  - Footer remains one horizontal LTR row: minus, current/target, plus, reset. Target editing remains by tapping the number.
+- Updated files: AdhkarReadingCard.kt, AdhkarCounterSection.kt, AdhkarTextSurface.kt.
+- This pass is source-complete but not yet build-verified or device-accepted. Build 32 is the next APK-only gate; Build 31 is superseded for this visual correction.
+- No test suite or emulator task is included.
+
+---
+
 ## 2026-12-24 — Adhkar reading-card layout specification implemented
 
 - Applied the user's explicit card layout on main:
