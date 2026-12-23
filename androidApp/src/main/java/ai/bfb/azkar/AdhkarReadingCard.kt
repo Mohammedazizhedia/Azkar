@@ -192,6 +192,7 @@ internal fun AdhkarReadingCard(
             ijtihadiTarget = dhikr.ijtihadiTarget,
             focusMode = focusMode,
             showManagementActions = showManagementActions,
+            allowTargetChange = showManagementActions,
             fontScale = fontScale,
             palette = palette,
             onIncrement = onIncrement,
