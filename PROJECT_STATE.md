@@ -4394,3 +4394,14 @@ A push-triggered GitHub Actions run `50990918887` (`Build 19 APK (no tests)`) st
 - Targets are recalculated when an open V2 date is resolved and when an Adhkar rule is authored/edited. Only `PlanItem.target` is changed in the projection; the contextual/date progress store and completed counts are not rewritten. Closed snapshots are not recalculated.
 - Editing an existing V2 adhkar rule no longer mistakes its previously resolved target for a manual per-placement override; the current rule engine is consulted again.
 - No tests, compilation, lint, emulator/device checks, or APK build were run. Next: audit date/occurrence-keyed progress and session completion/reset behavior before changing recurrence lifecycle.
+
+
+## 2026-12-23 — Daily Plan V2 occurrence/session closure checkpoint
+
+- Progress store schema advanced compatibly to v3. Schema 1 canonical counts and schema 2 contextual counts are read as both active and cumulative values; new writes persist active counters separately from date-scoped cumulative totals.
+- Partial sessions keep active counts on exit/reopen. Completing every member in a group session clears only that context's active presentation counters, unhides all cards, and preserves cumulative totals. Manual display reset also preserves totals; decrement/undo adjusts totals by the actual count delta.
+- Session undo state is keyed by date and group context, preventing a previous group's undo entry from writing into another group's counter.
+- Calendar preview and immutable closure scoring use contextual cumulative totals. The closure progress payload records both active and cumulative maps; the archived target uses the same ijtihadi resolver as the open dashboard.
+- Occurrence identity is date + projected rule/item identity + optional group context. A new date starts with a fresh ledger; partial progress and previous-date history remain. Existing operational-day preference remains the only day-boundary engine.
+- Added instrumentation test source for schema-v3 migration, group total isolation, completed-session display reset, manual reset preserving totals, and fresh-date isolation. Tests/build/lint/device checks were not run.
+- Latest source commit before this documentation refresh: `996a618738241a38d98a9cc2104aa4d891aa8711`.
