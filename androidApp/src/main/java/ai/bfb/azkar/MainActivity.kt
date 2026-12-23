@@ -935,6 +935,8 @@ private fun AzkarApp(
     // Typed launch survives the legacy reader route and becomes the sole handoff contract.
     var activeAdhkarLaunchRequest by remember { mutableStateOf<AdhkarLaunchRequest?>(null) }
     var activeAdhkarSessionGateway by remember { mutableStateOf<AdhkarSessionGateway?>(null) }
+    var returnToAdhkarLandingAfterReader by remember { mutableStateOf(false) }
+    var returnToHomeDashboardAfterReader by remember { mutableStateOf(false) }
     fun beginDailyPlanDhikrSession(date: LocalDate, memberIds: List<String>, contextId: String? = null) {
         val normalizedMembers = memberIds.toSet()
         if (planSessionStateDate != date || planSessionStateContextId != contextId || planSessionMemberIds != normalizedMembers) {
@@ -1473,6 +1475,48 @@ private fun AzkarApp(
         return true
     }
     val listState = rememberLazyListState()
+    fun createGlobalAdhkarLaunch(
+        origin: AdhkarLaunchOrigin,
+        collectionId: String,
+        subgroupId: String? = null,
+        userGroupId: String? = null,
+        returnDestination: AdhkarReturnDestination
+    ): AdhkarLaunchRequest? {
+        val requestedIds = when {
+            collectionId == "favorites" -> allAdhkar.filter { it.id in favoriteIds }.map { it.id }
+            userGroupId != null -> userDhikrGroupTree?.let { tree ->
+                ai.bfb.azkar.domain.groups.UserDhikrGroupTreeSelection.resolveDhikrIdsInDisplayOrder(tree, setOf(userGroupId))
+            }.orEmpty()
+            collectionId.startsWith("custom:") -> userDhikrGroupTree?.let { tree ->
+                ai.bfb.azkar.domain.groups.UserDhikrGroupTreeSelection.resolveDhikrIdsInDisplayOrder(tree, setOf(collectionId.removePrefix("custom:")))
+            }.orEmpty()
+            else -> {
+                val members = allAdhkar.filter { it.categoryId == collectionId && (subgroupId == null || it.subgroupId == subgroupId) }
+                personalizationRepository.ordered(dhikrOrderScopeId(collectionId, subgroupId), members).map { it.id }
+            }
+        }.distinct()
+        val requestedItems = requestedIds.mapNotNull { id -> allAdhkar.firstOrNull { it.id == id } }
+        if (requestedItems.isEmpty()) return null
+        val orderedIds = requestedItems.map { it.id }
+        val groupId = userGroupId ?: collectionId.takeIf { it.startsWith("custom:") }?.removePrefix("custom:")
+        return AdhkarLaunchRequest(
+            origin = origin,
+            orderedPlacementIds = orderedIds,
+            canonicalDhikrIdsByPlacementId = requestedItems.associate { it.id to it.canonicalDhikrId },
+            collectionId = collectionId,
+            groupId = groupId,
+            targetOverrides = requestedItems.associate { item -> item.id to (targets[item.id] ?: effectiveDefaultTarget(item)).coerceAtLeast(1) },
+            counterMode = AdhkarCounterMode.GLOBAL_PLACEMENT,
+            returnToken = AdhkarReturnToken(
+                destination = returnDestination,
+                groupId = groupId,
+                scrollAnchorId = listState.firstVisibleItemIndex.toString(),
+                scrollOffsetPx = listState.firstVisibleItemScrollOffset,
+                focusedPlacementId = orderedIds.first()
+            ),
+            initialPlacementId = orderedIds.first()
+        )
+    }
     var activeReorderTargetId by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(pendingPlanDhikrId, visibleAdhkar) {
         val targetId = pendingPlanDhikrId ?: return@LaunchedEffect
@@ -1637,6 +1681,23 @@ private fun AzkarApp(
                 showPrayerDashboard = true
                 openPrayerAccountabilityPanel = false
                 showHomeDashboard = false
+            }
+            returnToAdhkarLandingAfterReader -> {
+                returnToAdhkarLandingAfterReader = false
+                activeAdhkarLaunchRequest = null
+                activeAdhkarSessionGateway = null
+                adhkarBrowseLevel = 0
+                selectedSubgroupId = null
+                restoreHiddenAdhkarWhenReturningHome()
+            }
+            returnToHomeDashboardAfterReader -> {
+                returnToHomeDashboardAfterReader = false
+                activeAdhkarLaunchRequest = null
+                activeAdhkarSessionGateway = null
+                adhkarBrowseLevel = 0
+                selectedSubgroupId = null
+                restoreHiddenAdhkarWhenReturningHome()
+                showHomeDashboard = true
             }
             adhkarBrowseLevel == 2 -> {
                 if (restorationPreferences.restoreWhenLeavingAndReturning && selectedCollection in collectionsLeftSinceLastVisit) {
@@ -2255,6 +2316,21 @@ private fun AzkarApp(
                                 showPrayerDashboard = true
                                 openPrayerAccountabilityPanel = false
                                 showHomeDashboard = false
+                            } else if (returnToAdhkarLandingAfterReader) {
+                                returnToAdhkarLandingAfterReader = false
+                                activeAdhkarLaunchRequest = null
+                                activeAdhkarSessionGateway = null
+                                adhkarBrowseLevel = 0
+                                selectedSubgroupId = null
+                                restoreHiddenAdhkarWhenReturningHome()
+                            } else if (returnToHomeDashboardAfterReader) {
+                                returnToHomeDashboardAfterReader = false
+                                activeAdhkarLaunchRequest = null
+                                activeAdhkarSessionGateway = null
+                                adhkarBrowseLevel = 0
+                                selectedSubgroupId = null
+                                restoreHiddenAdhkarWhenReturningHome()
+                                showHomeDashboard = true
                             } else if (adhkarBrowseLevel == 2) {
                                 if (restorationPreferences.restoreWhenLeavingAndReturning && selectedCollection in collectionsLeftSinceLastVisit) {
                                     restoreHiddenForCollection(selectedCollection)
@@ -2700,22 +2776,34 @@ private fun AzkarApp(
                                     } else {
                                         selectedCollection = categoryId
                                         selectedSubgroupId = null
+                                        activeAdhkarLaunchRequest = createGlobalAdhkarLaunch(AdhkarLaunchOrigin.ADHKAR_LANDING, categoryId, returnDestination = AdhkarReturnDestination.ADHKAR)
+                                        returnToAdhkarLandingAfterReader = true
+                                        returnToHomeDashboardAfterReader = false
                                         adhkarBrowseLevel = 2
                                     }
                                 },
                                 onOpenFavorites = {
                                     selectedCollection = "favorites"
                                     selectedSubgroupId = null
+                                    activeAdhkarLaunchRequest = createGlobalAdhkarLaunch(AdhkarLaunchOrigin.ADHKAR_LANDING, "favorites", returnDestination = AdhkarReturnDestination.ADHKAR)
+                                    returnToAdhkarLandingAfterReader = true
+                                    returnToHomeDashboardAfterReader = false
                                     adhkarBrowseLevel = 2
                                 },
                                 onOpenUserGroup = { groupId ->
                                     selectedCollection = "custom:$groupId"
                                     selectedSubgroupId = null
+                                    activeAdhkarLaunchRequest = createGlobalAdhkarLaunch(AdhkarLaunchOrigin.ADHKAR_LANDING, "custom:$groupId", userGroupId = groupId, returnDestination = AdhkarReturnDestination.ADHKAR)
+                                    returnToAdhkarLandingAfterReader = true
+                                    returnToHomeDashboardAfterReader = false
                                     adhkarBrowseLevel = 2
                                 },
                                 onOpenAll = { categoryId ->
                                     selectedCollection = categoryId
                                     selectedSubgroupId = null
+                                    activeAdhkarLaunchRequest = createGlobalAdhkarLaunch(AdhkarLaunchOrigin.ADHKAR_LANDING, categoryId, returnDestination = AdhkarReturnDestination.ADHKAR)
+                                    returnToAdhkarLandingAfterReader = true
+                                    returnToHomeDashboardAfterReader = false
                                     adhkarBrowseLevel = 2
                                 },
                                 onToggleExpanded = { categoryId ->
@@ -2724,6 +2812,9 @@ private fun AzkarApp(
                                 onOpenSubgroup = { categoryId, subgroupId ->
                                     selectedCollection = categoryId
                                     selectedSubgroupId = subgroupId
+                                    activeAdhkarLaunchRequest = createGlobalAdhkarLaunch(AdhkarLaunchOrigin.ADHKAR_LANDING, categoryId, subgroupId, returnDestination = AdhkarReturnDestination.ADHKAR)
+                                    returnToAdhkarLandingAfterReader = true
+                                    returnToHomeDashboardAfterReader = false
                                     adhkarBrowseLevel = 2
                                 },
                                 dragHandle = { categoryId, visibleIds ->
@@ -3236,10 +3327,34 @@ private fun AzkarApp(
                         while (day in activeDays && streak < 365) { streak++; day = day.minusDays(1) }
                         streak
                     },
-                    onOpenMorning = { restoreHiddenAdhkarWhenReturningHome(); handleAdhkarCollectionChange("morning"); showHomeDashboard = false; selectedCollection = "morning"; selectedSubgroupId = null; adhkarBrowseLevel = if (openLeafGroupsDirectly && allAdhkar.none { it.categoryId == "morning" && !it.subgroupId.isNullOrBlank() }) 2 else 1 },
-                    onOpenEvening = { restoreHiddenAdhkarWhenReturningHome(); handleAdhkarCollectionChange("evening"); showHomeDashboard = false; selectedCollection = "evening"; selectedSubgroupId = null; adhkarBrowseLevel = if (openLeafGroupsDirectly && allAdhkar.none { it.categoryId == "evening" && !it.subgroupId.isNullOrBlank() }) 2 else 1 },
-                    onOpenAfterPrayer = { restoreHiddenAdhkarWhenReturningHome(); handleAdhkarCollectionChange("after_prayer"); showHomeDashboard = false; selectedCollection = "after_prayer"; selectedSubgroupId = null; adhkarBrowseLevel = if (openLeafGroupsDirectly && allAdhkar.none { it.categoryId == "after_prayer" && !it.subgroupId.isNullOrBlank() }) 2 else 1 },
-                    onOpenFavorites = { restoreHiddenAdhkarWhenReturningHome(); handleAdhkarCollectionChange("favorites"); showHomeDashboard = false; selectedCollection = "favorites"; selectedSubgroupId = null; adhkarBrowseLevel = 2 },
+                    onOpenMorning = {
+                        restoreHiddenAdhkarWhenReturningHome(); handleAdhkarCollectionChange("morning")
+                        showHomeDashboard = false; selectedCollection = "morning"; selectedSubgroupId = null
+                        activeAdhkarLaunchRequest = createGlobalAdhkarLaunch(AdhkarLaunchOrigin.HOME_SHORTCUT, "morning", returnDestination = AdhkarReturnDestination.HOME)
+                        returnToHomeDashboardAfterReader = true; returnToAdhkarLandingAfterReader = false
+                        adhkarBrowseLevel = if (openLeafGroupsDirectly && allAdhkar.none { it.categoryId == "morning" && !it.subgroupId.isNullOrBlank() }) 2 else 1
+                    },
+                    onOpenEvening = {
+                        restoreHiddenAdhkarWhenReturningHome(); handleAdhkarCollectionChange("evening")
+                        showHomeDashboard = false; selectedCollection = "evening"; selectedSubgroupId = null
+                        activeAdhkarLaunchRequest = createGlobalAdhkarLaunch(AdhkarLaunchOrigin.HOME_SHORTCUT, "evening", returnDestination = AdhkarReturnDestination.HOME)
+                        returnToHomeDashboardAfterReader = true; returnToAdhkarLandingAfterReader = false
+                        adhkarBrowseLevel = if (openLeafGroupsDirectly && allAdhkar.none { it.categoryId == "evening" && !it.subgroupId.isNullOrBlank() }) 2 else 1
+                    },
+                    onOpenAfterPrayer = {
+                        restoreHiddenAdhkarWhenReturningHome(); handleAdhkarCollectionChange("after_prayer")
+                        showHomeDashboard = false; selectedCollection = "after_prayer"; selectedSubgroupId = null
+                        activeAdhkarLaunchRequest = createGlobalAdhkarLaunch(AdhkarLaunchOrigin.HOME_SHORTCUT, "after_prayer", returnDestination = AdhkarReturnDestination.HOME)
+                        returnToHomeDashboardAfterReader = true; returnToAdhkarLandingAfterReader = false
+                        adhkarBrowseLevel = if (openLeafGroupsDirectly && allAdhkar.none { it.categoryId == "after_prayer" && !it.subgroupId.isNullOrBlank() }) 2 else 1
+                    },
+                    onOpenFavorites = {
+                        restoreHiddenAdhkarWhenReturningHome(); handleAdhkarCollectionChange("favorites")
+                        showHomeDashboard = false; selectedCollection = "favorites"; selectedSubgroupId = null
+                        activeAdhkarLaunchRequest = createGlobalAdhkarLaunch(AdhkarLaunchOrigin.HOME_SHORTCUT, "favorites", returnDestination = AdhkarReturnDestination.HOME)
+                        returnToHomeDashboardAfterReader = true; returnToAdhkarLandingAfterReader = false
+                        adhkarBrowseLevel = 2
+                    },
                     onOpenQuran = {
                         // Always leave competing destinations before mounting the reader.
                         showHomeDashboard = false
