@@ -80,8 +80,8 @@ internal fun AdhkarCounterSection(
                     trackColor = palette.accent.copy(alpha = .18f)
                 )
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text("$count", color = palette.text, fontSize = 36.sp, fontWeight = FontWeight.Bold)
-                    Text("من $target", color = palette.muted, fontSize = 13.sp, fontWeight = FontWeight.Medium, modifier = Modifier.then(if (allowTargetChange) Modifier.clickable { showCountOptions = true } else Modifier))
+                    Text("$count", color = ensureContrast(palette.accent, listOf(palette.surface), minimum = 4.5), fontSize = 36.sp, fontWeight = FontWeight.Bold)
+                    Text("من $target", color = palette.text, fontSize = 13.sp, fontWeight = FontWeight.Medium, modifier = Modifier.then(if (allowTargetChange) Modifier.clickable { showCountOptions = true } else Modifier))
                     Text("اضغط للتسبيح", color = palette.accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
@@ -96,7 +96,12 @@ internal fun AdhkarCounterSection(
             }
         }
     } else {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                .background(palette.accent.copy(alpha = .075f))
+                .padding(horizontal = 8.dp, vertical = 2.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             Text("العداد الشخصي", color = palette.muted, fontSize = (12 * fontScale).sp)
             Row(
                 modifier = Modifier.then(if (allowTargetChange) Modifier.clickable { showCountOptions = true } else Modifier)
@@ -104,9 +109,9 @@ internal fun AdhkarCounterSection(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(3.dp)
             ) {
-                Text("$count", color = palette.text, fontSize = (16 * fontScale).sp, fontWeight = FontWeight.Bold)
+                Text("$count", color = ensureContrast(palette.accent, listOf(palette.surface), minimum = 4.5), fontSize = (16 * fontScale).sp, fontWeight = FontWeight.Bold)
                 Text("/", color = palette.muted, fontSize = (13 * fontScale).sp, fontWeight = FontWeight.Medium)
-                Text("$target", color = palette.accent, fontSize = (16 * fontScale).sp, fontWeight = FontWeight.Bold)
+                Text("$target", color = palette.text, fontSize = (16 * fontScale).sp, fontWeight = FontWeight.Bold)
             }
             Spacer(Modifier.weight(1f))
             IconButton(onClick = onDecrement, modifier = Modifier.size(34.dp)) {
