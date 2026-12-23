@@ -1,6 +1,6 @@
-name: Build 31 APK (no tests)
-# User-authorized APK-only handoff for Daily Plan user-specified Adhkar card header/body/details/footer layout; no tests or emulator.
-# [build-apk] Exact-main compile and signed Build 31 artifact gate.
+name: Build 32 APK (no tests)
+# User-authorized APK-only handoff for Daily Plan Adhkar card color/design, restored tasbih action/reset and expanded reading surface; no tests or emulator.
+# [build-apk] Exact-main compile and signed Build 32 artifact gate.
 
 on:
   workflow_dispatch:
@@ -23,12 +23,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: azkar-build31-apk-only-main-latest
+  group: azkar-build32-apk-only-main-latest
   cancel-in-progress: true
 
 jobs:
   build-debug-apk:
-    name: Assemble signed Build 31 APK (no tests)
+    name: Assemble signed Build 32 APK (no tests)
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[build-apk]')
     runs-on: ubuntu-24.04
     timeout-minutes: 35
@@ -117,10 +117,10 @@ jobs:
             echo "Emulator executed: no"
           } > dist/BUILD-INFO.txt
 
-      - name: Upload Build 31 APK
+      - name: Upload Build 32 APK
         uses: actions/upload-artifact@v4
         with:
-          name: azkar-build31-debug-apk
+          name: azkar-build32-debug-apk
           path: |
             dist/*.apk
             dist/BUILD-INFO.txt
@@ -128,12 +128,12 @@ jobs:
             dist/SIGNATURE-INFO.txt
           if-no-files-found: error
           retention-days: 14
-# Build request: [build-apk] Build 31 APK for reader layout, drag/drop hit target, and ijtihadi target persistence fixes; APK assembly only, no tests or emulator.
+# Build request: [build-apk] Build 32 APK for reader layout, drag/drop hit target, and ijtihadi target persistence fixes; APK assembly only, no tests or emulator.
 
-# Build 31 trigger marker: [build-apk] Daily Plan responsive View and accessible touch-target pass.
+# Build 32 trigger marker: [build-apk] Daily Plan responsive View and accessible touch-target pass.
 
-# [build-apk] Run Build 31 after the Emerald Sanctuary and Daily Plan V2 presentation pass; APK assembly only, no tests or emulator.
+# [build-apk] Run Build 32 after the Emerald Sanctuary and Daily Plan V2 presentation pass; APK assembly only, no tests or emulator.
 
-# [build-apk] Run Build 31 after responsive Daily Plan Create and Achievement presentation changes; APK assembly only, no tests or emulator.
+# [build-apk] Run Build 32 after responsive Daily Plan Create and Achievement presentation changes; APK assembly only, no tests or emulator.
 
-# [build-apk] Run Build 31 for responsive Daily Plan View and 48dp drag targets; APK assembly only, no tests or emulator.
+# [build-apk] Run Build 32 for responsive Daily Plan View and 48dp drag targets; APK assembly only, no tests or emulator.
