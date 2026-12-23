@@ -845,7 +845,10 @@ internal fun DailyPlanDashboardV2Content(
                                 if (visibleSectionItems.isNotEmpty()) {
                                     val sectionAxis = visibleSectionItems.firstOrNull()?.item?.axis
                                     val sectionAccent = dailyPlanAxisAccent(sectionAxis, palette)
-                                    val sectionPalette = palette.copy(accent = sectionAccent)
+                                    val sectionPalette = palette.copy(
+                                        accent = sectionAccent,
+                                        text = ensureContrast(sectionAccent, listOf(palette.surface), minimum = 4.5)
+                                    )
                                     // Each plan placement is presented as a first-class group,
                                     // matching the visual hierarchy of ordinary adhkar groups.
                                     Column(
@@ -951,7 +954,7 @@ internal fun DailyPlanDashboardV2Content(
                                                             Text(
                                                                 userGroupId?.let { "عرض ${adhkarGroupNames[it] ?: "المجموعة"}" } ?: "عرض الأذكار",
                                                                 fontSize = 9.sp,
-                                                                color = palette.accent
+                                                                color = sectionAccent
                                                             )
                                                         }
                                                         val userGroup = userGroupId?.let { id -> adhkarUserGroups.firstOrNull { it.id == id } }
@@ -963,7 +966,7 @@ internal fun DailyPlanDashboardV2Content(
                                                                 itemId = userGroup.id,
                                                                 siblingIds = siblingIds,
                                                                 rowCenters = adhkarGroupDragCenters,
-                                                                accent = palette.accent,
+                                                                accent = sectionAccent,
                                                                 onDrop = { targetId ->
                                                                     runCatching {
                                                                         val tree = userDhikrGroupRepository.loadTree()
@@ -996,8 +999,8 @@ internal fun DailyPlanDashboardV2Content(
                                         if (groupDhikrIds.isNotEmpty()) {
                                             androidx.compose.material3.LinearProgressIndicator(                                                progress = { groupCompletedCount.toFloat() / groupDhikrIds.size.toFloat() },
                                                 modifier = Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(4.dp)),
-                                                color = palette.accent,
-                                                trackColor = palette.accent.copy(alpha = 0.12f)
+                                                color = sectionAccent,
+                                                trackColor = sectionAccent.copy(alpha = 0.12f)
                                             )
                                         }
                                         visibleSectionItems.forEach { projected ->
@@ -1010,7 +1013,7 @@ internal fun DailyPlanDashboardV2Content(
                                                 modifier = Modifier.fillMaxWidth()
                                                     .clip(RoundedCornerShape(14.dp))
                                                     .background(palette.surface)
-                                                    .border(1.dp, palette.accent.copy(alpha = 0.14f), RoundedCornerShape(14.dp))
+                                                    .border(1.dp, sectionAccent.copy(alpha = 0.14f), RoundedCornerShape(14.dp))
                                                     .padding(10.dp),
                                                 verticalArrangement = Arrangement.spacedBy(5.dp)
                                             ) {
@@ -1019,7 +1022,7 @@ internal fun DailyPlanDashboardV2Content(
                                                     horizontalArrangement = Arrangement.SpaceBetween
                                                 ) {
                                                     Column(modifier = Modifier.fillMaxWidth(0.78f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                                        Text(item.title, color = palette.text, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                                                        Text(item.title, color = sectionPalette.text, fontSize = 11.sp, fontWeight = FontWeight.Medium)
                                                         if (item.axis == PlanAxis.QURAN) {
                                                             val targetKind = item.quranTarget?.kind?.name ?: item.legacyPayload?.quranTargetKind
                                                             val targetReference = item.quranTarget?.reference ?: item.legacyPayload?.quranTargetReference
@@ -1035,7 +1038,7 @@ internal fun DailyPlanDashboardV2Content(
                                                                 else -> null
                                                             }
                                                             targetDescription?.let {
-                                                                Text("موضع المصحف: $it", color = palette.accent, fontSize = 9.sp)
+                                                                Text("موضع المصحف: $it", color = sectionAccent, fontSize = 9.sp)
                                                             }
                                                         }
                                                         Text(
@@ -1046,17 +1049,17 @@ internal fun DailyPlanDashboardV2Content(
                                                         item.adhkarGroupId?.let { groupId ->
                                                             Text(
                                                                 "المجموعة: ${adhkarGroupNames[groupId] ?: "مجموعة محفوظة"}",
-                                                                color = palette.accent,
+                                                                color = sectionAccent,
                                                                 fontSize = 9.sp
                                                             )
                                                         }
                                                         (item.scheduledAt ?: prayerGoal?.executionTime?.toString())?.let { rawTime ->
                                                             runCatching { java.time.LocalTime.parse(rawTime) }.getOrNull()?.let { time ->
-                                                                Text("الساعة: ${time.format(DateTimeFormatter.ofPattern("hh:mm a", Locale.US))}", color = palette.accent, fontSize = 9.sp)
+                                                                Text("الساعة: ${time.format(DateTimeFormatter.ofPattern("hh:mm a", Locale.US))}", color = sectionAccent, fontSize = 9.sp)
                                                             }
                                                         }
                                                     }
-                                                    Text("الهدف ${item.target}", color = palette.accent, fontSize = 10.sp)
+                                                    Text("الهدف ${item.target}", color = sectionAccent, fontSize = 10.sp)
                                                 }
                                                 if (prayerGoal != null && projected.origin != PlanRuleOrigin.DATE_OVERRIDE && projected.sourceRuleId != null) {
                                                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
@@ -1172,7 +1175,7 @@ internal fun DailyPlanDashboardV2Content(
                                                                     itemId = "rule::${item.id}",
                                                                     siblingIds = ruleSiblingIds,
                                                                     rowCenters = adhkarRuleDragCenters,
-                                                                    accent = palette.accent,
+                                                                    accent = sectionAccent,
                                                                     onDrop = { targetKey ->
                                                                         val targetProjected = visibleSectionItems.firstOrNull { "rule::${it.item.id}" == targetKey }
                                                                         val targetRuleId = targetProjected?.sourceRuleId
@@ -1259,7 +1262,7 @@ internal fun DailyPlanDashboardV2Content(
                                                                         itemId = "member::${userGroupId}::${dhikrId}",
                                                                         siblingIds = memberSiblingIds.map { "member::${userGroupId}::${it}" },
                                                                         rowCenters = adhkarMemberDragCenters,
-                                                                        accent = palette.accent,
+                                                                        accent = sectionAccent,
                                                                         onDrop = { targetKey ->
                                                                             val targetDhikrId = targetKey.substringAfter("member::${userGroupId}::")
                                                                             runCatching {
@@ -1378,7 +1381,7 @@ internal fun DailyPlanDashboardV2Content(
                                                         target = targetRakats,
                                                         label = "الركعات المنجزة",
                                                         labelColor = palette.muted,
-                                                        accentColor = palette.accent,
+                                                        accentColor = sectionAccent,
                                                         onChange = { next ->
                                                             runCatching {
                                                                 progressStore.setTaskProgress(presentation.date, progressId, next, targetRakats)
