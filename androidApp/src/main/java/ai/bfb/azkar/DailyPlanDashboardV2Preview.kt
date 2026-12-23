@@ -1992,10 +1992,16 @@ internal fun DailyPlanDashboardV2Content(
 }
 
 private fun dailyPlanAxisAccent(axis: PlanAxis?, palette: Palette): Color {
+    // Keep each plan axis recognizable in both appearance modes while staying
+    // inside the restrained Emerald Sanctuary palette family.
+    val backgroundLuminance = palette.background.red * 0.299f +
+        palette.background.green * 0.587f +
+        palette.background.blue * 0.114f
+    val darkSurface = backgroundLuminance < 0.42f
     val candidate = when (axis) {
-        PlanAxis.ADHKAR -> Color(0xFF2F8068)
-        PlanAxis.QURAN -> Color(0xFFB18135)
-        PlanAxis.PRAYER -> Color(0xFF527FA8)
+        PlanAxis.ADHKAR -> if (darkSurface) Color(0xFF83C9A9) else Color(0xFF2F8068)
+        PlanAxis.QURAN -> if (darkSurface) Color(0xFFE2BF7B) else Color(0xFF9A6B2D)
+        PlanAxis.PRAYER -> if (darkSurface) Color(0xFF91BDE0) else Color(0xFF527FA8)
         null -> palette.accent
     }
     return ensureContrast(candidate, listOf(palette.background, palette.surface), minimum = 3.2)
