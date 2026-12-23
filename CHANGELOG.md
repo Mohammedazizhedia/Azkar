@@ -2972,3 +2972,9 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Recorded the closed implementation plan for multi-group adhkar, ordinary-reader parity, target-only ijtihadi rules, scheduled occurrences, and progress/reset lifecycle.
 - Source audit identified the existing V11 picker, recurring rules, user group tree, ordinary reader reuse, and date-scoped progress ledger; multi-group occurrence identity and the integration between user groups and V2 authoring remain the first implementation gaps.
 - Documentation only. No source implementation, tests, APK build, workflow dispatch, or device verification in this update.
+
+## 2026-12-23 — Adhkar group progress identity foundation
+- Added optional group and progress-context identity to V2 Adhkar plan items and preserved it in rule serialization without changing legacy schema handling.
+- Added a schema-v2 contextual progress map. Existing schema-v1 canonical counters remain readable and are retained when contextual counters are written.
+- Added regression test source for independent group counters, legacy counter readback, and factory metadata. Tests were not run.
+- UI authoring, projection, and reader wiring remain open. No APK/build was produced.
