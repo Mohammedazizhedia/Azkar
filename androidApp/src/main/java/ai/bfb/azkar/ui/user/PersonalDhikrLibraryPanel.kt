@@ -2,9 +2,11 @@ package ai.bfb.azkar.ui.user
 
 import ai.bfb.azkar.domain.personal.PersonalDhikrRecord
 import ai.bfb.azkar.domain.personal.PersonalDhikrSourceKind
+import ai.bfb.azkar.dhikrReorderDragHandle
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
