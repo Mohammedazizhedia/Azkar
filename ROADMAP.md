@@ -3906,3 +3906,14 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [ ] Connect measured return restoration for origin list/group/item/scroll position before retiring legacy browse presentation.
 - Source commit: `80e8ec8b1e3382e43b377798cc3fcfab2b4b4c31`.
 - Source-level inspection only; no tests, compilation, APK, emulator, or device validation.
+
+### Home and Adhkar landing typed navigation — 2026-12-23
+
+- [x] Route Home morning, evening, after-prayer, and favorites shortcuts through the shared typed launch contract.
+- [x] Route Adhkar landing collection/all-items/subgroup/favorites/user-group selections through `ADHKAR_LANDING`.
+- [x] Capture canonical mapping, ordered placements, effective target snapshot, group identity, and the global placement counter mode without merging progress ledgers.
+- [x] Honor Home/Adhkar return destinations from toolbar Back and system Back.
+- [x] Restore the Adhkar landing list index and pixel offset after returning from its reader.
+- [ ] Extend stable return-state restoration to other Adhkar drawer/collection navigation paths, then complete the old-reader replacement review.
+- Source commits: `130ca23667c25286cf701f9790a4d6734225ee12`, `eec2dc0ac137846a00c84f673e06fb2baefb4ae6`.
+- Source-level verification only; no tests, compilation, APK, emulator, or device validation.
