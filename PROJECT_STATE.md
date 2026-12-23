@@ -4668,3 +4668,11 @@ V2 Adhkar reminder completion now reads the same group-context counter as the vi
 - Display-only change: no source package, V11 records, user target overrides, target selection, or counter state was modified.
 - Source commit: `c25a4212c67cb5b9242df0436314304f72b04e92`.
 - Source-level inspection only; no tests, compilation, APK, emulator, or device validation.
+
+## 2026-12-23 — Daily Plan effective-target fallback
+
+- When a Daily Plan task does not provide an explicit target, the session now falls back to `effectiveDefaultTarget(...)` rather than the raw package `initialTarget`.
+- Applied consistently to task target resolution, the reader progress summary, and the individual DhikrCard target display.
+- Explicit task targets still take precedence. Source default and source ijtihadi values remain informational metadata; this does not rewrite source records or user overrides.
+- Source commit: `5eb9694e98fc9b796948768167bd2857b5a3c031`.
+- Source-level review only; no tests, compilation, APK, emulator, or device validation.
