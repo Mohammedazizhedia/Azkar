@@ -3112,3 +3112,12 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Removed the obsolete `open_leaf_groups_directly` setting path, which no longer controlled any valid route.
 - Source commits: `29b8293`, `b8c07bc`, `7d07ce9`, `5691a98`, `bb9de98`.
 - Build 24 is the next APK validation gate. No emulator or device validation is claimed.
+
+
+## 2026-12-23 — Adhkar card presentation
+
+- Unified the card header and added the displayed-group sequence number.
+- Moved source count/repetition metadata into expandable details.
+- Replaced the target edit icon with a tappable target chooser and custom target entry.
+- Tightened card spacing while preserving dynamic content height and existing counter/session ownership.
+- No tests, build, APK, emulator, or device validation performed.
