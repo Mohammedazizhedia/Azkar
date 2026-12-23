@@ -82,6 +82,56 @@ class AdhkarLaunchRequestTest {
     }
 
     @Test
+    fun groupedDailyPlanLaunchPreservesAllTaskIdsAndSeparateGroupContext() {
+        val request = AdhkarLaunchRequest(
+            origin = AdhkarLaunchOrigin.DAILY_PLAN_TASK,
+            orderedPlacementIds = listOf("p-1", "p-2"),
+            canonicalDhikrIdsByPlacementId = mapOf("p-1" to "d-1", "p-2" to "d-2"),
+            groupId = "user-group",
+            progressContextId = "counter-context",
+            planDate = date,
+            taskIds = listOf("task-a", "task-b"),
+            counterMode = AdhkarCounterMode.DAILY_PLAN_DATE_CONTEXT,
+            returnToken = AdhkarReturnToken(
+                destination = AdhkarReturnDestination.DAILY_PLAN,
+                planDate = date,
+                groupId = "user-group",
+                scrollAnchorId = "task-a"
+            )
+        )
+
+        assertEquals("user-group", request.groupId)
+        assertEquals("counter-context", request.progressContextId)
+        assertEquals(listOf("task-a", "task-b"), request.taskIds)
+        assertEquals("user-group", request.returnToken.groupId)
+        assertEquals("task-a", request.returnToken.scrollAnchorId)
+    }
+
+    @Test
+    fun groupedLaunchRejectsDuplicateOrConflictingTaskIds() {
+        fun request(taskId: String?, taskIds: List<String>) = AdhkarLaunchRequest(
+            origin = AdhkarLaunchOrigin.DAILY_PLAN_TASK,
+            orderedPlacementIds = listOf("p-1"),
+            canonicalDhikrIdsByPlacementId = mapOf("p-1" to "d-1"),
+            planDate = date,
+            taskId = taskId,
+            taskIds = taskIds,
+            counterMode = AdhkarCounterMode.DAILY_PLAN_DATE_CONTEXT,
+            returnToken = AdhkarReturnToken(
+                destination = AdhkarReturnDestination.DAILY_PLAN,
+                planDate = date
+            )
+        )
+
+        assertThrows(IllegalArgumentException::class.java) {
+            request(null, listOf("task-a", "task-a"))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            request("task-a", listOf("task-b"))
+        }
+    }
+
+    @Test
     fun notificationMustUseDateScopedPlanCounters() {
         assertThrows(IllegalArgumentException::class.java) {
             AdhkarLaunchRequest(
