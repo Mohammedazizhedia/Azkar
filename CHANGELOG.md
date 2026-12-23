@@ -1,3 +1,14 @@
+## Unreleased — 2026-12-23 (Adhkar target retention and completed-list reset)
+
+- Personal target values are now honored from their existing saved keys even when the legacy custom-target marker is absent; target changes from the reader and settings use synchronous commits.
+- Added a configurable completed-list reset cycle: incomplete lists retain their state; fully completed lists reset and reappear only after exit and re-entry.
+- Added scope choices for parent collections with their subgroups, or subgroups independently, plus a manual single-subgroup reset action.
+- Resetting progress does not change target values or historical counter activity. Daily Plan and Prayer session gateways remain separate.
+- Reused existing progress and visibility stores; no schema migration, new route, dependency, package-ID or signing change.
+- Source-only implementation on `main`; no compile, tests, APK, emulator, or device validation performed.
+
+---
+
 ## 2026-12-23 — Adhkar collection navigation + Daily Plan group chooser redesign
 
 - Kept all V11 top-level adhkar collections in the browse index even when every member is hidden or completed; visibility no longer removes the collection entry itself.
