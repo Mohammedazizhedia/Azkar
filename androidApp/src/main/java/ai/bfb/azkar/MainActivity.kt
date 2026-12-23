@@ -2759,7 +2759,7 @@ private fun AzkarApp(
                 }
                 }
                 val renderedAdhkar = if (focusMode) visibleAdhkar.getOrNull(focusIndex)?.let(::listOf).orEmpty() else visibleAdhkar
-                val rootCategories = remember(allAdhkar, adhkarCategoryOrder) {
+                val rootCategories = remember(allAdhkar, adhkarCategoryOrder, subgroupOrderRevision) {
                     // A collection remains discoverable even when all its entries are hidden/completed.
                     // Visibility affects the reader contents, never the collection navigation itself.
                     allAdhkar.groupBy { it.categoryId }
