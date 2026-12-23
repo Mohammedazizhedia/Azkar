@@ -1004,6 +1004,7 @@ private fun AzkarApp(
         }.isSuccess
     }
     fun exitDailyPlanDhikrSessionForBrowse() {
+        activeAdhkarLaunchRequest = null
         dailyPlanSessionDhikrIds = null
         dailyPlanSessionContextId = null
         returnToDailyPlanV2AfterDhikr = false
@@ -1543,6 +1544,7 @@ private fun AzkarApp(
         returnToDailyPlanV2AfterDhikr = false
         returnToPrayerDashboardAfterDhikr = false
         prayerSessionDhikrIds = null
+        activeAdhkarLaunchRequest = null
         dailyPlanSessionDhikrIds = null
         dailyPlanSessionContextId = null
         restoreHiddenAdhkarWhenReturningHome()
@@ -1575,6 +1577,7 @@ private fun AzkarApp(
             dailyPlanSessionDhikrIds != null && returnToDailyPlanV2AfterDhikr -> {
                 returnToDailyPlanV2AfterDhikr = false
                 activeDailyPlanDhikrGroupTitle = null
+                activeAdhkarLaunchRequest = null
                 dailyPlanSessionDhikrIds = null
                 dailyPlanSessionContextId = null
                 prayerSessionDhikrIds = null
@@ -2193,6 +2196,7 @@ private fun AzkarApp(
                             if (dailyPlanSessionDhikrIds != null && returnToDailyPlanV2AfterDhikr) {
                                 returnToDailyPlanV2AfterDhikr = false
                                 activeDailyPlanDhikrGroupTitle = null
+                                activeAdhkarLaunchRequest = null
                                 dailyPlanSessionDhikrIds = null
                                 dailyPlanSessionContextId = null
                                 restoreHiddenAdhkarWhenReturningHome()
