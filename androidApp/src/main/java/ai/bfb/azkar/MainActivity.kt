@@ -1269,11 +1269,11 @@ private fun AzkarApp(
     var showGroupTargetDialog by remember { mutableStateOf(false) }
     var groupTargetInput by remember { mutableStateOf("") }
     var customTargets by remember {
-        mutableStateOf(allAdhkar.associate { it.id to prefs.getBoolean("custom_${it.id}", false) })
+        mutableStateOf(allAdhkar.associate { it.id to prefs.getBoolean("custom_${it.id}", prefs.contains("target_${it.id}")) })
     }
     var targets by remember {
         mutableStateOf(allAdhkar.associate { item ->
-            item.id to if (customTargets[item.id] == true) {
+            item.id to if (customTargets[item.id] == true || prefs.contains("target_${item.id}")) {
                 prefs.getInt("target_${item.id}", item.initialTarget).coerceAtLeast(1)
             } else {
                 effectiveDefaultTarget(item)
@@ -1331,6 +1331,44 @@ private fun AzkarApp(
             visibilityHistoryError = it.message ?: "تعذرت استعادة أذكار المجموعة"
         }
     }
+    val completedListResetPendingPreferenceKey = "adhkar_completed_list_reset_pending_v1"
+    fun completedListResetKey(collectionId: String, subgroupId: String? = null): String =
+        if (subgroupId == null) "collection::$collectionId" else "subgroup::$collectionId::$subgroupId"
+
+    fun queueCompletedListResetOnExit() {
+        if (!restorationPreferences.resetCompletedListOnReentry ||
+            dailyPlanSessionDhikrIds != null || prayerSessionDhikrIds != null ||
+            selectedCollection == "favorites" || selectedCollection.startsWith("custom:") ||
+            allAdhkar.none { it.categoryId == selectedCollection }
+        ) return
+
+        val subgroupOnly = restorationPreferences.resetScope ==
+            ai.bfb.azkar.domain.experience.AdhkarCompletedListResetScope.SUBGROUPS_ONLY
+        val subgroupId = if (subgroupOnly) selectedSubgroupId else null
+        if (subgroupOnly && subgroupId == null) return
+
+        val members = allAdhkar.filter { item ->
+            item.categoryId == selectedCollection &&
+                (subgroupId == null || item.subgroupId == subgroupId) &&
+                item.id !in hiddenDhikrIds
+        }
+        val complete = members.isNotEmpty() && members.all { item ->
+            (progress[item.id] ?: counterProgressRepository.load(item.id)) >=
+                (targets[item.id] ?: effectiveDefaultTarget(item)).coerceAtLeast(1)
+        }
+        if (!complete) return
+
+        val pending = prefs.getStringSet(completedListResetPendingPreferenceKey, emptySet()).orEmpty().toMutableSet()
+        pending += completedListResetKey(selectedCollection, subgroupId)
+        runCatching {
+            check(prefs.edit().putStringSet(completedListResetPendingPreferenceKey, pending).commit()) {
+                "تعذر حفظ إعادة ضبط القائمة المكتملة"
+            }
+        }.onFailure { failure ->
+            android.util.Log.e("AzkarAdhkarReset", "Unable to queue completed list reset", failure)
+        }
+    }
+
     handleAdhkarCollectionChange = { nextCollectionId ->
         if (dailyPlanSessionDhikrIds != null) {
             planSessionStateDate = null
@@ -1339,6 +1377,7 @@ private fun AzkarApp(
         dailyPlanSessionContextId = null
         val previousCollectionId = selectedCollection
         if (nextCollectionId != previousCollectionId) {
+            queueCompletedListResetOnExit()
             val previousItems = when {
                 previousCollectionId == "favorites" -> allAdhkar.filter { it.id in favoriteIds }
                 previousCollectionId.startsWith("custom:") -> allAdhkar.filter { it.id in selectedUserGroupDhikrIds }
@@ -1525,6 +1564,115 @@ private fun AzkarApp(
             }
         }
     }
+    fun applyPendingCompletedListResetOnEntry() {
+        if (!restorationPreferences.resetCompletedListOnReentry ||
+            dailyPlanSessionDhikrIds != null || prayerSessionDhikrIds != null ||
+            selectedCollection == "favorites" || selectedCollection.startsWith("custom:")
+        ) return
+
+        val subgroupOnly = restorationPreferences.resetScope ==
+            ai.bfb.azkar.domain.experience.AdhkarCompletedListResetScope.SUBGROUPS_ONLY
+        val subgroupId = if (subgroupOnly) selectedSubgroupId else null
+        if (subgroupOnly && subgroupId == null) return
+
+        val pending = prefs.getStringSet(completedListResetPendingPreferenceKey, emptySet()).orEmpty()
+        val resetKey = completedListResetKey(selectedCollection, subgroupId)
+        if (resetKey !in pending) return
+
+        val members = allAdhkar.filter { item ->
+            item.categoryId == selectedCollection &&
+                (subgroupId == null || item.subgroupId == subgroupId) &&
+                item.id !in hiddenDhikrIds
+        }
+        if (members.isEmpty()) return
+        val ids = members.map { it.id }.toSet()
+        val restoredHidden = hiddenCompletedIds - ids
+        val restoredDismissed = dismissedCompletedIds - ids
+        val remainingPending = pending - resetKey
+
+        runCatching {
+            counterProgressRepository.saveAll(ids.associateWith { 0 })
+            check(
+                prefs.edit()
+                    .putStringSet(hiddenPreferenceKey, restoredHidden)
+                    .putStringSet(dismissedPreferenceKey, restoredDismissed)
+                    .putStringSet(completedListResetPendingPreferenceKey, remainingPending)
+                    .commit()
+            ) { "تعذر حفظ إعادة ضبط القائمة" }
+            val affectedVisibility = (hiddenCompletedIds + dismissedCompletedIds).intersect(ids)
+            if (affectedVisibility.isNotEmpty()) {
+                persistVisibilityOperation(
+                    DhikrVisibilityOperationKind.RESTORE,
+                    affectedVisibility.toList(),
+                    selectedCollection
+                )
+            }
+            progress = progress + ids.associateWith { 0 }
+            hiddenCompletedIds = restoredHidden
+            dismissedCompletedIds = restoredDismissed
+            completionUndoStack = emptyList()
+            collectionsLeftSinceLastVisit = collectionsLeftSinceLastVisit - selectedCollection
+            refreshLinkedWidgets()
+        }.onFailure { failure ->
+            android.util.Log.e("AzkarAdhkarReset", "Unable to apply completed list reset", failure)
+        }
+    }
+
+    fun resetAdhkarSubgroupProgress(categoryId: String, subgroupId: String) {
+        val members = allAdhkar.filter {
+            it.categoryId == categoryId && it.subgroupId == subgroupId && it.id !in hiddenDhikrIds
+        }
+        if (members.isEmpty()) return
+        val ids = members.map { it.id }.toSet()
+        val restoredHidden = hiddenCompletedIds - ids
+        val restoredDismissed = dismissedCompletedIds - ids
+        val pending = prefs.getStringSet(completedListResetPendingPreferenceKey, emptySet()).orEmpty()
+            .filterNot { it == completedListResetKey(categoryId) || it == completedListResetKey(categoryId, subgroupId) }
+            .toSet()
+        runCatching {
+            counterProgressRepository.saveAll(ids.associateWith { 0 })
+            check(
+                prefs.edit()
+                    .putStringSet(hiddenPreferenceKey, restoredHidden)
+                    .putStringSet(dismissedPreferenceKey, restoredDismissed)
+                    .putStringSet(completedListResetPendingPreferenceKey, pending)
+                    .commit()
+            ) { "تعذر حفظ تصفير المجموعة الفرعية" }
+            val affectedVisibility = (hiddenCompletedIds + dismissedCompletedIds).intersect(ids)
+            if (affectedVisibility.isNotEmpty()) {
+                persistVisibilityOperation(
+                    DhikrVisibilityOperationKind.RESTORE,
+                    affectedVisibility.toList(),
+                    categoryId
+                )
+            }
+            progress = progress + ids.associateWith { 0 }
+            hiddenCompletedIds = restoredHidden
+            dismissedCompletedIds = restoredDismissed
+            completionUndoStack = emptyList()
+            refreshLinkedWidgets()
+            android.widget.Toast.makeText(context, "تم تصفير المجموعة الفرعية دون تغيير أهدافها", android.widget.Toast.LENGTH_SHORT).show()
+        }.onFailure { failure ->
+            android.widget.Toast.makeText(
+                context,
+                failure.message ?: "تعذر تصفير المجموعة الفرعية",
+                android.widget.Toast.LENGTH_LONG
+            ).show()
+        }
+    }
+
+    LaunchedEffect(
+        adhkarBrowseLevel,
+        selectedCollection,
+        selectedSubgroupId,
+        dailyPlanSessionDhikrIds,
+        prayerSessionDhikrIds,
+        restorationPreferences.resetCompletedListOnReentry,
+        restorationPreferences.resetScope
+    ) {
+        if (adhkarBrowseLevel == 2) applyPendingCompletedListResetOnEntry()
+    }
+
     fun undoLastDhikrCompletion(expectedEventId: String? = null): Boolean {
         val inPlanSession = dailyPlanSessionDhikrIds != null
         val sourceStack = if (inPlanSession) planSessionCompletionUndoStack else completionUndoStack
@@ -1784,6 +1932,7 @@ private fun AzkarApp(
                 showHomeDashboard = false
             }
             returnToAdhkarLandingAfterReader -> {
+                queueCompletedListResetOnExit()
                 returnToAdhkarLandingAfterReader = false
                 pendingAdhkarReturnPosition = activeAdhkarLaunchRequest?.returnToken?.takeIf { it.destination == AdhkarReturnDestination.ADHKAR }?.let { token ->
                     token.scrollAnchorId?.toIntOrNull()?.let { index -> index to (token.scrollOffsetPx ?: 0) }
@@ -1795,6 +1944,7 @@ private fun AzkarApp(
                 restoreHiddenAdhkarWhenReturningHome()
             }
             returnToHomeDashboardAfterReader -> {
+                queueCompletedListResetOnExit()
                 returnToHomeDashboardAfterReader = false
                 activeAdhkarLaunchRequest = null
                 activeAdhkarSessionGateway = null
@@ -1804,6 +1954,7 @@ private fun AzkarApp(
                 showHomeDashboard = true
             }
             adhkarBrowseLevel == 2 -> {
+                queueCompletedListResetOnExit()
                 if (restorationPreferences.restoreWhenLeavingAndReturning && selectedCollection in collectionsLeftSinceLastVisit) {
                     restoreHiddenForCollection(selectedCollection)
                     collectionsLeftSinceLastVisit = collectionsLeftSinceLastVisit - selectedCollection
@@ -2421,6 +2572,7 @@ private fun AzkarApp(
                                 openPrayerAccountabilityPanel = false
                                 showHomeDashboard = false
                             } else if (returnToAdhkarLandingAfterReader) {
+                                queueCompletedListResetOnExit()
                                 returnToAdhkarLandingAfterReader = false
                                 pendingAdhkarReturnPosition = activeAdhkarLaunchRequest?.returnToken?.takeIf { it.destination == AdhkarReturnDestination.ADHKAR }?.let { token ->
                     token.scrollAnchorId?.toIntOrNull()?.let { index -> index to (token.scrollOffsetPx ?: 0) }
@@ -2431,6 +2583,7 @@ private fun AzkarApp(
                                 selectedSubgroupId = null
                                 restoreHiddenAdhkarWhenReturningHome()
                             } else if (returnToHomeDashboardAfterReader) {
+                                queueCompletedListResetOnExit()
                                 returnToHomeDashboardAfterReader = false
                                 activeAdhkarLaunchRequest = null
                                 activeAdhkarSessionGateway = null
@@ -2439,6 +2592,7 @@ private fun AzkarApp(
                                 restoreHiddenAdhkarWhenReturningHome()
                                 showHomeDashboard = true
                             } else if (adhkarBrowseLevel == 2) {
+                                queueCompletedListResetOnExit()
                                 if (restorationPreferences.restoreWhenLeavingAndReturning && selectedCollection in collectionsLeftSinceLastVisit) {
                                     restoreHiddenForCollection(selectedCollection)
                                     collectionsLeftSinceLastVisit = collectionsLeftSinceLastVisit - selectedCollection
@@ -3239,17 +3393,21 @@ private fun AzkarApp(
                                 val updated = CounterProgress(count.coerceAtLeast(0), target.coerceAtLeast(1))
                                     .changeTarget(newTarget.coerceAtLeast(1))
                                 val safeTarget = updated.target
-                                targets = targets + (dhikr.id to safeTarget)
-                                // Target edits preserve the active counter without mutating the other counter scope.
-                                if (dailyPlanSessionDhikrIds == null) {
-                                    progress = progress + (dhikr.id to saveGlobalPlacementCount(dhikr.id, count))
-                                    refreshLinkedWidgets()
-                                }
-                                customTargets = customTargets + (dhikr.id to true)
-                                prefs.edit()
+                                val saved = prefs.edit()
                                     .putInt("target_${dhikr.id}", safeTarget)
                                     .putBoolean("custom_${dhikr.id}", true)
-                                    .apply()
+                                    .commit()
+                                if (saved) {
+                                    targets = targets + (dhikr.id to safeTarget)
+                                    // Target edits preserve the active counter without mutating the other counter scope.
+                                    if (dailyPlanSessionDhikrIds == null) {
+                                        progress = progress + (dhikr.id to saveGlobalPlacementCount(dhikr.id, count))
+                                        refreshLinkedWidgets()
+                                    }
+                                    customTargets = customTargets + (dhikr.id to true)
+                                } else {
+                                    android.widget.Toast.makeText(context, "تعذر حفظ العدد المستهدف", android.widget.Toast.LENGTH_LONG).show()
+                                }
                             },
                             showManagementActions = dailyPlanSessionDhikrIds == null,
                             showReorderHandle = dailyPlanSessionDhikrIds == null || activeAdhkarLaunchRequest?.groupId != null
@@ -4640,18 +4798,29 @@ private fun AzkarApp(
                     }
                 },
                 onSetItem = { id, value ->
-                    targets = targets + (id to value)
-                    customTargets = customTargets + (id to true)
-                    prefs.edit().putInt("target_${id}", value).putBoolean("custom_${id}", true).apply()
+                    val saved = prefs.edit().putInt("target_${id}", value).putBoolean("custom_${id}", true).commit()
+                    if (saved) {
+                        targets = targets + (id to value)
+                        customTargets = customTargets + (id to true)
+                    } else {
+                        android.widget.Toast.makeText(context, "تعذر حفظ العدد المستهدف", android.widget.Toast.LENGTH_LONG).show()
+                    }
                 },
                 onResetItem = { id ->
                     val item = allAdhkar.first { it.id == id }
                     val inherited = if (appSettings.useIjtihadiCounts) ijtihadiDefaultTarget(item) else normalDefaultTarget(item)
-                    targets = targets + (id to inherited)
-                    customTargets = customTargets + (id to false)
-                    prefs.edit().remove("target_${id}").putBoolean("custom_${id}", false).apply()
+                    val saved = prefs.edit().remove("target_${id}").putBoolean("custom_${id}", false).commit()
+                    if (saved) {
+                        targets = targets + (id to inherited)
+                        customTargets = customTargets + (id to false)
+                    } else {
+                        android.widget.Toast.makeText(context, "تعذر استعادة العدد الافتراضي", android.widget.Toast.LENGTH_LONG).show()
+                    }
                 },
                 adhkar = allAdhkar,
+                onResetAdhkarSubgroup = { categoryId, subgroupId ->
+                    resetAdhkarSubgroupProgress(categoryId, subgroupId)
+                },
                 personalDhikrRecords = personalDhikrLibrary.records,
                 personalDhikrStorageError = personalDhikrStorageError,
                 onSavePersonalDhikr = { record ->
@@ -5970,6 +6139,7 @@ private fun SettingsDialog(
     personalDhikrStorageError: String?,
     onSavePersonalDhikr: (PersonalDhikrRecord) -> Boolean,
     onReorderPersonalDhikr: (List<String>) -> Unit,
+    onResetAdhkarSubgroup: (String, String) -> Unit,
     userDhikrGroups: List<ai.bfb.azkar.domain.groups.UserDhikrGroup>,
     onUserGroupTreeChanged: () -> Unit,
     onOpenAppearance: () -> Unit,
@@ -6233,7 +6403,7 @@ private fun SettingsDialog(
                     }
                 }
                 if (selectedSection == "experience") {
-                    AdhkarExperienceSettingsSection()
+                    AdhkarExperienceSettingsSection(adhkar = adhkar, onResetSubgroup = onResetAdhkarSubgroup)
                 }
                 if (selectedSection == "general") {
                     Column(
