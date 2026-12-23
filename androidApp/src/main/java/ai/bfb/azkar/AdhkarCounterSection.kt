@@ -101,20 +101,21 @@ internal fun AdhkarCounterSection(
             }
         }
     } else {
-        Box(
-            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-            contentAlignment = Alignment.CenterEnd
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(top = 7.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            androidx.compose.runtime.CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                Row(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(18.dp))
-                        .background(palette.accent.copy(alpha = .10f))
-                        .padding(horizontal = 5.dp, vertical = 2.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(5.dp)
-                ) {
-                    IconButton(onClick = onDecrement, modifier = Modifier.size(34.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(palette.accent.copy(alpha = .14f))
+                    .border(1.dp, palette.accent.copy(alpha = .28f), RoundedCornerShape(14.dp))
+                    .padding(horizontal = 4.dp, vertical = 1.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(3.dp)
+            ) {
+                androidx.compose.runtime.CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                    IconButton(onClick = onDecrement, modifier = Modifier.size(36.dp)) {
                         Icon(Icons.Default.RemoveCircleOutline, contentDescription = "إنقاص", tint = palette.accent)
                     }
                     Text(
@@ -122,18 +123,38 @@ internal fun AdhkarCounterSection(
                         modifier = Modifier
                             .clip(RoundedCornerShape(8.dp))
                             .clickable { if (allowTargetChange) showCountOptions = true }
-                            .padding(horizontal = 5.dp, vertical = 4.dp)
-                            .widthIn(min = 48.dp),
+                            .padding(horizontal = 6.dp, vertical = 4.dp)
+                            .widthIn(min = 54.dp),
                         color = ensureContrast(palette.accent, listOf(palette.surface), minimum = 4.5),
                         fontSize = (15 * fontScale).sp,
                         fontWeight = FontWeight.Bold,
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                         maxLines = 1
                     )
-                    IconButton(onClick = onIncrement, modifier = Modifier.size(34.dp)) {
+                    IconButton(onClick = onIncrement, modifier = Modifier.size(36.dp)) {
                         Icon(Icons.Default.AddCircle, contentDescription = "زيادة", tint = palette.accent)
                     }
+                    IconButton(onClick = { confirmCounterReset = true }, modifier = Modifier.size(36.dp)) {
+                        Icon(Icons.Default.RestartAlt, contentDescription = "تصفير العداد", tint = palette.muted)
+                    }
                 }
+            }
+            LinearProgressIndicator(
+                progress = { fraction },
+                modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape),
+                color = palette.accent,
+                trackColor = palette.accent.copy(alpha = .18f)
+            )
+            Button(
+                onClick = onIncrement,
+                modifier = Modifier.fillMaxWidth().height(44.dp),
+                shape = RoundedCornerShape(AzkarVisualTokens.BUTTON_RADIUS_DP.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = palette.accent.copy(alpha = .20f),
+                    contentColor = ensureContrast(palette.text, listOf(palette.surface), minimum = 4.5)
+                )
+            ) {
+                Text(if (count >= target) "اكتمل الورد" else "اضغط للتسبيح", fontSize = (13 * fontScale).sp, fontWeight = FontWeight.Bold)
             }
         }
     }
