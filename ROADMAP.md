@@ -1,3 +1,19 @@
+## 2026-12-23 — Completed-list reset + target retention
+
+- [x] Preserve an existing personal target value even when an older custom-target marker is missing.
+- [x] Commit reader/settings target edits durably; keep source defaults separate from personal targets.
+- [x] Preserve incomplete-list progress when leaving and re-entering.
+- [x] Queue reset only after the whole configured list is complete; reset and reveal it on the next entry.
+- [x] Make subgroups follow the parent collection by default; offer a subgroup-only reset scope.
+- [x] Add manual reset for one subgroup without changing its targets or historical activity.
+- [x] Keep Daily Plan and Prayer session progress isolated from this global reset cycle.
+- [ ] Compile and run focused tests; no build/tests were requested or run in this source-only pass.
+- [ ] Validate complete/incomplete behavior and subgroup reset on phone and tablet.
+
+Source review head before documentation: `d18d6a1f459303d0dab73fd21f30ae877913b84e`. No new paths, branches, dependencies, or migrations.
+
+---
+
 ## 2026-12-23 — Build 22 compile gate and corrective pass
 
 - Build 22 used main commit `7e1148b08f6ce1f12717f4ce0e9e16184f46fe3a`; stable debug signing-key verification passed, but Kotlin compilation failed before APK verification or upload.
