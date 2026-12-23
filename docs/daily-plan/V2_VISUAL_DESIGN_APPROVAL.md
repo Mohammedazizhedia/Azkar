@@ -77,3 +77,6 @@ Each configuration must be checked in Light and Dark mode (8 acceptance configur
 9. Keep V1 fallback and all release gates intact until explicit acceptance.
 
 A phase is closed only when its implementation and relevant tests are present. A visual mockup or documentation update alone does not close an implementation gate.
+
+
+Adhkar reading-card layout is a separate in-progress acceptance item on main: the user's requested three-zone single-line header, full text body, collapsed metadata and left footer minus/value/plus row are implemented in source. Build 30 predates this card batch; Build 31 is the next verification candidate. Device acceptance is pending.
