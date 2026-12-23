@@ -1,0 +1,122 @@
+package ai.bfb.azkar.domain.navigation
+
+import java.time.LocalDate
+
+/** Where a dhikr-reading session was requested from. */
+enum class AdhkarLaunchOrigin {
+    HOME_SHORTCUT,
+    ADHKAR_LANDING,
+    DAILY_PLAN_TASK,
+    PRAYER_POST_PRAYER,
+    NOTIFICATION,
+    WIDGET,
+    BUBBLE
+}
+
+/** Selects the existing progress ledger; these modes must never be merged. */
+enum class AdhkarCounterMode {
+    GLOBAL_PLACEMENT,
+    DAILY_PLAN_DATE_CONTEXT
+}
+
+/** Destination to restore after the reader is closed. */
+enum class AdhkarReturnDestination {
+    HOME,
+    ADHKAR,
+    PRAYER,
+    QURAN,
+    DAILY_PLAN
+}
+
+/**
+ * Minimal restoration state captured before opening the reader.
+ * Scroll offset is in pixels and is optional when the source screen has no list.
+ */
+data class AdhkarReturnToken(
+    val destination: AdhkarReturnDestination,
+    val planDate: LocalDate? = null,
+    val taskId: String? = null,
+    val groupId: String? = null,
+    val scrollAnchorId: String? = null,
+    val scrollOffsetPx: Int? = null,
+    val focusedPlacementId: String? = null
+) {
+    init {
+        require(taskId == null || taskId.isNotBlank())
+        require(groupId == null || groupId.isNotBlank())
+        require(scrollAnchorId == null || scrollAnchorId.isNotBlank())
+        require(scrollOffsetPx == null || scrollOffsetPx >= 0)
+        require(focusedPlacementId == null || focusedPlacementId.isNotBlank())
+        if (destination == AdhkarReturnDestination.DAILY_PLAN) {
+            require(planDate != null) { "Daily Plan return requires its original date." }
+        }
+    }
+}
+
+/**
+ * Immutable launch contract shared by every entry point into the new Adhkar reader.
+ *
+ * Placement IDs remain the UI/order identity. Canonical IDs are supplied separately
+ * because the Daily Plan ledger is keyed by canonical dhikr ID plus progress context.
+ */
+data class AdhkarLaunchRequest(
+    val origin: AdhkarLaunchOrigin,
+    val orderedPlacementIds: List<String>,
+    val canonicalDhikrIdsByPlacementId: Map<String, String>,
+    val collectionId: String? = null,
+    val groupId: String? = null,
+    val progressContextId: String? = null,
+    val targetOverrides: Map<String, Int> = emptyMap(),
+    val planDate: LocalDate? = null,
+    val taskProjectionId: String? = null,
+    val taskId: String? = null,
+    val counterMode: AdhkarCounterMode,
+    val returnToken: AdhkarReturnToken,
+    val initialPlacementId: String? = null
+) {
+    init {
+        require(orderedPlacementIds.isNotEmpty()) { "A reader launch needs at least one placement." }
+        require(orderedPlacementIds.all(String::isNotBlank))
+        require(orderedPlacementIds.distinct().size == orderedPlacementIds.size) {
+            "Placement IDs must be unique while preserving their requested order."
+        }
+        require(canonicalDhikrIdsByPlacementId.keys.all { it in orderedPlacementIds }) {
+            "Canonical identity may only be supplied for a requested placement."
+        }
+        require(canonicalDhikrIdsByPlacementId.values.all(String::isNotBlank))
+        require(collectionId == null || collectionId.isNotBlank())
+        require(groupId == null || groupId.isNotBlank())
+        require(progressContextId == null || progressContextId.isNotBlank())
+        require(targetOverrides.keys.all { it in orderedPlacementIds }) {
+            "Target overrides must reference requested placement IDs."
+        }
+        require(targetOverrides.values.all { it >= 0 }) { "Targets cannot be negative." }
+        require(taskProjectionId == null || taskProjectionId.isNotBlank())
+        require(taskId == null || taskId.isNotBlank())
+        require(initialPlacementId == null || initialPlacementId in orderedPlacementIds)
+
+        when (counterMode) {
+            AdhkarCounterMode.GLOBAL_PLACEMENT -> {
+                require(planDate == null) { "Global counters cannot carry a Daily Plan date." }
+                require(progressContextId == null) { "Global counters cannot carry a plan progress context." }
+                require(taskProjectionId == null && taskId == null) {
+                    "Global counters cannot be attached to a Daily Plan task."
+                }
+            }
+            AdhkarCounterMode.DAILY_PLAN_DATE_CONTEXT -> {
+                require(planDate != null) { "Daily Plan counters require the captured task date." }
+                require(!progressContextId.isNullOrBlank()) {
+                    "Daily Plan counters require their exact progress context."
+                }
+                require(canonicalDhikrIdsByPlacementId.keys.containsAll(orderedPlacementIds)) {
+                    "Daily Plan counters require canonical identity for every placement."
+                }
+            }
+        }
+        if (origin == AdhkarLaunchOrigin.NOTIFICATION) {
+            require(counterMode == AdhkarCounterMode.DAILY_PLAN_DATE_CONTEXT) {
+                "Daily Plan notifications must open a date-scoped session."
+            }
+        }
+    }
+}
