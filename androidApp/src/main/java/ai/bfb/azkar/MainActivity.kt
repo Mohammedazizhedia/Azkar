@@ -1075,8 +1075,13 @@ private fun AzkarApp(
     }
     val selectedUserGroupDhikrIds = remember(selectedUserGroupDhikrOrder) { selectedUserGroupDhikrOrder.toSet() }
     fun persistCurrentDhikrOrder(orderedVisibleIds: List<String>) {
-        if (selectedCollection.startsWith("custom:")) {
-            val groupId = selectedCollection.removePrefix("custom:")
+        val userGroupId = when {
+            selectedCollection.startsWith("custom:") -> selectedCollection.removePrefix("custom:")
+            dailyPlanSessionDhikrIds != null -> activeAdhkarLaunchRequest?.groupId
+            else -> null
+        }
+        if (userGroupId != null) {
+            val groupId = userGroupId
             runCatching {
                 val tree = userDhikrGroupRepository.loadTree()
                 val selectedGroup = tree.groups.singleOrNull { it.id == groupId }
@@ -1112,8 +1117,11 @@ private fun AzkarApp(
         }
     }
     fun sameCurrentUserGroup(sourceDhikrId: String, targetDhikrId: String): Boolean {
-        if (!selectedCollection.startsWith("custom:")) return true
-        val groupId = selectedCollection.removePrefix("custom:")
+        val groupId = when {
+            selectedCollection.startsWith("custom:") -> selectedCollection.removePrefix("custom:")
+            dailyPlanSessionDhikrIds != null -> activeAdhkarLaunchRequest?.groupId
+            else -> null
+        } ?: return true
         val tree = runCatching { userDhikrGroupRepository.loadTree() }.getOrNull() ?: return false
         val selectedGroup = tree.groups.singleOrNull { it.id == groupId } ?: return false
         val selectedIds = buildSet {
