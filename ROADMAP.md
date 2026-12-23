@@ -3771,6 +3771,17 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Preserve collection identity, exact plan date, optional group context, placement-level targets and focused placement in the request; validate that notification return dates match the launched date.
 - [x] Add JVM and instrumentation regression test source for request validation, ledger isolation, context separation and closed-date mutation rejection.
 - [ ] Run focused tests and compile after explicit authorization; no tests/build were run in this checkpoint.
-- [ ] Extend Daily Plan callback to include stable task/group/scroll restoration metadata before direct reader navigation.
+- [x] Extend Daily Plan callback with stable group ID, actual progress-context ID, all projected task IDs and a return anchor; split mixed-context batches to preserve counter isolation.
+- [ ] Connect the captured return anchor to actual dashboard scroll restoration once the dashboard exposes a stable scroll-state owner.
 - [ ] Integrate Prayer and Home launch origins, then replace the legacy Adhkar reader/landing and move to the approved four-destination navigation.
 - No APK, emulator or device work is part of this stage. The latest recorded APK artifact remains Build 21.
+
+
+### 2026-12-23 — Grouped Daily Plan handoff closed
+
+- [x] Distinguish user-group identity from progress-context identity at the dashboard boundary.
+- [x] Preserve all projected task IDs for multi-item group launches and a singular task ID for one-item launches.
+- [x] Capture the group and first task anchor in the return token; no scroll offset is fabricated.
+- [x] Keep mixed progress contexts in separate launch batches.
+- [ ] Wire return-token restoration to a dashboard-owned scroll state.
+- [ ] Run focused tests/compile only after explicit authorization. No build/APK/emulator/device run.
