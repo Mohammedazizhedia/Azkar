@@ -1,3 +1,11 @@
+## 2026-12-23 — Remove obsolete subgroup-list state
+
+- Removed the subgroup-list calculation that became unused when the intermediate legacy subgroup screen was retired.
+- Kept subgroup ordering and selection behavior in the active landing/drawer owners; no content or progress state was removed.
+- Source-level inspection only; no build, compile, tests, APK, emulator, or device validation.
+
+---
+
 ## 2026-12-23 — Retire the legacy adhkar subgroup route
 
 - Removed the old `adhkarBrowseLevel == 1` subgroup-list presentation from the active `MainActivity` content path.
