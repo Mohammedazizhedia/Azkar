@@ -1,3 +1,14 @@
+## 2026-12-23 — Reusable expandable virtue/source details
+
+- Extracted the expandable virtue/source area into `AdhkarDetailsSection.kt` and wired the active `DhikrCard` to use it.
+- Preserved the collapsed-by-default behavior and the same expand/collapse labels.
+- Preserved virtue text, source text, editorial status label/color, repetition description, and the repetition-review warning.
+- The section owns only its local expanded/collapsed presentation state; it does not change source records, editorial status, personal counts, or persistence.
+- The current legacy card remains active until the replacement reader reaches full behavior parity.
+- No build, tests, APK, emulator or device validation was run.
+
+---
+
 ## 2026-12-23 — Reusable Arabic dhikr reading surface
 
 - Extracted the Arabic reading area into `AdhkarTextSurface.kt` and wired the active `DhikrCard` to use it.
