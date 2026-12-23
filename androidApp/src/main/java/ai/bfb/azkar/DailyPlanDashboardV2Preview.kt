@@ -469,6 +469,13 @@ internal fun DailyPlanDashboardV2Content(
                 ?: emptyMap()
         )
     }
+    var dailyDhikrContextCounts by remember(source) {
+        mutableStateOf(
+            (source as? DailyPlanDashboardSource.OpenV2)?.date
+                ?.let { runCatching { dhikrProgressStore.load(it).contextualCounts }.getOrDefault(emptyMap()) }
+                ?: emptyMap()
+        )
+    }
     var prayerProgressDay by remember(source) {
         mutableStateOf(
             (source as? DailyPlanDashboardSource.OpenV2)?.date
@@ -484,7 +491,9 @@ internal fun DailyPlanDashboardV2Content(
             taskProgress = progressStore.loadTaskProgress(date),
             projectedQuranPageProgress = progressStore.loadProjectedQuranPageProgress(date)
         )
-        dailyDhikrCounts = dhikrProgressStore.load(date).counts
+        val dhikrProgress = dhikrProgressStore.load(date)
+        dailyDhikrCounts = dhikrProgress.counts
+        dailyDhikrContextCounts = dhikrProgress.contextualCounts
         prayerProgressDay = prayerProgressStore.load(date)
     }
 
@@ -757,7 +766,8 @@ internal fun DailyPlanDashboardV2Content(
                                             val memberIds = (item.legacyPayload?.dhikrIds.orEmpty() +
                                                 listOfNotNull(item.legacyPayload?.dhikrId, item.canonicalContentId)).distinct()
                                             memberIds.count { dhikrId ->
-                                                (dailyDhikrCounts[dhikrId] ?: 0) >= item.target.coerceAtLeast(1)
+                                                (if (item.adhkarProgressContextId.isNullOrBlank()) dailyDhikrCounts[dhikrId] ?: 0
+                                                else dailyDhikrContextCounts[DailyPlanDhikrProgress.contextKey(dhikrId, item.adhkarProgressContextId)] ?: 0) >= item.target.coerceAtLeast(1)
                                             }
                                         }.coerceAtMost(groupDhikrIds.size)
                                         Row(
@@ -1048,7 +1058,8 @@ internal fun DailyPlanDashboardV2Content(
                                                             DailyPlanDhikrCard(
                                                                 dhikr = displayDhikr,
                                                                 target = item.target,
-                                                                count = dailyDhikrCounts[dhikrId] ?: 0,
+                                                                count = if (item.adhkarProgressContextId.isNullOrBlank()) dailyDhikrCounts[dhikrId] ?: 0
+                                                                    else dailyDhikrContextCounts[DailyPlanDhikrProgress.contextKey(dhikrId, item.adhkarProgressContextId)] ?: 0,
                                                                 palette = palette,
                                                                 fontScale = adhkarFontScale,
                                                                 fontFamilyChoice = adhkarFontFamily,
@@ -1062,7 +1073,8 @@ internal fun DailyPlanDashboardV2Content(
                                                                     runCatching {
                                                                         dhikrProgressStore.apply(
                                                                             presentation.date, dhikrId, UUID.randomUUID().toString(),
-                                                                            DailyPlanDhikrProgressStore.Action.INCREMENT
+                                                                            DailyPlanDhikrProgressStore.Action.INCREMENT,
+                                                                            contextId = item.adhkarProgressContextId
                                                                         )
                                                                         refreshProgress(presentation.date)
                                                                     }.onFailure { mutationError = it.message ?: "تعذر زيادة تكرارات الذكر." }
@@ -1071,7 +1083,8 @@ internal fun DailyPlanDashboardV2Content(
                                                                     runCatching {
                                                                         dhikrProgressStore.apply(
                                                                             presentation.date, dhikrId, UUID.randomUUID().toString(),
-                                                                            DailyPlanDhikrProgressStore.Action.DECREMENT
+                                                                            DailyPlanDhikrProgressStore.Action.DECREMENT,
+                                                                            contextId = item.adhkarProgressContextId
                                                                         )
                                                                         refreshProgress(presentation.date)
                                                                     }.onFailure { mutationError = it.message ?: "تعذر تقليل تكرارات الذكر." }
@@ -1080,7 +1093,8 @@ internal fun DailyPlanDashboardV2Content(
                                                                     runCatching {
                                                                         dhikrProgressStore.apply(
                                                                             presentation.date, dhikrId, UUID.randomUUID().toString(),
-                                                                            DailyPlanDhikrProgressStore.Action.RESET
+                                                                            DailyPlanDhikrProgressStore.Action.RESET,
+                                                                            contextId = item.adhkarProgressContextId
                                                                         )
                                                                         refreshProgress(presentation.date)
                                                                     }.onFailure { mutationError = it.message ?: "تعذر تصفير تكرارات الذكر." }
@@ -1512,7 +1526,7 @@ internal fun DailyPlanDashboardV2Content(
                                 val placement = v11ContentPackage?.placements?.firstOrNull { it.id == item.sourcePlacementId }
                                 val content = v11ContentPackage?.dhikr?.firstOrNull { it.id == item.canonicalContentId }
                                 if (placement != null && content != null) {
-                                    listOf(SelectedAdhkarPlacement(content, placement, item.target.takeIf { it != placement.repetition.defaultCount }))
+                                    listOf(SelectedAdhkarPlacement(content, placement, item.target.takeIf { it != placement.repetition.defaultCount }, item.adhkarGroupId))
                                 } else emptyList()
                             }.orEmpty()
                             DailyPlanAdhkarRuleEditorDialog(
@@ -1543,7 +1557,9 @@ internal fun DailyPlanDashboardV2Content(
                                                 content = selection.content,
                                                 placement = selection.placement,
                                                 planItemId = editing.item.id,
-                                                targetCountOverride = selection.targetCountOverride
+                                                targetCountOverride = selection.targetCountOverride,
+                                                adhkarGroupId = selection.adhkarGroupId,
+                                                adhkarProgressContextId = selection.adhkarGroupId
                                             ).copy(id = editing.item.id, scheduledAt = scheduledAt)
                                             adhkarRuleRepository.updateItem(
                                                 presentation.date,
@@ -1557,8 +1573,10 @@ internal fun DailyPlanDashboardV2Content(
                                                 val item = AdhkarPlanItemFactory.fromCanonical(
                                                     content = selection.content,
                                                     placement = selection.placement,
-                                                    planItemId = selection.placement.id,
-                                                    targetCountOverride = selection.targetCountOverride
+                                                    planItemId = selection.adhkarGroupId?.let { "${selection.placement.id}::group:$it" } ?: selection.placement.id,
+                                                    targetCountOverride = selection.targetCountOverride,
+                                                    adhkarGroupId = selection.adhkarGroupId,
+                                                    adhkarProgressContextId = selection.adhkarGroupId
                                                 ).copy(scheduledAt = scheduledAt)
                                                 DailyPlanRuleDraft(
                                                     ruleId = "adhkar-" + UUID.randomUUID(),
