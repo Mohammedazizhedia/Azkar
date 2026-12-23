@@ -652,7 +652,6 @@ private fun AzkarApp(
             .onSuccess { userDhikrGroupTree = it; userGroupTreeError = null }
             .onFailure { userGroupTreeError = it.message ?: "تعذر تحديث مجموعات الأذكار" }
     }
-    var openLeafGroupsDirectly by remember { mutableStateOf(prefs.getBoolean("open_leaf_groups_directly", false)) }
     var adhkarBrowseLevel by remember { mutableIntStateOf(0) }
     var expandedCategoryIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     var contentPackages by remember(context) { mutableStateOf<List<ContentPackage>>(emptyList()) }
@@ -4460,11 +4459,6 @@ private fun AzkarApp(
                 globalTarget = globalTarget,
                 categoryTargets = categoryTargets,
                 completionBehavior = appSettings.completionBehavior,
-                openLeafGroupsDirectly = openLeafGroupsDirectly,
-                onSetOpenLeafGroupsDirectly = { enabled ->
-                    openLeafGroupsDirectly = enabled
-                    prefs.edit().putBoolean("open_leaf_groups_directly", enabled).apply()
-                },
                 onSetCompletionBehavior = { behavior ->
                     appSettings = appSettings.copy(completionBehavior = behavior)
                     persistAppSettings(appSettings)
@@ -5829,8 +5823,6 @@ private fun SettingsDialog(
     timeFormatPreference: TimeFormatPreference,
     onSetTimeFormatPreference: (TimeFormatPreference) -> Unit,
     completionBehavior: CompletionBehavior,
-    openLeafGroupsDirectly: Boolean,
-    onSetOpenLeafGroupsDirectly: (Boolean) -> Unit,
     onSetCompletionBehavior: (CompletionBehavior) -> Unit,
     showCompletedDhikr: Boolean,
     onSetShowCompletedDhikr: (Boolean) -> Unit,
