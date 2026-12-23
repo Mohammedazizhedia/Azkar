@@ -13,7 +13,8 @@ internal object GlobalDhikrTargetPlanner {
         subgroupTargets: Map<String, Int>,
         ijtihadiGroupTargets: Map<String, Int>,
         customTargets: Map<String, Boolean>,
-        useIjtihadiCounts: Boolean
+        useIjtihadiCounts: Boolean,
+        resolvedIjtihadiTargets: Map<String, Int> = emptyMap()
     ): Map<String, Int> = adhkar.mapNotNull { item ->
         val hasNormalGroupOverride =
             categoryTargets[item.categoryId] != null ||
@@ -25,7 +26,8 @@ internal object GlobalDhikrTargetPlanner {
             null
         } else {
             val target = if (useIjtihadiCounts) {
-                (item.subgroupId?.let { ijtihadiGroupTargets["subgroup:$it"] }
+                (resolvedIjtihadiTargets[item.id]
+                    ?: item.subgroupId?.let { ijtihadiGroupTargets["subgroup:$it"] }
                     ?: ijtihadiGroupTargets["section:${item.categoryId}"]
                     ?: item.ijtihadiTarget
                     ?: item.initialTarget).coerceAtLeast(1)
@@ -43,13 +45,15 @@ internal object GlobalDhikrTargetPlanner {
         subgroupTargets: Map<String, Int>,
         ijtihadiGroupTargets: Map<String, Int>,
         customTargets: Map<String, Boolean>,
-        useIjtihadiCounts: Boolean
+        useIjtihadiCounts: Boolean,
+        resolvedIjtihadiTargets: Map<String, Int> = emptyMap()
     ): Map<String, Int> = adhkar.mapNotNull { item ->
         if (item.categoryId != categoryId || customTargets[item.id] == true) {
             null
         } else {
             val target = if (useIjtihadiCounts) {
-                (item.subgroupId?.let { ijtihadiGroupTargets["subgroup:$it"] }
+                (resolvedIjtihadiTargets[item.id]
+                    ?: item.subgroupId?.let { ijtihadiGroupTargets["subgroup:$it"] }
                     ?: ijtihadiGroupTargets["section:${item.categoryId}"]
                     ?: item.ijtihadiTarget
                     ?: item.initialTarget).coerceAtLeast(1)

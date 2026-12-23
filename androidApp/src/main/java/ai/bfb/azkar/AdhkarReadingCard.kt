@@ -84,7 +84,7 @@ internal fun AdhkarReadingCard(
                     )
                 }
             }
-            .padding(horizontal = 10.dp, vertical = 9.dp)
+            .padding(horizontal = 10.dp, vertical = 12.dp)
             .pointerInput(dhikr.id, count, target) {
                 detectHorizontalDragGestures(
                     onHorizontalDrag = { _, amount -> swipeDistance += amount },
@@ -104,28 +104,31 @@ internal fun AdhkarReadingCard(
                     Text(dhikr.title, color = palette.text, fontSize = (12 * fontScale).sp, fontWeight = FontWeight.Bold, maxLines = 1)
                 }
             }
-            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Icon(
-                    if (count >= target) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked,
-                    contentDescription = if (count >= target) "مكتمل" else "غير مكتمل",
-                    tint = if (count >= target) palette.accent else palette.muted,
-                    modifier = Modifier.size(18.dp)
-                )
-                Text(if (count >= target) "مكتمل" else "غير مكتمل", color = if (count >= target) palette.accent else palette.muted, fontSize = 9.sp)
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(horizontal = 3.dp)
+            ) {
+                val statusColor = if (count >= target) palette.accent else palette.muted
+                Box(Modifier.width(9.dp).height(1.dp).background(statusColor.copy(alpha = .8f)))
+                Text(if (count >= target) "مكتملة" else "غير مكتملة", color = statusColor, fontSize = 9.sp, fontWeight = FontWeight.SemiBold)
+                Box(Modifier.width(9.dp).height(1.dp).background(statusColor.copy(alpha = .8f)))
             }
             if (showReorderHandle) {
-                Icon(
-                    Icons.Default.DragHandle,
-                    contentDescription = "اضغط مطولًا واسحب لإعادة ترتيب الذكر",
-                    tint = palette.muted,
-                    modifier = Modifier.size(20.dp).dhikrReorderDragHandle(
-                        dhikrId = dhikr.id,
-                        listState = reorderListState,
-                        visibleIds = reorderVisibleIds,
-                        onDrop = onReorderDrop,
-                        onTargetChanged = onReorderTargetChanged
-                    )
-                )
+                Box(
+                    modifier = Modifier.size(44.dp).clip(CircleShape)
+                        .background(palette.background.copy(alpha = .62f))
+                        .dhikrReorderDragHandle(
+                            dhikrId = dhikr.id,
+                            listState = reorderListState,
+                            visibleIds = reorderVisibleIds,
+                            onDrop = onReorderDrop,
+                            onTargetChanged = onReorderTargetChanged
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(Icons.Default.DragHandle, contentDescription = "اضغط مطولًا واسحب لإعادة ترتيب الذكر", tint = palette.muted, modifier = Modifier.size(20.dp))
+                }
             }
             if (showManagementActions) {
                 AdhkarManagementSection(

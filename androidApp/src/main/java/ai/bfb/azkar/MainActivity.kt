@@ -3224,7 +3224,7 @@ private fun AzkarApp(
                                 }
                             },
                             reorderListState = listState,
-                            reorderVisibleIds = visibleAdhkar.map { it.id },
+                            reorderVisibleIds = renderedAdhkar.map { it.id },
                             target = target,
                             count = count,
                             targetOptions = if (dailyPlanSessionDhikrIds != null) emptyList() else dhikr.targetOptions,
@@ -4759,6 +4759,9 @@ private fun AzkarApp(
                     val categoryTargetsSnapshot = categoryTargets
                     val subgroupTargetsSnapshot = subgroupTargets
                     val ijtihadiGroupTargetsSnapshot = ijtihadiGroupTargets
+                    val resolvedIjtihadiTargetsSnapshot = adhkarSnapshot.associate { item ->
+                        item.id to ijtihadiDefaultTarget(item)
+                    }
                     val customTargetsSnapshot = customTargets
                     val useIjtihadiCounts = nextSettings.useIjtihadiCounts
                     scope.launch {
@@ -4771,6 +4774,7 @@ private fun AzkarApp(
                                     subgroupTargets = subgroupTargetsSnapshot,
                                     ijtihadiGroupTargets = ijtihadiGroupTargetsSnapshot,
                                     customTargets = customTargetsSnapshot,
+                                    resolvedIjtihadiTargets = resolvedIjtihadiTargetsSnapshot,
                                     useIjtihadiCounts = useIjtihadiCounts
                                 )
                             }
@@ -4792,6 +4796,9 @@ private fun AzkarApp(
                     val categoryTargetsSnapshot = updated.toMap()
                     val subgroupTargetsSnapshot = subgroupTargets
                     val ijtihadiGroupTargetsSnapshot = ijtihadiGroupTargets
+                    val resolvedIjtihadiTargetsSnapshot = adhkarSnapshot.associate { item ->
+                        item.id to ijtihadiDefaultTarget(item)
+                    }
                     val customTargetsSnapshot = customTargets
                     val useIjtihadiCounts = appSettings.useIjtihadiCounts
                     scope.launch {
@@ -4804,6 +4811,7 @@ private fun AzkarApp(
                                     subgroupTargets = subgroupTargetsSnapshot,
                                     ijtihadiGroupTargets = ijtihadiGroupTargetsSnapshot,
                                     customTargets = customTargetsSnapshot,
+                                    resolvedIjtihadiTargets = resolvedIjtihadiTargetsSnapshot,
                                     useIjtihadiCounts = useIjtihadiCounts
                                 )
                             }

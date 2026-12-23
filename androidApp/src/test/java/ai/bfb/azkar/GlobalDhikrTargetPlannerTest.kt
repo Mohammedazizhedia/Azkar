@@ -76,6 +76,38 @@ class GlobalDhikrTargetPlannerTest {
     }
 
     @Test
+    fun resolvedPlacementAndRuleIjtihadiTargetsSurviveGlobalDefaultChanges() {
+        val items = listOf(
+            dhikr("placement-override", categoryId = "section-a", ijtihadiTarget = 4),
+            dhikr("conditional-rule", categoryId = "section-b", ijtihadiTarget = 5)
+        )
+        val resolved = mapOf("placement-override" to 13, "conditional-rule" to 17)
+        val result = GlobalDhikrTargetPlanner.buildTargetUpdates(
+            adhkar = items, globalTarget = 99, categoryTargets = emptyMap(),
+            subgroupTargets = emptyMap(), ijtihadiGroupTargets = emptyMap(),
+            customTargets = emptyMap(), useIjtihadiCounts = true,
+            resolvedIjtihadiTargets = resolved
+        )
+        assertEquals(resolved, result)
+    }
+
+    @Test
+    fun resolvedIjtihadiTargetsSurviveCategoryDefaultChanges() {
+        val items = listOf(
+            dhikr("rule", categoryId = "section-a", ijtihadiTarget = 4),
+            dhikr("source", categoryId = "section-a", ijtihadiTarget = 5)
+        )
+        val resolved = mapOf("rule" to 11, "source" to 15)
+        val result = GlobalDhikrTargetPlanner.buildCategoryTargetUpdates(
+            adhkar = items, categoryId = "section-a", categoryTargets = mapOf("section-a" to 77),
+            subgroupTargets = emptyMap(), ijtihadiGroupTargets = emptyMap(),
+            customTargets = emptyMap(), useIjtihadiCounts = true,
+            resolvedIjtihadiTargets = resolved
+        )
+        assertEquals(resolved, result)
+    }
+
+    @Test
     fun missingSourceIjtihadiCountFallsBackToNormalTargetNotASyntheticValue() {
         val items = listOf(dhikr("no-source-ijtihadi", initialTarget = 3, ijtihadiTarget = null))
         val result = GlobalDhikrTargetPlanner.buildTargetUpdates(

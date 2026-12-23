@@ -101,12 +101,14 @@ internal fun AdhkarCounterSection(
             IconButton(onClick = onDecrement, modifier = Modifier.size(34.dp)) {
                 Icon(Icons.Default.RemoveCircleOutline, contentDescription = "إنقاص", tint = palette.accent)
             }
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.then(if (allowTargetChange) Modifier.clickable { showCountOptions = true } else Modifier).padding(horizontal = 9.dp, vertical = 5.dp)
+            Row(
+                modifier = Modifier.then(if (allowTargetChange) Modifier.clickable { showCountOptions = true } else Modifier)
+                    .padding(horizontal = 4.dp, vertical = 3.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(3.dp)
             ) {
-                Text("$count", color = palette.text, fontSize = (17 * fontScale).sp, fontWeight = FontWeight.Bold)
-                Text("من", color = palette.muted, fontSize = 9.sp)
+                Text("$count", color = palette.text, fontSize = (16 * fontScale).sp, fontWeight = FontWeight.Bold)
+                Text("/", color = palette.muted, fontSize = (13 * fontScale).sp, fontWeight = FontWeight.Medium)
                 Text("$target", color = palette.accent, fontSize = (16 * fontScale).sp, fontWeight = FontWeight.Bold)
             }
             IconButton(onClick = onIncrement, modifier = Modifier.size(34.dp)) {
@@ -125,10 +127,10 @@ internal fun AdhkarCounterSection(
             color = palette.accent,
             trackColor = palette.accent.copy(alpha = .16f)
         )
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(4.dp))
         Button(
             onClick = onIncrement,
-            modifier = Modifier.fillMaxWidth().height(44.dp),
+            modifier = Modifier.fillMaxWidth().height(40.dp),
             shape = RoundedCornerShape(AzkarVisualTokens.BUTTON_RADIUS_DP.dp),
             colors = ButtonDefaults.buttonColors(containerColor = palette.accent.copy(alpha = .18f), contentColor = palette.text)
         ) {
