@@ -2489,12 +2489,10 @@ private fun AzkarApp(
                 }
                 }
                 val renderedAdhkar = if (focusMode) visibleAdhkar.getOrNull(focusIndex)?.let(::listOf).orEmpty() else visibleAdhkar
-                val rootCategories = remember(allAdhkar, adhkarCategoryOrder, hiddenDhikrIds, hiddenCompletedIds, dismissedCompletedIds, showCompletedDhikr, appSettings.completionBehavior) {
-                    allAdhkar.filterNot { item ->
-                        item.id in hiddenDhikrIds || (!showCompletedDhikr && (item.id in dismissedCompletedIds ||
-                            (appSettings.completionBehavior in setOf(CompletionBehavior.HIDE_WITH_UNDO, CompletionBehavior.HIDE_ON_SWIPE) && item.id in hiddenCompletedIds)))
-                    }
-                        .groupBy { it.categoryId }
+                val rootCategories = remember(allAdhkar, adhkarCategoryOrder) {
+                    // A collection remains discoverable even when all its entries are hidden/completed.
+                    // Visibility affects the reader contents, never the collection navigation itself.
+                    allAdhkar.groupBy { it.categoryId }
                         .map { (id, entries) -> Triple(id, entries.first().categoryLabel, entries.size) }
                         .sortedBy { category -> adhkarCategoryOrder.indexOf(category.first).let { if (it < 0) Int.MAX_VALUE else it } }
                 }
@@ -2581,7 +2579,7 @@ private fun AzkarApp(
                                 .groupBy { it.subgroupId!! }
                                 .map { (id, entries) -> Triple(id, entries.first().subgroupLabel.orEmpty(), entries.size) }
                                 .sortedBy { it.second }
-                            Surface(
+                            Column(
                                 modifier = Modifier.fillMaxWidth().animateContentSize().pointerInput(categoryId, expandedCategoryIds) {
                                     var horizontalDrag = 0f
                                     detectHorizontalDragGestures(
@@ -2608,71 +2606,105 @@ private fun AzkarApp(
                                         )
                                     }
                                 },
-                                shape = RoundedCornerShape(16.dp),
-                                color = palette.surface,
-                                border = androidx.compose.foundation.BorderStroke(
-                                    if (activeCategoryDropTargetId == categoryId) 2.5.dp else 1.dp,
-                                    palette.accent.copy(alpha = if (activeCategoryDropTargetId == categoryId) .95f else .13f)
-                                ),
-                                shadowElevation = 0.dp
+                                verticalArrangement = Arrangement.spacedBy(7.dp)
                             ) {
-                                Column(Modifier.fillMaxWidth()) {
-                                    Row(
-                                        Modifier.fillMaxWidth().clickable {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Surface(
+                                        modifier = Modifier.weight(2.2f).clickable {
                                             selectedCollection = categoryId
                                             selectedSubgroupId = null
                                             val hasSubgroups = allAdhkar.any { it.categoryId == categoryId && !it.subgroupId.isNullOrBlank() }
                                             adhkarBrowseLevel = if (openLeafGroupsDirectly && !hasSubgroups) 2 else 1
-                                        }.padding(start = 14.dp, end = 6.dp, top = 12.dp, bottom = 12.dp),
-                                        verticalAlignment = Alignment.CenterVertically
+                                        },
+                                        shape = RoundedCornerShape(19.dp),
+                                        color = palette.surface,
+                                        border = androidx.compose.foundation.BorderStroke(1.dp, palette.accent.copy(alpha = if (categoryId in expandedCategoryIds) .42f else .20f)),
+                                        shadowElevation = 7.dp
                                     ) {
-                                        Icon(Icons.Default.FolderOpen, contentDescription = null, tint = palette.accent, modifier = Modifier.size(20.dp))
-                                        Spacer(Modifier.width(10.dp))
-                                        Column(Modifier.weight(1f)) {
-                                            Text(categoryLabel, color = palette.text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                                            Text("${count} ذكر", color = palette.muted, fontSize = 12.sp, fontWeight = FontWeight.Medium)
-                                        }
-                                        Icon(
-                                            Icons.Default.DragHandle,
-                                            contentDescription = "اسحب لإعادة ترتيب الفئة",
-                                            tint = palette.muted,
-                                            modifier = Modifier.size(22.dp).dhikrReorderDragHandle(
-                                                dhikrId = categoryId,
-                                                listState = listState,
-                                                visibleIds = rootCategories.map { it.first },
-                                                onDrop = { targetId -> moveDrawerCategoryTo(categoryId, targetId) },
-                                                onTargetChanged = { activeCategoryDropTargetId = it }
-                                            )
-                                        )
-                                        if (subgroups.isNotEmpty()) {
-                                            IconButton(onClick = {
-                                                expandedCategoryIds = if (categoryId in expandedCategoryIds) expandedCategoryIds - categoryId else expandedCategoryIds + categoryId
-                                            }) {
-                                                Icon(
-                                                    if (categoryId in expandedCategoryIds) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                                                    contentDescription = if (categoryId in expandedCategoryIds) "طي المجموعات الفرعية" else "فتح المجموعات الفرعية",
-                                                    tint = palette.accent
-                                                )
+                                        Row(
+                                            Modifier.fillMaxWidth().padding(start = 13.dp, end = 5.dp, top = 13.dp, bottom = 13.dp),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Icon(Icons.Default.FolderOpen, contentDescription = null, tint = palette.accent, modifier = Modifier.size(21.dp))
+                                            Spacer(Modifier.width(9.dp))
+                                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                                Text(categoryLabel, color = palette.text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                                Text("${count} ذكر", color = palette.muted, fontSize = 11.sp, fontWeight = FontWeight.Medium)
                                             }
-                                        } else {
-                                            Icon(Icons.Default.ChevronLeft, contentDescription = "فتح المجموعة", tint = palette.muted)
+                                            Icon(
+                                                Icons.Default.DragHandle,
+                                                contentDescription = "اسحب لإعادة ترتيب الفئة",
+                                                tint = palette.muted,
+                                                modifier = Modifier.size(21.dp).dhikrReorderDragHandle(
+                                                    dhikrId = categoryId,
+                                                    listState = listState,
+                                                    visibleIds = rootCategories.map { it.first },
+                                                    onDrop = { targetId -> moveDrawerCategoryTo(categoryId, targetId) },
+                                                    onTargetChanged = { activeCategoryDropTargetId = it }
+                                                )
+                                            )
+                                            if (subgroups.isNotEmpty()) {
+                                                IconButton(onClick = {
+                                                    expandedCategoryIds = if (categoryId in expandedCategoryIds) expandedCategoryIds - categoryId else expandedCategoryIds + categoryId
+                                                }) {
+                                                    Icon(
+                                                        if (categoryId in expandedCategoryIds) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                                                        contentDescription = if (categoryId in expandedCategoryIds) "طي المجموعات الفرعية" else "فتح المجموعات الفرعية",
+                                                        tint = palette.accent
+                                                    )
+                                                }
+                                            }
                                         }
                                     }
-                                    if (categoryId in expandedCategoryIds) {
-                                        subgroups.forEach { (subgroupId, subgroupLabel, subgroupCount) ->
-                                            Row(
-                                                Modifier.fillMaxWidth().clickable {
-                                                    selectedCollection = categoryId
-                                                    selectedSubgroupId = subgroupId
-                                                    adhkarBrowseLevel = 2
-                                                }.padding(start = 42.dp, end = 16.dp, top = 9.dp, bottom = 9.dp),
-                                                verticalAlignment = Alignment.CenterVertically
-                                            ) {
-                                                Icon(Icons.Default.SubdirectoryArrowLeft, contentDescription = null, tint = palette.accent.copy(alpha = .8f), modifier = Modifier.size(16.dp))
-                                                Spacer(Modifier.width(9.dp))
-                                                Text(subgroupLabel, color = palette.text, modifier = Modifier.weight(1f), fontSize = 12.sp)
-                                                Text("${subgroupCount}", color = palette.muted, fontSize = 10.sp)
-                                                Icon(Icons.Default.ChevronLeft, contentDescription = "عرض الأذكار", tint = palette.muted, modifier = Modifier.size(16.dp))
+                                    Surface(
+                                        modifier = Modifier.weight(1f).clickable {
+                                            selectedCollection = categoryId
+                                            selectedSubgroupId = null
+                                            adhkarBrowseLevel = 2
+                                        },
+                                        shape = RoundedCornerShape(19.dp),
+                                        color = palette.surface,
+                                        border = androidx.compose.foundation.BorderStroke(1.dp, palette.accent.copy(alpha = .20f)),
+                                        shadowElevation = 7.dp
+                                    ) {
+                                        Column(
+                                            modifier = Modifier.fillMaxWidth().padding(horizontal = 5.dp, vertical = 11.dp),
+                                            horizontalAlignment = Alignment.CenterHorizontally,
+                                            verticalArrangement = Arrangement.spacedBy(5.dp)
+                                        ) {
+                                            Icon(Icons.Default.AutoStories, contentDescription = null, tint = palette.accent, modifier = Modifier.size(22.dp))
+                                            Text("عرض المجموعة", color = palette.text, fontSize = 10.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                                        }
+                                    }
+                                }
+                                if (categoryId in expandedCategoryIds) {
+                                    Surface(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        shape = RoundedCornerShape(17.dp),
+                                        color = palette.surface.copy(alpha = .72f),
+                                        border = androidx.compose.foundation.BorderStroke(1.dp, palette.accent.copy(alpha = .13f)),
+                                        shadowElevation = 2.dp
+                                    ) {
+                                        Column(Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
+                                            subgroups.forEach { (subgroupId, subgroupLabel, subgroupCount) ->
+                                                Row(
+                                                    Modifier.fillMaxWidth().clickable {
+                                                        selectedCollection = categoryId
+                                                        selectedSubgroupId = subgroupId
+                                                        adhkarBrowseLevel = 2
+                                                    }.padding(start = 22.dp, end = 14.dp, top = 9.dp, bottom = 9.dp),
+                                                    verticalAlignment = Alignment.CenterVertically
+                                                ) {
+                                                    Icon(Icons.Default.SubdirectoryArrowLeft, contentDescription = null, tint = palette.accent.copy(alpha = .8f), modifier = Modifier.size(16.dp))
+                                                    Spacer(Modifier.width(9.dp))
+                                                    Text(subgroupLabel, color = palette.text, modifier = Modifier.weight(1f), fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                                                    Text("${subgroupCount}", color = palette.muted, fontSize = 10.sp)
+                                                    Icon(Icons.Default.ChevronLeft, contentDescription = "عرض الأذكار", tint = palette.muted, modifier = Modifier.size(16.dp))
+                                                }
                                             }
                                         }
                                     }
