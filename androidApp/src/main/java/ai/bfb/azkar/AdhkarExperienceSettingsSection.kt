@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.AlertDialog
@@ -37,7 +39,10 @@ import androidx.compose.ui.unit.dp
 
 /** User-facing controls for the additive Adhkar experience preference store. */
 @Composable
-internal fun AdhkarExperienceSettingsSection() {
+internal fun AdhkarExperienceSettingsSection(
+    adhkar: List<Dhikr>,
+    onResetSubgroup: (String, String) -> Unit
+) {
     val context = LocalContext.current
     val repository = remember(context) {
         SharedPreferencesAdhkarExperiencePreferencesRepository(context.applicationContext)
@@ -53,6 +58,15 @@ internal fun AdhkarExperienceSettingsSection() {
         mutableStateOf(runCatching { repository.loadRestoration() }.getOrDefault(HiddenAdhkarRestorationPreferences()))
     }
     var storageError by remember { mutableStateOf<String?>(null) }
+    var showSubgroupResetPicker by remember { mutableStateOf(false) }
+    val subgroupResetOptions = remember(adhkar) {
+        adhkar.filter { !it.subgroupId.isNullOrBlank() }
+            .groupBy { it.categoryId to requireNotNull(it.subgroupId) }
+            .map { (key, items) ->
+                Triple(key.first, key.second, "${items.first().categoryLabel} — ${items.first().subgroupLabel ?: key.second}")
+            }
+            .sortedBy { it.third }
+    }
 
     // The persistent notification can disable the outside-app bubble while this screen
     // remains composed in the background. Observe the same preference file so the switch
@@ -341,13 +355,64 @@ internal fun AdhkarExperienceSettingsSection() {
                 PreferenceSwitchRow("استعادة عند الخروج من فئة غير مكتملة", "يعيد إظهار المخفي عند مغادرة الفئة قبل إكمال أذكارها.", restoration.restoreWhenLeavingIncompleteCategory) {
                     saveRestoration(restoration.copy(restoreWhenLeavingIncompleteCategory = it))
                 }
-                PreferenceSwitchRow("استعادة عند الخروج والعودة", "يعيد إظهار الأذكار المخفية عند مغادرة الفئة ثم فتحها مرة أخرى.", restoration.restoreWhenLeavingAndReturning) {
+                PreferenceSwitchRow("استعادة عند الخروج والعودة", "يعيد إظهار الأذكار المخفية عند مغادرة الفئة ثم فتحها مرة أخرى دون تصفير العدادات.", restoration.restoreWhenLeavingAndReturning) {
                     saveRestoration(restoration.copy(restoreWhenLeavingAndReturning = it))
                 }
+                PreferenceSwitchRow(
+                    "تصفير القائمة المكتملة عند العودة",
+                    "لا يحدث التصفير إلا بعد اكتمال كل أذكار القائمة والخروج منها ثم فتحها مرة أخرى. القوائم غير المكتملة تحتفظ بتقدمها.",
+                    restoration.resetCompletedListOnReentry
+                ) {
+                    saveRestoration(restoration.copy(resetCompletedListOnReentry = it))
+                }
+                Text("نطاق إعادة التصفير", style = MaterialTheme.typography.labelLarge)
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FilterChip(
+                        selected = restoration.resetScope == AdhkarCompletedListResetScope.ALL_COLLECTIONS,
+                        onClick = { saveRestoration(restoration.copy(resetScope = AdhkarCompletedListResetScope.ALL_COLLECTIONS)) },
+                        label = { Text("العامة والفرعية") }
+                    )
+                    FilterChip(
+                        selected = restoration.resetScope == AdhkarCompletedListResetScope.SUBGROUPS_ONLY,
+                        onClick = { saveRestoration(restoration.copy(resetScope = AdhkarCompletedListResetScope.SUBGROUPS_ONLY)) },
+                        label = { Text("الفرعية فقط") }
+                    )
+                }
+                TextButton(
+                    onClick = { showSubgroupResetPicker = true },
+                    enabled = subgroupResetOptions.isNotEmpty()
+                ) { Text("تصفير مجموعة فرعية منفردة") }
+                Text("التصفير يمسح إنجاز الجلسة فقط؛ لا يغيّر العدد المستهدف أو إجمالي التكرارات التاريخي.", style = MaterialTheme.typography.bodySmall)
                 Text("زر التراجع العادي يحتفظ بوظيفته الحالية. الضغط المطول عليه يستعيد جميع الأذكار المخفية.", style = MaterialTheme.typography.bodySmall)
             }
         }
-        if (showOverlayPermissionDialog) {
+        if (showSubgroupResetPicker) {
+        AlertDialog(
+            onDismissRequest = { showSubgroupResetPicker = false },
+            title = { Text("اختيار مجموعة فرعية للتصفير") },
+            text = {
+                Column(
+                    Modifier.fillMaxWidth().heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    subgroupResetOptions.forEach { (categoryId, subgroupId, label) ->
+                        TextButton(
+                            onClick = {
+                                onResetSubgroup(categoryId, subgroupId)
+                                showSubgroupResetPicker = false
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) { Text(label) }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showSubgroupResetPicker = false }) { Text("إغلاق") }
+            }
+        )
+    }
+
+    if (showOverlayPermissionDialog) {
         AlertDialog(
             onDismissRequest = { showOverlayPermissionDialog = false; pendingOverlayEnable = false },
             title = { Text("السماح بظهور فقاعة الذكر") },
