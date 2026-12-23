@@ -49,7 +49,7 @@ import androidx.compose.ui.unit.sp
 import ai.bfb.azkar.data.dailyplan.DailyPlanAdhkarRuleRepository
 import ai.bfb.azkar.data.groups.SharedPreferencesUserDhikrGroupRepository
 import ai.bfb.azkar.domain.groups.UserDhikrGroupOperations
-import ai.bfb.azkar.domain.groups.UserDhikrGroupTree
+import ai.bfb.azkar.domain.groups.UserDhikrGroupTreeValidator
 import ai.bfb.azkar.data.dailyplan.DailyPlanDashboardSource
 import ai.bfb.azkar.data.dailyplan.DailyPlanDashboardSourceResolver
 import ai.bfb.azkar.data.dailyplan.DailyPlanProjectionCoordinator
@@ -379,6 +379,7 @@ internal fun DailyPlanDashboardV2Content(
     val userDhikrGroupRepository = remember(context) {
         SharedPreferencesUserDhikrGroupRepository(context.applicationContext)
     }
+    var adhkarGroupStructureRevision by remember { mutableIntStateOf(0) }
     fun persistAdhkarGroupMembership(selections: List<SelectedAdhkarPlacement>) {
         val additions = selections
             .filter { !it.adhkarGroupId.isNullOrBlank() }
@@ -404,13 +405,20 @@ internal fun DailyPlanDashboardV2Content(
         }
         if (updatedTree != originalTree) {
             userDhikrGroupRepository.saveTree(updatedTree)
+            adhkarGroupStructureRevision++
         }
     }
-    val adhkarGroupNames = remember(context) {
+    val adhkarUserGroups = remember(context, adhkarGroupStructureRevision) {
         runCatching {
-            SharedPreferencesUserDhikrGroupRepository(context.applicationContext)
-                .loadTree().groups.associate { it.id to it.name }
-        }.getOrDefault(emptyMap())
+            UserDhikrGroupTreeValidator.ordered(userDhikrGroupRepository.loadTree().groups)
+        }.getOrDefault(emptyList())
+    }
+    val adhkarGroupNames = remember(adhkarUserGroups) { adhkarUserGroups.associate { it.id to it.name } }
+    val adhkarGroupOrder = remember(adhkarUserGroups) { adhkarUserGroups.mapIndexed { index, group -> group.id to index }.toMap() }
+    val adhkarMembershipOrder = remember(adhkarUserGroups) {
+        adhkarUserGroups.associate { group ->
+            group.id to group.dhikrIds.withIndex().associate { it.value to it.index }
+        }
     }
     val prayerProgressStore = remember(context) { DailyPlanV2PrayerProgressStore(context.applicationContext) }
     val prayerPreferencesRepository = remember(context) {
@@ -834,12 +842,18 @@ internal fun DailyPlanDashboardV2Content(
                                         val adhkarItemsByUserGroup = visibleSectionItems
                                             .filter { it.item.axis == PlanAxis.ADHKAR }
                                             .groupBy { it.item.adhkarGroupId }
+                                            .toList()
+                                            .sortedBy { (userGroupId, _) -> adhkarGroupOrder[userGroupId] ?: Int.MAX_VALUE }
                                         if (adhkarItemsByUserGroup.isNotEmpty()) {
                                             Row(
                                                 modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                                                 horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.End)
                                             ) {
-                                                adhkarItemsByUserGroup.forEach { (userGroupId, groupItems) ->
+                                                adhkarItemsByUserGroup.forEach { (userGroupId, unsortedGroupItems) ->
+                                                    val groupItems = unsortedGroupItems.sortedBy { projected ->
+                                                        val canonicalId = projected.item.canonicalContentId
+                                                        canonicalId?.let { adhkarMembershipOrder[userGroupId]?.get(it) } ?: Int.MAX_VALUE
+                                                    }
                                                     TextButton(
                                                         onClick = {
                                                             val placementIds = groupItems.flatMap { projected ->
