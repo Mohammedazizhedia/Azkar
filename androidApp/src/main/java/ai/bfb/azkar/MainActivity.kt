@@ -66,6 +66,11 @@ import ai.bfb.azkar.domain.quran.QuranWirdTargetKind
 import ai.bfb.azkar.domain.quran.QuranWirdTargetResolver
 import ai.bfb.azkar.domain.dailyplan.ProjectedPlanItem
 import ai.bfb.azkar.domain.dailyplan.QuranPlanSessionContext
+import ai.bfb.azkar.domain.navigation.AdhkarCounterMode
+import ai.bfb.azkar.domain.navigation.AdhkarLaunchOrigin
+import ai.bfb.azkar.domain.navigation.AdhkarLaunchRequest
+import ai.bfb.azkar.domain.navigation.AdhkarReturnDestination
+import ai.bfb.azkar.domain.navigation.AdhkarReturnToken
 import ai.bfb.azkar.domain.widget.PrayerDashboardPreferences
 import ai.bfb.azkar.domain.widget.prayerTimesFor
 import ai.bfb.azkar.domain.widget.PrayerTimeSource
@@ -917,6 +922,8 @@ private fun AzkarApp(
     var planSessionCompletionUndoStack by remember { mutableStateOf<List<DhikrCompletionUndo>>(emptyList()) }
     var dailyPlanSessionProgress by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
     var dailyPlanSessionProgressError by remember { mutableStateOf<String?>(null) }
+    // Typed launch survives the legacy reader route and becomes the sole handoff contract.
+    var activeAdhkarLaunchRequest by remember { mutableStateOf<AdhkarLaunchRequest?>(null) }
     fun beginDailyPlanDhikrSession(date: LocalDate, memberIds: List<String>, contextId: String? = null) {
         val normalizedMembers = memberIds.toSet()
         if (planSessionStateDate != date || planSessionStateContextId != contextId || planSessionMemberIds != normalizedMembers) {
@@ -1465,19 +1472,43 @@ private fun AzkarApp(
         val targetId = sessionIds.firstOrNull() ?: return@LaunchedEffect
         val targetDhikr = selectedDhikrs.first()
         restoreHiddenAdhkarWhenReturningHome()
-        dailyPlanSessionTargetOverrides = selectedDhikrs.associate { dhikr ->
-            dhikr.canonicalDhikrId to (
+        val resolvedTargetsByPlacement = selectedDhikrs.associate { dhikr ->
+            dhikr.id to (
                 if (appSettings.useIjtihadiCounts) ijtihadiDefaultTarget(dhikr, projectedItem?.adhkarGroupId)
                 else normalDefaultTarget(dhikr)
             ).coerceAtLeast(1)
         }
+        dailyPlanSessionTargetOverrides = selectedDhikrs.associate { dhikr ->
+            dhikr.canonicalDhikrId to resolvedTargetsByPlacement.getValue(dhikr.id)
+        }
+        activeAdhkarLaunchRequest = AdhkarLaunchRequest(
+            origin = AdhkarLaunchOrigin.NOTIFICATION,
+            orderedPlacementIds = sessionIds,
+            canonicalDhikrIdsByPlacementId = selectedDhikrs.associate { it.id to it.canonicalDhikrId },
+            groupId = projectedItem?.adhkarGroupId,
+            progressContextId = projectedItem?.adhkarProgressContextId,
+            targetOverrides = resolvedTargetsByPlacement,
+            planDate = planDate,
+            taskProjectionId = initialPlanTaskId?.takeIf { it.isNotBlank() },
+            taskId = projectedItem?.id,
+            counterMode = AdhkarCounterMode.DAILY_PLAN_DATE_CONTEXT,
+            returnToken = AdhkarReturnToken(
+                destination = AdhkarReturnDestination.DAILY_PLAN,
+                planDate = planDate,
+                taskId = projectedItem?.id ?: initialPlanTaskId?.takeIf { it.isNotBlank() },
+                groupId = projectedItem?.adhkarGroupId,
+                scrollAnchorId = initialPlanTaskId?.takeIf { it.isNotBlank() },
+                focusedPlacementId = targetId
+            ),
+            initialPlacementId = targetId
+        )
         beginDailyPlanDhikrSession(planDate, sessionIds, projectedItem?.adhkarProgressContextId)
         if (isDailyPlanDhikrSessionComplete()) completeDailyPlanDhikrSession()
         returnToDailyPlanV2AfterDhikr = true
         dailyPlanV2ReturnDate = planDate
         selectedCollection = targetDhikr.categoryId
         selectedSubgroupId = if (sessionIds.size == 1) targetDhikr.subgroupId else null
-        dailyPlanSessionDhikrIds = sessionIds
+        dailyPlanSessionDhikrIds = activeAdhkarLaunchRequest?.orderedPlacementIds ?: sessionIds
         adhkarBrowseLevel = 2
         showHomeDashboard = false
         pendingPlanDhikrId = targetId
@@ -4060,16 +4091,35 @@ private fun AzkarApp(
                     val validIds = selectedDhikrs.map { it.id }.distinct()
                     if (validIds.isNotEmpty()) {
                         dailyPlanV2ReturnDate = taskDate
-                        dailyPlanSessionTargetOverrides = selectedDhikrs.associate { dhikr ->
-                            dhikr.canonicalDhikrId to (
+                        val resolvedTargetsByPlacement = selectedDhikrs.associate { dhikr ->
+                            dhikr.id to (
                                 targetOverrides[dhikr.id] ?: targetOverrides[dhikr.canonicalDhikrId] ?: dhikr.initialTarget
                             ).coerceAtLeast(1)
                         }
+                        dailyPlanSessionTargetOverrides = selectedDhikrs.associate { dhikr ->
+                            dhikr.canonicalDhikrId to resolvedTargetsByPlacement.getValue(dhikr.id)
+                        }
+                        activeAdhkarLaunchRequest = AdhkarLaunchRequest(
+                            origin = AdhkarLaunchOrigin.DAILY_PLAN_TASK,
+                            orderedPlacementIds = validIds,
+                            canonicalDhikrIdsByPlacementId = selectedDhikrs.associate { it.id to it.canonicalDhikrId },
+                            progressContextId = groupContextId,
+                            targetOverrides = resolvedTargetsByPlacement,
+                            planDate = taskDate,
+                            counterMode = AdhkarCounterMode.DAILY_PLAN_DATE_CONTEXT,
+                            returnToken = AdhkarReturnToken(
+                                destination = AdhkarReturnDestination.DAILY_PLAN,
+                                planDate = taskDate,
+                                groupId = null,
+                                focusedPlacementId = validIds.firstOrNull()
+                            ),
+                            initialPlacementId = validIds.firstOrNull()
+                        )
                         beginDailyPlanDhikrSession(taskDate, validIds, groupContextId)
                         if (isDailyPlanDhikrSessionComplete()) completeDailyPlanDhikrSession()
                         activeDailyPlanDhikrGroupTitle = groupTitle
                         returnToDailyPlanV2AfterDhikr = true
-                        dailyPlanSessionDhikrIds = validIds
+                        dailyPlanSessionDhikrIds = activeAdhkarLaunchRequest?.orderedPlacementIds ?: validIds
                         prayerSessionDhikrIds = null
                         selectedCollection = selectedDhikrs.firstOrNull()?.categoryId ?: "morning"
                         selectedSubgroupId = null
