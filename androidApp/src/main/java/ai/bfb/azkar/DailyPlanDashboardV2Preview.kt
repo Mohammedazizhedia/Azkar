@@ -1,6 +1,7 @@
 package ai.bfb.azkar
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -706,102 +707,103 @@ internal fun DailyPlanDashboardV2Content(
                             val adhkarAccent = dailyPlanAxisAccent(PlanAxis.ADHKAR, palette)
                             val quranAccent = dailyPlanAxisAccent(PlanAxis.QURAN, palette)
                             val prayerAccent = dailyPlanAxisAccent(PlanAxis.PRAYER, palette)
-                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Surface(
-                                    modifier = Modifier.fillMaxWidth().border(1.dp, adhkarAccent.copy(alpha = 0.34f), RoundedCornerShape(18.dp)),
-                                    shape = RoundedCornerShape(18.dp),
-                                    color = adhkarAccent.copy(alpha = 0.09f),
-                                    tonalElevation = 0.dp,
-                                    shadowElevation = 6.dp
-                                ) {
-                                    Column(
-                                        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
-                                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                            BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                                if (maxWidth >= 660.dp) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                        verticalAlignment = Alignment.Top
                                     ) {
-                                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                                            AzkarGlassIconTile(modifier = Modifier.size(34.dp), accent = adhkarAccent, glow = 0.12f, enabled = true) {
-                                                AzkarSemanticIcon(AzkarIconKind.COLLECTIONS, tint = adhkarAccent, modifier = Modifier.size(20.dp))
+                                        DailyPlanCreateAxisCard(
+                                            modifier = Modifier.weight(1f),
+                                            palette = palette,
+                                            accent = adhkarAccent,
+                                            icon = AzkarIconKind.COLLECTIONS,
+                                            title = "الأذكار",
+                                            description = "اختيار مواضع موثقة من موسوعة V11",
+                                            routineLabel = "إضافة روتينية",
+                                            nonRoutineLabel = "إضافة غير روتينية",
+                                            onRoutine = { adhkarInitialRoutine = true; showAdhkarEditor = true },
+                                            onNonRoutine = { adhkarInitialRoutine = false; showAdhkarEditor = true }
+                                        )
+                                        DailyPlanCreateAxisCard(
+                                            modifier = Modifier.weight(1f),
+                                            palette = palette,
+                                            accent = quranAccent,
+                                            icon = AzkarIconKind.QURAN,
+                                            title = "القرآن الكريم",
+                                            description = "سورة أو جزء أو حزب أو نطاق صفحات",
+                                            routineLabel = "إضافة روتينية",
+                                            nonRoutineLabel = "إضافة غير روتينية",
+                                            onRoutine = { quranInitialRoutine = true; showQuranEditor = true },
+                                            onNonRoutine = { quranInitialRoutine = false; showQuranEditor = true }
+                                        )
+                                        DailyPlanCreateAxisCard(
+                                            modifier = Modifier.weight(1f),
+                                            palette = palette,
+                                            accent = prayerAccent,
+                                            icon = AzkarIconKind.PRAYER,
+                                            title = "الصلاة",
+                                            description = "أهداف العبادة الخاصة مع إعداد الفروض والسنن",
+                                            routineLabel = "هدف روتيني",
+                                            nonRoutineLabel = "هدف غير روتيني",
+                                            onRoutine = { prayerGoalInitialRoutine = true; showPrayerGoalEditor = true },
+                                            onNonRoutine = { prayerGoalInitialRoutine = false; showPrayerGoalEditor = true },
+                                            extraAction = {
+                                                TextButton(
+                                                    modifier = Modifier.fillMaxWidth(),
+                                                    enabled = prayerDefaultsReadyDate == presentation.date,
+                                                    onClick = { showPrayerSettings = true }
+                                                ) {
+                                                    Text("إعداد الفروض والسنن", color = prayerAccent, fontSize = 11.sp)
+                                                }
                                             }
-                                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                                Text("الأذكار", color = palette.text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                                                Text("اختيار مواضع موثقة من موسوعة V11", color = palette.muted, fontSize = 10.sp)
-                                            }
-                                        }
-                                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                            TextButton(modifier = Modifier.weight(1f), onClick = { adhkarInitialRoutine = true; showAdhkarEditor = true }) {
-                                                Text("إضافة روتينية", color = adhkarAccent, fontSize = 11.sp)
-                                            }
-                                            TextButton(modifier = Modifier.weight(1f), onClick = { adhkarInitialRoutine = false; showAdhkarEditor = true }) {
-                                                Text("إضافة غير روتينية", color = palette.muted, fontSize = 11.sp)
-                                            }
-                                        }
+                                        )
                                     }
-                                }
-                                Surface(
-                                    modifier = Modifier.fillMaxWidth().border(1.dp, quranAccent.copy(alpha = 0.34f), RoundedCornerShape(18.dp)),
-                                    shape = RoundedCornerShape(18.dp),
-                                    color = quranAccent.copy(alpha = 0.09f),
-                                    tonalElevation = 0.dp,
-                                    shadowElevation = 6.dp
-                                ) {
-                                    Column(
-                                        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
-                                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                                    ) {
-                                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                                            AzkarGlassIconTile(modifier = Modifier.size(34.dp), accent = quranAccent, glow = 0.12f, enabled = true) {
-                                                AzkarSemanticIcon(AzkarIconKind.QURAN, tint = quranAccent, modifier = Modifier.size(20.dp))
+                                } else {
+                                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                        DailyPlanCreateAxisCard(
+                                            palette = palette,
+                                            accent = adhkarAccent,
+                                            icon = AzkarIconKind.COLLECTIONS,
+                                            title = "الأذكار",
+                                            description = "اختيار مواضع موثقة من موسوعة V11",
+                                            routineLabel = "إضافة روتينية",
+                                            nonRoutineLabel = "إضافة غير روتينية",
+                                            onRoutine = { adhkarInitialRoutine = true; showAdhkarEditor = true },
+                                            onNonRoutine = { adhkarInitialRoutine = false; showAdhkarEditor = true }
+                                        )
+                                        DailyPlanCreateAxisCard(
+                                            palette = palette,
+                                            accent = quranAccent,
+                                            icon = AzkarIconKind.QURAN,
+                                            title = "القرآن الكريم",
+                                            description = "سورة أو جزء أو حزب أو نطاق صفحات",
+                                            routineLabel = "إضافة روتينية",
+                                            nonRoutineLabel = "إضافة غير روتينية",
+                                            onRoutine = { quranInitialRoutine = true; showQuranEditor = true },
+                                            onNonRoutine = { quranInitialRoutine = false; showQuranEditor = true }
+                                        )
+                                        DailyPlanCreateAxisCard(
+                                            palette = palette,
+                                            accent = prayerAccent,
+                                            icon = AzkarIconKind.PRAYER,
+                                            title = "الصلاة",
+                                            description = "أهداف العبادة الخاصة مع إعداد الفروض والسنن",
+                                            routineLabel = "هدف روتيني",
+                                            nonRoutineLabel = "هدف غير روتيني",
+                                            onRoutine = { prayerGoalInitialRoutine = true; showPrayerGoalEditor = true },
+                                            onNonRoutine = { prayerGoalInitialRoutine = false; showPrayerGoalEditor = true },
+                                            extraAction = {
+                                                TextButton(
+                                                    modifier = Modifier.fillMaxWidth(),
+                                                    enabled = prayerDefaultsReadyDate == presentation.date,
+                                                    onClick = { showPrayerSettings = true }
+                                                ) {
+                                                    Text("إعداد الفروض والسنن", color = prayerAccent, fontSize = 11.sp)
+                                                }
                                             }
-                                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                                Text("القرآن الكريم", color = palette.text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                                                Text("سورة أو جزء أو حزب أو نطاق صفحات", color = palette.muted, fontSize = 10.sp)
-                                            }
-                                        }
-                                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                            TextButton(modifier = Modifier.weight(1f), onClick = { quranInitialRoutine = true; showQuranEditor = true }) {
-                                                Text("إضافة روتينية", color = quranAccent, fontSize = 11.sp)
-                                            }
-                                            TextButton(modifier = Modifier.weight(1f), onClick = { quranInitialRoutine = false; showQuranEditor = true }) {
-                                                Text("إضافة غير روتينية", color = palette.muted, fontSize = 11.sp)
-                                            }
-                                        }
-                                    }
-                                }
-                                Surface(
-                                    modifier = Modifier.fillMaxWidth().border(1.dp, prayerAccent.copy(alpha = 0.34f), RoundedCornerShape(18.dp)),
-                                    shape = RoundedCornerShape(18.dp),
-                                    color = prayerAccent.copy(alpha = 0.09f),
-                                    tonalElevation = 0.dp,
-                                    shadowElevation = 6.dp
-                                ) {
-                                    Column(
-                                        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
-                                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                                    ) {
-                                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                                            AzkarGlassIconTile(modifier = Modifier.size(34.dp), accent = prayerAccent, glow = 0.12f, enabled = true) {
-                                                AzkarSemanticIcon(AzkarIconKind.PRAYER, tint = prayerAccent, modifier = Modifier.size(20.dp))
-                                            }
-                                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                                Text("الصلاة", color = palette.text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                                                Text("أهداف العبادة الخاصة مع إعداد الفروض والسنن", color = palette.muted, fontSize = 10.sp)
-                                            }
-                                        }
-                                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                            TextButton(modifier = Modifier.weight(1f), onClick = { prayerGoalInitialRoutine = true; showPrayerGoalEditor = true }) {
-                                                Text("هدف روتيني", color = prayerAccent, fontSize = 11.sp)
-                                            }
-                                            TextButton(modifier = Modifier.weight(1f), onClick = { prayerGoalInitialRoutine = false; showPrayerGoalEditor = true }) {
-                                                Text("هدف غير روتيني", color = palette.muted, fontSize = 11.sp)
-                                            }
-                                        }
-                                        TextButton(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            enabled = prayerDefaultsReadyDate == presentation.date,
-                                            onClick = { showPrayerSettings = true }
-                                        ) {
-                                            Text("إعداد الفروض والسنن", color = palette.accent, fontSize = 11.sp)
-                                        }
+                                        )
                                     }
                                 }
                             }
@@ -1986,6 +1988,86 @@ internal fun DailyPlanDashboardV2Content(
                         TextButton(onClick = onRetry) { Text("إعادة المحاولة", color = palette.accent) }
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DailyPlanCreateAxisCard(
+    modifier: Modifier = Modifier,
+    palette: Palette,
+    accent: Color,
+    icon: AzkarIconKind,
+    title: String,
+    description: String,
+    routineLabel: String,
+    nonRoutineLabel: String,
+    onRoutine: () -> Unit,
+    onNonRoutine: () -> Unit,
+    extraAction: (@Composable () -> Unit)? = null
+) {
+    Surface(
+        modifier = modifier.fillMaxWidth()
+            .shadow(8.dp, RoundedCornerShape(20.dp))
+            .border(1.dp, accent.copy(alpha = 0.38f), RoundedCornerShape(20.dp)),
+        shape = RoundedCornerShape(20.dp),
+        color = palette.surface,
+        tonalElevation = 0.dp,
+        shadowElevation = 7.dp
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(9.dp)
+        ) {
+            Box(
+                modifier = Modifier.fillMaxWidth().height(4.dp)
+                    .background(accent.copy(alpha = 0.88f))
+            )
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(9.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(9.dp)
+                ) {
+                    AzkarGlassIconTile(
+                        modifier = Modifier.size(38.dp),
+                        accent = accent,
+                        glow = 0.06f,
+                        enabled = true
+                    ) {
+                        AzkarSemanticIcon(icon, tint = accent, modifier = Modifier.size(21.dp))
+                    }
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(3.dp)
+                    ) {
+                        Text(title, color = palette.text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                        Text(description, color = palette.muted, fontSize = 10.sp)
+                    }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    TextButton(
+                        modifier = Modifier.weight(1f)
+                            .border(1.dp, accent.copy(alpha = 0.30f), RoundedCornerShape(12.dp)),
+                        onClick = onRoutine
+                    ) {
+                        Text(routineLabel, color = accent, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                    TextButton(
+                        modifier = Modifier.weight(1f)
+                            .border(1.dp, palette.muted.copy(alpha = 0.22f), RoundedCornerShape(12.dp)),
+                        onClick = onNonRoutine
+                    ) {
+                        Text(nonRoutineLabel, color = palette.muted, fontSize = 10.sp)
+                    }
+                }
+                extraAction?.invoke()
             }
         }
     }
