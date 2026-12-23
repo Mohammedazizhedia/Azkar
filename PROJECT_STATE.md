@@ -4634,3 +4634,12 @@ V2 Adhkar reminder completion now reads the same group-context counter as the vi
 - This is display-only: no V11 content, target resolution, user overrides, counter progress, or persistence keys were changed.
 - Source commit: `b710d7fc908140004958b6e75c60e25522635bee`.
 - Source-level review only; no tests, compilation, APK, emulator, or device validation.
+
+## 2026-12-23 — Prayer-to-Adhkar typed handoff
+
+- Prayer post-prayer Adhkar now captures `AdhkarLaunchRequest` with `PRAYER_POST_PRAYER`, ordered placement IDs, canonical mapping, resolved target snapshots, `GLOBAL_PLACEMENT` counter mode, and a Prayer return token focused on the first placement.
+- The Prayer handoff continues using the existing global placement counter ledger; it does not enter the Daily Plan date/context store.
+- The Adhkar toolbar back arrow now honors the Prayer return destination, clears the active handoff state, and returns to Prayer just like system Back.
+- Source commit: `80e8ec8b1e3382e43b377798cc3fcfab2b4b4c31`.
+- Source-level checks confirmed the Prayer origin, global ledger mode, return token, toolbar return branch, and persistent collapsed-card source count. No tests, compilation, APK, emulator, or device validation.
+- Home morning/evening/favorites shortcuts and the general Adhkar landing still use legacy browse navigation; they remain the next handoff/replacement target.
