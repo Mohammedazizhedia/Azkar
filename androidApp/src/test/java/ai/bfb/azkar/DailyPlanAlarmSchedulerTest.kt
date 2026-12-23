@@ -53,6 +53,21 @@ class DailyPlanAlarmSchedulerTest {
         assertTrue(areV2AdhkarMembersComplete(listOf("shared"), 5, emptySet(), progress, null))
     }
 
+    @Test fun completedSessionTotalsStillSuppressReminderAfterActiveCounterReset() {
+        val date = LocalDate.of(2026, 12, 23)
+        val groupKey = ai.bfb.azkar.data.dailyplan.DailyPlanDhikrProgress.contextKey("shared", "group-a")
+        val progress = ai.bfb.azkar.data.dailyplan.DailyPlanDhikrProgress(
+            date = date,
+            counts = emptyMap(),
+            appliedEventIds = emptySet(),
+            contextualCounts = emptyMap(),
+            totalCounts = emptyMap(),
+            contextualTotals = mapOf(groupKey to 5)
+        )
+        assertTrue(areV2AdhkarMembersComplete(listOf("shared"), 5, emptySet(), progress, "group-a"))
+        assertFalse(areV2AdhkarMembersComplete(listOf("shared"), 5, emptySet(), progress, "group-b"))
+    }
+
     @Test fun completedMemberSnapshotAlsoSuppressesGroupedReminder() {
         val progress = ai.bfb.azkar.data.dailyplan.DailyPlanDhikrProgress(
             date = LocalDate.of(2026, 12, 23),
