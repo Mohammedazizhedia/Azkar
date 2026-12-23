@@ -1,7 +1,17 @@
+## 2026-12-23 — Build 20 signed APK success
+
+- Built from source commit `c0e0979500ef662d88070d28d1d813ef3c0bf52a` on `main`; workflow run [#51340801602](https://github.com/Mohammedazizhedia/Azkar/actions/runs/51340801602) completed successfully.
+- APK: `Azkar_v0.3.0-dev_build20_debug.apk`; application ID `ai.bfb.azkar.debug`; version `0.3.0-dev`; build `20`.
+- Stable signing-key verification and final package/version/signature verification passed. Certificate SHA-256: `57fd77f3d60faa95c362668b89c83cfe80a4ffd32f9f68edcf731d5b2064ce3c`.
+- APK SHA-256: `9cd1cf499c301112ff1278107af3acb616b920a2a2b4091f742d2a57924f318d`. Artifact `azkar-build20-debug-apk` (ID `17665599780`) is retained through 2027-01-06.
+- APK-only workflow: no tests and no emulator. User installation and visual acceptance on phone and tablet remain pending.
+
+---
+
 ## 2026-12-23 — Build 20 Kotlin compile follow-up
 
 - [x] Replace cross-module nullable-property smart casts in group completion and V2 card counters with safe context extraction.
-- [ ] Retry signed Build 20 APK from current `main`; verify package/version/signature; no tests or emulator.
+- [x] Build 20 APK from current `main`; package/version/signature verified and stable signing key retained. No tests or emulator.
 - [ ] Install and check the three page stages on phone and tablet; confirm Adhkar and Daily Plan V2 behavior remains intact.
 
 ---
@@ -13,7 +23,7 @@
 - [x] Add stage 3: hide toolbar/footer and remove inner/outer card frames and the QVP page frame while preserving the printed page layout.
 - [x] Use pinch transitions only at the fitted page; preserve native zoom/reflow while zoomed.
 - [x] Repair Daily Plan V2 resolver scope and progress-model import errors from the failed Build 20 compile.
-- [ ] Exact-main Build 20 APK verification and stable-signature check; no emulator.
+- [x] Exact-main Build 20 APK verification and stable-signature check; no emulator.
 - [ ] User acceptance on phone and tablet: verify all three stages, no clipped Quran content, and unchanged adhkar/Daily Plan behavior.
 
 ---
@@ -24,7 +34,7 @@
 - [x] Keep notifications permission-aware and defer/replay reminders when notifications are unavailable.
 - [x] Restore alarm windows after reboot, clock/time-zone changes, exact-alarm permission changes, and app replacement.
 - [x] Ensure daily rolling-window refresh continues while reminders are enabled, including gaps before weekly/monthly/yearly recurrence dates.
-- [ ] APK-only build from the resulting main head; do not run emulator. User physical-device acceptance is the next validation step.
+- [x] APK-only Build 20 packaging from the resulting mainline source; no emulator. User physical-device acceptance is the next validation step.
 
 ## 2026-12-22 — Refresh pinned Quranpedia package downloads
 

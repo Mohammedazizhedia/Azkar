@@ -1,7 +1,17 @@
+## 2026-12-23 — Build 20 signed APK success
+
+- Built from source commit `c0e0979500ef662d88070d28d1d813ef3c0bf52a` on `main`; workflow run [#51340801602](https://github.com/Mohammedazizhedia/Azkar/actions/runs/51340801602) completed successfully.
+- APK: `Azkar_v0.3.0-dev_build20_debug.apk`; application ID `ai.bfb.azkar.debug`; version `0.3.0-dev`; build `20`.
+- Stable signing-key verification and final package/version/signature verification passed. Certificate SHA-256: `57fd77f3d60faa95c362668b89c83cfe80a4ffd32f9f68edcf731d5b2064ce3c`.
+- APK SHA-256: `9cd1cf499c301112ff1278107af3acb616b920a2a2b4091f742d2a57924f318d`. Artifact `azkar-build20-debug-apk` (ID `17665599780`) is retained through 2027-01-06.
+- APK-only workflow: no tests and no emulator. User installation and visual acceptance on phone and tablet remain pending.
+
+---
+
 ## Unreleased — Daily Plan V2 cross-module counter smart-cast fix (2026-12-23)
 - Replaced two unstable smart casts of the public nullable `adhkarProgressContextId` property with safe nullable context extraction.
 - Group-context counters remain isolated; legacy counts are used only when the context ID is blank or absent.
-- Build 20 retry pending; no emulator or tests are run in the APK-only workflow.
+- Build 20 run `51340801602` succeeded; signed APK package/version/signature verified. No emulator or tests were run.
 
 ## Unreleased — Mushaf three-stage page presentation and Build 20 recovery (2026-12-23)
 - Kept the default Hafs reader and existing settings as stage 1, reducing outer and page-card margins to near zero.
@@ -9,18 +19,18 @@
 - Added stage 3: hide toolbar/footer and remove inner/outer card frames and the QVP page frame, without changing page data or printed layout.
 - Stage changes are pinch-driven at the fitted page; native zoom/reflow remains available when zoomed.
 - Repaired the Daily Plan V2 resolver callback scope and missing progress-model import that blocked the previous Build 20 Kotlin compile.
-- Build verification and physical-device acceptance are pending; no emulator is used.
+- Build 20 run `51340801602` succeeded; physical-device acceptance remains pending. No emulator was used.
 
 ## Unreleased — Daily Plan V2 recurring reminder scheduling (2026-12-23)
 - Audited V2 reminder scheduling, receiver revalidation, notification availability checks, deferred replay, and boot/time-change restoration.
 - Fixed the rolling-window refresh so recurring weekly, monthly, and yearly plan items are discovered even when no reminder is due in the next two operational dates.
-- No emulator or tests were run. APK-only packaging is pending.
+- Build 20 APK-only packaging subsequently succeeded; no emulator or tests were run.
 
 ## Unreleased — Daily Plan V2 group membership/order (2026-12-23)
 - Merged the group-context work into `main` (PR #249, merge commit `226a2d3`).
 - Persisted V11 canonical Adhkar membership in existing user groups when authoring V2 plan rules.
 - Ordered group shortcuts and group items using the saved hierarchy and membership order.
-- No tests, compilation, device checks, or APK build performed.
+- At the time of the merge, no tests, compilation, device checks, or APK build had been performed; Build 20 later succeeded.
 
 ---
 
@@ -30,7 +40,7 @@
 - Added optional group and progress-context identity to V2 Adhkar plan items and projection deduplication.
 - Added schema-2 date-scoped group counters with backward-compatible schema-1 reads; existing canonical counts remain intact.
 - Connected V2 Adhkar cards and completion summaries to group-scoped counters.
-- PR #249 is merged into `main` (merge commit `226a2d3`). Exact-head Build 20 compilation later exposed missing resolver scope and progress-model import references; recovery is tracked in the newest entry above.
+- PR #249 is merged into `main` (merge commit `226a2d3`). Build 20 later passed after resolver-scope, progress-model import, and nullable-context smart-cast fixes.
 
 ---
 

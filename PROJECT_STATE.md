@@ -1,18 +1,28 @@
-## 2026-12-23 — Build 20 Kotlin compile follow-up
+## 2026-12-23 — Build 20 signed APK success
 
-- The first mainline recovery build removed the missing resolver-scope and progress-model import errors, then exposed two Kotlin smart-cast errors when reading the cross-module nullable `adhkarProgressContextId` property.
-- Replaced those property smart casts with safe nullable context extraction in the group completion summary and V2 adhkar card counter. Group-scoped counters still take precedence when a context ID exists; legacy canonical counts remain the fallback only for blank/missing context IDs.
-- Build 20 run `51340136869` on `6eb60b9` failed at Kotlin compilation; no APK artifact was created. Stable signing-key verification passed. Next: retry exact-main Build 20, no tests/emulator.
+- Built from source commit `c0e0979500ef662d88070d28d1d813ef3c0bf52a` on `main`; workflow run [#51340801602](https://github.com/Mohammedazizhedia/Azkar/actions/runs/51340801602) completed successfully.
+- APK: `Azkar_v0.3.0-dev_build20_debug.apk`; application ID `ai.bfb.azkar.debug`; version `0.3.0-dev`; build `20`.
+- Stable signing-key verification and final package/version/signature verification passed. Certificate SHA-256: `57fd77f3d60faa95c362668b89c83cfe80a4ffd32f9f68edcf731d5b2064ce3c`.
+- APK SHA-256: `9cd1cf499c301112ff1278107af3acb616b920a2a2b4091f742d2a57924f318d`. Artifact `azkar-build20-debug-apk` (ID `17665599780`) is retained through 2027-01-06.
+- APK-only workflow: no tests and no emulator. User installation and visual acceptance on phone and tablet remain pending.
 
 ---
 
-## 2026-12-23 — Mushaf three-stage page presentation and Build 20 recovery
+## 2026-12-23 — Build 20 Kotlin compile follow-up (historical failure; resolved by success checkpoint above)
+
+- The first mainline recovery build removed the missing resolver-scope and progress-model import errors, then exposed two Kotlin smart-cast errors when reading the cross-module nullable `adhkarProgressContextId` property.
+- Replaced those property smart casts with safe nullable context extraction in the group completion summary and V2 adhkar card counter. Group-scoped counters still take precedence when a context ID exists; legacy canonical counts remain the fallback only for blank/missing context IDs.
+- Build 20 run `51340136869` on `6eb60b9` failed at Kotlin compilation; no APK artifact was created in that attempt. The nullable-property fixes were committed in `c0e0979`; the subsequent Build 20 run succeeded as recorded above.
+
+---
+
+## 2026-12-23 — Mushaf three-stage page presentation and Build 20 recovery (implementation checkpoint; superseded by success checkpoint above)
 
 - Source base: `main` at `24dad0412c17e87f16ebbb05c9daeec07ac781fb`, including merged Daily Plan V2 group-context updates (PR #249) and recurring reminder work.
 - Stage 1 is the default Hafs reader with existing settings, the original reader chrome, and near-zero external/page-card margins. Stage 2 hides the top toolbar, retains the page frame and Juz/Hizb/page/Surah footer cards, and expands the page viewport. Stage 3 hides reader chrome and both page-card frames for page-only focus. Pinch stage changes occur at the fitted printed page; native zoom/reflow remains available when zoomed.
 - Page bytes, verse order, printed page layout, user preferences, QVP zoom-step preference, Quran data, and non-reader features remain unchanged. Stage selection is temporary and resets to the default when the reader is reopened.
-- Repaired the resolver-scope and progress-model import errors found in the failed Build 20 attempt. Exact-main APK build is the verification gate; no emulator is used.
-- Build 20 on `fcc6f46` failed during Kotlin compilation in `DailyPlanDashboardV2Preview.kt`; no APK artifact was produced. Last successful signed APK remains Build 19 from `f40d59e`.
+- Repaired the resolver-scope and progress-model import errors found in the failed Build 20 attempt; the remaining cross-module smart-cast errors and successful retry are recorded in the newer checkpoints above.
+- At the time of this checkpoint, Build 20 on `fcc6f46` had failed during Kotlin compilation and Build 19 was the last successful signed APK. Build 20 later succeeded from `c0e0979`.
 - Phone/tablet visual acceptance remains pending until installation. Continue on `main`; no new branch or parallel reader implementation.
 
 ---
@@ -23,13 +33,13 @@
 - Notification permission, app-level notification disablement, and channel disablement are checked. When unavailable, the reminder is deferred for up to 12 hours and replayed on app resume after permission/settings are restored. Boot/time/time-zone/exact-alarm/package-replacement events rebuild the rolling schedule.
 - Fixed a recurrence gap: the daily operational-boundary refresh is now scheduled whenever plan reminders are enabled, even if no item is due today or tomorrow. Weekly/monthly/yearly occurrences can therefore enter the rolling two-day alarm window instead of being missed indefinitely.
 - Exact alarms are used only when permitted; otherwise the scheduler uses the inexact idle-allowed fallback. No emulator was run.
-- Remaining release boundary: exact-head automated verification is not run in this slice; APK-only build is the next step, with no tests or emulator. Physical-device acceptance remains with the user after installing the APK.
+- Historical release boundary at this checkpoint: exact-head verification and APK packaging were pending. Build 20 subsequently succeeded; physical-device acceptance remains with the user after installation.
 
 ## 2026-12-23 — Main branch checkpoint
 
 Daily Plan V2 Adhkar group-context work is now merged into `main` (PR #249, merge commit `226a2d3`). The dashboard now persists selected V11 canonical dhikr IDs into the selected existing user-group tree, appending only missing members. Group shortcuts follow the saved hierarchy order; items within a group follow the saved membership order. The implementation reuses `SharedPreferencesUserDhikrGroupRepository` and existing group operations; no parallel group system was introduced.
 
-Next: replace arrow-only ordering controls with drag-and-drop in the existing group manager, then proceed to ijtihadi target-rule precedence and occurrence lifecycle. No tests, compilation, lint, device checks, or APK build have been run. Continue directly on `main`; do not create feature branches or new workstreams.
+At the time of the merge checkpoint, verification and APK packaging were pending. Build 20 subsequently passed; remaining V2 work includes drag-and-drop ordering, ijtihadi target-rule precedence, and occurrence lifecycle. Continue directly on `main`.
 
 ---
 
