@@ -128,3 +128,5 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 # Build request: [build-apk] Build 25 APK for reader layout, drag/drop hit target, and ijtihadi target persistence fixes; APK assembly only, no tests or emulator.
+
+# Build 25 trigger marker: [build-apk] reader layout, drag/drop and ijtihadi-target persistence.
