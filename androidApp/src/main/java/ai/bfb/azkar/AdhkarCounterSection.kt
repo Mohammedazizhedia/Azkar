@@ -80,7 +80,7 @@ internal fun AdhkarCounterSection(
                 )
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Text("$count", color = palette.text, fontSize = 36.sp, fontWeight = FontWeight.Bold)
-                    Text("من $target", color = palette.muted, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                    Text("من $target", color = palette.muted, fontSize = 13.sp, fontWeight = FontWeight.Medium, modifier = Modifier.clickable { showCountOptions = true })
                     Text("اضغط للتسبيح", color = palette.accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
