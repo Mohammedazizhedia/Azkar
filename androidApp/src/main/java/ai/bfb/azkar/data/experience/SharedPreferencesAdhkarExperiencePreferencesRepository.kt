@@ -108,7 +108,12 @@ class SharedPreferencesAdhkarExperiencePreferencesRepository(
     override fun loadRestoration(): HiddenAdhkarRestorationPreferences = read(KEY_RESTORATION) { json ->
         HiddenAdhkarRestorationPreferences(
             restoreWhenLeavingIncompleteCategory = json.optBoolean("restoreWhenLeavingIncompleteCategory", false),
-            restoreWhenLeavingAndReturning = json.optBoolean("restoreWhenLeavingAndReturning", false)
+            restoreWhenLeavingAndReturning = json.optBoolean("restoreWhenLeavingAndReturning", false),
+            resetCompletedListOnReentry = json.optBoolean("resetCompletedListOnReentry", true),
+            resetScope = enumValue(
+                json.optString("resetScope"),
+                AdhkarCompletedListResetScope.ALL_COLLECTIONS
+            )
         )
     }
 
@@ -116,6 +121,8 @@ class SharedPreferencesAdhkarExperiencePreferencesRepository(
         org.json.JSONObject()
             .put("restoreWhenLeavingIncompleteCategory", value.restoreWhenLeavingIncompleteCategory)
             .put("restoreWhenLeavingAndReturning", value.restoreWhenLeavingAndReturning)
+            .put("resetCompletedListOnReentry", value.resetCompletedListOnReentry)
+            .put("resetScope", value.resetScope.name)
     )
 
     private fun <T> read(key: String, decode: (org.json.JSONObject) -> T): T {
