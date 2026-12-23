@@ -230,8 +230,8 @@ internal fun DailyPlanDashboardV2Screen(
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
-                .background(palette.surface.copy(alpha = 0.94f))
+            modifier = Modifier.fillMaxWidth().shadow(7.dp, RoundedCornerShape(20.dp)).clip(RoundedCornerShape(20.dp))
+                .background(palette.surface.copy(alpha = 0.96f))
                 .border(1.dp, palette.accent.copy(alpha = 0.24f), RoundedCornerShape(20.dp))
                 .padding(horizontal = 7.dp, vertical = 5.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -257,8 +257,8 @@ internal fun DailyPlanDashboardV2Screen(
             }
         }
         Row(
-            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
-                .background(palette.surface.copy(alpha = 0.78f))
+            modifier = Modifier.fillMaxWidth().shadow(4.dp, RoundedCornerShape(16.dp)).clip(RoundedCornerShape(16.dp))
+                .background(palette.surface.copy(alpha = 0.88f))
                 .border(1.dp, palette.accent.copy(alpha = 0.16f), RoundedCornerShape(16.dp))
                 .padding(horizontal = 5.dp, vertical = 2.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -612,24 +612,29 @@ internal fun DailyPlanDashboardV2Content(
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth()
+                    .shadow(7.dp, RoundedCornerShape(20.dp))
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(palette.background.copy(alpha = 0.34f))
+                    .border(1.dp, palette.accent.copy(alpha = 0.30f), RoundedCornerShape(20.dp))
+                    .padding(horizontal = 13.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 AzkarGlassIconTile(
-                    modifier = Modifier.size(46.dp),
+                    modifier = Modifier.size(52.dp),
                     accent = palette.accent,
-                    glow = 0.18f,
+                    glow = 0.08f,
                     enabled = true
                 ) {
                     AzkarSemanticIcon(AzkarIconKind.PLAN, tint = palette.accent, modifier = Modifier.size(27.dp))
                 }
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text("مساحة خطتك اليومية", color = palette.text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                    Text("وردك • عبادتك • إنجازك", color = palette.accent, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                    Text("مساحة خطتك اليومية", color = palette.text, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("وردك • عبادتك • إنجازك", color = palette.accent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     Text("أنشئ خطتك وتابع تقدمك بهدوء لكل يوم.", color = palette.muted, fontSize = 10.sp)
                 }
             }
