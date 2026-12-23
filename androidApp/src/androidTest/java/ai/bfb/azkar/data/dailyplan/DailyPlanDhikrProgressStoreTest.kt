@@ -134,6 +134,31 @@ class DailyPlanDhikrProgressStoreTest {
         }
     }
 
+    @Test fun schemaTwoContextCountersMigrateToActiveAndCumulativeValues() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val prefs = context.getSharedPreferences("azkar_daily_plan_dhikr_progress_v1", Context.MODE_PRIVATE)
+        val date = LocalDate.of(2099, 7, 9)
+        val key = "day_$date"
+        val original = prefs.getString(key, null)
+        try {
+            val contextualKey = DailyPlanDhikrProgress.contextKey("dhikr-shared", "group-a")
+            val schemaTwo = org.json.JSONObject()
+                .put("schemaVersion", 2)
+                .put("date", date.toString())
+                .put("counts", org.json.JSONObject().put("dhikr-shared", 3))
+                .put("contextualCounts", org.json.JSONObject().put(contextualKey, 4))
+                .put("appliedEventIds", org.json.JSONArray())
+            prefs.edit().putString(key, schemaTwo.toString()).commit()
+
+            val loaded = DailyPlanDhikrProgressStore(context).load(date)
+            assertEquals(3, loaded.totalCount("dhikr-shared"))
+            assertEquals(4, loaded.count("dhikr-shared", "group-a"))
+            assertEquals(4, loaded.totalCount("dhikr-shared", "group-a"))
+        } finally {
+            restore(prefs, key, original)
+        }
+    }
+
     @Test fun completedSessionClearsActiveContextButPreservesDateTotals() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val prefs = context.getSharedPreferences("azkar_daily_plan_dhikr_progress_v1", Context.MODE_PRIVATE)
