@@ -3134,3 +3134,5 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Source-only changes on `main`; no tests, compilation, APK, emulator, or device validation performed.
 
 - Follow-up: normalized drag/drop insertion so the dragged item lands immediately before the hovered sibling, consistently across all updated lists.
+
+- Removed the old up/down arrow reorder menu actions; drag handles are the direct reorder interaction.
