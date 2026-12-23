@@ -966,7 +966,10 @@ private fun AzkarApp(
         }.isSuccess
     }
 
-    fun isDailyPlanDhikrSessionComplete(updatedDhikrId: String, updatedCount: Int): Boolean {
+    fun isDailyPlanDhikrSessionComplete(
+        updatedDhikrId: String? = null,
+        updatedCount: Int? = null
+    ): Boolean {
         val canonicalMembers = planSessionMemberIds.mapNotNull { memberId ->
             allAdhkar.firstOrNull { it.id == memberId }?.canonicalDhikrId ?: memberId
         }.distinct()
@@ -974,7 +977,7 @@ private fun AzkarApp(
             val memberTarget = dailyPlanSessionTargetOverrides[canonicalId]
                 ?: allAdhkar.firstOrNull { it.canonicalDhikrId == canonicalId }?.initialTarget
                 ?: 1
-            val memberCount = if (canonicalId == updatedDhikrId) updatedCount
+            val memberCount = if (canonicalId == updatedDhikrId && updatedCount != null) updatedCount
                 else dailyPlanSessionProgress[canonicalId] ?: 0
             memberCount >= memberTarget.coerceAtLeast(1)
         }
@@ -1462,13 +1465,14 @@ private fun AzkarApp(
         val targetId = sessionIds.firstOrNull() ?: return@LaunchedEffect
         val targetDhikr = selectedDhikrs.first()
         restoreHiddenAdhkarWhenReturningHome()
-        beginDailyPlanDhikrSession(planDate, sessionIds, projectedItem?.adhkarProgressContextId)
         dailyPlanSessionTargetOverrides = selectedDhikrs.associate { dhikr ->
             dhikr.canonicalDhikrId to (
                 if (appSettings.useIjtihadiCounts) ijtihadiDefaultTarget(dhikr, projectedItem?.adhkarGroupId)
                 else normalDefaultTarget(dhikr)
             ).coerceAtLeast(1)
         }
+        beginDailyPlanDhikrSession(planDate, sessionIds, projectedItem?.adhkarProgressContextId)
+        if (isDailyPlanDhikrSessionComplete()) completeDailyPlanDhikrSession()
         returnToDailyPlanV2AfterDhikr = true
         dailyPlanV2ReturnDate = planDate
         selectedCollection = targetDhikr.categoryId
@@ -4024,15 +4028,16 @@ private fun AzkarApp(
                     val validIds = selectedDhikrs.map { it.id }.distinct()
                     if (validIds.isNotEmpty()) {
                         dailyPlanV2ReturnDate = taskDate
-                        beginDailyPlanDhikrSession(taskDate, validIds, groupContextId)
-                        activeDailyPlanDhikrGroupTitle = groupTitle
-                                                returnToDailyPlanV2AfterDhikr = true
-                        dailyPlanSessionDhikrIds = validIds
                         dailyPlanSessionTargetOverrides = selectedDhikrs.associate { dhikr ->
                             dhikr.canonicalDhikrId to (
                                 targetOverrides[dhikr.id] ?: targetOverrides[dhikr.canonicalDhikrId] ?: dhikr.initialTarget
                             ).coerceAtLeast(1)
                         }
+                        beginDailyPlanDhikrSession(taskDate, validIds, groupContextId)
+                        if (isDailyPlanDhikrSessionComplete()) completeDailyPlanDhikrSession()
+                        activeDailyPlanDhikrGroupTitle = groupTitle
+                        returnToDailyPlanV2AfterDhikr = true
+                        dailyPlanSessionDhikrIds = validIds
                         prayerSessionDhikrIds = null
                         selectedCollection = selectedDhikrs.firstOrNull()?.categoryId ?: "morning"
                         selectedSubgroupId = null
