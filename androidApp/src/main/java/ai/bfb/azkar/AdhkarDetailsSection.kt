@@ -44,36 +44,38 @@ internal fun AdhkarDetailsSection(
     statusColor: Color
 ) {
     var expanded by remember(itemKey) { mutableStateOf(false) }
-    TextButton(
-        onClick = { expanded = !expanded },
-        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp),
-        modifier = Modifier.align(Alignment.Start).heightIn(min = 32.dp)
-    ) {
-        Text(if (expanded) "إخفاء الفائدة والمصدر" else "عرض الفائدة والمصدر", fontSize = 11.sp)
-        Icon(if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = null)
-    }
-    if (expanded) {
-        Column(
-            Modifier.fillMaxWidth()
-                .clip(RoundedCornerShape(12.dp))
-                .background(backgroundColor.copy(alpha = .55f))
-                .padding(10.dp),
-            verticalArrangement = Arrangement.spacedBy(5.dp)
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.Start) {
+        TextButton(
+            onClick = { expanded = !expanded },
+            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp),
+            modifier = Modifier.heightIn(min = 32.dp)
         ) {
-            Text("الفائدة والفضل", color = accentColor, fontSize = (12 * fontScale).sp, fontWeight = FontWeight.Bold)
-            Text(virtue, color = textColor, fontSize = (12 * fontScale).sp, lineHeight = (19 * fontScale).sp)
-            Text("المصدر: $source", color = mutedColor, fontSize = (10 * fontScale).sp, lineHeight = (15 * fontScale).sp)
-            Text("حالة التوثيق: $editorialStatusLabel", color = statusColor, fontSize = (10 * fontScale).sp, fontWeight = FontWeight.SemiBold)
-            repetitionDescription?.takeIf { it.isNotBlank() }?.let {
-                Text("وصف التكرار في المصدر: $it", color = mutedColor, fontSize = (10 * fontScale).sp, lineHeight = (15 * fontScale).sp)
-            }
-            if (repetitionNeedsReview) {
-                Text(
-                    "العدد يحتاج مراجعة؛ القيمة الحالية للعداد الشخصي وليست اعتمادًا للعدد.",
-                    color = Color(0xFF9A6419),
-                    fontSize = (10 * fontScale).sp,
-                    lineHeight = (15 * fontScale).sp
-                )
+            Text(if (expanded) "إخفاء الفائدة والمصدر" else "عرض الفائدة والمصدر", fontSize = 11.sp)
+            Icon(if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = null)
+        }
+        if (expanded) {
+            Column(
+                Modifier.fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(backgroundColor.copy(alpha = .55f))
+                    .padding(10.dp),
+                verticalArrangement = Arrangement.spacedBy(5.dp)
+            ) {
+                Text("الفائدة والفضل", color = accentColor, fontSize = (12 * fontScale).sp, fontWeight = FontWeight.Bold)
+                Text(virtue, color = textColor, fontSize = (12 * fontScale).sp, lineHeight = (19 * fontScale).sp)
+                Text("المصدر: $source", color = mutedColor, fontSize = (10 * fontScale).sp, lineHeight = (15 * fontScale).sp)
+                Text("حالة التوثيق: $editorialStatusLabel", color = statusColor, fontSize = (10 * fontScale).sp, fontWeight = FontWeight.SemiBold)
+                repetitionDescription?.takeIf { it.isNotBlank() }?.let {
+                    Text("وصف التكرار في المصدر: $it", color = mutedColor, fontSize = (10 * fontScale).sp, lineHeight = (15 * fontScale).sp)
+                }
+                if (repetitionNeedsReview) {
+                    Text(
+                        "العدد يحتاج مراجعة؛ القيمة الحالية للعداد الشخصي وليست اعتمادًا للعدد.",
+                        color = Color(0xFF9A6419),
+                        fontSize = (10 * fontScale).sp,
+                        lineHeight = (15 * fontScale).sp
+                    )
+                }
             }
         }
     }
