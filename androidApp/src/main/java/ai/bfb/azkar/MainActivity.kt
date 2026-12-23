@@ -1837,7 +1837,7 @@ private fun AzkarApp(
                                                     selectedCollection = id
                                                     selectedSubgroupId = null
                                                     val hasSubgroups = id != "favorites" && allAdhkar.any { it.categoryId == id && !it.subgroupId.isNullOrBlank() }
-                                                    adhkarBrowseLevel = if (openLeafGroupsDirectly && !hasSubgroups && id != "favorites") 2 else 1
+                                                    adhkarBrowseLevel = 2
                                                     scope.launch { drawerState.close() }
                                                 },
                                                 shape = RoundedCornerShape(14.dp),
@@ -1945,7 +1945,7 @@ private fun AzkarApp(
                                             selectedCollection = id
                                             selectedSubgroupId = null
                                             val hasSubgroups = id != "favorites" && allAdhkar.any { it.categoryId == id && !it.subgroupId.isNullOrBlank() }
-                                            adhkarBrowseLevel = if (openLeafGroupsDirectly && !hasSubgroups && id != "favorites") 2 else 1
+                                            adhkarBrowseLevel = 2
                                             scope.launch { drawerState.close() }
                                         }
                                         .padding(horizontal = 9.dp, vertical = 6.dp),
@@ -2776,17 +2776,17 @@ private fun AzkarApp(
                                 mutedColor = palette.muted,
                                 favoriteCount = favoriteIds.size,
                                 onOpenCollection = { categoryId ->
-                                    val hasSubgroups = landingCollections.firstOrNull { it.id == categoryId }?.subgroups?.isNotEmpty() == true
-                                    if (hasSubgroups) {
-                                        expandedCategoryIds = if (categoryId in expandedCategoryIds) expandedCategoryIds - categoryId else expandedCategoryIds + categoryId
-                                    } else {
-                                        selectedCollection = categoryId
-                                        selectedSubgroupId = null
-                                        activeAdhkarLaunchRequest = createGlobalAdhkarLaunch(AdhkarLaunchOrigin.ADHKAR_LANDING, categoryId, returnDestination = AdhkarReturnDestination.ADHKAR)
-                                        returnToAdhkarLandingAfterReader = true
-                                        returnToHomeDashboardAfterReader = false
-                                        adhkarBrowseLevel = 2
-                                    }
+                                    handleAdhkarCollectionChange(categoryId)
+                                    selectedCollection = categoryId
+                                    selectedSubgroupId = null
+                                    activeAdhkarLaunchRequest = createGlobalAdhkarLaunch(
+                                        AdhkarLaunchOrigin.ADHKAR_LANDING,
+                                        categoryId,
+                                        returnDestination = AdhkarReturnDestination.ADHKAR
+                                    )
+                                    returnToAdhkarLandingAfterReader = true
+                                    returnToHomeDashboardAfterReader = false
+                                    adhkarBrowseLevel = 2
                                 },
                                 onOpenFavorites = {
                                     selectedCollection = "favorites"
@@ -2800,14 +2800,6 @@ private fun AzkarApp(
                                     selectedCollection = "custom:$groupId"
                                     selectedSubgroupId = null
                                     activeAdhkarLaunchRequest = createGlobalAdhkarLaunch(AdhkarLaunchOrigin.ADHKAR_LANDING, "custom:$groupId", userGroupId = groupId, returnDestination = AdhkarReturnDestination.ADHKAR)
-                                    returnToAdhkarLandingAfterReader = true
-                                    returnToHomeDashboardAfterReader = false
-                                    adhkarBrowseLevel = 2
-                                },
-                                onOpenAll = { categoryId ->
-                                    selectedCollection = categoryId
-                                    selectedSubgroupId = null
-                                    activeAdhkarLaunchRequest = createGlobalAdhkarLaunch(AdhkarLaunchOrigin.ADHKAR_LANDING, categoryId, returnDestination = AdhkarReturnDestination.ADHKAR)
                                     returnToAdhkarLandingAfterReader = true
                                     returnToHomeDashboardAfterReader = false
                                     adhkarBrowseLevel = 2
@@ -3255,21 +3247,21 @@ private fun AzkarApp(
                         showHomeDashboard = false; selectedCollection = "morning"; selectedSubgroupId = null
                         activeAdhkarLaunchRequest = createGlobalAdhkarLaunch(AdhkarLaunchOrigin.HOME_SHORTCUT, "morning", returnDestination = AdhkarReturnDestination.HOME)
                         returnToHomeDashboardAfterReader = true; returnToAdhkarLandingAfterReader = false
-                        adhkarBrowseLevel = if (openLeafGroupsDirectly && allAdhkar.none { it.categoryId == "morning" && !it.subgroupId.isNullOrBlank() }) 2 else 1
+                        adhkarBrowseLevel = 2
                     },
                     onOpenEvening = {
                         restoreHiddenAdhkarWhenReturningHome(); handleAdhkarCollectionChange("evening")
                         showHomeDashboard = false; selectedCollection = "evening"; selectedSubgroupId = null
                         activeAdhkarLaunchRequest = createGlobalAdhkarLaunch(AdhkarLaunchOrigin.HOME_SHORTCUT, "evening", returnDestination = AdhkarReturnDestination.HOME)
                         returnToHomeDashboardAfterReader = true; returnToAdhkarLandingAfterReader = false
-                        adhkarBrowseLevel = if (openLeafGroupsDirectly && allAdhkar.none { it.categoryId == "evening" && !it.subgroupId.isNullOrBlank() }) 2 else 1
+                        adhkarBrowseLevel = 2
                     },
                     onOpenAfterPrayer = {
                         restoreHiddenAdhkarWhenReturningHome(); handleAdhkarCollectionChange("after_prayer")
                         showHomeDashboard = false; selectedCollection = "after_prayer"; selectedSubgroupId = null
                         activeAdhkarLaunchRequest = createGlobalAdhkarLaunch(AdhkarLaunchOrigin.HOME_SHORTCUT, "after_prayer", returnDestination = AdhkarReturnDestination.HOME)
                         returnToHomeDashboardAfterReader = true; returnToAdhkarLandingAfterReader = false
-                        adhkarBrowseLevel = if (openLeafGroupsDirectly && allAdhkar.none { it.categoryId == "after_prayer" && !it.subgroupId.isNullOrBlank() }) 2 else 1
+                        adhkarBrowseLevel = 2
                     },
                     onOpenFavorites = {
                         restoreHiddenAdhkarWhenReturningHome(); handleAdhkarCollectionChange("favorites")
