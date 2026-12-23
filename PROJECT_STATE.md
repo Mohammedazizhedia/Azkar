@@ -4660,3 +4660,11 @@ V2 Adhkar reminder completion now reads the same group-context counter as the vi
 - Home shortcut and Adhkar landing entry points were reviewed and already create typed global-placement launch requests; no duplicate navigation path was added.
 - Source commit: `5071abf885b8923ae0db5910e20e7c83ceae7ca9`.
 - Source-level inspection only; no tests, compilation, APK, emulator, or device validation.
+
+## 2026-12-23 — Folded source repetition metadata
+
+- Expanded the always-visible repetition summary in `DhikrCard`: source default count, recorded ijtihadi count when present, source repetition description, and a review warning when the source count policy requires editorial review.
+- These fields remain visible while the virtue/source details section is collapsed; the expanded details still retain their full explanation.
+- Display-only change: no source package, V11 records, user target overrides, target selection, or counter state was modified.
+- Source commit: `c25a4212c67cb5b9242df0436314304f72b04e92`.
+- Source-level inspection only; no tests, compilation, APK, emulator, or device validation.
