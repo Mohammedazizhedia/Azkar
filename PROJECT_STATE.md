@@ -4516,3 +4516,15 @@ V2 Adhkar reminder completion now reads the same group-context counter as the vi
 - Performance observations are source-level candidates only; no profiler/device measurements were performed.
 - No Kotlin source changed. No tests, build, APK, emulator or device validation was run. Do not build unless explicitly requested.
 - Next work: implementation-readiness review and exact file/component boundary, followed by a small typed-route/launch-context batch with focused tests before any UI entry-point migration.
+
+
+## 2026-12-23 — First Adhkar launch-contract implementation checkpoint
+
+- Source implementation is now underway on `main`; source checkpoint before this documentation update: `8c94943465d3d4d68d51bc59d803f5421e3981ba`.
+- Added `core-domain/.../navigation/AdhkarLaunchRequest.kt` with typed origin, ordered placement IDs, canonical mapping, per-placement target overrides, counter mode, captured plan date and return token.
+- Added `AdhkarSessionGateway.kt` with separate adapters for global placement counters and Daily Plan date/context progress. Date-wide Daily Plan tasks retain the existing null-context behavior; custom groups keep their exact context.
+- `MainActivity.kt` now captures typed launch context for Daily Plan task and notification handoffs, while continuing to render the legacy Adhkar route. Return clears the pending request.
+- Added JVM and instrumentation test source. **Not run**; no Gradle build, APK, emulator or device validation was performed.
+- Known remaining integration gap: the current Daily Plan group callback does not yet pass a stable projected task/group selection plus dashboard scroll anchor. Extend that callback before migrating the dashboard to direct reader navigation.
+- Next: static review and close the launch-context handoff gaps, then run the focused tests only when build/test execution is explicitly authorized. Do not switch Home, Prayer or bottom navigation yet.
+- Build remains prohibited unless explicitly requested. Latest recorded APK remains Build 21.
