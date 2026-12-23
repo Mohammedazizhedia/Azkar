@@ -3015,3 +3015,10 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Completing all Adhkar in a group session resets only active display counters and unhides cards; cumulative totals and target settings remain. Partial sessions resume, and a new date starts fresh.
 - Scoped session undo state to date and group context. Calendar previews and immutable day-close scoring now use contextual cumulative totals and the resolved ijtihadi target.
 - Added instrumentation test source for migration, independent totals, session reset and date isolation. No tests, compilation, lint, emulator/device checks, or APK build were run.
+
+
+## Unreleased — 2026-12-23 (Adhkar occurrence lifecycle source review)
+- Confirmed date-based occurrence projection for one-time, daily, weekly, monthly and yearly Adhkar rules.
+- Confirmed each operational date has a separate active progress ledger; session presentation reset preserves date totals and earlier dates remain unchanged.
+- Confirmed group-context counters and closed-date mutation protection. Existing regression test source covers these cases but was not run.
+- Optional scheduled time remains persisted; notification delivery and device acceptance are not claimed complete.
