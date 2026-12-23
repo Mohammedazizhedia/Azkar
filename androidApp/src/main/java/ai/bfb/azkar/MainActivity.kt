@@ -2653,163 +2653,65 @@ private fun AzkarApp(
                         }
                     }
                     if (adhkarBrowseLevel == 0) {
-                        items(rootCategories, key = { it.first }) { (categoryId, categoryLabel, count) ->
-                            val subgroups = allAdhkar.filter { it.categoryId == categoryId && it.subgroupId != null && it.subgroupLabel != null }
-                                .groupBy { it.subgroupId!! }
-                                .map { (id, entries) -> Triple(id, entries.first().subgroupLabel.orEmpty(), entries.size) }
-                                .sortedBy { it.second }
-                            Column(
-                                modifier = Modifier.fillMaxWidth().animateContentSize().pointerInput(categoryId, expandedCategoryIds) {
-                                    var horizontalDrag = 0f
-                                    detectHorizontalDragGestures(
-                                        onHorizontalDrag = { _, delta -> horizontalDrag += delta },
-                                        onDragEnd = {
-                                            if (horizontalDrag < -56f && subgroups.isNotEmpty()) {
-                                                expandedCategoryIds = expandedCategoryIds + categoryId
-                                            } else if (horizontalDrag > 56f) {
-                                                expandedCategoryIds = expandedCategoryIds - categoryId
-                                            }
-                                            horizontalDrag = 0f
-                                        }
-                                    )
-                                }.drawWithContent {
-                                    drawContent()
-                                    if (activeCategoryDropTargetId == categoryId) {
-                                        val inset = 8.dp.toPx()
-                                        drawLine(
-                                            color = palette.accent,
-                                            start = androidx.compose.ui.geometry.Offset(inset, 2.dp.toPx()),
-                                            end = androidx.compose.ui.geometry.Offset(size.width - inset, 2.dp.toPx()),
-                                            strokeWidth = 4.dp.toPx(),
-                                            cap = androidx.compose.ui.graphics.StrokeCap.Round
-                                        )
+                        item(key = "adhkar-redesigned-landing") {
+                            val landingCollections = rootCategories.map { (categoryId, categoryLabel, count) ->
+                                val subgroups = allAdhkar
+                                    .filter { it.categoryId == categoryId && it.subgroupId != null && it.subgroupLabel != null }
+                                    .groupBy { it.subgroupId!! }
+                                    .map { (id, entries) ->
+                                        AdhkarLandingSubgroup(id, entries.first().subgroupLabel.orEmpty(), entries.size)
                                     }
+                                    .sortedBy { it.title }
+                                AdhkarLandingCollection(categoryId, categoryLabel, count, subgroups)
+                            }
+                            AdhkarLandingScreen(
+                                collections = landingCollections,
+                                expandedIds = expandedCategoryIds,
+                                backgroundColor = palette.background,
+                                surfaceColor = palette.surface,
+                                accentColor = palette.accent,
+                                textColor = palette.text,
+                                mutedColor = palette.muted,
+                                favoriteCount = favoriteIds.size,
+                                onOpenCollection = { categoryId ->
+                                    selectedCollection = categoryId
+                                    selectedSubgroupId = null
+                                    val hasSubgroups = landingCollections.firstOrNull { it.id == categoryId }?.subgroups?.isNotEmpty() == true
+                                    adhkarBrowseLevel = if (openLeafGroupsDirectly && !hasSubgroups) 2 else 1
                                 },
-                                verticalArrangement = Arrangement.spacedBy(7.dp)
-                            ) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Surface(
-                                        modifier = Modifier.weight(2.2f).clickable {
-                                            selectedCollection = categoryId
-                                            selectedSubgroupId = null
-                                            val hasSubgroups = allAdhkar.any { it.categoryId == categoryId && !it.subgroupId.isNullOrBlank() }
-                                            adhkarBrowseLevel = if (openLeafGroupsDirectly && !hasSubgroups) 2 else 1
-                                        },
-                                        shape = RoundedCornerShape(19.dp),
-                                        color = palette.surface,
-                                        border = androidx.compose.foundation.BorderStroke(1.dp, palette.accent.copy(alpha = if (categoryId in expandedCategoryIds) .42f else .20f)),
-                                        shadowElevation = 7.dp
-                                    ) {
-                                        Row(
-                                            Modifier.fillMaxWidth().padding(start = 13.dp, end = 5.dp, top = 13.dp, bottom = 13.dp),
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Icon(Icons.Default.FolderOpen, contentDescription = null, tint = palette.accent, modifier = Modifier.size(21.dp))
-                                            Spacer(Modifier.width(9.dp))
-                                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                                Text(categoryLabel, color = palette.text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                                                Text("${count} ذكر", color = palette.muted, fontSize = 11.sp, fontWeight = FontWeight.Medium)
-                                            }
-                                            Icon(
-                                                Icons.Default.DragHandle,
-                                                contentDescription = "اسحب لإعادة ترتيب الفئة",
-                                                tint = palette.muted,
-                                                modifier = Modifier.size(21.dp).dhikrReorderDragHandle(
-                                                    dhikrId = categoryId,
-                                                    listState = listState,
-                                                    visibleIds = rootCategories.map { it.first },
-                                                    onDrop = { targetId -> moveDrawerCategoryTo(categoryId, targetId) },
-                                                    onTargetChanged = { activeCategoryDropTargetId = it }
-                                                )
-                                            )
-                                            if (subgroups.isNotEmpty()) {
-                                                IconButton(onClick = {
-                                                    expandedCategoryIds = if (categoryId in expandedCategoryIds) expandedCategoryIds - categoryId else expandedCategoryIds + categoryId
-                                                }) {
-                                                    Icon(
-                                                        if (categoryId in expandedCategoryIds) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                                                        contentDescription = if (categoryId in expandedCategoryIds) "طي المجموعات الفرعية" else "فتح المجموعات الفرعية",
-                                                        tint = palette.accent
-                                                    )
-                                                }
-                                            }
-                                        }
-                                    }
-                                    Surface(
-                                        modifier = Modifier.weight(1f).clickable {
-                                            selectedCollection = categoryId
-                                            selectedSubgroupId = null
-                                            adhkarBrowseLevel = 2
-                                        },
-                                        shape = RoundedCornerShape(19.dp),
-                                        color = palette.surface,
-                                        border = androidx.compose.foundation.BorderStroke(1.dp, palette.accent.copy(alpha = .20f)),
-                                        shadowElevation = 7.dp
-                                    ) {
-                                        Column(
-                                            modifier = Modifier.fillMaxWidth().padding(horizontal = 5.dp, vertical = 11.dp),
-                                            horizontalAlignment = Alignment.CenterHorizontally,
-                                            verticalArrangement = Arrangement.spacedBy(5.dp)
-                                        ) {
-                                            Icon(Icons.Default.AutoStories, contentDescription = null, tint = palette.accent, modifier = Modifier.size(22.dp))
-                                            Text("عرض المجموعة", color = palette.text, fontSize = 10.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-                                        }
-                                    }
+                                onOpenFavorites = {
+                                    selectedCollection = "favorites"
+                                    selectedSubgroupId = null
+                                    adhkarBrowseLevel = 2
+                                },
+                                onOpenAll = { categoryId ->
+                                    selectedCollection = categoryId
+                                    selectedSubgroupId = null
+                                    adhkarBrowseLevel = 2
+                                },
+                                onToggleExpanded = { categoryId ->
+                                    expandedCategoryIds = if (categoryId in expandedCategoryIds) expandedCategoryIds - categoryId else expandedCategoryIds + categoryId
+                                },
+                                onOpenSubgroup = { categoryId, subgroupId ->
+                                    selectedCollection = categoryId
+                                    selectedSubgroupId = subgroupId
+                                    adhkarBrowseLevel = 2
+                                },
+                                dragHandle = { categoryId, visibleIds ->
+                                    Icon(
+                                        Icons.Default.DragHandle,
+                                        contentDescription = "اسحب لإعادة ترتيب الفئة",
+                                        tint = palette.muted,
+                                        modifier = Modifier.size(21.dp).dhikrReorderDragHandle(
+                                            dhikrId = categoryId,
+                                            listState = listState,
+                                            visibleIds = visibleIds,
+                                            onDrop = { targetId -> moveDrawerCategoryTo(categoryId, targetId) },
+                                            onTargetChanged = { activeCategoryDropTargetId = it }
+                                        )
+                                    )
                                 }
-                                if (categoryId in expandedCategoryIds) {
-                                    Surface(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        shape = RoundedCornerShape(17.dp),
-                                        color = palette.surface.copy(alpha = .72f),
-                                        border = androidx.compose.foundation.BorderStroke(1.dp, palette.accent.copy(alpha = .13f)),
-                                        shadowElevation = 2.dp
-                                    ) {
-                                        Column(Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
-                                            subgroups.forEach { (subgroupId, subgroupLabel, subgroupCount) ->
-                                                Row(
-                                                    Modifier.fillMaxWidth().clickable {
-                                                        selectedCollection = categoryId
-                                                        selectedSubgroupId = subgroupId
-                                                        adhkarBrowseLevel = 2
-                                                    }.padding(start = 22.dp, end = 14.dp, top = 9.dp, bottom = 9.dp),
-                                                    verticalAlignment = Alignment.CenterVertically
-                                                ) {
-                                                    Icon(Icons.Default.SubdirectoryArrowLeft, contentDescription = null, tint = palette.accent.copy(alpha = .8f), modifier = Modifier.size(16.dp))
-                                                    Spacer(Modifier.width(9.dp))
-                                                    Text(subgroupLabel, color = palette.text, modifier = Modifier.weight(1f), fontSize = 12.sp, fontWeight = FontWeight.Medium)
-                                                    Text("${subgroupCount}", color = palette.muted, fontSize = 10.sp)
-                                                    Icon(Icons.Default.ChevronLeft, contentDescription = "عرض الأذكار", tint = palette.muted, modifier = Modifier.size(16.dp))
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        if (favoriteIds.isNotEmpty()) {
-                            item(key = "favorites-entry") {
-                                Surface(
-                                    modifier = Modifier.fillMaxWidth().clickable {
-                                        selectedCollection = "favorites"
-                                        selectedSubgroupId = null
-                                        adhkarBrowseLevel = 2
-                                    },
-                                    shape = RoundedCornerShape(16.dp),
-                                    color = palette.accent.copy(alpha = .08f),
-                                    border = androidx.compose.foundation.BorderStroke(1.dp, palette.accent.copy(alpha = .18f))
-                                ) {
-                                    Row(Modifier.padding(horizontal = 14.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
-                                        Icon(Icons.Default.FavoriteBorder, contentDescription = null, tint = palette.accent)
-                                        Spacer(Modifier.width(10.dp))
-                                        Text("الأذكار المفضلة", color = palette.text, modifier = Modifier.weight(1f), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                                        Text("${favoriteIds.size}", color = palette.muted, fontSize = 10.sp)
-                                    }
-                                }
-                            }
+                            )
                         }
                     } else if (adhkarBrowseLevel == 1) {
                         if (currentSubgroups.isEmpty()) {
