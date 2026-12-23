@@ -964,7 +964,6 @@ private fun AzkarApp(
     }
     fun exitDailyPlanDhikrSessionForBrowse() {
         dailyPlanSessionDhikrIds = null
-        dailyPlanSessionContextId = null
         returnToDailyPlanV2AfterDhikr = false
         activeDailyPlanDhikrGroupTitle = null
         dailyPlanSessionContextId = null
