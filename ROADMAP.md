@@ -4043,3 +4043,14 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Keep source-provided selectable repetition options visible in the folded card summary, distinct from the active personal target.
 - Source commit: `2814679d5dafa988d2fc4125f27dd1fa69db5dd4`.
 - No tests, compilation, APK, emulator, or device validation.
+
+
+## 2026-12-23 — Adhkar navigation and landing repair
+
+- Replaced the weak collection list with a distinct raised-card landing layout; collection title opens the complete collection in the redesigned reader, while the separate chevron expands only its subgroups.
+- Removed the redundant standalone “عرض المجموعة” action.
+- Fixed all five remaining legacy level-1 routes: home shortcuts and curtain category actions now open the redesigned reader directly; no `adhkarBrowseLevel = 1` route remains.
+- Normalized landing transitions for collections, subgroups, favorites, and personal groups through the existing collection-change handling; typed launch/session and V11 data contracts remain in place.
+- Removed the obsolete `open_leaf_groups_directly` setting path, which no longer controlled any valid route.
+- Source commits: `29b8293`, `b8c07bc`, `7d07ce9`, `5691a98`, `bb9de98`.
+- Build 24 is the next APK validation gate. No emulator or device validation is claimed.
