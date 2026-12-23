@@ -1,0 +1,204 @@
+package ai.bfb.azkar
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AddCircle
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.RemoveCircleOutline
+import androidx.compose.material.icons.filled.Replay
+import androidx.compose.material.icons.filled.RestartAlt
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+/** Counter presentation and its dialogs; all mutations remain delegated to the owning session callbacks. */
+@Composable
+internal fun AdhkarCounterSection(
+    target: Int,
+    count: Int,
+    targetOptions: List<Int>,
+    focusMode: Boolean,
+    showManagementActions: Boolean,
+    fontScale: Float,
+    palette: Palette,
+    onIncrement: () -> Unit,
+    onDecrement: () -> Unit,
+    onResetCounter: () -> Unit,
+    onSetTarget: (Int) -> Unit
+) {
+    var confirmCounterReset by remember { mutableStateOf(false) }
+    var editTarget by remember { mutableStateOf(false) }
+    var showCountOptions by remember { mutableStateOf(false) }
+    var targetText by remember(target) { mutableStateOf(target.toString()) }
+    val fraction = if (target > 0) (count.toFloat() / target).coerceIn(0f, 1f) else 0f
+
+    if (focusMode) {
+        Column(
+            Modifier.fillMaxWidth().padding(vertical = 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Box(Modifier.size(190.dp).clip(CircleShape), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(
+                    progress = { fraction },
+                    modifier = Modifier.fillMaxSize(),
+                    strokeWidth = 11.dp,
+                    color = palette.accent,
+                    trackColor = palette.accent.copy(alpha = .18f)
+                )
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("$count", color = palette.text, fontSize = 36.sp, fontWeight = FontWeight.Bold)
+                    Text("من $target", color = palette.muted, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                    Text("اضغط للتسبيح", color = palette.accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                }
+            }
+            Box(Modifier.size(1.dp)) { }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+                IconButton(onClick = onDecrement, modifier = Modifier.size(48.dp)) {
+                    Icon(Icons.Default.Replay, contentDescription = "تراجع عن العدّ", tint = palette.muted)
+                }
+                Text("العداد الشخصي", color = palette.muted, fontSize = 12.sp)
+                IconButton(onClick = { confirmCounterReset = true }, modifier = Modifier.size(42.dp)) {
+                    Icon(Icons.Default.RestartAlt, contentDescription = "تصفير العداد", tint = palette.muted)
+                }
+                if (showManagementActions) {
+                    IconButton(onClick = { editTarget = true }, modifier = Modifier.size(48.dp)) {
+                        Icon(Icons.Default.Tune, contentDescription = "تعديل العدد", tint = palette.accent)
+                    }
+                }
+            }
+        }
+    } else {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("العداد الشخصي", color = palette.muted, fontSize = (12 * fontScale).sp, modifier = Modifier.weight(1f))
+            IconButton(onClick = onDecrement, modifier = Modifier.size(34.dp)) {
+                Icon(Icons.Default.RemoveCircleOutline, contentDescription = "إنقاص", tint = palette.accent)
+            }
+            Text("$count / $target", color = palette.text, fontSize = (17 * fontScale).sp, fontWeight = FontWeight.Bold)
+            IconButton(onClick = onIncrement, modifier = Modifier.size(34.dp)) {
+                Icon(Icons.Default.AddCircle, contentDescription = "زيادة", tint = palette.accent)
+            }
+            IconButton(onClick = { confirmCounterReset = true }, modifier = Modifier.size(34.dp)) {
+                Icon(Icons.Default.RestartAlt, contentDescription = "تصفير العداد", tint = palette.muted)
+            }
+            if (showManagementActions) {
+                IconButton(onClick = { editTarget = true }, modifier = Modifier.size(34.dp)) {
+                    Icon(Icons.Default.Edit, contentDescription = "تعديل العدد", tint = palette.muted)
+                }
+            }
+        }
+    }
+
+    if (targetOptions.size > 1) {
+        TextButton(onClick = { showCountOptions = true }) {
+            Text("اختيار عدد التكرار من الخيارات الواردة")
+        }
+    }
+    if (!focusMode) {
+        LinearProgressIndicator(
+            progress = { fraction },
+            modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape),
+            color = palette.accent,
+            trackColor = palette.accent.copy(alpha = .16f)
+        )
+        Spacer(Modifier.height(6.dp))
+        Button(
+            onClick = onIncrement,
+            modifier = Modifier.fillMaxWidth().height(44.dp),
+            shape = RoundedCornerShape(AzkarVisualTokens.BUTTON_RADIUS_DP.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = palette.accent.copy(alpha = .18f), contentColor = palette.text)
+        ) {
+            Text(if (count >= target) "اكتمل الورد" else "اضغط للتسبيح", fontSize = (13 * fontScale).sp)
+        }
+    }
+
+    if (showCountOptions) {
+        AlertDialog(
+            onDismissRequest = { showCountOptions = false },
+            title = { Text("اختيار عدد التكرار", color = palette.text) },
+            text = {
+                Column {
+                    targetOptions.forEach { option ->
+                        TextButton(
+                            onClick = {
+                                // The existing target update path stores an item override
+                                // while preserving the completed count.
+                                onSetTarget(option)
+                                showCountOptions = false
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(if (option == target) "$option — العدد الحالي" else option.toString(), color = palette.text)
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showCountOptions = false }) { Text("إغلاق") } },
+            containerColor = palette.surface
+        )
+    }
+    if (confirmCounterReset) {
+        AlertDialog(
+            onDismissRequest = { confirmCounterReset = false },
+            title = { Text("تصفير عدّاد الذكر؟", color = palette.text) },
+            text = { Text("سيُعاد العدد من $count إلى صفر، مع الاحتفاظ بالذكر والهدف ($target مرة).", color = palette.muted) },
+            confirmButton = {
+                TextButton(onClick = { onResetCounter(); confirmCounterReset = false }) { Text("تصفير العداد") }
+            },
+            dismissButton = { TextButton(onClick = { confirmCounterReset = false }) { Text("إلغاء") } },
+            containerColor = palette.surface
+        )
+    }
+    if (editTarget) {
+        AlertDialog(
+            onDismissRequest = { editTarget = false },
+            title = { Text("تعديل عدد التكرار") },
+            text = {
+                OutlinedTextField(
+                    value = targetText,
+                    onValueChange = { targetText = it.filter(Char::isDigit).take(5) },
+                    label = { Text("العدد المستهدف") },
+                    singleLine = true
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    targetText.toIntOrNull()?.takeIf { it > 0 }?.let(onSetTarget)
+                    editTarget = false
+                }) { Text("حفظ") }
+            },
+            dismissButton = { TextButton(onClick = { editTarget = false }) { Text("إلغاء") } }
+        )
+    }
+}
