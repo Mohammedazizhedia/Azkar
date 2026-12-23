@@ -1,3 +1,11 @@
+## Unreleased — Daily Plan V2 group membership/order (2026-12-23)
+- Merged the group-context work into `main` (PR #249, merge commit `226a2d3`).
+- Persisted V11 canonical Adhkar membership in existing user groups when authoring V2 plan rules.
+- Ordered group shortcuts and group items using the saved hierarchy and membership order.
+- No tests, compilation, device checks, or APK build performed.
+
+---
+
 ## Unreleased — Daily Plan V2 Adhkar group-scoped authoring and counters (2026-12-23)
 - Connected V2 Adhkar authoring to the existing user-created group hierarchy.
 - Made source-placement duplicate checks group-aware so one canonical dhikr can be scheduled in more than one group.
