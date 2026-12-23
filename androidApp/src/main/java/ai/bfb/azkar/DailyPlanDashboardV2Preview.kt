@@ -50,6 +50,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -885,7 +886,7 @@ internal fun DailyPlanDashboardV2Content(
                                             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                                 Text(
                                                     placementLabel(section.placement),
-                                                    color = palette.text,
+                                                    color = sectionAccent,
                                                     fontSize = 15.sp,
                                                     fontWeight = FontWeight.Bold
                                                 )
