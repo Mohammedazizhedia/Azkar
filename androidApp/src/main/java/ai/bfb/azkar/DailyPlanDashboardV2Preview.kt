@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -927,9 +926,10 @@ internal fun DailyPlanDashboardV2Content(
                                             .toList()
                                             .sortedBy { (groupKey, _) -> adhkarGroupOrder[groupKey.first] ?: Int.MAX_VALUE }
                                         if (adhkarItemsByUserGroup.isNotEmpty()) {
-                                            Row(
-                                                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                                                horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.End)
+                                            Column(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                                                horizontalAlignment = Alignment.End
                                             ) {
                                                 adhkarItemsByUserGroup.forEachIndexed { groupIndex, (groupKey, unsortedGroupItems) ->
                                                     val userGroupId = groupKey.first
