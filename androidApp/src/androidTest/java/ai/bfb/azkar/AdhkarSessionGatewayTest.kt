@@ -48,6 +48,7 @@ class AdhkarSessionGatewayTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val prefs = context.getSharedPreferences("adhkar_gateway_global_test", Context.MODE_PRIVATE)
         val old = prefs.getInt("progress-placement-a", -1)
+        prefs.edit().remove("progress-placement-a").commit()
         try {
             val repository = SharedPreferencesCounterProgressRepository(context, prefs)
             val gateway = GlobalPlacementAdhkarSessionGateway(repository)
@@ -81,7 +82,7 @@ class AdhkarSessionGatewayTest {
             assertEquals(1, gateway.apply("placement-a", "plan-event-1", AdhkarCounterAction.INCREMENT))
             assertEquals(1, gateway.count("placement-b"))
             assertEquals(1, store.load(date).totalCount("canonical-dhikr", "daily-context"))
-            assertEquals(0, repository.load("placement-a"))
+            assertEquals(if (oldGlobal < 0) 0 else oldGlobal, repository.load("placement-a"))
         } finally {
             restore(dailyPrefs, key, oldDaily)
             if (oldGlobal < 0) globalPrefs.edit().remove("progress-placement-a").commit()
