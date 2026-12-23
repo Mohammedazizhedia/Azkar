@@ -64,14 +64,14 @@ internal fun AdhkarReadingCard(
     Column(
         Modifier.fillMaxWidth()
             .then(if (reduceMotion) Modifier else Modifier.animateContentSize())
-            .shadow(12.dp, RoundedCornerShape(cardCornerRadius.dp), clip = false)
+            .shadow(9.dp, RoundedCornerShape(cardCornerRadius.dp), clip = false)
             .clip(RoundedCornerShape(cardCornerRadius.dp))
-            .background(palette.surface)
+            .background(Brush.verticalGradient(listOf(palette.surface, palette.accent.copy(alpha = .055f), palette.surface)))
             .border(
                 if (isReorderTarget) 2.5.dp else if (showVerificationColors && verificationColorStyle == "BORDER") 1.5.dp else 1.dp,
                 if (isReorderTarget) palette.accent.copy(alpha = .95f)
                 else if (showVerificationColors && verificationColorStyle == "BORDER") verificationColor.copy(alpha = .82f)
-                else palette.accent.copy(alpha = .34f),
+                else palette.accent.copy(alpha = .58f),
                 RoundedCornerShape(cardCornerRadius.dp)
             )
             .drawWithContent {
@@ -87,7 +87,7 @@ internal fun AdhkarReadingCard(
                     )
                 }
             }
-            .padding(horizontal = 10.dp, vertical = 12.dp)
+            .padding(horizontal = 12.dp, vertical = 15.dp)
             .pointerInput(dhikr.id, count, target) {
                 detectHorizontalDragGestures(
                     onHorizontalDrag = { _, amount -> swipeDistance += amount },
@@ -151,16 +151,16 @@ internal fun AdhkarReadingCard(
                     horizontalArrangement = Arrangement.spacedBy(3.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box(Modifier.width(7.dp).height(1.dp).background(statusColor.copy(alpha = .8f)))
+                    Box(Modifier.width(7.dp).height(1.dp).background(statusColor.copy(alpha = .9f)))
+                    Box(Modifier.width(7.dp).height(1.dp).background(statusColor.copy(alpha = .9f)))
                     Text(
                         if (count >= target) "مكتملة" else "غير مكتملة",
                         color = statusColor,
-                        fontSize = 8.sp,
-                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.Bold,
                         maxLines = 1
                     )
-                    Box(Modifier.size(7.dp).clip(CircleShape).background(statusColor))
-                    Box(Modifier.width(7.dp).height(1.dp).background(statusColor.copy(alpha = .8f)))
+                    Box(Modifier.size(8.dp).clip(CircleShape).background(statusColor))
                 }
             }
 
