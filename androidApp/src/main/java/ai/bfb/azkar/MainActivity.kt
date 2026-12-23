@@ -1079,28 +1079,52 @@ private fun AzkarApp(
             val groupId = selectedCollection.removePrefix("custom:")
             runCatching {
                 val tree = userDhikrGroupRepository.loadTree()
-                val group = tree.groups.singleOrNull { it.id == groupId }
+                val selectedGroup = tree.groups.singleOrNull { it.id == groupId }
                     ?: error("المجموعة لم تعد موجودة.")
-                val movingIds = orderedVisibleIds.toSet()
-                val iterator = orderedVisibleIds.iterator()
-                val merged = group.dhikrIds.map { id ->
-                    if (id in movingIds && iterator.hasNext()) iterator.next() else id
-                }.toMutableList()
-                while (iterator.hasNext()) merged.add(iterator.next())
-                val now = maxOf(System.currentTimeMillis(), group.updatedAtEpochMillis)
-                userDhikrGroupRepository.saveTree(
-                    ai.bfb.azkar.domain.groups.UserDhikrGroupTree(
-                        tree.groups.map { item ->
-                            if (item.id == groupId) item.copy(dhikrIds = merged, updatedAtEpochMillis = now) else item
+                val orderedGroups = ai.bfb.azkar.domain.groups.UserDhikrGroupTreeValidator.ordered(tree.groups)
+                val affectedGroupIds = orderedVisibleIds.mapNotNull { dhikrId ->
+                    orderedGroups.firstOrNull { dhikrId in it.dhikrIds }?.id
+                }.toSet()
+                val now = System.currentTimeMillis()
+                val updatedGroups = tree.groups.map { group ->
+                    if (group.id !in affectedGroupIds) group else {
+                        val groupVisibleOrder = orderedVisibleIds.filter { it in group.dhikrIds }
+                        val movingIds = groupVisibleOrder.toSet()
+                        val iterator = groupVisibleOrder.iterator()
+                        val merged = group.dhikrIds.map { id ->
+                            if (id in movingIds && iterator.hasNext()) iterator.next() else id
                         }
-                    )
+                        if (merged == group.dhikrIds) group else group.copy(
+                            dhikrIds = merged,
+                            updatedAtEpochMillis = maxOf(now, group.updatedAtEpochMillis)
+                        )
+                    }
+                }
+                userDhikrGroupRepository.saveTree(
+                    ai.bfb.azkar.domain.groups.UserDhikrGroupTree(updatedGroups)
                 )
+                selectedGroup.id
             }.onSuccess { userGroupTreeRevision++ }
                 .onFailure { userGroupTreeError = it.message ?: "تعذر حفظ ترتيب أذكار المجموعة." }
         } else {
             personalizationRepository.saveOrder(dhikrOrderScopeId(selectedCollection, selectedSubgroupId), orderedVisibleIds)
             personalizationRevision++
         }
+    }
+    fun sameCurrentUserGroup(sourceDhikrId: String, targetDhikrId: String): Boolean {
+        if (!selectedCollection.startsWith("custom:")) return true
+        val groupId = selectedCollection.removePrefix("custom:")
+        val tree = runCatching { userDhikrGroupRepository.loadTree() }.getOrNull() ?: return false
+        val selectedGroup = tree.groups.singleOrNull { it.id == groupId } ?: return false
+        val selectedIds = buildSet {
+            add(selectedGroup.id)
+            if (selectedGroup.parentId == null) tree.groups.filter { it.parentId == selectedGroup.id }.forEach { add(it.id) }
+        }
+        val orderedGroups = ai.bfb.azkar.domain.groups.UserDhikrGroupTreeValidator.ordered(tree.groups)
+            .filter { it.id in selectedIds }
+        val sourceOwner = orderedGroups.firstOrNull { sourceDhikrId in it.dhikrIds }?.id
+        val targetOwner = orderedGroups.firstOrNull { targetDhikrId in it.dhikrIds }?.id
+        return sourceOwner != null && sourceOwner == targetOwner
     }
     val visibleAdhkar = remember(allAdhkar, selectedCollection, selectedSubgroupId, selectedUserGroupDhikrIds, userDhikrGroupTree, favoriteIds, hiddenCompletedIds, dismissedCompletedIds, hiddenDhikrIds, showCompletedDhikr, appSettings.completionBehavior, personalizationRevision, prayerSessionDhikrIds, dailyPlanSessionDhikrIds) {
         val planSessionIds = dailyPlanSessionDhikrIds
@@ -2983,7 +3007,7 @@ private fun AzkarApp(
                             onMoveUp = {
                                 val reordered = latestVisibleAdhkar.toMutableList()
                                 val index = reordered.indexOfFirst { it.id == dhikr.id }
-                                if (index > 0) {
+                                if (index > 0 && sameCurrentUserGroup(dhikr.id, reordered[index - 1].id)) {
                                     java.util.Collections.swap(reordered, index, index - 1)
                                     persistCurrentDhikrOrder(reordered.map { it.id })
                                 }
@@ -2991,7 +3015,7 @@ private fun AzkarApp(
                             onMoveDown = {
                                 val reordered = latestVisibleAdhkar.toMutableList()
                                 val index = reordered.indexOfFirst { it.id == dhikr.id }
-                                if (index >= 0 && index < reordered.lastIndex) {
+                                if (index >= 0 && index < reordered.lastIndex && sameCurrentUserGroup(dhikr.id, reordered[index + 1].id)) {
                                     java.util.Collections.swap(reordered, index, index + 1)
                                     persistCurrentDhikrOrder(reordered.map { it.id })
                                 }
@@ -3002,7 +3026,7 @@ private fun AzkarApp(
                                 val reordered = latestVisibleAdhkar.toMutableList()
                                 val fromIndex = reordered.indexOfFirst { it.id == dhikr.id }
                                 val toIndex = reordered.indexOfFirst { it.id == targetId }
-                                if (fromIndex >= 0 && toIndex >= 0 && fromIndex != toIndex) {
+                                if (fromIndex >= 0 && toIndex >= 0 && fromIndex != toIndex && sameCurrentUserGroup(dhikr.id, targetId)) {
                                     val moving = reordered.removeAt(fromIndex)
                                     reordered.add(toIndex, moving)
                                     persistCurrentDhikrOrder(reordered.map { it.id })
