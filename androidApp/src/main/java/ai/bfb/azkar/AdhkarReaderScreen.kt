@@ -1,6 +1,7 @@
 package ai.bfb.azkar
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -38,9 +39,10 @@ internal fun AdhkarReaderScreen(
     Column(
         Modifier.fillMaxWidth()
             .background(
-                Brush.linearGradient(listOf(surfaceColor, surfaceColor.copy(alpha = .92f), accentColor.copy(alpha = .08f))),
+                Brush.verticalGradient(listOf(surfaceColor, surfaceColor.copy(alpha = .98f), surfaceColor.copy(alpha = .94f))),
                 RoundedCornerShape(22.dp)
             )
+            .border(1.dp, accentColor.copy(alpha = .20f), RoundedCornerShape(22.dp))
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(9.dp)
     ) {
