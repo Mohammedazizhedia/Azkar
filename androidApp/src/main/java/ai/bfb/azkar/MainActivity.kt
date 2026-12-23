@@ -2678,17 +2678,6 @@ private fun AzkarApp(
                         .map { (id, entries) -> Triple(id, entries.first().categoryLabel, entries.size) }
                         .sortedBy { category -> adhkarCategoryOrder.indexOf(category.first).let { if (it < 0) Int.MAX_VALUE else it } }
                 }
-                val currentSubgroups = remember(allAdhkar, selectedCollection, subgroupOrderRevision, hiddenDhikrIds, hiddenCompletedIds, dismissedCompletedIds, showCompletedDhikr, appSettings.completionBehavior) {
-                    val savedOrder = prefs.getString("adhkar_subgroup_order_$selectedCollection", null)
-                        ?.split("|")?.filter { it.isNotBlank() }.orEmpty()
-                    val savedRank = savedOrder.withIndex().associate { it.value to it.index }
-                    allAdhkar.filter { it.categoryId == selectedCollection && it.subgroupId != null && it.subgroupLabel != null && it.id !in hiddenDhikrIds &&
-                        (showCompletedDhikr || (it.id !in dismissedCompletedIds &&
-                            !(appSettings.completionBehavior in setOf(CompletionBehavior.HIDE_WITH_UNDO, CompletionBehavior.HIDE_ON_SWIPE) && it.id in hiddenCompletedIds))) }
-                        .groupBy { it.subgroupId!! }
-                        .map { (id, entries) -> Triple(id, entries.first().subgroupLabel.orEmpty(), entries.size) }
-                        .sortedWith(compareBy<Triple<String, String, Int>> { savedRank[it.first] ?: Int.MAX_VALUE }.thenBy { it.second })
-                }
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.weight(1f)
