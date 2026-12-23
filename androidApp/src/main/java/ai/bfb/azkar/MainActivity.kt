@@ -3040,22 +3040,6 @@ private fun AzkarApp(
                                     }
                                 }
                             },
-                            onMoveUp = {
-                                val reordered = latestVisibleAdhkar.toMutableList()
-                                val index = reordered.indexOfFirst { it.id == dhikr.id }
-                                if (index > 0 && sameCurrentUserGroup(dhikr.id, reordered[index - 1].id)) {
-                                    java.util.Collections.swap(reordered, index, index - 1)
-                                    persistCurrentDhikrOrder(reordered.map { it.id })
-                                }
-                            },
-                            onMoveDown = {
-                                val reordered = latestVisibleAdhkar.toMutableList()
-                                val index = reordered.indexOfFirst { it.id == dhikr.id }
-                                if (index >= 0 && index < reordered.lastIndex && sameCurrentUserGroup(dhikr.id, reordered[index + 1].id)) {
-                                    java.util.Collections.swap(reordered, index, index + 1)
-                                    persistCurrentDhikrOrder(reordered.map { it.id })
-                                }
-                            },
                             isReorderTarget = activeReorderTargetId == dhikr.id,
                             onReorderTargetChanged = { activeReorderTargetId = it },
                             onReorderDrop = { targetId ->
@@ -4861,8 +4845,6 @@ internal fun DailyPlanAdhkarReadingCard(
         verificationColorStyle = verificationColorStyle,
         onEditDhikr = {},
         onDismissCompleted = {},
-        onMoveUp = {},
-        onMoveDown = {},
         onReorderDrop = {},
         isReorderTarget = false,
         onReorderTargetChanged = {},
