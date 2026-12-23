@@ -57,6 +57,7 @@ internal fun AdhkarLandingScreen(
     mutedColor: Color,
     favoriteCount: Int,
     onOpenCollection: (String) -> Unit,
+    onOpenFavorites: () -> Unit,
     onOpenAll: (String) -> Unit,
     onToggleExpanded: (String) -> Unit,
     onOpenSubgroup: (String, String) -> Unit,
@@ -83,6 +84,21 @@ internal fun AdhkarLandingScreen(
                     Surface(shape = RoundedCornerShape(50), color = surfaceColor, border = BorderStroke(1.dp, accentColor.copy(alpha = .18f))) {
                         Text("$favoriteCount مفضلة", Modifier.padding(horizontal = 11.dp, vertical = 6.dp), color = mutedColor, fontSize = 10.sp)
                     }
+                }
+            }
+        }
+        if (favoriteCount > 0) {
+            Surface(
+                Modifier.fillMaxWidth().clickable(onClick = onOpenFavorites),
+                shape = RoundedCornerShape(17.dp),
+                color = accentColor.copy(alpha = .08f),
+                border = BorderStroke(1.dp, accentColor.copy(alpha = .20f))
+            ) {
+                Row(Modifier.padding(horizontal = 15.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.AutoStories, contentDescription = null, tint = accentColor)
+                    Spacer(Modifier.size(10.dp))
+                    Text("الأذكار المفضلة", color = textColor, modifier = Modifier.weight(1f), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    Text("$favoriteCount", color = mutedColor, fontSize = 11.sp)
                 }
             }
         }
