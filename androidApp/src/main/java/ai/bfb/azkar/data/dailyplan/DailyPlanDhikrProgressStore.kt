@@ -17,9 +17,20 @@ import java.time.LocalDate
 data class DailyPlanDhikrProgress(
     val date: LocalDate,
     val counts: Map<String, Int>,
-    val appliedEventIds: Set<String>
+    val appliedEventIds: Set<String>,
+    /** New group/placement-specific counters; legacy canonical counters remain untouched. */
+    val contextualCounts: Map<String, Int> = emptyMap()
 ) {
     fun count(dhikrId: String): Int = counts[dhikrId] ?: 0
+
+    fun count(dhikrId: String, contextId: String?): Int =
+        if (contextId.isNullOrBlank()) count(dhikrId)
+        else contextualCounts[contextKey(dhikrId, contextId)] ?: 0
+
+    companion object {
+        internal fun contextKey(dhikrId: String, contextId: String): String =
+            "${dhikrId.length}:$dhikrId$contextId"
+    }
 }
 
 class DailyPlanDhikrProgressStore(
@@ -33,7 +44,8 @@ class DailyPlanDhikrProgressStore(
         val raw = preferences.getString(key(date), null) ?: return DailyPlanDhikrProgress(date, emptyMap(), emptySet())
         return try {
             val root = JSONObject(raw)
-            require(root.getInt("schemaVersion") == SCHEMA_VERSION) { "Unsupported Daily Plan Dhikr progress schema" }
+            val schemaVersion = root.getInt("schemaVersion")
+            require(schemaVersion in LEGACY_SCHEMA_VERSION..SCHEMA_VERSION) { "Unsupported Daily Plan Dhikr progress schema" }
             require(root.getString("date") == date.toString()) { "Daily Plan Dhikr progress date mismatch" }
             val countsJson = root.getJSONObject("counts")
             val counts = buildMap {
@@ -49,7 +61,20 @@ class DailyPlanDhikrProgressStore(
             val events = root.getJSONArray("appliedEventIds")
             val eventIds = (0 until events.length()).map { events.getString(it) }.toSet()
             require(eventIds.size == events.length()) { "Duplicate Daily Plan Dhikr event IDs" }
-            DailyPlanDhikrProgress(date, counts, eventIds)
+            val contextualCounts = if (schemaVersion >= 2) {
+                val contextualJson = root.optJSONObject("contextualCounts") ?: JSONObject()
+                buildMap {
+                    val keys = contextualJson.keys()
+                    while (keys.hasNext()) {
+                        val id = keys.next()
+                        require(id.isNotBlank())
+                        val count = contextualJson.getInt(id)
+                        require(count >= 0)
+                        put(id, count)
+                    }
+                }
+            } else emptyMap()
+            DailyPlanDhikrProgress(date, counts, eventIds, contextualCounts)
         } catch (failure: Exception) {
             throw IllegalStateException(
                 "تعذر قراءة سجل تكرارات الأذكار للخطة بتاريخ $date؛ لم نغيّر البيانات الأصلية.",
@@ -66,24 +91,32 @@ class DailyPlanDhikrProgressStore(
         dhikrId: String,
         eventId: String,
         action: Action,
-        requestedCount: Int? = null
+        requestedCount: Int? = null,
+        contextId: String? = null
     ): Int {
         DailyPlanMutationLock.withLock {
         require(dhikrId.isNotBlank())
+        require(contextId == null || contextId.isNotBlank())
         require(eventId.isNotBlank())
         if (action == Action.SET) require(requestedCount != null && requestedCount >= 0)
         return closureStore.withOpenDate(date) {
             val current = load(date)
-            if (eventId in current.appliedEventIds) return@withOpenDate current.count(dhikrId)
+            val currentCount = current.count(dhikrId, contextId)
+            if (eventId in current.appliedEventIds) return@withOpenDate currentCount
 
             val nextCount = when (action) {
-                Action.INCREMENT -> Math.addExact(current.count(dhikrId), 1)
-                Action.DECREMENT -> (current.count(dhikrId) - 1).coerceAtLeast(0)
+                Action.INCREMENT -> Math.addExact(currentCount, 1)
+                Action.DECREMENT -> (currentCount - 1).coerceAtLeast(0)
                 Action.RESET -> 0
                 Action.SET -> requestedCount!!
             }
-            val nextCounts = current.counts.toMutableMap().apply {
-                if (nextCount == 0) remove(dhikrId) else put(dhikrId, nextCount)
+            val nextCounts = current.counts.toMutableMap()
+            val nextContextualCounts = current.contextualCounts.toMutableMap()
+            if (contextId.isNullOrBlank()) {
+                if (nextCount == 0) nextCounts.remove(dhikrId) else nextCounts[dhikrId] = nextCount
+            } else {
+                val scopedKey = DailyPlanDhikrProgress.contextKey(dhikrId, contextId)
+                if (nextCount == 0) nextContextualCounts.remove(scopedKey) else nextContextualCounts[scopedKey] = nextCount
             }
             val nextEvents = (current.appliedEventIds + eventId).toList().takeLast(MAX_EVENT_IDS)
             val encoded = JSONObject()
@@ -92,13 +125,16 @@ class DailyPlanDhikrProgressStore(
                 .put("counts", JSONObject().apply {
                     nextCounts.toSortedMap().forEach { (id, count) -> put(id, count) }
                 })
+                .put("contextualCounts", JSONObject().apply {
+                    nextContextualCounts.toSortedMap().forEach { (id, count) -> put(id, count) }
+                })
                 .put("appliedEventIds", JSONArray(nextEvents))
                 .toString()
             check(preferences.edit().putString(key(date), encoded).commit()) {
                 "تعذر حفظ تكرارات الأذكار للخطة بتاريخ $date"
             }
             val readBack = load(date)
-            check(readBack.count(dhikrId) == nextCount && eventId in readBack.appliedEventIds) {
+            check(readBack.count(dhikrId, contextId) == nextCount && eventId in readBack.appliedEventIds) {
                 "سجل تكرارات الأذكار بعد الحفظ لا يطابق العملية المطلوبة."
             }
             nextCount
@@ -116,7 +152,8 @@ class DailyPlanDhikrProgressStore(
     private companion object {
         const val PREFERENCES_NAME = "azkar_daily_plan_dhikr_progress_v1"
         const val DATE_PREFIX = "day_"
-        const val SCHEMA_VERSION = 1
+        const val LEGACY_SCHEMA_VERSION = 1
+        const val SCHEMA_VERSION = 2
         const val MAX_EVENT_IDS = 4096
     }
 }
