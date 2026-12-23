@@ -1,3 +1,13 @@
+## 2026-12-23 — Retire the legacy adhkar subgroup route
+
+- Removed the old `adhkarBrowseLevel == 1` subgroup-list presentation from the active `MainActivity` content path.
+- All collection/subgroup selection now stays on the redesigned landing or opens the selected reader directly; returning from a reader returns to the redesigned landing, not the retired intermediate list.
+- Replaced the remaining gradient shells in `AdhkarLandingScreen` and `AdhkarReaderScreen` with the shared matte surface treatment.
+- Kept drawer shortcuts, V11 records, subgroup ordering, group membership, progress stores, session gateways, and reader actions intact. No data migration or parallel navigation architecture was added.
+- Source-level checks: no `adhkarBrowseLevel = 1` / `== 1` references remain in `MainActivity`; the old subgroup branch and both screen gradients are absent. No build, compile, tests, APK, emulator, or device validation was run.
+
+---
+
 ## 2026-12-23 — Remove legacy adhkar card from the active build path
 
 - Extracted the active reading card into `AdhkarReadingCard.kt` as the single card renderer used by the adhkar reader and Daily Plan adapter.
