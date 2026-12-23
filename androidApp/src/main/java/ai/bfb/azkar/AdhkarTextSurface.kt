@@ -49,7 +49,7 @@ internal fun AdhkarTextSurface(
             .clip(RoundedCornerShape(18.dp))
             .background(backgroundColor.copy(alpha = .42f))
             .border(1.dp, accentColor.copy(alpha = .14f), RoundedCornerShape(18.dp))
-            .padding(horizontal = 12.dp, vertical = 12.dp),
+            .padding(horizontal = 9.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(5.dp)
     ) {
         val readingModifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
