@@ -3121,3 +3121,5 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Replaced the target edit icon with a tappable target chooser and custom target entry.
 - Tightened card spacing while preserving dynamic content height and existing counter/session ownership.
 - No tests, build, APK, emulator, or device validation performed.
+
+- Follow-up safeguard: the target chooser is enabled only on cards whose existing route owns target edits; Daily Plan cards continue to use their established plan-target editor, avoiding a no-op selection path.
