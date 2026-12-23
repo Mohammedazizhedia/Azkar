@@ -1,6 +1,6 @@
 ## 2026-12-23 — Preserve personal targets + completed-list reset cycle
 
-- Continued directly on `main`; source review head after the reset-scope follow-up: `a053c3d9a2d265f897084e57afb3146166750934`.
+- Continued directly on `main`; latest source fix: re-entering the same adhkar route from Home now triggers the queued reset. Manual subgroup reset no longer cancels a pending parent-collection reset.
 - Personal per-placement target loading now honors an existing `target_<placementId>` value even if an older `custom_<placementId>` marker is absent. Target edits from the reader and settings now use synchronous SharedPreferences commits so the chosen value is durably written before the UI reports it as saved.
 - Added a completed-list reset preference, enabled by default, with two scopes: **العامة والفرعية** (a subgroup follows its parent; all members reset only after the complete parent collection is left and opened again) and **الفرعية فقط** (each subgroup resets independently after its own completion/exit/re-entry).
 - Incomplete lists keep their completed/remaining state. A completed list is queued on exit, then its counters are set to zero and completed/dismissed placements are shown again only on the next entry. The target overrides and historical counter activity are not reset.
