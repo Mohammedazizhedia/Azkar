@@ -3002,3 +3002,9 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Replaced group and subgroup arrow ordering controls with long-press drag handles backed by the existing group-tree reorder operation.
 - Replaced adhkar member arrow ordering controls with long-press drag handles; selected adhkar are displayed in saved order ahead of unselected choices.
 - No new group storage path was added. No tests, compilation, lint, emulator, device validation, or APK build were performed.
+
+
+## 2026-12-23 — Daily Plan V2 ijtihadi target resolution
+- Connected open V2 Adhkar projections to the existing ijtihadi count resolver, including global, source hierarchy, user-created group, and per-placement scopes.
+- Target changes are projection-only and do not rewrite completed repetitions or historical progress; closed snapshots remain immutable.
+- Editing an existing Adhkar rule now re-resolves its target instead of carrying a stale computed target as an override. No tests, compilation, lint, emulator, device validation, or APK build were performed.
