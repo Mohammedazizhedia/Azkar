@@ -4799,3 +4799,15 @@ V2 Adhkar reminder completion now reads the same group-context counter as the vi
 - Source-only update on main. No tests, build, APK, emulator, or device validation were run, as requested.
 
 - Follow-up safeguard: the target chooser is enabled only on cards whose existing route owns target edits; Daily Plan cards continue to use their established plan-target editor, avoiding a no-op selection path.
+
+
+## 2026-12-23 — Cross-screen drag-and-drop ordering
+
+- Added long-press drag handles to the redesigned Adhkar landing for top-level collections, source subgroups, and user-owned root/subgroups. Each hierarchy level reorders only among its own siblings and persists to its existing order store.
+- Connected the Daily Plan group shortcuts to the same user-group tree order, so reordering a group in the plan, landing, or group manager updates the shared hierarchy. User-group reader sessions now expose the reorder handle even when management actions are hidden; drops are restricted to the same owning group.
+- Kept reader and side-curtain Adhkar drag ordering, and corrected custom-group reader persistence so it updates the owning group membership order instead of writing to an unrelated category personalization key. Hidden members retain their slots; cross-group drops are rejected.
+- Added drag ordering to the personal Adhkar library and persist the visible reordered subset while preserving records hidden by the current search.
+- The existing group-management panel already had drag gestures for root/subgroup siblings and selected members; it remains the authoritative editor and uses the same persisted group tree.
+- No new project path, storage schema, dependency, or data migration was added. Existing user group, subgroup, collection, personalization, and personal-library stores remain in use.
+- Source commits: `c0ac4fe`, `78f2489`, `6f8b7a1`, `7a411ff`, `40e82ed`, `5bf2472`, `cbd8ea6`, `2b3705d`, `1c11261`, `a7dab1b`, `9c5568e`, `6453949`, `2c9c614`, `0fde6d5`.
+- Source-level inspection only. No tests, compilation, APK, emulator, or device validation were run.
