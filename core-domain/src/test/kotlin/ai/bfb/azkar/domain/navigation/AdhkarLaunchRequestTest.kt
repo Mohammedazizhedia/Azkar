@@ -35,6 +35,23 @@ class AdhkarLaunchRequestTest {
     }
 
     @Test
+    fun notificationLaunchCarriesItsDailyPlanReturnDate() {
+        val request = AdhkarLaunchRequest(
+            origin = AdhkarLaunchOrigin.NOTIFICATION,
+            orderedPlacementIds = listOf("p-1"),
+            canonicalDhikrIdsByPlacementId = mapOf("p-1" to "d-1"),
+            planDate = date,
+            counterMode = AdhkarCounterMode.DAILY_PLAN_DATE_CONTEXT,
+            returnToken = AdhkarReturnToken(
+                destination = AdhkarReturnDestination.DAILY_PLAN,
+                planDate = date,
+                focusedPlacementId = "p-1"
+            )
+        )
+        assertEquals(date, request.returnToken.planDate)
+    }
+
+    @Test
     fun dailyPlanLaunchRequiresDateContextAndCanonicalIdentityForEveryPlacement() {
         val request = AdhkarLaunchRequest(
             origin = AdhkarLaunchOrigin.DAILY_PLAN_TASK,
