@@ -9,6 +9,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DragHandle
+import androidx.compose.material3.Icon
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -25,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -35,6 +40,7 @@ fun PersonalDhikrLibraryPanel(
     records: List<PersonalDhikrRecord>,
     storageError: String?,
     onSaveRecord: (PersonalDhikrRecord) -> Boolean,
+    onReorderRecords: (List<String>) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var editing by remember { mutableStateOf<PersonalDhikrRecord?>(null) }
@@ -142,12 +148,29 @@ fun PersonalDhikrLibraryPanel(
         } else if (visibleRecords.isEmpty()) {
             Text("لا توجد أذكار تطابق البحث.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
         } else {
-            LazyColumn(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+            val libraryListState = rememberLazyListState()
+            LazyColumn(state = libraryListState, modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                 items(visibleRecords, key = { it.id }) { record ->
                     Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f))) {
                         Column(Modifier.fillMaxWidth().padding(11.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(record.title ?: "ذكر شخصي", Modifier.weight(1f), fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                                Icon(Icons.Default.DragHandle, contentDescription = "اسحب لإعادة ترتيب الذكر الشخصي", modifier = Modifier.size(28.dp).dhikrReorderDragHandle(
+                                    dhikrId = record.id,
+                                    listState = libraryListState,
+                                    visibleIds = visibleRecords.map { it.id },
+                                    onDrop = { targetId ->
+                                        val reordered = visibleRecords.toMutableList()
+                                        val from = reordered.indexOfFirst { it.id == record.id }
+                                        val to = reordered.indexOfFirst { it.id == targetId }
+                                        if (from >= 0 && to >= 0 && from != to) {
+                                            val moving = reordered.removeAt(from)
+                                            reordered.add(to, moving)
+                                            onReorderRecords(reordered.map { it.id })
+                                        }
+                                    },
+                                    onTargetChanged = {}
+                                ))
                                 TextButton(onClick = {
                                     editing = record; title = record.title.orEmpty(); text = record.text
                                     count = record.defaultRepetitionCount.toString(); notes = record.benefitOrNotes.orEmpty()
