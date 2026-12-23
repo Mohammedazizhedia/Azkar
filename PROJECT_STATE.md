@@ -1,3 +1,11 @@
+## 2026-12-23 — Main branch checkpoint
+
+Daily Plan V2 Adhkar group-context work is now merged into `main` (PR #249, merge commit `226a2d3`). The dashboard now persists selected V11 canonical dhikr IDs into the selected existing user-group tree, appending only missing members. Group shortcuts follow the saved hierarchy order; items within a group follow the saved membership order. The implementation reuses `SharedPreferencesUserDhikrGroupRepository` and existing group operations; no parallel group system was introduced.
+
+Next: replace arrow-only ordering controls with drag-and-drop in the existing group manager, then proceed to ijtihadi target-rule precedence and occurrence lifecycle. No tests, compilation, lint, device checks, or APK build have been run. Continue directly on `main`; do not create feature branches or new workstreams.
+
+---
+
 ## 2026-12-23 — Daily Plan V2 Adhkar group-context implementation
 
 Working branch: `feat/daily-plan-adhkar-group-context` (PR #249 Draft/open; not merged). The current slice reuses the existing user-owned group tree and V2 authoring/progress stores. V2 plan items now carry optional group/progress-context IDs; projection deduplication is group-aware; the authoring dialog can select an existing group; the same source placement can be added to multiple groups; and schema-2 date-scoped counters keep independent counts per group while preserving schema-1 canonical counts.
