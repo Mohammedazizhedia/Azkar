@@ -1,3 +1,11 @@
+## 12. Landing hierarchy and direct reader navigation — 2026-12-23
+
+- The new landing now includes the saved user-group tree in the canonical ordered hierarchy, with top-level groups and their one-level children visually distinguished. Each entry opens the existing group selection context; the existing repository remains the only owner of membership and ordering.
+- Canonical collection cards expand subgroup choices in place. A subgroup tap opens the selected subgroup directly; the “عرض المجموعة” action opens the entire collection. Leaf collections open directly. The redesigned landing no longer relies on the legacy level-1 subgroup chooser for its canonical collection navigation.
+- Remaining presentation parity work is explicit: the existing `DhikrCard` body is still rendered in the reader list. Its behaviors must be retained while replacing the old presentation; exact reader scroll restoration also remains open.
+
+---
+
 ## 11. First live Adhkar UI slice — 2026-12-23
 
 - Added `AdhkarLandingScreen.kt` and wired the root canonical collection route to it. The screen receives the existing ordered V11 category snapshot and emits navigation actions; it does not own persistence. Collection drag reorder, expansion, subgroup selection, open-all and favorites entry remain connected to existing state/actions.
