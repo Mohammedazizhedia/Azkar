@@ -1336,7 +1336,7 @@ private fun AzkarApp(
         if (subgroupId == null) "collection::$collectionId" else "subgroup::$collectionId::$subgroupId"
 
     fun queueCompletedListResetOnExit() {
-        if (!restorationPreferences.resetCompletedListOnReentry ||
+        if (adhkarBrowseLevel != 2 || !restorationPreferences.resetCompletedListOnReentry ||
             dailyPlanSessionDhikrIds != null || prayerSessionDhikrIds != null ||
             selectedCollection == "favorites" || selectedCollection.startsWith("custom:") ||
             allAdhkar.none { it.categoryId == selectedCollection }
@@ -1370,6 +1370,7 @@ private fun AzkarApp(
     }
 
     handleAdhkarCollectionChange = { nextCollectionId ->
+        val leavingDailyPlanSession = dailyPlanSessionDhikrIds != null
         if (dailyPlanSessionDhikrIds != null) {
             planSessionStateDate = null
         }
@@ -1377,7 +1378,7 @@ private fun AzkarApp(
         dailyPlanSessionContextId = null
         val previousCollectionId = selectedCollection
         if (nextCollectionId != previousCollectionId) {
-            queueCompletedListResetOnExit()
+            if (!leavingDailyPlanSession) queueCompletedListResetOnExit()
             val previousItems = when {
                 previousCollectionId == "favorites" -> allAdhkar.filter { it.id in favoriteIds }
                 previousCollectionId.startsWith("custom:") -> allAdhkar.filter { it.id in selectedUserGroupDhikrIds }
