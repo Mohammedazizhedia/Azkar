@@ -1006,7 +1006,8 @@ internal fun DailyPlanDashboardV2Content(
                                         }
                                         // The repetition counter is the single source of truth for adhkar completion.
                                         // Avoid a second independent checkbox state that can disagree with the visible count.
-                                        val groupCompletedCount = remember(visibleSectionItems, dailyDhikrContextCounts, dailyDhikrCounts, groupDhikrIds) {
+                                        val groupCompletedCount = remember(visibleSectionItems, dailyDhikrContextCounts, dailyDhikrCounts, groupDhikrIds, linkedGroupDhikrIds) {
+                                            val counted = mutableSetOf<String>()
                                             visibleSectionItems.sumOf { projected ->
                                                 val item = projected.item
                                                 val memberIds = (item.legacyPayload?.dhikrIds.orEmpty() +
@@ -1015,9 +1016,16 @@ internal fun DailyPlanDashboardV2Content(
                                                     linkedGroupDhikrIds
                                                 } else memberIds
                                                 effectiveMemberIds.count { dhikrId ->
-                                                    (item.adhkarProgressContextId?.takeIf { it.isNotBlank() }?.let { contextId ->
-                                                        dailyDhikrContextCounts[DailyPlanDhikrProgress.contextKey(dhikrId, contextId)] ?: 0
-                                                    } ?: (dailyDhikrCounts[dhikrId] ?: 0)) >= item.target.coerceAtLeast(1)
+                                                    if (!counted.add(dhikrId)) false else {
+                                                        val contextId = item.adhkarProgressContextId?.takeIf { it.isNotBlank() }
+                                                        val current = contextId?.let {
+                                                            dailyDhikrContextCounts[DailyPlanDhikrProgress.contextKey(dhikrId, it)] ?: 0
+                                                        } ?: (dailyDhikrCounts[dhikrId] ?: 0)
+                                                        val target = if (contextId != null) {
+                                                            resolveAdhkarTarget(dhikrId, contextId, item.target)
+                                                        } else item.target
+                                                        current >= target.coerceAtLeast(1)
+                                                    }
                                                 }
                                             }.coerceAtMost(groupDhikrIds.size)
                                         }
@@ -1098,11 +1106,7 @@ internal fun DailyPlanDashboardV2Content(
                                                                         ?: (item.legacyPayload?.dhikrIds.orEmpty() +
                                                                             listOfNotNull(item.legacyPayload?.dhikrId, item.canonicalContentId))
                                                                     ids.distinct().map { id -> id to item.target.coerceAtLeast(1) }
-                                                                }.toMap().toMutableMap().apply {
-                                                                    if (userGroupId != null && isEmpty()) {
-                                                                        placementIds.forEach { id -> put(id, 1) }
-                                                                    }
-                                                                }
+                                                                }.toMap()
                                                                 onOpenAdhkar(
                                                                     placementIds,
                                                                     targetMap,
