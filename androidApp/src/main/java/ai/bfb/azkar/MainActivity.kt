@@ -45,7 +45,6 @@ import ai.bfb.azkar.domain.export.DhikrExportRecord
 import ai.bfb.azkar.domain.export.DhikrExporter
 import ai.bfb.azkar.data.analytics.SharedPreferencesCounterActivityRepository
 import ai.bfb.azkar.domain.analytics.CounterActivityEvent
-import ai.bfb.azkar.domain.analytics.CounterAnalytics
 import ai.bfb.azkar.domain.suggestions.SmartDhikrCandidate
 import ai.bfb.azkar.domain.suggestions.SmartDhikrSuggestionEngine
 import ai.bfb.azkar.data.trash.SharedPreferencesDhikrTrashRepository
@@ -98,7 +97,6 @@ import java.io.FileOutputStream
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
-import java.time.format.DateTimeFormatter
 import java.util.Locale
 import java.time.ZoneId
 import androidx.activity.ComponentActivity
