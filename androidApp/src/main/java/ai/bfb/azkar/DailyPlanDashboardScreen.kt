@@ -5,54 +5,16 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.time.LocalDate
 import java.time.LocalDateTime
-import java.time.Instant
 import java.time.LocalTime
-import java.time.ZoneId
-import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.util.UUID
 import ai.bfb.azkar.domain.prayer.*
-import ai.bfb.azkar.domain.widget.prayerTimesFor
 import ai.bfb.azkar.data.dailyplan.DailyPlanClosureStore
-import ai.bfb.azkar.data.dailyplan.DailyPlanOperationalDayPreferencesStore
 import ai.bfb.azkar.domain.dailyplan.PlanDayKind
-import ai.bfb.azkar.domain.dailyplan.OperationalDayMode
-import ai.bfb.azkar.domain.dailyplan.OperationalDayResolver
 import ai.bfb.azkar.domain.calendar.IslamicCalendarEngine
 import ai.bfb.azkar.domain.calendar.IslamicCalendarEvent
 import ai.bfb.azkar.data.widget.SharedPreferencesPrayerDashboardRepository
 import ai.bfb.azkar.domain.widget.PrayerTimesDay
-
-internal fun currentDailyPlanOperationalDate(
-    context: Context,
-    instant: Instant = Instant.now()
-): LocalDate {
-    val preferences = DailyPlanOperationalDayPreferencesStore(context.applicationContext).load()
-    val prayerConfig = SharedPreferencesPrayerDashboardRepository(context.applicationContext).load()
-    val zone = prayerConfig?.let { ZoneId.of(it.timeZoneId) } ?: ZoneId.systemDefault()
-    if (preferences.mode == OperationalDayMode.MIDNIGHT_TO_MIDNIGHT) {
-        return instant.atZone(zone).toLocalDate()
-    }
-    val config = requireNotNull(prayerConfig) {
-        "اضبط مواقيت الصلاة أولاً لاستخدام حد الفجر أو المغرب."
-    }
-    return resolveDailyPlanOperationalDate(instant, preferences.mode, zone) { date ->
-        prayerTimesFor(config, date)
-    }
-}
-
-internal fun resolveDailyPlanOperationalDate(
-    instant: Instant,
-    mode: OperationalDayMode,
-    zone: ZoneId,
-    prayerTimesForDate: (LocalDate) -> PrayerTimesDay
-): LocalDate = OperationalDayResolver.operationalDateAt(
-    instant = instant,
-    mode = mode,
-    zone = zone,
-    fajrAt = { date -> ZonedDateTime.of(date, prayerTimesForDate(date).fajr, zone).toInstant() },
-    maghribAt = { date -> ZonedDateTime.of(date, prayerTimesForDate(date).maghrib, zone).toInstant() }
-)
 
 internal enum class DailyTaskKind(val label: String) {
     MORNING("أذكار الصباح"), EVENING("أذكار المساء"), COLLECTION("مجموعة أذكار"),
