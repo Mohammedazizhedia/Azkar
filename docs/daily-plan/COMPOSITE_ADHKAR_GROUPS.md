@@ -14,13 +14,12 @@
 - Added validated composite membership operations and recursive ID resolution.
 - Routed shared group selection through hierarchical and composite references with canonical-ID de-duplication.
 - Added a group-management picker to include existing groups without copying content.
-+ Daily Plan authoring supports selecting an existing group or creating a new named composite group from the plan; the new group stores ordered references to selected existing groups, then the plan saves a reference-only link.
+- Daily Plan authoring supports selecting an existing group or creating a new named composite group from the plan; the new group stores ordered references to selected existing groups, then the plan saves a reference-only link.
 - Existing plan-link edit preserves the group ID and recurrence while changing only link schedule fields.
-+ Daily Plan View presents explicit group links only; the three legacy mixed Adhkar presentations are hidden from the new view, while their rule/progress records remain stored unchanged.
+- Daily Plan View presents explicit group links only; the three legacy mixed Adhkar presentations are hidden from the new view, while their rule/progress records remain stored unchanged.
 - Added tests for recursive membership, ordering, duplicate removal, cycle rejection, V2 codec compatibility, link schedule edits and independent schedule links to one group.
 
 ## Remaining before feature completion
-+ Verify that creating a named composite group from the plan also exposes it immediately in the Groups/Adhkar landing views after the tree refresh.
 - Validate old counter/progress identity and frozen closure snapshots with focused migration/compatibility tests.
 - Run core-domain and Android tests and compile verification; no build, emulator or APK has been performed for this batch.
 
