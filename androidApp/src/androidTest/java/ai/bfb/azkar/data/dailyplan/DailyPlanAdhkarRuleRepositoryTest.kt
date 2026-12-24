@@ -8,6 +8,7 @@ import ai.bfb.azkar.domain.dailyplan.PlanItem
 import ai.bfb.azkar.domain.dailyplan.PlanPlacement
 import ai.bfb.azkar.domain.dailyplan.PlanRecurrence
 import ai.bfb.azkar.domain.dailyplan.RoutineTemplateRule
+import ai.bfb.azkar.domain.dailyplan.ScheduledPlanRule
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -188,6 +189,60 @@ class DailyPlanAdhkarRuleRepositoryTest {
             assertEquals(weekly, editedRule.recurrence)
             assertEquals(activeUntil, editedRule.activeUntil)
             assertEquals("ذكر بعد التعديل", editedRule.items.single().title)
+        } finally {
+            if (oldRules == null) prefs.edit().remove("rule_bundle_v1").commit()
+            else prefs.edit().putString("rule_bundle_v1", oldRules).commit()
+            if (oldClosure == null) closurePrefs.edit().remove("closed_$date").commit()
+            else closurePrefs.edit().putString("closed_$date", oldClosure).commit()
+        }
+    }
+
+
+    @Test fun editingScheduledDhikrRecurrenceDoesNotChangeSiblingItems() {
+        val date = LocalDate.of(2199, 6, 7)
+        val activeUntil = date.plusMonths(2)
+        val prefs = context.getSharedPreferences("adhkar_scheduled_edit_test", Context.MODE_PRIVATE)
+        val closurePrefs = context.getSharedPreferences("adhkar_scheduled_edit_closure_test", Context.MODE_PRIVATE)
+        val oldRules = prefs.getString("rule_bundle_v1", null)
+        val oldClosure = closurePrefs.getString("closed_$date", null)
+        try {
+            val store = DailyPlanRuleStore(context, prefs)
+            val closure = DailyPlanClosureStore(context, closurePrefs)
+            val edited = PlanItem("scheduled-edit", PlanAxis.ADHKAR, "ذكر مجدول", canonicalContentId = "v11:scheduled")
+            val sibling = PlanItem("scheduled-sibling", PlanAxis.ADHKAR, "ذكر آخر", canonicalContentId = "v11:sibling")
+            store.save(DailyPlanRuleBundle(scheduledRules = listOf(
+                ScheduledPlanRule(
+                    id = "scheduled-shared-rule",
+                    placement = PlanPlacement.THROUGHOUT_DAY,
+                    items = listOf(edited, sibling),
+                    recurrence = PlanRecurrence.Daily,
+                    activeFrom = date
+                )
+            )))
+            val weekly = PlanRecurrence.Weekly(
+                anchorDate = date,
+                daysOfWeek = setOf(java.time.DayOfWeek.TUESDAY, java.time.DayOfWeek.SATURDAY),
+                intervalWeeks = 2
+            )
+            DailyPlanAdhkarRuleRepository(store, closure).updateItem(
+                date = date,
+                ruleId = "scheduled-shared-rule",
+                itemId = edited.id,
+                replacement = edited.copy(title = "ذكر مجدول بعد التعديل"),
+                newRecurrence = weekly,
+                newActiveUntil = activeUntil,
+                updateSchedule = true
+            )
+            val saved = store.load().scheduledRules
+            assertEquals(2, saved.size)
+            val original = saved.single { it.id == "scheduled-shared-rule" }
+            val updated = saved.single { it.id != "scheduled-shared-rule" }
+            assertEquals(PlanRecurrence.Daily, original.recurrence)
+            assertEquals(null, original.activeUntil)
+            assertEquals(listOf(sibling.id), original.items.map { it.id })
+            assertEquals(weekly, updated.recurrence)
+            assertEquals(activeUntil, updated.activeUntil)
+            assertEquals(listOf(edited.id), updated.items.map { it.id })
         } finally {
             if (oldRules == null) prefs.edit().remove("rule_bundle_v1").commit()
             else prefs.edit().putString("rule_bundle_v1", oldRules).commit()
