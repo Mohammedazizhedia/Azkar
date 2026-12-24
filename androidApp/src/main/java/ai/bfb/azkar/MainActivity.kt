@@ -5039,6 +5039,7 @@ internal fun DailyPlanAdhkarReadingCard(
         AzkarGlassIconTile(
             modifier = Modifier.size(32.dp),
             accent = p.accent,
+            surface = p.surface,
             glow = p.glassGlow,
             enabled = p.surface.alpha < 0.999f || p.glassGlow > 0f
         ) {
