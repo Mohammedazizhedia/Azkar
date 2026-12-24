@@ -311,3 +311,9 @@ Migration acceptance requires typed payload parity, golden fixtures for all lega
 | Quran progress contract | Separate `LegacyQuranPageProgress` value type | Date-scoped visited pages are not folded into recurring rules | Domain validation tests authored |
 
 Still not migrated: legacy date-keyed task records, date-keyed Quran progress maps, raw V1 backup/journal, closure snapshots. No device data accessed or changed.
+
+
+## 2026-12-24 — Verified dead-code cleanup scope
+
+- `MainActivity.kt`: removed private `Header`, `BottomBar`, `NavigationItem`, `StatisticsDialog`, `HomeDashboardTile` and `HomeQuickAction` only after confirming their definitions had no live call sites. Removed `CounterAnalytics` and `DateTimeFormatter` imports left unused by that cleanup.
+- Whole-file cleanup is still DEFER: the current ledger identifies historical archive material, legacy daily-plan migration payloads/mappers and tests, plus prior deferred candidates whose runtime/build/fixture reachability is not fully proven. No entire file was deleted in this pass.
