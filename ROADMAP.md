@@ -4439,3 +4439,12 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Keep active V2 dashboard, migration payload/mapper/tests, resources and archive evidence protected; no whole-file candidate passed the safe deletion proof.
 - [ ] Exact-head no-APK Kotlin/unit-test/Android test compilation/lint verification.
 - [ ] User visual acceptance on Huawei MatePad and phone. No APK/emulator unless explicitly requested.
+
+
+## Final root and Daily Plan pass — 2026-12-24
+
+- [x] Remove the residual Home dashboard ambient gradient from non-Emerald themes.
+- [x] Replace Daily Plan section/task alpha fills with opaque theme-surface/accent blends.
+- [x] Keep progress tracks, selection states, user image protection, Quran page visuals and modal-only scrims as intentional state/feature treatments.
+- [ ] Exact-head no-APK Kotlin/unit-test/Android test compilation/lint verification.
+- [ ] Visual acceptance on target tablet and phone remains pending; no APK or emulator requested.
