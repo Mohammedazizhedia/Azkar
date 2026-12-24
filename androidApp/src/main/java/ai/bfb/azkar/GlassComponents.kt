@@ -41,13 +41,7 @@ internal fun AzkarGlassSurface(
             .shadow(shadowElevation.coerceAtLeast(0.dp), shape)
             .clip(shape)
             .background(
-                if (glassActive) Brush.linearGradient(
-                    listOf(
-                        Color.White.copy(alpha = (0.10f + safeGlow * 0.12f).coerceIn(0.10f, 0.22f)),
-                        tint.copy(alpha = safeOpacity),
-                        accent.copy(alpha = (0.035f + safeGlow * 0.07f).coerceIn(0.035f, 0.105f))
-                    )
-                ) else SolidColor(tint.copy(alpha = 1f))
+                SolidColor(tint.copy(alpha = 1f))
             )
             .then(
                 if (borderWidth > 0.dp) Modifier.border(
@@ -87,13 +81,7 @@ internal fun AzkarGlassIconTile(
             .shadow(shadowElevation.coerceAtLeast(0.dp), shape)
             .clip(shape)
             .background(
-                if (enabled) Brush.linearGradient(
-                    listOf(
-                        Color.White.copy(alpha = if (selected) 0.24f else 0.14f),
-                        accent.copy(alpha = if (selected) 0.26f else 0.12f),
-                        Color.White.copy(alpha = 0.035f)
-                    )
-                ) else SolidColor(accent.copy(alpha = 0.08f))
+                SolidColor(accent.copy(alpha = if (enabled) { if (selected) 0.18f else 0.10f } else 0.08f))
             )
             .border(
                 BorderStroke(
