@@ -515,6 +515,11 @@ internal fun DailyPlanDashboardV2Content(
     }
     val adhkarGroupNames = remember(adhkarUserGroups) { adhkarUserGroups.associate { it.id to it.name } }
     val adhkarUserGroupsById = remember(adhkarUserGroups) { adhkarUserGroups.associateBy { it.id } }
+    // Precompute sibling IDs once; group headers should not rescan the full
+    // hierarchy for every projected placement during composition.
+    val adhkarSiblingIdsByParent = remember(adhkarUserGroups) {
+        adhkarUserGroups.groupBy { it.parentId }.mapValues { (_, groups) -> groups.map { it.id } }
+    }
     // Index V11 content and display placements once. The plan can contain many
     // items; repeated firstOrNull scans during composition made scrolling costly.
     val v11DhikrById = remember(v11ContentPackage) {
@@ -523,8 +528,11 @@ internal fun DailyPlanDashboardV2Content(
     val v11PlacementById = remember(v11ContentPackage) {
         v11ContentPackage?.placements?.associateBy { it.id }.orEmpty()
     }
-    val v11PlacementsByDhikrId = remember(v11ContentPackage) {
-        v11ContentPackage?.placements?.groupBy { it.dhikrId }.orEmpty()
+    val v11PrimaryPlacementByDhikrId = remember(v11ContentPackage) {
+        v11ContentPackage?.placements
+            ?.groupBy { it.dhikrId }
+            ?.mapValues { (_, placements) -> placements.first() }
+            .orEmpty()
     }
     val adhkarOptionsById = remember(adhkarOptions) { adhkarOptions.associateBy { it.id } }
     val adhkarGroupOrder = remember(adhkarUserGroups) { adhkarUserGroups.mapIndexed { index, group -> group.id to index }.toMap() }
@@ -1120,7 +1128,7 @@ internal fun DailyPlanDashboardV2Content(
                                                         val isFirstGroupChip = userGroupId != null &&
                                                             firstAdhkarGroupIndexById[userGroupId] == groupIndex
                                                         if (userGroup != null && isFirstGroupChip) {
-                                                            val siblingIds = adhkarUserGroups.filter { it.parentId == userGroup.parentId }.map { it.id }
+                                                            val siblingIds = adhkarSiblingIdsByParent[userGroup.parentId].orEmpty()
                                                             DailyPlanGroupDragHandle(
                                                                 itemId = userGroup.id,
                                                                 siblingIds = siblingIds,
@@ -1393,7 +1401,7 @@ internal fun DailyPlanDashboardV2Content(
                                                     memberIds.forEach { dhikrId ->
                                                         val canonicalDhikr = v11DhikrById[dhikrId]
                                                         val canonicalPlacement = v11PlacementById[item.sourcePlacementId]?.takeIf { it.dhikrId == dhikrId }
-                                                            ?: v11PlacementsByDhikrId[dhikrId]?.firstOrNull()
+                                                            ?: v11PrimaryPlacementByDhikrId[dhikrId]
                                                         val displayDhikr = adhkarOptionsById[item.sourcePlacementId]
                                                             ?: canonicalDhikr?.let { content ->
                                                                 Dhikr(

@@ -58,10 +58,12 @@ sealed interface DailyPlanDashboardV2Presentation {
             when (source) {
                 is DailyPlanDashboardSource.OpenV2 -> {
                     val projection = source.projection
+                    // Bucket once instead of rescanning the full projection for
+                    // every dashboard section on each presentation creation.
+                    val itemsByPlacement = projection.items.groupBy { it.placement }
                     val sections = sectionOrder.mapNotNull { placement ->
-                        projection.items
-                            .filter { it.placement == placement }
-                            .takeIf { it.isNotEmpty() }
+                        itemsByPlacement[placement]
+                            ?.takeIf { it.isNotEmpty() }
                             ?.let { Section(placement, it) }
                     }
                     Open(
