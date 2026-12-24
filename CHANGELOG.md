@@ -3204,3 +3204,10 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 
 - Added drag/drop ordering for Daily Plan Adhkar rule items and individual members inside user-defined groups. Mutations use existing stores and preserve closed-date protection.
 - Removed Adhkar up/down reorder arrows; Quran and prayer ordering controls are unchanged.
+
+## Unreleased — 2026-12-24 (Daily Plan correction pass)
+- Removed the Adhkar completion dashes; the status dot now precedes the state label and follows the completion state color.
+- Increased Adhkar accent visibility and removed excess outer/nested shadows from Adhkar and Daily Plan cards.
+- Daily Plan Quran editor and cards resolve Surah names and Juz/Hizb start references from the installed Mushaf metadata.
+- Added long-press drag/drop ordering for multiple Quran items inside the same routine/scheduled rule. Quran single-item peer rules and user-defined prayer goals remain open.
+- Daily Plan flow and full visual identity remain under review; no build, tests, APK, emulator, or device validation performed.
