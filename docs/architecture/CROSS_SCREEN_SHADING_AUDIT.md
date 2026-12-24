@@ -176,3 +176,10 @@ The shared fix was extended across the active Compose surfaces:
 No whole source file has yet met the deletion gate. Historical archive files, migration payloads/mappers, preview-named files that provide the active V2 screen, tests, resources and build inputs are being treated as potentially live until complete reference and task-graph proof is available. Do not delete based on filename or apparent age.
 
 Validation boundary: source-only edits. No APK, emulator or physical-device validation. Run the no-APK verification workflow before claiming compile/test success.
+
+
+## Final sweep — Quran and Widget surfaces — 2026-12-24
+
+- Removed tonal elevation from the Quran study side pane, download center and offline recitation library dialogs. The white Mushaf page, verse focus/highlight accents, and image-backed page settings were left unchanged.
+- Widget Studio option tiles now use an opaque base surface instead of translucent background overlays. Actual home-screen widget background opacity and its subtle foreground texture remain configurable and were intentionally preserved as explicit user appearance settings, not treated as accidental screen haze.
+- Repository-wide path review found no whole source file that can yet be deleted safely. The legacy daily-plan payload/mapper and tests are migration compatibility; the V2 dashboard file is actively called from MainActivity; archived Figma material is historical evidence. The earlier MainActivity dead UI helpers were removed at function level instead.
