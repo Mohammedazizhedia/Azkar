@@ -14,7 +14,7 @@
 - Added validated composite membership operations and recursive ID resolution.
 - Routed shared group selection through hierarchical and composite references with canonical-ID de-duplication.
 - Added a group-management picker to include existing groups without copying content.
-- Daily Plan authoring supports selecting an existing group and saving a reference-only plan link.
++ Daily Plan authoring supports selecting an existing group or creating a new named composite group from the plan; the new group stores ordered references to selected existing groups, then the plan saves a reference-only link.
 - Existing plan-link edit preserves the group ID and recurrence while changing only link schedule fields.
 - Daily Plan View presents explicit group links and legacy grouped Adhkar plan items as one openable group row; legacy item records remain stored unchanged.
 - Added tests for recursive membership, ordering, duplicate removal, cycle rejection, V2 codec compatibility, link schedule edits and independent schedule links to one group.
