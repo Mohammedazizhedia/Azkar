@@ -5006,7 +5006,7 @@ V2 Adhkar reminder completion now reads the same group-context counter as the vi
 ### Daily Plan — canonical Adhkar group links (2026-12-24)
 - Added a dedicated “ربط مجموعة فعلية” mode to Adhkar authoring. It persists one Adhkar plan item with the canonical user-group ID and shared progress context; it does not copy member Dhikr into plan rules.
 - The existing Daily Plan rule engine remains the schedule owner for date, placement, time, recurrence, and active-until. Editing a group link retains recurrence/active range and updates its placement/time.
-+ The Adhkar section now renders only explicit canonical group links and hides the three legacy mixed Adhkar presentations. Legacy plan rules and progress remain stored and untouched; a plan with no linked group shows an empty-state prompt.
+- The Adhkar section now renders only explicit canonical group links and hides the three legacy mixed Adhkar presentations. Legacy plan rules and progress remain stored and untouched; a plan with no linked group shows an empty-state prompt.
 - The plan editor can create a named composite group, choose existing groups to include, save the group into the canonical group tree, and create the schedule link in the same authoring action. If the plan-link write fails, the just-created group is rolled back when safe.
 - Group open resolves current recursive membership and canonical de-duplication across different source placements. The normal target resolver remains responsible for default/ijtihadi targets.
 - Added instrumentation coverage for group-link persistence/edit behavior and canonical ID de-duplication tests. No tests, compilation, APK, emulator, or device validation have been run.
