@@ -47,7 +47,7 @@ internal fun AdhkarTextSurface(
     Column(
         Modifier.fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
-            .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(accentColor.copy(alpha = .13f), backgroundColor.copy(alpha = .72f), accentColor.copy(alpha = .08f))))
+            .background(backgroundColor)
             .border(1.2.dp, accentColor.copy(alpha = .38f), RoundedCornerShape(18.dp))
             .padding(horizontal = 16.dp, vertical = 18.dp),
         verticalArrangement = Arrangement.spacedBy(5.dp)
