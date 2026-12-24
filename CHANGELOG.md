@@ -3219,3 +3219,10 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Daily Plan flow and full visual identity remain under review; no build, tests, APK, emulator, or device validation performed.
 - Added drag/drop ordering across Quran peer rules in the same placement/origin and improved selected Juz/Hizb fields with their Mushaf opening references.
 - Added validated long-press drag/drop ordering for user-defined prayer-goal peer rules in Daily Plan; built-in prayer rows and closed/date-override data are not included.
+
+
+## 2026-12-24 — Daily Plan performance
+- Memoized section visibility filtering and precomputed section-scoped peer/drag indexes, replacing repeated per-item scans in prayer, Quran, and Adhkar card rendering.
+- Preserved existing drag/drop constraints and distinct Adhkar progress contexts.
+- Lazy list composition and the missing-group display issue remain open. No manual APK/device validation was performed.
+- Commits: `bf01959`, `37e56f3`, `c1109b4`.
