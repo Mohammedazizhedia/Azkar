@@ -1,3 +1,10 @@
+## 2026-12-24 — Cross-screen shading: detailed root-cause and release gate
+
+- Issue #250 and docs/architecture/CROSS_SCREEN_SHADING_AUDIT.md now include verified runtime values and screen-level evidence.
+- Confirmed causes include shared glass opacity/glow coupling to both gradients and a 0.5dp shadow; icon tiles with 0.5dp minimum shadow; HomeQuickAction with 1dp minimum; Daily Plan axis/selected surfaces at 1dp; optional Home ELEVATED cards at 5dp/6dp; Adhkar alpha gradients that mimic shading despite zero shadow.
+- Next implementation sequence: (1) complete repository-wide inventory of shadow/tonal/gradient/overlay call sites, (2) introduce explicit shared surface/depth contract, (3) remove accidental defaults and duplicate nested depth, (4) keep approved 3D through border/edge/surface contrast, (5) add source-level regression checks and visual matrix review.
+- This remains a release gate for Adhkar, Daily Plan, Prayer, Home, Settings and shared UI. No per-screen patching, no global flattening, no APK/emulator until explicitly requested.
+
 ## 2026-12-24 — Cross-screen shading audit accepted
 
 - **Upcoming release: cross-screen shading root-cause audit and permanent fix** — issue #250. Inventory all shadow/tonal elevation/alpha-gradient/glow layers, trace runtime defaults and settings, separate shadow from tint/glow, remove accidental stacked depth while preserving intentional 3D cards, and verify phone/tablet × portrait/landscape × light/dark. See `docs/architecture/CROSS_SCREEN_SHADING_AUDIT.md`.
