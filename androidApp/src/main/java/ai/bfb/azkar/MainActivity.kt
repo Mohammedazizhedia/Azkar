@@ -1433,7 +1433,11 @@ private fun AzkarApp(
         accent = appSettings.accessibility.customAccentHex.takeIf { it.isNotBlank() }
             ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: basePalette.accent,
         background = customBackground ?: basePalette.background,
-        surface = glassSurface
+        // Never expose a translucent theme surface to ordinary Compose cards: that lets
+        // parent content bleed through and looks like a shadow across unrelated screens.
+        // Keep the glass preference as an opaque color blend; dedicated glass components
+        // still receive effectiveGlassOpacity for their controlled tint treatment.
+        surface = effectiveGlassSurface
     )
     // Keep custom page/card surfaces in the same luminance family so one readable text role works on both.
     val palette = requestedPalette.copy(
