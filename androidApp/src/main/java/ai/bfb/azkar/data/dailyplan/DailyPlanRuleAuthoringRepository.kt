@@ -116,12 +116,14 @@ class DailyPlanRuleAuthoringRepository(
             "معرّف قاعدة الخطة مستخدم بالفعل."
         }
         if (item.axis == PlanAxis.ADHKAR && !item.sourcePlacementId.isNullOrBlank()) {
-            val existingPlacementIds = (bundle.routines.flatMap { it.items } +
+            val groupPlacementKey = (item.adhkarGroupId ?: "ungrouped") + "|" + item.sourcePlacementId
+            val existingGroupPlacementKeys = (bundle.routines.flatMap { it.items } +
                 bundle.scheduledRules.flatMap { it.items })
-                .mapNotNull { it.sourcePlacementId }
+                .filter { it.axis == PlanAxis.ADHKAR && !it.sourcePlacementId.isNullOrBlank() }
+                .map { (it.adhkarGroupId ?: "ungrouped") + "|" + it.sourcePlacementId }
                 .toSet()
-            require(item.sourcePlacementId !in existingPlacementIds) {
-                "موضع الذكر المحدد موجود بالفعل في الخطة؛ اختر موضعًا آخر أو راجع العنصر الموجود."
+            require(groupPlacementKey !in existingGroupPlacementKeys) {
+                "موضع الذكر المحدد موجود بالفعل داخل هذه المجموعة؛ اختر موضعًا آخر أو راجع العنصر الموجود."
             }
         }
         when (item.axis) {
