@@ -2096,9 +2096,14 @@ internal fun DailyPlanDashboardV2Content(
                         if (showAdhkarEditor || editingAdhkar != null) {
                             val editing = editingAdhkar
                             val editingSchedule = editing?.sourceRuleId?.let { ruleId ->
-                                appointmentBundle.routines.firstOrNull { it.id == ruleId }?.let { it.recurrence to it.activeUntil }
-                                    ?: appointmentBundle.scheduledRules.firstOrNull { it.id == ruleId }?.let { it.recurrence to it.activeUntil }
+                                appointmentBundle.routines.firstOrNull { it.id == ruleId }
+                                    ?.let { Triple(it.recurrence, it.activeUntil, it.activeFrom) }
+                                    ?: appointmentBundle.scheduledRules.firstOrNull { it.id == ruleId }
+                                        ?.let { Triple(it.recurrence, it.activeUntil, it.activeFrom) }
                             }
+                            val editingDate = (editingSchedule?.first as? PlanRecurrence.Once)?.date
+                                ?: editingSchedule?.third?.takeIf { it.isAfter(presentation.date) }
+                                ?: presentation.date
                             val initialSelection = editing?.item?.let { item ->
                                 val placement = v11PlacementById[item.sourcePlacementId]
                                 val content = v11DhikrById[item.canonicalContentId]
@@ -2107,7 +2112,7 @@ internal fun DailyPlanDashboardV2Content(
                                 } else emptyList()
                             }.orEmpty()
                             DailyPlanAdhkarRuleEditorDialog(
-                                activeDate = presentation.date,
+                                activeDate = editingDate,
                                 sourcePackage = v11ContentPackage,
                                 initialRoutine = editing?.origin == PlanRuleOrigin.ROUTINE || (editing == null && adhkarInitialRoutine),
                                 initialRecurrence = editingSchedule?.first,
@@ -2174,11 +2179,14 @@ internal fun DailyPlanDashboardV2Content(
                                                 adhkarProgressContextId = linkedGroup.id
                                             )
                                             adhkarRuleRepository.updateGroupLink(
-                                                presentation.date,
+                                                editingDate,
                                                 requireNotNull(editing.sourceRuleId),
                                                 editing.item.id,
                                                 replacement,
-                                                schedulePlacement
+                                                schedulePlacement,
+                                                recurrence,
+                                                activeUntil,
+                                                updateSchedule = true
                                             )
                                         } else if (editing != null) {
                                             require(selections.size == 1) { "تعديل الموضع الحالي يقبل موضعًا واحدًا فقط." }
@@ -2196,11 +2204,14 @@ internal fun DailyPlanDashboardV2Content(
                                                 adhkarProgressContextId = selection.adhkarGroupId
                                             ).copy(id = editing.item.id, scheduledAt = scheduledAt)
                                             adhkarRuleRepository.updateItem(
-                                                presentation.date,
+                                                editingDate,
                                                 requireNotNull(editing.sourceRuleId),
                                                 editing.item.id,
                                                 replacement,
-                                                schedulePlacement
+                                                schedulePlacement,
+                                                recurrence,
+                                                activeUntil,
+                                                updateSchedule = true
                                             )
                                         } else if (effectiveLinkedGroupId != null) {
                                             val linkedGroup = newlyCreatedGroup?.takeIf { it.id == effectiveLinkedGroupId }
