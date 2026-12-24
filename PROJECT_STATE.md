@@ -1,3 +1,11 @@
+## 2026-12-24 — Scheduled-item isolation and appointment counters
+
+- Fixed scheduled-rule editing so changing one Adhkar item's recurrence/end date splits that item from sibling items, preserving the siblings' original schedule.
+- Applied the same per-item isolation rule to group-link edits in both routine and scheduled rules.
+- Added an Android regression test for scheduled-rule recurrence isolation.
+- Appointment "active" count now counts enabled appointments, including future-start appointments, while the list itself continues to exclude expired one-time and expired-ended rules.
+- Requesting no-APK quality verification for this pass.
+
 ## 2026-12-24 — Request quality verification (no APK)
 
 - Final appointment-management pass includes filters, accurate counts, recurrence hydration and persistence, isolated per-item schedule edits, and regression coverage.
