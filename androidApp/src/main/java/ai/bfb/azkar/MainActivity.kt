@@ -755,7 +755,7 @@ private fun AzkarApp(
     fun moveDrawerCategoryTo(categoryId: String, targetId: String) {
         if (categoryId == targetId) return
         val currentOrder = latestDrawerCategories.map { it.first }
-        val order = ai.bfb.azkar.domain.groups.UnifiedAdhkarReorderPolicy.moveWithinScope(currentOrder, categoryId, targetId) ?: return
+        val order = ai.bfb.azkar.domain.groups.UnifiedAdhkarReorderPolicy.moveWithinScope(currentOrder, categoryId, targetId)
         adhkarCategoryOrder = order
         prefs.edit().putString("adhkar_category_order", order.joinToString("|")).apply()
     }
@@ -766,7 +766,7 @@ private fun AzkarApp(
         val known = allAdhkar.filter { it.categoryId == collectionId && !it.subgroupId.isNullOrBlank() }
             .mapNotNull { it.subgroupId }.distinct()
         val currentOrder = current.filter { it in known } + known.filterNot { it in current }
-        val order = ai.bfb.azkar.domain.groups.UnifiedAdhkarReorderPolicy.moveWithinScope(currentOrder, subgroupId, targetId) ?: return
+        val order = ai.bfb.azkar.domain.groups.UnifiedAdhkarReorderPolicy.moveWithinScope(currentOrder, subgroupId, targetId)
         prefs.edit().putString(key, order.joinToString("|")).apply()
         subgroupOrderRevision++
     }
@@ -775,7 +775,7 @@ private fun AzkarApp(
         val scopeId = dhikrOrderScopeId(collectionId, subgroupId)
         val scopedItems = allAdhkar.filter { it.categoryId == collectionId && it.subgroupId == subgroupId }
         val currentOrder = personalizationRepository.ordered(scopeId, scopedItems).map { it.id }
-        val order = ai.bfb.azkar.domain.groups.UnifiedAdhkarReorderPolicy.moveWithinScope(currentOrder, dhikrId, targetId) ?: return
+        val order = ai.bfb.azkar.domain.groups.UnifiedAdhkarReorderPolicy.moveWithinScope(currentOrder, dhikrId, targetId)
         personalizationRepository.saveOrder(scopeId, order)
         personalizationRevision++
     }
