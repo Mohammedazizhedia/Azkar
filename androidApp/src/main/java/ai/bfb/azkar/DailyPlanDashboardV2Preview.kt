@@ -2114,7 +2114,8 @@ internal fun DailyPlanDashboardV2Content(
                             DailyPlanAdhkarRuleEditorDialog(
                                 activeDate = editingDate,
                                 sourcePackage = v11ContentPackage,
-                                initialRoutine = editing?.origin == PlanRuleOrigin.ROUTINE || (editing == null && adhkarInitialRoutine),
+                                initialRoutine = editingSchedule?.first?.let { it !is PlanRecurrence.Once }
+                                    ?: (editing?.origin == PlanRuleOrigin.ROUTINE || (editing == null && adhkarInitialRoutine)),
                                 initialRecurrence = editingSchedule?.first,
                                 initialActiveUntil = editingSchedule?.second,
                                 initialSelection = initialSelection,
