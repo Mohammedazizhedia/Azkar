@@ -1,3 +1,17 @@
+## 2026-12-24 — Composite Adhkar groups + Daily Plan links (approved architecture; implementation pending)
+
+- User approved creating a named composite group from any existing Adhkar groups, with duplicate dhikr removed by canonical dhikr ID.
+- The Daily Plan Adhkar presentation must stop rendering its current two expandable group views plus the directly-rendered adhkar group. Replace those three presentations with lightweight links to canonical user groups; tapping a link opens that same group from the Groups system.
+- Creating from the plan creates a real user group first, then a schedule/link record. Selecting an existing group creates only a schedule/link; it must not copy members or mutate the original group.
+- Composite groups may contain references to existing groups (including nested/composite groups); resolve membership recursively, preserve user order, de-duplicate by canonical dhikr ID, and guard against cycles. Original groups and their member lists remain unchanged.
+- Group identity/content and plan scheduling are separate: group ID owns content and group-level behavior; plan link owns date/time/recurrence/order. Multiple schedule links must not duplicate group content or global counters. Date-scoped plan progress remains separate where required.
+- Source audit: DailyPlanDashboardV2Preview.kt currently loads the canonical UserDhikrGroup tree, but its plan-authoring helper persistAdhkarGroupMembership() adds selected canonical dhikr IDs directly into those existing groups. This is incompatible with the approved reference-only model and must be retired/replaced before wiring composite groups. Plan rows already carry adhkarGroupId, but this field currently participates in plan grouping/progress contexts; it is not yet a complete canonical group navigation contract.
+- Do not delete existing plan rules, groups, member IDs, counters, date progress, or history during migration. Preserve compatibility and provide a reversible mapping. No code behavior change is claimed in this entry.
+- Next implementation sequence: inspect and extend the canonical group model/codec/operations with child-group references; add cycle-safe recursive membership resolution; add plan-link persistence with time/recurrence; wire create/select/edit/delete/open flows; replace the three old plan presentations with links; migrate legacy plan assignments without losing progress; add regression tests. Then compile/test. No APK or emulator unless explicitly requested.
+- Latest inspected main head at decision capture: ddc43a4d70dbcf34a485289dbc84acba1aecad2a.
+
+---
+
 ## 2026-12-24 — Daily Plan performance pass (partial)
 
 - User reports the Daily Plan is still very slow and some Adhkar groups do not appear in View.
