@@ -4951,3 +4951,12 @@ V2 Adhkar reminder completion now reads the same group-context counter as the vi
 - Remaining: complete drag/drop for Quran peer rules and prayer goals; audit Daily Plan create/edit/delete/progress/calendar flows and all axis cards; refine visual identity after source audit. No tests, compile, APK, emulator, or device acceptance claimed.
 - Follow-up: added drag/drop ordering across Quran peer rules in the same placement/origin, in addition to ordering multiple items inside a rule; selected Juz/Hizb fields now also show their Mushaf opening references. Source commits: `d2060c4`, `ea9e48d`, `bf72ee4`.
 - Prayer-goal follow-up: added drag/drop ordering for user-authored prayer-goal peer rules within the same placement/origin; built-in prayer rows and date overrides remain excluded. Source commits: `64673e7`, `70f070d`.
+
+
+### Daily Plan performance follow-up — 2026-12-24
+- Added memoized filtering for each projected section and memoized per-section indexes for prayer-goal peers, Quran rule/item peers, ungrouped Adhkar rule peers, drag targets, and user-group member IDs.
+- Replaced repeated per-card full-section filters/lookups with indexed access; retained existing drag/drop peer constraints and progress-context grouping.
+- This is a targeted composition-work reduction, not the full lazy-rendering conversion. The dashboard still uses a vertically scrolling Column and still composes the full content tree.
+- Missing selected Adhkar groups remain an open projection/display investigation; this change does not claim that issue is fixed.
+- No manual APK build or device test was performed. GitHub Actions automatically queued its configured push workflows for commit `c1109b4`; the Android verification workflow was skipped at the time of inspection.
+- Source commits: `bf01959`, `37e56f3`, `c1109b4`.
