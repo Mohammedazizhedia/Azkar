@@ -1,3 +1,16 @@
+## 2026-12-24 — Unified Adhkar reorder system (shared UI migration)
+
+- Added one shared Compose drag lifecycle in `androidApp/.../ui/reorder/UnifiedAdhkarDragHandle.kt`, supporting vertical and horizontal axes, common start/track/target/drop/cancel handling, and an optional 16ms edge-scroll callback.
+- Migrated the redesigned Adhkar landing collections/subgroups/user groups, user-group management tree, selected-member editor, reader list reorder, drawer category reorder, and horizontal group-matrix header reorder to the shared gesture engine.
+- Migrated drawer category/subgroup/reader/group ordering operations to `UnifiedAdhkarReorderPolicy.moveWithinScope`; group-management persistence continues through the validated sibling-tree controller.
+- Added edge auto-scroll to reader, drawer, and user-group management scroll surfaces.
+- Removed the superseded direct drag implementations from the landing, group-management, reader, drawer, matrix-header and unused generic reorder helper paths. Non-Adhkar gesture code was not changed.
+- Recursive composite ownership validation remains active for reader drops; same-owner guard prevents cross-group reorder.
+- Pending verification: this commit is marked `[verify]` to run unit tests, Kotlin compilation, Android test compilation and debug/release lint only. No APK or emulator is requested.
+- Physical-device drag acceptance remains outstanding; CI success alone cannot prove gesture feel or device-specific pointer behavior.
+
+---
+
 ## 2026-12-24 — Unified Adhkar reorder system (active)
 
 - Decision: retain the existing validated group-tree persistence operation as the closest sound base, but replace independent drag implementations with one shared reorder lifecycle. No restart from zero and no destructive deletion.
