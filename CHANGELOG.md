@@ -1,3 +1,9 @@
+## Unreleased — 2026-12-24 (Daily Plan performance investigation)
+
+- Indexed installed Mushaf Ayah references for Juz/Hizb and Surah Ayah counts, removing repeated full-list scans.
+- Indexed V11 canonical Dhikr, placements, and reader options once per content revision to reduce repeated list searches while rendering plan items.
+- These are source-level optimizations only. The reported missing Adhkar groups are still under investigation, and full-screen lazy rendering, compilation, tests, APK, and device validation are not yet complete.
+
 ## Unreleased — 2026-12-24 (View workspace fit + accessible touch targets)
 
 - Removed horizontal scrolling from Daily Plan View group action chips; chips now stack within the available width.
