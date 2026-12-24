@@ -73,6 +73,7 @@ internal fun AzkarGlassSurface(
 internal fun AzkarGlassIconTile(
     modifier: Modifier = Modifier,
     accent: Color,
+    surface: Color,
     glow: Float,
     selected: Boolean = false,
     enabled: Boolean = true,
@@ -87,7 +88,13 @@ internal fun AzkarGlassIconTile(
             .shadow(shadowElevation.coerceAtLeast(0.dp), shape)
             .clip(shape)
             .background(
-                SolidColor(accent.copy(alpha = if (enabled) { if (selected) 0.18f else 0.10f } else 0.08f))
+                SolidColor(
+                    androidx.compose.ui.graphics.lerp(
+                        surface,
+                        accent,
+                        if (!enabled) 0.08f else if (selected) 0.18f else 0.10f
+                    ).copy(alpha = 1f)
+                )
             )
             .border(
                 BorderStroke(
