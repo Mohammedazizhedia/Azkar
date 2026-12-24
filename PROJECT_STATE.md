@@ -5173,3 +5173,12 @@ Latest source head includes the final zero-elevation correction in the Daily Pla
 - Home dashboard no longer paints the residual low-alpha accent gradient behind content in non-Emerald themes.
 - User-selected home image protection overlay, semantic progress/selection states, Mushaf page visuals and local counter-control styling remain intentionally functional.
 - Source changes are on main; exact-head no-APK verification is pending.
+
+
+
+## 2026-12-24 — Focus counter and floating-bubble correction
+
+- The focus-mode circular counter center now uses a solid accent fill rather than a gradient that could appear shaded; progress/count/target/tap behavior is unchanged.
+- Removed 22dp in-app orb shadow, 14dp chain-bubble shadow and 10dp outside-app Android View elevation.
+- Bubble appearance and behavior remain: gradients/highlights/borders, opacity, motion, gestures, scrolling and notifications.
+- No APK/emulator/device validation. Exact-head no-APK verification pending.
