@@ -62,6 +62,45 @@ class DailyPlanPrayerGoalRuleRepository(
         }
     }
 
+    /** Reorders only user-authored prayer-goal peer rules; built-in prayer rows are never included. */
+    fun reorderRoutineRules(date: LocalDate, orderedRuleIds: List<String>) = mutateOpenDate(date) { bundle ->
+        val selected = bundle.routines.filter { rule ->
+            rule.id in orderedRuleIds && rule.placement == bundle.routines.firstOrNull { it.id == orderedRuleIds.firstOrNull() }?.placement &&
+                rule.items.isNotEmpty() && rule.items.all { it.axis == PlanAxis.PRAYER && it.prayerGoal != null }
+        }
+        require(orderedRuleIds.isNotEmpty() && selected.size == orderedRuleIds.size && orderedRuleIds.distinct().size == orderedRuleIds.size) {
+            "قائمة أهداف الصلاة المراد ترتيبها غير صالحة."
+        }
+        val placement = selected.first().placement
+        val peers = bundle.routines.filter { rule ->
+            rule.placement == placement && rule.items.isNotEmpty() &&
+                rule.items.all { it.axis == PlanAxis.PRAYER && it.prayerGoal != null }
+        }
+        require(peers.map { it.id }.toSet() == orderedRuleIds.toSet()) { "يجب ترتيب أهداف الصلاة من نفس المجموعة فقط." }
+        val byId = peers.associateBy { it.id }
+        var index = 0
+        bundle.copy(routines = bundle.routines.map { if (it.id in orderedRuleIds) byId.getValue(orderedRuleIds[index++]) else it }) to Unit
+    }
+
+    fun reorderScheduledRules(date: LocalDate, orderedRuleIds: List<String>) = mutateOpenDate(date) { bundle ->
+        val selected = bundle.scheduledRules.filter { rule ->
+            rule.id in orderedRuleIds && rule.items.isNotEmpty() &&
+                rule.items.all { it.axis == PlanAxis.PRAYER && it.prayerGoal != null }
+        }
+        require(orderedRuleIds.isNotEmpty() && selected.size == orderedRuleIds.size && orderedRuleIds.distinct().size == orderedRuleIds.size) {
+            "قائمة أهداف الصلاة المجدولة المراد ترتيبها غير صالحة."
+        }
+        val placement = selected.first().placement
+        val peers = bundle.scheduledRules.filter { rule ->
+            rule.placement == placement && rule.items.isNotEmpty() &&
+                rule.items.all { it.axis == PlanAxis.PRAYER && it.prayerGoal != null }
+        }
+        require(peers.map { it.id }.toSet() == orderedRuleIds.toSet()) { "يجب ترتيب أهداف الصلاة المجدولة من نفس المجموعة فقط." }
+        val byId = peers.associateBy { it.id }
+        var index = 0
+        bundle.copy(scheduledRules = bundle.scheduledRules.map { if (it.id in orderedRuleIds) byId.getValue(orderedRuleIds[index++]) else it }) to Unit
+    }
+
     /** Moves a user goal among prayer-goal peers only; built-in prayers keep their own order. */
     fun moveItem(date: LocalDate, ruleId: String, itemId: String, direction: Int) = mutateOpenDate(date) { bundle ->
         require(direction == -1 || direction == 1)
