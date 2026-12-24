@@ -142,7 +142,11 @@ internal fun DailyPlanQuranRuleEditorDialog(
                         } else {
                             orderedExistingItems.forEach { (item, originLabel) ->
                                 val targetLabel = when (item.quranTarget?.kind) {
-                                    QuranPlanTargetKind.SURAH -> "سورة ${item.quranTarget?.reference.orEmpty()}"
+                                    QuranPlanTargetKind.SURAH -> {
+                                        val number = item.quranTarget?.reference?.toIntOrNull()
+                                        val name = number?.let(surahNames::get)
+                                        if (name != null) "سورة $name" else "السورة ${item.quranTarget?.reference.orEmpty()}"
+                                    }
                                     QuranPlanTargetKind.JUZ -> "الجزء ${item.quranTarget?.reference.orEmpty()}"
                                     QuranPlanTargetKind.HIZB -> "الحزب ${item.quranTarget?.reference.orEmpty()}"
                                     QuranPlanTargetKind.PAGES -> "الصفحات ${item.quranTarget?.reference.orEmpty()}"
