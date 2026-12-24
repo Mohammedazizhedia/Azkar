@@ -5023,3 +5023,10 @@ V2 Adhkar reminder completion now reads the same group-context counter as the vi
 - CI on `486d513d` exposed a missing callback parameter in `DailyPlanDashboardV2Content`: the new-group create/rollback path called `onUserGroupTreeChanged` without the callback being threaded from the parent screen. This also caused downstream Kotlin type-inference diagnostics at the rollback lambda.
 - Fixed on `main` in `19b45b927bddf1dc0713943fdaf5ca208bd9885f` by passing the existing callback into the content composable and declaring its defaulted parameter. No group data, plan rules, counters, or Quran behavior changed.
 - The failed verification attempt was superseded/cancelled after the fix commit; a fresh verification-only run is required. No APK or emulator was run by this change.
+
+
+## 2026-12-24 — Focus counter lint correction
+
+- The verification run at `bc44d61` completed Kotlin compilation, unit tests, and Android test compilation, then failed on Android Lint's `SuspiciousIndentation` diagnostic in the focus-mode increment callback at `MainActivity.kt:4276`.
+- Replaced the map-plus assignment with an explicit mutable-map update at `c779f8c` to avoid the lint parser ambiguity. Counter semantics and persistence are unchanged.
+- The push-triggered verification workflow for `c779f8c` was skipped by workflow conditions; a dedicated `[verify]` run is required. APK and emulator jobs remained skipped.
