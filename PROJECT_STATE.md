@@ -5092,3 +5092,10 @@ V2 Adhkar reminder completion now reads the same group-context counter as the vi
 - The verification run at `bc44d61` completed Kotlin compilation, unit tests, and Android test compilation, then failed on Android Lint's `SuspiciousIndentation` diagnostic in the focus-mode increment callback at `MainActivity.kt:4276`.
 - Replaced the map-plus assignment with an explicit mutable-map update at `c779f8c` to avoid the lint parser ambiguity. Counter semantics and persistence are unchanged.
 - The push-triggered verification workflow for `c779f8c` was skipped by workflow conditions; a dedicated `[verify]` run is required. APK and emulator jobs remained skipped.
+
+
+## 2026-12-24 — Unified Adhkar drag verification passed
+
+- Verification run `51584039664` on `main` / `8177185db1ef779e8e94dfdf48bee832e00c0a95` completed successfully: unit tests, Android test compilation, Kotlin compilation, and Android Lint.
+- Final source audit confirms the only `detectDragGesturesAfterLongPress` implementation in the migrated Adhkar surfaces is inside `UnifiedAdhkarDragHandle.kt`; landing collections, group management/member lists, reader, drawer ordering, and matrix ordering delegate to the shared engine. Matrix section ordering uses the shared block policy.
+- Emulator instrumentation and APK jobs were skipped by design. Device drag/persistence acceptance remains open; no APK was built.
