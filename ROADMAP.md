@@ -4457,3 +4457,12 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Remove in-app orb, bubble-chain and outside-app bubble drop shadows/elevation while retaining highlights, gradients, opacity and interaction behavior.
 - [ ] Run exact-head no-APK unit tests, Kotlin/Android test compilation and lint.
 - [ ] Visual acceptance on Huawei MatePad and phone remains pending; no APK/emulator unless explicitly requested.
+
+## 2026-12-24 — Remaining Daily Plan shading pass
+
+- [x] Make Daily Plan launch hero badge, empty prompt, calendar row and action cards opaque; preserve highlighted action state using border treatment.
+- [x] Remove redundant zero-elevation shadow modifier from shared AdhkarReadingCard.
+- [x] Confirm Prayer dashboard, Widget Studio and Daily Plan dashboard have no direct nonzero drop-shadow/elevation declarations in reviewed files.
+- [x] Preserve intentional Quran 3D card/page elevations and semantic selection/progress treatments.
+- [ ] Run exact-head no-APK verification for the latest commits.
+- [ ] Device visual acceptance remains pending; no APK/emulator unless explicitly requested.
