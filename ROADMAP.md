@@ -4309,3 +4309,10 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Add regression coverage that new group links do not rewrite existing legacy rules, progress ledgers, or frozen closure snapshots.
 - [ ] Run core-domain and Android verification; inspect any compile/test failures before declaring complete.
 - [ ] Verify a real existing plan with legacy Adhkar items, a new composite group, repeated schedules, counters, and return navigation on phone/tablet. No APK until explicitly requested.
+
+
+## Current verification gate — 2026-12-24
+
+- Fixed the focus-mode counter `SuspiciousIndentation` lint error in commit `c779f8c`.
+- The `[fix]` push did not satisfy the verification workflow condition; dispatch a `[verify]`-tagged source/docs commit to run Kotlin, tests, Android test compilation and lint on current `main`.
+- APK and emulator jobs must remain skipped until the user explicitly requests an APK.
