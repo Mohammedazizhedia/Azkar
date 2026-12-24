@@ -8,7 +8,8 @@ package ai.bfb.azkar.domain.groups
 object UserDhikrGroupTreeSelection {
     fun resolveDhikrIdsInDisplayOrder(
         tree: UserDhikrGroupTree,
-        selectedGroupIds: Set<String>
+        selectedGroupIds: Set<String>,
+        canonicalIdFor: (String) -> String = { it }
     ): List<String> {
         if (selectedGroupIds.isEmpty()) return emptyList()
         UserDhikrGroupTreeValidator.validate(tree.groups)
@@ -22,13 +23,13 @@ object UserDhikrGroupTreeSelection {
             group.id in selectedGroupIds ||
                 (group.parentId != null && group.parentId in selectedRoots)
         }
-        val resolved = LinkedHashSet<String>()
+        val resolved = LinkedHashMap<String, String>()
         val visited = mutableSetOf<String>()
 
         fun visit(id: String) {
             if (!visited.add(id)) return
             val group = byId.getValue(id)
-            group.dhikrIds.forEach(resolved::add)
+            group.dhikrIds.forEach { memberId -> resolved.putIfAbsent(canonicalIdFor(memberId), memberId) }
             tree.groups.filter { it.parentId == id }
                 .sortedWith(compareBy<UserDhikrGroup> { it.position }.thenBy { it.id })
                 .forEach { visit(it.id) }
@@ -36,11 +37,12 @@ object UserDhikrGroupTreeSelection {
         }
 
         roots.forEach { visit(it.id) }
-        return resolved.toList()
+        return resolved.values.toList()
     }
 
     fun resolveDhikrIds(
         tree: UserDhikrGroupTree,
-        selectedGroupIds: Set<String>
-    ): Set<String> = resolveDhikrIdsInDisplayOrder(tree, selectedGroupIds).toSet()
+        selectedGroupIds: Set<String>,
+        canonicalIdFor: (String) -> String = { it }
+    ): Set<String> = resolveDhikrIdsInDisplayOrder(tree, selectedGroupIds, canonicalIdFor).toSet()
 }
