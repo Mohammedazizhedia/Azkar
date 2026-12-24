@@ -1,6 +1,6 @@
 ## 2026-12-24 — Daily Plan group-isolation guardrail
 
-- Implemented on main (commit 86b299775bb87c97ec711c71200aed7d3440fd3a): removed the authoring callback that copied selected Daily Plan canonical dhikr IDs into an existing saved user group via UserDhikrGroupOperations.addDhikr().
+- Implemented on main across commits 86b299775bb87c97ec711c71200aed7d3440fd3a and 95641106492be16d773cd63341f961a768316dc9: removed both the membership-writing helper and its authoring callback invocation, so saving Daily Plan selections no longer appends canonical dhikr IDs to an existing saved user group.
 - Selecting an existing group in the Daily Plan no longer mutates that group's member list as a side effect of saving plan items. Existing group data and group IDs remain untouched by this callback.
 - This is a safety prerequisite for the approved reference-only plan-link model, not the completed feature: Daily Plan still renders its legacy adhkar item/group UI, and true group-link persistence/navigation, composite child-group references, recursive deduplication, and migration remain outstanding.
 - No build, tests, emulator, or device validation is claimed. Do not delete old groups or plan records. Continue on main.
