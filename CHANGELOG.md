@@ -3331,3 +3331,12 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Fixed Emerald Sanctuary root background routing so the default theme no longer receives legacy Aurora radial overlays.
 - Separated shared glass surface/icon-tile drop shadows from opacity/glow; shared components default to zero elevation and support explicit opt-in depth.
 - Further screen-local shading and unused-file inventory remain in progress. No files deleted without complete reachability proof. No APK or emulator run.
+
+
+## 2026-12-24 — remediation and safe cleanup
+
+- Removed full-screen radial haze from all theme background fallback paths.
+- Removed translucent glass gradients and drop shadows from shared surfaces; zero elevation is now the default.
+- Replaced translucent card fills and removed local drop/tonal elevation across Adhkar, Daily Plan, Prayer and app-shell screens while preserving borders, semantic highlights, drag/drop state and custom image backgrounds.
+- Removed six unreachable private composables from MainActivity and two now-unused imports.
+- Whole-file deletion remains pending reachability proof; no historical/migration/test/build input was deleted. No APK or emulator run.
