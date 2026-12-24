@@ -3365,3 +3365,12 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 
 - Kept the opacity/glow controls functional while removing transparency: the saved opacity now produces a subtle opaque tint blend, and glow adjusts the accent border. No blur, translucent haze or automatic drop shadow is used.
 - Request exact-head no-APK verification after this compatibility adjustment; emulator and APK packaging remain disabled.
+
+
+## Cross-screen shading — opaque tile follow-up
+
+- Replaced shared icon-tile alpha overlays with fully opaque blends between the current theme surface and accent, retaining selected/disabled visual distinction.
+- Updated all icon-tile call sites and removed the Daily Plan accent-bar transparency.
+- Glass opacity/glow preferences remain functional as opaque tint/border adjustments; they do not add automatic shadows or translucent haze.
+- Removed six unreachable private MainActivity composables; no whole file was deleted without complete reachability proof.
+- No APK or emulator run. Exact-head source verification only.
