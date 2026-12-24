@@ -115,6 +115,17 @@ class UserDhikrGroupManagementController(
     }
 
     @Synchronized
+    fun setIncludedGroups(
+        groupId: String,
+        includedGroupIds: List<String>,
+        nowEpochMillis: Long
+    ): UserDhikrGroupTree = update {
+        UserDhikrCompositeGroupOperations.setIncludedGroups(
+            it, groupId, includedGroupIds, nowEpochMillis
+        )
+    }
+
+    @Synchronized
     fun delete(groupId: String, deleteSubgroups: Boolean = false): UserDhikrGroupTree =
         update { UserDhikrGroupOperations.delete(it, groupId, deleteSubgroups) }
 
