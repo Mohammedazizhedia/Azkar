@@ -614,7 +614,8 @@ internal fun DailyPlanDashboardV2Content(
     val appointmentEntries = remember(appointmentBundle, operationalToday) {
         buildList {
             appointmentBundle.routines.forEach { rule ->
-                if (rule.activeUntil == null || rule.activeUntil >= operationalToday) {
+                val activeUntil = rule.activeUntil
+                if (activeUntil == null || activeUntil >= operationalToday) {
                     rule.items.filter { it.axis == PlanAxis.ADHKAR }.forEach { item ->
                         add(MyAppointmentEntry(
                             ruleId = rule.id,
@@ -632,7 +633,7 @@ internal fun DailyPlanDashboardV2Content(
             appointmentBundle.scheduledRules.forEach { rule ->
                 val futureOrCurrent = when (val recurrence = rule.recurrence) {
                     is PlanRecurrence.Once -> recurrence.date >= operationalToday
-                    else -> rule.activeUntil == null || rule.activeUntil >= operationalToday
+                    else -> rule.activeUntil?.let { it >= operationalToday } ?: true
                 }
                 if (futureOrCurrent) {
                     rule.items.filter { it.axis == PlanAxis.ADHKAR }.forEach { item ->
