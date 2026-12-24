@@ -3318,3 +3318,10 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Final source audit found the long-press drag detector only in the shared engine for the migrated Adhkar surfaces; unrelated non-Adhkar gestures were left unchanged.
 - GitHub Actions run `51584039664` passed unit tests, Android test compilation, Kotlin compilation, and Android Lint on `8177185`.
 - Emulator and APK jobs were skipped; physical device acceptance is still pending.
+
+
+## 2026-12-24 — Shading audit expanded
+
+- Found a root-level theme routing mismatch that may contribute to cross-screen haze: default Emerald Sanctuary uses the Aurora radial-gradient background fallback in MainActivity.
+- Added confirmed screen-level sources: 4–7dp Adhkar landing card elevations; 5–8dp Daily Plan editor dialog shadows and tonal elevation; translucent Prayer routine inset; Adhkar alpha fills/gradients.
+- Distinguished Home image-protection overlay and modal scrims as conditional effects, not global causes. No UI changes or APK build; root-cause A/B validation is still required.
