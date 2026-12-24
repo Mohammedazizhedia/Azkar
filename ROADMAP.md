@@ -1,3 +1,20 @@
+## 2026-12-24 — Unified Adhkar reorder system (active)
+
+1. [x] Inspect the independent reader, landing, group-management and member-editor reorder paths.
+2. [x] Select the existing validated group-tree persistence operation as the closest repairable persistence base; document the unified contract.
+3. [x] Add shared pure ordering rules and tests for same-scope validation, move semantics, exact membership and hidden-item-safe visible-order merging.
+4. [x] Route reader order persistence through the shared merge policy and recursively resolve nested/composite group ownership.
+5. [ ] Build one shared Compose drag lifecycle with one coordinate model, stable sibling scopes, target resolution, cancellation and edge auto-scroll.
+6. [ ] Migrate landing collection/subgroup/user-group reorder and group-management sibling reorder to the shared drag lifecycle.
+7. [ ] Migrate reader placement reorder and group-editor member ordering; persist member order through the same validated contract.
+8. [ ] Migrate only the drawer/category reorder surfaces that are semantically part of Adhkar; preserve unrelated drawer behavior.
+9. [ ] Archive superseded gesture code after all active call sites are migrated; do not delete legacy data or history.
+10. [ ] Run core unit tests, Android compile/test compilation and lint; then close with explicit physical-device drag acceptance. No APK/emulator until the user's explicit request.
+
+**Current status:** shared domain policy and recursive ownership foundation committed; UI gestures remain fragmented and the work is not complete.
+
+---
+
 ## 2026-12-24 — Composite Adhkar groups + Daily Plan links (active)
 
 1. [x] Extend the canonical group model/JSON codec/operations with ordered child-group references; retain V2 read compatibility and reject missing references/cycles.
