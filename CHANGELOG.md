@@ -3395,3 +3395,9 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 ## 2026-12-24 — Verification fix
 - Removed the orphaned NavigationItem composable body left after the legacy bottom-navigation cleanup; this was the exact Kotlin syntax failure reported by CI.
 - No APK or emulator run; rerun no-APK verification on the corrected main source.
+
+## 2026-12-24 — Daily Plan shading follow-up
+- Replaced remaining translucent Daily Plan launch-panel fills with opaque theme surfaces; highlighted action remains distinguishable by its accent border.
+- Removed a redundant zero-dp shadow modifier from the shared Adhkar reading card.
+- Kept the Quran reader's intentional 3D page/card elevations and functional selection/progress states unchanged.
+- No APK or emulator run. Latest source commits require no-APK verification.
