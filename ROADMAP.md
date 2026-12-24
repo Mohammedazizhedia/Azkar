@@ -4418,3 +4418,13 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 
 - Final shading sweep includes Quran study/download/recitation surfaces and Widget Studio. Explicit widget appearance controls and Quran page presentation remain intact.
 - File cleanup gate: no entire source file has yet been proven unreachable. Preserve active V2 route, migration payload/mapper, tests, assets and archives; remove only after repository-wide reference and build-input validation.
+
+
+## 2026-12-24 — Shading remediation and safe cleanup closeout candidate
+
+- [x] Remove full-screen Aurora haze from shared background fallback and prevent route-level Prayer/Quran fallback from reintroducing it.
+- [x] Make shared Glass fills opaque and default shadow elevation zero; remove accidental drop/tonal elevation and translucent panel fills across Adhkar, Daily Plan, Prayer, Quran utility dialogs, app shell and Widget Studio.
+- [x] Preserve semantic selection, borders, Mushaf page/frame, custom image backgrounds, widget appearance controls and modal-only scrims.
+- [x] Remove six unreachable private MainActivity composables and their obsolete imports.
+- [x] Complete whole-file reachability review; no entire source file was proven safe to delete. Preserve migration payloads/mappers, active route files, resources, test fixtures, CI/build inputs and archives.
+- [ ] Run exact-head no-APK Kotlin/unit-test/Android test compilation/lint verification. No emulator or APK unless explicitly requested.
