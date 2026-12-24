@@ -4491,3 +4491,8 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Preserve library content and progress when deleting a schedule.
 - [ ] Extract shared operational-date resolution from the legacy dashboard source before deleting that old source file; it is still imported by the active V2 route.
 - [ ] Run exact-head no-APK unit tests, Kotlin compilation, Android test compilation and lint. No APK/emulator unless explicitly requested.
+
+
+## Verification trigger — 2026-12-24
+
+- [ ] Verify the My Appointments future-date mutation fix and schedule detail UI on this exact `main` head using unit tests, Kotlin compilation, Android test compilation and lint only. No APK packaging or emulator run.
