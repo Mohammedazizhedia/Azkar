@@ -69,7 +69,9 @@ object UserDhikrGroupTreeValidator {
         fun visit(id: String) {
             if (id in visited) return
             require(visiting.add(id)) { "Composite group cycle detected at: $id" }
-            byId.getValue(id).includedGroupIds.forEach(::visit)
+            val current = byId.getValue(id)
+            groups.filter { it.parentId == id }.forEach { visit(it.id) }
+            current.includedGroupIds.forEach(::visit)
             visiting.remove(id)
             visited.add(id)
         }
