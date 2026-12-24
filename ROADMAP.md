@@ -4496,3 +4496,11 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 ## Verification trigger — 2026-12-24
 
 - [ ] Verify the My Appointments future-date mutation fix and schedule detail UI on this exact `main` head using unit tests, Kotlin compilation, Android test compilation and lint only. No APK packaging or emulator run.
+
+
+## 2026-12-24 — Legacy-path retirement, safe step
+- [x] Move shared operational-day date resolution out of `DailyPlanDashboardScreen.kt` into `DailyPlanOperationalDate.kt` without changing its API or behavior.
+- [ ] Audit every remaining top-level declaration in the legacy dashboard file against all production and test call sites.
+- [ ] Retire only the confirmed-dead UI path; preserve any shared logic until migrated and verified.
+- [ ] Complete exact-head Kotlin, test-compilation, and lint verification before marking this milestone complete.
+- Constraint: no APK build and no emulator unless explicitly requested.
