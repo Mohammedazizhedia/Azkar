@@ -66,7 +66,7 @@ internal fun AdhkarReadingCard(
             .then(if (reduceMotion) Modifier else Modifier.animateContentSize())
             .shadow(0.dp, RoundedCornerShape(cardCornerRadius.dp), clip = false)
             .clip(RoundedCornerShape(cardCornerRadius.dp))
-            .background(Brush.verticalGradient(listOf(palette.surface, palette.accent.copy(alpha = .14f), palette.surface)))
+            .background(palette.surface)
             .border(
                 if (isReorderTarget) 2.5.dp else if (showVerificationColors && verificationColorStyle == "BORDER") 1.5.dp else 1.dp,
                 if (isReorderTarget) palette.accent.copy(alpha = .95f)
