@@ -4240,3 +4240,4 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - No build, tests, APK, emulator, or device validation in this source-only pass.
 - [x] Add drag/drop ordering across Quran peer rules in the same placement/origin, while retaining within-rule item ordering.
 - [x] Show installed Mushaf start references in the selected Juz/Hizb controls, not only in the list.
+- [x] Add drag/drop ordering for user-authored prayer-goal peer rules; built-in prayer rows and date overrides remain protected.
