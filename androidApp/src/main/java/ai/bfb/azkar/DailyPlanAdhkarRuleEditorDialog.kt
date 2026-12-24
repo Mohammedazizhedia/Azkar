@@ -42,6 +42,8 @@ import java.time.LocalTime
 import java.time.DayOfWeek
 import java.time.LocalDate
 
+internal data class NewCompositeGroupDraft(val name: String, val includedGroupIds: List<String>)
+
 internal data class SelectedAdhkarPlacement(
     val content: DhikrContent,
     val placement: DhikrPlacement,
@@ -63,7 +65,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     initialScheduledAt: String? = null,
     initialLinkedGroupId: String? = null,
     onDismiss: () -> Unit,
-    onSave: (List<SelectedAdhkarPlacement>, PlanPlacement, String?, PlanRecurrence?, LocalDate?, String?) -> String?
+    onSave: (List<SelectedAdhkarPlacement>, PlanPlacement, String?, PlanRecurrence?, LocalDate?, String?, NewCompositeGroupDraft?) -> String?
 ) {
     var filter by remember { mutableStateOf(AdhkarBrowseFilter.ALL) }
     var saveError by remember { mutableStateOf<String?>(null) }
@@ -88,6 +90,10 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     var previewUserGroupId by remember { mutableStateOf<String?>(null) }
     var linkExistingGroup by remember(initialLinkedGroupId) { mutableStateOf(initialLinkedGroupId != null) }
     var linkedGroupId by remember(initialLinkedGroupId) { mutableStateOf(initialLinkedGroupId) }
+    var createCompositeGroupOpen by remember { mutableStateOf(false) }
+    var compositeGroupName by remember { mutableStateOf("") }
+    var compositeGroupSelection by remember { mutableStateOf<List<String>>(emptyList()) }
+    var pendingCompositeGroup by remember { mutableStateOf<NewCompositeGroupDraft?>(null) }
     val expandedSections = remember { mutableStateMapOf<String, Boolean>() }
     val expandedSubgroups = remember { mutableStateMapOf<String, Boolean>() }
     val selected = remember(initialSelection, existingPlacementIds) {
@@ -142,9 +148,9 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
         }.getOrNull()
     }.orEmpty()
     // Missing source counts default silently to one repetition.
-    val canSave = (if (linkExistingGroup) linkedGroupId != null && userGroups.any { it.id == linkedGroupId } else sourcePackage != null && newlyChosen.isNotEmpty()) && (!linkExistingGroup || newlyChosen.isEmpty()) && (!routine || recurrence != null) && activeUntilValid && scheduledAtValid
+    val canSave = (if (linkExistingGroup) ((linkedGroupId != null && userGroups.any { it.id == linkedGroupId }) || pendingCompositeGroup != null) else sourcePackage != null && newlyChosen.isNotEmpty()) && (!linkExistingGroup || newlyChosen.isEmpty()) && (!routine || recurrence != null) && activeUntilValid && scheduledAtValid
     val saveBlockReason = when {
-        linkExistingGroup && linkedGroupId == null -> "اختر مجموعة محفوظة لربطها بالخطة."
+        linkExistingGroup && linkedGroupId == null && pendingCompositeGroup == null -> "اختر مجموعة محفوظة أو أنشئ مجموعة جديدة."
         linkExistingGroup && newlyChosen.isNotEmpty() -> "ألغِ تحديد الأذكار الفردية قبل ربط المجموعة."
         !linkExistingGroup && sourcePackage == null -> "تعذر تحميل موسوعة الأذكار V11."
         !linkExistingGroup && chosen.isEmpty() -> "حدد ذكرًا واحدًا على الأقل."
@@ -164,6 +170,56 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
             initial.minute,
             false
         ).show()
+    }
+
+    if (createCompositeGroupOpen) {
+        AlertDialog(
+            onDismissRequest = { createCompositeGroupOpen = false },
+            title = { Text("إنشاء مجموعة أذكار مركبة") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = compositeGroupName,
+                        onValueChange = { compositeGroupName = it.take(80) },
+                        label = { Text("اسم المجموعة") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Text("اختر المجموعات التي ستضمها. سيظل كل محتوى في مجموعته الأصلية، ويُزال تكرار الذكر عند العرض.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    LazyColumn(Modifier.fillMaxWidth().heightIn(max = 240.dp)) {
+                        items(userGroups, key = { it.id }) { group ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth().clickable {
+                                    compositeGroupSelection = if (group.id in compositeGroupSelection) compositeGroupSelection - group.id else compositeGroupSelection + group.id
+                                }.padding(vertical = 3.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Checkbox(
+                                    checked = group.id in compositeGroupSelection,
+                                    onCheckedChange = { checked ->
+                                        compositeGroupSelection = if (checked) compositeGroupSelection + group.id else compositeGroupSelection - group.id
+                                    }
+                                )
+                                Text(group.name, style = MaterialTheme.typography.bodyMedium)
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = compositeGroupName.isNotBlank() && compositeGroupSelection.isNotEmpty(),
+                    onClick = {
+                        val orderedIds = userGroups.filter { it.id in compositeGroupSelection }.map { it.id }
+                        pendingCompositeGroup = NewCompositeGroupDraft(compositeGroupName.trim(), orderedIds)
+                        linkedGroupId = null
+                        linkExistingGroup = true
+                        createCompositeGroupOpen = false
+                    }
+                ) { Text("اعتماد المجموعة") }
+            },
+            dismissButton = { TextButton(onClick = { createCompositeGroupOpen = false }) { Text("إلغاء") } }
+        )
     }
 
     AlertDialog(
@@ -194,6 +250,14 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                                 items(userGroups, key = { it.id }) { group ->
                                     FilterChip(selected = linkedGroupId == group.id, onClick = { linkedGroupId = group.id }, label = { Text(group.name) })
                                 }
+                            }
+                            TextButton(onClick = {
+                                compositeGroupName = ""
+                                compositeGroupSelection = emptyList()
+                                createCompositeGroupOpen = true
+                            }) { Text("إنشاء مجموعة مركبة جديدة") }
+                            pendingCompositeGroup?.let { draft ->
+                                Text("مجموعة جديدة: ${draft.name} • ${draft.includedGroupIds.size} مجموعات مضمومة", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
                             }
                         }
                     }
@@ -598,7 +662,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                 }
                 TextButton(enabled = canSave, onClick = {
                     if (linkExistingGroup) {
-                        saveError = onSave(emptyList(), schedulePlacement, scheduledAt, recurrence, activeUntil, linkedGroupId)
+                        saveError = onSave(emptyList(), schedulePlacement, scheduledAt, recurrence, activeUntil, linkedGroupId, pendingCompositeGroup)
                         return@TextButton
                     }
                     // Existing checked placements stay visible but are never re-saved.
@@ -610,7 +674,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                             adhkarGroupId = selectedGroupId
                         )
                     }
-                    saveError = onSave(result, schedulePlacement, scheduledAt, recurrence, activeUntil, null)
+                    saveError = onSave(result, schedulePlacement, scheduledAt, recurrence, activeUntil, null, null)
                 }) { Text("حفظ الأذكار المحددة") }
             }
         },
