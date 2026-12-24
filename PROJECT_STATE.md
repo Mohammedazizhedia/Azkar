@@ -1,3 +1,12 @@
+## 2026-12-24 — Appointment editing lifecycle completed in source
+
+- Editing from My Appointments now loads the original recurrence, start/end range, and one-time date into the editor.
+- Saving an edit persists recurrence and end-date changes through DailyPlanAdhkarRuleRepository; moving an item between placements keeps the schedule on the moved rule.
+- Existing recurrence anchors and interval settings are preserved when the user leaves recurrence settings unchanged.
+- The editor does not offer a misleading one-time conversion for an already recurring rule; a one-time appointment can still be converted to a routine.
+- Added an Android instrumentation regression test for recurrence and end-date persistence.
+- CI verification is still pending; no APK or emulator run.
+
 ## 2026-12-24 — Request no-APK quality verification
 
 - Appointment list filters and recurrence-aware editor hydration are now on main.
