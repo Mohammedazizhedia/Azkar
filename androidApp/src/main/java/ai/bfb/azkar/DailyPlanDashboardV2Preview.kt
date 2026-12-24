@@ -998,7 +998,10 @@ internal fun DailyPlanDashboardV2Content(
                                                 runCatching {
                                                     ai.bfb.azkar.domain.groups.UserDhikrGroupTreeSelection.resolveDhikrIdsInDisplayOrder(
                                                         ai.bfb.azkar.domain.groups.UserDhikrGroupTree(adhkarUserGroups),
-                                                        setOf(groupId)
+                                                        setOf(groupId),
+                                                        canonicalIdFor = { memberId ->
+                                                            adhkarOptionsById[memberId]?.canonicalDhikrId ?: memberId
+                                                        }
                                                     )
                                                 }.getOrDefault(emptyList())
                                             }.distinct()
@@ -1096,7 +1099,10 @@ internal fun DailyPlanDashboardV2Content(
                                                                     runCatching {
                                                                         ai.bfb.azkar.domain.groups.UserDhikrGroupTreeSelection.resolveDhikrIdsInDisplayOrder(
                                                                             ai.bfb.azkar.domain.groups.UserDhikrGroupTree(adhkarUserGroups),
-                                                                            setOf(id)
+                                                                            setOf(id),
+                                                                            canonicalIdFor = { memberId ->
+                                                                                adhkarOptionsById[memberId]?.canonicalDhikrId ?: memberId
+                                                                            }
                                                                         )
                                                                     }.getOrNull()
                                                                 } ?: groupItems.flatMap { projected ->
