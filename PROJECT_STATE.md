@@ -5007,3 +5007,11 @@ V2 Adhkar reminder completion now reads the same group-context counter as the vi
 - Source commits: `8473250` (bootstrap) and `59f2b8f` (importer wiring).
 - Existing imported/current packages are preserved by `LocalContentPackageStore.installAuthoritativeDraft`; this is not a destructive reset of user content.
 - Existing asset import instrumentation coverage verifies the bundled V11 conversion shape (288 canonical adhkar records / 347 placements after Quran/technical routing). This run has not been executed for the new bootstrap path. No APK or device validation is claimed.
+
+### Daily Plan — canonical Adhkar group links (2026-12-24)
+- Added a dedicated “ربط مجموعة فعلية” mode to Adhkar authoring. It persists one Adhkar plan item with the canonical user-group ID and shared progress context; it does not copy member Dhikr into plan rules.
+- The existing Daily Plan rule engine remains the schedule owner for date, placement, time, recurrence, and active-until. Editing a group link retains recurrence/active range and updates its placement/time.
+- The Adhkar section now renders only canonical group links and hides legacy per-Dhikr Adhkar cards from this presentation. Legacy plan rules and progress remain stored and untouched; a plan with no linked group shows an empty-state prompt.
+- Group open resolves current recursive membership and canonical de-duplication across different source placements. The normal target resolver remains responsible for default/ijtihadi targets.
+- Added instrumentation coverage for group-link persistence/edit behavior and canonical ID de-duplication tests. No tests, compilation, APK, emulator, or device validation have been run.
+- Source commits: 2172b25, ea433be, dee096b, 40cdfde, f2c7cba, 4f7ed7e, 2b21f4f, 1282d94, 9c5d5aa, 51c094f, 0baa055, ed251a9, 3307f0d, 6203d50, 13f95f2, 698cbbc.
