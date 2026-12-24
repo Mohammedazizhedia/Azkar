@@ -3425,3 +3425,9 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Added active/today/paused summaries and pause, resume, add, edit, and delete entry points.
 - Quran and Prayer schedules remain outside this screen and unchanged.
 - Verification pending; no APK or emulator build was requested.
+
+
+## 2026-12-24
+- Isolated the operational-day resolver from the legacy dashboard source into `DailyPlanOperationalDate.kt`, preserving its behavior and V2 call sites.
+- Legacy dashboard deletion remains gated on a declaration-by-declaration usage audit.
+- No APK was built and no emulator was run.
