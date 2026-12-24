@@ -1,5 +1,23 @@
 ## 2026-12-24 — Unified Adhkar reorder system (active)
 
+1. [x] Inspect independent reader, landing, group-management and member-editor reorder paths.
+2. [x] Select validated group-tree persistence as the closest repairable base; document the unified contract.
+3. [x] Add shared pure ordering rules and tests for same-scope validation, move semantics, exact membership and hidden-item-safe visible-order merging.
+4. [x] Route reader persistence through the shared merge policy and recursively resolve nested/composite ownership.
+5. [x] Implement one shared Compose gesture lifecycle with vertical/horizontal axis support, stable target filtering, cancellation and target notification.
+6. [x] Migrate landing collections/subgroups/user groups, group-management siblings, member-editor ordering, reader placements, drawer categories and matrix headers to the shared gesture engine.
+7. [x] Add edge auto-scroll to the reader, drawer and group-management scroll containers.
+8. [x] Route sibling ordering operations through the shared domain move policy; preserve the existing controller persistence adapter and legacy data.
+9. [ ] Run core/Android tests, Kotlin compilation, Android test compilation and debug/release lint; resolve all failures before closing.
+10. [ ] Archive/remove any remaining superseded paths only after the verification gate and full call-site audit; do not delete legacy data/history.
+11. [ ] Physical-device acceptance for drag, drop, scroll, cancellation and persisted order after reopen. No APK/emulator until the user's explicit request.
+
+**Current status:** shared gesture and domain foundations are integrated across the identified Adhkar reorder surfaces. CI and physical-device acceptance remain open.
+
+---
+
+## 2026-12-24 — Unified Adhkar reorder system (active)
+
 1. [x] Inspect the independent reader, landing, group-management and member-editor reorder paths.
 2. [x] Select the existing validated group-tree persistence operation as the closest repairable persistence base; document the unified contract.
 3. [x] Add shared pure ordering rules and tests for same-scope validation, move semantics, exact membership and hidden-item-safe visible-order merging.
