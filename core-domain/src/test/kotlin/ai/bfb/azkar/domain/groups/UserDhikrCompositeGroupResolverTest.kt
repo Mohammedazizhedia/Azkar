@@ -36,6 +36,19 @@ class UserDhikrCompositeGroupResolverTest {
     }
 
     @Test
+    fun includingAParentAlsoIncludesItsOrderedSubgroups() {
+        val tree = UserDhikrGroupTree(listOf(
+            group("parent", listOf("a")),
+            group("child", listOf("b"), position = 0).copy(parentId = "parent"),
+            group("grand", listOf("c"), position = 1).copy(parentId = "parent")
+        ))
+        assertEquals(
+            listOf("a", "b", "c"),
+            UserDhikrCompositeGroupResolver.resolveDhikrIds(tree, "parent")
+        )
+    }
+
+    @Test
     fun deduplicatesDifferentPlacementIdsForTheSameCanonicalDhikr() {
         val tree = UserDhikrGroupTree(listOf(
             group("root", listOf("placement-morning", "placement-evening", "other")),
