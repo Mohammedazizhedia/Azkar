@@ -97,7 +97,7 @@ fun UserDhikrGroupManagementPanel(
     var groupEditorOpen by remember { mutableStateOf(false) }
     var pendingMembersGroup by remember { mutableStateOf<UserDhikrGroup?>(null) }
     var pendingIncludedGroupsGroup by remember { mutableStateOf<UserDhikrGroup?>(null) }
-    var includedGroupSelection by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var includedGroupSelection by remember { mutableStateOf<List<String>>(emptyList()) }
     var memberSelection by remember { mutableStateOf<Set<String>>(emptySet()) }
     var pendingDelete by remember { mutableStateOf<UserDhikrGroup?>(null) }
     var reparentMenuId by remember { mutableStateOf<String?>(null) }
@@ -207,7 +207,7 @@ fun UserDhikrGroupManagementPanel(
                         onExpand = { expanded = if (isExpanded) expanded - root.id else expanded + root.id },
                         onRename = { editingGroup = root; creatingParentId = null; groupName = root.name; groupDescription = root.description; groupColor = root.colorHex; groupEditorOpen = true },
                         onMembers = { pendingMembersGroup = root; memberSelection = root.dhikrIds.toSet(); memberOrder = root.dhikrIds; memberSearch = "" },
-                        onIncludeGroups = { pendingIncludedGroupsGroup = root; includedGroupSelection = root.includedGroupIds.toSet() },
+                        onIncludeGroups = { pendingIncludedGroupsGroup = root; includedGroupSelection = root.includedGroupIds },
                         onDelete = { pendingDelete = root },
                         onCreateChild = { creatingParentId = root.id; editingGroup = null; groupName = ""; groupDescription = ""; groupColor = root.colorHex; groupEditorOpen = true },
                         dragHandleModifier = groupDragModifier(root.id, null),
@@ -224,7 +224,7 @@ fun UserDhikrGroupManagementPanel(
                                     onExpand = {},
                                     onRename = { editingGroup = child; creatingParentId = null; groupName = child.name; groupDescription = child.description; groupColor = child.colorHex; groupEditorOpen = true },
                                     onMembers = { pendingMembersGroup = child; memberSelection = child.dhikrIds.toSet(); memberOrder = child.dhikrIds; memberSearch = "" },
-                                    onIncludeGroups = { pendingIncludedGroupsGroup = child; includedGroupSelection = child.includedGroupIds.toSet() },
+                                    onIncludeGroups = { pendingIncludedGroupsGroup = child; includedGroupSelection = child.includedGroupIds },
                                     onDelete = { pendingDelete = child },
                                     onCreateChild = {},
                                     dragHandleModifier = groupDragModifier(child.id, root.id),
@@ -330,7 +330,7 @@ fun UserDhikrGroupManagementPanel(
             },
             confirmButton = {
                 TextButton(onClick = {
-                    val ordered = candidates.filter { it.id in includedGroupSelection }.map { it.id }
+                    val ordered = includedGroupSelection.filter { id -> candidates.any { it.id == id } }
                     mutate { controller.setIncludedGroups(group.id, ordered, System.currentTimeMillis()) }
                     pendingIncludedGroupsGroup = null
                 }) { Text("حفظ المجموعات") }
