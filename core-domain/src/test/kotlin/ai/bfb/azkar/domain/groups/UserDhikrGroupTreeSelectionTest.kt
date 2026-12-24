@@ -109,6 +109,25 @@ class UserDhikrGroupTreeSelectionTest {
         )
     }
 
+    @Test
+    fun canonicalDeduplicationKeepsFirstPlacementAcrossIncludedGroups() {
+        val tree = UserDhikrGroupTree(listOf(
+            group("root", null, 0, listOf("morning-placement")),
+            group("evening", null, 1, listOf("evening-placement", "other"))
+                .copy(includedGroupIds = listOf("nested")),
+            group("nested", null, 2, listOf("morning-placement", "third"))
+                .copy(parentId = null, includedGroupIds = emptyList())
+        ).map { group ->
+            if (group.id == "root") group.copy(includedGroupIds = listOf("evening")) else group
+        })
+        assertEquals(
+            listOf("morning-placement", "evening-placement", "other", "third"),
+            UserDhikrGroupTreeSelection.resolveDhikrIdsInDisplayOrder(tree, setOf("root")) { id ->
+                if (id == "morning-placement" || id == "evening-placement") "canonical-1" else id
+            }
+        )
+    }
+
     private fun group(
         id: String,
         parentId: String?,
