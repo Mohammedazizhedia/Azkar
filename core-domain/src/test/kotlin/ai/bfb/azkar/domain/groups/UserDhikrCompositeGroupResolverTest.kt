@@ -36,6 +36,19 @@ class UserDhikrCompositeGroupResolverTest {
     }
 
     @Test
+    fun deduplicatesDifferentPlacementIdsForTheSameCanonicalDhikr() {
+        val tree = UserDhikrGroupTree(listOf(
+            group("root", listOf("placement-morning", "placement-evening", "other")),
+        ))
+        assertEquals(
+            listOf("placement-morning", "other"),
+            UserDhikrCompositeGroupResolver.resolveDhikrIds(tree, "root") { id ->
+                if (id == "placement-morning" || id == "placement-evening") "canonical-1" else id
+            }
+        )
+    }
+
+    @Test
     fun allowsSameChildGroupToBeReferencedFromDifferentParentsWithoutDuplicatingMembers() {
         val tree = UserDhikrGroupTree(listOf(
             group("first", listOf("a"), listOf("shared")),
