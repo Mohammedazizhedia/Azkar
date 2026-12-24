@@ -1,3 +1,13 @@
+## Unreleased — 2026-12-24 (Composite Adhkar groups + Daily Plan links)
+
+- User groups support ordered references to other groups, recursive resolution, canonical-ID de-duplication and cycle/missing-reference validation. Existing V2 group data remains readable under the V3 codec.
+- Group management now lets the user include existing groups without copying their Dhikr members.
+- Daily Plan supports reference-only links to canonical groups; schedule placement/time/recurrence remain on the plan link, not in group content.
+- Daily Plan View renders explicit links and legacy grouped Adhkar items through one canonical group-row presentation; tapping opens the current group membership.
+- Added coverage for two independent schedule links to one group and their shared progress context. Tests/build are not yet executed.
+
+---
+
 ## Unreleased — Daily Plan group isolation
 
 - Removed the Daily Plan authoring side effect that appended selected canonical dhikr IDs into an existing saved group. Selecting a group no longer mutates its membership when saving plan entries.
