@@ -1,3 +1,7 @@
+## 2026-12-24 — Cross-screen shading audit accepted
+
+- Accepted a cross-screen shading investigation for the upcoming release (issue #250). Added an architecture audit document recording confirmed shared glass/elevation/gradient sources and the permanent-fix direction. This commit records scope and evidence only; no UI behavior changed and no APK was built.
+
 ## Unreleased — 2026-12-24 (Unified Adhkar drag engine — final migration)
 
 - Completed migration of the identified Adhkar reorder surfaces to the shared vertical/horizontal Compose drag engine.
