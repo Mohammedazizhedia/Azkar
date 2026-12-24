@@ -3233,3 +3233,8 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Memoized presentation/group/count computations and removed repeated rule-list filtering in date projection.
 - Lazy composition and device validation remain pending; no APK or successful test/build is claimed.
 - Commits: `d628e48`, `a8ef16d`, `43babe9`, `03b1c32`, `7915e40`.
+
+## 2026-12-24 — Fixed Daily Plan V11 availability
+
+- Daily Plan now imports the bundled V11 encyclopedia asset into local content storage on first use when no converted V11 package is available, fixing the “V11 not found” state in the Adhkar group editor.
+- Import errors are logged for diagnosis. No APK/device verification is claimed yet.
