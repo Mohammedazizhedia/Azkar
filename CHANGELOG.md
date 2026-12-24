@@ -1,3 +1,12 @@
+## 2026-12-24 — Appointment management completion pass
+
+- Added appointment filters for all, today, other active days, and paused entries.
+- Editing an appointment hydrates its original recurrence, date range, time, and linked group state.
+- Recurrence and end-date changes are persisted through the V2 Adhkar rule repository. When a schedule change affects one item in a shared rule, that item is split out so sibling adhkar keep their original schedule. This now covers routine rules, scheduled rules, and group links.
+- Added regression coverage for both routine and scheduled multi-item recurrence isolation.
+- The active count includes enabled future-start appointments.
+- No APK or emulator run. Quality verification for the latest pass is running.
+
 ## 2026-12-24 — Isolate recurrence edits
 
 - Schedule changes to one Adhkar item now split it from a shared multi-item rule so sibling items keep their original schedule.
