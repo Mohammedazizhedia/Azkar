@@ -1,3 +1,12 @@
+## 2026-12-24 — Daily Plan performance (active)
+
+1. [x] Audit the current View path and identify repeated projection/group/placement lookups.
+2. [x] Apply safe pre-indexing on main (commit 97e183deb60ebaf3a286e5282621f8a8ae9e5711).
+3. [ ] Refactor the Daily Plan View to lazy, stable-keyed rendering; retain every selected Adhkar group and its hierarchy.
+4. [ ] Preserve drag/reorder geometry, progress context, counters, edit/delete actions, and tablet/phone behavior during the list refactor.
+5. [ ] Add focused regression coverage for all selected groups, ordering, and progress identity.
+6. [ ] Compile and run the relevant tests; request a new APK only at the user's explicit review gate.
+
 ## 2026-12-24 — Daily Plan speed + complete Adhkar group display
 
 - [x] Replace repeated Juz/Hizb Ayah-list scans with indexed lookups.

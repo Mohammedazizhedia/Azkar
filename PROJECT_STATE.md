@@ -1,3 +1,12 @@
+## 2026-12-24 — Daily Plan performance pass (partial)
+
+- User reports the Daily Plan is still very slow and some Adhkar groups do not appear in View.
+- Confirmed structural bottleneck: the dashboard screen uses a full-height Column with verticalScroll, and the V2 View eagerly composes every section, group and adhkar card in nested forEach loops. The approved fix requires a lazy-list rendering refactor; do not mark performance resolved from lookup micro-optimizations alone.
+- Applied a safe first pass on main (97e183deb60ebaf3a286e5282621f8a8ae9e5711): presentation now buckets projected items by placement once; group sibling IDs are precomputed by parent; the primary V11 placement for each canonical dhikr is indexed once. Existing group order, placement semantics, progress contexts and counter stores are unchanged.
+- Remaining work: convert the Daily Plan View into a genuinely lazy, keyed list while preserving all selected groups, drag/drop hit testing, subgroup hierarchy, and date-scoped counters. Verify no nested unbounded LazyColumn is introduced. Add regression coverage for complete group visibility and stable ordering. No build, tests, emulator or device acceptance is claimed for this pass.
+
+---
+
 ## 2026-12-24 — Daily Plan performance investigation (in progress)
 
 - User reported very slow Daily Plan rendering and missing Adhkar groups in View.

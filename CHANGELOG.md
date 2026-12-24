@@ -1,3 +1,11 @@
+## 2026-12-24 — Daily Plan performance optimization (partial)
+
+- Reduced repeated work in the V2 Daily Plan: projection rows are grouped by placement in one pass; user-group sibling IDs and canonical-dhikr primary V11 placements are indexed once and reused.
+- No data model, progress storage, counter semantics, group membership, ordering, navigation, or Quran/Mushaf behavior changed.
+- This is an initial optimization only. The View still eagerly composes the full section/group/card tree; a lazy-list refactor and runtime verification remain outstanding. No APK or device validation is claimed.
+
+---
+
 ## Unreleased — 2026-12-24 (Daily Plan performance investigation)
 
 - Indexed installed Mushaf Ayah references for Juz/Hizb and Surah Ayah counts, removing repeated full-list scans.
