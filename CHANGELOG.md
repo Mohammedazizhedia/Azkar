@@ -1,28 +1,3 @@
-## Unreleased — 2026-12-24 (Composite Adhkar groups + Daily Plan links)
-
-- User groups support ordered references to other groups, recursive resolution, canonical-ID de-duplication and cycle/missing-reference validation. Existing V2 group data remains readable under the V3 codec.
-- Group management now lets the user include existing groups without copying their Dhikr members.
-- Daily Plan supports reference-only links to canonical groups; schedule placement/time/recurrence remain on the plan link, not in group content.
-- Daily Plan View renders explicit links and legacy grouped Adhkar items through one canonical group-row presentation; tapping opens the current group membership.
-- Added coverage for two independent schedule links to one group and their shared progress context. Tests/build are not yet executed.
-
----
-
-## Unreleased — Daily Plan group isolation
-
-- Removed the Daily Plan authoring side effect that appended selected canonical dhikr IDs into an existing saved group. Selecting a group no longer mutates its membership when saving plan entries.
-- This is a data-integrity guardrail only. Composite group support, independent schedule-link persistence, link-only Daily Plan rendering/navigation, migration, and verification are still pending.
-
-## Unreleased — 2026-12-24 (Composite Adhkar groups + Daily Plan links)
-
-- Approved architecture for named composite Adhkar groups that can contain references to any existing groups and resolve recursively with canonical-ID de-duplication.
-- Daily Plan Adhkar content will be represented by links to canonical groups only, replacing the two expandable group views and the directly-rendered adhkar group.
-- Creating from the plan creates a canonical group plus a schedule link; selecting an existing group creates only a schedule link and never copies/mutates group members.
-- Source audit found the current plan helper writes selected dhikr IDs into canonical user groups; this path must be removed/replaced before the new behavior is enabled.
-- Documentation records the approved target architecture only. No application behavior has changed yet; implementation, migration, tests and compile verification remain pending.
-
----
-
 ## 2026-12-24 — Daily Plan performance optimization (partial)
 
 - Reduced repeated work in the V2 Daily Plan: projection rows are grouped by placement in one pass; user-group sibling IDs and canonical-dhikr primary V11 placements are indexed once and reused.
