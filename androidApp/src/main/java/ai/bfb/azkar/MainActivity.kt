@@ -2489,7 +2489,9 @@ private fun AzkarApp(
             }
         ) {
         Box(
-            if (appSettings.themeId == ThemeId.AURORA_A) {
+            if (appSettings.themeId == ThemeId.AURORA_A || appSettings.themeId == ThemeId.EMERALD_SANCTUARY) {
+                // Emerald Sanctuary uses its opaque palette background; do not layer the
+                // legacy Aurora radial atmosphere over every screen.
                 Modifier.fillMaxSize().background(customBackground ?: palette.background).statusBarsPadding().navigationBarsPadding()
             } else {
                 with(AzkarVisualTokens) { Modifier.fillMaxSize().auroraBackground(isDarkAppearance, customBackground ?: palette.background).statusBarsPadding().navigationBarsPadding() }
