@@ -1,3 +1,8 @@
+## Unreleased — 2026-12-24 (Focus counter lint correction)
+
+- Latest verification reached Kotlin compilation and tests, then failed on two `SuspiciousIndentation` lint errors in the Focus Mode increment/decrement callbacks in `MainActivity.kt`.
+- Corrected both callback indentation points on `main` in commit `4237380fc15ffadb85fb8ca3f58e83c9027ad766`. A fresh verification-only run is required; no APK or emulator is intended.
+
 ## Unreleased — 2026-12-24 (Composite group-link compile correction)
 
 - Fixed the missing user-group-tree refresh callback in the Daily Plan V2 content composable, unblocking the new composite-group save/rollback code path at Kotlin compilation level.
