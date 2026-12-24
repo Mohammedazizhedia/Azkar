@@ -1065,7 +1065,14 @@ internal fun DailyPlanDashboardV2Content(
                                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                                         TextButton(
                                                             onClick = {
-                                                                val placementIds = groupItems.flatMap { projected ->
+                                                                val placementIds = userGroupId?.let { id ->
+                                                                    runCatching {
+                                                                        ai.bfb.azkar.domain.groups.UserDhikrGroupTreeSelection.resolveDhikrIdsInDisplayOrder(
+                                                                            ai.bfb.azkar.domain.groups.UserDhikrGroupTree(adhkarUserGroups),
+                                                                            setOf(id)
+                                                                        )
+                                                                    }.getOrNull()
+                                                                } ?: groupItems.flatMap { projected ->
                                                                     val item = projected.item
                                                                     item.sourcePlacementId?.let { listOf(it) }
                                                                         ?: (item.legacyPayload?.dhikrIds.orEmpty() +
