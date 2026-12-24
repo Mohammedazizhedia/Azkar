@@ -106,3 +106,47 @@ Material3 also has two distinct concepts: shadow elevation (drop shadow) and ton
 - No regression in readability, selected/completed states, drag targets, scrolling, or touch targets.
 - All 8 combinations are reviewed: phone/tablet × portrait/landscape × light/dark.
 - Build/test/device evidence is reported accurately; CI alone is not visual device acceptance.
+
+
+## Second deep pass — additional confirmed contributors (2026-12-24)
+
+### 1. Root-level background mismatch (high-priority shared candidate)
+
+- AppSettings defaults themeId to EMERALD_SANCTUARY and appearanceMode to DARK.
+- MainActivity's root content Box selects a plain background only for AURORA_A; every other theme, including the default EMERALD_SANCTUARY, calls auroraBackground(isDarkAppearance, ...).
+- AzkarVisualTokens.auroraBackground paints two radial gradients: primary alpha 0.28 / 0.16 and secondary alpha 0.16 / 0.09 (dark/light). The function's own comment explicitly says Emerald Sanctuary screens use emeraldSanctuaryBackground() and never enter this fallback.
+- This is a confirmed mismatch in the root background routing. It can leak through transparent/partial child surfaces, gutters, sheets and uncovered regions; it is not yet proof that every opaque screen card is tinted by it. Treat this as a high-priority shared candidate to isolate with screenshots and a root-background toggle test.
+
+### 2. Adhkar landing has explicit strong elevations
+
+- AdhkarLandingScreen applies 5dp to Favorites, 7dp to collection cards, and 4dp to user-group cards. These are real active shadows, independent of the shared glass component. They can explain visible halos around Adhkar groups and are not accidental inferred elevation; they are explicit call-site values that need design approval or replacement with border/edge depth.
+
+### 3. Daily Plan editor dialogs have much stronger shadows than the normal dashboard
+
+- DailyPlanAdhkarRuleEditorDialog uses 5dp shadow for period filters; 5dp for group preview; and 5dp / 8dp for group selection, plus tonalElevation 1dp / 3dp. This applies while the editor is open, not to the normal dashboard at rest. It can create conspicuous card shadows and stacked tonal treatment in the selection dialog.
+- PrayerRoutineSettingsDialog has a nested section Surface with background alpha 0.55 and tonalElevation 1dp. This can appear as a shaded inset even without a drop shadow.
+
+### 4. Other confirmed tint/overlay mechanisms
+
+- AdhkarDetailsSection uses backgroundColor alpha 0.55, a translucent fill that reveals the parent color beneath it.
+- AdhkarTextSurface uses a three-stop vertical alpha gradient; this is decorative shading, not a shadow.
+- EmeraldSanctuaryBackground adds a low-alpha geometric ornament layer (alpha 0.07). It is texture, not elevation, but should be checked against the user's description of a gray veil.
+- Home image mode has a configurable image-protection overlay, default alpha 0.38 (allowed 0.25–0.85). This is intentional text legibility treatment, only relevant when a home background image is active; it cannot explain shading on Prayer or Adhkar screens.
+- DailyPlanAdhkarRuleEditorDialog's use of MaterialTheme surfaceVariant at alpha 0.45 / 0.55 introduces extra translucent layers inside the dialog.
+
+### 5. Modal scrims and Android system window dimming — conditional, not global
+
+- MainActivity contains AlertDialog, ModalBottomSheet and ModalNavigationDrawer; Prayer and Daily Plan screens also open platform/Compose dialogs. Their modal scrims intentionally dim content behind them while open. This is expected behavior, not a persistent all-screen cause.
+- AndroidManifest requests SYSTEM_ALERT_WINDOW and registers OutsideAppDhikrBubbleService. Floating bubble overlays are a separate WindowManager layer; their own visuals contain 14dp / 22dp shadows and alpha animation. No source evidence found that this service installs a full-screen dim layer. Do not attribute general app shading to it without a device reproduction.
+- No explicit app-wide Window dimAmount or FLAG_DIM_BEHIND assignment was found in the inspected MainActivity window setup. Device/system overlays (HarmonyOS display effects, accessibility color filters, eye-comfort/night mode, screenshots/compositor) remain unverified external variables, not source-confirmed causes.
+
+### Updated prioritization
+
+P0 investigation: root background mismatch (default Emerald routed through Aurora radial gradients); isolate parent background to see whether it leaks through child screens.
+P1 visual contributors: AdhkarLanding 4–7dp elevations; shared glass opacity/glow coupling; icon/HomeQuickAction minimum shadows; Adhkar alpha gradients and translucent fills.
+P2 modal-only contributors: Daily Plan editor 5–8dp shadows and tonal elevations; Prayer routine inset surfaces; AlertDialog/BottomSheet/Drawer scrims.
+P3 external validation: HarmonyOS/system display filters and device compositor; compare a screenshot from the same screen with system effects disabled if possible.
+
+### Critical diagnostic distinction
+
+A screenshot with a persistent haze over the entire screen points toward root background, window/system overlay or a full-screen translucent layer. Halos only around cards point toward elevation/tonalElevation/parent-child stacking. A tinted interior without a cast edge points toward alpha fill/gradient/tonal surface. Dimming only behind an open dialog/drawer/sheet is a modal scrim. These signatures must be separated before changing code.
