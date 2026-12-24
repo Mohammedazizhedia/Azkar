@@ -338,6 +338,7 @@ internal fun DailyPlanDashboardV2Screen(
             operationalToday = operationalToday,
             showAppointments = showAppointments,
             onShowAppointmentsChange = { showAppointments = it },
+            appointmentRevision = refreshToken,
             adhkarOptions = adhkarOptions,
             resolveAdhkarTarget = resolveAdhkarTarget,
             adhkarFontScale = adhkarFontScale,
@@ -375,6 +376,7 @@ internal fun DailyPlanDashboardV2Content(
     operationalToday: LocalDate,
     showAppointments: Boolean,
     onShowAppointmentsChange: (Boolean) -> Unit,
+    appointmentRevision: Int,
     adhkarOptions: List<Dhikr>,
     resolveAdhkarTarget: (placementId: String, groupId: String?, currentTarget: Int) -> Int,
     adhkarFontScale: Float,
@@ -614,7 +616,7 @@ internal fun DailyPlanDashboardV2Content(
         )
     }
     val appointmentRuleStore = remember(context) { DailyPlanRuleStore(context.applicationContext) }
-    val appointmentBundle = remember(context, contentRevision, source) { appointmentRuleStore.load() }
+    val appointmentBundle = remember(context, appointmentRevision, contentRevision) { appointmentRuleStore.load() }
     val appointmentEntries = remember(appointmentBundle, operationalToday) {
         buildList {
             appointmentBundle.routines.forEach { rule ->
