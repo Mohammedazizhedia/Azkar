@@ -1,3 +1,10 @@
+## 2026-12-24 — Cross-screen shading audit accepted
+
+- Added the application-wide shading investigation as GitHub issue [#250](https://github.com/Mohammedazizhedia/Azkar/issues/250) and `docs/architecture/CROSS_SCREEN_SHADING_AUDIT.md`.
+- Initial source audit found coupled shadow/gradient behavior in `AzkarGlassSurface`, icon-tile shadows, a minimum shadow in `HomeQuickAction`, explicit 5dp/6dp home-card elevation, and alpha gradients in Adhkar reading surfaces. Prayer sections reuse the shared glass primitive; the countdown Surface explicitly has zero shadow.
+- `DAILY_PLAN_CARD_ELEVATION_DP=7` is declared, but its active call sites are not yet proven; do not treat the declaration alone as a runtime cause.
+- Root-cause audit and permanent shared fix remain open. No visual source changes, APK build, emulator, or device validation in this acceptance step.
+
 ## 2026-12-24 — Matrix ordering joined to the shared domain policy
 
 - Added `moveBlockBefore` to the shared domain ordering policy for logical section/subgroup blocks, with unit coverage for block order and invalid self-targets.
