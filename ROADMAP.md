@@ -4414,3 +4414,7 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - Shading remediation pass 2: root backgrounds no longer paint full-screen radial haze; shared glass primitives use opaque fills and zero default drop shadow; active Adhkar, Daily Plan, Prayer and app-shell surfaces have translucent fills and explicit elevations removed. Preserve borders, semantic selection states, counters, drag targets, custom backgrounds and image protection overlays.
 - Safe cleanup: removed six proven-unreachable private composables from `MainActivity.kt` and two imports. Whole-file deletion remains gated on reference, manifest/resource, test, Gradle and CI proof; preserve migration and archive inputs.
 - Next gate: no-APK Gradle unit tests, Kotlin/test compilation and lint. No emulator or APK unless explicitly requested.
+
+
+- Final shading sweep includes Quran study/download/recitation surfaces and Widget Studio. Explicit widget appearance controls and Quran page presentation remain intact.
+- File cleanup gate: no entire source file has yet been proven unreachable. Preserve active V2 route, migration payload/mapper, tests, assets and archives; remove only after repository-wide reference and build-input validation.
