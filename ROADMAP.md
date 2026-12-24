@@ -4369,3 +4369,14 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - Fixed the focus-mode counter `SuspiciousIndentation` lint error in commit `c779f8c`.
 - The `[fix]` push did not satisfy the verification workflow condition; dispatch a `[verify]`-tagged source/docs commit to run Kotlin, tests, Android test compilation and lint on current `main`.
 - APK and emulator jobs must remain skipped until the user explicitly requests an APK.
+
+
+## Unified Adhkar drag-and-drop — 2026-12-24
+
+- [x] Consolidate Adhkar drag gesture lifecycle into `UnifiedAdhkarDragHandle`.
+- [x] Migrate landing collections/groups, group tree and members, reader, drawer categories/subgroups, and matrix headers/members.
+- [x] Apply shared same-scope and block-order policies; retain existing persistence formats and reject invalid cross-owner moves.
+- [x] Verify source audit: no separate long-press drag detector remains in the migrated Adhkar surfaces.
+- [x] GitHub verification run `51584039664` passed unit tests, Android test compilation, Kotlin compilation, and Lint on `main` commit `8177185`.
+- [ ] Physical device acceptance: drag/reorder, nested groups, edge auto-scroll, cancellation, save/reopen persistence, and hidden-item order preservation.
+- APK and emulator remain off until explicitly requested.
