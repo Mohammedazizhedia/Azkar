@@ -1972,7 +1972,7 @@ internal fun DailyPlanDashboardV2Content(
                                 } ?: PlanPlacement.MORNING,
                                 initialScheduledAt = editing?.item?.scheduledAt,
                                 onDismiss = { showAdhkarEditor = false; editingAdhkar = null },
-                                onSave = { selections, schedulePlacement, scheduledAt, recurrence, activeUntil ->
+                                onSave = { selections, schedulePlacement, scheduledAt, recurrence, activeUntil, linkedGroupId ->
                                     runCatching {
                                         if (editing != null) {
                                             require(selections.size == 1) { "تعديل الموضع الحالي يقبل موضعًا واحدًا فقط." }
@@ -1995,6 +1995,30 @@ internal fun DailyPlanDashboardV2Content(
                                                 editing.item.id,
                                                 replacement,
                                                 schedulePlacement
+                                            )
+                                        } else if (linkedGroupId != null) {
+                                            val linkedGroup = adhkarUserGroupsById[linkedGroupId]
+                                                ?: error("المجموعة المختارة لم تعد موجودة.")
+                                            val linkItem = PlanItem(
+                                                id = "adhkar-group-link-${UUID.randomUUID()}",
+                                                axis = PlanAxis.ADHKAR,
+                                                title = linkedGroup.name,
+                                                target = 1,
+                                                scheduledAt = scheduledAt,
+                                                adhkarGroupId = linkedGroup.id,
+                                                adhkarProgressContextId = linkedGroup.id
+                                            )
+                                            adhkarAuthoringRepository.addRules(
+                                                presentation.date,
+                                                listOf(
+                                                    DailyPlanRuleDraft(
+                                                        ruleId = "adhkar-group-link-rule-${UUID.randomUUID()}",
+                                                        placement = schedulePlacement,
+                                                        item = linkItem,
+                                                        recurrence = recurrence,
+                                                        activeUntil = activeUntil
+                                                    )
+                                                )
                                             )
                                         } else {
                                             val drafts = selections.map { selection ->
@@ -2033,7 +2057,7 @@ internal fun DailyPlanDashboardV2Content(
                                             // After authoring, take the user directly to the saved projection.
                                             selectedWorkspace = DailyPlanV2Workspace.VIEW
                                             selectedViewAxis = PlanAxis.ADHKAR
-                                            mutationError = if (editing != null) "تم تعديل الذكر مع الحفاظ على قاعدة التكرار." else "تم حفظ " + selections.size + " موضع ذكر في قواعد V2، وتظهر الآن في عرض الأذكار."
+                                            mutationError = when { editing != null -> "تم تعديل الذكر مع الحفاظ على قاعدة التكرار."; linkedGroupId != null -> "تم ربط المجموعة بالخطة دون نسخ محتوياتها، ومواعيدها مستقلة عن المجموعة الأصلية."; else -> "تم حفظ " + selections.size + " موضع ذكر في قواعد V2، وتظهر الآن في عرض الأذكار." }
                                             onQuranRuleChanged()
                                             null
                                         },
