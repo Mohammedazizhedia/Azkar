@@ -2012,10 +2012,33 @@ internal fun DailyPlanDashboardV2Content(
                                     ?.takeIf { it.canonicalContentId == null && it.sourcePlacementId == null }
                                     ?.adhkarGroupId,
                                 onDismiss = { showAdhkarEditor = false; editingAdhkar = null },
-                                onSave = { selections, schedulePlacement, scheduledAt, recurrence, activeUntil, linkedGroupId ->
+                                onSave = { selections, schedulePlacement, scheduledAt, recurrence, activeUntil, linkedGroupId, newCompositeGroupDraft ->
+                                    var newlyCreatedGroup: ai.bfb.azkar.domain.groups.UserDhikrGroup? = null
                                     runCatching {
-                                        if (editing != null && linkedGroupId != null) {
-                                            val linkedGroup = adhkarUserGroupsById[linkedGroupId]
+                                        val effectiveLinkedGroupId = if (newCompositeGroupDraft != null) {
+                                            val groupRepository = SharedPreferencesUserDhikrGroupRepository(context.applicationContext)
+                                            val originalTree = groupRepository.loadTree()
+                                            val now = System.currentTimeMillis().coerceAtLeast(1L)
+                                            val newId = "user-group-" + UUID.randomUUID()
+                                            val createdTree = UserDhikrGroupOperations.create(
+                                                originalTree,
+                                                id = newId,
+                                                name = newCompositeGroupDraft.name,
+                                                nowEpochMillis = now
+                                            )
+                                            val composedTree = ai.bfb.azkar.domain.groups.UserDhikrCompositeGroupOperations.setIncludedGroups(
+                                                createdTree,
+                                                newId,
+                                                newCompositeGroupDraft.includedGroupIds,
+                                                now
+                                            )
+                                            groupRepository.saveTree(composedTree)
+                                            newlyCreatedGroup = composedTree.groups.single { it.id == newId }
+                                            newId
+                                        } else linkedGroupId
+                                        if (editing != null && effectiveLinkedGroupId != null) {
+                                            val linkedGroup = newlyCreatedGroup?.takeIf { it.id == effectiveLinkedGroupId }
+                                                ?: adhkarUserGroupsById[effectiveLinkedGroupId]
                                                 ?: error("المجموعة المختارة لم تعد موجودة.")
                                             val replacement = PlanItem(
                                                 id = editing.item.id,
@@ -2055,8 +2078,9 @@ internal fun DailyPlanDashboardV2Content(
                                                 replacement,
                                                 schedulePlacement
                                             )
-                                        } else if (linkedGroupId != null) {
-                                            val linkedGroup = adhkarUserGroupsById[linkedGroupId]
+                                        } else if (effectiveLinkedGroupId != null) {
+                                            val linkedGroup = newlyCreatedGroup?.takeIf { it.id == effectiveLinkedGroupId }
+                                                ?: adhkarUserGroupsById[effectiveLinkedGroupId]
                                                 ?: error("المجموعة المختارة لم تعد موجودة.")
                                             val linkItem = PlanItem(
                                                 id = "adhkar-group-link-${UUID.randomUUID()}",
@@ -2116,11 +2140,22 @@ internal fun DailyPlanDashboardV2Content(
                                             // After authoring, take the user directly to the saved projection.
                                             selectedWorkspace = DailyPlanV2Workspace.VIEW
                                             selectedViewAxis = PlanAxis.ADHKAR
-                                            mutationError = when { editing != null -> "تم تعديل الذكر مع الحفاظ على قاعدة التكرار."; linkedGroupId != null -> "تم ربط المجموعة بالخطة دون نسخ محتوياتها، ومواعيدها مستقلة عن المجموعة الأصلية."; else -> "تم حفظ " + selections.size + " موضع ذكر في قواعد V2، وتظهر الآن في عرض الأذكار." }
+                                            mutationError = when { editing != null -> "تم تعديل الذكر مع الحفاظ على قاعدة التكرار."; (linkedGroupId != null || newCompositeGroupDraft != null) -> "تم ربط المجموعة بالخطة دون نسخ محتوياتها، ومواعيدها مستقلة عن المجموعة الأصلية."; else -> "تم حفظ " + selections.size + " موضع ذكر في قواعد V2، وتظهر الآن في عرض الأذكار." }
                                             onQuranRuleChanged()
                                             null
                                         },
                                         onFailure = { failure ->
+                                            newlyCreatedGroup?.let { created ->
+                                                runCatching {
+                                                    val groupRepository = SharedPreferencesUserDhikrGroupRepository(context.applicationContext)
+                                                    val latestTree = groupRepository.loadTree()
+                                                    groupRepository.saveTree(
+                                                        ai.bfb.azkar.domain.groups.UserDhikrGroupTree(
+                                                            latestTree.groups.filterNot { it.id == created.id }
+                                                        )
+                                                    )
+                                                }
+                                            }
                                             failure.message ?: "تعذر حفظ الأذكار المحددة."
                                         }
                                     )
