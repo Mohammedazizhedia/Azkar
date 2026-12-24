@@ -234,7 +234,7 @@ internal fun DailyPlanDashboardV2Screen(
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().shadow(0.dp, RoundedCornerShape(20.dp)).clip(RoundedCornerShape(20.dp))
-                .background(palette.surface.copy(alpha = 0.96f))
+                .background(palette.surface)
                 .border(1.dp, palette.accent.copy(alpha = 0.24f), RoundedCornerShape(20.dp))
                 .padding(horizontal = 7.dp, vertical = 5.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -261,7 +261,7 @@ internal fun DailyPlanDashboardV2Screen(
         }
         Row(
             modifier = Modifier.fillMaxWidth().shadow(0.dp, RoundedCornerShape(16.dp)).clip(RoundedCornerShape(16.dp))
-                .background(palette.surface.copy(alpha = 0.88f))
+                .background(palette.surface)
                 .border(1.dp, palette.accent.copy(alpha = 0.16f), RoundedCornerShape(16.dp))
                 .padding(horizontal = 5.dp, vertical = 2.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -666,7 +666,7 @@ internal fun DailyPlanDashboardV2Content(
                 modifier = Modifier.fillMaxWidth()
                     .shadow(0.dp, RoundedCornerShape(20.dp))
                     .clip(RoundedCornerShape(20.dp))
-                    .background(palette.background.copy(alpha = 0.34f))
+                    .background(palette.background)
                     .border(1.dp, palette.accent.copy(alpha = 0.18f), RoundedCornerShape(20.dp))
                     .padding(horizontal = 13.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -1654,7 +1654,7 @@ internal fun DailyPlanDashboardV2Content(
                                 Column(
                                     modifier = Modifier.fillMaxWidth().shadow(0.dp, RoundedCornerShape(18.dp))
                                         .clip(RoundedCornerShape(18.dp))
-                                        .background(palette.background.copy(alpha = 0.42f))
+                                        .background(palette.background)
                                         .border(1.dp, palette.accent.copy(alpha = 0.30f), RoundedCornerShape(18.dp))
                                         .padding(12.dp),
                                     verticalArrangement = Arrangement.spacedBy(7.dp)
@@ -2307,7 +2307,7 @@ private fun DailyPlanCreateAxisCard(
         shape = RoundedCornerShape(AzkarVisualTokens.DAILY_PLAN_CARD_RADIUS_DP.dp),
         color = palette.surface,
         tonalElevation = 0.dp,
-        shadowElevation = 1.dp
+        shadowElevation = 0.dp
     ) {
         Column(
             modifier = Modifier.fillMaxWidth(),
@@ -2406,7 +2406,7 @@ private fun DailyPlanV2SegmentChoice(
         shape = RoundedCornerShape(14.dp),
         color = if (selected) palette.accent.copy(alpha = 0.22f) else palette.background.copy(alpha = 0.30f),
         tonalElevation = 0.dp,
-        shadowElevation = if (selected) 1.dp else 0.dp,
+        shadowElevation = 0.dp,
         border = androidx.compose.foundation.BorderStroke(
             1.dp,
             if (selected) palette.accent.copy(alpha = 0.82f) else palette.accent.copy(alpha = 0.18f)
