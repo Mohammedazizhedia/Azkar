@@ -4477,6 +4477,7 @@ private fun AzkarApp(
                         android.widget.Toast.makeText(context, "لا توجد أذكار متاحة للعرض في هذه المجموعة.", android.widget.Toast.LENGTH_SHORT).show()
                     }
                 },
+                onUserGroupTreeChanged = { userGroupTreeRevision++ },
                 onOpenQuran = { projected, taskDate ->
                     if (!isResolvingQuranPlanTarget) {
                         isResolvingQuranPlanTarget = true
