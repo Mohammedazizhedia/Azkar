@@ -5899,7 +5899,7 @@ private fun FocusModeDialog(
                             }
                             Box(
                                 Modifier.fillMaxSize().padding(13.dp).clip(CircleShape)
-                                    .background(Brush.linearGradient(listOf(palette.accent, palette.accent.copy(alpha = .78f))))
+                                    .background(palette.accent)
                                     .clickable(onClick = onIncrement),
                                 contentAlignment = Alignment.Center
                             ) {
