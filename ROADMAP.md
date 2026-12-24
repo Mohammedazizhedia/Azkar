@@ -4306,5 +4306,6 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Replace the three old Daily Plan Adhkar presentations with explicit canonical group links; retain legacy rule/progress data without rewriting it.
 - [x] Resolve linked groups recursively and de-duplicate multiple placements by canonical Dhikr ID.
 - [x] Add instrumentation/domain regression coverage for group link persistence, editing, and canonical de-duplication.
+- [x] Add regression coverage that new group links do not rewrite existing legacy rules, progress ledgers, or frozen closure snapshots.
 - [ ] Run core-domain and Android verification; inspect any compile/test failures before declaring complete.
 - [ ] Verify a real existing plan with legacy Adhkar items, a new composite group, repeated schedules, counters, and return navigation on phone/tablet. No APK until explicitly requested.
