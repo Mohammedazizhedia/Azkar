@@ -4930,3 +4930,12 @@ V2 Adhkar reminder completion now reads the same group-context counter as the vi
 
 - Daily Plan follow-through: added direct drag/drop for Adhkar rule items (same section and rule origin) and for individual members of user-defined groups. Reordering uses the existing open-date mutation lock, updates the existing rule store or canonical user-group tree, and preserves closed-date protection. Removed the Adhkar-specific up/down controls; Quran and prayer ordering controls are unchanged.
 - Final source head for this implementation pass: `e7aa757d448bf810ba5a7ebcdc17dc175cf7a517` (35 commits ahead, 0 behind the prior confirmed baseline; 11 existing files changed). No tests, compilation, APK, emulator, or device validation.
+
+## 2026-12-24 — Daily Plan correction pass (in progress)
+
+- Adhkar completion marker now uses one state-colored dot before the completion label; removed the two dash marks. Increased the visible accent fill and removed the card's outer shadow.
+- Reduced nested Daily Plan task-card shadows and strengthened per-axis card fills/borders.
+- Daily Plan Quran editor now resolves Surah names from the installed Mushaf package; Juz and Hizb labels derive their opening Surah/Ayah from the installed 604-page Hafs index, and the same labels appear in the task cards.
+- Added long-press drag/drop ordering for multiple Quran items inside the same routine/scheduled rule, using the existing rule repository reorder APIs. Single-item Quran rule ordering and prayer-goal ordering still need drag/drop coverage; date overrides remain protected.
+- Source commits: `b4129c5`, `7d5b804`, `be73fab`, `8e51cff`, `217371e`, `5b495a4`, `48f74a2`.
+- Remaining: complete drag/drop for Quran peer rules and prayer goals; audit Daily Plan create/edit/delete/progress/calendar flows and all axis cards; refine visual identity after source audit. No tests, compile, APK, emulator, or device acceptance claimed.
