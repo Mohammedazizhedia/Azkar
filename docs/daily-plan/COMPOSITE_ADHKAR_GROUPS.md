@@ -18,6 +18,7 @@
 - Existing plan-link edit preserves the group ID and recurrence while changing only link schedule fields.
 - Daily Plan View presents explicit group links only; the three legacy mixed Adhkar presentations are hidden from the new view, while their rule/progress records remain stored unchanged.
 - Added tests for recursive membership, ordering, duplicate removal, cycle rejection, V2 codec compatibility, link schedule edits and independent schedule links to one group.
+- Added an Android instrumentation regression test asserting that adding a canonical group link leaves an existing legacy plan rule, its date-scoped progress ledger, and an unrelated frozen closure snapshot byte-for-byte unchanged.
 
 ## Remaining before feature completion
 - Validate old counter/progress identity and frozen closure snapshots with focused migration/compatibility tests.
