@@ -207,3 +207,11 @@ The source-level remediation has now covered the shared and route-level causes i
 - Source cleanup remains conservative: six unreachable private composables and their unused imports are removed; no entire Kotlin/resource/data file has passed the full reachability gate. The V2 dashboard file is active despite its historical Preview suffix; legacy daily-plan payload/mapper and tests remain migration compatibility. Archived design evidence remains outside the app source/build path.
 - Exact-head verification is being re-run with the no-APK [verify] path. Previous exact-head run 51609109801 failed in the Gradle verification step; no usable report artifact was produced, so its underlying Gradle error is not yet established.
 - No APK, emulator or physical-device validation has been run. Visual acceptance on HarmonyOS remains open.
+
+
+## Additional persistent panel/root tint removal — 2026-12-24
+
+- The final line-by-line Daily Plan review found two section surfaces still using alpha-only accent fills (0.12 and 0.085). Replaced both with opaque blends against the correct theme surface; progress-track and selection-state colors remain semantic state indicators.
+- Removed the remaining low-alpha accent gradient from the Home dashboard content root for non-Emerald themes. Home image overlays remain user-configurable and only apply when the user has selected a background image.
+- The circular adhkar counter's accent gradient is retained as a local control treatment, not a screen/card shadow; it does not create a full-screen veil or drop shadow.
+- This closes the source-level root haze and known persistent card/panel alpha overlays identified in the audit. CI and HarmonyOS visual acceptance remain separate gates.
