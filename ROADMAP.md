@@ -4401,3 +4401,9 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - P2: review Daily Plan editor 5–8dp shadow / 1–3dp tonal surfaces and Prayer routine translucent inset surfaces. Modal scrims are expected only while dialogs/drawers/sheets are open.
 - P3: compare device screenshots with HarmonyOS display filters/system overlays disabled; no source evidence yet of app-wide Window dimAmount or full-screen floating-bubble dimming.
 - Release gate: diagnose persistent full-screen haze separately from card halos, inner tint, and modal-only dimming. See docs/architecture/CROSS_SCREEN_SHADING_AUDIT.md.
+
+## Active work — 2026-12-24
+
+- Cross-screen shading: first shared fixes committed on `main` (Emerald root background isolation; shared glass shadow opt-in defaults to zero). Continue auditing gradients, Material tonal overlays, screen-local elevation and transient state overlays.
+- Repository cleanup: inventory all tracked files and references; remove only files proven unreachable from runtime, tests, resources, build scripts, CI, migration and documentation. Preserve historical archives and source evidence.
+- Acceptance: compile/tests/CI before reporting code completion; no APK/emulator unless explicitly requested.
