@@ -34,7 +34,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -231,7 +230,6 @@ private fun RisingBubbleItem(
             .offset(x = x, y = y)
             .graphicsLayer { scaleX = burstScale; scaleY = burstScale; alpha = burstAlpha }
             .size(diameter)
-            .shadow(14.dp * bubbleAlpha, CircleShape, clip = false)
             .clip(CircleShape)
             .background(
                 Brush.radialGradient(
