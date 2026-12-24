@@ -4272,7 +4272,9 @@ private fun AzkarApp(
                             currentDhikr.id,
                             CounterProgress(current.coerceAtLeast(0), target.coerceAtLeast(1)).increment().completed
                         )
-                        progress = progress.toMutableMap().apply { put(currentDhikr.id, next) }
+                        val updatedProgress = progress.toMutableMap()
+                        updatedProgress[currentDhikr.id] = next
+                        progress = updatedProgress
                         refreshLinkedWidgets()
                         recordCounterEvent(currentDhikr.id, if (next > current) 1 else 0, next, target)
                         val now = System.currentTimeMillis()
