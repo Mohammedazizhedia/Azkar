@@ -2397,7 +2397,7 @@ private fun AzkarApp(
                                                     Modifier.fillMaxWidth()
                                                         .padding(vertical = 2.dp)
                                                         .clip(RoundedCornerShape(10.dp))
-                                                        .background(palette.surface.copy(alpha = .82f))
+                                                        .background(palette.surface)
                                                         .border(1.dp, if (activeDrawerDropTargetId == "dhikr:${entry.id}") palette.accent else palette.muted.copy(alpha = .12f), RoundedCornerShape(10.dp))
                                                         .onGloballyPositioned { drawerItemCenters["dhikr:${entry.id}"] = it.positionInRoot().y + it.size.height / 2f },
                                                     verticalAlignment = Alignment.CenterVertically
@@ -5064,7 +5064,7 @@ private fun BottomBar(
 ) {
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
-            .background(p.surface.copy(alpha = .85f))
+            .background(p.surface)
             .border(1.dp, p.accent.copy(alpha = (.10f + p.glassGlow * .30f).coerceIn(.10f, .40f)), RoundedCornerShape(20.dp))
             .padding(vertical = 7.dp),
         horizontalArrangement = Arrangement.SpaceEvenly,
@@ -5693,7 +5693,7 @@ private fun AppearanceSheet(
                         shape = RoundedCornerShape((selectedCardOverride.cornerRadius ?: homeAppearance.cardCornerRadius).dp),
                         color = previewCardSurface.copy(alpha = previewCardOpacity),
                         border = androidx.compose.foundation.BorderStroke(1.dp, previewAccent.copy(alpha = .3f)),
-                        shadowElevation = if (previewCardStyle == HomeCardStyle.ELEVATED) 5.dp else 0.dp
+                        shadowElevation = 0.dp
                     ) {
                         Box {
                             previewImage?.let { Image(bitmap = it, contentDescription = "معاينة خلفية الصفحة الرئيسية", modifier = Modifier.matchParentSize(), contentScale = when (homeAppearance.backgroundFit) { HomeBackgroundFit.CROP -> ContentScale.Crop; HomeBackgroundFit.FIT -> ContentScale.Fit; HomeBackgroundFit.FILL_BOUNDS -> ContentScale.FillBounds }, alignment = androidx.compose.ui.BiasAlignment(homeAppearance.backgroundPositionX * 2f - 1f, homeAppearance.backgroundPositionY * 2f - 1f)) }
@@ -6446,7 +6446,7 @@ private fun SettingsDialog(
                             Text("فتح سجل المحتوى والمراجعات")
                         }
                     }
-                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.background.copy(alpha = .48f)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.surface).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("تنسيق الساعة داخل التطبيق", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         Text("يُطبّق على مواقيت الصلاة والخطة اليومية والوقت الظاهر في الرئيسية.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -6464,7 +6464,7 @@ private fun SettingsDialog(
                             }
                         }
                     }
-                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.background.copy(alpha = .48f)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.surface).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("إعدادات العدّ الافتراضية", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         Text("يُطبّق العدد على الأذكار التي لا تملك تخصيصًا مستقلًا.", color = palette.muted, fontSize = 11.sp)
                         OutlinedTextField(value = globalText, onValueChange = { globalText = it.filter(Char::isDigit).take(5) }, modifier = Modifier.fillMaxWidth(), label = { Text("العدد الافتراضي") }, singleLine = true)
@@ -6480,7 +6480,7 @@ private fun SettingsDialog(
 
                     Column(
                         Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
-                            .background(palette.background.copy(alpha = .48f))
+                            .background(palette.surface)
                             .padding(12.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
@@ -6632,7 +6632,7 @@ private fun SettingsDialog(
                         if (placementCountEditorError != null) Text(placementCountEditorError.orEmpty(), color = Color(0xFFCB6262), fontSize = 10.sp)
                         if (placementItems.size == 60) Text("يعرض أول 60 نتيجة؛ ضيّق البحث للوصول إلى ذكر بعينه.", color = palette.muted, fontSize = 9.sp)
                     }
-                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.background.copy(alpha = .48f)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.surface).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("تجربة الاستخدام", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
@@ -6721,7 +6721,7 @@ private fun SettingsDialog(
                     )
                 }
                 if (selectedSection == "quran") {
-                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.background.copy(alpha = .48f)).border(1.dp, palette.accent.copy(alpha = .16f), RoundedCornerShape(16.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.surface).border(1.dp, palette.accent.copy(alpha = .16f), RoundedCornerShape(16.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text("تجربة المصحف", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                         Text("لون صفحات القراءة", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -6850,7 +6850,7 @@ private fun SettingsDialog(
                     }
                 }
                 if (selectedSection == "items") {
-                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.background.copy(alpha = .48f)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.surface).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("تخصيص ذكر بعينه", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         Text("ابحث باسم الذكر لعرضه وتغيير عدده بدل تحميل القائمة كاملة.", color = palette.muted, fontSize = 11.sp)
                         OutlinedTextField(value = itemSearch, onValueChange = { itemSearch = it.take(80) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("ابحث عن ذكر") }, leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) }, trailingIcon = { if (itemSearch.isNotBlank()) IconButton(onClick = { itemSearch = "" }) { Icon(Icons.Default.Close, contentDescription = "مسح البحث") } })
@@ -7091,7 +7091,7 @@ private fun ContentManagementScreen(
 
     Box(
         Modifier.fillMaxSize()
-            .background(Brush.linearGradient(listOf(palette.background, palette.surface, palette.background)))
+            .background(palette.background)
     ) {
         Column(Modifier.fillMaxSize().padding(horizontal = 18.dp)) {
             Spacer(Modifier.height(14.dp))
@@ -7160,7 +7160,7 @@ private fun ContentManagementScreen(
                 item {
                     Column(
                         Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
-                            .background(palette.surface.copy(alpha = .82f))
+                            .background(palette.surface)
                             .border(1.dp, palette.accent.copy(alpha = .24f), RoundedCornerShape(20.dp))
                             .padding(16.dp)
                     ) {
@@ -7210,7 +7210,7 @@ private fun ContentManagementScreen(
                         val unverifiedCount = staged!!.dhikr.count { it.editorialStatus != EditorialStatus.VERIFIED }
                         Column(
                             Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
-                                .background(palette.surface.copy(alpha = .82f))
+                                .background(palette.surface)
                                 .border(1.dp, palette.accent.copy(alpha = .24f), RoundedCornerShape(20.dp))
                                 .padding(16.dp)
                         ) {
@@ -7328,7 +7328,7 @@ private fun ContentManagementScreen(
                     item {
                         Column(
                             Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
-                                .background(palette.surface.copy(alpha = .82f))
+                                .background(palette.surface)
                                 .border(1.dp, palette.accent.copy(alpha = .24f), RoundedCornerShape(20.dp))
                                 .padding(16.dp)
                         ) {
@@ -7359,7 +7359,7 @@ private fun ContentManagementScreen(
                     item {
                         Column(
                             Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
-                                .background(palette.surface.copy(alpha = .82f))
+                                .background(palette.surface)
                                 .border(1.dp, palette.accent.copy(alpha = .24f), RoundedCornerShape(20.dp))
                                 .padding(16.dp)
                         ) {
@@ -7460,7 +7460,7 @@ private fun ContentManagementScreen(
                             val placement = placementsByDhikrId[record.id]
                             Column(
                                 Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
-                                    .background(palette.background.copy(alpha = .7f))
+                                    .background(palette.surface)
                                     .padding(10.dp),
                                 verticalArrangement = Arrangement.spacedBy(5.dp)
                             ) {
@@ -8329,7 +8329,7 @@ private fun ContentStatusCard(
 ) {
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
-            .background(palette.surface.copy(alpha = .82f))
+            .background(palette.surface)
             .border(1.dp, palette.accent.copy(alpha = .24f), RoundedCornerShape(20.dp))
             .padding(16.dp)
     ) {
@@ -8354,7 +8354,7 @@ private fun ContentDiffSummary(diff: ContentPackageDiff, palette: Palette) {
     val unchanged = changes.count { it.kind == ContentChangeKind.UNCHANGED }
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
-            .background(palette.background.copy(alpha = .55f)).padding(12.dp)
+            .background(palette.surface).padding(12.dp)
     ) {
         Text("ملخص الفروقات", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 13.sp)
         Text("جديد: $added  •  معدل: $modified  •  محذوف: $removed  •  دون تغيير: $unchanged", color = palette.muted, fontSize = 11.sp)
@@ -8587,7 +8587,7 @@ private fun ContentIntegrityCard(
 ) {
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
-            .background(palette.surface.copy(alpha = .84f))
+            .background(palette.surface)
             .border(1.dp, palette.accent.copy(alpha = .22f), RoundedCornerShape(18.dp))
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -8621,7 +8621,7 @@ private fun ContentIntegrityCard(
 private fun IntegrityMetric(label: String, value: String, palette: Palette) {
     Column(
         Modifier.width(88.dp).clip(RoundedCornerShape(10.dp))
-            .background(palette.background.copy(alpha = .7f)).padding(8.dp)
+            .background(palette.surface).padding(8.dp)
     ) {
         Text(value, color = palette.text, fontWeight = FontWeight.Bold, fontSize = 15.sp)
         Text(label, color = palette.muted, fontSize = 9.sp)
@@ -9052,7 +9052,7 @@ private fun HomeDashboardScreen(
                     shape = RoundedCornerShape(cardRadiusFor("quran").dp),
                     color = cardSurfaceFor("quran"),
                     border = androidx.compose.foundation.BorderStroke(if (cardStyleFor("quran") == HomeCardStyle.OUTLINED) 1.5.dp else 1.dp, cardAccentFor("quran").copy(alpha = .24f)),
-                    shadowElevation = if (cardStyleFor("quran") == HomeCardStyle.ELEVATED) 5.dp else 0.dp
+                    shadowElevation = 0.dp
                 ) {
                     Column(Modifier.padding(cardPaddingFor("quran").dp), verticalArrangement = Arrangement.spacedBy(cardSpacingFor("quran").dp)) {
                         Icon(Icons.Default.Book, contentDescription = null, tint = cardAccentFor("quran"), modifier = Modifier.size((26 * cardIconScaleFor("quran")).dp))
@@ -9070,7 +9070,7 @@ private fun HomeDashboardScreen(
                 shape = RoundedCornerShape(cardRadiusFor("next_prayer").dp),
                 color = cardSurfaceFor("next_prayer"),
                 border = androidx.compose.foundation.BorderStroke(if (cardStyleFor("next_prayer") == HomeCardStyle.OUTLINED) 1.5.dp else 1.dp, cardAccentFor("next_prayer").copy(alpha = .24f)),
-                shadowElevation = if (cardStyleFor("next_prayer") == HomeCardStyle.ELEVATED) 6.dp else 0.dp
+                shadowElevation = 0.dp
             ) {
                 Row(Modifier.fillMaxWidth().padding(cardPaddingFor("next_prayer").dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(cardSpacingFor("next_prayer").dp)) {
@@ -9123,7 +9123,7 @@ private fun HomeDashboardScreen(
                 shape = RoundedCornerShape(cardRadiusFor("today_plan").dp),
                 color = cardSurfaceFor("today_plan"),
                 border = androidx.compose.foundation.BorderStroke(if (cardStyleFor("today_plan") == HomeCardStyle.OUTLINED) 1.5.dp else 1.dp, cardAccentFor("today_plan").copy(alpha = .24f)),
-                shadowElevation = if (cardStyleFor("today_plan") == HomeCardStyle.ELEVATED) 6.dp else 0.dp
+                shadowElevation = 0.dp
             ) {
                 Column(Modifier.fillMaxWidth().padding(cardPaddingFor("today_plan").dp), verticalArrangement = Arrangement.spacedBy(cardSpacingFor("today_plan").dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -9170,7 +9170,7 @@ private fun HomeDashboardScreen(
                     shape = RoundedCornerShape(cardRadiusFor("weekly").dp),
                     color = cardSurfaceFor("weekly"),
                     border = androidx.compose.foundation.BorderStroke(if (cardStyleFor("weekly") == HomeCardStyle.OUTLINED) 1.5.dp else 1.dp, cardAccentFor("weekly").copy(alpha = .24f)),
-                    shadowElevation = if (cardStyleFor("weekly") == HomeCardStyle.ELEVATED) 5.dp else 0.dp
+                    shadowElevation = 0.dp
                 ) {
                     Column(Modifier.padding(cardPaddingFor("weekly").dp), verticalArrangement = Arrangement.spacedBy(cardSpacingFor("weekly").dp)) {
             
@@ -9464,7 +9464,7 @@ private fun AuroraProgressCard(
         shape = RoundedCornerShape((override.cornerRadius ?: cardCornerRadius).dp),
         color = resolvedSurface.copy(alpha = resolvedOpacity),
         border = androidx.compose.foundation.BorderStroke(if (resolvedStyle == HomeCardStyle.OUTLINED) 1.5.dp else 1.dp, (override.accentHex?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: colors.primary).copy(alpha = .28f)),
-        shadowElevation = if (resolvedStyle == HomeCardStyle.ELEVATED) 5.dp else 0.dp
+        shadowElevation = 0.dp
     ) {
         Column(Modifier.fillMaxWidth().padding((override.paddingDp ?: cardPadding).dp), verticalArrangement = Arrangement.spacedBy((override.sectionSpacingDp ?: sectionSpacing).dp)) {
             HomeDashboardSemanticIcon(icon, resolvedAccent, iconFamily, resolvedIconScale)
@@ -9519,7 +9519,7 @@ private fun AuroraFeatureCard(
         shape = RoundedCornerShape((override.cornerRadius ?: cardCornerRadius).dp),
         color = resolvedSurface.copy(alpha = resolvedOpacity),
         border = androidx.compose.foundation.BorderStroke(if (resolvedStyle == HomeCardStyle.OUTLINED) 1.5.dp else 1.dp, (override.accentHex?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: colors.primary).copy(alpha = .28f)),
-        shadowElevation = if (resolvedStyle == HomeCardStyle.ELEVATED) 5.dp else 0.dp
+        shadowElevation = 0.dp
     ) {
         Column(Modifier.fillMaxWidth().padding((override.paddingDp ?: cardPadding).dp), verticalArrangement = Arrangement.spacedBy((override.sectionSpacingDp ?: sectionSpacing).dp)) {
             HomeDashboardSemanticIcon(icon, resolvedAccent, iconFamily, resolvedIconScale)
@@ -9583,7 +9583,7 @@ private fun HomeQuickAction(
         color = palette.surface,
         contentColor = palette.text,
         border = androidx.compose.foundation.BorderStroke(1.dp, palette.accent.copy(alpha = .16f)),
-        shadowElevation = (1f + palette.glassGlow * 4f).dp
+        shadowElevation = 0.dp
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
