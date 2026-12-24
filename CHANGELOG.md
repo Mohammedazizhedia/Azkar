@@ -1,3 +1,13 @@
+## Unreleased — 2026-12-24 (Composite Adhkar groups + Daily Plan links)
+
+- Approved architecture for named composite Adhkar groups that can contain references to any existing groups and resolve recursively with canonical-ID de-duplication.
+- Daily Plan Adhkar content will be represented by links to canonical groups only, replacing the two expandable group views and the directly-rendered adhkar group.
+- Creating from the plan creates a canonical group plus a schedule link; selecting an existing group creates only a schedule link and never copies/mutates group members.
+- Source audit found the current plan helper writes selected dhikr IDs into canonical user groups; this path must be removed/replaced before the new behavior is enabled.
+- Documentation records the approved target architecture only. No application behavior has changed yet; implementation, migration, tests and compile verification remain pending.
+
+---
+
 ## 2026-12-24 — Daily Plan performance optimization (partial)
 
 - Reduced repeated work in the V2 Daily Plan: projection rows are grouped by placement in one pass; user-group sibling IDs and canonical-dhikr primary V11 placements are indexed once and reused.
