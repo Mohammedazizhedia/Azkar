@@ -4259,3 +4259,11 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [ ] Convert the large dashboard content to lazy composition without breaking drag/drop coordinates, hierarchy, or scroll behavior.
 - [ ] Trace selected Adhkar groups through persistence and date projection; ensure every applicable selected group appears without merging distinct progress contexts.
 - [ ] Verify Android build and targeted Daily Plan regression tests; do not treat source edits as runtime validation.
+
+### Daily Plan performance and missing groups — updated
+- [x] Cache dashboard presentation and repeated group/count calculations during recomposition.
+- [x] Resolve applicable recurring and scheduled rules once per date projection instead of filtering them repeatedly.
+- [x] Allow the same V11 source placement in distinct user groups, while preventing duplicates inside one group; add regression coverage.
+- [ ] Convert the full dashboard scroll surface to lazy composition without breaking nested card layout, drag/drop coordinates, or tablet behavior.
+- [ ] Run Android verification and the new instrumentation regression test; current workflow push conditions skip verification unless explicitly triggered.
+- [ ] Validate the missing-group case against a real saved plan and device state before closing the issue.
