@@ -2008,9 +2008,9 @@ internal fun DailyPlanDashboardV2Content(
                                     }
                                 } ?: PlanPlacement.MORNING,
                                 initialScheduledAt = editing?.item?.scheduledAt,
-                                initialLinkedGroupId = editing?.item?.adhkarGroupId?.takeIf {
-                                    editing.item.canonicalContentId == null && editing.item.sourcePlacementId == null
-                                },
+                                initialLinkedGroupId = editing?.item
+                                    ?.takeIf { it.canonicalContentId == null && it.sourcePlacementId == null }
+                                    ?.adhkarGroupId,
                                 onDismiss = { showAdhkarEditor = false; editingAdhkar = null },
                                 onSave = { selections, schedulePlacement, scheduledAt, recurrence, activeUntil, linkedGroupId ->
                                     runCatching {
