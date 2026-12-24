@@ -1,3 +1,9 @@
+## 2026-12-24 — Request no-APK quality verification
+
+- Appointment list filters and recurrence-aware editor hydration are now on main.
+- Triggering the repository's explicit `[verify]` workflow path for Kotlin compilation, unit tests, Android test compilation, and lint only.
+- APK packaging and emulator jobs are intentionally not requested.
+
 ## 2026-12-24 — Complete the appointment-management surface (in progress)
 
 - Added in-screen filters for all, due today, other active days, and paused appointments, with live counts and filter-specific empty states.
