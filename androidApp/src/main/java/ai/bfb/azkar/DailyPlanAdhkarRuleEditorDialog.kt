@@ -62,7 +62,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     initialSchedulePlacement: PlanPlacement = PlanPlacement.MORNING,
     initialScheduledAt: String? = null,
     onDismiss: () -> Unit,
-    onSave: (List<SelectedAdhkarPlacement>, PlanPlacement, String?, PlanRecurrence?, LocalDate?) -> String?
+    onSave: (List<SelectedAdhkarPlacement>, PlanPlacement, String?, PlanRecurrence?, LocalDate?, String?) -> String?
 ) {
     var filter by remember { mutableStateOf(AdhkarBrowseFilter.ALL) }
     var saveError by remember { mutableStateOf<String?>(null) }
@@ -85,6 +85,8 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
         mutableStateOf(initialSelection.firstOrNull()?.adhkarGroupId)
     }
     var previewUserGroupId by remember { mutableStateOf<String?>(null) }
+    var linkExistingGroup by remember { mutableStateOf(false) }
+    var linkedGroupId by remember { mutableStateOf<String?>(null) }
     val expandedSections = remember { mutableStateMapOf<String, Boolean>() }
     val expandedSubgroups = remember { mutableStateMapOf<String, Boolean>() }
     val selected = remember(initialSelection, existingPlacementIds) {
@@ -139,11 +141,12 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
         }.getOrNull()
     }.orEmpty()
     // Missing source counts default silently to one repetition.
-    val canSave = sourcePackage != null && newlyChosen.isNotEmpty() && (!routine || recurrence != null) && activeUntilValid && scheduledAtValid
+    val canSave = (if (linkExistingGroup) linkedGroupId != null && userGroups.any { it.id == linkedGroupId } else sourcePackage != null && newlyChosen.isNotEmpty()) && (!routine || recurrence != null) && activeUntilValid && scheduledAtValid
     val saveBlockReason = when {
-        sourcePackage == null -> "تعذر تحميل موسوعة الأذكار V11."
-        chosen.isEmpty() -> "حدد ذكرًا واحدًا على الأقل."
-        newlyChosen.isEmpty() -> "كل المواضع المحددة محفوظة بالفعل في هذه المجموعة ✓. اختر أذكارًا جديدة أو غيّر المجموعة."
+        linkExistingGroup && linkedGroupId == null -> "اختر مجموعة محفوظة لربطها بالخطة."
+        !linkExistingGroup && sourcePackage == null -> "تعذر تحميل موسوعة الأذكار V11."
+        !linkExistingGroup && chosen.isEmpty() -> "حدد ذكرًا واحدًا على الأقل."
+        !linkExistingGroup && newlyChosen.isEmpty() -> "كل المواضع المحددة محفوظة بالفعل في هذه المجموعة ✓. اختر أذكارًا جديدة أو غيّر المجموعة."
         !scheduledAtValid -> "اختر وقتًا صحيحًا بصيغة AM / PM."
         !activeUntilValid -> "تاريخ نهاية الروتين غير صالح."
         routine && recurrence == null && routineKind == AdhkarRoutineKind.WEEKLY -> "اختر يومًا واحدًا على الأقل للتكرار الأسبوعي."
@@ -172,7 +175,28 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                if (sourcePackage == null) {
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .45f),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                        Text("طريقة الإضافة للخطة", style = MaterialTheme.typography.labelLarge)
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            FilterChip(selected = !linkExistingGroup, onClick = { linkExistingGroup = false; linkedGroupId = null }, label = { Text("اختيار أذكار") })
+                            FilterChip(selected = linkExistingGroup, onClick = { linkExistingGroup = true; selected.clear() }, label = { Text("ربط مجموعة فعلية") })
+                        }
+                        if (linkExistingGroup) {
+                            Text("الرابط يحفظ معرّف المجموعة فقط؛ محتوياتها تُقرأ من المجموعة الأصلية دائمًا، وتحديثها ينعكس هنا دون نسخ أو تكرار.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            LazyColumn(Modifier.fillMaxWidth().heightIn(max = 180.dp)) {
+                                items(userGroups.filter { it.parentId == null }, key = { it.id }) { group ->
+                                    FilterChip(selected = linkedGroupId == group.id, onClick = { linkedGroupId = group.id }, label = { Text(group.name) })
+                                }
+                            }
+                        }
+                    }
+                }
+                if (!linkExistingGroup && sourcePackage == null) {
                     Text(
                         "لم أعثر على حزمة V11 المصفوفية المحفوظة على الجهاز. لن أستخدم قائمة بديلة أو بيانات تخمينية.",
                         color = MaterialTheme.colorScheme.error
@@ -563,6 +587,10 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                     }
                 }
                 TextButton(enabled = canSave, onClick = {
+                    if (linkExistingGroup) {
+                        saveError = onSave(emptyList(), schedulePlacement, scheduledAt, recurrence, activeUntil, linkedGroupId)
+                        return@TextButton
+                    }
                     // Existing checked placements stay visible but are never re-saved.
                     val result = newlyChosen.map { placement ->
                         SelectedAdhkarPlacement(
@@ -572,7 +600,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                             adhkarGroupId = selectedGroupId
                         )
                     }
-                    saveError = onSave(result, schedulePlacement, scheduledAt, recurrence, activeUntil)
+                    saveError = onSave(result, schedulePlacement, scheduledAt, recurrence, activeUntil, null)
                 }) { Text("حفظ الأذكار المحددة") }
             }
         },
