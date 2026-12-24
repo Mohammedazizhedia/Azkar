@@ -8440,7 +8440,7 @@ internal fun Modifier.dhikrReorderDragHandle(
         ?.let { it.offset + it.size / 2f } ?: 0f
     return unifiedAdhkarDragHandle(
         itemId = dhikrId,
-        handleCenterY = sourceCenter,
+        handleCenter = sourceCenter,
         targetIds = visibleIds,
         resolveTarget = { draggedCenterY ->
             listState.layoutInfo.visibleItemsInfo.asSequence()
@@ -8473,7 +8473,7 @@ private fun Modifier.drawerFreeReorderDragHandle(
     onDrop: (String) -> Unit
 ): Modifier = unifiedAdhkarDragHandle(
     itemId = itemId,
-    handleCenterY = itemCenters[handleCenterKey] ?: 0f,
+    handleCenter = itemCenters[handleCenterKey] ?: 0f,
     targetIds = itemOrder,
     resolveTarget = { draggedCenterY ->
         itemOrder.asSequence()
