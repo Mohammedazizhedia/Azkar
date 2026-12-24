@@ -5132,3 +5132,8 @@ Started implementation on `main` from `c00df760`. Corrected Emerald Sanctuary ro
 ## 2026-12-24 — shading remediation pass 2
 
 Expanded the cross-screen fix: removed root radial haze from all legacy themes; shared glass fills are opaque; removed translucent card fills and drop/tonal elevation across Adhkar, Daily Plan, Prayer and app-shell surfaces while preserving semantic selection colors, borders and image-background controls. Removed six unreachable private MainActivity composables and their unused imports. No whole-file deletion approved without complete reachability/build-input proof. No APK or emulator run.
+
+
+## Exact-head verification request — 2026-12-24
+
+Source remediation head before this record: `58012c79bab352d3eed81c8e5d79ab7895bb1ff3`. Request the repository's no-APK verification path for unit tests, Kotlin compilation and lint only. Emulator and APK build gates are not requested.
