@@ -5182,3 +5182,6 @@ Latest source head includes the final zero-elevation correction in the Daily Pla
 - Removed 22dp in-app orb shadow, 14dp chain-bubble shadow and 10dp outside-app Android View elevation.
 - Bubble appearance and behavior remain: gradients/highlights/borders, opacity, motion, gestures, scrolling and notifications.
 - No APK/emulator/device validation. Exact-head no-APK verification pending.
+
+
+Verification trigger: exact-head [verify] for focus-counter and floating-bubble shading changes; unit tests, Kotlin compilation, Android test compilation and lint only. APK and emulator jobs remain disabled.
