@@ -8410,7 +8410,7 @@ private fun Modifier.matrixGroupReorderDragHandle(
     targetIds = groupOrder,
     resolveTarget = { draggedPosition ->
         groupOrder.asSequence()
-            .filter { it != groupKey && itemCenters.containsKey(it) }
+            .filter { itemCenters.containsKey(it) }
             .minByOrNull { key -> kotlin.math.abs((itemCenters[key] ?: Float.MAX_VALUE) - draggedPosition) }
     },
     onDrop = onDrop,
@@ -8434,7 +8434,7 @@ internal fun Modifier.dhikrReorderDragHandle(
         targetIds = visibleIds,
         resolveTarget = { draggedCenterY ->
             listState.layoutInfo.visibleItemsInfo.asSequence()
-                .filter { item -> item.key is String && item.key in visibleIds && item.key != dhikrId }
+                .filter { item -> item.key is String && item.key in visibleIds }
                 .minByOrNull { item -> kotlin.math.abs((item.offset + item.size / 2f) - draggedCenterY) }
                 ?.key as? String
         },
@@ -8467,7 +8467,7 @@ private fun Modifier.drawerFreeReorderDragHandle(
     targetIds = itemOrder,
     resolveTarget = { draggedCenterY ->
         itemOrder.asSequence()
-            .filter { it != itemId && itemCenters.containsKey(it) }
+            .filter { itemCenters.containsKey(it) }
             .minByOrNull { kotlin.math.abs((itemCenters[it] ?: Float.MAX_VALUE) - draggedCenterY) }
     },
     onTargetChanged = onTargetChanged,
