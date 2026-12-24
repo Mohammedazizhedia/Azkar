@@ -1085,12 +1085,8 @@ private fun AzkarApp(
                 val tree = userDhikrGroupRepository.loadTree()
                 val selectedGroup = tree.groups.singleOrNull { it.id == userGroupId }
                     ?: error("المجموعة لم تعد موجودة.")
-                val selectedGroupIds = buildSet {
-                    add(selectedGroup.id)
-                    if (selectedGroup.parentId == null) {
-                        tree.groups.filter { it.parentId == selectedGroup.id }.forEach { add(it.id) }
-                    }
-                }
+                val selectedGroupIds = ai.bfb.azkar.domain.groups.UserDhikrCompositeGroupResolver
+                    .resolveGroupIds(tree, selectedGroup.id).toSet()
                 val orderedGroups = ai.bfb.azkar.domain.groups.UserDhikrGroupTreeValidator.ordered(tree.groups)
                     .filter { it.id in selectedGroupIds }
                 val placementToCanonical = allAdhkar.associate { it.id to it.canonicalDhikrId }
@@ -1140,10 +1136,8 @@ private fun AzkarApp(
         } ?: return true
         val tree = runCatching { userDhikrGroupRepository.loadTree() }.getOrNull() ?: return false
         val selectedGroup = tree.groups.singleOrNull { it.id == groupId } ?: return false
-        val selectedIds = buildSet {
-            add(selectedGroup.id)
-            if (selectedGroup.parentId == null) tree.groups.filter { it.parentId == selectedGroup.id }.forEach { add(it.id) }
-        }
+        val selectedIds = ai.bfb.azkar.domain.groups.UserDhikrCompositeGroupResolver
+            .resolveGroupIds(tree, selectedGroup.id).toSet()
         val orderedGroups = ai.bfb.azkar.domain.groups.UserDhikrGroupTreeValidator.ordered(tree.groups)
             .filter { it.id in selectedIds }
         fun ownerOf(placementId: String): String? {
