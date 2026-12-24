@@ -8,8 +8,8 @@
 6. [x] Replace the old mixed Adhkar presentations with explicit reference-only links to canonical groups; legacy rule/progress records remain stored but are not rendered in the new View.
 7. [x] Add coverage for independent schedule links to the same canonical group and shared progress context.
 8. [x] Add create-new-group-from-plan flow (custom name + existing group selection); create the canonical composite group first, then persist the plan link, and roll back the new group if link saving fails.
-9. [ ] Verify migration/compatibility preserves existing counters, date progress and immutable closed snapshots; do not delete old rules or groups.
-10. [ ] Run focused domain/Android tests and compile verification. A prior CI run found and the main fix commit `19b45b9` corrected a missing group-tree refresh callback; rerun verification against the latest head. No APK/emulator until the user's explicit review gate.
+9. [x] Add an Android instrumentation compatibility regression test asserting that adding a canonical group link leaves an existing legacy rule, date-scoped progress ledger and unrelated frozen closure snapshot byte-for-byte unchanged; no old rules or groups are deleted.
+10. [ ] Run focused domain/Android tests, Android test compilation, Kotlin compilation and debug/release lint on the latest `main` head. The previous verification run failed at lint; the focus-counter map update was rewritten as explicit statements to remove the suspicious-indentation ambiguity. Close this step only after the fresh verification-only run succeeds. No APK/emulator until the user's explicit review gate.
 
 ---
 
