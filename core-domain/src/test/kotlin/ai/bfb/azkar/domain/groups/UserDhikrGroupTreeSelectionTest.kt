@@ -95,6 +95,20 @@ class UserDhikrGroupTreeSelectionTest {
         )
     }
 
+    @Test
+    fun rootSelectionIncludesReferencedGroupsRecursivelyAndDeduplicates() {
+        val tree = UserDhikrGroupTree(listOf(
+            group("root", null, 0, listOf("a", "shared")).copy(includedGroupIds = listOf("evening")),
+            group("child", "root", 0, listOf("b")),
+            group("evening", null, 1, listOf("shared", "c")).copy(includedGroupIds = listOf("extra")),
+            group("extra", null, 2, listOf("d"))
+        ))
+        assertEquals(
+            listOf("a", "shared", "b", "c", "d"),
+            UserDhikrGroupTreeSelection.resolveDhikrIdsInDisplayOrder(tree, setOf("root"))
+        )
+    }
+
     private fun group(
         id: String,
         parentId: String?,
