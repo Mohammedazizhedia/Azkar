@@ -3382,3 +3382,12 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Replaced Daily Plan section/task translucent accent fills with opaque blends against the theme surface.
 - Preserved user-controlled image overlays and semantic progress/selection treatments.
 - No APK or emulator run; no-APK exact-head verification is triggered by this commit.
+
+
+
+## 2026-12-24 — Focus counter and floating-bubble shadow cleanup
+
+- Flattened the focused-reading circular counter's center from an accent gradient to a solid accent fill; preserved progress ring, count, target and tap behavior.
+- Removed drop shadows from the in-app floating dhikr orb, chain-of-bubbles overlay and outside-app Android bubble elevation.
+- Preserved bubble highlights, borders, gradients, opacity controls, motion, drag/scroll/long-press interactions and notification controls.
+- No APK or emulator run; exact-head no-APK verification is pending.
