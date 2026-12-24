@@ -18,7 +18,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
@@ -64,7 +63,6 @@ internal fun AdhkarReadingCard(
     Column(
         Modifier.fillMaxWidth()
             .then(if (reduceMotion) Modifier else Modifier.animateContentSize())
-            .shadow(0.dp, RoundedCornerShape(cardCornerRadius.dp), clip = false)
             .clip(RoundedCornerShape(cardCornerRadius.dp))
             .background(palette.surface)
             .border(
