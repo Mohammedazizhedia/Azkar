@@ -128,6 +128,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
+import ai.bfb.azkar.ui.reorder.unifiedAdhkarDragHandle
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -8436,71 +8437,33 @@ internal fun Modifier.dhikrReorderDragHandle(
     visibleIds: List<String>,
     onDrop: (String) -> Unit,
     onTargetChanged: (String?) -> Unit
-): Modifier = pointerInput(dhikrId, visibleIds) {
-    kotlinx.coroutines.coroutineScope {
-    var draggedCenterY = 0f
-    var targetId: String? = null
-    var isDragging = false
-
-    fun resolveTarget() {
-        targetId = listState.layoutInfo.visibleItemsInfo
-            .asSequence()
-            .filter { item -> item.key is String && item.key in visibleIds }
-            .minByOrNull { item ->
-                kotlin.math.abs((item.offset + item.size / 2f) - draggedCenterY)
+): Modifier {
+    val sourceCenter = listState.layoutInfo.visibleItemsInfo
+        .firstOrNull { it.key == dhikrId }
+        ?.let { it.offset + it.size / 2f } ?: 0f
+    return unifiedAdhkarDragHandle(
+        itemId = dhikrId,
+        handleCenterY = sourceCenter,
+        targetIds = visibleIds,
+        resolveTarget = { draggedCenterY ->
+            listState.layoutInfo.visibleItemsInfo.asSequence()
+                .filter { item -> item.key is String && item.key in visibleIds && item.key != dhikrId }
+                .minByOrNull { item -> kotlin.math.abs((item.offset + item.size / 2f) - draggedCenterY) }
+                ?.key as? String
+        },
+        onDrop = onDrop,
+        onTargetChanged = onTargetChanged,
+        onAutoScroll = { draggedCenterY ->
+            val layout = listState.layoutInfo
+            val edge = 72f
+            val direction = when {
+                draggedCenterY < layout.viewportStartOffset + edge -> -1
+                draggedCenterY > layout.viewportEndOffset - edge -> 1
+                else -> 0
             }
-            ?.key as? String
-        onTargetChanged(targetId)
-    }
-
-    detectDragGesturesAfterLongPress(
-        onDragStart = { handleTouchOffset ->
-            val source = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == dhikrId }
-            // Anchor the dragged point to the actual touch position on the 22dp handle,
-            // rather than assuming the row centre is exactly under the user's finger.
-            draggedCenterY = source?.let {
-                it.offset + it.size / 2f + (handleTouchOffset.y - size.height / 2f)
-            } ?: 0f
-            targetId = dhikrId
-            isDragging = true
-            onTargetChanged(dhikrId)
-
-            // Keep the finger's viewport position fixed while the list content scrolls.
-            launch {
-                while (isDragging) {
-                    val layout = listState.layoutInfo
-                    val edge = 72f
-                    val direction = when {
-                        draggedCenterY < layout.viewportStartOffset + edge -> -1
-                        draggedCenterY > layout.viewportEndOffset - edge -> 1
-                        else -> 0
-                    }
-                    if (direction != 0) {
-                        listState.scrollBy(direction * 18f)
-                        resolveTarget()
-                    }
-                    delay(16)
-                }
-            }
-        },
-        onDrag = { change, dragAmount ->
-            change.consume()
-            draggedCenterY += dragAmount.y
-            resolveTarget()
-        },
-        onDragEnd = {
-            isDragging = false
-            targetId?.takeIf { it != dhikrId }?.let(onDrop)
-            targetId = null
-            onTargetChanged(null)
-        },
-        onDragCancel = {
-            isDragging = false
-            targetId = null
-            onTargetChanged(null)
+            if (direction != 0) listState.scrollBy(direction * 18f)
         }
     )
-    }
 }
 private fun Modifier.drawerFreeReorderDragHandle(
     itemId: String,
