@@ -1,3 +1,16 @@
+## 2026-12-24 — Unified Adhkar reorder system (active)
+
+- Decision: retain the existing validated group-tree persistence operation as the closest sound base, but replace independent drag implementations with one shared reorder lifecycle. No restart from zero and no destructive deletion.
+- Added `docs/architecture/UNIFIED_ADHKAR_REORDER.md` with the contract, migration plan and acceptance gate.
+- Added `UnifiedAdhkarReorderPolicy` in core-domain for stable-ID moves, same-sibling-scope validation, exact membership validation, and visible-order merging; added focused unit tests.
+- Routed user-group sibling validation and reader/group-session order merging through the shared policy.
+- Added recursive group ownership resolution across nested subgroups and included composite groups; reader reorder validation now uses the full resolved group closure instead of only direct children.
+- Legacy UI gesture paths are still present pending migration. Landing, group-management, member-editor and drawer gesture implementations have not yet been unified.
+- Verification status: source changes committed on main; no test run has yet confirmed these new changes. CI workflow runs for the latest source did not start the verification workflow (it was skipped). No APK or emulator was run.
+- Latest implementation commit at this state: `8c0032f8ccfbd09901460ab686ce366f52378eb5`.
+
+---
+
 ## 2026-12-24 — Composite groups and Daily Plan links (implementation progress)
 
 - Canonical user groups now support ordered `includedGroupIds` references (schema V3; V2 remains readable), recursive expansion, canonical-ID de-duplication, and rejection of missing references/cycles across subgroup and composite edges.
