@@ -61,6 +61,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     existingPlacementIds: Set<String> = emptySet(),
     initialSchedulePlacement: PlanPlacement = PlanPlacement.MORNING,
     initialScheduledAt: String? = null,
+    initialLinkedGroupId: String? = null,
     onDismiss: () -> Unit,
     onSave: (List<SelectedAdhkarPlacement>, PlanPlacement, String?, PlanRecurrence?, LocalDate?, String?) -> String?
 ) {
@@ -85,8 +86,8 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
         mutableStateOf(initialSelection.firstOrNull()?.adhkarGroupId)
     }
     var previewUserGroupId by remember { mutableStateOf<String?>(null) }
-    var linkExistingGroup by remember { mutableStateOf(false) }
-    var linkedGroupId by remember { mutableStateOf<String?>(null) }
+    var linkExistingGroup by remember(initialLinkedGroupId) { mutableStateOf(initialLinkedGroupId != null) }
+    var linkedGroupId by remember(initialLinkedGroupId) { mutableStateOf(initialLinkedGroupId) }
     val expandedSections = remember { mutableStateMapOf<String, Boolean>() }
     val expandedSubgroups = remember { mutableStateMapOf<String, Boolean>() }
     val selected = remember(initialSelection, existingPlacementIds) {
