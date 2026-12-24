@@ -1,3 +1,12 @@
+## 2026-12-24 — Cross-screen shading audit deepened
+
+- Re-audited current main runtime wiring and expanded docs/architecture/CROSS_SCREEN_SHADING_AUDIT.md with exact causes and final implementation contract.
+- Confirmed defaults: glassEnabled=false, glassOpacity=0.76, glassGlow=0.24; when glass is enabled, MainActivity propagates material-adjusted opacity/glow into Prayer and the shared glass primitive couples opacity/glow to both gradient tint and a minimum 0.5dp shadow.
+- Confirmed unconditional minimum shadows: AzkarGlassIconTile(enabled=true) adds 0.5dp even at glow=0; HomeQuickAction adds at least 1dp. Daily Plan V2 axis cards and selected segments add 1dp; outer workspace surfaces are explicitly flat. Home ELEVATED card styles can add 5dp/6dp.
+- Confirmed Adhkar reader shadow(0dp) is not the cause; its alpha gradients can still appear as shading. Prayer countdown shadow is explicitly zero, so shading must be separated into shadow vs fill/gradient/tint.
+- Permanent fix: independent fill/tint/glow/shadow/state channels, shared explicit depth tokens, zero-shadow defaults, no inferred elevation from opacity/glow/enabled, remove unconditional minimum shadows, avoid nested elevation stacking, preserve intentional 3D via borders/surface contrast.
+- Scope remains documentation + investigation only: no UI source changed, no APK/emulator/device validation. Full source-wide inventory and visual acceptance remain open.
+
 ## 2026-12-24 — Cross-screen shading audit accepted
 
 - Added the application-wide shading investigation as GitHub issue [#250](https://github.com/Mohammedazizhedia/Azkar/issues/250) and `docs/architecture/CROSS_SCREEN_SHADING_AUDIT.md`.
