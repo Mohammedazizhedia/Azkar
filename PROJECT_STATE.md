@@ -5210,3 +5210,14 @@ Verification trigger: exact-head [verify] for focus-counter and floating-bubble 
 - Added one-time appointment date and active-from/active-until context to appointment cards.
 - Preserved library content and progress records when a schedule is deleted. No APK or emulator run; exact-head no-APK verification remains required.
 - Legacy `DailyPlanDashboardScreen.kt` was not deleted: the active V2 route still calls `currentDailyPlanOperationalDate` from that file. Extract shared date-resolution utilities and prove all remaining references/build inputs before removing the old source path.
+
+
+## 2026-12-24 — Adhkar appointments center, first implementation
+
+- Added a dedicated full-screen “مواعيدي” management surface reachable from the Daily Plan V2 header.
+- The list is sourced from the existing V2 rule bundle and intentionally filters to PlanAxis.ADHKAR; Quran and Prayer schedules are not changed.
+- Displays active, due-today, and paused counts; recurrence, placement, time, and status for each upcoming or recurring Adhkar rule.
+- Added pause/resume and delete actions. Deleting removes the schedule rule/item only; it does not delete the linked Dhikr or group from the library.
+- “Add appointment” reuses the existing Adhkar authoring flow; “Edit” reopens the existing item editor.
+- Mutations are guarded by the existing date-closure lock and use the existing rule store. No parallel schedule database was introduced.
+- Exact-head verification is required. This is source-only work: no APK, emulator, or device test was run.
