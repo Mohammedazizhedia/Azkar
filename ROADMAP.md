@@ -4481,3 +4481,13 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Cross-screen palette surface alpha leak fixed by compositing the configured glass surface against the app background before assigning it to the shared palette.
 - [ ] Verify this exact `main` head with Kotlin/unit tests, Android test compilation and lint only. APK packaging and emulator jobs remain disabled.
 - [ ] Huawei MatePad and phone visual acceptance remains pending.
+
+
+## 2026-12-24 — My Appointments implementation
+
+- [x] Use the existing V2 rule store and appointment management screen; do not introduce a parallel scheduler.
+- [x] Show one-time dates and active date ranges in appointment details.
+- [x] Fix pause/delete for future one-time appointments using their effective date for closure locking.
+- [x] Preserve library content and progress when deleting a schedule.
+- [ ] Extract shared operational-date resolution from the legacy dashboard source before deleting that old source file; it is still imported by the active V2 route.
+- [ ] Run exact-head no-APK unit tests, Kotlin compilation, Android test compilation and lint. No APK/emulator unless explicitly requested.
