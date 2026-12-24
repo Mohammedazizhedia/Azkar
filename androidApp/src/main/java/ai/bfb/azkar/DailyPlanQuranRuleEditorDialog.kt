@@ -41,6 +41,8 @@ internal fun DailyPlanQuranRuleEditorDialog(
     activeDate: LocalDate,
     initialRoutine: Boolean = false,
     surahNames: Map<Int, String>,
+    juzLabels: Map<Int, String> = emptyMap(),
+    hizbLabels: Map<Int, String> = emptyMap(),
     existingItems: List<Pair<PlanItem, String>> = emptyList(),
     onDismiss: () -> Unit,
     onSave: (title: String, kind: QuranPlanTargetKind, reference: String, scheduledAt: String?, recurrence: PlanRecurrence?, activeUntil: LocalDate?) -> Unit,
@@ -147,8 +149,14 @@ internal fun DailyPlanQuranRuleEditorDialog(
                                         val name = number?.let(surahNames::get)
                                         if (name != null) "سورة $name" else "السورة ${item.quranTarget?.reference.orEmpty()}"
                                     }
-                                    QuranPlanTargetKind.JUZ -> "الجزء ${item.quranTarget?.reference.orEmpty()}"
-                                    QuranPlanTargetKind.HIZB -> "الحزب ${item.quranTarget?.reference.orEmpty()}"
+                                    QuranPlanTargetKind.JUZ -> {
+                                        val number = item.quranTarget?.reference?.toIntOrNull()
+                                        number?.let(juzLabels::get) ?: "الجزء ${item.quranTarget?.reference.orEmpty()}"
+                                    }
+                                    QuranPlanTargetKind.HIZB -> {
+                                        val number = item.quranTarget?.reference?.toIntOrNull()
+                                        number?.let(hizbLabels::get) ?: "الحزب ${item.quranTarget?.reference.orEmpty()}"
+                                    }
                                     QuranPlanTargetKind.PAGES -> "الصفحات ${item.quranTarget?.reference.orEmpty()}"
                                     null -> "موضع قرآني"
                                 }
@@ -271,7 +279,11 @@ internal fun DailyPlanQuranRuleEditorDialog(
                             ) {
                                 val count = if (kind == QuranPlanTargetKind.JUZ) 30 else 60
                                 (1..count).forEach { number ->
-                                    val label = if (kind == QuranPlanTargetKind.JUZ) "الجزء $number" else "الحزب $number"
+                                    val label = if (kind == QuranPlanTargetKind.JUZ) {
+                                        juzLabels[number] ?: "الجزء $number"
+                                    } else {
+                                        hizbLabels[number] ?: "الحزب $number"
+                                    }
                                     Row(
                                         modifier = Modifier.fillMaxWidth()
                                             .clickable {
