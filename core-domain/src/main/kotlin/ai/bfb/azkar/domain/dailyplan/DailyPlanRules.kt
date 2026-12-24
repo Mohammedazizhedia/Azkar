@@ -199,18 +199,27 @@ object DailyPlanProjectionEngine {
             "تاريخ الاستثناء لا يطابق تاريخ الخطة المطلوبة."
         }
         val disabled = override?.disabledRuleIds.orEmpty()
+        val removedItems = override?.removedItemIds.orEmpty()
+        // Resolve applicable rules once. The previous implementation repeated recurrence
+        // checks and filtered both rule collections again while composing the result.
+        val applicableRoutines = routines.filter { it.appliesOn(date) && it.id !in disabled }
+        val applicableScheduledRules = scheduledRules.filter { it.appliesOn(date) && it.id !in disabled }
         val candidates = buildList {
-            routines.filter { it.appliesOn(date) && it.id !in disabled }.forEach { rule ->
+            applicableRoutines.forEach { rule ->
                 rule.items.forEach { item ->
-                    add(ProjectedPlanItem("${rule.id}:${item.id}", item.copy(completed = 0), rule.placement, PlanRuleOrigin.ROUTINE, rule.id))
+                    if (item.id !in removedItems) {
+                        add(ProjectedPlanItem("${rule.id}:${item.id}", item.copy(completed = 0), rule.placement, PlanRuleOrigin.ROUTINE, rule.id))
+                    }
                 }
             }
-            scheduledRules.filter { it.appliesOn(date) && it.id !in disabled }.forEach { rule ->
+            applicableScheduledRules.forEach { rule ->
                 rule.items.forEach { item ->
-                    add(ProjectedPlanItem("${rule.id}:${item.id}", item.copy(completed = 0), rule.placement, PlanRuleOrigin.SCHEDULED, rule.id))
+                    if (item.id !in removedItems) {
+                        add(ProjectedPlanItem("${rule.id}:${item.id}", item.copy(completed = 0), rule.placement, PlanRuleOrigin.SCHEDULED, rule.id))
+                    }
                 }
             }
-        }.filterNot { it.item.id in override?.removedItemIds.orEmpty() }
+        }
 
         val withAdditions = candidates + override.orEmptyAdditions()
         val duplicateProjectionIds = withAdditions.groupBy { it.projectionId }
@@ -227,8 +236,7 @@ object DailyPlanProjectionEngine {
             "تكرار محتوى ذكر موحّد داخل نفس موضع الخطة: ${duplicateCanonicalPlacements.sorted().joinToString()}."
         }
 
-        val activeRuleIds = routines.filter { it.appliesOn(date) && it.id !in disabled }.map { it.id } +
-            scheduledRules.filter { it.appliesOn(date) && it.id !in disabled }.map { it.id }
+        val activeRuleIds = applicableRoutines.map { it.id } + applicableScheduledRules.map { it.id }
         val duplicateRuleIds = activeRuleIds.groupingBy { it }.eachCount().filterValues { it > 1 }.keys
         require(duplicateRuleIds.isEmpty()) {
             "تعارض معرّفات قواعد الخطة: ${duplicateRuleIds.sorted().joinToString()}."
@@ -239,8 +247,8 @@ object DailyPlanProjectionEngine {
         return DailyPlanProjection(
             date = date,
             items = projected,
-            routineRuleIds = routines.filter { it.appliesOn(date) && it.id !in disabled }.map { it.id },
-            scheduledRuleIds = scheduledRules.filter { it.appliesOn(date) && it.id !in disabled }.map { it.id }
+            routineRuleIds = applicableRoutines.map { it.id },
+            scheduledRuleIds = applicableScheduledRules.map { it.id }
         )
     }
 
