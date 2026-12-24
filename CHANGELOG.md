@@ -3345,3 +3345,8 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 ## Verification gate
 
 - Request no-APK Gradle verification on this exact `main` head: unit tests, Kotlin compilation (debug/release/test), and lint. Emulator and APK packaging remain disabled.
+
+
+## Exact-head check — 2026-12-24
+
+- Request Kotlin/unit-test/lint verification for the latest shading sweep. This is a no-APK, no-emulator verification request; build and emulator gates remain off.
