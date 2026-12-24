@@ -4251,3 +4251,11 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Add drag/drop ordering across Quran peer rules in the same placement/origin, while retaining within-rule item ordering.
 - [x] Show installed Mushaf start references in the selected Juz/Hizb controls, not only in the list.
 - [x] Add drag/drop ordering for user-authored prayer-goal peer rules; built-in prayer rows and date overrides remain protected.
+
+
+### Daily Plan performance — remaining work
+- [x] Memoize projected section filtering by section, selected axis, and visible prayer IDs.
+- [x] Pre-index drag/reorder peer collections and target lookup once per section instead of rescanning for each rendered card.
+- [ ] Convert the large dashboard content to lazy composition without breaking drag/drop coordinates, hierarchy, or scroll behavior.
+- [ ] Trace selected Adhkar groups through persistence and date projection; ensure every applicable selected group appears without merging distinct progress contexts.
+- [ ] Verify Android build and targeted Daily Plan regression tests; do not treat source edits as runtime validation.
