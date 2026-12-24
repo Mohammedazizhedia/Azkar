@@ -479,6 +479,7 @@ private fun GroupManagementRow(
     onExpand: () -> Unit,
     onRename: () -> Unit,
     onMembers: () -> Unit,
+    onIncludeGroups: () -> Unit,
     onDelete: () -> Unit,
     onCreateChild: () -> Unit,
     dragHandleModifier: Modifier,
