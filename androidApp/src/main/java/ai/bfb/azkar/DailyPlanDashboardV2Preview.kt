@@ -622,7 +622,9 @@ internal fun DailyPlanDashboardV2Content(
                             placement = rule.placement,
                             recurrence = rule.recurrence,
                             enabled = rule.enabled,
-                            occursToday = rule.appliesOn(operationalToday)
+                            occursToday = rule.appliesOn(operationalToday),
+                            activeFrom = rule.activeFrom,
+                            activeUntil = rule.activeUntil
                         ))
                     }
                 }
@@ -640,7 +642,9 @@ internal fun DailyPlanDashboardV2Content(
                             placement = rule.placement,
                             recurrence = rule.recurrence,
                             enabled = rule.enabled,
-                            occursToday = rule.appliesOn(operationalToday)
+                            occursToday = rule.appliesOn(operationalToday),
+                            activeFrom = rule.activeFrom,
+                            activeUntil = rule.activeUntil
                         ))
                     }
                 }
@@ -649,21 +653,23 @@ internal fun DailyPlanDashboardV2Content(
     }
     fun mutateAppointment(entry: MyAppointmentEntry, enabled: Boolean? = null, delete: Boolean = false) {
         runCatching {
-            closureStore.withOpenDate(operationalToday) {
+            // One-time appointments may be in the future. Lock the appointment's own
+            // effective date instead of today's date, and never filter edits by today's
+            // active range; otherwise future entries cannot be paused or deleted.
+            val mutationDate = (entry.recurrence as? PlanRecurrence.Once)?.date
+                ?: entry.activeFrom?.takeIf { it.isAfter(operationalToday) }
+                ?: operationalToday
+            closureStore.withOpenDate(mutationDate) {
                 val current = appointmentRuleStore.load()
-                fun inDateRange(from: LocalDate?, until: LocalDate?): Boolean =
-                    (from == null || from <= operationalToday) && (until == null || until >= operationalToday)
                 val routines = current.routines.mapNotNull { rule ->
-                    if (rule.id != entry.ruleId || !inDateRange(rule.activeFrom, rule.activeUntil) ||
-                        rule.items.none { it.id == entry.item.id }) rule
+                    if (rule.id != entry.ruleId || rule.items.none { it.id == entry.item.id }) rule
                     else if (delete) {
                         val remaining = rule.items.filterNot { it.id == entry.item.id }
                         if (remaining.isEmpty()) null else rule.copy(items = remaining)
                     } else rule.copy(enabled = enabled ?: rule.enabled)
                 }
                 val scheduled = current.scheduledRules.mapNotNull { rule ->
-                    if (rule.id != entry.ruleId || !inDateRange(rule.activeFrom, rule.activeUntil) ||
-                        rule.items.none { it.id == entry.item.id }) rule
+                    if (rule.id != entry.ruleId || rule.items.none { it.id == entry.item.id }) rule
                     else if (delete) {
                         val remaining = rule.items.filterNot { it.id == entry.item.id }
                         if (remaining.isEmpty()) null else rule.copy(items = remaining)
