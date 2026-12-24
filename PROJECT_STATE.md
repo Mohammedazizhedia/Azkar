@@ -5127,3 +5127,8 @@ V2 Adhkar reminder completion now reads the same group-context counter as the vi
 ## 2026-12-24 — Cross-screen shading remediation
 
 Started implementation on `main` from `c00df760`. Corrected Emerald Sanctuary root background routing and decoupled shared glass shadows from opacity/glow; explicit shadow elevation now defaults to zero. No file deletion is approved yet; dead-file cleanup remains gated on reference/build/asset verification. No APK or emulator run.
+
+
+## 2026-12-24 — shading remediation pass 2
+
+Expanded the cross-screen fix: removed root radial haze from all legacy themes; shared glass fills are opaque; removed translucent card fills and drop/tonal elevation across Adhkar, Daily Plan, Prayer and app-shell surfaces while preserving semantic selection colors, borders and image-background controls. Removed six unreachable private MainActivity composables and their unused imports. No whole-file deletion approved without complete reachability/build-input proof. No APK or emulator run.
