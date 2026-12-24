@@ -5014,3 +5014,5 @@ V2 Adhkar reminder completion now reads the same group-context counter as the vi
 - Follow-up commits: 71cfaf7 (create-composite authoring), 6c4c67f (persist new group before plan link with rollback), 40160ba and f215972 (refresh shared group-tree indexes), 7715c8f (preserve selected inclusion order), 23db813 and e000a0f/7f0f756 (subgroup/canonical/create regression coverage), a7ceaec (selection-level canonical de-dup test).
 
 - Follow-up commit `0ee0d81`: added instrumentation coverage asserting that adding a canonical group link leaves existing legacy plan rules, date-scoped Dhikr progress, and frozen closure snapshots unchanged. The test is committed but not executed; Android verification remains pending.
+
+- Added an explicit `[verify]` push trigger to run unit tests, Kotlin/Android test compilation, and lint without emulator execution or APK packaging. `[build]` remains the separate explicit APK gate.
