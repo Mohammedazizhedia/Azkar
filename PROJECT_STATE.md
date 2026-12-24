@@ -4967,3 +4967,11 @@ V2 Adhkar reminder completion now reads the same group-context counter as the vi
 - Memoized dashboard presentation conversion, Adhkar grouping/order, group progress aggregation, and item counts/visibility checks. Daily Plan projection now resolves applicable routine/scheduled rules once and reuses those lists for candidates and active IDs.
 - Lazy list conversion remains open; the current screen still composes its full scroll content. No successful Android build or test run is claimed.
 - Source commits: `d628e48`, `a8ef16d`, `43babe9`, `03b1c32`, `7915e40`.
+
+## 2026-12-24 — Daily Plan V11 source bootstrap fix
+
+- Root cause: the Daily Plan editor received V11 only from the local `LocalContentRepository` current/staged package. The authoritative JSON asset bundled in the APK was never imported by this screen, so a fresh install or device without a prior content import produced `sourcePackage == null` and displayed “تعذر تحميل موسوعة الأذكار V11”.
+- Fixed on `main`: when no installed/staged matrix package exists, Daily Plan now reads `content/azkar-encyclopedia-v11.source.json` from app assets, converts it with `AzkarEncyclopediaJsonImporter.importDraft`, installs it as the authoritative local draft, then resolves the package for the editor. Failures are logged instead of silently disappearing.
+- Source commits: `8473250` (bootstrap) and `59f2b8f` (importer wiring).
+- Existing imported/current packages are preserved by `LocalContentPackageStore.installAuthoritativeDraft`; this is not a destructive reset of user content.
+- Existing asset import instrumentation coverage verifies the bundled V11 conversion shape (288 canonical adhkar records / 347 placements after Quran/technical routing). This run has not been executed for the new bootstrap path. No APK or device validation is claimed.
