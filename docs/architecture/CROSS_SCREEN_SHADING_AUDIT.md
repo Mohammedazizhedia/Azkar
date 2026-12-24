@@ -215,3 +215,13 @@ The source-level remediation has now covered the shared and route-level causes i
 - Removed the remaining low-alpha accent gradient from the Home dashboard content root for non-Emerald themes. Home image overlays remain user-configurable and only apply when the user has selected a background image.
 - The circular adhkar counter's accent gradient is retained as a local control treatment, not a screen/card shadow; it does not create a full-screen veil or drop shadow.
 - This closes the source-level root haze and known persistent card/panel alpha overlays identified in the audit. CI and HarmonyOS visual acceptance remain separate gates.
+
+
+
+## Focus counter and floating-bubble correction — 2026-12-24
+
+- The focused-reading counter in `FocusModeDialog` did not have an explicit Compose drop-shadow modifier; its circular center used a linear accent gradient that could read as a shaded disc. Replaced it with the solid theme accent while preserving the circular progress arc, count, target and tap action.
+- Removed the 22dp drop shadow from the in-app floating dhikr orb and the 14dp animated shadow from the chain-of-bubbles overlay. Their spherical gradients, specular highlights, border, motion, opacity and gestures remain intact.
+- Removed the 10dp Android View elevation from the outside-app WindowManager bubble. Its rounded outline, highlights, opacity, drag/scroll/long-press behavior and notification controls remain unchanged.
+- Removed the stale shadow import from the focused counter section. No counter state, persistence or interaction logic changed.
+- Exact-head no-APK verification remains pending; no APK, emulator or device visual acceptance is claimed.
