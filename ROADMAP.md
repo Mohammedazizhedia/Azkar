@@ -1,3 +1,9 @@
+## 2026-12-24 — Schedule edit isolation
+
+1. [x] Split an edited item from a shared rule when its recurrence or end date changes.
+2. [x] Verify sibling items retain their original recurrence and active range in regression coverage.
+3. [ ] Run Kotlin compilation, unit tests, Android test compilation, and lint in CI.
+
 ## 2026-12-24 — Appointment edit lifecycle
 
 1. [x] Add appointment filters and accurate active-range counts.
