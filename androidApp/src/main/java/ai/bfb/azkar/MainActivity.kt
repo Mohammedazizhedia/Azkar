@@ -3025,7 +3025,7 @@ private fun AzkarApp(
                                         AdhkarLandingUserGroup(
                                             id = group.id,
                                             title = group.name,
-                                            count = group.dhikrIds.size,
+                                            count = ai.bfb.azkar.domain.groups.UserDhikrGroupTreeSelection.resolveDhikrIdsInDisplayOrder(tree, setOf(group.id)).size,
                                             depth = if (group.parentId == null) 0 else 1,
                                             parentId = group.parentId
                                         )
