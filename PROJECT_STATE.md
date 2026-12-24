@@ -1,3 +1,9 @@
+## 2026-12-24 — Request quality verification (no APK)
+
+- Final appointment-management pass includes filters, accurate counts, recurrence hydration and persistence, isolated per-item schedule edits, and regression coverage.
+- Request Kotlin/unit/Android-test-compilation/lint verification only.
+- APK and emulator execution remain intentionally excluded.
+
 ## 2026-12-24 — Keep appointment schedule edits isolated
 
 - When changing recurrence/end date for one item inside a multi-item Adhkar rule, the repository now splits that item into its own rule. Sibling adhkar retain their original recurrence and date range.
