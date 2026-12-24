@@ -4238,3 +4238,5 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [ ] Audit Daily Plan creation, editing, deletion, progress persistence, reset/closure, and calendar projections end-to-end.
 - [ ] Complete visual identity across Adhkar/Quran/Prayer cards and confirm drag/drop runtime behavior on phone/tablet.
 - No build, tests, APK, emulator, or device validation in this source-only pass.
+- [x] Add drag/drop ordering across Quran peer rules in the same placement/origin, while retaining within-rule item ordering.
+- [x] Show installed Mushaf start references in the selected Juz/Hizb controls, not only in the list.
