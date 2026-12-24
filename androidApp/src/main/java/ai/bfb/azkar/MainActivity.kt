@@ -8800,7 +8800,7 @@ private fun HomeDashboardScreen(
         )) {
         Column(
         Modifier.fillMaxSize()
-            .then(if (homeBackgroundImage != null) Modifier.background(Color.Transparent) else if (isEmeraldSanctuary) Modifier.emeraldSanctuaryBackground(background, accent) else if (flatDesign) Modifier.background(background) else Modifier.background(Brush.linearGradient(listOf(background, accent.copy(alpha = .055f), background))))
+            .then(if (homeBackgroundImage != null) Modifier.background(Color.Transparent) else if (isEmeraldSanctuary) Modifier.emeraldSanctuaryBackground(background, accent) else if (flatDesign) Modifier.background(background) else Modifier.background(background))
             .verticalScroll(rememberScrollState())
             .padding(horizontal = AzkarVisualTokens.SCREEN_HORIZONTAL_PADDING_DP.dp, vertical = 16.dp)
             .padding(bottom = 104.dp),
