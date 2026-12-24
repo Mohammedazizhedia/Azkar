@@ -47,7 +47,7 @@ internal fun PrayerSettingsSection(
     Column(
         Modifier.fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(palette.background.copy(alpha = .48f))
+            .background(palette.surface)
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(9.dp)
     ) {
