@@ -1101,7 +1101,7 @@ internal fun DailyPlanDashboardV2Content(
                                                                         ?: (item.legacyPayload?.dhikrIds.orEmpty() +
                                                                             listOfNotNull(item.legacyPayload?.dhikrId, item.canonicalContentId))
                                                                 }.distinct()
-                                                                val targetMap = groupItems.flatMap { projected ->
+                                                                val targetMap = if (userGroupId != null) emptyMap() else groupItems.flatMap { projected ->
                                                                     val item = projected.item
                                                                     val ids = item.sourcePlacementId?.let { listOf(it) }
                                                                         ?: (item.legacyPayload?.dhikrIds.orEmpty() +
@@ -1114,7 +1114,7 @@ internal fun DailyPlanDashboardV2Content(
                                                                     presentation.date,
                                                                     userGroupId?.let { adhkarGroupNames[it] ?: "مجموعة محفوظة" } ?: placementLabel(section.placement),
                                                                     userGroupId,
-                                                                    progressContextId,
+                                                                    progressContextId ?: userGroupId,
                                                                     groupItems.map { it.item.id }
                                                                 )
                                                             },
