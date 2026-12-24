@@ -76,6 +76,7 @@ import ai.bfb.azkar.data.dailyplan.DailyPlanRuleAuthoringRepository
 import ai.bfb.azkar.data.dailyplan.DailyPlanRuleDraft
 import ai.bfb.azkar.data.dailyplan.AdhkarPlanItemFactory
 import ai.bfb.azkar.data.quran.QuranOfflinePackageRepository
+import ai.bfb.azkar.domain.content.AzkarEncyclopediaJsonImporter
 import ai.bfb.azkar.domain.content.ContentPackage
 import ai.bfb.azkar.domain.content.LocalContentRepository
 import ai.bfb.azkar.data.dailyplan.DailyPlanRuleStore
