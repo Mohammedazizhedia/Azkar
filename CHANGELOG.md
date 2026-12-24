@@ -3359,3 +3359,9 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Removed accidental card shadows, translucent surfaces and tonal elevation across Adhkar, Daily Plan, Prayer, Quran utility dialogs, app shell and Widget Studio while retaining semantic highlights, borders, Mushaf page presentation, user image backgrounds, widget opacity controls and modal scrims.
 - Removed six unreachable private composables from `MainActivity.kt` and obsolete imports. No entire file was deleted because none passed complete runtime/build/test/migration/archive reachability proof.
 - Source verification is pending; no APK or emulator was run.
+
+
+## Glass preference compatibility
+
+- Kept the opacity/glow controls functional while removing transparency: the saved opacity now produces a subtle opaque tint blend, and glow adjusts the accent border. No blur, translucent haze or automatic drop shadow is used.
+- Request exact-head no-APK verification after this compatibility adjustment; emulator and APK packaging remain disabled.
