@@ -1,5 +1,23 @@
 ## 2026-12-24 — Unified Adhkar reorder system (active)
 
+1. [x] Audit independent reader, landing, group-management and member-editor reorder paths.
+2. [x] Select validated group-tree persistence as the closest repairable base; document the unified contract.
+3. [x] Add shared pure ordering rules and tests for same-scope validation, move semantics, exact membership and hidden-item-safe visible-order merging.
+4. [x] Route reader persistence through shared merge policy and recursively resolve nested/composite ownership.
+5. [x] Implement one shared Compose drag lifecycle with vertical/horizontal axes, source-row targeting, cancellation and optional edge auto-scroll.
+6. [x] Migrate landing collections/subgroups/user groups, group-management siblings, member-editor ordering, reader placements, drawer categories and matrix headers.
+7. [x] Route reorder operations through the shared domain policy and existing validated persistence adapters.
+8. [x] Remove superseded direct gesture implementations from migrated Adhkar surfaces; preserve all legacy user data and serialized formats.
+9. [ ] Run core/Android unit tests, Kotlin compilation, Android test compilation and debug/release lint on the final source head.
+10. [ ] Archive any remaining obsolete implementation only after verification and a full call-site audit.
+11. [ ] Physical-device acceptance: same-scope moves, nested groups, scrolling, cancel, save and reopen. No APK/emulator until explicitly requested.
+
+**Current status:** unified source migration is complete for identified Adhkar reorder surfaces. Verification and device acceptance remain open.
+
+---
+
+## 2026-12-24 — Unified Adhkar reorder system (active)
+
 1. [x] Inspect independent reader, landing, group-management and member-editor reorder paths.
 2. [x] Select validated group-tree persistence as the closest repairable base; document the unified contract.
 3. [x] Add shared pure ordering rules and tests for same-scope validation, move semantics, exact membership and hidden-item-safe visible-order merging.
