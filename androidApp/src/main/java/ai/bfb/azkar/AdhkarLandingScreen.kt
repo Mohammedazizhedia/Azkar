@@ -261,7 +261,7 @@ private fun LandingDragHandle(
                 targetIds = siblingIds,
                 resolveTarget = { draggedCenterY ->
                     siblingIds.asSequence()
-                        .filter { it != itemId && rowCenters.containsKey(it) }
+                        .filter { rowCenters.containsKey(it) }
                         .minByOrNull { kotlin.math.abs((rowCenters[it] ?: Float.MAX_VALUE) - draggedCenterY) }
                 },
                 onDrop = onDrop,
