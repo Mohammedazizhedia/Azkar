@@ -21,6 +21,21 @@ class UserDhikrCompositeGroupResolverTest {
         includedGroupIds = included
     )
 
+
+    @Test
+    fun resolvesEveryNestedAndIncludedGroupForSharedOwnershipValidation() {
+        val tree = UserDhikrGroupTree(listOf(
+            group("root", included = listOf("included")),
+            group("child").copy(parentId = "root", position = 0),
+            group("included", included = listOf("included-child")),
+            group("included-child")
+        ))
+        assertEquals(
+            listOf("root", "child", "included", "included-child"),
+            UserDhikrCompositeGroupResolver.resolveGroupIds(tree, "root")
+        )
+    }
+
     @Test
     fun resolvesNestedGroupsInSelectionOrderAndDeduplicatesCanonicalDhikrIds() {
         val tree = UserDhikrGroupTree(listOf(
