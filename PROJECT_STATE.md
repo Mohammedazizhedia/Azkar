@@ -5123,3 +5123,7 @@ V2 Adhkar reminder completion now reads the same group-context counter as the vi
 - Additional confirmed sources: AdhkarLanding cards at 4dp/5dp/7dp; Daily Plan Adhkar editor dialog surfaces at 5dp/8dp shadow and 1dp/3dp tonal elevation; Prayer routine inset surface alpha 0.55 + tonal 1dp; Adhkar details alpha 0.55 and Adhkar text multi-stop gradient.
 - Home background image protection overlay defaults to 0.38 alpha but applies only to Home with an image. Dialog/drawer/sheet scrims are conditional while modal UI is open. No app-wide Window dimAmount/FLAG_DIM_BEHIND assignment found in inspected MainActivity setup.
 - Full technical evidence and prioritization are in docs/architecture/CROSS_SCREEN_SHADING_AUDIT.md. Root background mismatch is now P0 isolation test; do not patch blindly before a visual A/B proof.
+
+## 2026-12-24 — Cross-screen shading remediation
+
+Started implementation on `main` from `c00df760`. Corrected Emerald Sanctuary root background routing and decoupled shared glass shadows from opacity/glow; explicit shadow elevation now defaults to zero. No file deletion is approved yet; dead-file cleanup remains gated on reference/build/asset verification. No APK or emulator run.
