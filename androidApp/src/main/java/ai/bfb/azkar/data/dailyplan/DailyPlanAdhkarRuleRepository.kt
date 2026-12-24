@@ -93,6 +93,49 @@ class DailyPlanAdhkarRuleRepository(
         }
     }
 
+    fun updateGroupLink(
+        date: LocalDate,
+        ruleId: String,
+        itemId: String,
+        replacement: ai.bfb.azkar.domain.dailyplan.PlanItem,
+        newPlacement: PlanPlacement? = null
+    ) = mutateOpenDate(date) { bundle ->
+        require(replacement.axis == PlanAxis.ADHKAR &&
+            !replacement.adhkarGroupId.isNullOrBlank() &&
+            replacement.canonicalContentId == null &&
+            replacement.sourcePlacementId == null
+        ) { "رابط المجموعة يحتاج معرّف مجموعة فقط دون نسخ محتوياتها." }
+        val routineIndex = bundle.routines.indexOfFirst { rule ->
+            rule.id == ruleId && rule.items.any { it.id == itemId }
+        }
+        if (routineIndex >= 0) {
+            val rule = bundle.routines[routineIndex]
+            val existing = rule.items.single { it.id == itemId }
+            val updated = replacement.copy(id = itemId, completed = existing.completed)
+            val next = bundle.routines.toMutableList()
+            next[routineIndex] = rule.copy(
+                revision = rule.revision + 1,
+                placement = newPlacement ?: rule.placement,
+                items = rule.items.map { if (it.id == itemId) updated else it }
+            )
+            bundle.copy(routines = next) to Unit
+        } else {
+            val scheduledIndex = bundle.scheduledRules.indexOfFirst { rule ->
+                rule.id == ruleId && rule.items.any { it.id == itemId }
+            }
+            require(scheduledIndex >= 0) { "رابط المجموعة غير موجود في قاعدة الخطة." }
+            val rule = bundle.scheduledRules[scheduledIndex]
+            val existing = rule.items.single { it.id == itemId }
+            val updated = replacement.copy(id = itemId, completed = existing.completed)
+            val next = bundle.scheduledRules.toMutableList()
+            next[scheduledIndex] = rule.copy(
+                placement = newPlacement ?: rule.placement,
+                items = rule.items.map { if (it.id == itemId) updated else it }
+            )
+            bundle.copy(scheduledRules = next) to Unit
+        }
+    }
+
     fun moveRoutineItemOrRule(date: LocalDate, ruleId: String, itemId: String, direction: Int) =
         mutateOpenDate(date) { bundle ->
             require(direction == -1 || direction == 1)
