@@ -29,3 +29,13 @@
 - Never delete or rewrite source groups when creating a composite group.
 - Never duplicate canonical Dhikr content or progress identity.
 - Keep the existing V2 tree readable and preserve all legacy data.
+
+## Daily Plan group-link implementation — 2026-12-24
+
+- Added a separate authoring mode that selects any saved group and persists a single Adhkar-axis link item containing only the group ID and progress context.
+- Existing Daily Plan rule storage owns the link's date, time, placement, recurrence, and active-until metadata. Group content remains owned by the user-group tree.
+- Added in-place group-link editing that retains the original recurrence and active range while allowing placement/time changes.
+- Daily Plan now renders only these canonical group links in its Adhkar section; legacy per-Dhikr Adhkar plan items remain in storage but are no longer rendered as the old mixed group/card presentations.
+- Opening a link resolves the current recursive group membership and leaves target counts to the existing default/ijtihadi target resolver.
+- Composite membership resolution now supports canonical-ID de-duplication across multiple V11 placements.
+- Added instrumentation coverage for group-link schedule persistence and edits. Tests have not been executed; no compile, APK, emulator, or device validation is claimed.
