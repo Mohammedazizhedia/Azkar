@@ -2,8 +2,8 @@
 
 - Canonical user groups now support ordered `includedGroupIds` references (schema V3; V2 remains readable), recursive expansion, canonical-ID de-duplication, and rejection of missing references/cycles across subgroup and composite edges.
 - Group management includes a picker to include other saved groups without copying members; existing child groups remain unchanged.
-- Daily Plan authoring supports a reference-only group link. The link stores the canonical group ID and its own placement, scheduled time, recurrence and active range. Existing `updateGroupLink` edits the link without rewriting group membership.
-- Daily Plan View now groups both explicit reference-only links and legacy per-adhkar items by their saved group ID, showing one openable group row instead of hiding legacy grouped entries. Opening resolves the current canonical group membership.
+- Daily Plan authoring supports selecting an existing group or creating a named composite group from selected existing groups. It saves the canonical group first, then a reference-only link with independent placement, scheduled time, recurrence and active range; if link persistence fails, the newly created group is rolled back. Existing `updateGroupLink` edits only the link.
+- Daily Plan View now renders reference-only group links as openable canonical groups. Legacy per-Dhikr rules/progress remain stored but are no longer rendered through the old mixed group presentations.
 - Added domain coverage for recursive composition, order, de-duplication and cycle safety; added an Android repository test for two independent schedules referencing the same canonical group and sharing the same progress context.
 - Remaining: validate old counters and frozen snapshots through a migration/compatibility test; run focused tests and compile. No build, emulator or APK has been run for this batch.
 - Main head at this update: `69844967176ddfcc4b27208a72f5c85f3e61fb86` (dashboard compatibility rendering); latest create-from-plan and test changes are recorded in subsequent main commits.
