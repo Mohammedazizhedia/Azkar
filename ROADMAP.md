@@ -4309,3 +4309,13 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Bootstrap the bundled V11 JSON into the local content repository when no V11 package is installed or staged.
 - [ ] Run Android verification and test the first-use path on a fresh install/device.
 - [ ] Confirm the editor lists the complete V11 placements and can save a new group membership.
+
+### Canonical Adhkar group links in Daily Plan — 2026-12-24
+- [x] Add a plan-authoring mode that links any saved user group by ID without copying its Dhikr members.
+- [x] Store the group's plan link as one normal V2 Adhkar rule item; date, placement, time, recurrence, and active-until remain independent schedule metadata.
+- [x] Support editing a group link while preserving its recurrence and active range.
+- [x] Replace the old Daily Plan Adhkar member-card presentation with canonical group links; retain legacy rule/progress data without rewriting it.
+- [x] Resolve linked groups recursively and de-duplicate multiple placements by canonical Dhikr ID.
+- [x] Add instrumentation/domain regression coverage for group link persistence, editing, and canonical de-duplication.
+- [ ] Run core-domain and Android verification; inspect any compile/test failures before declaring complete.
+- [ ] Verify a real existing plan with legacy Adhkar items, a new composite group, repeated schedules, counters, and return navigation on phone/tablet. No APK until explicitly requested.
