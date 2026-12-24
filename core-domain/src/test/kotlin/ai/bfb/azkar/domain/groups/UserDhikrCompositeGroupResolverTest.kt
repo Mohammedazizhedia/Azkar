@@ -94,8 +94,8 @@ class UserDhikrCompositeGroupResolverTest {
     @Test
     fun createsANamedCompositeGroupFromExistingGroupsWithoutCopyingMembers() {
         val original = UserDhikrGroupTree(listOf(
-            group("morning", listOf("m1")),
-            group("evening", listOf("e1", "m1"))
+            group("morning", listOf("m1"), position = 0),
+            group("evening", listOf("e1", "m1"), position = 1)
         ))
         val created = UserDhikrGroupOperations.create(
             original,
