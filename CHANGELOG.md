@@ -3300,3 +3300,10 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Replaced the Daily Plan Adhkar member-card presentation with canonical group links; legacy per-Dhikr plan rules and progress remain stored and untouched.
 - Group opening resolves current recursive membership and de-duplicates different source placements by canonical Dhikr ID; target counts continue through the existing default/ijtihadi resolver.
 - Added regression tests for link persistence/editing and canonical membership de-duplication. Not yet executed; no compile, APK, emulator, or device validation claimed.
+
+
+## 2026-12-24 — Unified Adhkar drag-and-drop verification
+- Completed migration of Adhkar drag surfaces to one shared gesture engine and shared ordering policy, including horizontal matrix block ordering.
+- Final source audit found the long-press drag detector only in the shared engine for the migrated Adhkar surfaces; unrelated non-Adhkar gestures were left unchanged.
+- GitHub Actions run `51584039664` passed unit tests, Android test compilation, Kotlin compilation, and Android Lint on `8177185`.
+- Emulator and APK jobs were skipped; physical device acceptance is still pending.
