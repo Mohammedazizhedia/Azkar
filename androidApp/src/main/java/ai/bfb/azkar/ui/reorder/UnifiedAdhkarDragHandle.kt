@@ -8,43 +8,49 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
+enum class UnifiedAdhkarDragAxis { VERTICAL, HORIZONTAL }
+
 /**
- * The shared Compose drag lifecycle for Adhkar ordering surfaces.
- *
- * Callers provide geometry/target resolution for their own layout, while
- * gesture start, tracking, cancellation, target notification and drop are
- * identical across surfaces.
+ * Shared Compose drag lifecycle for Adhkar ordering surfaces.
+ * Each layout supplies its coordinate resolver; gesture tracking, cancellation,
+ * target notification and drop dispatch remain identical.
  */
 fun Modifier.unifiedAdhkarDragHandle(
     itemId: String,
-    handleCenterY: Float,
+    handleCenter: Float,
     targetIds: List<String>,
-    resolveTarget: (draggedCenterY: Float) -> String?,
+    resolveTarget: (draggedPosition: Float) -> String?,
     onDrop: (targetId: String) -> Unit,
     onTargetChanged: (String?) -> Unit,
-    onAutoScroll: suspend (draggedCenterY: Float) -> Unit = {}
-): Modifier = pointerInput(itemId, handleCenterY, targetIds) {
+    axis: UnifiedAdhkarDragAxis = UnifiedAdhkarDragAxis.VERTICAL,
+    onAutoScroll: suspend (draggedPosition: Float) -> Unit = {}
+): Modifier = pointerInput(itemId, handleCenter, targetIds, axis) {
     coroutineScope {
-        var draggedCenterY = handleCenterY
+        var draggedPosition = handleCenter
         var targetId: String? = itemId
         var dragging = false
         var autoScrollJob: kotlinx.coroutines.Job? = null
 
         fun updateTarget() {
-            val next = resolveTarget(draggedCenterY)?.takeIf { it in targetIds && it != itemId }
+            val next = resolveTarget(draggedPosition)?.takeIf { it in targetIds && it != itemId }
             targetId = next
             onTargetChanged(next)
         }
 
         detectDragGesturesAfterLongPress(
             onDragStart = { touchOffset ->
-                draggedCenterY = handleCenterY + touchOffset.y - size.height / 2f
+                val touchDelta = if (axis == UnifiedAdhkarDragAxis.HORIZONTAL) {
+                    touchOffset.x - size.width / 2f
+                } else {
+                    touchOffset.y - size.height / 2f
+                }
+                draggedPosition = handleCenter + touchDelta
                 targetId = itemId
                 dragging = true
                 onTargetChanged(itemId)
                 autoScrollJob = launch {
                     while (isActive && dragging) {
-                        onAutoScroll(draggedCenterY)
+                        onAutoScroll(draggedPosition)
                         updateTarget()
                         delay(16)
                     }
@@ -52,7 +58,7 @@ fun Modifier.unifiedAdhkarDragHandle(
             },
             onDrag = { change, dragAmount ->
                 change.consume()
-                draggedCenterY += dragAmount.y
+                draggedPosition += if (axis == UnifiedAdhkarDragAxis.HORIZONTAL) dragAmount.x else dragAmount.y
                 updateTarget()
             },
             onDragEnd = {
