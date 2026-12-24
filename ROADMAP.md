@@ -4300,10 +4300,10 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [ ] Confirm the editor lists the complete V11 placements and can save a new group membership.
 
 ### Canonical Adhkar group links in Daily Plan — 2026-12-24
-+ [x] Add plan-authoring modes to link an existing group or create a named composite group from selected existing groups, then save the plan link without copying Dhikr members.
+- [x] Add plan-authoring modes to link an existing group or create a named composite group from selected existing groups, then save the plan link without copying Dhikr members.
 - [x] Store the group's plan link as one normal V2 Adhkar rule item; date, placement, time, recurrence, and active-until remain independent schedule metadata.
 - [x] Support editing a group link while preserving its recurrence and active range.
-+ [x] Replace the three old Daily Plan Adhkar presentations with explicit canonical group links; retain legacy rule/progress data without rewriting it.
+- [x] Replace the three old Daily Plan Adhkar presentations with explicit canonical group links; retain legacy rule/progress data without rewriting it.
 - [x] Resolve linked groups recursively and de-duplicate multiple placements by canonical Dhikr ID.
 - [x] Add instrumentation/domain regression coverage for group link persistence, editing, and canonical de-duplication.
 - [ ] Run core-domain and Android verification; inspect any compile/test failures before declaring complete.
