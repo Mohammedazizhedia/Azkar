@@ -253,7 +253,6 @@ internal class OutsideAppDhikrBubbleService : Service() {
                 setStroke(dp(2), 0xCCFFFFFF.toInt())
                 alpha = preferences.opacityPercent * 255 / 100
             }
-            elevation = dp(10).toFloat()
         }
         root.addView(orb, FrameLayout.LayoutParams(diameter, diameter, Gravity.CENTER))
 
