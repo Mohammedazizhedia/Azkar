@@ -336,6 +336,8 @@ internal fun DailyPlanDashboardV2Screen(
             loading = loading,
             contentRevision = contentRevision,
             operationalToday = operationalToday,
+            showAppointments = showAppointments,
+            onShowAppointmentsChange = { showAppointments = it },
             adhkarOptions = adhkarOptions,
             resolveAdhkarTarget = resolveAdhkarTarget,
             adhkarFontScale = adhkarFontScale,
@@ -371,6 +373,8 @@ internal fun DailyPlanDashboardV2Content(
     loading: Boolean,
     contentRevision: Int,
     operationalToday: LocalDate,
+    showAppointments: Boolean,
+    onShowAppointmentsChange: (Boolean) -> Unit,
     adhkarOptions: List<Dhikr>,
     resolveAdhkarTarget: (placementId: String, groupId: String?, currentTarget: Int) -> Int,
     adhkarFontScale: Float,
@@ -610,7 +614,7 @@ internal fun DailyPlanDashboardV2Content(
         )
     }
     val appointmentRuleStore = remember(context) { DailyPlanRuleStore(context.applicationContext) }
-    val appointmentBundle = remember(context, refreshToken, contentRevision) { appointmentRuleStore.load() }
+    val appointmentBundle = remember(context, contentRevision, source) { appointmentRuleStore.load() }
     val appointmentEntries = remember(appointmentBundle, operationalToday) {
         buildList {
             appointmentBundle.routines.forEach { rule ->
@@ -679,7 +683,7 @@ internal fun DailyPlanDashboardV2Content(
                 appointmentRuleStore.save(current.copy(routines = routines, scheduledRules = scheduled))
             }
         }.onSuccess {
-            refreshToken++
+            onRetry()
         }.onFailure { failure ->
             mutationError = failure.message ?: "تعذر تحديث الموعد."
         }
@@ -689,9 +693,9 @@ internal fun DailyPlanDashboardV2Content(
             entries = appointmentEntries,
             selectedDate = operationalToday,
             palette = palette,
-            onBack = { showAppointments = false },
+            onBack = { onShowAppointmentsChange(false) },
             onAdd = {
-                showAppointments = false
+                onShowAppointmentsChange(false)
                 adhkarInitialRoutine = true
                 showAdhkarEditor = true
             },
