@@ -1876,8 +1876,8 @@ internal fun DailyPlanDashboardV2Content(
                         if (showAdhkarEditor || editingAdhkar != null) {
                             val editing = editingAdhkar
                             val initialSelection = editing?.item?.let { item ->
-                                val placement = v11ContentPackage?.placements?.firstOrNull { it.id == item.sourcePlacementId }
-                                val content = v11ContentPackage?.dhikr?.firstOrNull { it.id == item.canonicalContentId }
+                                val placement = v11PlacementById[item.sourcePlacementId]
+                                val content = v11DhikrById[item.canonicalContentId]
                                 if (placement != null && content != null) {
                                     listOf(SelectedAdhkarPlacement(content, placement, null, item.adhkarGroupId))
                                 } else emptyList()
