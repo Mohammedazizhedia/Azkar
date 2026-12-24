@@ -1,3 +1,9 @@
+## 2026-12-24 — Final no-APK quality verification
+
+- Verify the current appointment-management implementation and its regression tests at the exact current main head.
+- Run unit tests, Kotlin compilation, Android test compilation, and lint only.
+- Do not build an APK or run emulator tests. Do not push further commits while this run is active, to avoid the workflow's branch concurrency cancellation.
+
 ## 2026-12-24 — Scheduled-item isolation and appointment counters
 
 - Fixed scheduled-rule editing so changing one Adhkar item's recurrence/end date splits that item from sibling items, preserving the siblings' original schedule.
