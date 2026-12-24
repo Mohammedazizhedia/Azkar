@@ -417,21 +417,36 @@ internal fun DailyPlanDashboardV2Content(
             installedQuran?.surahArabicNames?.get(number)?.takeIf(String::isNotBlank) ?: madinahSurahNames[number]
         }
         installedJuzLabels = installedQuran?.let { pkg ->
+            val firstAyahByJuz = HashMap<Int, ai.bfb.azkar.domain.content.QuranAyah>()
+            val firstAyahByHizbQuarter = HashMap<Int, ai.bfb.azkar.domain.content.QuranAyah>()
+            val ayahCounts = HashMap<Int, Int>()
+            // Build all Quran lookup indexes in one pass; avoid rescanning the full
+            // Ayah list 90 times whenever the Daily Plan screen is refreshed.
+            pkg.ayahs.forEach { ayah ->
+                if (ayah.juzNumber > 0) firstAyahByJuz.putIfAbsent(ayah.juzNumber, ayah)
+                if (ayah.hizbQuarter > 0) firstAyahByHizbQuarter.putIfAbsent(ayah.hizbQuarter, ayah)
+                ayahCounts[ayah.surahNumber] = (ayahCounts[ayah.surahNumber] ?: 0) + 1
+            }
+            installedAyahCounts = ayahCounts
             (1..30).mapNotNull { number ->
-                pkg.ayahs.firstOrNull { it.juzNumber == number }?.let { ayah ->
+                firstAyahByJuz[number]?.let { ayah ->
                     number to "الجزء $number • ${pkg.surahArabicNames[ayah.surahNumber].orEmpty()} : ${ayah.ayahNumber}"
                 }
             }.toMap()
         }.orEmpty()
         installedHizbLabels = installedQuran?.let { pkg ->
+            val firstAyahByHizbQuarter = HashMap<Int, ai.bfb.azkar.domain.content.QuranAyah>()
+            pkg.ayahs.forEach { ayah ->
+                if (ayah.hizbQuarter > 0) firstAyahByHizbQuarter.putIfAbsent(ayah.hizbQuarter, ayah)
+            }
             (1..60).mapNotNull { number ->
                 val firstQuarter = (number - 1) * 4 + 1
-                pkg.ayahs.firstOrNull { it.hizbQuarter == firstQuarter }?.let { ayah ->
+                firstAyahByHizbQuarter[firstQuarter]?.let { ayah ->
                     number to "الحزب $number • ${pkg.surahArabicNames[ayah.surahNumber].orEmpty()} : ${ayah.ayahNumber}"
                 }
             }.toMap()
         }.orEmpty()
-        installedAyahCounts = installedQuran?.ayahs?.groupingBy { it.surahNumber }?.eachCount().orEmpty()
+        if (installedQuran == null) installedAyahCounts = emptyMap()
         v11ContentPackage = withContext(Dispatchers.IO) {
             runCatching {
                 val repository = LocalContentRepository(context.applicationContext)
