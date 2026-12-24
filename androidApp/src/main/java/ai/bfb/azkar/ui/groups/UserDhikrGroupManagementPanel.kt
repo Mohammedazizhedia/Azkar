@@ -135,7 +135,6 @@ fun UserDhikrGroupManagementPanel(
             targetIds = siblingIds,
             resolveTarget = { draggedCenterY ->
                 siblingIds.asSequence()
-                    .filter { true }
                     .mapNotNull { siblingId ->
                         groupBounds[siblingId]?.let { siblingId to kotlin.math.abs(it.center.y - draggedCenterY) }
                     }.minByOrNull { it.second }?.first
