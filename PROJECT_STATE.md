@@ -1,3 +1,11 @@
+## 2026-12-24 — Legacy Daily Plan source audit and first safe cleanup
+
+- Audited every Kotlin/Java production source under `androidApp/src/main` for references to the legacy dashboard models, helpers, and store.
+- Confirmed `MainActivity` launches `DailyPlanDashboardV2Screen`; `DailyPlanDashboardScreen.kt` contains no Compose screen (`@Composable`) and is not the runtime dashboard entry.
+- Removed the unreferenced `DailyPlanSchedulePreferencesStore` (29 lines) after finding only its declaration in production sources and no test references. Retained `DailyPlanSchedulePreferences`, which remains covered by unit tests.
+- Kept the remaining legacy task models/helpers and `DailyPlanStore`: existing unit and instrumentation tests still exercise them. Deleting or moving the entire file now would break test coverage; migrate those tests to the V2/domain replacements before removing the compatibility source.
+- No APK or emulator was run. CI verification for this cleanup commit is pending.
+
 ## 2026-12-24 — Cross-screen shading audit deepened
 
 - Re-audited current main runtime wiring and expanded docs/architecture/CROSS_SCREEN_SHADING_AUDIT.md with exact causes and final implementation contract.

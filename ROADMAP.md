@@ -1,3 +1,11 @@
+## 2026-12-24 — Legacy Daily Plan isolation and removal
+
+1. [x] Audit all Kotlin/Java production sources for references to the legacy dashboard support code.
+2. [x] Confirm the runtime entry is Daily Plan V2 and the legacy-named file contains no Compose screen.
+3. [x] Remove the unreferenced `DailyPlanSchedulePreferencesStore` while preserving its tested data model.
+4. [ ] Migrate remaining legacy task/progress/store tests to the V2/domain implementation or dedicated test fixtures.
+5. [ ] Re-run the full reference audit, then remove the legacy compatibility source only when production and test references are zero.
+
 ## 2026-12-24 — Cross-screen shading: detailed root-cause and release gate
 
 - Issue #250 and docs/architecture/CROSS_SCREEN_SHADING_AUDIT.md now include verified runtime values and screen-level evidence.

@@ -1,3 +1,10 @@
+## 2026-12-24 — Legacy Daily Plan cleanup (safe first pass)
+
+- Scanned all Kotlin/Java production source files for references to the legacy Daily Plan support code.
+- Removed the unused `DailyPlanSchedulePreferencesStore`; retained its data model because unit tests still cover it.
+- Confirmed the active app entry uses Daily Plan V2. Kept legacy task/store helpers because unit and instrumentation tests still depend on them; full source removal is deferred until those tests are migrated.
+- No APK or emulator was run. CI verification is pending.
+
 ## 2026-12-24 — Cross-screen shading audit deepened
 
 - Recorded verified runtime defaults and call paths: glass is disabled by default in AccessibilitySettings, but enabled glass couples opacity/glow to both gradients and a minimum shadow in the shared surface.
