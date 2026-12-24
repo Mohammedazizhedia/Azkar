@@ -4273,7 +4273,7 @@ private fun AzkarApp(
                             CounterProgress(current.coerceAtLeast(0), target.coerceAtLeast(1)).increment().completed
                         )
                         progress = progress + (currentDhikr.id to next)
-                                refreshLinkedWidgets()
+                        refreshLinkedWidgets()
                         recordCounterEvent(currentDhikr.id, if (next > current) 1 else 0, next, target)
                         val now = System.currentTimeMillis()
                         persistFocusSession(session.copy(
@@ -4289,7 +4289,7 @@ private fun AzkarApp(
                             CounterProgress(current.coerceAtLeast(0), target.coerceAtLeast(1)).decrement().completed
                         )
                         progress = progress + (currentDhikr.id to next)
-                                refreshLinkedWidgets()
+                        refreshLinkedWidgets()
                         recordCounterEvent(currentDhikr.id, if (next < current) -1 else 0, next, target)
                         persistFocusSession(session.copy(lastActivityAtEpochMillis = System.currentTimeMillis()))
                     },
