@@ -5224,3 +5224,10 @@ Verification trigger: exact-head [verify] for focus-counter and floating-bubble 
 
 
 Verification trigger: exact-main [verify] for the Adhkar appointments center first implementation. Run unit tests, Android test compilation, Kotlin compilation, and lint only. APK packaging and emulator execution remain disabled.
+
+
+## 2026-12-24 — Operational date resolver isolation
+- Extracted `currentDailyPlanOperationalDate` and `resolveDailyPlanOperationalDate` into `androidApp/src/main/java/ai/bfb/azkar/DailyPlanOperationalDate.kt`.
+- The V2 dashboard continues to call the same shared API; the legacy dashboard source no longer owns this cross-route dependency.
+- This is a safe preparatory refactor only: the remaining declarations in `DailyPlanDashboardScreen.kt` still require a full reference audit before any deletion.
+- No APK or emulator run was performed. Exact-head no-APK CI is being rerun after this refactor.
