@@ -5151,3 +5151,8 @@ Removed remaining tonal elevation from Quran study/download/recitation surfaces 
 - Removed the final 5dp Daily Plan group-preview shadow. Preserved intentional selected-state colors, Quran Mushaf page/border presentation, user-selected image backgrounds, widget opacity controls, and modal-only scrims.
 - Dead-code cleanup: removed six unreachable private composables from MainActivity and their now-unused imports. No whole file met the safe deletion proof gate; migration compatibility, active routes, assets, tests, CI inputs and archives remain protected.
 - Current source head: pending this verification-marker commit. No APK or emulator run. Exact-head unit tests, Kotlin/test compilation and lint are required before calling the source remediation verified.
+
+
+## Verification target update — 2026-12-24
+
+Latest source head includes the final zero-elevation correction in the Daily Plan group preview. Request the no-APK verification workflow against this updated `main` head; do not run emulator or package APK.
