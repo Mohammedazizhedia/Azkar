@@ -1,3 +1,13 @@
+## 2026-12-24 — Daily Plan speed + complete Adhkar group display
+
+- [x] Replace repeated Juz/Hizb Ayah-list scans with indexed lookups.
+- [x] Replace repeated per-item V11 Dhikr/placement/options searches with remembered indexes.
+- [ ] Trace saved user-group membership through authoring, rule storage, date projection and View rendering; identify exactly why some groups are absent.
+- [ ] Add regression tests proving all applicable saved Adhkar groups and their members appear in the correct order without merging distinct progress contexts.
+- [ ] Reduce full-screen composition cost; evaluate a lazy dashboard list without changing drag/drop, nested scrolling, or progress behavior.
+- [ ] Compile and run targeted tests; only then decide whether an APK is needed.
+- Status: source optimizations committed on main; missing-group defect and overall responsiveness remain open.
+
 ## 2026-12-24 — Adhkar card correction pass 2
 
 - [x] Restore visible card color treatment and elevated styling.
