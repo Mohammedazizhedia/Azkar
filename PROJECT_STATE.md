@@ -1,3 +1,11 @@
+## 2026-12-24 — Responsive Daily Plan container pass
+
+- Replaced the ineffective wide-screen width constraint on the V2 Daily Plan root with a full-viewport background container and a centered, scrollable content column.
+- The content now uses the available width on phones and caps at 1080dp, centered on wider tablet layouts.
+- Static review confirms Create switches to three columns at 660dp and stacks below that; View and Achievement retain their four-way filters.
+- This is a source-level responsive correction only. Device-level visual confirmation remains pending; no APK or emulator was run.
+- Request Kotlin compilation, unit tests, Android test compilation, and lint only.
+
 ## 2026-12-24 — Final no-APK quality verification
 
 - Verify the current appointment-management implementation and its regression tests at the exact current main head.
