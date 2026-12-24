@@ -1,3 +1,10 @@
+## Unreleased — 2026-12-24 (Unified Adhkar drag engine — final migration)
+
+- Completed migration of the identified Adhkar reorder surfaces to the shared vertical/horizontal Compose drag engine.
+- Added source-row targeting and edge auto-scroll for reader, drawer, group tree and member editor lists where scroll state is available.
+- Removed duplicate direct gesture implementations from migrated Adhkar surfaces; existing data and persistence formats remain intact.
+- Final verification is pending. No APK or emulator was run.
+
 ## Unreleased — 2026-12-24 (Unified Adhkar drag migration)
 
 - Added a single shared Compose drag lifecycle for Adhkar reorder surfaces, with vertical/horizontal axes, stable sibling targets, consistent cancellation/drop handling and optional edge auto-scroll.
