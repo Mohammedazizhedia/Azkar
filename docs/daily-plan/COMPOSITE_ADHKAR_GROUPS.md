@@ -20,7 +20,7 @@
 - Added tests for recursive membership, ordering, duplicate removal, cycle rejection, V2 codec compatibility, link schedule edits and independent schedule links to one group.
 
 ## Remaining before feature completion
-- Add the explicit create-new-group-from-plan flow (custom name + selection of existing groups) or confirm the group-manager creation path is the intended entry point.
++ Verify that creating a named composite group from the plan also exposes it immediately in the Groups/Adhkar landing views after the tree refresh.
 - Validate old counter/progress identity and frozen closure snapshots with focused migration/compatibility tests.
 - Run core-domain and Android tests and compile verification; no build, emulator or APK has been performed for this batch.
 
