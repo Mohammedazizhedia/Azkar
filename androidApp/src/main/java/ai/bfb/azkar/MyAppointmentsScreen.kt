@@ -20,6 +20,8 @@ import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -72,6 +74,7 @@ internal fun MyAppointmentsScreen(
     val todayCount = entries.count { it.enabled && it.occursToday }
     val pausedCount = entries.count { !it.enabled }
 
+    Dialog(onDismissRequest = onBack, properties = DialogProperties(usePlatformDefaultWidth = false)) {
     Column(
         modifier = Modifier.fillMaxSize()
             .then(if (isEmeraldSanctuaryBackground(palette.background)) Modifier.emeraldSanctuaryBackground(palette.background, palette.accent) else Modifier.background(palette.background))
@@ -173,6 +176,7 @@ internal fun MyAppointmentsScreen(
             Icon(Icons.Default.Add, contentDescription = null, tint = palette.accent)
             Text("إضافة موعد جديد", color = palette.accent, fontWeight = FontWeight.Bold)
         }
+    }
     }
 
     pendingDelete?.let { entry ->
