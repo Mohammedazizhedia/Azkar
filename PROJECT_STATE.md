@@ -5,8 +5,8 @@
 - Daily Plan authoring supports a reference-only group link. The link stores the canonical group ID and its own placement, scheduled time, recurrence and active range. Existing `updateGroupLink` edits the link without rewriting group membership.
 - Daily Plan View now groups both explicit reference-only links and legacy per-adhkar items by their saved group ID, showing one openable group row instead of hiding legacy grouped entries. Opening resolves the current canonical group membership.
 - Added domain coverage for recursive composition, order, de-duplication and cycle safety; added an Android repository test for two independent schedules referencing the same canonical group and sharing the same progress context.
-- Remaining: migrate/create-from-plan workflow still needs a clear UX; validate old counters and frozen snapshots through a migration/compatibility test; run focused tests and compile. No build, emulator or APK has been run for this batch.
-- Main head at this update: `69844967176ddfcc4b27208a72f5c85f3e61fb86` (dashboard compatibility rendering); latest test addition follows on main.
+- Remaining: validate old counters and frozen snapshots through a migration/compatibility test; run focused tests and compile. No build, emulator or APK has been run for this batch.
+- Main head at this update: `69844967176ddfcc4b27208a72f5c85f3e61fb86` (dashboard compatibility rendering); latest create-from-plan and test changes are recorded in subsequent main commits.
 
 ---
 
