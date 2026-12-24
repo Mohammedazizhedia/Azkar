@@ -8474,67 +8474,29 @@ private fun Modifier.drawerFreeReorderDragHandle(
     viewportBounds: androidx.compose.runtime.State<Pair<Float, Float>>,
     onTargetChanged: (String?) -> Unit,
     onDrop: (String) -> Unit
-): Modifier = pointerInput(itemId, itemOrder) {
-    kotlinx.coroutines.coroutineScope {
-        var draggedCenterY = 0f
-        var targetId: String? = null
-        var isDragging = false
-        var autoScrollJob: kotlinx.coroutines.Job? = null
-
-        fun resolveTarget() {
-            val nextTarget = itemOrder.asSequence()
-                .filter { it != itemId && itemCenters.containsKey(it) }
-                .minByOrNull { kotlin.math.abs((itemCenters[it] ?: Float.MAX_VALUE) - draggedCenterY) }
-            targetId = nextTarget
-            onTargetChanged(nextTarget)
+): Modifier = unifiedAdhkarDragHandle(
+    itemId = itemId,
+    handleCenterY = itemCenters[handleCenterKey] ?: 0f,
+    targetIds = itemOrder,
+    resolveTarget = { draggedCenterY ->
+        itemOrder.asSequence()
+            .filter { it != itemId && itemCenters.containsKey(it) }
+            .minByOrNull { kotlin.math.abs((itemCenters[it] ?: Float.MAX_VALUE) - draggedCenterY) }
+    },
+    onTargetChanged = onTargetChanged,
+    onDrop = onDrop,
+    onAutoScroll = { draggedCenterY ->
+        val (viewportTop, viewportBottom) = viewportBounds.value
+        val edgeZone = 56f
+        val direction = when {
+            draggedCenterY < viewportTop + edgeZone -> -1
+            draggedCenterY > viewportBottom - edgeZone -> 1
+            else -> 0
         }
-
-        detectDragGesturesAfterLongPress(
-            onDragStart = { touchOffset ->
-                val currentHandleCenter = itemCenters[handleCenterKey] ?: 0f
-                draggedCenterY = currentHandleCenter + touchOffset.y - size.height / 2f
-                targetId = null
-                isDragging = true
-                onTargetChanged(null)
-                autoScrollJob = launch {
-                    while (isDragging) {
-                        val (viewportTop, viewportBottom) = viewportBounds.value
-                        val edgeZone = 56f
-                        val direction = when {
-                            draggedCenterY < viewportTop + edgeZone -> -1
-                            draggedCenterY > viewportBottom - edgeZone -> 1
-                            else -> 0
-                        }
-                        if (direction != 0) {
-                            // Keep edge scrolling controlled so the user can place items precisely.
-                            scrollState.scrollBy(direction * 8f)
-                            resolveTarget()
-                        }
-                        delay(16)
-                    }
-                }
-            },
-            onDrag = { change, dragAmount ->
-                change.consume()
-                draggedCenterY += dragAmount.y
-                resolveTarget()
-            },
-            onDragEnd = {
-                isDragging = false
-                autoScrollJob?.cancel()
-                targetId?.let(onDrop)
-                targetId = null
-                onTargetChanged(null)
-            },
-            onDragCancel = {
-                isDragging = false
-                autoScrollJob?.cancel()
-                targetId = null
-                onTargetChanged(null)
-            }
-        )
+        if (direction != 0) scrollState.scrollBy(direction * 8f)
     }
-}
+)
+
 private fun Modifier.reorderDragHandle(
     onMoveUp: () -> Unit,
     onMoveDown: () -> Unit
