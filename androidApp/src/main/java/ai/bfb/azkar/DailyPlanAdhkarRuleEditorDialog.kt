@@ -241,14 +241,14 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                     Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                         Text("طريقة الإضافة للخطة", style = MaterialTheme.typography.labelLarge)
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            FilterChip(selected = !linkExistingGroup, onClick = { linkExistingGroup = false; linkedGroupId = null }, label = { Text("اختيار أذكار") })
-                            FilterChip(selected = linkExistingGroup, onClick = { linkExistingGroup = true; selected.clear() }, label = { Text("ربط مجموعة فعلية") })
+                            FilterChip(selected = !linkExistingGroup, onClick = { linkExistingGroup = false; linkedGroupId = null; pendingCompositeGroup = null }, label = { Text("اختيار أذكار") })
+                            FilterChip(selected = linkExistingGroup, onClick = { linkExistingGroup = true; selected.clear(); pendingCompositeGroup = null }, label = { Text("ربط مجموعة فعلية") })
                         }
                         if (linkExistingGroup) {
                             Text("الرابط يحفظ معرّف المجموعة فقط؛ محتوياتها تُقرأ من المجموعة الأصلية دائمًا، وتحديثها ينعكس هنا دون نسخ أو تكرار.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             LazyColumn(Modifier.fillMaxWidth().heightIn(max = 180.dp)) {
                                 items(userGroups, key = { it.id }) { group ->
-                                    FilterChip(selected = linkedGroupId == group.id, onClick = { linkedGroupId = group.id }, label = { Text(group.name) })
+                                    FilterChip(selected = linkedGroupId == group.id, onClick = { linkedGroupId = group.id; pendingCompositeGroup = null }, label = { Text(group.name) })
                                 }
                             }
                             TextButton(onClick = {
