@@ -3374,3 +3374,11 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Glass opacity/glow preferences remain functional as opaque tint/border adjustments; they do not add automatic shadows or translucent haze.
 - Removed six unreachable private MainActivity composables; no whole file was deleted without complete reachability proof.
 - No APK or emulator run. Exact-head source verification only.
+
+
+## Cross-screen shading — final root/panel pass
+
+- Removed the remaining non-Emerald Home dashboard ambient gradient.
+- Replaced Daily Plan section/task translucent accent fills with opaque blends against the theme surface.
+- Preserved user-controlled image overlays and semantic progress/selection treatments.
+- No APK or emulator run; no-APK exact-head verification is triggered by this commit.
