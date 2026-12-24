@@ -150,3 +150,12 @@ P3 external validation: HarmonyOS/system display filters and device compositor; 
 ### Critical diagnostic distinction
 
 A screenshot with a persistent haze over the entire screen points toward root background, window/system overlay or a full-screen translucent layer. Halos only around cards point toward elevation/tonalElevation/parent-child stacking. A tinted interior without a cast edge points toward alpha fill/gradient/tonal surface. Dimming only behind an open dialog/drawer/sheet is a modal scrim. These signatures must be separated before changing code.
+
+
+## Initial root fix — 2026-12-24
+
+- Fixed the root background routing in `MainActivity`: Emerald Sanctuary now receives its opaque palette/custom background directly and no longer receives the legacy Aurora radial overlays. Legacy non-Emerald themes retain their existing Aurora atmosphere; Aurora A remains unchanged.
+- Decoupled shared glass drop-shadow elevation from opacity/glow in `GlassComponents.kt`. `AzkarGlassSurface` and `AzkarGlassIconTile` now default to zero drop shadow and expose an explicit `shadowElevation` opt-in. Existing fill, tint, border and selection treatments remain separate.
+- This is the first shared-source correction, not final visual acceptance. Screen-specific alpha gradients, Material tonal elevation and explicitly raised cards remain in the audit matrix and must be resolved without flattening intentional 3D hierarchy.
+- No files were deleted in this pass: the existing file ledger contains deferred cleanup candidates whose reachability/fixtures/indirect references are not yet proven. Deletion is gated on a complete reference and build-task audit to avoid removing runtime assets, test fixtures, migration inputs or CI scripts.
+- No APK, emulator or physical-device validation was run. Next: repository-wide Compose effect inventory, safe dead-file proof, regression tests and CI.
