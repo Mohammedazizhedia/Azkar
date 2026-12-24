@@ -1069,7 +1069,7 @@ private fun AzkarApp(
         if (selectedCollection.startsWith("custom:")) {
             val groupId = selectedCollection.removePrefix("custom:")
             userDhikrGroupTree?.let { tree ->
-                ai.bfb.azkar.domain.groups.UserDhikrGroupTreeSelection.resolveDhikrIdsInDisplayOrder(tree, setOf(groupId))
+                ai.bfb.azkar.domain.groups.UserDhikrGroupTreeSelection.resolveDhikrIdsInDisplayOrder(tree, setOf(groupId)) { memberId -> allAdhkar.firstOrNull { it.id == memberId }?.canonicalDhikrId ?: memberId }
             }.orEmpty()
         } else emptyList()
     }
@@ -1736,10 +1736,10 @@ private fun AzkarApp(
         val requestedIds = when {
             collectionId == "favorites" -> allAdhkar.filter { it.id in favoriteIds }.map { it.id }
             userGroupId != null -> userDhikrGroupTree?.let { tree ->
-                ai.bfb.azkar.domain.groups.UserDhikrGroupTreeSelection.resolveDhikrIdsInDisplayOrder(tree, setOf(userGroupId))
+                ai.bfb.azkar.domain.groups.UserDhikrGroupTreeSelection.resolveDhikrIdsInDisplayOrder(tree, setOf(userGroupId)) { memberId -> allAdhkar.firstOrNull { it.id == memberId }?.canonicalDhikrId ?: memberId }
             }.orEmpty()
             collectionId.startsWith("custom:") -> userDhikrGroupTree?.let { tree ->
-                ai.bfb.azkar.domain.groups.UserDhikrGroupTreeSelection.resolveDhikrIdsInDisplayOrder(tree, setOf(collectionId.removePrefix("custom:")))
+                ai.bfb.azkar.domain.groups.UserDhikrGroupTreeSelection.resolveDhikrIdsInDisplayOrder(tree, setOf(collectionId.removePrefix("custom:"))) { memberId -> allAdhkar.firstOrNull { it.id == memberId }?.canonicalDhikrId ?: memberId }
             }.orEmpty()
             else -> {
                 val members = allAdhkar.filter { it.categoryId == collectionId && (subgroupId == null || it.subgroupId == subgroupId) }
@@ -3025,7 +3025,7 @@ private fun AzkarApp(
                                         AdhkarLandingUserGroup(
                                             id = group.id,
                                             title = group.name,
-                                            count = ai.bfb.azkar.domain.groups.UserDhikrGroupTreeSelection.resolveDhikrIdsInDisplayOrder(tree, setOf(group.id)).size,
+                                            count = ai.bfb.azkar.domain.groups.UserDhikrGroupTreeSelection.resolveDhikrIdsInDisplayOrder(tree, setOf(group.id)) { memberId -> allAdhkar.firstOrNull { it.id == memberId }?.canonicalDhikrId ?: memberId }.size,
                                             depth = if (group.parentId == null) 0 else 1,
                                             parentId = group.parentId
                                         )
