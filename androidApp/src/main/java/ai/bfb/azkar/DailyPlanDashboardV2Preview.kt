@@ -687,12 +687,14 @@ internal fun DailyPlanDashboardV2Content(
                     val presentation = remember(source) { DailyPlanDashboardV2Presentation.from(source) }
                     when (presentation) {
                     is DailyPlanDashboardV2Presentation.Open -> {
-                        val itemCount = presentation.sections.sumOf { section ->
-                            section.items.count { projected ->
-                                val item = projected.item
-                                item.axis != PlanAxis.PRAYER ||
-                                    !item.id.startsWith("prayer-default-") ||
-                                    item.id in visiblePrayerItemIds
+                        val itemCount = remember(presentation.sections, visiblePrayerItemIds) {
+                            presentation.sections.sumOf { section ->
+                                section.items.count { projected ->
+                                    val item = projected.item
+                                    item.axis != PlanAxis.PRAYER ||
+                                        !item.id.startsWith("prayer-default-") ||
+                                        item.id in visiblePrayerItemIds
+                                }
                             }
                         }
                         Text(
@@ -873,13 +875,15 @@ internal fun DailyPlanDashboardV2Content(
                                             )
                                         }
                                 }
-                                val hasVisibleAxisItems = presentation.sections.any { section ->
-                                    section.items.any { projected ->
-                                        val item = projected.item
-                                        (item.axis != PlanAxis.PRAYER ||
-                                            !item.id.startsWith("prayer-default-") ||
-                                            item.id in visiblePrayerItemIds) &&
-                                            (selectedViewAxis == null || item.axis == selectedViewAxis)
+                                val hasVisibleAxisItems = remember(presentation.sections, visiblePrayerItemIds, selectedViewAxis) {
+                                    presentation.sections.any { section ->
+                                        section.items.any { projected ->
+                                            val item = projected.item
+                                            (item.axis != PlanAxis.PRAYER ||
+                                                !item.id.startsWith("prayer-default-") ||
+                                                item.id in visiblePrayerItemIds) &&
+                                                (selectedViewAxis == null || item.axis == selectedViewAxis)
+                                        }
                                     }
                                 }
                                 if (!hasVisibleAxisItems) {
@@ -979,23 +983,27 @@ internal fun DailyPlanDashboardV2Content(
                                     ) {
                                         // Collection-style group header: title, item count and
                                         // completion summary, matching the ordinary adhkar group hierarchy.
-                                        val groupDhikrIds = visibleSectionItems.flatMap { projected ->
-                                            val item = projected.item
-                                            (item.legacyPayload?.dhikrIds.orEmpty() +
-                                                listOfNotNull(item.legacyPayload?.dhikrId, item.canonicalContentId)).distinct()
-                                        }.distinct()
+                                        val groupDhikrIds = remember(visibleSectionItems) {
+                                            visibleSectionItems.flatMap { projected ->
+                                                val item = projected.item
+                                                item.legacyPayload?.dhikrIds.orEmpty() +
+                                                    listOfNotNull(item.legacyPayload?.dhikrId, item.canonicalContentId)
+                                            }.distinct()
+                                        }
                                         // The repetition counter is the single source of truth for adhkar completion.
                                         // Avoid a second independent checkbox state that can disagree with the visible count.
-                                        val groupCompletedCount = visibleSectionItems.sumOf { projected ->
-                                            val item = projected.item
-                                            val memberIds = (item.legacyPayload?.dhikrIds.orEmpty() +
-                                                listOfNotNull(item.legacyPayload?.dhikrId, item.canonicalContentId)).distinct()
-                                            memberIds.count { dhikrId ->
-                                                (item.adhkarProgressContextId?.takeIf { it.isNotBlank() }?.let { contextId ->
-                                                    dailyDhikrContextCounts[DailyPlanDhikrProgress.contextKey(dhikrId, contextId)] ?: 0
-                                                } ?: (dailyDhikrCounts[dhikrId] ?: 0)) >= item.target.coerceAtLeast(1)
-                                            }
-                                        }.coerceAtMost(groupDhikrIds.size)
+                                        val groupCompletedCount = remember(visibleSectionItems, dailyDhikrContextCounts, dailyDhikrCounts, groupDhikrIds) {
+                                            visibleSectionItems.sumOf { projected ->
+                                                val item = projected.item
+                                                val memberIds = (item.legacyPayload?.dhikrIds.orEmpty() +
+                                                    listOfNotNull(item.legacyPayload?.dhikrId, item.canonicalContentId)).distinct()
+                                                memberIds.count { dhikrId ->
+                                                    (item.adhkarProgressContextId?.takeIf { it.isNotBlank() }?.let { contextId ->
+                                                        dailyDhikrContextCounts[DailyPlanDhikrProgress.contextKey(dhikrId, contextId)] ?: 0
+                                                    } ?: (dailyDhikrCounts[dhikrId] ?: 0)) >= item.target.coerceAtLeast(1)
+                                                }
+                                            }.coerceAtMost(groupDhikrIds.size)
+                                        }
                                         Row(
                                             modifier = Modifier.fillMaxWidth()
                                                 .clip(RoundedCornerShape(13.dp))
@@ -1045,9 +1053,11 @@ internal fun DailyPlanDashboardV2Content(
                                                 adhkarItemsByUserGroup.forEachIndexed { groupIndex, (groupKey, unsortedGroupItems) ->
                                                     val userGroupId = groupKey.first
                                                     val progressContextId = groupKey.second
-                                                    val groupItems = unsortedGroupItems.sortedBy { projected ->
-                                                        val canonicalId = projected.item.canonicalContentId
-                                                        canonicalId?.let { adhkarMembershipOrder[userGroupId]?.get(it) } ?: Int.MAX_VALUE
+                                                    val groupItems = remember(unsortedGroupItems, adhkarMembershipOrder, userGroupId) {
+                                                        unsortedGroupItems.sortedBy { projected ->
+                                                            val canonicalId = projected.item.canonicalContentId
+                                                            canonicalId?.let { adhkarMembershipOrder[userGroupId]?.get(it) } ?: Int.MAX_VALUE
+                                                        }
                                                     }
                                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                                         TextButton(
