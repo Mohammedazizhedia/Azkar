@@ -2,6 +2,7 @@ package ai.bfb.azkar.data.dailyplan
 
 import ai.bfb.azkar.domain.dailyplan.PlanAxis
 import ai.bfb.azkar.domain.dailyplan.PlanPlacement
+import ai.bfb.azkar.domain.dailyplan.PlanRecurrence
 import java.time.LocalDate
 import java.util.UUID
 
@@ -19,7 +20,10 @@ class DailyPlanAdhkarRuleRepository(
         ruleId: String,
         itemId: String,
         replacement: ai.bfb.azkar.domain.dailyplan.PlanItem,
-        newPlacement: PlanPlacement? = null
+        newPlacement: PlanPlacement? = null,
+        newRecurrence: PlanRecurrence? = null,
+        newActiveUntil: LocalDate? = null,
+        updateSchedule: Boolean = false
     ) = mutateOpenDate(date) { bundle ->
         require(replacement.axis == PlanAxis.ADHKAR && !replacement.canonicalContentId.isNullOrBlank() &&
             !replacement.sourcePlacementId.isNullOrBlank()) { "تعديل الذكر يحتاج سجل V11 وموضعًا أصليًا موثقًا." }
@@ -46,6 +50,8 @@ class DailyPlanAdhkarRuleRepository(
                 next[routineIndex] = rule.copy(
                     placement = targetPlacement,
                     revision = rule.revision + 1,
+                    recurrence = if (updateSchedule) newRecurrence ?: rule.recurrence else rule.recurrence,
+                    activeUntil = if (updateSchedule) newActiveUntil else rule.activeUntil,
                     items = rule.items.map { if (it.id == itemId) updatedItem else it }
                 )
             } else {
@@ -57,6 +63,8 @@ class DailyPlanAdhkarRuleRepository(
                         id = UUID.randomUUID().toString(),
                         revision = 1,
                         placement = targetPlacement,
+                        recurrence = if (updateSchedule) newRecurrence ?: rule.recurrence else rule.recurrence,
+                        activeUntil = if (updateSchedule) newActiveUntil else rule.activeUntil,
                         items = listOf(updatedItem)
                     )
                 )
@@ -75,6 +83,8 @@ class DailyPlanAdhkarRuleRepository(
             if (targetPlacement == rule.placement || rule.items.size == 1) {
                 next[index] = rule.copy(
                     placement = targetPlacement,
+                    recurrence = if (updateSchedule) newRecurrence ?: rule.recurrence else rule.recurrence,
+                    activeUntil = if (updateSchedule) newActiveUntil else rule.activeUntil,
                     items = rule.items.map { if (it.id == itemId) updatedItem else it }
                 )
             } else {
@@ -85,6 +95,8 @@ class DailyPlanAdhkarRuleRepository(
                     rule.copy(
                         id = UUID.randomUUID().toString(),
                         placement = targetPlacement,
+                        recurrence = if (updateSchedule) newRecurrence ?: rule.recurrence else rule.recurrence,
+                        activeUntil = if (updateSchedule) newActiveUntil else rule.activeUntil,
                         items = listOf(updatedItem)
                     )
                 )
@@ -98,7 +110,10 @@ class DailyPlanAdhkarRuleRepository(
         ruleId: String,
         itemId: String,
         replacement: ai.bfb.azkar.domain.dailyplan.PlanItem,
-        newPlacement: PlanPlacement? = null
+        newPlacement: PlanPlacement? = null,
+        newRecurrence: PlanRecurrence? = null,
+        newActiveUntil: LocalDate? = null,
+        updateSchedule: Boolean = false
     ) = mutateOpenDate(date) { bundle ->
         require(replacement.axis == PlanAxis.ADHKAR &&
             !replacement.adhkarGroupId.isNullOrBlank() &&
@@ -116,6 +131,8 @@ class DailyPlanAdhkarRuleRepository(
             next[routineIndex] = rule.copy(
                 revision = rule.revision + 1,
                 placement = newPlacement ?: rule.placement,
+                recurrence = if (updateSchedule) newRecurrence ?: rule.recurrence else rule.recurrence,
+                activeUntil = if (updateSchedule) newActiveUntil else rule.activeUntil,
                 items = rule.items.map { if (it.id == itemId) updated else it }
             )
             bundle.copy(routines = next) to Unit
@@ -130,6 +147,8 @@ class DailyPlanAdhkarRuleRepository(
             val next = bundle.scheduledRules.toMutableList()
             next[scheduledIndex] = rule.copy(
                 placement = newPlacement ?: rule.placement,
+                recurrence = if (updateSchedule) newRecurrence ?: rule.recurrence else rule.recurrence,
+                activeUntil = if (updateSchedule) newActiveUntil else rule.activeUntil,
                 items = rule.items.map { if (it.id == itemId) updated else it }
             )
             bundle.copy(scheduledRules = next) to Unit
