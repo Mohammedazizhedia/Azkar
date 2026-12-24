@@ -210,7 +210,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                 TextButton(
                     enabled = compositeGroupName.isNotBlank() && compositeGroupSelection.isNotEmpty(),
                     onClick = {
-                        val orderedIds = userGroups.filter { it.id in compositeGroupSelection }.map { it.id }
+                        val orderedIds = compositeGroupSelection.filter { id -> userGroups.any { it.id == id } }
                         pendingCompositeGroup = NewCompositeGroupDraft(compositeGroupName.trim(), orderedIds)
                         linkedGroupId = null
                         linkExistingGroup = true
