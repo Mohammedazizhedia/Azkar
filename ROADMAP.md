@@ -1,3 +1,20 @@
+## 2026-12-24 — Composite Adhkar groups + Daily Plan links (approved; active)
+
+1. [x] Confirm current Daily Plan and canonical user-group storage paths.
+2. [x] Approve the target behavior: named composite group; add any existing groups; recursively remove duplicate canonical dhikr IDs; preserve originals.
+3. [ ] Extend the canonical group model/JSON codec/operations to represent child-group references safely; validate cycles and missing references.
+4. [ ] Resolve composite membership recursively in stable user order, de-duplicating by canonical dhikr ID while preserving one canonical counter/progress identity.
+5. [ ] Add separate Daily Plan group-link metadata for schedule time, date/recurrence and ordering; do not copy group content into plan rules.
+6. [ ] Support create-new-group-from-plan and select-existing-group flows. Existing group selection must not mutate its member list.
+7. [ ] Replace the current two expandable group presentations and direct adhkar display in Daily Plan with canonical group links only; tapping opens the same group experience used by Groups.
+8. [ ] Migrate/bridge existing plan adhkar assignments without deleting groups, rules, counters, date progress or history; retain reversible compatibility.
+9. [ ] Add regression tests: recursive membership, duplicate removal, cycle rejection, stable ordering, shared group links, schedule independence, and progress identity.
+10. [ ] Compile and run focused tests; no APK/emulator until the user's explicit review gate.
+
+Audit finding: DailyPlanDashboardV2Preview.kt currently contains persistAdhkarGroupMembership(), which writes selected plan dhikr IDs into the selected canonical user group. This is not acceptable for reference-only links and must be replaced before rollout. Architecture is approved; implementation is not yet complete.
+
+---
+
 ## 2026-12-24 — Daily Plan performance (active)
 
 1. [x] Audit the current View path and identify repeated projection/group/placement lookups.
