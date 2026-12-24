@@ -1067,8 +1067,14 @@ internal fun DailyPlanDashboardV2Content(
                                                                     val name = number?.let(installedSurahNames::get)
                                                                     if (name != null) "سورة $name" else "السورة ${targetReference.orEmpty()}"
                                                                 }
-                                                                "JUZ" -> "الجزء ${targetReference.orEmpty()}"
-                                                                "HIZB" -> "الحزب ${targetReference.orEmpty()}"
+                                                                "JUZ" -> {
+                                                                    val number = targetReference?.toIntOrNull()
+                                                                    number?.let(installedJuzLabels::get) ?: "الجزء ${targetReference.orEmpty()}"
+                                                                }
+                                                                "HIZB" -> {
+                                                                    val number = targetReference?.toIntOrNull()
+                                                                    number?.let(installedHizbLabels::get) ?: "الحزب ${targetReference.orEmpty()}"
+                                                                }
                                                                 "PAGES" -> "الصفحات ${targetReference.orEmpty().replace("-", "–")}"
                                                                 else -> null
                                                             }
