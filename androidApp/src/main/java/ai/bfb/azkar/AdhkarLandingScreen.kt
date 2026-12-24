@@ -5,11 +5,9 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
-import androidx.compose.runtime.mutableFloatStateOf
+import ai.bfb.azkar.ui.reorder.unifiedAdhkarDragHandle
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.getValue
@@ -248,7 +246,7 @@ private fun LandingDragHandle(
     onDrop: (String) -> Unit,
     onTargetChanged: (String?) -> Unit
 ) {
-    var handleCenterY by remember(itemId) { mutableFloatStateOf(0f) }
+    var handleCenterY by remember(itemId) { mutableStateOf(0f) }
     Icon(
         Icons.Default.DragHandle,
         contentDescription = "اضغط مطولًا واسحب لإعادة الترتيب",
@@ -257,33 +255,17 @@ private fun LandingDragHandle(
             .onGloballyPositioned { coordinates ->
                 handleCenterY = coordinates.positionInRoot().y + coordinates.size.height / 2f
             }
-            .pointerInput(itemId, siblingIds, rowCenters) {
-                var draggedCenterY = 0f
-                var targetId: String? = null
-                detectDragGesturesAfterLongPress(
-                    onDragStart = { touch ->
-                        draggedCenterY = handleCenterY + touch.y - size.height / 2f
-                        targetId = itemId
-                        onTargetChanged(itemId)
-                    },
-                    onDrag = { change, dragAmount ->
-                        change.consume()
-                        draggedCenterY += dragAmount.y
-                        targetId = siblingIds.asSequence()
-                            .filter { it != itemId && rowCenters.containsKey(it) }
-                            .minByOrNull { kotlin.math.abs((rowCenters[it] ?: Float.MAX_VALUE) - draggedCenterY) }
-                        onTargetChanged(targetId)
-                    },
-                    onDragEnd = {
-                        targetId?.takeIf { it != itemId }?.let(onDrop)
-                        targetId = null
-                        onTargetChanged(null)
-                    },
-                    onDragCancel = {
-                        targetId = null
-                        onTargetChanged(null)
-                    }
-                )
-            }
+            .unifiedAdhkarDragHandle(
+                itemId = itemId,
+                handleCenterY = handleCenterY,
+                targetIds = siblingIds,
+                resolveTarget = { draggedCenterY ->
+                    siblingIds.asSequence()
+                        .filter { it != itemId && rowCenters.containsKey(it) }
+                        .minByOrNull { kotlin.math.abs((rowCenters[it] ?: Float.MAX_VALUE) - draggedCenterY) }
+                },
+                onDrop = onDrop,
+                onTargetChanged = onTargetChanged
+            )
     )
 }
