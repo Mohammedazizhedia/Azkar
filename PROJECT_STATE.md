@@ -4939,3 +4939,4 @@ V2 Adhkar reminder completion now reads the same group-context counter as the vi
 - Added long-press drag/drop ordering for multiple Quran items inside the same routine/scheduled rule, using the existing rule repository reorder APIs. Single-item Quran rule ordering and prayer-goal ordering still need drag/drop coverage; date overrides remain protected.
 - Source commits: `b4129c5`, `7d5b804`, `be73fab`, `8e51cff`, `217371e`, `5b495a4`, `48f74a2`.
 - Remaining: complete drag/drop for Quran peer rules and prayer goals; audit Daily Plan create/edit/delete/progress/calendar flows and all axis cards; refine visual identity after source audit. No tests, compile, APK, emulator, or device acceptance claimed.
+- Follow-up: added drag/drop ordering across Quran peer rules in the same placement/origin, in addition to ordering multiple items inside a rule; selected Juz/Hizb fields now also show their Mushaf opening references. Source commits: `d2060c4`, `ea9e48d`, `bf72ee4`.
