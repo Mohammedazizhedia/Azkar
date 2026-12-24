@@ -88,7 +88,7 @@ internal fun DailyPlanLaunchPanel(
                 }
                 Surface(
                     shape = RoundedCornerShape(16.dp),
-                    color = Color(0xFF10251F).copy(alpha = if (darkCanvas) 0.92f else 0.08f)
+                    color = if (darkCanvas) Color(0xFF10251F) else palette.surface
                 ) {
                     Column(
                         modifier = Modifier.padding(horizontal = 13.dp, vertical = 8.dp),
@@ -126,7 +126,7 @@ internal fun DailyPlanLaunchPanel(
                 )
             } else {
                 Surface(
-                    color = palette.background.copy(alpha = 0.72f),
+                    color = palette.surface,
                     shape = RoundedCornerShape(16.dp)
                 ) {
                     Row(
@@ -190,7 +190,7 @@ internal fun DailyPlanLaunchPanel(
                     .clip(RoundedCornerShape(18.dp))
                     .clickable(role = Role.Button, onClick = onCalendar)
                     .border(1.dp, palette.accent.copy(alpha = 0.16f), RoundedCornerShape(18.dp)),
-                color = palette.background.copy(alpha = 0.62f),
+                color = palette.surface,
                 shape = RoundedCornerShape(18.dp)
             ) {
                 Row(
@@ -238,7 +238,7 @@ private fun PlanLaunchCard(
             )
             .clip(shape)
             .clickable(role = Role.Button, onClick = onClick),
-        color = if (highlighted) palette.accent.copy(alpha = 0.09f) else palette.background.copy(alpha = 0.46f),
+        color = palette.surface,
         shape = shape,
         tonalElevation = 0.dp
     ) {
