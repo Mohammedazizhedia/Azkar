@@ -988,7 +988,9 @@ internal fun DailyPlanDashboardV2Content(
                                         // completion summary, matching the ordinary adhkar group hierarchy.
                                         val adhkarGroupLinkItems = visibleSectionItems.filter { projected ->
                                             projected.item.axis == PlanAxis.ADHKAR &&
-                                                !projected.item.adhkarGroupId.isNullOrBlank()
+                                                !projected.item.adhkarGroupId.isNullOrBlank() &&
+                                                projected.item.canonicalContentId == null &&
+                                                projected.item.sourcePlacementId == null
                                         }
                                         val linkedGroupIds = adhkarGroupLinkItems.mapNotNull { it.item.adhkarGroupId }.distinct()
                                         val linkedGroupMembersById = remember(linkedGroupIds, adhkarUserGroups, adhkarOptionsById) {
@@ -1056,7 +1058,9 @@ internal fun DailyPlanDashboardV2Content(
                                             visibleSectionItems
                                                 .filter { projected ->
                                                     projected.item.axis == PlanAxis.ADHKAR &&
-                                                        !projected.item.adhkarGroupId.isNullOrBlank()
+                                                        !projected.item.adhkarGroupId.isNullOrBlank() &&
+                                                        projected.item.canonicalContentId == null &&
+                                                        projected.item.sourcePlacementId == null
                                                 }
                                                 .groupBy { it.item.adhkarGroupId to it.item.adhkarProgressContextId }
                                                 .toList()
