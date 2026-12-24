@@ -55,7 +55,9 @@ internal data class MyAppointmentEntry(
     val placement: PlanPlacement,
     val recurrence: PlanRecurrence,
     val enabled: Boolean,
-    val occursToday: Boolean
+    val occursToday: Boolean,
+    val activeFrom: LocalDate? = null,
+    val activeUntil: LocalDate? = null
 )
 
 @Composable
@@ -134,10 +136,24 @@ internal fun MyAppointmentsScreen(
                                     appointmentPlacementLabel(entry.placement) + " · " + appointmentRecurrenceLabel(entry.recurrence),
                                     color = palette.muted, fontSize = 11.sp
                                 )
+                                if (entry.recurrence is PlanRecurrence.Once) {
+                                    Text(
+                                        "موعد الظهور: " + entry.recurrence.date.format(DateTimeFormatter.ofPattern("d MMMM yyyy", Locale("ar"))),
+                                        color = palette.muted, fontSize = 10.sp
+                                    )
+                                }
+                                if (entry.activeFrom != null || entry.activeUntil != null) {
+                                    val start = entry.activeFrom?.format(DateTimeFormatter.ofPattern("d MMM yyyy", Locale("ar"))) ?: "بلا بداية محددة"
+                                    val end = entry.activeUntil?.format(DateTimeFormatter.ofPattern("d MMM yyyy", Locale("ar"))) ?: "مفتوح"
+                                    Text("الفترة: $start – $end", color = palette.muted, fontSize = 10.sp)
+                                }
                                 Text(
                                     entry.item.scheduledAt?.let(::appointmentTimeLabel) ?: "بدون وقت محدد",
                                     color = palette.accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold
                                 )
+                                if (entry.enabled && !entry.occursToday && entry.recurrence !is PlanRecurrence.Once) {
+                                    Text("نشط · لا يتكرر اليوم", color = palette.muted, fontSize = 10.sp)
+                                }
                             }
                             Surface(
                                 color = if (entry.enabled) Color(0xFF1F8A62).copy(alpha = .12f) else palette.muted.copy(alpha = .12f),
