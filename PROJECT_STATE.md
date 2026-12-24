@@ -1,3 +1,9 @@
+## 2026-12-24 — Verify appointment edit lifecycle (no APK)
+
+- The appointment filter, recurrence hydration, recurrence persistence, and regression test changes are on main.
+- Request the configured quality workflow for Kotlin compilation, unit tests, Android test compilation, and lint only.
+- Do not run emulator or package an APK.
+
 ## 2026-12-24 — Appointment editing lifecycle completed in source
 
 - Editing from My Appointments now loads the original recurrence, start/end range, and one-time date into the editor.
