@@ -37,6 +37,8 @@ import ai.bfb.azkar.domain.dailyplan.PlanRecurrence
 import ai.bfb.azkar.domain.dailyplan.PlanPlacement
 import ai.bfb.azkar.data.groups.SharedPreferencesUserDhikrGroupRepository
 import ai.bfb.azkar.domain.groups.UserDhikrGroupTreeValidator
+import ai.bfb.azkar.domain.groups.UserDhikrGroupTree
+import ai.bfb.azkar.domain.groups.UserDhikrGroupTreeSelection
 import java.time.LocalTime
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -74,12 +76,11 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     var schedulePlacement by remember(initialSchedulePlacement) { mutableStateOf(initialSchedulePlacement) }
     var scheduledAtText by remember(initialScheduledAt) { mutableStateOf(initialScheduledAt.orEmpty()) }
     val context = androidx.compose.ui.platform.LocalContext.current
-    val userGroups = remember(context) {
-        runCatching {
-            UserDhikrGroupTreeValidator.ordered(
-                SharedPreferencesUserDhikrGroupRepository(context.applicationContext).loadTree().groups
-            )
-        }.getOrDefault(emptyList())
+    val userGroupTree = remember(context) {
+        runCatching { SharedPreferencesUserDhikrGroupRepository(context.applicationContext).loadTree() }.getOrNull()
+    }
+    val userGroups = remember(userGroupTree) {
+        userGroupTree?.let { UserDhikrGroupTreeValidator.ordered(it.groups) }.orEmpty()
     }
     var selectedGroupId by remember(initialSelection) {
         mutableStateOf(initialSelection.firstOrNull()?.adhkarGroupId)
@@ -368,7 +369,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                                     ) {
                                         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                             Text((if (group.parentId != null) "↳ " else "") + group.name, style = MaterialTheme.typography.titleSmall)
-                                            Text("${group.dhikrIds.size} ذكر محفوظ", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            Text("${userGroupTree?.let { UserDhikrGroupTreeSelection.resolveDhikrIdsInDisplayOrder(it, setOf(group.id)).size } ?: group.dhikrIds.size} ذكر محفوظ", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         }
                                         Text(if (selectedGroupId == group.id) "محدد ✓" else "اختيار", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                                     }
@@ -395,7 +396,8 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                                 }
                             }
                             if (previewUserGroupId == group.id) {
-                                val previewItems = group.dhikrIds.mapNotNull { id -> canonical[id]?.let { id to it } }
+                                val resolvedGroupIds = userGroupTree?.let { UserDhikrGroupTreeSelection.resolveDhikrIdsInDisplayOrder(it, setOf(group.id)) }.orEmpty()
+                                val previewItems = resolvedGroupIds.mapNotNull { id -> canonical[id]?.let { id to it } }
                                 Surface(
                                     modifier = Modifier.fillMaxWidth(),
                                     shape = RoundedCornerShape(15.dp),
@@ -410,6 +412,10 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                                         if (previewItems.isEmpty()) {
                                             Text("المجموعة فارغة حاليًا أو تحتوي على مواضع غير موجودة في حزمة V11 الحالية.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         } else {
+                                            TextButton(onClick = {
+                                                resolvedGroupIds.forEach { id -> if (sourcePackage?.placements?.any { it.id == id } == true) selected[id] = true }
+                                                selectedGroupId = group.id
+                                            }) { Text("إضافة محتويات المجموعة للخطة") }
                                             previewItems.take(8).forEachIndexed { index, (_, item) ->
                                                 Text("${index + 1}. ${item.titleAr}", style = MaterialTheme.typography.bodySmall)
                                             }
