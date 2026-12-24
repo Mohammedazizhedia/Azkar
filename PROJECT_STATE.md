@@ -1,3 +1,13 @@
+## 2026-12-24 — Daily Plan performance investigation (in progress)
+
+- User reported very slow Daily Plan rendering and missing Adhkar groups in View.
+- Optimized Quran lookup preparation: Juz/Hizb opening references are now indexed from the installed Mushaf Ayah list instead of rescanning the full list separately for every index.
+- Optimized Adhkar rendering lookups: canonical V11 records, placements by ID, placements by canonical Dhikr ID, and display Dhikr options are indexed once per content revision rather than repeatedly searching lists inside each rendered plan item.
+- Commits on main: 5a0f72cb505a1651932be91effe10cba9302cde0 (Quran indexes), c55f1f223aa4dbc48372aaa3d445e62ed4c05f28 (Adhkar indexes). An intermediate commit 6f24ad8 was immediately corrected before further work; do not treat it as the final implementation.
+- Group visibility is not yet closed: current View renders groups represented by projected Adhkar items, grouped by (user group ID, progress context). Need trace why the user's saved/selected groups are absent from the date projection and add regression coverage before claiming all groups are shown.
+- Performance is only partially optimized. The main dashboard still composes the full View tree inside a vertically scrolling Column; a lazy rendering pass and profiling/build verification remain open.
+- No APK, build, test, emulator, or device acceptance is claimed for these commits.
+
 ## 2026-12-24 — Adhkar card visual correction pass 2
 
 - User rejected the prior card pass because the visible colors/design were missing, the tasbih action card and reset control were removed, and the reading body area was too small.
