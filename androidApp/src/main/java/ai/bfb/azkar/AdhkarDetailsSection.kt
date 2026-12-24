@@ -59,7 +59,7 @@ internal fun AdhkarDetailsSection(
             Column(
                 Modifier.fillMaxWidth()
                     .clip(RoundedCornerShape(12.dp))
-                    .background(backgroundColor.copy(alpha = .55f))
+                    .background(backgroundColor)
                     .padding(10.dp),
                 verticalArrangement = Arrangement.spacedBy(5.dp)
             ) {
