@@ -1286,7 +1286,7 @@ internal fun DailyPlanDashboardV2Content(
                                                                     rowCenters = adhkarRuleDragCenters,
                                                                     accent = sectionAccent,
                                                                     onDrop = { targetKey ->
-                                                                        val targetProjected = adhkarByRuleDragKey[targetKey]" == targetKey }
+                                                                        val targetProjected = adhkarByRuleDragKey[targetKey]
                                                                         val targetRuleId = targetProjected?.sourceRuleId
                                                                         if (targetRuleId != null) {
                                                                             runCatching {
