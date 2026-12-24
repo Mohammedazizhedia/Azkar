@@ -8485,30 +8485,6 @@ private fun Modifier.drawerFreeReorderDragHandle(
     }
 )
 
-private fun Modifier.reorderDragHandle(
-    onMoveUp: () -> Unit,
-    onMoveDown: () -> Unit
-): Modifier = pointerInput(Unit) {
-    var accumulatedDrag = 0f
-    detectDragGesturesAfterLongPress(
-        onDragStart = { accumulatedDrag = 0f },
-        onDrag = { change, dragAmount ->
-            change.consume()
-            accumulatedDrag += dragAmount.y
-            while (accumulatedDrag >= 48f) {
-                onMoveDown()
-                accumulatedDrag -= 48f
-            }
-            while (accumulatedDrag <= -48f) {
-                onMoveUp()
-                accumulatedDrag += 48f
-            }
-        },
-        onDragEnd = { accumulatedDrag = 0f },
-        onDragCancel = { accumulatedDrag = 0f }
-    )
-}
-
 @Composable
 private fun CurtainActionCard(
     title: String,
