@@ -443,11 +443,33 @@ internal fun DailyPlanDashboardV2Content(
         if (installedQuran == null) installedAyahCounts = emptyMap()
         v11ContentPackage = withContext(Dispatchers.IO) {
             runCatching {
-                val repository = LocalContentRepository(context.applicationContext)
-                val current = repository.current()?.takeIf { it.contentVersion == "encyclopedia-matrix-draft" }
-                current ?: repository.stagedRevisions()
-                    .filter { it.contentVersion == "encyclopedia-matrix-draft" }
-                    .maxByOrNull { it.batch.revision }
+                val appContext = context.applicationContext
+                val repository = LocalContentRepository(appContext)
+                fun findInstalledV11(): ContentPackage? {
+                    val current = repository.current()
+                        ?.takeIf { it.contentVersion == "encyclopedia-matrix-draft" }
+                    return current ?: repository.stagedRevisions()
+                        .filter { it.contentVersion == "encyclopedia-matrix-draft" }
+                        .maxByOrNull { it.batch.revision }
+                }
+
+                // The V11 JSON is bundled with the app, but a fresh install may not
+                // yet have its converted ContentPackage in local storage. Import and
+                // stage the authoritative asset on first use instead of showing
+                // "V11 not found" in the Daily Plan editor.
+                findInstalledV11() ?: run {
+                    val sourceJson = appContext.assets.open("content/azkar-encyclopedia-v11.source.json")
+                        .bufferedReader(Charsets.UTF_8)
+                        .use { it.readText() }
+                    val imported = AzkarEncyclopediaJsonImporter.importDraft(
+                        sourceJson,
+                        batchId = "v11-encyclopedia-source"
+                    )
+                    repository.installAuthoritativeDraft(imported)
+                    findInstalledV11()
+                }
+            }.onFailure { error ->
+                android.util.Log.e("DailyPlanV2", "Unable to load bundled V11 encyclopedia source", error)
             }.getOrNull()
         }
     }
