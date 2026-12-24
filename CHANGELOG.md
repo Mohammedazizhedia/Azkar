@@ -1,3 +1,9 @@
+## 2026-12-24 — Appointment UI completion pass
+
+- Added filters and counts to My Appointments.
+- Fixed edit-form hydration so existing adhkar recurrence and end-date settings are visible instead of presenting misleading defaults.
+- CI verification pending; no APK or emulator run.
+
 ## 2026-12-24 — Legacy Daily Plan cleanup (safe first pass)
 
 - Scanned all Kotlin/Java production source files for references to the legacy Daily Plan support code.
