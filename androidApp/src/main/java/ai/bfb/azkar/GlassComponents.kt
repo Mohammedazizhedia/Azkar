@@ -17,8 +17,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * Shared glass material primitive. It deliberately uses translucent layered fills
- * rather than claiming platform blur/refraction that is not available on every device.
+ * Shared surface primitive. Opacity/glow preferences are translated into subtle opaque
+ * color and border adjustments; no translucent haze or automatic drop shadow is painted.
  */
 @androidx.compose.runtime.Composable
 internal fun AzkarGlassSurface(
@@ -36,12 +36,18 @@ internal fun AzkarGlassSurface(
     val safeOpacity = opacity.coerceIn(0f, 1f)
     val safeGlow = glow.coerceIn(0f, 1f)
     val glassActive = safeOpacity < 0.999f || safeGlow > 0f
+    val opaqueTint = androidx.compose.ui.graphics.lerp(
+        tint,
+        androidx.compose.ui.graphics.lerp(tint, Color.White, 0.18f),
+        1f - safeOpacity
+    )
+    val resolvedTint = androidx.compose.ui.graphics.lerp(opaqueTint, accent, safeGlow * 0.04f)
     Box(
         modifier = modifier
             .shadow(shadowElevation.coerceAtLeast(0.dp), shape)
             .clip(shape)
             .background(
-                SolidColor(tint.copy(alpha = 1f))
+                SolidColor(resolvedTint.copy(alpha = 1f))
             )
             .then(
                 if (borderWidth > 0.dp) Modifier.border(
@@ -87,7 +93,7 @@ internal fun AzkarGlassIconTile(
                 BorderStroke(
                     borderWidth.coerceIn(0.dp, 1.dp),
                     if (enabled) Brush.linearGradient(
-                        listOf(Color.White.copy(alpha = 0.58f), accent.copy(alpha = 0.44f))
+                        listOf(Color.White.copy(alpha = (0.48f + safeGlow * 0.10f).coerceIn(0.48f, 0.58f)), accent.copy(alpha = (0.24f + safeGlow * 0.20f).coerceIn(0.24f, 0.44f)))
                     ) else SolidColor(accent.copy(alpha = 0.16f))
                 ),
                 shape
