@@ -1,3 +1,13 @@
+## 2026-12-24 — Appointment edit lifecycle
+
+1. [x] Add appointment filters and accurate active-range counts.
+2. [x] Hydrate saved recurrence, one-time date, and active-until values in the editor.
+3. [x] Persist recurrence and end-date edits through the V2 repository.
+4. [x] Preserve unchanged recurrence anchors and intervals.
+5. [x] Add regression coverage for recurrence and end-date persistence.
+6. [ ] Run Kotlin compilation, unit tests, Android test compilation, and lint in CI.
+7. [ ] Complete responsive visual review of the entire Daily Plan workspace.
+
 ## 2026-12-24 — Appointment management UI completion
 
 1. [x] Add appointment list filters: all / today / other active days / paused.
