@@ -4225,3 +4225,16 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Add direct drag/drop for individual Dhikr members within their user-defined group in Daily Plan; persist to the shared group tree.
 - [x] Remove Adhkar up/down arrow ordering controls; keep unrelated Quran/prayer controls unchanged.
 - [ ] Runtime acceptance remains pending; no tests, compilation, APK, emulator, or device validation were run.
+
+### Daily Plan correction pass — 2026-12-24
+
+- [x] Remove the two dash marks from Adhkar completion state; place a state-colored dot before the completion label.
+- [x] Increase Adhkar card accent visibility and remove outer card shadow.
+- [x] Remove nested Daily Plan task-card shadows and strengthen axis-specific fills/borders.
+- [x] Resolve Surah names from the installed Mushaf metadata in the Quran editor.
+- [x] Resolve Juz/Hizb opening references from installed Hafs ayah metadata and display them in Quran task cards.
+- [x] Add drag/drop ordering for multiple Quran items inside the same routine/scheduled rule.
+- [ ] Add drag/drop ordering for single-item Quran peer rules and user-defined prayer goals.
+- [ ] Audit Daily Plan creation, editing, deletion, progress persistence, reset/closure, and calendar projections end-to-end.
+- [ ] Complete visual identity across Adhkar/Quran/Prayer cards and confirm drag/drop runtime behavior on phone/tablet.
+- No build, tests, APK, emulator, or device validation in this source-only pass.
