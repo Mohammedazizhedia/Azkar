@@ -491,6 +491,18 @@ internal fun DailyPlanDashboardV2Content(
         }.getOrDefault(emptyList())
     }
     val adhkarGroupNames = remember(adhkarUserGroups) { adhkarUserGroups.associate { it.id to it.name } }
+    // Index V11 content and display placements once. The plan can contain many
+    // items; repeated firstOrNull scans during composition made scrolling costly.
+    val v11DhikrById = remember(v11ContentPackage) {
+        v11ContentPackage?.dhikr?.associateBy { it.id }.orEmpty()
+    }
+    val v11PlacementById = remember(v11ContentPackage) {
+        v11ContentPackage?.placements?.associateBy { it.id }.orEmpty()
+    }
+    val v11PlacementsByDhikrId = remember(v11ContentPackage) {
+        v11ContentPackage?.placements?.groupBy { it.dhikrId }.orEmpty()
+    }
+    val adhkarOptionsById = remember(adhkarOptions) { adhkarOptions.associateBy { it.id } }
     val adhkarGroupOrder = remember(adhkarUserGroups) { adhkarUserGroups.mapIndexed { index, group -> group.id to index }.toMap() }
     val adhkarMembershipOrder = remember(adhkarUserGroups) {
         adhkarUserGroups.associate { group ->
@@ -1283,8 +1295,8 @@ internal fun DailyPlanDashboardV2Content(
                                                             TextButton(onClick = {
                                                                 val placementId = item.sourcePlacementId
                                                                 val contentId = item.canonicalContentId
-                                                                val placement = v11ContentPackage?.placements?.firstOrNull { it.id == placementId }
-                                                                val content = v11ContentPackage?.dhikr?.firstOrNull { it.id == contentId }
+                                                                val placement = v11PlacementById[placementId]
+                                                                val content = v11DhikrById[contentId]
                                                                 if (placement != null && content != null) editingAdhkar = projected
                                                                 else mutationError = "تعذر فتح التعديل: موضع V11 الأصلي غير متاح."
                                                             }) { Text("تعديل", fontSize = 10.sp) }
@@ -1294,10 +1306,10 @@ internal fun DailyPlanDashboardV2Content(
                                                         }
                                                     }
                                                     memberIds.forEach { dhikrId ->
-                                                        val canonicalDhikr = v11ContentPackage?.dhikr?.firstOrNull { it.id == dhikrId }
-                                                        val canonicalPlacement = v11ContentPackage?.placements?.firstOrNull { it.id == item.sourcePlacementId && it.dhikrId == dhikrId }
-                                                            ?: v11ContentPackage?.placements?.firstOrNull { it.dhikrId == dhikrId }
-                                                        val displayDhikr = adhkarOptions.firstOrNull { it.id == item.sourcePlacementId }
+                                                        val canonicalDhikr = v11DhikrById[dhikrId]
+                                                        val canonicalPlacement = v11PlacementById[item.sourcePlacementId]?.takeIf { it.dhikrId == dhikrId }
+                                                            ?: v11PlacementsByDhikrId[dhikrId]?.firstOrNull()
+                                                        val displayDhikr = adhkarOptionsById[item.sourcePlacementId]
                                                             ?: canonicalDhikr?.let { content ->
                                                                 Dhikr(
                                                                     id = item.sourcePlacementId ?: content.id,
