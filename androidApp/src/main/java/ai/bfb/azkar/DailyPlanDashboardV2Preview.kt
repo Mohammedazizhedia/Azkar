@@ -229,104 +229,6 @@ internal fun DailyPlanDashboardV2Screen(
                 .onFailure { monthCalendarError = it.message ?: "تعذر قراءة بيانات التقويم." }
         }
     }
-    val appointmentRuleStore = remember(context) { DailyPlanRuleStore(context.applicationContext) }
-    val appointmentBundle = remember(context, refreshToken, contentRevision) { appointmentRuleStore.load() }
-    val appointmentEntries = remember(appointmentBundle, operationalToday) {
-        buildList {
-            appointmentBundle.routines.forEach { rule ->
-                if (rule.activeUntil == null || rule.activeUntil >= operationalToday) {
-                    rule.items.filter { it.axis == PlanAxis.ADHKAR }.forEach { item ->
-                        add(MyAppointmentEntry(
-                            ruleId = rule.id,
-                            item = item,
-                            placement = rule.placement,
-                            recurrence = rule.recurrence,
-                            enabled = rule.enabled,
-                            occursToday = rule.appliesOn(operationalToday)
-                        ))
-                    }
-                }
-            }
-            appointmentBundle.scheduledRules.forEach { rule ->
-                val futureOrCurrent = when (val recurrence = rule.recurrence) {
-                    is PlanRecurrence.Once -> recurrence.date >= operationalToday
-                    else -> rule.activeUntil == null || rule.activeUntil >= operationalToday
-                }
-                if (futureOrCurrent) {
-                    rule.items.filter { it.axis == PlanAxis.ADHKAR }.forEach { item ->
-                        add(MyAppointmentEntry(
-                            ruleId = rule.id,
-                            item = item,
-                            placement = rule.placement,
-                            recurrence = rule.recurrence,
-                            enabled = rule.enabled,
-                            occursToday = rule.appliesOn(operationalToday)
-                        ))
-                    }
-                }
-            }
-        }.sortedWith(compareBy<MyAppointmentEntry>({ !it.enabled }, { it.item.scheduledAt ?: "99:99" }, { it.item.title }))
-    }
-    fun mutateAppointment(entry: MyAppointmentEntry, enabled: Boolean? = null, delete: Boolean = false) {
-        runCatching {
-            closureStore.withOpenDate(operationalToday) {
-                val current = appointmentRuleStore.load()
-                fun inDateRange(from: LocalDate?, until: LocalDate?): Boolean =
-                    (from == null || from <= operationalToday) && (until == null || until >= operationalToday)
-                val routines = current.routines.mapNotNull { rule ->
-                    if (rule.id != entry.ruleId || !inDateRange(rule.activeFrom, rule.activeUntil) ||
-                        rule.items.none { it.id == entry.item.id }) rule
-                    else if (delete) {
-                        val remaining = rule.items.filterNot { it.id == entry.item.id }
-                        if (remaining.isEmpty()) null else rule.copy(items = remaining)
-                    } else rule.copy(enabled = enabled ?: rule.enabled)
-                }
-                val scheduled = current.scheduledRules.mapNotNull { rule ->
-                    if (rule.id != entry.ruleId || !inDateRange(rule.activeFrom, rule.activeUntil) ||
-                        rule.items.none { it.id == entry.item.id }) rule
-                    else if (delete) {
-                        val remaining = rule.items.filterNot { it.id == entry.item.id }
-                        if (remaining.isEmpty()) null else rule.copy(items = remaining)
-                    } else rule.copy(enabled = enabled ?: rule.enabled)
-                }
-                appointmentRuleStore.save(current.copy(routines = routines, scheduledRules = scheduled))
-            }
-        }.onSuccess {
-            refreshToken++
-        }.onFailure { failure ->
-            mutationError = failure.message ?: "تعذر تحديث الموعد."
-        }
-    }
-    if (showAppointments) {
-        MyAppointmentsScreen(
-            entries = appointmentEntries,
-            selectedDate = operationalToday,
-            palette = palette,
-            onBack = { showAppointments = false },
-            onAdd = {
-                showAppointments = false
-                adhkarInitialRoutine = true
-                showAdhkarEditor = true
-            },
-            onEdit = { entry ->
-                val origin = if (entry.recurrence is PlanRecurrence.Once) PlanRuleOrigin.SCHEDULED else PlanRuleOrigin.ROUTINE
-                editingAdhkar = ProjectedPlanItem(
-                    projectionId = entry.ruleId + ":" + entry.item.id,
-                    item = entry.item,
-                    placement = entry.placement,
-                    origin = origin,
-                    sourceRuleId = entry.ruleId
-                )
-                adhkarInitialRoutine = origin == PlanRuleOrigin.ROUTINE
-                showAppointments = false
-                showAdhkarEditor = true
-            },
-            onToggle = { entry, enabled -> mutateAppointment(entry, enabled = enabled) },
-            onDelete = { entry -> mutateAppointment(entry, delete = true) }
-        )
-        return
-    }
-
     Column(
         modifier = Modifier.fillMaxSize().then(if (isEmeraldSanctuaryBackground(palette.background)) Modifier.emeraldSanctuaryBackground(palette.background, palette.accent) else Modifier.background(palette.background)).verticalScroll(rememberScrollState()).fillMaxWidth().widthIn(max = 1080.dp).padding(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -707,6 +609,103 @@ internal fun DailyPlanDashboardV2Content(
             DailyPlanClosureStore(context.applicationContext)
         )
     }
+    val appointmentRuleStore = remember(context) { DailyPlanRuleStore(context.applicationContext) }
+    val appointmentBundle = remember(context, refreshToken, contentRevision) { appointmentRuleStore.load() }
+    val appointmentEntries = remember(appointmentBundle, operationalToday) {
+        buildList {
+            appointmentBundle.routines.forEach { rule ->
+                if (rule.activeUntil == null || rule.activeUntil >= operationalToday) {
+                    rule.items.filter { it.axis == PlanAxis.ADHKAR }.forEach { item ->
+                        add(MyAppointmentEntry(
+                            ruleId = rule.id,
+                            item = item,
+                            placement = rule.placement,
+                            recurrence = rule.recurrence,
+                            enabled = rule.enabled,
+                            occursToday = rule.appliesOn(operationalToday)
+                        ))
+                    }
+                }
+            }
+            appointmentBundle.scheduledRules.forEach { rule ->
+                val futureOrCurrent = when (val recurrence = rule.recurrence) {
+                    is PlanRecurrence.Once -> recurrence.date >= operationalToday
+                    else -> rule.activeUntil == null || rule.activeUntil >= operationalToday
+                }
+                if (futureOrCurrent) {
+                    rule.items.filter { it.axis == PlanAxis.ADHKAR }.forEach { item ->
+                        add(MyAppointmentEntry(
+                            ruleId = rule.id,
+                            item = item,
+                            placement = rule.placement,
+                            recurrence = rule.recurrence,
+                            enabled = rule.enabled,
+                            occursToday = rule.appliesOn(operationalToday)
+                        ))
+                    }
+                }
+            }
+        }.sortedWith(compareBy<MyAppointmentEntry>({ !it.enabled }, { it.item.scheduledAt ?: "99:99" }, { it.item.title }))
+    }
+    fun mutateAppointment(entry: MyAppointmentEntry, enabled: Boolean? = null, delete: Boolean = false) {
+        runCatching {
+            closureStore.withOpenDate(operationalToday) {
+                val current = appointmentRuleStore.load()
+                fun inDateRange(from: LocalDate?, until: LocalDate?): Boolean =
+                    (from == null || from <= operationalToday) && (until == null || until >= operationalToday)
+                val routines = current.routines.mapNotNull { rule ->
+                    if (rule.id != entry.ruleId || !inDateRange(rule.activeFrom, rule.activeUntil) ||
+                        rule.items.none { it.id == entry.item.id }) rule
+                    else if (delete) {
+                        val remaining = rule.items.filterNot { it.id == entry.item.id }
+                        if (remaining.isEmpty()) null else rule.copy(items = remaining)
+                    } else rule.copy(enabled = enabled ?: rule.enabled)
+                }
+                val scheduled = current.scheduledRules.mapNotNull { rule ->
+                    if (rule.id != entry.ruleId || !inDateRange(rule.activeFrom, rule.activeUntil) ||
+                        rule.items.none { it.id == entry.item.id }) rule
+                    else if (delete) {
+                        val remaining = rule.items.filterNot { it.id == entry.item.id }
+                        if (remaining.isEmpty()) null else rule.copy(items = remaining)
+                    } else rule.copy(enabled = enabled ?: rule.enabled)
+                }
+                appointmentRuleStore.save(current.copy(routines = routines, scheduledRules = scheduled))
+            }
+        }.onSuccess {
+            refreshToken++
+        }.onFailure { failure ->
+            mutationError = failure.message ?: "تعذر تحديث الموعد."
+        }
+    }
+    if (showAppointments) {
+        MyAppointmentsScreen(
+            entries = appointmentEntries,
+            selectedDate = operationalToday,
+            palette = palette,
+            onBack = { showAppointments = false },
+            onAdd = {
+                showAppointments = false
+                adhkarInitialRoutine = true
+                showAdhkarEditor = true
+            },
+            onEdit = { entry ->
+                val origin = if (entry.recurrence is PlanRecurrence.Once) PlanRuleOrigin.SCHEDULED else PlanRuleOrigin.ROUTINE
+                editingAdhkar = ProjectedPlanItem(
+                    projectionId = entry.ruleId + ":" + entry.item.id,
+                    item = entry.item,
+                    placement = entry.placement,
+                    origin = origin,
+                    sourceRuleId = entry.ruleId
+                )
+                adhkarInitialRoutine = origin == PlanRuleOrigin.ROUTINE
+                showAppointments = false
+                showAdhkarEditor = true
+            },
+            onToggle = { entry, enabled -> mutateAppointment(entry, enabled = enabled) },
+            onDelete = { entry -> mutateAppointment(entry, delete = true) }
+        )
+    }
+
     var progress by remember(source) {
         mutableStateOf((source as? DailyPlanDashboardSource.OpenV2)?.progress?.let { snapshot ->
             val date = (source as DailyPlanDashboardSource.OpenV2).date
