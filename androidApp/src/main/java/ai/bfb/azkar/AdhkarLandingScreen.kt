@@ -111,9 +111,9 @@ internal fun AdhkarLandingScreen(
             Surface(
                 Modifier.fillMaxWidth().clickable(onClick = onOpenFavorites),
                 shape = RoundedCornerShape(19.dp),
-                color = accentColor.copy(alpha = .10f),
+                color = surfaceColor,
                 border = BorderStroke(1.dp, accentColor.copy(alpha = .25f)),
-                shadowElevation = 5.dp
+                shadowElevation = 0.dp
             ) {
                 Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.Favorite, contentDescription = null, tint = accentColor, modifier = Modifier.size(20.dp))
@@ -142,7 +142,7 @@ internal fun AdhkarLandingScreen(
                             if (activeDragTarget == collection.id || activeDropTargetId == collection.id) 2.dp else 1.dp,
                             accentColor.copy(alpha = if (activeDragTarget == collection.id || activeDropTargetId == collection.id) .9f else .24f)
                         ),
-                        shadowElevation = 7.dp
+                        shadowElevation = 0.dp
                     ) {
                         Row(
                             Modifier.fillMaxWidth().clickable { onOpenCollection(collection.id) }
@@ -178,7 +178,7 @@ internal fun AdhkarLandingScreen(
                         Surface(
                             Modifier.fillMaxWidth().padding(start = 13.dp),
                             shape = RoundedCornerShape(18.dp),
-                            color = surfaceColor.copy(alpha = .78f),
+                            color = surfaceColor,
                             border = BorderStroke(1.dp, accentColor.copy(alpha = .17f))
                         ) {
                             Column(Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
@@ -218,7 +218,7 @@ internal fun AdhkarLandingScreen(
                     shape = RoundedCornerShape(19.dp),
                     color = surfaceColor,
                     border = BorderStroke(if (activeDragTarget == "usergroup:${group.id}") 2.dp else 1.dp, accentColor.copy(alpha = if (activeDragTarget == "usergroup:${group.id}") .9f else .19f)),
-                    shadowElevation = 4.dp
+                    shadowElevation = 0.dp
                 ) {
                     Row(Modifier.padding(horizontal = 15.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.FolderOpen, contentDescription = null, tint = accentColor, modifier = Modifier.size(20.dp))
