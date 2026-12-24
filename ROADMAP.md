@@ -4300,7 +4300,7 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [ ] Confirm the editor lists the complete V11 placements and can save a new group membership.
 
 ### Canonical Adhkar group links in Daily Plan — 2026-12-24
-- [x] Add a plan-authoring mode that links any saved user group by ID without copying its Dhikr members.
++ [x] Add plan-authoring modes to link an existing group or create a named composite group from selected existing groups, then save the plan link without copying Dhikr members.
 - [x] Store the group's plan link as one normal V2 Adhkar rule item; date, placement, time, recurrence, and active-until remain independent schedule metadata.
 - [x] Support editing a group link while preserving its recurrence and active range.
 - [x] Replace the old Daily Plan Adhkar member-card presentation with canonical group links; retain legacy rule/progress data without rewriting it.
