@@ -1,3 +1,10 @@
+## 2026-12-24 — Cross-screen shading audit deepened
+
+- Recorded verified runtime defaults and call paths: glass is disabled by default in AccessibilitySettings, but enabled glass couples opacity/glow to both gradients and a minimum shadow in the shared surface.
+- Identified additional active contributors: icon tile 0.5dp minimum shadow, HomeQuickAction 1dp minimum, Daily Plan 1dp axis/selected surfaces, and optional Home ELEVATED 5dp/6dp cards.
+- Distinguished actual shadows from alpha gradients in Adhkar reading surfaces and from the flat Prayer countdown surface.
+- Defined the permanent shared fix contract: independent fill/tint/glow/shadow/state channels, explicit depth tokens, zero-shadow defaults and no stacked elevation. No UI behavior changed and no APK was built.
+
 ## 2026-12-24 — Cross-screen shading audit accepted
 
 - Accepted a cross-screen shading investigation for the upcoming release (issue #250). Added an architecture audit document recording confirmed shared glass/elevation/gradient sources and the permanent-fix direction. This commit records scope and evidence only; no UI behavior changed and no APK was built.
