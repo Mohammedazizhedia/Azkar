@@ -64,9 +64,9 @@ internal fun AdhkarReadingCard(
     Column(
         Modifier.fillMaxWidth()
             .then(if (reduceMotion) Modifier else Modifier.animateContentSize())
-            .shadow(9.dp, RoundedCornerShape(cardCornerRadius.dp), clip = false)
+            .shadow(0.dp, RoundedCornerShape(cardCornerRadius.dp), clip = false)
             .clip(RoundedCornerShape(cardCornerRadius.dp))
-            .background(Brush.verticalGradient(listOf(palette.surface, palette.accent.copy(alpha = .055f), palette.surface)))
+            .background(Brush.verticalGradient(listOf(palette.surface, palette.accent.copy(alpha = .14f), palette.surface)))
             .border(
                 if (isReorderTarget) 2.5.dp else if (showVerificationColors && verificationColorStyle == "BORDER") 1.5.dp else 1.dp,
                 if (isReorderTarget) palette.accent.copy(alpha = .95f)
@@ -148,11 +148,12 @@ internal fun AdhkarReadingCard(
                 contentAlignment = Alignment.Center
             ) {
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(3.dp),
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box(Modifier.width(7.dp).height(1.dp).background(statusColor.copy(alpha = .9f)))
-                    Box(Modifier.width(7.dp).height(1.dp).background(statusColor.copy(alpha = .9f)))
+                    Box(
+                        Modifier.size(8.dp).clip(CircleShape).background(statusColor)
+                    )
                     Text(
                         if (count >= target) "مكتملة" else "غير مكتملة",
                         color = statusColor,
@@ -160,7 +161,6 @@ internal fun AdhkarReadingCard(
                         fontWeight = FontWeight.Bold,
                         maxLines = 1
                     )
-                    Box(Modifier.size(8.dp).clip(CircleShape).background(statusColor))
                 }
             }
 
