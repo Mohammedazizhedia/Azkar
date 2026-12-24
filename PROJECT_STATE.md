@@ -5165,3 +5165,11 @@ Latest source head includes the final zero-elevation correction in the Daily Pla
 - The shared Glass controls remain functional as opaque tint/border adjustments; opacity and glow no longer trigger shadow or translucent haze.
 - Whole-file cleanup remains intentionally limited: six unreachable private composables were removed from MainActivity. No full source file was deleted because current candidates remain active routes, migration compatibility or archived evidence outside the build.
 - Verification target: exact main head after the [verify] documentation commit. Unit tests, Kotlin compilation, Android test compilation and lint only. APK and emulator gates are not requested.
+
+
+## 2026-12-24 — final root/panel shading pass
+
+- Daily Plan section header and task-card accent fills now blend opaquely with their theme surface instead of exposing parent colors through alpha overlays.
+- Home dashboard no longer paints the residual low-alpha accent gradient behind content in non-Emerald themes.
+- User-selected home image protection overlay, semantic progress/selection states, Mushaf page visuals and local counter-control styling remain intentionally functional.
+- Source changes are on main; exact-head no-APK verification is pending.
