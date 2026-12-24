@@ -5221,3 +5221,6 @@ Verification trigger: exact-head [verify] for focus-counter and floating-bubble 
 - “Add appointment” reuses the existing Adhkar authoring flow; “Edit” reopens the existing item editor.
 - Mutations are guarded by the existing date-closure lock and use the existing rule store. No parallel schedule database was introduced.
 - Exact-head verification is required. This is source-only work: no APK, emulator, or device test was run.
+
+
+Verification trigger: exact-main [verify] for the Adhkar appointments center first implementation. Run unit tests, Android test compilation, Kotlin compilation, and lint only. APK packaging and emulator execution remain disabled.
