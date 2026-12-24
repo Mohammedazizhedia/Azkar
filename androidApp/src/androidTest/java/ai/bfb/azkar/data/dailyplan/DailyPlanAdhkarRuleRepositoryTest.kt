@@ -146,12 +146,19 @@ class DailyPlanAdhkarRuleRepositoryTest {
                 canonicalContentId = "v11:dhikr",
                 sourcePlacementId = "placement-dhikr"
             )
+            val sibling = PlanItem(
+                id = "schedule-sibling",
+                axis = PlanAxis.ADHKAR,
+                title = "ذكر شقيق",
+                canonicalContentId = "v11:sibling",
+                sourcePlacementId = "placement-sibling"
+            )
             store.save(DailyPlanRuleBundle(routines = listOf(
                 RoutineTemplateRule(
                     id = "schedule-edit-rule",
                     revision = 1,
                     placement = PlanPlacement.MORNING,
-                    items = listOf(item),
+                    items = listOf(item, sibling),
                     activeFrom = date,
                     recurrence = PlanRecurrence.Daily
                 )
@@ -171,10 +178,16 @@ class DailyPlanAdhkarRuleRepositoryTest {
                 updateSchedule = true
             )
 
-            val saved = store.load().routines.single()
-            assertEquals(weekly, saved.recurrence)
-            assertEquals(activeUntil, saved.activeUntil)
-            assertEquals("ذكر بعد التعديل", saved.items.single().title)
+            val saved = store.load().routines
+            assertEquals(2, saved.size)
+            val originalRule = saved.single { it.id == "schedule-edit-rule" }
+            val editedRule = saved.single { it.id != "schedule-edit-rule" }
+            assertEquals(PlanRecurrence.Daily, originalRule.recurrence)
+            assertEquals(null, originalRule.activeUntil)
+            assertEquals(listOf("schedule-sibling"), originalRule.items.map { it.id })
+            assertEquals(weekly, editedRule.recurrence)
+            assertEquals(activeUntil, editedRule.activeUntil)
+            assertEquals("ذكر بعد التعديل", editedRule.items.single().title)
         } finally {
             if (oldRules == null) prefs.edit().remove("rule_bundle_v1").commit()
             else prefs.edit().putString("rule_bundle_v1", oldRules).commit()
