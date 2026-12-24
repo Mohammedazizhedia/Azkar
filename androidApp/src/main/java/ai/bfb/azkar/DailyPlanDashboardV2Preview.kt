@@ -2095,6 +2095,10 @@ internal fun DailyPlanDashboardV2Content(
                         }
                         if (showAdhkarEditor || editingAdhkar != null) {
                             val editing = editingAdhkar
+                            val editingSchedule = editing?.sourceRuleId?.let { ruleId ->
+                                appointmentBundle.routines.firstOrNull { it.id == ruleId }?.let { it.recurrence to it.activeUntil }
+                                    ?: appointmentBundle.scheduledRules.firstOrNull { it.id == ruleId }?.let { it.recurrence to it.activeUntil }
+                            }
                             val initialSelection = editing?.item?.let { item ->
                                 val placement = v11PlacementById[item.sourcePlacementId]
                                 val content = v11DhikrById[item.canonicalContentId]
@@ -2106,6 +2110,8 @@ internal fun DailyPlanDashboardV2Content(
                                 activeDate = presentation.date,
                                 sourcePackage = v11ContentPackage,
                                 initialRoutine = editing?.origin == PlanRuleOrigin.ROUTINE || (editing == null && adhkarInitialRoutine),
+                                initialRecurrence = editingSchedule?.first,
+                                initialActiveUntil = editingSchedule?.second,
                                 initialSelection = initialSelection,
                                 existingPlacementIds = if (editing == null) {
                                     presentation.sections.flatMap { it.items }
