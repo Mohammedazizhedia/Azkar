@@ -29,10 +29,11 @@ fun Modifier.unifiedAdhkarDragHandle(
         var draggedPosition = handleCenter
         var targetId: String? = itemId
         var dragging = false
+        var hasMoved = false
         var autoScrollJob: kotlinx.coroutines.Job? = null
 
         fun updateTarget() {
-            val next = resolveTarget(draggedPosition)?.takeIf { it in targetIds && it != itemId }
+            val next = resolveTarget(draggedPosition)?.takeIf { it in targetIds }
             targetId = next
             onTargetChanged(next)
         }
@@ -47,11 +48,14 @@ fun Modifier.unifiedAdhkarDragHandle(
                 draggedPosition = handleCenter + touchDelta
                 targetId = itemId
                 dragging = true
+                hasMoved = false
                 onTargetChanged(itemId)
                 autoScrollJob = launch {
                     while (isActive && dragging) {
-                        onAutoScroll(draggedPosition)
-                        updateTarget()
+                        if (hasMoved) {
+                            onAutoScroll(draggedPosition)
+                            updateTarget()
+                        }
                         delay(16)
                     }
                 }
@@ -59,6 +63,7 @@ fun Modifier.unifiedAdhkarDragHandle(
             onDrag = { change, dragAmount ->
                 change.consume()
                 draggedPosition += if (axis == UnifiedAdhkarDragAxis.HORIZONTAL) dragAmount.x else dragAmount.y
+                hasMoved = true
                 updateTarget()
             },
             onDragEnd = {
