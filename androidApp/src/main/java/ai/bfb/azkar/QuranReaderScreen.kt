@@ -1546,7 +1546,7 @@ internal fun QuranReaderScreen(
                         modifier = Modifier.weight(0.36f).fillMaxHeight().padding(start = 8.dp, top = 12.dp, end = 12.dp, bottom = 12.dp),
                         color = surface,
                         shape = RoundedCornerShape(20.dp),
-                        tonalElevation = 2.dp
+                        tonalElevation = 0.dp
                     ) {
                         Column(
                             Modifier.fillMaxSize().padding(18.dp).verticalScroll(rememberScrollState()),
