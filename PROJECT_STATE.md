@@ -5011,3 +5011,4 @@ V2 Adhkar reminder completion now reads the same group-context counter as the vi
 - Group open resolves current recursive membership and canonical de-duplication across different source placements. The normal target resolver remains responsible for default/ijtihadi targets.
 - Added instrumentation coverage for group-link persistence/edit behavior and canonical ID de-duplication tests. No tests, compilation, APK, emulator, or device validation have been run.
 - Source commits: 2172b25, ea433be, dee096b, 40cdfde, f2c7cba, 4f7ed7e, 2b21f4f, 1282d94, 9c5d5aa, 51c094f, 0baa055, ed251a9, 3307f0d, 6203d50, 13f95f2, 698cbbc.
+- Follow-up commits: 71cfaf7 (create-composite authoring), 6c4c67f (persist new group before plan link with rollback), 40160ba and f215972 (refresh shared group-tree indexes), 7715c8f (preserve selected inclusion order), 23db813 and e000a0f/7f0f756 (subgroup/canonical/create regression coverage), a7ceaec (selection-level canonical de-dup test).
