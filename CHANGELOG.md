@@ -1,3 +1,8 @@
+## Unreleased — Daily Plan group isolation
+
+- Removed the Daily Plan authoring side effect that appended selected canonical dhikr IDs into an existing saved group. Selecting a group no longer mutates its membership when saving plan entries.
+- This is a data-integrity guardrail only. Composite group support, independent schedule-link persistence, link-only Daily Plan rendering/navigation, migration, and verification are still pending.
+
 ## Unreleased — 2026-12-24 (Composite Adhkar groups + Daily Plan links)
 
 - Approved architecture for named composite Adhkar groups that can contain references to any existing groups and resolve recursively with canonical-ID de-duplication.
