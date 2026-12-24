@@ -145,7 +145,15 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     val validMonthDays = parsedMonthDays.isNotEmpty() &&
         parsedMonthDays.all { it in 1..31 } &&
         monthTokens.all { it.isBlank() || it.trim().toIntOrNull() != null }
-    val recurrence = if (!routine) null else when (routineKind) {
+    val existingRecurrenceUnchanged = when (val original = initialRecurrence) {
+        PlanRecurrence.Daily -> routineKind == AdhkarRoutineKind.DAILY
+        is PlanRecurrence.Weekly -> routineKind == AdhkarRoutineKind.WEEKLY && weekdays == original.daysOfWeek
+        is PlanRecurrence.Monthly -> routineKind == AdhkarRoutineKind.MONTHLY && parsedMonthDays == setOf(original.dayOfMonth)
+        is PlanRecurrence.MonthlyDays -> routineKind == AdhkarRoutineKind.MONTHLY && parsedMonthDays == original.daysOfMonth
+        is PlanRecurrence.Yearly -> routineKind == AdhkarRoutineKind.YEARLY
+        else -> false
+    }
+    val recurrence = if (!routine) null else if (existingRecurrenceUnchanged) initialRecurrence else when (routineKind) {
         AdhkarRoutineKind.DAILY -> PlanRecurrence.Daily
         AdhkarRoutineKind.WEEKLY -> weekdays.takeIf { it.isNotEmpty() }?.let { PlanRecurrence.Weekly(activeDate, it) }
         AdhkarRoutineKind.MONTHLY -> if (validMonthDays) PlanRecurrence.MonthlyDays(activeDate, parsedMonthDays) else null
@@ -594,7 +602,9 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                     Text("طريقة الإضافة", style = MaterialTheme.typography.labelLarge)
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         FilterChip(selected = routine, onClick = { routine = true }, label = { Text("يتكرر تلقائيًا") })
-                        FilterChip(selected = !routine, onClick = { routine = false }, label = { Text("لهذا اليوم فقط") })
+                        if (initialRecurrence == null || initialRecurrence is PlanRecurrence.Once) {
+                            FilterChip(selected = !routine, onClick = { routine = false }, label = { Text("لهذا اليوم فقط") })
+                        }
                     }
                     Text(
                         if (routine) "سيظهر الذكر في الأيام التالية حسب التكرار المختار." else "سيُضاف إلى التاريخ المحدد فقط.",
