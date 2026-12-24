@@ -5201,3 +5201,12 @@ Verification trigger: exact-head [verify] for focus-counter and floating-bubble 
 - The global palette now receives the pre-composited opaque `effectiveGlassSurface`. Saved glass opacity remains meaningful as an opaque color blend, while dedicated Glass components continue receiving the configured opacity/glow treatment. No feature settings or interactions were removed.
 - This addresses the confirmed app-wide alpha leak; remaining local semantic tints and intentional Quran page depth are preserved. Device visual acceptance is still required to rule out platform/display-specific effects.
 - No APK or emulator run. Exact-head no-APK verification required.
+
+
+## 2026-12-24 — My Appointments on main
+
+- Connected the existing My Appointments surface to the V2 Adhkar schedule rules; the screen remains an independent schedule-management view, not a second schedule store.
+- Fixed pause/delete for future one-time appointments: mutations now lock the appointment's effective date and match the rule/item identity without incorrectly filtering against today's active range.
+- Added one-time appointment date and active-from/active-until context to appointment cards.
+- Preserved library content and progress records when a schedule is deleted. No APK or emulator run; exact-head no-APK verification remains required.
+- Legacy `DailyPlanDashboardScreen.kt` was not deleted: the active V2 route still calls `currentDailyPlanOperationalDate` from that file. Extract shared date-resolution utilities and prove all remaining references/build inputs before removing the old source path.
