@@ -1150,7 +1150,33 @@ internal fun DailyPlanDashboardV2Content(
                                                             val quranSiblings = visibleSectionItems.filter { candidate ->
                                                                 candidate.item.axis == PlanAxis.QURAN && candidate.sourceRuleId == sourceRuleId && candidate.origin == projected.origin
                                                             }
+                                                            val quranPeerRules = visibleSectionItems
+                                                                .filter { candidate ->
+                                                                    candidate.item.axis == PlanAxis.QURAN && candidate.sourceRuleId != null &&
+                                                                        candidate.origin == projected.origin && candidate.placement == projected.placement
+                                                                }
+                                                                .distinctBy { it.sourceRuleId }
+                                                            val isFirstItemInQuranRule = quranSiblings.firstOrNull()?.item?.id == item.id
                                                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+                                                                if (quranPeerRules.size > 1 && isFirstItemInQuranRule) {
+                                                                    DailyPlanVerticalDragHandle(
+                                                                        itemId = "quran-rule::$sourceRuleId",
+                                                                        siblingIds = quranPeerRules.map { "quran-rule::${it.sourceRuleId}" },
+                                                                        rowCenters = quranDragCenters, accent = sectionAccent,
+                                                                        onDrop = { targetKey ->
+                                                                            val targetRuleId = targetKey.substringAfter("quran-rule::")
+                                                                            runCatching {
+                                                                                val ordered = quranPeerRules.mapNotNull { it.sourceRuleId }.toMutableList()
+                                                                                val from = ordered.indexOf(sourceRuleId); val to = ordered.indexOf(targetRuleId)
+                                                                                require(from >= 0 && to >= 0 && from != to)
+                                                                                val moving = ordered.removeAt(from); ordered.add(ordered.indexOf(targetRuleId), moving)
+                                                                                if (projected.origin == PlanRuleOrigin.ROUTINE) quranRuleRepository.reorderRoutineRules(presentation.date, ordered)
+                                                                                else quranRuleRepository.reorderScheduledRules(presentation.date, ordered)
+                                                                            }.onSuccess { mutationError = "تم ترتيب أوراد القرآن بالسحب."; onQuranRuleChanged() }
+                                                                             .onFailure { mutationError = it.message ?: "تعذر ترتيب أوراد القرآن." }
+                                                                        }
+                                                                    )
+                                                                }
                                                                 if (quranSiblings.size > 1) {
                                                                     DailyPlanVerticalDragHandle(
                                                                         itemId = "quran::$sourceRuleId::${item.id}",
