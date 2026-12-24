@@ -1,3 +1,10 @@
+## Unreleased — 2026-12-24 (Unified Adhkar drag migration)
+
+- Added a single shared Compose drag lifecycle for Adhkar reorder surfaces, with vertical/horizontal axes, stable sibling targets, consistent cancellation/drop handling and optional edge auto-scroll.
+- Migrated landing collections/subgroups/user groups, user-group tree management, selected-member ordering, reader items, drawer categories and matrix group headers to the shared engine.
+- Routed sibling move operations through the shared domain ordering policy and kept existing persistence/data formats intact.
+- Removed superseded direct gesture implementations from migrated surfaces. CI verification is pending; no APK or emulator was run.
+
 ## Unreleased — 2026-12-24 (Unified Adhkar reorder foundation)
 
 - Documented the unified reorder architecture and selected the existing validated group-tree persistence operation as the closest repairable base; no restart or destructive cleanup.
