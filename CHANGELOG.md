@@ -3226,3 +3226,10 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Preserved existing drag/drop constraints and distinct Adhkar progress contexts.
 - Lazy list composition and the missing-group display issue remain open. No manual APK/device validation was performed.
 - Commits: `bf01959`, `37e56f3`, `c1109b4`.
+
+## 2026-12-24 — Daily Plan groups and rendering
+- Corrected V11 placement uniqueness to be scoped to the selected user group, consistent with the editor. Different groups can now contain the same V11 placement; duplicate placement within one group is still rejected.
+- Added instrumentation regression coverage for cross-group reuse and same-group duplicate rejection.
+- Memoized presentation/group/count computations and removed repeated rule-list filtering in date projection.
+- Lazy composition and device validation remain pending; no APK or successful test/build is claimed.
+- Commits: `d628e48`, `a8ef16d`, `43babe9`, `03b1c32`, `7915e40`.
