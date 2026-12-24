@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -53,6 +52,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.pointer.pointerInput
+import ai.bfb.azkar.ui.reorder.unifiedAdhkarDragHandle
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
@@ -124,40 +124,32 @@ fun UserDhikrGroupManagementPanel(
     fun orderedSiblings(parentId: String?): List<UserDhikrGroup> =
         tree.groups.filter { it.parentId == parentId }.sortedBy { it.position }
 
-    fun groupDragModifier(groupId: String, parentId: String?): Modifier =
-        Modifier.pointerInput(groupId, parentId) {
-            var targetId = groupId
-            detectDragGesturesAfterLongPress(
-                onDragStart = {
-                    groupDragCenterY = groupBounds[groupId]?.center?.y ?: 0f
-                    targetId = groupId
-                },
-                onDrag = { change, dragAmount ->
-                    change.consume()
-                    groupDragCenterY += dragAmount.y
-                    val siblings = latestTree.groups.filter { it.parentId == parentId && it.id != groupId }
-                    targetId = siblings.mapNotNull { sibling ->
-                        groupBounds[sibling.id]?.let { sibling.id to kotlin.math.abs(it.center.y - groupDragCenterY) }
-                    }.minByOrNull { it.second }?.first ?: groupId
-                },
-                onDragEnd = {
-                    if (targetId != groupId) {
-                        val ids = latestTree.groups.filter { it.parentId == parentId }
-                            .sortedBy { it.position }.map { it.id }.toMutableList()
-                        val from = ids.indexOf(groupId)
-                        val to = ids.indexOf(targetId)
-                        if (from >= 0 && to >= 0) {
-                            val moving = ids.removeAt(from)
-                            val targetAfterRemoval = ids.indexOf(targetId)
-                            if (targetAfterRemoval >= 0) {
-                                ids.add(targetAfterRemoval, moving)
-                                mutate { controller.reorderSiblings(parentId, ids) }
-                            }
-                        }
-                    }
-                }
-            )
-        }
+    fun groupDragModifier(groupId: String, parentId: String?): Modifier {
+        val siblingIds = latestTree.groups.filter { it.parentId == parentId }
+            .sortedBy { it.position }.map { it.id }
+        return Modifier.unifiedAdhkarDragHandle(
+            itemId = groupId,
+            handleCenterY = groupBounds[groupId]?.center?.y ?: 0f,
+            targetIds = siblingIds,
+            resolveTarget = { draggedCenterY ->
+                siblingIds.asSequence()
+                    .filter { it != groupId }
+                    .mapNotNull { siblingId ->
+                        groupBounds[siblingId]?.let { siblingId to kotlin.math.abs(it.center.y - draggedCenterY) }
+                    }.minByOrNull { it.second }?.first
+            },
+            onDrop = { targetId ->
+                val currentIds = latestTree.groups.filter { it.parentId == parentId }
+                    .sortedBy { it.position }.map { it.id }
+                val reordered = ai.bfb.azkar.domain.groups.UnifiedAdhkarReorderPolicy
+                    .moveWithinScope(currentIds, groupId, targetId)
+                mutate { controller.reorderSiblings(parentId, reordered) }
+            },
+            onTargetChanged = { targetId ->
+                groupDragCenterY = targetId?.let { groupBounds[it]?.center?.y } ?: 0f
+            }
+        )
+    }
 
     fun groupBoundsCallback(groupId: String): (Rect) -> Unit = { groupBounds[groupId] = it }
 
@@ -384,33 +376,24 @@ fun UserDhikrGroupManagementPanel(
                                 Icon(
                                     Icons.Default.DragHandle,
                                     contentDescription = "اسحب لترتيب الذكر",
-                                    modifier = Modifier.size(28.dp).pointerInput(id) {
-                                        var dragCenterY = 0f
-                                        var targetId = id
-                                        detectDragGesturesAfterLongPress(
-                                            onDragStart = {
-                                                dragCenterY = memberBounds[id]?.center?.y ?: 0f
-                                                targetId = id
-                                            },
-                                            onDrag = { change, dragAmount ->
-                                                change.consume()
-                                                dragCenterY += dragAmount.y
-                                                targetId = latestMemberSelection.filter { it != id }
-                                                    .mapNotNull { candidate -> memberBounds[candidate]?.let {
-                                                        candidate to kotlin.math.abs(it.center.y - dragCenterY)
-                                                    } }.minByOrNull { it.second }?.first ?: id
-                                            },
-                                            onDragEnd = {
-                                                val current = latestMemberOrder.filter { it in latestMemberSelection }.toMutableList()
-                                                val from = current.indexOf(id)
-                                                val to = current.indexOf(targetId)
-                                                if (from >= 0 && to >= 0 && from != to) {
-                                                    current.add(to, current.removeAt(from))
-                                                    memberOrder = current + (latestMemberSelection - current.toSet()).toList()
-                                                }
-                                            }
-                                        )
-                                    }
+                                    modifier = Modifier.size(28.dp).unifiedAdhkarDragHandle(
+                                        itemId = id,
+                                        handleCenterY = memberBounds[id]?.center?.y ?: 0f,
+                                        targetIds = latestMemberOrder.filter { it in latestMemberSelection },
+                                        resolveTarget = { draggedCenterY ->
+                                            latestMemberSelection.asSequence().filter { it != id }
+                                                .mapNotNull { candidate -> memberBounds[candidate]?.let {
+                                                    candidate to kotlin.math.abs(it.center.y - draggedCenterY)
+                                                } }.minByOrNull { it.second }?.first
+                                        },
+                                        onDrop = { targetId ->
+                                            val current = latestMemberOrder.filter { it in latestMemberSelection }.toMutableList()
+                                            val reordered = ai.bfb.azkar.domain.groups.UnifiedAdhkarReorderPolicy
+                                                .moveWithinScope(current, id, targetId)
+                                            memberOrder = reordered + (latestMemberSelection - reordered.toSet()).toList()
+                                        },
+                                        onTargetChanged = {}
+                                    )
                                 )
                                 Box {
                                     IconButton(
