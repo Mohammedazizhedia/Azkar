@@ -345,6 +345,7 @@ internal fun DailyPlanDashboardV2Screen(
             showVerificationColors = showVerificationColors,
             verificationColorStyle = verificationColorStyle,
             onOpenAdhkar = onOpenAdhkar,
+            onUserGroupTreeChanged = onUserGroupTreeChanged,
             onOpenQuran = onOpenQuran,
             onQuranRuleChanged = {
                 refreshToken++
@@ -379,6 +380,7 @@ internal fun DailyPlanDashboardV2Content(
     showVerificationColors: Boolean,
     verificationColorStyle: String,
     onOpenAdhkar: (List<String>, Map<String, Int>, LocalDate, String, String?, String?, List<String>) -> Unit = { _, _, _, _, _, _, _ -> },
+    onUserGroupTreeChanged: () -> Unit = {},
     onOpenQuran: (ProjectedPlanItem, java.time.LocalDate) -> Unit = { _, _ -> },
     onQuranRuleChanged: () -> Unit = {},
     onRetry: () -> Unit = {}
