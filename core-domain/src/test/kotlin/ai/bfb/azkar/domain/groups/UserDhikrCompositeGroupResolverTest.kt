@@ -57,6 +57,12 @@ class UserDhikrCompositeGroupResolverTest {
         assertThrows(IllegalArgumentException::class.java) {
             UserDhikrGroupTree(listOf(group("root", included = listOf("root"))))
         }
+        assertThrows(IllegalArgumentException::class.java) {
+            UserDhikrGroupTree(listOf(
+                group("root"),
+                group("child", included = listOf("root")).copy(parentId = "root")
+            ))
+        }
     }
 
     @Test
