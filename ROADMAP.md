@@ -4504,3 +4504,9 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [ ] Retire only the confirmed-dead UI path; preserve any shared logic until migrated and verified.
 - [ ] Complete exact-head Kotlin, test-compilation, and lint verification before marking this milestone complete.
 - Constraint: no APK build and no emulator unless explicitly requested.
+
+
+## 2026-12-24 — Appointment boundary compile repair
+- Fixed the V2 screen/content ownership boundary: appointment visibility is now passed into the content composable with an explicit state callback, and mutations request a parent refresh through the existing retry callback.
+- Fixed nullable `activeUntil` cross-module smart-cast usage in appointment projection.
+- CI on the preceding refactor commit exposed these compile errors; exact-head no-APK verification is required before considering this repair validated.
