@@ -3340,3 +3340,8 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Replaced translucent card fills and removed local drop/tonal elevation across Adhkar, Daily Plan, Prayer and app-shell screens while preserving borders, semantic highlights, drag/drop state and custom image backgrounds.
 - Removed six unreachable private composables from MainActivity and two now-unused imports.
 - Whole-file deletion remains pending reachability proof; no historical/migration/test/build input was deleted. No APK or emulator run.
+
+
+## Verification gate
+
+- Request no-APK Gradle verification on this exact `main` head: unit tests, Kotlin compilation (debug/release/test), and lint. Emulator and APK packaging remain disabled.
