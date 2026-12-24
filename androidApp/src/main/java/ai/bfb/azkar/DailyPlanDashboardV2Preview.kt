@@ -405,6 +405,8 @@ internal fun DailyPlanDashboardV2Content(
         DailyPlanV2AchievementRepository(closureStore, closureCoordinator, archiveStore)
     }
     var installedSurahNames by remember(context) { mutableStateOf<Map<Int, String>>(emptyMap()) }
+    var installedJuzLabels by remember(context) { mutableStateOf<Map<Int, String>>(emptyMap()) }
+    var installedHizbLabels by remember(context) { mutableStateOf<Map<Int, String>>(emptyMap()) }
     var installedAyahCounts by remember(context) { mutableStateOf<Map<Int, Int>>(emptyMap()) }
     var v11ContentPackage by remember(context) { mutableStateOf<ContentPackage?>(null) }
     LaunchedEffect(context, contentRevision) {
@@ -414,6 +416,21 @@ internal fun DailyPlanDashboardV2Content(
         installedSurahNames = (1..114).associateWith { number ->
             installedQuran?.surahArabicNames?.get(number)?.takeIf(String::isNotBlank) ?: madinahSurahNames[number]
         }
+        installedJuzLabels = installedQuran?.let { pkg ->
+            (1..30).mapNotNull { number ->
+                pkg.ayahs.firstOrNull { it.juzNumber == number }?.let { ayah ->
+                    number to "الجزء $number • ${pkg.surahArabicNames[ayah.surahNumber].orEmpty()} : ${ayah.ayahNumber}"
+                }
+            }.toMap()
+        }.orEmpty()
+        installedHizbLabels = installedQuran?.let { pkg ->
+            (1..60).mapNotNull { number ->
+                val firstQuarter = (number - 1) * 4 + 1
+                pkg.ayahs.firstOrNull { it.hizbQuarter == firstQuarter }?.let { ayah ->
+                    number to "الحزب $number • ${pkg.surahArabicNames[ayah.surahNumber].orEmpty()} : ${ayah.ayahNumber}"
+                }
+            }.toMap()
+        }.orEmpty()
         installedAyahCounts = installedQuran?.ayahs?.groupingBy { it.surahNumber }?.eachCount().orEmpty()
         v11ContentPackage = withContext(Dispatchers.IO) {
             runCatching {
@@ -1910,6 +1927,8 @@ internal fun DailyPlanDashboardV2Content(
                                 initialRoutine = quranInitialRoutine,
                                 isRoutineEdit = editingQuranItem?.origin == PlanRuleOrigin.ROUTINE,
                                 surahNames = installedSurahNames,
+                                juzLabels = installedJuzLabels,
+                                hizbLabels = installedHizbLabels,
                                 existingItems = createdQuranItems,
                                 onDismiss = { showQuranEditor = false; editingQuranItem = null },
                                 onSave = { title, kind, reference, scheduledAt, recurrence, activeUntil ->
