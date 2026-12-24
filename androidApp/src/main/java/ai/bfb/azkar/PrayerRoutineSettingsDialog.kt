@@ -133,8 +133,8 @@ private fun SettingsGroupCard(
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        color = palette.background.copy(alpha = .55f),
-        tonalElevation = 1.dp
+        color = palette.background,
+        tonalElevation = 0.dp
     ) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(title, color = palette.accent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
