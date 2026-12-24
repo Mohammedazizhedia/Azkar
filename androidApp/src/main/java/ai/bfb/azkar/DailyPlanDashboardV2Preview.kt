@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -229,10 +231,23 @@ internal fun DailyPlanDashboardV2Screen(
                 .onFailure { monthCalendarError = it.message ?: "تعذر قراءة بيانات التقويم." }
         }
     }
-    Column(
-        modifier = Modifier.fillMaxSize().then(if (isEmeraldSanctuaryBackground(palette.background)) Modifier.emeraldSanctuaryBackground(palette.background, palette.accent) else Modifier.background(palette.background)).verticalScroll(rememberScrollState()).fillMaxWidth().widthIn(max = 1080.dp).padding(horizontal = 14.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+    BoxWithConstraints(
+        modifier = Modifier.fillMaxSize().then(
+            if (isEmeraldSanctuaryBackground(palette.background)) {
+                Modifier.emeraldSanctuaryBackground(palette.background, palette.accent)
+            } else {
+                Modifier.background(palette.background)
+            }
+        )
     ) {
+        val contentWidth = maxWidth.coerceAtMost(1080.dp)
+        Column(
+            modifier = Modifier.width(contentWidth).fillMaxHeight()
+                .align(Alignment.TopCenter)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
         Row(
             modifier = Modifier.fillMaxWidth().shadow(0.dp, RoundedCornerShape(20.dp)).clip(RoundedCornerShape(20.dp))
                 .background(palette.surface)
@@ -358,6 +373,7 @@ internal fun DailyPlanDashboardV2Screen(
             },
             onRetry = { refreshToken++ }
         )
+        }
     }
 }
 
