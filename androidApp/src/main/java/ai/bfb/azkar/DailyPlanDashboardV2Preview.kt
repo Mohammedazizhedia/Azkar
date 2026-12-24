@@ -709,7 +709,7 @@ internal fun DailyPlanDashboardV2Content(
                     sourceRuleId = entry.ruleId
                 )
                 adhkarInitialRoutine = origin == PlanRuleOrigin.ROUTINE
-                showAppointments = false
+                onShowAppointmentsChange(false)
                 showAdhkarEditor = true
             },
             onToggle = { entry, enabled -> mutateAppointment(entry, enabled = enabled) },
