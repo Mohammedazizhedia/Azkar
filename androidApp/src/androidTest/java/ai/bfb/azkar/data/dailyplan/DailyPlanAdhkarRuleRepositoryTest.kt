@@ -128,6 +128,61 @@ class DailyPlanAdhkarRuleRepositoryTest {
         }
     }
 
+
+    @Test fun editingDhikrPersistsRecurrenceAndEndDate() {
+        val date = LocalDate.of(2199, 5, 3)
+        val activeUntil = date.plusMonths(3)
+        val prefs = context.getSharedPreferences("adhkar_rule_schedule_edit_test", Context.MODE_PRIVATE)
+        val closurePrefs = context.getSharedPreferences("adhkar_rule_schedule_edit_closure_test", Context.MODE_PRIVATE)
+        val oldRules = prefs.getString("rule_bundle_v1", null)
+        val oldClosure = closurePrefs.getString("closed_$date", null)
+        try {
+            val store = DailyPlanRuleStore(context, prefs)
+            val closure = DailyPlanClosureStore(context, closurePrefs)
+            val item = PlanItem(
+                id = "scheduled-item",
+                axis = PlanAxis.ADHKAR,
+                title = "ذكر محفوظ",
+                canonicalContentId = "v11:dhikr",
+                sourcePlacementId = "placement-dhikr"
+            )
+            store.save(DailyPlanRuleBundle(routines = listOf(
+                RoutineTemplateRule(
+                    id = "schedule-edit-rule",
+                    revision = 1,
+                    placement = PlanPlacement.MORNING,
+                    items = listOf(item),
+                    activeFrom = date,
+                    recurrence = PlanRecurrence.Daily
+                )
+            )))
+            val weekly = PlanRecurrence.Weekly(
+                anchorDate = date,
+                daysOfWeek = setOf(java.time.DayOfWeek.MONDAY, java.time.DayOfWeek.FRIDAY),
+                intervalWeeks = 2
+            )
+            DailyPlanAdhkarRuleRepository(store, closure).updateItem(
+                date = date,
+                ruleId = "schedule-edit-rule",
+                itemId = item.id,
+                replacement = item.copy(title = "ذكر بعد التعديل"),
+                newRecurrence = weekly,
+                newActiveUntil = activeUntil,
+                updateSchedule = true
+            )
+
+            val saved = store.load().routines.single()
+            assertEquals(weekly, saved.recurrence)
+            assertEquals(activeUntil, saved.activeUntil)
+            assertEquals("ذكر بعد التعديل", saved.items.single().title)
+        } finally {
+            if (oldRules == null) prefs.edit().remove("rule_bundle_v1").commit()
+            else prefs.edit().putString("rule_bundle_v1", oldRules).commit()
+            if (oldClosure == null) closurePrefs.edit().remove("closed_$date").commit()
+            else closurePrefs.edit().putString("closed_$date", oldClosure).commit()
+        }
+    }
+
     @Test fun rejectsMutationsForClosedDates() {
         val date = LocalDate.of(2199, 4, 13)
         val prefs = context.getSharedPreferences("adhkar_rule_closed_test", Context.MODE_PRIVATE)
