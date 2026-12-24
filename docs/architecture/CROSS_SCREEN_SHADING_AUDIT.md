@@ -183,3 +183,16 @@ Validation boundary: source-only edits. No APK, emulator or physical-device vali
 - Removed tonal elevation from the Quran study side pane, download center and offline recitation library dialogs. The white Mushaf page, verse focus/highlight accents, and image-backed page settings were left unchanged.
 - Widget Studio option tiles now use an opaque base surface instead of translucent background overlays. Actual home-screen widget background opacity and its subtle foreground texture remain configurable and were intentionally preserved as explicit user appearance settings, not treated as accidental screen haze.
 - Repository-wide path review found no whole source file that can yet be deleted safely. The legacy daily-plan payload/mapper and tests are migration compatibility; the V2 dashboard file is actively called from MainActivity; archived Figma material is historical evidence. The earlier MainActivity dead UI helpers were removed at function level instead.
+
+
+## Remediation status — 2026-12-24
+
+The source-level remediation has now covered the shared and route-level causes identified in the audit:
+
+- `AzkarVisualTokens.auroraBackground` paints a solid base color rather than radial accent haze. This also closes the independent Prayer and Quran route fallbacks that called the same helper.
+- Emerald Sanctuary remains on its dedicated background. Root routing uses an opaque palette/custom background for Emerald and Aurora A.
+- Shared Glass fills are opaque; shadow elevation is independent and defaults to zero. Adhkar landing, Daily Plan editor and preview, Prayer surfaces, app-shell cards, Quran utility dialogs, and Widget Studio base surfaces have had unintended alpha overlays and/or elevation removed.
+- The final Daily Plan group-preview 5dp shadow was removed. Borders, selected-state tints, Quran Mushaf page/frame, custom background images, widget opacity preferences, and modal-only scrims remain intentional.
+- Six unreachable private MainActivity composables were removed after call-site review. No whole source file passed complete reachability proof; retain active route files, migration compatibility, assets, tests, CI/build inputs and historical archives.
+
+**Validation boundary:** source review only. Exact-head no-APK verification (unit tests, Kotlin and Android test compilation, lint) is still pending. No APK, emulator or physical-device validation is claimed. HarmonyOS/system display effects remain external variables until device comparison.
