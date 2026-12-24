@@ -127,7 +127,7 @@ fun UserDhikrGroupManagementPanel(
             .sortedBy { it.position }.map { it.id }
         return Modifier.unifiedAdhkarDragHandle(
             itemId = groupId,
-            handleCenterY = groupBounds[groupId]?.center?.y ?: 0f,
+            handleCenter = groupBounds[groupId]?.center?.y ?: 0f,
             targetIds = siblingIds,
             resolveTarget = { draggedCenterY ->
                 siblingIds.asSequence()
@@ -374,7 +374,7 @@ fun UserDhikrGroupManagementPanel(
                                     contentDescription = "اسحب لترتيب الذكر",
                                     modifier = Modifier.size(28.dp).unifiedAdhkarDragHandle(
                                         itemId = id,
-                                        handleCenterY = memberBounds[id]?.center?.y ?: 0f,
+                                        handleCenter = memberBounds[id]?.center?.y ?: 0f,
                                         targetIds = latestMemberOrder.filter { it in latestMemberSelection },
                                         resolveTarget = { draggedCenterY ->
                                             latestMemberSelection.asSequence().filter { it != id }
