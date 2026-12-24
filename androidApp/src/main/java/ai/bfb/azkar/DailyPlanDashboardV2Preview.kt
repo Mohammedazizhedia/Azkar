@@ -491,6 +491,7 @@ internal fun DailyPlanDashboardV2Content(
         }.getOrDefault(emptyList())
     }
     val adhkarGroupNames = remember(adhkarUserGroups) { adhkarUserGroups.associate { it.id to it.name } }
+    val adhkarUserGroupsById = remember(adhkarUserGroups) { adhkarUserGroups.associateBy { it.id } }
     // Index V11 content and display placements once. The plan can contain many
     // items; repeated firstOrNull scans during composition made scrolling costly.
     val v11DhikrById = remember(v11ContentPackage) {
@@ -896,7 +897,41 @@ internal fun DailyPlanDashboardV2Content(
                                         item.id in visiblePrayerItemIds) &&
                                         (selectedViewAxis == null || item.axis == selectedViewAxis)
                                 }
-                                if (visibleSectionItems.isNotEmpty()) {
+                                // Pre-index section peers once; avoid repeated O(n) scans from every card.
+                                 val prayerGoalPeersByKey = visibleSectionItems
+                                     .filter { it.item.axis == PlanAxis.PRAYER && it.item.prayerGoal != null &&
+                                         it.sourceRuleId != null && it.origin != PlanRuleOrigin.DATE_OVERRIDE }
+                                     .groupBy { it.origin to it.placement }
+                                     .mapValues { (_, peers) -> peers.distinctBy { it.sourceRuleId } }
+                                 val firstPrayerGoalItemIdByRule = visibleSectionItems
+                                     .filter { it.item.prayerGoal != null && it.sourceRuleId != null }
+                                     .groupBy { it.sourceRuleId }
+                                     .mapValues { (_, items) -> items.first().item.id }
+                                 val quranSiblingsByRule = visibleSectionItems
+                                     .filter { it.item.axis == PlanAxis.QURAN && it.sourceRuleId != null }
+                                     .groupBy { it.sourceRuleId to it.origin }
+                                 val quranPeerRulesByKey = visibleSectionItems
+                                     .filter { it.item.axis == PlanAxis.QURAN && it.sourceRuleId != null }
+                                     .groupBy { it.origin to it.placement }
+                                     .mapValues { (_, peers) -> peers.distinctBy { it.sourceRuleId } }
+                                 val firstQuranItemIdByRule = quranSiblingsByRule.mapValues { (_, items) -> items.first().item.id }
+                                 val ungroupedAdhkarRuleSiblings = visibleSectionItems
+                                     .filter { it.item.axis == PlanAxis.ADHKAR && it.item.adhkarGroupId.isNullOrBlank() &&
+                                         it.sourceRuleId != null && it.origin != PlanRuleOrigin.DATE_OVERRIDE }
+                                     .map { "rule::${it.item.id}" }
+                                 val adhkarByRuleDragKey = visibleSectionItems
+                                     .filter { it.item.axis == PlanAxis.ADHKAR && it.sourceRuleId != null }
+                                     .associateBy { "rule::${it.item.id}" }
+                                 val adhkarMemberIdsByGroup = visibleSectionItems
+                                     .filter { it.item.axis == PlanAxis.ADHKAR && !it.item.adhkarGroupId.isNullOrBlank() }
+                                     .groupBy { it.item.adhkarGroupId }
+                                     .mapValues { (_, items) ->
+                                         items.flatMap { projected ->
+                                             projected.item.legacyPayload?.dhikrIds.orEmpty() +
+                                                 listOfNotNull(projected.item.legacyPayload?.dhikrId, projected.item.canonicalContentId)
+                                         }.distinct()
+                                     }
+                                 if (visibleSectionItems.isNotEmpty()) {
                                     val sectionAxis = visibleSectionItems.firstOrNull()?.item?.axis
                                     val sectionAccent = dailyPlanAxisAccent(sectionAxis, palette)
                                     val sectionPalette = palette.copy(
@@ -1013,7 +1048,7 @@ internal fun DailyPlanDashboardV2Content(
                                                                 color = sectionAccent
                                                             )
                                                         }
-                                                        val userGroup = userGroupId?.let { id -> adhkarUserGroups.firstOrNull { it.id == id } }
+                                                        val userGroup = userGroupId?.let(adhkarUserGroupsById::get)
                                                         val isFirstGroupChip = userGroupId != null &&
                                                             adhkarItemsByUserGroup.indexOfFirst { it.first.first == userGroupId } == groupIndex
                                                         if (userGroup != null && isFirstGroupChip) {
@@ -1125,14 +1160,8 @@ internal fun DailyPlanDashboardV2Content(
                                                     Text("الهدف ${item.target}", color = sectionAccent, fontSize = 10.sp)
                                                 }
                                                 if (prayerGoal != null && projected.origin != PlanRuleOrigin.DATE_OVERRIDE && projected.sourceRuleId != null) {
-                                                    val prayerGoalPeers = visibleSectionItems.filter { candidate ->
-                                                        candidate.item.axis == PlanAxis.PRAYER && candidate.item.prayerGoal != null &&
-                                                            candidate.sourceRuleId != null && candidate.origin == projected.origin &&
-                                                            candidate.placement == projected.placement
-                                                    }.distinctBy { it.sourceRuleId }
-                                                    val firstGoalInRule = visibleSectionItems.firstOrNull {
-                                                        it.sourceRuleId == projected.sourceRuleId && it.item.prayerGoal != null
-                                                    }?.item?.id == item.id
+                                                    val prayerGoalPeers = prayerGoalPeersByKey[projected.origin to projected.placement].orEmpty()
+                                                    val firstGoalInRule = firstPrayerGoalItemIdByRule[projected.sourceRuleId] == item.id
                                                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
                                                         if (prayerGoalPeers.size > 1 && firstGoalInRule) {
                                                             DailyPlanVerticalDragHandle(
@@ -1186,16 +1215,9 @@ internal fun DailyPlanDashboardV2Content(
                                                         }
                                                         val sourceRuleId = projected.sourceRuleId
                                                         if (sourceRuleId != null && projected.origin != PlanRuleOrigin.DATE_OVERRIDE) {
-                                                            val quranSiblings = visibleSectionItems.filter { candidate ->
-                                                                candidate.item.axis == PlanAxis.QURAN && candidate.sourceRuleId == sourceRuleId && candidate.origin == projected.origin
-                                                            }
-                                                            val quranPeerRules = visibleSectionItems
-                                                                .filter { candidate ->
-                                                                    candidate.item.axis == PlanAxis.QURAN && candidate.sourceRuleId != null &&
-                                                                        candidate.origin == projected.origin && candidate.placement == projected.placement
-                                                                }
-                                                                .distinctBy { it.sourceRuleId }
-                                                            val isFirstItemInQuranRule = quranSiblings.firstOrNull()?.item?.id == item.id
+                                                            val quranSiblings = quranSiblingsByRule[sourceRuleId to projected.origin].orEmpty()
+                                                            val quranPeerRules = quranPeerRulesByKey[projected.origin to projected.placement].orEmpty()
+                                                            val isFirstItemInQuranRule = firstQuranItemIdByRule[sourceRuleId to projected.origin] == item.id
                                                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
                                                                 if (quranPeerRules.size > 1 && isFirstItemInQuranRule) {
                                                                     DailyPlanVerticalDragHandle(
@@ -1257,19 +1279,14 @@ internal fun DailyPlanDashboardV2Content(
                                                             verticalAlignment = Alignment.CenterVertically
                                                         ) {
                                                             if (item.adhkarGroupId.isNullOrBlank()) {
-                                                                val ruleSiblingIds = visibleSectionItems.filter { candidate ->
-                                                                    candidate.item.axis == PlanAxis.ADHKAR &&
-                                                                        candidate.item.adhkarGroupId.isNullOrBlank() &&
-                                                                        candidate.sourceRuleId != null &&
-                                                                        candidate.origin != PlanRuleOrigin.DATE_OVERRIDE
-                                                                }.map { "rule::${it.item.id}" }
+                                                                val ruleSiblingIds = ungroupedAdhkarRuleSiblings
                                                                 DailyPlanVerticalDragHandle(
                                                                     itemId = "rule::${item.id}",
                                                                     siblingIds = ruleSiblingIds,
                                                                     rowCenters = adhkarRuleDragCenters,
                                                                     accent = sectionAccent,
                                                                     onDrop = { targetKey ->
-                                                                        val targetProjected = visibleSectionItems.firstOrNull { "rule::${it.item.id}" == targetKey }
+                                                                        val targetProjected = adhkarByRuleDragKey[targetKey]" == targetKey }
                                                                         val targetRuleId = targetProjected?.sourceRuleId
                                                                         if (targetRuleId != null) {
                                                                             runCatching {
@@ -1343,12 +1360,7 @@ internal fun DailyPlanDashboardV2Content(
                                                         if (displayDhikr != null) {
                                                             val userGroupId = item.adhkarGroupId
                                                             if (!userGroupId.isNullOrBlank()) {
-                                                                val memberSiblingIds = visibleSectionItems
-                                                                    .filter { it.item.axis == PlanAxis.ADHKAR && it.item.adhkarGroupId == userGroupId }
-                                                                    .flatMap { candidate ->
-                                                                        candidate.item.legacyPayload?.dhikrIds.orEmpty() +
-                                                                            listOfNotNull(candidate.item.legacyPayload?.dhikrId, candidate.item.canonicalContentId)
-                                                                    }.distinct()
+                                                                val memberSiblingIds = adhkarMemberIdsByGroup[userGroupId].orEmpty()
                                                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                                                                     DailyPlanVerticalDragHandle(
                                                                         itemId = "member::${userGroupId}::${dhikrId}",
