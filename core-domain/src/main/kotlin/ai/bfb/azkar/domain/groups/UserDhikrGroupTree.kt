@@ -15,7 +15,9 @@ data class UserDhikrGroup(
     val parentId: String? = null,
     val position: Int = 0,
     val description: String = "",
-    val colorHex: String = "#2F8F78"
+    val colorHex: String = "#2F8F78",
+    /** Ordered references to other canonical groups; content is never copied. */
+    val includedGroupIds: List<String> = emptyList()
 ) {
     init {
         require(id.isNotBlank())
@@ -28,6 +30,9 @@ data class UserDhikrGroup(
         require(position >= 0)
         require(description.length <= 240)
         require(colorHex.matches(Regex("^#[0-9A-Fa-f]{6}$")))
+        require(includedGroupIds.all { it.isNotBlank() })
+        require(includedGroupIds.distinct().size == includedGroupIds.size)
+        require(id !in includedGroupIds)
     }
 }
 
@@ -54,6 +59,21 @@ object UserDhikrGroupTreeValidator {
                 require(parent.parentId == null) { "User group nesting is limited to two levels" }
             }
         }
+        groups.forEach { group ->
+            group.includedGroupIds.forEach { includedId ->
+                require(includedId in byId) { "Included group does not exist: $includedId" }
+            }
+        }
+        val visiting = mutableSetOf<String>()
+        val visited = mutableSetOf<String>()
+        fun visit(id: String) {
+            if (id in visited) return
+            require(visiting.add(id)) { "Composite group cycle detected at: $id" }
+            byId.getValue(id).includedGroupIds.forEach(::visit)
+            visiting.remove(id)
+            visited.add(id)
+        }
+        groups.forEach { visit(it.id) }
         val siblings = groups.groupBy { it.parentId }
         siblings.values.forEach { values ->
             require(values.map { it.position }.distinct().size == values.size) {
