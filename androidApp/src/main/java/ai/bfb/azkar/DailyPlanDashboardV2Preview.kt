@@ -132,6 +132,7 @@ internal fun DailyPlanDashboardV2Screen(
     initialSelectedDate: LocalDate? = null,
     onBack: () -> Unit,
     onOpenAdhkar: (List<String>, Map<String, Int>, LocalDate, String, String?, String?, List<String>) -> Unit = { _, _, _, _, _, _, _ -> },
+    onUserGroupTreeChanged: () -> Unit = {},
     onOpenQuran: (ProjectedPlanItem, LocalDate) -> Unit,
 ) {
     val context = LocalContext.current
@@ -2034,6 +2035,7 @@ internal fun DailyPlanDashboardV2Content(
                                             )
                                             groupRepository.saveTree(composedTree)
                                             adhkarGroupStructureRevision++
+                                            onUserGroupTreeChanged()
                                             newlyCreatedGroup = composedTree.groups.single { it.id == newId }
                                             newId
                                         } else linkedGroupId
@@ -2156,6 +2158,7 @@ internal fun DailyPlanDashboardV2Content(
                                                         )
                                                     )
                                                     adhkarGroupStructureRevision++
+                                                    onUserGroupTreeChanged()
                                                 }
                                             }
                                             failure.message ?: "تعذر حفظ الأذكار المحددة."
