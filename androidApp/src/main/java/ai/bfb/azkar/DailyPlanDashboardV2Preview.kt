@@ -890,47 +890,73 @@ internal fun DailyPlanDashboardV2Content(
                                     Text("لا توجد عناصر ظاهرة في محور $axisName لهذا التاريخ.", color = palette.muted, fontSize = 11.sp)
                                 }
                                 presentation.sections.forEach { section ->
-                                val visibleSectionItems = section.items.filter { projected ->
-                                    val item = projected.item
-                                    (item.axis != PlanAxis.PRAYER ||
-                                        !item.id.startsWith("prayer-default-") ||
-                                        item.id in visiblePrayerItemIds) &&
-                                        (selectedViewAxis == null || item.axis == selectedViewAxis)
+                                val visibleSectionItems = remember(section.items, selectedViewAxis, visiblePrayerItemIds) {
+                                    section.items.filter { projected ->
+                                        val item = projected.item
+                                        (item.axis != PlanAxis.PRAYER ||
+                                            !item.id.startsWith("prayer-default-") ||
+                                            item.id in visiblePrayerItemIds) &&
+                                            (selectedViewAxis == null || item.axis == selectedViewAxis)
+                                    }
                                 }
                                 // Pre-index section peers once; avoid repeated O(n) scans from every card.
-                                 val prayerGoalPeersByKey = visibleSectionItems
-                                     .filter { it.item.axis == PlanAxis.PRAYER && it.item.prayerGoal != null &&
-                                         it.sourceRuleId != null && it.origin != PlanRuleOrigin.DATE_OVERRIDE }
-                                     .groupBy { it.origin to it.placement }
-                                     .mapValues { (_, peers) -> peers.distinctBy { it.sourceRuleId } }
-                                 val firstPrayerGoalItemIdByRule = visibleSectionItems
-                                     .filter { it.item.prayerGoal != null && it.sourceRuleId != null }
-                                     .groupBy { it.sourceRuleId }
-                                     .mapValues { (_, items) -> items.first().item.id }
-                                 val quranSiblingsByRule = visibleSectionItems
-                                     .filter { it.item.axis == PlanAxis.QURAN && it.sourceRuleId != null }
-                                     .groupBy { it.sourceRuleId to it.origin }
-                                 val quranPeerRulesByKey = visibleSectionItems
-                                     .filter { it.item.axis == PlanAxis.QURAN && it.sourceRuleId != null }
-                                     .groupBy { it.origin to it.placement }
-                                     .mapValues { (_, peers) -> peers.distinctBy { it.sourceRuleId } }
-                                 val firstQuranItemIdByRule = quranSiblingsByRule.mapValues { (_, items) -> items.first().item.id }
-                                 val ungroupedAdhkarRuleSiblings = visibleSectionItems
-                                     .filter { it.item.axis == PlanAxis.ADHKAR && it.item.adhkarGroupId.isNullOrBlank() &&
-                                         it.sourceRuleId != null && it.origin != PlanRuleOrigin.DATE_OVERRIDE }
-                                     .map { "rule::${it.item.id}" }
-                                 val adhkarByRuleDragKey = visibleSectionItems
-                                     .filter { it.item.axis == PlanAxis.ADHKAR && it.sourceRuleId != null }
-                                     .associateBy { "rule::${it.item.id}" }
-                                 val adhkarMemberIdsByGroup = visibleSectionItems
-                                     .filter { it.item.axis == PlanAxis.ADHKAR && !it.item.adhkarGroupId.isNullOrBlank() }
-                                     .groupBy { it.item.adhkarGroupId }
-                                     .mapValues { (_, items) ->
-                                         items.flatMap { projected ->
-                                             projected.item.legacyPayload?.dhikrIds.orEmpty() +
-                                                 listOfNotNull(projected.item.legacyPayload?.dhikrId, projected.item.canonicalContentId)
-                                         }.distinct()
-                                     }
+                                 val prayerGoalPeersByKey = remember(visibleSectionItems) {
+    visibleSectionItems
+                                         .filter { it.item.axis == PlanAxis.PRAYER && it.item.prayerGoal != null &&
+                                             it.sourceRuleId != null && it.origin != PlanRuleOrigin.DATE_OVERRIDE }
+                                         .groupBy { it.origin to it.placement }
+                                         .mapValues { (_, peers) -> peers.distinctBy { it.sourceRuleId } }
+                                     
+                                 }
+                                 val firstPrayerGoalItemIdByRule = remember(visibleSectionItems) {
+    visibleSectionItems
+                                         .filter { it.item.prayerGoal != null && it.sourceRuleId != null }
+                                         .groupBy { it.sourceRuleId }
+                                         .mapValues { (_, items) -> items.first().item.id }
+                                     
+                                 }
+                                 val quranSiblingsByRule = remember(visibleSectionItems) {
+    visibleSectionItems
+                                         .filter { it.item.axis == PlanAxis.QURAN && it.sourceRuleId != null }
+                                         .groupBy { it.sourceRuleId to it.origin }
+                                     
+                                 }
+                                 val quranPeerRulesByKey = remember(visibleSectionItems) {
+    visibleSectionItems
+                                         .filter { it.item.axis == PlanAxis.QURAN && it.sourceRuleId != null }
+                                         .groupBy { it.origin to it.placement }
+                                         .mapValues { (_, peers) -> peers.distinctBy { it.sourceRuleId } }
+                                     
+                                 }
+                                 val firstQuranItemIdByRule = remember(visibleSectionItems) {
+    quranSiblingsByRule.mapValues { (_, items) -> items.first().item.id }
+                                     
+                                 }
+                                 val ungroupedAdhkarRuleSiblings = remember(visibleSectionItems) {
+    visibleSectionItems
+                                         .filter { it.item.axis == PlanAxis.ADHKAR && it.item.adhkarGroupId.isNullOrBlank() &&
+                                             it.sourceRuleId != null && it.origin != PlanRuleOrigin.DATE_OVERRIDE }
+                                         .map { "rule::${it.item.id}" }
+                                     
+                                 }
+                                 val adhkarByRuleDragKey = remember(visibleSectionItems) {
+    visibleSectionItems
+                                         .filter { it.item.axis == PlanAxis.ADHKAR && it.sourceRuleId != null }
+                                         .associateBy { "rule::${it.item.id}" }
+                                     
+                                 }
+                                 val adhkarMemberIdsByGroup = remember(visibleSectionItems) {
+    visibleSectionItems
+                                         .filter { it.item.axis == PlanAxis.ADHKAR && !it.item.adhkarGroupId.isNullOrBlank() }
+                                         .groupBy { it.item.adhkarGroupId }
+                                         .mapValues { (_, items) ->
+                                             items.flatMap { projected ->
+                                                 projected.item.legacyPayload?.dhikrIds.orEmpty() +
+                                                     listOfNotNull(projected.item.legacyPayload?.dhikrId, projected.item.canonicalContentId)
+                                             }.distinct()
+                                         }
+                                     
+                                 }
                                  if (visibleSectionItems.isNotEmpty()) {
                                     val sectionAxis = visibleSectionItems.firstOrNull()?.item?.axis
                                     val sectionAccent = dailyPlanAxisAccent(sectionAxis, palette)
