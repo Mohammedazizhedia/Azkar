@@ -7660,45 +7660,28 @@ private fun ContentManagementScreen(
             if (sourceKey == targetKey) return
             val source = matrixGroups.firstOrNull { it.key == sourceKey } ?: return
             val target = matrixGroups.firstOrNull { it.key == targetKey } ?: return
-            val reordered = matrixGroups.toMutableList()
-            when {
-                source.sectionId == null && target.sectionId == null -> {
-                    reordered.removeAll { it.key == sourceKey }
-                    val targetIndex = reordered.indexOfFirst { it.key == targetKey }
-                    if (targetIndex < 0) return
-                    reordered.add(targetIndex, source)
-                }
+            val movingBlock = when {
+                source.sectionId == null && target.sectionId == null -> listOf(sourceKey)
                 source.sectionId != null && target.sectionId != null &&
-                    source.subgroupId == null && target.subgroupId == null -> {
-                    val sourceBlock = reordered.filter { it.sectionId == source.sectionId }
-                    if (sourceBlock.isEmpty()) return
-                    reordered.removeAll(sourceBlock.toSet())
-                    val targetIndex = reordered.indexOfFirst { it.key == targetKey }
-                    if (targetIndex < 0) return
-                    reordered.addAll(targetIndex, sourceBlock)
-                }
+                    source.subgroupId == null && target.subgroupId == null ->
+                    matrixGroups.filter { it.sectionId == source.sectionId }.map { it.key }
                 source.subgroupId != null && target.subgroupId != null &&
-                    source.sectionId == target.sectionId -> {
-                    reordered.removeAll { it.key == sourceKey }
-                    val targetIndex = reordered.indexOfFirst { it.key == targetKey }
-                    if (targetIndex < 0) return
-                    reordered.add(targetIndex, source)
-                }
+                    source.sectionId == target.sectionId -> listOf(sourceKey)
                 else -> return
             }
-            matrixGroupOrder = reordered.map { it.key }
+            if (movingBlock.isEmpty() || targetKey in movingBlock) return
+            matrixGroupOrder = ai.bfb.azkar.domain.groups.UnifiedAdhkarReorderPolicy
+                .moveBlockBefore(matrixGroups.map { it.key }, movingBlock, targetKey)
         }
         fun moveMatrixMemberTo(groupKey: String, dhikrId: String, targetDhikrId: String) {
             if (dhikrId == targetDhikrId) return
             val members = matrixMembership[groupKey].orEmpty()
             if (dhikrId !in members || targetDhikrId !in members) return
-            val currentOrder = matrixOrderByGroup[groupKey].orEmpty().filter { it in members }.toMutableList()
-            val fromIndex = currentOrder.indexOf(dhikrId)
-            val targetIndex = currentOrder.indexOf(targetDhikrId)
-            if (fromIndex < 0 || targetIndex < 0) return
-            val moved = currentOrder.removeAt(fromIndex)
-            currentOrder.add(targetIndex, moved)
-            matrixOrderByGroup = matrixOrderByGroup + (groupKey to currentOrder)
+            val currentOrder = matrixOrderByGroup[groupKey].orEmpty().filter { it in members }
+            if (dhikrId !in currentOrder || targetDhikrId !in currentOrder) return
+            val nextOrder = ai.bfb.azkar.domain.groups.UnifiedAdhkarReorderPolicy
+                .moveWithinScope(currentOrder, dhikrId, targetDhikrId)
+            matrixOrderByGroup = matrixOrderByGroup + (groupKey to nextOrder)
         }
         var matrixQuery by remember(matrixPackage.batch.id, matrixPackage.batch.revision) { mutableStateOf("") }
         var matrixCountSourceByDhikr by remember(matrixPackage.batch.id, matrixPackage.batch.revision) {
