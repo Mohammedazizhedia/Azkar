@@ -400,4 +400,88 @@ class DailyPlanRuleAuthoringRepositoryTest {
         }
     }
 
+    @Test fun addingCanonicalGroupLinkPreservesExistingLegacyRuleProgressAndClosedSnapshots() {
+        val date = LocalDate.now().plusDays(6012)
+        val archivedDate = date.plusDays(1)
+        val rules = context.getSharedPreferences("azkar_daily_plan_rules_v1", Context.MODE_PRIVATE)
+        val closures = context.getSharedPreferences("azkar_daily_plan_closures_v1", Context.MODE_PRIVATE)
+        val progress = context.getSharedPreferences("azkar_daily_plan_dhikr_progress_v1", Context.MODE_PRIVATE)
+        val originalRules = rules.getString("rule_bundle_v1", null)
+        val originalClosure = closures.getString("closed_$archivedDate", null)
+        val originalProgress = progress.getString("day_$date", null)
+        val archivedSnapshot = DailyPlanClosureSnapshot(
+            archivedDate,
+            "Africa/Cairo",
+            1_800_000_000_100,
+            """[{"id":"frozen-legacy-item","title":"أذكار قديمة"}]""",
+            listOf(ClosedPlanAxisScore(PlanAxis.ADHKAR, 1, 1, 1.0)),
+            1.0,
+            1,
+            1,
+            progressSnapshotJson = """{"legacy":"preserved"}"""
+        )
+        try {
+            val store = DailyPlanRuleStore(context)
+            val closureStore = DailyPlanClosureStore(context)
+            val authoring = DailyPlanRuleAuthoringRepository(store, closureStore)
+            authoring.addOneTimeRule(
+                date,
+                "legacy-adhkar-rule",
+                PlanPlacement.MORNING,
+                PlanItem(
+                    id = "legacy-adhkar-item",
+                    axis = PlanAxis.ADHKAR,
+                    title = "مجموعة قديمة",
+                    canonicalContentId = "legacy-canonical-dhikr",
+                    sourcePlacementId = "legacy-placement",
+                    adhkarGroupId = "legacy-group",
+                    adhkarProgressContextId = "legacy-group"
+                )
+            )
+            DailyPlanDhikrProgressStore(context).apply(
+                date,
+                "legacy-canonical-dhikr",
+                "legacy-progress-event",
+                DailyPlanDhikrProgressStore.Action.INCREMENT,
+                contextId = "legacy-group"
+            )
+            val progressBefore = DailyPlanDhikrProgressStore(context).rawDate(date)
+            closureStore.close(archivedSnapshot)
+
+            authoring.addOneTimeRule(
+                date,
+                "new-canonical-group-link",
+                PlanPlacement.EVENING,
+                PlanItem(
+                    id = "new-canonical-group-link-item",
+                    axis = PlanAxis.ADHKAR,
+                    title = "وردي الجديد",
+                    adhkarGroupId = "new-composite-group",
+                    adhkarProgressContextId = "new-composite-group",
+                    scheduledAt = "19:30"
+                )
+            )
+
+            val restored = store.load()
+            assertEquals(
+                "legacy-placement",
+                restored.scheduledRules.single { it.id == "legacy-adhkar-rule" }.items.single().sourcePlacementId
+            )
+            assertEquals(
+                "legacy-group",
+                restored.scheduledRules.single { it.id == "legacy-adhkar-rule" }.items.single().adhkarProgressContextId
+            )
+            assertEquals(progressBefore, DailyPlanDhikrProgressStore(context).rawDate(date))
+            assertEquals(1, DailyPlanDhikrProgressStore(context).load(date).count("legacy-canonical-dhikr", "legacy-group"))
+            assertEquals(archivedSnapshot, closureStore.load(archivedDate))
+        } finally {
+            if (originalRules == null) rules.edit().remove("rule_bundle_v1").commit()
+            else rules.edit().putString("rule_bundle_v1", originalRules).commit()
+            if (originalClosure == null) closures.edit().remove("closed_$archivedDate").commit()
+            else closures.edit().putString("closed_$archivedDate", originalClosure).commit()
+            if (originalProgress == null) progress.edit().remove("day_$date").commit()
+            else progress.edit().putString("day_$date", originalProgress).commit()
+        }
+    }
+
 }
