@@ -1,3 +1,8 @@
+## 2026-12-24 — Cross-screen shading audit accepted
+
+- **Upcoming release: cross-screen shading root-cause audit and permanent fix** — issue #250. Inventory all shadow/tonal elevation/alpha-gradient/glow layers, trace runtime defaults and settings, separate shadow from tint/glow, remove accidental stacked depth while preserving intentional 3D cards, and verify phone/tablet × portrait/landscape × light/dark. See `docs/architecture/CROSS_SCREEN_SHADING_AUDIT.md`.
+- This is an application-wide quality gate spanning Adhkar, Daily Plan, Prayer, Home, Settings, drawers, and shared components. No global flattening or per-screen-only patching.
+
 ## 2026-12-24 — Unified Adhkar reorder system (active)
 
 1. [x] Audit independent reader, landing, group-management and member-editor reorder paths.
