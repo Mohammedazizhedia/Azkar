@@ -1,3 +1,9 @@
+## 2026-12-24 — Keep appointment schedule edits isolated
+
+- When changing recurrence/end date for one item inside a multi-item Adhkar rule, the repository now splits that item into its own rule. Sibling adhkar retain their original recurrence and date range.
+- Added regression coverage proving the edited item receives the new weekly rule while the sibling remains daily.
+- Quality verification is still pending; no APK or emulator run.
+
 ## 2026-12-24 — Verify appointment edit lifecycle (no APK)
 
 - The appointment filter, recurrence hydration, recurrence persistence, and regression test changes are on main.
