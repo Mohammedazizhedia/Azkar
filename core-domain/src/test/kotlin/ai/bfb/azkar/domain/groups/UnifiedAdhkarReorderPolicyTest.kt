@@ -30,6 +30,30 @@ class UnifiedAdhkarReorderPolicyTest {
         )
     }
 
+
+    @Test
+    fun movingLogicalBlockBeforeTargetPreservesInternalAndUntouchedOrder() {
+        assertEquals(
+            listOf("a", "c", "d", "b", "e"),
+            UnifiedAdhkarReorderPolicy.moveBlockBefore(
+                orderedIds = listOf("a", "b", "c", "d", "e"),
+                movingIds = listOf("c", "d"),
+                targetId = "b"
+            )
+        )
+    }
+
+    @Test
+    fun blockCannotBeMovedIntoItself() {
+        assertThrows(IllegalArgumentException::class.java) {
+            UnifiedAdhkarReorderPolicy.moveBlockBefore(
+                orderedIds = listOf("a", "b", "c"),
+                movingIds = listOf("b", "c"),
+                targetId = "c"
+            )
+        }
+    }
+
     @Test
     fun sameItemDropIsANoOp() {
         val order = listOf("a", "b")
