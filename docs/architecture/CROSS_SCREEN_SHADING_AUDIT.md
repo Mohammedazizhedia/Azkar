@@ -196,3 +196,14 @@ The source-level remediation has now covered the shared and route-level causes i
 - Six unreachable private MainActivity composables were removed after call-site review. No whole source file passed complete reachability proof; retain active route files, migration compatibility, assets, tests, CI/build inputs and historical archives.
 
 **Validation boundary:** source review only. Exact-head no-APK verification (unit tests, Kotlin and Android test compilation, lint) is still pending. No APK, emulator or physical-device validation is claimed. HarmonyOS/system display effects remain external variables until device comparison.
+
+
+## Final implementation delta — opaque icon tiles and Daily Plan accent — 2026-12-24
+
+- Follow-up source review caught two remaining opacity paths in the shared icon tile: its default and selected fills were alpha overlays (0.10 / 0.18). Replaced them with fully opaque blends between the current theme surface and accent, preserving selected/disabled distinction without showing the parent surface through the tile.
+- Updated all three call sites in MainActivity.kt and DailyPlanDashboardV2Preview.kt to provide the matching theme surface.
+- Replaced the Daily Plan group accent bar's 0.88-alpha fill with the solid accent color.
+- The shared Glass surface remains opaque; its saved opacity preference maps to an opaque surface tint blend, while glow maps to the border treatment. Neither setting implicitly adds a drop shadow.
+- Source cleanup remains conservative: six unreachable private composables and their unused imports are removed; no entire Kotlin/resource/data file has passed the full reachability gate. The V2 dashboard file is active despite its historical Preview suffix; legacy daily-plan payload/mapper and tests remain migration compatibility. Archived design evidence remains outside the app source/build path.
+- Exact-head verification is being re-run with the no-APK [verify] path. Previous exact-head run 51609109801 failed in the Gradle verification step; no usable report artifact was produced, so its underlying Gradle error is not yet established.
+- No APK, emulator or physical-device validation has been run. Visual acceptance on HarmonyOS remains open.
