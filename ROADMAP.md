@@ -1,3 +1,12 @@
+## 2026-12-24 — Group isolation prerequisite
+
+- [x] Remove the Daily Plan save-side effect that appended selected dhikr IDs into an existing canonical user group (main commit 86b299775bb87c97ec711c71200aed7d3440fd3a).
+- [ ] Implement canonical composite-group child references and cycle-safe recursive membership with stable ordering and canonical-ID de-duplication.
+- [ ] Persist Daily Plan schedule links separately from group content.
+- [ ] Replace all three legacy Daily Plan Adhkar presentations with links only; tapping opens the canonical group.
+- [ ] Migrate existing plan rules/progress without deletion or identity changes.
+- [ ] Add regression tests and compile verification.
+
 ## 2026-12-24 — Composite Adhkar groups + Daily Plan links (approved; active)
 
 1. [x] Confirm current Daily Plan and canonical user-group storage paths.
