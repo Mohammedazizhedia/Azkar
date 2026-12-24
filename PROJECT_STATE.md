@@ -1,3 +1,14 @@
+## 2026-12-24 — Final verification trigger for unified Adhkar reorder
+
+- Final source follow-up: shared drag now keeps the source row as a valid target, so long-press/release without moving does not reorder an arbitrary neighbor; target updates during auto-scroll only begin after actual pointer movement.
+- Finalized horizontal matrix-header migration and added edge auto-scroll to both group-tree and member-editor lists.
+- Removed obsolete direct gesture imports/helpers and nullable fallbacks from shared ordering calls.
+- Final source head before this verification marker: `fb8cc38a2df518f2e079cc897d01a1fcd31b2300`.
+- Run verification only: Kotlin unit tests, Android test compilation, Kotlin compilation and debug/release lint. No APK/emulator.
+- Physical-device acceptance remains pending.
+
+---
+
 ## 2026-12-24 — Unified Adhkar reorder system (shared UI migration, verification pending)
 
 - One shared Compose drag lifecycle now handles vertical and horizontal Adhkar reordering, including start, pointer tracking, source-row targeting, drop, cancellation, and optional edge auto-scroll.
