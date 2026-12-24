@@ -756,7 +756,7 @@ private fun AzkarApp(
     fun moveDrawerCategoryTo(categoryId: String, targetId: String) {
         if (categoryId == targetId) return
         val currentOrder = latestDrawerCategories.map { it.first }
-        val order = CurtainOrder.moveBefore(currentOrder, categoryId, targetId) ?: return
+        val order = ai.bfb.azkar.domain.groups.UnifiedAdhkarReorderPolicy.moveWithinScope(currentOrder, categoryId, targetId) ?: return
         adhkarCategoryOrder = order
         prefs.edit().putString("adhkar_category_order", order.joinToString("|")).apply()
     }
@@ -767,7 +767,7 @@ private fun AzkarApp(
         val known = allAdhkar.filter { it.categoryId == collectionId && !it.subgroupId.isNullOrBlank() }
             .mapNotNull { it.subgroupId }.distinct()
         val currentOrder = current.filter { it in known } + known.filterNot { it in current }
-        val order = CurtainOrder.moveBefore(currentOrder, subgroupId, targetId) ?: return
+        val order = ai.bfb.azkar.domain.groups.UnifiedAdhkarReorderPolicy.moveWithinScope(currentOrder, subgroupId, targetId) ?: return
         prefs.edit().putString(key, order.joinToString("|")).apply()
         subgroupOrderRevision++
     }
@@ -776,7 +776,7 @@ private fun AzkarApp(
         val scopeId = dhikrOrderScopeId(collectionId, subgroupId)
         val scopedItems = allAdhkar.filter { it.categoryId == collectionId && it.subgroupId == subgroupId }
         val currentOrder = personalizationRepository.ordered(scopeId, scopedItems).map { it.id }
-        val order = CurtainOrder.moveBefore(currentOrder, dhikrId, targetId) ?: return
+        val order = ai.bfb.azkar.domain.groups.UnifiedAdhkarReorderPolicy.moveWithinScope(currentOrder, dhikrId, targetId) ?: return
         personalizationRepository.saveOrder(scopeId, order)
         personalizationRevision++
     }
@@ -3086,7 +3086,7 @@ private fun AzkarApp(
                                             if (tree != null && draggedGroup != null && targetGroup != null && draggedGroup.parentId == targetGroup.parentId) {
                                                 val siblingIds = tree.groups.filter { it.parentId == draggedGroup.parentId }
                                                     .sortedBy { it.position }.map { it.id }
-                                                val reordered = CurtainOrder.moveBefore(siblingIds, draggedGroupId, targetGroupId)
+                                                val reordered = ai.bfb.azkar.domain.groups.UnifiedAdhkarReorderPolicy.moveWithinScope(siblingIds, draggedGroupId, targetGroupId)
                                                 if (reordered != null) runCatching {
                                                     userDhikrGroupRepository.saveTree(
                                                         ai.bfb.azkar.domain.groups.UserDhikrGroupOperations.reorderSiblings(
@@ -3203,12 +3203,9 @@ private fun AzkarApp(
                                 val fromIndex = reordered.indexOfFirst { it.id == dhikr.id }
                                 val toIndex = reordered.indexOfFirst { it.id == targetId }
                                 if (fromIndex >= 0 && toIndex >= 0 && fromIndex != toIndex && sameCurrentUserGroup(dhikr.id, targetId)) {
-                                    val moving = reordered.removeAt(fromIndex)
-                                    val targetAfterRemoval = reordered.indexOfFirst { it.id == targetId }
-                                    if (targetAfterRemoval >= 0) {
-                                        reordered.add(targetAfterRemoval, moving)
-                                        persistCurrentDhikrOrder(reordered.map { it.id })
-                                    }
+                                    val nextOrder = ai.bfb.azkar.domain.groups.UnifiedAdhkarReorderPolicy
+                                        .moveWithinScope(reordered.map { it.id }, dhikr.id, targetId)
+                                    persistCurrentDhikrOrder(nextOrder)
                                 }
                             },
                             reorderListState = listState,
