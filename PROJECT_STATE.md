@@ -5,7 +5,9 @@
 - Daily Plan authoring supports selecting an existing group or creating a named composite group from selected existing groups. It saves the canonical group first, then a reference-only link with independent placement, scheduled time, recurrence and active range; if link persistence fails, the newly created group is rolled back. Existing `updateGroupLink` edits only the link.
 - Daily Plan View now renders reference-only group links as openable canonical groups. Legacy per-Dhikr rules/progress remain stored but are no longer rendered through the old mixed group presentations.
 - Added domain coverage for recursive composition, order, de-duplication and cycle safety; added an Android repository test for two independent schedules referencing the same canonical group and sharing the same progress context.
-- Remaining: validate old counters and frozen snapshots through a migration/compatibility test; run focused tests and compile. No build, emulator or APK has been run for this batch.
+- Added an Android instrumentation compatibility test that creates a new canonical group link and asserts the pre-existing legacy rule, date-scoped progress ledger and unrelated frozen closure snapshot remain byte-for-byte unchanged.
+- The preceding verification run reached Kotlin compilation, unit tests and Android test compilation, then failed at Android Lint. The first lint issue was traced to the focus-counter map assignment; that assignment is now split into explicit mutable-map update statements to avoid the indentation false-positive.
+- A fresh verification-only workflow is required against the latest `main` head. Do not claim this phase closed until Kotlin compilation, unit tests, Android test compilation and debug/release lint all pass. No APK or emulator is intended.
 - Main head at this update: `69844967176ddfcc4b27208a72f5c85f3e61fb86` (dashboard compatibility rendering); latest create-from-plan and test changes are recorded in subsequent main commits.
 
 ---
