@@ -2033,6 +2033,7 @@ internal fun DailyPlanDashboardV2Content(
                                                 now
                                             )
                                             groupRepository.saveTree(composedTree)
+                                            adhkarGroupStructureRevision++
                                             newlyCreatedGroup = composedTree.groups.single { it.id == newId }
                                             newId
                                         } else linkedGroupId
@@ -2154,6 +2155,7 @@ internal fun DailyPlanDashboardV2Content(
                                                             latestTree.groups.filterNot { it.id == created.id }
                                                         )
                                                     )
+                                                    adhkarGroupStructureRevision++
                                                 }
                                             }
                                             failure.message ?: "تعذر حفظ الأذكار المحددة."
