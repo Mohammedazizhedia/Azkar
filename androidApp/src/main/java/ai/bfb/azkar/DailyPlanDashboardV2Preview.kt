@@ -1098,7 +1098,11 @@ internal fun DailyPlanDashboardV2Content(
                                                                         ?: (item.legacyPayload?.dhikrIds.orEmpty() +
                                                                             listOfNotNull(item.legacyPayload?.dhikrId, item.canonicalContentId))
                                                                     ids.distinct().map { id -> id to item.target.coerceAtLeast(1) }
-                                                                }.toMap()
+                                                                }.toMap().toMutableMap().apply {
+                                                                    if (userGroupId != null && isEmpty()) {
+                                                                        placementIds.forEach { id -> put(id, 1) }
+                                                                    }
+                                                                }
                                                                 onOpenAdhkar(
                                                                     placementIds,
                                                                     targetMap,
