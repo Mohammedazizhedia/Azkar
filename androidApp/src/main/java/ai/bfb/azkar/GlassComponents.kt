@@ -29,6 +29,7 @@ internal fun AzkarGlassSurface(
     glow: Float,
     cornerRadius: Dp = 20.dp,
     borderWidth: Dp = 0.6.dp,
+    shadowElevation: Dp = 0.dp,
     content: @androidx.compose.runtime.Composable BoxScope.() -> Unit
 ) {
     val shape = RoundedCornerShape(cornerRadius)
@@ -37,7 +38,7 @@ internal fun AzkarGlassSurface(
     val glassActive = safeOpacity < 0.999f || safeGlow > 0f
     Box(
         modifier = modifier
-            .shadow(if (glassActive) (0.5f + safeGlow * 1.5f).dp else 0.dp, shape)
+            .shadow(shadowElevation.coerceAtLeast(0.dp), shape)
             .clip(shape)
             .background(
                 if (glassActive) Brush.linearGradient(
@@ -76,13 +77,14 @@ internal fun AzkarGlassIconTile(
     selected: Boolean = false,
     enabled: Boolean = true,
     borderWidth: Dp = 0.5.dp,
+    shadowElevation: Dp = 0.dp,
     content: @androidx.compose.runtime.Composable BoxScope.() -> Unit
 ) {
     val safeGlow = glow.coerceIn(0f, 1f)
     val shape = RoundedCornerShape(14.dp)
     Box(
         modifier = modifier
-            .shadow(if (enabled) (0.5f + safeGlow * 1.25f + if (selected) 1f else 0f).dp else 0.dp, shape)
+            .shadow(shadowElevation.coerceAtLeast(0.dp), shape)
             .clip(shape)
             .background(
                 if (enabled) Brush.linearGradient(
