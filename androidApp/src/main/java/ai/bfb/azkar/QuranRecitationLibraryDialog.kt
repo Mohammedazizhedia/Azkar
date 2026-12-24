@@ -190,7 +190,7 @@ internal fun QuranRecitationLibraryDialog(
             modifier = Modifier.fillMaxWidth().fillMaxSize(.94f).padding(12.dp),
             color = surface,
             shape = RoundedCornerShape(24.dp),
-            tonalElevation = 5.dp
+            tonalElevation = 0.dp
         ) {
             Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
