@@ -7,7 +7,7 @@
 5. [x] Support selecting an existing group in the Daily Plan editor; saving creates only a link, not a copied list of Dhikr items.
 6. [x] Render group links as openable canonical group rows; legacy grouped Adhkar plan items remain visible through the same group-row presentation instead of disappearing.
 7. [x] Add coverage for independent schedule links to the same canonical group and shared progress context.
-8. [ ] Finish the explicit create-new-group-from-plan flow (group name + included group selection) without creating duplicate data.
+8. [x] Add create-new-group-from-plan flow (custom name + existing group selection); create the canonical composite group first, then persist the plan link, and roll back the new group if link saving fails.
 9. [ ] Verify migration/compatibility preserves existing counters, date progress and immutable closed snapshots; do not delete old rules or groups.
 10. [ ] Run focused domain/Android tests and compile verification. No APK/emulator until the user's explicit review gate.
 
