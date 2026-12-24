@@ -336,4 +336,67 @@ class DailyPlanRuleAuthoringRepositoryTest {
         }
     }
 
+    @Test fun sameCanonicalGroupCanHaveIndependentScheduleLinksWithoutCopyingContent() {
+        val date = LocalDate.now().plusDays(6011)
+        val rules = context.getSharedPreferences("azkar_daily_plan_rules_v1", Context.MODE_PRIVATE)
+        val closures = context.getSharedPreferences("azkar_daily_plan_closures_v1", Context.MODE_PRIVATE)
+        val original = rules.getString("rule_bundle_v1", null)
+        val closureKey = "closed_$date"
+        val originalClosure = closures.getString(closureKey, null)
+        try {
+            val authoring = DailyPlanRuleAuthoringRepository(
+                DailyPlanRuleStore(context), DailyPlanClosureStore(context)
+            )
+            val groupId = "shared-canonical-group"
+            authoring.addRules(
+                date,
+                listOf(
+                    DailyPlanRuleDraft(
+                        ruleId = "shared-group-morning-link",
+                        placement = PlanPlacement.MORNING,
+                        item = PlanItem(
+                            id = "shared-group-morning-item",
+                            axis = PlanAxis.ADHKAR,
+                            title = "المجموعة نفسها",
+                            scheduledAt = "07:00",
+                            adhkarGroupId = groupId,
+                            adhkarProgressContextId = groupId
+                        ),
+                        recurrence = PlanRecurrence.Daily
+                    ),
+                    DailyPlanRuleDraft(
+                        ruleId = "shared-group-evening-link",
+                        placement = PlanPlacement.EVENING,
+                        item = PlanItem(
+                            id = "shared-group-evening-item",
+                            axis = PlanAxis.ADHKAR,
+                            title = "المجموعة نفسها",
+                            scheduledAt = "19:00",
+                            adhkarGroupId = groupId,
+                            adhkarProgressContextId = groupId
+                        ),
+                        recurrence = PlanRecurrence.Weekly(date, setOf(DayOfWeek.FRIDAY))
+                    )
+                )
+            )
+            val restored = DailyPlanRuleStore(context).load()
+            val links = restored.routines.filter { it.items.singleOrNull()?.adhkarGroupId == groupId }
+            assertEquals(2, links.size)
+            assertEquals(setOf("07:00", "19:00"), links.map { it.items.single().scheduledAt }.toSet())
+            assertEquals(setOf(PlanPlacement.MORNING, PlanPlacement.EVENING), links.map { it.placement }.toSet())
+            assertTrue(links.all { it.items.single().canonicalContentId == null && it.items.single().sourcePlacementId == null })
+            assertEquals(setOf(groupId), links.map { it.items.single().adhkarProgressContextId }.toSet())
+            assertEquals(PlanRecurrence.Daily, links.single { it.id == "shared-group-morning-link" }.recurrence)
+            assertEquals(
+                PlanRecurrence.Weekly(date, setOf(DayOfWeek.FRIDAY)),
+                links.single { it.id == "shared-group-evening-link" }.recurrence
+            )
+        } finally {
+            if (original == null) rules.edit().remove("rule_bundle_v1").commit()
+            else rules.edit().putString("rule_bundle_v1", original).commit()
+            if (originalClosure == null) closures.edit().remove(closureKey).commit()
+            else closures.edit().putString(closureKey, originalClosure).commit()
+        }
+    }
+
 }
