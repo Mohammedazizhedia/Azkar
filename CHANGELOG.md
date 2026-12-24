@@ -3401,3 +3401,11 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Removed a redundant zero-dp shadow modifier from the shared Adhkar reading card.
 - Kept the Quran reader's intentional 3D page/card elevations and functional selection/progress states unchanged.
 - No APK or emulator run. Latest source commits require no-APK verification.
+
+
+## 2026-12-24 — Cross-screen surface alpha root-cause fix
+
+- Found the remaining shared cause of the shading/bleed-through effect: `MainActivity` assigned an alpha-bearing `glassSurface` directly to the global theme palette. Any ordinary Compose surface using `palette.surface` could therefore reveal content beneath it, making unrelated cards and screens look shaded even when they had no shadow modifier.
+- The global palette now receives the pre-composited opaque `effectiveGlassSurface`. Saved glass opacity remains meaningful as an opaque color blend, while dedicated Glass components continue receiving the configured opacity/glow treatment. No feature settings or interactions were removed.
+- This addresses the confirmed app-wide alpha leak; remaining local semantic tints and intentional Quran page depth are preserved. Device visual acceptance is still required to rule out platform/display-specific effects.
+- No APK or emulator run. Exact-head no-APK verification required.
