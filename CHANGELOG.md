@@ -1,3 +1,8 @@
+## Unreleased — 2026-12-24 (Composite group-link compile correction)
+
+- Fixed the missing user-group-tree refresh callback in the Daily Plan V2 content composable, unblocking the new composite-group save/rollback code path at Kotlin compilation level.
+- The previous verification run exposed this compile error; verification must be rerun against the corrected main head. No APK or emulator validation is claimed.
+
 ## Unreleased — 2026-12-24 (Composite Adhkar groups + Daily Plan links)
 
 - Added ordered references between user groups, recursive expansion, canonical-ID de-duplication, and validation against missing references or cycles; existing V2 group data remains readable.
