@@ -9,7 +9,7 @@
 7. [x] Add coverage for independent schedule links to the same canonical group and shared progress context.
 8. [x] Add create-new-group-from-plan flow (custom name + existing group selection); create the canonical composite group first, then persist the plan link, and roll back the new group if link saving fails.
 9. [ ] Verify migration/compatibility preserves existing counters, date progress and immutable closed snapshots; do not delete old rules or groups.
-10. [ ] Run focused domain/Android tests and compile verification. No APK/emulator until the user's explicit review gate.
+10. [ ] Run focused domain/Android tests and compile verification. A prior CI run found and the main fix commit `19b45b9` corrected a missing group-tree refresh callback; rerun verification against the latest head. No APK/emulator until the user's explicit review gate.
 
 ---
 
