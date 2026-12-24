@@ -6,6 +6,47 @@
 
 Unwanted shading / shadow-like darkening appears across multiple areas, including Adhkar, Daily Plan, Prayer, and other screens. The task is application-wide: identify every source and interaction, then fix the underlying shared causes without flattening the approved 3D visual language.
 
+
+
+## Deep source trace — 2026-12-24 (runtime values and cross-screen propagation)
+
+This section refines the initial audit using the current main source. It records verified call paths, not a visual-device diagnosis.
+
+### Runtime settings and shared propagation
+
+- AccessibilitySettings defaults glassEnabled=false, glassOpacity=0.76, and glassGlow=0.24. The settings repository also falls back to opacity 0.76 and glow 0.24. Therefore the shared-glass path is not automatically active for a fresh default settings object, but it can be active for a user who enabled glass or has saved preferences.
+- MainActivity derives useGlassSurfaces from the selected theme and glassEnabled, adjusts opacity by material (FROSTED/CRYSTAL/LIQUID/CLEAR), then passes the resolved surface alpha and glow to the Prayer dashboard. The actual result depends on persisted settings, theme and material—not only the Prayer screen's function defaults.
+- When AzkarGlassSurface sees opacity below 0.999 OR glow above zero, it both adds shadow() and switches to a layered gradient. These effects are currently inseparable. The shadow formula has a non-zero 0.5dp floor whenever the condition is active.
+
+### Confirmed screen-specific contributions
+
+- Prayer: multiple sections use AzkarGlassSurface with the runtime opacity/glow passed from MainActivity. The countdown Surface sets shadowElevation=0.dp, proving that a darkened edge elsewhere cannot be attributed to Material shadow alone.
+- Daily Plan V2: the outer workspace and several inner surfaces explicitly use zero tonal and shadow elevation. However, axis/create cards use shadowElevation=1.dp, selected segment controls use 1.dp, and AzkarGlassIconTile(enabled=true) still creates its own minimum 0.5dp shadow even when glow=0. This is a concrete source of small shadows inside a largely flat plan screen. The declared 7dp Daily Plan token is not evidence of an active 7dp runtime shadow; its call sites still require a repository-wide reference check.
+- Home: the home dashboard tile's outer Material3 Surface has zero shadow, but its inner glass surface and icon tile can add shadows independently. HomeQuickAction always sets at least 1dp shadow (1 + glassGlow * 4). Separate home cards can intentionally use 5dp/6dp when their resolved style is ELEVATED. Thus some home shading remains even when Emerald Sanctuary sets palette glow to zero.
+- Adhkar reader: AdhkarReadingCard explicitly uses .shadow(0.dp), so that modifier is not the cause. AdhkarTextSurface and the card background use multi-stop alpha gradients (including accent alpha), which can create a persistent shaded/toned appearance without any drop shadow.
+
+### Refined root-cause conclusion
+
+The evidence supports multiple simultaneous mechanisms, not one universal shadow bug:
+
+1. Shared glass effect coupling: opacity/glow activates both drop shadow and gradient tint.
+2. Unconditional minimum shadows in shared icon tiles and Home quick actions.
+3. Explicit small elevations on selected Daily Plan surfaces and optional larger elevations on Home cards.
+4. Alpha gradients/translucent fills that look like shading but are not shadows.
+5. Possible additional Material3 tonal overlays or parent/child elevation stacking on surfaces not yet fully inventoried; these remain audit targets, not confirmed causes in every screen.
+
+### Final implementation contract
+
+- Replace inferred glassActive behavior with independent, explicit parameters for opaque/translucent fill, decorative tint/gradient, glow, shadow elevation and interaction-state overlay.
+- Shared surfaces and icon tiles default to zero drop shadow. enabled, opacity or glow must not implicitly create elevation.
+- Add one documented depth scale (FLAT, SUBTLE, FLOATING) with explicit opt-in. Default content cards and quick actions are flat; only specifically approved hero/floating components may opt in.
+- Remove the unconditional 1dp HomeQuickAction shadow and the icon-tile minimum shadow. Review the 1dp Daily Plan axis/selected shadows; replace them with border/accent/fill state treatment unless an approved interaction explicitly requires elevation.
+- Keep the home 5dp/6dp elevated style only if the user selected it and the design review confirms it is intentional; do not stack it with an inner glass shadow.
+- For Adhkar gradients, make the default card/text fill solid and theme-aware. Retain only an explicitly selected decorative treatment with a controlled low alpha; do not use gradient opacity as a substitute for surface depth.
+- Explicitly set both shadowElevation and tonalElevation on Material3 surfaces where the contract requires flatness. Audit parent/child chains to avoid additive depth.
+- Preserve state overlays (pressed, selected, reorder target, disabled) as separate transient states; they must not look like a persistent gray veil.
+- Verify the 8 device/layout/theme combinations and capture before/after screenshots. No APK/emulator unless the user explicitly requests it.
+
 ## Confirmed source findings
 
 1. **Shared glass primitive — `GlassComponents.kt`**
