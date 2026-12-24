@@ -4474,3 +4474,10 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - The global palette now receives the pre-composited opaque `effectiveGlassSurface`. Saved glass opacity remains meaningful as an opaque color blend, while dedicated Glass components continue receiving the configured opacity/glow treatment. No feature settings or interactions were removed.
 - This addresses the confirmed app-wide alpha leak; remaining local semantic tints and intentional Quran page depth are preserved. Device visual acceptance is still required to rule out platform/display-specific effects.
 - No APK or emulator run. Exact-head no-APK verification required.
+
+
+## Exact-head verification trigger — 2026-12-24
+
+- [x] Cross-screen palette surface alpha leak fixed by compositing the configured glass surface against the app background before assigning it to the shared palette.
+- [ ] Verify this exact `main` head with Kotlin/unit tests, Android test compilation and lint only. APK packaging and emulator jobs remain disabled.
+- [ ] Huawei MatePad and phone visual acceptance remains pending.
