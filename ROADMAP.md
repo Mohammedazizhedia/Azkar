@@ -4448,3 +4448,12 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Keep progress tracks, selection states, user image protection, Quran page visuals and modal-only scrims as intentional state/feature treatments.
 - [ ] Exact-head no-APK Kotlin/unit-test/Android test compilation/lint verification.
 - [ ] Visual acceptance on target tablet and phone remains pending; no APK or emulator requested.
+
+
+
+## 2026-12-24 — Focus counter and bubble cleanup
+
+- [x] Replace the focused-reading circular counter's shaded-looking gradient center with a solid accent fill without changing count/progress behavior.
+- [x] Remove in-app orb, bubble-chain and outside-app bubble drop shadows/elevation while retaining highlights, gradients, opacity and interaction behavior.
+- [ ] Run exact-head no-APK unit tests, Kotlin/Android test compilation and lint.
+- [ ] Visual acceptance on Huawei MatePad and phone remains pending; no APK/emulator unless explicitly requested.
