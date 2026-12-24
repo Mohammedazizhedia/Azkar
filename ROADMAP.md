@@ -4466,3 +4466,11 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Preserve intentional Quran 3D card/page elevations and semantic selection/progress treatments.
 - [ ] Run exact-head no-APK verification for the latest commits.
 - [ ] Device visual acceptance remains pending; no APK/emulator unless explicitly requested.
+
+
+## 2026-12-24 — Cross-screen surface alpha root-cause fix
+
+- Found the remaining shared cause of the shading/bleed-through effect: `MainActivity` assigned an alpha-bearing `glassSurface` directly to the global theme palette. Any ordinary Compose surface using `palette.surface` could therefore reveal content beneath it, making unrelated cards and screens look shaded even when they had no shadow modifier.
+- The global palette now receives the pre-composited opaque `effectiveGlassSurface`. Saved glass opacity remains meaningful as an opaque color blend, while dedicated Glass components continue receiving the configured opacity/glow treatment. No feature settings or interactions were removed.
+- This addresses the confirmed app-wide alpha leak; remaining local semantic tints and intentional Quran page depth are preserved. Device visual acceptance is still required to rule out platform/display-specific effects.
+- No APK or emulator run. Exact-head no-APK verification required.
