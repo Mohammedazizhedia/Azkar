@@ -1,3 +1,11 @@
+## 2026-12-24 — Complete the appointment-management surface (in progress)
+
+- Added in-screen filters for all, due today, other active days, and paused appointments, with live counts and filter-specific empty states.
+- The Adhkar editor now hydrates the saved recurrence kind, selected weekdays/month days/yearly date, and active-until date when editing an existing appointment. One-time appointments show their saved occurrence date.
+- Existing rule mutation behavior remains authoritative: editing the item does not silently replace the rule's recurrence or delete the source dhikr/group.
+- Remaining UI completion: validate the full authoring/edit lifecycle in CI, then review the full plan workspace for unfinished visual and responsive states.
+- No APK or emulator run.
+
 ## 2026-12-24 — Legacy Daily Plan source audit and first safe cleanup
 
 - Audited every Kotlin/Java production source under `androidApp/src/main` for references to the legacy dashboard models, helpers, and store.
