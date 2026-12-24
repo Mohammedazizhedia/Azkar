@@ -683,7 +683,9 @@ internal fun DailyPlanDashboardV2Content(
             when {
                 loading -> Text("جارٍ التحقق من بيانات التاريخ المحدد…", color = palette.muted, fontSize = 11.sp)
                 source == null -> Text("لم تكتمل قراءة مصدر الخطة بعد.", color = palette.muted, fontSize = 11.sp)
-                else -> when (val presentation = DailyPlanDashboardV2Presentation.from(source)) {
+                else -> {
+                    val presentation = remember(source) { DailyPlanDashboardV2Presentation.from(source) }
+                    when (presentation) {
                     is DailyPlanDashboardV2Presentation.Open -> {
                         val itemCount = presentation.sections.sumOf { section ->
                             section.items.count { projected ->
@@ -1022,11 +1024,18 @@ internal fun DailyPlanDashboardV2Content(
                                                 fontWeight = FontWeight.Bold
                                             )
                                         }
-                                        val adhkarItemsByUserGroup = visibleSectionItems
-                                            .filter { it.item.axis == PlanAxis.ADHKAR }
-                                            .groupBy { it.item.adhkarGroupId to it.item.adhkarProgressContextId }
-                                            .toList()
-                                            .sortedBy { (groupKey, _) -> adhkarGroupOrder[groupKey.first] ?: Int.MAX_VALUE }
+                                        val adhkarItemsByUserGroup = remember(visibleSectionItems, adhkarGroupOrder) {
+                                            visibleSectionItems
+                                                .filter { it.item.axis == PlanAxis.ADHKAR }
+                                                .groupBy { it.item.adhkarGroupId to it.item.adhkarProgressContextId }
+                                                .toList()
+                                                .sortedBy { (groupKey, _) -> adhkarGroupOrder[groupKey.first] ?: Int.MAX_VALUE }
+                                        }
+                                        val firstAdhkarGroupIndexById = remember(adhkarItemsByUserGroup) {
+                                            adhkarItemsByUserGroup.mapIndexedNotNull { index, entry ->
+                                                entry.first.first?.let { it to index }
+                                            }.toMap()
+                                        }
                                         if (adhkarItemsByUserGroup.isNotEmpty()) {
                                             Column(
                                                 modifier = Modifier.fillMaxWidth(),
@@ -1076,7 +1085,7 @@ internal fun DailyPlanDashboardV2Content(
                                                         }
                                                         val userGroup = userGroupId?.let(adhkarUserGroupsById::get)
                                                         val isFirstGroupChip = userGroupId != null &&
-                                                            adhkarItemsByUserGroup.indexOfFirst { it.first.first == userGroupId } == groupIndex
+                                                            firstAdhkarGroupIndexById[userGroupId] == groupIndex
                                                         if (userGroup != null && isFirstGroupChip) {
                                                             val siblingIds = adhkarUserGroups.filter { it.parentId == userGroup.parentId }.map { it.id }
                                                             DailyPlanGroupDragHandle(
@@ -2126,6 +2135,8 @@ internal fun DailyPlanDashboardV2Content(
                         Text("تعذر تحميل بيانات هذا التاريخ في مساحة الخطة الحالية.", color = palette.accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                         Text("لم يتم عرض بيانات غير متحقق منها أو تغيير أي سجل محفوظ.", color = palette.muted, fontSize = 10.sp)
                         TextButton(onClick = onRetry) { Text("إعادة المحاولة", color = palette.accent) }
+                    }
+                }
                     }
                 }
             }
