@@ -6,22 +6,26 @@ package ai.bfb.azkar.domain.groups
  * first occurrence and the selected child-group order.
  */
 object UserDhikrCompositeGroupResolver {
-    fun resolveDhikrIds(tree: UserDhikrGroupTree, groupId: String): List<String> {
+    fun resolveDhikrIds(
+        tree: UserDhikrGroupTree,
+        groupId: String,
+        canonicalIdFor: (String) -> String = { it }
+    ): List<String> {
         UserDhikrGroupTreeValidator.validate(tree.groups)
         val groupsById = tree.groups.associateBy { it.id }
         require(groupId in groupsById) { "User group does not exist: $groupId" }
-        val resolved = LinkedHashSet<String>()
+        val resolved = LinkedHashMap<String, String>()
         val visitedGroups = mutableSetOf<String>()
 
         fun visit(id: String) {
             if (!visitedGroups.add(id)) return
             val group = groupsById.getValue(id)
-            group.dhikrIds.forEach(resolved::add)
+            group.dhikrIds.forEach { memberId -> resolved.putIfAbsent(canonicalIdFor(memberId), memberId) }
             group.includedGroupIds.forEach(::visit)
         }
 
         visit(groupId)
-        return resolved.toList()
+        return resolved.values.toList()
     }
 }
 
