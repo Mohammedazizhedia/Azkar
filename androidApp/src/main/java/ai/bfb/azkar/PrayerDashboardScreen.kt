@@ -595,7 +595,7 @@ internal fun PrayerDashboardScreen(
                                 val setting = automation.iqamaSettingFor(prayer)
                                 Column(
                                     Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
-                                        .background(surface.copy(alpha = if (isDarkAppearance) 0.30f else 0.55f))
+                                        .background(surface)
                                         .padding(10.dp),
                                     verticalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
