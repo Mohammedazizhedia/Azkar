@@ -986,7 +986,13 @@ internal fun DailyPlanDashboardV2Content(
                                     ) {
                                         // Collection-style group header: title, item count and
                                         // completion summary, matching the ordinary adhkar group hierarchy.
-                                        val linkedGroupIds = visibleSectionItems.mapNotNull { it.item.adhkarGroupId }.distinct()
+                                        val adhkarGroupLinkItems = visibleSectionItems.filter { projected ->
+                                            projected.item.axis == PlanAxis.ADHKAR &&
+                                                !projected.item.adhkarGroupId.isNullOrBlank() &&
+                                                projected.item.canonicalContentId == null &&
+                                                projected.item.sourcePlacementId == null
+                                        }
+                                        val linkedGroupIds = adhkarGroupLinkItems.mapNotNull { it.item.adhkarGroupId }.distinct()
                                         val linkedGroupDhikrIds = remember(linkedGroupIds, adhkarUserGroups) {
                                             linkedGroupIds.flatMap { groupId ->
                                                 runCatching {
@@ -997,18 +1003,12 @@ internal fun DailyPlanDashboardV2Content(
                                                 }.getOrDefault(emptyList())
                                             }.distinct()
                                         }
-                                        val groupDhikrIds = remember(visibleSectionItems, linkedGroupDhikrIds) {
-                                            (visibleSectionItems.flatMap { projected ->
-                                                val item = projected.item
-                                                item.legacyPayload?.dhikrIds.orEmpty() +
-                                                    listOfNotNull(item.legacyPayload?.dhikrId, item.canonicalContentId)
-                                            } + linkedGroupDhikrIds).distinct()
-                                        }
+                                        val groupDhikrIds = remember(linkedGroupDhikrIds) { linkedGroupDhikrIds }
                                         // The repetition counter is the single source of truth for adhkar completion.
                                         // Avoid a second independent checkbox state that can disagree with the visible count.
-                                        val groupCompletedCount = remember(visibleSectionItems, dailyDhikrContextCounts, dailyDhikrCounts, groupDhikrIds, linkedGroupDhikrIds) {
+                                        val groupCompletedCount = remember(adhkarGroupLinkItems, dailyDhikrContextCounts, dailyDhikrCounts, groupDhikrIds, linkedGroupDhikrIds) {
                                             val counted = mutableSetOf<String>()
-                                            visibleSectionItems.sumOf { projected ->
+                                            adhkarGroupLinkItems.sumOf { projected ->
                                                 val item = projected.item
                                                 val memberIds = (item.legacyPayload?.dhikrIds.orEmpty() +
                                                     listOfNotNull(item.legacyPayload?.dhikrId, item.canonicalContentId)).distinct()
@@ -1059,7 +1059,12 @@ internal fun DailyPlanDashboardV2Content(
                                         }
                                         val adhkarItemsByUserGroup = remember(visibleSectionItems, adhkarGroupOrder) {
                                             visibleSectionItems
-                                                .filter { it.item.axis == PlanAxis.ADHKAR }
+                                                .filter { projected ->
+                                                    projected.item.axis == PlanAxis.ADHKAR &&
+                                                        !projected.item.adhkarGroupId.isNullOrBlank() &&
+                                                        projected.item.canonicalContentId == null &&
+                                                        projected.item.sourcePlacementId == null
+                                                }
                                                 .groupBy { it.item.adhkarGroupId to it.item.adhkarProgressContextId }
                                                 .toList()
                                                 .sortedBy { (groupKey, _) -> adhkarGroupOrder[groupKey.first] ?: Int.MAX_VALUE }
@@ -1172,10 +1177,7 @@ internal fun DailyPlanDashboardV2Content(
                                             )
                                         }
                                         visibleSectionItems
-                                            .filterNot { projected ->
-                                                projected.item.axis == PlanAxis.ADHKAR &&
-                                                    !projected.item.adhkarGroupId.isNullOrBlank()
-                                            }
+                                            .filterNot { projected -> projected.item.axis == PlanAxis.ADHKAR }
                                             .forEach { projected ->
                                             val item = projected.item
                                             val progressId = projected.projectionId
