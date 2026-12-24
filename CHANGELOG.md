@@ -3391,3 +3391,7 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Removed drop shadows from the in-app floating dhikr orb, chain-of-bubbles overlay and outside-app Android bubble elevation.
 - Preserved bubble highlights, borders, gradients, opacity controls, motion, drag/scroll/long-press interactions and notification controls.
 - No APK or emulator run; exact-head no-APK verification is pending.
+
+## 2026-12-24 — Verification fix
+- Removed the orphaned NavigationItem composable body left after the legacy bottom-navigation cleanup; this was the exact Kotlin syntax failure reported by CI.
+- No APK or emulator run; rerun no-APK verification on the corrected main source.
