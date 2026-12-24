@@ -253,7 +253,7 @@ private fun LandingDragHandle(
         tint = accent,
         modifier = Modifier.size(28.dp)
             .onGloballyPositioned { coordinates ->
-                handleCenter = coordinates.positionInRoot().y + coordinates.size.height / 2f
+                handleCenterY = coordinates.positionInRoot().y + coordinates.size.height / 2f
             }
             .unifiedAdhkarDragHandle(
                 itemId = itemId,
