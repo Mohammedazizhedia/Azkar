@@ -189,7 +189,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                         if (linkExistingGroup) {
                             Text("الرابط يحفظ معرّف المجموعة فقط؛ محتوياتها تُقرأ من المجموعة الأصلية دائمًا، وتحديثها ينعكس هنا دون نسخ أو تكرار.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             LazyColumn(Modifier.fillMaxWidth().heightIn(max = 180.dp)) {
-                                items(userGroups.filter { it.parentId == null }, key = { it.id }) { group ->
+                                items(userGroups, key = { it.id }) { group ->
                                     FilterChip(selected = linkedGroupId == group.id, onClick = { linkedGroupId = group.id }, label = { Text(group.name) })
                                 }
                             }
