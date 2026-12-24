@@ -1,3 +1,13 @@
+## Unreleased — 2026-12-24 (Composite Adhkar groups + Daily Plan links)
+
+- Added ordered references between user groups, recursive expansion, canonical-ID de-duplication, and validation against missing references or cycles; existing V2 group data remains readable.
+- Group management can include any existing groups without copying or mutating their content.
+- Daily Plan authoring can select an existing group or create a named composite group from selected groups, then save a reference-only link with independent schedule metadata. A newly created group is rolled back if its plan link cannot be saved.
+- Daily Plan View displays canonical group links instead of the old mixed group/individual Adhkar presentations; legacy plan rules and progress records remain stored.
+- Added tests for composite membership and independent schedule links. Test execution and compile verification are still pending.
+
+---
+
 ## 2026-12-24 — Daily Plan performance optimization (partial)
 
 - Reduced repeated work in the V2 Daily Plan: projection rows are grouped by placement in one pass; user-group sibling IDs and canonical-dhikr primary V11 placements are indexed once and reused.
