@@ -5142,3 +5142,12 @@ Source remediation head before this record: `58012c79bab352d3eed81c8e5d79ab7895b
 ## 2026-12-24 — final shading sweep
 
 Removed remaining tonal elevation from Quran study/download/recitation surfaces and translucent base fills from Widget Studio. Preserved Quran page visuals, selected-ayah colors, custom widget opacity and image overlays. Whole-file deletion remains deferred because current candidates are active routes, migration compatibility or archived evidence; six unreachable private composables have already been removed from MainActivity.
+
+
+## 2026-12-24 — Shading remediation closeout candidate
+
+- Completed the remaining screen-level sweep: `AzkarVisualTokens.auroraBackground` is now a solid base fill, so MainActivity, Prayer, and Quran routes cannot reintroduce full-screen radial haze. Emerald Sanctuary retains its dedicated background treatment.
+- Shared Glass surfaces now use opaque fills, zero default drop shadow, and preserved border/semantic tint. Adhkar landing cards, Daily Plan editor/preview surfaces, Prayer surfaces, app-shell cards, Quran study/download/recitation dialogs, and Widget Studio base surfaces have had unintended shadow/translucent overlays removed.
+- Removed the final 5dp Daily Plan group-preview shadow. Preserved intentional selected-state colors, Quran Mushaf page/border presentation, user-selected image backgrounds, widget opacity controls, and modal-only scrims.
+- Dead-code cleanup: removed six unreachable private composables from MainActivity and their now-unused imports. No whole file met the safe deletion proof gate; migration compatibility, active routes, assets, tests, CI inputs and archives remain protected.
+- Current source head: pending this verification-marker commit. No APK or emulator run. Exact-head unit tests, Kotlin/test compilation and lint are required before calling the source remediation verified.
