@@ -4428,3 +4428,14 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Remove six unreachable private MainActivity composables and their obsolete imports.
 - [x] Complete whole-file reachability review; no entire source file was proven safe to delete. Preserve migration payloads/mappers, active route files, resources, test fixtures, CI/build inputs and archives.
 - [ ] Run exact-head no-APK Kotlin/unit-test/Android test compilation/lint verification. No emulator or APK unless explicitly requested.
+
+
+## Shading remediation — final source sweep 2026-12-24
+
+- [x] Shared Glass fills are opaque and drop shadow is explicit opt-in only.
+- [x] Shared icon tiles use opaque theme-surface/accent blends; all three call sites pass the correct base surface.
+- [x] Daily Plan accent bar no longer uses translucent fill.
+- [x] Remove six unreachable private MainActivity composables and obsolete imports.
+- [x] Keep active V2 dashboard, migration payload/mapper/tests, resources and archive evidence protected; no whole-file candidate passed the safe deletion proof.
+- [ ] Exact-head no-APK Kotlin/unit-test/Android test compilation/lint verification.
+- [ ] User visual acceptance on Huawei MatePad and phone. No APK/emulator unless explicitly requested.
