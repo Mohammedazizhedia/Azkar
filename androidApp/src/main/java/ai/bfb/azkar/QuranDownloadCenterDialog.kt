@@ -161,7 +161,7 @@ internal fun QuranDownloadCenterDialog(
             modifier = Modifier.fillMaxWidth().fillMaxHeight(0.94f).padding(10.dp),
             shape = RoundedCornerShape(24.dp),
             color = surface,
-            tonalElevation = 4.dp
+            tonalElevation = 0.dp
         ) {
             Column(Modifier.fillMaxSize().padding(16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
