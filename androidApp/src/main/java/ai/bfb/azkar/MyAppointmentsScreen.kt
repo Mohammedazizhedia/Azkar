@@ -77,8 +77,13 @@ internal fun MyAppointmentsScreen(
 ) {
     var pendingDelete by remember { mutableStateOf<MyAppointmentEntry?>(null) }
     var selectedFilter by remember { mutableStateOf(MyAppointmentsFilter.ALL) }
-    val activeCount = entries.count { it.enabled }
+    val activeCount = entries.count {
+        it.enabled &&
+            (it.activeFrom == null || it.activeFrom <= selectedDate) &&
+            (it.activeUntil == null || it.activeUntil >= selectedDate)
+    }
     val todayCount = entries.count { it.enabled && it.occursToday }
+    val otherDaysCount = entries.count { it.enabled && !it.occursToday }
     val pausedCount = entries.count { !it.enabled }
     val visibleEntries = entries.filter { entry ->
         when (selectedFilter) {
@@ -134,7 +139,7 @@ internal fun MyAppointmentsScreen(
             listOf(
                 MyAppointmentsFilter.ALL to "الكل (${entries.size})",
                 MyAppointmentsFilter.TODAY to "اليوم ($todayCount)",
-                MyAppointmentsFilter.OTHER_DAYS to "مواعيد أخرى (${activeCount - todayCount})",
+                MyAppointmentsFilter.OTHER_DAYS to "مواعيد أخرى ($otherDaysCount)",
                 MyAppointmentsFilter.PAUSED to "متوقفة ($pausedCount)"
             ).forEach { (filter, label) ->
                 FilterChip(
