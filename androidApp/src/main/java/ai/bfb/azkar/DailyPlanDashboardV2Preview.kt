@@ -2316,7 +2316,7 @@ private fun DailyPlanCreateAxisCard(
         ) {
             Box(
                 modifier = Modifier.fillMaxWidth().height(AzkarVisualTokens.DAILY_PLAN_ACCENT_BAR_HEIGHT_DP.dp)
-                    .background(accent.copy(alpha = 0.88f))
+                    .background(accent)
             )
             Column(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 10.dp),
