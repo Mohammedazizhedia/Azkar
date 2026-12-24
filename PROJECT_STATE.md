@@ -5137,3 +5137,8 @@ Expanded the cross-screen fix: removed root radial haze from all legacy themes; 
 ## Exact-head verification request — 2026-12-24
 
 Source remediation head before this record: `58012c79bab352d3eed81c8e5d79ab7895bb1ff3`. Request the repository's no-APK verification path for unit tests, Kotlin compilation and lint only. Emulator and APK build gates are not requested.
+
+
+## 2026-12-24 — final shading sweep
+
+Removed remaining tonal elevation from Quran study/download/recitation surfaces and translucent base fills from Widget Studio. Preserved Quran page visuals, selected-ayah colors, custom widget opacity and image overlays. Whole-file deletion remains deferred because current candidates are active routes, migration compatibility or archived evidence; six unreachable private composables have already been removed from MainActivity.
