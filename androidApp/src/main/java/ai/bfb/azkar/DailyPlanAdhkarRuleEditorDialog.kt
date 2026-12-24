@@ -291,8 +291,8 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                                 shape = RoundedCornerShape(15.dp),
                                 color = if (filter == period) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
                                 contentColor = MaterialTheme.colorScheme.onSurface,
-                                tonalElevation = if (filter == period) 3.dp else 1.dp,
-                                shadowElevation = 5.dp,
+                                tonalElevation = 0.dp,
+                                shadowElevation = 0.dp,
                                 border = androidx.compose.foundation.BorderStroke(
                                     1.dp,
                                     MaterialTheme.colorScheme.primary.copy(alpha = if (filter == period) .58f else .20f)
@@ -447,8 +447,8 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                                     shape = RoundedCornerShape(17.dp),
                                     color = if (selectedGroupId == group.id) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
                                     contentColor = MaterialTheme.colorScheme.onSurface,
-                                    tonalElevation = if (selectedGroupId == group.id) 3.dp else 1.dp,
-                                    shadowElevation = if (selectedGroupId == group.id) 8.dp else 5.dp,
+                                    tonalElevation = 0.dp,
+                                    shadowElevation = 0.dp,
                                     border = androidx.compose.foundation.BorderStroke(
                                         if (selectedGroupId == group.id) 1.7.dp else 1.dp,
                                         MaterialTheme.colorScheme.primary.copy(alpha = if (selectedGroupId == group.id) .62f else .20f)
@@ -478,7 +478,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                                     shape = RoundedCornerShape(17.dp),
                                     color = MaterialTheme.colorScheme.surface,
                                     contentColor = MaterialTheme.colorScheme.onSurface,
-                                    tonalElevation = 1.dp,
+                                    tonalElevation = 0.dp,
                                     shadowElevation = 5.dp,
                                     border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = .20f))
                                 ) {
