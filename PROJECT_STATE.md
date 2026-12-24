@@ -5115,3 +5115,11 @@ V2 Adhkar reminder completion now reads the same group-context counter as the vi
 - Verification run `51584039664` on `main` / `8177185db1ef779e8e94dfdf48bee832e00c0a95` completed successfully: unit tests, Android test compilation, Kotlin compilation, and Android Lint.
 - Final source audit confirms the only `detectDragGesturesAfterLongPress` implementation in the migrated Adhkar surfaces is inside `UnifiedAdhkarDragHandle.kt`; landing collections, group management/member lists, reader, drawer ordering, and matrix ordering delegate to the shared engine. Matrix section ordering uses the shared block policy.
 - Emulator instrumentation and APK jobs were skipped by design. Device drag/persistence acceptance remains open; no APK was built.
+
+
+## 2026-12-24 — Second shading investigation pass
+
+- Confirmed a shared root-background routing mismatch: default theme is EMERALD_SANCTUARY, but MainActivity routes every theme except AURORA_A through auroraBackground; that function paints radial gradients at 28%/16% alpha in dark mode despite its comment saying Emerald screens must not use it.
+- Additional confirmed sources: AdhkarLanding cards at 4dp/5dp/7dp; Daily Plan Adhkar editor dialog surfaces at 5dp/8dp shadow and 1dp/3dp tonal elevation; Prayer routine inset surface alpha 0.55 + tonal 1dp; Adhkar details alpha 0.55 and Adhkar text multi-stop gradient.
+- Home background image protection overlay defaults to 0.38 alpha but applies only to Home with an image. Dialog/drawer/sheet scrims are conditional while modal UI is open. No app-wide Window dimAmount/FLAG_DIM_BEHIND assignment found in inspected MainActivity setup.
+- Full technical evidence and prioritization are in docs/architecture/CROSS_SCREEN_SHADING_AUDIT.md. Root background mismatch is now P0 isolation test; do not patch blindly before a visual A/B proof.
