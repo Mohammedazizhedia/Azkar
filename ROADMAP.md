@@ -1,3 +1,10 @@
+## 2026-12-24 — Appointment management UI completion
+
+1. [x] Add appointment list filters: all / today / other active days / paused.
+2. [x] Hydrate existing recurrence and active-until settings when editing an appointment.
+3. [ ] Verify Kotlin compilation, unit tests, Android test compilation, and lint in CI.
+4. [ ] Finish responsive and visual review of the complete Daily Plan workspace before closing the UI task.
+
 ## 2026-12-24 — Legacy Daily Plan isolation and removal
 
 1. [x] Audit all Kotlin/Java production sources for references to the legacy dashboard support code.
