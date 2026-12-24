@@ -397,7 +397,11 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                             }
                             if (previewUserGroupId == group.id) {
                                 val resolvedGroupIds = userGroupTree?.let { UserDhikrGroupTreeSelection.resolveDhikrIdsInDisplayOrder(it, setOf(group.id)) }.orEmpty()
-                                val previewItems = resolvedGroupIds.mapNotNull { id -> canonical[id]?.let { id to it } }
+                                val previewItems = resolvedGroupIds.mapNotNull { id ->
+                                    val placement = sourcePackage?.placements?.firstOrNull { it.id == id }
+                                    val content = placement?.let { canonical[it.dhikrId] } ?: canonical[id]
+                                    content?.let { id to it }
+                                }
                                 Surface(
                                     modifier = Modifier.fillMaxWidth(),
                                     shape = RoundedCornerShape(15.dp),
