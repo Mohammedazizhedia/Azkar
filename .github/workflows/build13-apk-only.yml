@@ -1,4 +1,5 @@
 name: Build 32 APK (no tests)
+# 2026-12-24: APK request for the current main fixes, including Daily Plan V11 first-use import and group/projection performance corrections.
 # User-authorized APK-only handoff for Daily Plan Adhkar card color/design, restored tasbih action/reset and expanded reading surface; no tests or emulator.
 # [build-apk] Exact-main compile and signed Build 32 artifact gate.
 
