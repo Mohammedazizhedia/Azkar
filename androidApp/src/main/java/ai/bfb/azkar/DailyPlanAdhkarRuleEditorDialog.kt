@@ -142,9 +142,10 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
         }.getOrNull()
     }.orEmpty()
     // Missing source counts default silently to one repetition.
-    val canSave = (if (linkExistingGroup) linkedGroupId != null && userGroups.any { it.id == linkedGroupId } else sourcePackage != null && newlyChosen.isNotEmpty()) && (!routine || recurrence != null) && activeUntilValid && scheduledAtValid
+    val canSave = (if (linkExistingGroup) linkedGroupId != null && userGroups.any { it.id == linkedGroupId } else sourcePackage != null && newlyChosen.isNotEmpty()) && (!linkExistingGroup || newlyChosen.isEmpty()) && (!routine || recurrence != null) && activeUntilValid && scheduledAtValid
     val saveBlockReason = when {
         linkExistingGroup && linkedGroupId == null -> "اختر مجموعة محفوظة لربطها بالخطة."
+        linkExistingGroup && newlyChosen.isNotEmpty() -> "ألغِ تحديد الأذكار الفردية قبل ربط المجموعة."
         !linkExistingGroup && sourcePackage == null -> "تعذر تحميل موسوعة الأذكار V11."
         !linkExistingGroup && chosen.isEmpty() -> "حدد ذكرًا واحدًا على الأقل."
         !linkExistingGroup && newlyChosen.isEmpty() -> "كل المواضع المحددة محفوظة بالفعل في هذه المجموعة ✓. اختر أذكارًا جديدة أو غيّر المجموعة."
@@ -197,7 +198,9 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                         }
                     }
                 }
-                if (!linkExistingGroup && sourcePackage == null) {
+                if (linkExistingGroup) {
+                    Text("ستُضاف المجموعة كرابط واحد قابل للفتح؛ لا تُنسخ عناصرها إلى الخطة.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                } else if (sourcePackage == null) {
                     Text(
                         "لم أعثر على حزمة V11 المصفوفية المحفوظة على الجهاز. لن أستخدم قائمة بديلة أو بيانات تخمينية.",
                         color = MaterialTheme.colorScheme.error
