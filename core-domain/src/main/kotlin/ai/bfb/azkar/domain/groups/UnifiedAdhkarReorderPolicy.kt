@@ -31,6 +31,31 @@ object UnifiedAdhkarReorderPolicy {
         return result
     }
 
+    /**
+     * Moves a contiguous logical block before a target while preserving the
+     * relative order of both the block and all untouched entries.
+     */
+    fun moveBlockBefore(
+        orderedIds: List<String>,
+        movingIds: List<String>,
+        targetId: String
+    ): List<String> {
+        require(orderedIds.distinct().size == orderedIds.size) { "Order IDs must be unique" }
+        require(movingIds.isNotEmpty() && movingIds.distinct().size == movingIds.size) {
+            "Moving block must contain unique IDs"
+        }
+        require(movingIds.all { it in orderedIds }) { "Every moving item must exist in the current order" }
+        require(targetId in orderedIds && targetId !in movingIds) {
+            "Target must exist outside the moving block"
+        }
+        val movingSet = movingIds.toSet()
+        val remaining = orderedIds.filterNot { it in movingSet }.toMutableList()
+        val targetIndex = remaining.indexOf(targetId)
+        require(targetIndex >= 0) { "Target item disappeared during block reorder" }
+        remaining.addAll(targetIndex, orderedIds.filter { it in movingSet })
+        return remaining
+    }
+
     /** Rejects cross-parent drops before any persistence adapter is invoked. */
     fun requireSameScope(
         sourceId: String,
