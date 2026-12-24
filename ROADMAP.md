@@ -4267,3 +4267,10 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [ ] Convert the full dashboard scroll surface to lazy composition without breaking nested card layout, drag/drop coordinates, or tablet behavior.
 - [ ] Run Android verification and the new instrumentation regression test; current workflow push conditions skip verification unless explicitly triggered.
 - [ ] Validate the missing-group case against a real saved plan and device state before closing the issue.
+
+## Daily Plan — V11 source availability (2026-12-24)
+
+- [x] Diagnose why the Adhkar group editor reported that V11 was unavailable.
+- [x] Bootstrap the bundled V11 JSON into the local content repository when no V11 package is installed or staged.
+- [ ] Run Android verification and test the first-use path on a fresh install/device.
+- [ ] Confirm the editor lists the complete V11 placements and can save a new group membership.
