@@ -4407,3 +4407,10 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - Cross-screen shading: first shared fixes committed on `main` (Emerald root background isolation; shared glass shadow opt-in defaults to zero). Continue auditing gradients, Material tonal overlays, screen-local elevation and transient state overlays.
 - Repository cleanup: inventory all tracked files and references; remove only files proven unreachable from runtime, tests, resources, build scripts, CI, migration and documentation. Preserve historical archives and source evidence.
 - Acceptance: compile/tests/CI before reporting code completion; no APK/emulator unless explicitly requested.
+
+
+## Active work update — 2026-12-24
+
+- Shading remediation pass 2: root backgrounds no longer paint full-screen radial haze; shared glass primitives use opaque fills and zero default drop shadow; active Adhkar, Daily Plan, Prayer and app-shell surfaces have translucent fills and explicit elevations removed. Preserve borders, semantic selection states, counters, drag targets, custom backgrounds and image protection overlays.
+- Safe cleanup: removed six proven-unreachable private composables from `MainActivity.kt` and two imports. Whole-file deletion remains gated on reference, manifest/resource, test, Gradle and CI proof; preserve migration and archive inputs.
+- Next gate: no-APK Gradle unit tests, Kotlin/test compilation and lint. No emulator or APK unless explicitly requested.
