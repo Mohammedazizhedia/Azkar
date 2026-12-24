@@ -51,7 +51,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.input.pointer.pointerInput
 import ai.bfb.azkar.ui.reorder.unifiedAdhkarDragHandle
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
@@ -102,7 +101,6 @@ fun UserDhikrGroupManagementPanel(
     var pendingDelete by remember { mutableStateOf<UserDhikrGroup?>(null) }
     var reparentMenuId by remember { mutableStateOf<String?>(null) }
     val groupBounds = remember { mutableStateMapOf<String, Rect>() }
-    var groupDragCenterY by remember { mutableStateOf(0f) }
     val latestTree by rememberUpdatedState(tree)
     val memberBounds = remember { mutableStateMapOf<String, Rect>() }
     val latestMemberOrder by rememberUpdatedState(memberOrder)
@@ -145,9 +143,7 @@ fun UserDhikrGroupManagementPanel(
                     .moveWithinScope(currentIds, groupId, targetId)
                 mutate { controller.reorderSiblings(parentId, reordered) }
             },
-            onTargetChanged = { targetId ->
-                groupDragCenterY = targetId?.let { groupBounds[it]?.center?.y } ?: 0f
-            }
+            onTargetChanged = { }
         )
     }
 
