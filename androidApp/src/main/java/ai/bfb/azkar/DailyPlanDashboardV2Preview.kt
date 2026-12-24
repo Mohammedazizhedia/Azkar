@@ -1167,7 +1167,12 @@ internal fun DailyPlanDashboardV2Content(
                                                 trackColor = sectionAccent.copy(alpha = 0.12f)
                                             )
                                         }
-                                        visibleSectionItems.forEach { projected ->
+                                        visibleSectionItems
+                                            .filterNot { projected ->
+                                                projected.item.axis == PlanAxis.ADHKAR &&
+                                                    !projected.item.adhkarGroupId.isNullOrBlank()
+                                            }
+                                            .forEach { projected ->
                                             val item = projected.item
                                             val progressId = projected.projectionId
                                             val saved = progress?.taskProgress?.get(progressId)
