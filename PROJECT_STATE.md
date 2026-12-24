@@ -5193,3 +5193,11 @@ Verification trigger: exact-head [verify] for focus-counter and floating-bubble 
 - Quran reader card elevations remain intentionally enabled where they implement the approved 3D Mushaf/card presentation; selection/progress tints and modal-only scrims remain semantic/functional.
 - Corrected Kotlin syntax cleanup is on main. Exact-head no-APK verification succeeded for commit ed8c4f71; newer source changes are pending their own verification.
 - No APK, emulator or device validation performed.
+
+
+## 2026-12-24 — Cross-screen surface alpha root-cause fix
+
+- Found the remaining shared cause of the shading/bleed-through effect: `MainActivity` assigned an alpha-bearing `glassSurface` directly to the global theme palette. Any ordinary Compose surface using `palette.surface` could therefore reveal content beneath it, making unrelated cards and screens look shaded even when they had no shadow modifier.
+- The global palette now receives the pre-composited opaque `effectiveGlassSurface`. Saved glass opacity remains meaningful as an opaque color blend, while dedicated Glass components continue receiving the configured opacity/glow treatment. No feature settings or interactions were removed.
+- This addresses the confirmed app-wide alpha leak; remaining local semantic tints and intentional Quran page depth are preserved. Device visual acceptance is still required to rule out platform/display-specific effects.
+- No APK or emulator run. Exact-head no-APK verification required.
