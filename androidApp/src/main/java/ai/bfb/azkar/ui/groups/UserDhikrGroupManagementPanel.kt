@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -101,6 +103,8 @@ fun UserDhikrGroupManagementPanel(
     var pendingDelete by remember { mutableStateOf<UserDhikrGroup?>(null) }
     var reparentMenuId by remember { mutableStateOf<String?>(null) }
     val groupBounds = remember { mutableStateMapOf<String, Rect>() }
+    val groupListState = rememberLazyListState()
+    var groupListViewport by remember { mutableStateOf(0f to 0f) }
     val latestTree by rememberUpdatedState(tree)
     val memberBounds = remember { mutableStateMapOf<String, Rect>() }
     val latestMemberOrder by rememberUpdatedState(memberOrder)
@@ -143,7 +147,16 @@ fun UserDhikrGroupManagementPanel(
                     .moveWithinScope(currentIds, groupId, targetId)
                 mutate { controller.reorderSiblings(parentId, reordered) }
             },
-            onTargetChanged = { }
+            onTargetChanged = { },
+            onAutoScroll = { draggedPosition ->
+                val (viewportTop, viewportBottom) = groupListViewport
+                val direction = when {
+                    draggedPosition < viewportTop + 52f -> -1
+                    draggedPosition > viewportBottom - 52f -> 1
+                    else -> 0
+                }
+                if (direction != 0) groupListState.scrollBy(direction * 10f)
+            }
         )
     }
 
@@ -182,7 +195,11 @@ fun UserDhikrGroupManagementPanel(
             Text("لا توجد مجموعات بعد. أنشئ مجموعة رئيسية للبدء؛ ويمكنك إضافة مجموعات فرعية لاحقًا.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
         } else {
             LazyColumn(
-                modifier = Modifier.fillMaxWidth().heightIn(max = 410.dp),
+                state = groupListState,
+                modifier = Modifier.fillMaxWidth().heightIn(max = 410.dp).onGloballyPositioned { coordinates ->
+                    val top = coordinates.positionInRoot().y
+                    groupListViewport = top to (top + coordinates.size.height)
+                },
                 verticalArrangement = Arrangement.spacedBy(7.dp)
             ) {
                 items(orderedSiblings(null), key = { it.id }) { root ->
