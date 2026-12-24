@@ -1,3 +1,15 @@
+## 2026-12-24 — Appointment-management closeout (verification pending)
+
+- [x] Add all/today/other-days/paused filters.
+- [x] Preserve recurrence, date range, and saved appointment values when opening the editor.
+- [x] Persist recurrence and end-date changes for existing Adhkar appointments.
+- [x] Isolate one item's schedule changes from sibling items in routine and scheduled rules.
+- [x] Apply the same isolation to linked-group rule edits.
+- [x] Add routine and scheduled-rule regression tests.
+- [ ] Confirm CI quality workflow for the latest commit.
+- [ ] Finish responsive visual review of the complete Create / View / Achievement workspaces before declaring the full UI done.
+- [ ] Resume legacy-source migration only after each remaining helper has a verified V2 or test-only replacement.
+
 ## 2026-12-24 — Schedule edit isolation
 
 1. [x] Split an edited item from a shared rule when its recurrence or end date changes.
