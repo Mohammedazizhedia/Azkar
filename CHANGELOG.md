@@ -3409,3 +3409,11 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - The global palette now receives the pre-composited opaque `effectiveGlassSurface`. Saved glass opacity remains meaningful as an opaque color blend, while dedicated Glass components continue receiving the configured opacity/glow treatment. No feature settings or interactions were removed.
 - This addresses the confirmed app-wide alpha leak; remaining local semantic tints and intentional Quran page depth are preserved. Device visual acceptance is still required to rule out platform/display-specific effects.
 - No APK or emulator run. Exact-head no-APK verification required.
+
+
+## 2026-12-24 — My Appointments
+
+- Improved appointment details with one-time date and active schedule range.
+- Fixed future one-time appointment pause/delete by applying the mutation lock to the appointment's effective date instead of always using today.
+- Kept appointments backed by the existing V2 rule store; deleting an appointment does not delete its dhikr or group.
+- No APK/emulator run. Exact-head no-APK verification pending.
