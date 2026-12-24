@@ -279,4 +279,61 @@ class DailyPlanRuleAuthoringRepositoryTest {
             else closures.edit().putString(closureKey, originalClosure).commit()
         }
     }
+    @Test fun groupLinkIsStoredAsOneReferenceWithIndependentScheduleAndCanBeEdited() {
+        val date = LocalDate.now().plusDays(6010)
+        val rules = context.getSharedPreferences("azkar_daily_plan_rules_v1", Context.MODE_PRIVATE)
+        val closures = context.getSharedPreferences("azkar_daily_plan_closures_v1", Context.MODE_PRIVATE)
+        val original = rules.getString("rule_bundle_v1", null)
+        val closureKey = "closed_$date"
+        val originalClosure = closures.getString(closureKey, null)
+        try {
+            val store = DailyPlanRuleStore(context)
+            val closureStore = DailyPlanClosureStore(context)
+            val authoring = DailyPlanRuleAuthoringRepository(store, closureStore)
+            val adhkar = DailyPlanAdhkarRuleRepository(store, closureStore)
+            val groupLink = PlanItem(
+                id = "group-link-item",
+                axis = PlanAxis.ADHKAR,
+                title = "ورد المساء",
+                scheduledAt = "19:45",
+                adhkarGroupId = "canonical-evening-group",
+                adhkarProgressContextId = "canonical-evening-group"
+            )
+            val created = authoring.createRoutineRule(
+                date = date,
+                ruleId = "group-link-routine",
+                placement = PlanPlacement.EVENING,
+                item = groupLink,
+                recurrence = PlanRecurrence.Weekly(date, setOf(DayOfWeek.MONDAY, DayOfWeek.THURSDAY)),
+                activeUntil = date.plusDays(30)
+            )
+            val persisted = store.load().routines.single { it.id == created.id }.items.single()
+            assertEquals("canonical-evening-group", persisted.adhkarGroupId)
+            assertEquals(null, persisted.canonicalContentId)
+            assertEquals(null, persisted.sourcePlacementId)
+            assertEquals("19:45", persisted.scheduledAt)
+            assertEquals(PlanRecurrence.Weekly(date, setOf(DayOfWeek.MONDAY, DayOfWeek.THURSDAY)), created.recurrence)
+
+            adhkar.updateGroupLink(
+                date,
+                created.id,
+                groupLink.id,
+                groupLink.copy(title = "ورد المساء المعدل", scheduledAt = "20:00"),
+                PlanPlacement.THROUGHOUT_DAY
+            )
+            val edited = store.load().routines.single { it.id == created.id }
+            assertEquals(PlanPlacement.THROUGHOUT_DAY, edited.placement)
+            assertEquals(created.recurrence, edited.recurrence)
+            assertEquals(date.plusDays(30), edited.activeUntil)
+            assertEquals("20:00", edited.items.single().scheduledAt)
+            assertEquals("canonical-evening-group", edited.items.single().adhkarGroupId)
+            assertEquals(null, edited.items.single().canonicalContentId)
+        } finally {
+            if (original == null) rules.edit().remove("rule_bundle_v1").commit()
+            else rules.edit().putString("rule_bundle_v1", original).commit()
+            if (originalClosure == null) closures.edit().remove(closureKey).commit()
+            else closures.edit().putString(closureKey, originalClosure).commit()
+        }
+    }
+
 }
