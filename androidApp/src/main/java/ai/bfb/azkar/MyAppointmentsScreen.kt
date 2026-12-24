@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -23,6 +24,7 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
@@ -49,6 +51,8 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
+private enum class MyAppointmentsFilter { ALL, TODAY, OTHER_DAYS, PAUSED }
+
 internal data class MyAppointmentEntry(
     val ruleId: String,
     val item: PlanItem,
@@ -72,9 +76,18 @@ internal fun MyAppointmentsScreen(
     onDelete: (MyAppointmentEntry) -> Unit
 ) {
     var pendingDelete by remember { mutableStateOf<MyAppointmentEntry?>(null) }
+    var selectedFilter by remember { mutableStateOf(MyAppointmentsFilter.ALL) }
     val activeCount = entries.count { it.enabled }
     val todayCount = entries.count { it.enabled && it.occursToday }
     val pausedCount = entries.count { !it.enabled }
+    val visibleEntries = entries.filter { entry ->
+        when (selectedFilter) {
+            MyAppointmentsFilter.ALL -> true
+            MyAppointmentsFilter.TODAY -> entry.enabled && entry.occursToday
+            MyAppointmentsFilter.OTHER_DAYS -> entry.enabled && !entry.occursToday
+            MyAppointmentsFilter.PAUSED -> !entry.enabled
+        }
+    }
 
     Dialog(onDismissRequest = onBack, properties = DialogProperties(usePlatformDefaultWidth = false)) {
     Column(
@@ -113,16 +126,34 @@ internal fun MyAppointmentsScreen(
             AppointmentCountTile("مواعيد متوقفة", pausedCount, palette, Modifier.weight(1f))
         }
 
-        if (entries.isEmpty()) {
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(7.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            listOf(
+                MyAppointmentsFilter.ALL to "الكل (${entries.size})",
+                MyAppointmentsFilter.TODAY to "اليوم ($todayCount)",
+                MyAppointmentsFilter.OTHER_DAYS to "مواعيد أخرى (${activeCount - todayCount})",
+                MyAppointmentsFilter.PAUSED to "متوقفة ($pausedCount)"
+            ).forEach { (filter, label) ->
+                FilterChip(
+                    selected = selectedFilter == filter,
+                    onClick = { selectedFilter = filter },
+                    label = { Text(label, fontSize = 11.sp) }
+                )
+            }
+        }
+        if (visibleEntries.isEmpty()) {
             Surface(color = palette.surface, shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("لا توجد مواعيد أذكار محفوظة بعد", color = palette.text, fontWeight = FontWeight.Bold)
-                    Text("أضف ذكرًا أو مجموعة وحدد موعد ظهورها وتكرارها.", color = palette.muted, fontSize = 12.sp, textAlign = TextAlign.Center)
-                    TextButton(onClick = onAdd) { Text("إضافة موعد جديد", color = palette.accent) }
+                    Text(if (entries.isEmpty()) "لا توجد مواعيد أذكار محفوظة بعد" else "لا توجد مواعيد ضمن هذا التصنيف", color = palette.text, fontWeight = FontWeight.Bold)
+                    Text(if (entries.isEmpty()) "أضف ذكرًا أو مجموعة وحدد موعد ظهورها وتكرارها." else "جرّب تصنيفًا آخر أو أضف موعدًا جديدًا.", color = palette.muted, fontSize = 12.sp, textAlign = TextAlign.Center)
+                    if (entries.isEmpty()) TextButton(onClick = onAdd) { Text("إضافة موعد جديد", color = palette.accent) }
                 }
             }
         } else {
-            entries.forEach { entry ->
+            visibleEntries.forEach { entry ->
                 Surface(
                     color = palette.surface,
                     shape = RoundedCornerShape(18.dp),
