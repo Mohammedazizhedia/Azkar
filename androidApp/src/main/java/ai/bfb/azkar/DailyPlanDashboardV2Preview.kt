@@ -492,6 +492,7 @@ internal fun DailyPlanDashboardV2Content(
     val adhkarRuleDragCenters = remember { mutableStateMapOf<String, Float>() }
     val adhkarMemberDragCenters = remember { mutableStateMapOf<String, Float>() }
     val quranDragCenters = remember { mutableStateMapOf<String, Float>() }
+    val prayerGoalDragCenters = remember { mutableStateMapOf<String, Float>() }
     val prayerProgressStore = remember(context) { DailyPlanV2PrayerProgressStore(context.applicationContext) }
     val prayerPreferencesRepository = remember(context) {
         SharedPreferencesPrayerRoutinePreferencesRepository(context.applicationContext)
@@ -1103,17 +1104,34 @@ internal fun DailyPlanDashboardV2Content(
                                                     Text("الهدف ${item.target}", color = sectionAccent, fontSize = 10.sp)
                                                 }
                                                 if (prayerGoal != null && projected.origin != PlanRuleOrigin.DATE_OVERRIDE && projected.sourceRuleId != null) {
-                                                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                                                        TextButton(onClick = {
-                                                            runCatching { prayerGoalRuleRepository.moveItem(presentation.date, requireNotNull(projected.sourceRuleId), item.id, -1) }
-                                                                .onSuccess { mutationError = "تم تقديم هدف الصلاة."; onQuranRuleChanged() }
-                                                                .onFailure { mutationError = it.message ?: "تعذر ترتيب هدف الصلاة." }
-                                                        }) { Text("↑") }
-                                                        TextButton(onClick = {
-                                                            runCatching { prayerGoalRuleRepository.moveItem(presentation.date, requireNotNull(projected.sourceRuleId), item.id, 1) }
-                                                                .onSuccess { mutationError = "تم تأخير هدف الصلاة."; onQuranRuleChanged() }
-                                                                .onFailure { mutationError = it.message ?: "تعذر ترتيب هدف الصلاة." }
-                                                        }) { Text("↓") }
+                                                    val prayerGoalPeers = visibleSectionItems.filter { candidate ->
+                                                        candidate.item.axis == PlanAxis.PRAYER && candidate.item.prayerGoal != null &&
+                                                            candidate.sourceRuleId != null && candidate.origin == projected.origin &&
+                                                            candidate.placement == projected.placement
+                                                    }.distinctBy { it.sourceRuleId }
+                                                    val firstGoalInRule = visibleSectionItems.firstOrNull {
+                                                        it.sourceRuleId == projected.sourceRuleId && it.item.prayerGoal != null
+                                                    }?.item?.id == item.id
+                                                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+                                                        if (prayerGoalPeers.size > 1 && firstGoalInRule) {
+                                                            DailyPlanVerticalDragHandle(
+                                                                itemId = "prayer-goal::${projected.sourceRuleId}",
+                                                                siblingIds = prayerGoalPeers.map { "prayer-goal::${it.sourceRuleId}" },
+                                                                rowCenters = prayerGoalDragCenters, accent = sectionAccent,
+                                                                onDrop = { targetKey ->
+                                                                    val targetRuleId = targetKey.substringAfter("prayer-goal::")
+                                                                    runCatching {
+                                                                        val ordered = prayerGoalPeers.mapNotNull { it.sourceRuleId }.toMutableList()
+                                                                        val from = ordered.indexOf(projected.sourceRuleId); val to = ordered.indexOf(targetRuleId)
+                                                                        require(from >= 0 && to >= 0 && from != to)
+                                                                        val moving = ordered.removeAt(from); ordered.add(ordered.indexOf(targetRuleId), moving)
+                                                                        if (projected.origin == PlanRuleOrigin.ROUTINE) prayerGoalRuleRepository.reorderRoutineRules(presentation.date, ordered)
+                                                                        else prayerGoalRuleRepository.reorderScheduledRules(presentation.date, ordered)
+                                                                    }.onSuccess { mutationError = "تم ترتيب أهداف الصلاة بالسحب."; onQuranRuleChanged() }
+                                                                     .onFailure { mutationError = it.message ?: "تعذر ترتيب أهداف الصلاة." }
+                                                                }
+                                                            )
+                                                        }
                                                         TextButton(onClick = { editingPrayerGoal = projected }) { Text("تعديل") }
                                                         TextButton(onClick = { pendingDeletePrayerGoal = projected }) {
                                                             Text("حذف", color = androidx.compose.material3.MaterialTheme.colorScheme.error)
