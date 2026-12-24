@@ -1,5 +1,11 @@
 ## Unreleased — 2026-12-24 (Focus counter lint correction)
 
+- Resolved the `SuspiciousIndentation` Android Lint error in the focus-mode increment callback by expressing the counter-map update with `toMutableMap().apply { put(...) }`; the resulting counter value and persistence path are unchanged.
+- Kotlin compilation, unit tests, and Android test compilation had completed in the preceding verification run; lint was the failing stage. A fresh `[verify]` workflow is required because the correction push itself was skipped by workflow conditions.
+- No APK or emulator validation is claimed.
+
+## Unreleased — 2026-12-24 (Focus counter lint correction)
+
 - Latest verification reached Kotlin compilation and tests, then failed on two `SuspiciousIndentation` lint errors in the Focus Mode increment/decrement callbacks in `MainActivity.kt`.
 - Corrected both callback indentation points on `main` in commit `4237380fc15ffadb85fb8ca3f58e83c9027ad766`. A fresh verification-only run is required; no APK or emulator is intended.
 
