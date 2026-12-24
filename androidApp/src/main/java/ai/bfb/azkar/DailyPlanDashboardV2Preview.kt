@@ -2175,7 +2175,6 @@ internal fun DailyPlanDashboardV2Content(
             }
         }
     }
-}
 
 @Composable
 private fun DailyPlanCreateAxisCard(
