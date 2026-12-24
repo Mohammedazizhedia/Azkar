@@ -118,6 +118,53 @@ class DailyPlanQuranRuleRepository(
             bundle.copy(scheduledRules = bundle.scheduledRules.toMutableList().also { it[index] = updated }) to updated
         }
 
+    /** Reorders Quran-only peer rules while preserving the slots occupied by other axes. */
+    fun reorderRoutineRules(date: LocalDate, orderedRuleIds: List<String>) = mutateOpenDate(date) { bundle ->
+        val selected = bundle.routines.filter { rule ->
+            rule.id in orderedRuleIds && rule.placement == ai.bfb.azkar.domain.dailyplan.PlanPlacement.QURAN &&
+                rule.items.isNotEmpty() && rule.items.all { it.axis == ai.bfb.azkar.domain.dailyplan.PlanAxis.QURAN }
+        }
+        require(selected.size == orderedRuleIds.size && orderedRuleIds.distinct().size == orderedRuleIds.size) {
+            "قائمة أوراد القرآن المراد ترتيبها غير صالحة."
+        }
+        val peers = bundle.routines.filter { rule ->
+            rule.placement == selected.firstOrNull()?.placement &&
+                rule.items.isNotEmpty() && rule.items.all { it.axis == ai.bfb.azkar.domain.dailyplan.PlanAxis.QURAN }
+        }
+        require(peers.map { it.id }.toSet() == orderedRuleIds.toSet()) {
+            "يجب ترتيب أوراد القرآن من نفس المجموعة فقط."
+        }
+        val byId = peers.associateBy { it.id }
+        var nextIndex = 0
+        val next = bundle.routines.map { rule ->
+            if (rule.id in orderedRuleIds) byId.getValue(orderedRuleIds[nextIndex++]) else rule
+        }
+        bundle.copy(routines = next) to Unit
+    }
+
+    fun reorderScheduledRules(date: LocalDate, orderedRuleIds: List<String>) = mutateOpenDate(date) { bundle ->
+        val selected = bundle.scheduledRules.filter { rule ->
+            rule.id in orderedRuleIds && rule.placement == ai.bfb.azkar.domain.dailyplan.PlanPlacement.QURAN &&
+                rule.items.isNotEmpty() && rule.items.all { it.axis == ai.bfb.azkar.domain.dailyplan.PlanAxis.QURAN }
+        }
+        require(selected.size == orderedRuleIds.size && orderedRuleIds.distinct().size == orderedRuleIds.size) {
+            "قائمة أوراد القرآن المجدولة المراد ترتيبها غير صالحة."
+        }
+        val peers = bundle.scheduledRules.filter { rule ->
+            rule.placement == selected.firstOrNull()?.placement &&
+                rule.items.isNotEmpty() && rule.items.all { it.axis == ai.bfb.azkar.domain.dailyplan.PlanAxis.QURAN }
+        }
+        require(peers.map { it.id }.toSet() == orderedRuleIds.toSet()) {
+            "يجب ترتيب أوراد القرآن المجدولة من نفس المجموعة فقط."
+        }
+        val byId = peers.associateBy { it.id }
+        var nextIndex = 0
+        val next = bundle.scheduledRules.map { rule ->
+            if (rule.id in orderedRuleIds) byId.getValue(orderedRuleIds[nextIndex++]) else rule
+        }
+        bundle.copy(scheduledRules = next) to Unit
+    }
+
     /** Moves an item inside a multi-item rule, or moves a single-item rule among Quran peers. */
     fun moveRoutineItemOrRule(date: LocalDate, ruleId: String, itemId: String, direction: Int) {
         require(direction == -1 || direction == 1)
