@@ -3350,3 +3350,12 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 ## Exact-head check — 2026-12-24
 
 - Request Kotlin/unit-test/lint verification for the latest shading sweep. This is a no-APK, no-emulator verification request; build and emulator gates remain off.
+
+
+## 2026-12-24 — Full-app shading remediation candidate
+
+- Removed full-screen radial haze from theme fallback backgrounds and prevented Prayer/Quran routes from reintroducing it.
+- Replaced shared glass translucent fills with opaque theme fills; shared surfaces and icon tiles default to zero shadow elevation.
+- Removed accidental card shadows, translucent surfaces and tonal elevation across Adhkar, Daily Plan, Prayer, Quran utility dialogs, app shell and Widget Studio while retaining semantic highlights, borders, Mushaf page presentation, user image backgrounds, widget opacity controls and modal scrims.
+- Removed six unreachable private composables from `MainActivity.kt` and obsolete imports. No entire file was deleted because none passed complete runtime/build/test/migration/archive reachability proof.
+- Source verification is pending; no APK or emulator was run.
