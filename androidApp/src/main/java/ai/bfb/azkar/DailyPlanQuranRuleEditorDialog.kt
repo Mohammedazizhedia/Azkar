@@ -257,7 +257,8 @@ internal fun DailyPlanQuranRuleEditorDialog(
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         OutlinedTextField(
                             value = numericReference?.let { number ->
-                                if (kind == QuranPlanTargetKind.JUZ) "الجزء $number" else "الحزب $number"
+                                if (kind == QuranPlanTargetKind.JUZ) juzLabels[number] ?: "الجزء $number"
+                                else hizbLabels[number] ?: "الحزب $number"
                             }.orEmpty(),
                             onValueChange = {},
                             modifier = Modifier.fillMaxWidth().clickable { targetMenuExpanded = true },
