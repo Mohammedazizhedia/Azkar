@@ -1746,7 +1746,7 @@ private fun AzkarApp(
                 personalizationRepository.ordered(dhikrOrderScopeId(collectionId, subgroupId), members).map { it.id }
             }
         }.distinct()
-        val requestedItems = requestedIds.mapNotNull { id -> allAdhkar.firstOrNull { it.id == id } }
+        val requestedItems = requestedIds.mapNotNull { id -> allAdhkar.firstOrNull { it.id == id } ?: allAdhkar.firstOrNull { it.canonicalDhikrId == id } }.distinctBy { it.canonicalDhikrId }
         if (requestedItems.isEmpty()) return null
         val orderedIds = requestedItems.map { it.id }
         val groupId = userGroupId ?: collectionId.takeIf { it.startsWith("custom:") }?.removePrefix("custom:")
