@@ -3248,7 +3248,7 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Import errors are logged for diagnosis. No APK/device verification is claimed yet.
 
 ## Unreleased — 2026-12-24 (Daily Plan canonical Adhkar group links)
-+ Added group-link mode to Daily Plan Adhkar authoring, including creation of a named composite group from selected existing groups. The link stores only the saved group ID; the existing rule engine stores its independent date, placement, time, recurrence, and active-until metadata.
+- Added group-link mode to Daily Plan Adhkar authoring, including creation of a named composite group from selected existing groups. The link stores only the saved group ID; the existing rule engine stores its independent date, placement, time, recurrence, and active-until metadata.
 - Added in-place link editing while preserving recurrence and active range.
 - Replaced the Daily Plan Adhkar member-card presentation with canonical group links; legacy per-Dhikr plan rules and progress remain stored and untouched.
 - Group opening resolves current recursive membership and de-duplicates different source placements by canonical Dhikr ID; target counts continue through the existing default/ijtihadi resolver.
