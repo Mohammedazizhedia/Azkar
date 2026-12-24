@@ -9,6 +9,7 @@ import ai.bfb.azkar.data.dailyplan.DailyPlanDateResolution
 import ai.bfb.azkar.data.dailyplan.DailyPlanProjectionCoordinator
 import ai.bfb.azkar.data.dailyplan.DailyPlanRuleBundle
 import ai.bfb.azkar.data.dailyplan.DailyPlanRuleStore
+import ai.bfb.azkar.data.dailyplan.DailyPlanRuleAuthoringRepository
 import ai.bfb.azkar.domain.dailyplan.*
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -55,6 +56,41 @@ class DailyPlanProjectionCoordinatorTest {
         } finally {
             restore(rulePrefs, "rule_bundle_v1", oldRules)
             restore(closurePrefs, "closed_$date", oldClosure)
+        }
+    }
+
+    @Test fun sameV11PlacementCanBelongToDifferentAdhkarGroupsButNotTwiceInOneGroup() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val rulePrefs = context.getSharedPreferences("test_daily_plan_group_authoring_rules", Context.MODE_PRIVATE)
+        val closurePrefs = context.getSharedPreferences("test_daily_plan_group_authoring_closures", Context.MODE_PRIVATE)
+        val date = LocalDate.of(2099, 8, 22)
+        val oldRules = rulePrefs.getString("rule_bundle_v1", null)
+        try {
+            val rules = DailyPlanRuleStore(context, rulePrefs)
+            val closures = DailyPlanClosureStore(context, closurePrefs)
+            val authoring = DailyPlanRuleAuthoringRepository(rules, closures)
+            fun item(id: String, groupId: String) = PlanItem(
+                id = id,
+                axis = PlanAxis.ADHKAR,
+                title = "ذكر مشترك",
+                canonicalContentId = "canonical-shared",
+                sourcePlacementId = "v11-placement-shared",
+                adhkarGroupId = groupId,
+                adhkarProgressContextId = groupId
+            )
+            authoring.addOneTimeRule(date, "rule-group-a", PlanPlacement.MORNING, item("item-a", "group-a"))
+            authoring.addOneTimeRule(date, "rule-group-b", PlanPlacement.MORNING, item("item-b", "group-b"))
+            val restored = rules.load()
+            assertEquals(setOf("group-a", "group-b"), restored.scheduledRules
+                .flatMap { it.items }.mapNotNull { it.adhkarGroupId }.toSet())
+
+            val duplicateInSameGroup = runCatching {
+                authoring.addOneTimeRule(date, "rule-group-a-duplicate", PlanPlacement.MORNING, item("item-a-duplicate", "group-a"))
+            }
+            assertTrue("A V11 placement must remain unique within the same group.", duplicateInSameGroup.isFailure)
+            assertEquals(2, rules.load().scheduledRules.size)
+        } finally {
+            restore(rulePrefs, "rule_bundle_v1", oldRules)
         }
     }
 
