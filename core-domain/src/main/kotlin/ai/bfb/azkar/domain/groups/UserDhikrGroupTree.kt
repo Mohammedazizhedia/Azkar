@@ -160,9 +160,10 @@ object UserDhikrGroupOperations {
             }
         }
         val siblings = tree.groups.filter { it.parentId == parentId }
-        require(orderedIds.size == siblings.size && orderedIds.toSet() == siblings.map { it.id }.toSet()) {
-            "Reorder must include every sibling exactly once"
-        }
+        UnifiedAdhkarReorderPolicy.requireExactMembership(
+            existingIds = siblings.map { it.id },
+            requestedIds = orderedIds
+        )
         val positions = orderedIds.withIndex().associate { it.value to it.index }
         return UserDhikrGroupTree(tree.groups.map { group ->
             if (group.parentId == parentId) group.copy(position = positions.getValue(group.id)) else group
