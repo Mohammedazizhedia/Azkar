@@ -348,7 +348,7 @@ internal fun WidgetStudioScreen(
                                     },
                                     modifier = Modifier.weight(1f).heightIn(min = 76.dp),
                                     shape = RoundedCornerShape(16.dp),
-                                    color = if (selected) accent.copy(alpha = .14f) else background.copy(alpha = .55f),
+                                    color = if (selected) accent.copy(alpha = .14f) else background,
                                     border = androidx.compose.foundation.BorderStroke(1.dp, if (selected) accent.copy(alpha = .72f) else accent.copy(alpha = .12f))
                                 ) {
                                     Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -518,7 +518,7 @@ internal fun WidgetStudioScreen(
                                     row.forEach { (name, time) ->
                                         Column(
                                             Modifier.weight(1f).clip(RoundedCornerShape(10.dp))
-                                                .background(background.copy(alpha = .42f)).padding(8.dp),
+                                                .background(background).padding(8.dp),
                                             horizontalAlignment = Alignment.CenterHorizontally
                                         ) {
                                             Text(name.arabicLabel, color = muted, fontSize = 10.sp)
