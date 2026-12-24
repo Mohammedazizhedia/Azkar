@@ -491,6 +491,7 @@ internal fun DailyPlanDashboardV2Content(
     val adhkarGroupDragCenters = remember { mutableStateMapOf<String, Float>() }
     val adhkarRuleDragCenters = remember { mutableStateMapOf<String, Float>() }
     val adhkarMemberDragCenters = remember { mutableStateMapOf<String, Float>() }
+    val quranDragCenters = remember { mutableStateMapOf<String, Float>() }
     val prayerProgressStore = remember(context) { DailyPlanV2PrayerProgressStore(context.applicationContext) }
     val prayerPreferencesRepository = remember(context) {
         SharedPreferencesPrayerRoutinePreferencesRepository(context.applicationContext)
@@ -1140,45 +1141,31 @@ internal fun DailyPlanDashboardV2Content(
                                                         }
                                                         val sourceRuleId = projected.sourceRuleId
                                                         if (sourceRuleId != null && projected.origin != PlanRuleOrigin.DATE_OVERRIDE) {
-                                                            Row(
-                                                                modifier = Modifier.fillMaxWidth(),
-                                                                horizontalArrangement = Arrangement.End
-                                                            ) {
-                                                                TextButton(onClick = {
-                                                                    runCatching {
-                                                                        if (projected.origin == PlanRuleOrigin.ROUTINE) {
-                                                                            quranRuleRepository.moveRoutineItemOrRule(presentation.date, sourceRuleId, item.id, -1)
-                                                                        } else {
-                                                                            quranRuleRepository.moveScheduledItemOrRule(presentation.date, sourceRuleId, item.id, -1)
+                                                            val quranSiblings = visibleSectionItems.filter { candidate ->
+                                                                candidate.item.axis == PlanAxis.QURAN && candidate.sourceRuleId == sourceRuleId && candidate.origin == projected.origin
+                                                            }
+                                                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+                                                                if (quranSiblings.size > 1) {
+                                                                    DailyPlanVerticalDragHandle(
+                                                                        itemId = "quran::$sourceRuleId::${item.id}",
+                                                                        siblingIds = quranSiblings.map { "quran::$sourceRuleId::${it.item.id}" },
+                                                                        rowCenters = quranDragCenters, accent = sectionAccent,
+                                                                        onDrop = { targetKey ->
+                                                                            val targetItemId = targetKey.substringAfterLast("::")
+                                                                            runCatching {
+                                                                                val ordered = quranSiblings.map { it.item.id }.toMutableList()
+                                                                                val from = ordered.indexOf(item.id); val to = ordered.indexOf(targetItemId)
+                                                                                require(from >= 0 && to >= 0 && from != to)
+                                                                                val moving = ordered.removeAt(from); ordered.add(ordered.indexOf(targetItemId), moving)
+                                                                                if (projected.origin == PlanRuleOrigin.ROUTINE) quranRuleRepository.reorderRoutineItems(presentation.date, sourceRuleId, ordered)
+                                                                                else quranRuleRepository.reorderScheduledItems(presentation.date, sourceRuleId, ordered)
+                                                                            }.onSuccess { mutationError = "تم ترتيب أوراد القرآن بالسحب."; onQuranRuleChanged() }
+                                                                             .onFailure { mutationError = it.message ?: "تعذر ترتيب أوراد القرآن." }
                                                                         }
-                                                                    }.onSuccess {
-                                                                        mutationError = "تم تقديم الورد في ترتيب المجموعة."
-                                                                        onQuranRuleChanged()
-                                                                    }.onFailure {
-                                                                        mutationError = it.message ?: "تعذر تغيير ترتيب الورد."
-                                                                    }
-                                                                }) { Text("↑", fontSize = 12.sp) }
-                                                                TextButton(onClick = {
-                                                                    runCatching {
-                                                                        if (projected.origin == PlanRuleOrigin.ROUTINE) {
-                                                                            quranRuleRepository.moveRoutineItemOrRule(presentation.date, sourceRuleId, item.id, 1)
-                                                                        } else {
-                                                                            quranRuleRepository.moveScheduledItemOrRule(presentation.date, sourceRuleId, item.id, 1)
-                                                                        }
-                                                                    }.onSuccess {
-                                                                        mutationError = "تم تأخير الورد في ترتيب المجموعة."
-                                                                        onQuranRuleChanged()
-                                                                    }.onFailure {
-                                                                        mutationError = it.message ?: "تعذر تغيير ترتيب الورد."
-                                                                    }
-                                                                }) { Text("↓", fontSize = 12.sp) }
-                                                                TextButton(onClick = {
-                                                                    editingQuranItem = projected
-                                                                    showQuranEditor = true
-                                                                }) { Text("تعديل", fontSize = 10.sp) }
-                                                                TextButton(onClick = { pendingDeleteQuranRule = projected }) {
-                                                                    Text("حذف", color = androidx.compose.material3.MaterialTheme.colorScheme.error, fontSize = 10.sp)
+                                                                    )
                                                                 }
+                                                                TextButton(onClick = { editingQuranItem = projected; showQuranEditor = true }) { Text("تعديل", fontSize = 10.sp) }
+                                                                TextButton(onClick = { pendingDeleteQuranRule = projected }) { Text("حذف", color = androidx.compose.material3.MaterialTheme.colorScheme.error, fontSize = 10.sp) }
                                                             }
                                                         }
                                                     } else {
