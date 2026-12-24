@@ -50,7 +50,7 @@ class UnifiedAdhkarReorderPolicyTest {
     @Test
     fun hiddenItemsKeepTheirSlotsWhenVisibleItemsMove() {
         assertEquals(
-            listOf("a", "hidden-1", "d", "hidden-2", "c"),
+            listOf("a", "d", "hidden-1", "b", "hidden-2", "c"),
             UnifiedAdhkarReorderPolicy.mergeVisibleOrder(
                 existingOrder = listOf("a", "b", "hidden-1", "c", "hidden-2"),
                 reorderedVisibleIds = listOf("d", "b", "c")
