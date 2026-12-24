@@ -675,6 +675,7 @@ internal fun DailyPlanDashboardV2Content(
                 AzkarGlassIconTile(
                     modifier = Modifier.size(52.dp),
                     accent = palette.accent,
+                    surface = palette.surface,
                     glow = 0f,
                     enabled = true
                 ) {
@@ -2328,6 +2329,7 @@ private fun DailyPlanCreateAxisCard(
                     AzkarGlassIconTile(
                         modifier = Modifier.size(38.dp),
                         accent = accent,
+                        surface = palette.surface,
                         glow = 0f,
                         enabled = true
                     ) {
