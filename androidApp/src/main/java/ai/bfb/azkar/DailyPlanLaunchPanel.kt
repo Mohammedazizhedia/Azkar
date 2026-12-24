@@ -240,7 +240,7 @@ private fun PlanLaunchCard(
             .clickable(role = Role.Button, onClick = onClick),
         color = if (highlighted) palette.accent.copy(alpha = 0.09f) else palette.background.copy(alpha = 0.46f),
         shape = shape,
-        tonalElevation = if (highlighted) 1.dp else 0.dp
+        tonalElevation = 0.dp
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
