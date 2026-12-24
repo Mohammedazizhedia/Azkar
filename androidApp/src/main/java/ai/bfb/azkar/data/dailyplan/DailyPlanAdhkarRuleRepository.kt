@@ -46,7 +46,7 @@ class DailyPlanAdhkarRuleRepository(
             validatePlacement(targetPlacement)
             val updatedItem = replacement.copy(id = itemId, completed = existingItem.completed)
             val next = bundle.routines.toMutableList()
-            if (targetPlacement == rule.placement || rule.items.size == 1) {
+            if ((targetPlacement == rule.placement && !updateSchedule) || rule.items.size == 1) {
                 next[routineIndex] = rule.copy(
                     placement = targetPlacement,
                     revision = rule.revision + 1,
