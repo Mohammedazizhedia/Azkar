@@ -1,3 +1,9 @@
+## 2026-12-24 — Persist appointment recurrence edits
+
+- Connected the Adhkar editor's recurrence and end-date values to the V2 rule repository for existing items and group links.
+- Preserve the original recurrence anchor/interval when unchanged; added a regression test for weekly recurrence and end-date updates.
+- No APK or emulator run; CI verification pending.
+
 ## 2026-12-24 — Appointment UI completion pass
 
 - Added filters and counts to My Appointments.
