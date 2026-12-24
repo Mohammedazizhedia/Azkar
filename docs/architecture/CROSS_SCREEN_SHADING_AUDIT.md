@@ -159,3 +159,20 @@ A screenshot with a persistent haze over the entire screen points toward root ba
 - This is the first shared-source correction, not final visual acceptance. Screen-specific alpha gradients, Material tonal elevation and explicitly raised cards remain in the audit matrix and must be resolved without flattening intentional 3D hierarchy.
 - No files were deleted in this pass: the existing file ledger contains deferred cleanup candidates whose reachability/fixtures/indirect references are not yet proven. Deletion is gated on a complete reference and build-task audit to avoid removing runtime assets, test fixtures, migration inputs or CI scripts.
 - No APK, emulator or physical-device validation was run. Next: repository-wide Compose effect inventory, safe dead-file proof, regression tests and CI.
+
+
+## Remediation pass 2 — 2026-12-24
+
+The shared fix was extended across the active Compose surfaces:
+
+- `AzkarGlassSurface` now paints an opaque tint rather than layered translucent white/accent gradients; `AzkarGlassIconTile` uses a single semantic tint fill. Explicit shadow elevation remains opt-in and defaults to zero.
+- `AzkarVisualTokens.auroraBackground` now paints only the selected base background; radial full-screen accent haze is removed from legacy themes too.
+- Adhkar landing favorites, groups and subgroup surfaces are opaque and have zero drop elevation. Reading cards and the expandable text/details surfaces use solid theme surfaces instead of layered or translucent fills.
+- Daily Plan adhkar-rule editor, V2 presentation, launch panel and month calendar have their drop/tonal elevations removed; selection state and borders remain.
+- Prayer dashboard nested settings and Prayer settings sections use opaque theme surfaces. Prayer routine settings dialog no longer applies a translucent inset surface or tonal elevation.
+- MainActivity's remaining translucent panel fills and optional drop shadows were flattened to opaque surfaces/zero elevation; custom user-selected background images and their protection overlay remain supported.
+- Removed six unreachable private composables from `MainActivity.kt` (`Header`, `BottomBar`, `NavigationItem`, `StatisticsDialog`, `HomeDashboardTile`, `HomeQuickAction`) after confirming each had no live call site; removed the two imports left unused by that deletion.
+
+No whole source file has yet met the deletion gate. Historical archive files, migration payloads/mappers, preview-named files that provide the active V2 screen, tests, resources and build inputs are being treated as potentially live until complete reference and task-graph proof is available. Do not delete based on filename or apparent age.
+
+Validation boundary: source-only edits. No APK, emulator or physical-device validation. Run the no-APK verification workflow before claiming compile/test success.
