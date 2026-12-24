@@ -20,9 +20,11 @@
 - Added tests for recursive membership, ordering, duplicate removal, cycle rejection, V2 codec compatibility, link schedule edits and independent schedule links to one group.
 - Added an Android instrumentation regression test asserting that adding a canonical group link leaves an existing legacy plan rule, its date-scoped progress ledger, and an unrelated frozen closure snapshot byte-for-byte unchanged.
 
-## Remaining before feature completion
-- Validate old counter/progress identity and frozen closure snapshots with focused migration/compatibility tests.
-- Run core-domain and Android tests and compile verification; no build, emulator or APK has been performed for this batch.
+## Verification gate
+- Added an Android instrumentation regression test that asserts a newly added canonical group link leaves an existing legacy rule, date-scoped progress ledger and unrelated frozen closure snapshot byte-for-byte unchanged.
+- Recursive membership, canonical-ID de-duplication, ordering, cycle rejection, V2 codec compatibility, link editing and independent schedules have focused domain/repository coverage.
+- The last verification run reached Kotlin compilation, unit tests and Android test compilation, then failed at lint. The lint finding has been rewritten at source level; a fresh verification-only run on the latest `main` is required before marking the feature complete.
+- No APK, emulator or device validation has been performed or requested.
 
 ## Safety constraints
 - Never delete or rewrite source groups when creating a composite group.
