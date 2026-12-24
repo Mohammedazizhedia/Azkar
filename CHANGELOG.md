@@ -3417,3 +3417,11 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Fixed future one-time appointment pause/delete by applying the mutation lock to the appointment's effective date instead of always using today.
 - Kept appointments backed by the existing V2 rule store; deleting an appointment does not delete its dhikr or group.
 - No APK/emulator run. Exact-head no-APK verification pending.
+
+
+## 2026-12-24 — Adhkar appointments center
+
+- Added the first “مواعيدي” screen to Daily Plan V2, backed by the existing Adhkar recurrence rules.
+- Added active/today/paused summaries and pause, resume, add, edit, and delete entry points.
+- Quran and Prayer schedules remain outside this screen and unchanged.
+- Verification pending; no APK or emulator build was requested.
