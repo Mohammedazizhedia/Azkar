@@ -231,7 +231,7 @@ internal fun DailyPlanDashboardV2Screen(
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().shadow(1.dp, RoundedCornerShape(20.dp)).clip(RoundedCornerShape(20.dp))
+            modifier = Modifier.fillMaxWidth().shadow(0.dp, RoundedCornerShape(20.dp)).clip(RoundedCornerShape(20.dp))
                 .background(palette.surface.copy(alpha = 0.96f))
                 .border(1.dp, palette.accent.copy(alpha = 0.24f), RoundedCornerShape(20.dp))
                 .padding(horizontal = 7.dp, vertical = 5.dp),
@@ -258,7 +258,7 @@ internal fun DailyPlanDashboardV2Screen(
             }
         }
         Row(
-            modifier = Modifier.fillMaxWidth().shadow(1.dp, RoundedCornerShape(16.dp)).clip(RoundedCornerShape(16.dp))
+            modifier = Modifier.fillMaxWidth().shadow(0.dp, RoundedCornerShape(16.dp)).clip(RoundedCornerShape(16.dp))
                 .background(palette.surface.copy(alpha = 0.88f))
                 .border(1.dp, palette.accent.copy(alpha = 0.16f), RoundedCornerShape(16.dp))
                 .padding(horizontal = 5.dp, vertical = 2.dp),
@@ -617,7 +617,7 @@ internal fun DailyPlanDashboardV2Content(
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth()
-                    .shadow(1.dp, RoundedCornerShape(20.dp))
+                    .shadow(0.dp, RoundedCornerShape(20.dp))
                     .clip(RoundedCornerShape(20.dp))
                     .background(palette.background.copy(alpha = 0.34f))
                     .border(1.dp, palette.accent.copy(alpha = 0.18f), RoundedCornerShape(20.dp))
@@ -867,7 +867,7 @@ internal fun DailyPlanDashboardV2Content(
                                     // matching the visual hierarchy of ordinary adhkar groups.
                                     Column(
                                         modifier = Modifier.fillMaxWidth()
-                                            .shadow(1.dp, RoundedCornerShape(18.dp))
+                                            .shadow(0.dp, RoundedCornerShape(18.dp))
                                             .clip(RoundedCornerShape(18.dp))
                                             .background(palette.surface)
                                             .border(1.dp, sectionAccent.copy(alpha = 0.42f), RoundedCornerShape(18.dp))
@@ -1027,10 +1027,10 @@ internal fun DailyPlanDashboardV2Content(
                                             val prayerGoal = item.prayerGoal
                                             Column(
                                                 modifier = Modifier.fillMaxWidth()
-                                                    .shadow(3.dp, RoundedCornerShape(14.dp))
+                                                    .shadow(0.dp, RoundedCornerShape(14.dp))
                                                     .clip(RoundedCornerShape(14.dp))
-                                                    .background(palette.surface)
-                                                    .border(1.dp, sectionAccent.copy(alpha = 0.22f), RoundedCornerShape(14.dp))
+                                                    .background(sectionAccent.copy(alpha = 0.085f))
+                                                    .border(1.dp, sectionAccent.copy(alpha = 0.48f), RoundedCornerShape(14.dp))
                                                     .padding(10.dp),
                                                 verticalArrangement = Arrangement.spacedBy(5.dp)
                                             ) {
@@ -1470,7 +1470,7 @@ internal fun DailyPlanDashboardV2Content(
                                 Text("جارٍ تجهيز ملخص الإنجاز لهذا اليوم…", color = palette.muted, fontSize = 10.sp)
                             } else {
                                 Column(
-                                    modifier = Modifier.fillMaxWidth().shadow(1.dp, RoundedCornerShape(18.dp))
+                                    modifier = Modifier.fillMaxWidth().shadow(0.dp, RoundedCornerShape(18.dp))
                                         .clip(RoundedCornerShape(18.dp))
                                         .background(palette.background.copy(alpha = 0.42f))
                                         .border(1.dp, palette.accent.copy(alpha = 0.30f), RoundedCornerShape(18.dp))
