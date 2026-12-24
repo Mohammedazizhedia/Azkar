@@ -21,6 +21,9 @@ object UserDhikrCompositeGroupResolver {
             if (!visitedGroups.add(id)) return
             val group = groupsById.getValue(id)
             group.dhikrIds.forEach { memberId -> resolved.putIfAbsent(canonicalIdFor(memberId), memberId) }
+            tree.groups.filter { it.parentId == id }
+                .sortedWith(compareBy<UserDhikrGroup> { it.position }.thenBy { it.id })
+                .forEach { visit(it.id) }
             group.includedGroupIds.forEach(::visit)
         }
 
