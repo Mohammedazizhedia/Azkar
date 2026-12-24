@@ -480,34 +480,6 @@ internal fun DailyPlanDashboardV2Content(
         SharedPreferencesUserDhikrGroupRepository(context.applicationContext)
     }
     var adhkarGroupStructureRevision by remember { mutableIntStateOf(0) }
-    fun persistAdhkarGroupMembership(selections: List<SelectedAdhkarPlacement>) {
-        val additions = selections
-            .filter { !it.adhkarGroupId.isNullOrBlank() }
-            .groupBy { requireNotNull(it.adhkarGroupId) }
-            .mapValues { (_, values) -> values.map { it.content.id }.distinct() }
-        if (additions.isEmpty()) return
-        val originalTree = userDhikrGroupRepository.loadTree()
-        var updatedTree = originalTree
-        additions.forEach { (groupId, canonicalDhikrIds) ->
-            canonicalDhikrIds.forEach { canonicalId ->
-                val group = updatedTree.groups.singleOrNull { it.id == groupId }
-                    ?: error("المجموعة المختارة لم تعد موجودة. أعد فتح الاختيار.")
-                if (canonicalId !in group.dhikrIds) {
-                    val now = maxOf(System.currentTimeMillis(), group.updatedAtEpochMillis)
-                    updatedTree = UserDhikrGroupOperations.addDhikr(
-                        updatedTree,
-                        groupId,
-                        canonicalId,
-                        now
-                    )
-                }
-            }
-        }
-        if (updatedTree != originalTree) {
-            userDhikrGroupRepository.saveTree(updatedTree)
-            adhkarGroupStructureRevision++
-        }
-    }
     val adhkarUserGroups = remember(context, adhkarGroupStructureRevision) {
         runCatching {
             UserDhikrGroupTreeValidator.ordered(userDhikrGroupRepository.loadTree().groups)
@@ -2017,7 +1989,6 @@ internal fun DailyPlanDashboardV2Content(
                                                 replacement,
                                                 schedulePlacement
                                             )
-                                            persistAdhkarGroupMembership(selections)
                                         } else {
                                             val drafts = selections.map { selection ->
                                                 val item = AdhkarPlanItemFactory.fromCanonical(
