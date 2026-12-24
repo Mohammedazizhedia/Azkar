@@ -417,17 +417,11 @@ internal fun DailyPlanDashboardV2Content(
             installedQuran?.surahArabicNames?.get(number)?.takeIf(String::isNotBlank) ?: madinahSurahNames[number]
         }
         installedJuzLabels = installedQuran?.let { pkg ->
-            val firstAyahByJuz = HashMap<Int, ai.bfb.azkar.domain.content.QuranAyah>()
-            val firstAyahByHizbQuarter = HashMap<Int, ai.bfb.azkar.domain.content.QuranAyah>()
-            val ayahCounts = HashMap<Int, Int>()
-            // Build all Quran lookup indexes in one pass; avoid rescanning the full
-            // Ayah list 90 times whenever the Daily Plan screen is refreshed.
-            pkg.ayahs.forEach { ayah ->
-                if (ayah.juzNumber > 0) firstAyahByJuz.putIfAbsent(ayah.juzNumber, ayah)
-                if (ayah.hizbQuarter > 0) firstAyahByHizbQuarter.putIfAbsent(ayah.hizbQuarter, ayah)
-                ayahCounts[ayah.surahNumber] = (ayahCounts[ayah.surahNumber] ?: 0) + 1
-            }
-            installedAyahCounts = ayahCounts
+            val firstAyahByJuz = pkg.ayahs
+                .filter { it.juzNumber > 0 }
+                .distinctBy { it.juzNumber }
+                .associateBy { it.juzNumber }
+            installedAyahCounts = pkg.ayahs.groupingBy { it.surahNumber }.eachCount()
             (1..30).mapNotNull { number ->
                 firstAyahByJuz[number]?.let { ayah ->
                     number to "الجزء $number • ${pkg.surahArabicNames[ayah.surahNumber].orEmpty()} : ${ayah.ayahNumber}"
@@ -435,10 +429,10 @@ internal fun DailyPlanDashboardV2Content(
             }.toMap()
         }.orEmpty()
         installedHizbLabels = installedQuran?.let { pkg ->
-            val firstAyahByHizbQuarter = HashMap<Int, ai.bfb.azkar.domain.content.QuranAyah>()
-            pkg.ayahs.forEach { ayah ->
-                if (ayah.hizbQuarter > 0) firstAyahByHizbQuarter.putIfAbsent(ayah.hizbQuarter, ayah)
-            }
+            val firstAyahByHizbQuarter = pkg.ayahs
+                .filter { it.hizbQuarter > 0 }
+                .distinctBy { it.hizbQuarter }
+                .associateBy { it.hizbQuarter }
             (1..60).mapNotNull { number ->
                 val firstQuarter = (number - 1) * 4 + 1
                 firstAyahByHizbQuarter[firstQuarter]?.let { ayah ->
