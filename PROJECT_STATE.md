@@ -5016,3 +5016,10 @@ V2 Adhkar reminder completion now reads the same group-context counter as the vi
 - Follow-up commit `0ee0d81`: added instrumentation coverage asserting that adding a canonical group link leaves existing legacy plan rules, date-scoped Dhikr progress, and frozen closure snapshots unchanged. The test is committed but not executed; Android verification remains pending.
 
 - Added an explicit `[verify]` push trigger to run unit tests, Kotlin/Android test compilation, and lint without emulator execution or APK packaging. `[build]` remains the separate explicit APK gate.
+
+
+## 2026-12-24 — Composite Adhkar group-link compile correction
+
+- CI on `486d513d` exposed a missing callback parameter in `DailyPlanDashboardV2Content`: the new-group create/rollback path called `onUserGroupTreeChanged` without the callback being threaded from the parent screen. This also caused downstream Kotlin type-inference diagnostics at the rollback lambda.
+- Fixed on `main` in `19b45b927bddf1dc0713943fdaf5ca208bd9885f` by passing the existing callback into the content composable and declaring its defaulted parameter. No group data, plan rules, counters, or Quran behavior changed.
+- The failed verification attempt was superseded/cancelled after the fix commit; a fresh verification-only run is required. No APK or emulator was run by this change.
