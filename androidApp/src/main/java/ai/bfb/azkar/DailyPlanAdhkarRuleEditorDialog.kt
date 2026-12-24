@@ -479,7 +479,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                                     color = MaterialTheme.colorScheme.surface,
                                     contentColor = MaterialTheme.colorScheme.onSurface,
                                     tonalElevation = 0.dp,
-                                    shadowElevation = 5.dp,
+                                    shadowElevation = 0.dp,
                                     border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = .20f))
                                 ) {
                                     Column(
