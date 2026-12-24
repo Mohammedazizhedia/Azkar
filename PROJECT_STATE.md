@@ -5185,3 +5185,11 @@ Latest source head includes the final zero-elevation correction in the Daily Pla
 
 
 Verification trigger: exact-head [verify] for focus-counter and floating-bubble shading changes; unit tests, Kotlin compilation, Android test compilation and lint only. APK and emulator jobs remain disabled.
+
+## 2026-12-24 — Daily Plan launch surface and CI closure
+
+- Replaced translucent backgrounds in the Daily Plan launch hero badge, empty-plan prompt, calendar row and launch cards with opaque theme surfaces. Highlighting remains through the accent border, not a translucent fill.
+- Removed the redundant zero-dp shadow modifier/import from the shared AdhkarReadingCard.
+- Quran reader card elevations remain intentionally enabled where they implement the approved 3D Mushaf/card presentation; selection/progress tints and modal-only scrims remain semantic/functional.
+- Corrected Kotlin syntax cleanup is on main. Exact-head no-APK verification succeeded for commit ed8c4f71; newer source changes are pending their own verification.
+- No APK, emulator or device validation performed.
