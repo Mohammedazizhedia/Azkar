@@ -396,7 +396,13 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                                     ) {
                                         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                             Text((if (group.parentId != null) "↳ " else "") + group.name, style = MaterialTheme.typography.titleSmall)
-                                            Text("${userGroupTree?.let { UserDhikrGroupTreeSelection.resolveDhikrIdsInDisplayOrder(it, setOf(group.id)).size } ?: group.dhikrIds.size} ذكر محفوظ", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            Text("${userGroupTree?.let { UserDhikrGroupTreeSelection.resolveDhikrIdsInDisplayOrder(
+                                    it,
+                                    setOf(group.id),
+                                    canonicalIdFor = { memberId ->
+                                        sourcePackage?.placements?.firstOrNull { placement -> placement.id == memberId }?.dhikrId ?: memberId
+                                    }
+                                ).size } ?: group.dhikrIds.size} ذكر محفوظ", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         }
                                         Text(if (selectedGroupId == group.id) "محدد ✓" else "اختيار", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                                     }
