@@ -6,6 +6,29 @@ package ai.bfb.azkar.domain.groups
  * first occurrence and the selected child-group order.
  */
 object UserDhikrCompositeGroupResolver {
+    /**
+     * Returns every group that contributes to [groupId], including nested
+     * subgroups and recursively included composite groups, in display order.
+     */
+    fun resolveGroupIds(tree: UserDhikrGroupTree, groupId: String): List<String> {
+        UserDhikrGroupTreeValidator.validate(tree.groups)
+        val groupsById = tree.groups.associateBy { it.id }
+        require(groupId in groupsById) { "User group does not exist: $groupId" }
+        val resolved = linkedSetOf<String>()
+
+        fun visit(id: String) {
+            if (!resolved.add(id)) return
+            val group = groupsById.getValue(id)
+            tree.groups.filter { it.parentId == id }
+                .sortedWith(compareBy<UserDhikrGroup> { it.position }.thenBy { it.id })
+                .forEach { visit(it.id) }
+            group.includedGroupIds.forEach(::visit)
+        }
+
+        visit(groupId)
+        return resolved.toList()
+    }
+
     fun resolveDhikrIds(
         tree: UserDhikrGroupTree,
         groupId: String,
