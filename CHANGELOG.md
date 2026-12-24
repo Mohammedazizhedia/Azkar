@@ -3211,3 +3211,4 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Daily Plan Quran editor and cards resolve Surah names and Juz/Hizb start references from the installed Mushaf metadata.
 - Added long-press drag/drop ordering for multiple Quran items inside the same routine/scheduled rule. Quran single-item peer rules and user-defined prayer goals remain open.
 - Daily Plan flow and full visual identity remain under review; no build, tests, APK, emulator, or device validation performed.
+- Added drag/drop ordering across Quran peer rules in the same placement/origin and improved selected Juz/Hizb fields with their Mushaf opening references.
