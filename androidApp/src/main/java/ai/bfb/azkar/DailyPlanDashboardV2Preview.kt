@@ -1994,10 +1994,32 @@ internal fun DailyPlanDashboardV2Content(
                                     }
                                 } ?: PlanPlacement.MORNING,
                                 initialScheduledAt = editing?.item?.scheduledAt,
+                                initialLinkedGroupId = editing?.item?.adhkarGroupId?.takeIf {
+                                    editing.item.canonicalContentId == null && editing.item.sourcePlacementId == null
+                                },
                                 onDismiss = { showAdhkarEditor = false; editingAdhkar = null },
                                 onSave = { selections, schedulePlacement, scheduledAt, recurrence, activeUntil, linkedGroupId ->
                                     runCatching {
-                                        if (editing != null) {
+                                        if (editing != null && linkedGroupId != null) {
+                                            val linkedGroup = adhkarUserGroupsById[linkedGroupId]
+                                                ?: error("المجموعة المختارة لم تعد موجودة.")
+                                            val replacement = PlanItem(
+                                                id = editing.item.id,
+                                                axis = PlanAxis.ADHKAR,
+                                                title = linkedGroup.name,
+                                                target = 1,
+                                                scheduledAt = scheduledAt,
+                                                adhkarGroupId = linkedGroup.id,
+                                                adhkarProgressContextId = linkedGroup.id
+                                            )
+                                            adhkarRuleRepository.updateGroupLink(
+                                                presentation.date,
+                                                requireNotNull(editing.sourceRuleId),
+                                                editing.item.id,
+                                                replacement,
+                                                schedulePlacement
+                                            )
+                                        } else if (editing != null) {
                                             require(selections.size == 1) { "تعديل الموضع الحالي يقبل موضعًا واحدًا فقط." }
                                             val selection = selections.single()
                                             val replacement = AdhkarPlanItemFactory.fromCanonical(
