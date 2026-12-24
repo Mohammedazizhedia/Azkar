@@ -92,6 +92,31 @@ class UserDhikrCompositeGroupResolverTest {
     }
 
     @Test
+    fun createsANamedCompositeGroupFromExistingGroupsWithoutCopyingMembers() {
+        val original = UserDhikrGroupTree(listOf(
+            group("morning", listOf("m1")),
+            group("evening", listOf("e1", "m1"))
+        ))
+        val created = UserDhikrGroupOperations.create(
+            original,
+            id = "composite",
+            name = "وردي",
+            nowEpochMillis = 11L
+        )
+        val composite = UserDhikrCompositeGroupOperations.setIncludedGroups(
+            created,
+            "composite",
+            listOf("evening", "morning"),
+            12L
+        )
+        assertEquals("وردي", composite.groups.single { it.id == "composite" }.name)
+        assertEquals(emptyList<String>(), composite.groups.single { it.id == "composite" }.dhikrIds)
+        assertEquals(listOf("evening", "morning"), composite.groups.single { it.id == "composite" }.includedGroupIds)
+        assertEquals(listOf("e1", "m1"), UserDhikrCompositeGroupResolver.resolveDhikrIds(composite, "composite"))
+        assertEquals(listOf("m1"), composite.groups.single { it.id == "morning" }.dhikrIds)
+    }
+
+    @Test
     fun updatesReferencesWithoutCopyingOrMutatingChildContent() {
         val original = UserDhikrGroupTree(listOf(
             group("root"),
