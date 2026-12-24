@@ -2017,7 +2017,7 @@ internal fun DailyPlanDashboardV2Content(
                                                 )
                                             }
                                             adhkarAuthoringRepository.addRules(presentation.date, drafts)
-                                            persistAdhkarGroupMembership(selections)
+
                                         }
                                     }.fold(
                                         onSuccess = {
