@@ -4510,3 +4510,8 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - Fixed the V2 screen/content ownership boundary: appointment visibility is now passed into the content composable with an explicit state callback, and mutations request a parent refresh through the existing retry callback.
 - Fixed nullable `activeUntil` cross-module smart-cast usage in appointment projection.
 - CI on the preceding refactor commit exposed these compile errors; exact-head no-APK verification is required before considering this repair validated.
+
+
+## 2026-12-24 — Appointment refresh lifecycle
+- Added the parent's appointment revision token to the V2 content boundary so successful pause/delete operations reload the persisted appointment bundle even when the date projection compares equal.
+- Verification must target the latest main head; earlier queued runs are superseded by subsequent commits.
