@@ -1033,7 +1033,7 @@ internal fun DailyPlanDashboardV2Content(
                                         Row(
                                             modifier = Modifier.fillMaxWidth()
                                                 .clip(RoundedCornerShape(13.dp))
-                                                .background(sectionAccent.copy(alpha = 0.12f))
+                                                .background(androidx.compose.ui.graphics.lerp(palette.surface, sectionAccent, 0.12f))
                                                 .border(1.dp, sectionAccent.copy(alpha = 0.32f), RoundedCornerShape(13.dp))
                                                 .padding(horizontal = 12.dp, vertical = 10.dp),
                                             verticalAlignment = Alignment.CenterVertically
@@ -1200,7 +1200,7 @@ internal fun DailyPlanDashboardV2Content(
                                                 modifier = Modifier.fillMaxWidth()
                                                     .shadow(0.dp, RoundedCornerShape(14.dp))
                                                     .clip(RoundedCornerShape(14.dp))
-                                                    .background(sectionAccent.copy(alpha = 0.085f))
+                                                    .background(androidx.compose.ui.graphics.lerp(sectionPalette.surface, sectionAccent, 0.085f))
                                                     .border(1.dp, sectionAccent.copy(alpha = 0.48f), RoundedCornerShape(14.dp))
                                                     .padding(10.dp),
                                                 verticalArrangement = Arrangement.spacedBy(5.dp)
