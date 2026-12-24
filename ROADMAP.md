@@ -4392,3 +4392,12 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] GitHub verification run `51584039664` passed unit tests, Android test compilation, Kotlin compilation, and Lint on `main` commit `8177185`.
 - [ ] Physical device acceptance: drag/reorder, nested groups, edge auto-scroll, cancellation, save/reopen persistence, and hidden-item order preservation.
 - APK and emulator remain off until explicitly requested.
+
+
+## 2026-12-24 — Shading audit: root background and conditional overlays
+
+- P0: isolate MainActivity's root auroraBackground routing. Default Emerald Sanctuary currently enters the Aurora radial-gradient fallback even though the function's own comment excludes Emerald screens.
+- P1: review Adhkar landing's explicit 4–7dp elevations, shared glass coupling/minimum shadows, and alpha-gradient fills.
+- P2: review Daily Plan editor 5–8dp shadow / 1–3dp tonal surfaces and Prayer routine translucent inset surfaces. Modal scrims are expected only while dialogs/drawers/sheets are open.
+- P3: compare device screenshots with HarmonyOS display filters/system overlays disabled; no source evidence yet of app-wide Window dimAmount or full-screen floating-bubble dimming.
+- Release gate: diagnose persistent full-screen haze separately from card halos, inner tint, and modal-only dimming. See docs/architecture/CROSS_SCREEN_SHADING_AUDIT.md.
