@@ -5,7 +5,7 @@ import org.json.JSONObject
 
 /** Strict, versioned JSON codec for the new user-owned group tree. */
 object UserDhikrGroupJsonCodec {
-    const val CURRENT_SCHEMA_VERSION = 2
+    const val CURRENT_SCHEMA_VERSION = 3
 
     fun encode(tree: UserDhikrGroupTree): String {
         val groups = JSONArray()
@@ -21,6 +21,7 @@ object UserDhikrGroupJsonCodec {
                     .put("position", group.position)
                     .put("description", group.description)
                     .put("colorHex", group.colorHex)
+                    .put("includedGroupIds", JSONArray(group.includedGroupIds))
             )
         }
         return JSONObject()
@@ -34,7 +35,8 @@ object UserDhikrGroupJsonCodec {
         require(root.keys().asSequence().toSet() == setOf("schemaVersion", "groups")) {
             "User group tree contains unsupported or missing root fields"
         }
-        require(root.get("schemaVersion") is Int && root.getInt("schemaVersion") == CURRENT_SCHEMA_VERSION) {
+        val schemaVersion = root.getInt("schemaVersion")
+        require(schemaVersion in 2..CURRENT_SCHEMA_VERSION) {
             "Unsupported user group tree schema version"
         }
         val array = root.get("groups") as? JSONArray
@@ -43,9 +45,20 @@ object UserDhikrGroupJsonCodec {
             for (index in 0 until array.length()) {
                 val path = "$.groups[$index]"
                 val item = array.getJSONObject(index)
-                require(item.keys().asSequence().toSet() == GROUP_FIELDS) {
+                val expectedFields = if (schemaVersion >= 3) GROUP_FIELDS_V3 else GROUP_FIELDS_V2
+                require(item.keys().asSequence().toSet() == expectedFields) {
                     "$path contains unsupported or missing fields"
                 }
+                val includedIds = if (schemaVersion >= 3) {
+                    val included = item.get("includedGroupIds") as? JSONArray
+                        ?: throw IllegalArgumentException("$path.includedGroupIds must be an array")
+                    buildList {
+                        for (memberIndex in 0 until included.length()) {
+                            add(included.get(memberIndex) as? String
+                                ?: throw IllegalArgumentException("$path.includedGroupIds[$memberIndex] must be a string"))
+                        }
+                    }
+                } else emptyList()
                 val ids = item.get("dhikrIds") as? JSONArray
                     ?: throw IllegalArgumentException("$path.dhikrIds must be an array")
                 val dhikrIds = buildList {
@@ -82,7 +95,8 @@ object UserDhikrGroupJsonCodec {
                         description = item.get("description") as? String
                             ?: throw IllegalArgumentException("$path.description must be a string"),
                         colorHex = item.get("colorHex") as? String
-                            ?: throw IllegalArgumentException("$path.colorHex must be a string")
+                            ?: throw IllegalArgumentException("$path.colorHex must be a string"),
+                        includedGroupIds = includedIds
                     )
                 )
             }
@@ -90,8 +104,15 @@ object UserDhikrGroupJsonCodec {
         return UserDhikrGroupTree(groups)
     }
 
-    private val GROUP_FIELDS = setOf(
+    private val GROUP_FIELDS_V2 = setOf(
         "id", "name", "dhikrIds", "createdAt", "updatedAt",
         "parentId", "position", "description", "colorHex"
+    )
+
+    private val GROUP_FIELDS_V3 = GROUP_FIELDS_V2 + "includedGroupIds"
+
+    private val GROUP_FIELDS = setOf(
+        "id", "name", "dhikrIds", "createdAt", "updatedAt",
+        "parentId", "position", "description", "colorHex", "includedGroupIds"
     )
 }
