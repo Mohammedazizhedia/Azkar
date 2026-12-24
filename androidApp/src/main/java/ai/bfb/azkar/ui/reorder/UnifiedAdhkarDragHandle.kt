@@ -33,7 +33,7 @@ fun Modifier.unifiedAdhkarDragHandle(
         fun updateTarget() {
             val next = resolveTarget(draggedCenterY)?.takeIf { it in targetIds && it != itemId }
             targetId = next
-            onTargetChanged(next ?: itemId)
+            onTargetChanged(next)
         }
 
         detectDragGesturesAfterLongPress(
