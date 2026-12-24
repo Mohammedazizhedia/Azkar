@@ -1,3 +1,10 @@
+## Unreleased — 2026-12-24 (Unified Adhkar reorder foundation)
+
+- Documented the unified reorder architecture and selected the existing validated group-tree persistence operation as the closest repairable base; no restart or destructive cleanup.
+- Added a shared core-domain reorder policy for stable-ID movement, sibling-scope validation, exact membership and visible-order merging; added focused unit tests.
+- Routed reader reorder persistence through the shared merge policy and expanded reader ownership validation to recursively include nested and composite groups.
+- Landing, management-panel and group-editor drag gestures remain to be migrated. No tests/CI verification, APK or emulator validation is claimed.
+
 ## Unreleased — 2026-12-24 (Focus counter lint follow-up)
 
 - Rewrote the focus-mode increment callback's progress update as explicit map-copy, map-write and state-assignment statements. This avoids the `SuspiciousIndentation` false-positive without changing counter values, event recording or persistence behavior.
