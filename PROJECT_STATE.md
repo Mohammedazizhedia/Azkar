@@ -4960,3 +4960,10 @@ V2 Adhkar reminder completion now reads the same group-context counter as the vi
 - Missing selected Adhkar groups remain an open projection/display investigation; this change does not claim that issue is fixed.
 - No manual APK build or device test was performed. GitHub Actions automatically queued its configured push workflows for commit `c1109b4`; the Android verification workflow was skipped at the time of inspection.
 - Source commits: `bf01959`, `37e56f3`, `c1109b4`.
+
+### Daily Plan follow-up — group membership and recomposition (2026-12-24)
+- Fixed a real group-membership restriction: a V11 placement may now be used in different user-owned Adhkar groups, while duplicate use inside the same group remains blocked. The authoring validation now matches the editor's existing `groupId|placementId` identity rule.
+- Added an Android instrumentation regression test covering reuse across two groups and rejection of a duplicate within one group.
+- Memoized dashboard presentation conversion, Adhkar grouping/order, group progress aggregation, and item counts/visibility checks. Daily Plan projection now resolves applicable routine/scheduled rules once and reuses those lists for candidates and active IDs.
+- Lazy list conversion remains open; the current screen still composes its full scroll content. No successful Android build or test run is claimed.
+- Source commits: `d628e48`, `a8ef16d`, `43babe9`, `03b1c32`, `7915e40`.
