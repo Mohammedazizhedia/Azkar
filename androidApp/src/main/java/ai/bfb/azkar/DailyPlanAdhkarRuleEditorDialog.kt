@@ -59,6 +59,8 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     activeDate: LocalDate,
     sourcePackage: ContentPackage?,
     initialRoutine: Boolean = true,
+    initialRecurrence: PlanRecurrence? = null,
+    initialActiveUntil: LocalDate? = null,
     initialSelection: List<SelectedAdhkarPlacement> = emptyList(),
     existingPlacementIds: Set<String> = emptySet(),
     initialSchedulePlacement: PlanPlacement = PlanPlacement.MORNING,
@@ -71,10 +73,25 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     var saveError by remember { mutableStateOf<String?>(null) }
     var query by remember { mutableStateOf("") }
     var routine by remember(initialRoutine) { mutableStateOf(initialRoutine) }
-    var routineKind by remember { mutableStateOf(AdhkarRoutineKind.DAILY) }
-    var weekdays by remember { mutableStateOf(setOf(activeDate.dayOfWeek)) }
-    var monthDays by remember { mutableStateOf(activeDate.dayOfMonth.toString()) }
-    var activeUntilText by remember { mutableStateOf("") }
+    var routineKind by remember(initialRecurrence) {
+        mutableStateOf(when (initialRecurrence) {
+            is PlanRecurrence.Weekly -> AdhkarRoutineKind.WEEKLY
+            is PlanRecurrence.Monthly, is PlanRecurrence.MonthlyDays -> AdhkarRoutineKind.MONTHLY
+            is PlanRecurrence.Yearly -> AdhkarRoutineKind.YEARLY
+            else -> AdhkarRoutineKind.DAILY
+        })
+    }
+    var weekdays by remember(activeDate, initialRecurrence) {
+        mutableStateOf((initialRecurrence as? PlanRecurrence.Weekly)?.daysOfWeek ?: setOf(activeDate.dayOfWeek))
+    }
+    var monthDays by remember(activeDate, initialRecurrence) {
+        mutableStateOf(when (initialRecurrence) {
+            is PlanRecurrence.MonthlyDays -> initialRecurrence.daysOfMonth.sorted().joinToString("،")
+            is PlanRecurrence.Monthly -> initialRecurrence.dayOfMonth.toString()
+            else -> activeDate.dayOfMonth.toString()
+        })
+    }
+    var activeUntilText by remember(initialActiveUntil) { mutableStateOf(initialActiveUntil?.toString().orEmpty()) }
     var schedulePlacement by remember(initialSchedulePlacement) { mutableStateOf(initialSchedulePlacement) }
     var scheduledAtText by remember(initialScheduledAt) { mutableStateOf(initialScheduledAt.orEmpty()) }
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -640,12 +657,17 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                                 isError = monthDays.isNotBlank() && !validMonthDays
                             )
                             AdhkarRoutineKind.YEARLY -> Text(
-                                "يتكرر سنويًا في " + activeDate.dayOfMonth + "/" + activeDate.monthValue + ".",
+                                "يتكرر سنويًا في " + (initialRecurrence as? PlanRecurrence.Yearly)?.let { "${it.dayOfMonth}/${it.month}" }
+                                    .orEmpty().ifBlank { "${activeDate.dayOfMonth}/${activeDate.monthValue}" } + ".",
                                 style = MaterialTheme.typography.bodySmall
                             )
                         }
                     } else {
-                        Text("يُضاف لهذا التاريخ فقط دون تكرار تلقائي.", style = MaterialTheme.typography.bodySmall)
+                        Text(
+                            (initialRecurrence as? PlanRecurrence.Once)?.let { "موعد الظهور المحفوظ: ${it.date}." }
+                                ?: "يُضاف لهذا التاريخ فقط دون تكرار تلقائي.",
+                            style = MaterialTheme.typography.bodySmall
+                        )
                     }
                 }
             }
