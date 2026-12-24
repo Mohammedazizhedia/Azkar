@@ -47,7 +47,7 @@ internal fun DailyPlanV2MonthCalendarView(
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth().border(1.dp, palette.accent.copy(alpha = .22f), RoundedCornerShape(20.dp)),
-        shape = RoundedCornerShape(20.dp), color = palette.surface, shadowElevation = 2.dp
+        shape = RoundedCornerShape(20.dp), color = palette.surface, shadowElevation = 0.dp
     ) {
         Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
