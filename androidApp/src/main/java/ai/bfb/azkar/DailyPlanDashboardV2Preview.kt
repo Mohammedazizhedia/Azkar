@@ -986,12 +986,23 @@ internal fun DailyPlanDashboardV2Content(
                                     ) {
                                         // Collection-style group header: title, item count and
                                         // completion summary, matching the ordinary adhkar group hierarchy.
-                                        val groupDhikrIds = remember(visibleSectionItems) {
-                                            visibleSectionItems.flatMap { projected ->
+                                        val linkedGroupIds = visibleSectionItems.mapNotNull { it.item.adhkarGroupId }.distinct()
+                                        val linkedGroupDhikrIds = remember(linkedGroupIds, adhkarUserGroups) {
+                                            linkedGroupIds.flatMap { groupId ->
+                                                runCatching {
+                                                    ai.bfb.azkar.domain.groups.UserDhikrGroupTreeSelection.resolveDhikrIdsInDisplayOrder(
+                                                        ai.bfb.azkar.domain.groups.UserDhikrGroupTree(adhkarUserGroups),
+                                                        setOf(groupId)
+                                                    )
+                                                }.getOrDefault(emptyList())
+                                            }.distinct()
+                                        }
+                                        val groupDhikrIds = remember(visibleSectionItems, linkedGroupDhikrIds) {
+                                            (visibleSectionItems.flatMap { projected ->
                                                 val item = projected.item
                                                 item.legacyPayload?.dhikrIds.orEmpty() +
                                                     listOfNotNull(item.legacyPayload?.dhikrId, item.canonicalContentId)
-                                            }.distinct()
+                                            } + linkedGroupDhikrIds).distinct()
                                         }
                                         // The repetition counter is the single source of truth for adhkar completion.
                                         // Avoid a second independent checkbox state that can disagree with the visible count.
@@ -1000,7 +1011,10 @@ internal fun DailyPlanDashboardV2Content(
                                                 val item = projected.item
                                                 val memberIds = (item.legacyPayload?.dhikrIds.orEmpty() +
                                                     listOfNotNull(item.legacyPayload?.dhikrId, item.canonicalContentId)).distinct()
-                                                memberIds.count { dhikrId ->
+                                                val effectiveMemberIds = if (memberIds.isEmpty() && !item.adhkarGroupId.isNullOrBlank()) {
+                                                    linkedGroupDhikrIds
+                                                } else memberIds
+                                                effectiveMemberIds.count { dhikrId ->
                                                     (item.adhkarProgressContextId?.takeIf { it.isNotBlank() }?.let { contextId ->
                                                         dailyDhikrContextCounts[DailyPlanDhikrProgress.contextKey(dhikrId, contextId)] ?: 0
                                                     } ?: (dailyDhikrCounts[dhikrId] ?: 0)) >= item.target.coerceAtLeast(1)
