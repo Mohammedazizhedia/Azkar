@@ -5156,3 +5156,12 @@ Removed remaining tonal elevation from Quran study/download/recitation surfaces 
 ## Verification target update — 2026-12-24
 
 Latest source head includes the final zero-elevation correction in the Daily Plan group preview. Request the no-APK verification workflow against this updated `main` head; do not run emulator or package APK.
+
+
+## 2026-12-24 — opaque tile follow-up
+
+- Fixed the remaining shared icon-tile alpha overlays by blending accent with the caller's opaque theme surface; all call sites now pass their actual surface color.
+- Removed the last identified Daily Plan accent-bar alpha fill.
+- The shared Glass controls remain functional as opaque tint/border adjustments; opacity and glow no longer trigger shadow or translucent haze.
+- Whole-file cleanup remains intentionally limited: six unreachable private composables were removed from MainActivity. No full source file was deleted because current candidates remain active routes, migration compatibility or archived evidence outside the build.
+- Verification target: exact main head after the [verify] documentation commit. Unit tests, Kotlin compilation, Android test compilation and lint only. APK and emulator gates are not requested.
