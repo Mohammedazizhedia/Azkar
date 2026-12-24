@@ -1,3 +1,8 @@
+## 2026-12-24 — Isolate recurrence edits
+
+- Schedule changes to one Adhkar item now split it from a shared multi-item rule so sibling items keep their original schedule.
+- Added regression assertions for this isolation.
+
 ## 2026-12-24 — Persist appointment recurrence edits
 
 - Connected the Adhkar editor's recurrence and end-date values to the V2 rule repository for existing items and group links.
