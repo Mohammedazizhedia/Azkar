@@ -1,3 +1,12 @@
+## 2026-12-24 — Matrix ordering joined to the shared domain policy
+
+- Added `moveBlockBefore` to the shared domain ordering policy for logical section/subgroup blocks, with unit coverage for block order and invalid self-targets.
+- Matrix group headers now use the shared horizontal drag engine and the shared block-order policy; matrix members use the shared same-list move policy.
+- This closes the remaining identified Adhkar-specific direct drag implementation outside the shared engine. Non-Adhkar gestures are left untouched.
+- Final verification must run against the new source head below.
+
+---
+
 ## 2026-12-24 — Final verification trigger for unified Adhkar reorder
 
 - Final source follow-up: shared drag now keeps the source row as a valid target, so long-press/release without moving does not reorder an arbitrary neighbor; target updates during auto-scroll only begin after actual pointer movement.
