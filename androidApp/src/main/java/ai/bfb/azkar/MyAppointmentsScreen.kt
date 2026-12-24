@@ -77,11 +77,7 @@ internal fun MyAppointmentsScreen(
 ) {
     var pendingDelete by remember { mutableStateOf<MyAppointmentEntry?>(null) }
     var selectedFilter by remember { mutableStateOf(MyAppointmentsFilter.ALL) }
-    val activeCount = entries.count {
-        it.enabled &&
-            (it.activeFrom == null || it.activeFrom <= selectedDate) &&
-            (it.activeUntil == null || it.activeUntil >= selectedDate)
-    }
+    val activeCount = entries.count { it.enabled }
     val todayCount = entries.count { it.enabled && it.occursToday }
     val otherDaysCount = entries.count { it.enabled && !it.occursToday }
     val pausedCount = entries.count { !it.enabled }
