@@ -1168,6 +1168,14 @@ internal fun DailyPlanDashboardV2Content(
                                                     }
                                                 }
                                             }
+                                        } else {
+                                            Text(
+                                                "لا توجد مجموعة أذكار مرتبطة بالخطة بعد. أضف رابط مجموعة محفوظة ليظهر هنا.",
+                                                color = palette.muted,
+                                                fontSize = 10.sp,
+                                                textAlign = TextAlign.End,
+                                                modifier = Modifier.fillMaxWidth()
+                                            )
                                         }
                                         if (groupDhikrIds.isNotEmpty()) {
                                             androidx.compose.material3.LinearProgressIndicator(                                                progress = { groupCompletedCount.toFloat() / groupDhikrIds.size.toFloat() },
