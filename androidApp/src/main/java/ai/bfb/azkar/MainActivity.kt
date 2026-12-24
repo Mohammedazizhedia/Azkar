@@ -1109,11 +1109,8 @@ private fun AzkarApp(
                                 else -> null
                             }
                         }
-                        val movingIds = groupVisibleOrder.toSet()
-                        val iterator = groupVisibleOrder.iterator()
-                        val merged = group.dhikrIds.map { id ->
-                            if (id in movingIds && iterator.hasNext()) iterator.next() else id
-                        }
+                        val merged = ai.bfb.azkar.domain.groups.UnifiedAdhkarReorderPolicy
+                            .mergeVisibleOrder(group.dhikrIds, groupVisibleOrder)
                         if (merged == group.dhikrIds) group else group.copy(
                             dhikrIds = merged,
                             updatedAtEpochMillis = maxOf(now, group.updatedAtEpochMillis)
@@ -1126,13 +1123,8 @@ private fun AzkarApp(
             }.onSuccess {
                 userGroupTreeRevision++
                 dailyPlanSessionDhikrIds?.let { existing ->
-                    val movingIds = orderedVisibleIds.toSet()
-                    val iterator = orderedVisibleIds.iterator()
-                    dailyPlanSessionDhikrIds = existing.map { id ->
-                        if (id in movingIds && iterator.hasNext()) iterator.next() else id
-                    }.toMutableList().also { merged ->
-                        while (iterator.hasNext()) merged.add(iterator.next())
-                    }
+                    dailyPlanSessionDhikrIds = ai.bfb.azkar.domain.groups.UnifiedAdhkarReorderPolicy
+                        .mergeVisibleOrder(existing, orderedVisibleIds).toMutableList()
                 }
             }.onFailure { userGroupTreeError = it.message ?: "تعذر حفظ ترتيب أذكار المجموعة." }
         } else {
