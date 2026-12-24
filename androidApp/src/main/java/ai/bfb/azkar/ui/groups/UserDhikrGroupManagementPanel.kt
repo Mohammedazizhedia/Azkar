@@ -107,6 +107,8 @@ fun UserDhikrGroupManagementPanel(
     var groupListViewport by remember { mutableStateOf(0f to 0f) }
     val latestTree by rememberUpdatedState(tree)
     val memberBounds = remember { mutableStateMapOf<String, Rect>() }
+    val memberListState = rememberLazyListState()
+    var memberListViewport by remember { mutableStateOf(0f to 0f) }
     val latestMemberOrder by rememberUpdatedState(memberOrder)
     val latestMemberSelection by rememberUpdatedState(memberSelection)
 
@@ -365,7 +367,13 @@ fun UserDhikrGroupManagementPanel(
                             .sortedBy { memberOrder.indexOf(it.first).let { index -> if (index < 0) Int.MAX_VALUE else index } } +
                             filteredDhikrOptions.filterNot { it.first in memberSelection }
                     }
-                    LazyColumn(Modifier.fillMaxWidth().heightIn(max = 380.dp)) {
+                    LazyColumn(
+                        state = memberListState,
+                        modifier = Modifier.fillMaxWidth().heightIn(max = 380.dp).onGloballyPositioned { coordinates ->
+                            val top = coordinates.positionInRoot().y
+                            memberListViewport = top to (top + coordinates.size.height)
+                        }
+                    ) {
                     items(orderedDhikrOptions, key = { it.first }) { (id, title) ->
                         Row(
                             Modifier.fillMaxWidth().padding(vertical = 3.dp)
@@ -404,7 +412,16 @@ fun UserDhikrGroupManagementPanel(
                                                 .moveWithinScope(current, id, targetId)
                                             memberOrder = reordered + (latestMemberSelection - reordered.toSet()).toList()
                                         },
-                                        onTargetChanged = {}
+                                        onTargetChanged = {},
+                                        onAutoScroll = { draggedPosition ->
+                                            val (viewportTop, viewportBottom) = memberListViewport
+                                            val direction = when {
+                                                draggedPosition < viewportTop + 48f -> -1
+                                                draggedPosition > viewportBottom - 48f -> 1
+                                                else -> 0
+                                            }
+                                            if (direction != 0) memberListState.scrollBy(direction * 9f)
+                                        }
                                     )
                                 )
                                 Box {
