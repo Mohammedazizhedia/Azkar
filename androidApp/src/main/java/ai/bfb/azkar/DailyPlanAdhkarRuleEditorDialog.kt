@@ -363,25 +363,175 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                             item(key = "section:$sectionKey") {
                                 val allSectionSelected = sectionPlacements.all { selected[it.id] == true || isExistingInSelectedGroup(it) }
                                 val sectionExpanded = expandedSections[sectionKey] != false
-                                Column(
+                                Surface(
                                     modifier = Modifier.fillMaxWidth(),
-                                    verticalArrangement = Arrangement.spacedBy(5.dp)
+                                    shape = RoundedCornerShape(18.dp),
+                                    color = MaterialTheme.colorScheme.surface,
+                                    tonalElevation = 0.dp,
+                                    shadowElevation = 0.dp,
+                                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = .30f))
                                 ) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Checkbox(
-                                            checked = allSectionSelected,
-                                            onCheckedChange = { checked ->
-                                                sectionPlacements.forEach { selected[it.id] = checked }
+                                    Column(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        verticalArrangement = Arrangement.spacedBy(7.dp)
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth()
+                                                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .32f))
+                                                .padding(horizontal = 10.dp, vertical = 9.dp),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Checkbox(
+                                                checked = allSectionSelected,
+                                                onCheckedChange = { checked -> sectionPlacements.forEach { selected[it.id] = checked } }
+                                            )
+                                            Column(modifier = Modifier.weight(1f)) {
+                                                Text(sectionTitle, style = MaterialTheme.typography.titleSmall)
+                                                Text(
+                                                    "${sectionPlacements.size} ذكرًا • ${sectionPlacements.count { selected[it.id] == true || isExistingInSelectedGroup(it) }} محدد",
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                )
                                             }
+                                            TextButton(onClick = { expandedSections[sectionKey] = !sectionExpanded }) {
+                                                Text(if (sectionExpanded) "طي" else "فتح")
+                                            }
+                                        }
+                                        if (sectionExpanded) {
+                                            val subgroupGroups = sectionPlacements.groupBy { it.subgroupId ?: "direct" }
+                                            Column(
+                                                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 3.dp),
+                                                verticalArrangement = Arrangement.spacedBy(7.dp)
+                                            ) {
+                                                subgroupGroups.forEach { (subgroupId, subgroupPlacements) ->
+                                                    val subgroupTitle = subgroupPlacements.first().subgroupTitleAr?.takeIf(String::isNotBlank)
+                                                        ?: "أذكار المجموعة"
+                                                    val subgroupKey = "$sectionKey::$subgroupId"
+                                                    val subgroupExpanded = expandedSubgroups[subgroupKey] == true
+                                                    val allSubgroupSelected = subgroupPlacements.all { selected[it.id] == true || isExistingInSelectedGroup(it) }
+                                                    Surface(
+                                                        modifier = Modifier.fillMaxWidth(),
+                                                        shape = RoundedCornerShape(15.dp),
+                                                        color = MaterialTheme.colorScheme.surface,
+                                                        tonalElevation = 0.dp,
+                                                        shadowElevation = 0.dp,
+                                                        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = .22f))
+                                                    ) {
+                                                        Column(
+                                                            modifier = Modifier.fillMaxWidth(),
+                                                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                                                        ) {
+                                                            Row(
+                                                                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 5.dp),
+                                                                verticalAlignment = Alignment.CenterVertically
+                                                            ) {
+                                                                Checkbox(
+                                                                    checked = allSubgroupSelected,
+                                                                    onCheckedChange = { checked -> subgroupPlacements.forEach { selected[it.id] = checked } }
+                                                                )
+                                                                Column(modifier = Modifier.weight(1f)) {
+                                                                    Text(subgroupTitle, style = MaterialTheme.typography.bodyMedium)
+                                                                    Text(
+                                                                        "${subgroupPlacements.size} ذكر • ${subgroupPlacements.count { selected[it.id] == true || isExistingInSelectedGroup(it) }} محدد",
+                                                                        style = MaterialTheme.typography.labelSmall,
+                                                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                                    )
+                                                                }
+                                                                TextButton(onClick = { expandedSubgroups[subgroupKey] = !subgroupExpanded }) {
+                                                                    Text(if (subgroupExpanded) "طي" else "عرض")
+                                                                }
+                                                            }
+                                                            if (subgroupExpanded) {
+                                                                Column(
+                                                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 7.dp, vertical = 2.dp),
+                                                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                                                ) {
+                                                                    subgroupPlacements.forEach placementLoop@ { placement ->
+                                                                        val item = canonical[placement.dhikrId] ?: return@placementLoop
+                                                                        val isSelected = selected[placement.id] == true || isExistingInSelectedGroup(placement)
+                                                                        Surface(
+                                                                            modifier = Modifier.fillMaxWidth(),
+                                                                            shape = RoundedCornerShape(13.dp),
+                                                                            color = if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = .42f)
+                                                                                else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .28f),
+                                                                            tonalElevation = 0.dp,
+                                                                            shadowElevation = 0.dp,
+                                                                            border = androidx.compose.foundation.BorderStroke(
+                                                                                1.dp,
+                                                                                MaterialTheme.colorScheme.primary.copy(alpha = if (isSelected) .48f else .16f)
+                                                                            )
+                                                                        ) {
+                                                                            Column(
+                                                                                modifier = Modifier.fillMaxWidth().padding(9.dp),
+                                                                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                                                                            ) {
+                                                                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                                                                    Checkbox(
+                                                                                        checked = isSelected,
+                                                                                        onCheckedChange = { checked -> selected[placement.id] = checked }
+                                                                                    )
+                                                                                    Text(item.titleAr, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                                                                                    Surface(
+                                                                                        shape = RoundedCornerShape(9.dp),
+                                                                                        color = MaterialTheme.colorScheme.primaryContainer,
+                                                                                        tonalElevation = 0.dp,
+                                                                                        shadowElevation = 0.dp,
+                                                                                        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = .34f))
+                                                                                    ) {
+                                                                                        Text(
+                                                                                            "×${placement.repetition.defaultCount?.takeIf { it > 0 } ?: 1}",
+                                                                                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
+                                                                                            style = MaterialTheme.typography.labelLarge,
+                                                                                            color = MaterialTheme.colorScheme.primary,
+                                                                                            fontWeight = FontWeight.Bold
+                                                                                        )
+                                                                                    }
+                                                                                }
+                                                                                Text(item.bodyAr, modifier = Modifier.padding(start = 42.dp), style = MaterialTheme.typography.bodySmall, maxLines = 3)
+                                                                                val sourceCountText = placement.repetition.sourceTextAr ?: placement.repetition.noteAr
+                                                                                if (!sourceCountText.isNullOrBlank()) {
+                                                                                    Text(
+                                                                                        "العدد في المصدر: $sourceCountText",
+                                                                                        modifier = Modifier.padding(start = 42.dp),
+                                                                                        style = MaterialTheme.typography.labelSmall,
+                                                                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                                                    )
+                                                                                }
+                                                                                if (isExistingInSelectedGroup(placement)) {
+                                                                                    Text(
+                                                                                        "موجود بالفعل في المجموعة — لن يُضاف مرة أخرى",
+                                                                                        modifier = Modifier.padding(start = 42.dp),
+                                                                                        style = MaterialTheme.typography.labelSmall,
+                                                                                        color = MaterialTheme.colorScheme.tertiary
+                                                                                    )
+                                                                                }
+                                                                                Text(
+                                                                                    editorialStatusLabel(item.editorialStatus),
+                                                                                    modifier = Modifier.padding(start = 42.dp),
+                                                                                    style = MaterialTheme.typography.labelSmall,
+                                                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                                                )
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                }
+                                                            }
+                                                            Box(
+                                                                modifier = Modifier.fillMaxWidth().height(3.dp)
+                                                                    .background(MaterialTheme.colorScheme.primary.copy(alpha = .16f))
+                                                            )
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        Box(
+                                            modifier = Modifier.fillMaxWidth().height(3.dp)
+                                                .background(MaterialTheme.colorScheme.primary.copy(alpha = .20f))
                                         )
-                                        Column(modifier = Modifier.weight(1f)) {
-                                            Text(sectionTitle, style = MaterialTheme.typography.titleSmall)
-                                            Text("${sectionPlacements.size} ذكرًا • ${sectionPlacements.count { selected[it.id] == true || isExistingInSelectedGroup(it) }} محدد", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                        }
-                                        TextButton(onClick = { expandedSections[sectionKey] = !sectionExpanded }) {
-                                            Text(if (sectionExpanded) "طي المجموعة" else "فتح المجموعة")
-                                        }
                                     }
+                                }
+                            }
                                     if (sectionExpanded) {
                                         val subgroupGroups = sectionPlacements.groupBy { it.subgroupId ?: "direct" }
                                         subgroupGroups.forEach { (subgroupId, subgroupPlacements) ->

@@ -3556,3 +3556,6 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 
 
 - Daily Plan Adhkar creation now uses one entry point; one-time and recurring timing are selected in the editor, with Quran and Prayer flows unchanged.
+
+
+- Improved the Daily Plan Adhkar picker hierarchy and shadow-free 3D card presentation; source repetition counts are visible on each dhikr card.

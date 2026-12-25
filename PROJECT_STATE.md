@@ -5441,3 +5441,9 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - Renamed the editor's schedule choices to describe timing (متكرر / مرة واحدة), not user/task categories. Existing recurrence, selected dates, optional time, and end-date behavior remain intact.
 - Quran and Prayer creation flows are intentionally unchanged. Internal V2 routine/scheduled storage origins remain preserved for compatibility and safe editing; they are not exposed as Adhkar categories.
 - No APK, emulator, or CI run was started.
+
+
+## 2026-12-25 — Adhkar picker list presentation
+- Reorganized the V11 Adhkar picker into nested section, subgroup, and individual dhikr cards with layered 3D edge strips; zero drop shadows and zero tonal elevation.
+- Each dhikr card displays the source default repetition count as a compact ×N chip. Source wording for repetition is retained when present; missing numeric defaults display ×1. No separate add-count action is introduced.
+- Existing filters, group selection, deduplication, editorial status, and recurrence behavior remain unchanged.

@@ -38,7 +38,7 @@ class DailyPlanRuleAuthoringRepository(
                     updated = updated.copy(scheduledRules = updated.scheduledRules + rule)
                 } else {
                     require(draft.recurrence !is PlanRecurrence.Once) {
-                        "العنصر الروتيني يحتاج تكرارًا مستمرًا، وليس موعدًا لمرة واحدة."
+                        "العنصر المتكرر يحتاج جدول تكرار، وليس موعدًا لمرة واحدة."
                     }
                     require(draft.activeUntil == null || draft.activeUntil >= date) {
                         "تاريخ نهاية القاعدة يجب ألا يسبق تاريخ بدايتها."
@@ -85,7 +85,7 @@ class DailyPlanRuleAuthoringRepository(
     ): RoutineTemplateRule = mutateOpenDate(date) { bundle ->
         validate(ruleId, placement, item, bundle)
         require(recurrence !is PlanRecurrence.Once) {
-            "العنصر الروتيني يحتاج تكرارًا مستمرًا، وليس موعدًا لمرة واحدة."
+            "العنصر المتكرر يحتاج جدول تكرار، وليس موعدًا لمرة واحدة."
         }
         require(activeUntil == null || activeUntil >= date) {
             "تاريخ نهاية القاعدة يجب ألا يسبق تاريخ بدايتها."

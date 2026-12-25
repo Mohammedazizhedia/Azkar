@@ -4681,3 +4681,10 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 
 
 - Verification request for the unified Adhkar authoring change: Kotlin compilation, unit tests, Android test compilation and lint only; APK packaging and emulator remain excluded.
+
+
+## 2026-12-25 — Adhkar picker refinement
+- [x] Organize the V11 selection list as collection → subgroup → dhikr cards.
+- [x] Show the source repetition count on each dhikr card; retain source wording and ×1 fallback.
+- [x] Use layered 3D borders/edge strips with zero shadow and zero tonal elevation.
+- [ ] Exact-head Kotlin/unit-test/Android-test-compilation/lint verification pending; no APK or emulator.
