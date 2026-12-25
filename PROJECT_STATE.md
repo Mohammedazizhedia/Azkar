@@ -5464,3 +5464,5 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - Main theme text roles use contrast correction against active background and surface colors. Daily Plan Adhkar cards opt into the dedicated dhikr text role; other Adhkar reader cards retain their previous color behavior.
 - Repaired the malformed AlertDialog/text/Column nesting in `DailyPlanAdhkarRuleEditorDialog.kt` that caused cascading Compose/Kotlin errors.
 - Fixed the extra closing brace that had moved the editor body outside its Compose `Column` scope. The correction is committed on `main`; exact-head Kotlin/unit-test/Android-test-compilation/lint verification is now required before packaging. APK build is user-authorized; emulator remains excluded.
+
+- Final verification trigger: exact current `main` head must pass Kotlin compilation, unit tests, Android test compilation, and lint before the user-authorized signed APK is packaged. Emulator remains excluded.
