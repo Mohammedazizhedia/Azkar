@@ -3583,3 +3583,10 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Enforced readable contrast against the active app/card surfaces before applying custom text colors.
 - Fixed the malformed nested dialog structure in the Daily Plan Adhkar rule editor that caused cascading Kotlin compilation errors.
 - Removed the extra dialog closure that caused the Compose editor body to compile outside its composable scope. Exact-head verification is pending; APK packaging is now explicitly requested and will follow a passing verification run. No emulator.
+
+## 2026-12-25 — Daily Plan Adhkar card layout
+
+- Kept all existing header data and settings; changed only the completion mark to filled/outlined states.
+- Moved virtue/source into the counter row (right side), retained the target-first counter on the left, and placed the Tasbeeh button below.
+- Preserved counter behavior and the separate ordinary-reader counter layout. Applied consistent existing text/accent color roles with contrast correction.
+- Added unit coverage for completion-state logic. Exact-head verification pending; no APK/emulator.
