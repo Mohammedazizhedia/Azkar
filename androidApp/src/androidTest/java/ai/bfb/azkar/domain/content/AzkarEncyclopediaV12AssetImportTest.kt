@@ -22,21 +22,22 @@ class AzkarEncyclopediaV12AssetImportTest {
 
         val imported = AzkarEncyclopediaJsonImporter.importDraft(json, "asset-v12-test")
         assertEquals(388, imported.dhikr.size)
-        assertEquals(610, imported.placements.size)
-        assertEquals(26, imported.placements.mapNotNull { it.sectionId }.distinct().size)
+        assertEquals(579, imported.placements.size)
+        assertEquals(28, imported.placements.mapNotNull { it.sectionId }.distinct().size)
 
 
-        val prayerPlacements = imported.placements
-            .filter { it.sectionId == "after_prayer" }
-            .sortedBy { it.position }
-        assertEquals(29, prayerPlacements.size)
-        assertEquals((1..29).toList(), prayerPlacements.map { it.position })
-        assertEquals(17, prayerPlacements.first { it.sourceItemId == 210 }.position)
-        assertEquals(18, prayerPlacements.first { it.sourceItemId == 409 }.position)
-        assertEquals(19, prayerPlacements.first { it.sourceItemId == 410 }.position)
-        assertEquals(20, prayerPlacements.first { it.sourceItemId == 411 }.position)
-        assertEquals(591, root.getJSONObject("by_sheet").keys().asSequence()
-            .map { root.getJSONObject("by_sheet").getJSONArray(it) }
+        val sourceSheetProjection = root.getJSONObject("source_sheet_projection")
+        val prayerSheetRows = sourceSheetProjection.getJSONArray("أذكار وأدعية الصلاة")
+        val prayerItems = (0 until prayerSheetRows.length())
+            .map { prayerSheetRows.getJSONObject(it) }
+            .filter { it.optString("type") == "item" }
+        assertEquals(29, prayerItems.size)
+        assertEquals((1..29).toList(), prayerItems.map { it.getInt("serial") })
+        assertEquals(listOf(17, 18, 19, 20), prayerItems
+            .filter { it.optInt("canonical_id") in setOf(210, 409, 410, 411) }
+            .map { it.getInt("serial") })
+        assertEquals(591, sourceSheetProjection.keys().asSequence()
+            .map { sourceSheetProjection.getJSONArray(it) }
             .sumOf { array -> (0 until array.length()).count { array.getJSONObject(it).optString("type") == "item" } })
 
         val splitPrayerDhikr = setOf(
