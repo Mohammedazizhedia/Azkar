@@ -5456,3 +5456,11 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - Reorganized the V11 Adhkar picker into nested section, subgroup, and individual dhikr cards with layered 3D edge strips; zero drop shadows and zero tonal elevation.
 - Each dhikr card displays the source default repetition count as a compact ×N chip. Source wording for repetition is retained when present; missing numeric defaults display ×1. No separate add-count action is introduced.
 - Existing filters, group selection, deduplication, editorial status, and recurrence behavior remain unchanged.
+
+## 2026-12-25 — Text color settings and Daily Plan editor repair
+
+- Added three independent persisted text-color preferences: app primary text, app secondary text, and Daily Plan Adhkar card body text. Empty values inherit the selected theme.
+- Appearance Studio now exposes dedicated color pickers for all three roles and resets them with the app's theme colors. Updates persist immediately through the existing SettingsRepository.
+- Main theme text roles use contrast correction against active background and surface colors. Daily Plan Adhkar cards opt into the dedicated dhikr text role; other Adhkar reader cards retain their previous color behavior.
+- Repaired the malformed AlertDialog/text/Column nesting in `DailyPlanAdhkarRuleEditorDialog.kt` that caused cascading Compose/Kotlin errors.
+- Current main code head: `d2a829e4c97dfb77aa926f28a8477bc0bba30061`. Exact-head verification is pending. No APK or emulator was run.
