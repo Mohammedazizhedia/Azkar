@@ -4703,3 +4703,12 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - Exact-head verification trigger for the shadow-free 3D Adhkar picker and source repetition-count display; Kotlin compilation, unit tests, Android test compilation, and lint only. APK/emulator remain excluded.
 
 - Verification trigger refreshed after the final import-only source correction; run Kotlin/unit tests/Android test compilation/lint on the exact latest `main` head, without APK or emulator.
+
+## 2026-12-25 — App and adhkar text colors
+
+- [x] Add persistent settings for primary app text, secondary app text, and Daily Plan Adhkar card text.
+- [x] Add color pickers and theme-default reset in Appearance Studio; apply changes immediately.
+- [x] Apply contrast correction against the current background/surface before rendering.
+- [x] Repair the Daily Plan Adhkar editor dialog's malformed nesting.
+- [ ] Exact-head Kotlin compilation, unit tests, Android test compilation and lint verification pending.
+- No APK or emulator unless explicitly requested.
