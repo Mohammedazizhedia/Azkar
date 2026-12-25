@@ -4691,3 +4691,5 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 
 
 - Exact-head verification trigger for the shadow-free 3D Adhkar picker and source repetition-count display; Kotlin compilation, unit tests, Android test compilation, and lint only. APK/emulator remain excluded.
+
+- Verification trigger refreshed after the final import-only source correction; run Kotlin/unit tests/Android test compilation/lint on the exact latest `main` head, without APK or emulator.
