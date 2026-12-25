@@ -5,6 +5,7 @@
 - The management-center entry is labeled **الأعداد الاجتهادية** and lists the global switch, rules, group targets, and individual overrides.
 - Added a regression test that models a completed group's temporary hidden/dismissed members being cleared before re-entry.
 - Group-target writes now use synchronous persistence plus read-back verification and surface failures without crashing the screen.
+- Group-level draft values now use the same first-member source suggestion as the displayed group rows.
 - Changes are on `main`. Exact-head Kotlin compilation, unit tests, Android test compilation, and lint are pending; no APK or emulator was run.
 
 ---
