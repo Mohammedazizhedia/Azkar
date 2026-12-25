@@ -1654,7 +1654,7 @@ internal fun DailyPlanDashboardV2Content(
                                                             val cardDhikr = displayDhikr.copy(
                                                                 categoryLabel = userGroup?.name ?: displayDhikr.subgroupLabel ?: displayDhikr.categoryLabel
                                                             )
-                                                            AdhkarReadingCard(
+                                                            DailyPlanAdhkarCard(
                                                                 dhikr = cardDhikr,
                                                                 sequenceNumber = groupSequence,
                                                                 target = item.target,
