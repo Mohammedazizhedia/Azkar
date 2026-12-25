@@ -4503,7 +4503,7 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Daily Plan accent bar no longer uses translucent fill.
 - [x] Remove six unreachable private MainActivity composables and obsolete imports.
 - [x] Keep active V2 dashboard, migration payload/mapper/tests, resources and archive evidence protected; no whole-file candidate passed the safe deletion proof.
-- [ ] Exact-head no-APK Kotlin/unit-test/Android test compilation/lint verification.
+- [x] Exact-head no-APK Kotlin/unit-test/Android test compilation/lint verification (passed on tested code head `7c899d9`).
 - [ ] User visual acceptance on Huawei MatePad and phone. No APK/emulator unless explicitly requested.
 
 
@@ -4512,7 +4512,7 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Remove the residual Home dashboard ambient gradient from non-Emerald themes.
 - [x] Replace Daily Plan section/task alpha fills with opaque theme-surface/accent blends.
 - [x] Keep progress tracks, selection states, user image protection, Quran page visuals and modal-only scrims as intentional state/feature treatments.
-- [ ] Exact-head no-APK Kotlin/unit-test/Android test compilation/lint verification.
+- [x] Exact-head no-APK Kotlin/unit-test/Android test compilation/lint verification (passed on tested code head `7c899d9`).
 - [ ] Visual acceptance on target tablet and phone remains pending; no APK or emulator requested.
 
 
@@ -4604,7 +4604,7 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Preserve cumulative daily totals when manually resetting an in-plan counter.
 - [x] Reset only the completed session's active counters; isolate unscoped sessions by their member IDs.
 - [x] Preserve date-keyed previous-day progress and archive cumulative/active ledgers at closure.
-- [ ] Exact-head no-APK Kotlin/unit-test/Android test compilation/lint verification.
+- [x] Exact-head no-APK Kotlin/unit-test/Android test compilation/lint verification (passed on tested code head `7c899d9`).
 - [ ] Phone/tablet visual acceptance remains pending. No APK or emulator unless explicitly requested.
 
 ## Daily Adhkar — next presentation increment (2026-12-25)
@@ -4619,21 +4619,21 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Add a narrow-phone reader-header arrangement without removing management or reorder actions.
 - [x] Confirm reader section order and source/import counts from the actual main-branch files and regression tests.
 - [x] Confirm overlapping memberships are preserved while canonical selection removes duplicate dhikr IDs.
-- [ ] Run exact-head Kotlin/unit-test/Android test compilation/lint verification (no APK).
+- [x] Run exact-head Kotlin/unit-test/Android test compilation/lint verification (passed on tested code head `7c899d9`; no APK).
 - [ ] Complete phone/tablet visual acceptance on device; no APK or emulator unless explicitly requested.
 
 
 ## Responsive Adhkar — compile and weekly recurrence follow-up (2026-12-25)
 - [x] Remove the stray Kotlin source token identified by CI in the reader header change.
 - [x] Wrap the seven weekly recurrence day choices into two rows on narrow screens.
-- [ ] Verify current `main` head with Kotlin compilation, tests and lint.
+- [x] Verify current code head with Kotlin compilation, tests and lint (passed on `7c899d9`; later commits are documentation-only).
 - [ ] Confirm the reader and weekly editor visually on phone and tablet; device acceptance remains pending.
 
 
 ## Verification follow-up (2026-12-25)
 - [x] Remove Kotlin EOF syntax error from the Adhkar reader source.
 - [x] Confirm weekly recurrence days wrap into two rows.
-- [ ] Verify latest main head with Kotlin tests, Android test compilation and lint (no APK).
+- [x] Verify code head with Kotlin tests, Android test compilation and lint (passed on `7c899d9`; later commits are documentation-only).
 
 
 ## Daily Adhkar — verification checkpoint (2026-12-25)
