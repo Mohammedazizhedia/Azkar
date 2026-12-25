@@ -1,7 +1,7 @@
 name: Build 35 APK (no tests)
 # 2026-12-25: Fresh APK for latest merged main; preserve installed signing identity.
 # User-authorized fresh APK handoff for latest Adhkar + Daily Plan Adhkar updates; no tests or emulator.
-# [build-apk] Exact-main signed Build 35 artifact gate.
+# [build-apk] Exact-main signed Build 35 artifact gate; explicit authorized APK run.
 
 on:
   workflow_dispatch:
