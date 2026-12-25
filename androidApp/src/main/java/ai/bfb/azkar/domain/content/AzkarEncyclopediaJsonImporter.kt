@@ -276,7 +276,9 @@ object AzkarEncyclopediaJsonImporter {
             sourceItemById[sourceId] = item
             val status = if (reliability == "اجتهاد") EditorialStatus.IJTIHAD else EditorialStatus.USER_SUBMITTED_UNVERIFIED
             val stableId = "encyclopedia-v11-${sourceId.toString().padStart(3, '0')}"
-            val titleAr = body.substringBefore(':').substringBefore('：').trim().takeIf { it.isNotBlank() && it.length < 100 } ?: "ذكر $sourceId"
+            val titleAr = item.optString("name", "").trim().takeIf { it.isNotBlank() }
+                ?: body.substringBefore(':').substringBefore('：').trim().takeIf { it.isNotBlank() && it.length < 100 }
+                ?: "ذكر $sourceId"
             canonicalBySourceId[sourceId] = DhikrContent(
                 id = stableId, titleAr = titleAr, bodyAr = body, virtueAr = benefit,
                 referenceText = source, hadithGrade = reliability, editorialStatus = status,
