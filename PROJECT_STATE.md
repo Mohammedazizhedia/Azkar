@@ -5339,3 +5339,13 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - Editing now uses that persisted origin directly; recurrence type is no longer used as a proxy. This prevents recurring scheduled entries from being edited through the routine path.
 - Group-card progress-context correction remains in place. No Quran or Prayer behavior changed.
 - Exact-head no-APK verification pending. No APK build or emulator run requested.
+
+
+## 2026-12-25 — Daily Adhkar progress and target alignment
+
+- Group-linked target overrides are now resolved with the actual user-group ID and passed into the reader session, so the reader's per-member target and auto-completion threshold match the group card and ijtihadi rules.
+- Group completion summaries now read only the group's contextual counter ledger; unscoped/global daily counts can no longer falsely mark a group member complete.
+- Completing a plan reader session resets only the active presentation counters. For unscoped sessions, reset is limited to that session's canonical member IDs; other unscoped daily progress remains intact. Cumulative daily totals remain preserved.
+- Manual reset from the in-plan reading card now clears the active count without subtracting already recorded daily totals.
+- Daily progress remains date-scoped. Previous-day ledgers are retained, and day closure archives both cumulative and active contextual counts for historical review.
+- Added an Android test covering scoped reset of an unscoped session while preserving other members and cumulative totals. Exact-head no-APK verification pending; no APK or emulator run.
