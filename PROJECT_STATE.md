@@ -5396,3 +5396,10 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - Fixed the trailing invalid escape at the end of `AdhkarReadingCard.kt` that caused Kotlin parsing to fail at EOF. The earlier CI failure was a source syntax error, not a test assertion failure.
 - Weekly recurrence day chips are arranged in two rows (4 + 3), avoiding a single over-wide row on narrow phones.
 - Re-run exact-head verification before treating the reader layout change as complete.
+
+
+## 2026-12-25 — Daily Adhkar verification result
+- Exact current `main` head `7c899d9ba3d0bdc05116e978d7b10657b3747975` passed GitHub Actions run `51761583136`: Kotlin compilation, unit tests, Android test compilation, and lint all succeeded.
+- The linked-group card source review confirms group member count, completed count, percentage/progress bar, drag reorder, and open action. Progress summaries read date-scoped cumulative/contextual totals and resolve each member's target.
+- `MyAppointmentsScreen` source review confirms active/today/other-days/paused filters, pause/resume, and delete-this-schedule-only confirmation.
+- No APK was built and no emulator/instrumentation test was run. Phone/tablet visual acceptance remains pending.
