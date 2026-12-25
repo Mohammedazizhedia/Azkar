@@ -3627,3 +3627,7 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Card counters read/write the selected date and group progress context; reset affects that context only. The agreed target-first counter, existing header, virtue/source row, Tasbeeh action, and custom card-text color role are retained.
 - Group management now lists both canonical dhikr IDs and legacy placement-ID aliases so groups created from canonical V11 selections remain editable without breaking older groups.
 - Exact-head compile/test/lint verification is still required. No APK or emulator.
+
+
+- Follow-up: choosing an existing user group while selecting V11 adhkar now adds the unique canonical dhikr IDs to that group and schedules one group link. If the group is already linked on the selected date, its existing schedule is reused rather than creating a duplicate. Failed plan writes restore the previous group tree.
+- One-off ungrouped V11 adhkar now also render through the dedicated Daily Plan card. Canonical duplicates already represented by a linked group are suppressed in the same section.

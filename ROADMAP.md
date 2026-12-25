@@ -4773,3 +4773,7 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [ ] Exact-main Kotlin compilation, unit tests, Android test compilation, and lint. Emulator excluded.
 - [ ] Confirm the three requested outcomes together on a real phone/tablet APK: card layout visible, app/card colors visibly respond to Appearance settings, and new groups can be created from selected adhkar.
 - No new APK until the source verification gate passes and user asks for the package.
+
+
+- [x] Adding selected V11 adhkar to an existing group updates the group's canonical membership and reuses an existing date link instead of duplicating it.
+- [x] Ungrouped one-off adhkar render through the same Daily Plan card; linked-group members are deduplicated against them.

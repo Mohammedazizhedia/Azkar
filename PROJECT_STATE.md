@@ -5523,3 +5523,7 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - Group manager options now include canonical IDs plus legacy placement-ID aliases to keep both new canonical groups and older saved memberships editable.
 - Source commits: `068264c` (active card rendering), `c341f35` (canonical/legacy group-manager options).
 - Source-level integration is complete; exact-head Kotlin/unit-test/Android-test-compilation/lint verification has not yet been observed. No APK/emulator.
+
+
+- Existing-group authoring is now canonical as well: when V11 placements are selected with an existing group chosen, the editor merges their canonical content IDs into that group's membership and links the group once. Legacy placement IDs are normalized to canonical IDs during that membership update; the group repository snapshot is restored if plan-rule persistence fails.
+- Ungrouped one-off Adhkar items now render as Daily Plan cards; items already represented by a linked group are not rendered a second time.
