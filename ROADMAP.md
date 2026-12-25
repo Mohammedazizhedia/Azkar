@@ -4784,15 +4784,13 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [ ] Exact-head Kotlin/unit-test/Android-test-compilation/lint verification after the compatibility pass; no APK/emulator.
 
 
-- [x] Reconcile V12 group memberships from the 26 actual workbook tabs: 605 source rows -> 588 canonical placements, plus the approved three-record split = 591 group placements; preserve 19 ungrouped master records and all source matrix labels.
-- [ ] Complete exact Quran text audit for the 27 abbreviated/ellipsis-marked records before release; no Quran text was guessed or auto-completed. V12 importer/test changes are committed but not yet executed; no APK.
+## V12 source reconciliation — 2026-12-26
+
+- [x] Preserve the active 28 master-matrix groups and 579 placements; do not activate a taxonomy change without approval.
+- [x] Preserve the 26 actual workbook tabs separately: 605 source rows, 588 canonical placements after same-tab deduplication, 591 after the approved 210 split.
+- [x] Preserve the 19 master records absent from actual tabs under their original matrix memberships.
+- [x] Record the approved 210 split as 210/409/410/411 at source-tab positions 17–20 in `أذكار وأدعية الصلاة`.
+- [ ] Obtain approval: keep 28 master groups or switch the app to 26 actual workbook tabs.
+- [ ] Complete exact Quran text for the 27 omission-marked records; no guessed text.
+- [ ] Complete exact-head Kotlin/unit-test/Android-test-compilation/lint verification; no APK/emulator.
 - Audit: `docs/content/V12_SOURCE_MEMBERSHIP_AND_QURAN_AUDIT_2026-12-26.md`.
-
-- [ ] Exact-head verification of the V12 importer and revised 610-placement instrumentation assertion; run quality checks only (no APK, no emulator).
-
-
-- Correction / approval gate: the V12 workbook has 28 master-matrix group labels but 26 actual group tabs. The app remains on the existing 28-group model (579 placements); the 26-tab source projection (605 source rows, 588 canonical placements before split, 591 after split) is stored separately in `source_sheet_projection`. Do not switch or merge app groups until the user approves the taxonomy. The approved 210 split is retained in the 26-tab audit projection at positions 17–20; no APK or emulator.
-
-- [ ] Exact-head verification after restoring the 28-group master-matrix model; validate the separate 26-tab source projection and importer. Quality checks only; no APK/emulator. [verify]
-
-- [ ] Re-run exact-head V12 importer and Android test compilation after restoring the 28-group master-matrix model; validate the 26-tab audit projection separately. No APK/emulator. [verify]
