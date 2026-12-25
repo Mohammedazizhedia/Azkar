@@ -58,7 +58,7 @@ internal fun IjtihadiCountRulesScreen(
     placementOverrides: Map<String, Int>,
     storageError: String?,
     onSetUseIjtihadiCounts: (Boolean) -> Unit,
-    onSetGroupCount: (String, Int?) -> Unit,
+    onSetGroupCount: (String, Int?) -> String?,
     onSetPlacementOverride: (String, Int?) -> String?,
     onSaveRules: (List<IjtihadiCountRule>) -> String?,
     onRulesChanged: () -> Unit,
@@ -248,11 +248,11 @@ internal fun IjtihadiCountRulesScreen(
                         IconButton(onClick = {
                             val value = groupDrafts[key]?.toIntOrNull()
                             if (value == null || value <= 0) ruleError = "أدخل عددًا صحيحًا أكبر من صفر."
-                            else { onSetGroupCount(key, value); ruleError = null }
+                            else ruleError = onSetGroupCount(key, value)
                         }) { Icon(Icons.Default.Check, contentDescription = "حفظ العدد") }
                         IconButton(onClick = {
-                            onSetGroupCount(key, null)
-                            groupDrafts = groupDrafts + (key to (sourceSuggested?.toString().orEmpty()))
+                            ruleError = onSetGroupCount(key, null)
+                            if (ruleError == null) groupDrafts = groupDrafts + (key to (sourceSuggested?.toString().orEmpty()))
                         }, enabled = groupTargets.containsKey(key)) {
                             Icon(Icons.Default.Refresh, contentDescription = "استعادة اقتراح المصدر")
                         }
