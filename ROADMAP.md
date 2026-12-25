@@ -4641,3 +4641,12 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Source-review linked-group card counts, cumulative/contextual progress, target resolution, open action and reorder action.
 - [x] Source-review appointment filters, pause/resume and schedule-only deletion behavior.
 - [ ] Phone/tablet visual acceptance remains pending; no APK or emulator/instrumentation run.
+
+## 2026-12-25 — Build 33 test handoff
+
+- [x] Confirm latest Adhkar and Daily Plan Adhkar changes are already merged on `main`; the four commits after the previous verified code head are documentation-only.
+- [x] Reserve build number 33 and switch the APK-only workflow to a fresh Build 33 artifact name.
+- [x] Preserve stable installed-app signing identity checks; no signing configuration was replaced.
+- [ ] Verify Build 33 APK assembly, package/version metadata, signing certificate, checksum, and artifact upload.
+- [ ] User visual acceptance on phone and Huawei MatePad remains pending; no emulator is used.
+- [x] Document V2 as the only active Daily Plan UI and keep V1 source only as migration/test compatibility until the retirement gate is met.
