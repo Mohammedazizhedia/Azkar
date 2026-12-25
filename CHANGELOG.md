@@ -1,3 +1,12 @@
+## 2026-12-25 — Daily Plan group visibility and ijtihadi settings consolidation
+
+- Fixed stale Daily Plan adhkar visibility by including the session hidden/dismissed sets in the Compose projection cache keys. Completed groups continue to reset active counters by design; target counts and cumulative totals are preserved.
+- Made **إدارة الأذكار** the only entry point for ijtihadi count settings, bringing global enable, rules, group-level values, and per-placement overrides together.
+- Removed the duplicate ijtihadi controls from general Settings without deleting or renaming stored preference keys.
+- Added verified persistence/read-back for group target edits. Verification pending; no APK or emulator run.
+
+---
+
 ## 2026-12-25 — Daily Plan Adhkar card redesign correction
 
 - Replaced the active Daily Plan V2 use of the legacy `AdhkarReadingCard` with a dedicated `DailyPlanAdhkarCard` layout.
