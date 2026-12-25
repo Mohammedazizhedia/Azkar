@@ -3,6 +3,7 @@
 - Fixed stale Daily Plan adhkar visibility by including the session hidden/dismissed sets in the Compose projection cache keys. Completed groups continue to reset active counters by design; target counts and cumulative totals are preserved.
 - Made **إدارة الأذكار** the only entry point for ijtihadi count settings, bringing global enable, rules, group-level values, and per-placement overrides together.
 - Removed the duplicate ijtihadi controls from general Settings without deleting or renaming stored preference keys.
+- Added a regression test for restoring all completed-group members after temporary visibility state is reset.
 - Added verified persistence/read-back for group target edits. Verification pending; no APK or emulator run.
 
 ---
