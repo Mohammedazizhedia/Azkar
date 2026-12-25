@@ -16,7 +16,8 @@ internal data class Palette(
     val accent: Color,
     val text: Color,
     val muted: Color,
-    val glassGlow: Float = 0.24f
+    val glassGlow: Float = 0.24f,
+    val adhkarText: Color = accent
 )
 
 internal val palettes = listOf(
