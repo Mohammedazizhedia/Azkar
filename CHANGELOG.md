@@ -3567,3 +3567,11 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 
 
 - Improved the Daily Plan Adhkar picker hierarchy and shadow-free 3D card presentation; source repetition counts are visible on each dhikr card.
+
+## 2026-12-25 — Text color controls and Daily Plan editor repair
+
+- Added persistent, independently configurable colors for primary app text, secondary app text, and dhikr text inside Daily Plan reading cards. Existing theme defaults remain when a custom value is blank.
+- Added color pickers to Appearance Studio; changes apply immediately and can be reset to the selected theme defaults.
+- Enforced readable contrast against the active app/card surfaces before applying custom text colors.
+- Fixed the malformed nested dialog structure in the Daily Plan Adhkar rule editor that caused cascading Kotlin compilation errors.
+- Exact-head no-APK verification pending. No APK or emulator.
