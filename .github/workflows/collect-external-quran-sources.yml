@@ -6,10 +6,13 @@ on:
     branches:
       - main
     types: [opened, synchronize, reopened]
+    paths:
+      - tools/build_quranpedia_tafsir_packages.py
   push:
     branches:
       - main
-      - ops/external-sources-fetch-2026-12-19
+    paths:
+      - tools/build_quranpedia_tafsir_packages.py
 
 permissions:
   contents: write
