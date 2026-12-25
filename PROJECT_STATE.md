@@ -5403,3 +5403,12 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - The linked-group card source review confirms group member count, completed count, percentage/progress bar, drag reorder, and open action. Progress summaries read date-scoped cumulative/contextual totals and resolve each member's target.
 - `MyAppointmentsScreen` source review confirms active/today/other-days/paused filters, pause/resume, and delete-this-schedule-only confirmation.
 - No APK was built and no emulator/instrumentation test was run. Phone/tablet visual acceptance remains pending.
+
+## 2026-12-25 — Build 33 and legacy boundary
+
+- Current product code was already merged on `main` at `d06ad594baae4ce18453c3d44625abf0b0b22f51`; the four commits since the prior verified code head `7c899d9` changed documentation only.
+- `BUILD_NUMBER` is now 33. The APK-only workflow is configured as Build 33 and triggered from main commit `5e23f577e112e71d21c2806e9eb90139f561e32d`.
+- The workflow retains the established stable debug keystore and verifies its certificate against both repository fingerprints, package ID, version code/name, and SHA-256 before uploading.
+- Build run `51777886625` is the new APK candidate. Tests and emulator are intentionally excluded; visual device acceptance remains pending.
+- Legacy boundary: V2 is the only active Daily Plan UI. `DailyPlanDashboardScreen.kt` and old task/store helpers remain only for existing test compatibility; the V1-to-V2 typed migration reader remains for saved user data. Retirement conditions are documented in `docs/architecture/DAILY_PLAN_V2_LEGACY_BOUNDARY.md`.
+- No old compatibility source was deleted or reconnected to runtime navigation.
