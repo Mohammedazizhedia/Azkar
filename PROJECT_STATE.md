@@ -5535,11 +5535,11 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 
 ## V12 source reconciliation — 2026-12-26
 
-- Rebuilt app-facing group membership and local numbering from the 26 actual V12 workbook group tabs; preserved original master matrix labels and repeated source rows in provenance metadata.
-- 605 source rows reconcile to 588 canonical placements after same-group deduplication; the approved split of source ID 210 adds three placements, for 591 grouped placements. Nineteen master records absent from all group tabs remain ungrouped rather than being assigned by inference.
-- Updated importer to honor source local numbers and the combined `أذكار وأدعية الصلاة` sheet. Fixed a V11-only Surah Al-Mulk guard that would incorrectly reject V12 record ID 69.
-- Quran text gate remains open: 27 referenced records contain omission markers. No Quran text was guessed or rewritten. Test expectations updated but not run; no APK/emulator.
+- Active app model remains the existing 28 master-matrix groups and 579 placements; no group reclassification was activated.
+- Audited the 26 actual workbook group tabs separately: 605 source rows, 588 canonical placements after same-tab deduplication, and 591 after the approved split of source record 210. This projection is stored under `source_sheet_projection`.
+- Nineteen master records are absent from the 26 actual tabs but retain their original master-matrix group memberships.
+- Source record 210 is split into 210/409/410/411 in the source-tab audit projection at positions 17–20 of `أذكار وأدعية الصلاة`; new IDs do not alias source ID 210.
+- Importer now honors active master-matrix local numbers and avoids applying the V11-only Al-Mulk fingerprint check to V12 record 69.
+- Quran text gate remains open: 181 referenced records, 27 with omission markers. No text was guessed. Exact-head verification is queued/running; no APK or emulator.
+- Taxonomy choice (28 master groups vs 26 actual tabs) requires user approval before changing the active app groups.
 - Audit: `docs/content/V12_SOURCE_MEMBERSHIP_AND_QURAN_AUDIT_2026-12-26.md`.
-
-
-- Correction / approval gate: the V12 workbook has 28 master-matrix group labels but 26 actual group tabs. The app remains on the existing 28-group model (579 placements); the 26-tab source projection (605 source rows, 588 canonical placements before split, 591 after split) is stored separately in `source_sheet_projection`. Do not switch or merge app groups until the user approves the taxonomy. The approved 210 split is retained in the 26-tab audit projection at positions 17–20; no APK or emulator.
