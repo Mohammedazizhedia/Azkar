@@ -5,6 +5,12 @@ import org.junit.Test
 
 class DailyPlanAdhkarCardTest {
     @Test
+    fun completionStateUsesTheTargetAndKeepsIncompleteItemsUnfilled() {
+        assertEquals(true, dailyPlanAdhkarIsComplete(target = 3, achieved = 3))
+        assertEquals(false, dailyPlanAdhkarIsComplete(target = 3, achieved = 2))
+    }
+
+    @Test
     fun progressLabelShowsTargetBeforeAchievedCount() {
         assertEquals("10 / 2", dailyPlanAdhkarProgressLabel(target = 10, achieved = 2))
     }
