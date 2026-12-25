@@ -3650,3 +3650,6 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Changed the incomplete status label to **غير مكتمل**; the dedicated counter row remains target-first (`target / achieved`).
 - Kept the virtue/source alongside the counter and the tasbeeh action below it. No counter, target, storage, or navigation behavior changed.
 - Source update committed to `main`. Compilation and tests are pending; no APK or emulator run.
+
+## 2026-12-26
+- Daily Plan Adhkar card: clarified completion state with a larger filled-green/empty-outline circle beside the existing status label; no other header fields changed.
