@@ -851,7 +851,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                         )
                     }
                     saveError = onSave(result, schedulePlacement, scheduledAt, recurrence, activeUntil, null, null)
-                }) { Text("حفظ الأذكار المحددة") }
+                }) { Text(if (linkExistingGroup) "حفظ وربط المجموعة" else "حفظ الأذكار المحددة") }
             }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("إلغاء") } }
