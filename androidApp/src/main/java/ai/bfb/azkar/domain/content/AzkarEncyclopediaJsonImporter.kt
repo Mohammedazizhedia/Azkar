@@ -188,6 +188,7 @@ object AzkarEncyclopediaJsonImporter {
         val sheets = root.getJSONArray("sheets")
         val bySheet = root.optJSONObject("by_sheet") ?: JSONObject()
         val technicalGroup = "مقترح - خصائص التطبيق"
+        val sourceIdPrefix = if (sourceTitle.contains("V12", ignoreCase = true)) "encyclopedia-v12" else "encyclopedia-v11"
         // V11 contains Surah Al-Mulk twice: ID 69 is the unclassified canonical row,
         // while ID 196 is its sleep-section projection (with the opening basmala omitted).
         // Keep both source rows untouched, but route the surah exclusively through the Mushaf.
@@ -275,7 +276,7 @@ object AzkarEncyclopediaJsonImporter {
             sourceGroupById[sourceId] = groups
             sourceItemById[sourceId] = item
             val status = if (reliability == "اجتهاد") EditorialStatus.IJTIHAD else EditorialStatus.USER_SUBMITTED_UNVERIFIED
-            val stableId = "encyclopedia-v11-${sourceId.toString().padStart(3, '0')}"
+            val stableId = "${sourceIdPrefix}-${sourceId.toString().padStart(3, '0')}"
             val titleAr = item.optString("name", "").trim().takeIf { it.isNotBlank() }
                 ?: body.substringBefore(':').substringBefore('：').trim().takeIf { it.isNotBlank() && it.length < 100 }
                 ?: "ذكر $sourceId"
