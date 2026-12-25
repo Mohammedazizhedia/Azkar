@@ -1405,6 +1405,15 @@ internal fun DailyPlanDashboardV2Content(
                                                                             allowTargetChange = false,
                                                                             useCustomAdhkarTextColor = true
                                                                         )
+                                                                        canonicalPlacement?.let { placement ->
+                                                                            val sourceCount = placement.repetition.sourceTextAr ?: placement.repetition.noteAr
+                                                                            if (!sourceCount.isNullOrBlank()) {
+                                                                                Text("العدد الوارد في المصدر: $sourceCount", color = palette.muted, fontSize = 10.sp)
+                                                                            }
+                                                                            placement.timingNoteAr?.takeIf { it.isNotBlank() }?.let { timing ->
+                                                                                Text("التوقيت: $timing", color = palette.muted, fontSize = 10.sp)
+                                                                            }
+                                                                        }
                                                                     } else {
                                                                         Text(
                                                                             "نص الذكر غير متاح في حزمة V11: $canonicalId",
