@@ -5463,4 +5463,4 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - Appearance Studio now exposes dedicated color pickers for all three roles and resets them with the app's theme colors. Updates persist immediately through the existing SettingsRepository.
 - Main theme text roles use contrast correction against active background and surface colors. Daily Plan Adhkar cards opt into the dedicated dhikr text role; other Adhkar reader cards retain their previous color behavior.
 - Repaired the malformed AlertDialog/text/Column nesting in `DailyPlanAdhkarRuleEditorDialog.kt` that caused cascading Compose/Kotlin errors.
-- Current main code head: `d2a829e4c97dfb77aa926f28a8477bc0bba30061`. Exact-head verification is pending. No APK or emulator was run.
+- Current main code head: `d2a829e4c97dfb77aa926f28a8477bc0bba30061`. Exact-head no-APK verification is queued from this documentation checkpoint. No APK or emulator was run.
