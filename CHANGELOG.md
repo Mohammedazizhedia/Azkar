@@ -3619,3 +3619,11 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Existing saved-group links and composite groups remain supported. This change does not alter Quran or Prayer authoring.
 - Added domain coverage for groups populated with canonical dhikr IDs.
 - Exact-head verification is pending. No APK or emulator has been run for this correction.
+
+
+## 2026-12-26 — Daily Plan group cards connected
+
+- Wired the dedicated Daily Plan Adhkar card into the active V2 linked-group presentation. Each linked group now renders its canonical V11 members as individual cards below the group summary, instead of showing only the summary and an “open group” action.
+- Card counters read/write the selected date and group progress context; reset affects that context only. The agreed target-first counter, existing header, virtue/source row, Tasbeeh action, and custom card-text color role are retained.
+- Group management now lists both canonical dhikr IDs and legacy placement-ID aliases so groups created from canonical V11 selections remain editable without breaking older groups.
+- Exact-head compile/test/lint verification is still required. No APK or emulator.
