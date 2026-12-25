@@ -1,3 +1,13 @@
+## 2026-12-25 — Correct the Daily Plan Adhkar redesign
+
+- [x] Add a dedicated `DailyPlanAdhkarCard`; stop reusing the legacy `AdhkarReadingCard` for the active Daily Plan V2 adhkar display.
+- [x] Keep target-first progress semantics (`target / achieved`), target editing, progress actions, group title and adhkar content.
+- [x] Use the persisted adhkar text-color setting in the dedicated card with contrast protection; retain existing primary and secondary text settings.
+- [x] Keep one Adhkar add entry point; recurrence/one-time remains an editor choice, not a second creation path.
+- [ ] Verify exact-main Kotlin compilation, unit tests, Android test compilation, and lint.
+- [ ] Inspect the complete card and small-screen Create/View presentation after verification.
+- [ ] Only then increment the build and produce the user-requested APK. No emulator.
+
 ## 2026-12-25 — Daily Plan Adhkar reader card
 
 - [x] Reuse the established Adhkar reading card rather than create a parallel design.
