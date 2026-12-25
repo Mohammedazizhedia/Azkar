@@ -1,3 +1,20 @@
+## 2026-12-25 — Current-main implementation reconciliation
+
+This section supersedes older pending labels below where the current `main` source now contains the implementation.
+
+- [x] Durable visibility history: domain operations, bounded SharedPreferences persistence, history dialog, hide/restore/show-all recording, and sequential undo are present and wired in the current Adhkar route.
+- [x] Drawer presentation: List, Compact List, and Grid Cards are implemented; category navigation, nested selection, reorder controls, and compact sizing are present in `MainActivity.kt`.
+- [x] Visual color picker and app-level SYSTEM/12-hour/24-hour preference are present; clock formatter is consumed by the settings/prayer and home presentation paths.
+- [x] In-app bubble renderer and Android outside-app overlay service are present. The service re-checks the master/outside-app switches and overlay permission, and exposes persistent notification controls to stop/restore it.
+- [x] Daily Plan Adhkar group/progress/appointment work and its phone-width responsive review are closed; do not reopen these as backlog items.
+- [x] Current product-code head `7c899d9` passed Kotlin compilation, unit tests, Android test compilation, and lint in run `51761583136`. The subsequent commits through `814b51c` did not change Kotlin product sources.
+- [ ] Bubble reminder delivery remains deferred: persisted morning/evening/quiet-hour preferences exist, but the scheduler must not be invented until the user supplies the promised notification/content rules. This is the only explicitly identified functional gap in the approved Adhkar redesign scope from this audit.
+- [ ] Outside-app overlay lock-screen and permission-revocation behavior still require real-device acceptance; source-level permission/lifecycle guards exist, so do not rewrite the service without a reproduced defect.
+
+Do not merge the stale redesign branch wholesale. Its relevant source files already exist on current `main`; its `MainActivity.kt` is divergent and current main contains the integrated, later implementation.
+
+---
+
 # Azkar Adhkar Experience Redesign — Roadmap
 **Updated:** 2026-12-08  
 **Branch:** feature/adhkar-experience-redesign-2026-12-08  
