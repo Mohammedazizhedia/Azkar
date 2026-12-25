@@ -3588,7 +3588,7 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 
 - Kept all existing header data and settings; changed only the completion mark to filled/outlined states.
 - Moved virtue/source into the counter row (right side), retained the target-first counter on the left, and placed the Tasbeeh button below.
-- Preserved counter behavior and the separate ordinary-reader counter layout. Applied consistent existing text/accent color roles with contrast correction.
-- Added unit coverage for completion-state logic. Exact-head verification pending; no APK/emulator.
+- Preserved counter behavior and the separate ordinary-reader counter layout. Mapped card text to existing persisted color controls; completion green is limited to the header status while counter and Tasbeeh retain the selected accent.
+- Added unit coverage for completion-state logic. Exact-head verification and APK packaging are being run; no emulator.
 
 - Follow-up: the same virtue/counter row now retains virtue and source in focus mode too; the focused circular counter remains compact and interactive. Exact-head verification follows. [verify]
