@@ -3634,3 +3634,12 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 
 
 - Final compatibility pass: canonical group IDs now preview from V11 content, map back to one display placement when opened in the Adhkar reader, and remain editable alongside legacy placement-ID memberships. Grouped and ungrouped plan cards share the same active card component and persisted text-color roles.
+
+
+## V12 source reconciliation — 2026-12-26
+
+- Rebuilt app-facing group membership and local numbering from the 26 actual V12 workbook group tabs; preserved original master matrix labels and repeated source rows in provenance metadata.
+- 605 source rows reconcile to 588 canonical placements after same-group deduplication; the approved split of source ID 210 adds three placements, for 591 grouped placements. Nineteen master records absent from all group tabs remain ungrouped rather than being assigned by inference.
+- Updated importer to honor source local numbers and the combined `أذكار وأدعية الصلاة` sheet. Fixed a V11-only Surah Al-Mulk guard that would incorrectly reject V12 record ID 69.
+- Quran text gate remains open: 27 referenced records contain omission markers. No Quran text was guessed or rewritten. Test expectations updated but not run; no APK/emulator.
+- Audit: `docs/content/V12_SOURCE_MEMBERSHIP_AND_QURAN_AUDIT_2026-12-26.md`.
