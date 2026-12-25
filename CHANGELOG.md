@@ -3514,3 +3514,10 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 
 - Added a compact reader-header layout below 380dp: metadata and controls share the first row, completion status moves to a second row, preserving the existing wider tablet layout and all actions.
 - Audited V11 source/import mapping: 291 master rows become 288 canonical adhkar and 347 placements across 25 groups; overlapping memberships are retained and canonical selection deduplicates them. No sacred text, source, virtue, or count wording was changed.
+
+
+## 2026-12-25 — Narrow reader and weekly schedule fixes
+
+- Removed a stray trailing source token in `AdhkarReadingCard.kt` reported by Kotlin compilation.
+- Wrapped weekly recurrence day chips into two rows for narrow screens; day order and selection behavior are unchanged.
+- Exact-head verification pending. No APK or emulator.

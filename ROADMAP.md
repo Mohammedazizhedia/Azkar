@@ -4621,3 +4621,10 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Confirm overlapping memberships are preserved while canonical selection removes duplicate dhikr IDs.
 - [ ] Run exact-head Kotlin/unit-test/Android test compilation/lint verification (no APK).
 - [ ] Complete phone/tablet visual acceptance on device; no APK or emulator unless explicitly requested.
+
+
+## Responsive Adhkar — compile and weekly recurrence follow-up (2026-12-25)
+- [x] Remove the stray Kotlin source token identified by CI in the reader header change.
+- [x] Wrap the seven weekly recurrence day choices into two rows on narrow screens.
+- [ ] Verify current `main` head with Kotlin compilation, tests and lint.
+- [ ] Confirm the reader and weekly editor visually on phone and tablet; device acceptance remains pending.

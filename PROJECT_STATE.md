@@ -5381,3 +5381,11 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - Importer test records two by-sheet membership rows without exact subgroup projection; canonical memberships remain preserved and no subgroup is guessed. Source wording is not rewritten.
 - The source reliability field is preserved separately as hadith-grade metadata; the importer does not convert a source label of “موثوق” into independent app verification. Keep provenance and editorial review status distinct.
 - Verification-only CI must target the current head with `[verify]`; no APK build or emulator run.
+
+
+## 2026-12-25 — Reader compile correction and weekly schedule layout
+
+- The first narrow-reader-header commit exposed a stray literal source token at the end of `AdhkarReadingCard.kt`; exact-head CI reported a Kotlin syntax error at line 287. Removed the stray token in `5cd1b6b`.
+- Weekly recurrence day chips in `DailyPlanAdhkarRuleEditorDialog.kt` now render in two compact rows (4 + 3), avoiding a single seven-chip horizontal row on narrow phones while preserving the Saturday-to-Friday order and multi-select behavior. Commit: `7754a43`.
+- Verification of these latest commits is pending; do not treat the reader change or weekly layout as CI-verified until the exact-head workflow succeeds.
+- No APK was built and no emulator was run.
