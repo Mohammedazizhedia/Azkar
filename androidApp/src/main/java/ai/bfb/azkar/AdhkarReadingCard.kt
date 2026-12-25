@@ -232,22 +232,6 @@ internal fun AdhkarReadingCard(
             ai.bfb.azkar.domain.content.EditorialStatus.REJECTED -> "مرفوض"
             ai.bfb.azkar.domain.content.EditorialStatus.USER_SUBMITTED_UNVERIFIED -> "غير موثّق"
         }
-        AdhkarDetailsSection(
-            itemKey = dhikr.id,
-            virtue = dhikr.virtue,
-            source = dhikr.source,
-            editorialStatusLabel = editorialStatusLabel,
-            repetitionDescription = dhikr.repetitionDescription,
-            repetitionNeedsReview = dhikr.repetitionNeedsReview,
-            sourceDefaultCount = dhikr.sourceDefaultCount,
-            ijtihadiTarget = dhikr.ijtihadiTarget,
-            fontScale = fontScale,
-            backgroundColor = palette.background,
-            accentColor = palette.accent,
-            textColor = readingContentColor,
-            mutedColor = palette.muted,
-            statusColor = if (showVerificationColors) ensureContrast(verificationColor, listOf(palette.surface)) else palette.muted
-        )
         AdhkarCounterSection(
             itemKey = dhikr.id,
             target = target,
@@ -264,6 +248,23 @@ internal fun AdhkarReadingCard(
             onDecrement = onDecrement,
             onResetCounter = onResetCounter,
             onSetTarget = onSetTarget
+        )
+
+        AdhkarDetailsSection(
+            itemKey = dhikr.id,
+            virtue = dhikr.virtue,
+            source = dhikr.source,
+            editorialStatusLabel = editorialStatusLabel,
+            repetitionDescription = dhikr.repetitionDescription,
+            repetitionNeedsReview = dhikr.repetitionNeedsReview,
+            sourceDefaultCount = dhikr.sourceDefaultCount,
+            ijtihadiTarget = dhikr.ijtihadiTarget,
+            fontScale = fontScale,
+            backgroundColor = palette.background,
+            accentColor = palette.accent,
+            textColor = readingContentColor,
+            mutedColor = palette.muted,
+            statusColor = if (showVerificationColors) ensureContrast(verificationColor, listOf(palette.surface)) else palette.muted
         )
     }
 
