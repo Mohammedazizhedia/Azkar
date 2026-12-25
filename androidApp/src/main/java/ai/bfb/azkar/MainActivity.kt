@@ -1063,11 +1063,19 @@ private fun AzkarApp(
         planSessionStateDate = null
         planSessionStateContextId = null
     }
-    val selectedUserGroupDhikrOrder = remember(userDhikrGroupTree, selectedCollection) {
+    val selectedUserGroupDhikrOrder = remember(userDhikrGroupTree, selectedCollection, allAdhkar) {
         if (selectedCollection.startsWith("custom:")) {
             val groupId = selectedCollection.removePrefix("custom:")
             userDhikrGroupTree?.let { tree ->
-                ai.bfb.azkar.domain.groups.UserDhikrGroupTreeSelection.resolveDhikrIdsInDisplayOrder(tree, setOf(groupId)) { memberId -> allAdhkar.firstOrNull { it.id == memberId }?.canonicalDhikrId ?: memberId }
+                val canonicalIds = ai.bfb.azkar.domain.groups.UserDhikrGroupTreeSelection.resolveDhikrIdsInDisplayOrder(
+                    tree,
+                    setOf(groupId),
+                    canonicalIdFor = { memberId -> allAdhkar.firstOrNull { it.id == memberId }?.canonicalDhikrId ?: memberId }
+                )
+                // Group trees store canonical IDs; the reader still needs one display placement per record.
+                canonicalIds.mapNotNull { canonicalId ->
+                    allAdhkar.firstOrNull { it.canonicalDhikrId == canonicalId }?.id
+                }.distinct()
             }.orEmpty()
         } else emptyList()
     }
@@ -1297,7 +1305,14 @@ private fun AzkarApp(
             collectionId.startsWith("custom:") -> {
                 val groupId = collectionId.removePrefix("custom:")
                 userDhikrGroupTree?.let { tree ->
-                    ai.bfb.azkar.domain.groups.UserDhikrGroupTreeSelection.resolveDhikrIds(tree, setOf(groupId))
+                    val canonicalIds = ai.bfb.azkar.domain.groups.UserDhikrGroupTreeSelection.resolveDhikrIdsInDisplayOrder(
+                        tree,
+                        setOf(groupId),
+                        canonicalIdFor = { memberId -> allAdhkar.firstOrNull { it.id == memberId }?.canonicalDhikrId ?: memberId }
+                    ).toSet()
+                    allAdhkar.filter { it.canonicalDhikrId in canonicalIds }
+                        .map { it.id }
+                        .distinct()
                 }.orEmpty()
             }
             else -> allAdhkar.filter { it.categoryId == collectionId }.map { it.id }.toSet()
