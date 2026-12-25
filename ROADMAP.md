@@ -4612,3 +4612,4 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [ ] Complete responsive review of the adhkar landing, reader, and linked-group cards on narrow phones and tablets.
 - [ ] Validate group opening, deduplication, counters, and per-group progress in the daily-plan display.
 - [ ] Keep editorial text unchanged until each wording/source claim is reviewed; distinguish verified content from proposed material.
+- [x] Keep long subgroup and saved-group names readable on narrow phones (two-line ellipsis; count and reorder controls retained).
