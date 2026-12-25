@@ -55,6 +55,9 @@ class SharedPreferencesSettingsRepository(
             cardCornerRadius = preferences.getFloat(KEY_CARD_RADIUS, 18f).coerceIn(8f, 30f),
             customAccentHex = preferences.getString(KEY_CUSTOM_ACCENT, "").orEmpty(),
             customBackgroundHex = preferences.getString(KEY_CUSTOM_BACKGROUND, "").orEmpty(),
+            customTextHex = preferences.getString(KEY_CUSTOM_TEXT, "").orEmpty(),
+            customMutedHex = preferences.getString(KEY_CUSTOM_MUTED_TEXT, "").orEmpty(),
+            customAdhkarTextHex = preferences.getString(KEY_CUSTOM_ADHKAR_TEXT, "").orEmpty(),
             reduceMotion = preferences.getBoolean(KEY_REDUCE_MOTION, false),
             hapticsEnabled = preferences.getBoolean(KEY_HAPTICS, true),
             soundEnabled = preferences.getBoolean(KEY_SOUND, false),
@@ -141,6 +144,9 @@ class SharedPreferencesSettingsRepository(
             .putFloat(KEY_CARD_RADIUS, settings.accessibility.cardCornerRadius)
             .putString(KEY_CUSTOM_ACCENT, settings.accessibility.customAccentHex)
             .putString(KEY_CUSTOM_BACKGROUND, settings.accessibility.customBackgroundHex)
+            .putString(KEY_CUSTOM_TEXT, settings.accessibility.customTextHex)
+            .putString(KEY_CUSTOM_MUTED_TEXT, settings.accessibility.customMutedHex)
+            .putString(KEY_CUSTOM_ADHKAR_TEXT, settings.accessibility.customAdhkarTextHex)
             .putBoolean(KEY_REDUCE_MOTION, settings.accessibility.reduceMotion)
             .putBoolean(KEY_HAPTICS, settings.accessibility.hapticsEnabled)
             .putBoolean(KEY_SOUND, settings.accessibility.soundEnabled)
@@ -271,6 +277,9 @@ class SharedPreferencesSettingsRepository(
         private const val KEY_CARD_RADIUS = "card_corner_radius"
         private const val KEY_CUSTOM_ACCENT = "custom_accent_hex"
         private const val KEY_CUSTOM_BACKGROUND = "custom_background_hex"
+        private const val KEY_CUSTOM_TEXT = "custom_text_hex_v1"
+        private const val KEY_CUSTOM_MUTED_TEXT = "custom_muted_text_hex_v1"
+        private const val KEY_CUSTOM_ADHKAR_TEXT = "custom_adhkar_text_hex_v1"
         private const val KEY_REDUCE_MOTION = "reduce_motion"
         private const val KEY_HAPTICS = "haptics_enabled"
         private const val KEY_SOUND = "sound_enabled"
