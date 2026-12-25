@@ -366,7 +366,9 @@ object AzkarEncyclopediaJsonImporter {
             )
             val repetition = parseRepetition(
                 nonBlank(sourceItem.get("default_count"), "$.master_items[$sourceId].default_count"),
-                null, sourceItem.optString("custom_count", "").trim().takeIf { it.isNotBlank() }
+                sourceItem.optInt("ijtihadi_count", -1).takeIf { it in 1..100_000 },
+                sourceItem.optString("source_ijtihadi_text_ar", "").trim().takeIf { it.isNotBlank() }
+                    ?: sourceItem.optString("custom_count", "").trim().takeIf { it.isNotBlank() }
             )
             val groups = sourceGroupById[sourceId].orEmpty()
             groups.forEach { rawGroup ->
