@@ -46,7 +46,12 @@ import java.time.LocalTime
 import java.time.DayOfWeek
 import java.time.LocalDate
 
-internal data class NewCompositeGroupDraft(val name: String, val includedGroupIds: List<String>)
+internal data class NewCompositeGroupDraft(
+    val name: String,
+    val includedGroupIds: List<String>,
+    /** Canonical dhikr IDs selected from V11; never duplicate the content record. */
+    val dhikrIds: List<String> = emptyList()
+)
 
 internal data class SelectedAdhkarPlacement(
     val content: DhikrContent,
@@ -115,6 +120,8 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     var compositeGroupName by remember { mutableStateOf("") }
     var compositeGroupSelection by remember { mutableStateOf<List<String>>(emptyList()) }
     var pendingCompositeGroup by remember { mutableStateOf<NewCompositeGroupDraft?>(null) }
+    var createSelectedGroupOpen by remember { mutableStateOf(false) }
+    var selectedGroupName by remember { mutableStateOf("") }
     val expandedSections = remember { mutableStateMapOf<String, Boolean>() }
     val expandedSubgroups = remember { mutableStateMapOf<String, Boolean>() }
     val selected = remember(initialSelection, existingPlacementIds) {
@@ -199,6 +206,47 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
             initial.minute,
             false
         ).show()
+    }
+
+    if (createSelectedGroupOpen) {
+        val selectedCanonicalDhikrIds = chosen.mapNotNull { canonical[it.dhikrId]?.id }.distinct()
+        AlertDialog(
+            onDismissRequest = { createSelectedGroupOpen = false },
+            title = { Text("حفظ الأذكار في مجموعة جديدة") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = selectedGroupName,
+                        onValueChange = { selectedGroupName = it.take(80) },
+                        label = { Text("اسم المجموعة") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Text(
+                        "${selectedCanonicalDhikrIds.size} ذكرًا فريدًا. سيُحفظ كل ذكر مرة واحدة بمعرّفه الأصلي، ويمكن استخدام المجموعة في الخطة دون نسخ المحتوى.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = selectedGroupName.isNotBlank() && selectedCanonicalDhikrIds.isNotEmpty(),
+                    onClick = {
+                        pendingCompositeGroup = NewCompositeGroupDraft(
+                            name = selectedGroupName.trim(),
+                            includedGroupIds = emptyList(),
+                            dhikrIds = selectedCanonicalDhikrIds
+                        )
+                        linkedGroupId = null
+                        linkExistingGroup = true
+                        selected.clear()
+                        createSelectedGroupOpen = false
+                    }
+                ) { Text("إنشاء وربط بالخطة") }
+            },
+            dismissButton = { TextButton(onClick = { createSelectedGroupOpen = false }) { Text("إلغاء") } }
+        )
     }
 
     if (createCompositeGroupOpen) {
@@ -288,6 +336,11 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                             pendingCompositeGroup?.let { draft ->
                                 Text("مجموعة جديدة: ${draft.name} • ${draft.includedGroupIds.size} مجموعات مضمومة", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
                             }
+                        } else if (sourcePackage != null) {
+                            TextButton(
+                                enabled = chosen.isNotEmpty(),
+                                onClick = { selectedGroupName = ""; createSelectedGroupOpen = true }
+                            ) { Text("إنشاء مجموعة من الأذكار المحددة (${chosen.size})") }
                         }
                     }
                 }
