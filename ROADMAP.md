@@ -4804,3 +4804,5 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 ## 2026-12-26 — Daily Plan completion marker
 - [x] Make completed status visibly filled green and incomplete status visibly hollow in the existing card header.
 - [ ] Run exact-main Kotlin compilation, unit tests, Android test compilation, and lint. No APK or emulator.
+
+- Verification trigger: run Kotlin compilation, unit tests, Android test compilation, and lint on this exact `main` head; APK packaging and emulator remain excluded.
