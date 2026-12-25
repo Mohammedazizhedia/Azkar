@@ -4628,3 +4628,9 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Wrap the seven weekly recurrence day choices into two rows on narrow screens.
 - [ ] Verify current `main` head with Kotlin compilation, tests and lint.
 - [ ] Confirm the reader and weekly editor visually on phone and tablet; device acceptance remains pending.
+
+
+## Verification follow-up (2026-12-25)
+- [x] Remove Kotlin EOF syntax error from the Adhkar reader source.
+- [x] Confirm weekly recurrence days wrap into two rows.
+- [ ] Verify latest main head with Kotlin tests, Android test compilation and lint (no APK).

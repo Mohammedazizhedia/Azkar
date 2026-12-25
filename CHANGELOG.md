@@ -3521,3 +3521,8 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Removed a stray trailing source token in `AdhkarReadingCard.kt` reported by Kotlin compilation.
 - Wrapped weekly recurrence day chips into two rows for narrow screens; day order and selection behavior are unchanged.
 - Exact-head verification pending. No APK or emulator.
+
+
+## 2026-12-25 — CI correction
+- Removed the invalid trailing escape from `AdhkarReadingCard.kt` after CI identified the Kotlin EOF syntax error.
+- Confirmed weekly day selection is laid out as two rows on narrow screens.

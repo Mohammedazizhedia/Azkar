@@ -5389,3 +5389,10 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - Weekly recurrence day chips in `DailyPlanAdhkarRuleEditorDialog.kt` now render in two compact rows (4 + 3), avoiding a single seven-chip horizontal row on narrow phones while preserving the Saturday-to-Friday order and multi-select behavior. Commit: `7754a43`.
 - Verification of these latest commits is pending; do not treat the reader change or weekly layout as CI-verified until the exact-head workflow succeeds.
 - No APK was built and no emulator was run.
+
+
+## 2026-12-25 — Verification correction
+
+- Fixed the trailing invalid escape at the end of `AdhkarReadingCard.kt` that caused Kotlin parsing to fail at EOF. The earlier CI failure was a source syntax error, not a test assertion failure.
+- Weekly recurrence day chips are arranged in two rows (4 + 3), avoiding a single over-wide row on narrow phones.
+- Re-run exact-head verification before treating the reader layout change as complete.
