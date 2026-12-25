@@ -3638,11 +3638,9 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 
 ## V12 source reconciliation — 2026-12-26
 
-- Rebuilt app-facing group membership and local numbering from the 26 actual V12 workbook group tabs; preserved original master matrix labels and repeated source rows in provenance metadata.
-- 605 source rows reconcile to 588 canonical placements after same-group deduplication; the approved split of source ID 210 adds three placements, for 591 grouped placements. Nineteen master records absent from all group tabs remain ungrouped rather than being assigned by inference.
-- Updated importer to honor source local numbers and the combined `أذكار وأدعية الصلاة` sheet. Fixed a V11-only Surah Al-Mulk guard that would incorrectly reject V12 record ID 69.
-- Quran text gate remains open: 27 referenced records contain omission markers. No Quran text was guessed or rewritten. Test expectations updated but not run; no APK/emulator.
+- Preserved the active 28 master-matrix groups and 579 placements; the 26 actual workbook tabs are retained separately in `source_sheet_projection`.
+- Reconciled the actual tabs: 605 source rows -> 588 canonical placements after same-tab deduplication -> 591 after the approved 210 split. Nineteen master records absent from actual tabs retain their original matrix memberships.
+- The 210 split appears in the 26-tab audit projection at positions 17–20 of `أذكار وأدعية الصلاة`; no active group taxonomy change is applied pending approval.
+- Importer uses active matrix local numbers and skips the V11-only Al-Mulk guard for V12 record 69.
+- Quran text gate remains open: 181 referenced records, 27 with omission markers. No text was guessed. Exact-head verification is queued/running; no APK or emulator.
 - Audit: `docs/content/V12_SOURCE_MEMBERSHIP_AND_QURAN_AUDIT_2026-12-26.md`.
-
-
-- Correction / approval gate: the V12 workbook has 28 master-matrix group labels but 26 actual group tabs. The app remains on the existing 28-group model (579 placements); the 26-tab source projection (605 source rows, 588 canonical placements before split, 591 after split) is stored separately in `source_sheet_projection`. Do not switch or merge app groups until the user approves the taxonomy. The approved 210 split is retained in the 26-tab audit projection at positions 17–20; no APK or emulator.
