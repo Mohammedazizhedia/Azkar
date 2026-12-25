@@ -284,4 +284,3 @@ private fun AdhkarReadingHeaderActions(
         }
     }
 }
-\n
