@@ -6549,7 +6549,16 @@ private fun SettingsDialog(
                         )
                         HorizontalDivider(color = palette.accent.copy(alpha = .16f))
                         ai.bfb.azkar.ui.groups.UserDhikrGroupManagementPanel(
-                            dhikrOptions = remember(adhkar) { adhkar.map { item -> item.id to item.title } },
+                            dhikrOptions = remember(adhkar) {
+                                adhkar.flatMap { item ->
+                                    buildList {
+                                        add(item.id to item.title) // legacy placement ID compatibility
+                                        item.canonicalDhikrId
+                                            ?.takeIf { it.isNotBlank() && it != item.id }
+                                            ?.let { add(it to item.title) }
+                                    }
+                                }.distinctBy { it.first }
+                            },
                             onTreeChanged = onUserGroupTreeChanged,
                             modifier = Modifier.fillMaxWidth()
                         )
