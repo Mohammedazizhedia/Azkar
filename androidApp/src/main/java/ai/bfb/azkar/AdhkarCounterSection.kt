@@ -65,7 +65,9 @@ internal fun AdhkarCounterSection(
     onResetCounter: () -> Unit,
     onSetTarget: (Int) -> Unit,
     targetFirst: Boolean = false,
-    stopAtTarget: Boolean = false
+    stopAtTarget: Boolean = false,
+    showTasbeehButton: Boolean = true,
+    compactCounterWidth: Boolean = false
 ) {
     var confirmCounterReset by remember(itemKey) { mutableStateOf(false) }
     var showCountOptions by remember(itemKey) { mutableStateOf(false) }
@@ -104,7 +106,7 @@ internal fun AdhkarCounterSection(
         }
     } else {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(top = 7.dp),
+            modifier = (if (compactCounterWidth) Modifier.widthIn(max = 210.dp) else Modifier.fillMaxWidth()).padding(top = 7.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Row(
@@ -147,17 +149,19 @@ internal fun AdhkarCounterSection(
                 color = palette.accent,
                 trackColor = palette.accent.copy(alpha = .18f)
             )
-            Button(
-                onClick = onIncrement,
-                enabled = !stopAtTarget || count < target,
-                modifier = Modifier.fillMaxWidth().height(44.dp),
-                shape = RoundedCornerShape(AzkarVisualTokens.BUTTON_RADIUS_DP.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = palette.accent.copy(alpha = .20f),
-                    contentColor = ensureContrast(palette.text, listOf(palette.surface), minimum = 4.5)
-                )
-            ) {
-                Text(if (count >= target) { if (stopAtTarget) "اكتمل" else "اكتمل الورد" } else "اضغط للتسبيح", fontSize = (13 * fontScale).sp, fontWeight = FontWeight.Bold)
+            if (showTasbeehButton) {
+                Button(
+                    onClick = onIncrement,
+                    enabled = !stopAtTarget || count < target,
+                    modifier = Modifier.fillMaxWidth().height(44.dp),
+                    shape = RoundedCornerShape(AzkarVisualTokens.BUTTON_RADIUS_DP.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = palette.accent.copy(alpha = .20f),
+                        contentColor = ensureContrast(palette.text, listOf(palette.surface), minimum = 4.5)
+                    )
+                ) {
+                    Text(if (count >= target) { if (stopAtTarget) "اكتمل" else "اكتمل الورد" } else "اضغط للتسبيح", fontSize = (13 * fontScale).sp, fontWeight = FontWeight.Bold)
+                }
             }
         }
     }
