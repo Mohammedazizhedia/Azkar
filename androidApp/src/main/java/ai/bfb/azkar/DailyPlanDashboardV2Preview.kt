@@ -1644,12 +1644,21 @@ internal fun DailyPlanDashboardV2Content(
                                                                     )
                                                                 }
                                                             }
-                                                            DailyPlanAdhkarReadingCard(
-                                                                dhikr = displayDhikr,
+                                                            val adhkarCount = item.adhkarProgressContextId?.takeIf { it.isNotBlank() }?.let { contextId ->
+                                                                dailyDhikrContextCounts[DailyPlanDhikrProgress.contextKey(dhikrId, contextId)] ?: 0
+                                                            } ?: (dailyDhikrCounts[dhikrId] ?: 0)
+                                                            val userGroup = userGroupId?.let { adhkarUserGroupsById[it] }
+                                                            val groupSequence = userGroup?.dhikrIds?.indexOf(dhikrId)
+                                                                ?.takeIf { it >= 0 }?.plus(1)
+                                                                ?: (memberIds.indexOf(dhikrId) + 1).coerceAtLeast(1)
+                                                            val cardDhikr = displayDhikr.copy(
+                                                                categoryLabel = userGroup?.name ?: displayDhikr.subgroupLabel ?: displayDhikr.categoryLabel
+                                                            )
+                                                            AdhkarReadingCard(
+                                                                dhikr = cardDhikr,
+                                                                sequenceNumber = groupSequence,
                                                                 target = item.target,
-                                                                count = item.adhkarProgressContextId?.takeIf { it.isNotBlank() }?.let { contextId ->
-                                                                     dailyDhikrContextCounts[DailyPlanDhikrProgress.contextKey(dhikrId, contextId)] ?: 0
-                                                                 } ?: (dailyDhikrCounts[dhikrId] ?: 0),
+                                                                count = adhkarCount,
                                                                 palette = sectionPalette,
                                                                 fontScale = adhkarFontScale,
                                                                 fontFamilyChoice = adhkarFontFamily,
@@ -1690,7 +1699,40 @@ internal fun DailyPlanDashboardV2Content(
                                                                         )
                                                                         refreshProgress(presentation.date)
                                                                     }.onFailure { mutationError = it.message ?: "تعذر تصفير تكرارات الذكر." }
-                                                                }
+                                                                },
+                                                                targetOptions = listOf(item.target),
+                                                                isFavorite = false,
+                                                                onToggleFavorite = {},
+                                                                note = "",
+                                                                onSaveNote = {},
+                                                                onMoveToTrash = {},
+                                                                onEditDhikr = {},
+                                                                onDismissCompleted = {},
+                                                                onReorderDrop = {},
+                                                                isReorderTarget = false,
+                                                                onReorderTargetChanged = {},
+                                                                reorderListState = androidx.compose.foundation.lazy.rememberLazyListState(),
+                                                                reorderVisibleIds = listOf(dhikrId),
+                                                                onLongPressSelect = {},
+                                                                onSetTarget = { newTarget ->
+                                                                    runCatching {
+                                                                        val ruleId = projected.sourceRuleId ?: error("لا يمكن تعديل هدف هذا الموضع لأنه ليس مرتبطًا بقاعدة قابلة للتعديل.")
+                                                                        val replacement = item.copy(target = newTarget.coerceAtLeast(1))
+                                                                        if (item.canonicalContentId.isNullOrBlank() && item.sourcePlacementId.isNullOrBlank()) {
+                                                                            adhkarRuleRepository.updateGroupLink(presentation.date, ruleId, item.id, replacement)
+                                                                        } else {
+                                                                            adhkarRuleRepository.updateItem(presentation.date, ruleId, item.id, replacement)
+                                                                        }
+                                                                        onQuranRuleChanged()
+                                                                    }.onFailure { mutationError = it.message ?: "تعذر تعديل العدد المستهدف." }
+                                                                },
+                                                                showManagementActions = false,
+                                                                showReorderHandle = false,
+                                                                threeDimensionalStyle = true,
+                                                                targetFirstCounter = true,
+                                                                stopAtTarget = true,
+                                                                compactCompletionLabel = true,
+                                                                allowTargetChange = true
                                                             )
                                                         } else {
                                                             Text("نص هذا الذكر غير متاح في بيانات V11 الحالية.", color = palette.muted, fontSize = 11.sp)
