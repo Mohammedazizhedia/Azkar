@@ -36,6 +36,11 @@ The original source ID 210 remains attached only to the original source record. 
 
 ## Verification state
 
-- Source asset, importer, and instrumentation-test expectations were updated on `main`.
-- The test has been updated but **has not been run**. No APK was built and no emulator was run.
+- Source asset now preserves both membership views: the active 28-group master-matrix model (579 placements) and a separate 26-tab source projection (591 placements after the approved split). Importer and test retain the active 28-group model; the source-tab mapping is audit-only pending approval.
+- The test has been updated to assert 579 active matrix placements and separately validate the 591-item source-tab projection; it has not yet been run. No APK was built and no emulator was run.
 - V12 must not be labelled Quran-verified or release-final until all 27 incomplete Quran records are resolved and the full Quran record inventory is checked.
+
+
+## Classification decision awaiting user approval
+
+The workbook contains two different structures: 28 group labels in the master matrix, and 26 actual group tabs. The tab `أذكار وأدعية الصلاة` combines content that the master matrix separates into `أذكار الصلاة` and `أدعية الصلاة`. The app remains on the 28-group matrix model for now. The actual 26-tab structure is preserved separately and is not activated until the user approves which structure should define the app's groups.
