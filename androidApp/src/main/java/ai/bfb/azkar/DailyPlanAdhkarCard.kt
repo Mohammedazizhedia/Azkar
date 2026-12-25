@@ -161,10 +161,14 @@ internal fun DailyPlanAdhkarCard(
                         fontWeight = FontWeight.Bold
                     )
                     androidx.compose.foundation.layout.Box(
-                        Modifier.size(8.dp)
+                        Modifier.size(14.dp)
                             .clip(CircleShape)
-                            .background(if (isCompleted) completionColor else Color.Transparent)
-                            .border(1.dp, completionColor, CircleShape)
+                            .background(if (isCompleted) Color(0xFF2E9D72) else Color.Transparent)
+                            .border(
+                                width = 1.6.dp,
+                                color = if (isCompleted) Color(0xFF2E9D72) else palette.muted,
+                                shape = CircleShape
+                            )
                     )
                 }
             }
