@@ -3626,7 +3626,9 @@ private fun AzkarApp(
                 ) {
                     IjtihadiCountRulesScreen(
                         adhkar = allAdhkar,
-                        userGroups = userDhikrGroups,
+                        userGroups = userDhikrGroupTree?.let { tree ->
+                            ai.bfb.azkar.domain.groups.UserDhikrGroupTreeValidator.ordered(tree.groups)
+                        }.orEmpty(),
                         useIjtihadiCounts = appSettings.useIjtihadiCounts,
                         groupTargets = ijtihadiGroupTargets,
                         placementOverrides = ijtihadiPlacementOverrides,
