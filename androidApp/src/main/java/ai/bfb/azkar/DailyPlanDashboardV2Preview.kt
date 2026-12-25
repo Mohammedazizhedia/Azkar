@@ -1522,6 +1522,8 @@ internal fun DailyPlanDashboardV2Content(
                                                     val existingDhikr = item.sourcePlacementId?.let { adhkarOptionsById[it] }
                                                         ?: adhkarOptions.firstOrNull { it.canonicalDhikrId == canonicalId }
                                                     val target = item.target.coerceAtLeast(1)
+                                                    val groupTitle = item.adhkarGroupId?.let { adhkarGroupNames[it] }
+                                                        ?: placementLabel(projected.placement)
                                                     val cardDhikr = existingDhikr?.copy(
                                                         id = canonicalId,
                                                         title = content?.titleAr ?: existingDhikr.title,
@@ -1529,7 +1531,7 @@ internal fun DailyPlanDashboardV2Content(
                                                         virtue = content?.virtueAr ?: existingDhikr.virtue,
                                                         source = content?.referenceText ?: existingDhikr.source,
                                                         initialTarget = target,
-                                                        categoryLabel = placementLabel(projected.placement),
+                                                        categoryLabel = groupTitle,
                                                         canonicalDhikrId = canonicalId,
                                                         sourceDefaultCount = canonicalPlacement?.repetition?.defaultCount
                                                             ?: existingDhikr.sourceDefaultCount
@@ -1542,7 +1544,7 @@ internal fun DailyPlanDashboardV2Content(
                                                             source = it.referenceText ?: "لم يُدرج مصدر لهذا الذكر في الحزمة.",
                                                             initialTarget = target,
                                                             categoryId = canonicalPlacement?.sectionId ?: "daily-plan",
-                                                            categoryLabel = placementLabel(projected.placement),
+                                                            categoryLabel = groupTitle,
                                                             subgroupId = canonicalPlacement?.subgroupId,
                                                             subgroupLabel = canonicalPlacement?.subgroupTitleAr,
                                                             canonicalDhikrId = canonicalId,
