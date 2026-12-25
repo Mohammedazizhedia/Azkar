@@ -5551,3 +5551,9 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - Header now shows completion status only (`مكتمل` / `غير مكتمل`); the duplicate target/achieved label was removed.
 - The dedicated counter row still displays target first, virtue/source remain alongside it, and the tasbeeh action remains below.
 - This is a source-level correction only. Compilation/test verification is pending; no APK or emulator was run.
+
+## 2026-12-26 — Daily Plan completion marker
+
+- [x] Enlarged the card-header completion indicator to a clear 14dp circle: filled green for `مكتمل`, empty outlined circle for `غير مكتمل`.
+- [x] Kept the existing status text and all other header fields/layout unchanged.
+- [ ] Exact-main Kotlin compilation, unit tests, Android test compilation, and lint; no APK or emulator.
