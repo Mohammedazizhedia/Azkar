@@ -53,7 +53,12 @@ internal fun AdhkarReadingCard(
     onIncrement: () -> Unit, onDecrement: () -> Unit, onResetCounter: () -> Unit, onSetTarget: (Int) -> Unit,
     focusMode: Boolean = false,
     showManagementActions: Boolean = true,
-    showReorderHandle: Boolean = showManagementActions
+    showReorderHandle: Boolean = showManagementActions,
+    threeDimensionalStyle: Boolean = false,
+    targetFirstCounter: Boolean = false,
+    stopAtTarget: Boolean = false,
+    compactCompletionLabel: Boolean = false,
+    allowTargetChange: Boolean = showManagementActions
 ) {
     var swipeDistance by remember(dhikr.id) { mutableFloatStateOf(0f) }
     val verificationColor = editorialStatusColor(dhikr.editorialStatus)
@@ -74,6 +79,28 @@ internal fun AdhkarReadingCard(
             )
             .drawWithContent {
                 drawContent()
+                if (threeDimensionalStyle) {
+                    val inset = 3.dp.toPx()
+                    drawRoundRect(
+                        color = palette.accent.copy(alpha = .48f),
+                        topLeft = androidx.compose.ui.geometry.Offset(inset, inset),
+                        size = androidx.compose.ui.geometry.Size(size.width - inset * 2, size.height - inset * 2),
+                        cornerRadius = androidx.compose.ui.geometry.CornerRadius((cardCornerRadius - 2f).coerceAtLeast(4f).dp.toPx()),
+                        style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.4.dp.toPx())
+                    )
+                    drawLine(
+                        color = palette.accent.copy(alpha = .72f),
+                        start = androidx.compose.ui.geometry.Offset(8.dp.toPx(), size.height - 2.dp.toPx()),
+                        end = androidx.compose.ui.geometry.Offset(size.width - 8.dp.toPx(), size.height - 2.dp.toPx()),
+                        strokeWidth = 2.dp.toPx()
+                    )
+                    drawLine(
+                        color = palette.accent.copy(alpha = .42f),
+                        start = androidx.compose.ui.geometry.Offset(size.width - 2.dp.toPx(), 8.dp.toPx()),
+                        end = androidx.compose.ui.geometry.Offset(size.width - 2.dp.toPx(), size.height - 8.dp.toPx()),
+                        strokeWidth = 2.dp.toPx()
+                    )
+                }
                 if (isReorderTarget) {
                     val inset = 8.dp.toPx()
                     drawLine(
@@ -115,7 +142,7 @@ internal fun AdhkarReadingCard(
                             reorderListState, reorderVisibleIds, onReorderDrop, onReorderTargetChanged
                         )
                     }
-                    AdhkarReadingHeaderStatus(count, target, palette, Modifier.fillMaxWidth())
+                    AdhkarReadingHeaderStatus(count, target, palette, Modifier.fillMaxWidth(), compactCompletionLabel)
                 }
             } else {
                 Row(
@@ -125,7 +152,7 @@ internal fun AdhkarReadingCard(
                     Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
                         AdhkarReadingHeaderMetadata(dhikr, sequenceNumber, readingContentColor, palette, fontScale)
                     }
-                    AdhkarReadingHeaderStatus(count, target, palette, Modifier.width(84.dp))
+                    AdhkarReadingHeaderStatus(count, target, palette, Modifier.width(84.dp), compactCompletionLabel)
                     Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
                         AdhkarReadingHeaderActions(
                             dhikr, showManagementActions, showReorderHandle, isFavorite, note, palette,
@@ -171,13 +198,15 @@ internal fun AdhkarReadingCard(
             ijtihadiTarget = dhikr.ijtihadiTarget,
             focusMode = focusMode,
             showManagementActions = showManagementActions,
-            allowTargetChange = showManagementActions,
+            allowTargetChange = allowTargetChange,
             fontScale = fontScale,
             palette = palette,
             onIncrement = onIncrement,
             onDecrement = onDecrement,
             onResetCounter = onResetCounter,
-            onSetTarget = onSetTarget
+            onSetTarget = onSetTarget,
+            targetFirst = targetFirstCounter,
+            stopAtTarget = stopAtTarget
         )
 
         AdhkarDetailsSection(
@@ -229,7 +258,8 @@ private fun AdhkarReadingHeaderStatus(
     count: Int,
     target: Int,
     palette: Palette,
-    modifier: Modifier
+    modifier: Modifier,
+    compactLabel: Boolean = false
 ) {
     val statusColor = if (count >= target) {
         ensureContrast(androidx.compose.ui.graphics.Color(0xFF2F8068), listOf(palette.surface))
@@ -237,7 +267,7 @@ private fun AdhkarReadingHeaderStatus(
     Box(modifier = modifier, contentAlignment = Alignment.Center) {
         Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(8.dp).clip(CircleShape).background(statusColor))
-            Text(if (count >= target) "مكتملة" else "غير مكتملة", color = statusColor,
+            Text(if (count >= target) { if (compactLabel) "اكتمل" else "مكتملة" } else { if (compactLabel) "غير مكتمل" else "غير مكتملة" }, color = statusColor,
                 fontSize = 9.sp, fontWeight = FontWeight.Bold, maxLines = 1)
         }
     }
