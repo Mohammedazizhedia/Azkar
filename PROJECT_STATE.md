@@ -5362,3 +5362,9 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - Manual reset from the in-plan reading card now clears the active count without subtracting already recorded daily totals.
 - Daily progress remains date-scoped. Previous-day ledgers are retained, and day closure archives both cumulative and active contextual counts for historical review.
 - Added an Android test covering scoped reset of an unscoped session while preserving other members and cumulative totals. Exact-head no-APK verification pending; no APK or emulator run.
+
+## 2026-12-25 — Daily Adhkar presentation continuation
+- Main: `8ccf50ae1505724e1542a9d46edb29e0e0b3f249` clarifies schedule editor copy only; recurrence/storage behavior is unchanged.
+- The editor supports once-only, daily, weekly, monthly, and yearly recurrence; each selected canonical adhkar is persisted as an independent rule, so later edits can change one item's schedule without changing others. Group links remain a separate one-link rule.
+- V11 source asset currently contains 291 master rows. The existing authenticity review queue is triage, not independent authentication. Do not rewrite sacred text, source attribution, virtues, or counts as a cosmetic task; preserve source wording and review editorial classification separately.
+- Verification run `51744740827` targets the preceding presentation-doc commit and remains separate from this copy-only commit. Trigger fresh verification for the current main head after this update. No APK or emulator.
