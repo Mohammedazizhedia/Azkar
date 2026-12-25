@@ -4794,3 +4794,9 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [ ] Complete exact Quran text for the 27 omission-marked records; no guessed text.
 - [ ] Complete exact-head Kotlin/unit-test/Android-test-compilation/lint verification; no APK/emulator.
 - Audit: `docs/content/V12_SOURCE_MEMBERSHIP_AND_QURAN_AUDIT_2026-12-26.md`.
+## 2026-12-26 — Daily Plan Adhkar card correction
+
+- [x] Keep the card header limited to completion status (`مكتمل` / `غير مكتمل`).
+- [x] Remove the duplicate progress value from the header; retain the target-first counter in its dedicated row.
+- [x] Preserve virtue/source beside the counter and the tasbeeh action below.
+- [ ] Run exact-main Kotlin compilation and relevant tests; no emulator and no APK.
