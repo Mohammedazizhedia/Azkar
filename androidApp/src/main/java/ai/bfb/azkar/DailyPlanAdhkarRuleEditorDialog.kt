@@ -334,7 +334,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                                 createCompositeGroupOpen = true
                             }) { Text("إنشاء مجموعة مركبة جديدة") }
                             pendingCompositeGroup?.let { draft ->
-                                Text("مجموعة جديدة: ${draft.name} • ${draft.includedGroupIds.size} مجموعات مضمومة", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
+                                Text(if (draft.dhikrIds.isNotEmpty()) "مجموعة جديدة: ${draft.name} • ${draft.dhikrIds.size} ذكر" else "مجموعة مركبة: ${draft.name} • ${draft.includedGroupIds.size} مجموعات مضمومة", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
                             }
                         } else if (sourcePackage != null) {
                             TextButton(
