@@ -4730,4 +4730,5 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Place virtue/source on the right and the unchanged target-first counter on the left in one row.
 - [x] Place the Tasbeeh button below that row; preserve counter actions and focus-mode behavior.
 - [x] Apply existing configurable text/accent colors consistently with contrast correction.
-- [ ] Run exact-main Kotlin compilation, unit tests, Android test compilation and lint. No APK or emulator.
+- [x] Keep completion green isolated to the header status; preserve selected accent on the counter and Tasbeeh action.
+- [ ] Run exact-main Kotlin compilation, unit tests, Android test compilation and lint, then package the signed update-compatible APK. No emulator.
