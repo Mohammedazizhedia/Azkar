@@ -9,7 +9,7 @@
 - Group cards use cumulative totals; long group names can wrap on small screens.
 - Appointment edit source is carried as `PlanRuleOrigin`, preserving routine vs scheduled identity regardless of recurrence.
 - Regression test added for contextual reset isolation and total preservation.
-- Verification still required on the exact latest `main` head. No APK or emulator has been run.
+- Verification-only CI is queued for the exact latest `main` head. No APK or emulator has been run.
 
 ## 2026-12-25 — Daily Plan verification and legacy-source audit
 
