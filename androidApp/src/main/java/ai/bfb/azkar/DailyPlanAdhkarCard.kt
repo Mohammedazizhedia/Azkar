@@ -155,7 +155,7 @@ internal fun DailyPlanAdhkarCard(
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                     Text(
-                        if (isCompleted) "مكتمل" else "قيد الإنجاز",
+                        if (isCompleted) "مكتمل" else "غير مكتمل",
                         color = ensureContrast(completionColor, listOf(palette.surface)),
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold
@@ -167,11 +167,6 @@ internal fun DailyPlanAdhkarCard(
                             .border(1.dp, completionColor, CircleShape)
                     )
                 }
-                Text(
-                    dailyPlanAdhkarProgressLabel(target = target, achieved = count),
-                    color = ensureContrast(palette.muted, listOf(palette.surface, palette.background)),
-                    fontSize = 9.sp
-                )
             }
         }
 
