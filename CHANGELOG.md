@@ -3471,3 +3471,11 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Isolated the operational-day resolver from the legacy dashboard source into `DailyPlanOperationalDate.kt`, preserving its behavior and V2 call sites.
 - Legacy dashboard deletion remains gated on a declaration-by-declaration usage audit.
 - No APK was built and no emulator was run.
+
+
+## 2026-12-25 — Daily Plan Adhkar group cards and workflow isolation
+
+- Replaced small inline group links in the daily plan with individual group cards showing name, dhikr count, completed count, percentage and progress.
+- Preserved group-specific counters/progress contexts, opening behavior and drag-reordering.
+- Restricted automatic external Quran-source collection/publishing to changes in its Quran package-builder script; manual dispatch remains available. Adhkar-only pushes no longer trigger it.
+- No APK or emulator run. Exact-head no-APK verification pending.

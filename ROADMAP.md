@@ -4567,3 +4567,11 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 ## 2026-12-24 — Appointment refresh lifecycle
 - Added the parent's appointment revision token to the V2 content boundary so successful pause/delete operations reload the persisted appointment bundle even when the date projection compares equal.
 - Verification must target the latest main head; earlier queued runs are superseded by subsequent commits.
+
+
+## 2026-12-25 — Daily Plan Adhkar group cards
+
+- [x] Isolate external Quran-source publishing from Adhkar-only commits; retain manual workflow dispatch and trigger automatic collection only when the Quran package builder changes.
+- [x] Replace inline group links with independent Adhkar group progress cards while preserving each group's progress context and drag order.
+- [ ] Run exact-head no-APK Kotlin/unit-test/Android test compilation/lint verification.
+- [ ] Visual acceptance on phone and Huawei MatePad remains pending. No APK or emulator unless explicitly requested.

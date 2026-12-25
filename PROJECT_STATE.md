@@ -5316,3 +5316,12 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - The V2 dashboard continues to call the same shared API; the legacy dashboard source no longer owns this cross-route dependency.
 - This is a safe preparatory refactor only: the remaining declarations in `DailyPlanDashboardScreen.kt` still require a full reference audit before any deletion.
 - No APK or emulator run was performed. Exact-head no-APK CI is being rerun after this refactor.
+
+
+## 2026-12-25 — Daily Plan Adhkar group presentation
+
+- Replaced the small inline “view group” links with individual Adhkar group cards showing each group's own member count, completed count, percentage and progress bar.
+- Preserved group-specific progress contexts, group opening behavior, membership ordering and drag-reordering behavior.
+- No Quran, Prayer, reader, content-package or schedule logic was changed.
+- Isolated the external Quran-source publishing workflow: automatic push/PR runs now require a change to `tools/build_quranpedia_tafsir_packages.py`; manual dispatch remains available. Adhkar-only commits no longer start that external collection/publish workflow.
+- APK and emulator jobs were not run. Exact-head no-APK verification is requested.
