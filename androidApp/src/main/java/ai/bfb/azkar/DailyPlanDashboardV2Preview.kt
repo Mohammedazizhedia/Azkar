@@ -1732,7 +1732,8 @@ internal fun DailyPlanDashboardV2Content(
                                                                 targetFirstCounter = true,
                                                                 stopAtTarget = true,
                                                                 compactCompletionLabel = true,
-                                                                allowTargetChange = true
+                                                                allowTargetChange = true,
+                                                                useCustomAdhkarTextColor = true
                                                             )
                                                         } else {
                                                             Text("نص هذا الذكر غير متاح في بيانات V11 الحالية.", color = palette.muted, fontSize = 11.sp)
