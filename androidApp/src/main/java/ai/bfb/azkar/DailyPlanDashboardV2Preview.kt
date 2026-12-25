@@ -1119,7 +1119,9 @@ internal fun DailyPlanDashboardV2Content(
                                     val sectionAccent = dailyPlanAxisAccent(sectionAxis, palette)
                                     val sectionPalette = palette.copy(
                                         accent = sectionAccent,
-                                        text = ensureContrast(sectionAccent, listOf(palette.surface), minimum = 4.5)
+                                        // Keep the user's persisted primary-text choice; axis tint is
+                                        // reserved for accents, borders and status markers.
+                                        text = ensureContrast(palette.text, listOf(palette.surface), minimum = 4.5)
                                     )
                                     // Each plan placement is presented as a first-class group,
                                     // matching the visual hierarchy of ordinary adhkar groups.
