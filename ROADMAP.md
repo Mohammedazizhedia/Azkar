@@ -1,3 +1,14 @@
+## 2026-12-25 — Daily Plan visibility and ijtihadi settings ownership
+
+- [x] Keep completion semantics: clear active presentation counters on full-group completion; preserve target counts and date-scoped cumulative totals.
+- [x] Invalidate the visible adhkar projection when session-hidden or session-dismissed membership changes, so completed group members can reappear after reset/re-entry.
+- [x] Consolidate ijtihadi enablement, conditional rules, group targets, and placement overrides under **إدارة الأذكار** only.
+- [x] Remove duplicate ijtihadi controls from general Settings while retaining all existing saved preference keys/data.
+- [x] Verify group-target writes with commit + read-back and display errors instead of crashing.
+- [ ] Run exact-head Kotlin compilation, unit tests, Android test compilation, and lint. No APK or emulator.
+
+---
+
 ## 2026-12-25 — Correct the Daily Plan Adhkar redesign
 
 - [x] Add a dedicated `DailyPlanAdhkarCard`; stop reusing the legacy `AdhkarReadingCard` for the active Daily Plan V2 adhkar display.
