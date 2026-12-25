@@ -5325,3 +5325,9 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - No Quran, Prayer, reader, content-package or schedule logic was changed.
 - Isolated the external Quran-source publishing workflow: automatic push/PR runs now require a change to `tools/build_quranpedia_tafsir_packages.py`; manual dispatch remains available. Adhkar-only commits no longer start that external collection/publish workflow.
 - APK and emulator jobs were not run. Exact-head no-APK verification is requested by the following documentation-only [verify] trigger commit.
+
+## 2026-12-25 — Adhkar group progress-context correction
+
+- Individual Daily Plan Adhkar cards now read completion counts from each card's actual `adhkarProgressContextId`, falling back to the group ID only when no separate context exists.
+- Target resolution remains group-scoped; group ordering, membership, opening behavior and counters are unchanged.
+- No Quran or Prayer behavior changed. No APK build or emulator run was requested; exact-head no-APK verification is pending.
