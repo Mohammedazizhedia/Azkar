@@ -1,7 +1,7 @@
-name: Build 34 APK (no tests)
+name: Build 35 APK (no tests)
 # 2026-12-25: Fresh APK for latest merged main; preserve installed signing identity.
 # User-authorized fresh APK handoff for latest Adhkar + Daily Plan Adhkar updates; no tests or emulator.
-# [build-apk] Exact-main signed Build 34 artifact gate.
+# [build-apk] Exact-main signed Build 35 artifact gate.
 
 on:
   workflow_dispatch:
@@ -24,12 +24,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: azkar-build34-apk-only-main-latest
+  group: azkar-build35-apk-only-main-latest
   cancel-in-progress: true
 
 jobs:
   build-debug-apk:
-    name: Assemble signed Build 34 APK (no tests)
+    name: Assemble signed Build 35 APK (no tests)
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[build-apk]')
     runs-on: ubuntu-24.04
     timeout-minutes: 35
@@ -118,10 +118,10 @@ jobs:
             echo "Emulator executed: no"
           } > dist/BUILD-INFO.txt
 
-      - name: Upload Build 34 APK
+      - name: Upload Build 35 APK
         uses: actions/upload-artifact@v4
         with:
-          name: azkar-build34-debug-apk
+          name: azkar-build35-debug-apk
           path: |
             dist/*.apk
             dist/BUILD-INFO.txt
@@ -129,4 +129,4 @@ jobs:
             dist/SIGNATURE-INFO.txt
           if-no-files-found: error
           retention-days: 14
-# [build-apk] Build 34 from current main; preserve stable signing; APK assembly only, no tests or emulator.
+# [build-apk] Build 35 from current main; preserve stable signing; APK assembly only, no tests or emulator.
