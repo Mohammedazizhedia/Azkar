@@ -762,6 +762,20 @@ internal fun DailyPlanDashboardV2Content(
                 ?: emptyMap()
         )
     }
+    var dailyDhikrTotals by remember(source) {
+        mutableStateOf(
+            (source as? DailyPlanDashboardSource.OpenV2)?.date
+                ?.let { runCatching { dhikrProgressStore.load(it).totalCounts }.getOrDefault(emptyMap()) }
+                ?: emptyMap()
+        )
+    }
+    var dailyDhikrContextTotals by remember(source) {
+        mutableStateOf(
+            (source as? DailyPlanDashboardSource.OpenV2)?.date
+                ?.let { runCatching { dhikrProgressStore.load(it).contextualTotals }.getOrDefault(emptyMap()) }
+                ?: emptyMap()
+        )
+    }
     var prayerProgressDay by remember(source) {
         mutableStateOf(
             (source as? DailyPlanDashboardSource.OpenV2)?.date
@@ -780,6 +794,8 @@ internal fun DailyPlanDashboardV2Content(
         val dhikrProgress = dhikrProgressStore.load(date)
         dailyDhikrCounts = dhikrProgress.counts
         dailyDhikrContextCounts = dhikrProgress.contextualCounts
+        dailyDhikrTotals = dhikrProgress.totalCounts
+        dailyDhikrContextTotals = dhikrProgress.contextualTotals
         prayerProgressDay = prayerProgressStore.load(date)
     }
 
@@ -1152,11 +1168,11 @@ internal fun DailyPlanDashboardV2Content(
                                             }.distinctBy { entry -> "${entry.first}|${entry.second}" }
                                         }
                                         // Each linked group has one shared progress context, even if it has several schedule links.
-                                        val groupCompletedCount = remember(groupDhikrIds, dailyDhikrContextCounts) {
+                                        val groupCompletedCount = remember(groupDhikrIds, dailyDhikrContextTotals) {
                                             groupDhikrIds.count { entry ->
                                                 val groupId = entry.first
                                                 val dhikrId = entry.third
-                                                val current = dailyDhikrContextCounts[
+                                                val current = dailyDhikrContextTotals[
                                                     DailyPlanDhikrProgress.contextKey(dhikrId, groupId)
                                                 ] ?: 0
                                                 current >= resolveAdhkarTarget(dhikrId, groupId, 1).coerceAtLeast(1)
@@ -1230,8 +1246,8 @@ internal fun DailyPlanDashboardV2Content(
                                                     val groupCompletedForCard = groupMemberIdsForCard.count { dhikrId ->
                                                         val progressContext = progressContextId ?: userGroupId
                                                         val current = progressContext?.let { contextId ->
-                                                            dailyDhikrContextCounts[DailyPlanDhikrProgress.contextKey(dhikrId, contextId)] ?: 0
-                                                        } ?: (dailyDhikrCounts[dhikrId] ?: 0)
+                                                            dailyDhikrContextTotals[DailyPlanDhikrProgress.contextKey(dhikrId, contextId)] ?: 0
+                                                        } ?: (dailyDhikrTotals[dhikrId] ?: 0)
                                                         current >= resolveAdhkarTarget(dhikrId, userGroupId, 1).coerceAtLeast(1)
                                                     }
                                                     val groupPercentForCard = if (groupMemberIdsForCard.isEmpty()) 0 else
