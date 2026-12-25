@@ -655,11 +655,18 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                                 }
                             }
                             if (previewUserGroupId == group.id) {
-                                val resolvedGroupIds = userGroupTree?.let { UserDhikrGroupTreeSelection.resolveDhikrIdsInDisplayOrder(it, setOf(group.id)) }.orEmpty()
-                                val previewItems = resolvedGroupIds.mapNotNull { id ->
-                                    val placement = sourcePackage?.placements?.firstOrNull { it.id == id }
-                                    val content = placement?.let { canonical[it.dhikrId] } ?: canonical[id]
-                                    content?.let { id to it }
+                                val resolvedGroupIds = userGroupTree?.let {
+                                    UserDhikrGroupTreeSelection.resolveDhikrIdsInDisplayOrder(
+                                        it,
+                                        setOf(group.id),
+                                        canonicalIdFor = { memberId ->
+                                            sourcePackage?.placements?.firstOrNull { placement -> placement.id == memberId }?.dhikrId
+                                                ?: memberId
+                                        }
+                                    )
+                                }.orEmpty()
+                                val previewItems = resolvedGroupIds.mapNotNull { canonicalId ->
+                                    canonical[canonicalId]?.let { canonicalId to it }
                                 }
                                 Surface(
                                     modifier = Modifier.fillMaxWidth(),
@@ -676,7 +683,11 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                                             Text("المجموعة فارغة حاليًا أو تحتوي على مواضع غير موجودة في حزمة V11 الحالية.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         } else {
                                             TextButton(onClick = {
-                                                resolvedGroupIds.forEach { id -> if (sourcePackage?.placements?.any { it.id == id } == true) selected[id] = true }
+                                                resolvedGroupIds.forEach { canonicalId ->
+                                                    sourcePackage?.placements?.firstOrNull { it.dhikrId == canonicalId }?.let { placement ->
+                                                        selected[placement.id] = true
+                                                    }
+                                                }
                                                 selectedGroupId = group.id
                                             }) { Text("إضافة محتويات المجموعة للخطة") }
                                             previewItems.take(8).forEachIndexed { index, (_, item) ->
