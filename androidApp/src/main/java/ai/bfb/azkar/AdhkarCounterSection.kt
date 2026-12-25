@@ -63,7 +63,9 @@ internal fun AdhkarCounterSection(
     onIncrement: () -> Unit,
     onDecrement: () -> Unit,
     onResetCounter: () -> Unit,
-    onSetTarget: (Int) -> Unit
+    onSetTarget: (Int) -> Unit,
+    targetFirst: Boolean = false,
+    stopAtTarget: Boolean = false
 ) {
     var confirmCounterReset by remember(itemKey) { mutableStateOf(false) }
     var showCountOptions by remember(itemKey) { mutableStateOf(false) }
@@ -76,7 +78,7 @@ internal fun AdhkarCounterSection(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Box(Modifier.size(190.dp).clickable(onClick = onIncrement), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(190.dp).clickable(enabled = !stopAtTarget || count < target, onClick = onIncrement), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(
                     progress = { fraction },
                     modifier = Modifier.fillMaxSize(),
@@ -119,7 +121,7 @@ internal fun AdhkarCounterSection(
                         Icon(Icons.Default.RemoveCircleOutline, contentDescription = "إنقاص", tint = palette.accent)
                     }
                     Text(
-                        text = "$count / $target",
+                        text = if (targetFirst) "$target / $count" else "$count / $target",
                         modifier = Modifier
                             .clip(RoundedCornerShape(8.dp))
                             .clickable { if (allowTargetChange) showCountOptions = true }
@@ -131,7 +133,7 @@ internal fun AdhkarCounterSection(
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                         maxLines = 1
                     )
-                    IconButton(onClick = onIncrement, modifier = Modifier.size(36.dp)) {
+                    IconButton(onClick = onIncrement, enabled = !stopAtTarget || count < target, modifier = Modifier.size(36.dp)) {
                         Icon(Icons.Default.AddCircle, contentDescription = "زيادة", tint = palette.accent)
                     }
                     IconButton(onClick = { confirmCounterReset = true }, modifier = Modifier.size(36.dp)) {
@@ -147,6 +149,7 @@ internal fun AdhkarCounterSection(
             )
             Button(
                 onClick = onIncrement,
+                enabled = !stopAtTarget || count < target,
                 modifier = Modifier.fillMaxWidth().height(44.dp),
                 shape = RoundedCornerShape(AzkarVisualTokens.BUTTON_RADIUS_DP.dp),
                 colors = ButtonDefaults.buttonColors(
@@ -154,7 +157,7 @@ internal fun AdhkarCounterSection(
                     contentColor = ensureContrast(palette.text, listOf(palette.surface), minimum = 4.5)
                 )
             ) {
-                Text(if (count >= target) "اكتمل الورد" else "اضغط للتسبيح", fontSize = (13 * fontScale).sp, fontWeight = FontWeight.Bold)
+                Text(if (count >= target) { if (stopAtTarget) "اكتمل" else "اكتمل الورد" } else "اضغط للتسبيح", fontSize = (13 * fontScale).sp, fontWeight = FontWeight.Bold)
             }
         }
     }
