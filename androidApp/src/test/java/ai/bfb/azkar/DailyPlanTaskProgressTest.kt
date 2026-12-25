@@ -7,6 +7,12 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 
 class DailyPlanTaskProgressTest {
+    @Test fun dailyPlanCreateUsesThreeColumnsAtTabletBreakpoint() {
+        assertEquals(false, dailyPlanCreateUsesThreeColumns(659.99f))
+        assertEquals(true, dailyPlanCreateUsesThreeColumns(660f))
+        assertEquals(true, dailyPlanCreateUsesThreeColumns(720f))
+    }
+
     private fun task(target: Int = 100, completed: Boolean = false, dhikrId: String? = "morning-1") = DailyPlanTask(
         id = "task-1",
         kind = if (dhikrId == null) DailyTaskKind.COLLECTION else DailyTaskKind.FREE_DHIKR,

@@ -1,3 +1,9 @@
+## Responsive Daily Plan breakpoint regression
+
+- The Create workspace now routes its 660dp three-column breakpoint through a small pure layout decision helper.
+- Unit coverage pins the behavior immediately below, at, and above the breakpoint so future layout edits do not silently change phone/tablet behavior.
+- No visual device validation, APK build, or emulator run is claimed.
+
 ## 2026-12-24 — Responsive Daily Plan container pass
 
 - Replaced the ineffective wide-screen width constraint on the V2 Daily Plan root with a full-viewport background container and a centered, scrollable content column.

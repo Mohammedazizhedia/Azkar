@@ -379,6 +379,8 @@ internal fun DailyPlanDashboardV2Screen(
 
 private enum class DailyPlanV2Workspace { CREATE, VIEW, ACHIEVEMENT }
 
+internal fun dailyPlanCreateUsesThreeColumns(availableWidthDp: Float): Boolean = availableWidthDp >= 660f
+
 /**
  * V2 workspace content. Mutations go only to the date-scoped V2 progress
  * ledger; this screen uses the native plan data stores only.
@@ -887,7 +889,7 @@ internal fun DailyPlanDashboardV2Content(
                             val quranAccent = dailyPlanAxisAccent(PlanAxis.QURAN, palette)
                             val prayerAccent = dailyPlanAxisAccent(PlanAxis.PRAYER, palette)
                             BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-                                if (maxWidth >= 660.dp) {
+                                if (dailyPlanCreateUsesThreeColumns(maxWidth.value)) {
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
                                         horizontalArrangement = Arrangement.spacedBy(10.dp),
