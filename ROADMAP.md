@@ -4678,3 +4678,6 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Preserve Quran and Prayer creation flows and existing V2 storage compatibility.
 - [ ] Run exact-head no-APK Kotlin/unit-test/Android-test-compilation/lint verification.
 - No APK or emulator unless explicitly requested.
+
+
+- Verification request for the unified Adhkar authoring change: Kotlin compilation, unit tests, Android test compilation and lint only; APK packaging and emulator remain excluded.
