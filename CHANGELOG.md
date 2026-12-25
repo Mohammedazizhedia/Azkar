@@ -3532,3 +3532,11 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - GitHub Actions run `51761583136` passed on exact `main` head `7c899d9`: Kotlin compilation, unit tests, Android test compilation and lint succeeded.
 - Source review confirms linked-group cards expose member/completed counts, percentage, progress, reorder and open actions; appointment management exposes active/paused filters, pause/resume and schedule-only deletion.
 - No APK or emulator/instrumentation run. Visual acceptance on phone/tablet remains pending.
+
+## 2026-12-25 — Build 33 test handoff
+
+- Reserved build number 33 and updated the APK-only workflow to produce `azkar-build33-debug-apk` from the latest merged main code.
+- Kept the existing stable debug signing secrets and certificate checks; the workflow assembles and verifies the signed APK only.
+- No unit tests, instrumentation tests, or emulator tasks are part of this APK handoff.
+- The V2/legacy boundary is documented in `docs/architecture/DAILY_PLAN_V2_LEGACY_BOUNDARY.md`: V2 is the only active Daily Plan UI; V1 code remains compatibility-only until its tests and migration dependencies are retired safely.
+- Build run: [51777886625](https://github.com/Mohammedazizhedia/Azkar/actions/runs/51777886625). Artifact/signature verification pending at this entry.
