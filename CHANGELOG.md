@@ -1,3 +1,11 @@
+## 2026-12-25 — Daily Plan Adhkar card redesign correction
+
+- Replaced the active Daily Plan V2 use of the legacy `AdhkarReadingCard` with a dedicated `DailyPlanAdhkarCard` layout.
+- Preserved group/dhikr hierarchy, Arabic text presentation, target editing, counter actions, and target-first display (`10 / 2` = target 10, achieved 2).
+- Connected the dedicated card's text to the already persisted adhkar text-color preference with contrast protection. Existing app primary/secondary text color pickers and persistence were confirmed; no duplicate preference path was introduced.
+- Adhkar still has one add entry point; recurrence or one-time scheduling is selected within the editor. Quran and Prayer flows are unchanged.
+- Verification pending; no APK or emulator result is claimed.
+
 ## 2026-12-25 — Daily Plan Adhkar reading-card refinement
 
 - Reused the existing Adhkar reading card in Daily Plan; no parallel card implementation was added.
