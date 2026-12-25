@@ -3506,3 +3506,5 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 
 ## 2026-12-25 — Daily adhkar schedule wording
 - Clarified the adhkar rule editor section as **موعد ظهور الذكر** and renamed the optional end date to **تاريخ انتهاء التكرار**. Clarified that one-time entries appear once on the selected date. Scheduling behavior and persisted recurrence rules are unchanged.
+
+- Improved narrow-screen readability in adhkar landing rows: long subgroup and saved-group names now wrap to two lines with ellipsis instead of competing with count and reorder controls.
