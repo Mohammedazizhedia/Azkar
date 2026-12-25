@@ -770,7 +770,6 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                     }
                 }
             }
-            }
         },
         confirmButton = {
             Column(horizontalAlignment = Alignment.End) {
