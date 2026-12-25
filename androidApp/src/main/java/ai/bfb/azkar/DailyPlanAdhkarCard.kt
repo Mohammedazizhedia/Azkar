@@ -8,11 +8,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -145,15 +149,23 @@ internal fun DailyPlanAdhkarCard(
                 )
             }
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    if (count >= target) "مكتمل" else "قيد الإنجاز",
-                    color = ensureContrast(progressColor, listOf(palette.surface)),
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold
-                )
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text(
+                        if (count >= target) "مكتمل" else "قيد الإنجاز",
+                        color = ensureContrast(progressColor, listOf(palette.surface)),
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    androidx.compose.foundation.layout.Box(
+                        Modifier.size(8.dp)
+                            .clip(CircleShape)
+                            .background(if (count >= target) progressColor else Color.Transparent)
+                            .border(1.dp, progressColor, CircleShape)
+                    )
+                }
                 Text(
                     dailyPlanAdhkarProgressLabel(target = target, achieved = count),
-                    color = palette.muted,
+                    color = ensureContrast(palette.muted, listOf(palette.surface, palette.background)),
                     fontSize = 9.sp
                 )
             }
@@ -176,34 +188,94 @@ internal fun DailyPlanAdhkarCard(
             itemKey = dhikr.id
         )
 
-        AdhkarCounterSection(
-            itemKey = "daily-plan:${dhikr.id}",
-            target = target,
-            count = count,
-            targetOptions = targetOptions,
-            sourceDefaultCount = dhikr.sourceDefaultCount,
-            ijtihadiTarget = dhikr.ijtihadiTarget,
-            focusMode = focusMode,
-            showManagementActions = showManagementActions,
-            allowTargetChange = allowTargetChange,
-            fontScale = fontScale,
-            palette = palette.copy(accent = progressColor, adhkarText = bodyColor),
-            onIncrement = onIncrement,
-            onDecrement = onDecrement,
-            onResetCounter = onResetCounter,
-            onSetTarget = onSetTarget,
-            targetFirst = targetFirstCounter,
-            stopAtTarget = stopAtTarget
-        )
-
-        if (!dhikr.virtue.isNullOrBlank() || !dhikr.source.isNullOrBlank()) {
-            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                dhikr.virtue.takeIf { !it.isNullOrBlank() }?.let {
-                    Text(it, color = palette.muted, fontSize = (10 * fontScale).sp, lineHeight = (16 * fontScale).sp)
+        if (focusMode) {
+            // Preserve the existing focused counter interaction and its circular tap target.
+            AdhkarCounterSection(
+                itemKey = "daily-plan:${dhikr.id}",
+                target = target,
+                count = count,
+                targetOptions = targetOptions,
+                sourceDefaultCount = dhikr.sourceDefaultCount,
+                ijtihadiTarget = dhikr.ijtihadiTarget,
+                focusMode = true,
+                showManagementActions = showManagementActions,
+                allowTargetChange = allowTargetChange,
+                fontScale = fontScale,
+                palette = palette.copy(accent = progressColor, adhkarText = bodyColor),
+                onIncrement = onIncrement,
+                onDecrement = onDecrement,
+                onResetCounter = onResetCounter,
+                onSetTarget = onSetTarget,
+                targetFirst = targetFirstCounter,
+                stopAtTarget = stopAtTarget
+            )
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Column(
+                    modifier = Modifier.weight(1f),
+                    horizontalAlignment = Alignment.End,
+                    verticalArrangement = Arrangement.spacedBy(3.dp)
+                ) {
+                    dhikr.virtue.takeIf { !it.isNullOrBlank() }?.let {
+                        Text(
+                            it,
+                            color = ensureContrast(palette.muted, listOf(palette.surface, palette.background)),
+                            fontSize = (10 * fontScale).sp,
+                            lineHeight = (16 * fontScale).sp,
+                            textAlign = TextAlign.End
+                        )
+                    }
+                    dhikr.source.takeIf { !it.isNullOrBlank() }?.let {
+                        Text(
+                            it,
+                            color = ensureContrast(palette.accent, listOf(palette.surface, palette.background)),
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.Medium,
+                            textAlign = TextAlign.End
+                        )
+                    }
                 }
-                dhikr.source.takeIf { !it.isNullOrBlank() }?.let {
-                    Text(it, color = palette.accent, fontSize = 9.sp, fontWeight = FontWeight.Medium)
-                }
+                AdhkarCounterSection(
+                    itemKey = "daily-plan:${dhikr.id}",
+                    target = target,
+                    count = count,
+                    targetOptions = targetOptions,
+                    sourceDefaultCount = dhikr.sourceDefaultCount,
+                    ijtihadiTarget = dhikr.ijtihadiTarget,
+                    focusMode = false,
+                    showManagementActions = showManagementActions,
+                    allowTargetChange = allowTargetChange,
+                    fontScale = fontScale,
+                    palette = palette.copy(accent = progressColor, adhkarText = bodyColor),
+                    onIncrement = onIncrement,
+                    onDecrement = onDecrement,
+                    onResetCounter = onResetCounter,
+                    onSetTarget = onSetTarget,
+                    targetFirst = targetFirstCounter,
+                    stopAtTarget = stopAtTarget,
+                    showTasbeehButton = false,
+                    compactCounterWidth = true
+                )
+            }
+            Button(
+                onClick = onIncrement,
+                enabled = !stopAtTarget || count < target,
+                modifier = Modifier.fillMaxWidth().height(44.dp),
+                shape = RoundedCornerShape(AzkarVisualTokens.BUTTON_RADIUS_DP.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = progressColor.copy(alpha = 0.20f),
+                    contentColor = ensureContrast(palette.text, listOf(palette.surface), minimum = 4.5)
+                )
+            ) {
+                Text(
+                    if (count >= target) { if (stopAtTarget) "اكتمل" else "اكتمل الورد" } else "اضغط للتسبيح",
+                    fontSize = (13 * fontScale).sp,
+                    fontWeight = FontWeight.Bold
+                )
             }
         }
         Spacer(Modifier.height(1.dp))
