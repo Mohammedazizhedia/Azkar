@@ -4634,3 +4634,10 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Remove Kotlin EOF syntax error from the Adhkar reader source.
 - [x] Confirm weekly recurrence days wrap into two rows.
 - [ ] Verify latest main head with Kotlin tests, Android test compilation and lint (no APK).
+
+
+## Daily Adhkar — verification checkpoint (2026-12-25)
+- [x] Exact-main Kotlin compilation, unit tests, Android test compilation and lint passed on `7c899d9` (run `51761583136`).
+- [x] Source-review linked-group card counts, cumulative/contextual progress, target resolution, open action and reorder action.
+- [x] Source-review appointment filters, pause/resume and schedule-only deletion behavior.
+- [ ] Phone/tablet visual acceptance remains pending; no APK or emulator/instrumentation run.
