@@ -1152,7 +1152,7 @@ internal fun DailyPlanDashboardV2Content(
                                             }.distinctBy { entry -> "${entry.first}|${entry.second}" }
                                         }
                                         // Each linked group has one shared progress context, even if it has several schedule links.
-                                        val groupCompletedCount = remember(groupDhikrIds, dailyDhikrContextCounts, dailyDhikrCounts) {
+                                        val groupCompletedCount = remember(groupDhikrIds, dailyDhikrContextCounts) {
                                             groupDhikrIds.count { entry ->
                                                 val groupId = entry.first
                                                 val dhikrId = entry.third
