@@ -1,3 +1,13 @@
+## 2026-12-25 — Daily Plan Adhkar reader card
+
+- [x] Reuse the established Adhkar reading card rather than create a parallel design.
+- [x] Add group name and member sequence to the header while preserving the existing reader content.
+- [x] Show target/completed in that order; tapping the target opens its editor and target changes persist through the V2 rule repository.
+- [x] Stop the increment action at the target and show `اكتمل` only after reaching it.
+- [x] Apply shadow-free layered 3D edges only to Daily Plan cards.
+- [x] Keep Quran, Prayer, and bubble paths unchanged.
+- [ ] Run exact-head Kotlin compilation, unit tests, Android test compilation, and lint only. No APK or emulator.
+
 ## 2026-12-25 — Status reconciliation (supersedes stale pending labels below)
 
 - [x] Daily Plan Adhkar responsive review: completed; do not reopen phone-width review or group-card review as new work.
