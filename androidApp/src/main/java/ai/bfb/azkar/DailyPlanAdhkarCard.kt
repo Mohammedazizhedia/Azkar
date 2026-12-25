@@ -1,6 +1,6 @@
 package ai.bfb.azkar
 
-import ai.bfb.azkar.domain.content.Dhikr
+import ai.bfb.azkar.domain.content.*
 import ai.bfb.azkar.domain.settings.FontFamilyChoice
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
