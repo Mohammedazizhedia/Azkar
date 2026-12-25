@@ -3479,3 +3479,10 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Preserved group-specific counters/progress contexts, opening behavior and drag-reordering.
 - Restricted automatic external Quran-source collection/publishing to changes in its Quran package-builder script; manual dispatch remains available. Adhkar-only pushes no longer trigger it.
 - No APK or emulator run. Exact-head no-APK verification pending.
+
+
+## 2026-12-25 — Appointment source preservation
+
+- Fixed appointment editing to retain the rule's actual storage origin (routine versus scheduled), instead of inferring it from whether recurrence is one-time.
+- This protects recurring weekly/monthly/yearly scheduled entries from being routed through the routine editor/update path.
+- Exact-head no-APK verification pending; no APK or emulator run.
