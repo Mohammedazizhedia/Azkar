@@ -1440,6 +1440,12 @@ private fun AzkarApp(
     val requestedPalette = basePalette.copy(
         accent = appSettings.accessibility.customAccentHex.takeIf { it.isNotBlank() }
             ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: basePalette.accent,
+        text = appSettings.accessibility.customTextHex.takeIf { it.isNotBlank() }
+            ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: basePalette.text,
+        muted = appSettings.accessibility.customMutedHex.takeIf { it.isNotBlank() }
+            ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: basePalette.muted,
+        adhkarText = appSettings.accessibility.customAdhkarTextHex.takeIf { it.isNotBlank() }
+            ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: basePalette.accent,
         background = customBackground ?: basePalette.background,
         // Never expose a translucent theme surface to ordinary Compose cards: that lets
         // parent content bleed through and looks like a shadow across unrelated screens.
@@ -1452,7 +1458,8 @@ private fun AzkarApp(
         glassGlow = if (useGlassSurfaces) glassSettings.glassGlow else 0f,
         text = ensureContrast(requestedPalette.text, listOf(requestedPalette.background, effectiveGlassSurface)),
         accent = ensureContrast(requestedPalette.accent, listOf(requestedPalette.background, effectiveGlassSurface)),
-        muted = ensureContrast(requestedPalette.muted, listOf(requestedPalette.background, effectiveGlassSurface))
+        muted = ensureContrast(requestedPalette.muted, listOf(requestedPalette.background, effectiveGlassSurface)),
+        adhkarText = ensureContrast(requestedPalette.adhkarText, listOf(requestedPalette.background, effectiveGlassSurface))
     )
     val scope = rememberCoroutineScope()
     // Serialize plan reconciliation jobs so rapid settings changes cannot apply stale completion snapshots out of order.
@@ -4101,6 +4108,9 @@ private fun AzkarApp(
                 cardCornerRadius = appSettings.accessibility.cardCornerRadius,
                 customAccentHex = appSettings.accessibility.customAccentHex,
                 customBackgroundHex = appSettings.accessibility.customBackgroundHex,
+                customTextHex = appSettings.accessibility.customTextHex,
+                customMutedHex = appSettings.accessibility.customMutedHex,
+                customAdhkarTextHex = appSettings.accessibility.customAdhkarTextHex,
                 appearanceMode = appSettings.appearanceMode,
                 reduceMotion = appSettings.accessibility.reduceMotion,
                 hapticsEnabled = appSettings.accessibility.hapticsEnabled,
@@ -4219,6 +4229,18 @@ private fun AzkarApp(
                 },
                 onCustomBackground = { value ->
                     appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(customBackgroundHex = value))
+                    persistAppSettings(appSettings)
+                },
+                onCustomText = { value ->
+                    appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(customTextHex = value))
+                    persistAppSettings(appSettings)
+                },
+                onCustomMutedText = { value ->
+                    appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(customMutedHex = value))
+                    persistAppSettings(appSettings)
+                },
+                onCustomAdhkarText = { value ->
+                    appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(customAdhkarTextHex = value))
                     persistAppSettings(appSettings)
                 },
                 onFont = {
@@ -5057,6 +5079,9 @@ private fun AppearanceSheet(
     cardCornerRadius: Float,
     customAccentHex: String,
     customBackgroundHex: String,
+    customTextHex: String,
+    customMutedHex: String,
+    customAdhkarTextHex: String,
     onQuranFont: (Float) -> Unit,
     onFontFamily: (FontFamilyChoice) -> Unit,
     onAdhkarFontFamily: (FontFamilyChoice) -> Unit,
@@ -5065,6 +5090,9 @@ private fun AppearanceSheet(
     onCardCornerRadius: (Float) -> Unit,
     onCustomAccent: (String) -> Unit,
     onCustomBackground: (String) -> Unit,
+    onCustomText: (String) -> Unit,
+    onCustomMutedText: (String) -> Unit,
+    onCustomAdhkarText: (String) -> Unit,
     onResetAppearance: () -> Unit,
     appearanceMode: AppearanceMode,
     reduceMotion: Boolean,
@@ -5692,6 +5720,21 @@ private fun AppearanceSheet(
                         initialHex = customBackgroundHex.ifBlank { String.format(Locale.US, "#%06X", 0xFFFFFF and palette.background.toArgb()) },
                         onColorChange = onCustomBackground
                     )
+                    AzkarGradientColorPicker(
+                        label = "لون الكتابة الأساسي في التطبيق",
+                        initialHex = customTextHex.ifBlank { String.format(Locale.US, "#%06X", 0xFFFFFF and palette.text.toArgb()) },
+                        onColorChange = onCustomText
+                    )
+                    AzkarGradientColorPicker(
+                        label = "لون الكتابة الثانوية",
+                        initialHex = customMutedHex.ifBlank { String.format(Locale.US, "#%06X", 0xFFFFFF and palette.muted.toArgb()) },
+                        onColorChange = onCustomMutedText
+                    )
+                    AzkarGradientColorPicker(
+                        label = "لون نص الذكر داخل الكارت",
+                        initialHex = customAdhkarTextHex.ifBlank { String.format(Locale.US, "#%06X", 0xFFFFFF and palette.adhkarText.toArgb()) },
+                        onColorChange = onCustomAdhkarText
+                    )
                     TextButton(onClick = { showAdvancedColorHex = !showAdvancedColorHex }) {
                         Text(if (showAdvancedColorHex) "إخفاء إدخال HEX المتقدم" else "خيارات متقدمة لإدخال HEX")
                     }
@@ -5731,7 +5774,13 @@ private fun AppearanceSheet(
                             }
                         }
                     ) { Text("حفظ لون التمييز الحالي") }
-                    TextButton(onClick = { onCustomAccent(""); onCustomBackground("") }) { Text("استعادة ألوان الثيم الأصلي") }
+                    TextButton(onClick = {
+                        onCustomAccent("")
+                        onCustomBackground("")
+                        onCustomText("")
+                        onCustomMutedText("")
+                        onCustomAdhkarText("")
+                    }) { Text("استعادة ألوان الثيم الأصلي") }
                     HorizontalDivider(color = palette.accent.copy(alpha = .14f))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.MotionPhotosOff, contentDescription = null, tint = palette.accent, modifier = Modifier.size(18.dp))
