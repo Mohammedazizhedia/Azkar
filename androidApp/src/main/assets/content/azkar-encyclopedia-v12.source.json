@@ -61,7 +61,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 1
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 2,
@@ -91,7 +93,9 @@
       ],
       "local_numbers": {
         "أدعية القرآن": 1
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 3,
@@ -123,7 +127,9 @@
       "local_numbers": {
         "أذكار الصباح": 1,
         "أذكار المساء": 1
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 4,
@@ -153,7 +159,9 @@
       ],
       "local_numbers": {
         "أدعية وآيات الرزق": 1
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 5,
@@ -183,7 +191,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 2
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 6,
@@ -213,7 +223,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 3
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 7,
@@ -243,7 +255,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 4
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 8,
@@ -273,7 +287,9 @@
       ],
       "local_numbers": {
         "رقية العين والحسد والسحر": 1
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 9,
@@ -303,7 +319,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 5
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 10,
@@ -333,7 +351,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 6
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 11,
@@ -363,7 +383,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 7
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 12,
@@ -395,7 +417,9 @@
       "local_numbers": {
         "أدعية القرآن": 2,
         "أدعية وآيات الرزق": 2
-      }
+      },
+      "custom_count": "3",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 3."
     },
     {
       "id": 13,
@@ -425,7 +449,9 @@
       ],
       "local_numbers": {
         "الحج والعمرة": 1
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 14,
@@ -455,7 +481,9 @@
       ],
       "local_numbers": {
         "أدعية وآيات الرزق": 3
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 15,
@@ -485,7 +513,9 @@
       ],
       "local_numbers": {
         "أدعية القرآن": 3
-      }
+      },
+      "custom_count": "3",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 3."
     },
     {
       "id": 16,
@@ -515,7 +545,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 8
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 17,
@@ -551,7 +583,9 @@
         "أذكار المساء": 2,
         "رقية العين والحسد والسحر": 2,
         "الأوراد اليومية": 9
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 18,
@@ -581,7 +615,9 @@
       ],
       "local_numbers": {
         "الأحزاب الكبرى": 1
-      }
+      },
+      "custom_count": "3",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 3."
     },
     {
       "id": 19,
@@ -617,7 +653,9 @@
         "أذكار النوم": 1,
         "رقية العين والحسد والسحر": 3,
         "الأوراد اليومية": 10
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 20,
@@ -647,7 +685,9 @@
       ],
       "local_numbers": {
         "أدعية القرآن": 4
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 21,
@@ -677,7 +717,9 @@
       ],
       "local_numbers": {
         "أدعية القرآن": 5
-      }
+      },
+      "custom_count": "3",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 3."
     },
     {
       "id": 22,
@@ -709,7 +751,9 @@
       "local_numbers": {
         "أدعية القرآن": 6,
         "اذكار الاستغفار والتوبة": 1
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 23,
@@ -739,7 +783,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 11
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 24,
@@ -769,7 +815,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 12
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 25,
@@ -799,7 +847,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 13
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 26,
@@ -829,7 +879,9 @@
       ],
       "local_numbers": {
         "اذكار الاستغفار والتوبة": 2
-      }
+      },
+      "custom_count": "3",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 3."
     },
     {
       "id": 27,
@@ -859,7 +911,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 14
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 28,
@@ -891,7 +945,9 @@
       "local_numbers": {
         "أدعية القرآن": 7,
         "اذكار الاستغفار والتوبة": 3
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 29,
@@ -921,7 +977,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 15
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 30,
@@ -951,7 +1009,9 @@
       ],
       "local_numbers": {
         "أدعية القرآن": 8
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 31,
@@ -981,7 +1041,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 16
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 32,
@@ -1011,7 +1073,9 @@
       ],
       "local_numbers": {
         "أدعية القرآن": 9
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 33,
@@ -1041,7 +1105,9 @@
       ],
       "local_numbers": {
         "اذكار الاستغفار والتوبة": 4
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 34,
@@ -1071,7 +1137,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 17
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 35,
@@ -1101,7 +1169,9 @@
       ],
       "local_numbers": {
         "أدعية القرآن": 10
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 36,
@@ -1133,7 +1203,9 @@
       "local_numbers": {
         "أدعية القرآن": 11,
         "أدعية وآيات الرزق": 4
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 37,
@@ -1163,7 +1235,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 18
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 38,
@@ -1193,7 +1267,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 19
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 39,
@@ -1225,7 +1301,9 @@
       "local_numbers": {
         "أدعية القرآن": 12,
         "اذكار الاستغفار والتوبة": 5
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 40,
@@ -1255,7 +1333,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 20
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 41,
@@ -1285,7 +1365,9 @@
       ],
       "local_numbers": {
         "أدعية القرآن": 13
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 42,
@@ -1315,7 +1397,9 @@
       ],
       "local_numbers": {
         "أدعية وآيات الرزق": 5
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 43,
@@ -1345,7 +1429,9 @@
       ],
       "local_numbers": {
         "رقية العين والحسد والسحر": 4
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 44,
@@ -1375,7 +1461,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 21
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 45,
@@ -1405,7 +1493,9 @@
       ],
       "local_numbers": {
         "أدعية وآيات الرزق": 6
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 46,
@@ -1435,7 +1525,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 22
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 47,
@@ -1465,7 +1557,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 23
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 48,
@@ -1495,7 +1589,9 @@
       ],
       "local_numbers": {
         "رقية العين والحسد والسحر": 5
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 49,
@@ -1525,7 +1621,9 @@
       ],
       "local_numbers": {
         "أدعية القرآن": 14
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 50,
@@ -1555,7 +1653,9 @@
       ],
       "local_numbers": {
         "اذكار الاستغفار والتوبة": 6
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 51,
@@ -1585,7 +1685,9 @@
       ],
       "local_numbers": {
         "أدعية وآيات الرزق": 7
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 52,
@@ -1615,7 +1717,9 @@
       ],
       "local_numbers": {
         "أدعية القرآن": 15
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 53,
@@ -1647,7 +1751,9 @@
       "local_numbers": {
         "أدعية القرآن": 16,
         "الاستعاذة": 1
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 54,
@@ -1679,7 +1785,9 @@
       "local_numbers": {
         "الأوراد اليومية": 24,
         "أدعية وآيات الرزق": 8
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 55,
@@ -1709,7 +1817,9 @@
       ],
       "local_numbers": {
         "الأحزاب الكبرى": 2
-      }
+      },
+      "custom_count": "3",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 3."
     },
     {
       "id": 56,
@@ -1739,7 +1849,9 @@
       ],
       "local_numbers": {
         "اذكار الاستغفار والتوبة": 7
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 57,
@@ -1769,7 +1881,9 @@
       ],
       "local_numbers": {
         "اذكار الاستغفار والتوبة": 8
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 58,
@@ -1799,7 +1913,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 25
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 59,
@@ -1829,7 +1945,9 @@
       ],
       "local_numbers": {
         "الاستعاذة": 2
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 60,
@@ -1859,7 +1977,9 @@
       ],
       "local_numbers": {
         "أدعية القرآن": 17
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 61,
@@ -1889,7 +2009,9 @@
       ],
       "local_numbers": {
         "أدعية القرآن": 18
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 62,
@@ -1919,7 +2041,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 26
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 63,
@@ -1949,7 +2073,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 27
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 64,
@@ -1979,7 +2105,9 @@
       ],
       "local_numbers": {
         "أدعية وآيات الرزق": 9
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 65,
@@ -2009,7 +2137,9 @@
       ],
       "local_numbers": {
         "أدعية القرآن": 19
-      }
+      },
+      "custom_count": "3",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 3."
     },
     {
       "id": 66,
@@ -2039,7 +2169,9 @@
       ],
       "local_numbers": {
         "أدعية القرآن": 20
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 67,
@@ -2069,7 +2201,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 28
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 68,
@@ -2099,7 +2233,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 29
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 69,
@@ -2129,7 +2265,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 30
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 70,
@@ -2159,7 +2297,9 @@
       ],
       "local_numbers": {
         "أدعية القرآن": 21
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 71,
@@ -2189,7 +2329,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 31
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 72,
@@ -2219,7 +2361,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 32
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 73,
@@ -2249,7 +2393,9 @@
       ],
       "local_numbers": {
         "أدعية القرآن": 22
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 74,
@@ -2279,7 +2425,9 @@
       ],
       "local_numbers": {
         "الجمعة والمواسم": 1
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 75,
@@ -2309,7 +2457,9 @@
       ],
       "local_numbers": {
         "الأحزاب الكبرى": 3
-      }
+      },
+      "custom_count": "3",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 3."
     },
     {
       "id": 76,
@@ -2339,7 +2489,9 @@
       ],
       "local_numbers": {
         "أدعية القرآن": 23
-      }
+      },
+      "custom_count": "3",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 3."
     },
     {
       "id": 77,
@@ -2369,7 +2521,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 33
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 78,
@@ -2399,7 +2553,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 34
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 79,
@@ -2429,7 +2585,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 35
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 80,
@@ -2463,7 +2621,9 @@
         "أذكار الأحوال والمناسبات": 1,
         "رقية العين والحسد والسحر": 6,
         "أدعية وآيات الرزق": 10
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 81,
@@ -2493,7 +2653,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 36
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 82,
@@ -2523,7 +2685,9 @@
       ],
       "local_numbers": {
         "أدعية القرآن": 24
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 83,
@@ -2553,7 +2717,9 @@
       ],
       "local_numbers": {
         "أدعية القرآن": 25
-      }
+      },
+      "custom_count": "3",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 3."
     },
     {
       "id": 84,
@@ -2583,7 +2749,9 @@
       ],
       "local_numbers": {
         "رقية العين والحسد والسحر": 7
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 85,
@@ -2613,7 +2781,9 @@
       ],
       "local_numbers": {
         "أدعية القرآن": 26
-      }
+      },
+      "custom_count": "3",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 3."
     },
     {
       "id": 86,
@@ -2643,7 +2813,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 37
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 87,
@@ -2673,7 +2845,9 @@
       ],
       "local_numbers": {
         "أدعية القرآن": 27
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 88,
@@ -2703,7 +2877,9 @@
       ],
       "local_numbers": {
         "أذكار الأحوال والمناسبات": 2
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 89,
@@ -2733,7 +2909,9 @@
       ],
       "local_numbers": {
         "الأحزاب الكبرى": 4
-      }
+      },
+      "custom_count": "3",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 3."
     },
     {
       "id": 90,
@@ -2763,7 +2941,9 @@
       ],
       "local_numbers": {
         "أدعية القرآن": 28
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 91,
@@ -2793,7 +2973,9 @@
       ],
       "local_numbers": {
         "أدعية القرآن": 29
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 92,
@@ -2823,7 +3005,9 @@
       ],
       "local_numbers": {
         "أدعية القرآن": 30
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 93,
@@ -2853,7 +3037,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 38
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 94,
@@ -2883,7 +3069,9 @@
       ],
       "local_numbers": {
         "أدعية القرآن": 31
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 95,
@@ -2915,7 +3103,9 @@
       "local_numbers": {
         "أدعية القرآن": 32,
         "الاستعاذة": 3
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 96,
@@ -2945,7 +3135,9 @@
       ],
       "local_numbers": {
         "الاستعاذة": 4
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 97,
@@ -2975,7 +3167,9 @@
       ],
       "local_numbers": {
         "أدعية القرآن": 33
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 98,
@@ -3007,7 +3201,9 @@
       "local_numbers": {
         "أدعية القرآن": 34,
         "اذكار الاستغفار والتوبة": 9
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 99,
@@ -3037,7 +3233,9 @@
       ],
       "local_numbers": {
         "اذكار الاستغفار والتوبة": 10
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 100,
@@ -3067,7 +3265,9 @@
       ],
       "local_numbers": {
         "الأحزاب الكبرى": 5
-      }
+      },
+      "custom_count": "3",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 3."
     },
     {
       "id": 101,
@@ -3097,7 +3297,9 @@
       ],
       "local_numbers": {
         "أدعية القرآن": 35
-      }
+      },
+      "custom_count": "3",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 3."
     },
     {
       "id": 102,
@@ -3127,7 +3329,9 @@
       ],
       "local_numbers": {
         "الأطفال والأسرة": 1
-      }
+      },
+      "custom_count": "3",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 3."
     },
     {
       "id": 103,
@@ -3157,7 +3361,9 @@
       ],
       "local_numbers": {
         "أدعية القرآن": 36
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 104,
@@ -3187,7 +3393,9 @@
       ],
       "local_numbers": {
         "أدعية القرآن": 37
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 105,
@@ -3217,7 +3425,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 39
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 106,
@@ -3247,7 +3457,9 @@
       ],
       "local_numbers": {
         "أدعية القرآن": 38
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 107,
@@ -3277,7 +3489,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 40
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 108,
@@ -3307,7 +3521,9 @@
       ],
       "local_numbers": {
         "أدعية القرآن": 39
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 109,
@@ -3339,7 +3555,9 @@
       "local_numbers": {
         "أدعية القرآن": 40,
         "أدعية وآيات الرزق": 11
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 110,
@@ -3369,7 +3587,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 41
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 111,
@@ -3399,7 +3619,9 @@
       ],
       "local_numbers": {
         "أدعية القرآن": 41
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 112,
@@ -3429,7 +3651,9 @@
       ],
       "local_numbers": {
         "أدعية وآيات الرزق": 12
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 113,
@@ -3459,7 +3683,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 42
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 114,
@@ -3489,7 +3715,9 @@
       ],
       "local_numbers": {
         "أذكار النوم": 2
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 115,
@@ -3519,7 +3747,9 @@
       ],
       "local_numbers": {
         "أدعية وآيات الرزق": 13
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 116,
@@ -3549,7 +3779,9 @@
       ],
       "local_numbers": {
         "الأحزاب الكبرى": 6
-      }
+      },
+      "custom_count": "3",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 3."
     },
     {
       "id": 117,
@@ -3579,7 +3811,9 @@
       ],
       "local_numbers": {
         "الصلاة على النبي": 1
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 118,
@@ -3609,7 +3843,9 @@
       ],
       "local_numbers": {
         "أدعية وآيات الرزق": 14
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 119,
@@ -3639,7 +3875,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 43
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 120,
@@ -3669,7 +3907,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 44
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 121,
@@ -3699,7 +3939,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 45
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 122,
@@ -3729,7 +3971,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 46
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 123,
@@ -3759,7 +4003,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 47
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 124,
@@ -3789,7 +4035,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 48
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 125,
@@ -3819,7 +4067,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 49
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 126,
@@ -3849,7 +4099,9 @@
       ],
       "local_numbers": {
         "أدعية القرآن": 42
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 127,
@@ -3879,7 +4131,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 50
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 128,
@@ -3909,7 +4163,9 @@
       ],
       "local_numbers": {
         "الأحزاب الكبرى": 7
-      }
+      },
+      "custom_count": "3",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 3."
     },
     {
       "id": 129,
@@ -3939,7 +4195,9 @@
       ],
       "local_numbers": {
         "اذكار الاستغفار والتوبة": 11
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 130,
@@ -3969,7 +4227,9 @@
       ],
       "local_numbers": {
         "أدعية القرآن": 43
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 131,
@@ -3999,7 +4259,9 @@
       ],
       "local_numbers": {
         "أدعية القرآن": 44
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 132,
@@ -4029,7 +4291,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 51
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 133,
@@ -4059,7 +4323,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 52
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 134,
@@ -4089,7 +4355,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 53
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 135,
@@ -4119,7 +4387,9 @@
       ],
       "local_numbers": {
         "الاستعاذة": 5
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 136,
@@ -4149,7 +4419,9 @@
       ],
       "local_numbers": {
         "الأحزاب الكبرى": 8
-      }
+      },
+      "custom_count": "3",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 3."
     },
     {
       "id": 137,
@@ -4179,7 +4451,9 @@
       ],
       "local_numbers": {
         "أدعية وآيات الرزق": 15
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 138,
@@ -4209,7 +4483,9 @@
       ],
       "local_numbers": {
         "أذكار الأحوال والمناسبات": 3
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 139,
@@ -4239,7 +4515,9 @@
       ],
       "local_numbers": {
         "أذكار السفر": 1
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 140,
@@ -4269,7 +4547,9 @@
       ],
       "local_numbers": {
         "أدعية القرآن": 45
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 141,
@@ -4299,7 +4579,9 @@
       ],
       "local_numbers": {
         "أدعية القرآن": 46
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 142,
@@ -4329,7 +4611,9 @@
       ],
       "local_numbers": {
         "الأحزاب الكبرى": 9
-      }
+      },
+      "custom_count": "3",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 3."
     },
     {
       "id": 143,
@@ -4359,7 +4643,9 @@
       ],
       "local_numbers": {
         "الأحزاب الكبرى": 10
-      }
+      },
+      "custom_count": "3",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 3."
     },
     {
       "id": 144,
@@ -4389,7 +4675,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 54
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 145,
@@ -4419,7 +4707,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 55
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 146,
@@ -4449,7 +4739,9 @@
       ],
       "local_numbers": {
         "أدعية وآيات الرزق": 16
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 147,
@@ -4479,7 +4771,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 56
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 148,
@@ -4509,7 +4803,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 57
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 149,
@@ -4539,7 +4835,9 @@
       ],
       "local_numbers": {
         "أدعية وآيات الرزق": 17
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 150,
@@ -4569,7 +4867,9 @@
       ],
       "local_numbers": {
         "أدعية القرآن": 47
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 151,
@@ -4599,7 +4899,9 @@
       ],
       "local_numbers": {
         "أسماء الله الحسنى": 1
-      }
+      },
+      "custom_count": "3",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 3."
     },
     {
       "id": 152,
@@ -4629,7 +4931,9 @@
       ],
       "local_numbers": {
         "أدعية القرآن": 48
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 153,
@@ -4659,7 +4963,9 @@
       ],
       "local_numbers": {
         "أدعية القرآن": 49
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 154,
@@ -4689,7 +4995,9 @@
       ],
       "local_numbers": {
         "أدعية وآيات الرزق": 18
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 155,
@@ -4719,7 +5027,9 @@
       ],
       "local_numbers": {
         "أدعية وآيات الرزق": 19
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 156,
@@ -4749,7 +5059,9 @@
       ],
       "local_numbers": {
         "أدعية وآيات الرزق": 20
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 157,
@@ -4779,7 +5091,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 58
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 158,
@@ -4809,7 +5123,9 @@
       ],
       "local_numbers": {
         "أدعية وآيات الرزق": 21
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 159,
@@ -4839,7 +5155,9 @@
       ],
       "local_numbers": {
         "أدعية وآيات الرزق": 22
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 160,
@@ -4869,7 +5187,9 @@
       ],
       "local_numbers": {
         "أدعية وآيات الرزق": 23
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 161,
@@ -4901,7 +5221,9 @@
       "local_numbers": {
         "أدعية القرآن": 50,
         "اذكار الاستغفار والتوبة": 12
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 162,
@@ -4931,7 +5253,9 @@
       ],
       "local_numbers": {
         "اذكار الاستغفار والتوبة": 13
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 163,
@@ -4961,7 +5285,9 @@
       ],
       "local_numbers": {
         "أذكار النوم": 3
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 164,
@@ -4991,7 +5317,9 @@
       ],
       "local_numbers": {
         "رقية العين والحسد والسحر": 8
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 165,
@@ -5021,7 +5349,9 @@
       ],
       "local_numbers": {
         "أدعية وآيات الرزق": 24
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 166,
@@ -5051,7 +5381,9 @@
       ],
       "local_numbers": {
         "رقية العين والحسد والسحر": 9
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 167,
@@ -5081,7 +5413,9 @@
       ],
       "local_numbers": {
         "أدعية وآيات الرزق": 25
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 168,
@@ -5113,7 +5447,9 @@
       "local_numbers": {
         "أدعية القرآن": 51,
         "اذكار الاستغفار والتوبة": 14
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 169,
@@ -5143,7 +5479,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 59
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 170,
@@ -5173,7 +5511,9 @@
       ],
       "local_numbers": {
         "أدعية وآيات الرزق": 26
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 171,
@@ -5203,7 +5543,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 60
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 172,
@@ -5233,7 +5575,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 61
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 173,
@@ -5263,7 +5607,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 62
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 174,
@@ -5293,7 +5639,9 @@
       ],
       "local_numbers": {
         "أدعية وآيات الرزق": 27
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 175,
@@ -5323,7 +5671,9 @@
       ],
       "local_numbers": {
         "أدعية وآيات الرزق": 28
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 176,
@@ -5353,7 +5703,9 @@
       ],
       "local_numbers": {
         "أذكار النوم": 4
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 177,
@@ -5393,7 +5745,9 @@
         "أذكار النوم": 5,
         "رقية العين والحسد والسحر": 10,
         "الأوراد اليومية": 63
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 178,
@@ -5423,7 +5777,9 @@
       ],
       "local_numbers": {
         "الصلاة على النبي": 2
-      }
+      },
+      "custom_count": "3",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 3."
     },
     {
       "id": 179,
@@ -5465,7 +5821,9 @@
         "رقية العين والحسد والسحر": 11,
         "الأوراد اليومية": 64,
         "الاستعاذة": 6
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 180,
@@ -5495,7 +5853,9 @@
       ],
       "local_numbers": {
         "الاستعاذة": 7
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 181,
@@ -5537,7 +5897,9 @@
         "رقية العين والحسد والسحر": 12,
         "الأوراد اليومية": 65,
         "الاستعاذة": 8
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 182,
@@ -5571,7 +5933,9 @@
         "أذكار الصباح": 6,
         "أذكار المساء": 7,
         "كنوز الأذكار ومضاعفات الأجور": 1
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 183,
@@ -5603,7 +5967,9 @@
       "local_numbers": {
         "أذكار الصباح": 7,
         "الاستعاذة": 9
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 184,
@@ -5633,7 +5999,9 @@
       ],
       "local_numbers": {
         "أذكار الصباح": 8
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 185,
@@ -5663,7 +6031,9 @@
       ],
       "local_numbers": {
         "أذكار الصباح": 9
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 186,
@@ -5695,7 +6065,9 @@
       "local_numbers": {
         "أذكار الصباح": 10,
         "أذكار المساء": 8
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 187,
@@ -5725,7 +6097,9 @@
       ],
       "local_numbers": {
         "أذكار الصباح": 11
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 188,
@@ -5767,7 +6141,9 @@
         "أذكار الصباح": 12,
         "أذكار المساء": 9,
         "الكرب والهم والدين": 1
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 189,
@@ -5799,7 +6175,9 @@
       "local_numbers": {
         "أذكار الصباح": 13,
         "أدعية وآيات الرزق": 29
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 190,
@@ -5841,7 +6219,9 @@
         "أذكار الصباح": 14,
         "الأوراد اليومية": 66,
         "كنوز الأذكار ومضاعفات الأجور": 2
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 191,
@@ -5897,7 +6277,9 @@
         "الأوراد اليومية": 67,
         "كنوز الأذكار ومضاعفات الأجور": 3,
         "الجمعة والمواسم": 2
-      }
+      },
+      "custom_count": "3",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 3."
     },
     {
       "id": 192,
@@ -5949,7 +6331,9 @@
         "أذكار المساء": 11,
         "الأوراد اليومية": 68,
         "كنوز الأذكار ومضاعفات الأجور": 4
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 193,
@@ -5981,7 +6365,9 @@
       "local_numbers": {
         "أذكار الصباح": 17,
         "الأوراد اليومية": 69
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 194,
@@ -6015,7 +6401,9 @@
         "أذكار الصباح": 18,
         "أذكار المساء": 12,
         "الأوراد اليومية": 70
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 195,
@@ -6051,7 +6439,9 @@
         "أذكار المساء": 13,
         "رقية العين والحسد والسحر": 14,
         "الأوراد اليومية": 71
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 196,
@@ -6089,7 +6479,9 @@
         "الأوراد اليومية": 72,
         "الاستعاذة": 10,
         "أذكار السفر": 2
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 197,
@@ -6123,7 +6515,9 @@
         "أذكار الصباح": 21,
         "أذكار المساء": 15,
         "الاستعاذة": 11
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 198,
@@ -6157,7 +6551,9 @@
         "أذكار الصباح": 22,
         "أذكار المساء": 16,
         "الاستعاذة": 12
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 199,
@@ -6193,7 +6589,9 @@
         "أذكار المساء": 17,
         "أذكار النوم": 8,
         "الاستعاذة": 13
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 200,
@@ -6227,7 +6625,9 @@
         "أذكار الصباح": 24,
         "أذكار المساء": 18,
         "الأوراد اليومية": 73
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 201,
@@ -6257,7 +6657,9 @@
       ],
       "local_numbers": {
         "أذكار الصباح": 25
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 202,
@@ -6289,7 +6691,9 @@
       "local_numbers": {
         "أذكار المساء": 19,
         "الاستعاذة": 14
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 203,
@@ -6319,7 +6723,9 @@
       ],
       "local_numbers": {
         "أذكار المساء": 20
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 204,
@@ -6349,7 +6755,9 @@
       ],
       "local_numbers": {
         "أذكار المساء": 21
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 205,
@@ -6379,7 +6787,9 @@
       ],
       "local_numbers": {
         "أذكار المساء": 22
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 206,
@@ -6409,7 +6819,9 @@
       ],
       "local_numbers": {
         "أذكار المساء": 23
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 207,
@@ -6439,7 +6851,9 @@
       ],
       "local_numbers": {
         "أذكار الصلاة": 4
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 208,
@@ -6469,7 +6883,9 @@
       ],
       "local_numbers": {
         "أذكار الصلاة": 5
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 209,
@@ -6499,7 +6915,9 @@
       ],
       "local_numbers": {
         "أذكار الصلاة": 6
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 210,
@@ -6529,7 +6947,9 @@
       "local_numbers": {
         "أذكار الصلاة": 7,
         "كنوز الأذكار ومضاعفات الأجور": 5
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 409,
@@ -6558,7 +6978,9 @@
       "local_numbers": {
         "أذكار الصلاة": 8,
         "كنوز الأذكار ومضاعفات الأجور": 6
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 410,
@@ -6587,7 +7009,9 @@
       "local_numbers": {
         "أذكار الصلاة": 9,
         "كنوز الأذكار ومضاعفات الأجور": 7
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 411,
@@ -6616,7 +7040,9 @@
       "local_numbers": {
         "أذكار الصلاة": 10,
         "كنوز الأذكار ومضاعفات الأجور": 8
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 211,
@@ -6646,7 +7072,9 @@
       ],
       "local_numbers": {
         "أذكار الصلاة": 11
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 212,
@@ -6690,7 +7118,9 @@
         "أذكار وأدعية الصلاة": 1,
         "أذكار الصباح": 26,
         "أذكار المساء": 24
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 213,
@@ -6720,7 +7150,9 @@
       ],
       "local_numbers": {
         "أذكار الصلاة": 13
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 214,
@@ -6754,7 +7186,9 @@
         "أذكار الصلاة": 14,
         "الاستعاذة": 15,
         "أدعية الصلاة": 1
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 215,
@@ -6786,7 +7220,9 @@
       "local_numbers": {
         "أذكار الصلاة": 15,
         "الاستعاذة": 16
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 216,
@@ -6816,7 +7252,9 @@
       ],
       "local_numbers": {
         "أذكار الصلاة": 16
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 217,
@@ -6846,7 +7284,9 @@
       ],
       "local_numbers": {
         "أذكار النوم": 9
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 218,
@@ -6876,7 +7316,9 @@
       ],
       "local_numbers": {
         "أذكار النوم": 10
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 219,
@@ -6906,7 +7348,9 @@
       ],
       "local_numbers": {
         "أذكار النوم": 11
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 220,
@@ -6936,7 +7380,9 @@
       ],
       "local_numbers": {
         "أذكار النوم": 12
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 221,
@@ -6966,7 +7412,9 @@
       ],
       "local_numbers": {
         "أذكار النوم": 13
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 222,
@@ -6996,7 +7444,9 @@
       ],
       "local_numbers": {
         "أذكار النوم": 14
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 223,
@@ -7036,7 +7486,9 @@
         "كنوز الأذكار ومضاعفات الأجور": 9,
         "اذكار الاستغفار والتوبة": 15,
         "الورد الأسبوعي": 1
-      }
+      },
+      "custom_count": "3",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 3."
     },
     {
       "id": 224,
@@ -7066,7 +7518,9 @@
       ],
       "local_numbers": {
         "أذكار النوم": 16
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 225,
@@ -7098,7 +7552,9 @@
       "local_numbers": {
         "أذكار النوم": 17,
         "أدعية وآيات الرزق": 30
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 226,
@@ -7130,7 +7586,9 @@
       "local_numbers": {
         "أذكار الأحوال والمناسبات": 4,
         "الاستعاذة": 17
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 227,
@@ -7160,7 +7618,9 @@
       ],
       "local_numbers": {
         "أذكار الأحوال والمناسبات": 5
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 228,
@@ -7190,7 +7650,9 @@
       ],
       "local_numbers": {
         "أذكار الأحوال والمناسبات": 6
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 229,
@@ -7222,7 +7684,9 @@
       "local_numbers": {
         "أذكار الأحوال والمناسبات": 7,
         "أدعية وآيات الرزق": 31
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 230,
@@ -7252,7 +7716,9 @@
       ],
       "local_numbers": {
         "أذكار الأحوال والمناسبات": 8
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 231,
@@ -7282,7 +7748,9 @@
       ],
       "local_numbers": {
         "أذكار الأحوال والمناسبات": 9
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 232,
@@ -7312,7 +7780,9 @@
       ],
       "local_numbers": {
         "أذكار الأحوال والمناسبات": 10
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 233,
@@ -7344,7 +7814,9 @@
       "local_numbers": {
         "أذكار الأحوال والمناسبات": 11,
         "أدعية وآيات الرزق": 32
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 234,
@@ -7376,7 +7848,9 @@
       "local_numbers": {
         "أذكار الأحوال والمناسبات": 12,
         "أدعية وآيات الرزق": 33
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 235,
@@ -7406,7 +7880,9 @@
       ],
       "local_numbers": {
         "أذكار الأحوال والمناسبات": 13
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 236,
@@ -7438,7 +7914,9 @@
       "local_numbers": {
         "أذكار الأحوال والمناسبات": 14,
         "الاستعاذة": 18
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 237,
@@ -7468,7 +7946,9 @@
       ],
       "local_numbers": {
         "أذكار الأحوال والمناسبات": 15
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 238,
@@ -7498,7 +7978,9 @@
       ],
       "local_numbers": {
         "أذكار الأحوال والمناسبات": 16
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 239,
@@ -7528,7 +8010,9 @@
       ],
       "local_numbers": {
         "أذكار الأحوال والمناسبات": 17
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 240,
@@ -7560,7 +8044,9 @@
       "local_numbers": {
         "أذكار الأحوال والمناسبات": 18,
         "الاستعاذة": 19
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 241,
@@ -7592,7 +8078,9 @@
       "local_numbers": {
         "أذكار الأحوال والمناسبات": 19,
         "الاستعاذة": 20
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 242,
@@ -7624,7 +8112,9 @@
       "local_numbers": {
         "أذكار الأحوال والمناسبات": 20,
         "الاستعاذة": 21
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 243,
@@ -7654,7 +8144,9 @@
       ],
       "local_numbers": {
         "أذكار الأحوال والمناسبات": 21
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 244,
@@ -7686,7 +8178,9 @@
       "local_numbers": {
         "أذكار الأحوال والمناسبات": 22,
         "الاستعاذة": 22
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 245,
@@ -7716,7 +8210,9 @@
       ],
       "local_numbers": {
         "أذكار الأحوال والمناسبات": 23
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 246,
@@ -7746,7 +8242,9 @@
       ],
       "local_numbers": {
         "رقية العين والحسد والسحر": 16
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 247,
@@ -7790,7 +8288,9 @@
         "الأوراد اليومية": 75,
         "كنوز الأذكار ومضاعفات الأجور": 10,
         "اذكار الاستغفار والتوبة": 16
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 248,
@@ -7822,7 +8322,9 @@
       "local_numbers": {
         "رقية العين والحسد والسحر": 18,
         "الأوراد اليومية": 76
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 249,
@@ -7852,7 +8354,9 @@
       ],
       "local_numbers": {
         "رقية العين والحسد والسحر": 19
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 250,
@@ -7882,7 +8386,9 @@
       ],
       "local_numbers": {
         "رقية العين والحسد والسحر": 20
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 251,
@@ -7912,7 +8418,9 @@
       ],
       "local_numbers": {
         "رقية العين والحسد والسحر": 21
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 252,
@@ -7942,7 +8450,9 @@
       ],
       "local_numbers": {
         "رقية العين والحسد والسحر": 22
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 253,
@@ -7972,7 +8482,9 @@
       ],
       "local_numbers": {
         "رقية العين والحسد والسحر": 23
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 254,
@@ -8004,7 +8516,9 @@
       "local_numbers": {
         "رقية العين والحسد والسحر": 24,
         "أدعية وآيات الرزق": 34
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 255,
@@ -8034,7 +8548,9 @@
       ],
       "local_numbers": {
         "رقية العين والحسد والسحر": 25
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 256,
@@ -8076,7 +8592,9 @@
         "رقية العين والحسد والسحر": 26,
         "الأوراد اليومية": 77,
         "كنوز الأذكار ومضاعفات الأجور": 11
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 257,
@@ -8108,7 +8626,9 @@
       "local_numbers": {
         "رقية العين والحسد والسحر": 27,
         "الكرب والهم والدين": 2
-      }
+      },
+      "custom_count": "3",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 3."
     },
     {
       "id": 258,
@@ -8152,7 +8672,9 @@
         "الكرب والهم والدين": 3,
         "أذكار الصباح": 27,
         "أذكار المساء": 25
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 259,
@@ -8186,7 +8708,9 @@
         "رقية العين والحسد والسحر": 29,
         "الأوراد اليومية": 78,
         "الاستعاذة": 23
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 260,
@@ -8218,7 +8742,9 @@
       "local_numbers": {
         "رقية العين والحسد والسحر": 30,
         "الاستعاذة": 24
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 261,
@@ -8250,7 +8776,9 @@
       "local_numbers": {
         "رقية العين والحسد والسحر": 31,
         "الأوراد اليومية": 79
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 262,
@@ -8280,7 +8808,9 @@
       ],
       "local_numbers": {
         "رقية العين والحسد والسحر": 32
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 263,
@@ -8320,7 +8850,9 @@
       "local_numbers": {
         "الأوراد اليومية": 80,
         "كنوز الأذكار ومضاعفات الأجور": 12
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 264,
@@ -8350,7 +8882,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 81
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 265,
@@ -8382,7 +8916,9 @@
       "local_numbers": {
         "الأوراد اليومية": 82,
         "الاستعاذة": 25
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 266,
@@ -8412,7 +8948,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 83
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 267,
@@ -8442,7 +8980,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 84
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 268,
@@ -8472,7 +9012,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 85
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 269,
@@ -8504,7 +9046,9 @@
       "local_numbers": {
         "الأوراد اليومية": 86,
         "الاستعاذة": 26
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 270,
@@ -8534,7 +9078,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 87
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 271,
@@ -8564,7 +9110,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 88
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 272,
@@ -8604,7 +9152,9 @@
       "local_numbers": {
         "الأوراد اليومية": 89,
         "الصلاة على النبي": 3
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 273,
@@ -8634,7 +9184,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 90
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 274,
@@ -8666,7 +9218,9 @@
       "local_numbers": {
         "الأوراد اليومية": 91,
         "الصلاة على النبي": 4
-      }
+      },
+      "custom_count": "3",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 3."
     },
     {
       "id": 275,
@@ -8698,7 +9252,9 @@
       "local_numbers": {
         "الأوراد اليومية": 92,
         "الصلاة على النبي": 5
-      }
+      },
+      "custom_count": "3",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 3."
     },
     {
       "id": 276,
@@ -8730,7 +9286,9 @@
       "local_numbers": {
         "الأوراد اليومية": 93,
         "الصلاة على النبي": 6
-      }
+      },
+      "custom_count": "3",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 3."
     },
     {
       "id": 277,
@@ -8762,7 +9320,9 @@
       "local_numbers": {
         "الأوراد اليومية": 94,
         "الصلاة على النبي": 7
-      }
+      },
+      "custom_count": "3",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 3."
     },
     {
       "id": 278,
@@ -8802,7 +9362,9 @@
       "local_numbers": {
         "الأوراد اليومية": 95,
         "كنوز الأذكار ومضاعفات الأجور": 13
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 279,
@@ -8852,7 +9414,9 @@
         "الأوراد اليومية": 96,
         "كنوز الأذكار ومضاعفات الأجور": 14,
         "الورد الأسبوعي": 2
-      }
+      },
+      "custom_count": "3",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 3."
     },
     {
       "id": 280,
@@ -8890,7 +9454,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 97
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 281,
@@ -8930,7 +9496,9 @@
       "local_numbers": {
         "الأوراد اليومية": 98,
         "كنوز الأذكار ومضاعفات الأجور": 15
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 282,
@@ -8968,7 +9536,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 99
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 283,
@@ -9006,7 +9576,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 100
-      }
+      },
+      "custom_count": "3",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 3."
     },
     {
       "id": 284,
@@ -9036,7 +9608,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 101
-      }
+      },
+      "custom_count": "3",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 3."
     },
     {
       "id": 285,
@@ -9066,7 +9640,9 @@
       ],
       "local_numbers": {
         "كنوز الأذكار ومضاعفات الأجور": 16
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 286,
@@ -9104,7 +9680,9 @@
       ],
       "local_numbers": {
         "كنوز الأذكار ومضاعفات الأجور": 17
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 287,
@@ -9134,7 +9712,9 @@
       ],
       "local_numbers": {
         "كنوز الأذكار ومضاعفات الأجور": 18
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 288,
@@ -9164,7 +9744,9 @@
       ],
       "local_numbers": {
         "الصلاة على النبي": 8
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 289,
@@ -9194,7 +9776,9 @@
       ],
       "local_numbers": {
         "الصلاة على النبي": 9
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 290,
@@ -9224,7 +9808,9 @@
       ],
       "local_numbers": {
         "الصلاة على النبي": 10
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 291,
@@ -9254,7 +9840,9 @@
       ],
       "local_numbers": {
         "الصلاة على النبي": 11
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 292,
@@ -9284,7 +9872,9 @@
       ],
       "local_numbers": {
         "الصلاة على النبي": 12
-      }
+      },
+      "custom_count": "3",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 3."
     },
     {
       "id": 293,
@@ -9314,7 +9904,9 @@
       ],
       "local_numbers": {
         "الصلاة على النبي": 13
-      }
+      },
+      "custom_count": "3",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 3."
     },
     {
       "id": 294,
@@ -9344,7 +9936,9 @@
       ],
       "local_numbers": {
         "الصلاة على النبي": 14
-      }
+      },
+      "custom_count": "3",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 3."
     },
     {
       "id": 295,
@@ -9374,7 +9968,9 @@
       ],
       "local_numbers": {
         "الصلاة على النبي": 15
-      }
+      },
+      "custom_count": "3",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 3."
     },
     {
       "id": 296,
@@ -9404,7 +10000,9 @@
       ],
       "local_numbers": {
         "الصلاة على النبي": 16
-      }
+      },
+      "custom_count": "3",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 3."
     },
     {
       "id": 297,
@@ -9434,7 +10032,9 @@
       ],
       "local_numbers": {
         "الصلاة على النبي": 17
-      }
+      },
+      "custom_count": "3",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 3."
     },
     {
       "id": 298,
@@ -9464,7 +10064,9 @@
       ],
       "local_numbers": {
         "الصلاة على النبي": 18
-      }
+      },
+      "custom_count": "3",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 3."
     },
     {
       "id": 299,
@@ -9494,7 +10096,9 @@
       ],
       "local_numbers": {
         "الصلاة على النبي": 19
-      }
+      },
+      "custom_count": "3",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 3."
     },
     {
       "id": 300,
@@ -9524,7 +10128,9 @@
       ],
       "local_numbers": {
         "الأحزاب الكبرى": 11
-      }
+      },
+      "custom_count": "3",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 3."
     },
     {
       "id": 301,
@@ -9570,7 +10176,9 @@
         "أدعية وآيات الرزق": 35,
         "أذكار الصباح": 28,
         "أذكار المساء": 26
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 302,
@@ -9602,7 +10210,9 @@
       "local_numbers": {
         "الاستعاذة": 28,
         "أدعية النبي الجامعة": 1
-      }
+      },
+      "custom_count": "3",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 3."
     },
     {
       "id": 303,
@@ -9634,7 +10244,9 @@
       "local_numbers": {
         "الاستعاذة": 29,
         "أدعية النبي الجامعة": 2
-      }
+      },
+      "custom_count": "3",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 3."
     },
     {
       "id": 304,
@@ -9666,7 +10278,9 @@
       "local_numbers": {
         "الاستعاذة": 30,
         "اذكار الاستغفار والتوبة": 17
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 305,
@@ -9696,7 +10310,9 @@
       ],
       "local_numbers": {
         "الاستعاذة": 31
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 306,
@@ -9728,7 +10344,9 @@
       "local_numbers": {
         "الاستعاذة": 32,
         "أدعية النبي الجامعة": 3
-      }
+      },
+      "custom_count": "3",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 3."
     },
     {
       "id": 307,
@@ -9760,7 +10378,9 @@
       "local_numbers": {
         "الاستعاذة": 33,
         "أدعية وآيات الرزق": 36
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 308,
@@ -9790,7 +10410,9 @@
       ],
       "local_numbers": {
         "الاستعاذة": 34
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 309,
@@ -9822,7 +10444,9 @@
       "local_numbers": {
         "الاستعاذة": 35,
         "الاستخارة والظواهر": 1
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 310,
@@ -9854,7 +10478,9 @@
       "local_numbers": {
         "أدعية النبي الجامعة": 4,
         "أدعية وآيات الرزق": 37
-      }
+      },
+      "custom_count": "3",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 3."
     },
     {
       "id": 311,
@@ -9884,7 +10510,9 @@
       ],
       "local_numbers": {
         "أدعية الصلاة": 2
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 312,
@@ -9914,7 +10542,9 @@
       ],
       "local_numbers": {
         "أدعية الصلاة": 3
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 313,
@@ -9944,7 +10574,9 @@
       ],
       "local_numbers": {
         "أدعية الصلاة": 4
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 314,
@@ -9976,7 +10608,9 @@
       "local_numbers": {
         "أدعية الصلاة": 5,
         "أدعية وآيات الرزق": 38
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 315,
@@ -10006,7 +10640,9 @@
       ],
       "local_numbers": {
         "أدعية الصلاة": 6
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 316,
@@ -10038,7 +10674,9 @@
       "local_numbers": {
         "الطعام والشراب": 1,
         "أدعية وآيات الرزق": 39
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 317,
@@ -10070,7 +10708,9 @@
       "local_numbers": {
         "الطعام والشراب": 2,
         "أدعية وآيات الرزق": 40
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 318,
@@ -10102,7 +10742,9 @@
       "local_numbers": {
         "الطعام والشراب": 3,
         "أدعية وآيات الرزق": 41
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 319,
@@ -10132,7 +10774,9 @@
       ],
       "local_numbers": {
         "الطعام والشراب": 4
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 320,
@@ -10162,7 +10806,9 @@
       ],
       "local_numbers": {
         "الطهارة والأذان والمسجد": 1
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 321,
@@ -10192,7 +10838,9 @@
       ],
       "local_numbers": {
         "الطهارة والأذان والمسجد": 2
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 322,
@@ -10222,7 +10870,9 @@
       ],
       "local_numbers": {
         "الطهارة والأذان والمسجد": 3
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 323,
@@ -10264,7 +10914,9 @@
         "الطهارة والأذان والمسجد": 4,
         "أذكار الأحوال والمناسبات": 24,
         "أذكار وأدعية الصلاة": 2
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 324,
@@ -10294,7 +10946,9 @@
       ],
       "local_numbers": {
         "أذكار السفر": 3
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 325,
@@ -10324,7 +10978,9 @@
       ],
       "local_numbers": {
         "أذكار السفر": 4
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 326,
@@ -10354,7 +11010,9 @@
       ],
       "local_numbers": {
         "المرض والموت": 1
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 327,
@@ -10384,7 +11042,9 @@
       ],
       "local_numbers": {
         "المرض والموت": 2
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 328,
@@ -10414,7 +11074,9 @@
       ],
       "local_numbers": {
         "المرض والموت": 3
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 329,
@@ -10446,7 +11108,9 @@
       "local_numbers": {
         "الكرب والهم والدين": 5,
         "أدعية وآيات الرزق": 42
-      }
+      },
+      "custom_count": "3",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 3."
     },
     {
       "id": 330,
@@ -10476,7 +11140,9 @@
       ],
       "local_numbers": {
         "اذكار الاستغفار والتوبة": 18
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 331,
@@ -10506,7 +11172,9 @@
       ],
       "local_numbers": {
         "اذكار الاستغفار والتوبة": 19
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 332,
@@ -10536,7 +11204,9 @@
       ],
       "local_numbers": {
         "اذكار الاستغفار والتوبة": 20
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 333,
@@ -10566,7 +11236,9 @@
       ],
       "local_numbers": {
         "اذكار الاستغفار والتوبة": 21
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 334,
@@ -10596,7 +11268,9 @@
       ],
       "local_numbers": {
         "اذكار الاستغفار والتوبة": 22
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 335,
@@ -10628,7 +11302,9 @@
       "local_numbers": {
         "اذكار الاستغفار والتوبة": 23,
         "الجمعة والمواسم": 3
-      }
+      },
+      "custom_count": "3",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 3."
     },
     {
       "id": 336,
@@ -10658,7 +11334,9 @@
       ],
       "local_numbers": {
         "اذكار الاستغفار والتوبة": 24
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 337,
@@ -10688,7 +11366,9 @@
       ],
       "local_numbers": {
         "اذكار الاستغفار والتوبة": 25
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 338,
@@ -10718,7 +11398,9 @@
       ],
       "local_numbers": {
         "اذكار الاستغفار والتوبة": 26
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 339,
@@ -10748,7 +11430,9 @@
       ],
       "local_numbers": {
         "اذكار الاستغفار والتوبة": 27
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 340,
@@ -10778,7 +11462,9 @@
       ],
       "local_numbers": {
         "اذكار الاستغفار والتوبة": 28
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 341,
@@ -10808,7 +11494,9 @@
       ],
       "local_numbers": {
         "اذكار الاستغفار والتوبة": 29
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 342,
@@ -10838,7 +11526,9 @@
       ],
       "local_numbers": {
         "اذكار الاستغفار والتوبة": 30
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 343,
@@ -10870,7 +11560,9 @@
       "local_numbers": {
         "الاستخارة والظواهر": 2,
         "أدعية وآيات الرزق": 43
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 344,
@@ -10900,7 +11592,9 @@
       ],
       "local_numbers": {
         "الاستخارة والظواهر": 3
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 345,
@@ -10930,7 +11624,9 @@
       ],
       "local_numbers": {
         "الاستخارة والظواهر": 4
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 346,
@@ -10960,7 +11656,9 @@
       ],
       "local_numbers": {
         "أسماء الله الحسنى": 2
-      }
+      },
+      "custom_count": "3",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 3."
     },
     {
       "id": 347,
@@ -10990,7 +11688,9 @@
       ],
       "local_numbers": {
         "أسماء الله الحسنى": 3
-      }
+      },
+      "custom_count": "3",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 3."
     },
     {
       "id": 348,
@@ -11020,7 +11720,9 @@
       ],
       "local_numbers": {
         "الجمعة والمواسم": 4
-      }
+      },
+      "custom_count": "3",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 3."
     },
     {
       "id": 349,
@@ -11050,7 +11752,9 @@
       ],
       "local_numbers": {
         "الحج والعمرة": 2
-      }
+      },
+      "custom_count": "3",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 3."
     },
     {
       "id": 350,
@@ -11080,7 +11784,9 @@
       ],
       "local_numbers": {
         "الحج والعمرة": 3
-      }
+      },
+      "custom_count": "3",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 3."
     },
     {
       "id": 351,
@@ -11110,7 +11816,9 @@
       ],
       "local_numbers": {
         "الأطفال والأسرة": 2
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 352,
@@ -11140,7 +11848,9 @@
       ],
       "local_numbers": {
         "الأطفال والأسرة": 3
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 353,
@@ -11170,7 +11880,9 @@
       ],
       "local_numbers": {
         "الورد الأسبوعي": 3
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 354,
@@ -11200,7 +11912,9 @@
       ],
       "local_numbers": {
         "الورد الأسبوعي": 4
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 355,
@@ -11242,7 +11956,9 @@
         "أدعية وآيات الرزق": 44,
         "أذكار الأحوال والمناسبات": 25,
         "أذكار وأدعية الصلاة": 3
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 356,
@@ -11272,7 +11988,9 @@
       ],
       "local_numbers": {
         "أدعية وآيات الرزق": 45
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 357,
@@ -11302,7 +12020,9 @@
       ],
       "local_numbers": {
         "أذكار الأحوال والمناسبات": 26
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 358,
@@ -11332,7 +12052,9 @@
       ],
       "local_numbers": {
         "أذكار الأحوال والمناسبات": 27
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 359,
@@ -11362,7 +12084,9 @@
       ],
       "local_numbers": {
         "أذكار الأحوال والمناسبات": 28
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 360,
@@ -11392,7 +12116,9 @@
       ],
       "local_numbers": {
         "أذكار الأحوال والمناسبات": 29
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 361,
@@ -11422,7 +12148,9 @@
       ],
       "local_numbers": {
         "أذكار الأحوال والمناسبات": 30
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 362,
@@ -11454,7 +12182,9 @@
       "local_numbers": {
         "أذكار الصباح": 29,
         "أذكار المساء": 27
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 363,
@@ -11486,7 +12216,9 @@
       "local_numbers": {
         "أذكار الصباح": 30,
         "أذكار المساء": 28
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 366,
@@ -11518,7 +12250,9 @@
       "local_numbers": {
         "أذكار الصباح": 31,
         "أذكار المساء": 29
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 367,
@@ -11552,7 +12286,9 @@
         "الكرب والهم والدين": 6,
         "أذكار الصباح": 32,
         "أذكار المساء": 30
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 371,
@@ -11588,7 +12324,9 @@
         "أذكار المساء": 31,
         "الأوراد اليومية": 102,
         "كنوز الأذكار ومضاعفات الأجور": 19
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 373,
@@ -11624,7 +12362,9 @@
         "أذكار المساء": 32,
         "الأوراد اليومية": 103,
         "كنوز الأذكار ومضاعفات الأجور": 20
-      }
+      },
+      "custom_count": "1",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 1."
     },
     {
       "id": 375,
@@ -11660,7 +12400,9 @@
         "أذكار المساء": 33,
         "الأوراد اليومية": 104,
         "كنوز الأذكار ومضاعفات الأجور": 21
-      }
+      },
+      "custom_count": "1",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 1."
     },
     {
       "id": 377,
@@ -11696,7 +12438,9 @@
         "أذكار المساء": 34,
         "الأوراد اليومية": 105,
         "كنوز الأذكار ومضاعفات الأجور": 22
-      }
+      },
+      "custom_count": "1",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 1."
     },
     {
       "id": 378,
@@ -11726,7 +12470,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 106
-      }
+      },
+      "custom_count": "1",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 1."
     },
     {
       "id": 379,
@@ -11762,7 +12508,9 @@
         "أذكار المساء": 35,
         "الأوراد اليومية": 107,
         "كنوز الأذكار ومضاعفات الأجور": 23
-      }
+      },
+      "custom_count": "1",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 1."
     },
     {
       "id": 381,
@@ -11798,7 +12546,9 @@
         "أذكار المساء": 36,
         "الأوراد اليومية": 108,
         "كنوز الأذكار ومضاعفات الأجور": 24
-      }
+      },
+      "custom_count": "1",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 1."
     },
     {
       "id": 383,
@@ -11834,7 +12584,9 @@
         "أذكار المساء": 37,
         "الأوراد اليومية": 109,
         "كنوز الأذكار ومضاعفات الأجور": 25
-      }
+      },
+      "custom_count": "1",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 1."
     },
     {
       "id": 385,
@@ -11870,7 +12622,9 @@
         "أذكار المساء": 38,
         "الأوراد اليومية": 110,
         "كنوز الأذكار ومضاعفات الأجور": 26
-      }
+      },
+      "custom_count": "1",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 1."
     },
     {
       "id": 387,
@@ -11906,7 +12660,9 @@
         "أذكار المساء": 39,
         "الأوراد اليومية": 111,
         "كنوز الأذكار ومضاعفات الأجور": 27
-      }
+      },
+      "custom_count": "1",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 1."
     },
     {
       "id": 389,
@@ -11942,7 +12698,9 @@
         "أذكار المساء": 40,
         "الأوراد اليومية": 112,
         "كنوز الأذكار ومضاعفات الأجور": 28
-      }
+      },
+      "custom_count": "1",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 1."
     },
     {
       "id": 390,
@@ -11972,7 +12730,9 @@
       ],
       "local_numbers": {
         "الأوراد اليومية": 113
-      }
+      },
+      "custom_count": "1",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 1."
     },
     {
       "id": 391,
@@ -12008,7 +12768,9 @@
         "أذكار المساء": 41,
         "الأوراد اليومية": 114,
         "كنوز الأذكار ومضاعفات الأجور": 29
-      }
+      },
+      "custom_count": "1",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 1."
     },
     {
       "id": 393,
@@ -12044,7 +12806,9 @@
         "أذكار المساء": 42,
         "الأوراد اليومية": 115,
         "كنوز الأذكار ومضاعفات الأجور": 30
-      }
+      },
+      "custom_count": "1",
+      "source_ijtihadi_text_ar": "عدد اجتهادي محفوظ من المصدر: 1."
     },
     {
       "id": 399,
@@ -12074,7 +12838,9 @@
       ],
       "local_numbers": {
         "كنوز الأذكار ومضاعفات الأجور": 31
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 401,
@@ -12104,7 +12870,9 @@
       ],
       "local_numbers": {
         "أذكار الأحوال والمناسبات": 31
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 402,
@@ -12134,7 +12902,9 @@
       ],
       "local_numbers": {
         "أذكار الأحوال والمناسبات": 32
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 403,
@@ -12164,7 +12934,9 @@
       ],
       "local_numbers": {
         "أذكار الأحوال والمناسبات": 33
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 404,
@@ -12194,7 +12966,9 @@
       ],
       "local_numbers": {
         "أذكار وأدعية الصلاة": 4
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     },
     {
       "id": 408,
@@ -12226,7 +13000,9 @@
       "local_numbers": {
         "أذكار الصباح": 45,
         "أذكار المساء": 43
-      }
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": ""
     }
   ],
   "by_sheet": {
