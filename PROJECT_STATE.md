@@ -5324,4 +5324,4 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - Preserved group-specific progress contexts, group opening behavior, membership ordering and drag-reordering behavior.
 - No Quran, Prayer, reader, content-package or schedule logic was changed.
 - Isolated the external Quran-source publishing workflow: automatic push/PR runs now require a change to `tools/build_quranpedia_tafsir_packages.py`; manual dispatch remains available. Adhkar-only commits no longer start that external collection/publish workflow.
-- APK and emulator jobs were not run. Exact-head no-APK verification is requested.
+- APK and emulator jobs were not run. Exact-head no-APK verification is requested by the following documentation-only [verify] trigger commit.
