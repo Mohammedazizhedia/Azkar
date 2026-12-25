@@ -97,111 +97,41 @@ internal fun AdhkarReadingCard(
                 )
             }
     ) {
-        // Three fixed visual zones keep the completion marker centered on both phones and tablets.
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier.weight(1f),
-                contentAlignment = Alignment.CenterStart
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Text(
-                        dhikr.categoryLabel,
-                        color = palette.accent,
-                        fontSize = (9 * fontScale).sp,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Text(
-                        "ذكر $sequenceNumber",
-                        color = palette.muted,
-                        fontSize = 8.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1
-                    )
-                    Text(
-                        dhikr.title,
-                        modifier = Modifier.weight(1f, fill = false),
-                        color = readingContentColor,
-                        fontSize = (10 * fontScale).sp,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-            }
-
-            val statusColor = if (count >= target) {
-                ensureContrast(androidx.compose.ui.graphics.Color(0xFF2F8068), listOf(palette.surface))
-            } else palette.muted
-            Box(
-                modifier = Modifier.width(84.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(5.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(
-                        Modifier.size(8.dp).clip(CircleShape).background(statusColor)
-                    )
-                    Text(
-                        if (count >= target) "مكتملة" else "غير مكتملة",
-                        color = statusColor,
-                        fontSize = 9.sp,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1
-                    )
-                }
-            }
-
-            Box(
-                modifier = Modifier.weight(1f),
-                contentAlignment = Alignment.CenterEnd
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(0.dp)
-                ) {
-                    if (showManagementActions) {
-                        AdhkarManagementSection(
-                            item = dhikr,
-                            isFavorite = isFavorite,
-                            note = note,
-                            palette = palette,
-                            onToggleFavorite = onToggleFavorite,
-                            onSaveNote = onSaveNote,
-                            onEditDhikr = onEditDhikr,
-                            onMoveToTrash = onMoveToTrash
+        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+            val compactHeader = maxWidth < 380.dp
+            if (compactHeader) {
+                // On narrow phones, move status to its own line so actions keep their touch targets.
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                            AdhkarReadingHeaderMetadata(dhikr, sequenceNumber, readingContentColor, palette, fontScale)
+                        }
+                        AdhkarReadingHeaderActions(
+                            dhikr, showManagementActions, showReorderHandle, isFavorite, note, palette,
+                            onToggleFavorite, onSaveNote, onEditDhikr, onMoveToTrash,
+                            reorderListState, reorderVisibleIds, onReorderDrop, onReorderTargetChanged
                         )
                     }
-                    if (showReorderHandle) {
-                        Box(
-                            modifier = Modifier.size(30.dp).clip(CircleShape)
-                                .background(palette.background.copy(alpha = .62f))
-                                .dhikrReorderDragHandle(
-                                    dhikrId = dhikr.id,
-                                    listState = reorderListState,
-                                    visibleIds = reorderVisibleIds,
-                                    onDrop = onReorderDrop,
-                                    onTargetChanged = onReorderTargetChanged
-                                ),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                Icons.Default.DragHandle,
-                                contentDescription = "اضغط مطولًا واسحب لإعادة ترتيب الذكر",
-                                tint = palette.muted,
-                                modifier = Modifier.size(17.dp)
-                            )
-                        }
+                    AdhkarReadingHeaderStatus(count, target, palette, Modifier.fillMaxWidth())
+                }
+            } else {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                        AdhkarReadingHeaderMetadata(dhikr, sequenceNumber, readingContentColor, palette, fontScale)
+                    }
+                    AdhkarReadingHeaderStatus(count, target, palette, Modifier.width(84.dp))
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+                        AdhkarReadingHeaderActions(
+                            dhikr, showManagementActions, showReorderHandle, isFavorite, note, palette,
+                            onToggleFavorite, onSaveNote, onEditDhikr, onMoveToTrash,
+                            reorderListState, reorderVisibleIds, onReorderDrop, onReorderTargetChanged
+                        )
                     }
                 }
             }
@@ -270,3 +200,88 @@ internal fun AdhkarReadingCard(
 
 
 }
+
+@Composable
+private fun AdhkarReadingHeaderMetadata(
+    dhikr: Dhikr,
+    sequenceNumber: Int,
+    readingContentColor: androidx.compose.ui.graphics.Color,
+    palette: Palette,
+    fontScale: Float
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Text(dhikr.categoryLabel, color = palette.accent, fontSize = (9 * fontScale).sp,
+            fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text("ذكر $sequenceNumber", color = palette.muted, fontSize = 8.sp,
+            fontWeight = FontWeight.SemiBold, maxLines = 1)
+        Text(dhikr.title, modifier = Modifier.weight(1f, fill = false), color = readingContentColor,
+            fontSize = (10 * fontScale).sp, fontWeight = FontWeight.Bold, maxLines = 1,
+            overflow = TextOverflow.Ellipsis)
+    }
+}
+
+@Composable
+private fun AdhkarReadingHeaderStatus(
+    count: Int,
+    target: Int,
+    palette: Palette,
+    modifier: Modifier
+) {
+    val statusColor = if (count >= target) {
+        ensureContrast(androidx.compose.ui.graphics.Color(0xFF2F8068), listOf(palette.surface))
+    } else palette.muted
+    Box(modifier = modifier, contentAlignment = Alignment.Center) {
+        Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(8.dp).clip(CircleShape).background(statusColor))
+            Text(if (count >= target) "مكتملة" else "غير مكتملة", color = statusColor,
+                fontSize = 9.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+        }
+    }
+}
+
+@Composable
+private fun AdhkarReadingHeaderActions(
+    dhikr: Dhikr,
+    showManagementActions: Boolean,
+    showReorderHandle: Boolean,
+    isFavorite: Boolean,
+    note: String,
+    palette: Palette,
+    onToggleFavorite: () -> Unit,
+    onSaveNote: (String) -> Unit,
+    onEditDhikr: (Dhikr) -> Unit,
+    onMoveToTrash: () -> Unit,
+    reorderListState: LazyListState,
+    reorderVisibleIds: List<String>,
+    onReorderDrop: (String) -> Unit,
+    onReorderTargetChanged: (String?) -> Unit
+) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(0.dp)) {
+        if (showManagementActions) {
+            AdhkarManagementSection(
+                item = dhikr, isFavorite = isFavorite, note = note, palette = palette,
+                onToggleFavorite = onToggleFavorite, onSaveNote = onSaveNote,
+                onEditDhikr = onEditDhikr, onMoveToTrash = onMoveToTrash
+            )
+        }
+        if (showReorderHandle) {
+            Box(
+                modifier = Modifier.size(30.dp).clip(CircleShape)
+                    .background(palette.background.copy(alpha = .62f))
+                    .dhikrReorderDragHandle(
+                        dhikrId = dhikr.id, listState = reorderListState, visibleIds = reorderVisibleIds,
+                        onDrop = onReorderDrop, onTargetChanged = onReorderTargetChanged
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(Icons.Default.DragHandle, contentDescription = "اضغط مطولًا واسحب لإعادة ترتيب الذكر",
+                    tint = palette.muted, modifier = Modifier.size(17.dp))
+            }
+        }
+    }
+}
+\n
