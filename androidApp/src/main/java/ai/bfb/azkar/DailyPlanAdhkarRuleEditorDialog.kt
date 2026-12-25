@@ -599,7 +599,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
-                    Text("طريقة الإضافة", style = MaterialTheme.typography.labelLarge)
+                    Text("موعد ظهور الذكر", style = MaterialTheme.typography.labelLarge)
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         FilterChip(selected = routine, onClick = { routine = true }, label = { Text("يتكرر تلقائيًا") })
                         if (initialRecurrence == null || initialRecurrence is PlanRecurrence.Once) {
@@ -607,7 +607,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                         }
                     }
                     Text(
-                        if (routine) "سيظهر الذكر في الأيام التالية حسب التكرار المختار." else "سيُضاف إلى التاريخ المحدد فقط.",
+                        if (routine) "سيظهر الذكر تلقائيًا وفق الجدول الذي تحدده." else "سيظهر مرة واحدة في التاريخ المحدد دون تكرار.",
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodySmall
                     )
@@ -618,7 +618,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                             readOnly = true,
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true,
-                            label = { Text("تاريخ نهاية الروتين (اختياري، YYYY-MM-DD)") },
+                            label = { Text("تاريخ انتهاء التكرار (اختياري، YYYY-MM-DD)") },
                             placeholder = { Text("اضغط لاختيار التاريخ من التقويم") },
                             trailingIcon = {
                                 TextButton(onClick = {
