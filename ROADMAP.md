@@ -4710,5 +4710,5 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Add color pickers and theme-default reset in Appearance Studio; apply changes immediately.
 - [x] Apply contrast correction against the current background/surface before rendering.
 - [x] Repair the Daily Plan Adhkar editor dialog's malformed nesting.
-- [ ] Exact-head Kotlin compilation, unit tests, Android test compilation and lint verification pending.
-- No APK or emulator unless explicitly requested.
+- [ ] Exact-head Kotlin compilation, unit tests, Android test compilation and lint verification pending after the final dialog-scope correction.
+- [ ] User-authorized signed APK packaging after verification passes; no emulator.
