@@ -4800,3 +4800,7 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Remove the duplicate progress value from the header; retain the target-first counter in its dedicated row.
 - [x] Preserve virtue/source beside the counter and the tasbeeh action below.
 - [ ] Complete exact-main Kotlin compilation, unit tests, Android test compilation, and lint through the `[verify]` CI gate; no emulator and no APK.
+
+## 2026-12-26 — Daily Plan completion marker
+- [x] Make completed status visibly filled green and incomplete status visibly hollow in the existing card header.
+- [ ] Run exact-main Kotlin compilation, unit tests, Android test compilation, and lint. No APK or emulator.
