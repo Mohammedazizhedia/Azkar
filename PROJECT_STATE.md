@@ -5543,3 +5543,11 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - Quran text gate remains open: 181 referenced records, 27 with omission markers. No text was guessed. Exact-head verification is queued/running; no APK or emulator.
 - Taxonomy choice (28 master groups vs 26 actual tabs) requires user approval before changing the active app groups.
 - Audit: `docs/content/V12_SOURCE_MEMBERSHIP_AND_QURAN_AUDIT_2026-12-26.md`.
+
+
+## 2026-12-26 — Daily Plan Adhkar card status
+
+- Updated `DailyPlanAdhkarCard.kt` on `main` in commit `ff103f426281c51c5433f2dd897f152ccd175d86`.
+- Header now shows completion status only (`مكتمل` / `غير مكتمل`); the duplicate target/achieved label was removed.
+- The dedicated counter row still displays target first, virtue/source remain alongside it, and the tasbeeh action remains below.
+- This is a source-level correction only. Compilation/test verification is pending; no APK or emulator was run.
