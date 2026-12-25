@@ -21,7 +21,6 @@ object AzkarEncyclopediaJsonImporter {
         "أذكار الصباح" to SectionDefinition("morning", DhikrCollection.MORNING),
         "أذكار المساء" to SectionDefinition("evening", DhikrCollection.EVENING),
         "أذكار الصلاة" to SectionDefinition("after_prayer", DhikrCollection.AFTER_PRAYER),
-        "أذكار وأدعية الصلاة" to SectionDefinition("after_prayer", DhikrCollection.AFTER_PRAYER),
         "أذكار النوم" to SectionDefinition("sleep", DhikrCollection.GENERAL),
         "أذكار الأحوال والمناسبات" to SectionDefinition("occasions", DhikrCollection.GENERAL),
         "رقية العين والحسد والسحر" to SectionDefinition("ruqyah", DhikrCollection.GENERAL),
