@@ -3526,3 +3526,9 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 ## 2026-12-25 — CI correction
 - Removed the invalid trailing escape from `AdhkarReadingCard.kt` after CI identified the Kotlin EOF syntax error.
 - Confirmed weekly day selection is laid out as two rows on narrow screens.
+
+
+## 2026-12-25 — Daily Adhkar verification
+- GitHub Actions run `51761583136` passed on exact `main` head `7c899d9`: Kotlin compilation, unit tests, Android test compilation and lint succeeded.
+- Source review confirms linked-group cards expose member/completed counts, percentage, progress, reorder and open actions; appointment management exposes active/paused filters, pause/resume and schedule-only deletion.
+- No APK or emulator/instrumentation run. Visual acceptance on phone/tablet remains pending.
