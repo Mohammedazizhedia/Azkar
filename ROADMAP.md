@@ -4575,3 +4575,10 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Replace inline group links with independent Adhkar group progress cards while preserving each group's progress context and drag order.
 - [ ] Run exact-head no-APK Kotlin/unit-test/Android test compilation/lint verification.
 - [ ] Visual acceptance on phone and Huawei MatePad remains pending. No APK or emulator unless explicitly requested.
+
+
+## 2026-12-25 — Appointment source preservation
+- [x] Carry the actual rule origin into appointment entries and reuse it when opening the editor.
+- [ ] Run exact-head no-APK Kotlin/unit-test/Android test compilation/lint verification.
+- [ ] Complete phone/tablet visual acceptance for Adhkar group cards and the appointments center.
+- Constraint: no APK build and no emulator unless explicitly requested.
