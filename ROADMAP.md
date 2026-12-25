@@ -1,3 +1,17 @@
+## 2026-12-25 — Daily Adhkar progress and small-screen review
+
+- [x] Preserve explicitly customized per-dhikr targets when opening Daily Plan sessions.
+- [x] Separate active session counters from date-scoped cumulative achievement totals.
+- [x] Display cumulative totals on linked-group cards after session completion/reset.
+- [x] Scope contextual reset to completed member IDs; preserve other members and cumulative totals.
+- [x] Add regression coverage for scoped reset and total preservation.
+- [x] Allow long group names to wrap to two lines on narrow screens.
+- [x] Preserve appointment rule origin when editing; do not infer origin from recurrence type.
+- [ ] Run exact-head Kotlin compilation, unit tests, Android test compilation and lint.
+- [ ] Finish responsive review of appointment editor and group cards on narrow phone widths.
+- [ ] Confirm prior-day progress is isolated and remains readable when switching plan dates.
+- No APK or emulator unless explicitly requested.
+
 ## 2026-12-25 — Daily Plan quality gate and legacy audit
 
 - [x] Verify Kotlin compilation, unit tests, Android test compilation, and lint on the exact main head (commit `c2178db`).
