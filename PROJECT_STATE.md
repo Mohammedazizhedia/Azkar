@@ -1,3 +1,12 @@
+## 2026-12-25 — Correction: Daily Plan Adhkar card redesign
+
+- The earlier reuse-based implementation did not satisfy the requested visual redesign. Its historical description below is superseded.
+- Added a dedicated `DailyPlanAdhkarCard` composable and switched the active Daily Plan V2 Adhkar display to it; it no longer delegates its card layout to `AdhkarReadingCard`.
+- The dedicated card uses the existing persisted `customAdhkarTextHex` setting through the resolved palette, applies contrast protection, and keeps the target-first counter contract (`target / achieved`, e.g. `10 / 2`).
+- Existing app text, secondary text, and adhkar text color pickers plus SharedPreferences persistence were confirmed in source; no duplicate settings store was added.
+- Adhkar creation remains a single entry action. Recurrence/one-time selection stays inside the same editor; the separate routine/non-routine buttons remain limited to Quran and Prayer.
+- Exact-head Kotlin compilation, unit tests, Android test compilation, and lint are pending. No emulator was run. A new APK is not yet validated.
+
 ## 2026-12-25 — Daily Plan Adhkar reading-card refinement
 
 - Reused the established `AdhkarReadingCard` in Daily Plan instead of introducing a parallel card component; existing reader content and layout remain the base.
