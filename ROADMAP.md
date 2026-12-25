@@ -4731,4 +4731,4 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Place the Tasbeeh button below that row; preserve counter actions and focus-mode behavior.
 - [x] Apply existing configurable text/accent colors consistently with contrast correction.
 - [x] Keep completion green isolated to the header status; preserve selected accent on the counter and Tasbeeh action.
-- [ ] Run exact-main Kotlin compilation, unit tests, Android test compilation and lint, then package the signed update-compatible APK. No emulator.
+- [ ] Exact-main Kotlin compilation, unit tests, Android test compilation and lint, followed by the signed update-compatible APK. Build trigger is the next commit; emulator remains excluded.
