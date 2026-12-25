@@ -76,7 +76,7 @@ internal fun AdhkarCounterSection(
 
     if (focusMode) {
         Column(
-            Modifier.fillMaxWidth().padding(vertical = 12.dp),
+            (if (compactCounterWidth) Modifier.widthIn(max = 190.dp) else Modifier.fillMaxWidth()).padding(vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
