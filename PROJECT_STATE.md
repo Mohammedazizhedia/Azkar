@@ -5504,3 +5504,13 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - Included scope: current Daily Plan Adhkar card layout and configurable app/adhkar text colors, plus all previously verified `main` changes.
 - Build gate: exact-head Kotlin compilation, unit tests, Android test compilation, lint, stable signing-key verification, then signed APK packaging.
 - Emulator is excluded. Do not mark Build 36 complete until the APK artifact and signature/version metadata are verified.
+
+
+## 2026-12-26 — Daily Plan group creation correction
+
+- Root cause found in the active V2 editor: its “new group” action only composed already-existing groups. It did not create a regular group from the dhikr selected in the same Daily Plan flow; with no saved groups, this made group creation effectively unavailable there.
+- Fixed on `main`: the Adhkar editor now offers “إنشاء مجموعة من الأذكار المحددة”, asks for a name, deduplicates canonical V11 dhikr IDs, and submits a group-link draft. The Dashboard persists those IDs on the new user group and links that group into the selected date/schedule.
+- Existing canonical dhikr records remain single-source; groups contain references only. Existing composite-group behavior is retained.
+- Commits: `33ebdd8` (editor flow), `2cbfeac` (persist membership), `96116ab` / `29c759d` (domain test coverage).
+- Build 36 was not a functional implementation commit: its source diff only reserved the build number and updated documentation. Do not treat Build 36 as visual acceptance of the card or color changes.
+- Current verification status: not yet run on this exact head. No APK or emulator.
