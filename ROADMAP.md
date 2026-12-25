@@ -4722,3 +4722,12 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Repair the Daily Plan Adhkar editor dialog's malformed nesting.
 - [ ] Exact-head Kotlin compilation, unit tests, Android test compilation and lint verification pending after the final dialog-scope correction.
 - [ ] User-authorized signed APK packaging after verification passes; no emulator.
+
+## Daily Plan Adhkar — card layout and color pass (2026-12-25)
+
+- [x] Preserve all current header data/settings; adjust only the completion mark to filled/outlined states.
+- [x] Keep dhikr text directly below the unchanged header.
+- [x] Place virtue/source on the right and the unchanged target-first counter on the left in one row.
+- [x] Place the Tasbeeh button below that row; preserve counter actions and focus-mode behavior.
+- [x] Apply existing configurable text/accent colors consistently with contrast correction.
+- [ ] Run exact-main Kotlin compilation, unit tests, Android test compilation and lint. No APK or emulator.
