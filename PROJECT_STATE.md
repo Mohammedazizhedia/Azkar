@@ -1,3 +1,16 @@
+# Current project state — 2026-12-25
+
+## Active scope: Daily Plan Adhkar only
+
+- Main remains the only active implementation line; Quran and Prayer behavior are out of scope.
+- Per-dhikr custom targets are now honored when starting Daily Plan sessions.
+- Progress has separate active counters and date-scoped cumulative totals. Completion resets presentation counters only; cumulative daily totals and event IDs remain stored.
+- Contextual resets are scoped to completed members in the active group context, preserving other group members.
+- Group cards use cumulative totals; long group names can wrap on small screens.
+- Appointment edit source is carried as `PlanRuleOrigin`, preserving routine vs scheduled identity regardless of recurrence.
+- Regression test added for contextual reset isolation and total preservation.
+- Verification still required on the exact latest `main` head. No APK or emulator has been run.
+
 ## 2026-12-25 — Daily Plan verification and legacy-source audit
 
 - Verified commit `c2178db12166cc9542d225f4fbafc06047f91164`: Kotlin compilation, unit tests, Android test compilation, and Android lint all completed successfully in [run 51727498352](https://github.com/Mohammedazizhedia/Azkar/actions/runs/51727498352).
