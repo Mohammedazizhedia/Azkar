@@ -95,7 +95,7 @@ internal fun DailyEncyclopediaManagerScreen(
         ) {
             Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                 Text(
-                    "التعديلات هنا شخصية ومحفوظة على هذا الجهاز؛ لا تغيّر ملف V11 المرجعي أو مصدر الذكر.",
+                    "التعديلات هنا شخصية ومحفوظة على هذا الجهاز؛ لا تغيّر ملف V12 المرجعي أو مصدر الذكر.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 10.sp
                 )
