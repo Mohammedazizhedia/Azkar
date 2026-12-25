@@ -1226,9 +1226,10 @@ internal fun DailyPlanDashboardV2Content(
                                                                 listOfNotNull(projected.item.legacyPayload?.dhikrId, projected.item.canonicalContentId)
                                                         }.distinct()
                                                     val groupCompletedForCard = groupMemberIdsForCard.count { dhikrId ->
-                                                        val current = userGroupId?.let { groupId ->
-                                                            dailyDhikrContextCounts[DailyPlanDhikrProgress.contextKey(dhikrId, groupId)]
-                                                        } ?: dailyDhikrCounts[dhikrId] ?: 0
+                                                        val progressContext = progressContextId ?: userGroupId
+                                                        val current = progressContext?.let { contextId ->
+                                                            dailyDhikrContextCounts[DailyPlanDhikrProgress.contextKey(dhikrId, contextId)] ?: 0
+                                                        } ?: (dailyDhikrCounts[dhikrId] ?: 0)
                                                         current >= resolveAdhkarTarget(dhikrId, userGroupId, 1).coerceAtLeast(1)
                                                     }
                                                     val groupPercentForCard = if (groupMemberIdsForCard.isEmpty()) 0 else
