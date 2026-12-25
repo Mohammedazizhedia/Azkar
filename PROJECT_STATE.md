@@ -1,3 +1,4 @@
+- Verification follow-up: restored the missing closing brace in the general Settings default-count section after removing duplicate ijtihadi controls. Re-run Kotlin/tests/lint before treating this work as verified.
 ## 2026-12-25 — Daily Plan visibility + single ijtihadi settings owner
 
 - Corrected the Daily Plan reader's Compose visibility cache dependencies: session-hidden and session-dismissed member sets now invalidate the visible adhkar projection. Completion still resets only active presentation counters; target values and cumulative totals remain unchanged.
