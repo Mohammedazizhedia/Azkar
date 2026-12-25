@@ -3574,4 +3574,4 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Added color pickers to Appearance Studio; changes apply immediately and can be reset to the selected theme defaults.
 - Enforced readable contrast against the active app/card surfaces before applying custom text colors.
 - Fixed the malformed nested dialog structure in the Daily Plan Adhkar rule editor that caused cascading Kotlin compilation errors.
-- Exact-head no-APK verification pending. No APK or emulator.
+- Removed the extra dialog closure that caused the Compose editor body to compile outside its composable scope. Exact-head verification is pending; APK packaging is now explicitly requested and will follow a passing verification run. No emulator.
