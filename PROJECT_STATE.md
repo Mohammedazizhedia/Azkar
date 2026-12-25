@@ -5481,5 +5481,5 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - Preserved the complete existing card header data and its order; only the completion presentation changed to a filled status circle when the target is reached and an outlined empty circle while incomplete.
 - Reordered the card body to: existing header → dhikr text → one shared row with virtue/source on the right and the unchanged target-first counter on the left → Tasbeeh button.
 - Kept the counter actions, target editing, reset confirmation, progress bar, and focus-mode interaction intact. The ordinary Adhkar counter default layout is unchanged.
-- Applied the existing persisted card-text, secondary-text, and accent color roles consistently across body, virtue/source, completion state, counter, and Tasbeeh action, with contrast correction.
-- Source and unit-test changes are on main. Exact-head Kotlin/unit-test/Android-test-compilation/lint verification is pending; no APK or emulator.
+- Mapped card text to the existing persisted settings: dhikr text, secondary virtue text, source/accent text, and app accent. Completion green is isolated to the header status only; it no longer recolors the counter or Tasbeeh action.
+- Source and unit-test changes are on main. Exact-head verification and APK packaging are being run; no emulator.
