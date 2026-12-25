@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.sp
 import ai.bfb.azkar.domain.dailyplan.PlanItem
 import ai.bfb.azkar.domain.dailyplan.PlanPlacement
 import ai.bfb.azkar.domain.dailyplan.PlanRecurrence
+import ai.bfb.azkar.domain.dailyplan.PlanRuleOrigin
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -58,6 +59,7 @@ internal data class MyAppointmentEntry(
     val item: PlanItem,
     val placement: PlanPlacement,
     val recurrence: PlanRecurrence,
+    val origin: PlanRuleOrigin,
     val enabled: Boolean,
     val occursToday: Boolean,
     val activeFrom: LocalDate? = null,
