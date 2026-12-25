@@ -4582,3 +4582,13 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [ ] Run exact-head no-APK Kotlin/unit-test/Android test compilation/lint verification.
 - [ ] Complete phone/tablet visual acceptance for Adhkar group cards and the appointments center.
 - Constraint: no APK build and no emulator unless explicitly requested.
+
+
+## 2026-12-25 — Daily Adhkar progress integrity
+- [x] Align group card targets, reader target overrides and ijtihadi group rules.
+- [x] Prevent group summaries from reading another context's unscoped counters.
+- [x] Preserve cumulative daily totals when manually resetting an in-plan counter.
+- [x] Reset only the completed session's active counters; isolate unscoped sessions by their member IDs.
+- [x] Preserve date-keyed previous-day progress and archive cumulative/active ledgers at closure.
+- [ ] Exact-head no-APK Kotlin/unit-test/Android test compilation/lint verification.
+- [ ] Phone/tablet visual acceptance remains pending. No APK or emulator unless explicitly requested.
