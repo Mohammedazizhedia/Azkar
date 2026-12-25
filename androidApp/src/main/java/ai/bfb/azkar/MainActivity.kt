@@ -1264,6 +1264,14 @@ private fun AzkarApp(
             }
         })
     }
+    fun resolveDailyPlanDhikrTarget(item: Dhikr, groupId: String? = null, fallback: Int = item.initialTarget): Int =
+        if (customTargets[item.id] == true) {
+            (targets[item.id] ?: fallback).coerceAtLeast(1)
+        } else if (appSettings.useIjtihadiCounts) {
+            ijtihadiDefaultTarget(item, groupId)
+        } else {
+            normalDefaultTarget(item)
+        }.coerceAtLeast(1)
     var progress by remember(globalAdhkarSessionGateway, allAdhkar) {
         mutableStateOf(allAdhkar.associate { it.id to globalAdhkarSessionGateway.count(it.id) })
     }
@@ -1808,8 +1816,7 @@ private fun AzkarApp(
         restoreHiddenAdhkarWhenReturningHome()
         val resolvedTargetsByPlacement = selectedDhikrs.associate { dhikr ->
             dhikr.id to (
-                if (appSettings.useIjtihadiCounts) ijtihadiDefaultTarget(dhikr, projectedItem?.adhkarGroupId)
-                else normalDefaultTarget(dhikr)
+                resolveDailyPlanDhikrTarget(dhikr, projectedItem?.adhkarGroupId)
             ).coerceAtLeast(1)
         }
         dailyPlanSessionTargetOverrides = selectedDhikrs.associate { dhikr ->
@@ -4391,7 +4398,7 @@ private fun AzkarApp(
                 adhkarOptions = allAdhkar,
                 resolveAdhkarTarget = { placementId, groupId, currentTarget ->
                     val item = allAdhkar.firstOrNull { it.id == placementId || it.canonicalDhikrId == placementId }
-                    item?.let { if (appSettings.useIjtihadiCounts) ijtihadiDefaultTarget(it, groupId) else normalDefaultTarget(it) }
+                    item?.let { resolveDailyPlanDhikrTarget(it, groupId, currentTarget) }
                         ?: currentTarget.coerceAtLeast(1)
                 },
                 adhkarFontScale = fontScale,
