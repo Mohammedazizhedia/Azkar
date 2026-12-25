@@ -1273,7 +1273,8 @@ internal fun DailyPlanDashboardV2Content(
                                                                         color = sectionAccent,
                                                                         fontSize = 12.sp,
                                                                         fontWeight = FontWeight.Bold,
-                                                                        maxLines = 1
+                                                                        maxLines = 2,
+                                                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                                                     )
                                                                     Text(
                                                                         "${groupMemberIdsForCard.size} ذكر • ${groupCompletedForCard} مكتمل",
