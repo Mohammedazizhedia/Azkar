@@ -24,6 +24,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+internal fun dailyPlanAdhkarProgressLabel(target: Int, achieved: Int): String =
+    "${target.coerceAtLeast(1)} / ${achieved.coerceAtLeast(0)}"
+
 /**
  * Dedicated Daily Plan presentation. It intentionally does not delegate its layout
  * to AdhkarReadingCard: plan cards have a compact group header, a focused reading
@@ -149,7 +152,7 @@ internal fun DailyPlanAdhkarCard(
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    "$count من $target",
+                    dailyPlanAdhkarProgressLabel(target = target, achieved = count),
                     color = palette.muted,
                     fontSize = 9.sp
                 )
