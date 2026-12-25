@@ -3590,3 +3590,5 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Moved virtue/source into the counter row (right side), retained the target-first counter on the left, and placed the Tasbeeh button below.
 - Preserved counter behavior and the separate ordinary-reader counter layout. Applied consistent existing text/accent color roles with contrast correction.
 - Added unit coverage for completion-state logic. Exact-head verification pending; no APK/emulator.
+
+- Follow-up: the same virtue/counter row now retains virtue and source in focus mode too; the focused circular counter remains compact and interactive. Exact-head verification follows. [verify]
