@@ -536,6 +536,8 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                                     }
                                 }
                             }
+                        }
+                    }
                     Text("مجموعة الأذكار التي ستُضاف إليها", style = MaterialTheme.typography.labelLarge)
                     Text(
                         "اختر مجموعة محفوظة مثل الصباح أو المساء أو مجموعاتك اليومية. كارت العرض يفتح محتويات المجموعة دون تغيير الاختيار.",
