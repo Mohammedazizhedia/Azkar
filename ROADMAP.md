@@ -1,3 +1,15 @@
+## 2026-12-25 — Status reconciliation (supersedes stale pending labels below)
+
+- [x] Daily Plan Adhkar responsive review: completed; do not reopen phone-width review or group-card review as new work.
+- [x] Appointment editor and narrow-screen presentation review: completed in the current work cycle.
+- [x] Prior-day progress isolation: implemented in the date-scoped store and closure snapshots; covered by regression tests.
+- [x] Exact product-code head verification: run [51761583136](https://github.com/Mohammedazizhedia/Azkar/actions/runs/51761583136) passed on `7c899d9`; compare confirms the 10 later commits through `814b51c` changed only build metadata/workflow and project documentation, not Kotlin product sources.
+- [x] Daily Plan V2 remains the only active runtime. Do not reopen or re-merge historical PRs (#26, #78, #89, #139, #228, #249) as work items; they are provenance, not a current backlog.
+- [ ] Remaining implementation is limited to the specific unfinished items in the active Adhkar experience redesign. Do not treat completed Daily Plan work or legacy test-retirement as blockers for that scope.
+- No APK or emulator is authorized by this status correction.
+
+---
+
 ## 2026-12-25 — Daily Adhkar progress and small-screen review
 
 - [x] Preserve explicitly customized per-dhikr targets when opening Daily Plan sessions.
