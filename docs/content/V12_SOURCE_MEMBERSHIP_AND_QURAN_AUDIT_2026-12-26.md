@@ -27,7 +27,7 @@ New records 409–411 have their own stable IDs and `derived_from_source_ids: [2
 
 - The V12 asset contains **181 records** with explicit Quranic surah/ayah references.
 - **27 records** contain ellipses or omission markers and cannot be treated as complete Quran text.
-- Affected canonical IDs: 4, 14, 33, 45, 50, 51, 52, 56, 57, 64, 99, 112, 115, 118, 129, 146, 149, 154, 156, 158, 159, 160, 162, 168, 174, 175, 180.
+- Affected canonical IDs: 4, 14, 33, 45, 50, 51, 52, 56, 57, 64, 99, 112, 115, 118, 129, 146, 149, 154, 156, 158, 159, 160, 162, 168, 174, 175, 180, 305, 342, 343, 350.
 - No Quran matn was auto-completed or guessed.
 - The pinned text authority remains Tanzil Uthmani 1.1 (Hafs), with KFGQPC Hafs as an independent verification reference. Each full verse/range must be recovered from the pinned source and checked against its surah/ayah citation before replacing an excerpt.
 - Required formatting remains: complete exact verse text, surah/ayah citation, basmala on a separate line when present, then `<<باقي الاذكار>>` on its own line when non-Quran content follows.
