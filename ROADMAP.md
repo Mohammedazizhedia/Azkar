@@ -5,6 +5,7 @@
 - [x] Consolidate ijtihadi enablement, conditional rules, group targets, and placement overrides under **إدارة الأذكار** only.
 - [x] Remove duplicate ijtihadi controls from general Settings while retaining all existing saved preference keys/data.
 - [x] Verify group-target writes with commit + read-back and display errors instead of crashing.
+- [x] Add a completed-group visibility restoration regression test.
 - [ ] Run exact-head Kotlin compilation, unit tests, Android test compilation, and lint. No APK or emulator.
 
 ---
