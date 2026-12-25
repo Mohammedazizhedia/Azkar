@@ -21,6 +21,7 @@ object AzkarEncyclopediaJsonImporter {
         "أذكار الصباح" to SectionDefinition("morning", DhikrCollection.MORNING),
         "أذكار المساء" to SectionDefinition("evening", DhikrCollection.EVENING),
         "أذكار الصلاة" to SectionDefinition("after_prayer", DhikrCollection.AFTER_PRAYER),
+        "أذكار وأدعية الصلاة" to SectionDefinition("after_prayer", DhikrCollection.AFTER_PRAYER),
         "أذكار النوم" to SectionDefinition("sleep", DhikrCollection.GENERAL),
         "أذكار الأحوال والمناسبات" to SectionDefinition("occasions", DhikrCollection.GENERAL),
         "رقية العين والحسد والسحر" to SectionDefinition("ruqyah", DhikrCollection.GENERAL),
@@ -204,9 +205,10 @@ object AzkarEncyclopediaJsonImporter {
                 .replace("﴾", "")
                 .removePrefix("بسماللهالرحمنالرحيم")
 
+        val isV11Source = !sourceTitle.contains("V12", ignoreCase = true)
         val alMulkSourceRecords = (0 until master.length())
             .map { master.getJSONObject(it) }
-            .filter { it.optInt("id", -1) == 69 }
+            .filter { isV11Source && it.optInt("id", -1) == 69 }
         require(alMulkSourceRecords.size <= 1) {
             "V11 source contains more than one canonical Surah Al-Mulk record (ID 69)."
         }
@@ -318,7 +320,8 @@ object AzkarEncyclopediaJsonImporter {
                     "section" -> activeSubgroup = displayGroupTitle(entry.optString("title")).takeIf { it.isNotBlank() }
                     "item" -> {
                         val body = entry.optString("text")
-                        val sourceId = bodyToSourceId[body]
+                        val explicitCanonicalId = entry.optInt("canonical_id", -1)
+                        val sourceId = explicitCanonicalId.takeIf { it in canonicalBySourceId } ?: bodyToSourceId[body]
                         if (sourceId == null) {
                             // The sleep-sheet projection also contains Surah Al-Mulk (ID 196).
                             // It is intentionally routed to the Mushaf, not an orphaned adhkar row.
@@ -376,8 +379,11 @@ object AzkarEncyclopediaJsonImporter {
             val groups = sourceGroupById[sourceId].orEmpty()
             groups.forEach { rawGroup ->
                 val groupId = sectionId(rawGroup)
-                val position = (positions[groupId] ?: 0) + 1
-                positions[groupId] = position
+                val nextPosition = (positions[groupId] ?: 0) + 1
+                val configuredPosition = sourceItem.optJSONObject("local_numbers")
+                    ?.optInt(rawGroup, -1)?.takeIf { it > 0 }
+                val position = configuredPosition ?: nextPosition
+                positions[groupId] = maxOf(positions[groupId] ?: 0, position)
                 val subgroup = subgroupByGroupAndSourceId[rawGroup to sourceId]
                 placements += DhikrPlacement(
                     id = "${record.id}--$groupId", dhikrId = record.id, collection = collectionFor(rawGroup),
