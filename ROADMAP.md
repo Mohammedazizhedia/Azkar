@@ -4777,3 +4777,8 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 
 - [x] Adding selected V11 adhkar to an existing group updates the group's canonical membership and reuses an existing date link instead of duplicating it.
 - [x] Ungrouped one-off adhkar render through the same Daily Plan card; linked-group members are deduplicated against them.
+
+
+- [x] Resolve canonical group IDs in the editor preview and map them to one V11 placement for reader launch.
+- [x] Keep existing group collections and visibility restoration compatible with canonical IDs and legacy placement IDs.
+- [ ] Exact-head Kotlin/unit-test/Android-test-compilation/lint verification after the compatibility pass; no APK/emulator.

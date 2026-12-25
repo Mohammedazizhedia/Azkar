@@ -3631,3 +3631,6 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 
 - Follow-up: choosing an existing user group while selecting V11 adhkar now adds the unique canonical dhikr IDs to that group and schedules one group link. If the group is already linked on the selected date, its existing schedule is reused rather than creating a duplicate. Failed plan writes restore the previous group tree.
 - One-off ungrouped V11 adhkar now also render through the dedicated Daily Plan card. Canonical duplicates already represented by a linked group are suppressed in the same section.
+
+
+- Final compatibility pass: canonical group IDs now preview from V11 content, map back to one display placement when opened in the Adhkar reader, and remain editable alongside legacy placement-ID memberships. Grouped and ungrouped plan cards share the same active card component and persisted text-color roles.

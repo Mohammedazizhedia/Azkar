@@ -5527,3 +5527,7 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 
 - Existing-group authoring is now canonical as well: when V11 placements are selected with an existing group chosen, the editor merges their canonical content IDs into that group's membership and links the group once. Legacy placement IDs are normalized to canonical IDs during that membership update; the group repository snapshot is restored if plan-rule persistence fails.
 - Ungrouped one-off Adhkar items now render as Daily Plan cards; items already represented by a linked group are not rendered a second time.
+
+
+- Canonical group IDs are now handled end-to-end: the Daily Plan group preview resolves canonical records directly; “add group contents” maps each record to one V11 display placement; the main Adhkar reader maps group canonical IDs back to display placements and restores visibility against those placements. This preserves legacy placement-ID groups while making new groups canonical.
+- Final active view path now renders group members and direct one-off items using `DailyPlanAdhkarCard`; selected-group additions update the group tree and create/reuse one group link. Primary/secondary app text and dedicated card-body text remain independently persisted and are passed through contrast correction.
