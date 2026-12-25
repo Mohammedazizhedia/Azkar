@@ -1,3 +1,11 @@
+## 2026-12-25 — Daily Adhkar progress integrity
+
+- Daily Plan sessions now resolve explicitly customized per-dhikr targets before falling back to ijtihadi or standard defaults.
+- Group progress cards read date-scoped cumulative totals, so completion/reset of active presentation counters does not erase the day's achievement display.
+- Contextual session reset now clears only the completed member IDs in that group context; unrelated active members, cumulative totals and event replay protection remain intact.
+- Added instrumentation regression coverage for scoped reset and cumulative totals. Improved long group-name wrapping on narrow screens.
+- Appointment source identity remains explicit (`ROUTINE` vs `SCHEDULED`) during edits, independent of recurrence type. Responsive review is ongoing. No APK or emulator run.
+
 ## 2026-12-25 — Daily Plan verification and legacy audit
 
 - Kotlin compilation, unit tests, Android test compilation, and lint passed on commit `c2178db` (run 51727498352).
