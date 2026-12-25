@@ -31,6 +31,9 @@ import androidx.compose.ui.unit.sp
 internal fun dailyPlanAdhkarProgressLabel(target: Int, achieved: Int): String =
     "${target.coerceAtLeast(1)} / ${achieved.coerceAtLeast(0)}"
 
+internal fun dailyPlanAdhkarIsComplete(target: Int, achieved: Int): Boolean =
+    achieved >= target.coerceAtLeast(1)
+
 /**
  * Dedicated Daily Plan presentation. It intentionally does not delegate its layout
  * to AdhkarReadingCard: plan cards have a compact group header, a focused reading
@@ -88,7 +91,8 @@ internal fun DailyPlanAdhkarCard(
         listOf(palette.background, palette.surface),
         minimum = 4.5
     )
-    val progressColor = if (count >= target) Color(0xFF45A889) else palette.accent
+    val isCompleted = dailyPlanAdhkarIsComplete(target, count)
+    val progressColor = if (isCompleted) Color(0xFF45A889) else palette.accent
     val textPresentation = androidx.compose.runtime.remember(dhikr.id, dhikr.text) {
         presentDhikrText(dhikr.text)
     }
@@ -151,7 +155,7 @@ internal fun DailyPlanAdhkarCard(
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                     Text(
-                        if (count >= target) "مكتمل" else "قيد الإنجاز",
+                        if (isCompleted) "مكتمل" else "قيد الإنجاز",
                         color = ensureContrast(progressColor, listOf(palette.surface)),
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold
@@ -159,7 +163,7 @@ internal fun DailyPlanAdhkarCard(
                     androidx.compose.foundation.layout.Box(
                         Modifier.size(8.dp)
                             .clip(CircleShape)
-                            .background(if (count >= target) progressColor else Color.Transparent)
+                            .background(if (isCompleted) progressColor else Color.Transparent)
                             .border(1.dp, progressColor, CircleShape)
                     )
                 }
