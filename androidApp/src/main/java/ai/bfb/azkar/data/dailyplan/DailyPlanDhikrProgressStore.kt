@@ -204,14 +204,15 @@ class DailyPlanDhikrProgressStore(
      * Clear only the active presentation counters for a completed session.
      * Date-scoped cumulative totals and replay-protection IDs remain intact.
      */
-    fun resetActiveSession(date: LocalDate, contextId: String?) {
+    fun resetActiveSession(date: LocalDate, contextId: String?, dhikrIds: Set<String>? = null) {
         DailyPlanMutationLock.withLock {
             closureStore.withOpenDate(date) {
                 val current = load(date)
                 val nextCounts = current.counts.toMutableMap()
                 val nextContextualCounts = current.contextualCounts.toMutableMap()
                 if (contextId.isNullOrBlank()) {
-                    nextCounts.clear()
+                    if (dhikrIds.isNullOrEmpty()) nextCounts.clear()
+                    else dhikrIds.forEach(nextCounts::remove)
                 } else {
                     nextContextualCounts.keys.filter { DailyPlanDhikrProgress.belongsToContext(it, contextId) }
                         .forEach { nextContextualCounts.remove(it) }
