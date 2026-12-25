@@ -4787,3 +4787,5 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Reconcile V12 group memberships from the 26 actual workbook tabs: 605 source rows -> 588 canonical placements, plus the approved three-record split = 591 group placements; preserve 19 ungrouped master records and all source matrix labels.
 - [ ] Complete exact Quran text audit for the 27 abbreviated/ellipsis-marked records before release; no Quran text was guessed or auto-completed. V12 importer/test changes are committed but not yet executed; no APK.
 - Audit: `docs/content/V12_SOURCE_MEMBERSHIP_AND_QURAN_AUDIT_2026-12-26.md`.
+
+- [ ] Exact-head verification of the V12 importer and revised 610-placement instrumentation assertion; run quality checks only (no APK, no emulator).
