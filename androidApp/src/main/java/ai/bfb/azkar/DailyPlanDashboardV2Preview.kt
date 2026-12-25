@@ -1158,7 +1158,7 @@ internal fun DailyPlanDashboardV2Content(
                                                 val dhikrId = entry.third
                                                 val current = dailyDhikrContextCounts[
                                                     DailyPlanDhikrProgress.contextKey(dhikrId, groupId)
-                                                ] ?: (dailyDhikrCounts[dhikrId] ?: 0)
+                                                ] ?: 0
                                                 current >= resolveAdhkarTarget(dhikrId, groupId, 1).coerceAtLeast(1)
                                             }
                                         }
@@ -1335,7 +1335,15 @@ internal fun DailyPlanDashboardV2Content(
                                                                                 ?: (item.legacyPayload?.dhikrIds.orEmpty() +
                                                                                     listOfNotNull(item.legacyPayload?.dhikrId, item.canonicalContentId))
                                                                         }.distinct()
-                                                                        val targetMap = if (userGroupId != null) emptyMap() else groupItems.flatMap { projected ->
+                                                                        val targetMap = if (userGroupId != null) {
+                                                                            placementIds.mapNotNull { canonicalId ->
+                                                                                val dhikr = adhkarOptionsById[canonicalId]
+                                                                                    ?: adhkarOptions.firstOrNull { it.canonicalDhikrId == canonicalId }
+                                                                                dhikr?.let {
+                                                                                    canonicalId to resolveAdhkarTarget(it.id, userGroupId, it.initialTarget).coerceAtLeast(1)
+                                                                                }
+                                                                            }.toMap()
+                                                                        } else groupItems.flatMap { projected ->
                                                                             val item = projected.item
                                                                             val ids = item.sourcePlacementId?.let { listOf(it) }
                                                                                 ?: (item.legacyPayload?.dhikrIds.orEmpty() +
@@ -1717,8 +1725,10 @@ internal fun DailyPlanDashboardV2Content(
                                                                     runCatching {
                                                                         dhikrProgressStore.apply(
                                                                             presentation.date, dhikrId, UUID.randomUUID().toString(),
-                                                                            DailyPlanDhikrProgressStore.Action.RESET,
-                                                                            contextId = item.adhkarProgressContextId
+                                                                            DailyPlanDhikrProgressStore.Action.SET,
+                                                                            requestedCount = 0,
+                                                                            contextId = item.adhkarProgressContextId,
+                                                                            adjustTotal = false
                                                                         )
                                                                         refreshProgress(presentation.date)
                                                                     }.onFailure { mutationError = it.message ?: "تعذر تصفير تكرارات الذكر." }
