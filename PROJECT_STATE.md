@@ -1,3 +1,11 @@
+## 2026-12-25 — Daily Plan verification and legacy-source audit
+
+- Verified commit `c2178db12166cc9542d225f4fbafc06047f91164`: Kotlin compilation, unit tests, Android test compilation, and Android lint all completed successfully in [run 51727498352](https://github.com/Mohammedazizhedia/Azkar/actions/runs/51727498352).
+- Quran offline tafsir collection and atomic publication completed successfully in [run 51727498215](https://github.com/Mohammedazizhedia/Azkar/actions/runs/51727498215).
+- Legacy audit confirms `DailyPlanMigrationDryRun` and `DailyPlanVerifiedMigrationReader` are the active V1-to-V2 compatibility path. They read the original `azkar_daily_plans_v1` payload and map it through `LegacyDailyPlanTaskRecord` / `LegacyDailyPlanTaskMapper`; do not remove these migration components or the typed legacy payload.
+- `DailyPlanDashboardScreen.kt` contains no Compose screen and is not the V2 runtime entry. Its old `DailyPlanTask` helpers and `DailyPlanStore` remain exercised by unit/instrumentation tests, but are not the active migration reader. Their test migration is a separate cleanup task; do not delete the file until the old-store tests are replaced or explicitly retired with equivalent coverage.
+- Next: complete static responsive review for phone widths, then plan a narrow legacy-test migration. No APK or emulator was run.
+
 ## Responsive Daily Plan breakpoint regression
 
 - The Create workspace now routes its 660dp three-column breakpoint through a small pure layout decision helper.

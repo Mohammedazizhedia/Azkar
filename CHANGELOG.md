@@ -1,3 +1,10 @@
+## 2026-12-25 — Daily Plan verification and legacy audit
+
+- Kotlin compilation, unit tests, Android test compilation, and lint passed on commit `c2178db` (run 51727498352).
+- Quran offline tafsir package collection and publication passed (run 51727498215).
+- Confirmed V1 migration still relies on `DailyPlanMigrationDryRun`, `DailyPlanVerifiedMigrationReader`, and typed `LegacyDailyPlanTaskMapper` compatibility. The legacy dashboard-named file has no Compose screen, but its task/store helpers remain test dependencies; source removal is deferred until test migration preserves coverage.
+- No APK or emulator was run.
+
 ## 2026-12-24 — Appointment management completion pass
 
 - Added appointment filters for all, today, other active days, and paused entries.

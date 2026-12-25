@@ -1,3 +1,12 @@
+## 2026-12-25 — Daily Plan quality gate and legacy audit
+
+- [x] Verify Kotlin compilation, unit tests, Android test compilation, and lint on the exact main head (commit `c2178db`).
+- [x] Verify Quran offline tafsir package collection and publication.
+- [x] Confirm the V1 migration reader still depends on typed legacy payload mapping; preserve this compatibility path.
+- [ ] Complete static small-phone responsive review of Create / View / Achievement.
+- [ ] Replace or retire tests that depend on the obsolete `DailyPlanStore` and legacy task helpers before removing `DailyPlanDashboardScreen.kt`.
+- [ ] Re-run full call-site audit and CI after any legacy-source migration.
+
 ## 2026-12-24 — Appointment-management closeout (verification pending)
 
 - [x] Add all/today/other-days/paused filters.
