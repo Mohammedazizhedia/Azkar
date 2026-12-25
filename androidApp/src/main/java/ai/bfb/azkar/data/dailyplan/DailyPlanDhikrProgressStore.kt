@@ -212,7 +212,7 @@ class DailyPlanDhikrProgressStore(
                 val nextContextualCounts = current.contextualCounts.toMutableMap()
                 if (contextId.isNullOrBlank()) {
                     if (dhikrIds.isNullOrEmpty()) nextCounts.clear()
-                    else dhikrIds.forEach(nextCounts::remove)
+                    else dhikrIds.forEach { nextCounts.remove(it) }
                 } else {
                     nextContextualCounts.keys.filter { DailyPlanDhikrProgress.belongsToContext(it, contextId) }
                         .forEach { nextContextualCounts.remove(it) }
