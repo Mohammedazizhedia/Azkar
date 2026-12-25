@@ -192,8 +192,35 @@ internal fun DailyPlanAdhkarCard(
             itemKey = dhikr.id
         )
 
-        if (focusMode) {
-            // Preserve the existing focused counter interaction and its circular tap target.
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Column(
+                modifier = Modifier.weight(1f),
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(3.dp)
+            ) {
+                dhikr.virtue.takeIf { !it.isNullOrBlank() }?.let {
+                    Text(
+                        it,
+                        color = ensureContrast(palette.muted, listOf(palette.surface, palette.background)),
+                        fontSize = (10 * fontScale).sp,
+                        lineHeight = (16 * fontScale).sp,
+                        textAlign = TextAlign.End
+                    )
+                }
+                dhikr.source.takeIf { !it.isNullOrBlank() }?.let {
+                    Text(
+                        it,
+                        color = ensureContrast(palette.accent, listOf(palette.surface, palette.background)),
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.Medium,
+                        textAlign = TextAlign.End
+                    )
+                }
+            }
             AdhkarCounterSection(
                 itemKey = "daily-plan:${dhikr.id}",
                 target = target,
@@ -201,7 +228,7 @@ internal fun DailyPlanAdhkarCard(
                 targetOptions = targetOptions,
                 sourceDefaultCount = dhikr.sourceDefaultCount,
                 ijtihadiTarget = dhikr.ijtihadiTarget,
-                focusMode = true,
+                focusMode = focusMode,
                 showManagementActions = showManagementActions,
                 allowTargetChange = allowTargetChange,
                 fontScale = fontScale,
@@ -211,60 +238,12 @@ internal fun DailyPlanAdhkarCard(
                 onResetCounter = onResetCounter,
                 onSetTarget = onSetTarget,
                 targetFirst = targetFirstCounter,
-                stopAtTarget = stopAtTarget
+                stopAtTarget = stopAtTarget,
+                showTasbeehButton = false,
+                compactCounterWidth = true
             )
-        } else {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Column(
-                    modifier = Modifier.weight(1f),
-                    horizontalAlignment = Alignment.End,
-                    verticalArrangement = Arrangement.spacedBy(3.dp)
-                ) {
-                    dhikr.virtue.takeIf { !it.isNullOrBlank() }?.let {
-                        Text(
-                            it,
-                            color = ensureContrast(palette.muted, listOf(palette.surface, palette.background)),
-                            fontSize = (10 * fontScale).sp,
-                            lineHeight = (16 * fontScale).sp,
-                            textAlign = TextAlign.End
-                        )
-                    }
-                    dhikr.source.takeIf { !it.isNullOrBlank() }?.let {
-                        Text(
-                            it,
-                            color = ensureContrast(palette.accent, listOf(palette.surface, palette.background)),
-                            fontSize = 9.sp,
-                            fontWeight = FontWeight.Medium,
-                            textAlign = TextAlign.End
-                        )
-                    }
-                }
-                AdhkarCounterSection(
-                    itemKey = "daily-plan:${dhikr.id}",
-                    target = target,
-                    count = count,
-                    targetOptions = targetOptions,
-                    sourceDefaultCount = dhikr.sourceDefaultCount,
-                    ijtihadiTarget = dhikr.ijtihadiTarget,
-                    focusMode = false,
-                    showManagementActions = showManagementActions,
-                    allowTargetChange = allowTargetChange,
-                    fontScale = fontScale,
-                    palette = palette.copy(accent = progressColor, adhkarText = bodyColor),
-                    onIncrement = onIncrement,
-                    onDecrement = onDecrement,
-                    onResetCounter = onResetCounter,
-                    onSetTarget = onSetTarget,
-                    targetFirst = targetFirstCounter,
-                    stopAtTarget = stopAtTarget,
-                    showTasbeehButton = false,
-                    compactCounterWidth = true
-                )
-            }
+        }
+        if (!focusMode) {
             Button(
                 onClick = onIncrement,
                 enabled = !stopAtTarget || count < target,
