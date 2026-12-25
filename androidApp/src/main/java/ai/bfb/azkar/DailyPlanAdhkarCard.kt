@@ -92,7 +92,7 @@ internal fun DailyPlanAdhkarCard(
         minimum = 4.5
     )
     val isCompleted = dailyPlanAdhkarIsComplete(target, count)
-    val progressColor = if (isCompleted) Color(0xFF45A889) else palette.accent
+    val completionColor = if (isCompleted) Color(0xFF45A889) else palette.accent
     val textPresentation = androidx.compose.runtime.remember(dhikr.id, dhikr.text) {
         presentDhikrText(dhikr.text)
     }
@@ -156,15 +156,15 @@ internal fun DailyPlanAdhkarCard(
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                     Text(
                         if (isCompleted) "مكتمل" else "قيد الإنجاز",
-                        color = ensureContrast(progressColor, listOf(palette.surface)),
+                        color = ensureContrast(completionColor, listOf(palette.surface)),
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold
                     )
                     androidx.compose.foundation.layout.Box(
                         Modifier.size(8.dp)
                             .clip(CircleShape)
-                            .background(if (isCompleted) progressColor else Color.Transparent)
-                            .border(1.dp, progressColor, CircleShape)
+                            .background(if (isCompleted) completionColor else Color.Transparent)
+                            .border(1.dp, completionColor, CircleShape)
                     )
                 }
                 Text(
@@ -232,7 +232,7 @@ internal fun DailyPlanAdhkarCard(
                 showManagementActions = showManagementActions,
                 allowTargetChange = allowTargetChange,
                 fontScale = fontScale,
-                palette = palette.copy(accent = progressColor, adhkarText = bodyColor),
+                palette = palette.copy(adhkarText = bodyColor),
                 onIncrement = onIncrement,
                 onDecrement = onDecrement,
                 onResetCounter = onResetCounter,
@@ -250,7 +250,7 @@ internal fun DailyPlanAdhkarCard(
                 modifier = Modifier.fillMaxWidth().height(44.dp),
                 shape = RoundedCornerShape(AzkarVisualTokens.BUTTON_RADIUS_DP.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = progressColor.copy(alpha = 0.20f),
+                    containerColor = palette.accent.copy(alpha = 0.20f),
                     contentColor = ensureContrast(palette.text, listOf(palette.surface), minimum = 4.5)
                 )
             ) {
