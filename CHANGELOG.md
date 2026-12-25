@@ -3508,3 +3508,9 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Clarified the adhkar rule editor section as **موعد ظهور الذكر** and renamed the optional end date to **تاريخ انتهاء التكرار**. Clarified that one-time entries appear once on the selected date. Scheduling behavior and persisted recurrence rules are unchanged.
 
 - Improved narrow-screen readability in adhkar landing rows: long subgroup and saved-group names now wrap to two lines with ellipsis instead of competing with count and reorder controls.
+
+
+## 2026-12-25 — Adhkar reader narrow-phone layout
+
+- Added a compact reader-header layout below 380dp: metadata and controls share the first row, completion status moves to a second row, preserving the existing wider tablet layout and all actions.
+- Audited V11 source/import mapping: 291 master rows become 288 canonical adhkar and 347 placements across 25 groups; overlapping memberships are retained and canonical selection deduplicates them. No sacred text, source, virtue, or count wording was changed.

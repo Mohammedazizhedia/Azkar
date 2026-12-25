@@ -1,6 +1,6 @@
 # Current project state — 2026-12-25
 
-## Active scope: Daily Plan Adhkar only
+## Active scope: Adhkar experience + Daily Plan Adhkar
 
 - Main remains the only active implementation line; Quran and Prayer behavior are out of scope.
 - Per-dhikr custom targets are now honored when starting Daily Plan sessions.
@@ -5371,3 +5371,13 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - Verification request: current main head includes the schedule-label clarification; run Kotlin tests, Android test compilation, and lint only (no APK/emulator).
 - Latest narrow-screen pass: `AdhkarLandingScreen.kt` now caps subgroup and saved-group titles at two lines with ellipsis, preserving count, open, and reorder affordances. Commit `8797a5c6d38d42721f0811055f7bbf84726cf092`.
 - Verification-only request after narrow-screen title change: run Kotlin unit tests, Android test compilation, Kotlin compilation and lint; no APK/emulator.
+
+
+## 2026-12-25 — Adhkar reader responsive and V11 audit
+
+- Reader header now switches below 380dp to a two-row compact arrangement: metadata and management/reorder actions stay together, while completion status gets a dedicated line. Wider layouts keep the centered three-zone header. Commit: `c4b8bce851e685c9a091d7a3a2e4016471b4cbb1`.
+- Static source review confirms reader order: metadata/actions, Arabic text surface, counter, then expandable virtue/source details. Narrow-phone layout is source-reviewed only; device-level visual acceptance remains pending.
+- V11 source integrity: 291 master rows; importer regression tests assert 288 canonical adhkar, 347 placements across 25 groups. The 31 multi-group memberships in the raw matrix are intentional references; user-group selection deduplicates canonical IDs while preserving first display order.
+- Importer test records two by-sheet membership rows without exact subgroup projection; canonical memberships remain preserved and no subgroup is guessed. Source wording is not rewritten.
+- The source reliability field is preserved separately as hadith-grade metadata; the importer does not convert a source label of “موثوق” into independent app verification. Keep provenance and editorial review status distinct.
+- Verification-only CI must target the current head with `[verify]`; no APK build or emulator run.
