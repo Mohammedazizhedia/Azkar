@@ -207,6 +207,30 @@ class DailyPlanDhikrProgressStoreTest {
         }
     }
 
+    @Test fun contextualSessionCompletionResetsOnlyItsMembersAndPreservesOtherMembersAndDailyTotals() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val prefs = context.getSharedPreferences("azkar_daily_plan_dhikr_progress_v1", Context.MODE_PRIVATE)
+        val date = LocalDate.of(2099, 8, 12)
+        val key = "day_$date"
+        val original = prefs.getString(key, null)
+        try {
+            val store = DailyPlanDhikrProgressStore(context)
+            store.apply(date, "dhikr-finished", "finished-1", DailyPlanDhikrProgressStore.Action.INCREMENT, contextId = "group-scoped")
+            store.apply(date, "dhikr-finished", "finished-2", DailyPlanDhikrProgressStore.Action.INCREMENT, contextId = "group-scoped")
+            store.apply(date, "dhikr-still-active", "active-1", DailyPlanDhikrProgressStore.Action.INCREMENT, contextId = "group-scoped")
+
+            store.resetActiveSession(date, "group-scoped", setOf("dhikr-finished"))
+
+            val reloaded = DailyPlanDhikrProgressStore(context).load(date)
+            assertEquals(0, reloaded.count("dhikr-finished", "group-scoped"))
+            assertEquals(2, reloaded.totalCount("dhikr-finished", "group-scoped"))
+            assertEquals(1, reloaded.count("dhikr-still-active", "group-scoped"))
+            assertEquals(1, reloaded.totalCount("dhikr-still-active", "group-scoped"))
+        } finally {
+            restore(prefs, key, original)
+        }
+    }
+
     @Test fun presentationResetCanPreserveTotalsAndNewDateStartsFresh() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val prefs = context.getSharedPreferences("azkar_daily_plan_dhikr_progress_v1", Context.MODE_PRIVATE)
