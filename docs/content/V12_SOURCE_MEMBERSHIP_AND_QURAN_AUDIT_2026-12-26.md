@@ -8,10 +8,10 @@
 - The 26 actual group sheets contain **605 source rows**.
 - Mapping the source IDs to canonical V12 records and collapsing repeated canonical dhikr within the same sheet yields **588 unique group placements** before the approved prayer split.
 - The approved split of source record 210 adds three independent records (409–411), resulting in **591 group placements**.
-- The app import retains **19 master records with no corresponding row in any of the 26 group sheets** as ungrouped records; they are not assigned to a group by inference.
-- The 17 repeated rows inside the same group are retained in source metadata (`source_group_rows`, `source_local_numbers`, and `source_subgroups`) while the app displays one canonical item in that group.
-- Where a canonical item occurs under more than one subgroup heading in the same sheet, the first source occurrence is the display subgroup; every original heading is retained in `source_subgroups`.
-- Original master-sheet checkmark labels are preserved separately as `source_matrix_groups`. The app-facing `groups` now reflects the actual workbook group tabs, not the master checkmark columns.
+- **19 master records** have no corresponding row in any of the 26 actual group tabs. They remain in the active 28-group master-matrix model according to their original matrix memberships; they are simply absent from the separate source-tab projection.
+- The 17 repeated rows inside the same source tab are retained in provenance metadata (`source_group_rows`, `source_local_numbers`, and `source_subgroups`) while the source-tab projection displays one canonical item per tab.
+- Where a canonical item occurs under more than one subgroup heading in the same source tab, the first source occurrence is the display subgroup in the audit projection; every original heading is retained in `source_subgroups`.
+- Original master-sheet checkmark labels remain the active app-facing `groups` and are also preserved as `source_matrix_groups`. The 26 actual tabs are stored separately as `source_sheet_projection`; no app-facing group taxonomy change is active.
 
 ## Approved split of record 210
 
@@ -22,7 +22,7 @@ In `أذكار وأدعية الصلاة`, source record 210 was at local positi
 3. 410 — الله أكبر — 33
 4. 411 — لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير — 1
 
-The original source ID 210 remains attached only to the original source record. New records 409–411 have their own stable IDs and `derived_from_source_ids: [210]`; they do not alias source ID 210 during import.
+The original source ID 210 remains attached only to the original source record. New records 409–411 have their own stable IDs and `derived_from_source_ids: [210]`; they do not alias source ID 210. The separate 26-tab audit projection places them at positions 17–20 in `أذكار وأدعية الصلاة`; the active 28-group matrix projection is retained unchanged pending approval.
 
 ## Quran text gate — still open
 
