@@ -5,7 +5,7 @@
 - Daily Plan counter displays target first then completed (for example, `10 / 2`), opens target editing from the target number, and stops incrementing once the target is reached; completion is labeled `اكتمل`.
 - Added a restrained 3D edge treatment for this Daily Plan card only: layered outline/edge strokes, with no shadow. Other Adhkar reader entry points keep their existing presentation.
 - Target edits persist through the existing V2 Adhkar rule repository. Quran, Prayer, and bubble behavior were not changed.
-- Source changes are on `main`; exact-head Kotlin/tests/lint verification is pending. No APK or emulator was run.
+- Source changes are on `main`; exact-head Kotlin/tests/lint verification is queued by the following `[verify]` commit. No APK or emulator was run.
 
 ## Current status correction — 2026-12-25
 
