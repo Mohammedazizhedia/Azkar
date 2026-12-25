@@ -532,78 +532,6 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                                     }
                                 }
                             }
-                                    if (sectionExpanded) {
-                                        val subgroupGroups = sectionPlacements.groupBy { it.subgroupId ?: "direct" }
-                                        subgroupGroups.forEach { (subgroupId, subgroupPlacements) ->
-                                            val subgroupTitle = subgroupPlacements.first().subgroupTitleAr?.takeIf(String::isNotBlank) ?: "أذكار المجموعة"
-                                            val subgroupKey = "$sectionKey::$subgroupId"
-                                            val subgroupExpanded = expandedSubgroups[subgroupKey] == true
-                                            val allSubgroupSelected = subgroupPlacements.all { selected[it.id] == true || isExistingInSelectedGroup(it) }
-                                            Row(
-                                                modifier = Modifier.fillMaxWidth().padding(start = 18.dp),
-                                                verticalAlignment = Alignment.CenterVertically
-                                            ) {
-                                                Checkbox(
-                                                    checked = allSubgroupSelected,
-                                                    onCheckedChange = { checked ->
-                                                        subgroupPlacements.forEach { selected[it.id] = checked }
-                                                    }
-                                                )
-                                                Column(modifier = Modifier.weight(1f)) {
-                                                    Text(subgroupTitle, style = MaterialTheme.typography.bodyMedium)
-                                                    Text("${subgroupPlacements.size} ذكر • ${subgroupPlacements.count { selected[it.id] == true || isExistingInSelectedGroup(it) }} محدد", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                                }
-                                                TextButton(onClick = { expandedSubgroups[subgroupKey] = !subgroupExpanded }) {
-                                                    Text(if (subgroupExpanded) "طي" else "فتح")
-                                                }
-                                            }
-                                            if (subgroupExpanded) {
-                                                subgroupPlacements.forEach placementLoop@ { placement ->
-                                                    val item = canonical[placement.dhikrId] ?: return@placementLoop
-                                                    Column(
-                                                        modifier = Modifier.fillMaxWidth().padding(start = 36.dp, top = 3.dp, bottom = 5.dp),
-                                                        verticalArrangement = Arrangement.spacedBy(3.dp)
-                                                    ) {
-                                                        Row(verticalAlignment = Alignment.CenterVertically) {
-                                                            Checkbox(
-                                                                checked = selected[placement.id] == true || isExistingInSelectedGroup(placement),
-                                                                onCheckedChange = { checked -> selected[placement.id] = checked }
-                                                            )
-                                                            Column(modifier = Modifier.weight(1f)) {
-                                                                Text(item.titleAr, style = MaterialTheme.typography.bodyMedium)
-                                                                if (isExistingInSelectedGroup(placement)) {
-                                                                    Text("محفوظ بالفعل ✓ — سيبقى دون تكرار", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.tertiary)
-                                                                }
-                                                                Text(placement.repetition.defaultCount?.let { "العدد الافتراضي ×$it" } ?: "العدد الافتراضي ×1 (تلقائي)", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-                                                            }
-                                                        }
-                                                        Text(item.bodyAr, modifier = Modifier.padding(start = 44.dp), style = MaterialTheme.typography.bodySmall, maxLines = 3)
-                                                        val sourceCountText = placement.repetition.sourceTextAr ?: placement.repetition.noteAr
-                                                        if (!sourceCountText.isNullOrBlank()) {
-                                                            Text("صياغة العدد في المصدر: $sourceCountText", modifier = Modifier.padding(start = 44.dp), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                                        }
-                                                        Text(editorialStatusLabel(item.editorialStatus), modifier = Modifier.padding(start = 44.dp), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                                        if (selected[placement.id] == true) {
-                                                            Text(
-                                                                if (placement.repetition.defaultCount != null) {
-                                                                    "العدد المعتمد في المصدر: ${placement.repetition.defaultCount}"
-                                                                } else {
-                                                                    "سيُستخدم العدد الافتراضي: 1"
-                                                                },
-                                                                modifier = Modifier.padding(start = 44.dp),
-                                                                style = MaterialTheme.typography.labelSmall,
-                                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                                            )
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
                     Text("مجموعة الأذكار التي ستُضاف إليها", style = MaterialTheme.typography.labelLarge)
                     Text(
                         "اختر مجموعة محفوظة مثل الصباح أو المساء أو مجموعاتك اليومية. كارت العرض يفتح محتويات المجموعة دون تغيير الاختيار.",
@@ -744,7 +672,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                     if (!scheduledAtValid) Text("الوقت المحفوظ غير صالح؛ اختره من الساعة مرة أخرى.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                     if (chosen.any { it.repetition.defaultCount == null }) {
                         Text(
-                            "أي ذكر لا يحدد المصدر عدد تكراره سيُضاف تلقائيًا بعدد 1، دون حقل إضافي.",
+                            "أي ذكر لا يحدد المصدر عدد تكراره يظهر بالعدد الافتراضي ×1.",
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             style = MaterialTheme.typography.bodySmall
                         )
