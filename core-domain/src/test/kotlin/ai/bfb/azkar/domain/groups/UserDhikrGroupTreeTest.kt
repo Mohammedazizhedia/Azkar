@@ -116,7 +116,7 @@ class UserDhikrGroupTreeTest {
         })
 
         assertEquals(canonicalIds, populated.groups.single().dhikrIds)
-        assertEquals(1, populated.groups.single().dhikrIds.distinct().size.let { if (it == canonicalIds.size) 1 else 0 })
+        assertEquals(canonicalIds.size, populated.groups.single().dhikrIds.distinct().size)
     }
 
     @Test
