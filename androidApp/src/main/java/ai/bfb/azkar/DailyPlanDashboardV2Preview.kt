@@ -1158,54 +1158,6 @@ internal fun DailyPlanDashboardV2Content(
                                                 }.getOrDefault(emptyList())
                                             }
                                         }
-                                        val groupDhikrIds = remember(adhkarGroupLinkItems, linkedGroupMembersById, adhkarOptionsById) {
-                                            adhkarGroupLinkItems.flatMap { projected ->
-                                                val groupId = projected.item.adhkarGroupId ?: return@flatMap emptyList()
-                                                linkedGroupMembersById[groupId].orEmpty().map { memberId ->
-                                                    val canonicalId = adhkarOptionsById[memberId]?.canonicalDhikrId ?: memberId
-                                                    Triple(groupId, canonicalId, memberId)
-                                                }
-                                            }.distinctBy { entry -> "${entry.first}|${entry.second}" }
-                                        }
-                                        // Each linked group has one shared progress context, even if it has several schedule links.
-                                        val groupCompletedCount = remember(groupDhikrIds, dailyDhikrContextTotals) {
-                                            groupDhikrIds.count { entry ->
-                                                val groupId = entry.first
-                                                val dhikrId = entry.third
-                                                val current = dailyDhikrContextTotals[
-                                                    DailyPlanDhikrProgress.contextKey(dhikrId, groupId)
-                                                ] ?: 0
-                                                current >= resolveAdhkarTarget(dhikrId, groupId, 1).coerceAtLeast(1)
-                                            }
-                                        }
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth()
-                                                .clip(RoundedCornerShape(13.dp))
-                                                .background(androidx.compose.ui.graphics.lerp(palette.surface, sectionAccent, 0.12f))
-                                                .border(1.dp, sectionAccent.copy(alpha = 0.32f), RoundedCornerShape(13.dp))
-                                                .padding(horizontal = 12.dp, vertical = 10.dp),
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                                Text(
-                                                    placementLabel(section.placement),
-                                                    color = sectionAccent,
-                                                    fontSize = 15.sp,
-                                                    fontWeight = FontWeight.Bold
-                                                )
-                                                Text(
-                                                    "${groupDhikrIds.size} ذكر • ${groupCompletedCount} مكتمل",
-                                                    color = palette.muted,
-                                                    fontSize = 10.sp
-                                                )
-                                            }
-                                            Text(
-                                                if (groupDhikrIds.isEmpty()) "—" else "${(groupCompletedCount * 100 / groupDhikrIds.size).coerceIn(0, 100)}%",
-                                                color = sectionAccent,
-                                                fontSize = 12.sp,
-                                                fontWeight = FontWeight.Bold
-                                            )
-                                        }
                                         val adhkarItemsByUserGroup = remember(visibleSectionItems, adhkarGroupOrder) {
                                             visibleSectionItems
                                                 .filter { projected ->
@@ -1393,13 +1345,6 @@ internal fun DailyPlanDashboardV2Content(
                                                 fontSize = 10.sp,
                                                 textAlign = TextAlign.End,
                                                 modifier = Modifier.fillMaxWidth()
-                                            )
-                                        }
-                                        if (groupDhikrIds.isNotEmpty()) {
-                                            androidx.compose.material3.LinearProgressIndicator(                                                progress = { groupCompletedCount.toFloat() / groupDhikrIds.size.toFloat() },
-                                                modifier = Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(4.dp)),
-                                                color = sectionAccent,
-                                                trackColor = sectionAccent.copy(alpha = 0.12f)
                                             )
                                         }
                                         visibleSectionItems
