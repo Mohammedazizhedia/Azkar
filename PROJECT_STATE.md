@@ -2,6 +2,7 @@
 
 - Corrected the Daily Plan reader's Compose visibility cache dependencies: session-hidden and session-dismissed member sets now invalidate the visible adhkar projection. Completion still resets only active presentation counters; target values and cumulative totals remain unchanged.
 - Consolidated all ijtihadi controls (global enable, conditional rules, group targets, and placement overrides) into the single management page opened from **إدارة الأذكار**. Removed the duplicate controls from the general Settings dialog; existing preference keys and saved values are retained.
+- Added a regression test that models a completed group's temporary hidden/dismissed members being cleared before re-entry.
 - Group-target writes now use synchronous persistence plus read-back verification and surface failures without crashing the screen.
 - Changes are on `main`. Exact-head Kotlin compilation, unit tests, Android test compilation, and lint are pending; no APK or emulator was run.
 
