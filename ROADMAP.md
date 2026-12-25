@@ -4752,3 +4752,14 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [ ] Pass exact-head verification and pinned signing-certificate validation.
 - [ ] Produce and verify the update-compatible signed Build 36 APK artifact.
 - No emulator/device automation.
+
+
+## 2026-12-26 — Daily Plan acceptance repair
+
+- [x] Add direct creation of a named group from the V11 dhikr selected inside the Daily Plan editor.
+- [x] Store unique canonical dhikr IDs in the group; preserve one canonical record and reference it from multiple groups.
+- [x] Keep existing group-link and composite-group paths intact; leave Quran and Prayer flows unchanged.
+- [x] Add domain test coverage for canonical group membership.
+- [ ] Run exact-main Kotlin compilation, unit tests, Android test compilation, and lint. Emulator excluded.
+- [ ] Re-audit the actual active card rendering and color propagation against the accepted card/header layout; do not claim completion based on the presence of existing source files.
+- [ ] Only after verification and source audit, prepare one new APK if the user requests it.
