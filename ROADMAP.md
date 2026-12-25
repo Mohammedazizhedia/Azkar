@@ -4799,4 +4799,4 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Keep the card header limited to completion status (`مكتمل` / `غير مكتمل`).
 - [x] Remove the duplicate progress value from the header; retain the target-first counter in its dedicated row.
 - [x] Preserve virtue/source beside the counter and the tasbeeh action below.
-- [ ] Run exact-main Kotlin compilation and relevant tests; no emulator and no APK.
+- [ ] Complete exact-main Kotlin compilation, unit tests, Android test compilation, and lint through the `[verify]` CI gate; no emulator and no APK.
