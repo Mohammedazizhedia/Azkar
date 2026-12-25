@@ -195,7 +195,15 @@ internal fun AdhkarLandingScreen(
                                     ) {
                                         Icon(Icons.Default.SubdirectoryArrowLeft, contentDescription = null, tint = accentColor.copy(alpha = .85f), modifier = Modifier.size(17.dp))
                                         Spacer(Modifier.size(10.dp))
-                                        Text(subgroup.title, color = textColor, modifier = Modifier.weight(1f), fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                                        Text(
+                                            subgroup.title,
+                                            color = textColor,
+                                            modifier = Modifier.weight(1f),
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.Medium,
+                                            maxLines = 2,
+                                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                                        )
                                         Text("${subgroup.count} ذكر", color = mutedColor, fontSize = 10.sp)
                                         LandingDragHandle("subgroup:${collection.id}:${subgroup.id}", collection.subgroups.map { "subgroup:${collection.id}:${it.id}" }, rowCenters, accentColor, { target -> onReorder("subgroup:${collection.id}:${subgroup.id}", target) }, { activeDragTarget = it })
                                         Spacer(Modifier.size(8.dp))
@@ -223,7 +231,15 @@ internal fun AdhkarLandingScreen(
                     Row(Modifier.padding(horizontal = 15.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.FolderOpen, contentDescription = null, tint = accentColor, modifier = Modifier.size(20.dp))
                         Spacer(Modifier.size(10.dp))
-                        Text(group.title, color = textColor, modifier = Modifier.weight(1f).clickable { onOpenUserGroup(group.id) }, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        Text(
+                            group.title,
+                            color = textColor,
+                            modifier = Modifier.weight(1f).clickable { onOpenUserGroup(group.id) },
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 2,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                        )
                         Text("${group.count} ذكر", color = mutedColor, fontSize = 10.sp)
                         val siblings = userGroups.filter { it.parentId == group.parentId }.map { "usergroup:${it.id}" }
                         LandingDragHandle("usergroup:${group.id}", siblings, rowCenters, accentColor, { target -> onReorder("usergroup:${group.id}", target) }, { activeDragTarget = it })
