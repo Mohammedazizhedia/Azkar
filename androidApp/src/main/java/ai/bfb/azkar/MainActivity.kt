@@ -1146,7 +1146,7 @@ private fun AzkarApp(
         val targetOwner = ownerOf(targetDhikrId)
         return sourceOwner != null && sourceOwner == targetOwner
     }
-    val visibleAdhkar = remember(allAdhkar, selectedCollection, selectedSubgroupId, selectedUserGroupDhikrIds, userDhikrGroupTree, favoriteIds, hiddenCompletedIds, dismissedCompletedIds, hiddenDhikrIds, showCompletedDhikr, appSettings.completionBehavior, personalizationRevision, prayerSessionDhikrIds, dailyPlanSessionDhikrIds) {
+    val visibleAdhkar = remember(allAdhkar, selectedCollection, selectedSubgroupId, selectedUserGroupDhikrIds, userDhikrGroupTree, favoriteIds, hiddenCompletedIds, dismissedCompletedIds, hiddenDhikrIds, showCompletedDhikr, appSettings.completionBehavior, personalizationRevision, prayerSessionDhikrIds, dailyPlanSessionDhikrIds, planSessionHiddenIds, planSessionDismissedIds) {
         val planSessionIds = dailyPlanSessionDhikrIds
         val selectedItems = if (planSessionIds != null) {
             val byId = allAdhkar.associateBy { it.id }
