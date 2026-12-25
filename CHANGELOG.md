@@ -1,3 +1,11 @@
+## 2026-12-25 — Daily Plan Adhkar reading-card refinement
+
+- Reused the existing Adhkar reading card in Daily Plan; no parallel card implementation was added.
+- Added group name and in-group dhikr sequence to the header, preserving the existing dhikr title and reader content.
+- Daily Plan counter now reads target/completed, target number opens the existing target editor, and the increment action stops at target with an `اكتمل` state.
+- Added shadow-free layered 3D edge strokes only for Daily Plan cards. Persisted target changes through the V2 Adhkar rule repository.
+- Quran, Prayer, and bubble paths were untouched. No APK or emulator was run; no-APK quality verification is pending.
+
 ## 2026-12-25 — Work status reconciliation
 
 - Corrected stale roadmap status: Daily Plan Adhkar phone-width/responsive review and appointment editor review are complete; prior-day progress isolation is implemented and regression-covered.
