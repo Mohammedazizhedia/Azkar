@@ -145,6 +145,9 @@ data class AccessibilitySettings(
     val cardCornerRadius: Float = 18f,
     val customAccentHex: String = "",
     val customBackgroundHex: String = "",
+    val customTextHex: String = "",
+    val customMutedHex: String = "",
+    val customAdhkarTextHex: String = "",
     val reduceMotion: Boolean = false,
     val hapticsEnabled: Boolean = true,
     val soundEnabled: Boolean = false,
@@ -165,6 +168,9 @@ data class AccessibilitySettings(
         require(glassIconScale.isFinite() && glassIconScale in 0.8f..1.4f) { "glassIconScale out of range" }
         require(customAccentHex.isEmpty() || customAccentHex.matches(Regex("^#[0-9A-Fa-f]{6}$"))) { "Invalid accent color" }
         require(customBackgroundHex.isEmpty() || customBackgroundHex.matches(Regex("^#[0-9A-Fa-f]{6}$"))) { "Invalid background color" }
+        require(customTextHex.isEmpty() || customTextHex.matches(Regex("^#[0-9A-Fa-f]{6}$"))) { "Invalid text color" }
+        require(customMutedHex.isEmpty() || customMutedHex.matches(Regex("^#[0-9A-Fa-f]{6}$"))) { "Invalid muted text color" }
+        require(customAdhkarTextHex.isEmpty() || customAdhkarTextHex.matches(Regex("^#[0-9A-Fa-f]{6}$"))) { "Invalid adhkar text color" }
     }
 
     companion object {
