@@ -4662,3 +4662,11 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [ ] Verify Build 33 APK assembly, package/version metadata, signing certificate, checksum, and artifact upload.
 - [ ] User visual acceptance on phone and Huawei MatePad remains pending; no emulator is used.
 - [x] Document V2 as the only active Daily Plan UI and keep V1 source only as migration/test compatibility until the retirement gate is met.
+
+
+## Daily Plan V2 Adhkar — 2026-12-25 consolidation result
+
+- **Closed as implemented on main:** V11 placement selection and group hierarchy; saved-group/composite-group links; duplicate prevention scoped to group; group-aware reader launch; date/context-scoped member counters (increment/decrement/reset); saved ordering; source-count fallback to 1; period/time selection; daily/weekly/monthly/yearly recurrence and optional end date; responsive phone/tablet creation layout.
+- **No legacy branch merge required:** relevant old feature/fix branches are stale snapshots or V1/Quran/Prayer work. Their current Adhkar behaviors are superseded by the implementation on `main`. No required missing Adhkar behavior was found in the branch comparison.
+- **Branch policy:** `main` only. No old PR is to be reopened. No Adhkar Daily Plan PR remains open. Remote branch refs remain present because this session's GitHub actions do not expose branch deletion; do not claim their refs were deleted.
+- **Verification boundary:** source audit only. Device acceptance remains distinct; no APK, emulator, or new CI run was initiated.
