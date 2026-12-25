@@ -79,13 +79,13 @@ internal fun IjtihadiCountRulesScreen(
     }
     var groupDrafts by remember(groupTargets, adhkar) {
         mutableStateOf(buildMap {
-            adhkar.forEach { item ->
-                item.subgroupId?.let { id ->
-                    val key = "subgroup:$id"
-                    put(key, (groupTargets[key] ?: item.ijtihadiTarget)?.toString().orEmpty())
-                }
-                val key = "section:${item.categoryId}"
-                put(key, (groupTargets[key] ?: item.ijtihadiTarget)?.toString().orEmpty())
+            adhkar.groupBy { it.categoryId }.forEach { (id, items) ->
+                val key = "section:$id"
+                put(key, (groupTargets[key] ?: items.firstOrNull()?.ijtihadiTarget)?.toString().orEmpty())
+            }
+            adhkar.filter { it.subgroupId != null }.groupBy { it.subgroupId!! }.forEach { (id, items) ->
+                val key = "subgroup:$id"
+                put(key, (groupTargets[key] ?: items.firstOrNull()?.ijtihadiTarget)?.toString().orEmpty())
             }
         })
     }
