@@ -1033,7 +1033,7 @@ private fun AzkarApp(
     fun completeDailyPlanDhikrSession(): Boolean {
         val date = planSessionStateDate ?: return false
         return runCatching {
-            dailyPlanDhikrProgressStore.resetActiveSession(date, dailyPlanSessionContextId)
+            dailyPlanDhikrProgressStore.resetActiveSession(date, dailyPlanSessionContextId, dailyPlanSessionProgress.keys)
         }.onSuccess {
             dailyPlanSessionProgress = dailyPlanSessionProgress.mapValues { 0 }
             planSessionHiddenIds = emptySet()
