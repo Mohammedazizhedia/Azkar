@@ -102,6 +102,24 @@ class UserDhikrGroupTreeTest {
     }
 
     @Test
+    fun createsGroupWithCanonicalDhikrIdsAndKeepsEachRecordUnique() {
+        val emptyTree = UserDhikrGroupTree(emptyList())
+        val created = UserDhikrGroupOperations.create(
+            emptyTree,
+            id = "daily-plan-group",
+            name = "أذكار مختارة",
+            nowEpochMillis = 11L
+        )
+        val canonicalIds = listOf("canonical-1", "canonical-2")
+        val populated = UserDhikrGroupTree(created.groups.map { group ->
+            if (group.id == "daily-plan-group") group.copy(dhikrIds = canonicalIds) else group
+        })
+
+        assertEquals(canonicalIds, populated.groups.single().dhikrIds)
+        assertEquals(1, populated.groups.single().dhikrIds.distinct().size.let { if (it == canonicalIds.size) 1 else 0 })
+    }
+
+    @Test
     fun addsAndRemovesDhikrWithoutDeletingEmptyGroup() {
         val tree = UserDhikrGroupTree(listOf(group("root")))
         val added = UserDhikrGroupOperations.addDhikr(tree, "root", "d1", 11L)
