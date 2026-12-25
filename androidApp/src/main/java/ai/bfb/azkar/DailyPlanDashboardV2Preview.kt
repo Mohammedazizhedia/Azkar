@@ -1220,84 +1220,140 @@ internal fun DailyPlanDashboardV2Content(
                                                             canonicalId?.let { adhkarMembershipOrder[userGroupId]?.get(it) } ?: Int.MAX_VALUE
                                                         }
                                                     }
-                                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                                        TextButton(
-                                                            onClick = {
-                                                                val placementIds = userGroupId?.let { id ->
-                                                                    runCatching {
-                                                                        ai.bfb.azkar.domain.groups.UserDhikrGroupTreeSelection.resolveDhikrIdsInDisplayOrder(
-                                                                            ai.bfb.azkar.domain.groups.UserDhikrGroupTree(adhkarUserGroups),
-                                                                            setOf(id),
-                                                                            canonicalIdFor = { memberId ->
-                                                                                adhkarOptionsById[memberId]?.canonicalDhikrId ?: memberId
-                                                                            }
-                                                                        )
-                                                                    }.getOrNull()
-                                                                } ?: groupItems.flatMap { projected ->
-                                                                    val item = projected.item
-                                                                    item.sourcePlacementId?.let { listOf(it) }
-                                                                        ?: (item.legacyPayload?.dhikrIds.orEmpty() +
-                                                                            listOfNotNull(item.legacyPayload?.dhikrId, item.canonicalContentId))
-                                                                }.distinct()
-                                                                val targetMap = if (userGroupId != null) emptyMap() else groupItems.flatMap { projected ->
-                                                                    val item = projected.item
-                                                                    val ids = item.sourcePlacementId?.let { listOf(it) }
-                                                                        ?: (item.legacyPayload?.dhikrIds.orEmpty() +
-                                                                            listOfNotNull(item.legacyPayload?.dhikrId, item.canonicalContentId))
-                                                                    ids.distinct().map { id -> id to item.target.coerceAtLeast(1) }
-                                                                }.toMap()
-                                                                onOpenAdhkar(
-                                                                    placementIds,
-                                                                    targetMap,
-                                                                    presentation.date,
-                                                                    userGroupId?.let { adhkarGroupNames[it] ?: "مجموعة محفوظة" } ?: placementLabel(section.placement),
-                                                                    userGroupId,
-                                                                    progressContextId ?: userGroupId,
-                                                                    groupItems.map { it.item.id }
-                                                                )
-                                                            },
-                                                            contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp)
+                                                    val groupMemberIdsForCard = userGroupId?.let { linkedGroupMembersById[it].orEmpty().distinct() }
+                                                        ?: groupItems.flatMap { projected ->
+                                                            projected.item.legacyPayload?.dhikrIds.orEmpty() +
+                                                                listOfNotNull(projected.item.legacyPayload?.dhikrId, projected.item.canonicalContentId)
+                                                        }.distinct()
+                                                    val groupCompletedForCard = groupMemberIdsForCard.count { dhikrId ->
+                                                        val current = userGroupId?.let { groupId ->
+                                                            dailyDhikrContextCounts[DailyPlanDhikrProgress.contextKey(dhikrId, groupId)]
+                                                        } ?: dailyDhikrCounts[dhikrId] ?: 0
+                                                        current >= resolveAdhkarTarget(dhikrId, userGroupId, 1).coerceAtLeast(1)
+                                                    }
+                                                    val groupPercentForCard = if (groupMemberIdsForCard.isEmpty()) 0 else
+                                                        (groupCompletedForCard * 100 / groupMemberIdsForCard.size).coerceIn(0, 100)
+                                                    Surface(
+                                                        color = androidx.compose.ui.graphics.lerp(palette.surface, sectionAccent, 0.075f),
+                                                        shape = RoundedCornerShape(14.dp),
+                                                        modifier = Modifier.fillMaxWidth()
+                                                            .border(1.dp, sectionAccent.copy(alpha = 0.32f), RoundedCornerShape(14.dp))
+                                                    ) {
+                                                        Column(
+                                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                                                            verticalArrangement = Arrangement.spacedBy(5.dp)
                                                         ) {
-                                                            Text(
-                                                                userGroupId?.let { "عرض ${adhkarGroupNames[it] ?: "المجموعة"}" } ?: "عرض الأذكار",
-                                                                fontSize = 9.sp,
-                                                                color = sectionAccent
-                                                            )
-                                                        }
-                                                        val userGroup = userGroupId?.let(adhkarUserGroupsById::get)
-                                                        val isFirstGroupChip = userGroupId != null &&
-                                                            firstAdhkarGroupIndexById[userGroupId] == groupIndex
-                                                        if (userGroup != null && isFirstGroupChip) {
-                                                            val siblingIds = adhkarSiblingIdsByParent[userGroup.parentId].orEmpty()
-                                                            DailyPlanGroupDragHandle(
-                                                                itemId = userGroup.id,
-                                                                siblingIds = siblingIds,
-                                                                rowCenters = adhkarGroupDragCenters,
-                                                                accent = sectionAccent,
-                                                                onDrop = { targetId ->
-                                                                    runCatching {
-                                                                        val tree = userDhikrGroupRepository.loadTree()
-                                                                        val source = tree.groups.singleOrNull { it.id == userGroup.id }
-                                                                            ?: error("المجموعة لم تعد موجودة.")
-                                                                        val target = tree.groups.singleOrNull { it.id == targetId }
-                                                                            ?: error("المجموعة المستهدفة لم تعد موجودة.")
-                                                                        require(source.parentId == target.parentId) { "لا يمكن ترتيب مجموعتين من مستويين مختلفين." }
-                                                                        val ids = tree.groups.filter { it.parentId == source.parentId }
-                                                                            .sortedBy { it.position }.map { it.id }.toMutableList()
-                                                                        val from = ids.indexOf(source.id)
-                                                                        val to = ids.indexOf(target.id)
-                                                                        if (from >= 0 && to >= 0 && from != to) {
-                                                                            val moving = ids.removeAt(from)
-                                                                            val targetAfterRemoval = ids.indexOf(target.id)
-                                                                            if (targetAfterRemoval >= 0) ids.add(targetAfterRemoval, moving)
-                                                                            userDhikrGroupRepository.saveTree(
-                                                                                UserDhikrGroupOperations.reorderSiblings(tree, source.parentId, ids)
-                                                                            )
-                                                                            adhkarGroupStructureRevision++
-                                                                        }
-                                                                    }.onFailure { mutationError = it.message ?: "تعذر إعادة ترتيب المجموعات." }
+                                                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                                                Column(
+                                                                    modifier = Modifier.weight(1f),
+                                                                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                                                                ) {
+                                                                    Text(
+                                                                        userGroupId?.let { adhkarGroupNames[it] ?: "مجموعة محفوظة" }
+                                                                            ?: placementLabel(section.placement),
+                                                                        color = sectionAccent,
+                                                                        fontSize = 12.sp,
+                                                                        fontWeight = FontWeight.Bold,
+                                                                        maxLines = 1
+                                                                    )
+                                                                    Text(
+                                                                        "${groupMemberIdsForCard.size} ذكر • ${groupCompletedForCard} مكتمل",
+                                                                        color = palette.muted,
+                                                                        fontSize = 10.sp
+                                                                    )
                                                                 }
+                                                                Text(
+                                                                    if (groupMemberIdsForCard.isEmpty()) "—" else "${groupPercentForCard}%",
+                                                                    color = sectionAccent,
+                                                                    fontSize = 12.sp,
+                                                                    fontWeight = FontWeight.Bold
+                                                                )
+                                                                val userGroup = userGroupId?.let(adhkarUserGroupsById::get)
+                                                                val isFirstGroupChip = userGroupId != null &&
+                                                                    firstAdhkarGroupIndexById[userGroupId] == groupIndex
+                                                                if (userGroup != null && isFirstGroupChip) {
+                                                                    val siblingIds = adhkarSiblingIdsByParent[userGroup.parentId].orEmpty()
+                                                                    DailyPlanGroupDragHandle(
+                                                                        itemId = userGroup.id,
+                                                                        siblingIds = siblingIds,
+                                                                        rowCenters = adhkarGroupDragCenters,
+                                                                        accent = sectionAccent,
+                                                                        onDrop = { targetId ->
+                                                                            runCatching {
+                                                                                val tree = userDhikrGroupRepository.loadTree()
+                                                                                val source = tree.groups.singleOrNull { it.id == userGroup.id }
+                                                                                    ?: error("المجموعة لم تعد موجودة.")
+                                                                                val target = tree.groups.singleOrNull { it.id == targetId }
+                                                                                    ?: error("المجموعة المستهدفة لم تعد موجودة.")
+                                                                                require(source.parentId == target.parentId) { "لا يمكن ترتيب مجموعتين من مستويين مختلفين." }
+                                                                                val ids = tree.groups.filter { it.parentId == source.parentId }
+                                                                                    .sortedBy { it.position }.map { it.id }.toMutableList()
+                                                                                val from = ids.indexOf(source.id)
+                                                                                val to = ids.indexOf(target.id)
+                                                                                if (from >= 0 && to >= 0 && from != to) {
+                                                                                    val moving = ids.removeAt(from)
+                                                                                    val targetAfterRemoval = ids.indexOf(target.id)
+                                                                                    if (targetAfterRemoval >= 0) ids.add(targetAfterRemoval, moving)
+                                                                                    userDhikrGroupRepository.saveTree(
+                                                                                        UserDhikrGroupOperations.reorderSiblings(tree, source.parentId, ids)
+                                                                                    )
+                                                                                    adhkarGroupStructureRevision++
+                                                                                }
+                                                                            }.onFailure { mutationError = it.message ?: "تعذر إعادة ترتيب المجموعات." }
+                                                                        }
+                                                                    )
+                                                                }
+                                                            }
+                                                            androidx.compose.material3.LinearProgressIndicator(
+                                                                progress = { if (groupMemberIdsForCard.isEmpty()) 0f else groupCompletedForCard.toFloat() / groupMemberIdsForCard.size.toFloat() },
+                                                                modifier = Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(4.dp)),
+                                                                color = sectionAccent,
+                                                                trackColor = sectionAccent.copy(alpha = 0.12f)
                                                             )
+                                                            Row(
+                                                                modifier = Modifier.fillMaxWidth(),
+                                                                horizontalArrangement = Arrangement.End
+                                                            ) {
+                                                                TextButton(
+                                                                    onClick = {
+                                                                        val placementIds = userGroupId?.let { id ->
+                                                                            runCatching {
+                                                                                ai.bfb.azkar.domain.groups.UserDhikrGroupTreeSelection.resolveDhikrIdsInDisplayOrder(
+                                                                                    ai.bfb.azkar.domain.groups.UserDhikrGroupTree(adhkarUserGroups),
+                                                                                    setOf(id),
+                                                                                    canonicalIdFor = { memberId ->
+                                                                                        adhkarOptionsById[memberId]?.canonicalDhikrId ?: memberId
+                                                                                    }
+                                                                                )
+                                                                            }.getOrNull()
+                                                                        } ?: groupItems.flatMap { projected ->
+                                                                            val item = projected.item
+                                                                            item.sourcePlacementId?.let { listOf(it) }
+                                                                                ?: (item.legacyPayload?.dhikrIds.orEmpty() +
+                                                                                    listOfNotNull(item.legacyPayload?.dhikrId, item.canonicalContentId))
+                                                                        }.distinct()
+                                                                        val targetMap = if (userGroupId != null) emptyMap() else groupItems.flatMap { projected ->
+                                                                            val item = projected.item
+                                                                            val ids = item.sourcePlacementId?.let { listOf(it) }
+                                                                                ?: (item.legacyPayload?.dhikrIds.orEmpty() +
+                                                                                    listOfNotNull(item.legacyPayload?.dhikrId, item.canonicalContentId))
+                                                                            ids.distinct().map { id -> id to item.target.coerceAtLeast(1) }
+                                                                        }.toMap()
+                                                                        onOpenAdhkar(
+                                                                            placementIds,
+                                                                            targetMap,
+                                                                            presentation.date,
+                                                                            userGroupId?.let { adhkarGroupNames[it] ?: "مجموعة محفوظة" } ?: placementLabel(section.placement),
+                                                                            userGroupId,
+                                                                            progressContextId ?: userGroupId,
+                                                                            groupItems.map { it.item.id }
+                                                                        )
+                                                                    },
+                                                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
+                                                                ) {
+                                                                    Text("فتح المجموعة", fontSize = 10.sp, color = sectionAccent)
+                                                                }
+                                                            }
                                                         }
                                                     }
                                                 }
