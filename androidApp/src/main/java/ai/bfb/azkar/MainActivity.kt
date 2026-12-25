@@ -6335,6 +6335,7 @@ private fun SettingsDialog(
                         Text("إعدادات العدّ الافتراضية", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         Text("يُطبّق العدد على الأذكار التي لا تملك تخصيصًا مستقلًا.", color = palette.muted, fontSize = 11.sp)
                         OutlinedTextField(value = globalText, onValueChange = { globalText = it.filter(Char::isDigit).take(5) }, modifier = Modifier.fillMaxWidth(), label = { Text("العدد الافتراضي") }, singleLine = true)
+                    }
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.surface).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("تجربة الاستخدام", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         Row(verticalAlignment = Alignment.CenterVertically) {
