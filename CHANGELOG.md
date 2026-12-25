@@ -3486,3 +3486,12 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Fixed appointment editing to retain the rule's actual storage origin (routine versus scheduled), instead of inferring it from whether recurrence is one-time.
 - This protects recurring weekly/monthly/yearly scheduled entries from being routed through the routine editor/update path.
 - Exact-head no-APK verification pending; no APK or emulator run.
+
+
+## 2026-12-25 — Daily Adhkar target and progress integrity
+
+- Fixed group-specific target propagation into the reader so displayed targets, ijtihadi group rules and session completion checks use the same value.
+- Removed unscoped-count fallback from group completion summaries to prevent cross-group progress leakage.
+- Made manual in-plan counter reset preserve cumulative daily totals; session completion resets only active counters and, for unscoped sessions, only the current session members.
+- Previous-day progress remains date-isolated; closure snapshots retain cumulative and active Adhkar ledgers.
+- Added reset-isolation coverage. Exact-head no-APK verification pending.
