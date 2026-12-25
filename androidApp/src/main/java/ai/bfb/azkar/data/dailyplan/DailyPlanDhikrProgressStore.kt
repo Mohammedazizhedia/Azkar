@@ -214,8 +214,13 @@ class DailyPlanDhikrProgressStore(
                     if (dhikrIds.isNullOrEmpty()) nextCounts.clear()
                     else dhikrIds.forEach { nextCounts.remove(it) }
                 } else {
-                    nextContextualCounts.keys.filter { DailyPlanDhikrProgress.belongsToContext(it, contextId) }
-                        .forEach { nextContextualCounts.remove(it) }
+                    val scopedKeys = dhikrIds?.takeIf { it.isNotEmpty() }
+                        ?.map { DailyPlanDhikrProgress.contextKey(it, contextId) }
+                        ?.toSet()
+                    nextContextualCounts.keys.filter { key ->
+                        DailyPlanDhikrProgress.belongsToContext(key, contextId) &&
+                            (scopedKeys == null || key in scopedKeys)
+                    }.forEach { nextContextualCounts.remove(it) }
                 }
                 val encoded = JSONObject()
                     .put("schemaVersion", SCHEMA_VERSION)
