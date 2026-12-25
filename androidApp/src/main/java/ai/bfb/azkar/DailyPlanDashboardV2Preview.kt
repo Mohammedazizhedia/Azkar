@@ -2375,6 +2375,8 @@ internal fun DailyPlanDashboardV2Content(
                                 onDismiss = { showAdhkarEditor = false; editingAdhkar = null },
                                 onSave = { selections, schedulePlacement, scheduledAt, recurrence, activeUntil, linkedGroupId, newCompositeGroupDraft ->
                                     var newlyCreatedGroup: ai.bfb.azkar.domain.groups.UserDhikrGroup? = null
+                                    var updatedExistingGroup: ai.bfb.azkar.domain.groups.UserDhikrGroup? = null
+                                    var originalGroupTreeForRollback: ai.bfb.azkar.domain.groups.UserDhikrGroupTree? = null
                                     runCatching {
                                         val effectiveLinkedGroupId = if (newCompositeGroupDraft != null) {
                                             val groupRepository = SharedPreferencesUserDhikrGroupRepository(context.applicationContext)
@@ -2411,9 +2413,41 @@ internal fun DailyPlanDashboardV2Content(
                                             onUserGroupTreeChanged()
                                             newlyCreatedGroup = composedTree.groups.single { it.id == newId }
                                             newId
+                                        } else if (editing == null && selections.isNotEmpty() &&
+                                            selections.first().adhkarGroupId != null) {
+                                            val selectedGroupIds = selections.map { it.adhkarGroupId }.distinct()
+                                            require(selectedGroupIds.size == 1 && selectedGroupIds.single() != null) {
+                                                "اختَر مجموعة واحدة فقط لإضافة الأذكار إليها."
+                                            }
+                                            val selectedGroupId = requireNotNull(selectedGroupIds.single())
+                                            val groupRepository = SharedPreferencesUserDhikrGroupRepository(context.applicationContext)
+                                            val originalTree = groupRepository.loadTree()
+                                            val currentGroup = originalTree.groups.singleOrNull { it.id == selectedGroupId }
+                                                ?: error("المجموعة المختارة لم تعد موجودة.")
+                                            val canonicalExistingIds = currentGroup.dhikrIds
+                                                .map { memberId -> v11PlacementById[memberId]?.dhikrId ?: memberId }
+                                                .distinct()
+                                            val canonicalNewIds = selections.map { it.content.id }.distinct()
+                                            val nextMembers = (canonicalExistingIds + canonicalNewIds).distinct()
+                                            val now = maxOf(System.currentTimeMillis().coerceAtLeast(1L), currentGroup.updatedAtEpochMillis)
+                                            val updatedTree = ai.bfb.azkar.domain.groups.UserDhikrGroupTree(
+                                                originalTree.groups.map { group ->
+                                                    if (group.id == selectedGroupId) group.copy(
+                                                        dhikrIds = nextMembers,
+                                                        updatedAtEpochMillis = now
+                                                    ) else group
+                                                }
+                                            )
+                                            originalGroupTreeForRollback = originalTree
+                                            groupRepository.saveTree(updatedTree)
+                                            updatedExistingGroup = updatedTree.groups.single { it.id == selectedGroupId }
+                                            adhkarGroupStructureRevision++
+                                            onUserGroupTreeChanged()
+                                            selectedGroupId
                                         } else linkedGroupId
                                         if (editing != null && effectiveLinkedGroupId != null) {
                                             val linkedGroup = newlyCreatedGroup?.takeIf { it.id == effectiveLinkedGroupId }
+                                                ?: updatedExistingGroup?.takeIf { it.id == effectiveLinkedGroupId }
                                                 ?: adhkarUserGroupsById[effectiveLinkedGroupId]
                                                 ?: error("المجموعة المختارة لم تعد موجودة.")
                                             val replacement = PlanItem(
@@ -2462,9 +2496,19 @@ internal fun DailyPlanDashboardV2Content(
                                             )
                                         } else if (effectiveLinkedGroupId != null) {
                                             val linkedGroup = newlyCreatedGroup?.takeIf { it.id == effectiveLinkedGroupId }
+                                                ?: updatedExistingGroup?.takeIf { it.id == effectiveLinkedGroupId }
                                                 ?: adhkarUserGroupsById[effectiveLinkedGroupId]
                                                 ?: error("المجموعة المختارة لم تعد موجودة.")
-                                            val linkItem = PlanItem(
+                                            val alreadyLinkedOnDate = presentation.sections.asSequence()
+                                                .flatMap { it.items.asSequence() }
+                                                .any { projected ->
+                                                    projected.item.axis == PlanAxis.ADHKAR &&
+                                                        projected.item.adhkarGroupId == linkedGroup.id &&
+                                                        projected.item.canonicalContentId == null &&
+                                                        projected.item.sourcePlacementId == null
+                                                }
+                                            if (!alreadyLinkedOnDate) {
+                                                val linkItem = PlanItem(
                                                 id = "adhkar-group-link-${UUID.randomUUID()}",
                                                 axis = PlanAxis.ADHKAR,
                                                 title = linkedGroup.name,
@@ -2473,18 +2517,19 @@ internal fun DailyPlanDashboardV2Content(
                                                 adhkarGroupId = linkedGroup.id,
                                                 adhkarProgressContextId = linkedGroup.id
                                             )
-                                            adhkarAuthoringRepository.addRules(
-                                                presentation.date,
-                                                listOf(
-                                                    DailyPlanRuleDraft(
-                                                        ruleId = "adhkar-group-link-rule-${UUID.randomUUID()}",
-                                                        placement = schedulePlacement,
-                                                        item = linkItem,
-                                                        recurrence = recurrence,
-                                                        activeUntil = activeUntil
+                                                adhkarAuthoringRepository.addRules(
+                                                    presentation.date,
+                                                    listOf(
+                                                        DailyPlanRuleDraft(
+                                                            ruleId = "adhkar-group-link-rule-${UUID.randomUUID()}",
+                                                            placement = schedulePlacement,
+                                                            item = linkItem,
+                                                            recurrence = recurrence,
+                                                            activeUntil = activeUntil
+                                                        )
                                                     )
                                                 )
-                                            )
+                                            }
                                         } else {
                                             val drafts = selections.map { selection ->
                                                 val item = AdhkarPlanItemFactory.fromCanonical(
@@ -2522,22 +2567,35 @@ internal fun DailyPlanDashboardV2Content(
                                             // After authoring, take the user directly to the saved projection.
                                             selectedWorkspace = DailyPlanV2Workspace.VIEW
                                             selectedViewAxis = PlanAxis.ADHKAR
-                                            mutationError = when { editing != null -> "تم تعديل الذكر مع الحفاظ على قاعدة التكرار."; (linkedGroupId != null || newCompositeGroupDraft != null) -> "تم ربط المجموعة بالخطة دون نسخ محتوياتها، ومواعيدها مستقلة عن المجموعة الأصلية."; else -> "تم حفظ " + selections.size + " موضع ذكر في قواعد V2، وتظهر الآن في عرض الأذكار." }
+                                            mutationError = when {
+                                                editing != null -> "تم تعديل الذكر مع الحفاظ على قاعدة التكرار."
+                                                linkedGroupId != null || newCompositeGroupDraft != null || selections.any { it.adhkarGroupId != null } ->
+                                                    "تم حفظ أعضاء المجموعة وربطها بالخطة دون نسخ محتوى الأذكار."
+                                                else -> "تم حفظ " + selections.size + " موضع ذكر في قواعد V2، وتظهر الآن في عرض الأذكار."
+                                            }
                                             onQuranRuleChanged()
                                             null
                                         },
                                         onFailure = { failure ->
-                                            newlyCreatedGroup?.let { created ->
+                                            if (newlyCreatedGroup != null) {
                                                 runCatching {
                                                     val groupRepository = SharedPreferencesUserDhikrGroupRepository(context.applicationContext)
                                                     val latestTree = groupRepository.loadTree()
                                                     groupRepository.saveTree(
                                                         ai.bfb.azkar.domain.groups.UserDhikrGroupTree(
-                                                            latestTree.groups.filterNot { it.id == created.id }
+                                                            latestTree.groups.filterNot { it.id == newlyCreatedGroup?.id }
                                                         )
                                                     )
                                                     adhkarGroupStructureRevision++
                                                     onUserGroupTreeChanged()
+                                                }
+                                            } else {
+                                                originalGroupTreeForRollback?.let { originalTree ->
+                                                    runCatching {
+                                                        SharedPreferencesUserDhikrGroupRepository(context.applicationContext).saveTree(originalTree)
+                                                        adhkarGroupStructureRevision++
+                                                        onUserGroupTreeChanged()
+                                                    }
                                                 }
                                             }
                                             failure.message ?: "تعذر حفظ الأذكار المحددة."
