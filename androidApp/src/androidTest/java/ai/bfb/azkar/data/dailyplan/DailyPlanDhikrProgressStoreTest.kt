@@ -183,6 +183,30 @@ class DailyPlanDhikrProgressStoreTest {
         }
     }
 
+    @Test fun unscopedSessionCompletionResetsOnlyItsMembersAndPreservesDailyTotals() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val prefs = context.getSharedPreferences("azkar_daily_plan_dhikr_progress_v1", Context.MODE_PRIVATE)
+        val date = LocalDate.of(2099, 8, 11)
+        val key = "day_$date"
+        val original = prefs.getString(key, null)
+        try {
+            val store = DailyPlanDhikrProgressStore(context)
+            store.apply(date, "dhikr-session", "session-1", DailyPlanDhikrProgressStore.Action.INCREMENT)
+            store.apply(date, "dhikr-session", "session-2", DailyPlanDhikrProgressStore.Action.INCREMENT)
+            store.apply(date, "dhikr-other", "other-1", DailyPlanDhikrProgressStore.Action.INCREMENT)
+
+            store.resetActiveSession(date, null, setOf("dhikr-session"))
+
+            val reloaded = DailyPlanDhikrProgressStore(context).load(date)
+            assertEquals(0, reloaded.count("dhikr-session"))
+            assertEquals(2, reloaded.totalCount("dhikr-session"))
+            assertEquals(1, reloaded.count("dhikr-other"))
+            assertEquals(1, reloaded.totalCount("dhikr-other"))
+        } finally {
+            restore(prefs, key, original)
+        }
+    }
+
     @Test fun presentationResetCanPreserveTotalsAndNewDateStartsFresh() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val prefs = context.getSharedPreferences("azkar_daily_plan_dhikr_progress_v1", Context.MODE_PRIVATE)
