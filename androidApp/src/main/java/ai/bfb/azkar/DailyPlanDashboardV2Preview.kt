@@ -2242,12 +2242,25 @@ internal fun DailyPlanDashboardV2Content(
                                                 name = newCompositeGroupDraft.name,
                                                 nowEpochMillis = now
                                             )
-                                            val composedTree = ai.bfb.azkar.domain.groups.UserDhikrCompositeGroupOperations.setIncludedGroups(
-                                                createdTree,
-                                                newId,
-                                                newCompositeGroupDraft.includedGroupIds,
-                                                now
+                                            val populatedTree = ai.bfb.azkar.domain.groups.UserDhikrGroupTree(
+                                                createdTree.groups.map { group ->
+                                                    if (group.id == newId) group.copy(
+                                                        dhikrIds = newCompositeGroupDraft.dhikrIds.distinct()
+                                                    ) else group
+                                                }
                                             )
+                                            val composedTree = if (newCompositeGroupDraft.includedGroupIds.isNotEmpty()) {
+                                                ai.bfb.azkar.domain.groups.UserDhikrCompositeGroupOperations.setIncludedGroups(
+                                                    populatedTree,
+                                                    newId,
+                                                    newCompositeGroupDraft.includedGroupIds,
+                                                    now
+                                                )
+                                            } else populatedTree
+                                            require(composedTree.groups.single { it.id == newId }.dhikrIds.isNotEmpty() ||
+                                                composedTree.groups.single { it.id == newId }.includedGroupIds.isNotEmpty()) {
+                                                "المجموعة الجديدة يجب أن تحتوي على ذكر واحد على الأقل أو مجموعة مضمومة."
+                                            }
                                             groupRepository.saveTree(composedTree)
                                             adhkarGroupStructureRevision++
                                             onUserGroupTreeChanged()
