@@ -3644,3 +3644,9 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Importer uses active matrix local numbers and skips the V11-only Al-Mulk guard for V12 record 69.
 - Quran text gate remains open: 181 referenced records, 27 with omission markers. No text was guessed. Exact-head verification is queued/running; no APK or emulator.
 - Audit: `docs/content/V12_SOURCE_MEMBERSHIP_AND_QURAN_AUDIT_2026-12-26.md`.
+## Unreleased — 2026-12-26 (Daily Plan Adhkar card header correction)
+
+- Removed the duplicate target/achieved value from the card header; the header now communicates completion status only.
+- Changed the incomplete status label to **غير مكتمل**; the dedicated counter row remains target-first (`target / achieved`).
+- Kept the virtue/source alongside the counter and the tasbeeh action below it. No counter, target, storage, or navigation behavior changed.
+- Source update committed to `main`. Compilation and tests are pending; no APK or emulator run.
