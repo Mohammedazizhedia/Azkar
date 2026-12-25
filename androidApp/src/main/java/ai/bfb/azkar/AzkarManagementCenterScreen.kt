@@ -96,8 +96,8 @@ internal fun AzkarManagementCenterScreen(
             onClick = onOpenEncyclopedia
         )
         ManagementActionCard(
-            title = "قواعد الأعداد",
-            description = "مصدر العدد • القواعد الاجتهادية العامة • التجاوز الموضعي، دون تغيير العدد الموثق في المصدر.",
+            title = "الأعداد الاجتهادية",
+            description = "المفتاح العام • قواعد الأعداد • أعداد المجموعات • التخصيص الفردي لكل ذكر.",
             icon = { Icon(Icons.Default.Rule, contentDescription = null) },
             onClick = onOpenCountRules
         )
