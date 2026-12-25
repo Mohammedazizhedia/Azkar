@@ -3610,3 +3610,12 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Preserve the existing card header, target-first counter, virtue/source placement, Tasbeeh action, and completion-status color isolation.
 - Package an update-compatible signed APK using the pinned Debug signing certificate after exact-head verification. No emulator or device automation.
 - APK artifact and signature verification are pending the GitHub Actions run.
+
+
+## 2026-12-26 — Daily Plan group creation repair
+
+- Corrected the Daily Plan Adhkar editor: a user can now select V11 dhikr placements, save the selected canonical dhikr IDs as one new group, name it, and link it to the plan in the same flow.
+- Group membership stores canonical IDs only; it does not duplicate dhikr text, source, virtue, or other record details. Repeated placements of the same canonical dhikr are deduplicated before saving.
+- Existing saved-group links and composite groups remain supported. This change does not alter Quran or Prayer authoring.
+- Added domain coverage for groups populated with canonical dhikr IDs.
+- Exact-head verification is pending. No APK or emulator has been run for this correction.
