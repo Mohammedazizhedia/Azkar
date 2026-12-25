@@ -645,17 +645,24 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                         }
                         when (routineKind) {
                             AdhkarRoutineKind.DAILY -> Text("يتكرر يوميًا ابتداءً من " + activeDate + ".", style = MaterialTheme.typography.bodySmall)
-                            AdhkarRoutineKind.WEEKLY -> Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                                listOf(
+                            AdhkarRoutineKind.WEEKLY -> {
+                                val weeklyDays = listOf(
                                     DayOfWeek.SATURDAY, DayOfWeek.SUNDAY, DayOfWeek.MONDAY,
                                     DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY,
                                     DayOfWeek.FRIDAY
-                                ).forEach { day ->
-                                    FilterChip(
-                                        selected = day in weekdays,
-                                        onClick = { weekdays = if (day in weekdays) weekdays - day else weekdays + day },
-                                        label = { Text(adhkarDayLabel(day)) }
-                                    )
+                                )
+                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    listOf(weeklyDays.take(4), weeklyDays.drop(4)).forEach { rowDays ->
+                                        Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                                            rowDays.forEach { day ->
+                                                FilterChip(
+                                                    selected = day in weekdays,
+                                                    onClick = { weekdays = if (day in weekdays) weekdays - day else weekdays + day },
+                                                    label = { Text(adhkarDayLabel(day)) }
+                                                )
+                                            }
+                                        }
+                                    }
                                 }
                             }
                             AdhkarRoutineKind.MONTHLY -> OutlinedTextField(
