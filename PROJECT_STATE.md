@@ -5531,3 +5531,12 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 
 - Canonical group IDs are now handled end-to-end: the Daily Plan group preview resolves canonical records directly; “add group contents” maps each record to one V11 display placement; the main Adhkar reader maps group canonical IDs back to display placements and restores visibility against those placements. This preserves legacy placement-ID groups while making new groups canonical.
 - Final active view path now renders group members and direct one-off items using `DailyPlanAdhkarCard`; selected-group additions update the group tree and create/reuse one group link. Primary/secondary app text and dedicated card-body text remain independently persisted and are passed through contrast correction.
+
+
+## V12 source reconciliation — 2026-12-26
+
+- Rebuilt app-facing group membership and local numbering from the 26 actual V12 workbook group tabs; preserved original master matrix labels and repeated source rows in provenance metadata.
+- 605 source rows reconcile to 588 canonical placements after same-group deduplication; the approved split of source ID 210 adds three placements, for 591 grouped placements. Nineteen master records absent from all group tabs remain ungrouped rather than being assigned by inference.
+- Updated importer to honor source local numbers and the combined `أذكار وأدعية الصلاة` sheet. Fixed a V11-only Surah Al-Mulk guard that would incorrectly reject V12 record ID 69.
+- Quran text gate remains open: 27 referenced records contain omission markers. No Quran text was guessed or rewritten. Test expectations updated but not run; no APK/emulator.
+- Audit: `docs/content/V12_SOURCE_MEMBERSHIP_AND_QURAN_AUDIT_2026-12-26.md`.
