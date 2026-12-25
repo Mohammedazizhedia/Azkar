@@ -5514,3 +5514,12 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - Commits: `33ebdd8` (editor flow), `2cbfeac` (persist membership), `96116ab` / `29c759d` (domain test coverage).
 - Build 36 was not a functional implementation commit: its source diff only reserved the build number and updated documentation. Do not treat Build 36 as visual acceptance of the card or color changes.
 - Current verification status: not yet run on this exact head. No APK or emulator.
+
+
+## 2026-12-26 — Active V2 group-card wiring
+
+- Further audit found the dedicated `DailyPlanAdhkarCard` component was not used by the active linked-group rendering path. The V2 screen rendered only a compact group summary and “فتح المجموعة”; this explains why the agreed card layout did not appear in the user's normal plan view.
+- Fixed the active group presentation to resolve each member from the canonical V11 record and render the dedicated card directly under the group summary. Counter increments, decrements, and reset use the selected plan date plus the group's progress context; card text receives the existing persisted `palette.adhkarText` role.
+- Group manager options now include canonical IDs plus legacy placement-ID aliases to keep both new canonical groups and older saved memberships editable.
+- Source commits: `068264c` (active card rendering), `c341f35` (canonical/legacy group-manager options).
+- Source-level integration is complete; exact-head Kotlin/unit-test/Android-test-compilation/lint verification has not yet been observed. No APK/emulator.
