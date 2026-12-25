@@ -4789,3 +4789,6 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - Audit: `docs/content/V12_SOURCE_MEMBERSHIP_AND_QURAN_AUDIT_2026-12-26.md`.
 
 - [ ] Exact-head verification of the V12 importer and revised 610-placement instrumentation assertion; run quality checks only (no APK, no emulator).
+
+
+- Correction / approval gate: the V12 workbook has 28 master-matrix group labels but 26 actual group tabs. The app remains on the existing 28-group model (579 placements); the 26-tab source projection (605 source rows, 588 canonical placements before split, 591 after split) is stored separately in `source_sheet_projection`. Do not switch or merge app groups until the user approves the taxonomy. The approved 210 split is retained in the 26-tab audit projection at positions 17–20; no APK or emulator.
