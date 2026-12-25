@@ -1488,10 +1488,10 @@ internal fun DailyPlanDashboardV2Content(
                                                 modifier = Modifier.fillMaxWidth()
                                             )
                                         }
+                                        val linkedGroupMemberIdsForDate = linkedGroupMembersById.values.flatten().toSet()
                                         val directAdhkarItems = visibleSectionItems
                                             .filter { projected ->
                                                 projected.item.axis == PlanAxis.ADHKAR &&
-                                                    projected.item.adhkarGroupId.isNullOrBlank() &&
                                                     (projected.item.canonicalContentId != null || projected.item.sourcePlacementId != null)
                                             }
                                             .distinctBy { projected ->
@@ -1499,6 +1499,14 @@ internal fun DailyPlanDashboardV2Content(
                                                     ?: projected.item.sourcePlacementId?.let { v11PlacementById[it]?.dhikrId }
                                                     ?: projected.item.sourcePlacementId
                                                     ?: projected.item.id
+                                            }
+                                            .filterNot { projected ->
+                                                val item = projected.item
+                                                val canonicalId = item.canonicalContentId
+                                                    ?: item.sourcePlacementId?.let { v11PlacementById[it]?.dhikrId }
+                                                    ?: item.sourcePlacementId
+                                                    ?: item.id
+                                                canonicalId in linkedGroupMemberIdsForDate
                                             }
                                         if (directAdhkarItems.isNotEmpty()) {
                                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
