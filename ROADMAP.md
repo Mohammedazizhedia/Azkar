@@ -4763,3 +4763,13 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [ ] Run exact-main Kotlin compilation, unit tests, Android test compilation, and lint. Emulator excluded.
 - [ ] Re-audit the actual active card rendering and color propagation against the accepted card/header layout; do not claim completion based on the presence of existing source files.
 - [ ] Only after verification and source audit, prepare one new APK if the user requests it.
+
+
+## 2026-12-26 — Daily Plan group-card integration
+
+- [x] Render the approved Daily Plan Adhkar card for each canonical member in the active V2 linked-group view.
+- [x] Bind increment/decrement/reset to date- and group-context progress storage.
+- [x] Keep canonical IDs manageable while retaining legacy placement-ID aliases.
+- [ ] Exact-main Kotlin compilation, unit tests, Android test compilation, and lint. Emulator excluded.
+- [ ] Confirm the three requested outcomes together on a real phone/tablet APK: card layout visible, app/card colors visibly respond to Appearance settings, and new groups can be created from selected adhkar.
+- No new APK until the source verification gate passes and user asks for the package.
