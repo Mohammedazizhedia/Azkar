@@ -4744,3 +4744,11 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Apply existing configurable text/accent colors consistently with contrast correction.
 - [x] Keep completion green isolated to the header status; preserve selected accent on the counter and Tasbeeh action.
 - [ ] Exact-main Kotlin compilation, unit tests, Android test compilation and lint, followed by the signed update-compatible APK. Build trigger is the next commit; emulator remains excluded.
+
+
+## 2026-12-25 — Build 36 release gate
+- [x] Reserve Build 36 on `main` without changing the app version or signing identity.
+- [x] Carry forward the approved Daily Plan Adhkar card layout and configurable text-color controls.
+- [ ] Pass exact-head verification and pinned signing-certificate validation.
+- [ ] Produce and verify the update-compatible signed Build 36 APK artifact.
+- No emulator/device automation.

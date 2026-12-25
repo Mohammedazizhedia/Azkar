@@ -5496,3 +5496,11 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - Kept the counter actions, target editing, reset confirmation, progress bar, and focus-mode interaction intact. The ordinary Adhkar counter default layout is unchanged.
 - Mapped card text to the existing persisted settings: dhikr text, secondary virtue text, source/accent text, and app accent. Completion green is isolated to the header status only; it no longer recolors the counter or Tasbeeh action.
 - Source and unit-test changes are on main. Exact-head verification and APK packaging are being run; no emulator.
+
+
+## 2026-12-25 — Build 36 handoff
+
+- Build number advanced to 36 on `main` for the user-requested APK handoff.
+- Included scope: current Daily Plan Adhkar card layout and configurable app/adhkar text colors, plus all previously verified `main` changes.
+- Build gate: exact-head Kotlin compilation, unit tests, Android test compilation, lint, stable signing-key verification, then signed APK packaging.
+- Emulator is excluded. Do not mark Build 36 complete until the APK artifact and signature/version metadata are verified.

@@ -3602,3 +3602,11 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Added unit coverage for completion-state logic. Exact-head verification and APK packaging are being run; no emulator.
 
 - Follow-up: the same virtue/counter row now retains virtue and source in focus mode too; the focused circular counter remains compact and interactive. Exact-head verification follows. [verify]
+
+
+## 2026-12-25 — Build 36: Daily Plan Adhkar card and color pass
+
+- Reserved Build 36 from the verified `main` head, including the dedicated Daily Plan Adhkar card layout and persisted app/adhkar text-color controls already committed on `main`.
+- Preserve the existing card header, target-first counter, virtue/source placement, Tasbeeh action, and completion-status color isolation.
+- Package an update-compatible signed APK using the pinned Debug signing certificate after exact-head verification. No emulator or device automation.
+- APK artifact and signature verification are pending the GitHub Actions run.
