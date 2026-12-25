@@ -1,3 +1,11 @@
+## Current status correction — 2026-12-25
+
+- Daily Plan Adhkar responsive review, including phone-width group cards and appointment editor, is complete; earlier pending labels in historical entries below are superseded.
+- Previous-day progress is date-isolated and retained through closure snapshots; reset behavior is covered by regression tests.
+- Product code at `7c899d9` passed Kotlin compilation, unit tests, Android test compilation, and lint in run `51761583136`. The 10 commits through `814b51c` contain no Kotlin product-source changes, only build/workflow and documentation updates.
+- Do not reopen merged historical PRs or repeat completed reviews. Remaining work belongs only to the explicitly unfinished Adhkar experience redesign items.
+- No new APK or emulator run is authorized by this correction.
+
 # Current project state — 2026-12-25
 
 ## Active scope: Adhkar experience + Daily Plan Adhkar
