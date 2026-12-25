@@ -646,6 +646,7 @@ internal fun DailyPlanDashboardV2Content(
                             item = item,
                             placement = rule.placement,
                             recurrence = rule.recurrence,
+                            origin = PlanRuleOrigin.ROUTINE,
                             enabled = rule.enabled,
                             occursToday = rule.appliesOn(operationalToday),
                             activeFrom = rule.activeFrom,
@@ -666,6 +667,7 @@ internal fun DailyPlanDashboardV2Content(
                             item = item,
                             placement = rule.placement,
                             recurrence = rule.recurrence,
+                            origin = PlanRuleOrigin.SCHEDULED,
                             enabled = rule.enabled,
                             occursToday = rule.appliesOn(operationalToday),
                             activeFrom = rule.activeFrom,
@@ -720,7 +722,7 @@ internal fun DailyPlanDashboardV2Content(
                 showAdhkarEditor = true
             },
             onEdit = { entry ->
-                val origin = if (entry.recurrence is PlanRecurrence.Once) PlanRuleOrigin.SCHEDULED else PlanRuleOrigin.ROUTINE
+                val origin = entry.origin
                 editingAdhkar = ProjectedPlanItem(
                     projectionId = entry.ruleId + ":" + entry.item.id,
                     item = entry.item,
