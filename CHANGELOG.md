@@ -3503,3 +3503,6 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Made manual in-plan counter reset preserve cumulative daily totals; session completion resets only active counters and, for unscoped sessions, only the current session members.
 - Previous-day progress remains date-isolated; closure snapshots retain cumulative and active Adhkar ledgers.
 - Added reset-isolation coverage. Exact-head no-APK verification pending.
+
+## 2026-12-25 — Daily adhkar schedule wording
+- Clarified the adhkar rule editor section as **موعد ظهور الذكر** and renamed the optional end date to **تاريخ انتهاء التكرار**. Clarified that one-time entries appear once on the selected date. Scheduling behavior and persisted recurrence rules are unchanged.
