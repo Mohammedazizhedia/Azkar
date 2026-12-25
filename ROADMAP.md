@@ -4688,3 +4688,6 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Show the source repetition count on each dhikr card; retain source wording and ×1 fallback.
 - [x] Use layered 3D borders/edge strips with zero shadow and zero tonal elevation.
 - [ ] Exact-head Kotlin/unit-test/Android-test-compilation/lint verification pending; no APK or emulator.
+
+
+- Exact-head verification trigger for the shadow-free 3D Adhkar picker and source repetition-count display; Kotlin compilation, unit tests, Android test compilation, and lint only. APK/emulator remain excluded.
