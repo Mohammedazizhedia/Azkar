@@ -5331,3 +5331,11 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - Individual Daily Plan Adhkar cards now read completion counts from each card's actual `adhkarProgressContextId`, falling back to the group ID only when no separate context exists.
 - Target resolution remains group-scoped; group ordering, membership, opening behavior and counters are unchanged.
 - No Quran or Prayer behavior changed. No APK build or emulator run was requested; exact-head no-APK verification is pending.
+
+
+## 2026-12-25 — Appointment source preservation
+
+- `MyAppointmentEntry` now carries the actual `PlanRuleOrigin` from the source collection (`routines` or `scheduledRules`).
+- Editing now uses that persisted origin directly; recurrence type is no longer used as a proxy. This prevents recurring scheduled entries from being edited through the routine path.
+- Group-card progress-context correction remains in place. No Quran or Prayer behavior changed.
+- Exact-head no-APK verification pending. No APK build or emulator run requested.
