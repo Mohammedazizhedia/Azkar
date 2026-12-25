@@ -3553,3 +3553,6 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Reconciled the active V2 Adhkar editor, grouped display, reader handoff, counters/progress, recurrence, and responsive layout against the relevant legacy branch families.
 - Confirmed no required Adhkar behavior remains to be selectively merged; stale branch snapshots are superseded or outside scope. `main` remains the only active work path.
 - No source code, build, emulator, or APK changes in this audit. Remote stale branch refs were not deleted because the available GitHub action set has no branch-delete operation.
+
+
+- Daily Plan Adhkar creation now uses one entry point; one-time and recurring timing are selected in the editor, with Quran and Prayer flows unchanged.

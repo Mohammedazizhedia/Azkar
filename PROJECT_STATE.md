@@ -5433,3 +5433,11 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - No Daily Plan Adhkar PR is open. Historical PRs are not being reopened. The only open PR returned by the repository search (#241) concerns the Mushaf and is outside this scope; it is intentionally untouched.
 - `main` remains the sole source of truth. Do not merge/rebase old branches or create a new work branch. The GitHub connection available for this session supports branch listing/comparison but exposes no branch-delete operation; therefore remote branch refs have NOT been deleted and are not falsely marked deleted. They are retired from this workstream; physical ref cleanup still requires a GitHub branch-delete action.
 - This was a source-level audit, not device acceptance. No new Kotlin source changes, CI run, emulator, or APK build were performed.
+
+
+## 2026-12-25 — Unified Daily Plan Adhkar authoring entry
+
+- Replaced the Adhkar creation card's separate routine/non-routine actions with one **إضافة أذكار** action. Scheduling is configured inside the Adhkar editor for a one-time appearance or daily/weekly/monthly/yearly recurrence.
+- Renamed the editor's schedule choices to describe timing (متكرر / مرة واحدة), not user/task categories. Existing recurrence, selected dates, optional time, and end-date behavior remain intact.
+- Quran and Prayer creation flows are intentionally unchanged. Internal V2 routine/scheduled storage origins remain preserved for compatibility and safe editing; they are not exposed as Adhkar categories.
+- No APK, emulator, or CI run was started.

@@ -181,7 +181,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
         !linkExistingGroup && chosen.isEmpty() -> "حدد ذكرًا واحدًا على الأقل."
         !linkExistingGroup && newlyChosen.isEmpty() -> "كل المواضع المحددة محفوظة بالفعل في هذه المجموعة ✓. اختر أذكارًا جديدة أو غيّر المجموعة."
         !scheduledAtValid -> "اختر وقتًا صحيحًا بصيغة AM / PM."
-        !activeUntilValid -> "تاريخ نهاية الروتين غير صالح."
+        !activeUntilValid -> "تاريخ نهاية التكرار غير صالح."
         routine && recurrence == null && routineKind == AdhkarRoutineKind.WEEKLY -> "اختر يومًا واحدًا على الأقل للتكرار الأسبوعي."
         routine && recurrence == null && routineKind == AdhkarRoutineKind.MONTHLY -> "أدخل أيامًا صحيحة من 1 إلى 31."
         else -> null
@@ -599,15 +599,15 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
-                    Text("موعد ظهور الذكر", style = MaterialTheme.typography.labelLarge)
+                    Text("جدولة الظهور", style = MaterialTheme.typography.labelLarge)
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        FilterChip(selected = routine, onClick = { routine = true }, label = { Text("يتكرر تلقائيًا") })
+                        FilterChip(selected = routine, onClick = { routine = true }, label = { Text("متكرر") })
                         if (initialRecurrence == null || initialRecurrence is PlanRecurrence.Once) {
-                            FilterChip(selected = !routine, onClick = { routine = false }, label = { Text("لهذا اليوم فقط") })
+                            FilterChip(selected = !routine, onClick = { routine = false }, label = { Text("مرة واحدة") })
                         }
                     }
                     Text(
-                        if (routine) "سيظهر الذكر تلقائيًا وفق الجدول الذي تحدده." else "سيظهر مرة واحدة في التاريخ المحدد دون تكرار.",
+                        if (routine) "سيظهر وفق التكرار الذي تحدده." else "سيظهر مرة واحدة في التاريخ المحدد.",
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodySmall
                     )
@@ -618,7 +618,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                             readOnly = true,
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true,
-                            label = { Text("تاريخ انتهاء التكرار (اختياري، YYYY-MM-DD)") },
+                            label = { Text("آخر تاريخ للتكرار (اختياري، YYYY-MM-DD)") },
                             placeholder = { Text("اضغط لاختيار التاريخ من التقويم") },
                             trailingIcon = {
                                 TextButton(onClick = {
@@ -682,7 +682,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                     } else {
                         Text(
                             (initialRecurrence as? PlanRecurrence.Once)?.let { "موعد الظهور المحفوظ: ${it.date}." }
-                                ?: "يُضاف لهذا التاريخ فقط دون تكرار تلقائي.",
+                                ?: "موعد واحد في هذا التاريخ دون تكرار.",
                             style = MaterialTheme.typography.bodySmall
                         )
                     }

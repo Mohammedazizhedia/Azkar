@@ -4670,3 +4670,11 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - **No legacy branch merge required:** relevant old feature/fix branches are stale snapshots or V1/Quran/Prayer work. Their current Adhkar behaviors are superseded by the implementation on `main`. No required missing Adhkar behavior was found in the branch comparison.
 - **Branch policy:** `main` only. No old PR is to be reopened. No Adhkar Daily Plan PR remains open. Remote branch refs remain present because this session's GitHub actions do not expose branch deletion; do not claim their refs were deleted.
 - **Verification boundary:** source audit only. Device acceptance remains distinct; no APK, emulator, or new CI run was initiated.
+
+
+## 2026-12-25 — Unified Adhkar authoring entry
+- [x] Replace separate Adhkar routine/non-routine creation actions with one **إضافة أذكار** action.
+- [x] Keep one-time and daily/weekly/monthly/yearly scheduling inside the Adhkar editor.
+- [x] Preserve Quran and Prayer creation flows and existing V2 storage compatibility.
+- [ ] Run exact-head no-APK Kotlin/unit-test/Android-test-compilation/lint verification.
+- No APK or emulator unless explicitly requested.

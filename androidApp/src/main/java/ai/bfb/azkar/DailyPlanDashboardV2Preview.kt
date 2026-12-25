@@ -920,10 +920,8 @@ internal fun DailyPlanDashboardV2Content(
                                             icon = AzkarIconKind.COLLECTIONS,
                                             title = "الأذكار",
                                             description = "اختيار مواضع موثقة من موسوعة V11",
-                                            routineLabel = "إضافة روتينية",
-                                            nonRoutineLabel = "إضافة غير روتينية",
-                                            onRoutine = { adhkarInitialRoutine = true; showAdhkarEditor = true },
-                                            onNonRoutine = { adhkarInitialRoutine = false; showAdhkarEditor = true }
+                                            singleActionLabel = "إضافة أذكار",
+                                            onSingleAction = { adhkarInitialRoutine = true; showAdhkarEditor = true }
                                         )
                                         DailyPlanCreateAxisCard(
                                             modifier = Modifier.weight(1f),
@@ -967,10 +965,8 @@ internal fun DailyPlanDashboardV2Content(
                                             icon = AzkarIconKind.COLLECTIONS,
                                             title = "الأذكار",
                                             description = "اختيار مواضع موثقة من موسوعة V11",
-                                            routineLabel = "إضافة روتينية",
-                                            nonRoutineLabel = "إضافة غير روتينية",
-                                            onRoutine = { adhkarInitialRoutine = true; showAdhkarEditor = true },
-                                            onNonRoutine = { adhkarInitialRoutine = false; showAdhkarEditor = true }
+                                            singleActionLabel = "إضافة أذكار",
+                                            onSingleAction = { adhkarInitialRoutine = true; showAdhkarEditor = true }
                                         )
                                         DailyPlanCreateAxisCard(
                                             palette = palette,
@@ -2475,10 +2471,12 @@ private fun DailyPlanCreateAxisCard(
     icon: AzkarIconKind,
     title: String,
     description: String,
-    routineLabel: String,
-    nonRoutineLabel: String,
-    onRoutine: () -> Unit,
-    onNonRoutine: () -> Unit,
+    routineLabel: String = "",
+    nonRoutineLabel: String = "",
+    onRoutine: () -> Unit = {},
+    onNonRoutine: () -> Unit = {},
+    singleActionLabel: String? = null,
+    onSingleAction: (() -> Unit)? = null,
     extraAction: (@Composable () -> Unit)? = null
 ) {
     Surface(
@@ -2522,23 +2520,33 @@ private fun DailyPlanCreateAxisCard(
                         Text(description, color = ensureContrast(palette.muted, listOf(palette.surface), minimum = 4.5), fontSize = 10.sp)
                     }
                 }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
+                if (singleActionLabel != null && onSingleAction != null) {
                     TextButton(
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.fillMaxWidth()
                             .border(1.dp, accent.copy(alpha = 0.30f), RoundedCornerShape(12.dp)),
-                        onClick = onRoutine
+                        onClick = onSingleAction
                     ) {
-                        Text(routineLabel, color = accent, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                        Text(singleActionLabel, color = accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                     }
-                    TextButton(
-                        modifier = Modifier.weight(1f)
-                            .border(1.dp, palette.muted.copy(alpha = 0.22f), RoundedCornerShape(12.dp)),
-                        onClick = onNonRoutine
+                } else {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Text(nonRoutineLabel, color = ensureContrast(palette.muted, listOf(palette.surface), minimum = 4.5), fontSize = 10.sp)
+                        TextButton(
+                            modifier = Modifier.weight(1f)
+                                .border(1.dp, accent.copy(alpha = 0.30f), RoundedCornerShape(12.dp)),
+                            onClick = onRoutine
+                        ) {
+                            Text(routineLabel, color = accent, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                        }
+                        TextButton(
+                            modifier = Modifier.weight(1f)
+                                .border(1.dp, palette.muted.copy(alpha = 0.22f), RoundedCornerShape(12.dp)),
+                            onClick = onNonRoutine
+                        ) {
+                            Text(nonRoutineLabel, color = ensureContrast(palette.muted, listOf(palette.surface), minimum = 4.5), fontSize = 10.sp)
+                        }
                     }
                 }
                 extraAction?.invoke()
