@@ -5370,3 +5370,4 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - Verification run `51744740827` targets the preceding presentation-doc commit and remains separate from this copy-only commit. Trigger fresh verification for the current main head after this update. No APK or emulator.
 - Verification request: current main head includes the schedule-label clarification; run Kotlin tests, Android test compilation, and lint only (no APK/emulator).
 - Latest narrow-screen pass: `AdhkarLandingScreen.kt` now caps subgroup and saved-group titles at two lines with ellipsis, preserving count, open, and reorder affordances. Commit `8797a5c6d38d42721f0811055f7bbf84726cf092`.
+- Verification-only request after narrow-screen title change: run Kotlin unit tests, Android test compilation, Kotlin compilation and lint; no APK/emulator.
