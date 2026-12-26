@@ -5926,3 +5926,9 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - Canonical V11/V12 taxonomy and existing records remain unchanged. Daily Plan still uses its V2 persistence adapter.
 - Latest main: `5d4456e393133b56fbf68c6de02a9be94f9f2fa1`.
 - Verification: run `51987032990` is in progress; previous run `51986768524` exposed a public/internal visibility error, corrected in the latest commit. No APK or emulator.
+
+## Unified user adhkar groups — 2026-12-27
+- Daily-plan group creation now persists through `UserDhikrGroupManagementController` and `SharedPreferencesUserDhikrGroupRepository`, using the same canonical user-group ID and membership records as the main group manager.
+- Daily-plan-created groups store canonical V12 dhikr IDs once as direct membership; plan items reference the same group ID. Failed plan-rule persistence attempts roll back the just-created shared group.
+- V12 quality audit now records `resolution_code` and `source_evidence_preserved` for all 12 follow-ups. The count-path regression assertion checks Abu Dawud in the source field, where the citation is actually stored.
+- Verification pending for commits `0498ddc`, `6ffec71`, and `8855541`. No APK or emulator run.
