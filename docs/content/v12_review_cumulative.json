@@ -1349,7 +1349,8 @@
     "تحديث 2026-12-26: استعيدت نقطة التقدم الصحيحة: 44 مراجعة معلنة قبل دفعة 100–103، ثم 48 بعد إضافة أربعة. لكن التسوية التاريخية للـ30 السابقة لا تتطابق بالكامل مع نطاقات المعرفات المستعادة؛ لم تُختلق سجلات لاستكمال العدد.",
     "يوجد في مستودع Azkar تقرير تدقيق شامل مستقل يغطي 388 سجلًا موحدًا (90 verified، 252 under_review، 39 ijtihad، 7 rejected). هذا نطاق تدقيق للمصدر الكامل وليس عدد السجلات التفصيلية في هذا الملف.",
     "2026-12-26: reconciled batch 104–153 against the current V12 workbook by text, not raw worksheet-local IDs. Added 45 distinct reviewed records; left 116, 128, 136, 142, 143 pending because their current workbook texts do not match the prior reviewed variants.",
-    "2026-12-26: استُعيدت 25 مدخلة مراجعة تاريخية من ملف Azkar_V12_reviewed_through_source_408.json ضمن historical_recovery.records؛ بقيت 5 من أصل 30 معلنة دون سجلات مستقلة قابلة للاستعادة. حُفظت المدخلات كما هي ولم تُحتسب في records المعتمدة بسبب تعارضات/تكرارات المعرفات التاريخية."
+    "2026-12-26: استُعيدت 25 مدخلة مراجعة تاريخية من ملف Azkar_V12_reviewed_through_source_408.json ضمن historical_recovery.records؛ بقيت 5 من أصل 30 معلنة دون سجلات مستقلة قابلة للاستعادة. حُفظت المدخلات كما هي ولم تُحتسب في records المعتمدة بسبب تعارضات/تكرارات المعرفات التاريخية.",
+    "تصحيح 2026-12-26: الـ25 مدخلة المستخرجة من الأرشيف محفوظة كاستخراج أرشيفي غير محسوم، وليست استعادة مثبتة للـ30 التاريخية. لا تُحسب منها أي واحدة ضمن الثلاثين حتى مطابقة هويتها وأدلتها."
   ],
   "next_resume_point": "استكمال مطابقة النصوص الحالية ومصادر النسبة للأحزاب 116 و128 و136 و142 و143، ثم مراجعة تجميعية وإغلاق دفعة 104–153.",
   "reconciliation": {
@@ -1361,12 +1362,14 @@
         "75–79",
         "81–93"
       ],
-      "status": "partially_recovered_from_archived_review_file; five reported entries remain without individually recoverable records",
+      "status": "unresolved_no_individually_identified_records_yet",
       "included_in_records_array": false,
-      "action_required": "reconcile the recovered historical entries with conflicting/duplicate IDs and recover the remaining five before promoting them into the canonical records array",
-      "recovered_record_entries": 25,
-      "unresolved_reported_entries": 5,
-      "included_in_historical_recovery_records": true
+      "action_required": "تحديد السجلات الثلاثين من المحادثات أو ملفات الدفعات الأصلية v12_review_batch_001.json وما بعدها، ومطابقة كل متن وحكم ومصدر قبل إضافتها.",
+      "recovered_record_entries": 0,
+      "unresolved_reported_entries": 30,
+      "included_in_historical_recovery_records": true,
+      "included_in_archived_unreconciled_extract": false,
+      "correction": "تم العثور على ملف أرشيفي واسع يحوي 411 مدخلة مراجعة وملخصات دفعات، لكن استخراج 25 مدخلة منه حسب نطاقات الأرقام لا يثبت أنها الثلاثون التاريخية الناقصة. لا تُحسب تلك المدخلات ضمن استعادة الثلاثين."
     },
     "current_detailed_records_count": 18,
     "historical_plus_current_reported_review_count": 48,
@@ -2031,22 +2034,11 @@
       "note": "اكتملت المراجعة التحريرية والتوثيق التحفظي للدفعة. الخمسة الاجتهادية محفوظة بوسم غير موثق ولا تُعرض كسنة ثابتة. لا يعني اكتمال المراجعة ثبوت النسبة أو الأعداد."
     }
   },
-  "historical_recovery": {
+  "archived_unreconciled_extract": {
     "date": "2026-12-26",
     "source_file": "Azkar_V12_reviewed_through_source_408.json",
     "source_library_file_id": "file_00000000b49892108c441e09e734ef43",
-    "reported_historical_review_count": 30,
-    "recovered_record_entries": 25,
-    "unresolved_reported_entries": 5,
-    "status": "partially_recovered",
-    "scope_global_id_ranges": [
-      "69–73",
-      "75–79",
-      "81–93"
-    ],
-    "preservation_note": "حُفظت سجلات المراجعة المستعادة كما وردت في الملف التاريخي دون إعادة ترقيم أو دمج آلي؛ توجد تعارضات/تكرارات تاريخية في بعض المعرفات والمتون، لذلك حُفظت في هذا القسم المستقل ولم تُرحّل بعد إلى records المعتمدة قبل التسوية الفردية.",
-    "unresolved_note": "خمسة من أصل الثلاثين المعلن عنها لم تظهر كسجلات مستقلة قابلة للتعيين في الملف المستعاد؛ لم تُنشأ لها سجلات افتراضية.",
-    "records": [
+    "extracted_entries": [
       {
         "global_id": 69,
         "name": "وحفظناها من كل شيطان رجيم",
@@ -2462,6 +2454,10 @@
           "https://quran.ksu.edu.sa/tafseer/tabary/sura17-aya80.html"
         ]
       }
-    ]
+    ],
+    "extracted_entry_count": 25,
+    "extraction_rule": "سجلات ظهر فيها global_id أو source_ids_observed ضمن النطاقات 69–73 و75–79 و81–93.",
+    "status": "archived_extract_only_not_proven_to_be_the_missing_30",
+    "correction": "هذا الاستخراج لا يثبت أنه يمثل الثلاثين مراجعة التاريخية الناقصة؛ النطاقات المشار إليها لا تطابق 30 معرفًا فريدًا، وبعض السجلات بلا global_id أو ذات source_ids متداخلة. لذلك لا تُحسب هذه المدخلات استعادةً للثلاثين ولا تُرحّل إلى records."
   }
 }
