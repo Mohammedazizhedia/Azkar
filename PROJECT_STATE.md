@@ -1,3 +1,10 @@
+## 2026-12-26 — V12 verification rerun queued
+
+- Replaced two stale V11-dependent unit-test fixtures with V12 source assertions and source-independent merger fixtures; V11 asset is no longer required by active tests.
+- Test updates: `43a6d1c` and `e770c85`.
+- Exact-main verification is queued from this documentation commit. Do not close until Kotlin compilation, unit tests, Android test compilation and lint all pass.
+- Count conflict/per-group override behavior remains open; no APK or emulator.
+
 ## 2026-12-26 — Verification rerun gate
 
 - Fixed the V12 subgroup membership index declaration in the importer and passed V12 source-group options from the content-owning scope into SettingsDialog.
