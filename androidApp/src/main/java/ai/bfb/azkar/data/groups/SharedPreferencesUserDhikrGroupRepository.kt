@@ -21,9 +21,11 @@ class SharedPreferencesUserDhikrGroupRepository(
 
     @Synchronized
     override fun loadTree(): UserDhikrGroupTree {
-        preferences.getString(KEY_GROUPS_V5, null)?.let {
+        preferences.getString(KEY_GROUPS_V5, null)?.let { encoded ->
+            verifyLegacyProjectionHasNotChanged()
+            val current = UserDhikrGroupJsonCodec.decode(encoded)
             clearLegacyStore()
-            return UserDhikrGroupJsonCodec.decode(it)
+            return current
         }
 
         val oldV2 = legacyPreferences.getString(KEY_GROUPS_V2, null)
