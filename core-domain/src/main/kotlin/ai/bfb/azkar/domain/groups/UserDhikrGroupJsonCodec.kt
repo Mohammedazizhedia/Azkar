@@ -134,13 +134,18 @@ object UserDhikrGroupJsonCodec {
         val byId = raw.associateBy { it.id }
         val flattened = raw.mapIndexed { index, group ->
             val resolved = linkedSetOf<String>()
+            val visiting = mutableSetOf<String>()
             val visited = mutableSetOf<String>()
             fun visit(id: String) {
-                require(visited.add(id)) { "Legacy group cycle detected at $id" }
+                if (id in visited) return
+                require(visiting.add(id)) { "Legacy group cycle detected at $id" }
                 val current = byId[id] ?: throw IllegalArgumentException("Legacy group reference missing: $id")
                 resolved.addAll(current.ownIds)
+                resolved.addAll(current.directIds)
                 raw.filter { it.parentId == id }.sortedBy { it.position }.forEach { visit(it.id) }
                 current.includedIds.forEach(::visit)
+                visiting.remove(id)
+                visited.add(id)
             }
             visit(group.id)
             val nestedIds = resolved.toList()
