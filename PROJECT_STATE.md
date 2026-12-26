@@ -5724,3 +5724,11 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - Root cause: the name dialog was added without gating the old authoring dialog; legacy split-mode and destination-group controls were still rendered.
 - Main commit `bfb994a3bffd5932163d357eec2c996ef11915e8` gates the selector behind name confirmation and hides legacy creation controls from the new-group path. Selection is a collapsed V11 hierarchy (section / subgroup / individual dhikr); saving creates one named canonical group and links it through V2.
 - Verification workflow must run on the updated source head. No device acceptance is claimed; no APK has been rebuilt for this correction yet.
+
+
+## Current handoff — 2026-12-26 (adhkar group authoring)
+- Latest authoring isolation commits: `9934a579`, `595ed631`, `09825f6f` on `main`.
+- New creation path: `DailyPlanAdhkarGroupFirstDialog.kt` (group name first; V11 section/subgroup/item selection; schedule and recurrence).
+- Former mixed editor renamed to `LegacyDailyPlanAdhkarRuleEditorDialog` and retained for existing legacy linked-group edits only. New-group creation no longer enters that code path.
+- Data and migration readers were not deleted; the isolation target is the authoring UI/call path, preserving old saved data.
+- Status: source separation and static symbol audit completed; automated compile/test and device verification are still pending. No APK has been built for this change.
