@@ -1664,13 +1664,52 @@ internal fun DailyPlanDashboardV2Content(
                                             val saved = progress?.taskProgress?.get(progressId)
                                             val memberIds = (item.legacyPayload?.dhikrIds.orEmpty() + listOfNotNull(item.legacyPayload?.dhikrId, item.canonicalContentId)).distinct()
                                             val prayerGoal = item.prayerGoal
+                                            val quranTargetKind = item.quranTarget?.kind?.name ?: item.legacyPayload?.quranTargetKind
+                                            val quranTargetReference = item.quranTarget?.reference ?: item.legacyPayload?.quranTargetReference
+                                            val quranTargetDescription = when (quranTargetKind) {
+                                                "SURAH" -> {
+                                                    val number = quranTargetReference?.toIntOrNull()
+                                                    val name = number?.let(installedSurahNames::get)
+                                                    if (name != null) "سورة $name" else "السورة ${quranTargetReference.orEmpty()}"
+                                                }
+                                                "JUZ" -> {
+                                                    val number = quranTargetReference?.toIntOrNull()
+                                                    number?.let(installedJuzLabels::get) ?: "الجزء ${quranTargetReference.orEmpty()}"
+                                                }
+                                                "HIZB" -> {
+                                                    val number = quranTargetReference?.toIntOrNull()
+                                                    number?.let(installedHizbLabels::get) ?: "الحزب ${quranTargetReference.orEmpty()}"
+                                                }
+                                                "PAGES" -> "الصفحات ${quranTargetReference.orEmpty().replace("-", "–")}"
+                                                else -> null
+                                            }
+                                            val hasTrustedQuranTarget = item.quranTarget != null ||
+                                                item.legacyPayload?.let { payload ->
+                                                    payload.quranTargetKind in setOf("SURAH", "JUZ", "HIZB", "PAGES") &&
+                                                        !payload.quranTargetReference.isNullOrBlank()
+                                                } == true
                                             Column(
                                                 modifier = Modifier.fillMaxWidth()
-                                                    .shadow(0.dp, RoundedCornerShape(14.dp))
-                                                    .clip(RoundedCornerShape(14.dp))
-                                                    .background(androidx.compose.ui.graphics.lerp(sectionPalette.surface, sectionAccent, 0.085f))
-                                                    .border(1.dp, sectionAccent.copy(alpha = 0.48f), RoundedCornerShape(14.dp))
-                                                    .padding(10.dp),
+                                                    .then(
+                                                        if (item.axis == PlanAxis.QURAN && hasTrustedQuranTarget) {
+                                                            Modifier.clickable { onOpenQuran(projected, presentation.date) }
+                                                        } else Modifier
+                                                    )
+                                                    .shadow(if (item.axis == PlanAxis.QURAN) 7.dp else 3.dp, RoundedCornerShape(18.dp))
+                                                    .clip(RoundedCornerShape(18.dp))
+                                                    .background(
+                                                        androidx.compose.ui.graphics.lerp(
+                                                            sectionPalette.surface,
+                                                            sectionAccent,
+                                                            if (item.axis == PlanAxis.QURAN) 0.15f else 0.085f
+                                                        )
+                                                    )
+                                                    .border(
+                                                        if (item.axis == PlanAxis.QURAN) 1.5.dp else 1.dp,
+                                                        sectionAccent.copy(alpha = if (item.axis == PlanAxis.QURAN) 0.62f else 0.48f),
+                                                        RoundedCornerShape(18.dp)
+                                                    )
+                                                    .padding(if (item.axis == PlanAxis.QURAN) 15.dp else 10.dp),
                                                 verticalArrangement = Arrangement.spacedBy(5.dp)
                                             ) {
                                                 Row(
@@ -1678,30 +1717,14 @@ internal fun DailyPlanDashboardV2Content(
                                                     horizontalArrangement = Arrangement.SpaceBetween
                                                 ) {
                                                     Column(modifier = Modifier.fillMaxWidth(0.78f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                                        Text(item.title, color = sectionPalette.text, fontSize = 11.sp, fontWeight = FontWeight.Medium)
-                                                        if (item.axis == PlanAxis.QURAN) {
-                                                            val targetKind = item.quranTarget?.kind?.name ?: item.legacyPayload?.quranTargetKind
-                                                            val targetReference = item.quranTarget?.reference ?: item.legacyPayload?.quranTargetReference
-                                                            val targetDescription = when (targetKind) {
-                                                                "SURAH" -> {
-                                                                    val number = targetReference?.toIntOrNull()
-                                                                    val name = number?.let(installedSurahNames::get)
-                                                                    if (name != null) "سورة $name" else "السورة ${targetReference.orEmpty()}"
-                                                                }
-                                                                "JUZ" -> {
-                                                                    val number = targetReference?.toIntOrNull()
-                                                                    number?.let(installedJuzLabels::get) ?: "الجزء ${targetReference.orEmpty()}"
-                                                                }
-                                                                "HIZB" -> {
-                                                                    val number = targetReference?.toIntOrNull()
-                                                                    number?.let(installedHizbLabels::get) ?: "الحزب ${targetReference.orEmpty()}"
-                                                                }
-                                                                "PAGES" -> "الصفحات ${targetReference.orEmpty().replace("-", "–")}"
-                                                                else -> null
-                                                            }
-                                                            targetDescription?.let {
-                                                                Text("موضع المصحف: $it", color = sectionAccent, fontSize = 9.sp)
-                                                            }
+                                                        Text(
+                                                            if (item.axis == PlanAxis.QURAN) quranTargetDescription ?: item.title else item.title,
+                                                            color = sectionPalette.text,
+                                                            fontSize = if (item.axis == PlanAxis.QURAN) 18.sp else 11.sp,
+                                                            fontWeight = if (item.axis == PlanAxis.QURAN) FontWeight.Bold else FontWeight.Medium
+                                                        )
+                                                        if (item.axis == PlanAxis.QURAN && quranTargetDescription != null && item.title != quranTargetDescription) {
+                                                            Text(item.title, color = palette.muted, fontSize = 10.sp)
                                                         }
                                                         Text(
                                                             "${axisLabel(item.axis)} • ${originLabel(projected.origin)}",
@@ -1755,17 +1778,35 @@ internal fun DailyPlanDashboardV2Content(
                                                 if (item.axis == PlanAxis.QURAN) {
                                                     val quranProgress = progress?.projectedQuranPageProgress?.get(progressId)
                                                     if (quranProgress != null) {
-                                                        Text(
-                                                            "الصفحات المقروءة ${quranProgress.visitedPages.size} من ${quranProgress.lastPage - quranProgress.firstPage + 1}",
-                                                            color = palette.muted,
-                                                            fontSize = 9.sp
-                                                        )
+                                                        val totalPages = (quranProgress.lastPage - quranProgress.firstPage + 1).coerceAtLeast(0)
+                                                        val isQuranComplete = saved?.completed == true ||
+                                                            (totalPages > 0 && quranProgress.visitedPages.size >= totalPages)
+                                                        Row(
+                                                            modifier = Modifier.fillMaxWidth(),
+                                                            verticalAlignment = Alignment.CenterVertically,
+                                                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                                        ) {
+                                                            Text(
+                                                                "الصفحات المقروءة ${quranProgress.visitedPages.size} من $totalPages",
+                                                                modifier = Modifier.weight(1f),
+                                                                color = palette.muted,
+                                                                fontSize = 11.sp
+                                                            )
+                                                            if (isQuranComplete) {
+                                                                Surface(
+                                                                    shape = RoundedCornerShape(50),
+                                                                    color = sectionAccent.copy(alpha = 0.16f),
+                                                                    modifier = Modifier.size(26.dp)
+                                                                ) {
+                                                                    Box(contentAlignment = Alignment.Center) {
+                                                                        Text("✓", color = sectionAccent, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                                                                    }
+                                                                }
+                                                                Text("اكتمل", color = sectionAccent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                                            }
+                                                        }
                                                     }
-                                                    val hasTrustedTarget = item.quranTarget != null ||
-                                                        item.legacyPayload?.let { payload ->
-                                                            payload.quranTargetKind in setOf("SURAH", "JUZ", "HIZB", "PAGES") &&
-                                                                !payload.quranTargetReference.isNullOrBlank()
-                                                        } == true
+                                                    val hasTrustedTarget = hasTrustedQuranTarget
                                                     if (hasTrustedTarget) {
                                                         Row(
                                                             modifier = Modifier.fillMaxWidth(),
