@@ -95,7 +95,7 @@ object UserDhikrGroupOperations {
     fun reorder(tree: UserDhikrGroupTree, orderedIds: List<String>): UserDhikrGroupTree {
         UnifiedAdhkarReorderPolicy.requireExactMembership(tree.groups.map { it.id }, orderedIds)
         val positions = orderedIds.withIndex().associate { it.value to it.index }
-        return UserDhikrGroupTree(tree.groups.map { it.copy(position = positions.getValue(it.id) } )
+        return UserDhikrGroupTree(tree.groups.map { it.copy(position = positions.getValue(it.id)) })
     }
 
     fun addDhikr(tree: UserDhikrGroupTree, groupId: String, dhikrId: String, nowEpochMillis: Long): UserDhikrGroupTree {
