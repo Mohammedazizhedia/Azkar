@@ -13,6 +13,11 @@ import androidx.compose.ui.unit.dp
 import ai.bfb.azkar.domain.content.ContentPackage
 import ai.bfb.azkar.domain.content.DhikrContent
 import ai.bfb.azkar.domain.content.DhikrPlacement
+import ai.bfb.azkar.domain.content.DhikrCollection
+import ai.bfb.azkar.domain.content.RepetitionDefinition
+import ai.bfb.azkar.domain.content.CountSelectionPolicy
+import ai.bfb.azkar.domain.content.ContentProvenance
+import ai.bfb.azkar.domain.content.ProvenanceKind
 import ai.bfb.azkar.domain.dailyplan.PlanRecurrence
 import ai.bfb.azkar.domain.dailyplan.PlanPlacement
 import java.time.DayOfWeek
@@ -28,12 +33,40 @@ internal data class SelectedAdhkarPlacement(
     val adhkarGroupName: String? = null
 )
 
+
+internal fun personalDhikrContent(item: Dhikr): DhikrContent = DhikrContent(
+    id = item.canonicalDhikrId,
+    titleAr = item.title.ifBlank { "ذكر شخصي" },
+    bodyAr = item.text,
+    virtueAr = item.virtue.takeIf { it.isNotBlank() },
+    referenceText = item.source.takeIf { it.isNotBlank() },
+    provenance = ContentProvenance(
+        kind = ProvenanceKind.USER_MESSAGE,
+        batchId = "personal-dhikr-library",
+        sourceLocator = item.source.takeIf { it.isNotBlank() }
+    )
+)
+
+internal fun personalDhikrPlacement(item: Dhikr, position: Int): DhikrPlacement = DhikrPlacement(
+    id = "personal-placement:${item.id}",
+    dhikrId = item.canonicalDhikrId,
+    collection = DhikrCollection.GENERAL,
+    position = position.coerceAtLeast(1),
+    repetition = RepetitionDefinition(
+        defaultCount = item.initialTarget.coerceAtLeast(1),
+        selectionPolicy = CountSelectionPolicy.FIXED
+    ),
+    sectionId = "personal-library",
+    sectionTitleAr = "أذكاري الشخصية"
+)
+
 private enum class CleanAdhkarRepeat { ONCE, DAILY, WEEKLY, MONTHLY, YEARLY }
 
 /** New, isolated group-first authoring flow. No legacy group-link or composite-group controls. */
 @Composable
 internal fun DailyPlanAdhkarRuleEditorDialog(
     activeDate: LocalDate, sourcePackage: ContentPackage?,
+    personalDhikrOptions: List<Dhikr> = emptyList(),
     initialRoutine: Boolean = true, initialRecurrence: PlanRecurrence? = null,
     initialActiveUntil: LocalDate? = null, initialSelection: List<SelectedAdhkarPlacement> = emptyList(),
     selectionSession: Int = 0, initialSchedulePlacement: PlanPlacement = PlanPlacement.MORNING,
@@ -59,11 +92,15 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     var days by remember(selectionSession, initialRecurrence, activeDate) { mutableStateOf((initialRecurrence as? PlanRecurrence.Weekly)?.daysOfWeek ?: setOf(activeDate.dayOfWeek)) }
     var error by remember(selectionSession) { mutableStateOf<String?>(null) }
     val selected = remember(selectionSession, initialSelection) { mutableStateMapOf<String, Boolean>().apply { initialSelection.forEach { put(it.placement.id, true) } } }
-    val canonical = sourcePackage?.dhikr?.associateBy { it.id }.orEmpty()
-    val placements = sourcePackage?.placements.orEmpty()
+    val personalContent = personalDhikrOptions.map(::personalDhikrContent)
+    val canonical = (sourcePackage?.dhikr.orEmpty() + personalContent).associateBy { it.id }
+    val personalPlacements = personalDhikrOptions.mapIndexed { index, item ->
+        personalDhikrPlacement(item, index + 1)
+    }
+    val placements = (sourcePackage?.placements.orEmpty() + personalPlacements)
         .filter { it.dhikrId in canonical }
         .sortedWith(compareBy({ it.sectionTitleAr.orEmpty() }, { it.subgroupTitleAr.orEmpty() }, { it.position }))
-    val chosen = sourcePackage?.placements.orEmpty().filter { selected[it.id] == true }
+    val chosen = placements.filter { selected[it.id] == true }
     val until = untilText.trim().takeIf { it.isNotEmpty() }?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
     val recurrence: PlanRecurrence? = when (repeat) {
         CleanAdhkarRepeat.ONCE -> PlanRecurrence.Once(activeDate)
@@ -87,7 +124,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                     OutlinedTextField(value = groupName, onValueChange = { groupName = it.take(80) }, label = { Text("اسم المجموعة") }, singleLine = true)
                 } else {
                     if (creating) Text("المجموعة: " + groupName, color = MaterialTheme.colorScheme.primary)
-                    if (sourcePackage == null) {
+                    if (sourcePackage == null && personalDhikrOptions.isEmpty()) {
                         Text("تعذر تحميل موسوعة الأذكار V11.", color = MaterialTheme.colorScheme.error)
                     } else {
                         AdhkarGroupMemberPicker(
@@ -104,7 +141,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                             },
                             selectedIds = selected.filterValues { it }.keys,
                             onSelectionChange = { next ->
-                                sourcePackage.placements.forEach { placement ->
+                                placements.forEach { placement ->
                                     selected[placement.id] = placement.id in next
                                 }
                             },
@@ -137,7 +174,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
             }
         },
         confirmButton = {
-            TextButton(enabled = if (creating && !nameAccepted) groupName.isNotBlank() else sourcePackage != null && chosen.isNotEmpty() && recurrence != null && validUntil, onClick = {
+            TextButton(enabled = if (creating && !nameAccepted) groupName.isNotBlank() else (sourcePackage != null || personalDhikrOptions.isNotEmpty()) && chosen.isNotEmpty() && recurrence != null && validUntil, onClick = {
                 if (creating && !nameAccepted) nameAccepted = true
                 else {
                     val selections = chosen.mapNotNull { p -> canonical[p.dhikrId]?.let { d ->
