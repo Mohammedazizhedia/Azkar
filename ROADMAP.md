@@ -1,3 +1,12 @@
+## 2026-12-26 — Unified Daily Plan calendar
+
+- [x] Keep one calendar visible while selecting dates; show that date's complete Adhkar, Quran and Prayer plan below the calendar.
+- [x] Route daily, weekly and monthly rules through the same date projection.
+- [x] Confirm multi-day monthly recurrence (e.g. 13, 14, 15) in Adhkar, Quran and Prayer editors using `MonthlyDays`.
+- [ ] Improve calendar-day visual indicators so the required categories are recognizable at a glance.
+- [ ] Verify recurrence persistence/edit/reopen and exact-main CI.
+- No APK or emulator.
+
 ## 2026-12-26 — Daily Plan schedule editor completion pass
 
 - [x] Adhkar monthly recurrence now accepts one or more selected days (1–31), rather than silently using only the creation date.
