@@ -61,9 +61,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ai.bfb.azkar.data.dailyplan.DailyPlanAdhkarRuleRepository
-import ai.bfb.azkar.data.groups.SharedPreferencesUserDhikrGroupRepository
-import ai.bfb.azkar.domain.groups.UserDhikrGroupOperations
-import ai.bfb.azkar.domain.groups.UserDhikrGroupTreeValidator
 import ai.bfb.azkar.data.dailyplan.DailyPlanDashboardSource
 import ai.bfb.azkar.data.dailyplan.DailyPlanDashboardSourceResolver
 import ai.bfb.azkar.data.dailyplan.DailyPlanProjectionCoordinator
@@ -556,22 +553,6 @@ internal fun DailyPlanDashboardV2Content(
     }
     val progressStore = remember(context) { DailyPlanDateProgressStore(context.applicationContext) }
     val dhikrProgressStore = remember(context) { DailyPlanDhikrProgressStore(context.applicationContext) }
-    val userDhikrGroupRepository = remember(context) {
-        SharedPreferencesUserDhikrGroupRepository(context.applicationContext)
-    }
-    var adhkarGroupStructureRevision by remember { mutableIntStateOf(0) }
-    val adhkarUserGroups = remember(context, adhkarGroupStructureRevision) {
-        runCatching {
-            UserDhikrGroupTreeValidator.ordered(userDhikrGroupRepository.loadTree().groups)
-        }.getOrDefault(emptyList())
-    }
-    val adhkarGroupNames = remember(adhkarUserGroups) { adhkarUserGroups.associate { it.id to it.name } }
-    val adhkarUserGroupsById = remember(adhkarUserGroups) { adhkarUserGroups.associateBy { it.id } }
-    // Precompute sibling IDs once; group headers should not rescan the full
-    // hierarchy for every projected placement during composition.
-    val adhkarSiblingIdsByParent = remember(adhkarUserGroups) {
-        adhkarUserGroups.groupBy { it.parentId }.mapValues { (_, groups) -> groups.map { it.id } }
-    }
     // Index V11 content and display placements once. The plan can contain many
     // items; repeated firstOrNull scans during composition made scrolling costly.
     val v11DhikrById = remember(v11ContentPackage) {
@@ -587,15 +568,7 @@ internal fun DailyPlanDashboardV2Content(
             .orEmpty()
     }
     val adhkarOptionsById = remember(adhkarOptions) { adhkarOptions.associateBy { it.id } }
-    val adhkarGroupOrder = remember(adhkarUserGroups) { adhkarUserGroups.mapIndexed { index, group -> group.id to index }.toMap() }
-    val adhkarMembershipOrder = remember(adhkarUserGroups) {
-        adhkarUserGroups.associate { group ->
-            group.id to group.dhikrIds.withIndex().associate { it.value to it.index }
-        }
-    }
-    val adhkarGroupDragCenters = remember { mutableStateMapOf<String, Float>() }
     val adhkarRuleDragCenters = remember { mutableStateMapOf<String, Float>() }
-    val adhkarMemberDragCenters = remember { mutableStateMapOf<String, Float>() }
     val quranDragCenters = remember { mutableStateMapOf<String, Float>() }
     val prayerGoalDragCenters = remember { mutableStateMapOf<String, Float>() }
     val prayerProgressStore = remember(context) { DailyPlanV2PrayerProgressStore(context.applicationContext) }
@@ -672,6 +645,7 @@ internal fun DailyPlanDashboardV2Content(
         )
     }
     var showAdhkarEditor by remember { mutableStateOf(false) }
+    var adhkarEditorSession by remember { mutableIntStateOf(0) }
     var pendingDeleteAdhkar by remember { mutableStateOf<ProjectedPlanItem?>(null) }
     var editingAdhkar by remember { mutableStateOf<ProjectedPlanItem?>(null) }
     var adhkarInitialRoutine by remember { mutableStateOf(true) }
@@ -770,6 +744,8 @@ internal fun DailyPlanDashboardV2Content(
             onAdd = {
                 onShowAppointmentsChange(false)
                 adhkarInitialRoutine = true
+                editingAdhkar = null
+                adhkarEditorSession++
                 showAdhkarEditor = true
             },
             onEdit = { entry ->
@@ -975,7 +951,7 @@ internal fun DailyPlanDashboardV2Content(
                                             title = "الأذكار",
                                             description = "اختيار مواضع موثقة من موسوعة V11",
                                             singleActionLabel = "إنشاء مجموعة أذكار",
-                                            onSingleAction = { adhkarInitialRoutine = true; showAdhkarEditor = true }
+                                            onSingleAction = { adhkarInitialRoutine = true; editingAdhkar = null; adhkarEditorSession++; showAdhkarEditor = true }
                                         )
                                         DailyPlanCreateAxisCard(
                                             modifier = Modifier.weight(1f),
