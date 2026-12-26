@@ -4,7 +4,7 @@
 - [x] Use the shared new presentation for standard Adhkar reading and Daily Plan Adhkar sessions.
 - [x] Restore management actions, reorder, completion dismissal, verification state, source/virtue/repetition details, and responsive/reduced-motion behavior in the new card.
 - [x] Persist the choice without touching content, counter, or session records; add default and persistence tests.
-- [ ] Run Kotlin compilation, unit tests, Android test compilation, and lint. A verification-only GitHub run is triggered by the `[verify]` commit; APK and emulator jobs remain disabled.
+- [ ] Re-run Kotlin compilation, unit tests, Android test compilation, and lint after fixing swipe-state compilation errors. The `[build]` commit below triggers verification followed by the signed APK job; emulator remains disabled.
 
 ## 2026-12-26 — Daily Plan V11 source restoration
 
