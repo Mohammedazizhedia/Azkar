@@ -59,7 +59,8 @@ internal fun AdhkarReadingCard(
     stopAtTarget: Boolean = false,
     compactCompletionLabel: Boolean = false,
     allowTargetChange: Boolean = showManagementActions,
-    useCustomAdhkarTextColor: Boolean = false
+    useCustomAdhkarTextColor: Boolean = false,
+    dailyPlanPresentation: Boolean = false
 ) {
     var swipeDistance by remember(dhikr.id) { mutableFloatStateOf(0f) }
     val verificationColor = editorialStatusColor(dhikr.editorialStatus)
@@ -68,6 +69,54 @@ internal fun AdhkarReadingCard(
         if (useCustomAdhkarTextColor) palette.adhkarText else palette.accent,
         listOf(palette.background, palette.surface), minimum = 4.5
     )
+
+    // Daily Plan has its own dedicated card. Keep the ordinary reader card isolated
+    // for all non-plan routes and switch only the plan-session presentation here.
+    if (dailyPlanPresentation) {
+        DailyPlanAdhkarCard(
+            dhikr = dhikr,
+            sequenceNumber = sequenceNumber,
+            showVerificationColors = showVerificationColors,
+            verificationColorStyle = verificationColorStyle,
+            onEditDhikr = onEditDhikr,
+            onDismissCompleted = onDismissCompleted,
+            onReorderDrop = onReorderDrop,
+            isReorderTarget = isReorderTarget,
+            onReorderTargetChanged = onReorderTargetChanged,
+            reorderListState = reorderListState,
+            reorderVisibleIds = reorderVisibleIds,
+            target = target,
+            count = count,
+            targetOptions = targetOptions,
+            isFavorite = isFavorite,
+            onToggleFavorite = onToggleFavorite,
+            note = note,
+            onSaveNote = onSaveNote,
+            onMoveToTrash = onMoveToTrash,
+            fontScale = fontScale,
+            fontFamilyChoice = fontFamilyChoice,
+            letterSpacing = letterSpacing,
+            lineSpacing = lineSpacing,
+            cardCornerRadius = cardCornerRadius,
+            reduceMotion = reduceMotion,
+            palette = palette.copy(adhkarText = readingContentColor),
+            onLongPressSelect = onLongPressSelect,
+            onIncrement = onIncrement,
+            onDecrement = onDecrement,
+            onResetCounter = onResetCounter,
+            onSetTarget = onSetTarget,
+            focusMode = focusMode,
+            showManagementActions = showManagementActions,
+            showReorderHandle = showReorderHandle,
+            threeDimensionalStyle = true,
+            targetFirstCounter = true,
+            stopAtTarget = stopAtTarget,
+            compactCompletionLabel = true,
+            allowTargetChange = allowTargetChange,
+            useCustomAdhkarTextColor = true
+        )
+        return
+    }
 
     Column(
         Modifier.fillMaxWidth()
