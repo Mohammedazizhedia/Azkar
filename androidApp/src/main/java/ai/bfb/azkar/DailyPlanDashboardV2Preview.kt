@@ -61,6 +61,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ai.bfb.azkar.data.dailyplan.DailyPlanAdhkarRuleRepository
+import ai.bfb.azkar.data.groups.SharedPreferencesUserDhikrGroupRepository
+import ai.bfb.azkar.domain.groups.UserDhikrGroupManagementController
 import ai.bfb.azkar.data.dailyplan.DailyPlanDashboardSource
 import ai.bfb.azkar.data.dailyplan.DailyPlanDashboardSourceResolver
 import ai.bfb.azkar.data.dailyplan.DailyPlanProjectionCoordinator
@@ -137,6 +139,11 @@ internal fun DailyPlanDashboardV2Screen(
     onOpenQuran: (ProjectedPlanItem, LocalDate) -> Unit,
 ) {
     val context = LocalContext.current
+    val userDhikrGroupController = remember(context) {
+        UserDhikrGroupManagementController(
+            SharedPreferencesUserDhikrGroupRepository(context.applicationContext)
+        )
+    }
     val planUiPreferences = remember(context) {
         context.applicationContext.getSharedPreferences("daily_plan_v2_ui_state", android.content.Context.MODE_PRIVATE)
     }
@@ -2513,7 +2520,21 @@ internal fun DailyPlanDashboardV2Content(
                                             require(!groupName.isNullOrBlank()) { "اسم المجموعة مطلوب." }
                                             val uniqueSelections = selections.distinctBy { it.content.id }
                                             require(uniqueSelections.isNotEmpty()) { "اختر ذكرًا واحدًا على الأقل." }
-                                            val groupId = "plan-adhkar-group-" + UUID.randomUUID()
+                                            // Daily-plan groups are canonical user groups too; both
+                                            // entry points persist through the same V12 group controller.
+                                            val groupId = UUID.randomUUID().toString()
+                                            val canonicalMemberIds = uniqueSelections.map { it.content.id }.distinct()
+                                            userDhikrGroupController.saveGroup(
+                                                groupId = null,
+                                                newGroupId = groupId,
+                                                name = groupName.trim(),
+                                                description = "",
+                                                colorHex = "#2F8F78",
+                                                orderedDhikrIds = canonicalMemberIds,
+                                                directDhikrIds = canonicalMemberIds,
+                                                sourceSelections = emptyList(),
+                                                nowEpochMillis = System.currentTimeMillis()
+                                            )
                                             val ruleRecurrence = recurrence?.takeUnless { it is PlanRecurrence.Once }
                                             val drafts = uniqueSelections.map { selection ->
                                                 val target = resolveAdhkarTarget(
@@ -2540,7 +2561,13 @@ internal fun DailyPlanDashboardV2Content(
                                                     activeUntil = activeUntil
                                                 )
                                             }
-                                            adhkarAuthoringRepository.addRules(presentation.date, drafts)
+                                            try {
+                                                adhkarAuthoringRepository.addRules(presentation.date, drafts)
+                                            } catch (failure: Throwable) {
+                                                // Avoid leaving an orphaned shared group if plan authoring fails.
+                                                runCatching { userDhikrGroupController.delete(groupId) }
+                                                throw failure
+                                            }
                                         }
                                     }.fold(
                                         onSuccess = {
