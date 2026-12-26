@@ -1,3 +1,21 @@
+## 2026-12-26 — V12 verified-content correction (next milestone)
+
+- [x] Review all 388 canonical records and document source/wording/grade/count/time/context decisions.
+- [x] Identify weak, disputed, mawquf, and ijtihadi entries that must not be labeled as verified Prophetic adhkar.
+- [x] Identify duplicates, composite texts, unsupported counts, and timing/occasion mismatches.
+- [ ] Apply approved corrections to the V12 canonical JSON on main; preserve source IDs and all original group memberships.
+- [ ] Complete the 15 Quranic texts identified in the audit using a trusted Mushaf source; remove stray ellipses from complete verses.
+- [ ] Complete supplications 305, 343, and 350 from their verified source texts.
+- [ ] Split composite records 342 and other mixed/variant texts; keep each narration wording tied to its own source.
+- [ ] Consolidate duplicate canonical texts without losing source IDs, count variants, or group placements.
+- [ ] Keep weak/disputed/ijtihadi entries clearly separate from the verified Prophetic set; do not label a mawquf athar as marfu.
+- [ ] Update importer/tests and validate expected canonical records and group placements after migration.
+- [ ] Run Kotlin compilation, unit tests, Android test compilation, and lint. No APK or emulator unless explicitly requested.
+
+**Current status:** audit complete; data correction and app integration are the next closed milestone. Do not start unrelated UI work during this milestone.
+
+---
+
 ## 2026-12-25 — Daily Plan visibility and ijtihadi settings ownership
 
 - [x] Keep completion semantics: clear active presentation counters on full-group completion; preserve target counts and date-scoped cumulative totals.
