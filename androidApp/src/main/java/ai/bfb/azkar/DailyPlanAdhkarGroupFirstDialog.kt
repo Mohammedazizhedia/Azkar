@@ -44,7 +44,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     val context = LocalContext.current
     val creating = initialSelection.isEmpty()
     var groupName by remember(selectionSession) { mutableStateOf("") }
-    var nameAccepted by remember(selectionSession) { mutableStateOf(!creating) }
+    var nameAccepted by remember(selectionSession, initialSelection) { mutableStateOf(!creating) }
     var search by remember(selectionSession) { mutableStateOf("") }
     var repeat by remember(initialRecurrence) { mutableStateOf(when (initialRecurrence) {
         is PlanRecurrence.Once -> CleanAdhkarRepeat.ONCE
