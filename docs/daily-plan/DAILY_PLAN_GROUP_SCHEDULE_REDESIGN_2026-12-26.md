@@ -35,12 +35,12 @@ New Adhkar group creation starts with its name:
 
 1. Ask for the group name.
 2. Confirm the name.
-3. Open the V11 encyclopedia selector, initially collapsed by section.
+3. Open the V12 encyclopedia selector, initially collapsed by section.
 4. Allow the user to expand and select full groups, subgroups, or individual adhkar. A new group may combine selected existing groups and individual adhkar.
 5. Choose the schedule time and recurrence.
 6. Save the named group and add one group link to the Daily Plan.
 
-Use canonical V11 record IDs and original placements. Never duplicate encyclopedia content. Existing user-group hierarchy remains the canonical group tree. The group name is confirmed before content selection, not requested after selection.
+Use canonical V12 record IDs and original placements. Never duplicate encyclopedia content. Existing user-group hierarchy remains the canonical group tree. The group name is confirmed before content selection, not requested after selection.
 
 ## 4. Quran group creation
 
@@ -68,22 +68,24 @@ On Back from the reader, restore the same Daily Plan date, selected Quran group,
 - V2 remains the only active app-facing Daily Plan runtime.
 - Legacy V1 dashboard/navigation stays retired.
 - Keep V1 migration readers, fingerprints, journals, and historical payloads isolated and read-only until migration parity/recovery gates are formally closed.
-- Do not delete historical records, V2 rule stores, progress ledgers, closed-day archives, prayer-accountability stores, or canonical V11 content while replacing UI.
+- Do not delete historical records, V2 rule stores, progress ledgers, closed-day archives, prayer-accountability stores, or canonical V12 content while replacing UI.
 - New UI must write through existing V2 repositories and closure guards. No parallel progress store.
-- V11 remains the active Adhkar runtime source. V12 stays separate until its review/correction is complete and explicit integration approval is given.
+- V12 remains the active Adhkar runtime source. V12 stays separate until its review/correction is complete and explicit integration approval is given.
 
 ## 7. Closed roadmap
 
 ### Milestone A — Remove the old creation vocabulary
 - [x] Replace Quran and Prayer's two creation buttons with one create action.
 - [x] Put مرة واحدة / يومي / أسبوعي / شهري / سنوي inside the schedule editor for Adhkar, Quran, and Prayer.
+- [x] Let Adhkar choose multiple monthly days and an independent annual month/day.
+- [x] Let Quran and Prayer choose an independent annual month/day; retain their existing multi-day monthly selector.
 - [x] Ask for the new Adhkar group name before opening the selection flow.
 - [x] Support composing the named Adhkar group from selected existing groups and individual canonical records.
 - [ ] Run exact-head Kotlin compilation, unit tests, Android test compilation, and lint.
 
 ### Milestone B — New group-first authoring
 - [x] Replace the remaining legacy-shaped Adhkar picker states with one explicit group-first flow (new-group creation path; legacy controls remain edit-only).
-- [x] Support combining multiple existing groups, subgroups, and individual V11 adhkar in the same named group.
+- [x] Support combining multiple existing groups, subgroups, and individual V12 adhkar in the same named group.
 - [x] Make all encyclopedia sections and subgroups collapsed initially; preserve user-controlled expand/collapse state while browsing.
 - [ ] Verify source counts, canonical IDs, subgroup hierarchy, ordering, and deduplication.
 - [ ] Ensure schedule and time are persisted with the named group and projected into the correct dates.
@@ -109,5 +111,7 @@ The first code pass is on `main`. It changes only the active V2 creation entry p
 
 ## 2026-12-26 correction update
 - Root cause and correction are recorded in `docs/daily-plan/ADHKAR_GROUP_FIRST_FLOW_CORRECTION_2026-12-26.md`.
-- The new-group name dialog now gates the selector; the selector is a single collapsed-by-default V11 tree and the old split mode/destination-group picker is hidden from this path.
+- The new-group name dialog now gates the selector; the selector is a single collapsed-by-default V12 tree and the old split mode/destination-group picker is hidden from this path.
+- Runtime source confirmed in `MainActivity.kt`: `azkar-encyclopedia-v12.source.json` is imported and installed as the active content package.
+- Schedule UI follow-up: Adhkar monthly multi-day selection and independent yearly date; Quran/Prayer independent yearly date are implemented on main. Exact-head CI remains required.
 - Exact-head CI verification is pending; device acceptance remains open.
