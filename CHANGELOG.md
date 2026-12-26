@@ -1,3 +1,11 @@
+## 2026-12-26 — V12 subgroup index and composite-group schema
+
+- Added 42 source-derived subgroups across the 28 existing source groups, retaining canonical item references and explicitly tracking items without a source subgroup.
+- Added the custom composite-group schema: select groups/subgroups first, deduplicate by canonical item ID, preserve selection order, allow manual reorder and direct-library fallback, and require explicit resolution for conflicting inherited counts.
+- Preserved all existing adhkar content, source group memberships, count settings, editorial reviews, and the legacy `by_sheet` projection. JSON read-back validation passed (388 unique items; 579 group memberships; zero subgroup coverage or group-reference errors).
+
+---
+
 ## 2026-12-26 — Quran schedule validation
 
 - Prevented saving a Quran weekly schedule without selected weekdays.
