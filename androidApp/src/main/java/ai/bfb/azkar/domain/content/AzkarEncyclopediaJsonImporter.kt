@@ -271,6 +271,8 @@ object AzkarEncyclopediaJsonImporter {
         val canonicalBySourceId = linkedMapOf<Int, DhikrContent>()
         val sourceGroupById = linkedMapOf<Int, List<String>>()
         val sourceItemById = linkedMapOf<Int, JSONObject>()
+        val subgroupByGroupAndSourceId =
+            linkedMapOf<Pair<String, Int>, MutableList<SubgroupDefinition>>()
         val seenSourceIds = mutableSetOf<Int>()
         for (index in 0 until master.length()) {
             val item = master.getJSONObject(index)
