@@ -159,7 +159,7 @@ class AzkarEncyclopediaJsonImporterTest {
         val tahlil = item(191)
         assertTrue(tahlil.getString("default_count").contains("100 مرة في اليوم"))
         assertTrue(tahlil.getString("default_count").contains("10 مرات"))
-        assertTrue(tahlil.getString("default_count").contains("أبو داود"))
+        assertTrue(tahlil.getString("source").contains("أَبُو دَاوُدَ (5077)"))
         assertFalse(tahlil.getString("default_count").contains("مرة عند الكسل"))
         assertEquals(listOf(10, 100), (0 until tahlil.getJSONObject("count_settings")
             .getJSONObject("default").getJSONArray("options").length()).map {
