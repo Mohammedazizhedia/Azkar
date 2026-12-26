@@ -1,3 +1,10 @@
+## 2026-12-26 — Final hierarchy removal pass
+
+- Removed hierarchy fields and indentation from the Adhkar landing list; the drawer, batch selector, reader collection routing and editor now use the same flat `usergroup:` route.
+- The old `custom:` collection route is no longer used. Old V1/V2 preference keys remain only in the isolated migration/archive code; no legacy repository or editor is active.
+- V12 group/subgroup source references and personal-library references remain the only composition inputs.
+- Still open before closure: verify the full CI suite, validate V12 import counts on the installed asset, and complete count-conflict/per-group override handling. No APK/emulator.
+
 ## 2026-12-26 — Flat V12 groups / legacy removal
 
 - The active group editor, reader collection routing, batch selection, drawer, drag ordering and count context now use one flat user-group model.
