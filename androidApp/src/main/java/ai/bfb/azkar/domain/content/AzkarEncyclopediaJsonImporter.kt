@@ -444,6 +444,33 @@ object AzkarEncyclopediaJsonImporter {
                 occasionTriggers = occasionTriggers, sourceItemId = sourceId
             )
         }
+        if (v12GroupIdByName.isNotEmpty()) {
+            val catalogMemberships = linkedSetOf<Pair<String, Int>>()
+            val catalog = root.getJSONArray("group_catalog")
+            for (groupIndex in 0 until catalog.length()) {
+                val group = catalog.getJSONObject(groupIndex)
+                val groupName = group.getString("name")
+                val ids = group.getJSONArray("item_ids")
+                for (itemIndex in 0 until ids.length()) {
+                    catalogMemberships += groupName to ids.getInt(itemIndex)
+                }
+            }
+            val matrixMemberships = sourceGroupById.flatMap { (sourceId, groups) ->
+                groups.map { groupName -> groupName to sourceId }
+            }.toSet()
+            require(catalogMemberships == matrixMemberships) {
+                "عضويات group_catalog لا تطابق مصفوفة المجموعات في master_items."
+            }
+            val knownSourceIds = canonicalBySourceId.keys
+            subgroupByGroupAndSourceId.forEach { (membership, subgroupEntries) ->
+                require(membership.second in knownSourceIds && membership.first in sourceGroupById[membership.second].orEmpty()) {
+                    "المجموعة الفرعية تشير إلى ذكر أو مجموعة غير موجودة: ${membership.first} / ${membership.second}"
+                }
+                require(subgroupEntries.map { it.id }.distinct().size == subgroupEntries.size) {
+                    "معرف المجموعة الفرعية مكرر للذكر ${membership.second} داخل ${membership.first}."
+                }
+            }
+        }
         val excludedTechnical = (0 until master.length()).count { index ->
             val groups = master.getJSONObject(index).optJSONArray("groups") ?: org.json.JSONArray()
             groups.length() > 0 && (0 until groups.length()).all { groups.getString(it) == technicalGroup }
@@ -451,7 +478,8 @@ object AzkarEncyclopediaJsonImporter {
         val excludedQuran = quranOnlyV11SourceItemIds.count { it in seenSourceIds }
         val displayGroups = orderedGroups.map(::displayGroupTitle)
         return ContentPackage(
-            schemaVersion = ContentPackage.CURRENT_SCHEMA_VERSION, contentVersion = "encyclopedia-matrix-draft",
+            schemaVersion = ContentPackage.CURRENT_SCHEMA_VERSION,
+            contentVersion = if (sourceTitle.contains("V12", ignoreCase = true)) "encyclopedia-v12" else "encyclopedia-v11",
             batch = ContentBatch(
                 id = batchId, revision = 1, status = BatchStatus.DRAFT,
                 sourceDescription = "$sourceTitle؛ صيغة استيراد مصفوفية. استُبعدت $excludedTechnical مادة تقنية و$excludedQuran مادة قرآنية (سورة الملك، IDs ${quranOnlyV11SourceItemIds.sorted().joinToString(" و")}) من حزمة الأذكار مع بقائها محفوظة في ملف المصدر الأصلي لتُعرض عبر المصحف. النصوص والمصادر لم تخضع لتحقق شرعي مستقل. $projectionWarning",
