@@ -4715,6 +4715,9 @@ private fun AzkarApp(
             ) {
             SettingsDialog(
                 palette = palette,
+                sourceGroups = remember(contentPackages) {
+                    contentPackages.firstOrNull()?.toAdhkarSourceGroupOptions().orEmpty()
+                },
                 fontScale = fontScale,
                 timeFormatPreference = appSettings.timeFormatPreference,
                 onSetTimeFormatPreference = { preference ->
@@ -6042,6 +6045,7 @@ private fun FocusModeDialog(
 @Composable
 private fun SettingsDialog(
     palette: Palette,
+    sourceGroups: List<AdhkarSourceGroupOption>,
     fontScale: Float,
     timeFormatPreference: TimeFormatPreference,
     onSetTimeFormatPreference: (TimeFormatPreference) -> Unit,
@@ -6603,9 +6607,7 @@ private fun SettingsDialog(
                                     )
                                 }
                             },
-                            sourceGroups = remember(contentPackages) {
-                                contentPackages.firstOrNull()?.toAdhkarSourceGroupOptions().orEmpty()
-                            },
+                            sourceGroups = sourceGroups,
                             onTreeChanged = onUserGroupTreeChanged,
                             onAddPersonalDhikr = onSavePersonalDhikr,
                             modifier = Modifier.fillMaxWidth()
