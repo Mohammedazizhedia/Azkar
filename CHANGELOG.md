@@ -1,3 +1,9 @@
+## 2026-12-26 — Calendar category indicators
+
+- Calendar days now display separate planned counts for Adhkar, Quran and Prayer instead of only one combined count.
+- The same counts are available in accessibility descriptions and are sourced from the V2 projection/archive, without borrowing progress from unavailable dates.
+- Added projection coverage and updated monthly persistence fixture to 13, 14 and 15. Exact-head CI remains pending; no APK or emulator.
+
 ## 2026-12-26 — Shared monthly day picker
 
 - Added one reusable 1–31 selectable day grid to Adhkar, Quran and Prayer monthly schedule editors.

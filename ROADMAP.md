@@ -1,3 +1,13 @@
+## 2026-12-26 — Calendar axis indicators
+
+- [x] Show per-day planned Adhkar, Quran and Prayer counts inside each calendar cell.
+- [x] Include the three category counts in each day's accessibility description.
+- [x] Carry category counts from future projections and immutable/live closure snapshots.
+- [x] Add domain coverage for category-count projection and set the monthly save/restore fixture to 13, 14 and 15.
+- [ ] Run exact-main verification using a [verify] commit message.
+- [ ] Complete edit/reopen acceptance and remaining reader/progress/device gates.
+- No APK or emulator.
+
 ## 2026-12-26 — Shared monthly day picker
 
 - [x] Replace monthly free-text input with the same selectable 1–31 day grid in Adhkar, Quran and Prayer editors.
@@ -12,7 +22,7 @@
 - [x] Keep one calendar visible while selecting dates; show that date's complete Adhkar, Quran and Prayer plan below the calendar.
 - [x] Route daily, weekly and monthly rules through the same date projection.
 - [x] Confirm multi-day monthly recurrence (e.g. 13, 14, 15) in Adhkar, Quran and Prayer editors using `MonthlyDays`.
-- [ ] Improve calendar-day visual indicators so the required categories are recognizable at a glance.
+- [x] Improve calendar-day visual indicators so Adhkar, Quran and Prayer requirements are recognizable at a glance.
 - [ ] Verify recurrence persistence/edit/reopen and exact-main CI.
 - No APK or emulator.
 

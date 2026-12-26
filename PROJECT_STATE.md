@@ -1,3 +1,12 @@
+## 2026-12-26 — Calendar axis indicators and V12 audit
+
+- Unified calendar cells now show planned counts by axis: Adhkar (ذ), Quran (ق), and Prayer (ص), for future projections and archived/live snapshots. Screen-reader descriptions include all three counts.
+- Added domain coverage for carrying per-axis counts through the calendar projection; the monthly store round-trip fixture now uses 13, 14 and 15.
+- Exact-head verification must be run from a commit marked [verify]. The previous calendar-indicator push was skipped because its commit message did not include the workflow trigger.
+- V12 audit on main: 388 canonical records, 579 active placements, 28 active groups, 357 detailed review records linked to all 388 canonical records, and zero pending review records. Editorial classification: 342 verified, 39 ijtihad, 7 rejected. No content was deleted.
+- V12 follow-ups remain: 12 quality follow-ups across records 52, 159, 342, 191, 192, 247, 272, 278, 279, 280, 281 and 282; 3 records carry explicit text-omission markers; 15 ijtihadi forms are intentionally reference-exempt. Keep these visible and do not silently normalize or delete them.
+- No APK and no emulator.
+
 ## 2026-12-26 — Shared monthly day picker
 
 - Replaced free-text monthly day entry with one shared selectable 1–31 day grid used by Adhkar, Quran and Prayer editors.

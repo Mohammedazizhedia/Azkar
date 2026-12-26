@@ -20,7 +20,7 @@ class DailyPlanMonthCalendarTest {
             when {
                 date < today -> CalendarDayFacts(CalendarDaySource.HISTORICAL_CLOSED, 4, 2, 0.5)
                 date == today -> CalendarDayFacts(CalendarDaySource.TODAY_LIVE, 3, 1, 1.0 / 3.0)
-                else -> CalendarDayFacts(CalendarDaySource.FUTURE_PLANNED, 5)
+                else -> CalendarDayFacts(CalendarDaySource.FUTURE_PLANNED, 5, adhkarItemCount = 2, quranItemCount = 1, prayerItemCount = 3)
             }
         }
         assertEquals(31, calendar.days.size)
@@ -30,6 +30,9 @@ class DailyPlanMonthCalendarTest {
         assertEquals(CalendarDaySource.HISTORICAL_CLOSED, calendar.days[0].source)
         assertEquals(CalendarDaySource.TODAY_LIVE, calendar.days[14].source)
         assertEquals(CalendarDaySource.FUTURE_PLANNED, calendar.days[15].source)
+        assertEquals(2, calendar.days[15].adhkarItemCount)
+        assertEquals(1, calendar.days[15].quranItemCount)
+        assertEquals(3, calendar.days[15].prayerItemCount)
         assertNull(calendar.days[15].recordedItemCount)
         assertNull(calendar.days[15].achievementScore)
     }
