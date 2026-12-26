@@ -1231,21 +1231,17 @@ private fun AzkarApp(
         (item.subgroupId?.let { subgroupTargets[it] } ?: categoryTargets[item.categoryId] ?: item.initialTarget).coerceAtLeast(1)
     fun ijtihadiDefaultTarget(item: Dhikr, userGroupId: String? = null): Int {
         val selectedUserGroup = userGroupId?.let { id -> userDhikrGroupTree?.groups?.firstOrNull { it.id == id } }
-        val parentUserGroup = selectedUserGroup?.parentId?.let { parentId ->
-            userDhikrGroupTree?.groups?.firstOrNull { it.id == parentId }
-        }
         val resolved = IjtihadiCountRuleEngine.resolve(
             sourceCount = item.sourceDefaultCount,
             groupId = item.categoryId,
             rules = ijtihadiCountRules,
             placementOverride = ijtihadiPlacementOverrides[item.id],
             sourceFileIjtihadiCount = item.ijtihadiTarget,
-            placementGroupIds = setOfNotNull(item.categoryId, item.subgroupId, parentUserGroup?.id, selectedUserGroup?.id),
+            placementGroupIds = setOfNotNull(item.categoryId, item.subgroupId, selectedUserGroup?.id),
             placementGroupDepths = buildMap {
                 put(item.categoryId, 1)
                 item.subgroupId?.let { put(it, 2) }
-                parentUserGroup?.let { put(it.id, 3) }
-                selectedUserGroup?.let { put(it.id, if (it.parentId == null) 3 else 4) }
+                selectedUserGroup?.let { put(it.id, 3) }
             }
         )
         val legacyGroupTarget = item.subgroupId?.let { ijtihadiGroupTargets["subgroup:$it"] }
@@ -3114,15 +3110,12 @@ private fun AzkarApp(
                                             val tree = runCatching { userDhikrGroupRepository.loadTree() }.getOrNull()
                                             val draggedGroup = tree?.groups?.firstOrNull { it.id == draggedGroupId }
                                             val targetGroup = tree?.groups?.firstOrNull { it.id == targetGroupId }
-                                            if (tree != null && draggedGroup != null && targetGroup != null && draggedGroup.parentId == targetGroup.parentId) {
-                                                val siblingIds = tree.groups.filter { it.parentId == draggedGroup.parentId }
-                                                    .sortedBy { it.position }.map { it.id }
-                                                val reordered = ai.bfb.azkar.domain.groups.UnifiedAdhkarReorderPolicy.moveWithinScope(siblingIds, draggedGroupId, targetGroupId)
+                                            if (tree != null && draggedGroup != null && targetGroup != null) {
+                                                val orderedIds = tree.groups.sortedBy { it.position }.map { it.id }
+                                                val reordered = ai.bfb.azkar.domain.groups.UnifiedAdhkarReorderPolicy.moveWithinScope(orderedIds, draggedGroupId, targetGroupId)
                                                 if (reordered != null) runCatching {
                                                     userDhikrGroupRepository.saveTree(
-                                                        ai.bfb.azkar.domain.groups.UserDhikrGroupOperations.reorderSiblings(
-                                                            tree, draggedGroup.parentId, reordered
-                                                        )
+                                                        ai.bfb.azkar.domain.groups.UserDhikrGroupOperations.reorder(tree, reordered)
                                                     )
                                                 }.onSuccess { userGroupTreeRevision++ }
                                             }
@@ -3775,26 +3768,14 @@ private fun AzkarApp(
                             } else if (userGroupTree?.groups.isNullOrEmpty()) {
                                 Text("لا توجد مجموعات مخصصة بعد.", color = palette.muted, fontSize = 11.sp)
                             } else {
-                                userGroupTree!!.groups.filter { it.parentId == null }.sortedWith(compareBy({ it.position }, { it.id })).forEach { root ->
-                                    val children = userGroupTree.groups.filter { it.parentId == root.id }.sortedWith(compareBy({ it.position }, { it.id }))
-                                    val rootKey = "custom:${root.id}"
+                                userGroupTree!!.groups.sortedBy { it.position }.forEach { group ->
+                                    val groupKey = "custom:${group.id}"
                                     Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Checkbox(checked = rootKey in selectedGroupsForBatch, onCheckedChange = { checked ->
-                                            selectedGroupsForBatch = if (checked) selectedGroupsForBatch + rootKey else selectedGroupsForBatch - rootKey
+                                        Checkbox(checked = groupKey in selectedGroupsForBatch, onCheckedChange = { checked ->
+                                            selectedGroupsForBatch = if (checked) selectedGroupsForBatch + groupKey else selectedGroupsForBatch - groupKey
                                         })
-                                        Text(root.name, modifier = Modifier.weight(1f), color = palette.text)
-                                        if (children.isNotEmpty()) TextButton(onClick = {
-                                            expandedUserGroupIds = if (root.id in expandedUserGroupIds) expandedUserGroupIds - root.id else expandedUserGroupIds + root.id
-                                        }) { Text(if (root.id in expandedUserGroupIds) "طي" else "فرعيات") }
-                                    }
-                                    if (root.id in expandedUserGroupIds) children.forEach { child ->
-                                        Row(Modifier.padding(start = 26.dp), verticalAlignment = Alignment.CenterVertically) {
-                                            val childKey = "custom:${child.id}"
-                                            Checkbox(checked = childKey in selectedGroupsForBatch, onCheckedChange = { checked ->
-                                                selectedGroupsForBatch = if (checked) selectedGroupsForBatch + childKey else selectedGroupsForBatch - childKey
-                                            })
-                                            Text("↳ ${child.name}", color = palette.muted)
-                                        }
+                                        Text(group.name, modifier = Modifier.weight(1f), color = palette.text)
+                                        Text("${group.dhikrIds.size}", color = palette.muted, fontSize = 10.sp)
                                     }
                                 }
                             }
