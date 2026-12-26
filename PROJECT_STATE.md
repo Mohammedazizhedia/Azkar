@@ -1,3 +1,15 @@
+## 2026-12-26 — Daily Plan group-first schedule redesign (active)
+
+- Replaced Quran and Prayer's separate routine/non-routine creation buttons with one create action per axis.
+- Replaced the visible routine/non-routine choice in Adhkar, Quran, and Prayer editors with one schedule selector: once, daily, weekly, monthly, yearly.
+- New Adhkar creation now asks for and confirms the group name before opening the encyclopedia selector. The save path composes the new named group from selected canonical V11 adhkar and selected existing group membership, then links that group into the plan.
+- Selection mode changes preserve chosen groups and adhkar so the user can combine group and individual membership.
+- Kept existing V2 rule stores, date-scoped progress, closure/archive, prayer accountability, and V1 read-only migration components unchanged.
+- Code commits: `a97850b`, `a2dfc66`, `b6d95e1`, `15f0d48`, `46dd4b4`. Specification: `docs/daily-plan/DAILY_PLAN_GROUP_SCHEDULE_REDESIGN_2026-12-26.md`.
+- **Verification:** exact-head CI requested by `[verify]`; pending. No APK or emulator was run.
+
+---
+
 ## 2026-12-26 — Unified Adhkar card design
 
 - Added a persisted app-wide Adhkar card design preference: `NEW` is the default; `CLASSIC` restores the previous reading-card presentation. The switch is available in Appearance Studio.
