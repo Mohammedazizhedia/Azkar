@@ -312,26 +312,84 @@ object AzkarEncyclopediaJsonImporter {
             )
         }
 
-        // Subgroup headings are optional metadata from by_sheet; group membership
-        // itself always comes from the matrix checkmarks above.
-        val subgroupByGroupAndSourceId = mutableMapOf<Pair<String, Int>, MutableList<SubgroupDefinition>>()
-        root.optJSONArray("subgroup_catalog")?.let { catalog ->
+        // Validate V12 group_catalog against the master membership matrix before
+        // exposing source groups to user-created composite groups.
+        root.optJSONArray("group_catalog")?.let { catalog ->
+            val seenIds = mutableSetOf<String>()
+            val seenNames = mutableSetOf<String>()
             for (groupIndex in 0 until catalog.length()) {
                 val group = catalog.getJSONObject(groupIndex)
-                val groupName = v12GroupNameById[group.optString("group_id")] ?: continue
-                val subgroups = group.optJSONArray("subgroups") ?: continue
+                val groupId = group.optString("id").trim()
+                val groupName = group.optString("name").trim()
+                require(groupId.isNotBlank() && groupName.isNotBlank()) {
+                    "$.group_catalog[$groupIndex] requires a stable ID and display name."
+                }
+                require(seenIds.add(groupId) && seenNames.add(groupName)) {
+                    "V12 source group IDs and names must be unique: $groupId / $groupName"
+                }
+                require(v12GroupNameById[groupId] == groupName) {
+                    "V12 group catalog ID/name mapping conflicts with its source catalog: $groupId"
+                }
+                val itemIds = group.optJSONArray("item_ids")
+                    ?: throw IllegalArgumentException("$.group_catalog[$groupIndex].item_ids must be an array")
+                val catalogIds = (0 until itemIds.length()).map { itemIds.getInt(it) }
+                require(catalogIds.distinct().size == catalogIds.size) {
+                    "Duplicate canonical item IDs in source group $groupId"
+                }
+                val matrixIds = sourceGroupById.filterValues { groupName in it }.keys
+                require(catalogIds.toSet() == matrixIds) {
+                    "Source group $groupId does not match the master membership matrix."
+                }
+            }
+        }
+
+        // Subgroup headings are optional metadata from by_sheet; group membership
+        root.optJSONArray("subgroup_catalog")?.let { catalog ->
+            val seenSubgroupIds = mutableSetOf<String>()
+            for (groupIndex in 0 until catalog.length()) {
+                val group = catalog.getJSONObject(groupIndex)
+                val groupId = group.optString("group_id").trim()
+                val groupName = v12GroupNameById[groupId]
+                    ?: throw IllegalArgumentException("Unknown V12 parent group in subgroup_catalog: $groupId")
+                val parentItemIds = sourceGroupById.filterValues { groupName in it }.keys
+                val subgroups = group.optJSONArray("subgroups")
+                    ?: throw IllegalArgumentException("$.subgroup_catalog[$groupIndex].subgroups must be an array")
+                val coveredItemIds = mutableSetOf<Int>()
                 for (subgroupIndex in 0 until subgroups.length()) {
                     val subgroup = subgroups.getJSONObject(subgroupIndex)
                     val subgroupId = subgroup.optString("id").trim()
                     val subgroupName = subgroup.optString("name").trim()
-                    val itemIds = subgroup.optJSONArray("item_ids") ?: continue
-                    if (subgroupId.isBlank() || subgroupName.isBlank()) continue
-                    for (itemIndex in 0 until itemIds.length()) {
-                        val sourceItemId = itemIds.getInt(itemIndex)
+                    require(subgroupId.isNotBlank() && subgroupName.isNotBlank()) {
+                        "V12 subgroup requires a stable ID and display name."
+                    }
+                    require(seenSubgroupIds.add(subgroupId)) { "Duplicate V12 subgroup ID: $subgroupId" }
+                    val itemIds = subgroup.optJSONArray("item_ids")
+                        ?: throw IllegalArgumentException("V12 subgroup $subgroupId is missing item_ids")
+                    val subgroupItemIds = (0 until itemIds.length()).map { itemIds.getInt(it) }
+                    require(subgroupItemIds.distinct().size == subgroupItemIds.size) {
+                        "Duplicate canonical item IDs in V12 subgroup $subgroupId"
+                    }
+                    require(subgroupItemIds.all { it in parentItemIds }) {
+                        "V12 subgroup $subgroupId contains an item outside its parent group."
+                    }
+                    coveredItemIds += subgroupItemIds
+                    for (sourceItemId in subgroupItemIds) {
                         val key = groupName to sourceItemId
                         subgroupByGroupAndSourceId.getOrPut(key) { mutableListOf() }
                             .add(SubgroupDefinition(subgroupId, subgroupName))
                     }
+                }
+                val unassigned = group.optJSONArray("unassigned_item_ids") ?: org.json.JSONArray()
+                val unassignedIds = (0 until unassigned.length()).map { unassigned.getInt(it) }
+                require(unassignedIds.distinct().size == unassignedIds.size) {
+                    "Duplicate unassigned canonical item IDs in source group $groupId"
+                }
+                require(unassignedIds.all { it in parentItemIds }) {
+                    "V12 unassigned subgroup items must belong to their parent source group."
+                }
+                coveredItemIds += unassignedIds
+                require(coveredItemIds == parentItemIds) {
+                    "V12 subgroup catalog does not cover every item in source group $groupId."
                 }
             }
         }
@@ -370,7 +428,12 @@ object AzkarEncyclopediaJsonImporter {
                             continue
                         }
                         projectedMemberships += rawTitle to sourceId
-                        if (!activeSubgroup.isNullOrBlank()) {
+                        if (!activeSubgroup.isNullOrBlank() &&
+                            (rawTitle to sourceId) !in subgroupByGroupAndSourceId
+                        ) {
+                            // V12 subgroup_catalog owns stable subgroup IDs. The
+                            // legacy sheet projection is only a fallback when no
+                            // canonical subgroup reference exists for this item.
                             subgroupByGroupAndSourceId[rawTitle to sourceId] = mutableListOf(
                                 SubgroupDefinition(
                                     "subgroup-${java.lang.Integer.toUnsignedString(activeSubgroup.hashCode(), 16)}",
