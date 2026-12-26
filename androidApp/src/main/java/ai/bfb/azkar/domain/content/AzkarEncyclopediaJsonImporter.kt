@@ -479,7 +479,11 @@ object AzkarEncyclopediaJsonImporter {
         val displayGroups = orderedGroups.map(::displayGroupTitle)
         return ContentPackage(
             schemaVersion = ContentPackage.CURRENT_SCHEMA_VERSION,
-            contentVersion = if (sourceTitle.contains("V12", ignoreCase = true)) "encyclopedia-v12" else "encyclopedia-v11",
+            contentVersion = when {
+                sourceTitle.contains("V12", ignoreCase = true) -> "encyclopedia-v12"
+                sourceTitle.contains("V11", ignoreCase = true) -> "encyclopedia-v11"
+                else -> "encyclopedia-matrix-draft"
+            },
             batch = ContentBatch(
                 id = batchId, revision = 1, status = BatchStatus.DRAFT,
                 sourceDescription = "$sourceTitle؛ صيغة استيراد مصفوفية. استُبعدت $excludedTechnical مادة تقنية و$excludedQuran مادة قرآنية (سورة الملك، IDs ${quranOnlyV11SourceItemIds.sorted().joinToString(" و")}) من حزمة الأذكار مع بقائها محفوظة في ملف المصدر الأصلي لتُعرض عبر المصحف. النصوص والمصادر لم تخضع لتحقق شرعي مستقل. $projectionWarning",
