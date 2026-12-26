@@ -1,3 +1,11 @@
+## 2026-12-26 — Adhkar card unification
+
+- [x] Add global New / Classic card selection in Appearance Studio, defaulting to New.
+- [x] Use the shared new presentation for standard Adhkar reading and Daily Plan Adhkar sessions.
+- [x] Restore management actions, reorder, completion dismissal, verification state, source/virtue/repetition details, and responsive/reduced-motion behavior in the new card.
+- [x] Persist the choice without touching content, counter, or session records; add default and persistence tests.
+- [ ] Run Kotlin compilation, unit tests, Android test compilation, and lint. No APK/emulator build is included in this task.
+
 ## 2026-12-26 — Daily Plan V11 source restoration
 
 - [x] Restore V11 as active runtime source so saved Daily Plan references resolve to their original canonical adhkar IDs.
