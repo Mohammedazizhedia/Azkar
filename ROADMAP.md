@@ -5001,3 +5001,9 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 
 <!-- [build] Retry signed APK after swipe-cancel compile fix 2ad057e -->
 <!-- [build] signed APK retry after compile correction -->
+
+
+## 2026-12-26 — Adhkar authoring isolation checkpoint
+- New group creation now uses the dedicated `DailyPlanAdhkarGroupFirstDialog.kt` component; old link/composite-group authoring state is absent from that component.
+- The former mixed editor is retained under the explicit legacy name for records that were already saved as group links, so their existing data remains editable rather than being discarded.
+- Next gate: compile + tests + lint, then a tablet/phone APK validation. The GitHub push workflows for this source-only ref were skipped, so automated verification has not yet run.
