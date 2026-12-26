@@ -184,8 +184,9 @@ object AzkarEncyclopediaJsonImporter {
         val sourceTitle = root.getString("title").trim()
         require(sourceTitle.isNotBlank()) { "$.title لا يجوز أن يكون فارغًا." }
         val declaredTotal = positiveInt(root.get("total_unique_items"), "$.total_unique_items")
+        val declaredSourceTotal = positiveInt(root.opt("total_source_records") ?: root.get("total_unique_items"), "$.total_source_records")
         val master = root.getJSONArray("master_items")
-        require(master.length() == declaredTotal) { "عدد السجلات في master_items لا يطابق total_unique_items." }
+        require(master.length() == declaredSourceTotal) { "عدد السجلات في master_items لا يطابق total_source_records." }
         val sheets = root.getJSONArray("sheets")
         val bySheet = root.optJSONObject("by_sheet") ?: JSONObject()
         val technicalGroup = "مقترح - خصائص التطبيق"
@@ -314,6 +315,37 @@ object AzkarEncyclopediaJsonImporter {
             )
         }
 
+        fun resolveCanonicalSourceId(sourceId: Int, visiting: MutableSet<Int> = mutableSetOf()): Int {
+            require(visiting.add(sourceId)) { "دائرة في روابط duplicateOf عند السجل $sourceId." }
+            val sourceItem = sourceItemById[sourceId]
+                ?: throw IllegalArgumentException("سجل duplicateOf غير موجود: $sourceId")
+            val targetId = sourceItem.optInt("duplicateOf", -1).takeIf { it > 0 }
+                ?: return sourceId
+            require(targetId in sourceItemById) {
+                "السجل $sourceId يشير إلى duplicateOf غير موجود: $targetId"
+            }
+            return resolveCanonicalSourceId(targetId, visiting)
+        }
+        val canonicalSourceIdBySourceId = sourceItemById.keys.associateWith { resolveCanonicalSourceId(it) }
+        val canonicalSourceIds = canonicalSourceIdBySourceId.values.distinct()
+        if (root.has("total_source_records")) {
+            require(canonicalSourceIds.size == declaredTotal) {
+                "عدد الأذكار الفريدة بعد حل duplicateOf هو ${canonicalSourceIds.size} بينما الملف يعلن $declaredTotal."
+            }
+        } else {
+            require(master.length() == declaredTotal) {
+                "عدد السجلات في master_items لا يطابق total_unique_items."
+            }
+        }
+        val sourceIdsByCanonicalId = canonicalSourceIdBySourceId.entries.groupBy(
+            keySelector = { it.value }, valueTransform = { it.key }
+        )
+        val mergedGroupsByCanonicalId = canonicalSourceIds.associateWith { canonicalId ->
+            sourceIdsByCanonicalId[canonicalId].orEmpty()
+                .flatMap { sourceGroupById[it].orEmpty() }
+                .distinct()
+        }
+
         // Validate V12 group_catalog against the master membership matrix before
         // exposing source groups to user-created composite groups.
         root.optJSONArray("group_catalog")?.let { catalog ->
@@ -397,7 +429,9 @@ object AzkarEncyclopediaJsonImporter {
         }
         // by_sheet rows identify content by text only. Never guess a subgroup when
         // identical source text belongs to multiple canonical IDs.
-        val sourceIdsByBody = canonicalBySourceId.entries.groupBy { it.value.bodyAr }
+        val sourceIdsByBody = canonicalBySourceId.entries
+            .filter { (sourceId, _) -> canonicalSourceIdBySourceId[sourceId] == sourceId }
+            .groupBy { it.value.bodyAr }
         val bodyToSourceId = sourceIdsByBody
             .filterValues { it.size == 1 }
             .mapValues { (_, entries) -> entries.single().key }
@@ -468,7 +502,8 @@ object AzkarEncyclopediaJsonImporter {
         }.distinct()
         val positions = mutableMapOf<String, Int>()
         val placements = mutableListOf<DhikrPlacement>()
-        canonicalBySourceId.forEach { (sourceId, record) ->
+        canonicalSourceIds.forEach { sourceId ->
+            val record = canonicalBySourceId.getValue(sourceId)
             val sourceItem = sourceItemById.getValue(sourceId)
             val timingNote = sequenceOf("when_to_say", "whenToSay", "timingNoteAr", "occasion", "occasion_ar", "timing")
                 .map { sourceItem.optString(it, "").trim() }
@@ -482,7 +517,8 @@ object AzkarEncyclopediaJsonImporter {
                 "$.master_items[$sourceId].occasionTriggers"
             )
             val repetition = parseMatrixRepetition(sourceItem, "$.master_items[$sourceId]")
-            val groups = sourceGroupById[sourceId].orEmpty()
+            val aliasSourceIds = sourceIdsByCanonicalId[sourceId].orEmpty()
+            val groups = mergedGroupsByCanonicalId[sourceId].orEmpty()
             groups.forEach { rawGroup ->
                 val groupId = sectionId(rawGroup)
                 val nextPosition = (positions[groupId] ?: 0) + 1
@@ -490,7 +526,9 @@ object AzkarEncyclopediaJsonImporter {
                     ?.optInt(rawGroup, -1)?.takeIf { it > 0 }
                 val position = configuredPosition ?: nextPosition
                 positions[groupId] = maxOf(positions[groupId] ?: 0, position)
-                val subgroups = subgroupByGroupAndSourceId[rawGroup to sourceId].orEmpty()
+                val subgroups = aliasSourceIds.flatMap { aliasId ->
+                    subgroupByGroupAndSourceId[rawGroup to aliasId].orEmpty()
+                }.distinctBy { it.id }
                 placements += DhikrPlacement(
                     id = "${record.id}--$groupId", dhikrId = record.id, collection = collectionFor(rawGroup),
                     position = position, repetition = repetition, sectionId = groupId,
@@ -553,9 +591,9 @@ object AzkarEncyclopediaJsonImporter {
                 id = batchId, revision = 1, status = BatchStatus.DRAFT,
                 sourceDescription = "$sourceTitle؛ صيغة استيراد مصفوفية. استُبعدت $excludedTechnical مادة تقنية و$excludedQuran مادة قرآنية (سورة الملك، IDs ${quranOnlyV11SourceItemIds.sorted().joinToString(" و")}) من حزمة الأذكار مع بقائها محفوظة في ملف المصدر الأصلي لتُعرض عبر المصحف. النصوص والمصادر لم تخضع لتحقق شرعي مستقل. $projectionWarning",
                 submittedAt = root.optString("generated_at", "").takeIf { it.isNotBlank() },
-                changeSummary = "استيراد ${canonicalBySourceId.size} سجل أذكار و${placements.count { it.sectionId != null }} موضعًا ضمن ${displayGroups.size} مجموعة. $projectionWarning"
+                changeSummary = "استيراد ${canonicalSourceIds.size} ذكرًا فريدًا من ${master.length()} سجل مصدر، و${placements.count { it.sectionId != null }} موضعًا ضمن ${displayGroups.size} مجموعة. $projectionWarning"
             ),
-            dhikr = canonicalBySourceId.values.toList(),
+            dhikr = canonicalSourceIds.map { canonicalBySourceId.getValue(it) },
             placements = placements,
             groupOrder = orderedGroups.map(::sectionId)
         )
@@ -630,8 +668,9 @@ object AzkarEncyclopediaJsonImporter {
         val ijtihadiComponents = components(ijtihadiSettings)
         val options = if (defaultSettings != null) sourceOptions.takeIf { it.size > 1 }.orEmpty()
             else parsed.options
+        val flexible = defaultSettings?.optBoolean("flexible", false) == true
         val policy = if (defaultSettings != null && defaultValue != null) {
-            if (options.size > 1) CountSelectionPolicy.USER_SELECTABLE else CountSelectionPolicy.FIXED
+            if (options.size > 1 || flexible) CountSelectionPolicy.USER_SELECTABLE else CountSelectionPolicy.FIXED
         } else if (options.size > 1) CountSelectionPolicy.USER_SELECTABLE else parsed.selectionPolicy
         return parsed.copy(
             defaultCount = defaultValue ?: parsed.defaultCount,
