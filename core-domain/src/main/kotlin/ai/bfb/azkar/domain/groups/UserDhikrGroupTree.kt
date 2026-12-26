@@ -155,9 +155,9 @@ object UserDhikrGroupTreeSelection {
         canonicalIdFor: (String) -> String = { it }
     ): List<String> {
         val groupsById = tree.groups.associateBy { it.id }
+        require(selectedGroupIds.all { it in groupsById }) { "A selected user group no longer exists" }
         val resolved = linkedSetOf<String>()
-        selectedGroupIds.forEach { id ->
-            val group = groupsById[id] ?: throw IllegalArgumentException("User group does not exist: $id")
+        tree.groups.sortedBy { it.position }.filter { it.id in selectedGroupIds }.forEach { group ->
             group.dhikrIds.forEach { resolved.add(canonicalIdFor(it)) }
         }
         return resolved.toList()
