@@ -1,3 +1,11 @@
+## 2026-12-26 — Quran schedule validation
+
+- Prevented saving a Quran weekly schedule without selected weekdays.
+- Included the schedule end date in Quran save validation, matching Adhkar and Prayer.
+- Exact-head verification pending; no APK or emulator.
+
+---
+
 ## 2026-12-26 — Responsive schedule and Adhkar group cards
 
 - Arranged the five schedule frequencies in two responsive rows for phones and tablets.
