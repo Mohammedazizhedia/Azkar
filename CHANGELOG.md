@@ -1,3 +1,9 @@
+## 2026-12-26 — Remove stale V11 test dependencies
+
+- Updated the content-package codec test to validate the active V12 encyclopedia asset and its canonical import counts.
+- Reworked the supplemental content merge test to use self-contained fixtures, removing its dependency on the retired V11 asset.
+- Exact-main verification is queued; count-conflict/per-group override behavior remains open. No APK or emulator.
+
 ## 2026-12-26 — Final hierarchy removal pass
 
 - Removed hierarchy fields and indentation from the Adhkar landing list; the drawer, batch selector, reader collection routing and editor now use the same flat `usergroup:` route.
