@@ -4918,3 +4918,4 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Record the six card text themes and preserved completion indicator in PROJECT_STATE.md and CHANGELOG.md.
 
 <!-- [build] Retry signed APK after swipe-cancel compile fix 2ad057e -->
+<!-- [build] signed APK retry after compile correction -->
