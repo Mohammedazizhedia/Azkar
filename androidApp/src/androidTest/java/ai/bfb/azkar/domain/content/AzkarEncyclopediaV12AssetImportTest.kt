@@ -105,7 +105,7 @@ class AzkarEncyclopediaV12AssetImportTest {
             imported.dhikr.single { it.id == "encyclopedia-v12-373" }.editorialStatus
         )
         assertEquals(
-            EditorialStatus.UNDER_REVIEW,
+            EditorialStatus.VERIFIED,
             imported.dhikr.single { it.id == "encyclopedia-v12-350" }.editorialStatus
         )
 

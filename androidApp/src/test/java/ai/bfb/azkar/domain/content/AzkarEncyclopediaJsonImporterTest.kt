@@ -104,6 +104,27 @@ class AzkarEncyclopediaJsonImporterTest {
     }
 
     @Test
+    fun importedQualityRecordsUseOpenCountsAndPreserveExplicitIjtihadiTargets() {
+        val source = originalSourceFile().readText(Charsets.UTF_8)
+        val imported = AzkarEncyclopediaJsonImporter.importDraft(source, "v12-quality-counts-test")
+        fun repetition(sourceId: Int) = imported.placements.first { it.sourceItemId == sourceId }.repetition
+        val hundred = repetition(191)
+        assertEquals(100, hundred.defaultCount)
+        assertEquals(listOf(10, 100), hundred.options)
+        assertEquals(CountSelectionPolicy.USER_SELECTABLE, hundred.selectionPolicy)
+        assertEquals(3, hundred.ijtihadiCount)
+        val open = repetition(247)
+        assertEquals(1, open.defaultCount)
+        assertTrue(open.flexible)
+        assertEquals(CountSelectionPolicy.USER_SELECTABLE, open.selectionPolicy)
+        val salat = repetition(272)
+        assertTrue(salat.flexible)
+        assertEquals(CountSelectionPolicy.USER_SELECTABLE, salat.selectionPolicy)
+        assertEquals("اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لَا إِلَهَ إِلَّا أَنْتَ. اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكُفْرِ وَالْفَقْرِ، وَأَعُوذُ بِكَ مِنْ عَذَابِ الْقَبْرِ، لَا إِلَهَ إِلَّا أَنْتَ.",
+            imported.dhikr.single { it.id == "encyclopedia-v12-342" }.bodyAr)
+    }
+
+    @Test
     fun canonicalJsonTemplateImportsWithOptionalEditorialFieldsBlank() {
         val candidates = listOf(
             File("../docs/content/templates/azkar-import.template.json"),
