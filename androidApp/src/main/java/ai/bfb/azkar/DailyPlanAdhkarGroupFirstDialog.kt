@@ -90,6 +90,12 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     var time by remember(selectionSession, initialScheduledAt) { mutableStateOf(initialScheduledAt.orEmpty()) }
     var untilText by remember(selectionSession, initialActiveUntil) { mutableStateOf(initialActiveUntil?.toString().orEmpty()) }
     var days by remember(selectionSession, initialRecurrence, activeDate) { mutableStateOf((initialRecurrence as? PlanRecurrence.Weekly)?.daysOfWeek ?: setOf(activeDate.dayOfWeek)) }
+    var monthDays by remember(selectionSession, initialRecurrence, activeDate) {
+        mutableStateOf((initialRecurrence as? PlanRecurrence.MonthlyDays)?.daysOfMonth?.sorted()?.joinToString("، ") ?: activeDate.dayOfMonth.toString())
+    }
+    var yearlyDate by remember(selectionSession, initialRecurrence, activeDate) {
+        mutableStateOf((initialRecurrence as? PlanRecurrence.Yearly)?.let { runCatching { LocalDate.of(2000, it.month, it.dayOfMonth) }.getOrNull() } ?: activeDate)
+    }
     var error by remember(selectionSession) { mutableStateOf<String?>(null) }
     val selected = remember(selectionSession, initialSelection) { mutableStateMapOf<String, Boolean>().apply { initialSelection.forEach { put(it.placement.id, true) } } }
     val personalContent = personalDhikrOptions.map(::personalDhikrContent)
@@ -104,12 +110,16 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     // plan entry per canonical record even when the user selected multiple sources.
     val chosen = placements.filter { selected[it.id] == true }.distinctBy { it.dhikrId }
     val until = untilText.trim().takeIf { it.isNotEmpty() }?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+    val monthTokens = monthDays.split(',', '،', ' ')
+    val parsedMonthDays = monthTokens.mapNotNull { it.trim().toIntOrNull() }.toSet()
+    val validMonthlyDays = parsedMonthDays.isNotEmpty() && parsedMonthDays.all { it in 1..31 } &&
+        monthTokens.all { it.isBlank() || it.trim().toIntOrNull() != null }
     val recurrence: PlanRecurrence? = when (repeat) {
         CleanAdhkarRepeat.ONCE -> PlanRecurrence.Once(activeDate)
         CleanAdhkarRepeat.DAILY -> PlanRecurrence.Daily
         CleanAdhkarRepeat.WEEKLY -> days.takeIf { it.isNotEmpty() }?.let { PlanRecurrence.Weekly(activeDate, it) }
-        CleanAdhkarRepeat.MONTHLY -> PlanRecurrence.MonthlyDays(activeDate, setOf(activeDate.dayOfMonth))
-        CleanAdhkarRepeat.YEARLY -> PlanRecurrence.Yearly(activeDate, activeDate.monthValue, activeDate.dayOfMonth)
+        CleanAdhkarRepeat.MONTHLY -> if (validMonthlyDays) PlanRecurrence.MonthlyDays(activeDate, parsedMonthDays) else null
+        CleanAdhkarRepeat.YEARLY -> PlanRecurrence.Yearly(activeDate, yearlyDate.monthValue, yearlyDate.dayOfMonth)
     }
     fun pickTime() {
         val initial = runCatching { LocalTime.parse(time) }.getOrDefault(LocalTime.of(7, 30))
@@ -167,6 +177,29 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                     }
                     if (repeat == CleanAdhkarRepeat.WEEKLY) Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                         DayOfWeek.values().forEach { day -> FilterChip(selected = day in days, onClick = { days = if (day in days) days - day else days + day }, label = { Text(day.getDisplayName(java.time.format.TextStyle.SHORT, Locale("ar"))) }) }
+                    }
+                    if (repeat == CleanAdhkarRepeat.MONTHLY) {
+                        OutlinedTextField(
+                            value = monthDays,
+                            onValueChange = { monthDays = it.filter { char -> char.isDigit() || char == ',' || char == '،' || char.isWhitespace() }.take(40) },
+                            label = { Text("أيام الشهر (مثال: 1، 15، 30)") },
+                            singleLine = true,
+                            isError = monthDays.isNotBlank() && !validMonthlyDays
+                        )
+                        if (!validMonthlyDays) Text("أدخل يومًا واحدًا على الأقل من 1 إلى 31.", color = MaterialTheme.colorScheme.error)
+                    }
+                    if (repeat == CleanAdhkarRepeat.YEARLY) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("موعد التكرار السنوي: %02d/%02d".format(Locale.US, yearlyDate.dayOfMonth, yearlyDate.monthValue))
+                            TextButton(onClick = {
+                                android.app.DatePickerDialog(
+                                    context,
+                                    { _, year, month, day -> yearlyDate = LocalDate.of(year, month + 1, day) },
+                                    yearlyDate.year, yearlyDate.monthValue - 1, yearlyDate.dayOfMonth
+                                ).show()
+                            }) { Text("اختيار اليوم والشهر") }
+                        }
+                        Text("29 فبراير يتكرر في السنوات الكبيسة فقط.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     OutlinedTextField(value = untilText, onValueChange = { untilText = it }, label = { Text("تاريخ نهاية التكرار YYYY-MM-DD (اختياري)") }, singleLine = true)
                     if (!validUntil) Text("تاريخ النهاية غير صالح.", color = MaterialTheme.colorScheme.error)
