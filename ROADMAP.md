@@ -1,3 +1,18 @@
+## 2026-12-26 — Activate V12 in the app (implementation checkpoint)
+
+- [x] Verify the official V12 asset blob fingerprint on `main`.
+- [x] Switch the active app loader and Daily Plan source label to V12.
+- [x] Import stable source group IDs, all 42 subgroup IDs, overlapping subgroup memberships, and official group order.
+- [x] Preserve blank names without inventing labels or exposing source IDs.
+- [x] Parse V12 default/ijtihadi count separation, editable fallback flags, flexible values, and multi-part count components.
+- [x] Extend content-package JSON codec and strict validation for the new V12 metadata.
+- [x] Update importer tests to use V12 and keep V11 compatibility covered by an inline fixture (no V11 asset copy).
+- [ ] Exact-main Kotlin compilation, unit tests, Android test compilation, and lint.
+- [ ] Replace active custom-group authoring with V12 group/subgroup references and a direct canonical-library fallback.
+- [ ] Implement first-occurrence canonical-ID deduplication, stable order/reordering, per-group count overrides, component overrides, and explicit conflict resolution.
+- [ ] Migrate or safely preserve existing user-created groups without losing user data; then remove legacy authoring entry points from the active UI.
+- [ ] Verify add/remove/reselect/delete/reopen and old-data compatibility. No APK or emulator unless explicitly requested.
+
 ## 2026-12-26 — Unified group composition editor
 
 - [x] Combine saved-group references and direct dhikr selection in one create/edit flow.
