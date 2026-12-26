@@ -13,6 +13,7 @@ class AppSettingsTest {
         assertEquals(ThemeId.EMERALD_SANCTUARY, settings.themeId)
         assertEquals(1, settings.globalRepetitionDefault)
         assertEquals(false, settings.useIjtihadiCounts)
+        assertEquals(AdhkarCardDesign.NEW, settings.accessibility.adhkarCardDesign)
         assertEquals(CompletionBehavior.KEEP_VISIBLE, settings.completionBehavior)
         assertEquals(1.0f, settings.accessibility.fontScale)
         assertEquals(false, settings.accessibility.glassEnabled)
