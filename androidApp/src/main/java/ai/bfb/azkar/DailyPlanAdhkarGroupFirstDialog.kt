@@ -11,12 +11,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import ai.bfb.azkar.domain.content.ContentPackage
+import ai.bfb.azkar.domain.content.DhikrContent
+import ai.bfb.azkar.domain.content.DhikrPlacement
 import ai.bfb.azkar.domain.dailyplan.PlanRecurrence
 import ai.bfb.azkar.domain.dailyplan.PlanPlacement
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
 import java.util.Locale
+
+internal data class SelectedAdhkarPlacement(
+    val content: DhikrContent,
+    val placement: DhikrPlacement,
+    val targetCountOverride: Int?,
+    val adhkarGroupId: String? = null,
+    val adhkarGroupName: String? = null
+)
 
 private enum class CleanAdhkarRepeat { ONCE, DAILY, WEEKLY, MONTHLY, YEARLY }
 
@@ -26,33 +36,16 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     activeDate: LocalDate, sourcePackage: ContentPackage?,
     initialRoutine: Boolean = true, initialRecurrence: PlanRecurrence? = null,
     initialActiveUntil: LocalDate? = null, initialSelection: List<SelectedAdhkarPlacement> = emptyList(),
-    existingPlacementIds: Set<String> = emptySet(), initialSchedulePlacement: PlanPlacement = PlanPlacement.MORNING,
-    initialScheduledAt: String? = null, initialLinkedGroupId: String? = null,
+    selectionSession: Int = 0, initialSchedulePlacement: PlanPlacement = PlanPlacement.MORNING,
+    initialScheduledAt: String? = null,
     onDismiss: () -> Unit,
-    onSave: (List<SelectedAdhkarPlacement>, PlanPlacement, String?, PlanRecurrence?, LocalDate?, String?, NewCompositeGroupDraft?) -> String?
+    onSave: (List<SelectedAdhkarPlacement>, String?, PlanPlacement, String?, PlanRecurrence?, LocalDate?) -> String?
 ) {
-    if (initialLinkedGroupId != null) {
-        LegacyDailyPlanAdhkarRuleEditorDialog(
-            activeDate = activeDate,
-            sourcePackage = sourcePackage,
-            initialRoutine = initialRoutine,
-            initialRecurrence = initialRecurrence,
-            initialActiveUntil = initialActiveUntil,
-            initialSelection = initialSelection,
-            existingPlacementIds = existingPlacementIds,
-            initialSchedulePlacement = initialSchedulePlacement,
-            initialScheduledAt = initialScheduledAt,
-            initialLinkedGroupId = initialLinkedGroupId,
-            onDismiss = onDismiss,
-            onSave = onSave
-        )
-        return
-    }
     val context = LocalContext.current
     val creating = initialSelection.isEmpty()
-    var groupName by remember { mutableStateOf("") }
-    var nameAccepted by remember { mutableStateOf(!creating) }
-    var search by remember { mutableStateOf("") }
+    var groupName by remember(selectionSession) { mutableStateOf("") }
+    var nameAccepted by remember(selectionSession) { mutableStateOf(!creating) }
+    var search by remember(selectionSession) { mutableStateOf("") }
     var repeat by remember(initialRecurrence) { mutableStateOf(when (initialRecurrence) {
         is PlanRecurrence.Once -> CleanAdhkarRepeat.ONCE
         is PlanRecurrence.Weekly -> CleanAdhkarRepeat.WEEKLY
@@ -66,7 +59,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     var untilText by remember { mutableStateOf(initialActiveUntil?.toString().orEmpty()) }
     var days by remember { mutableStateOf((initialRecurrence as? PlanRecurrence.Weekly)?.daysOfWeek ?: setOf(activeDate.dayOfWeek)) }
     var error by remember { mutableStateOf<String?>(null) }
-    val selected = remember(initialSelection) { mutableStateMapOf<String, Boolean>().apply { initialSelection.forEach { put(it.placement.id, true) } } }
+    val selected = remember(selectionSession, initialSelection) { mutableStateMapOf<String, Boolean>().apply { initialSelection.forEach { put(it.placement.id, true) } } }
     val canonical = sourcePackage?.dhikr?.associateBy { it.id }.orEmpty()
     val placements = sourcePackage?.placements.orEmpty().filter { p ->
         val d = canonical[p.dhikrId] ?: return@filter false
@@ -156,12 +149,11 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
             TextButton(enabled = if (creating && !nameAccepted) groupName.isNotBlank() else sourcePackage != null && chosen.isNotEmpty() && recurrence != null && validUntil, onClick = {
                 if (creating && !nameAccepted) nameAccepted = true
                 else {
-                    val result = if (creating) onSave(emptyList(), planPlacement, time.ifBlank { null }, recurrence, until, null, NewCompositeGroupDraft(groupName.trim(), emptyList(), chosen.map { it.dhikrId }.distinct()))
-                    else onSave(chosen.mapNotNull { p -> canonical[p.dhikrId]?.let { d ->
+                    val selections = chosen.mapNotNull { p -> canonical[p.dhikrId]?.let { d ->
                         val old = initialSelection.firstOrNull { it.placement.id == p.id }
-                        SelectedAdhkarPlacement(d, p, old?.targetCountOverride, old?.adhkarGroupId)
-                    } }, planPlacement, time.ifBlank { null }, recurrence, until, initialLinkedGroupId, null)
-                    error = result
+                        SelectedAdhkarPlacement(d, p, old?.targetCountOverride, old?.adhkarGroupId, old?.adhkarGroupName)
+                    } }
+                    error = onSave(selections, groupName.trim().takeIf { creating }, planPlacement, time.ifBlank { null }, recurrence, until)
                 }
             }) { Text(if (creating && !nameAccepted) "تأكيد الاسم" else if (creating) "حفظ المجموعة" else "حفظ التعديل") }
         },
