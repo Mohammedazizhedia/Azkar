@@ -68,6 +68,7 @@ import ai.bfb.azkar.AdhkarSourceGroupOption
 import ai.bfb.azkar.domain.groups.UserDhikrGroup
 import ai.bfb.azkar.domain.groups.UserDhikrGroupManagementController
 import ai.bfb.azkar.domain.groups.UserDhikrGroupTree
+import ai.bfb.azkar.domain.groups.UserDhikrGroupTreeSelection
 import ai.bfb.azkar.domain.groups.UserDhikrSourceSelection
 import ai.bfb.azkar.domain.groups.UserDhikrSourceSelectionResolver
 import ai.bfb.azkar.domain.personal.PersonalDhikrRecord
@@ -104,7 +105,6 @@ internal fun UserDhikrGroupManagementPanel(
     var memberOrder by remember { mutableStateOf<List<String>>(emptyList()) }
     val groupColorOptions = listOf("#2F8F78", "#3976B8", "#8B68B8", "#C16C83", "#C18A43", "#568A62", "#477E91", "#6D7788")
     var groupEditorOpen by remember { mutableStateOf(false) }
-    var includedGroupSelection by remember { mutableStateOf<List<String>>(emptyList()) }
     var sourceSelections by remember { mutableStateOf<List<UserDhikrSourceSelection>>(emptyList()) }
     var expandedSourceGroupIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     var effectiveMemberOrder by remember { mutableStateOf<List<String>>(emptyList()) }
@@ -142,6 +142,16 @@ internal fun UserDhikrGroupManagementPanel(
     }
     fun orderedSiblings(parentId: String?): List<UserDhikrGroup> =
         tree.groups.filter { it.parentId == parentId }.sortedBy { it.position }
+
+    fun legacyIncludedMembers(group: UserDhikrGroup): List<String> =
+        if (group.includedGroupIds.isEmpty()) emptyList()
+        else UserDhikrGroupTreeSelection.resolveDhikrIdsInDisplayOrder(tree, group.includedGroupIds.toSet())
+
+    fun directIdsForEditing(group: UserDhikrGroup): List<String> =
+        (group.directDhikrIds + legacyIncludedMembers(group)).distinct()
+
+    fun effectiveIdsForEditing(group: UserDhikrGroup): List<String> =
+        (group.dhikrIds + legacyIncludedMembers(group)).distinct()
 
     fun resolveSelectedSourceIds(
         selections: List<UserDhikrSourceSelection>,
@@ -219,7 +229,6 @@ internal fun UserDhikrGroupManagementPanel(
                 groupColor = "#2F8F78"
                 memberSelection = emptySet()
                 memberOrder = emptyList()
-                includedGroupSelection = emptyList()
                 sourceSelections = emptyList()
                 expandedSourceGroupIds = emptySet()
                 effectiveMemberOrder = emptyList()
@@ -253,12 +262,12 @@ internal fun UserDhikrGroupManagementPanel(
                     val isExpanded = root.id in expanded
                     GroupManagementRow(
                         group = root,
-                        subtitle = "${root.dhikrIds.size} ذكر • ${root.sourceSelections.size} مصدر V12 • ${root.includedGroupIds.size} مجموعة مخصصة • ${children.size} فرعية",
+                        subtitle = "${root.dhikrIds.size} ذكر • ${root.sourceSelections.size} مصدر V12 • ${children.size} فرعية",
                         expanded = isExpanded,
                         onExpand = { expanded = if (isExpanded) expanded - root.id else expanded + root.id },
-                        onRename = { editingGroup = root; creatingParentId = null; groupName = root.name; groupDescription = root.description; groupColor = root.colorHex; memberSelection = root.directDhikrIds.toSet(); memberOrder = root.directDhikrIds; includedGroupSelection = root.includedGroupIds; sourceSelections = root.sourceSelections; expandedSourceGroupIds = root.sourceSelections.map { it.groupId }.toSet(); effectiveMemberOrder = root.dhikrIds; groupEditorOpen = true },
+                        onRename = { editingGroup = root; creatingParentId = null; groupName = root.name; groupDescription = root.description; groupColor = root.colorHex; memberSelection = root.directDhikrIds.toSet(); memberOrder = root.directDhikrIds; sourceSelections = root.sourceSelections; expandedSourceGroupIds = root.sourceSelections.map { it.groupId }.toSet(); effectiveMemberOrder = effectiveIdsForEditing(root); groupEditorOpen = true },
                         onDelete = { pendingDelete = root },
-                        onCreateChild = { creatingParentId = root.id; editingGroup = null; groupName = ""; groupDescription = ""; groupColor = root.colorHex; memberSelection = emptySet(); memberOrder = emptyList(); includedGroupSelection = emptyList(); sourceSelections = emptyList(); expandedSourceGroupIds = emptySet(); effectiveMemberOrder = emptyList(); groupEditorOpen = true },
+                        onCreateChild = { creatingParentId = root.id; editingGroup = null; groupName = ""; groupDescription = ""; groupColor = root.colorHex; memberSelection = emptySet(); memberOrder = emptyList(); sourceSelections = emptyList(); expandedSourceGroupIds = emptySet(); effectiveMemberOrder = emptyList(); groupEditorOpen = true },
                         dragHandleModifier = groupDragModifier(root.id, null),
                         onBoundsChanged = groupBoundsCallback(root.id),
                         onReparent = null
@@ -268,10 +277,10 @@ internal fun UserDhikrGroupManagementPanel(
                             Row(Modifier.fillMaxWidth().padding(start = 22.dp)) {
                                 GroupManagementRow(
                                     group = child,
-                                    subtitle = "${child.dhikrIds.size} ذكر • ${child.sourceSelections.size} مصدر V12 • ${child.includedGroupIds.size} مجموعة مخصصة",
+                                    subtitle = "${child.dhikrIds.size} ذكر • ${child.sourceSelections.size} مصدر V12",
                                     expanded = false,
                                     onExpand = {},
-                                    onRename = { editingGroup = child; creatingParentId = null; groupName = child.name; groupDescription = child.description; groupColor = child.colorHex; memberSelection = child.directDhikrIds.toSet(); memberOrder = child.directDhikrIds; includedGroupSelection = child.includedGroupIds; sourceSelections = child.sourceSelections; expandedSourceGroupIds = child.sourceSelections.map { it.groupId }.toSet(); effectiveMemberOrder = child.dhikrIds; groupEditorOpen = true },
+                                    onRename = { editingGroup = child; creatingParentId = null; groupName = child.name; groupDescription = child.description; groupColor = child.colorHex; memberSelection = child.directDhikrIds.toSet(); memberOrder = child.directDhikrIds; sourceSelections = child.sourceSelections; expandedSourceGroupIds = child.sourceSelections.map { it.groupId }.toSet(); effectiveMemberOrder = effectiveIdsForEditing(child); groupEditorOpen = true },
                                     onDelete = { pendingDelete = child },
                                     onCreateChild = {},
                                     dragHandleModifier = groupDragModifier(child.id, root.id),
@@ -302,7 +311,7 @@ internal fun UserDhikrGroupManagementPanel(
 
     if (groupEditorOpen) {
         AlertDialog(
-            onDismissRequest = { groupEditorOpen = false; editingGroup = null; creatingParentId = null; groupName = ""; memberSelection = emptySet(); memberOrder = emptyList(); includedGroupSelection = emptyList(); sourceSelections = emptyList(); expandedSourceGroupIds = emptySet(); effectiveMemberOrder = emptyList() },
+            onDismissRequest = { groupEditorOpen = false; editingGroup = null; creatingParentId = null; groupName = ""; memberSelection = emptySet(); memberOrder = emptyList(); sourceSelections = emptyList(); expandedSourceGroupIds = emptySet(); effectiveMemberOrder = emptyList() },
             title = { Text(when { editingGroup != null -> "تعديل المجموعة"; creatingParentId != null -> "إنشاء مجموعة فرعية"; else -> "إنشاء مجموعة رئيسية" }) },
             text = {
                 OutlinedTextField(
@@ -384,58 +393,6 @@ internal fun UserDhikrGroupManagementPanel(
                         }
                     }
                 }
-                Text("المجموعات المخصصة المحفوظة", fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
-                Text("اختر مجموعات محفوظة لتكوين هذه المجموعة، ثم أضف أو أزل الأذكار الفردية. الذكر الواحد يظل محفوظًا مرة واحدة.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
-                val currentGroupId = editingGroup?.id
-                val excludedIds = buildSet {
-                    if (currentGroupId != null) {
-                        add(currentGroupId)
-                        var parentId = tree.groups.singleOrNull { it.id == currentGroupId }?.parentId
-                        while (parentId != null) {
-                            add(parentId)
-                            parentId = tree.groups.singleOrNull { it.id == parentId }?.parentId
-                        }
-                        var changed: Boolean
-                        do {
-                            changed = false
-                            tree.groups.filter { candidate ->
-                                candidate.parentId in this || candidate.includedGroupIds.any { it in this }
-                            }.forEach { candidate ->
-                                if (add(candidate.id)) changed = true
-                            }
-                        } while (changed)
-                    }
-                }
-                val composableGroups = tree.groups.filter {
-                    it.id !in excludedIds || it.id in includedGroupSelection
-                }
-                    .sortedWith(compareBy<UserDhikrGroup> { it.position }.thenBy { it.name })
-                LazyColumn(Modifier.fillMaxWidth().heightIn(max = 150.dp)) {
-                    items(composableGroups, key = { "included:${it.id}" }) { candidate ->
-                        Row(
-                            Modifier.fillMaxWidth().clickable {
-                                includedGroupSelection = if (candidate.id in includedGroupSelection) {
-                                    includedGroupSelection - candidate.id
-                                } else {
-                                    includedGroupSelection + candidate.id
-                                }
-                            }.padding(vertical = 3.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Checkbox(
-                                checked = candidate.id in includedGroupSelection,
-                                onCheckedChange = { checked ->
-                                    includedGroupSelection = if (checked) includedGroupSelection + candidate.id
-                                    else includedGroupSelection - candidate.id
-                                }
-                            )
-                            Column(Modifier.weight(1f)) {
-                                Text(candidate.name, fontSize = 12.sp)
-                                Text("${candidate.dhikrIds.size} ذكر • ${candidate.sourceSelections.size} مصدر V12 • ${candidate.includedGroupIds.size} مجموعة", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
-                            }
-                        }
-                    }
-                }
                 Text("المكتبة الموحدة — إضافة مباشرة", fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
                 Text("اختر ذكرًا إضافيًا من المكتبة، أو أضف ذكرًا جديدًا. لن تُنسخ نصوص الأذكار داخل المجموعة.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                 Text("لون المجموعة", fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
@@ -475,8 +432,8 @@ internal fun UserDhikrGroupManagementPanel(
                     }) else null,
                     maxHeight = 300
                 )
-                Text("الترتيب النهائي للأذكار", fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
-                Text("يمكنك إعادة ترتيب الأذكار الناتجة من كل المصادر قبل الحفظ.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+                Text("ترتيب الأذكار داخل المجموعة", fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                Text("رتّب الأذكار الناتجة من مجموعات V12 والمكتبة قبل الحفظ.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                 if (finalMemberOrder.isEmpty()) {
                     Text("لم يتم اختيار أذكار بعد.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                 } else {
@@ -544,8 +501,7 @@ internal fun UserDhikrGroupManagementPanel(
                                 parentId = parent,
                                 orderedDhikrIds = orderedMembers,
                                 nowEpochMillis = now,
-                                includedGroupIds = includedGroupSelection,
-                                directDhikrIds = orderedDirectMembers,
+                                                                directDhikrIds = orderedDirectMembers,
                                 sourceSelections = sourceSelections
                             )
                         }
@@ -556,7 +512,6 @@ internal fun UserDhikrGroupManagementPanel(
                             groupName = ""
                             memberSelection = emptySet()
                             memberOrder = emptyList()
-                            includedGroupSelection = emptyList()
                             sourceSelections = emptyList()
                             expandedSourceGroupIds = emptySet()
                             effectiveMemberOrder = emptyList()
@@ -564,7 +519,7 @@ internal fun UserDhikrGroupManagementPanel(
                     }
                 ) { Text("حفظ") }
             },
-            dismissButton = { TextButton(onClick = { groupEditorOpen = false; editingGroup = null; creatingParentId = null; groupName = ""; memberSelection = emptySet(); memberOrder = emptyList(); includedGroupSelection = emptyList(); sourceSelections = emptyList(); expandedSourceGroupIds = emptySet(); effectiveMemberOrder = emptyList() }) { Text("إلغاء") } }
+            dismissButton = { TextButton(onClick = { groupEditorOpen = false; editingGroup = null; creatingParentId = null; groupName = ""; memberSelection = emptySet(); memberOrder = emptyList(); sourceSelections = emptyList(); expandedSourceGroupIds = emptySet(); effectiveMemberOrder = emptyList() }) { Text("إلغاء") } }
         )
     }
 
