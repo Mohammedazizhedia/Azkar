@@ -11,7 +11,7 @@
 
 - Completed a record-by-record source audit of all 388 canonical V12 records. Detailed evidence and decisions are in [V12_DHIKR_AUTHENTICITY_AUDIT_2026-12-26.md](docs/content/V12_DHIKR_AUTHENTICITY_AUDIT_2026-12-26.md).
 - The audit separates: sahih/hasan texts; weak or disputed reports; mawquf athar; non-prophetic awrad; wording variants; unsupported counts/times/virtues; duplicates; and incomplete/composite texts.
-- 15 Quranic records still need actual completion; three non-Quranic supplications are truncated (IDs 305, 343, 350); ID 342 needs splitting; ID 181 contains only Surah An-Nas although its cited practice is the three Quls.
+- The 14 incomplete Quranic texts and three truncated supplications have now been completed in V12 JSON. The three Quls are represented as separate complete records (177,179,181); duplicate rows 52/159/344 and composite row 342 remain for consolidation/splitting.
 - No content correction has yet been applied to the V12 JSON. Do not treat the audit itself as a completed app-data migration.
 - Next: update the canonical JSON with verified wording/source/count/context while preserving source IDs and all original group memberships; separate disputed/weak/ijtihadi entries from the verified set; complete Quran text from a trusted Mushaf source; then run importer and regression tests.
 - Existing V11 asset remains preserved. No APK was built and no emulator was run.
