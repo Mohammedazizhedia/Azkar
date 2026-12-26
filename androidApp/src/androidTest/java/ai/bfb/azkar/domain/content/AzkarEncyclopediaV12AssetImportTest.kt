@@ -25,6 +25,22 @@ class AzkarEncyclopediaV12AssetImportTest {
         assertEquals(579, imported.placements.size)
         assertEquals(28, imported.placements.mapNotNull { it.sectionId }.distinct().size)
 
+        assertEquals(
+            EditorialStatus.VERIFIED,
+            imported.dhikr.single { it.id == "encyclopedia-v12-17" }.editorialStatus
+        )
+        assertEquals(
+            EditorialStatus.REJECTED,
+            imported.dhikr.single { it.id == "encyclopedia-v12-366" }.editorialStatus
+        )
+        assertEquals(
+            EditorialStatus.IJTIHAD,
+            imported.dhikr.single { it.id == "encyclopedia-v12-373" }.editorialStatus
+        )
+        assertEquals(
+            EditorialStatus.UNDER_REVIEW,
+            imported.dhikr.single { it.id == "encyclopedia-v12-350" }.editorialStatus
+        )
 
         val sourceSheetProjection = root.getJSONObject("source_sheet_projection")
         val prayerSheetRows = sourceSheetProjection.getJSONArray("أذكار وأدعية الصلاة")
