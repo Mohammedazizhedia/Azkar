@@ -125,6 +125,58 @@ class UserDhikrGroupManagementController(
         )
     }
 
+    /**
+     * Saves group details and ordered membership as one repository mutation.
+     * A create starts with exactly the supplied members; an edit replaces the
+     * selected group's membership without touching other groups or dhikr data.
+     */
+    @Synchronized
+    fun saveGroup(
+        groupId: String?,
+        newGroupId: String,
+        name: String,
+        description: String,
+        colorHex: String,
+        parentId: String?,
+        orderedDhikrIds: List<String>,
+        nowEpochMillis: Long
+    ): UserDhikrGroupTree = update { tree ->
+        require(orderedDhikrIds.all { it.isNotBlank() } &&
+            orderedDhikrIds.distinct().size == orderedDhikrIds.size) {
+            "Dhikr members must be nonblank and unique"
+        }
+        if (groupId == null) {
+            val created = UserDhikrGroupOperations.create(
+                tree = tree,
+                id = newGroupId,
+                name = name,
+                nowEpochMillis = nowEpochMillis,
+                parentId = parentId,
+                description = description,
+                colorHex = colorHex
+            )
+            UserDhikrGroupTree(created.groups.map { group ->
+                if (group.id == newGroupId) group.copy(dhikrIds = orderedDhikrIds) else group
+            })
+        } else {
+            val current = tree.groups.singleOrNull { it.id == groupId }
+                ?: throw IllegalArgumentException("User group must exist exactly once: $groupId")
+            require(nowEpochMillis >= current.updatedAtEpochMillis) {
+                "Updated time cannot move backwards"
+            }
+            val renamed = if (current.name == name.trim()) tree
+                else UserDhikrGroupOperations.rename(tree, groupId, name, nowEpochMillis)
+            UserDhikrGroupTree(renamed.groups.map { group ->
+                if (group.id == groupId) group.copy(
+                    description = description,
+                    colorHex = colorHex,
+                    dhikrIds = orderedDhikrIds,
+                    updatedAtEpochMillis = nowEpochMillis
+                ) else group
+            })
+        }
+    }
+
     @Synchronized
     fun delete(groupId: String, deleteSubgroups: Boolean = false): UserDhikrGroupTree =
         update { UserDhikrGroupOperations.delete(it, groupId, deleteSubgroups) }
