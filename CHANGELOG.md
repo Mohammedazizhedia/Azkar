@@ -1,3 +1,11 @@
+## 2026-12-26 — V12 source activation and import foundation
+
+- Activated the approved V12 JSON asset in the app and Daily Plan instead of the absent V11 asset; verified its exact Git blob fingerprint.
+- Imported official source group IDs/order and all source subgroup references, including overlapping subgroup membership, without copying dhikr text into groups.
+- Preserved blank authored names, explicit versus fallback ijtihadi counts, flexible count metadata, and multi-part repetition components.
+- Extended the local content-package codec and validator; updated V12 tests and kept legacy V11 parser compatibility through a small inline fixture.
+- V12 group-composition UI, count-conflict handling, and legacy group-authoring isolation remain pending verification and implementation. No APK or emulator.
+
 ## 2026-12-26 — Unified group composition editor
 
 - Combined saved-group composition and individual dhikr selection into one group create/edit dialog.
