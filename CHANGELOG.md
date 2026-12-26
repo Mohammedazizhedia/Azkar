@@ -1,3 +1,10 @@
+## 2026-12-26 — Shared monthly day picker
+
+- Added one reusable 1–31 selectable day grid to Adhkar, Quran and Prayer monthly schedule editors.
+- Multi-select supports dates such as 13, 14 and 15; empty selections are rejected and the domain test covers the selected days across months.
+- Unified calendar remains open while the selected day's requirements refresh below it.
+- Await exact-main verification; no APK or emulator.
+
 ## 2026-12-26 — Unified Daily Plan calendar
 
 - Selecting a date no longer closes the calendar; the selected day's Adhkar, Quran and Prayer requirements refresh below it.
