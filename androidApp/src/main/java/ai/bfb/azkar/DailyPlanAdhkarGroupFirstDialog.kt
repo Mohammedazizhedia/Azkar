@@ -120,12 +120,12 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (creating && !nameAccepted) {
-                    Text("ابدأ باسم المجموعة، ثم اختر محتوياتها من موسوعة V11.")
+                    Text("ابدأ باسم المجموعة، ثم اختر محتوياتها من موسوعة V12.")
                     OutlinedTextField(value = groupName, onValueChange = { groupName = it.take(80) }, label = { Text("اسم المجموعة") }, singleLine = true)
                 } else {
                     if (creating) Text("المجموعة: " + groupName, color = MaterialTheme.colorScheme.primary)
                     if (sourcePackage == null && personalDhikrOptions.isEmpty()) {
-                        Text("تعذر تحميل موسوعة الأذكار V11.", color = MaterialTheme.colorScheme.error)
+                        Text("تعذر تحميل موسوعة الأذكار V12.", color = MaterialTheme.colorScheme.error)
                     } else {
                         AdhkarGroupMemberPicker(
                             options = placements.mapNotNull { placement ->
