@@ -701,12 +701,16 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                         )
                     }
                     Text("جدولة الظهور", style = MaterialTheme.typography.labelLarge)
-                    Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                        FilterChip(selected = !routine, onClick = { routine = false }, label = { Text("مرة واحدة") })
-                        FilterChip(selected = routine && routineKind == AdhkarRoutineKind.DAILY, onClick = { routine = true; routineKind = AdhkarRoutineKind.DAILY }, label = { Text("يومي") })
-                        FilterChip(selected = routine && routineKind == AdhkarRoutineKind.WEEKLY, onClick = { routine = true; routineKind = AdhkarRoutineKind.WEEKLY }, label = { Text("أسبوعي") })
-                        FilterChip(selected = routine && routineKind == AdhkarRoutineKind.MONTHLY, onClick = { routine = true; routineKind = AdhkarRoutineKind.MONTHLY }, label = { Text("شهري") })
-                        FilterChip(selected = routine && routineKind == AdhkarRoutineKind.YEARLY, onClick = { routine = true; routineKind = AdhkarRoutineKind.YEARLY }, label = { Text("سنوي") })
+                    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                            FilterChip(selected = !routine, onClick = { routine = false }, label = { Text("مرة واحدة") })
+                            FilterChip(selected = routine && routineKind == AdhkarRoutineKind.DAILY, onClick = { routine = true; routineKind = AdhkarRoutineKind.DAILY }, label = { Text("يومي") })
+                            FilterChip(selected = routine && routineKind == AdhkarRoutineKind.WEEKLY, onClick = { routine = true; routineKind = AdhkarRoutineKind.WEEKLY }, label = { Text("أسبوعي") })
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                            FilterChip(selected = routine && routineKind == AdhkarRoutineKind.MONTHLY, onClick = { routine = true; routineKind = AdhkarRoutineKind.MONTHLY }, label = { Text("شهري") })
+                            FilterChip(selected = routine && routineKind == AdhkarRoutineKind.YEARLY, onClick = { routine = true; routineKind = AdhkarRoutineKind.YEARLY }, label = { Text("سنوي") })
+                        }
                     }
                     Text(
                         if (routine) "سيظهر وفق التكرار الذي تحدده." else "سيظهر مرة واحدة في التاريخ المحدد.",
