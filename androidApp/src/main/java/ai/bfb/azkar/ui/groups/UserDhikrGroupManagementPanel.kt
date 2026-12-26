@@ -67,6 +67,7 @@ import ai.bfb.azkar.domain.groups.UserDhikrGroup
 import ai.bfb.azkar.domain.groups.UserDhikrGroupManagementController
 import ai.bfb.azkar.domain.groups.UserDhikrGroupTree
 import ai.bfb.azkar.domain.groups.UserDhikrSourceSelection
+import ai.bfb.azkar.domain.groups.UserDhikrSourceSelectionResolver
 import ai.bfb.azkar.domain.personal.PersonalDhikrRecord
 import ai.bfb.azkar.domain.personal.PersonalDhikrSourceKind
 import java.util.UUID
@@ -139,15 +140,18 @@ internal fun UserDhikrGroupManagementPanel(
     fun orderedSiblings(parentId: String?): List<UserDhikrGroup> =
         tree.groups.filter { it.parentId == parentId }.sortedBy { it.position }
 
-    fun resolveSelectedSourceIds(selections: List<UserDhikrSourceSelection>): List<String> =
-        selections.flatMap { selection ->
-            val group = sourceGroups.firstOrNull { it.id == selection.groupId }
-            when {
-                group == null -> emptyList()
-                selection.subgroupId == null -> group.itemIds
-                else -> group.subgroups.firstOrNull { it.id == selection.subgroupId }?.itemIds.orEmpty()
-            }
-        }.distinct()
+    fun resolveSelectedSourceIds(
+        selections: List<UserDhikrSourceSelection>,
+        directIds: List<String>
+    ): List<String> = UserDhikrSourceSelectionResolver.resolveOrderedIds(
+        selections = selections,
+        directDhikrIds = directIds
+    ) { selection ->
+        val group = sourceGroups.singleOrNull { it.id == selection.groupId }
+            ?: return@resolveOrderedIds null
+        if (selection.subgroupId == null) group.itemIds
+        else group.subgroups.singleOrNull { it.id == selection.subgroupId }?.itemIds
+    }
 
     fun groupDragModifier(groupId: String, parentId: String?): Modifier {
         val siblingIds = latestTree.groups.filter { it.parentId == parentId }
@@ -464,9 +468,9 @@ internal fun UserDhikrGroupManagementPanel(
                             val now = System.currentTimeMillis()
                             val orderedDirectMembers = memberOrder.filter { it in memberSelection } +
                                 (memberSelection - memberOrder.toSet()).toList()
-                            val orderedMembers = (
-                                resolveSelectedSourceIds(sourceSelections) + orderedDirectMembers
-                            ).distinct()
+                            val orderedMembers = resolveSelectedSourceIds(
+                                sourceSelections, orderedDirectMembers
+                            )
                             controller.saveGroup(
                                 groupId = target?.id,
                                 newGroupId = UUID.randomUUID().toString(),
