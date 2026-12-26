@@ -99,7 +99,7 @@ internal fun AdhkarReadingCard(
             lineSpacing = lineSpacing,
             cardCornerRadius = cardCornerRadius,
             reduceMotion = reduceMotion,
-            palette = palette.copy(adhkarText = readingContentColor),
+            palette = palette.copy(adhkarText = ensureContrast(palette.adhkarText, listOf(palette.background, palette.surface), minimum = 4.5)),
             onLongPressSelect = onLongPressSelect,
             onIncrement = onIncrement,
             onDecrement = onDecrement,
