@@ -2,6 +2,7 @@ package ai.bfb.azkar
 
 import ai.bfb.azkar.domain.content.*
 import ai.bfb.azkar.domain.settings.FontFamilyChoice
+import ai.bfb.azkar.domain.settings.AdhkarCardDesign
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -60,7 +61,8 @@ internal fun AdhkarReadingCard(
     compactCompletionLabel: Boolean = false,
     allowTargetChange: Boolean = showManagementActions,
     useCustomAdhkarTextColor: Boolean = false,
-    dailyPlanPresentation: Boolean = false
+    dailyPlanPresentation: Boolean = false,
+    cardDesign: AdhkarCardDesign = AdhkarCardDesign.NEW
 ) {
     var swipeDistance by remember(dhikr.id) { mutableFloatStateOf(0f) }
     val verificationColor = editorialStatusColor(dhikr.editorialStatus)
@@ -72,7 +74,7 @@ internal fun AdhkarReadingCard(
 
     // Daily Plan has its own dedicated card. Keep the ordinary reader card isolated
     // for all non-plan routes and switch only the plan-session presentation here.
-    if (dailyPlanPresentation) {
+    if (cardDesign == AdhkarCardDesign.NEW) {
         DailyPlanAdhkarCard(
             dhikr = dhikr,
             sequenceNumber = sequenceNumber,
@@ -113,7 +115,12 @@ internal fun AdhkarReadingCard(
             stopAtTarget = stopAtTarget,
             compactCompletionLabel = true,
             allowTargetChange = allowTargetChange,
-            useCustomAdhkarTextColor = true
+            useCustomAdhkarTextColor = true,
+            dailyPlanPresentation = dailyPlanPresentation || dailyPlanPresentation,
+            targetFirstCounter = targetFirstCounter || dailyPlanPresentation,
+            stopAtTarget = stopAtTarget || dailyPlanPresentation,
+            compactCompletionLabel = compactCompletionLabel || dailyPlanPresentation,
+            cardDesign = cardDesign
         )
         return
     }
@@ -195,7 +202,7 @@ internal fun AdhkarReadingCard(
                             reorderListState, reorderVisibleIds, onReorderDrop, onReorderTargetChanged
                         )
                     }
-                    AdhkarReadingHeaderStatus(count, target, palette, Modifier.fillMaxWidth(), compactCompletionLabel)
+                    AdhkarReadingHeaderStatus(count, target, palette, Modifier.fillMaxWidth(), compactCompletionLabel || dailyPlanPresentation)
                 }
             } else {
                 Row(
@@ -205,7 +212,7 @@ internal fun AdhkarReadingCard(
                     Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
                         AdhkarReadingHeaderMetadata(dhikr, sequenceNumber, readingContentColor, palette, fontScale)
                     }
-                    AdhkarReadingHeaderStatus(count, target, palette, Modifier.width(84.dp), compactCompletionLabel)
+                    AdhkarReadingHeaderStatus(count, target, palette, Modifier.width(84.dp), compactCompletionLabel || dailyPlanPresentation)
                     Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
                         AdhkarReadingHeaderActions(
                             dhikr, showManagementActions, showReorderHandle, isFavorite, note, palette,
@@ -258,8 +265,8 @@ internal fun AdhkarReadingCard(
             onDecrement = onDecrement,
             onResetCounter = onResetCounter,
             onSetTarget = onSetTarget,
-            targetFirst = targetFirstCounter,
-            stopAtTarget = stopAtTarget
+            targetFirst = targetFirstCounter || dailyPlanPresentation,
+            stopAtTarget = stopAtTarget || dailyPlanPresentation
         )
 
         AdhkarDetailsSection(
