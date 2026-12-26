@@ -1,3 +1,18 @@
+## 2026-12-26 — Daily Plan group-first schedule redesign
+
+- [x] Replace Quran and Prayer's two creation actions with one action per axis.
+- [x] Replace visible routine/non-routine choices with one-time/daily/weekly/monthly/yearly schedule choices inside each editor.
+- [x] Ask for and confirm the new Adhkar group name before the encyclopedia selection flow.
+- [x] Allow selected existing group membership and individual V11 canonical adhkar to be composed into the named group.
+- [x] Preserve V2 stores, progress ledgers, closed-day archives, prayer-accountability records, and read-only V1 migration boundary.
+- [ ] Complete the unified multi-group/subgroup/individual selector and collapsed-by-default hierarchy.
+- [ ] Replace compact Quran rows with large named 3D cards and verify reader return-state/completion ring behavior.
+- [ ] Run exact-head Kotlin compilation, unit tests, Android test compilation, and lint. No APK or emulator.
+
+**Current status:** first implementation pass committed on `main`; verification pending. See `docs/daily-plan/DAILY_PLAN_GROUP_SCHEDULE_REDESIGN_2026-12-26.md` for the closed roadmap.
+
+---
+
 ## 2026-12-26 — Adhkar card unification
 
 - [x] Add global New / Classic card selection in Appearance Studio, defaulting to New.
