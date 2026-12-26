@@ -1779,7 +1779,7 @@ internal fun DailyPlanDashboardV2Content(
                                                     val quranProgress = progress?.projectedQuranPageProgress?.get(progressId)
                                                     if (quranProgress != null) {
                                                         val totalPages = (quranProgress.lastPage - quranProgress.firstPage + 1).coerceAtLeast(0)
-                                                        val isQuranComplete = saved?.completed == true ||
+                                                        val isQuranComplete = saved?.taskCompleted == true ||
                                                             (totalPages > 0 && quranProgress.visitedPages.size >= totalPages)
                                                         Row(
                                                             modifier = Modifier.fillMaxWidth(),
