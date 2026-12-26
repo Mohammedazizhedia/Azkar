@@ -115,7 +115,9 @@ data class DhikrPlacement(
     val sectionTitleAr: String? = null,
     val subgroupId: String? = null,
     val subgroupTitleAr: String? = null,
-    val sourceItemId: Int? = null
+    val sourceItemId: Int? = null,
+    val subgroupIds: List<String> = subgroupId?.let(::listOf).orEmpty(),
+    val subgroupTitlesAr: List<String> = subgroupTitleAr?.let(::listOf).orEmpty()
 ) {
     init {
         require(id.isNotBlank())
@@ -128,6 +130,9 @@ data class DhikrPlacement(
             "A subgroup requires its section and Arabic title"
         }
         require(sourceItemId == null || sourceItemId >= 1)
+        require(subgroupIds.all { it.isNotBlank() } && subgroupIds.distinct().size == subgroupIds.size)
+        require(subgroupTitlesAr.all { it.isNotBlank() })
+        require(subgroupIds.size == subgroupTitlesAr.size)
         require(occasionTriggers.map { it.id }.distinct().size == occasionTriggers.size) {
             "Occasion trigger IDs must be unique within a placement"
         }
