@@ -30,6 +30,44 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import ai.bfb.azkar.domain.content.ContentPackage
+
+internal data class AdhkarSourceSubgroupOption(
+    val id: String,
+    val name: String,
+    val itemIds: List<String>
+)
+
+internal data class AdhkarSourceGroupOption(
+    val id: String,
+    val name: String,
+    val itemIds: List<String>,
+    val subgroups: List<AdhkarSourceSubgroupOption>
+)
+
+internal fun ContentPackage.toAdhkarSourceGroupOptions(): List<AdhkarSourceGroupOption> =
+    placements.filter { !it.sectionId.isNullOrBlank() && !it.sectionTitleAr.isNullOrBlank() }
+        .groupBy { it.sectionId!! }
+        .map { (groupId, rawPlacements) ->
+            val groupPlacements = rawPlacements.sortedBy { it.position }
+            val subgroupRows = groupPlacements.flatMap { placement ->
+                placement.subgroupIds.mapIndexed { index, subgroupId ->
+                    Triple(subgroupId, placement.subgroupTitlesAr.getOrNull(index).orEmpty(), placement.dhikrId)
+                }
+            }
+            val subgroups = subgroupRows.groupBy { it.first }.map { (subgroupId, rows) ->
+                AdhkarSourceSubgroupOption(subgroupId, rows.first().second, rows.map { it.third }.distinct())
+            }
+            AdhkarSourceGroupOption(
+                id = groupId,
+                name = groupPlacements.first().sectionTitleAr.orEmpty(),
+                itemIds = groupPlacements.map { it.dhikrId }.distinct(),
+                subgroups = subgroups
+            )
+        }
+        .sortedWith(compareBy<AdhkarSourceGroupOption> {
+            it.id.substringAfterLast('_').toIntOrNull() ?: Int.MAX_VALUE
+        }.thenBy { it.name })
 
 internal data class AdhkarGroupMemberOption(
     val id: String,
