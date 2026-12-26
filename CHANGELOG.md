@@ -3763,3 +3763,10 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Kept saved custom text color and the manual HEX picker.
 - Preserved the existing header, target-first counter, card geometry, and completion indicator behavior.
 - Verification pending; no APK or emulator run.
+
+
+## 2026-12-26 — Daily Plan verification
+
+- Fixed Quran weekly recurrence and end-date validation.
+- Exact-head CI passed: Kotlin compilation, unit tests, Android test compilation, and lint (`c965427`, run `51944339465`).
+- No APK build or emulator run; device acceptance remains pending.
