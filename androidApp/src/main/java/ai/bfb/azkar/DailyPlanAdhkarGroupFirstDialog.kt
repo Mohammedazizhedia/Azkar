@@ -100,7 +100,9 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     val placements = (sourcePackage?.placements.orEmpty() + personalPlacements)
         .filter { it.dhikrId in canonical }
         .sortedWith(compareBy({ it.sectionTitleAr.orEmpty() }, { it.subgroupTitleAr.orEmpty() }, { it.position }))
-    val chosen = placements.filter { selected[it.id] == true }
+    // A canonical V12 record can have several source placements. Keep one
+    // plan entry per canonical record even when the user selected multiple sources.
+    val chosen = placements.filter { selected[it.id] == true }.distinctBy { it.dhikrId }
     val until = untilText.trim().takeIf { it.isNotEmpty() }?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
     val recurrence: PlanRecurrence? = when (repeat) {
         CleanAdhkarRepeat.ONCE -> PlanRecurrence.Once(activeDate)
