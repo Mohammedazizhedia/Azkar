@@ -363,7 +363,7 @@ internal fun DailyPlanQuranRuleEditorDialog(
                             readOnly = true,
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true,
-                            label = { Text("تاريخ نهاية الروتين (اختياري، YYYY-MM-DD)") },
+                            label = { Text("تاريخ نهاية الجدول (اختياري، YYYY-MM-DD)") },
                             placeholder = { Text("اضغط لاختيار التاريخ من التقويم") },
                             trailingIcon = {
                                 TextButton(onClick = {
