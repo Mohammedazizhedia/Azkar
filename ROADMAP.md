@@ -4916,3 +4916,5 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [ ] Continue clearing 252 under_review records by correcting wording, source, count, timing, and context.
 
 - [x] Record the six card text themes and preserved completion indicator in PROJECT_STATE.md and CHANGELOG.md.
+
+<!-- [build] Retry signed APK after swipe-cancel compile fix 2ad057e -->
