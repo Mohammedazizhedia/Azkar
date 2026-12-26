@@ -58,9 +58,7 @@ internal data class AdhkarLandingSubgroup(
 internal data class AdhkarLandingUserGroup(
     val id: String,
     val title: String,
-    val count: Int,
-    val depth: Int,
-    val parentId: String? = null
+    val count: Int
 )
 
 /** Navigation and persisted state stay in MainActivity; this is the single redesigned entry surface. */
@@ -221,7 +219,7 @@ internal fun AdhkarLandingScreen(
             Text("مجموعاتي", color = textColor, fontSize = 15.sp, fontWeight = FontWeight.Bold)
             userGroups.forEach { group ->
                 Surface(
-                    Modifier.fillMaxWidth().padding(start = if (group.depth == 1) 18.dp else 0.dp)
+                    Modifier.fillMaxWidth()
                         .onGloballyPositioned { coordinates -> rowCenters["usergroup:${group.id}"] = coordinates.positionInRoot().y + coordinates.size.height / 2f },
                     shape = RoundedCornerShape(19.dp),
                     color = surfaceColor,
@@ -241,7 +239,7 @@ internal fun AdhkarLandingScreen(
                             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                         )
                         Text("${group.count} ذكر", color = mutedColor, fontSize = 10.sp)
-                        val siblings = userGroups.filter { it.parentId == group.parentId }.map { "usergroup:${it.id}" }
+                        val siblings = userGroups.map { "usergroup:${it.id}" }
                         LandingDragHandle("usergroup:${group.id}", siblings, rowCenters, accentColor, { target -> onReorder("usergroup:${group.id}", target) }, { activeDragTarget = it })
                         Spacer(Modifier.size(8.dp))
                         Icon(Icons.Default.ArrowForwardIos, contentDescription = null, tint = accentColor, modifier = Modifier.size(12.dp).clickable { onOpenUserGroup(group.id) })
