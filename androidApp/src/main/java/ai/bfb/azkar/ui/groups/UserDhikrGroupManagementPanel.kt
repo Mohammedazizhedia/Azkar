@@ -64,6 +64,8 @@ import ai.bfb.azkar.data.groups.SharedPreferencesUserDhikrGroupRepository
 import ai.bfb.azkar.domain.groups.UserDhikrGroup
 import ai.bfb.azkar.domain.groups.UserDhikrGroupManagementController
 import ai.bfb.azkar.domain.groups.UserDhikrGroupTree
+import ai.bfb.azkar.domain.personal.PersonalDhikrRecord
+import ai.bfb.azkar.domain.personal.PersonalDhikrSourceKind
 import java.util.UUID
 
 /**
@@ -74,6 +76,7 @@ import java.util.UUID
 fun UserDhikrGroupManagementPanel(
     dhikrOptions: List<Pair<String, String>>,
     onTreeChanged: () -> Unit = {},
+    onAddPersonalDhikr: ((PersonalDhikrRecord) -> Boolean)? = null,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -97,6 +100,15 @@ fun UserDhikrGroupManagementPanel(
     var pendingIncludedGroupsGroup by remember { mutableStateOf<UserDhikrGroup?>(null) }
     var includedGroupSelection by remember { mutableStateOf<List<String>>(emptyList()) }
     var memberSelection by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var showNewDhikrDialog by remember { mutableStateOf(false) }
+    var newDhikrTitle by remember { mutableStateOf("") }
+    var newDhikrText by remember { mutableStateOf("") }
+    var newDhikrCount by remember { mutableStateOf("1") }
+    var newDhikrNotes by remember { mutableStateOf("") }
+    var newDhikrSource by remember { mutableStateOf(PersonalDhikrSourceKind.MANUAL) }
+    var newDhikrSourceLabel by remember { mutableStateOf("") }
+    var newDhikrAuth by remember { mutableStateOf("") }
+    var newDhikrError by remember { mutableStateOf<String?>(null) }
     var pendingDelete by remember { mutableStateOf<UserDhikrGroup?>(null) }
     var reparentMenuId by remember { mutableStateOf<String?>(null) }
     val groupBounds = remember { mutableStateMapOf<String, Rect>() }
@@ -290,6 +302,17 @@ fun UserDhikrGroupManagementPanel(
                     },
                     orderedSelectedIds = memberOrder,
                     onReorder = { memberOrder = it },
+                    onAddNewDhikr = if (onAddPersonalDhikr != null) ({
+                        newDhikrTitle = ""
+                        newDhikrText = ""
+                        newDhikrCount = "1"
+                        newDhikrNotes = ""
+                        newDhikrSource = PersonalDhikrSourceKind.MANUAL
+                        newDhikrSourceLabel = ""
+                        newDhikrAuth = ""
+                        newDhikrError = null
+                        showNewDhikrDialog = true
+                    }) else null,
                     maxHeight = 300
                 )
             },
@@ -356,6 +379,108 @@ fun UserDhikrGroupManagementPanel(
                 }) { Text("حفظ المجموعات") }
             },
             dismissButton = { TextButton(onClick = { pendingIncludedGroupsGroup = null }) { Text("إلغاء") } }
+        )
+    }
+
+
+    if (showNewDhikrDialog) {
+        AlertDialog(
+            onDismissRequest = { showNewDhikrDialog = false },
+            title = { Text("إضافة ذكر جديد للمجموعة") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Text("سيُحفظ الذكر مرة واحدة في مكتبتك الشخصية، ثم يُضاف إلى المجموعة الحالية.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+                    OutlinedTextField(
+                        value = newDhikrTitle,
+                        onValueChange = { newDhikrTitle = it.take(120) },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        label = { Text("عنوان الذكر (اختياري)") }
+                    )
+                    OutlinedTextField(
+                        value = newDhikrText,
+                        onValueChange = { newDhikrText = it.take(100_000) },
+                        modifier = Modifier.fillMaxWidth(),
+                        minLines = 3,
+                        maxLines = 6,
+                        label = { Text("نص الذكر") }
+                    )
+                    OutlinedTextField(
+                        value = newDhikrCount,
+                        onValueChange = { newDhikrCount = it.filter(Char::isDigit).take(7) },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        label = { Text("عدد التكرار الافتراضي") }
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        androidx.compose.material3.FilterChip(
+                            selected = newDhikrSource == PersonalDhikrSourceKind.MANUAL,
+                            onClick = { newDhikrSource = PersonalDhikrSourceKind.MANUAL },
+                            label = { Text("كتابة يدوية") }
+                        )
+                        androidx.compose.material3.FilterChip(
+                            selected = newDhikrSource == PersonalDhikrSourceKind.EXTERNAL,
+                            onClick = { newDhikrSource = PersonalDhikrSourceKind.EXTERNAL },
+                            label = { Text("مصدر خارجي") }
+                        )
+                    }
+                    if (newDhikrSource == PersonalDhikrSourceKind.EXTERNAL) {
+                        OutlinedTextField(
+                            value = newDhikrSourceLabel,
+                            onValueChange = { newDhikrSourceLabel = it.take(300) },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            label = { Text("اسم المصدر (اختياري)") }
+                        )
+                    }
+                    OutlinedTextField(
+                        value = newDhikrNotes,
+                        onValueChange = { newDhikrNotes = it.take(4_000) },
+                        modifier = Modifier.fillMaxWidth(),
+                        minLines = 2,
+                        maxLines = 3,
+                        label = { Text("الفضل أو الملاحظات (اختياري)") }
+                    )
+                    OutlinedTextField(
+                        value = newDhikrAuth,
+                        onValueChange = { newDhikrAuth = it.take(1_000) },
+                        modifier = Modifier.fillMaxWidth(),
+                        minLines = 2,
+                        maxLines = 3,
+                        label = { Text("التخريج أو ملاحظة التحقق (اختياري)") }
+                    )
+                    newDhikrError?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 11.sp) }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = newDhikrText.isNotBlank() && newDhikrCount.toIntOrNull()?.let { it in 1..1_000_000 } == true,
+                    onClick = {
+                        val now = System.currentTimeMillis()
+                        val record = PersonalDhikrRecord(
+                            id = "personal:" + UUID.randomUUID().toString(),
+                            title = newDhikrTitle.trim().takeIf { it.isNotEmpty() },
+                            text = newDhikrText.trim(),
+                            defaultRepetitionCount = newDhikrCount.toInt(),
+                            benefitOrNotes = newDhikrNotes.trim().takeIf { it.isNotEmpty() },
+                            sourceKind = newDhikrSource,
+                            sourceLabel = newDhikrSourceLabel.trim().takeIf { it.isNotEmpty() },
+                            authenticationNote = newDhikrAuth.trim().takeIf { it.isNotEmpty() },
+                            createdAtEpochMillis = now,
+                            updatedAtEpochMillis = now
+                        )
+                        val saved = runCatching { onAddPersonalDhikr?.invoke(record) == true }.getOrDefault(false)
+                        if (saved) {
+                            memberSelection = memberSelection + record.id
+                            memberOrder = (memberOrder + record.id).distinct()
+                            showNewDhikrDialog = false
+                        } else {
+                            newDhikrError = "تعذر حفظ الذكر الجديد. لم تتم إضافته إلى المجموعة."
+                        }
+                    }
+                ) { Text("حفظ وإضافة للمجموعة") }
+            },
+            dismissButton = { TextButton(onClick = { showNewDhikrDialog = false }) { Text("إلغاء") } }
         )
     }
 
