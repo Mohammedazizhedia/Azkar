@@ -1,3 +1,15 @@
+## 2026-12-26 — Daily Plan card routing
+
+- [x] Isolate ordinary Adhkar card from Daily Plan card presentation.
+- [x] Route Daily Plan reader sessions to `DailyPlanAdhkarCard`.
+- [x] Connect the selected adhkar text color to the dedicated card with contrast protection.
+- [ ] Verify exact-main Kotlin compilation, unit tests, Android test compilation, and lint.
+- [ ] User device review after a future explicitly requested APK.
+
+**Current status:** routing source committed; verification pending. No APK or emulator run.
+
+---
+
 ## 2026-12-26 — Daily Plan card text color themes
 
 - [x] Add multiple selectable writing-color presets for the Daily Plan Adhkar card.
