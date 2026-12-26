@@ -10233,3 +10233,10 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [ ] Finish exact-main CI verification and resolve any remaining findings.
 - [ ] Confirm whether any further user-facing group-creation surface exists outside user groups/Daily Plan; source taxonomy editor remains separate and approval-gated.
 - No APK or emulator requested or run.
+
+## Group-system consolidation — 2026-12-27
+- [x] Route new daily-plan adhkar group creation through the shared V12 user-group controller and repository.
+- [x] Store canonical member IDs once and reuse the shared group ID in daily-plan rules.
+- [ ] Audit and migrate already-saved legacy `plan-adhkar-group-*` records without losing progress or archived history.
+- [ ] Trace all remaining legacy group UI/storage references and remove active runtime dependencies only after migration coverage is tested.
+- [ ] Re-run full unit tests, Android compilation, and lint; no APK build requested.
