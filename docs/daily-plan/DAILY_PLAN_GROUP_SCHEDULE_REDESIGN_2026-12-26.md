@@ -90,7 +90,7 @@ On Back from the reader, restore the same Daily Plan date, selected Quran group,
 
 ### Milestone C — View cards and reader return
 - [ ] Replace small Quran rows with large, named, colorful 3D cards.
-- [ ] Ensure Adhkar groups also appear as named cards and open the correct reader.
+- [x] Ensure Adhkar groups appear with their chosen group name and the member adhkar render in the dedicated reading cards.
 - [ ] Preserve plan date, selected group, scroll position, and item selection across reader navigation.
 - [ ] Add completion ring/check and next-item flow for Quran targets.
 - [ ] Keep prayer accountability and its existing completion behavior intact.
