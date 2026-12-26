@@ -59,6 +59,7 @@ internal fun DailyPlanQuranRuleEditorDialog(
     var scheduleKind by remember { mutableStateOf(QuranScheduleKind.WEEKLY) }
     var weekdays by remember { mutableStateOf(setOf(DayOfWeek.FRIDAY)) }
     var monthDays by remember { mutableStateOf(activeDate.dayOfMonth.toString()) }
+    var yearlyDate by remember { mutableStateOf(activeDate) }
     var activeUntilText by remember { mutableStateOf("") }
     var scheduledAtText by remember(initialItem?.id) { mutableStateOf(initialItem?.scheduledAt.orEmpty()) }
     var existingItemsExpanded by remember(initialItem?.id) { mutableStateOf(true) }
@@ -110,7 +111,7 @@ internal fun DailyPlanQuranRuleEditorDialog(
         QuranScheduleKind.DAILY -> PlanRecurrence.Daily
         QuranScheduleKind.WEEKLY -> if (weekdays.isNotEmpty()) PlanRecurrence.Weekly(activeDate, weekdays) else null
         QuranScheduleKind.MONTHLY -> if (validSchedule) PlanRecurrence.MonthlyDays(activeDate, parsedMonthDays) else null
-        QuranScheduleKind.YEARLY -> PlanRecurrence.Yearly(activeDate, activeDate.monthValue, activeDate.dayOfMonth)
+        QuranScheduleKind.YEARLY -> PlanRecurrence.Yearly(activeDate, yearlyDate.monthValue, yearlyDate.dayOfMonth)
     }
     val valid = validTarget && validSchedule && scheduledAtValid && activeUntilValid &&
         (!routine || recurrence != null)
@@ -424,7 +425,19 @@ internal fun DailyPlanQuranRuleEditorDialog(
                                 isError = monthDays.isNotBlank() && !validSchedule
                             )
                             QuranScheduleKind.DAILY -> Text("يتكرر كل يوم من تاريخ البداية.", style = MaterialTheme.typography.bodySmall)
-                            QuranScheduleKind.YEARLY -> Text("يتكرر سنويًا في " + activeDate.dayOfMonth + "/" + activeDate.monthValue + ".", style = MaterialTheme.typography.bodySmall)
+                            QuranScheduleKind.YEARLY -> {
+                                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                    Text("موعد التكرار السنوي: %02d/%02d".format(Locale.US, yearlyDate.dayOfMonth, yearlyDate.monthValue))
+                                    TextButton(onClick = {
+                                        android.app.DatePickerDialog(
+                                            context,
+                                            { _, year, month, day -> yearlyDate = LocalDate.of(year, month + 1, day) },
+                                            yearlyDate.year, yearlyDate.monthValue - 1, yearlyDate.dayOfMonth
+                                        ).show()
+                                    }) { Text("اختيار اليوم والشهر") }
+                                }
+                                Text("29 فبراير يتكرر في السنوات الكبيسة فقط.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
                         }
                         Text("تاريخ البداية: $activeDate. الأيام غير الموجودة في الشهر يتم تخطيها دون نقلها.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     } else {
