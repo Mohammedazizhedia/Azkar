@@ -20,7 +20,7 @@ on:
 # APK packaging does not imply emulator execution; emulator tests require an explicit [emulator] commit or dispatch input.
 concurrency:
   group: azkar-android-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: read
