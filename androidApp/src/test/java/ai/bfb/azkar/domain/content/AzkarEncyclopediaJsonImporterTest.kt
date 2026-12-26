@@ -10,66 +10,50 @@ import org.junit.Test
 
 class AzkarEncyclopediaJsonImporterTest {
     private fun originalSourceFile(): File {
-        val source = File("src/main/assets/content/azkar-encyclopedia-v11.source.json")
+        val source = File("src/main/assets/content/azkar-encyclopedia-v12.source.json")
         return source.takeIf { it.isFile }
-            ?: error("The authoritative V11 encyclopedia source asset was not found.")
+            ?: error("The approved V12 encyclopedia source asset was not found.")
     }
 
     @Test
-    fun originalSourceImportsWithoutLosingContentTaxonomyOrCountWording() {
+    fun approvedV12SourceImportsAllCanonicalRecordsAndSourceMemberships() {
         val sourceText = originalSourceFile().readText(Charsets.UTF_8)
         assertTrue(AzkarEncyclopediaJsonImporter.isSourceFormat(sourceText))
-
-        val imported = AzkarEncyclopediaJsonImporter.importDraft(
-            sourceText,
-            "azkar-encyclopedia-v11-test"
-        )
-
-        assertEquals(288, imported.dhikr.size)
-        assertEquals(347, imported.placements.size)
-        assertEquals(347, imported.placements.count { it.sectionId != null })
-        assertEquals(0, imported.placements.count { it.sectionId == null })
-        assertEquals(25, imported.placements.mapNotNull { it.sectionId }.distinct().size)
+        val imported = AzkarEncyclopediaJsonImporter.importDraft(sourceText, "azkar-encyclopedia-v12-test")
+        assertEquals(388, imported.dhikr.size)
+        assertEquals(579, imported.placements.size)
+        assertEquals(579, imported.placements.map { it.sectionId to it.dhikrId }.distinct().size)
+        assertEquals(28, imported.placements.mapNotNull { it.sectionId }.distinct().size)
+        assertEquals(42, imported.placements.flatMap { it.subgroupIds }.distinct().size)
+        assertEquals(42, imported.dhikr.count { it.titleAr.isBlank() })
         assertEquals(BatchStatus.DRAFT, imported.batch.status)
         assertTrue(imported.dhikr.all { it.bodyAr.isNotBlank() && it.referenceText?.isNotBlank() == true })
-        assertTrue(imported.dhikr.none { it.bodyAr.contains("حقل نوع المادة") })
         assertTrue(imported.placements.none { it.sectionTitleAr.orEmpty().contains("خصائص التطبيق") })
+        assertEquals("encyclopedia-v12", imported.contentVersion)
     }
 
     @Test
-    fun allV11BySheetProjectionBodiesMatchCanonicalMasterAfterWrapperNormalization() {
+    fun v12GroupCatalogExactlyMatchesCanonicalMasterMemberships() {
         val root = JSONObject(originalSourceFile().readText(Charsets.UTF_8))
         val master = root.getJSONArray("master_items")
-        val masterTexts = buildSet {
-            var masterPairs = 0
+        val masterPairs = buildSet {
             for (index in 0 until master.length()) {
-                val body = master.getJSONObject(index).getString("text")
-                add(body)
-                assertFalse("No legacy Quran wrapper may remain in a master row",
-                    body.contains("{") || body.contains("}"))
-                masterPairs += Regex("﴿[^﴿﴾]+﴾").findAll(body).count()
-            }
-            assertEquals(144, masterPairs)
-        }
-        val bySheet = root.getJSONObject("by_sheet")
-        val sheetNames = bySheet.keys()
-        var projectionRows = 0
-        var canonicalPairs = 0
-        while (sheetNames.hasNext()) {
-            val entries = bySheet.getJSONArray(sheetNames.next())
-            for (index in 0 until entries.length()) {
-                val entry = entries.optJSONObject(index) ?: continue
-                if (entry.optString("type") != "item") continue
-                val body = entry.optString("text")
-                projectionRows++
-                assertTrue("Every by_sheet body must exactly match master_items", masterTexts.contains(body))
-                assertFalse("No legacy Quran wrapper may remain in a by_sheet projection",
-                    body.contains("{") || body.contains("}"))
-                canonicalPairs += Regex("﴿[^﴿﴾]+﴾").findAll(body).count()
+                val item = master.getJSONObject(index)
+                val groups = item.getJSONArray("groups")
+                for (groupIndex in 0 until groups.length()) add(groups.getString(groupIndex) to item.getInt("id"))
             }
         }
-        assertEquals(638, projectionRows)
-        assertEquals(313, canonicalPairs)
+        val catalog = root.getJSONArray("group_catalog")
+        val catalogPairs = buildSet {
+            for (groupIndex in 0 until catalog.length()) {
+                val group = catalog.getJSONObject(groupIndex)
+                val ids = group.getJSONArray("item_ids")
+                for (itemIndex in 0 until ids.length()) add(group.getString("name") to ids.getInt(itemIndex))
+            }
+        }
+        assertEquals(579, masterPairs.size)
+        assertEquals(masterPairs, catalogPairs)
+        assertEquals(28, catalog.length())
     }
 
     @Test
@@ -121,73 +105,39 @@ class AzkarEncyclopediaJsonImporterTest {
     }
 
     @Test
-    fun bundledV11SourceImportsTheFullMatrixWithoutTechnicalFeatureContent() {
-        val source = File("src/main/assets/content/azkar-encyclopedia-v11.source.json").readText(Charsets.UTF_8)
-        val imported = AzkarEncyclopediaJsonImporter.importDraft(source, "v11-bundled-source-test")
-        assertEquals(288, imported.dhikr.size)
-        assertEquals(347, imported.placements.size)
-        assertEquals(347, imported.placements.count { it.sectionId != null })
-        assertEquals(0, imported.placements.count { it.sectionId == null })
-        assertEquals(25, imported.placements.mapNotNull { it.sectionId }.distinct().size)
-        assertTrue(imported.dhikr.none { it.bodyAr.contains("حقل نوع المادة") })
-        assertTrue(imported.placements.any {
-            it.sectionTitleAr == "مقترح — أدعية القرآن" && it.sectionId?.startsWith("proposed-") == true
-        })
-        assertTrue(imported.placements.none { it.sectionTitleAr == "أدعية القرآن" })
-        assertEquals(null, imported.dhikr.single { it.id == "encyclopedia-v11-262" }.virtueAr)
-        assertEquals(null, imported.dhikr.single { it.id == "encyclopedia-v11-263" }.virtueAr)
-        listOf(221, 224).forEach { sourceId ->
-            val placement = imported.placements.single {
-                it.sourceItemId == sourceId && it.sectionTitleAr == "مقترح — أدعية القرآن"
-            }
-            assertEquals(null, placement.subgroupTitleAr)
-        }
-        assertTrue(imported.batch.sourceDescription.orEmpty().contains("2 موضعًا بلا صف مطابق"))
-        assertTrue(imported.batch.changeSummary.orEmpty().contains("تم الاحتفاظ بعضويات master_items"))
+    fun bundledV12SourceImportsTheFullMatrixWithStableSourceGroupIds() {
+        val source = originalSourceFile().readText(Charsets.UTF_8)
+        val imported = AzkarEncyclopediaJsonImporter.importDraft(source, "v12-bundled-source-test")
+        assertEquals(388, imported.dhikr.size)
+        assertEquals(579, imported.placements.size)
+        assertEquals(579, imported.placements.count { it.sectionId != null })
+        assertEquals(28, imported.placements.mapNotNull { it.sectionId }.distinct().size)
+        assertTrue(imported.placements.any { it.sectionId == "group_001" })
+        assertTrue(imported.placements.any { it.subgroupIds.contains("group_001_sub_01") })
+        assertEquals(42, imported.dhikr.count { it.titleAr.isBlank() })
         assertEquals(BatchStatus.DRAFT, imported.batch.status)
     }
 
     @Test
-    fun bothSurahAlMulkSourceCopiesRemainInV11ButAreNotImportedAsDhikr() {
+    fun v12SourceRecordsAreImportedByTheirCanonicalIdsWithoutV11OnlyFiltering() {
         val sourceText = originalSourceFile().readText(Charsets.UTF_8)
-        val root = org.json.JSONObject(sourceText)
-        val master = root.getJSONArray("master_items")
-        val sourceItems = (0 until master.length()).map { master.getJSONObject(it) }
-        val surahAlMulk = sourceItems.single { it.getInt("id") == 69 }
-        val sleepDuplicate = sourceItems.single { it.getInt("id") == 196 }
-        fun normalizedSurahText(value: String): String =
-            java.text.Normalizer.normalize(value, java.text.Normalizer.Form.NFD)
-                .replace(Regex("[\\u064B-\\u065F\\u0670\\u0640]"), "")
-                .replace(Regex("\\s+"), "")
-                .removePrefix("بسماللهالرحمنالرحيم")
-
-        assertTrue(surahAlMulk.getString("text").contains("الملك"))
-        assertEquals(
-            normalizedSurahText(surahAlMulk.getString("text")),
-            normalizedSurahText(sleepDuplicate.getString("text"))
-        )
-
-        val imported = AzkarEncyclopediaJsonImporter.importDraft(
-            sourceText,
-            "v11-quran-routing-test"
-        )
-
-        assertEquals(288, imported.dhikr.size)
-        assertEquals(347, imported.placements.size)
-        assertFalse(imported.dhikr.any { it.id == "encyclopedia-v11-069" })
-        assertFalse(imported.dhikr.any { it.id == "encyclopedia-v11-196" })
-        assertFalse(imported.placements.any { it.sourceItemId == 69 || it.sourceItemId == 196 })
-        assertTrue(imported.placements.all { it.sectionId != null })
-        assertTrue(imported.batch.sourceDescription.orEmpty().contains("سورة الملك"))
-        assertTrue(imported.batch.sourceDescription.orEmpty().contains("69 و196"))
-        assertTrue(imported.batch.sourceDescription.orEmpty().contains("0 صفوفًا غير مطابقة"))
+        val sourceItems = JSONObject(sourceText).getJSONArray("master_items")
+        val imported = AzkarEncyclopediaJsonImporter.importDraft(sourceText, "v12-quran-routing-test")
+        val importedIds = imported.dhikr.map { it.id }.toSet()
+        assertEquals(388, imported.dhikr.size)
+        listOf(69, 196).forEach { sourceId ->
+            if ((0 until sourceItems.length()).any { sourceItems.getJSONObject(it).optInt("id") == sourceId }) {
+                assertTrue("V12 source item $sourceId must not be filtered by a V11-only exception",
+                    "encyclopedia-v12-${sourceId.toString().padStart(3, '0')}" in importedIds)
+            }
+        }
         assertEquals(BatchStatus.DRAFT, imported.batch.status)
     }
 
     @Test
     fun importerRejectsDeclaredTotalThatDoesNotMatchActualItems() {
         val invalid = originalSourceFile().readText(Charsets.UTF_8)
-            .replaceFirst(Regex("\"total_unique_items\"\\s*:\\s*291"), "\"total_unique_items\": 290")
+            .replaceFirst(Regex("\"total_unique_items\"\\s*:\\s*388"), "\"total_unique_items\": 387")
         assertThrows(IllegalArgumentException::class.java) {
             AzkarEncyclopediaJsonImporter.importDraft(invalid, "invalid-encyclopedia")
         }
@@ -219,7 +169,7 @@ class AzkarEncyclopediaJsonImporterTest {
     }
 
     @Test
-    fun repetitionParserPreservesV11AlternativesAndOpenEndedCounts() {
+    fun repetitionParserPreservesLegacyAlternativesAndOpenEndedCounts() {
         val tenOrHundredOrOne = "عَشْرَ مَرَّاتٍ أَوْ مِائَةَ مَرَّةٍ (أَوْ مَرَّةً عِنْدَ الْكَسَلِ)"
         val first = AzkarEncyclopediaJsonImporter.parseRepetition(tenOrHundredOrOne)
         assertEquals(10, first.defaultCount)
