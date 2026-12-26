@@ -120,7 +120,6 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     var compositeGroupName by remember { mutableStateOf("") }
     var compositeGroupSelection by remember { mutableStateOf<List<String>>(emptyList()) }
     var pendingCompositeGroup by remember { mutableStateOf<NewCompositeGroupDraft?>(null) }
-    var createSelectedGroupOpen by remember { mutableStateOf(false) }
     var selectedGroupName by remember { mutableStateOf("") }
     val needsNewGroupName = initialSelection.isEmpty() && initialLinkedGroupId == null
     var groupNameConfirmed by remember(initialSelection, initialLinkedGroupId) {
@@ -210,47 +209,6 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
             initial.minute,
             false
         ).show()
-    }
-
-    if (createSelectedGroupOpen) {
-        val selectedCanonicalDhikrIds = chosen.mapNotNull { canonical[it.dhikrId]?.id }.distinct()
-        AlertDialog(
-            onDismissRequest = { createSelectedGroupOpen = false },
-            title = { Text("حفظ الأذكار في مجموعة جديدة") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
-                        value = selectedGroupName,
-                        onValueChange = { selectedGroupName = it.take(80) },
-                        label = { Text("اسم المجموعة") },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    Text(
-                        "${selectedCanonicalDhikrIds.size} ذكرًا فريدًا. سيُحفظ كل ذكر مرة واحدة بمعرّفه الأصلي، ويمكن استخدام المجموعة في الخطة دون نسخ المحتوى.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(
-                    enabled = selectedGroupName.isNotBlank() && selectedCanonicalDhikrIds.isNotEmpty(),
-                    onClick = {
-                        pendingCompositeGroup = NewCompositeGroupDraft(
-                            name = selectedGroupName.trim(),
-                            includedGroupIds = emptyList(),
-                            dhikrIds = selectedCanonicalDhikrIds
-                        )
-                        linkedGroupId = null
-                        linkExistingGroup = true
-                        selected.clear()
-                        createSelectedGroupOpen = false
-                    }
-                ) { Text("إنشاء وربط بالخطة") }
-            },
-            dismissButton = { TextButton(onClick = { createSelectedGroupOpen = false }) { Text("إلغاء") } }
-        )
     }
 
     if (createCompositeGroupOpen) {
