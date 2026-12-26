@@ -1,3 +1,12 @@
+## 2026-12-26 — Daily Plan visual and terminology cleanup
+
+- Removed the remaining user-visible routine/non-routine terminology from active Adhkar, Quran, and Prayer editors and status messages.
+- Added restrained 3D depth and distinct axis tinting to the Create cards; Quran cards use larger canonical titles, direct reader entry, return-state restoration, and completion indication.
+- Kept V1 models isolated as migration-only and preserved all historical/progress stores.
+- Exact-head verification pending; no APK or emulator.
+
+---
+
 ## 2026-12-26 — Daily Plan group-first schedule redesign
 
 - Replaced the routine/non-routine creation split with one create action for Adhkar, Quran, and Prayer; recurrence is selected inside the editor (once/daily/weekly/monthly/yearly).
