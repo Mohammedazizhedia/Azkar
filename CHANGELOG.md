@@ -1,3 +1,10 @@
+## 2026-12-26 — Unified group composition editor
+
+- Combined saved-group composition and individual dhikr selection into one group create/edit dialog.
+- Removed the separate group-inclusion dialog and duplicate row-level action.
+- Group details, ordered direct members, and included-group references now save atomically; references reuse source records without copying.
+- Added cycle-safe candidate filtering and a domain regression test. Exact-head verification pending; no APK or emulator.
+
 ## 2026-12-26 — V12 count integrity and group-label correction
 
 - Kept blank adhkar names blank; content preview is separate from the authored name, and internal IDs are not user-facing labels.
