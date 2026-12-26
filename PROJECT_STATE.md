@@ -5557,3 +5557,5 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - [x] Enlarged the card-header completion indicator to a clear 14dp circle: filled green for `مكتمل`, empty outlined circle for `غير مكتمل`.
 - [x] Kept the existing status text and all other header fields/layout unchanged.
 - [ ] Exact-main Kotlin compilation, unit tests, Android test compilation, and lint; no APK or emulator.
+
+- Follow-up: the filled green `مكتمل` circle now contains a centered white check mark; the hollow `غير مكتمل` circle remains unchanged.
