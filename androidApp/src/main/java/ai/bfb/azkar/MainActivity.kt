@@ -1092,8 +1092,7 @@ private fun AzkarApp(
                 val tree = userDhikrGroupRepository.loadTree()
                 val selectedGroup = tree.groups.singleOrNull { it.id == userGroupId }
                     ?: error("المجموعة لم تعد موجودة.")
-                val selectedGroupIds = ai.bfb.azkar.domain.groups.UserDhikrCompositeGroupResolver
-                    .resolveGroupIds(tree, selectedGroup.id).toSet()
+                val selectedGroupIds = setOf(selectedGroup.id)
                 val orderedGroups = ai.bfb.azkar.domain.groups.UserDhikrGroupTreeValidator.ordered(tree.groups)
                     .filter { it.id in selectedGroupIds }
                 val placementToCanonical = allAdhkar.associate { it.id to it.canonicalDhikrId }
@@ -1143,8 +1142,7 @@ private fun AzkarApp(
         } ?: return true
         val tree = runCatching { userDhikrGroupRepository.loadTree() }.getOrNull() ?: return false
         val selectedGroup = tree.groups.singleOrNull { it.id == groupId } ?: return false
-        val selectedIds = ai.bfb.azkar.domain.groups.UserDhikrCompositeGroupResolver
-            .resolveGroupIds(tree, selectedGroup.id).toSet()
+        val selectedIds = setOf(selectedGroup.id)
         val orderedGroups = ai.bfb.azkar.domain.groups.UserDhikrGroupTreeValidator.ordered(tree.groups)
             .filter { it.id in selectedIds }
         fun ownerOf(placementId: String): String? {
@@ -2298,10 +2296,10 @@ private fun AzkarApp(
                             }
                             drawerUserGroups.forEach { group ->
                                 val groupKey = "custom:${group.id}"
-                                Row(Modifier.fillMaxWidth().padding(start = if (group.parentId == null) 0.dp else 18.dp)) {
+                                Row(Modifier.fillMaxWidth()) {
                                     CurtainActionCard(
-                                        title = (if (group.parentId == null) "" else "↳ ") + group.name,
-                                        icon = if (group.parentId == null) Icons.Default.Folder else Icons.Default.FolderOpen,
+                                        title = group.name,
+                                        icon = Icons.Default.Folder,
                                         accent = palette.accent,
                                         textColor = palette.text,
                                         muted = palette.muted,
@@ -3046,8 +3044,8 @@ private fun AzkarApp(
                                             id = group.id,
                                             title = group.name,
                                             count = ai.bfb.azkar.domain.groups.UserDhikrGroupTreeSelection.resolveDhikrIdsInDisplayOrder(tree, setOf(group.id)) { memberId -> allAdhkar.firstOrNull { it.id == memberId }?.canonicalDhikrId ?: memberId }.size,
-                                            depth = if (group.parentId == null) 0 else 1,
-                                            parentId = group.parentId
+                                            depth = 0,
+                                            parentId = null
                                         )
                                     }
                                 }.orEmpty(),
@@ -4686,11 +4684,11 @@ private fun AzkarApp(
                         ai.bfb.azkar.domain.groups.UserDhikrGroupTreeValidator.ordered(quranExportDestinationGroups).forEach { group ->
                             Row(
                                 Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
-                                    .clickable { selectedQuranExportGroupId = group.id }.padding(start = if (group.parentId == null) 7.dp else 22.dp, end = 7.dp, top = 5.dp, bottom = 5.dp),
+                                    .clickable { selectedQuranExportGroupId = group.id }.padding(horizontal = 7.dp, vertical = 5.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 RadioButton(selected = selectedQuranExportGroupId == group.id, onClick = { selectedQuranExportGroupId = group.id })
-                                Text((if (group.parentId == null) "▣ " else "↳ ") + group.name, color = palette.text, fontSize = 12.sp)
+                                Text("▣ " + group.name, color = palette.text, fontSize = 12.sp)
                             }
                         }
                     }
