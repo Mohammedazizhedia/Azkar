@@ -48,6 +48,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
@@ -111,6 +112,7 @@ import java.util.Locale
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.distinctUntilChanged
 
 
 /**
@@ -138,6 +140,9 @@ internal fun DailyPlanDashboardV2Screen(
     onOpenQuran: (ProjectedPlanItem, LocalDate) -> Unit,
 ) {
     val context = LocalContext.current
+    val planUiPreferences = remember(context) {
+        context.applicationContext.getSharedPreferences("daily_plan_v2_ui_state", android.content.Context.MODE_PRIVATE)
+    }
     val latestResolveAdhkarTarget = rememberUpdatedState(resolveAdhkarTarget)
     val resolveAdhkarTargetForClosure: (String, String?, Int) -> Int = { placementId, groupId, currentTarget ->
         latestResolveAdhkarTarget.value(placementId, groupId, currentTarget).coerceAtLeast(1)
@@ -155,7 +160,15 @@ internal fun DailyPlanDashboardV2Screen(
     var operationalToday by remember {
         mutableStateOf(runCatching { currentDailyPlanOperationalDate(context) }.getOrDefault(LocalDate.now()))
     }
-    var selectedDate by remember { mutableStateOf(initialSelectedDate ?: operationalToday) }
+    val storedPlanDate = remember(planUiPreferences) {
+        planUiPreferences.getString("selected_date", null)?.let { raw ->
+            runCatching { LocalDate.parse(raw) }.getOrNull()
+        }
+    }
+    var selectedDate by remember { mutableStateOf(initialSelectedDate ?: storedPlanDate ?: operationalToday) }
+    LaunchedEffect(selectedDate) {
+        planUiPreferences.edit().putString("selected_date", selectedDate.toString()).apply()
+    }
     var refreshToken by remember { mutableIntStateOf(0) }
     var showMonthCalendar by remember { mutableStateOf(false) }
     var showAppointments by remember { mutableStateOf(false) }
@@ -241,10 +254,16 @@ internal fun DailyPlanDashboardV2Screen(
         )
     ) {
         val contentWidth = maxWidth.coerceAtMost(1080.dp)
+        val planScrollState = rememberScrollState(planUiPreferences.getInt("scroll_offset", 0))
+        LaunchedEffect(planScrollState) {
+            snapshotFlow { planScrollState.value }.distinctUntilChanged().collect { offset ->
+                planUiPreferences.edit().putInt("scroll_offset", offset).apply()
+            }
+        }
         Column(
             modifier = Modifier.width(contentWidth).fillMaxHeight()
                 .align(Alignment.TopCenter)
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(planScrollState)
                 .padding(horizontal = 14.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
@@ -412,12 +431,37 @@ internal fun DailyPlanDashboardV2Content(
     onRetry: () -> Unit = {}
 ) {
     val context = LocalContext.current
+    val planUiPreferences = remember(context) {
+        context.applicationContext.getSharedPreferences("daily_plan_v2_ui_state", android.content.Context.MODE_PRIVATE)
+    }
     val latestResolveAdhkarTarget = rememberUpdatedState(resolveAdhkarTarget)
     val resolveAdhkarTargetForClosure: (String, String?, Int) -> Int = { placementId, groupId, currentTarget ->
         latestResolveAdhkarTarget.value(placementId, groupId, currentTarget).coerceAtLeast(1)
     }
-    var selectedWorkspace by remember { mutableStateOf(DailyPlanV2Workspace.CREATE) }
-    var selectedViewAxis by remember { mutableStateOf<PlanAxis?>(null) }
+    var selectedWorkspace by remember {
+        mutableStateOf(
+            runCatching {
+                DailyPlanV2Workspace.valueOf(planUiPreferences.getString("workspace", "CREATE") ?: "CREATE")
+            }.getOrDefault(DailyPlanV2Workspace.CREATE)
+        )
+    }
+    var selectedViewAxis by remember {
+        mutableStateOf(
+            planUiPreferences.getString("view_axis", null)?.let { raw ->
+                runCatching { PlanAxis.valueOf(raw) }.getOrNull()
+            }
+        )
+    }
+    var lastOpenedQuranProjectionId by remember {
+        mutableStateOf(planUiPreferences.getString("last_opened_quran_projection", null))
+    }
+    LaunchedEffect(selectedWorkspace, selectedViewAxis, lastOpenedQuranProjectionId) {
+        planUiPreferences.edit()
+            .putString("workspace", selectedWorkspace.name)
+            .putString("view_axis", selectedViewAxis?.name)
+            .putString("last_opened_quran_projection", lastOpenedQuranProjectionId)
+            .apply()
+    }
     var achievementPeriod by remember { mutableStateOf(AchievementPeriod.DAY) }
     var achievementSummary by remember(source, achievementPeriod) { mutableStateOf<AchievementPeriodSummary?>(null) }
     val closureStore = remember(context) { DailyPlanClosureStore(context.applicationContext) }
@@ -1692,7 +1736,11 @@ internal fun DailyPlanDashboardV2Content(
                                                 modifier = Modifier.fillMaxWidth()
                                                     .then(
                                                         if (item.axis == PlanAxis.QURAN && hasTrustedQuranTarget) {
-                                                            Modifier.clickable { onOpenQuran(projected, presentation.date) }
+                                                            Modifier.clickable {
+                                                                lastOpenedQuranProjectionId = progressId
+                                                                planUiPreferences.edit().putString("last_opened_quran_projection", progressId).apply()
+                                                                onOpenQuran(projected, presentation.date)
+                                                            }
                                                         } else Modifier
                                                     )
                                                     .shadow(if (item.axis == PlanAxis.QURAN) 7.dp else 3.dp, RoundedCornerShape(18.dp))
@@ -1705,8 +1753,11 @@ internal fun DailyPlanDashboardV2Content(
                                                         )
                                                     )
                                                     .border(
-                                                        if (item.axis == PlanAxis.QURAN) 1.5.dp else 1.dp,
-                                                        sectionAccent.copy(alpha = if (item.axis == PlanAxis.QURAN) 0.62f else 0.48f),
+                                                        if (item.axis == PlanAxis.QURAN) 2.dp else 1.dp,
+                                                        sectionAccent.copy(
+                                                            alpha = if (item.axis == PlanAxis.QURAN && lastOpenedQuranProjectionId == progressId) 0.95f
+                                                            else if (item.axis == PlanAxis.QURAN) 0.62f else 0.48f
+                                                        ),
                                                         RoundedCornerShape(18.dp)
                                                     )
                                                     .padding(if (item.axis == PlanAxis.QURAN) 15.dp else 10.dp),
@@ -1813,7 +1864,11 @@ internal fun DailyPlanDashboardV2Content(
                                                             horizontalArrangement = Arrangement.End
                                                         ) {
                                                             TextButton(
-                                                                onClick = { onOpenQuran(projected, presentation.date) }
+                                                                onClick = {
+                                                                    lastOpenedQuranProjectionId = progressId
+                                                                    planUiPreferences.edit().putString("last_opened_quran_projection", progressId).apply()
+                                                                    onOpenQuran(projected, presentation.date)
+                                                                }
                                                             ) {
                                                                 Text("فتح المصحف", fontSize = 10.sp)
                                                             }
