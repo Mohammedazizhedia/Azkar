@@ -4841,3 +4841,5 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 
 
 - Verification trigger: exact-main quality gate for Daily Plan Adhkar card text themes (`98f3419`) and the documentation commits above.
+
+- Re-trigger exact-head verification after the V12 content commit; card text theme source remains present on `main`.
