@@ -1,3 +1,11 @@
+## 2026-12-26 — Shared monthly day picker
+
+- Replaced free-text monthly day entry with one shared selectable 1–31 day grid used by Adhkar, Quran and Prayer editors.
+- Multiple selections such as 13, 14 and 15 are stored as `PlanRecurrence.MonthlyDays`; selecting the same day toggles it off. Invalid empty selections cannot be saved.
+- Extended the domain regression case to explicitly cover the 13th, 14th and 15th across consecutive months.
+- Calendar selection remains open and refreshes the selected day's requirements below it.
+- No APK and no emulator.
+
 ## 2026-12-26 — Unified Daily Plan calendar
 
 - The single month calendar remains open after selecting a date; the selected date's complete Adhkar, Quran and Prayer requirements refresh directly below it.
