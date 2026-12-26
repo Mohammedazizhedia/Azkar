@@ -102,7 +102,7 @@ internal fun DailyPlanAdhkarCard(
     )
     val isCompleted = dailyPlanAdhkarIsComplete(target, count)
     val verificationColor = editorialStatusColor(dhikr.editorialStatus)
-    var swipeDistance by remember(dhikr.id) { mutableFloatStateOf(0f) }
+    val swipeDistance = remember(dhikr.id) { mutableFloatStateOf(0f) }
     val completionColor = if (isCompleted) Color(0xFF45A889) else palette.accent
     val textPresentation = androidx.compose.runtime.remember(dhikr.id, dhikr.text) {
         presentDhikrText(dhikr.text)
@@ -155,8 +155,8 @@ internal fun DailyPlanAdhkarCard(
             .padding(horizontal = 12.dp, vertical = 12.dp)
             .pointerInput(dhikr.id, count, target) {
                 detectHorizontalDragGestures(
-                    onHorizontalDrag = { _, amount -> swipeDistance += amount },
-                    onDragEnd = { if (count >= target && kotlin.math.abs(swipeDistance) > 90f) onDismissCompleted(); swipeDistance = 0f },
+                    onHorizontalDrag = { _, amount -> swipeDistance.floatValue += amount },
+                    onDragEnd = { if (count >= target && kotlin.math.abs(swipeDistance.floatValue) > 90f) onDismissCompleted(); swipeDistance.floatValue = 0f },
                     onDragCancel = { swipeDistance = 0f }
                 )
             },
