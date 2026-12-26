@@ -82,7 +82,7 @@ On Back from the reader, restore the same Daily Plan date, selected Quran group,
 - [ ] Run exact-head Kotlin compilation, unit tests, Android test compilation, and lint.
 
 ### Milestone B — New group-first authoring
-- [ ] Replace the remaining legacy-shaped Adhkar picker states with one explicit group-first flow.
+- [x] Replace the remaining legacy-shaped Adhkar picker states with one explicit group-first flow (new-group creation path; legacy controls remain edit-only).
 - [x] Support combining multiple existing groups, subgroups, and individual V11 adhkar in the same named group.
 - [x] Make all encyclopedia sections and subgroups collapsed initially; preserve user-controlled expand/collapse state while browsing.
 - [ ] Verify source counts, canonical IDs, subgroup hierarchy, ordering, and deduplication.
@@ -105,3 +105,9 @@ On Back from the reader, restore the same Daily Plan date, selected Quran group,
 ## 8. Current implementation boundary
 
 The first code pass is on `main`. It changes only the active V2 creation entry points and schedule selectors, plus the first-step group-name dialog. Existing V2 stores and progress/closure systems are unchanged. This is a partial implementation milestone, not device acceptance or a finished redesign.
+
+
+## 2026-12-26 correction update
+- Root cause and correction are recorded in `docs/daily-plan/ADHKAR_GROUP_FIRST_FLOW_CORRECTION_2026-12-26.md`.
+- The new-group name dialog now gates the selector; the selector is a single collapsed-by-default V11 tree and the old split mode/destination-group picker is hidden from this path.
+- Exact-head CI verification is pending; device acceptance remains open.
