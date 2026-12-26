@@ -48,6 +48,7 @@ class SharedPreferencesUserDhikrGroupRepositoryTest {
         assertNotNull(preferences.getString(SharedPreferencesUserDhikrGroupRepository.KEY_GROUPS_V5, null))
         assertEquals(null, legacyPreferences.getString("custom_dhikr_groups_v1", null))
         assertEquals(null, legacyPreferences.getString("custom_dhikr_groups_v2", null))
+        assertEquals(old, preferences.getString(SharedPreferencesUserDhikrGroupRepository.KEY_GROUPS_V1_ARCHIVE, null))
     }
 
     @Test fun migratesOldNestedAndIncludedGroupsIntoIndependentFlatGroups() {
@@ -71,6 +72,8 @@ class SharedPreferencesUserDhikrGroupRepositoryTest {
         assertEquals(listOf("c"), groups.getValue("other").dhikrIds)
         assertEquals(3, groups.size)
         assertEquals(null, legacyPreferences.getString("custom_dhikr_groups_v2", null))
+        assertEquals(old, preferences.getString(SharedPreferencesUserDhikrGroupRepository.KEY_GROUPS_V2_ARCHIVE, null))
+        assertEquals("[]", preferences.getString(SharedPreferencesUserDhikrGroupRepository.KEY_GROUPS_V1_ARCHIVE, null))
     }
 
     @Test fun savesOnlyTheNewCanonicalStore() {
