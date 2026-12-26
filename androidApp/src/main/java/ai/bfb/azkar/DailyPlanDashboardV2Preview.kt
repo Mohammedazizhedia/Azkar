@@ -427,7 +427,6 @@ internal fun DailyPlanDashboardV2Content(
     showVerificationColors: Boolean,
     verificationColorStyle: String,
     onOpenAdhkar: (List<String>, Map<String, Int>, LocalDate, String, String?, String?, List<String>) -> Unit = { _, _, _, _, _, _, _ -> },
-    onUserGroupTreeChanged: () -> Unit = {},
     onOpenQuran: (ProjectedPlanItem, java.time.LocalDate) -> Unit = { _, _ -> },
     onQuranRuleChanged: () -> Unit = {},
     onRetry: () -> Unit = {}
@@ -1125,12 +1124,6 @@ internal fun DailyPlanDashboardV2Content(
                                          .associateBy { "rule::${it.item.id}" }
                                      
                                  }
-                                 val adhkarMemberIdsByGroup = remember(visibleSectionItems) {
-                                     visibleSectionItems
-                                         .filter { it.item.axis == PlanAxis.ADHKAR && !it.item.adhkarGroupId.isNullOrBlank() && !it.item.canonicalContentId.isNullOrBlank() }
-                                         .groupBy { it.item.adhkarGroupId }
-                                         .mapValues { (_, members) -> members.mapNotNull { it.item.canonicalContentId }.distinct() }
-                                 }
                                  if (visibleSectionItems.isNotEmpty()) {
                                     val sectionAxis = visibleSectionItems.firstOrNull()?.item?.axis
                                     val sectionAccent = dailyPlanAxisAccent(sectionAxis, palette)
@@ -1172,7 +1165,7 @@ internal fun DailyPlanDashboardV2Content(
                                         val adhkarMembershipOrder = remember(adhkarMemberIdsByGroup) {
                                             adhkarMemberIdsByGroup.mapValues { (_, ids) -> ids.withIndex().associate { it.value to it.index } }
                                         }
-                                        val adhkarItemsByUserGroup = remember(visibleSectionItems, adhkarGroupOrder) {
+                                        val adhkarItemsByPlanGroup = remember(visibleSectionItems, adhkarGroupOrder) {
                                             visibleSectionItems
                                                 .filter { projected ->
                                                     projected.item.axis == PlanAxis.ADHKAR &&
@@ -1195,7 +1188,7 @@ internal fun DailyPlanDashboardV2Content(
                                                 horizontalAlignment = Alignment.End
                                             ) {
                                                 adhkarItemsByUserGroup.forEachIndexed { groupIndex, (groupKey, unsortedGroupItems) ->
-                                                    val userGroupId = groupKey.first
+                                                    val planGroupId = groupKey.first
                                                     val progressContextId = groupKey.second
                                                     val groupItems = remember(unsortedGroupItems, adhkarMembershipOrder, userGroupId) {
                                                         unsortedGroupItems.sortedBy { projected ->
