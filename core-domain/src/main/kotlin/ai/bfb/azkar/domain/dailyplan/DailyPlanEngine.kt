@@ -52,12 +52,12 @@ data class PlanItem(
     val sourcePlacementId: String? = null,
     /** Optional user-owned group identity; null keeps legacy/source collection behavior. */
     val adhkarGroupId: String? = null,
-    /** Name of a group created directly inside the Daily Plan. */
-    val adhkarGroupName: String? = null,
     /** Stable per-group/per-placement counter context; null preserves the legacy canonical counter. */
     val adhkarProgressContextId: String? = null,
     /** Typed metadata for a user-authored Prayer-axis goal. */
-    val prayerGoal: PrayerPlanGoal? = null
+    val prayerGoal: PrayerPlanGoal? = null,
+    /** Name of a group created directly inside the Daily Plan. */
+    val adhkarGroupName: String? = null
 ) {
     init {
         require(id.isNotBlank())
