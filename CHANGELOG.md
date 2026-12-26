@@ -7607,3 +7607,12 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Requirements include clean creation state, editable membership, reversible selection, inline addition of a personal dhikr, and removal of duplicate legacy editors after migration.
 - Preserved separate persistence adapters where required; no canonical content taxonomy or existing dhikr data was changed.
 - Implementation and verification are pending. No APK or emulator run.
+
+
+## 2026-12-26 — Unified group editor implementation
+- Added one shared reversible member picker for Daily Plan and global user-created groups, including section/subgroup bulk selection and drag ordering.
+- Merged global group details and membership editing into one editor; removed the duplicate member-edit path.
+- Added atomic group create/update persistence and regression tests.
+- Added inline personal-dhikr creation in the global group editor; saved records are immediately selected and remain canonical in the personal library.
+- Daily Plan group selection now includes personal-library dhikr via stable references while keeping its V2 plan-owned persistence.
+- CI is pending on main commit `5d4456e393133b56fbf68c6de02a9be94f9f2fa1`; no APK or emulator run.
