@@ -1,3 +1,5 @@
+> **Superseded for the user-facing creation flow as of 2026-12-26.** The current authoritative design is [Daily Plan Group & Schedule Redesign](DAILY_PLAN_GROUP_SCHEDULE_REDESIGN_2026-12-26.md). The V2 engine, projection, progress, closure, and migration contracts below remain useful implementation history unless explicitly superseded by the new document.
+
 # Daily Plan V2 — Product Specification
 
 **Status:** Approved product direction; implementation in progress  
