@@ -345,7 +345,7 @@ internal fun PrayerPlanGoalEditorDialog(
                                 selectedDays = parsedMonthDays,
                                 onSelectionChange = { monthDays = it.sorted().joinToString(",") }
                             )
-                            if (!scheduleValid) Text("اختر يومًا واحدًا على الأقل من 1 إلى 31.", color = MaterialTheme.colorScheme.error, fontSize = 10.sp)
+                            if (!scheduleValid) Text("اختر يومًا واحدًا على الأقل من 1 إلى 31.", color = androidx.compose.material3.MaterialTheme.colorScheme.error, fontSize = 10.sp)
                         }
                         PrayerGoalScheduleKind.YEARLY -> {
                             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
