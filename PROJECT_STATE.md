@@ -5604,3 +5604,12 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 
 - V12 source has 90 verified, 252 under_review, 39 ijtihad, and 7 rejected records.
 - The 14 incomplete Quranic texts and three truncated supplications have been completed in JSON. Two partial duplicate rows (52,159) and composite record 342 remain to consolidate/split.
+
+
+## Daily-plan adhkar card text themes — 2026-12-26
+
+- Six selectable text-color presets are present in the daily-plan card appearance settings: emerald, blue, turquoise, purple, burgundy, and amber.
+- Presets use the existing persisted adhkar text-color preference; the custom HEX picker remains available.
+- The daily-plan card completion indicator remains a filled green circle with a white check when complete, and an empty outlined circle when incomplete.
+- Header, target/achieved counter order, and card geometry were not changed by this theme addition.
+- CI verification is pending; no APK or emulator run was performed.
