@@ -5579,3 +5579,12 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - [ ] Exact-main Kotlin compilation, unit tests, Android test compilation, and lint; no APK or emulator.
 
 - Follow-up: the filled green `مكتمل` circle now contains a centered white check mark; the hollow `غير مكتمل` circle remains unchanged.
+
+
+## 2026-12-26 — V12 editorial status integration
+
+- V12 canonical source now carries editorialStatus for all 388 records: 71 verified, 271 under_review, 39 ijtihad, 7 rejected.
+- Importer now maps explicit V12 editorialStatus values to VERIFIED / UNDER_REVIEW / IJTIHAD / REJECTED, retaining the legacy fallback for older assets.
+- Android asset-import test asserts representative status mappings (verified, rejected, ijtihad, under_review).
+- The status layer is conservative: only records with no blocking wording/source/count/context issue were marked verified. Data corrections and full Quran/dua text completion remain pending.
+- No APK built; no emulator run.
