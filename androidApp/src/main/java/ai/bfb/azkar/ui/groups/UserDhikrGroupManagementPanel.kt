@@ -264,7 +264,7 @@ internal fun UserDhikrGroupManagementPanel(
 
     if (groupEditorOpen) {
         AlertDialog(
-            onDismissRequest = { groupEditorOpen = false; editingGroup = null; creatingParentId = null; groupName = ""; memberSelection = emptySet(); memberOrder = emptyList(); includedGroupSelection = emptyList(); includedGroupSelection = emptyList() },
+            onDismissRequest = { groupEditorOpen = false; editingGroup = null; creatingParentId = null; groupName = ""; memberSelection = emptySet(); memberOrder = emptyList(); includedGroupSelection = emptyList() },
             title = { Text(when { editingGroup != null -> "تعديل المجموعة"; creatingParentId != null -> "إنشاء مجموعة فرعية"; else -> "إنشاء مجموعة رئيسية" }) },
             text = {
                 OutlinedTextField(
