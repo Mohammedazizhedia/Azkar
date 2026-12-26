@@ -5748,6 +5748,11 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - Baseline: main commit `532c0dcf0956b0bf5547f5530fb9f7b68db1a855`.
 - Approved scope: one shared create/edit experience for Daily Plan groups and all user-created adhkar groups; group name first, reversible member selection, edit preloading, add-new-personal-dhikr, and removal of duplicate legacy editors after migration.
 - Preserve one canonical dhikr record with group membership by ID; preserve source text, IDs, counts, progress, and historical closures.
-- Keep Daily Plan's V2 plan-owned persistence adapter; unify the editor and validation without unsafe cross-store migration. Canonical encyclopedia taxonomy is unchanged and remains approval-gated.
+- Keep Daily Plan persistence behind its V2 plan adapter; share authoring UI/validation without unsafe cross-store migration. Canonical encyclopedia taxonomy is unchanged and remains approval-gated.
 - Specification: `docs/daily-plan/UNIFIED_ADHKAR_GROUP_EDITOR_2026-12-26.md`.
-- Status: scope/contract committed; implementation and CI verification not yet complete. No APK or emulator.
+- [x] Added shared `AdhkarGroupMemberPicker.kt` with search, reversible individual/section/subgroup selection, and selection retained outside filtered results.
+- [x] Integrated the shared picker into `DailyPlanAdhkarGroupFirstDialog.kt`.
+- [ ] Integrate the same picker/editor into `UserDhikrGroupManagementPanel`; merge details and member editing into one edit path.
+- [ ] Add new personal dhikr directly from the shared picker and select it immediately.
+- [ ] Audit/migrate all remaining group create/edit entry points; remove old paths only after caller migration.
+- Status: partial implementation committed; global manager integration, add-new-dhikr, regression tests and exact-head CI remain pending. No APK or emulator.
