@@ -134,19 +134,6 @@ internal fun UserDhikrGroupManagementPanel(
             }
         return saved
     }
-    fun orderedSiblings(parentId: String?): List<UserDhikrGroup> =
-        tree.groups.filter { it.parentId == parentId }.sortedBy { it.position }
-
-    fun legacyIncludedMembers(group: UserDhikrGroup): List<String> =
-        if (group.includedGroupIds.isEmpty()) emptyList()
-        else UserDhikrGroupTreeSelection.resolveDhikrIdsInDisplayOrder(tree, group.includedGroupIds.toSet())
-
-    fun directIdsForEditing(group: UserDhikrGroup): List<String> =
-        (group.directDhikrIds + legacyIncludedMembers(group)).distinct()
-
-    fun effectiveIdsForEditing(group: UserDhikrGroup): List<String> =
-        (group.dhikrIds + legacyIncludedMembers(group)).distinct()
-
     fun resolveSelectedSourceIds(
         selections: List<UserDhikrSourceSelection>,
         directIds: List<String>
@@ -155,9 +142,8 @@ internal fun UserDhikrGroupManagementPanel(
         directDhikrIds = directIds
     ) { selection ->
         val group = sourceGroups.singleOrNull { it.id == selection.groupId }
-            
-        if (group == null) null
-        else if (selection.subgroupId == null) group.itemIds
+            ?: return@resolveOrderedIds null
+        if (selection.subgroupId == null) group.itemIds
         else group.subgroups.singleOrNull { it.id == selection.subgroupId }?.itemIds
     }
 
@@ -172,25 +158,22 @@ internal fun UserDhikrGroupManagementPanel(
             resolvedMemberIds.filterNot { it in effectiveMemberOrder }
         ).distinct()
 
-    fun groupDragModifier(groupId: String, parentId: String?): Modifier {
-        val siblingIds = latestTree.groups.filter { it.parentId == parentId }
-            .sortedBy { it.position }.map { it.id }
+    fun groupDragModifier(groupId: String): Modifier {
+        val orderedIds = latestTree.groups.sortedBy { it.position }.map { it.id }
         return Modifier.unifiedAdhkarDragHandle(
             itemId = groupId,
             handleCenter = groupBounds[groupId]?.center?.y ?: 0f,
-            targetIds = siblingIds,
+            targetIds = orderedIds,
             resolveTarget = { draggedCenterY ->
-                siblingIds.asSequence()
-                    .mapNotNull { siblingId ->
-                        groupBounds[siblingId]?.let { siblingId to kotlin.math.abs(it.center.y - draggedCenterY) }
-                    }.minByOrNull { it.second }?.first
+                orderedIds.asSequence().mapNotNull { id ->
+                    groupBounds[id]?.let { id to kotlin.math.abs(it.center.y - draggedCenterY) }
+                }.minByOrNull { it.second }?.first
             },
             onDrop = { targetId ->
-                val currentIds = latestTree.groups.filter { it.parentId == parentId }
-                    .sortedBy { it.position }.map { it.id }
+                val currentIds = latestTree.groups.sortedBy { it.position }.map { it.id }
                 val reordered = ai.bfb.azkar.domain.groups.UnifiedAdhkarReorderPolicy
                     .moveWithinScope(currentIds, groupId, targetId)
-                mutate { controller.reorderSiblings(parentId, reordered) }
+                mutate { controller.reorderGroups(reordered) }
             },
             onTargetChanged = { },
             onAutoScroll = { draggedPosition ->
@@ -210,8 +193,8 @@ internal fun UserDhikrGroupManagementPanel(
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("إدارة الأذكار والمجموعات", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                Text("أنشئ مجموعات رئيسية وفرعية، ثم أدرج الأذكار داخل كل مجموعة.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+                Text("إدارة مجموعات الأذكار", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                Text("كل مجموعة تُركّب من مجموعات V12 ومجموعاتها الفرعية، مع إمكانية الإضافة من المكتبة الموحدة.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
             }
             Text("${tree.groups.size}/100", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
         }
@@ -233,15 +216,13 @@ internal fun UserDhikrGroupManagementPanel(
         ) {
             Icon(Icons.Default.Add, contentDescription = null)
             Spacer(Modifier.width(7.dp))
-            Text("إنشاء مجموعة رئيسية")
+            Text("إنشاء مجموعة")
         }
         if (error != null) {
             Text("تعذر تحميل المجموعات أو حفظها. لم يتم تجاوز الخطأ أو استبدال البيانات.", color = MaterialTheme.colorScheme.error, fontSize = 11.sp)
-            OutlinedButton(onClick = { refresh() }, modifier = Modifier.fillMaxWidth()) {
-                Text("إعادة المحاولة")
-            }
+            OutlinedButton(onClick = { refresh() }, modifier = Modifier.fillMaxWidth()) { Text("إعادة المحاولة") }
         } else if (tree.groups.isEmpty()) {
-            Text("لا توجد مجموعات بعد. أنشئ مجموعة رئيسية للبدء؛ ويمكنك إضافة مجموعات فرعية لاحقًا.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+            Text("لا توجد مجموعات بعد. أنشئ مجموعة من مصادر V12 أو من المكتبة الموحدة.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
         } else {
             LazyColumn(
                 state = groupListState,
@@ -251,40 +232,26 @@ internal fun UserDhikrGroupManagementPanel(
                 },
                 verticalArrangement = Arrangement.spacedBy(7.dp)
             ) {
-                items(orderedSiblings(null), key = { it.id }) { root ->
-                    val children = orderedSiblings(root.id)
-                    val isExpanded = root.id in expanded
+                items(tree.groups.sortedBy { it.position }, key = { it.id }) { group ->
                     GroupManagementRow(
-                        group = root,
-                        subtitle = "${root.dhikrIds.size} ذكر • ${root.sourceSelections.size} مصدر V12 • ${children.size} فرعية",
-                        expanded = isExpanded,
-                        onExpand = { expanded = if (isExpanded) expanded - root.id else expanded + root.id },
-                        onRename = { editingGroup = root; groupName = root.name; groupDescription = root.description; groupColor = root.colorHex; memberSelection = directIdsForEditing(root).toSet(); memberOrder = directIdsForEditing(root); sourceSelections = root.sourceSelections; expandedSourceGroupIds = root.sourceSelections.map { it.groupId }.toSet(); effectiveMemberOrder = effectiveIdsForEditing(root); groupEditorOpen = true },
-                        onDelete = { pendingDelete = root },
-                        onCreateChild = {},
-                        showCreateChild = false,
-                        dragHandleModifier = groupDragModifier(root.id, null),
-                        onBoundsChanged = groupBoundsCallback(root.id),
-                        onReparent = null
+                        group = group,
+                        subtitle = "${group.dhikrIds.size} ذكر • ${group.sourceSelections.size} مصدر V12",
+                        onRename = {
+                            editingGroup = group
+                            groupName = group.name
+                            groupDescription = group.description
+                            groupColor = group.colorHex
+                            memberSelection = group.directDhikrIds.toSet()
+                            memberOrder = group.directDhikrIds
+                            sourceSelections = group.sourceSelections
+                            expandedSourceGroupIds = group.sourceSelections.map { it.groupId }.toSet()
+                            effectiveMemberOrder = group.dhikrIds
+                            groupEditorOpen = true
+                        },
+                        onDelete = { pendingDelete = group },
+                        dragHandleModifier = groupDragModifier(group.id),
+                        onBoundsChanged = groupBoundsCallback(group.id)
                     )
-                    if (isExpanded) {
-                        children.forEach { child ->
-                            Row(Modifier.fillMaxWidth().padding(start = 22.dp)) {
-                                GroupManagementRow(
-                                    group = child,
-                                    subtitle = "${child.dhikrIds.size} ذكر • ${child.sourceSelections.size} مصدر V12",
-                                    expanded = false,
-                                    onExpand = {},
-                                    onRename = { editingGroup = child; groupName = child.name; groupDescription = child.description; groupColor = child.colorHex; memberSelection = directIdsForEditing(child).toSet(); memberOrder = directIdsForEditing(child); sourceSelections = child.sourceSelections; expandedSourceGroupIds = child.sourceSelections.map { it.groupId }.toSet(); effectiveMemberOrder = effectiveIdsForEditing(child); groupEditorOpen = true },
-                                    onDelete = { pendingDelete = child },
-                                    onCreateChild = {},
-                                    dragHandleModifier = groupDragModifier(child.id, root.id),
-                                    onBoundsChanged = groupBoundsCallback(child.id),
-                                    onReparent = {}, showCreateChild = false, showReparent = false
-                                )
-                            }
-                        }
-                    }
                 }
             }
         }
@@ -605,14 +572,13 @@ internal fun UserDhikrGroupManagementPanel(
 
 
     pendingDelete?.let { group ->
-        val hasChildren = tree.groups.any { it.parentId == group.id }
         AlertDialog(
             onDismissRequest = { pendingDelete = null },
             title = { Text("حذف المجموعة؟") },
-            text = { Text(if (hasChildren) "سيتم حذف المجموعة وكل مجموعاتها الفرعية من التنظيم فقط. لن تُحذف الأذكار الأصلية أو تقدم العدّ." else "سيتم حذف المجموعة من التنظيم فقط. لن تُحذف الأذكار الأصلية أو تقدم العدّ.") },
+            text = { Text("سيتم حذف المجموعة من التنظيم فقط. لن تُحذف الأذكار الأصلية أو تقدم العدّ.") },
             confirmButton = {
                 TextButton(onClick = {
-                    mutate { controller.delete(group.id, deleteSubgroups = hasChildren) }
+                    mutate { controller.delete(group.id) }
                     pendingDelete = null
                 }) { Text("حذف") }
             },
@@ -625,16 +591,10 @@ internal fun UserDhikrGroupManagementPanel(
 private fun GroupManagementRow(
     group: UserDhikrGroup,
     subtitle: String,
-    expanded: Boolean,
-    onExpand: () -> Unit,
     onRename: () -> Unit,
     onDelete: () -> Unit,
-    onCreateChild: () -> Unit,
     dragHandleModifier: Modifier,
-    onBoundsChanged: (Rect) -> Unit,
-    onReparent: (() -> Unit)?,
-    showCreateChild: Boolean = true,
-    showReparent: Boolean = true
+    onBoundsChanged: (Rect) -> Unit
 ) {
     val tint = runCatching { Color(android.graphics.Color.parseColor(group.colorHex)) }
         .getOrDefault(MaterialTheme.colorScheme.primary)
@@ -648,25 +608,17 @@ private fun GroupManagementRow(
             .background(tint.copy(alpha = .09f), RoundedCornerShape(12.dp)).padding(6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        if (onReparent == null) {
-            IconButton(onClick = onExpand, modifier = Modifier.size(34.dp)) {
-                Icon(if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = "توسيع أو طي المجموعات الفرعية")
-            }
-        } else {
-            Icon(Icons.Default.Folder, contentDescription = null, tint = tint, modifier = Modifier.padding(horizontal = 7.dp))
-        }
         Column(Modifier.weight(1f)) {
             Text(group.name, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
             Text(subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
         }
         Icon(Icons.Default.DragHandle, contentDescription = "اسحب لترتيب المجموعة",
             modifier = Modifier.size(30.dp).then(dragHandleModifier))
-        if (onReparent == null && showCreateChild) {
-            IconButton(onClick = onCreateChild, modifier = Modifier.size(30.dp)) { Icon(Icons.Default.Add, contentDescription = "إضافة مجموعة فرعية") }
-        } else if (onReparent != null && showReparent) {
-            IconButton(onClick = onReparent, modifier = Modifier.size(30.dp)) { Icon(Icons.Default.SwapHoriz, contentDescription = "نقل المجموعة الفرعية") }
+        IconButton(onClick = onRename, modifier = Modifier.size(30.dp)) {
+            Icon(Icons.Default.Edit, contentDescription = "تعديل المجموعة")
         }
-        IconButton(onClick = onRename, modifier = Modifier.size(30.dp)) { Icon(Icons.Default.Edit, contentDescription = "إعادة تسمية") }
-        IconButton(onClick = onDelete, modifier = Modifier.size(30.dp)) { Icon(Icons.Default.DeleteOutline, contentDescription = "حذف") }
+        IconButton(onClick = onDelete, modifier = Modifier.size(30.dp)) {
+            Icon(Icons.Default.DeleteOutline, contentDescription = "حذف المجموعة")
+        }
     }
 }
