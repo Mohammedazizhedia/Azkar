@@ -276,7 +276,14 @@ object AzkarEncyclopediaJsonImporter {
             val reliability = item.optString("reliability", "").trim().takeIf { it.isNotBlank() }
             sourceGroupById[sourceId] = groups
             sourceItemById[sourceId] = item
-            val status = if (reliability == "اجتهاد") EditorialStatus.IJTIHAD else EditorialStatus.USER_SUBMITTED_UNVERIFIED
+            val status = when (item.optString("editorialStatus", "").trim()) {
+                "verified", "موثوق", "موثّق" -> EditorialStatus.VERIFIED
+                "under_review", "قيد المراجعة" -> EditorialStatus.UNDER_REVIEW
+                "ijtihad", "اجتهاد", "اجتهادي" -> EditorialStatus.IJTIHAD
+                "rejected", "مرفوض", "ضعيف" -> EditorialStatus.REJECTED
+                else -> if (reliability == "اجتهاد") EditorialStatus.IJTIHAD
+                    else EditorialStatus.USER_SUBMITTED_UNVERIFIED
+            }
             val stableId = "${sourceIdPrefix}-${sourceId.toString().padStart(3, '0')}"
             val titleAr = item.optString("name", "").trim().takeIf { it.isNotBlank() }
                 ?: body.substringBefore(':').substringBefore('：').trim().takeIf { it.isNotBlank() && it.length < 100 }
