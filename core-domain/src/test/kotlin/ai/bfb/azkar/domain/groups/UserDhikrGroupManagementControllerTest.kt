@@ -115,4 +115,70 @@ class UserDhikrGroupManagementControllerTest {
         assertEquals(savesBefore, repository.saves)
         assertEquals(listOf("root"), repository.tree.groups.map { it.id })
     }
+    @Test
+    fun saveGroupCreatesDetailsAndMembersInOneAtomicWrite() {
+        val repository = InMemoryRepository()
+        val controller = UserDhikrGroupManagementController(repository)
+
+        val created = controller.saveGroup(
+            groupId = null,
+            newGroupId = "new-group",
+            name = "مجموعة جديدة",
+            description = "وصف",
+            colorHex = "#3976B8",
+            parentId = null,
+            orderedDhikrIds = listOf("d2", "d1"),
+            nowEpochMillis = 20L
+        )
+
+        assertEquals(1, repository.saves)
+        val group = created.groups.single()
+        assertEquals("new-group", group.id)
+        assertEquals("مجموعة جديدة", group.name)
+        assertEquals("وصف", group.description)
+        assertEquals("#3976B8", group.colorHex)
+        assertEquals(listOf("d2", "d1"), group.dhikrIds)
+    }
+
+    @Test
+    fun saveGroupEditsDetailsAndMembershipTogetherAndRejectsDuplicateMembers() {
+        val repository = InMemoryRepository()
+        val controller = UserDhikrGroupManagementController(repository)
+        controller.create("existing", "قبل", 10L)
+        val savesBefore = repository.saves
+
+        val updated = controller.saveGroup(
+            groupId = "existing",
+            newGroupId = "unused",
+            name = "بعد",
+            description = "تفاصيل محدثة",
+            colorHex = "#568A62",
+            parentId = null,
+            orderedDhikrIds = listOf("d3", "d1"),
+            nowEpochMillis = 11L
+        )
+
+        assertEquals(savesBefore + 1, repository.saves)
+        val group = updated.groups.single()
+        assertEquals("existing", group.id)
+        assertEquals("بعد", group.name)
+        assertEquals("تفاصيل محدثة", group.description)
+        assertEquals(listOf("d3", "d1"), group.dhikrIds)
+
+        val savesAfterEdit = repository.saves
+        assertThrows(IllegalArgumentException::class.java) {
+            controller.saveGroup(
+                groupId = "existing",
+                newGroupId = "unused",
+                name = "بعد",
+                description = "تفاصيل",
+                colorHex = "#568A62",
+                parentId = null,
+                orderedDhikrIds = listOf("d1", "d1"),
+                nowEpochMillis = 12L
+            )
+        }
+        assertEquals(savesAfterEdit, repository.saves)
+    }
+
 }
