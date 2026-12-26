@@ -1,3 +1,12 @@
+## 2026-12-26 — Daily Plan Adhkar card text themes
+
+- Added six ready-made writing-color themes for the Daily Plan Adhkar card: زمردي، أزرق، تركواز، بنفسجي، عنّابي، وعنبر.
+- Preset selection persists through the existing adhkar text-color setting; the custom gradient color picker and HEX workflow remain available.
+- Existing contrast enforcement is retained. No card layout, header, counter, or plan behavior was changed.
+- Verification pending; no APK or emulator run.
+
+---
+
 ## 2026-12-26 — V12 full authenticity audit
 
 - Completed detailed source review of all 388 canonical V12 records and recorded decisions for wording, hadith grading, context, count, timing, variants, weak/disputed reports, athar, ijtihadi awrad, and duplicates.
