@@ -182,6 +182,31 @@ class UserDhikrGroupManagementControllerTest {
     }
 
     @Test
+    fun saveGroupPersistsComposedGroupsAndMembersInOneAtomicWrite() {
+        val repository = InMemoryRepository()
+        val controller = UserDhikrGroupManagementController(repository)
+        controller.saveGroup(null, "source", "مجموعة المصدر", "", "#2F8F78", null, listOf("d1"), 10L)
+        val savesBefore = repository.saves
+
+        val created = controller.saveGroup(
+            groupId = null,
+            newGroupId = "composed",
+            name = "المجموعة المركبة",
+            description = "",
+            colorHex = "#3976B8",
+            parentId = null,
+            orderedDhikrIds = listOf("d2"),
+            includedGroupIds = listOf("source"),
+            nowEpochMillis = 11L
+        )
+
+        assertEquals(savesBefore + 1, repository.saves)
+        val group = created.groups.single { it.id == "composed" }
+        assertEquals(listOf("d2"), group.dhikrIds)
+        assertEquals(listOf("source"), group.includedGroupIds)
+    }
+
+    @Test
     fun saveGroupRejectsDuplicateSiblingNamesWithoutSaving() {
         val repository = InMemoryRepository()
         val controller = UserDhikrGroupManagementController(repository)
