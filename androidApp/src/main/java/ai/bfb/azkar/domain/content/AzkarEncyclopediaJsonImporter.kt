@@ -247,9 +247,22 @@ object AzkarEncyclopediaJsonImporter {
         fun displayGroupTitle(value: String): String =
             if (isProposedGroup(value)) "مقترح — ${cleanGroupTitle(value)}" else cleanGroupTitle(value)
 
+        val v12GroupIdByName = linkedMapOf<String, String>()
+        val v12GroupNameById = linkedMapOf<String, String>()
+        root.optJSONArray("group_catalog")?.let { catalog ->
+            for (index in 0 until catalog.length()) {
+                val group = catalog.getJSONObject(index)
+                val id = group.optString("id").trim()
+                val name = group.optString("name").trim()
+                if (id.isNotBlank() && name.isNotBlank()) {
+                    require(v12GroupIdByName.put(name, id) == null) { "اسم مجموعة V12 مكرر: $name" }
+                    v12GroupNameById[id] = name
+                }
+            }
+        }
         fun sectionId(title: String): String {
             val clean = cleanGroupTitle(title)
-            val baseId = sections[clean]?.id ?: dynamicSectionId(clean)
+            val baseId = v12GroupIdByName[clean] ?: sections[clean]?.id ?: dynamicSectionId(clean)
             return if (isProposedGroup(title)) "proposed-$baseId" else baseId
         }
         fun collectionFor(title: String): DhikrCollection = sections[cleanGroupTitle(title)]?.collection ?: DhikrCollection.GENERAL
@@ -285,9 +298,8 @@ object AzkarEncyclopediaJsonImporter {
                     else EditorialStatus.USER_SUBMITTED_UNVERIFIED
             }
             val stableId = "${sourceIdPrefix}-${sourceId.toString().padStart(3, '0')}"
-            val titleAr = item.optString("name", "").trim().takeIf { it.isNotBlank() }
-                ?: body.substringBefore(':').substringBefore('：').trim().takeIf { it.isNotBlank() && it.length < 100 }
-                ?: "ذكر $sourceId"
+            // A blank source name is intentional in V12; preserve it exactly.
+            val titleAr = item.optString("name", "").trim()
             canonicalBySourceId[sourceId] = DhikrContent(
                 id = stableId, titleAr = titleAr, bodyAr = body, virtueAr = benefit,
                 referenceText = source, hadithGrade = reliability, editorialStatus = status,
@@ -301,7 +313,28 @@ object AzkarEncyclopediaJsonImporter {
 
         // Subgroup headings are optional metadata from by_sheet; group membership
         // itself always comes from the matrix checkmarks above.
-        val subgroupByGroupAndSourceId = mutableMapOf<Pair<String, Int>, String>()
+        val subgroupByGroupAndSourceId = mutableMapOf<Pair<String, Int>, SubgroupDefinition>()
+        root.optJSONArray("subgroup_catalog")?.let { catalog ->
+            for (groupIndex in 0 until catalog.length()) {
+                val group = catalog.getJSONObject(groupIndex)
+                val groupName = v12GroupNameById[group.optString("group_id")] ?: continue
+                val subgroups = group.optJSONArray("subgroups") ?: continue
+                for (subgroupIndex in 0 until subgroups.length()) {
+                    val subgroup = subgroups.getJSONObject(subgroupIndex)
+                    val subgroupId = subgroup.optString("id").trim()
+                    val subgroupName = subgroup.optString("name").trim()
+                    val itemIds = subgroup.optJSONArray("item_ids") ?: continue
+                    if (subgroupId.isBlank() || subgroupName.isBlank()) continue
+                    for (itemIndex in 0 until itemIds.length()) {
+                        val sourceItemId = itemIds.getInt(itemIndex)
+                        val key = groupName to sourceItemId
+                        require(subgroupByGroupAndSourceId.put(
+                            key, SubgroupDefinition(subgroupId, subgroupName)
+                        ) == null) { "الذكر $sourceItemId مكرر في مجموعتين فرعيتين داخل $groupName." }
+                    }
+                }
+            }
+        }
         // by_sheet rows identify content by text only. Never guess a subgroup when
         // identical source text belongs to multiple canonical IDs.
         val sourceIdsByBody = canonicalBySourceId.entries.groupBy { it.value.bodyAr }
@@ -337,7 +370,12 @@ object AzkarEncyclopediaJsonImporter {
                             continue
                         }
                         projectedMemberships += rawTitle to sourceId
-                        if (!activeSubgroup.isNullOrBlank()) subgroupByGroupAndSourceId[rawTitle to sourceId] = activeSubgroup!!
+                        if (!activeSubgroup.isNullOrBlank()) {
+                            subgroupByGroupAndSourceId[rawTitle to sourceId] = SubgroupDefinition(
+                                "subgroup-${java.lang.Integer.toUnsignedString(activeSubgroup.hashCode(), 16)}",
+                                activeSubgroup!!
+                            )
+                        }
                     }
                 }
             }
@@ -376,12 +414,7 @@ object AzkarEncyclopediaJsonImporter {
                 },
                 "$.master_items[$sourceId].occasionTriggers"
             )
-            val repetition = parseRepetition(
-                nonBlank(sourceItem.get("default_count"), "$.master_items[$sourceId].default_count"),
-                sourceItem.optInt("ijtihadi_count", -1).takeIf { it in 1..100_000 },
-                sourceItem.optString("source_ijtihadi_text_ar", "").trim().takeIf { it.isNotBlank() }
-                    ?: sourceItem.optString("custom_count", "").trim().takeIf { it.isNotBlank() }
-            )
+            val repetition = parseMatrixRepetition(sourceItem, "$.master_items[$sourceId]")
             val groups = sourceGroupById[sourceId].orEmpty()
             groups.forEach { rawGroup ->
                 val groupId = sectionId(rawGroup)
@@ -395,8 +428,8 @@ object AzkarEncyclopediaJsonImporter {
                     id = "${record.id}--$groupId", dhikrId = record.id, collection = collectionFor(rawGroup),
                     position = position, repetition = repetition, sectionId = groupId,
                     sectionTitleAr = displayGroupTitle(rawGroup),
-                    subgroupId = subgroup?.let { "subgroup-${java.lang.Integer.toUnsignedString(it.hashCode(), 16)}" },
-                    subgroupTitleAr = subgroup, timingNoteAr = timingNote,
+                    subgroupId = subgroup?.id,
+                    subgroupTitleAr = subgroup?.titleAr, timingNoteAr = timingNote,
                     occasionTriggers = occasionTriggers, sourceItemId = sourceId
                 )
             }
@@ -447,6 +480,63 @@ object AzkarEncyclopediaJsonImporter {
                 sourceGroupTitle
             )
         }
+    }
+
+    private fun parseMatrixRepetition(sourceItem: JSONObject, path: String): RepetitionDefinition {
+        val sourceText = nonBlank(sourceItem.get("default_count"), "$path.default_count")
+        val settings = sourceItem.optJSONObject("count_settings")
+        val defaultSettings = settings?.optJSONObject("default")
+        val ijtihadiSettings = settings?.optJSONObject("ijtihadi")
+        val isIjtihadiFallback = ijtihadiSettings?.optBoolean("is_fallback", false) ?: false
+        val explicitIjtihadi = if (isIjtihadiFallback) null else
+            ijtihadiSettings?.optInt("value", -1)?.takeIf { it in 1..100_000 }
+                ?: sourceItem.optInt("ijtihadi_count", -1).takeIf { it in 1..100_000 }
+        val sourceIjtihadiText = sourceItem.optString("source_ijtihadi_text_ar", "")
+            .trim().takeIf { it.isNotBlank() }
+            ?: sourceItem.optString("custom_count", "").trim().takeIf { it.isNotBlank() }
+        val parsed = parseRepetition(sourceText, explicitIjtihadi, sourceIjtihadiText)
+        fun components(owner: JSONObject?): List<RepetitionComponent> {
+            val array = owner?.optJSONArray("components") ?: return emptyList()
+            return buildList {
+                for (index in 0 until array.length()) {
+                    val component = array.getJSONObject(index)
+                    val key = component.optString("key").trim()
+                    val label = component.optString("label").trim()
+                    val value = component.optInt("value", -1)
+                    if (key.isNotBlank() && label.isNotBlank() && value > 0) {
+                        add(RepetitionComponent(
+                            key = key,
+                            labelAr = label,
+                            value = value,
+                            unit = component.optString("unit", "repetitions").ifBlank { "repetitions" }
+                        ))
+                    }
+                }
+            }
+        }
+        val optionsArray = defaultSettings?.optJSONArray("options")
+        val sourceOptions = optionsArray?.let { array ->
+            buildList { for (index in 0 until array.length()) {
+                val value = array.optInt(index, -1)
+                if (value in 1..100_000) add(value)
+            } }.distinct()
+        }.orEmpty()
+        val defaultValue = defaultSettings?.optInt("value", -1)?.takeIf { it in 1..100_000 }
+        val defaultComponents = components(defaultSettings)
+        val ijtihadiComponents = components(ijtihadiSettings)
+        val options = sourceOptions.ifEmpty { parsed.options }
+        return parsed.copy(
+            defaultCount = defaultValue ?: parsed.defaultCount,
+            options = options,
+            selectionPolicy = if (options.size > 1) CountSelectionPolicy.USER_SELECTABLE else parsed.selectionPolicy,
+            ijtihadiCount = explicitIjtihadi,
+            sourceIjtihadiTextAr = sourceIjtihadiText,
+            defaultComponents = defaultComponents,
+            ijtihadiComponents = ijtihadiComponents,
+            requiresComponentCounts = defaultSettings?.optBoolean("requires_component_counts", false) == true ||
+                defaultSettings?.optBoolean("requiresComponentCounts", false) == true,
+            flexible = defaultSettings?.optBoolean("flexible", false) == true
+        )
     }
 
     internal fun parseRepetition(
