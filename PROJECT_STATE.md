@@ -1,3 +1,12 @@
+## 2026-12-26 — Responsive schedule selectors and named Adhkar cards
+
+- Wrapped schedule-frequency choices into two responsive rows so the five options fit phone widths without horizontal clipping.
+- Elevated named Adhkar group headers into colored 3D cards and increased the group title size; member adhkar continue to use the dedicated Daily Plan reading card.
+- The create-axis cards, Adhkar group cards, and Quran target cards now have restrained 3D depth and axis-specific color accents.
+- Latest commits: `45bcb01`, `c62f9c3`, `c3ffaab`, `6728546`. No APK or emulator. Exact-head CI pending.
+
+---
+
 ## 2026-12-26 — Final UI vocabulary and colored card pass
 
 - Removed the remaining user-visible legacy routine wording from Quran and Prayer editors and success messages; all three axes now describe schedules by occurrence/frequency only.
