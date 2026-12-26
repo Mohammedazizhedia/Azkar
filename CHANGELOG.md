@@ -3796,3 +3796,10 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Group cards, member lists, counters and group opening now resolve from the V2 plan members themselves. Saved group targets and names are persisted with each member.
 - Added an Android instrumentation test for new group metadata round-trip and legacy group-item purge.
 - Verification gate: run unit tests, Kotlin compilation, Android test compilation and lint. No APK build or emulator run is authorized or claimed by this change.
+
+
+## 2026-12-26 — Unified adhkar group editor kickoff
+- Added the closed implementation contract for one shared create/edit flow across Daily Plan and user-created adhkar groups.
+- Requirements include clean creation state, editable membership, reversible selection, inline addition of a personal dhikr, and removal of duplicate legacy editors after migration.
+- Preserved separate persistence adapters where required; no canonical content taxonomy or existing dhikr data was changed.
+- Implementation and verification are pending. No APK or emulator run.
