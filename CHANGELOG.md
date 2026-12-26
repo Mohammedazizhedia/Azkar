@@ -1,3 +1,12 @@
+## 2026-12-26 — Responsive schedule and Adhkar group cards
+
+- Arranged the five schedule frequencies in two responsive rows for phones and tablets.
+- Increased named Adhkar group header size and added colored 3D elevation; kept individual reading cards and their counter/progress behavior unchanged.
+- Applied restrained 3D depth across the three creation cards and the Quran target cards.
+- Exact-head verification pending; no APK or emulator.
+
+---
+
 ## 2026-12-26 — Daily Plan visual and terminology cleanup
 
 - Removed the remaining user-visible routine/non-routine terminology from active Adhkar, Quran, and Prayer editors and status messages.
