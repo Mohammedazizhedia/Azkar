@@ -1,3 +1,14 @@
+## 2026-12-26 — Daily Plan schedule editor pass
+
+- Adhkar monthly recurrence now stores one or more selected days (1–31); it no longer silently schedules only the start-date day.
+- Adhkar yearly recurrence now stores the independently selected month/day.
+- Quran and Prayer yearly recurrence now store an independently selected month/day. The existing domain policy skips 29 February in non-leap years.
+- Confirmed `MainActivity.kt` imports and installs `androidApp/src/main/assets/content/azkar-encyclopedia-v12.source.json` as the active content package for Daily Plan. Corrected active Daily Plan and unified group-editor specs from V11 to V12.
+- Code commits: `8bcf4dd` (Adhkar monthly/yearly), `797e093` (Quran yearly), `beaf4b1` (Prayer yearly). Documentation commits: `b862861`, `ce09410`, `634ea3d`, `329111a`.
+- Latest verification must be read from the newest Actions run for this exact main head. Previous run `52001786581` is still in progress on an older head and does not verify these changes.
+- Remaining Daily Plan gates: exact-head CI, schedule serialization/edit/reopen tests, Quran reader return and large cards, per-axis progress isolation, and Huawei tablet/phone acceptance.
+- No APK and no emulator.
+
 ## 2026-12-26 — Target/progress isolation acceptance test
 
 - Added an instrumentation test that changes an ijtihadi target from 3 to 7 while the achieved daily progress remains 4.
