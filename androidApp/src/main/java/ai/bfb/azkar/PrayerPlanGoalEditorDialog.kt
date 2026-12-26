@@ -81,6 +81,7 @@ internal fun PrayerPlanGoalEditorDialog(
         )
     val time = if (executionTimeText.isBlank()) null else runCatching { LocalTime.parse(executionTimeText) }.getOrNull()
     val timeValid = executionTimeText.isBlank() || time != null
+    val executionTimeDisplay = time?.format(java.time.format.DateTimeFormatter.ofPattern("hh:mm a", java.util.Locale.US)).orEmpty()
     val activeUntil = if (!routine || activeUntilText.isBlank()) null else runCatching { LocalDate.parse(activeUntilText) }.getOrNull()
     val activeUntilValid = !routine || activeUntilText.isBlank() || (activeUntil != null && activeUntil >= activeDate)
     val monthTokens = monthDays.split(',', '،', ' ')
@@ -239,13 +240,13 @@ internal fun PrayerPlanGoalEditorDialog(
                     Text(if (passageMaxAyah != null) "عدد آيات السورة تم التحقق منه من حزمة المصحف المثبتة." else "سيُتحقق من عدد آيات السورة من حزمة المصحف المثبتة قبل فتح القراءة.", color = palette.muted, fontSize = 10.sp)
                 }
                 OutlinedTextField(
-                    value = executionTimeText,
+                    value = executionTimeDisplay,
                     onValueChange = {},
                     readOnly = true,
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
-                    label = { Text("وقت التنفيذ الاختياري (HH:mm)") },
-                    placeholder = { Text("اضغط لاختيار الساعة") },
+                    label = { Text("موعد التنفيذ (اختياري)") },
+                    placeholder = { Text("اضغط لاختيار الساعة بنظام AM / PM") },
                     trailingIcon = {
                         TextButton(onClick = {
                             val initial = runCatching { LocalTime.parse(executionTimeText) }.getOrDefault(LocalTime.of(20, 0))
@@ -260,7 +261,7 @@ internal fun PrayerPlanGoalEditorDialog(
                     },
                     isError = executionTimeText.isNotBlank() && !timeValid
                 )
-                Text("الوقت اختياري؛ يمكنك تركه فارغًا وحفظ هدف الصلاة دون موعد.", color = palette.muted, fontSize = 10.sp)
+                Text("الوقت اختياري، ويُحفظ داخليًا بصيغة 24 ساعة.", color = palette.muted, fontSize = 10.sp)
                 OutlinedTextField(
                     value = notes,
                     onValueChange = { notes = it.take(2000) },
