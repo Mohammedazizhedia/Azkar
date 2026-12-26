@@ -10,7 +10,7 @@
 ## 2026-12-26 — V12 full authenticity audit
 
 - Completed detailed source review of all 388 canonical V12 records and recorded decisions for wording, hadith grading, context, count, timing, variants, weak/disputed reports, athar, ijtihadi awrad, and duplicates.
-- Identified 15 Quranic entries requiring full-text completion, three truncated supplications (305, 343, 350), and composite record 342 requiring separation. Full report: [V12 authenticity audit](docs/content/V12_DHIKR_AUTHENTICITY_AUDIT_2026-12-26.md).
+- Identified 14 incomplete Quranic entries, three truncated supplications (305, 343, 350), and composite record 342 requiring separation; all 14 verses and three supplications have since been completed in the V12 JSON. Full report: [V12 authenticity audit](docs/content/V12_DHIKR_AUTHENTICITY_AUDIT_2026-12-26.md).
 - This commit updates documentation only; the V12 JSON and app importer have not yet been corrected from the audit. No APK or emulator run.
 
 ---
