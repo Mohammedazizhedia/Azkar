@@ -1161,33 +1161,31 @@ internal fun DailyPlanDashboardV2Content(
                                     ) {
                                         // Collection-style group header: title, item count and
                                         // completion summary, matching the ordinary adhkar group hierarchy.
-                                        val adhkarGroupLinkItems = visibleSectionItems.filter { projected ->
-                                            projected.item.axis == PlanAxis.ADHKAR &&
-                                                !projected.item.adhkarGroupId.isNullOrBlank() &&
-                                                projected.item.canonicalContentId == null &&
-                                                projected.item.sourcePlacementId == null
+                                        val adhkarGroupNames = remember(visibleSectionItems) {
+                                            visibleSectionItems
+                                                .filter { it.item.axis == PlanAxis.ADHKAR && !it.item.adhkarGroupId.isNullOrBlank() }
+                                                .groupBy { it.item.adhkarGroupId!! }
+                                                .mapValues { (_, members) -> members.first().item.adhkarGroupName ?: "مجموعة أذكار" }
                                         }
-                                        val linkedGroupIds = adhkarGroupLinkItems.mapNotNull { it.item.adhkarGroupId }.distinct()
-                                        val linkedGroupMembersById = remember(linkedGroupIds, adhkarUserGroups, adhkarOptionsById) {
-                                            linkedGroupIds.associateWith { groupId ->
-                                                runCatching {
-                                                    ai.bfb.azkar.domain.groups.UserDhikrGroupTreeSelection.resolveDhikrIdsInDisplayOrder(
-                                                        ai.bfb.azkar.domain.groups.UserDhikrGroupTree(adhkarUserGroups),
-                                                        setOf(groupId),
-                                                        canonicalIdFor = { memberId ->
-                                                            adhkarOptionsById[memberId]?.canonicalDhikrId ?: memberId
-                                                        }
-                                                    )
-                                                }.getOrDefault(emptyList())
-                                            }
+                                        val adhkarMemberIdsByGroup = remember(visibleSectionItems) {
+                                            visibleSectionItems
+                                                .filter { it.item.axis == PlanAxis.ADHKAR && !it.item.adhkarGroupId.isNullOrBlank() && !it.item.canonicalContentId.isNullOrBlank() }
+                                                .groupBy { it.item.adhkarGroupId }
+                                                .mapValues { (_, members) -> members.mapNotNull { it.item.canonicalContentId }.distinct() }
+                                        }
+                                        val adhkarGroupOrder = remember(visibleSectionItems) {
+                                            visibleSectionItems.mapNotNull { it.item.adhkarGroupId }.distinct()
+                                                .withIndex().associate { it.value to it.index }
+                                        }
+                                        val adhkarMembershipOrder = remember(adhkarMemberIdsByGroup) {
+                                            adhkarMemberIdsByGroup.mapValues { (_, ids) -> ids.withIndex().associate { it.value to it.index } }
                                         }
                                         val adhkarItemsByUserGroup = remember(visibleSectionItems, adhkarGroupOrder) {
                                             visibleSectionItems
                                                 .filter { projected ->
                                                     projected.item.axis == PlanAxis.ADHKAR &&
                                                         !projected.item.adhkarGroupId.isNullOrBlank() &&
-                                                        projected.item.canonicalContentId == null &&
-                                                        projected.item.sourcePlacementId == null
+                                                        !projected.item.canonicalContentId.isNullOrBlank()
                                                 }
                                                 .groupBy { it.item.adhkarGroupId to it.item.adhkarProgressContextId }
                                                 .toList()
@@ -1213,11 +1211,7 @@ internal fun DailyPlanDashboardV2Content(
                                                             canonicalId?.let { adhkarMembershipOrder[userGroupId]?.get(it) } ?: Int.MAX_VALUE
                                                         }
                                                     }
-                                                    val groupMemberIdsForCard = userGroupId?.let { linkedGroupMembersById[it].orEmpty().distinct() }
-                                                        ?: groupItems.flatMap { projected ->
-                                                            projected.item.legacyPayload?.dhikrIds.orEmpty() +
-                                                                listOfNotNull(projected.item.legacyPayload?.dhikrId, projected.item.canonicalContentId)
-                                                        }.distinct()
+                                                    val groupMemberIdsForCard = groupItems.mapNotNull { it.item.canonicalContentId }.distinct()
                                                     val groupCompletedForCard = groupMemberIdsForCard.count { dhikrId ->
                                                         val progressContext = progressContextId ?: userGroupId
                                                         val current = progressContext?.let { contextId ->
@@ -1265,41 +1259,7 @@ internal fun DailyPlanDashboardV2Content(
                                                                     fontSize = 12.sp,
                                                                     fontWeight = FontWeight.Bold
                                                                 )
-                                                                val userGroup = userGroupId?.let(adhkarUserGroupsById::get)
-                                                                val isFirstGroupChip = userGroupId != null &&
-                                                                    firstAdhkarGroupIndexById[userGroupId] == groupIndex
-                                                                if (userGroup != null && isFirstGroupChip) {
-                                                                    val siblingIds = adhkarSiblingIdsByParent[userGroup.parentId].orEmpty()
-                                                                    DailyPlanGroupDragHandle(
-                                                                        itemId = userGroup.id,
-                                                                        siblingIds = siblingIds,
-                                                                        rowCenters = adhkarGroupDragCenters,
-                                                                        accent = sectionAccent,
-                                                                        onDrop = { targetId ->
-                                                                            runCatching {
-                                                                                val tree = userDhikrGroupRepository.loadTree()
-                                                                                val source = tree.groups.singleOrNull { it.id == userGroup.id }
-                                                                                    ?: error("المجموعة لم تعد موجودة.")
-                                                                                val target = tree.groups.singleOrNull { it.id == targetId }
-                                                                                    ?: error("المجموعة المستهدفة لم تعد موجودة.")
-                                                                                require(source.parentId == target.parentId) { "لا يمكن ترتيب مجموعتين من مستويين مختلفين." }
-                                                                                val ids = tree.groups.filter { it.parentId == source.parentId }
-                                                                                    .sortedBy { it.position }.map { it.id }.toMutableList()
-                                                                                val from = ids.indexOf(source.id)
-                                                                                val to = ids.indexOf(target.id)
-                                                                                if (from >= 0 && to >= 0 && from != to) {
-                                                                                    val moving = ids.removeAt(from)
-                                                                                    val targetAfterRemoval = ids.indexOf(target.id)
-                                                                                    if (targetAfterRemoval >= 0) ids.add(targetAfterRemoval, moving)
-                                                                                    userDhikrGroupRepository.saveTree(
-                                                                                        UserDhikrGroupOperations.reorderSiblings(tree, source.parentId, ids)
-                                                                                    )
-                                                                                    adhkarGroupStructureRevision++
-                                                                                }
-                                                                            }.onFailure { mutationError = it.message ?: "تعذر إعادة ترتيب المجموعات." }
-                                                                        }
-                                                                    )
-                                                                }
+
                                                             }
                                                             androidx.compose.material3.LinearProgressIndicator(
                                                                 progress = { if (groupMemberIdsForCard.isEmpty()) 0f else groupCompletedForCard.toFloat() / groupMemberIdsForCard.size.toFloat() },
