@@ -6627,6 +6627,7 @@ private fun SettingsDialog(
                                 }.distinctBy { it.first }
                             },
                             onTreeChanged = onUserGroupTreeChanged,
+                            onAddPersonalDhikr = onSavePersonalDhikr,
                             modifier = Modifier.fillMaxWidth()
                         )
                     }
