@@ -76,6 +76,21 @@ class SharedPreferencesUserDhikrGroupRepositoryTest {
         assertEquals("[]", preferences.getString(SharedPreferencesUserDhikrGroupRepository.KEY_GROUPS_V1_ARCHIVE, null))
     }
 
+    @Test fun changedLegacyProjectionFailsClosedAndPreservesBothStores() {
+        val now = System.currentTimeMillis()
+        val oldV2 = """{"schemaVersion":3,"groups":[{"id":"g","name":"مجموعة","dhikrIds":["d1"],"createdAt":$now,"updatedAt":$now,"parentId":null,"position":0,"description":"","colorHex":"#2F8F78","includedGroupIds":[]}]}"""
+        legacyPreferences.edit()
+            .putString("custom_dhikr_groups_v2", oldV2)
+            .putString("custom_dhikr_groups_v1", "[]")
+            .putString("custom_dhikr_groups_v1_projection_sha256", "incorrect")
+            .commit()
+
+        assertThrows(IllegalStateException::class.java) { repository.loadTree() }
+        assertEquals(oldV2, legacyPreferences.getString("custom_dhikr_groups_v2", null))
+        assertEquals("[]", legacyPreferences.getString("custom_dhikr_groups_v1", null))
+        assertEquals(null, preferences.getString(SharedPreferencesUserDhikrGroupRepository.KEY_GROUPS_V5, null))
+    }
+
     @Test fun savesOnlyTheNewCanonicalStore() {
         val now = System.currentTimeMillis()
         val tree = UserDhikrGroupTree(listOf(
