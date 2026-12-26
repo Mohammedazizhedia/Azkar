@@ -99,7 +99,7 @@ class AzkarEncyclopediaJsonImporterTest {
             assertTrue(item(id).getString("default_count").contains("لا يثبت"))
             assertTrue(item(id).has("source_name_original"))
         }
-        assertEquals(12, root.getJSONObject("quality_resolution_audit").getJSONArray("quality_followup_record_ids").length())
+        assertEquals(0, root.getJSONObject("quality_resolution_audit").getJSONArray("quality_followup_record_ids").length())
         assertEquals(true, root.getJSONObject("quality_resolution_audit").getBoolean("non_destructive"))
     }
 
@@ -122,6 +122,74 @@ class AzkarEncyclopediaJsonImporterTest {
         assertEquals(CountSelectionPolicy.USER_SELECTABLE, salat.selectionPolicy)
         assertEquals("اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لَا إِلَهَ إِلَّا أَنْتَ. اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكُفْرِ وَالْفَقْرِ، وَأَعُوذُ بِكَ مِنْ عَذَابِ الْقَبْرِ، لَا إِلَهَ إِلَّا أَنْتَ.",
             imported.dhikr.single { it.id == "encyclopedia-v12-342" }.bodyAr)
+    }
+
+    @Test
+    fun v12AllQualityFollowupsHaveExplicitNonDestructiveResolutions() {
+        val root = JSONObject(originalSourceFile().readText(Charsets.UTF_8))
+        val audit = root.getJSONObject("quality_resolution_audit")
+        val resolvedIds = listOf(52, 159, 342, 191, 192, 247, 272, 278, 279, 280, 281, 282)
+        assertEquals(0, audit.getJSONArray("quality_followup_record_ids").length())
+        assertEquals(resolvedIds, (0 until audit.getJSONArray("resolved_quality_followup_record_ids").length())
+            .map { audit.getJSONArray("resolved_quality_followup_record_ids").getInt(it) })
+        assertEquals(12, audit.getJSONArray("quality_followup_resolutions").length())
+        assertTrue(audit.getBoolean("completed"))
+        assertTrue(audit.getBoolean("non_destructive"))
+        assertFalse(audit.getBoolean("group_membership_changed"))
+
+        val resolutions = audit.getJSONArray("quality_followup_resolutions")
+        assertEquals(resolvedIds, (0 until resolutions.length()).map {
+            resolutions.getJSONObject(it).getInt("record_id")
+        })
+        for (index in 0 until resolutions.length()) {
+            val resolution = resolutions.getJSONObject(index)
+            assertEquals("resolved", resolution.getString("status"))
+            assertTrue(resolution.getString("resolution_code").isNotBlank())
+            assertTrue(resolution.getString("note").isNotBlank())
+            assertTrue(resolution.getBoolean("source_evidence_preserved"))
+        }
+    }
+
+    @Test
+    fun reviewedCountCorrectionsKeepSourceVariantsAndDoNotPromoteUnsupportedCounts() {
+        val root = JSONObject(originalSourceFile().readText(Charsets.UTF_8))
+        val master = root.getJSONArray("master_items")
+        fun item(id: Int) = (0 until master.length()).map { master.getJSONObject(it) }.single { it.getInt("id") == id }
+
+        val tahlil = item(191)
+        assertTrue(tahlil.getString("default_count").contains("100 مرة في اليوم"))
+        assertTrue(tahlil.getString("default_count").contains("10 مرات"))
+        assertTrue(tahlil.getString("default_count").contains("أبو داود"))
+        assertFalse(tahlil.getString("default_count").contains("مرة عند الكسل"))
+        assertEquals(listOf(10, 100), (0 until tahlil.getJSONObject("count_settings")
+            .getJSONObject("default").getJSONArray("options").length()).map {
+            tahlil.getJSONObject("count_settings").getJSONObject("default").getJSONArray("options").getInt(it)
+        })
+        assertEquals(3, tahlil.getInt("ijtihadi_count"))
+        assertTrue(tahlil.getJSONArray("count_variants").getJSONObject(0).getString("count").contains("عِنْدَ الْكَسَلِ"))
+
+        val dhikr247 = item(247)
+        assertEquals("1", dhikr247.getString("numeric_count"))
+        assertEquals("3", dhikr247.getString("source_numeric_count_original"))
+        assertEquals(1, dhikr247.getJSONObject("count_settings").getJSONObject("default").getInt("value"))
+        assertTrue(dhikr247.getJSONObject("count_settings").getJSONObject("default").getBoolean("flexible"))
+        assertTrue(dhikr247.getJSONArray("count_variants").getJSONObject(0).getString("count").contains("ثَلَاثَ"))
+
+        val morningEvening = item(192).getString("default_count")
+        assertTrue(morningEvening.contains("100 مرة في اليوم"))
+        assertTrue(morningEvening.contains("حين يصبح وحين يمسي"))
+        listOf(272, 278, 279, 280, 281, 282).forEach { id ->
+            val record = item(id)
+            assertEquals(1, record.getJSONObject("count_settings").getJSONObject("default").getInt("value"))
+            assertTrue(record.getJSONObject("count_settings").getJSONObject("default").getBoolean("flexible"))
+            assertTrue(record.getString("default_count").contains("لا يثبت"))
+            assertTrue(record.has("quality_review"))
+        }
+
+        val blankNamed = item(342)
+        assertEquals("", blankNamed.getString("name"))
+        assertTrue(blankNamed.getString("text").startsWith("اللَّهُمَّ عَافِنِي فِي بَدَنِي"))
+        assertTrue(blankNamed.getJSONObject("quality_review").getString("note").contains("الاسم الفارغ"))
     }
 
     @Test

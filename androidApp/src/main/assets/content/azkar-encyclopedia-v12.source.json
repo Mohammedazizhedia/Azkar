@@ -5287,6 +5287,14 @@
           "editable": true,
           "rule_id": null
         }
+      },
+      "quality_review": {
+        "status": "resolved",
+        "resolution_code": "duplicate_alias_preserved",
+        "note": "سجل مصدر مقتطف مكرر؛ يحفظ كسجل مصدر، ويرتبط قانونيًا بالسجل 53. لا يحذف النص الأصلي ولا ينشأ ذكر ثانٍ في runtime.",
+        "canonical_id": 53,
+        "references": [],
+        "source_evidence_preserved": true
       }
     },
     {
@@ -15766,6 +15774,14 @@
           "editable": true,
           "rule_id": null
         }
+      },
+      "quality_review": {
+        "status": "resolved",
+        "resolution_code": "duplicate_alias_preserved",
+        "note": "مقتطف مكرر/متداخل؛ يحفظ كسجل مصدر ويرتبط بالسجل 158. لا ينشأ موضع runtime مكرر.",
+        "canonical_id": 158,
+        "references": [],
+        "source_evidence_preserved": true
       }
     },
     {
@@ -19396,7 +19412,20 @@
         "source": "[سجل 364] الْبُخَارِيُّ (3293)، مُسْلِمٌ (2691).\n\n[سجل 382] مُعَدَّلٌ (اجْتِهَادٌ فِي التَّعْدَادِ الْمُوَحَّدِ)."
       },
       "source_name_original": "«لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِي...",
-      "source_default_count_original": "عَشْرَ مَرَّاتٍ أَوْ مِائَةَ مَرَّةٍ (أَوْ مَرَّةً عِنْدَ الْكَسَلِ)"
+      "source_default_count_original": "عَشْرَ مَرَّاتٍ أَوْ مِائَةَ مَرَّةٍ (أَوْ مَرَّةً عِنْدَ الْكَسَلِ)",
+      "quality_review": {
+        "status": "resolved",
+        "resolution_code": "distinct_hadith_count_paths",
+        "note": "فصل المائة يوميًا عن العشر في رواية مستقلة وعن مرة صباحًا ومساءً في أبي داود 5077. عبارة مرة عند الكسل لا تعتمد؛ تبقى في بيانات المصدر الخام فقط. العدد الاجتهادي 3 محفوظ منفصلًا.",
+        "canonical_id": null,
+        "references": [
+          "https://sunnah.com/bukhari:3293",
+          "https://sunnah.com/muslim:2691",
+          "https://sunnah.com/muslim:2693",
+          "https://sunnah.com/abudawud:5077"
+        ],
+        "source_evidence_preserved": true
+      }
     },
     {
       "id": 192,
@@ -19550,7 +19579,18 @@
         "source": "[سجل 384] مُعَدَّلٌ (اجْتِهَادٌ فِي التَّعْدَادِ الْمُوَحَّدِ)."
       },
       "source_name_original": "التَّسْبِيحُ مِائَةَ مَرَّةٍ صَبَاحًا وَمَسَاءً",
-      "source_default_count_original": "مِائَةَ مَرَّةٍ"
+      "source_default_count_original": "مِائَةَ مَرَّةٍ",
+      "quality_review": {
+        "status": "resolved",
+        "resolution_code": "distinct_hadith_virtues_preserved",
+        "note": "حفظ مساري المائة يوميًا والمائة صباحًا ومساءً كفضلين مستقلين؛ لا يدمجان في توقيت واحد.",
+        "canonical_id": null,
+        "references": [
+          "https://sunnah.com/muslim:2691",
+          "https://sunnah.com/muslim:2692"
+        ],
+        "source_evidence_preserved": true
+      }
     },
     {
       "id": 193,
@@ -25751,7 +25791,7 @@
       "source": "رَوَاهُ التِّرْمِذِيُّ (3505) وَصَحَّحَهُ الْأَلْبَانِيُّ.",
       "reliability": "موثوق\n\n[سجل 388] اجتهاد",
       "plain_text": "لا اله الا انت سبحانك اني كنت من الظالمين",
-      "numeric_count": "3",
+      "numeric_count": "1",
       "ijtihadi_count": null,
       "groups": [
         "رقية العين والحسد والسحر",
@@ -25878,7 +25918,19 @@
         "source": "[سجل 388] مُعَدَّلٌ (اجْتِهَادٌ فِي التَّعْدَادِ الْمُوَحَّدِ)."
       },
       "source_name_original": "«لَا إِلَهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي ...",
-      "source_default_count_original": "ثَلَاثَ مَرَّاتٍ أَوْ يُكَرِّرُهَا"
+      "source_default_count_original": "ثَلَاثَ مَرَّاتٍ أَوْ يُكَرِّرُهَا",
+      "quality_review": {
+        "status": "resolved",
+        "resolution_code": "unsupported_fixed_counts_not_adopted",
+        "note": "دعاء ذي النون ثابت، لكن حديث الترمذي 3505 لا يخصصه بثلاث أو مائة. القيمة التشغيلية 1 مع عدد مرن؛ الأعداد الأصلية تبقى محفوظة في count_variants.",
+        "canonical_id": null,
+        "references": [
+          "https://sunnah.com/tirmidhi:3505",
+          "https://quran.com/21/87"
+        ],
+        "source_evidence_preserved": true
+      },
+      "source_numeric_count_original": "3"
     },
     {
       "id": 248,
@@ -28649,7 +28701,18 @@
         "source": "[سجل 394] مُعَدَّلٌ (اجْتِهَادٌ فِي التَّعْدَادِ الْمُوَحَّدِ)."
       },
       "source_name_original": "«اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ...",
-      "source_default_count_original": "عَدَدٌ مَفْتُوحٌ (مِئَاتٌ / حَسَبَ التَّيَسُّرِ)"
+      "source_default_count_original": "عَدَدٌ مَفْتُوحٌ (مِئَاتٌ / حَسَبَ التَّيَسُّرِ)",
+      "quality_review": {
+        "status": "resolved",
+        "resolution_code": "open_count_no_daily_hundred",
+        "note": "الصلاة الإبراهيمية ثابتة، ولا يثبت في تخريجها عدد يومي مائة؛ العدد مفتوح، مع حفظ سجل المصدر الاجتهادي.",
+        "canonical_id": null,
+        "references": [
+          "https://sunnah.com/bukhari:3370",
+          "https://sunnah.com/muslim:406"
+        ],
+        "source_evidence_preserved": true
+      }
     },
     {
       "id": 273,
@@ -29329,7 +29392,17 @@
         "source": "[سجل 380] مُعَدَّلٌ (اجْتِهَادٌ فِي التَّعْدَادِ الْمُوَحَّدِ)."
       },
       "source_name_original": "وِرْدُ الـ 100 (5 - مُعَدَّلٌ): «لَا إِلَهَ إِلَّا اللَّهُ»",
-      "source_default_count_original": "عَدَدٌ مَفْتُوحٌ (مِئَاتٌ / حَسَبَ التَّيَسُّرِ)"
+      "source_default_count_original": "عَدَدٌ مَفْتُوحٌ (مِئَاتٌ / حَسَبَ التَّيَسُّرِ)",
+      "quality_review": {
+        "status": "resolved",
+        "resolution_code": "open_count_no_hundred_assignment",
+        "note": "التهليل ذكر ثابت؛ لا ينسب له عدد مئات من التخريج المذكور. العدد مفتوح، وتبقى صيغة المصدر الاجتهادية محفوظة.",
+        "canonical_id": null,
+        "references": [
+          "https://sunnah.com/tirmidhi:3383"
+        ],
+        "source_evidence_preserved": true
+      }
     },
     {
       "id": 279,
@@ -29469,7 +29542,18 @@
         "source": "[سجل 386] مُعَدَّلٌ (اجْتِهَادٌ فِي التَّعْدَادِ الْمُوَحَّدِ).\n\n[سجل 397] الْبُخَارِيُّ (6406)، مُسْلِمٌ (2694)."
       },
       "source_name_original": "«سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ ال...",
-      "source_default_count_original": "عَدَدٌ مَفْتُوحٌ (مِئَاتٌ / حَسَبَ التَّيَسُّرِ)"
+      "source_default_count_original": "عَدَدٌ مَفْتُوحٌ (مِئَاتٌ / حَسَبَ التَّيَسُّرِ)",
+      "quality_review": {
+        "status": "resolved",
+        "resolution_code": "open_count_no_hundred_assignment",
+        "note": "فضل سبحان الله وبحمده سبحان الله العظيم ثابت؛ الحديث لا يحدد عدد مئات. العدد الاجتهادي 3 محفوظ دون نسبته للسنة.",
+        "canonical_id": null,
+        "references": [
+          "https://sunnah.com/bukhari:6406",
+          "https://sunnah.com/muslim:2694"
+        ],
+        "source_evidence_preserved": true
+      }
     },
     {
       "id": 280,
@@ -29591,7 +29675,17 @@
         "source": "[سجل 372] مُعَدَّلٌ (اجْتِهَادٌ فِي التَّعْدَادِ الْمُوَحَّدِ)."
       },
       "source_name_original": "وِرْدُ الـ 100 (1 - مُعَدَّلٌ): «سُبْحَانَ اللَّهِ»",
-      "source_default_count_original": "عَدَدٌ مَفْتُوحٌ (مِئَاتٌ / حَسَبَ التَّيَسُّرِ)"
+      "source_default_count_original": "عَدَدٌ مَفْتُوحٌ (مِئَاتٌ / حَسَبَ التَّيَسُّرِ)",
+      "quality_review": {
+        "status": "resolved",
+        "resolution_code": "open_count_no_hundred_assignment",
+        "note": "التسبيح مشروع مطلقًا؛ لا يثبت تخصيص هذا اللفظ وحده بمائة من المصدر المشار إليه. الصيغ الاجتهادية الأصلية محفوظة.",
+        "canonical_id": null,
+        "references": [
+          "https://sunnah.com/muslim:2695"
+        ],
+        "source_evidence_preserved": true
+      }
     },
     {
       "id": 281,
@@ -29708,7 +29802,17 @@
         "source": "[سجل 374] مُعَدَّلٌ (اجْتِهَادٌ فِي التَّعْدَادِ الْمُوَحَّدِ)."
       },
       "source_name_original": "وِرْدُ الـ 100 (2 - مُعَدَّلٌ): «الْحَمْدُ لِلَّهِ»",
-      "source_default_count_original": "عَدَدٌ مَفْتُوحٌ (مِئَاتٌ / حَسَبَ التَّيَسُّرِ)"
+      "source_default_count_original": "عَدَدٌ مَفْتُوحٌ (مِئَاتٌ / حَسَبَ التَّيَسُّرِ)",
+      "quality_review": {
+        "status": "resolved",
+        "resolution_code": "open_count_no_hundred_assignment",
+        "note": "الحمد ثابت وفضلها في الميزان صحيح؛ لا يحدد المصدر عدد مئات لهذا اللفظ منفردًا. الصيغة الاجتهادية محفوظة.",
+        "canonical_id": null,
+        "references": [
+          "https://sunnah.com/muslim:223"
+        ],
+        "source_evidence_preserved": true
+      }
     },
     {
       "id": 282,
@@ -29821,7 +29925,17 @@
         "source": "[سجل 376] مُعَدَّلٌ (اجْتِهَادٌ فِي التَّعْدَادِ الْمُوَحَّدِ)."
       },
       "source_name_original": "وِرْدُ الـ 100 (3 - مُعَدَّلٌ): «اللَّهُ أَكْبَرُ»",
-      "source_default_count_original": "عَدَدٌ مَفْتُوحٌ (مِئَاتٌ / حَسَبَ التَّيَسُّرِ)"
+      "source_default_count_original": "عَدَدٌ مَفْتُوحٌ (مِئَاتٌ / حَسَبَ التَّيَسُّرِ)",
+      "quality_review": {
+        "status": "resolved",
+        "resolution_code": "open_count_no_hundred_assignment",
+        "note": "التكبير ذكر مشروع مطلقًا؛ مسلم 223 لا يخصصه بمئات منفردة. الصيغة الاجتهادية الأصلية محفوظة.",
+        "canonical_id": null,
+        "references": [
+          "https://sunnah.com/muslim:223"
+        ],
+        "source_evidence_preserved": true
+      }
     },
     {
       "id": 283,
@@ -35982,7 +36096,17 @@
           "rule_id": null
         }
       },
-      "source_text_original": "«اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكُفْرِ وَالْفَقْرِ» / «اللَّهُمَّ عَافِنِي فِي بَدَنِي...» (وَمِنْهَا سُؤَالُ الْعَفْوِ وَالْمَغْفِرَةِ فِي الدُّنْيَا وَالْآخِرَةِ)."
+      "source_text_original": "«اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكُفْرِ وَالْفَقْرِ» / «اللَّهُمَّ عَافِنِي فِي بَدَنِي...» (وَمِنْهَا سُؤَالُ الْعَفْوِ وَالْمَغْفِرَةِ فِي الدُّنْيَا وَالْآخِرَةِ).",
+      "quality_review": {
+        "status": "resolved",
+        "resolution_code": "full_text_and_blank_title_preserved",
+        "note": "النص الكامل والعدد ثلاثًا صباحًا ومساءً مثبتان في أبي داود 5090. الاسم الفارغ متعمد ويظل فارغًا؛ لم تُعدّل عضويات المجموعات.",
+        "canonical_id": null,
+        "references": [
+          "https://sunnah.com/abudawud:5090"
+        ],
+        "source_evidence_preserved": true
+      }
     },
     {
       "id": 343,
@@ -62041,7 +62165,11 @@
     ],
     "source_matrix_membership_count": 579,
     "runtime_group_placement_count": 576,
-    "quality_followup_record_ids": [
+    "quality_followup_record_ids": [],
+    "completed": true,
+    "non_destructive": true,
+    "group_membership_changed": false,
+    "resolved_quality_followup_record_ids": [
       52,
       159,
       342,
@@ -62055,8 +62183,119 @@
       281,
       282
     ],
-    "completed": true,
-    "non_destructive": true,
-    "group_membership_changed": false
+    "quality_followup_resolutions": [
+      {
+        "record_id": 52,
+        "status": "resolved",
+        "resolution_code": "duplicate_alias_preserved",
+        "note": "سجل مصدر مقتطف مكرر؛ يحفظ كسجل مصدر، ويرتبط قانونيًا بالسجل 53. لا يحذف النص الأصلي ولا ينشأ ذكر ثانٍ في runtime.",
+        "canonical_id": 53
+      },
+      {
+        "record_id": 159,
+        "status": "resolved",
+        "resolution_code": "duplicate_alias_preserved",
+        "note": "مقتطف مكرر/متداخل؛ يحفظ كسجل مصدر ويرتبط بالسجل 158. لا ينشأ موضع runtime مكرر.",
+        "canonical_id": 158
+      },
+      {
+        "record_id": 342,
+        "status": "resolved",
+        "resolution_code": "full_text_and_blank_title_preserved",
+        "note": "النص الكامل والعدد ثلاثًا صباحًا ومساءً مثبتان في أبي داود 5090. الاسم الفارغ متعمد ويظل فارغًا؛ لم تُعدّل عضويات المجموعات.",
+        "references": [
+          "https://sunnah.com/abudawud:5090"
+        ]
+      },
+      {
+        "record_id": 191,
+        "status": "resolved",
+        "resolution_code": "distinct_hadith_count_paths",
+        "note": "فصل المائة يوميًا عن العشر في رواية مستقلة وعن مرة صباحًا ومساءً في أبي داود 5077. عبارة مرة عند الكسل لا تعتمد؛ تبقى في بيانات المصدر الخام فقط. العدد الاجتهادي 3 محفوظ منفصلًا.",
+        "references": [
+          "https://sunnah.com/bukhari:3293",
+          "https://sunnah.com/muslim:2691",
+          "https://sunnah.com/muslim:2693",
+          "https://sunnah.com/abudawud:5077"
+        ]
+      },
+      {
+        "record_id": 192,
+        "status": "resolved",
+        "resolution_code": "distinct_hadith_virtues_preserved",
+        "note": "حفظ مساري المائة يوميًا والمائة صباحًا ومساءً كفضلين مستقلين؛ لا يدمجان في توقيت واحد.",
+        "references": [
+          "https://sunnah.com/muslim:2691",
+          "https://sunnah.com/muslim:2692"
+        ]
+      },
+      {
+        "record_id": 247,
+        "status": "resolved",
+        "resolution_code": "unsupported_fixed_counts_not_adopted",
+        "note": "دعاء ذي النون ثابت، لكن حديث الترمذي 3505 لا يخصصه بثلاث أو مائة. القيمة التشغيلية 1 مع عدد مرن؛ الأعداد الأصلية تبقى محفوظة في count_variants.",
+        "references": [
+          "https://sunnah.com/tirmidhi:3505",
+          "https://quran.com/21/87"
+        ]
+      },
+      {
+        "record_id": 272,
+        "status": "resolved",
+        "resolution_code": "open_count_no_daily_hundred",
+        "note": "الصلاة الإبراهيمية ثابتة، ولا يثبت في تخريجها عدد يومي مائة؛ العدد مفتوح، مع حفظ سجل المصدر الاجتهادي.",
+        "references": [
+          "https://sunnah.com/bukhari:3370",
+          "https://sunnah.com/muslim:406"
+        ]
+      },
+      {
+        "record_id": 278,
+        "status": "resolved",
+        "resolution_code": "open_count_no_hundred_assignment",
+        "note": "التهليل ذكر ثابت؛ لا ينسب له عدد مئات من التخريج المذكور. العدد مفتوح، وتبقى صيغة المصدر الاجتهادية محفوظة.",
+        "references": [
+          "https://sunnah.com/tirmidhi:3383"
+        ]
+      },
+      {
+        "record_id": 279,
+        "status": "resolved",
+        "resolution_code": "open_count_no_hundred_assignment",
+        "note": "فضل سبحان الله وبحمده سبحان الله العظيم ثابت؛ الحديث لا يحدد عدد مئات. العدد الاجتهادي 3 محفوظ دون نسبته للسنة.",
+        "references": [
+          "https://sunnah.com/bukhari:6406",
+          "https://sunnah.com/muslim:2694"
+        ]
+      },
+      {
+        "record_id": 280,
+        "status": "resolved",
+        "resolution_code": "open_count_no_hundred_assignment",
+        "note": "التسبيح مشروع مطلقًا؛ لا يثبت تخصيص هذا اللفظ وحده بمائة من المصدر المشار إليه. الصيغ الاجتهادية الأصلية محفوظة.",
+        "references": [
+          "https://sunnah.com/muslim:2695"
+        ]
+      },
+      {
+        "record_id": 281,
+        "status": "resolved",
+        "resolution_code": "open_count_no_hundred_assignment",
+        "note": "الحمد ثابت وفضلها في الميزان صحيح؛ لا يحدد المصدر عدد مئات لهذا اللفظ منفردًا. الصيغة الاجتهادية محفوظة.",
+        "references": [
+          "https://sunnah.com/muslim:223"
+        ]
+      },
+      {
+        "record_id": 282,
+        "status": "resolved",
+        "resolution_code": "open_count_no_hundred_assignment",
+        "note": "التكبير ذكر مشروع مطلقًا؛ مسلم 223 لا يخصصه بمئات منفردة. الصيغة الاجتهادية الأصلية محفوظة.",
+        "references": [
+          "https://sunnah.com/muslim:223"
+        ]
+      }
+    ],
+    "approval_required_record_ids": []
   }
 }

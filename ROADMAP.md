@@ -12,7 +12,8 @@
 - [x] Include the three category counts in each day's accessibility description.
 - [x] Carry category counts from future projections and immutable/live closure snapshots.
 - [x] Add domain coverage for category-count projection and set the monthly save/restore fixture to 13, 14 and 15.
-- [ ] Run exact-main verification using a [verify] commit message.
+- [x] Close all 12 V12 quality follow-ups with per-record resolution notes, preserved source evidence and regression tests.
+- [x] Correct record 247's effective numeric count to the approved flexible default of 1 while preserving original source count variants.
 - [ ] Complete edit/reopen acceptance and remaining reader/progress/device gates.
 - No APK or emulator.
 

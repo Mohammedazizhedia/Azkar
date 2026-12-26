@@ -1,7 +1,7 @@
 ## 2026-12-26 — V12 duplicate resolution and quality closeout
 
 - Source JSON retains 388 source rows and 579 original matrix memberships. Three explicitly linked duplicate aliases (52→53, 159→158, 344→343) now import as 385 canonical dhikr and 576 non-duplicated group placements; original source rows and group matrix remain unchanged.
-- Completed the 12 flagged quality follow-ups: restored the complete reviewed text for 342; clarified count paths for 191/192; removed unsupported fixed-count implications from 247 and 272–282; cleaned misleading display labels while retaining original names, count variants and source annotations.
+- Closed the 12 V12 quality follow-ups with explicit per-record resolution notes and evidence references. Records 52/159 remain source aliases of 53/158; 342 retains its full text and intentionally blank name; count pathways for 191/192 are separated; unsupported fixed counts are not promoted for 247 and 272–282. Original count variants and annotations remain preserved.
 - Open/flexible repetition settings now import as user-selectable instead of being accidentally fixed at one.
 - Added unit coverage for duplicate alias resolution, canonical placement union, source matrix retention, complete reviewed wording, safe count options and ijtihadi preservation; updated Android asset acceptance counts.
 - No source row, original excerpt, source reference or group membership was deleted/reclassified. No APK and no emulator.
@@ -12,7 +12,7 @@
 - Added domain coverage for carrying per-axis counts through the calendar projection; the monthly store round-trip fixture now uses 13, 14 and 15.
 - Exact-head verification must be run from a commit marked [verify]. The previous calendar-indicator push was skipped because its commit message did not include the workflow trigger.
 - V12 audit on main: 388 canonical records, 579 active placements, 28 active groups, 357 detailed review records linked to all 388 canonical records, and zero pending review records. Editorial classification: 342 verified, 39 ijtihad, 7 rejected. No content was deleted.
-- V12 follow-ups remain: 12 quality follow-ups across records 52, 159, 342, 191, 192, 247, 272, 278, 279, 280, 281 and 282; 3 records carry explicit text-omission markers; 15 ijtihadi forms are intentionally reference-exempt. Keep these visible and do not silently normalize or delete them.
+- V12 quality follow-ups: 12 resolved with explicit decisions; zero pending. Three other records retain explicit text-omission markers, and 15 ijtihadi forms remain reference-exempt. Preserve these markers and source evidence; do not silently normalize or delete them.
 - No APK and no emulator.
 
 ## 2026-12-26 — Shared monthly day picker
