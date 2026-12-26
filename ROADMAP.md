@@ -1,3 +1,13 @@
+## 2026-12-26 — Schedule validation hardening
+
+- [x] Require at least one selected weekday for Quran weekly recurrence.
+- [x] Include Quran schedule end-date validity in the save gate.
+- [x] Confirm equivalent weekly/end-date validation in Adhkar and Prayer editors.
+- [ ] Exact-head Kotlin compilation, unit tests, Android test compilation, and lint.
+- [ ] Device acceptance on phone and MatePad; APK only after explicit request.
+
+---
+
 ## 2026-12-26 — Phone responsiveness and named Adhkar cards
 
 - [x] Wrap schedule choices into responsive rows for narrow phone screens.
