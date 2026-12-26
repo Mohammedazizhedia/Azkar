@@ -661,12 +661,12 @@ private fun AzkarApp(
         val loadResult = withContext(Dispatchers.IO) {
             val repository = LocalContentRepository(context.applicationContext)
             val sourceResult = runCatching {
-                val sourceJson = context.assets.open("content/azkar-encyclopedia-v12.source.json")
+                val sourceJson = context.assets.open("content/azkar-encyclopedia-v11.source.json")
                     .bufferedReader(Charsets.UTF_8).use { reader -> reader.readText() }
                 AzkarEncyclopediaJsonImporter.importDraft(sourceJson, stableEncyclopediaBatchId(sourceJson))
             }
             var storageError = sourceResult.exceptionOrNull()?.let {
-                it.message ?: "تعذرت قراءة ملف الأذكار المعتمد azkar-encyclopedia-v12.source.json."
+                it.message ?: "تعذرت قراءة ملف الأذكار المعتمد azkar-encyclopedia-v11.source.json."
             }
             val authoritativePackage = sourceResult.getOrNull()
             val installedPackage = if (authoritativePackage != null) {
@@ -6310,7 +6310,7 @@ private fun SettingsDialog(
                         Text("مكان واحد لمراجعة أصول المحتوى وإصداراته بدل تكرار بيانات المصدر داخل صفحات القراءة.", color = palette.muted, fontSize = 11.sp, lineHeight = 16.sp)
                         HorizontalDivider(color = palette.accent.copy(alpha = .18f))
                         Text("موسوعة الأذكار", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                        Text("ملف المصدر المعتمد داخل التطبيق: azkar-encyclopedia-v12.source.json (V12). المراجع النصية الواردة في السجلات مجمعة أدناه.", color = palette.text, fontSize = 11.sp, lineHeight = 16.sp)
+                        Text("ملف المصدر النشط داخل التطبيق: azkar-encyclopedia-v11.source.json (V11). أما V12 فتبقى منفصلة حتى اكتمال التوثيق والموافقة على الدمج. المراجع النصية الواردة في السجلات مجمعة أدناه.", color = palette.text, fontSize = 11.sp, lineHeight = 16.sp)
                         Text("نص القرآن – حفص عن عاصم", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                         Text("quran-ws/quran-text • الإصدار 0.1.0. النص مبني على حزمة مجمع الملك فهد UthmanicHafs-v-3.0.", color = palette.text, fontSize = 11.sp, lineHeight = 16.sp)
                         Text("صفحات المصحف", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
