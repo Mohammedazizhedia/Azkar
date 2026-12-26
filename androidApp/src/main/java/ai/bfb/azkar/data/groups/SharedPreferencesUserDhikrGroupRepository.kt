@@ -67,6 +67,20 @@ class SharedPreferencesUserDhikrGroupRepository(
     }
 
     private fun clearLegacyStore() {
+        val oldV1 = legacyPreferences.getString(KEY_GROUPS_V1, null)
+        val oldV2 = legacyPreferences.getString(KEY_GROUPS_V2, null)
+        val oldV1Hash = legacyPreferences.getString(KEY_GROUPS_V1_PROJECTION_SHA256, null)
+        val archive = preferences.edit()
+        if (oldV1 != null && !preferences.contains(KEY_GROUPS_V1_ARCHIVE)) {
+            archive.putString(KEY_GROUPS_V1_ARCHIVE, oldV1)
+        }
+        if (oldV2 != null && !preferences.contains(KEY_GROUPS_V2_ARCHIVE)) {
+            archive.putString(KEY_GROUPS_V2_ARCHIVE, oldV2)
+        }
+        if (oldV1Hash != null && !preferences.contains(KEY_GROUPS_V1_PROJECTION_SHA256_ARCHIVE)) {
+            archive.putString(KEY_GROUPS_V1_PROJECTION_SHA256_ARCHIVE, oldV1Hash)
+        }
+        check(archive.commit()) { "New groups were saved, but legacy recovery snapshots could not be archived" }
         check(legacyPreferences.edit()
             .remove(KEY_GROUPS_V1)
             .remove(KEY_GROUPS_V2)
@@ -80,6 +94,9 @@ class SharedPreferencesUserDhikrGroupRepository(
         const val KEY_GROUPS_V5 = "user_dhikr_groups_v5"
         const val KEY_GROUPS_V2 = "custom_dhikr_groups_v2"
         const val KEY_GROUPS_V1_PROJECTION_SHA256 = "custom_dhikr_groups_v1_projection_sha256"
+        const val KEY_GROUPS_V1_ARCHIVE = "legacy_custom_dhikr_groups_v1_archive"
+        const val KEY_GROUPS_V2_ARCHIVE = "legacy_custom_dhikr_groups_v2_archive"
+        const val KEY_GROUPS_V1_PROJECTION_SHA256_ARCHIVE = "legacy_custom_dhikr_groups_v1_projection_sha256_archive"
         const val KEY_GROUPS_V1 = "custom_dhikr_groups_v1"
         const val MAX_GROUPS = 100
 
