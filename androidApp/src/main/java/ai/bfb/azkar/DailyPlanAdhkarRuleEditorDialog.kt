@@ -255,6 +255,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
         )
     }
 
+    // New group creation is a separate flow: the legacy authoring controls below are not rendered until the name is confirmed.
     if (!needsNewGroupName || groupNameConfirmed) {
     AlertDialog(
         onDismissRequest = onDismiss,
