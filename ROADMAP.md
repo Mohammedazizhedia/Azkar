@@ -5007,3 +5007,14 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - New group creation now uses the dedicated `DailyPlanAdhkarGroupFirstDialog.kt` component; old link/composite-group authoring state is absent from that component.
 - The former mixed editor is retained under the explicit legacy name for records that were already saved as group links, so their existing data remains editable rather than being discarded.
 - Next gate: compile + tests + lint, then a tablet/phone APK validation. The GitHub push workflows for this source-only ref were skipped, so automated verification has not yet run.
+
+
+## Closed work item — replace legacy Daily Plan adhkar groups (2026-12-26)
+- [x] Remove legacy mixed editor and group-link mutation API.
+- [x] Persist group names and IDs on V2 plan members; stop Daily Plan from loading/writing the global user-group tree.
+- [x] Reset selection state on every new-group entry and remove old forced-selection logic.
+- [x] Purge legacy group-linked members from active V2 rules and date overrides.
+- [x] Render group cards and member lists from V2 plan members; de-duplicate canonical dhikr IDs.
+- [x] Add regression test for new-group persistence and legacy-item purge.
+- [ ] Pass CI (unit tests, Kotlin compile, Android test compile, lint).
+- [ ] User device acceptance test after a later authorized APK build.

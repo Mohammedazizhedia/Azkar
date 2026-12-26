@@ -3785,3 +3785,14 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Selection persistence uses all selected source placements, including selections hidden by the current search filter.
 - Static isolation check: the new component contains no legacy link/composite-group authoring state or repository access.
 - Device validation and Android compilation remain pending; do not treat this change as fully verified until CI and a device test pass.
+
+
+## 2026-12-26 — Daily Plan adhkar group system replacement
+- Removed the mixed legacy adhkar editor and its legacy group-link/composite-group authoring API.
+- New groups are now stored directly as V2 plan members using a unique plan-group ID and a persisted group name; the Daily Plan no longer reads or writes the old global user-group tree.
+- New-group entry points clear any stale edit target and increment a creation-session key. Selection state starts empty for every new group; there is no existing-placement lock or forced checkbox state.
+- Section, subgroup and individual selection toggles are reversible. Search filtering does not discard selected members, and canonical dhikr IDs are de-duplicated before save.
+- The rule store purges legacy group-link/member items from active routines, scheduled rules and date overrides when loading; unrelated ungrouped adhkar and plan records are retained.
+- Group cards, member lists, counters and group opening now resolve from the V2 plan members themselves. Saved group targets and names are persisted with each member.
+- Added an Android instrumentation test for new group metadata round-trip and legacy group-item purge.
+- Verification gate: run unit tests, Kotlin compilation, Android test compilation and lint. No APK build or emulator run is authorized or claimed by this change.

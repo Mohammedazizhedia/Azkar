@@ -5732,3 +5732,13 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - Former mixed editor renamed to `LegacyDailyPlanAdhkarRuleEditorDialog` and retained for existing legacy linked-group edits only. New-group creation no longer enters that code path.
 - Data and migration readers were not deleted; the isolation target is the authoring UI/call path, preserving old saved data.
 - Status: source separation and static symbol audit completed; automated compile/test and device verification are still pending. No APK has been built for this change.
+
+
+## Latest handoff — 2026-12-26: Daily Plan adhkar group replacement
+- Active creation component: `DailyPlanAdhkarGroupFirstDialog.kt` only.
+- Removed `DailyPlanAdhkarRuleEditorDialog.kt` (the mixed legacy editor), `NewCompositeGroupDraft`, legacy group selection/delegation and `DailyPlanAdhkarRuleRepository.updateGroupLink`.
+- New group storage: V2 plan rules; every member carries `adhkarGroupId`, `adhkarGroupName`, and its own V11 canonical/source-placement IDs. No global user-group tree is used by Daily Plan creation or display.
+- Selection reset: all new-group entry points clear stale edit state and increment `adhkarEditorSession`; the editor keys all selection and schedule state to that session. New groups start with zero selected items and all checks can be removed.
+- Legacy active V2 group-linked members are purged by `DailyPlanRuleStore.load()`; only records with no group identity or with the new plan-owned group name survive. Immutable closed-day archives are not rewritten.
+- New test: `planOwnedAdhkarGroupsRoundTripAndLegacyGroupItemsArePurged`.
+- Status: implementation committed; CI verification pending. No APK built and no emulator run.
