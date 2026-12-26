@@ -1,3 +1,13 @@
+## 2026-12-26 — Daily Plan Quran cards and reader return state
+
+- Quran targets now render as larger, colored 3D cards; the full card opens the Quran reader directly when its target is trusted.
+- The card title resolves to the canonical Surah/Juz/Hizb/page-range label. Completed page targets show a visible check and **اكتمل**.
+- Persisted Daily Plan UI state now restores the selected date, Create/View/Achievement workspace, selected axis, scroll offset, and last-opened Quran projection after returning from the reader or recreating the screen.
+- MainActivity records the plan date before opening Quran so reader Back returns to the same day.
+- Source commits: `2140aeb`, `c49e1fd`, `6ea11e8`, `6fa3dc5`, `83e962b`, `51cbae7`. Exact-head verification pending. No APK or emulator.
+
+---
+
 ## 2026-12-26 — Daily Plan group-first schedule redesign (active)
 
 - Replaced Quran and Prayer's separate routine/non-routine creation buttons with one create action per axis.
