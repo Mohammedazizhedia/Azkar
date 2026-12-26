@@ -134,7 +134,6 @@ internal fun DailyPlanDashboardV2Screen(
     initialSelectedDate: LocalDate? = null,
     onBack: () -> Unit,
     onOpenAdhkar: (List<String>, Map<String, Int>, LocalDate, String, String?, String?, List<String>) -> Unit = { _, _, _, _, _, _, _ -> },
-    onUserGroupTreeChanged: () -> Unit = {},
     onOpenQuran: (ProjectedPlanItem, LocalDate) -> Unit,
 ) {
     val context = LocalContext.current
@@ -382,7 +381,6 @@ internal fun DailyPlanDashboardV2Screen(
             showVerificationColors = showVerificationColors,
             verificationColorStyle = verificationColorStyle,
             onOpenAdhkar = onOpenAdhkar,
-            onUserGroupTreeChanged = onUserGroupTreeChanged,
             onOpenQuran = { projected, date ->
                 planUiPreferences.edit()
                     .putInt("scroll_offset", planScrollState.value)
@@ -992,7 +990,7 @@ internal fun DailyPlanDashboardV2Content(
                                             title = "الأذكار",
                                             description = "اختيار مواضع موثقة من موسوعة V11",
                                             singleActionLabel = "إنشاء مجموعة أذكار",
-                                            onSingleAction = { adhkarInitialRoutine = true; showAdhkarEditor = true }
+                                            onSingleAction = { adhkarInitialRoutine = true; editingAdhkar = null; adhkarEditorSession++; showAdhkarEditor = true }
                                         )
                                         DailyPlanCreateAxisCard(
                                             palette = palette,
@@ -1435,7 +1433,7 @@ internal fun DailyPlanDashboardV2Content(
                                             }
                                         } else {
                                             Text(
-                                                "لا توجد مجموعة أذكار مرتبطة بالخطة بعد. أضف رابط مجموعة محفوظة ليظهر هنا.",
+                                                "لا توجد مجموعات أذكار في الخطة بعد. أنشئ مجموعة جديدة من قسم الإنشاء.",
                                                 color = palette.muted,
                                                 fontSize = 10.sp,
                                                 textAlign = TextAlign.End,
@@ -2476,7 +2474,7 @@ internal fun DailyPlanDashboardV2Content(
                                 val placement = v11PlacementById[item.sourcePlacementId]
                                 val content = v11DhikrById[item.canonicalContentId]
                                 if (placement != null && content != null) {
-                                    listOf(SelectedAdhkarPlacement(content, placement, null, item.adhkarGroupId))
+                                    listOf(SelectedAdhkarPlacement(content, placement, null, item.adhkarGroupId, item.adhkarGroupName))
                                 } else emptyList()
                             }.orEmpty()
                             DailyPlanAdhkarRuleEditorDialog(
@@ -2919,55 +2917,6 @@ private fun isV2DefaultPrayerCompleted(
         itemId.startsWith("prayer-default-adhan-dua-") -> record.duaAfterAdhanCompleted
         itemId.startsWith("prayer-default-post-adhkar-") -> record.postPrayerAdhkarCompleted
         else -> false
-    }
-}
-
-
-@Composable
-private fun DailyPlanGroupDragHandle(
-    itemId: String,
-    siblingIds: List<String>,
-    rowCenters: MutableMap<String, Float>,
-    accent: androidx.compose.ui.graphics.Color,
-    onDrop: (String) -> Unit
-) {
-    var handleCenterX by remember(itemId) { mutableFloatStateOf(0f) }
-    Box(
-        modifier = Modifier.size(AzkarVisualTokens.DAILY_PLAN_MIN_TOUCH_TARGET_DP.dp)
-            .onGloballyPositioned { coordinates ->
-                handleCenterX = coordinates.positionInRoot().x + coordinates.size.width / 2f
-                rowCenters[itemId] = handleCenterX
-            }
-            .pointerInput(itemId, siblingIds) {
-                var draggedCenterX = 0f
-                var targetId: String? = null
-                detectDragGesturesAfterLongPress(
-                    onDragStart = { touch ->
-                        draggedCenterX = handleCenterX + touch.x - size.width / 2f
-                        targetId = itemId
-                    },
-                    onDrag = { change, dragAmount ->
-                        change.consume()
-                        draggedCenterX += dragAmount.x
-                        targetId = siblingIds.asSequence()
-                            .filter { it != itemId && rowCenters.containsKey(it) }
-                            .minByOrNull { kotlin.math.abs((rowCenters[it] ?: Float.MAX_VALUE) - draggedCenterX) }
-                    },
-                    onDragEnd = {
-                        targetId?.takeIf { it != itemId }?.let(onDrop)
-                        targetId = null
-                    },
-                    onDragCancel = { targetId = null }
-                )
-            },
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(
-            Icons.Default.DragHandle,
-            contentDescription = "اضغط مطولًا واسحب لإعادة ترتيب المجموعة",
-            tint = accent,
-            modifier = Modifier.size(24.dp)
-        )
     }
 }
 
