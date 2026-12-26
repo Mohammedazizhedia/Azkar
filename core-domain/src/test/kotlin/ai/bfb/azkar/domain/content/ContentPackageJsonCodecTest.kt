@@ -16,7 +16,7 @@ class ContentPackageJsonCodecTest {
         dhikr = listOf(
             DhikrContent(
                 id = "dhikr-1",
-                titleAr = "ذكر تجريبي",
+                titleAr = "",
                 bodyAr = "النص كما ورد",
                 provenance = ContentProvenance(
                     kind = ProvenanceKind.USER_MESSAGE,
@@ -33,8 +33,24 @@ class ContentPackageJsonCodecTest {
                 repetition = RepetitionDefinition(
                     defaultCount = 10,
                     options = listOf(10, 100),
-                    selectionPolicy = CountSelectionPolicy.USER_SELECTABLE
+                    selectionPolicy = CountSelectionPolicy.USER_SELECTABLE,
+                    defaultComponents = listOf(
+                        RepetitionComponent("part-a", "الجزء الأول", 3),
+                        RepetitionComponent("part-b", "الجزء الثاني", 1)
+                    ),
+                    ijtihadiComponents = listOf(
+                        RepetitionComponent("part-a", "الجزء الأول", 3),
+                        RepetitionComponent("part-b", "الجزء الثاني", 1)
+                    ),
+                    requiresComponentCounts = true,
+                    flexible = true
                 ),
+                sectionId = "group_001",
+                sectionTitleAr = "الأوراد اليومية",
+                subgroupId = "group_001_sub_01",
+                subgroupTitleAr = "مجموعة فرعية أولى",
+                subgroupIds = listOf("group_001_sub_01", "group_001_sub_02"),
+                subgroupTitlesAr = listOf("مجموعة فرعية أولى", "مجموعة فرعية ثانية"),
                 occasionTriggers = listOf(
                     HijriOccasionTrigger(
                         id = "friday",
@@ -53,6 +69,18 @@ class ContentPackageJsonCodecTest {
     fun preservesOccasionTriggersAcrossEncodeDecode() {
         val original = packageWithTrigger()
         assertEquals(original, ContentPackageJsonCodec.decode(ContentPackageJsonCodec.encode(original)))
+    }
+
+    @Test
+    fun preservesBlankNamesOverlappingSubgroupsAndMultipartCounts() {
+        val original = packageWithTrigger()
+        val decoded = ContentPackageJsonCodec.decode(ContentPackageJsonCodec.encode(original))
+        assertEquals("", decoded.dhikr.single().titleAr)
+        val placement = decoded.placements.single()
+        assertEquals(listOf("group_001_sub_01", "group_001_sub_02"), placement.subgroupIds)
+        assertEquals(listOf(3, 1), placement.repetition.defaultComponents.map { it.value })
+        assertEquals(true, placement.repetition.requiresComponentCounts)
+        assertEquals(true, placement.repetition.flexible)
     }
 
     @Test
