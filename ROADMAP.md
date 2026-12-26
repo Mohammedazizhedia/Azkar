@@ -1,3 +1,15 @@
+## 2026-12-26 — Daily Plan schedule editor completion pass
+
+- [x] Adhkar monthly recurrence now accepts one or more selected days (1–31), rather than silently using only the creation date.
+- [x] Adhkar yearly recurrence now accepts an independent month/day from a calendar picker.
+- [x] Quran yearly recurrence now accepts an independent month/day from a calendar picker.
+- [x] Prayer yearly recurrence now accepts an independent month/day from a calendar picker.
+- [x] Confirmed the Daily Plan source package is loaded from `azkar-encyclopedia-v12.source.json` in `MainActivity.kt`; active specification references corrected from V11 to V12.
+- [ ] Verify latest exact-main CI run (Kotlin/unit tests/Android test compilation/lint).
+- [ ] Verify schedule serialization round trips and edit/reopen state for all three axes.
+- [ ] Complete reader-return, view-card, progress isolation, and device acceptance gates.
+- No APK or emulator.
+
 ## 2026-12-26 — Reversible V12 source selection
 
 - [x] Centralize parent-group/subgroup selection transitions in a domain operation.
