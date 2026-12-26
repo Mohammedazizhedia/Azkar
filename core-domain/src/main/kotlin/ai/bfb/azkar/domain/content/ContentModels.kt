@@ -75,7 +75,8 @@ data class DhikrContent(
 ) {
     init {
         require(id.isNotBlank())
-        require(titleAr.isNotBlank())
+        // V12 permits intentionally blank names; consumers must display the matn
+        // without inventing a title or exposing internal source IDs.
         require(bodyAr.isNotBlank())
         require(revision >= 1)
     }
@@ -135,6 +136,20 @@ data class DhikrPlacement(
 
 enum class DhikrCollection { MORNING, EVENING, AFTER_PRAYER, GENERAL }
 
+data class RepetitionComponent(
+    val key: String,
+    val labelAr: String,
+    val value: Int,
+    val unit: String = "repetitions"
+) {
+    init {
+        require(key.isNotBlank())
+        require(labelAr.isNotBlank())
+        require(value >= 1)
+        require(unit.isNotBlank())
+    }
+}
+
 data class RepetitionDefinition(
     val defaultCount: Int?,
     val options: List<Int> = emptyList(),
@@ -145,7 +160,11 @@ data class RepetitionDefinition(
     /** Optional personal/editorial count, separate from the source default. */
     val ijtihadiCount: Int? = null,
     /** Original ijtihadi-count wording retained for audit and provenance. */
-    val sourceIjtihadiTextAr: String? = null
+    val sourceIjtihadiTextAr: String? = null,
+    val defaultComponents: List<RepetitionComponent> = emptyList(),
+    val ijtihadiComponents: List<RepetitionComponent> = emptyList(),
+    val requiresComponentCounts: Boolean = false,
+    val flexible: Boolean = false
 ) {
     init {
         require(defaultCount == null || defaultCount >= 1)
@@ -155,6 +174,9 @@ data class RepetitionDefinition(
         require(ijtihadiCount == null || ijtihadiCount >= 1)
         require(sourceTextAr == null || sourceTextAr.isNotBlank())
         require(sourceIjtihadiTextAr == null || sourceIjtihadiTextAr.isNotBlank())
+        require(defaultComponents.map { it.key }.distinct().size == defaultComponents.size)
+        require(ijtihadiComponents.map { it.key }.distinct().size == ijtihadiComponents.size)
+        require(!requiresComponentCounts || defaultComponents.isNotEmpty())
         require(
             selectionPolicy != CountSelectionPolicy.FIXED ||
                 (defaultCount != null && options.isEmpty())
