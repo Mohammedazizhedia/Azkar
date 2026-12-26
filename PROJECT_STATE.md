@@ -1,3 +1,12 @@
+## 2026-12-26 — Unified group composition editor
+
+- Merged saved-group composition and direct dhikr selection into the same create/edit flow; removed the separate “include groups” dialog and its duplicate row action.
+- Group creation/edit now saves name, description, color, ordered direct dhikr IDs, and ordered included-group IDs in one repository write.
+- Existing groups remain references (not copied records); a dhikr remains one personal-library record even when reused by multiple groups.
+- The editor prevents selecting the current group, its parent/child path, and groups that would create a composition cycle. Existing selected memberships remain visible so they can be removed.
+- Added a domain regression test for saving a composed group and direct members atomically.
+- No canonical V12 taxonomy, source group, personal dhikr record, or historical group data was deleted or reclassified. No APK or emulator.
+
 ## 2026-12-26 — V12 count integrity and group-label correction
 
 - Preserved the existing 388 canonical records, 28 source groups, 579 memberships, 42 subgroups, and empty initial custom-group collection.
