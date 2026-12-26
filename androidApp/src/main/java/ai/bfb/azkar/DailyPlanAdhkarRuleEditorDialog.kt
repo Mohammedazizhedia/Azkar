@@ -259,13 +259,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
             title = { Text("إنشاء مجموعة أذكار مركبة") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
-                        value = compositeGroupName,
-                        onValueChange = { compositeGroupName = it.take(80) },
-                        label = { Text("اسم المجموعة") },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
+                    Text("اسم المجموعة المعتمد: $selectedGroupName", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
                     Text("اختر المجموعات التي ستضمها. سيظل كل محتوى في مجموعته الأصلية، ويُزال تكرار الذكر عند العرض.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     LazyColumn(Modifier.fillMaxWidth().heightIn(max = 240.dp)) {
                         items(userGroups, key = { it.id }) { group ->
@@ -322,7 +316,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                     Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                         Text("طريقة الإضافة للخطة", style = MaterialTheme.typography.labelLarge)
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            FilterChip(selected = !linkExistingGroup, onClick = { linkExistingGroup = false; linkedGroupId = null }, label = { Text("اختيار أذكار") })
+                            FilterChip(selected = !linkExistingGroup, onClick = { linkExistingGroup = false }, label = { Text("اختيار أذكار") })
                             FilterChip(selected = linkExistingGroup, onClick = { linkExistingGroup = true }, label = { Text("اختيار مجموعات") })
                         }
                         if (linkExistingGroup) {
