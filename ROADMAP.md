@@ -1,3 +1,13 @@
+## 2026-12-26 — Unified group composition editor
+
+- [x] Combine saved-group references and direct dhikr selection in one create/edit flow.
+- [x] Remove the separate include-groups dialog and duplicate row action.
+- [x] Persist group details, direct ordered members, and included group IDs atomically.
+- [x] Prevent cyclic group selection while retaining existing selected groups for removal.
+- [x] Add regression coverage for atomic composed-group creation.
+- [ ] Exact-main Kotlin compilation, unit tests, Android test compilation, and lint.
+- [ ] Device acceptance on phone and MatePad. No APK or emulator unless explicitly requested.
+
 ## 2026-12-26 — V12 count integrity and display-label hardening
 
 - [x] Keep missing authored dhikr names blank; show content preview separately and never expose internal IDs.
