@@ -340,14 +340,13 @@ internal fun PrayerPlanGoalEditorDialog(
                             }
                             if (weekdays.isEmpty()) Text("اختر يومًا واحدًا على الأقل.", color = androidx.compose.material3.MaterialTheme.colorScheme.error, fontSize = 10.sp)
                         }
-                        PrayerGoalScheduleKind.MONTHLY -> OutlinedTextField(
-                            value = monthDays,
-                            onValueChange = { monthDays = it.filter { char -> char.isDigit() || char == ',' || char == '،' || char.isWhitespace() }.take(40) },
-                            modifier = Modifier.fillMaxWidth(),
-                            singleLine = true,
-                            label = { Text("أيام الشهر (مثال: 1، 15، 30)") },
-                            isError = monthDays.isNotBlank() && !scheduleValid
-                        )
+                        PrayerGoalScheduleKind.MONTHLY -> {
+                            DailyPlanMonthlyDayPicker(
+                                selectedDays = parsedMonthDays,
+                                onSelectionChange = { monthDays = it.sorted().joinToString(",") }
+                            )
+                            if (!scheduleValid) Text("اختر يومًا واحدًا على الأقل من 1 إلى 31.", color = MaterialTheme.colorScheme.error, fontSize = 10.sp)
+                        }
                         PrayerGoalScheduleKind.YEARLY -> {
                             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                                 Text("موعد التكرار السنوي: %02d/%02d".format(java.util.Locale.US, yearlyDate.dayOfMonth, yearlyDate.monthValue), color = palette.text, fontSize = 11.sp)
