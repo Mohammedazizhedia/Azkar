@@ -56,7 +56,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
         search.isBlank() || d.titleAr.contains(search, true) || d.bodyAr.contains(search, true) ||
             p.sectionTitleAr.orEmpty().contains(search, true) || p.subgroupTitleAr.orEmpty().contains(search, true)
     }.sortedWith(compareBy({ it.sectionTitleAr.orEmpty() }, { it.subgroupTitleAr.orEmpty() }, { it.position }))
-    val chosen = placements.filter { selected[it.id] == true }
+    val chosen = sourcePackage?.placements.orEmpty().filter { selected[it.id] == true }
     val until = untilText.trim().takeIf { it.isNotEmpty() }?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
     val recurrence: PlanRecurrence? = when (repeat) {
         CleanAdhkarRepeat.ONCE -> PlanRecurrence.Once(activeDate)
@@ -92,11 +92,20 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                                     Text(section, style = MaterialTheme.typography.titleSmall)
                                 }
                             }
-                            items(entries, key = { it.id }) { p ->
-                                val content = canonical[p.dhikrId]
-                                Row(Modifier.fillMaxWidth().clickable { selected[p.id] = selected[p.id] != true }.padding(start = 22.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    Checkbox(checked = selected[p.id] == true, onCheckedChange = { selected[p.id] = it })
-                                    Column { Text(content?.titleAr.orEmpty()); Text(content?.bodyAr.orEmpty(), style = MaterialTheme.typography.bodySmall, maxLines = 2) }
+                            entries.groupBy { it.subgroupTitleAr?.takeIf(String::isNotBlank) ?: "بدون مجموعة فرعية" }.forEach { (subgroup, subgroupEntries) ->
+                                item {
+                                    val ids = subgroupEntries.map { it.id }
+                                    Row(Modifier.padding(start = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        Checkbox(checked = ids.isNotEmpty() && ids.all { selected[it] == true }, onCheckedChange = { checked -> ids.forEach { selected[it] = checked } })
+                                        Text(subgroup, style = MaterialTheme.typography.labelLarge)
+                                    }
+                                }
+                                items(subgroupEntries, key = { it.id }) { p ->
+                                    val content = canonical[p.dhikrId]
+                                    Row(Modifier.fillMaxWidth().clickable { selected[p.id] = selected[p.id] != true }.padding(start = 30.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        Checkbox(checked = selected[p.id] == true, onCheckedChange = { selected[p.id] = it })
+                                        Column { Text(content?.titleAr.orEmpty()); Text(content?.bodyAr.orEmpty(), style = MaterialTheme.typography.bodySmall, maxLines = 2) }
+                                    }
                                 }
                             }
                         }
