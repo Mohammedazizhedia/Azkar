@@ -3675,7 +3675,7 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 
 ## 2026-12-26 — Editorial status import
 
-- Added explicit editorialStatus to all 388 V12 canonical records: 71 verified, 271 under review, 39 ijtihad, 7 rejected.
+- Added explicit editorialStatus to all 388 V12 canonical records: 76 verified, 266 under review, 39 ijtihad, 7 rejected.
 - Updated the V12 importer to respect explicit editorial status.
 - Extended the Android asset-import test with status assertions.
 - This is status integration only; source text/count/context corrections remain the next step. No APK or emulator run.
