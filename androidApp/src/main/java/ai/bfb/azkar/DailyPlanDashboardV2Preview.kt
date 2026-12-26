@@ -1192,12 +1192,13 @@ internal fun DailyPlanDashboardV2Content(
                                                         }
                                                     }
                                                     val groupMemberIdsForCard = groupItems.mapNotNull { it.item.canonicalContentId }.distinct()
+                                                    val groupTargetByDhikrId = groupItems.mapNotNull { projected -> projected.item.canonicalContentId?.let { it to projected.item.target.coerceAtLeast(1) } }.toMap()
                                                     val groupCompletedForCard = groupMemberIdsForCard.count { dhikrId ->
                                                         val progressContext = progressContextId ?: planGroupId
                                                         val current = progressContext?.let { contextId ->
                                                             dailyDhikrContextTotals[DailyPlanDhikrProgress.contextKey(dhikrId, contextId)] ?: 0
                                                         } ?: (dailyDhikrTotals[dhikrId] ?: 0)
-                                                        current >= resolveAdhkarTarget(dhikrId, planGroupId, 1).coerceAtLeast(1)
+                                                        current >= (groupTargetByDhikrId[dhikrId] ?: 1)
                                                     }
                                                     val groupPercentForCard = if (groupMemberIdsForCard.isEmpty()) 0 else
                                                         (groupCompletedForCard * 100 / groupMemberIdsForCard.size).coerceIn(0, 100)
@@ -1259,9 +1260,7 @@ internal fun DailyPlanDashboardV2Content(
                                                                         ?: existingDhikr?.sourceDefaultCount
                                                                         ?: existingDhikr?.initialTarget
                                                                         ?: 1
-                                                                    val target = existingDhikr?.let {
-                                                                        resolveAdhkarTarget(it.id, planGroupId, sourceTarget)
-                                                                    } ?: sourceTarget.coerceAtLeast(1)
+                                                                    val target = groupTargetByDhikrId[canonicalId] ?: sourceTarget.coerceAtLeast(1)
                                                                     val groupTitle = planGroupId?.let { adhkarGroupNames[it] }
                                                                         ?: placementLabel(section.placement)
                                                                     val cardDhikr = existingDhikr?.copy(
