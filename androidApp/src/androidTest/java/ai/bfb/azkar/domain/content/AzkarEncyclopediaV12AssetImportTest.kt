@@ -67,6 +67,18 @@ class AzkarEncyclopediaV12AssetImportTest {
             imported.dhikr.single { it.id == "encyclopedia-v12-350" }.editorialStatus
         )
 
+        assertEquals(76, imported.dhikr.count { it.editorialStatus == EditorialStatus.VERIFIED })
+        assertEquals(266, imported.dhikr.count { it.editorialStatus == EditorialStatus.UNDER_REVIEW })
+        assertEquals(39, imported.dhikr.count { it.editorialStatus == EditorialStatus.IJTIHAD })
+        assertEquals(7, imported.dhikr.count { it.editorialStatus == EditorialStatus.REJECTED })
+
+        val completedQuranIds = listOf(4, 14, 45, 50, 56, 57, 99, 115, 118, 149, 156, 160, 162, 168, 180)
+        completedQuranIds.forEach { sourceId ->
+            val body = imported.dhikr.single { it.id == "encyclopedia-v12-$sourceId" }.bodyAr
+            assertFalse(body.contains("..."), "Quran text $sourceId still contains an ellipsis")
+            assertFalse(body.contains("…"), "Quran text $sourceId still contains an ellipsis")
+        }
+
         val sourceSheetProjection = root.getJSONObject("source_sheet_projection")
         val prayerSheetRows = sourceSheetProjection.getJSONArray("أذكار وأدعية الصلاة")
         val prayerItems = (0 until prayerSheetRows.length())
