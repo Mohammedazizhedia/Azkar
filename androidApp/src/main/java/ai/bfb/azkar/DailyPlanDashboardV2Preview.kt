@@ -974,7 +974,7 @@ internal fun DailyPlanDashboardV2Content(
                                             icon = AzkarIconKind.COLLECTIONS,
                                             title = "الأذكار",
                                             description = "اختيار مواضع موثقة من موسوعة V11",
-                                            singleActionLabel = "إضافة أذكار",
+                                            singleActionLabel = "إنشاء مجموعة أذكار",
                                             onSingleAction = { adhkarInitialRoutine = true; showAdhkarEditor = true }
                                         )
                                         DailyPlanCreateAxisCard(
@@ -1015,7 +1015,7 @@ internal fun DailyPlanDashboardV2Content(
                                             icon = AzkarIconKind.COLLECTIONS,
                                             title = "الأذكار",
                                             description = "اختيار مواضع موثقة من موسوعة V11",
-                                            singleActionLabel = "إضافة أذكار",
+                                            singleActionLabel = "إنشاء مجموعة أذكار",
                                             onSingleAction = { adhkarInitialRoutine = true; showAdhkarEditor = true }
                                         )
                                         DailyPlanCreateAxisCard(
