@@ -16,8 +16,8 @@ on:
       - fix/build13-mushaf-daily-plan-ux-2026-12-20
   pull_request:
 
-# Push commits marked [verify] run unit tests, Android compilation and lint only; [build] remains the explicit APK gate.
-# Keep only the latest run for a branch/PR; superseded runs are cancelled to avoid wasting CI capacity.
+# Push commits marked [verify] run unit tests, Android compilation and lint only; [build] is the explicit APK gate.
+# APK packaging does not imply emulator execution; emulator tests require an explicit [emulator] commit or dispatch input.
 concurrency:
   group: azkar-android-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -28,7 +28,6 @@ permissions:
 jobs:
   verify:
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[build]') || contains(github.event.head_commit.message, '[verify]')))
-    # Keep ordinary merges and pull requests free of test/emulator runs; APK packaging is handled separately.
     name: Verify Kotlin, tests and lint; validate Quran sources when changed (no APK)
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -96,7 +95,7 @@ jobs:
               changed=true
             else
               changed_files="$(git diff --name-only "$diff_base" "$GITHUB_SHA")"
-              if grep -Eq '^(quran-content/|scripts/(build-quran-offline-package|verify-quran-ws-page-package|test_create_quran_catalog|test_build_quran_offline_package)\.py$|androidApp/src/main/assets/quran/|androidApp/src/main/java/ai/bfb/azkar/data/quranws/|androidApp/src/main/java/ai/bfb/azkar/quranws/(QuranWsHafsTextSource|QuranWsPageStore)\.kt$|androidApp/src/(test|androidTest)/java/ai/bfb/azkar/quranws/)' <<< "$changed_files"; then
+              if grep -Eq '^(quran-content/|scripts/(build-quran-offline-package|verify-quran-ws-page-package|test_create_quran_catalog|test_build_quran_offline_package)\.py$|androidApp/src/main/assets/quran/|androidApp/src/main/java/ai/fb/azkar/data/quranws/|androidApp/src/main/java/ai/fb/azkar/quranws/(QuranWsHafsTextSource|QuranWsPageStore)\.kt$|androidApp/src/(test|androidTest)/java/ai/fb/azkar/quranws/)' <<< "$changed_files"; then
                 changed=true
               else
                 changed=false
@@ -295,12 +294,8 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
-  # Explicit [build] commits on the V2 branch produce a numbered, update-compatible APK.
   build-debug:
-    # APK creation is an explicit release action, not an automatic side effect of PR verification.
-    # User-authorized [build] packages a review APK after source verification; device visual validation follows on the user's device.
     if: (github.event_name == 'workflow_dispatch' && inputs.build_debug_apk) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build]'))
-    # Build is gated by exact-head quality checks and pinned signing-key verification; emulator execution is intentionally not required.
     needs: [verify, verify-debug-signing-key]
     name: Build update-compatible Debug APK (pinned signing certificate)
     runs-on: ubuntu-24.04
