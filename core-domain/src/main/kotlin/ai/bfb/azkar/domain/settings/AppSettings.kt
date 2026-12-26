@@ -12,6 +12,9 @@ enum class FontFamilyChoice { SYSTEM, SANS, SERIF, MONOSPACE, AMIRI_QURAN, IBM_P
 enum class GlassMaterial { FROSTED, CRYSTAL, LIQUID, CLEAR }
 
 enum class HomeCardStyle { SOLID, GLASS, OUTLINED, ELEVATED }
+
+/** Global presentation choice for every Adhkar reading card. */
+enum class AdhkarCardDesign { NEW, CLASSIC }
 enum class HomeIconFamily { SEMANTIC, ROUNDED, DUOTONE, ISLAMIC_GEOMETRIC, SOFT_FILLED, ILLUSTRATED }
 enum class HomeDensity { COMPACT, COMFORTABLE, SPACIOUS }
 enum class HomeThemeMode { FOLLOW_GLOBAL, LIGHT, DARK }
@@ -143,6 +146,7 @@ data class AccessibilitySettings(
     val adhkarLetterSpacing: Float = 0f,
     val lineSpacing: Float = 1.0f,
     val cardCornerRadius: Float = 18f,
+    val adhkarCardDesign: AdhkarCardDesign = AdhkarCardDesign.NEW,
     val customAccentHex: String = "",
     val customBackgroundHex: String = "",
     val customTextHex: String = "",
