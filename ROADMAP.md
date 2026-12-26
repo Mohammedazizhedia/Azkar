@@ -1,3 +1,12 @@
+## 2026-12-26 — V12-only verification rerun
+
+- [x] Remove V11 source-file dependencies from the two failing unit tests.
+- [x] Assert the canonical V12 import contract in the codec test: 388 records, 579 placements, 28 groups, 42 subgroups, and 42 intentionally blank authored names.
+- [x] Make the content-merger test use isolated primary/supplemental fixtures rather than importing V11.
+- [ ] Re-run exact-main Kotlin compilation, unit tests, Android test compilation, and lint.
+- [ ] Implement and test explicit count-conflict resolution and per-group overrides.
+- No APK or emulator.
+
 ## 2026-12-26 — Final hierarchy removal pass
 
 - Removed hierarchy fields and indentation from the Adhkar landing list; the drawer, batch selector, reader collection routing and editor now use the same flat `usergroup:` route.
