@@ -1,3 +1,15 @@
+## 2026-12-26 — Daily Plan card text color themes
+
+- [x] Add multiple selectable writing-color presets for the Daily Plan Adhkar card.
+- [x] Reuse the existing persisted adhkar text color preference; retain custom color selection.
+- [x] Keep automatic contrast protection and leave card geometry/header/counter behavior unchanged.
+- [ ] Run exact-main Kotlin compilation, unit tests, Android test compilation, and lint.
+- [ ] Review the resulting card on device after the user installs a future explicitly requested APK.
+
+**Current status:** source implementation committed as `98f3419`; quality gate pending. No APK or emulator was run.
+
+---
+
 ## 2026-12-26 — V12 verified-content correction (next milestone)
 
 - [x] Review all 388 canonical records and document source/wording/grade/count/time/context decisions.
