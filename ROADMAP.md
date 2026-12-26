@@ -1,3 +1,10 @@
+## 2026-12-26 — Daily Plan V11 source restoration
+
+- [x] Restore V11 as active runtime source so saved Daily Plan references resolve to their original canonical adhkar IDs.
+- [x] Keep V12 separate and inactive until documentation/review and merge approval are complete.
+- [ ] Verify Kotlin compilation, tests, Android test compilation, and lint on the exact updated `main` head.
+- [ ] Build APK only after explicit request and successful verification.
+
 ## 2026-12-26 — Daily Plan card routing
 
 - [x] Isolate ordinary Adhkar card from Daily Plan card presentation.
