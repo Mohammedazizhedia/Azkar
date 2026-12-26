@@ -1,3 +1,14 @@
+## 2026-12-26 — Daily Plan group selector and legacy isolation checkpoint
+
+- New Adhkar group flow now confirms the group name first, then opens the V11 selector. Sections and subgroups start collapsed; selection can combine multiple existing groups/subgroups and individual canonical adhkar in one new group.
+- Removed the obsolete post-selection group-name dialog so there is only one group-first creation path.
+- Marked `DailyPlanDashboardScreen.kt` as V1 migration/compatibility-only. V2 remains the only active Daily Plan UI; V1 historical models are retained, not deleted or used for authoring/progress.
+- Prayer time picker now uses AM/PM and displays the selected time in AM/PM while preserving 24-hour storage.
+- Quran View uses prominent tappable 3D cards, persisted reader-return state, last-opened card highlighting, and completion indication.
+- Latest implementation commits include `a81c069`, `9244384`, `f832799`, `f467562`, `2171248`, `65657b5`. Exact-head verification is pending. No APK or emulator.
+
+---
+
 ## 2026-12-26 — Daily Plan Quran cards and reader return state
 
 - Quran targets now render as larger, colored 3D cards; the full card opens the Quran reader directly when its target is trusted.
