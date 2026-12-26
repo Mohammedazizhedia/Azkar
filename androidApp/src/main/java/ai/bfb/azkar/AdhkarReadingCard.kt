@@ -111,16 +111,12 @@ internal fun AdhkarReadingCard(
             showManagementActions = showManagementActions,
             showReorderHandle = showReorderHandle,
             threeDimensionalStyle = true,
-            targetFirstCounter = true,
-            stopAtTarget = stopAtTarget,
-            compactCompletionLabel = true,
-            allowTargetChange = allowTargetChange,
-            useCustomAdhkarTextColor = true,
-            dailyPlanPresentation = dailyPlanPresentation || dailyPlanPresentation,
             targetFirstCounter = targetFirstCounter || dailyPlanPresentation,
             stopAtTarget = stopAtTarget || dailyPlanPresentation,
             compactCompletionLabel = compactCompletionLabel || dailyPlanPresentation,
-            cardDesign = cardDesign
+            allowTargetChange = allowTargetChange,
+            useCustomAdhkarTextColor = true,
+            dailyPlanPresentation = dailyPlanPresentation
         )
         return
     }
