@@ -179,14 +179,11 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                         DayOfWeek.values().forEach { day -> FilterChip(selected = day in days, onClick = { days = if (day in days) days - day else days + day }, label = { Text(day.getDisplayName(java.time.format.TextStyle.SHORT, Locale("ar"))) }) }
                     }
                     if (repeat == CleanAdhkarRepeat.MONTHLY) {
-                        OutlinedTextField(
-                            value = monthDays,
-                            onValueChange = { monthDays = it.filter { char -> char.isDigit() || char == ',' || char == '،' || char.isWhitespace() }.take(40) },
-                            label = { Text("أيام الشهر (مثال: 1، 15، 30)") },
-                            singleLine = true,
-                            isError = monthDays.isNotBlank() && !validMonthlyDays
+                        DailyPlanMonthlyDayPicker(
+                            selectedDays = parsedMonthDays,
+                            onSelectionChange = { monthDays = it.sorted().joinToString(",") }
                         )
-                        if (!validMonthlyDays) Text("أدخل يومًا واحدًا على الأقل من 1 إلى 31.", color = MaterialTheme.colorScheme.error)
+                        if (!validMonthlyDays) Text("اختر يومًا واحدًا على الأقل من 1 إلى 31.", color = MaterialTheme.colorScheme.error)
                     }
                     if (repeat == CleanAdhkarRepeat.YEARLY) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
