@@ -1,3 +1,10 @@
+## 2026-12-26 — Verification rerun gate
+
+- Fixed the V12 subgroup membership index declaration in the importer and passed V12 source-group options from the content-owning scope into SettingsDialog.
+- Added a regression test proving a changed legacy V1 projection blocks migration without deleting either legacy copy or writing V5.
+- Current acceptance status remains open until the latest [verify] run passes; count conflict/override behavior still requires its own implementation and tests.
+- No APK or emulator.
+
 ## 2026-12-26 — Final hierarchy removal pass
 
 - Removed hierarchy fields and indentation from the Adhkar landing list; the drawer, batch selector, reader collection routing and editor now use the same flat `usergroup:` route.
