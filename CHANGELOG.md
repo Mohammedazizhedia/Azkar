@@ -1,3 +1,12 @@
+## 2026-12-26 — Route Daily Plan to its dedicated card
+
+- Daily Plan reader sessions now render `DailyPlanAdhkarCard` instead of reusing the ordinary `AdhkarReadingCard` layout.
+- Ordinary adhkar browsing remains on its existing card; the two presentation paths are isolated.
+- The Daily Plan card receives the selected adhkar text color while preserving contrast checks, target-first counter, and completion indicator.
+- Exact-head verification pending; no APK or emulator run.
+
+---
+
 ## 2026-12-26 — Build 37: Daily Plan card and text themes APK
 
 - User-requested signed APK packaging from the verified `main` head after Kotlin compilation, unit tests, Android test compilation and lint passed.
