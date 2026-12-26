@@ -10062,3 +10062,15 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [ ] Add regression tests and pass exact-main Kotlin/tests/Android-test compilation/lint.
 - [ ] APK/device acceptance only after explicit build request.
 - Specification: `docs/daily-plan/UNIFIED_ADHKAR_GROUP_EDITOR_2026-12-26.md`.
+
+
+## 2026-12-26 — Unified editor implementation update
+- [x] Shared reversible picker used by Daily Plan and global user groups.
+- [x] Global group create/edit combined into one screen for details, members, and order.
+- [x] Atomic save of group details and ordered membership, with domain regression tests.
+- [x] Add a new personal dhikr from the global group picker and select it immediately.
+- [x] Make existing personal-library dhikr selectable in Daily Plan groups.
+- [x] Remove the duplicate global member-edit dialog/button and retain Daily Plan's plan-owned storage.
+- [ ] Finish exact-main CI verification and resolve any remaining findings.
+- [ ] Confirm whether any further user-facing group-creation surface exists outside user groups/Daily Plan; source taxonomy editor remains separate and approval-gated.
+- No APK or emulator requested or run.
