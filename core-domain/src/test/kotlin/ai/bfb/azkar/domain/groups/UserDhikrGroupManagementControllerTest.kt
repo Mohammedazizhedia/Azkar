@@ -207,6 +207,35 @@ class UserDhikrGroupManagementControllerTest {
     }
 
     @Test
+    fun saveGroupPersistsV12SourceSelectionsAndDirectLibraryReferences() {
+        val repository = InMemoryRepository()
+        val controller = UserDhikrGroupManagementController(repository)
+        val selections = listOf(
+            UserDhikrSourceSelection("group_003"),
+            UserDhikrSourceSelection("group_001", "group_001_sub_08")
+        )
+        val created = controller.saveGroup(
+            groupId = null,
+            newGroupId = "v12-composite",
+            name = "أوراد مركبة",
+            description = "",
+            colorHex = "#3976B8",
+            parentId = null,
+            orderedDhikrIds = listOf("encyclopedia-v12-001", "encyclopedia-v12-003", "personal-1"),
+            nowEpochMillis = 20L,
+            directDhikrIds = listOf("personal-1"),
+            sourceSelections = selections
+        )
+        val group = created.groups.single()
+        assertEquals(listOf("personal-1"), group.directDhikrIds)
+        assertEquals(selections, group.sourceSelections)
+        assertEquals(
+            listOf("encyclopedia-v12-001", "encyclopedia-v12-003", "personal-1"),
+            group.dhikrIds
+        )
+    }
+
+    @Test
     fun saveGroupRejectsDuplicateSiblingNamesWithoutSaving() {
         val repository = InMemoryRepository()
         val controller = UserDhikrGroupManagementController(repository)
