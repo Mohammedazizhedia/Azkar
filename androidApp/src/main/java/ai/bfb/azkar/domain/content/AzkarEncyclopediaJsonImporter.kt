@@ -490,7 +490,9 @@ object AzkarEncyclopediaJsonImporter {
                 submittedAt = root.optString("generated_at", "").takeIf { it.isNotBlank() },
                 changeSummary = "استيراد ${canonicalBySourceId.size} سجل أذكار و${placements.count { it.sectionId != null }} موضعًا ضمن ${displayGroups.size} مجموعة. $projectionWarning"
             ),
-            dhikr = canonicalBySourceId.values.toList(), placements = placements
+            dhikr = canonicalBySourceId.values.toList(),
+            placements = placements,
+            groupOrder = orderedGroups.map(::sectionId)
         )
     }
     private fun dynamicSectionId(title: String): String =
