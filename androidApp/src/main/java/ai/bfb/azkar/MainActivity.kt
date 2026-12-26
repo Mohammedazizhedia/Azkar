@@ -6617,32 +6617,18 @@ private fun SettingsDialog(
                         HorizontalDivider(color = palette.accent.copy(alpha = .16f))
                         ai.bfb.azkar.ui.groups.UserDhikrGroupManagementPanel(
                             dhikrOptions = remember(adhkar) {
-                                adhkar.flatMap { item ->
-                                    buildList {
-                                        add(
-                                            AdhkarGroupMemberOption(
-                                                id = item.id,
-                                                title = item.title,
-                                                body = item.text,
-                                                sectionTitle = item.categoryLabel,
-                                                subgroupTitle = item.subgroupLabel ?: "بدون مجموعة فرعية"
-                                            )
-                                        ) // legacy placement ID compatibility
-                                        item.canonicalDhikrId
-                                            ?.takeIf { it.isNotBlank() && it != item.id }
-                                            ?.let { canonicalId ->
-                                                add(
-                                                    AdhkarGroupMemberOption(
-                                                        id = canonicalId,
-                                                        title = item.title,
-                                                        body = item.text,
-                                                        sectionTitle = item.categoryLabel,
-                                                        subgroupTitle = item.subgroupLabel ?: "بدون مجموعة فرعية"
-                                                    )
-                                                )
-                                            }
-                                    }
-                                }.distinctBy { it.id }
+                                adhkar.distinctBy { it.canonicalDhikrId }.map { item ->
+                                    AdhkarGroupMemberOption(
+                                        id = item.canonicalDhikrId,
+                                        title = item.title,
+                                        body = item.text,
+                                        sectionTitle = "المكتبة الموحدة",
+                                        subgroupTitle = "كل الأذكار"
+                                    )
+                                }
+                            },
+                            sourceGroups = remember(contentPackages) {
+                                contentPackages.firstOrNull()?.toAdhkarSourceGroupOptions().orEmpty()
                             },
                             onTreeChanged = onUserGroupTreeChanged,
                             onAddPersonalDhikr = onSavePersonalDhikr,
