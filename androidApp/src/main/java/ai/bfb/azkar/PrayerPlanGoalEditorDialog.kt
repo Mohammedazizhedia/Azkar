@@ -269,12 +269,16 @@ internal fun PrayerPlanGoalEditorDialog(
                     label = { Text("ملاحظات (اختياري)") }
                 )
                 Text("طريقة الإضافة", color = palette.accent, fontSize = 12.sp)
-                Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                    FilterChip(selected = !routine, onClick = { routine = false }, label = { Text("مرة واحدة") })
-                    FilterChip(selected = routine && scheduleKind == PrayerGoalScheduleKind.DAILY, onClick = { routine = true; scheduleKind = PrayerGoalScheduleKind.DAILY }, label = { Text("يومي") })
-                    FilterChip(selected = routine && scheduleKind == PrayerGoalScheduleKind.WEEKLY, onClick = { routine = true; scheduleKind = PrayerGoalScheduleKind.WEEKLY }, label = { Text("أسبوعي") })
-                    FilterChip(selected = routine && scheduleKind == PrayerGoalScheduleKind.MONTHLY, onClick = { routine = true; scheduleKind = PrayerGoalScheduleKind.MONTHLY }, label = { Text("شهري") })
-                    FilterChip(selected = routine && scheduleKind == PrayerGoalScheduleKind.YEARLY, onClick = { routine = true; scheduleKind = PrayerGoalScheduleKind.YEARLY }, label = { Text("سنوي") })
+                Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                        FilterChip(selected = !routine, onClick = { routine = false }, label = { Text("مرة واحدة") })
+                        FilterChip(selected = routine && scheduleKind == PrayerGoalScheduleKind.DAILY, onClick = { routine = true; scheduleKind = PrayerGoalScheduleKind.DAILY }, label = { Text("يومي") })
+                        FilterChip(selected = routine && scheduleKind == PrayerGoalScheduleKind.WEEKLY, onClick = { routine = true; scheduleKind = PrayerGoalScheduleKind.WEEKLY }, label = { Text("أسبوعي") })
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                        FilterChip(selected = routine && scheduleKind == PrayerGoalScheduleKind.MONTHLY, onClick = { routine = true; scheduleKind = PrayerGoalScheduleKind.MONTHLY }, label = { Text("شهري") })
+                        FilterChip(selected = routine && scheduleKind == PrayerGoalScheduleKind.YEARLY, onClick = { routine = true; scheduleKind = PrayerGoalScheduleKind.YEARLY }, label = { Text("سنوي") })
+                    }
                 }
                 if (routine) {
                     OutlinedTextField(
