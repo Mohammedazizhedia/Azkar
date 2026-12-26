@@ -108,7 +108,7 @@ internal fun PrayerPlanGoalEditorDialog(
         title = {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text("إضافة هدف صلاة", color = palette.text, fontSize = 18.sp)
-                Text("هدف خاص بك — مرة واحدة أو ضمن روتين متكرر", color = palette.muted, fontSize = 10.sp)
+                Text("هدف خاص بك — مرة واحدة أو ضمن جدول متكرر", color = palette.muted, fontSize = 10.sp)
             }
         },
         text = {
@@ -282,7 +282,7 @@ internal fun PrayerPlanGoalEditorDialog(
                         onValueChange = { activeUntilText = normalizeDailyPlanDateInput(it) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
-                        label = { Text("نهاية الروتين (اختياري: YYYY-MM-DD)") },
+                        label = { Text("نهاية التكرار (اختياري: YYYY-MM-DD)") },
                         placeholder = { Text("اكتب التاريخ أو اختره من التقويم") },
                         trailingIcon = {
                             TextButton(onClick = {
