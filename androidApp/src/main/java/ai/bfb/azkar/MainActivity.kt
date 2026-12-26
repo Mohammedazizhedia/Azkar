@@ -6619,12 +6619,30 @@ private fun SettingsDialog(
                             dhikrOptions = remember(adhkar) {
                                 adhkar.flatMap { item ->
                                     buildList {
-                                        add(item.id to item.title) // legacy placement ID compatibility
+                                        add(
+                                            AdhkarGroupMemberOption(
+                                                id = item.id,
+                                                title = item.title,
+                                                body = item.text,
+                                                sectionTitle = item.categoryLabel,
+                                                subgroupTitle = item.subgroupLabel ?: "بدون مجموعة فرعية"
+                                            )
+                                        ) // legacy placement ID compatibility
                                         item.canonicalDhikrId
                                             ?.takeIf { it.isNotBlank() && it != item.id }
-                                            ?.let { add(it to item.title) }
+                                            ?.let { canonicalId ->
+                                                add(
+                                                    AdhkarGroupMemberOption(
+                                                        id = canonicalId,
+                                                        title = item.title,
+                                                        body = item.text,
+                                                        sectionTitle = item.categoryLabel,
+                                                        subgroupTitle = item.subgroupLabel ?: "بدون مجموعة فرعية"
+                                                    )
+                                                )
+                                            }
                                     }
-                                }.distinctBy { it.first }
+                                }.distinctBy { it.id }
                             },
                             onTreeChanged = onUserGroupTreeChanged,
                             onAddPersonalDhikr = onSavePersonalDhikr,
