@@ -285,9 +285,8 @@ internal fun UserDhikrGroupManagementPanel(
                                 Checkbox(
                                     checked = wholeSelected,
                                     onCheckedChange = { checked ->
-                                        sourceSelections = if (checked) {
-                                            sourceSelections.filterNot { it.groupId == source.id } + UserDhikrSourceSelection(source.id)
-                                        } else sourceSelections.filterNot { it.groupId == source.id }
+                                        sourceSelections = ai.bfb.azkar.domain.groups.UserDhikrSourceSelectionOperations
+                                            .setSelected(sourceSelections, UserDhikrSourceSelection(source.id), checked)
                                     }
                                 )
                                 Column(Modifier.weight(1f).clickable {
@@ -313,22 +312,16 @@ internal fun UserDhikrGroupManagementPanel(
                             item(key = "v12-subgroup:${source.id}:${subgroup.id}") {
                                 Row(
                                     Modifier.fillMaxWidth().padding(start = 20.dp).clickable {
-                                        sourceSelections = if (subgroupSelected) {
-                                            sourceSelections.filterNot { it.groupId == source.id && it.subgroupId == subgroup.id }
-                                        } else {
-                                            sourceSelections.filterNot { it.groupId == source.id && it.subgroupId == null } +
-                                                UserDhikrSourceSelection(source.id, subgroup.id)
-                                        }
+                                        sourceSelections = ai.bfb.azkar.domain.groups.UserDhikrSourceSelectionOperations
+                                            .setSelected(sourceSelections, UserDhikrSourceSelection(source.id, subgroup.id), !subgroupSelected)
                                     }.padding(vertical = 2.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Checkbox(
                                         checked = subgroupSelected,
                                         onCheckedChange = { checked ->
-                                            sourceSelections = if (checked) {
-                                                sourceSelections.filterNot { it.groupId == source.id && it.subgroupId == null } +
-                                                    UserDhikrSourceSelection(source.id, subgroup.id)
-                                            } else sourceSelections.filterNot { it.groupId == source.id && it.subgroupId == subgroup.id }
+                                            sourceSelections = ai.bfb.azkar.domain.groups.UserDhikrSourceSelectionOperations
+                                                .setSelected(sourceSelections, UserDhikrSourceSelection(source.id, subgroup.id), checked)
                                         }
                                     )
                                     Column(Modifier.weight(1f)) {
