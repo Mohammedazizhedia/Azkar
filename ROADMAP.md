@@ -1,3 +1,14 @@
+## 2026-12-26 — V12 count integrity and display-label hardening
+
+- [x] Keep missing authored dhikr names blank; show content preview separately and never expose internal IDs.
+- [x] Preserve overlapping source-subgroup placements; deduplicate only when resolving a custom group's final membership.
+- [x] Normalize editable counts for IDs 187 and 205 while retaining legacy source fields.
+- [x] Add component-level counts for multi-part items 207, 244, 253, and 268.
+- [x] Re-read GitHub main and validate 388 unique records, 28 groups, 579 memberships, 42 subgroups, and zero count/group coverage errors.
+- [ ] Wire the app's group creator and reader to the component-count and blank-name behavior; verify custom-group count-conflict resolution.
+
+---
+
 ## 2026-12-26 — V12 composite-group data foundation
 
 - [x] Preserve the 388 canonical records and all 28 existing source groups without deletion or reclassification.
