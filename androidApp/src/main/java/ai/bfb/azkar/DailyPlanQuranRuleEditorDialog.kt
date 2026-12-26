@@ -349,9 +349,12 @@ internal fun DailyPlanQuranRuleEditorDialog(
                 if (!scheduledAtValid) Text("الوقت المحفوظ غير صالح؛ اختره من الساعة مرة أخرى.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                 if (initialItem == null) {
                     Text("طريقة الإضافة", style = MaterialTheme.typography.labelLarge)
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        FilterChip(selected = !routine, onClick = { routine = false }, label = { Text("غير روتيني") })
-                        FilterChip(selected = routine, onClick = { routine = true }, label = { Text("روتيني") })
+                    Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                        FilterChip(selected = !routine, onClick = { routine = false }, label = { Text("مرة واحدة") })
+                        FilterChip(selected = routine && scheduleKind == QuranScheduleKind.DAILY, onClick = { routine = true; scheduleKind = QuranScheduleKind.DAILY }, label = { Text("يومي") })
+                        FilterChip(selected = routine && scheduleKind == QuranScheduleKind.WEEKLY, onClick = { routine = true; scheduleKind = QuranScheduleKind.WEEKLY }, label = { Text("أسبوعي") })
+                        FilterChip(selected = routine && scheduleKind == QuranScheduleKind.MONTHLY, onClick = { routine = true; scheduleKind = QuranScheduleKind.MONTHLY }, label = { Text("شهري") })
+                        FilterChip(selected = routine && scheduleKind == QuranScheduleKind.YEARLY, onClick = { routine = true; scheduleKind = QuranScheduleKind.YEARLY }, label = { Text("سنوي") })
                     }
                     if (routine) {
                         OutlinedTextField(
