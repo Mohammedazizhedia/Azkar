@@ -1984,11 +1984,7 @@ internal fun DailyPlanDashboardV2Content(
                                                                     runCatching {
                                                                         val ruleId = projected.sourceRuleId ?: error("لا يمكن تعديل هدف هذا الموضع لأنه ليس مرتبطًا بقاعدة قابلة للتعديل.")
                                                                         val replacement = item.copy(target = newTarget.coerceAtLeast(1))
-                                                                        if (item.canonicalContentId.isNullOrBlank() && item.sourcePlacementId.isNullOrBlank()) {
-                                                                            adhkarRuleRepository.updateGroupLink(presentation.date, ruleId, item.id, replacement)
-                                                                        } else {
-                                                                            adhkarRuleRepository.updateItem(presentation.date, ruleId, item.id, replacement)
-                                                                        }
+                                                                        adhkarRuleRepository.updateItem(presentation.date, ruleId, item.id, replacement)
                                                                         onQuranRuleChanged()
                                                                     }.onFailure { mutationError = it.message ?: "تعذر تعديل العدد المستهدف." }
                                                                 },
