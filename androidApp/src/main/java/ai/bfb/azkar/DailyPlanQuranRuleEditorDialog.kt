@@ -104,7 +104,6 @@ internal fun DailyPlanQuranRuleEditorDialog(
     }
     val scheduledAt = scheduledAtText.trim().takeIf { it.isNotEmpty() }
     val scheduledAtValid = scheduledAt == null || runCatching { LocalTime.parse(scheduledAt) }.isSuccess
-    val valid = validTarget && validSchedule && scheduledAtValid
     val activeUntil = activeUntilText.trim().takeIf { it.isNotEmpty() }?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
     val activeUntilValid = !routine || activeUntilText.isBlank() || (activeUntil != null && activeUntil >= activeDate)
     val recurrence = if (!routine) null else when (scheduleKind) {
@@ -113,6 +112,8 @@ internal fun DailyPlanQuranRuleEditorDialog(
         QuranScheduleKind.MONTHLY -> if (validSchedule) PlanRecurrence.MonthlyDays(activeDate, parsedMonthDays) else null
         QuranScheduleKind.YEARLY -> PlanRecurrence.Yearly(activeDate, activeDate.monthValue, activeDate.dayOfMonth)
     }
+    val valid = validTarget && validSchedule && scheduledAtValid && activeUntilValid &&
+        (!routine || recurrence != null)
 
     AlertDialog(
         onDismissRequest = onDismiss,
