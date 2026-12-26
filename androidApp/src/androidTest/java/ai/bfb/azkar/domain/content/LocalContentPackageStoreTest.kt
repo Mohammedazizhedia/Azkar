@@ -313,23 +313,23 @@ class LocalContentPackageStoreTest {
         val legacyApproved = approve(draft(batchId = "legacy-approved"))
         val authoritative = draft(batchId = "azkar-encyclopedia-v11-source")
 
-        // The pre-existing approved current package and every user batch survive.
-        assertEquals(legacyApproved, store.installAuthoritativeDraft(authoritative))
-        assertEquals(legacyApproved, store.readCurrent())
+        // V12 becomes active while the old approved source and every user batch survive.
+        assertEquals(authoritative, store.installAuthoritativeDraft(authoritative))
+        assertEquals(authoritative, store.readCurrent())
         assertEquals(legacyDraft, store.readStaged("legacy-draft", 1))
-        assertEquals(legacyApproved, store.listApproved().single())
+        assertTrue(store.listApproved().contains(legacyApproved))
         assertEquals(authoritative, store.readStaged(authoritative.batch.id, 1))
 
         val laterUserRevision = draft(batchId = "user-import-after-migration")
         store.stage(laterUserRevision)
         store.installAuthoritativeDraft(authoritative)
 
-        assertEquals(legacyApproved, store.readCurrent())
+        assertEquals(authoritative, store.readCurrent())
         assertEquals(
             setOf(legacyDraft.batch.id, authoritative.batch.id, laterUserRevision.batch.id),
             store.listStaged().map { it.batch.id }.toSet()
         )
-        assertEquals(listOf(legacyApproved), store.listApproved())
+        assertTrue(store.listApproved().contains(legacyApproved))
     }
 
     @Test
@@ -393,10 +393,12 @@ class LocalContentPackageStoreTest {
         )
         val returned = store.installAuthoritativeDraft(changedSource)
 
-        assertEquals(approved, returned)
-        assertEquals(approved, store.readCurrent())
-        assertEquals(3, store.readStaged(original.batch.id, 3)?.batch?.revision)
-        assertEquals(BatchStatus.DRAFT, store.readStaged(original.batch.id, 3)?.batch?.status)
+        assertEquals(3, returned.batch.revision)
+        assertEquals(BatchStatus.DRAFT, returned.batch.status)
+        assertEquals(returned, store.readCurrent())
+        assertTrue(store.listApproved().contains(approved))
+        assertEquals(returned, store.readStaged(original.batch.id, 3))
+        assertEquals(BatchStatus.APPROVED, store.readStaged(original.batch.id, 2)?.batch?.status)
     }
 
     @Test
