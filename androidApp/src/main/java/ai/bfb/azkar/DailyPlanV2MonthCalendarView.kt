@@ -60,6 +60,7 @@ internal fun DailyPlanV2MonthCalendarView(
                         color = palette.text, fontSize = 13.sp, fontWeight = FontWeight.Bold
                     )
                     Text("هجري تقديري • ${calendar.zoneId}", color = palette.muted, fontSize = 8.sp)
+                    Text("اختر أي يوم لعرض المطلوب أسفل التقويم", color = palette.muted, fontSize = 8.sp)
                 }
                 IconButton(onClick = onNextMonth) {
                     Icon(Icons.Default.ChevronLeft, contentDescription = "الشهر التالي", tint = palette.text)
