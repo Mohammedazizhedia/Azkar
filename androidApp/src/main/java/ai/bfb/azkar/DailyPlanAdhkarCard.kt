@@ -262,7 +262,6 @@ internal fun DailyPlanAdhkarCard(
                 showTasbeehButton = false,
                 compactCounterWidth = true
             )
-        }
         if (!focusMode) {
             Button(
                 onClick = onIncrement,
