@@ -121,13 +121,15 @@ internal fun UserDhikrGroupManagementPanel(
             .onSuccess { tree = it; error = null; onTreeChanged() }
             .onFailure { error = it.message ?: "تعذرت قراءة مجموعات الأذكار" }
     }
-    fun mutate(action: () -> UserDhikrGroupTree) {
+    fun mutate(action: () -> UserDhikrGroupTree): Boolean {
+        var saved = false
         runCatching(action)
-            .onSuccess { tree = it; error = null; onTreeChanged() }
+            .onSuccess { tree = it; error = null; onTreeChanged(); saved = true }
             .onFailure {
                 error = it.message ?: "تعذر حفظ التغيير"
                 Toast.makeText(context, error, Toast.LENGTH_LONG).show()
             }
+        return saved
     }
     fun orderedSiblings(parentId: String?): List<UserDhikrGroup> =
         tree.groups.filter { it.parentId == parentId }.sortedBy { it.position }
@@ -375,7 +377,7 @@ internal fun UserDhikrGroupManagementPanel(
                     onClick = {
                         val target = editingGroup
                         val parent = creatingParentId
-                        mutate {
+                        val saved = mutate {
                             val now = System.currentTimeMillis()
                             val orderedMembers = memberOrder.filter { it in memberSelection } +
                                 (memberSelection - memberOrder.toSet()).toList()
@@ -387,11 +389,19 @@ internal fun UserDhikrGroupManagementPanel(
                                 colorHex = groupColor,
                                 parentId = parent,
                                 orderedDhikrIds = orderedMembers,
-                                includedGroupIds = includedGroupSelection,
-                                nowEpochMillis = now
+                                nowEpochMillis = now,
+                                includedGroupIds = includedGroupSelection
                             )
                         }
-                        groupEditorOpen = false; editingGroup = null; creatingParentId = null; groupName = ""; memberSelection = emptySet(); memberOrder = emptyList()
+                        if (saved) {
+                            groupEditorOpen = false
+                            editingGroup = null
+                            creatingParentId = null
+                            groupName = ""
+                            memberSelection = emptySet()
+                            memberOrder = emptyList()
+                            includedGroupSelection = emptyList()
+                        }
                     }
                 ) { Text("حفظ") }
             },
