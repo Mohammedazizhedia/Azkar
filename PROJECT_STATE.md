@@ -1,3 +1,12 @@
+## 2026-12-26 — Unified Adhkar card design
+
+- Added a persisted app-wide Adhkar card design preference: `NEW` is the default; `CLASSIC` restores the previous reading-card presentation. The switch is available in Appearance Studio.
+- Routed the shared Adhkar reading entry point through the new card design for ordinary reading and Daily Plan sessions while retaining the previous card implementation as the fallback.
+- Completed the new card's missing behavior: favorite/note/edit/trash actions, reorder handle, completed-card swipe dismissal, source/virtue/repetition and editorial-status details, verification indicator modes, responsive header, target/count controls, and reduced-motion handling.
+- Kept counter/session mutations delegated to the existing route callbacks; card selection is presentation-only and does not migrate or rewrite Adhkar records or progress.
+- Added domain-default and SharedPreferences round-trip coverage for the design preference.
+- **Verification status:** source changes are committed on `main`; Kotlin compilation, tests and lint have not yet been run. No APK or emulator run was requested or started.
+
 # 2026-12-26 — Restore V11 runtime source for Daily Plan compatibility
 
 - Restored `azkar-encyclopedia-v11.source.json` as the active startup content source. Existing Daily Plan rules retain their V11 canonical IDs, so they can resolve their linked adhkar again.
