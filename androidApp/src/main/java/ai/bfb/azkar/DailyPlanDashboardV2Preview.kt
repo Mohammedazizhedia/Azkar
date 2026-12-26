@@ -2453,9 +2453,15 @@ internal fun DailyPlanDashboardV2Content(
                             val editingDate = (editingSchedule?.first as? PlanRecurrence.Once)?.date
                                 ?: editingSchedule?.third?.takeIf { it.isAfter(presentation.date) }
                                 ?: presentation.date
+                            val personalDhikrOptions = adhkarOptions.filter { it.id.startsWith("personal:") }
                             val initialSelection = editing?.item?.let { item ->
+                                val personalItem = personalDhikrOptions.firstOrNull {
+                                    it.canonicalDhikrId == item.canonicalContentId || it.id == item.canonicalContentId
+                                }
                                 val placement = v11PlacementById[item.sourcePlacementId]
+                                    ?: personalItem?.let { personalDhikrPlacement(it, personalDhikrOptions.indexOf(it) + 1) }
                                 val content = v11DhikrById[item.canonicalContentId]
+                                    ?: personalItem?.let(::personalDhikrContent)
                                 if (placement != null && content != null) {
                                     listOf(SelectedAdhkarPlacement(content, placement, null, item.adhkarGroupId, item.adhkarGroupName))
                                 } else emptyList()
@@ -2463,6 +2469,7 @@ internal fun DailyPlanDashboardV2Content(
                             DailyPlanAdhkarRuleEditorDialog(
                                 activeDate = editingDate,
                                 sourcePackage = v11ContentPackage,
+                                personalDhikrOptions = personalDhikrOptions,
                                 selectionSession = adhkarEditorSession,
                                 initialRoutine = editingSchedule?.first?.let { it !is PlanRecurrence.Once }
                                     ?: (editing?.origin == PlanRuleOrigin.ROUTINE || (editing == null && adhkarInitialRoutine)),
