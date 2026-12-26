@@ -1,3 +1,12 @@
+## 2026-12-26 — V12-only flat user-group system
+
+- Replaced the nested user-group tree with flat independent groups. Each group stores canonical dhikr IDs, ordered V12 source group/subgroup references, and direct personal-library IDs.
+- Removed user-created child groups and custom-group-to-custom-group composition from the editor, reader ordering, batch selection, drawer and count-rule context.
+- Removed the parallel `CustomDhikrGroup` domain model and SharedPreferences repository, plus the recursive composite-group resolver.
+- Introduced group-store schema v5. Old V1/V2 payloads are read only by the one-time migration, flattened into independent groups, and old keys are cleared only after V5 commits successfully. Legacy V2/V1 projection mismatches fail closed and preserve both payloads.
+- V12 source JSON and taxonomy are unchanged. Canonical dhikr records are not deleted. No APK or emulator.
+- Verification is required after this refactor; do not mark closed until Kotlin compilation, unit tests, Android test compilation and lint pass.
+
 ## 2026-12-26 — V12 source-group composition wiring
 
 - Global group create/edit now offers V12 source groups and expandable source subgroups, alongside saved user groups and the canonical library fallback.
