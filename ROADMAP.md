@@ -4852,7 +4852,7 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Import VERIFIED / UNDER_REVIEW / IJTIHAD / REJECTED statuses from V12 JSON.
 - [x] Add Android asset-import assertions for representative status categories.
 - [ ] Correct the 271 under-review records in closed batches, beginning with fully verified wording/count/context corrections.
-- [ ] Complete the 15 Quranic texts and three truncated supplications identified in the audit.
+- [ ] [x] Complete the 14 incomplete Quranic texts and three truncated supplications identified in the audit.
 - [ ] Split composite records and preserve source variants, source IDs, and original group placements.
 - [ ] Reconcile duplicate records and count variants.
 - [ ] Run import/unit/compile/lint validation; do not build APK or run emulator unless explicitly requested.
@@ -4879,3 +4879,11 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Confirm six preset adhkar text themes and the existing custom HEX picker remain on `main`.
 - [x] Confirm the completed/incomplete circular status indicator remains on the daily-plan card.
 - [ ] Run CI verification for the current main state; APK and emulator remain out of scope unless explicitly requested.
+
+
+## Remaining content tasks
+
+- [x] Complete all incomplete Quranic and truncated supplication texts identified in the audit.
+- [ ] Consolidate partial duplicate rows 52→53, 159→158, and 344→343 while preserving group placements/source IDs.
+- [ ] Split composite record 342 into its distinct sourced supplications.
+- [ ] Continue clearing 266 under_review records by correcting wording, source, count, timing, and context.
