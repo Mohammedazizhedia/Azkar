@@ -5746,6 +5746,42 @@ private fun AppearanceSheet(
                         initialHex = customMutedHex.ifBlank { String.format(Locale.US, "#%06X", 0xFFFFFF and palette.muted.toArgb()) },
                         onColorChange = onCustomMutedText
                     )
+                    Text("ثيمات ألوان الكتابة على كارت الذكر", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                    Text(
+                        "اختر لونًا جاهزًا، وسيُطبّق على نص الذكر وعنوانه داخل كارت الخطة اليومية. يتم ضبط التباين تلقائيًا حسب خلفية الكارت.",
+                        color = palette.muted,
+                        fontSize = 10.sp
+                    )
+                    val adhkarTextThemes = listOf(
+                        Triple("زمردي", "#2E9D72", Color(0xFF2E9D72)),
+                        Triple("أزرق", "#3977C8", Color(0xFF3977C8)),
+                        Triple("تركواز", "#168F91", Color(0xFF168F91)),
+                        Triple("بنفسجي", "#8B63C7", Color(0xFF8B63C7)),
+                        Triple("عنّابي", "#B94F68", Color(0xFFB94F68)),
+                        Triple("عنبر", "#C58A2B", Color(0xFFC58A2B))
+                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        adhkarTextThemes.chunked(3).forEach { rowThemes ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                rowThemes.forEach { (name, hex, swatch) ->
+                                    FilterChip(
+                                        selected = customAdhkarTextHex.equals(hex, ignoreCase = true),
+                                        onClick = { onCustomAdhkarText(hex) },
+                                        label = {
+                                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                                Box(Modifier.size(10.dp).clip(CircleShape).background(swatch))
+                                                Text(name, fontSize = 10.sp)
+                                            }
+                                        },
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                }
+                            }
+                        }
+                    }
                     AzkarGradientColorPicker(
                         label = "لون نص الذكر داخل الكارت",
                         initialHex = customAdhkarTextHex.ifBlank { String.format(Locale.US, "#%06X", 0xFFFFFF and palette.adhkarText.toArgb()) },
