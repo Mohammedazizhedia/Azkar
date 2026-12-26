@@ -1,6 +1,13 @@
 package ai.bfb.azkar
 
 import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DragHandle
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -42,8 +49,12 @@ internal fun AdhkarGroupMemberPicker(
     onSelectionChange: (Set<String>) -> Unit,
     modifier: Modifier = Modifier,
     onAddNewDhikr: (() -> Unit)? = null,
+    orderedSelectedIds: List<String> = selectedIds.toList(),
+    onReorder: ((List<String>) -> Unit)? = null,
+    memberActions: @Composable (String) -> Unit = {},
     maxHeight: Int = 340
 ) {
+    val memberBounds = remember { mutableStateMapOf<String, Rect>() }
     var search by remember { mutableStateOf("") }
     val filtered = remember(options, search) {
         val query = search.trim()
@@ -128,12 +139,21 @@ internal fun AdhkarGroupMemberPicker(
                             }
                             items(subgroupOptions, key = { "member:${it.id}" }) { option ->
                                 Row(
-                                    Modifier.fillMaxWidth().clickable {
-                                        onSelectionChange(
-                                            if (option.id in selectedIds) selectedIds - option.id
-                                            else selectedIds + option.id
-                                        )
-                                    }.padding(start = 28.dp, end = 4.dp, top = 3.dp, bottom = 3.dp),
+                                    Modifier.fillMaxWidth()
+                                        .onGloballyPositioned { coordinates ->
+                                            val position = coordinates.positionInRoot()
+                                            memberBounds[option.id] = Rect(
+                                                position.x, position.y,
+                                                position.x + coordinates.size.width,
+                                                position.y + coordinates.size.height
+                                            )
+                                        }
+                                        .clickable {
+                                            onSelectionChange(
+                                                if (option.id in selectedIds) selectedIds - option.id
+                                                else selectedIds + option.id
+                                            )
+                                        }.padding(start = 28.dp, end = 4.dp, top = 3.dp, bottom = 3.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Checkbox(
@@ -155,6 +175,37 @@ internal fun AdhkarGroupMemberPicker(
                                             )
                                         }
                                     }
+                                    if (option.id in selectedIds && onReorder != null) {
+                                        val ordered = orderedSelectedIds.filter { it in selectedIds }
+                                        Icon(
+                                            Icons.Default.DragHandle,
+                                            contentDescription = "اسحب لترتيب الذكر",
+                                            modifier = Modifier.size(28.dp).unifiedAdhkarDragHandle(
+                                                itemId = option.id,
+                                                handleCenter = memberBounds[option.id]?.center?.y ?: 0f,
+                                                targetIds = ordered,
+                                                resolveTarget = { draggedCenterY ->
+                                                    ordered.asSequence().mapNotNull { candidate ->
+                                                        memberBounds[candidate]?.let { bounds ->
+                                                            candidate to kotlin.math.abs(bounds.center.y - draggedCenterY)
+                                                        }
+                                                    }.minByOrNull { it.second }?.first
+                                                },
+                                                onDrop = { targetId ->
+                                                    val next = ordered.toMutableList()
+                                                    val from = next.indexOf(option.id)
+                                                    val to = next.indexOf(targetId)
+                                                    if (from >= 0 && to >= 0 && from != to) {
+                                                        val moving = next.removeAt(from)
+                                                        next.add(to, moving)
+                                                        onReorder(next)
+                                                    }
+                                                },
+                                                onTargetChanged = {}
+                                            )
+                                        )
+                                    }
+                                    memberActions(option.id)
                                 }
                             }
                         }
