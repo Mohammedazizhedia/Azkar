@@ -1925,49 +1925,14 @@ internal fun DailyPlanDashboardV2Content(
                                                             }
                                                         if (displayDhikr != null) {
                                                             val userGroupId = item.adhkarGroupId
-                                                            if (!userGroupId.isNullOrBlank()) {
-                                                                val memberSiblingIds = adhkarMemberIdsByGroup[userGroupId].orEmpty()
-                                                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                                                                    DailyPlanVerticalDragHandle(
-                                                                        itemId = "member::${userGroupId}::${dhikrId}",
-                                                                        siblingIds = memberSiblingIds.map { "member::${userGroupId}::${it}" },
-                                                                        rowCenters = adhkarMemberDragCenters,
-                                                                        accent = sectionAccent,
-                                                                        onDrop = { targetKey ->
-                                                                            val targetDhikrId = targetKey.substringAfter("member::${userGroupId}::")
-                                                                            runCatching {
-                                                                                val tree = userDhikrGroupRepository.loadTree()
-                                                                                val group = tree.groups.singleOrNull { it.id == userGroupId }
-                                                                                    ?: error("المجموعة لم تعد موجودة.")
-                                                                                val ids = group.dhikrIds.toMutableList()
-                                                                                val from = ids.indexOf(dhikrId)
-                                                                                val target = ids.indexOf(targetDhikrId)
-                                                                                require(from >= 0 && target >= 0 && from != target) { "تعذر تحديد موضع الذكر داخل المجموعة." }
-                                                                                val moving = ids.removeAt(from)
-                                                                                val targetAfterRemoval = ids.indexOf(targetDhikrId)
-                                                                                require(targetAfterRemoval >= 0)
-                                                                                ids.add(targetAfterRemoval, moving)
-                                                                                val now = maxOf(System.currentTimeMillis(), group.updatedAtEpochMillis)
-                                                                                userDhikrGroupRepository.saveTree(
-                                                                                    tree.copy(groups = tree.groups.map { value ->
-                                                                                        if (value.id == userGroupId) value.copy(dhikrIds = ids, updatedAtEpochMillis = now) else value
-                                                                                    })
-                                                                                )
-                                                                                adhkarGroupStructureRevision++
-                                                                            }.onFailure { mutationError = it.message ?: "تعذر إعادة ترتيب أذكار المجموعة." }
-                                                                        }
-                                                                    )
-                                                                }
-                                                            }
                                                             val adhkarCount = item.adhkarProgressContextId?.takeIf { it.isNotBlank() }?.let { contextId ->
                                                                 dailyDhikrContextCounts[DailyPlanDhikrProgress.contextKey(dhikrId, contextId)] ?: 0
                                                             } ?: (dailyDhikrCounts[dhikrId] ?: 0)
-                                                            val userGroup = userGroupId?.let { adhkarUserGroupsById[it] }
-                                                            val groupSequence = userGroup?.dhikrIds?.indexOf(dhikrId)
+                                                            val groupSequence = userGroupId?.let { adhkarMemberIdsByGroup[it]?.indexOf(dhikrId) }
                                                                 ?.takeIf { it >= 0 }?.plus(1)
                                                                 ?: (memberIds.indexOf(dhikrId) + 1).coerceAtLeast(1)
                                                             val cardDhikr = displayDhikr.copy(
-                                                                categoryLabel = userGroup?.name ?: displayDhikr.subgroupLabel ?: displayDhikr.categoryLabel
+                                                                categoryLabel = item.adhkarGroupName ?: displayDhikr.subgroupLabel ?: displayDhikr.categoryLabel
                                                             )
                                                             DailyPlanAdhkarCard(
                                                                 dhikr = cardDhikr,
