@@ -16,7 +16,7 @@
 - [x] Identify weak, disputed, mawquf, and ijtihadi entries that must not be labeled as verified Prophetic adhkar.
 - [x] Identify duplicates, composite texts, unsupported counts, and timing/occasion mismatches.
 - [ ] Apply approved corrections to the V12 canonical JSON on main; preserve source IDs and all original group memberships.
-- [ ] Complete the 15 Quranic texts identified in the audit using a trusted Mushaf source; remove stray ellipses from complete verses.
+- [x] Complete the 14 incomplete Quranic texts identified in the audit using a trusted Mushaf source; remove stray ellipses from complete verses.
 - [ ] Complete supplications 305, 343, and 350 from their verified source texts.
 - [ ] Split composite records 342 and other mixed/variant texts; keep each narration wording tied to its own source.
 - [ ] Consolidate duplicate canonical texts without losing source IDs, count variants, or group placements.
@@ -4857,7 +4857,7 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [ ] Reconcile duplicate records and count variants.
 - [ ] Run import/unit/compile/lint validation; do not build APK or run emulator unless explicitly requested.
 
-**Current V12 status counts:** 71 verified · 271 under_review · 39 ijtihad · 7 rejected.
+**Current V12 status counts:** 76 verified · 266 under_review · 39 ijtihad · 7 rejected.
 
 
 ## 2026-12-26 — Text completion milestone
