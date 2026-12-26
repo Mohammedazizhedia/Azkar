@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import ai.bfb.azkar.domain.settings.AccessibilitySettings
+import ai.bfb.azkar.domain.settings.AdhkarCardDesign
 import ai.bfb.azkar.domain.settings.AppSettings
 import ai.bfb.azkar.domain.settings.AppearanceMode
 import ai.bfb.azkar.domain.settings.CompletionBehavior
@@ -153,6 +154,15 @@ class SharedPreferencesSettingsRepositoryTest {
         repository.save(expected)
 
         assertEquals(expected, repository.load())
+    }
+
+    @Test
+    fun cardDesignPreferenceRoundTripsAndDefaultsToNewDesign() {
+        assertEquals(AdhkarCardDesign.NEW, repository.load().accessibility.adhkarCardDesign)
+        repository.save(AppSettings(accessibility = AccessibilitySettings(adhkarCardDesign = AdhkarCardDesign.CLASSIC)))
+        assertEquals(AdhkarCardDesign.CLASSIC, repository.load().accessibility.adhkarCardDesign)
+        repository.save(AppSettings(accessibility = AccessibilitySettings(adhkarCardDesign = AdhkarCardDesign.NEW)))
+        assertEquals(AdhkarCardDesign.NEW, repository.load().accessibility.adhkarCardDesign)
     }
 
     @Test
