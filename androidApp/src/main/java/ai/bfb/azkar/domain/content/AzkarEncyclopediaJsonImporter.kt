@@ -557,8 +557,7 @@ object AzkarEncyclopediaJsonImporter {
         val defaultValue = defaultSettings?.optInt("value", -1)?.takeIf { it in 1..100_000 }
         val defaultComponents = components(defaultSettings)
         val ijtihadiComponents = components(ijtihadiSettings)
-        val options = sourceOptions.filter { it != defaultValue }.distinct().takeIf { it.size > 1 }
-            ?: parsed.options
+        val options = sourceOptions.takeIf { it.size > 1 } ?: parsed.options
         return parsed.copy(
             defaultCount = defaultValue ?: parsed.defaultCount,
             options = options,
