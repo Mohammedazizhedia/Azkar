@@ -29,13 +29,9 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.GroupAdd
-import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -159,8 +155,9 @@ internal fun UserDhikrGroupManagementPanel(
         directDhikrIds = directIds
     ) { selection ->
         val group = sourceGroups.singleOrNull { it.id == selection.groupId }
-            ?: return@resolveOrderedIds null
-        if (selection.subgroupId == null) group.itemIds
+            
+        if (group == null) null
+        else if (selection.subgroupId == null) group.itemIds
         else group.subgroups.singleOrNull { it.id == selection.subgroupId }?.itemIds
     }
 
