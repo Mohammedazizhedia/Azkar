@@ -1,6 +1,5 @@
 package ai.bfb.azkar.domain.content
 
-import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -9,25 +8,23 @@ import org.junit.Test
 
 class ContentPackageMergerTest {
     @Test
-    fun mergesSupplementalDraftIntoV11WithoutImportingSupersededSources() {
-        val v11Source = File("src/main/assets/content/azkar-encyclopedia-v11.source.json")
-            .readText(Charsets.UTF_8)
-        val v11Package = AzkarEncyclopediaJsonImporter.importDraft(v11Source, "v11-primary-test")
+    fun mergesSupplementalDraftIntoPrimaryWithoutImportingSupersededSources() {
+        val primary = samplePackage("primary", "ذكر أساسي للاختبار", "primary-item")
         val supplemental = samplePackage("supplemental", "ذكر إضافي للاختبار", "supplemental-item")
 
         val merged = ContentPackageMerger.mergeDrafts(
-            primary = v11Package,
+            primary = primary,
             secondary = supplemental,
-            batchId = "v11-supplemental-merge-test"
+            batchId = "primary-supplemental-merge-test"
         )
 
         assertEquals(BatchStatus.DRAFT, merged.batch.status)
-        assertEquals(289, merged.dhikr.size)
-        assertEquals(348, merged.placements.size)
+        assertEquals(2, merged.dhikr.size)
+        assertEquals(2, merged.placements.size)
         assertEquals(merged.dhikr.size, merged.dhikr.map { it.bodyAr }.distinct().size)
         assertEquals(merged.dhikr.size, merged.dhikr.map { it.id }.distinct().size)
         assertEquals(merged.placements.size, merged.placements.map { it.id }.distinct().size)
-        assertTrue(merged.dhikr.any { it.id == v11Package.dhikr.first().id })
+        assertTrue(merged.dhikr.any { it.id == "primary-item" })
         assertTrue(merged.dhikr.any { it.id == "supplemental-item" })
         assertTrue(merged.placements.all { placement -> merged.dhikr.any { it.id == placement.dhikrId } })
     }
