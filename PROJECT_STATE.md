@@ -1,3 +1,12 @@
+## 2026-12-26 — V12 source selection hardening
+
+- Replaced stale V11-dependent tests with V12 source assertions and isolated merge fixtures.
+- Added a domain-level reversible selection operation for whole V12 groups and their subgroups; the editor now delegates all check/uncheck transitions to it.
+- Added tests for parent deselection, subgroup replacement, independent sibling selections, and re-selection.
+- Latest code commits: `36473f5`, `6cf54a5`, `3d7c780`.
+- Awaiting `[verify]` CI on this main head. No APK and no emulator.
+- Count rules remain target-count-only; next acceptance check is confirming that completed/achieved counts are never rewritten by ijtihadi target rules.
+
 ## 2026-12-26 — V12 verification rerun queued
 
 - Replaced two stale V11-dependent unit-test fixtures with V12 source assertions and source-independent merger fixtures; V11 asset is no longer required by active tests.
