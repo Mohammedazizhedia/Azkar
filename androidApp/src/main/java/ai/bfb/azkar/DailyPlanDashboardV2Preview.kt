@@ -2503,10 +2503,11 @@ internal fun DailyPlanDashboardV2Content(
                                             )
                                         } else {
                                             require(!groupName.isNullOrBlank()) { "اسم المجموعة مطلوب." }
-                                            require(selections.isNotEmpty()) { "اختر ذكرًا واحدًا على الأقل." }
+                                            val uniqueSelections = selections.distinctBy { it.content.id }
+                                            require(uniqueSelections.isNotEmpty()) { "اختر ذكرًا واحدًا على الأقل." }
                                             val groupId = "plan-adhkar-group-" + UUID.randomUUID()
                                             val ruleRecurrence = recurrence?.takeUnless { it is PlanRecurrence.Once }
-                                            val drafts = selections.map { selection ->
+                                            val drafts = uniqueSelections.map { selection ->
                                                 val target = resolveAdhkarTarget(
                                                     selection.placement.id, groupId,
                                                     selection.placement.repetition.defaultCount ?: 1
@@ -2539,7 +2540,7 @@ internal fun DailyPlanDashboardV2Content(
                                             editingAdhkar = null
                                             selectedWorkspace = DailyPlanV2Workspace.VIEW
                                             selectedViewAxis = PlanAxis.ADHKAR
-                                            mutationError = if (editing != null) "تم تعديل الذكر." else "تم إنشاء مجموعة $groupName وحفظ ${selections.size} ذكرًا."
+                                            mutationError = if (editing != null) "تم تعديل الذكر." else "تم إنشاء مجموعة $groupName وحفظ عناصرها دون تكرار الذكر نفسه."
                                             onQuranRuleChanged()
                                             null
                                         },
