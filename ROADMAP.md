@@ -1,3 +1,18 @@
+## 2026-12-26 — Daily Plan group-first flow and legacy boundary
+
+- [x] Ask for and confirm the Adhkar group name before browsing the V11 encyclopedia.
+- [x] Collapse encyclopedia sections and subgroups by default.
+- [x] Allow combined selection of existing groups/subgroups and individual adhkar in the named group.
+- [x] Remove the obsolete after-selection group-name flow.
+- [x] Mark the V1 task/dashboard model as migration-only; keep V2 as the sole active Daily Plan UI.
+- [x] Use AM/PM for Prayer time selection/display while preserving 24-hour storage.
+- [ ] Finish visual polish and named-card treatment for Adhkar groups in View.
+- [ ] Run exact-head Kotlin compilation, unit tests, Android test compilation, and lint. No APK or emulator.
+
+**Current status:** implementation checkpoint committed on `main`; exact-head CI is pending.
+
+---
+
 ## 2026-12-26 — Quran group cards and return-state continuity
 
 - [x] Show Quran targets as large, colored 3D cards with prominent canonical labels.
