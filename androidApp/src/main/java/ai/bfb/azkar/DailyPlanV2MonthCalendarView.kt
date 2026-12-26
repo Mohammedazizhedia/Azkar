@@ -80,7 +80,7 @@ internal fun DailyPlanV2MonthCalendarView(
             cells.chunked(7).forEach { week ->
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                     week.forEach { day ->
-                        if (day == null) Spacer(Modifier.weight(1f).height(58.dp))
+                        if (day == null) Spacer(Modifier.weight(1f).height(68.dp))
                         else CalendarDayCell(day, palette, onSelectDate)
                     }
                 }
@@ -122,7 +122,9 @@ private fun RowScope.CalendarDayCell(day: DailyPlanCalendarDay, palette: Palette
                 color = if (selected || today) palette.accent.copy(alpha = .72f) else palette.muted.copy(alpha = .18f),
                 shape = RoundedCornerShape(9.dp)
             )
-            .semantics { contentDescription = "اختيار اليوم ${day.date}" }
+            .semantics {
+                contentDescription = "اختيار اليوم ${day.date}؛ الأذكار ${day.adhkarItemCount}؛ القرآن ${day.quranItemCount}؛ الصلاة ${day.prayerItemCount}"
+            }
             .clickable { onSelectDate(day.date) }
             .padding(vertical = 5.dp, horizontal = 1.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -131,5 +133,10 @@ private fun RowScope.CalendarDayCell(day: DailyPlanCalendarDay, palette: Palette
         Text(day.gregorianDay.toString(), color = palette.text, fontSize = 11.sp, fontWeight = if (selected || today) FontWeight.Bold else FontWeight.Medium)
         Text(day.hijriDay.toString(), color = palette.muted, fontSize = 8.sp)
         Text(metric, color = sourceColor, fontSize = 7.sp, maxLines = 1)
+        Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+            if (day.adhkarItemCount > 0) Text("ذ${day.adhkarItemCount}", color = palette.accent, fontSize = 7.sp, fontWeight = FontWeight.Bold)
+            if (day.quranItemCount > 0) Text("ق${day.quranItemCount}", color = palette.text, fontSize = 7.sp, fontWeight = FontWeight.Bold)
+            if (day.prayerItemCount > 0) Text("ص${day.prayerItemCount}", color = palette.muted, fontSize = 7.sp, fontWeight = FontWeight.Bold)
+        }
     }
 }

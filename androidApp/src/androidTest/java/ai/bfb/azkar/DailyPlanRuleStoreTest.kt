@@ -73,7 +73,7 @@ class DailyPlanRuleStoreTest {
                 ScheduledPlanRule(
                     id = "monthly-multi-day", placement = PlanPlacement.QURAN,
                     items = listOf(PlanItem("monthly-days", PlanAxis.QURAN, "ورد أيام الشهر")),
-                    recurrence = PlanRecurrence.MonthlyDays(date, setOf(1, 10, 20, 30))
+                    recurrence = PlanRecurrence.MonthlyDays(date, setOf(13, 14, 15))
                 )
             ),
             dateOverrides = listOf(
@@ -112,6 +112,7 @@ class DailyPlanRuleStoreTest {
             assertEquals(QuranPlanTarget(QuranPlanTargetKind.SURAH, "الكهف"), restored.scheduledRules.first().items[0].quranTarget)
             assertEquals("20:30", restored.scheduledRules.first().items[0].scheduledAt)
             assertEquals(QuranPlanTarget(QuranPlanTargetKind.SURAH, "الكهف"), restored.scheduledRules.first().items[1].quranTarget)
+            assertEquals(PlanRecurrence.MonthlyDays(date, setOf(13, 14, 15)), restored.scheduledRules.single { it.id == "monthly-multi-day" }.recurrence)
             assertEquals(bundle.dateOverrides, restored.dateOverrides)
             assertEquals(0, restored.routines.single().items.single().completed)
             val legacy = restored.routines.single().items.single().legacyPayload!!

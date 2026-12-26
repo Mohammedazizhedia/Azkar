@@ -30,8 +30,8 @@ class DailyPlanV2MonthCalendarViewTest {
         ) { date ->
             when {
                 date < today -> CalendarDayFacts(CalendarDaySource.HISTORICAL_UNAVAILABLE, 0)
-                date == today -> CalendarDayFacts(CalendarDaySource.TODAY_LIVE, 2, 1, 0.5)
-                else -> CalendarDayFacts(CalendarDaySource.FUTURE_PLANNED, 3)
+                date == today -> CalendarDayFacts(CalendarDaySource.TODAY_LIVE, 2, 1, 0.5, adhkarItemCount = 1, quranItemCount = 1)
+                else -> CalendarDayFacts(CalendarDaySource.FUTURE_PLANNED, 3, adhkarItemCount = 1, quranItemCount = 1, prayerItemCount = 1)
             }
         }
         var selected: LocalDate? = null
@@ -55,7 +55,7 @@ class DailyPlanV2MonthCalendarViewTest {
             )
         }
 
-        composeRule.onNodeWithContentDescription("اختيار اليوم 2026-12-18").performClick()
+        composeRule.onNodeWithContentDescription("اختيار اليوم 2026-12-18؛ الأذكار 1؛ القرآن 1؛ الصلاة 0").performClick()
         assertEquals(today, selected)
     }
 

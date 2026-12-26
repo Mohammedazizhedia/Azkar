@@ -12,12 +12,16 @@ data class CalendarDayFacts(
     val source: CalendarDaySource,
     val plannedItemCount: Int,
     val recordedItemCount: Int? = null,
-    val achievementScore: Double? = null
+    val achievementScore: Double? = null,
+    val adhkarItemCount: Int = 0,
+    val quranItemCount: Int = 0,
+    val prayerItemCount: Int = 0
 ) {
     init {
         require(plannedItemCount >= 0)
         recordedItemCount?.let { require(it >= 0 && it <= plannedItemCount) }
         achievementScore?.let { require(it.isFinite() && it in 0.0..1.0) }
+        require(adhkarItemCount >= 0 && quranItemCount >= 0 && prayerItemCount >= 0)
         when (source) {
             CalendarDaySource.TODAY_LIVE, CalendarDaySource.HISTORICAL_CLOSED ->
                 require(recordedItemCount != null) { "Verified day progress is required." }
@@ -41,7 +45,10 @@ data class DailyPlanCalendarDay(
     val source: CalendarDaySource,
     val plannedItemCount: Int,
     val recordedItemCount: Int?,
-    val achievementScore: Double?
+    val achievementScore: Double?,
+    val adhkarItemCount: Int = 0,
+    val quranItemCount: Int = 0,
+    val prayerItemCount: Int = 0
 )
 
 data class DailyPlanMonthCalendar(
@@ -94,7 +101,8 @@ object DailyPlanMonthCalendarEngine {
                 date, date == selectedDate, date == operationalToday, date.dayOfMonth,
                 hijri.get(ChronoField.YEAR), hijri.get(ChronoField.MONTH_OF_YEAR),
                 hijri.get(ChronoField.DAY_OF_MONTH), facts.source, facts.plannedItemCount,
-                facts.recordedItemCount, facts.achievementScore
+                facts.recordedItemCount, facts.achievementScore,
+                facts.adhkarItemCount, facts.quranItemCount, facts.prayerItemCount
             )
         }
         return DailyPlanMonthCalendar(month, zoneId.id, selectedDate, operationalToday, days)
