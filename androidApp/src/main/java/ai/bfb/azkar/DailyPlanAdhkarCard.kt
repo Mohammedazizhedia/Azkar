@@ -157,7 +157,7 @@ internal fun DailyPlanAdhkarCard(
                 detectHorizontalDragGestures(
                     onHorizontalDrag = { _, amount -> swipeDistance.floatValue += amount },
                     onDragEnd = { if (count >= target && kotlin.math.abs(swipeDistance.floatValue) > 90f) onDismissCompleted(); swipeDistance.floatValue = 0f },
-                    onDragCancel = { swipeDistance = 0f }
+                    onDragCancel = { swipeDistance.floatValue = 0f }
                 )
             },
         verticalArrangement = Arrangement.spacedBy(8.dp)
