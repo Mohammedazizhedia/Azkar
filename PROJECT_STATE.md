@@ -5631,3 +5631,10 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - The daily-plan card completion indicator remains a filled green circle with a white check when complete, and an empty outlined circle when incomplete.
 - Header, target/achieved counter order, and card geometry were not changed by this theme addition.
 - CI verification is pending; no APK or emulator run was performed.
+
+
+## 2026-12-26 — User-requested APK build
+
+- User explicitly requested the next update-compatible Debug APK.
+- Build gate is authorized for the current `main` state; V12 remains excluded from the active runtime source until its separate approval gate.
+- The release workflow must complete Kotlin/tests/lint and stable signing-key verification before packaging. No emulator run is authorized.
