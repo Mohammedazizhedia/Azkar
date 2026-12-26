@@ -46,7 +46,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     var groupName by remember(selectionSession) { mutableStateOf("") }
     var nameAccepted by remember(selectionSession, initialSelection) { mutableStateOf(!creating) }
     var search by remember(selectionSession) { mutableStateOf("") }
-    var repeat by remember(initialRecurrence) { mutableStateOf(when (initialRecurrence) {
+    var repeat by remember(selectionSession, initialRecurrence, initialRoutine) { mutableStateOf(when (initialRecurrence) {
         is PlanRecurrence.Once -> CleanAdhkarRepeat.ONCE
         is PlanRecurrence.Weekly -> CleanAdhkarRepeat.WEEKLY
         is PlanRecurrence.Monthly, is PlanRecurrence.MonthlyDays -> CleanAdhkarRepeat.MONTHLY
@@ -54,11 +54,11 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
         PlanRecurrence.Daily -> CleanAdhkarRepeat.DAILY
         else -> if (initialRoutine) CleanAdhkarRepeat.DAILY else CleanAdhkarRepeat.ONCE
     }) }
-    var planPlacement by remember { mutableStateOf(initialSchedulePlacement) }
-    var time by remember { mutableStateOf(initialScheduledAt.orEmpty()) }
-    var untilText by remember { mutableStateOf(initialActiveUntil?.toString().orEmpty()) }
-    var days by remember { mutableStateOf((initialRecurrence as? PlanRecurrence.Weekly)?.daysOfWeek ?: setOf(activeDate.dayOfWeek)) }
-    var error by remember { mutableStateOf<String?>(null) }
+    var planPlacement by remember(selectionSession, initialSchedulePlacement) { mutableStateOf(initialSchedulePlacement) }
+    var time by remember(selectionSession, initialScheduledAt) { mutableStateOf(initialScheduledAt.orEmpty()) }
+    var untilText by remember(selectionSession, initialActiveUntil) { mutableStateOf(initialActiveUntil?.toString().orEmpty()) }
+    var days by remember(selectionSession, initialRecurrence, activeDate) { mutableStateOf((initialRecurrence as? PlanRecurrence.Weekly)?.daysOfWeek ?: setOf(activeDate.dayOfWeek)) }
+    var error by remember(selectionSession) { mutableStateOf<String?>(null) }
     val selected = remember(selectionSession, initialSelection) { mutableStateMapOf<String, Boolean>().apply { initialSelection.forEach { put(it.placement.id, true) } } }
     val canonical = sourcePackage?.dhikr?.associateBy { it.id }.orEmpty()
     val placements = sourcePackage?.placements.orEmpty().filter { p ->
