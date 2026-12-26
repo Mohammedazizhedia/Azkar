@@ -1,3 +1,11 @@
+## 2026-12-26 — V12 duplicate resolution and quality closeout
+
+- Source JSON retains 388 source rows and 579 original matrix memberships. Three explicitly linked duplicate aliases (52→53, 159→158, 344→343) now import as 385 canonical dhikr and 576 non-duplicated group placements; original source rows and group matrix remain unchanged.
+- Completed the 12 flagged quality follow-ups: restored the complete reviewed text for 342; clarified count paths for 191/192; removed unsupported fixed-count implications from 247 and 272–282; cleaned misleading display labels while retaining original names, count variants and source annotations.
+- Open/flexible repetition settings now import as user-selectable instead of being accidentally fixed at one.
+- Added unit coverage for duplicate alias resolution, canonical placement union, source matrix retention, complete reviewed wording, safe count options and ijtihadi preservation; updated Android asset acceptance counts.
+- No source row, original excerpt, source reference or group membership was deleted/reclassified. No APK and no emulator.
+
 ## 2026-12-26 — Calendar category indicators
 
 - Calendar days now display separate planned counts for Adhkar, Quran and Prayer instead of only one combined count.

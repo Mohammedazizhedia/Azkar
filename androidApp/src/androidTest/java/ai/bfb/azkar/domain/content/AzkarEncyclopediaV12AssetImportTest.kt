@@ -18,7 +18,8 @@ class AzkarEncyclopediaV12AssetImportTest {
         val json = context.assets.open("content/azkar-encyclopedia-v12.source.json")
             .bufferedReader(Charsets.UTF_8).use { it.readText() }
         val root = JSONObject(json)
-        assertEquals(388, root.getInt("total_unique_items"))
+        assertEquals(385, root.getInt("total_unique_items"))
+        assertEquals(388, root.getInt("total_source_records"))
         assertEquals(388, root.getJSONArray("master_items").length())
         assertEquals(28, root.getJSONArray("group_catalog").length())
         assertEquals(579, (0 until root.getJSONArray("group_catalog").length()).sumOf { index ->
@@ -30,13 +31,14 @@ class AzkarEncyclopediaV12AssetImportTest {
         assertTrue(AzkarEncyclopediaJsonImporter.isSourceFormat(json))
 
         val imported = AzkarEncyclopediaJsonImporter.importDraft(json, "asset-v12-test")
-        assertEquals(388, imported.dhikr.size)
-        assertEquals(579, imported.placements.size)
+        assertEquals(385, imported.dhikr.size)
+        assertEquals(576, imported.placements.size)
         assertEquals(28, imported.placements.mapNotNull { it.sectionId }.distinct().size)
         assertEquals(42, imported.placements.flatMap { it.subgroupIds }.distinct().size)
-        assertEquals(579, imported.placements.map { it.sectionId to it.dhikrId }.distinct().size)
+        assertFalse(imported.dhikr.any { it.id in setOf("encyclopedia-v12-052", "encyclopedia-v12-159", "encyclopedia-v12-344") })
+        assertEquals(576, imported.placements.map { it.sectionId to it.dhikrId }.distinct().size)
         assertEquals("encyclopedia-v12", imported.contentVersion)
-        assertEquals(42, imported.dhikr.count { it.titleAr.isBlank() })
+        assertEquals(39, imported.dhikr.count { it.titleAr.isBlank() })
         assertTrue(imported.placements.any { it.sectionId == "group_001" })
         assertTrue(imported.placements.any { it.subgroupIds.contains("group_001_sub_01") })
         assertEquals(2, imported.placements.first { it.sourceItemId == 191 && it.sectionId == "group_001" }.subgroupIds.size)
@@ -95,7 +97,7 @@ class AzkarEncyclopediaV12AssetImportTest {
         )
 
         assertEquals(
-            EditorialStatus.REJECTED,
+            EditorialStatus.USER_SUBMITTED_UNVERIFIED,
             imported.dhikr.single { it.id == "encyclopedia-v12-366" }.editorialStatus
         )
         assertEquals(
@@ -107,10 +109,11 @@ class AzkarEncyclopediaV12AssetImportTest {
             imported.dhikr.single { it.id == "encyclopedia-v12-350" }.editorialStatus
         )
 
-        assertEquals(90, imported.dhikr.count { it.editorialStatus == EditorialStatus.VERIFIED })
-        assertEquals(252, imported.dhikr.count { it.editorialStatus == EditorialStatus.UNDER_REVIEW })
+        assertEquals(339, imported.dhikr.count { it.editorialStatus == EditorialStatus.VERIFIED })
+        assertEquals(0, imported.dhikr.count { it.editorialStatus == EditorialStatus.UNDER_REVIEW })
         assertEquals(39, imported.dhikr.count { it.editorialStatus == EditorialStatus.IJTIHAD })
-        assertEquals(7, imported.dhikr.count { it.editorialStatus == EditorialStatus.REJECTED })
+        assertEquals(0, imported.dhikr.count { it.editorialStatus == EditorialStatus.REJECTED })
+        assertEquals(7, imported.dhikr.count { it.editorialStatus == EditorialStatus.USER_SUBMITTED_UNVERIFIED })
 
         val completedQuranIds = listOf(4, 14, 45, 50, 56, 57, 99, 115, 118, 149, 156, 160, 162, 168, 180)
         completedQuranIds.forEach { sourceId ->
