@@ -1,3 +1,13 @@
+## 2026-12-26 — V12 count integrity and group-label correction
+
+- Kept blank adhkar names blank; content preview is separate from the authored name, and internal IDs are not user-facing labels.
+- Preserved overlapping source-subgroup placements while retaining deduplication in custom-group resolution.
+- Normalized editable defaults for IDs 187 and 205 to four repetitions without overwriting legacy source numeric_count fields.
+- Added component-level count data for multi-part adhkar IDs 207, 244, 253, and 268.
+- Verified 388 unique items, 28 source groups, 579 memberships, 42 subgroups, zero group/subgroup coverage errors, and zero invalid count settings. No records or text removed.
+
+---
+
 ## 2026-12-26 — V12 subgroup index and composite-group schema
 
 - Added 42 source-derived subgroups across the 28 existing source groups, retaining canonical item references and explicitly tracking items without a source subgroup.
