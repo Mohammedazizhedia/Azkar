@@ -52,6 +52,8 @@ data class PlanItem(
     val sourcePlacementId: String? = null,
     /** Optional user-owned group identity; null keeps legacy/source collection behavior. */
     val adhkarGroupId: String? = null,
+    /** Name of a group created directly inside the Daily Plan. */
+    val adhkarGroupName: String? = null,
     /** Stable per-group/per-placement counter context; null preserves the legacy canonical counter. */
     val adhkarProgressContextId: String? = null,
     /** Typed metadata for a user-authored Prayer-axis goal. */
@@ -65,6 +67,8 @@ data class PlanItem(
         require(canonicalContentId == null || canonicalContentId.isNotBlank())
         require(sourcePlacementId == null || sourcePlacementId.isNotBlank())
         require(adhkarGroupId == null || adhkarGroupId.isNotBlank())
+        require(adhkarGroupName == null || adhkarGroupName.isNotBlank())
+        require(adhkarGroupName == null || adhkarGroupId != null)
         require(adhkarProgressContextId == null || adhkarProgressContextId.isNotBlank())
         require((adhkarGroupId == null && adhkarProgressContextId == null) || axis == PlanAxis.ADHKAR) {
             "Only Adhkar-axis plan items may carry group/progress context metadata."
