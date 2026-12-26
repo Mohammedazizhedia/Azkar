@@ -42417,7 +42417,7 @@
       432
     ],
     "intentionally_reference_exempt_count": 15,
-    "note": "تم دمج أحكام المراجعة التفصيلية وأسبابها وإجراءاتها ومراجعها داخل السجلات canonical عبر source_ids، لا عبر global_id؛ لأن global_id في سجل المراجعة القديم يتصادم مع IDs 409–411 التي خُصصت لفصل سجل 210. لا تُستخدم حالات under_review القديمة بوصفها حالة سير عمل؛ حالة سير العمل الحالية هي review_workflow_status. تم تحويل وسم سير العمل القديم under_review إلى verified بعد إرفاق المراجعة التفصيلية؛ ولا يعني ذلك إثبات كل عدد أو توقيت أو فضيلة، إذ يظل الحكم التفصيلي في editorial_review.verdict/detail/action.",
+    "note": "تم دمج أحكام المراجعة التفصيلية وأسبابها وإجراءاتها ومراجعها داخل السجلات canonical عبر source_ids، لا عبر global_id؛ لأن global_id في سجل المراجعة القديم يتصادم مع IDs 409–411 التي خُصصت لفصل سجل 210. لا تُستخدم حالات under_review القديمة بوصفها حالة سير عمل؛ حالة سير العمل الحالية هي review_workflow_status. تم تحويل وسم سير العمل القديم under_review إلى verified بعد إرفاق المراجعة التفصيلية؛ ولا يعني ذلك إثبات كل عدد أو توقيت أو فضيلة، إذ يظل الحكم التفصيلي في editorial_review.verdict/detail/action. تم التحقق من النصوص الحالية مباشرة: علامات الحذف الفعلية في حقل text موجودة في 3 سجلات فقط (52، 159، 342)، وليس 27 كما ورد خطأً في تقرير موازٍ قديم؛ بيانات المجموعات والعضويات محفوظة داخل source_membership_audit وsource_sheet_projection في هذا الملف.",
     "final_editorial_status_counts": {
       "verified": 342,
       "ijtihad": 39,
@@ -42452,7 +42452,23 @@
         "issue": "حقل الموثوقية يحتوي أكثر من حالة؛ يلزم فصل حكم كل لفظ/مصدر بدل إبقاء الحالة المركبة."
       }
     ],
-    "remaining_quality_followup_record_count": 12
+    "remaining_quality_followup_record_count": 12,
+    "current_text_omission_marker_count": 3,
+    "current_text_omission_marker_ids": [
+      52,
+      159,
+      342
+    ],
+    "source_membership_and_group_audit_embedded": true,
+    "group_audit_counts": {
+      "actual_group_sheets": 26,
+      "source_group_rows": 605,
+      "canonical_source_sheet_placements_before_split": 588,
+      "canonical_source_sheet_placements_after_split": 591,
+      "active_master_matrix_groups": 28,
+      "active_matrix_placements": 579,
+      "master_records_without_actual_group_sheet": 19
+    }
   },
   "review_reconciliation": {
     "previous_review_file": "docs/content/v12_review_cumulative.json",
