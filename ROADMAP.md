@@ -4872,3 +4872,10 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [ ] Run importer, unit, compilation, and lint validation. No APK or emulator unless explicitly requested.
 
 **Current status:** 76 verified · 266 under_review · 39 ijtihad · 7 rejected.
+
+
+## 2026-12-26 — Daily-plan card theme verification
+
+- [x] Confirm six preset adhkar text themes and the existing custom HEX picker remain on `main`.
+- [x] Confirm the completed/incomplete circular status indicator remains on the daily-plan card.
+- [ ] Run CI verification for the current main state; APK and emulator remain out of scope unless explicitly requested.
