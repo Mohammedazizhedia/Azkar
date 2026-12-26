@@ -5583,7 +5583,7 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 
 ## 2026-12-26 — V12 editorial status integration
 
-- V12 canonical source now carries editorialStatus for all 388 records: 71 verified, 271 under_review, 39 ijtihad, 7 rejected.
+- V12 canonical source now carries editorialStatus for all 388 records: 76 verified, 266 under_review, 39 ijtihad, 7 rejected.
 - Importer now maps explicit V12 editorialStatus values to VERIFIED / UNDER_REVIEW / IJTIHAD / REJECTED, retaining the legacy fallback for older assets.
 - Android asset-import test asserts representative status mappings (verified, rejected, ijtihad, under_review).
 - The status layer is conservative: only records with no blocking wording/source/count/context issue were marked verified. Data corrections and full Quran/dua text completion remain pending.
@@ -5598,3 +5598,9 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - Editorial status counts: 76 verified, 266 under_review, 39 ijtihad, 7 rejected.
 - Importer maps editorialStatus; Android asset-import test includes representative status checks and completed-record checks.
 - ID 342 remains a composite to split. Duplicate consolidation is flagged but not yet applied. No APK built; no emulator run.
+
+
+## Current content status — 2026-12-26
+
+- V12 source has 76 verified, 266 under_review, 39 ijtihad, and 7 rejected records.
+- The 14 incomplete Quranic texts and three truncated supplications have been completed in JSON. Two partial duplicate rows (52,159) and composite record 342 remain to consolidate/split.
