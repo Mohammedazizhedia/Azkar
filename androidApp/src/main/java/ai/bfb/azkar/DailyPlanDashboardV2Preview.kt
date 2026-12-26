@@ -1252,10 +1252,12 @@ internal fun DailyPlanDashboardV2Content(
                                                     val groupPercentForCard = if (groupMemberIdsForCard.isEmpty()) 0 else
                                                         (groupCompletedForCard * 100 / groupMemberIdsForCard.size).coerceIn(0, 100)
                                                     Surface(
-                                                        color = androidx.compose.ui.graphics.lerp(palette.surface, sectionAccent, 0.075f),
-                                                        shape = RoundedCornerShape(14.dp),
+                                                        color = androidx.compose.ui.graphics.lerp(palette.surface, sectionAccent, 0.11f),
+                                                        shape = RoundedCornerShape(16.dp),
                                                         modifier = Modifier.fillMaxWidth()
-                                                            .border(1.dp, sectionAccent.copy(alpha = 0.32f), RoundedCornerShape(14.dp))
+                                                            .border(1.3.dp, sectionAccent.copy(alpha = 0.42f), RoundedCornerShape(16.dp)),
+                                                        tonalElevation = 0.dp,
+                                                        shadowElevation = 5.dp
                                                     ) {
                                                         Column(
                                                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
@@ -1270,7 +1272,7 @@ internal fun DailyPlanDashboardV2Content(
                                                                         userGroupId?.let { adhkarGroupNames[it] ?: "مجموعة محفوظة" }
                                                                             ?: placementLabel(section.placement),
                                                                         color = sectionAccent,
-                                                                        fontSize = 12.sp,
+                                                                        fontSize = 15.sp,
                                                                         fontWeight = FontWeight.Bold,
                                                                         maxLines = 2,
                                                                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
