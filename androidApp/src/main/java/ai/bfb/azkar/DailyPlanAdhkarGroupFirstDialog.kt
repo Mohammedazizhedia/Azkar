@@ -31,8 +31,25 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     onDismiss: () -> Unit,
     onSave: (List<SelectedAdhkarPlacement>, PlanPlacement, String?, PlanRecurrence?, LocalDate?, String?, NewCompositeGroupDraft?) -> String?
 ) {
+    if (initialLinkedGroupId != null) {
+        LegacyDailyPlanAdhkarRuleEditorDialog(
+            activeDate = activeDate,
+            sourcePackage = sourcePackage,
+            initialRoutine = initialRoutine,
+            initialRecurrence = initialRecurrence,
+            initialActiveUntil = initialActiveUntil,
+            initialSelection = initialSelection,
+            existingPlacementIds = existingPlacementIds,
+            initialSchedulePlacement = initialSchedulePlacement,
+            initialScheduledAt = initialScheduledAt,
+            initialLinkedGroupId = initialLinkedGroupId,
+            onDismiss = onDismiss,
+            onSave = onSave
+        )
+        return
+    }
     val context = LocalContext.current
-    val creating = initialSelection.isEmpty() && initialLinkedGroupId == null
+    val creating = initialSelection.isEmpty()
     var groupName by remember { mutableStateOf("") }
     var nameAccepted by remember { mutableStateOf(!creating) }
     var search by remember { mutableStateOf("") }
