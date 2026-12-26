@@ -286,16 +286,25 @@ internal fun UserDhikrGroupManagementPanel(
                 val excludedIds = buildSet {
                     if (currentGroupId != null) {
                         add(currentGroupId)
+                        var parentId = tree.groups.singleOrNull { it.id == currentGroupId }?.parentId
+                        while (parentId != null) {
+                            add(parentId)
+                            parentId = tree.groups.singleOrNull { it.id == parentId }?.parentId
+                        }
                         var changed: Boolean
                         do {
                             changed = false
-                            tree.groups.filter { it.parentId in this }.forEach { child ->
-                                if (add(child.id)) changed = true
+                            tree.groups.filter { candidate ->
+                                candidate.parentId in this || candidate.includedGroupIds.any { it in this }
+                            }.forEach { candidate ->
+                                if (add(candidate.id)) changed = true
                             }
                         } while (changed)
                     }
                 }
-                val composableGroups = tree.groups.filter { it.id !in excludedIds }
+                val composableGroups = tree.groups.filter {
+                    it.id !in excludedIds || it.id in includedGroupSelection
+                }
                     .sortedWith(compareBy<UserDhikrGroup> { it.position }.thenBy { it.name })
                 LazyColumn(Modifier.fillMaxWidth().heightIn(max = 150.dp)) {
                     items(composableGroups, key = { "included:${it.id}" }) { candidate ->
