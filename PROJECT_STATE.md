@@ -1,3 +1,14 @@
+## 2026-12-26 — V12-backed flat custom-group workflow
+
+- V12 is installed as the active content package. The previous active package is preserved in approved/staged history; switching source does not mark V12 editorially approved.
+- The group UI now creates flat custom groups from V12 source groups/subgroups plus direct canonical library IDs. Source selections and the resolved de-duplicated item order are persisted; text is never copied into a custom group.
+- The group editor supports final manual ordering and inline personal-Dhikr creation. User-authored Dhikr is saved once in the app's personal library overlay, then referenced by ID from groups and the combined library view.
+- User-group storage is schema V5. Legacy V1/V2 hierarchical group data is flattened once with cycle protection and de-duplication. Before retiring operational legacy preference keys, the raw V1/V2 payloads and V1 projection hash are retained in recovery archive keys.
+- Nested user-group creation/reparenting and the old parallel group store are no longer active UI paths. Legacy source data remains recoverable.
+- V12 import validates source group/subgroup membership against the master records; daily-plan selection now de-duplicates repeated placements by canonical Dhikr ID.
+- Current V12 has no seeded source-group count overrides/rules. Custom-group count override inheritance/conflict UI is still open; do not treat the count-conflict requirement as complete.
+- Exact-head CI verification remains pending. No APK or emulator.
+
 ## 2026-12-26 — V12 source-group composition wiring
 
 - Global group create/edit now offers V12 source groups and expandable source subgroups, alongside saved user groups and the canonical library fallback.
