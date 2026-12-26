@@ -4843,3 +4843,18 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - Verification trigger: exact-main quality gate for Daily Plan Adhkar card text themes (`98f3419`) and the documentation commits above.
 
 - Re-trigger exact-head verification after the V12 content commit; card text theme source remains present on `main`.
+
+
+
+## 2026-12-26 — Status integration complete; content corrections next
+
+- [x] Add explicit editorialStatus to all 388 V12 records.
+- [x] Import VERIFIED / UNDER_REVIEW / IJTIHAD / REJECTED statuses from V12 JSON.
+- [x] Add Android asset-import assertions for representative status categories.
+- [ ] Correct the 271 under-review records in closed batches, beginning with fully verified wording/count/context corrections.
+- [ ] Complete the 15 Quranic texts and three truncated supplications identified in the audit.
+- [ ] Split composite records and preserve source variants, source IDs, and original group placements.
+- [ ] Reconcile duplicate records and count variants.
+- [ ] Run import/unit/compile/lint validation; do not build APK or run emulator unless explicitly requested.
+
+**Current V12 status counts:** 71 verified · 271 under_review · 39 ijtihad · 7 rejected.
