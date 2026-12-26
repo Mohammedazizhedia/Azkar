@@ -17,7 +17,7 @@
 - The editor prevents selecting the current group, its parent/child path, and groups that would create a composition cycle. Existing selected memberships remain visible so they can be removed.
 - Added a domain regression test for saving a composed group and direct members atomically.
 - No canonical V12 taxonomy, source group, personal dhikr record, or historical group data was deleted or reclassified. No APK or emulator.
-- Latest implementation head: `ec9192b`; exact-head verification has not yet been reported. Do not treat the earlier failed verification run as a pass.
+- This group-editor checkpoint predates the V12 source-activation work recorded above; its earlier verification status does not describe the current V12 integration.
 
 ## 2026-12-26 — V12 count integrity and group-label correction
 
