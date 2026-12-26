@@ -188,10 +188,10 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
         }.getOrNull()
     }.orEmpty()
     // Missing source counts default silently to one repetition.
-    val canSave = (if (linkExistingGroup) ((linkedGroupId != null && userGroups.any { it.id == linkedGroupId }) || pendingCompositeGroup != null) else sourcePackage != null && newlyChosen.isNotEmpty()) && (!linkExistingGroup || newlyChosen.isEmpty()) && (!routine || recurrence != null) && activeUntilValid && scheduledAtValid && (!needsNewGroupName || (groupNameConfirmed && selectedGroupName.isNotBlank()))
+    val canSave = (if (linkExistingGroup) ((linkedGroupId != null && userGroups.any { it.id == linkedGroupId }) || pendingCompositeGroup != null) else sourcePackage != null && newlyChosen.isNotEmpty()) && (!linkExistingGroup || newlyChosen.isEmpty() || needsNewGroupName) && (!routine || recurrence != null) && activeUntilValid && scheduledAtValid && (!needsNewGroupName || (groupNameConfirmed && selectedGroupName.isNotBlank()))
     val saveBlockReason = when {
         linkExistingGroup && linkedGroupId == null && pendingCompositeGroup == null -> "اختر مجموعة محفوظة أو أنشئ مجموعة جديدة."
-        linkExistingGroup && newlyChosen.isNotEmpty() -> "ألغِ تحديد الأذكار الفردية قبل ربط المجموعة."
+        linkExistingGroup && newlyChosen.isNotEmpty() && !needsNewGroupName -> "ألغِ تحديد الأذكار الفردية قبل ربط المجموعة."
         !linkExistingGroup && sourcePackage == null -> "تعذر تحميل موسوعة الأذكار V11."
         !linkExistingGroup && chosen.isEmpty() -> "حدد ذكرًا واحدًا على الأقل."
         !linkExistingGroup && newlyChosen.isEmpty() -> "كل المواضع المحددة محفوظة بالفعل في هذه المجموعة ✓. اختر أذكارًا جديدة أو غيّر المجموعة."
@@ -322,8 +322,8 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                     Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                         Text("طريقة الإضافة للخطة", style = MaterialTheme.typography.labelLarge)
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            FilterChip(selected = !linkExistingGroup, onClick = { linkExistingGroup = false; linkedGroupId = null; pendingCompositeGroup = null }, label = { Text("اختيار أذكار") })
-                            FilterChip(selected = linkExistingGroup, onClick = { linkExistingGroup = true; selected.clear(); pendingCompositeGroup = null }, label = { Text("ربط مجموعة فعلية") })
+                            FilterChip(selected = !linkExistingGroup, onClick = { linkExistingGroup = false; linkedGroupId = null }, label = { Text("اختيار أذكار") })
+                            FilterChip(selected = linkExistingGroup, onClick = { linkExistingGroup = true }, label = { Text("اختيار مجموعات") })
                         }
                         if (linkExistingGroup) {
                             Text("الرابط يحفظ معرّف المجموعة فقط؛ محتوياتها تُقرأ من المجموعة الأصلية دائمًا، وتحديثها ينعكس هنا دون نسخ أو تكرار.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -850,6 +850,21 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                     }
                 }
                 TextButton(enabled = canSave, onClick = {
+                    if (linkExistingGroup && !needsNewGroupName) {
+                        saveError = onSave(emptyList(), schedulePlacement, scheduledAt, recurrence, activeUntil, linkedGroupId, pendingCompositeGroup)
+                        return@TextButton
+                    }
+                    if (needsNewGroupName) {
+                        val groupDraft = NewCompositeGroupDraft(
+                            name = selectedGroupName.trim(),
+                            includedGroupIds = pendingCompositeGroup?.includedGroupIds
+                                ?: linkedGroupId?.let { listOf(it) }
+                                ?: selectedGroupId?.let { listOf(it) }.orEmpty(),
+                            dhikrIds = chosen.mapNotNull { canonical[it.dhikrId]?.id }.distinct()
+                        )
+                        saveError = onSave(emptyList(), schedulePlacement, scheduledAt, recurrence, activeUntil, null, groupDraft)
+                        return@TextButton
+                    }
                     if (linkExistingGroup) {
                         saveError = onSave(emptyList(), schedulePlacement, scheduledAt, recurrence, activeUntil, linkedGroupId, pendingCompositeGroup)
                         return@TextButton
@@ -896,7 +911,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                 }
             },
             confirmButton = {
-                TextButton(enabled = selectedGroupName.isNotBlank(), onClick = { groupNameConfirmed = true }) {
+                TextButton(enabled = selectedGroupName.isNotBlank(), onClick = { groupNameConfirmed = true; compositeGroupName = selectedGroupName.trim() }) {
                     Text("اعتماد الاسم")
                 }
             },
