@@ -5742,3 +5742,12 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - Legacy active V2 group-linked members are purged by `DailyPlanRuleStore.load()`; only records with no group identity or with the new plan-owned group name survive. Immutable closed-day archives are not rewritten.
 - New test: `planOwnedAdhkarGroupsRoundTripAndLegacyGroupItemsArePurged`.
 - Status: implementation committed; CI verification pending. No APK built and no emulator run.
+
+
+## 2026-12-26 — Unified adhkar group editor kickoff
+- Baseline: main commit `532c0dcf0956b0bf5547f5530fb9f7b68db1a855`.
+- Approved scope: one shared create/edit experience for Daily Plan groups and all user-created adhkar groups; group name first, reversible member selection, edit preloading, add-new-personal-dhikr, and removal of duplicate legacy editors after migration.
+- Preserve one canonical dhikr record with group membership by ID; preserve source text, IDs, counts, progress, and historical closures.
+- Keep Daily Plan's V2 plan-owned persistence adapter; unify the editor and validation without unsafe cross-store migration. Canonical encyclopedia taxonomy is unchanged and remains approval-gated.
+- Specification: `docs/daily-plan/UNIFIED_ADHKAR_GROUP_EDITOR_2026-12-26.md`.
+- Status: scope/contract committed; implementation and CI verification not yet complete. No APK or emulator.
