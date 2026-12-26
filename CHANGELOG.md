@@ -7729,3 +7729,8 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Added inline personal-dhikr creation in the global group editor; saved records are immediately selected and remain canonical in the personal library.
 - Daily Plan group selection now includes personal-library dhikr via stable references while keeping its V2 plan-owned persistence.
 - CI is pending on main commit `5d4456e393133b56fbf68c6de02a9be94f9f2fa1`; no APK or emulator run.
+
+## 2026-12-27 — Unified adhkar group creation
+- Daily-plan group creation now writes to the same V12 user-group repository as the main group-management screen.
+- Daily-plan rule items and shared group records use one group ID and canonical dhikr membership.
+- Closed missing V12 audit evidence fields and corrected a regression assertion for the Abu Dawud source citation.
