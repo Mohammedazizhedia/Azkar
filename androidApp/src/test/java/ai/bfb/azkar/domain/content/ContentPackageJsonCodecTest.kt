@@ -90,17 +90,19 @@ class ContentPackageJsonCodecTest {
     }
 
     @Test
-    fun v11SourceImportsAsTheOnlyCurrentEncyclopedia() {
-        val source = java.io.File("src/main/assets/content/azkar-encyclopedia-v11.source.json")
+    fun bundledV12SourceImportsAsTheOnlyCurrentEncyclopedia() {
+        val source = java.io.File("src/main/assets/content/azkar-encyclopedia-v12.source.json")
             .readText(Charsets.UTF_8)
-        val imported = AzkarEncyclopediaJsonImporter.importDraft(source, "codec-v11-source-test")
-        assertEquals(288, imported.dhikr.size)
-        assertEquals(347, imported.placements.size)
-        assertEquals(0, imported.placements.count { it.sectionId == null })
+        val imported = AzkarEncyclopediaJsonImporter.importDraft(source, "codec-v12-source-test")
+        assertEquals(388, imported.dhikr.size)
+        assertEquals(579, imported.placements.size)
+        assertEquals(28, imported.placements.mapNotNull { it.sectionId }.distinct().size)
+        assertEquals(42, imported.placements.flatMap { it.subgroupIds }.distinct().size)
+        assertEquals(42, imported.dhikr.count { it.titleAr.isBlank() })
+        assertEquals("encyclopedia-v12", imported.contentVersion)
         assertEquals(false, imported.dhikr.any { it.bodyAr.contains("حقل نوع المادة") })
         assertEquals(false, imported.placements.any { it.sectionTitleAr.orEmpty().contains("خصائص التطبيق") })
     }
-
 
     @Test
     fun sharedCanonicalDhikrCanBePlacedInMultipleCollections() {
