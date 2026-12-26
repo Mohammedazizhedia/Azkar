@@ -314,7 +314,7 @@ object AzkarEncyclopediaJsonImporter {
 
         // Subgroup headings are optional metadata from by_sheet; group membership
         // itself always comes from the matrix checkmarks above.
-        val subgroupByGroupAndSourceId = mutableMapOf<Pair<String, Int>, SubgroupDefinition>()
+        val subgroupByGroupAndSourceId = mutableMapOf<Pair<String, Int>, MutableList<SubgroupDefinition>>()
         root.optJSONArray("subgroup_catalog")?.let { catalog ->
             for (groupIndex in 0 until catalog.length()) {
                 val group = catalog.getJSONObject(groupIndex)
@@ -329,9 +329,8 @@ object AzkarEncyclopediaJsonImporter {
                     for (itemIndex in 0 until itemIds.length()) {
                         val sourceItemId = itemIds.getInt(itemIndex)
                         val key = groupName to sourceItemId
-                        require(subgroupByGroupAndSourceId.put(
-                            key, SubgroupDefinition(subgroupId, subgroupName)
-                        ) == null) { "الذكر $sourceItemId مكرر في مجموعتين فرعيتين داخل $groupName." }
+                        subgroupByGroupAndSourceId.getOrPut(key) { mutableListOf() }
+                            .add(SubgroupDefinition(subgroupId, subgroupName))
                     }
                 }
             }
@@ -372,9 +371,11 @@ object AzkarEncyclopediaJsonImporter {
                         }
                         projectedMemberships += rawTitle to sourceId
                         if (!activeSubgroup.isNullOrBlank()) {
-                            subgroupByGroupAndSourceId[rawTitle to sourceId] = SubgroupDefinition(
-                                "subgroup-${java.lang.Integer.toUnsignedString(activeSubgroup.hashCode(), 16)}",
-                                activeSubgroup!!
+                            subgroupByGroupAndSourceId[rawTitle to sourceId] = mutableListOf(
+                                SubgroupDefinition(
+                                    "subgroup-${java.lang.Integer.toUnsignedString(activeSubgroup.hashCode(), 16)}",
+                                    activeSubgroup!!
+                                )
                             )
                         }
                     }
@@ -424,13 +425,16 @@ object AzkarEncyclopediaJsonImporter {
                     ?.optInt(rawGroup, -1)?.takeIf { it > 0 }
                 val position = configuredPosition ?: nextPosition
                 positions[groupId] = maxOf(positions[groupId] ?: 0, position)
-                val subgroup = subgroupByGroupAndSourceId[rawGroup to sourceId]
+                val subgroups = subgroupByGroupAndSourceId[rawGroup to sourceId].orEmpty()
                 placements += DhikrPlacement(
                     id = "${record.id}--$groupId", dhikrId = record.id, collection = collectionFor(rawGroup),
                     position = position, repetition = repetition, sectionId = groupId,
                     sectionTitleAr = displayGroupTitle(rawGroup),
-                    subgroupId = subgroup?.id,
-                    subgroupTitleAr = subgroup?.titleAr, timingNoteAr = timingNote,
+                    subgroupId = subgroups.firstOrNull()?.id,
+                    subgroupTitleAr = subgroups.firstOrNull()?.titleAr,
+                    subgroupIds = subgroups.map { it.id }.distinct(),
+                    subgroupTitlesAr = subgroups.distinctBy { it.id }.map { it.titleAr },
+                    timingNoteAr = timingNote,
                     occasionTriggers = occasionTriggers, sourceItemId = sourceId
                 )
             }
