@@ -133,6 +133,59 @@ class DailyPlanRuleStoreTest {
         }
     }
 
+    @Test fun planOwnedAdhkarGroupsRoundTripAndLegacyGroupItemsArePurged() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val prefs = context.getSharedPreferences("plan_owned_adhkar_group_cleanup_test", Context.MODE_PRIVATE)
+        val original = prefs.getString("rule_bundle_v1", null)
+        val date = LocalDate.of(2026, 12, 26)
+        val newMember = PlanItem(
+            id = "new-member",
+            axis = PlanAxis.ADHKAR,
+            title = "ذكر جديد",
+            canonicalContentId = "v11:dhikr-new",
+            sourcePlacementId = "v11:placement-new",
+            adhkarGroupId = "plan-group-new",
+            adhkarGroupName = "أذكار السفر",
+            adhkarProgressContextId = "plan-group-new"
+        )
+        val oldLinkedGroup = PlanItem(
+            id = "legacy-group-link",
+            axis = PlanAxis.ADHKAR,
+            title = "مجموعة قديمة",
+            adhkarGroupId = "user-group-old",
+            adhkarProgressContextId = "user-group-old"
+        )
+        try {
+            val store = DailyPlanRuleStore(context, prefs)
+            store.save(
+                DailyPlanRuleBundle(
+                    routines = listOf(
+                        RoutineTemplateRule(
+                            id = "new-group-rule",
+                            revision = 1,
+                            placement = PlanPlacement.THROUGHOUT_DAY,
+                            items = listOf(newMember, oldLinkedGroup),
+                            activeFrom = date,
+                            recurrence = PlanRecurrence.Daily
+                        )
+                    )
+                )
+            )
+
+            val restored = store.load()
+            val members = restored.routines.single().items
+            assertEquals(listOf("new-member"), members.map { it.id })
+            assertEquals("أذكار السفر", members.single().adhkarGroupName)
+            val persisted = requireNotNull(store.rawBundle())
+            assertTrue(persisted.contains("\"adhkarGroupName\":\"أذكار السفر\""))
+            assertTrue(!persisted.contains("legacy-group-link"))
+            assertTrue(!persisted.contains("user-group-old"))
+        } finally {
+            if (original == null) prefs.edit().remove("rule_bundle_v1").commit()
+            else prefs.edit().putString("rule_bundle_v1", original).commit()
+        }
+    }
+
     @Test fun corruptRuleBundleIsNeverSilentlyReplacedBySave() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val prefs = context.getSharedPreferences("azkar_daily_plan_rules_v1", Context.MODE_PRIVATE)
