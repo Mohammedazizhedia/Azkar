@@ -3017,11 +3017,11 @@ private fun DailyPlanCreateAxisCard(
 ) {
     Surface(
         modifier = modifier.fillMaxWidth()
-            .border(1.dp, accent.copy(alpha = 0.24f), RoundedCornerShape(AzkarVisualTokens.DAILY_PLAN_CARD_RADIUS_DP.dp)),
+            .border(1.2.dp, accent.copy(alpha = 0.34f), RoundedCornerShape(AzkarVisualTokens.DAILY_PLAN_CARD_RADIUS_DP.dp)),
         shape = RoundedCornerShape(AzkarVisualTokens.DAILY_PLAN_CARD_RADIUS_DP.dp),
-        color = palette.surface,
+        color = androidx.compose.ui.graphics.lerp(palette.surface, accent, 0.075f),
         tonalElevation = 0.dp,
-        shadowElevation = 0.dp
+        shadowElevation = 6.dp
     ) {
         Column(
             modifier = Modifier.fillMaxWidth(),
