@@ -38,7 +38,8 @@ object AzkarEncyclopediaJsonImporter {
 
     fun isSourceFormat(json: String): Boolean = runCatching {
         val root = JSONObject(json)
-        (root.has("master_items") && root.has("total_unique_items") && root.has("by_sheet")) ||
+        (root.has("master_items") && root.has("total_unique_items") &&
+            (root.has("group_catalog") || root.has("by_sheet") || root.has("source_sheet_projection"))) ||
             (root.has("sheets") && root.has("total") && !root.has("schemaVersion"))
     }.getOrDefault(false)
 
