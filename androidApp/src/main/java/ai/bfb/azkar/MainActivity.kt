@@ -4576,6 +4576,7 @@ private fun AzkarApp(
                 },
                 onUserGroupTreeChanged = { userGroupTreeRevision++ },
                 onOpenQuran = { projected, taskDate ->
+                    dailyPlanV2ReturnDate = taskDate
                     if (!isResolvingQuranPlanTarget) {
                         isResolvingQuranPlanTarget = true
                         scope.launch {
