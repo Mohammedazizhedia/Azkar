@@ -92,8 +92,8 @@ class AzkarEncyclopediaV12AssetImportTest {
         val completedQuranIds = listOf(4, 14, 45, 50, 56, 57, 99, 115, 118, 149, 156, 160, 162, 168, 180)
         completedQuranIds.forEach { sourceId ->
             val body = imported.dhikr.single { it.id == "encyclopedia-v12-$sourceId" }.bodyAr
-            assertFalse(body.contains("..."), "Quran text $sourceId still contains an ellipsis")
-            assertFalse(body.contains("…"), "Quran text $sourceId still contains an ellipsis")
+            assertFalse("Quran text $sourceId still contains an ellipsis", body.contains("..."))
+            assertFalse("Quran text $sourceId still contains an ellipsis", body.contains("…"))
         }
 
         val sourceSheetProjection = root.getJSONObject("source_sheet_projection")
