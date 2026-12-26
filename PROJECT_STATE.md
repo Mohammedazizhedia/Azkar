@@ -1,3 +1,13 @@
+## 2026-12-26 — Final UI vocabulary and colored card pass
+
+- Removed the remaining user-visible legacy routine wording from Quran and Prayer editors and success messages; all three axes now describe schedules by occurrence/frequency only.
+- Prayer execution time uses an AM/PM picker and displays AM/PM while retaining canonical 24-hour persistence.
+- Creation axis cards now use restrained 3D elevation and axis-specific tint; Quran target cards use stronger depth, prominent canonical labels, and full-card navigation.
+- V1 remains explicitly migration-only. No old V1 task/dashboard code is active in the Daily Plan navigation path; historical payloads and recovery data remain preserved.
+- Latest source commits: `38bebfc`, `8e88203`, `cfc7dfe`, `2ab81b5`. Exact-head verification will be run after this documentation checkpoint. No APK or emulator.
+
+---
+
 ## 2026-12-26 — Daily Plan reader continuity and selector completion
 
 - The group-first Adhkar selector is complete for this pass: name first, collapsed V11 sections/subgroups, multiple existing group selection, individual adhkar selection, and combined membership saved into one named group.
