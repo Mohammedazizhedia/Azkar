@@ -3,6 +3,8 @@ package ai.bfb.azkar
 import ai.bfb.azkar.domain.content.*
 import ai.bfb.azkar.domain.settings.FontFamilyChoice
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -14,10 +16,15 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DragHandle
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -27,6 +34,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.style.TextOverflow
 
 internal fun dailyPlanAdhkarProgressLabel(target: Int, achieved: Int): String =
     "${target.coerceAtLeast(1)} / ${achieved.coerceAtLeast(0)}"
@@ -83,7 +92,8 @@ internal fun DailyPlanAdhkarCard(
     stopAtTarget: Boolean = true,
     compactCompletionLabel: Boolean = true,
     allowTargetChange: Boolean = true,
-    useCustomAdhkarTextColor: Boolean = true
+    useCustomAdhkarTextColor: Boolean = true,
+    dailyPlanPresentation: Boolean = true
 ) {
     val corner = RoundedCornerShape(cardCornerRadius.coerceIn(8f, 30f).dp)
     val bodyColor = ensureContrast(
@@ -92,6 +102,8 @@ internal fun DailyPlanAdhkarCard(
         minimum = 4.5
     )
     val isCompleted = dailyPlanAdhkarIsComplete(target, count)
+    val verificationColor = editorialStatusColor(dhikr.editorialStatus)
+    var swipeDistance by remember(dhikr.id) { mutableFloatStateOf(0f) }
     val completionColor = if (isCompleted) Color(0xFF45A889) else palette.accent
     val textPresentation = androidx.compose.runtime.remember(dhikr.id, dhikr.text) {
         presentDhikrText(dhikr.text)
@@ -102,9 +114,21 @@ internal fun DailyPlanAdhkarCard(
             .fillMaxWidth()
             .clip(corner)
             .background(palette.surface)
-            .border(1.4.dp, palette.accent.copy(alpha = 0.62f), corner)
+            .border(if (isReorderTarget) 2.5.dp else if (showVerificationColors && verificationColorStyle == "BORDER") 1.6.dp else 1.dp,
+                if (isReorderTarget) palette.accent else if (showVerificationColors && verificationColorStyle == "BORDER") verificationColor.copy(alpha = .85f) else palette.accent.copy(alpha = .62f), corner)
             .drawWithContent {
                 drawContent()
+                if (showVerificationColors && verificationColorStyle == "SIDE_BAR") {
+                    drawLine(color = verificationColor.copy(alpha = .95f),
+                        start = androidx.compose.ui.geometry.Offset(2.dp.toPx(), 12.dp.toPx()),
+                        end = androidx.compose.ui.geometry.Offset(2.dp.toPx(), size.height - 12.dp.toPx()),
+                        strokeWidth = 3.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                }
+                if (isReorderTarget) {
+                    drawLine(color = palette.accent, start = androidx.compose.ui.geometry.Offset(10.dp.toPx(), 2.dp.toPx()),
+                        end = androidx.compose.ui.geometry.Offset(size.width - 10.dp.toPx(), 2.dp.toPx()), strokeWidth = 4.dp.toPx(),
+                        cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                }
                 if (threeDimensionalStyle) {
                     val edge = 3.dp.toPx()
                     drawRoundRect(
@@ -128,59 +152,74 @@ internal fun DailyPlanAdhkarCard(
                     )
                 }
             }
-            .padding(horizontal = 12.dp, vertical = 12.dp),
+            .padding(horizontal = 12.dp, vertical = 12.dp)
+            .pointerInput(dhikr.id, count, target) {
+                detectHorizontalDragGestures(
+                    onHorizontalDrag = { _, amount -> swipeDistance += amount },
+                    onDragEnd = { if (count >= target && kotlin.math.abs(swipeDistance) > 90f) onDismissCompleted(); swipeDistance = 0f },
+                    onDragCancel = { swipeDistance = 0f }
+                )
+            },
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    dhikr.categoryLabel.ifBlank { "أذكار الخطة اليومية" },
-                    color = palette.accent,
-                    fontSize = (11 * fontScale).sp,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1
-                )
-                Text(
-                    dhikr.title.ifBlank { "ذكر $sequenceNumber" },
-                    color = bodyColor,
-                    fontSize = (14 * fontScale).sp,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 2
-                )
-            }
-            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Text(
-                        if (isCompleted) "مكتمل" else "غير مكتمل",
-                        color = ensureContrast(completionColor, listOf(palette.surface)),
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                    androidx.compose.foundation.layout.Box(
-                        modifier = Modifier.size(14.dp)
-                            .clip(CircleShape)
-                            .background(if (isCompleted) Color(0xFF2E9D72) else Color.Transparent)
-                            .border(
-                                width = 1.6.dp,
-                                color = if (isCompleted) Color(0xFF2E9D72) else palette.muted,
-                                shape = CircleShape
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        if (isCompleted) {
-                            Text(
-                                text = "✓",
-                                color = Color.White,
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Black,
-                                lineHeight = 10.sp
-                            )
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val compactHeader = maxWidth < 390.dp
+            val actions: @Composable () -> Unit = {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(0.dp)) {
+                    if (showManagementActions) {
+                        AdhkarManagementSection(item = dhikr, isFavorite = isFavorite, note = note, palette = palette,
+                            onToggleFavorite = onToggleFavorite, onSaveNote = onSaveNote,
+                            onEditDhikr = onEditDhikr, onMoveToTrash = onMoveToTrash)
+                    }
+                    if (showReorderHandle) {
+                        androidx.compose.foundation.layout.Box(
+                            Modifier.size(30.dp).clip(CircleShape).background(palette.background.copy(alpha = .62f))
+                                .dhikrReorderDragHandle(dhikrId = dhikr.id, listState = reorderListState,
+                                    visibleIds = reorderVisibleIds, onDrop = onReorderDrop, onTargetChanged = onReorderTargetChanged),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(Icons.Default.DragHandle, contentDescription = "إعادة ترتيب الذكر", tint = palette.muted, modifier = Modifier.size(17.dp))
                         }
                     }
+                }
+            }
+            val metadata: @Composable () -> Unit = {
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(dhikr.categoryLabel.ifBlank { if (dailyPlanPresentation) "أذكار الخطة اليومية" else "الأذكار" },
+                        color = palette.accent, fontSize = (11 * fontScale).sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(dhikr.title.ifBlank { "ذكر $sequenceNumber" }, color = bodyColor, fontSize = (14 * fontScale).sp,
+                        fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+            val status: @Composable () -> Unit = {
+                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Text(if (isCompleted) "مكتمل" else "غير مكتمل", color = ensureContrast(completionColor, listOf(palette.surface)),
+                            fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        androidx.compose.foundation.layout.Box(Modifier.size(14.dp).clip(CircleShape)
+                            .background(if (isCompleted) Color(0xFF2E9D72) else Color.Transparent)
+                            .border(1.6.dp, if (isCompleted) Color(0xFF2E9D72) else palette.muted, CircleShape),
+                            contentAlignment = Alignment.Center) {
+                            if (isCompleted) Text("✓", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Black, lineHeight = 10.sp)
+                        }
+                    }
+                    Text(if (targetFirstCounter || dailyPlanPresentation) dailyPlanAdhkarProgressLabel(target, count) else "$count / $target",
+                        color = palette.muted, fontSize = 9.sp, fontWeight = FontWeight.SemiBold)
+                }
+            }
+            if (compactHeader) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        androidx.compose.foundation.layout.Box(Modifier.weight(1f)) { metadata() }
+                        actions()
+                    }
+                    status()
+                }
+            } else {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    androidx.compose.foundation.layout.Box(Modifier.weight(1f)) { metadata() }
+                    status()
+                    actions()
                 }
             }
         }
@@ -202,37 +241,8 @@ internal fun DailyPlanAdhkarCard(
             itemKey = dhikr.id
         )
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Column(
-                modifier = Modifier.weight(1f),
-                horizontalAlignment = Alignment.End,
-                verticalArrangement = Arrangement.spacedBy(3.dp)
-            ) {
-                dhikr.virtue.takeIf { !it.isNullOrBlank() }?.let {
-                    Text(
-                        it,
-                        color = ensureContrast(palette.muted, listOf(palette.surface, palette.background)),
-                        fontSize = (10 * fontScale).sp,
-                        lineHeight = (16 * fontScale).sp,
-                        textAlign = TextAlign.End
-                    )
-                }
-                dhikr.source.takeIf { !it.isNullOrBlank() }?.let {
-                    Text(
-                        it,
-                        color = ensureContrast(palette.accent, listOf(palette.surface, palette.background)),
-                        fontSize = 9.sp,
-                        fontWeight = FontWeight.Medium,
-                        textAlign = TextAlign.End
-                    )
-                }
-            }
-            AdhkarCounterSection(
-                itemKey = "daily-plan:${dhikr.id}",
+        AdhkarCounterSection(
+                itemKey = if (dailyPlanPresentation) "daily-plan:${dhikr.id}" else dhikr.id,
                 target = target,
                 count = count,
                 targetOptions = targetOptions,
@@ -247,7 +257,7 @@ internal fun DailyPlanAdhkarCard(
                 onDecrement = onDecrement,
                 onResetCounter = onResetCounter,
                 onSetTarget = onSetTarget,
-                targetFirst = targetFirstCounter,
+                targetFirst = targetFirstCounter || dailyPlanPresentation,
                 stopAtTarget = stopAtTarget,
                 showTasbeehButton = false,
                 compactCounterWidth = true
@@ -272,5 +282,27 @@ internal fun DailyPlanAdhkarCard(
             }
         }
         Spacer(Modifier.height(1.dp))
+        AdhkarDetailsSection(
+            itemKey = dhikr.id,
+            virtue = dhikr.virtue,
+            source = dhikr.source,
+            editorialStatusLabel = when (dhikr.editorialStatus) {
+                EditorialStatus.VERIFIED -> "موثّق"
+                EditorialStatus.IJTIHAD -> "اجتهادي"
+                EditorialStatus.UNDER_REVIEW -> "قيد المراجعة"
+                EditorialStatus.REJECTED -> "مرفوض"
+                EditorialStatus.USER_SUBMITTED_UNVERIFIED -> "غير موثّق"
+            },
+            repetitionDescription = dhikr.repetitionDescription,
+            repetitionNeedsReview = dhikr.repetitionNeedsReview,
+            sourceDefaultCount = dhikr.sourceDefaultCount,
+            ijtihadiTarget = dhikr.ijtihadiTarget,
+            fontScale = fontScale,
+            backgroundColor = palette.background,
+            accentColor = palette.accent,
+            textColor = bodyColor,
+            mutedColor = palette.muted,
+            statusColor = if (showVerificationColors) ensureContrast(verificationColor, listOf(palette.surface)) else palette.muted
+        )
     }
 }
