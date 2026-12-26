@@ -255,17 +255,19 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
         )
     }
 
+    if (!needsNewGroupName || groupNameConfirmed) {
     AlertDialog(
         onDismissRequest = onDismiss,
         shape = RoundedCornerShape(24.dp),
-        title = { Text("اختيار الأذكار من موسوعة V11") },
+        title = { Text("اختيار محتويات المجموعة") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    "اختَر مواضع الموسوعة كما هي. كل موضع يحتفظ بمعرّفه ومجموعته ونص العدد الأصلي.",
+                    "اختر من الشجرة بالترتيب: مجموعة كاملة، أو مجموعة فرعية، أو أذكارًا منفردة. يمكنك الجمع بينها في المجموعة الجديدة.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                if (!needsNewGroupName) {
                 Surface(
                     shape = RoundedCornerShape(14.dp),
                     color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .45f),
@@ -297,6 +299,8 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                         }
                     }
                 }
+
+                }
                 if (linkExistingGroup) {
                     Text("ستُضاف المجموعة كرابط واحد قابل للفتح؛ لا تُنسخ عناصرها إلى الخطة.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
                 } else if (sourcePackage == null) {
@@ -316,6 +320,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 2
                     )
+                    if (!needsNewGroupName) {
                     Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                         listOf(
                             AdhkarBrowseFilter.MORNING to "أذكار الصباح",
@@ -348,6 +353,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                         FilterChip(selected = filter == AdhkarBrowseFilter.AFTER_PRAYER, onClick = { filter = AdhkarBrowseFilter.AFTER_PRAYER }, label = { Text("بعد الصلاة") })
                         FilterChip(selected = filter == AdhkarBrowseFilter.GENERAL, onClick = { filter = AdhkarBrowseFilter.GENERAL }, label = { Text("الأوراد العامة") })
                         FilterChip(selected = filter == AdhkarBrowseFilter.ALL, onClick = { filter = AdhkarBrowseFilter.ALL }, label = { Text("الكل") })
+                    }
                     }
                     OutlinedTextField(
                         value = query,
@@ -544,6 +550,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                             }
                         }
                     }
+                    if (!needsNewGroupName) {
                     Text("مجموعة الأذكار التي ستُضاف إليها", style = MaterialTheme.typography.labelLarge)
                     Text(
                         "اختر مجموعة محفوظة مثل الصباح أو المساء أو مجموعاتك اليومية. كارت العرض يفتح محتويات المجموعة دون تغيير الاختيار.",
@@ -663,6 +670,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodySmall
                     )
+                    }
                     Text("فترة الذكر في الخطة", style = MaterialTheme.typography.labelLarge)
                     Text(
                         "أذكار الصباح والمساء تُحفظ تلقائيًا في فترتها الأصلية. الاختيار أدناه يُستخدم للأوراد العامة وما لا يرتبط بفترة.",
@@ -844,18 +852,19 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                     } else {
                         saveError = onSave(result, schedulePlacement, scheduledAt, recurrence, activeUntil, null, null)
                     }
-                }) { Text(if (linkExistingGroup) "حفظ وربط المجموعة" else "حفظ الأذكار المحددة") }
+                }) { Text(if (needsNewGroupName) "حفظ المجموعة" else if (linkExistingGroup) "حفظ وربط المجموعة" else "حفظ الأذكار المحددة") }
             }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("إلغاء") } }
     )
+    }
     if (needsNewGroupName && !groupNameConfirmed) {
         AlertDialog(
             onDismissRequest = onDismiss,
             title = { Text("إنشاء مجموعة أذكار") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("ابدأ باسم المجموعة. بعد اعتماد الاسم ستظهر لك قائمة الأذكار لاختيار ما تريد إضافته.")
+                    Text("ابدأ باسم المجموعة. بعد اعتماد الاسم ستظهر شجرة الأذكار مطوية؛ اختر مجموعات كاملة أو مجموعات فرعية أو أذكارًا منفردة.")
                     OutlinedTextField(
                         value = selectedGroupName,
                         onValueChange = { selectedGroupName = it.take(80) },
