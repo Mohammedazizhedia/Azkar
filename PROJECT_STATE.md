@@ -1,3 +1,11 @@
+## 2026-12-26 — Unified Daily Plan calendar
+
+- The single month calendar remains open after selecting a date; the selected date's complete Adhkar, Quran and Prayer requirements refresh directly below it.
+- Daily, weekly and monthly recurrence rules feed the same date projection/calendar. Monthly multi-day selection (for example 13, 14 and 15) is supported in the Adhkar, Quran and Prayer authoring flows through `PlanRecurrence.MonthlyDays`.
+- Calendar cells retain verified historical/today progress and planned future counts; unavailable dates remain explicitly unavailable.
+- Code commits: `6e15b73` and `7f5d476`.
+- Exact-main CI and schedule save/restore verification remain open. No APK and no emulator.
+
 ## 2026-12-26 — Daily Plan schedule editor pass
 
 - Adhkar monthly recurrence now stores one or more selected days (1–31); it no longer silently schedules only the start-date day.
