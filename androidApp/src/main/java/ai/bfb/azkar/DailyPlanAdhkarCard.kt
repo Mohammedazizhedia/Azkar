@@ -2,9 +2,9 @@ package ai.bfb.azkar
 
 import ai.bfb.azkar.domain.content.*
 import ai.bfb.azkar.domain.settings.FontFamilyChoice
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -31,7 +31,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.input.pointer.pointerInput
@@ -112,6 +111,7 @@ internal fun DailyPlanAdhkarCard(
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .then(if (reduceMotion) Modifier else Modifier.animateContentSize())
             .clip(corner)
             .background(palette.surface)
             .border(if (isReorderTarget) 2.5.dp else if (showVerificationColors && verificationColorStyle == "BORDER") 1.6.dp else 1.dp,
@@ -185,7 +185,7 @@ internal fun DailyPlanAdhkarCard(
             }
             val metadata: @Composable () -> Unit = {
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(dhikr.categoryLabel.ifBlank { if (dailyPlanPresentation) "أذكار الخطة اليومية" else "الأذكار" },
+                    Text("${dhikr.categoryLabel.ifBlank { if (dailyPlanPresentation) "أذكار الخطة اليومية" else "الأذكار" }} • ذكر $sequenceNumber",
                         color = palette.accent, fontSize = (11 * fontScale).sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(dhikr.title.ifBlank { "ذكر $sequenceNumber" }, color = bodyColor, fontSize = (14 * fontScale).sp,
                         fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -194,7 +194,7 @@ internal fun DailyPlanAdhkarCard(
             val status: @Composable () -> Unit = {
                 Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                        Text(if (isCompleted) "مكتمل" else "غير مكتمل", color = ensureContrast(completionColor, listOf(palette.surface)),
+                        Text(if (isCompleted) { if (compactCompletionLabel) "اكتمل" else "مكتمل" } else { if (compactCompletionLabel) "غير مكتمل" else "غير مكتملة" }, color = ensureContrast(completionColor, listOf(palette.surface)),
                             fontSize = 10.sp, fontWeight = FontWeight.Bold)
                         androidx.compose.foundation.layout.Box(Modifier.size(14.dp).clip(CircleShape)
                             .background(if (isCompleted) Color(0xFF2E9D72) else Color.Transparent)
