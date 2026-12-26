@@ -1,3 +1,14 @@
+## 2026-12-26 — V12 activated as the app's authoritative adhkar source
+
+- Verified the exact V12 asset blob on `main`: `00f46d5afd9c9475bbb84d6250a2977d06ce5e85`. The source JSON itself was not changed or duplicated.
+- Switched the active app loader and Daily Plan source labels from the missing V11 asset to `azkar-encyclopedia-v12.source.json`.
+- Updated matrix import to retain V12's stable `group_###` and `group_###_sub_##` IDs, official group order, and every overlapping subgroup membership.
+- Added V12 count parsing for authoritative default values/options, explicit ijtihadi values (excluding fallback values), flexible-count metadata, and per-component counts for multi-part adhkar.
+- Blank source names now remain blank; no generated title or internal ID is substituted.
+- Extended package codec/validation for multi-subgroup references and component-count metadata. Updated V12 importer tests and replaced V11 asset-dependent tests with an inline legacy compatibility fixture.
+- **Not complete yet:** custom-group creation still needs to be wired to V12 source groups/subgroups, canonical-ID resolution, ordered deduplication, count inheritance/conflict prompts, and direct library fallback. The existing legacy group manager has not yet been retired from the active UI.
+- Verification gate: exact-main unit tests, Android test compilation, Kotlin compilation, and lint pending. No APK or emulator.
+
 ## 2026-12-26 — Unified group composition editor
 
 - Merged saved-group composition and direct dhikr selection into the same create/edit flow; removed the separate “include groups” dialog and its duplicate row action.
