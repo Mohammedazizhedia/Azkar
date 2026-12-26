@@ -5588,3 +5588,13 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - Android asset-import test asserts representative status mappings (verified, rejected, ijtihad, under_review).
 - The status layer is conservative: only records with no blocking wording/source/count/context issue were marked verified. Data corrections and full Quran/dua text completion remain pending.
 - No APK built; no emulator run.
+
+
+## 2026-12-26 — V12 text completion update
+
+- Completed the 14 Quranic texts that were actually incomplete; removed stray ellipsis markers from 10 complete verses. The remaining markers are limited to two partial duplicate rows (52,159) and composite row 342.
+- Completed the full supplications in IDs 305 (sleep), 343 (istikhara; source corrected to Bukhari 1166), and 350 (Arafah; grade remains disputed).
+- Added verificationSource to the corrected records and duplicateOf markers for 52→53, 159→158, and 344→343. No records or group memberships were deleted/changed.
+- Editorial status counts: 76 verified, 266 under_review, 39 ijtihad, 7 rejected.
+- Importer maps editorialStatus; Android asset-import test includes representative status checks and completed-record checks.
+- ID 342 remains a composite to split. Duplicate consolidation is flagged but not yet applied. No APK built; no emulator run.
