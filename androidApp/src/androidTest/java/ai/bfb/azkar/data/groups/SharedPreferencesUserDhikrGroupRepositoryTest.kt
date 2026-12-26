@@ -17,6 +17,7 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class SharedPreferencesUserDhikrGroupRepositoryTest {
     private lateinit var preferences: android.content.SharedPreferences
+    private lateinit var legacyPreferences: android.content.SharedPreferences
     private lateinit var repository: SharedPreferencesUserDhikrGroupRepository
 
     @Before fun setUp() {
@@ -24,8 +25,12 @@ class SharedPreferencesUserDhikrGroupRepositoryTest {
         preferences = context.getSharedPreferences(
             SharedPreferencesUserDhikrGroupRepository.PREFERENCES_NAME, Context.MODE_PRIVATE
         )
+        legacyPreferences = context.getSharedPreferences(
+            SharedPreferencesUserDhikrGroupRepository.LEGACY_PREFERENCES_NAME, Context.MODE_PRIVATE
+        )
         preferences.edit().clear().commit()
-        repository = SharedPreferencesUserDhikrGroupRepository(context, preferences)
+        legacyPreferences.edit().clear().commit()
+        repository = SharedPreferencesUserDhikrGroupRepository(context, preferences, legacyPreferences)
     }
 
     @Test fun migratesOldV1GroupsOnceAndRemovesOldKeys() {
@@ -35,14 +40,14 @@ class SharedPreferencesUserDhikrGroupRepositoryTest {
             .put("dhikrIds", org.json.JSONArray().put("d1").put("d2"))
             .put("createdAt", now).put("updatedAt", now + 1)
             .put("description", "وصف").put("colorHex", "#123456")).toString()
-        preferences.edit().putString("custom_dhikr_groups_v1", old).commit()
+        legacyPreferences.edit().putString("custom_dhikr_groups_v1", old).commit()
 
         val group = repository.loadTree().groups.single()
         assertEquals(listOf("d1", "d2"), group.dhikrIds)
         assertEquals("مجموعة قديمة", group.name)
         assertNotNull(preferences.getString(SharedPreferencesUserDhikrGroupRepository.KEY_GROUPS_V5, null))
-        assertEquals(null, preferences.getString("custom_dhikr_groups_v1", null))
-        assertEquals(null, preferences.getString("custom_dhikr_groups_v2", null))
+        assertEquals(null, legacyPreferences.getString("custom_dhikr_groups_v1", null))
+        assertEquals(null, legacyPreferences.getString("custom_dhikr_groups_v2", null))
     }
 
     @Test fun migratesOldNestedAndIncludedGroupsIntoIndependentFlatGroups() {
@@ -52,7 +57,7 @@ class SharedPreferencesUserDhikrGroupRepositoryTest {
             {"id":"child","name":"فرعية","dhikrIds":["b"],"createdAt":$now,"updatedAt":$now,"parentId":"root","position":0,"description":"","colorHex":"#2F8F78","includedGroupIds":[],"directDhikrIds":["b"],"sourceSelections":[]},
             {"id":"other","name":"أخرى","dhikrIds":["c"],"createdAt":$now,"updatedAt":$now,"parentId":null,"position":1,"description":"","colorHex":"#2F8F78","includedGroupIds":[],"directDhikrIds":["c"],"sourceSelections":[]}
         ]]}"""
-        preferences.edit()
+        legacyPreferences.edit()
             .putString("custom_dhikr_groups_v2", old)
             .putString("custom_dhikr_groups_v1", "[]")
             .putString("custom_dhikr_groups_v1_projection_sha256",
@@ -65,7 +70,7 @@ class SharedPreferencesUserDhikrGroupRepositoryTest {
         assertEquals(listOf("b"), groups.getValue("child").dhikrIds)
         assertEquals(listOf("c"), groups.getValue("other").dhikrIds)
         assertEquals(3, groups.size)
-        assertEquals(null, preferences.getString("custom_dhikr_groups_v2", null))
+        assertEquals(null, legacyPreferences.getString("custom_dhikr_groups_v2", null))
     }
 
     @Test fun savesOnlyTheNewCanonicalStore() {
@@ -77,14 +82,14 @@ class SharedPreferencesUserDhikrGroupRepositoryTest {
         repository.saveTree(tree)
         assertEquals(tree, repository.loadTree())
         assertNotNull(preferences.getString(SharedPreferencesUserDhikrGroupRepository.KEY_GROUPS_V5, null))
-        assertEquals(null, preferences.getString("custom_dhikr_groups_v1", null))
-        assertEquals(null, preferences.getString("custom_dhikr_groups_v2", null))
+        assertEquals(null, legacyPreferences.getString("custom_dhikr_groups_v1", null))
+        assertEquals(null, legacyPreferences.getString("custom_dhikr_groups_v2", null))
     }
 
     @Test fun corruptCanonicalDataFailsClosedWithoutRecreatingLegacyStorage() {
         preferences.edit().putString(SharedPreferencesUserDhikrGroupRepository.KEY_GROUPS_V5, "{broken").commit()
         assertThrows(org.json.JSONException::class.java) { repository.loadTree() }
-        assertFalse(preferences.contains("custom_dhikr_groups_v1"))
-        assertFalse(preferences.contains("custom_dhikr_groups_v2"))
+        assertFalse(legacyPreferences.contains("custom_dhikr_groups_v1"))
+        assertFalse(legacyPreferences.contains("custom_dhikr_groups_v2"))
     }
 }
