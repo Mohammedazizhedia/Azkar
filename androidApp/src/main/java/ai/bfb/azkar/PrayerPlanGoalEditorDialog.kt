@@ -64,6 +64,7 @@ internal fun PrayerPlanGoalEditorDialog(
     var scheduleKind by remember { mutableStateOf(PrayerGoalScheduleKind.WEEKLY) }
     var weekdays by remember { mutableStateOf(setOf(DayOfWeek.FRIDAY)) }
     var monthDays by remember { mutableStateOf(activeDate.dayOfMonth.toString()) }
+    var yearlyDate by remember { mutableStateOf(activeDate) }
     var activeUntilText by remember { mutableStateOf("") }
     val context = androidx.compose.ui.platform.LocalContext.current
 
@@ -96,7 +97,7 @@ internal fun PrayerPlanGoalEditorDialog(
         PrayerGoalScheduleKind.DAILY -> PlanRecurrence.Daily
         PrayerGoalScheduleKind.WEEKLY -> if (weekdays.isNotEmpty()) PlanRecurrence.Weekly(activeDate, weekdays) else null
         PrayerGoalScheduleKind.MONTHLY -> if (scheduleValid) PlanRecurrence.MonthlyDays(activeDate, parsedMonthDays) else null
-        PrayerGoalScheduleKind.YEARLY -> PlanRecurrence.Yearly(activeDate, activeDate.monthValue, activeDate.dayOfMonth)
+        PrayerGoalScheduleKind.YEARLY -> PlanRecurrence.Yearly(activeDate, yearlyDate.monthValue, yearlyDate.dayOfMonth)
     }
     val valid = title.isNotBlank() && rakaat != null && rakaat in 1..200 && passageValid && timeValid &&
         activeUntilValid && scheduleValid && (!routine || recurrence != null)
@@ -347,7 +348,19 @@ internal fun PrayerPlanGoalEditorDialog(
                             label = { Text("أيام الشهر (مثال: 1، 15، 30)") },
                             isError = monthDays.isNotBlank() && !scheduleValid
                         )
-                        PrayerGoalScheduleKind.YEARLY -> Text("يتكرر سنويًا في اليوم والشهر المحددين.", color = palette.muted, fontSize = 10.sp)
+                        PrayerGoalScheduleKind.YEARLY -> {
+                            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                Text("موعد التكرار السنوي: %02d/%02d".format(java.util.Locale.US, yearlyDate.dayOfMonth, yearlyDate.monthValue), color = palette.text, fontSize = 11.sp)
+                                TextButton(onClick = {
+                                    android.app.DatePickerDialog(
+                                        context,
+                                        { _, year, month, day -> yearlyDate = LocalDate.of(year, month + 1, day) },
+                                        yearlyDate.year, yearlyDate.monthValue - 1, yearlyDate.dayOfMonth
+                                    ).show()
+                                }) { Text("اختيار اليوم والشهر", color = palette.accent) }
+                            }
+                            Text("29 فبراير يتكرر في السنوات الكبيسة فقط.", color = palette.muted, fontSize = 10.sp)
+                        }
                     }
                 }
             }
