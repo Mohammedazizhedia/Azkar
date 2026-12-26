@@ -1,3 +1,11 @@
+## 2026-12-26 — Schedule validation hardening
+
+- Fixed Quran schedule validation: weekly recurrence cannot be saved without at least one selected weekday; invalid or earlier end dates now disable saving.
+- Confirmed Adhkar and Prayer already enforce non-empty weekly selections and validate end dates.
+- Source fix: `9f71ac80f2317b1f7e7df25e6ff6f3f9220a4d14`. The earlier verification run `51943174125` is still checking a previous head; exact-head verification is being triggered now. No APK or emulator.
+
+---
+
 ## 2026-12-26 — Responsive schedule selectors and named Adhkar cards
 
 - Wrapped schedule-frequency choices into two responsive rows so the five options fit phone widths without horizontal clipping.
