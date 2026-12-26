@@ -69,7 +69,7 @@ internal object ContentPackageJsonValidator {
         for (i in 0 until items.length()) {
             val path = "$.placements[$i]"
             val item = items.getJSONObject(i)
-            objectFields(item, setOf("id", "dhikrId", "collection", "position", "repetition"), setOf("timingNoteAr", "occasionTriggers", "sectionId", "sectionTitleAr", "subgroupId", "subgroupTitleAr", "sourceItemId"), path)
+            objectFields(item, setOf("id", "dhikrId", "collection", "position", "repetition"), setOf("timingNoteAr", "occasionTriggers", "sectionId", "sectionTitleAr", "subgroupId", "subgroupTitleAr", "sourceItemId", "subgroupIds", "subgroupTitlesAr"), path)
             identifier(item.get("id"), "$path.id")
             string(item.get("dhikrId"), "$path.dhikrId")
             enum(item.get("collection"), setOf("morning", "evening", "after_prayer", "general"), "$path.collection")
@@ -84,10 +84,28 @@ internal object ContentPackageJsonValidator {
             optionalNullableIdentifier(item, "subgroupId", path)
             optionalNullableString(item, "subgroupTitleAr", path)
             optionalNullablePositiveInt(item, "sourceItemId", path)
+            val subgroupIds = item.optJSONArray("subgroupIds")
+            val subgroupTitles = item.optJSONArray("subgroupTitlesAr")
+            if (subgroupIds != null || subgroupTitles != null) {
+                require(subgroupIds != null && subgroupTitles != null && subgroupIds.length() == subgroupTitles.length()) {
+                    "$path subgroup IDs and titles must be present together and have matching lengths"
+                }
+                val seenSubgroups = mutableSetOf<String>()
+                for (subgroupIndex in 0 until subgroupIds.length()) {
+                    val id = string(subgroupIds.get(subgroupIndex), "$path.subgroupIds[$subgroupIndex]")
+                    val title = string(subgroupTitles.get(subgroupIndex), "$path.subgroupTitlesAr[$subgroupIndex]")
+                    identifier(id, "$path.subgroupIds[$subgroupIndex]")
+                    nonBlank(title, "$path.subgroupTitlesAr[$subgroupIndex]")
+                    require(seenSubgroups.add(id)) { "$path.subgroupIds must be unique" }
+                }
+            }
 
             val repetition = item.getJSONObject("repetition")
             val repPath = "$path.repetition"
-            objectFields(repetition, setOf("default", "options"), setOf("selectionPolicy", "noteAr", "sourceTextAr", "ijtihadiCount", "sourceIjtihadiTextAr"), repPath)
+            objectFields(repetition, setOf("default", "options"), setOf(
+                "selectionPolicy", "noteAr", "sourceTextAr", "ijtihadiCount", "sourceIjtihadiTextAr",
+                "defaultComponents", "ijtihadiComponents", "requiresComponentCounts", "flexible"
+            ), repPath)
             optionalNullablePositiveInt(repetition, "default", repPath)
             val options = repetition.getJSONArray("options")
             val seen = mutableSetOf<Int>()
@@ -104,6 +122,37 @@ internal object ContentPackageJsonValidator {
             optionalNullableString(repetition, "sourceTextAr", repPath)
             optionalNullablePositiveInt(repetition, "ijtihadiCount", repPath)
             optionalNullableString(repetition, "sourceIjtihadiTextAr", repPath)
+            fun validateComponents(key: String) {
+                val components = repetition.optJSONArray(key) ?: return
+                val componentKeys = mutableSetOf<String>()
+                for (componentIndex in 0 until components.length()) {
+                    val componentPath = "$repPath.$key[$componentIndex]"
+                    val component = components.getJSONObject(componentIndex)
+                    objectFields(component, setOf("key", "labelAr", "value"), setOf("unit"), componentPath)
+                    val componentKey = string(component.get("key"), "$componentPath.key")
+                    require(componentKey.isNotBlank() && componentKeys.add(componentKey)) {
+                        "$componentPath.key must be non-blank and unique"
+                    }
+                    nonBlank(component.get("labelAr"), "$componentPath.labelAr")
+                    positiveInt(component.get("value"), "$componentPath.value")
+                    if (component.has("unit")) nonBlank(component.get("unit"), "$componentPath.unit")
+                }
+            }
+            validateComponents("defaultComponents")
+            validateComponents("ijtihadiComponents")
+            if (repetition.has("requiresComponentCounts")) {
+                require(repetition.get("requiresComponentCounts") is Boolean) {
+                    "$repPath.requiresComponentCounts must be boolean"
+                }
+                if (repetition.getBoolean("requiresComponentCounts")) {
+                    require(repetition.optJSONArray("defaultComponents")?.length()?.let { it > 0 } == true) {
+                        "$repPath requires default component counts"
+                    }
+                }
+            }
+            if (repetition.has("flexible")) require(repetition.get("flexible") is Boolean) {
+                "$repPath.flexible must be boolean"
+            }
             val policy = repetition.optString("selectionPolicy", "fixed")
             val defaultCount = if (repetition.isNull("default")) null else positiveInt(repetition.get("default"), "$repPath.default")
             if (policy == "fixed") require(defaultCount != null && options.length() == 0) {
