@@ -6,7 +6,8 @@
 - [x] Remove the obsolete after-selection group-name flow.
 - [x] Mark the V1 task/dashboard model as migration-only; keep V2 as the sole active Daily Plan UI.
 - [x] Use AM/PM for Prayer time selection/display while preserving 24-hour storage.
-- [ ] Finish visual polish and named-card treatment for Adhkar groups in View.
+- [x] Render saved Adhkar groups under the chosen group name with the dedicated Adhkar reading cards.
+- [ ] Finish remaining visual polish for Adhkar group headers and the full View workspace.
 - [ ] Run exact-head Kotlin compilation, unit tests, Android test compilation, and lint. No APK or emulator.
 
 **Current status:** implementation checkpoint committed on `main`; exact-head CI is pending.
@@ -19,7 +20,7 @@
 - [x] Open the Quran reader by tapping the card itself.
 - [x] Persist and restore the selected plan date, workspace, axis, scroll offset, and last-opened card.
 - [x] Mark completed Quran targets with a visible check and completion label.
-- [ ] Complete full group-tree selection (multiple root groups, subgroups, and individual adhkar in one group) and collapsed-by-default browsing.
+- [x] Complete group-tree selection for multiple existing groups/subgroups and individual adhkar in one named group; all source sections/subgroups start collapsed.
 - [ ] Run exact-head Kotlin compilation, unit tests, Android test compilation, and lint. No APK or emulator.
 
 **Current status:** source implementation committed on `main`; exact-head verification is the next gate.
