@@ -65,7 +65,11 @@ class UserDhikrGroupManagementController(
             }
             require(nowEpochMillis >= group.updatedAtEpochMillis) { "Updated time cannot move backwards" }
             UserDhikrGroupTree(tree.groups.map { item ->
-                if (item.id == groupId) item.copy(dhikrIds = orderedDhikrIds, updatedAtEpochMillis = nowEpochMillis) else item
+                if (item.id == groupId) item.copy(
+                    dhikrIds = orderedDhikrIds,
+                    directDhikrIds = orderedDhikrIds.filter { it in group.directDhikrIds },
+                    updatedAtEpochMillis = nowEpochMillis
+                ) else item
             })
         }
 
@@ -98,7 +102,12 @@ class UserDhikrGroupManagementController(
         }
         require(nowEpochMillis >= group.updatedAtEpochMillis) { "Updated time cannot move backwards" }
         UserDhikrGroupTree(tree.groups.map { item ->
-            if (item.id == groupId) item.copy(dhikrIds = orderedDhikrIds, updatedAtEpochMillis = nowEpochMillis) else item
+            if (item.id == groupId) item.copy(
+                dhikrIds = orderedDhikrIds,
+                directDhikrIds = orderedDhikrIds,
+                sourceSelections = emptyList(),
+                updatedAtEpochMillis = nowEpochMillis
+            ) else item
         })
     }
 
@@ -140,11 +149,21 @@ class UserDhikrGroupManagementController(
         parentId: String?,
         orderedDhikrIds: List<String>,
         nowEpochMillis: Long,
-        includedGroupIds: List<String> = emptyList()
+        includedGroupIds: List<String> = emptyList(),
+        directDhikrIds: List<String> = orderedDhikrIds,
+        sourceSelections: List<UserDhikrSourceSelection> = emptyList()
     ): UserDhikrGroupTree = update { tree ->
         require(orderedDhikrIds.all { it.isNotBlank() } &&
             orderedDhikrIds.distinct().size == orderedDhikrIds.size) {
             "Dhikr members must be nonblank and unique"
+        }
+        require(directDhikrIds.all { it.isNotBlank() } &&
+            directDhikrIds.distinct().size == directDhikrIds.size &&
+            directDhikrIds.all { it in orderedDhikrIds }) {
+            "Direct library members must be unique and included in the resolved group"
+        }
+        require(sourceSelections.distinct().size == sourceSelections.size) {
+            "Source group selections must be unique"
         }
         if (groupId == null) {
             val created = UserDhikrGroupOperations.create(
@@ -157,7 +176,11 @@ class UserDhikrGroupManagementController(
                 colorHex = colorHex
             )
             val withMembers = UserDhikrGroupTree(created.groups.map { group ->
-                if (group.id == newGroupId) group.copy(dhikrIds = orderedDhikrIds) else group
+                if (group.id == newGroupId) group.copy(
+                    dhikrIds = orderedDhikrIds,
+                    directDhikrIds = directDhikrIds,
+                    sourceSelections = sourceSelections
+                ) else group
             })
             UserDhikrCompositeGroupOperations.setIncludedGroups(
                 withMembers, newGroupId, includedGroupIds, nowEpochMillis
@@ -175,6 +198,8 @@ class UserDhikrGroupManagementController(
                     description = description,
                     colorHex = colorHex,
                     dhikrIds = orderedDhikrIds,
+                    directDhikrIds = directDhikrIds,
+                    sourceSelections = sourceSelections,
                     updatedAtEpochMillis = nowEpochMillis
                 ) else group
             })
