@@ -1,3 +1,12 @@
+## 2026-12-26 — V12 source-group composition wiring
+
+- Global group create/edit now offers V12 source groups and expandable source subgroups, alongside saved user groups and the canonical library fallback.
+- Source selections are stored as stable V12 group/subgroup references in user-group schema v4. Direct library IDs remain separate; the resolved canonical membership list is ordered and deduplicated.
+- The direct library picker now exposes one option per canonical record, removing legacy placement-ID duplicates from group authoring.
+- Legacy user-group schema v2/v3 remains readable without losing existing member IDs. No V12 source text or taxonomy was modified.
+- V12 import validates group-catalog membership against the master matrix, validates subgroup membership coverage, and protects stable V12 subgroup IDs from legacy projection overwrite.
+- Count-conflict resolution, complete cross-source manual ordering, and exact-head CI remain open. No APK or emulator.
+
 ## 2026-12-26 — Activate V12 in the app (implementation checkpoint)
 
 - [x] Verify the official V12 asset blob fingerprint on `main`.
