@@ -1442,10 +1442,10 @@ internal fun DailyPlanDashboardV2Content(
                                                 modifier = Modifier.fillMaxWidth()
                                             )
                                         }
-                                        val linkedGroupMemberIdsForDate = linkedGroupMembersById.values.flatten().toSet()
                                         val directAdhkarItems = visibleSectionItems
                                             .filter { projected ->
                                                 projected.item.axis == PlanAxis.ADHKAR &&
+                                                    projected.item.adhkarGroupId.isNullOrBlank() &&
                                                     (projected.item.canonicalContentId != null || projected.item.sourcePlacementId != null)
                                             }
                                             .distinctBy { projected ->
@@ -1454,14 +1454,7 @@ internal fun DailyPlanDashboardV2Content(
                                                     ?: projected.item.sourcePlacementId
                                                     ?: projected.item.id
                                             }
-                                            .filterNot { projected ->
-                                                val item = projected.item
-                                                val canonicalId = item.canonicalContentId
-                                                    ?: item.sourcePlacementId?.let { v11PlacementById[it]?.dhikrId }
-                                                    ?: item.sourcePlacementId
-                                                    ?: item.id
-                                                canonicalId in linkedGroupMemberIdsForDate
-                                            }
+
                                         if (directAdhkarItems.isNotEmpty()) {
                                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                                 directAdhkarItems.forEachIndexed { memberIndex, projected ->
@@ -1476,8 +1469,7 @@ internal fun DailyPlanDashboardV2Content(
                                                     val existingDhikr = item.sourcePlacementId?.let { adhkarOptionsById[it] }
                                                         ?: adhkarOptions.firstOrNull { it.canonicalDhikrId == canonicalId }
                                                     val target = item.target.coerceAtLeast(1)
-                                                    val groupTitle = item.adhkarGroupId?.let { adhkarGroupNames[it] }
-                                                        ?: placementLabel(projected.placement)
+                                                    val groupTitle = item.adhkarGroupName ?: placementLabel(projected.placement)
                                                     val cardDhikr = existingDhikr?.copy(
                                                         id = canonicalId,
                                                         title = content?.titleAr ?: existingDhikr.title,
@@ -1700,12 +1692,8 @@ internal fun DailyPlanDashboardV2Content(
                                                             color = palette.muted,
                                                             fontSize = 9.sp
                                                         )
-                                                        item.adhkarGroupId?.let { groupId ->
-                                                            Text(
-                                                                "المجموعة: ${adhkarGroupNames[groupId] ?: "مجموعة محفوظة"}",
-                                                                color = sectionAccent,
-                                                                fontSize = 9.sp
-                                                            )
+                                                        item.adhkarGroupName?.let { groupName ->
+                                                            Text("المجموعة: $groupName", color = sectionAccent, fontSize = 9.sp)
                                                         }
                                                         (item.scheduledAt ?: prayerGoal?.executionTime?.toString())?.let { rawTime ->
                                                             runCatching { java.time.LocalTime.parse(rawTime) }.getOrNull()?.let { time ->
