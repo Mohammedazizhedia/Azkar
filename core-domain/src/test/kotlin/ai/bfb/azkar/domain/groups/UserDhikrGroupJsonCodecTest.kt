@@ -23,7 +23,12 @@ class UserDhikrGroupJsonCodecTest {
             parentId = "root",
             position = 0,
             description = "وصف",
-            colorHex = "#123456"
+            colorHex = "#123456",
+            directDhikrIds = listOf("d1", "d2"),
+            sourceSelections = listOf(
+                UserDhikrSourceSelection("group_003"),
+                UserDhikrSourceSelection("group_001", "group_001_sub_02")
+            )
         )
     ))
 
@@ -37,11 +42,20 @@ class UserDhikrGroupJsonCodecTest {
     fun rejectsUnsupportedSchemaVersionAndUnknownFields() {
         val encoded = UserDhikrGroupJsonCodec.encode(tree())
         assertThrows(IllegalArgumentException::class.java) {
-            UserDhikrGroupJsonCodec.decode(encoded.replace("\"schemaVersion\":2", "\"schemaVersion\":1"))
+            UserDhikrGroupJsonCodec.decode(encoded.replace("\"schemaVersion\":4", "\"schemaVersion\":1"))
         }
         assertThrows(IllegalArgumentException::class.java) {
             UserDhikrGroupJsonCodec.decode(encoded.replace("\"groups\":[", "\"unexpected\":true,\"groups\":["))
         }
+    }
+
+    @Test
+    fun migratesSchemaThreeGroupsWithoutLosingDirectMembers() {
+        val legacy = """{"schemaVersion":3,"groups":[{"id":"old","name":"قديمة","dhikrIds":["d1","d2"],"createdAt":10,"updatedAt":10,"parentId":null,"position":0,"description":"","colorHex":"#2F8F78","includedGroupIds":[]}]}"""
+        val decoded = UserDhikrGroupJsonCodec.decode(legacy).groups.single()
+        assertEquals(listOf("d1", "d2"), decoded.dhikrIds)
+        assertEquals(listOf("d1", "d2"), decoded.directDhikrIds)
+        assertEquals(emptyList<UserDhikrSourceSelection>(), decoded.sourceSelections)
     }
 
     @Test
