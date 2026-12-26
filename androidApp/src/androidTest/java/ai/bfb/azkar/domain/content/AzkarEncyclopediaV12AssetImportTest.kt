@@ -27,7 +27,8 @@ class AzkarEncyclopediaV12AssetImportTest {
         assertEquals(579, imported.placements.size)
         assertEquals(28, imported.placements.mapNotNull { it.sectionId }.distinct().size)
         assertTrue(imported.placements.any { it.sectionId == "group_001" })
-        assertTrue(imported.placements.any { it.subgroupId == "group_001_sub_01" })
+        assertTrue(imported.placements.any { it.subgroupIds.contains("group_001_sub_01") })
+        assertEquals(2, imported.placements.first { it.sourceItemId == 191 && it.sectionId == "group_001" }.subgroupIds.size)
         assertEquals("", imported.dhikr.single { it.id == "encyclopedia-v12-4" }.titleAr)
         val multiPart = imported.placements.first { it.sourceItemId == 207 }.repetition
         assertTrue(multiPart.requiresComponentCounts)
