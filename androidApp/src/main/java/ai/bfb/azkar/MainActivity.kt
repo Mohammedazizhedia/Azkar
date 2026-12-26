@@ -32,6 +32,7 @@ import ai.bfb.azkar.domain.settings.CompletionBehavior
 import ai.bfb.azkar.domain.settings.TimeFormatPreference
 import ai.bfb.azkar.domain.settings.ThemeId
 import ai.bfb.azkar.domain.settings.FontFamilyChoice
+import ai.bfb.azkar.domain.settings.AdhkarCardDesign
 import ai.bfb.azkar.domain.settings.GlassMaterial
 import ai.bfb.azkar.domain.settings.HomeCardStyle
 import ai.bfb.azkar.domain.settings.HomeIconFamily
@@ -3442,7 +3443,8 @@ private fun AzkarApp(
                             },
                             showManagementActions = dailyPlanSessionDhikrIds == null,
                             showReorderHandle = dailyPlanSessionDhikrIds == null || activeAdhkarLaunchRequest?.groupId != null,
-                            dailyPlanPresentation = inPlanSession
+                            dailyPlanPresentation = inPlanSession,
+                            cardDesign = appSettings.accessibility.adhkarCardDesign
                         )
                         }
                     }
@@ -4178,6 +4180,7 @@ private fun AzkarApp(
                 adhkarLetterSpacing = appSettings.accessibility.adhkarLetterSpacing,
                 lineSpacing = appSettings.accessibility.lineSpacing,
                 cardCornerRadius = appSettings.accessibility.cardCornerRadius,
+                adhkarCardDesign = appSettings.accessibility.adhkarCardDesign,
                 customAccentHex = appSettings.accessibility.customAccentHex,
                 customBackgroundHex = appSettings.accessibility.customBackgroundHex,
                 customTextHex = appSettings.accessibility.customTextHex,
@@ -4293,6 +4296,10 @@ private fun AzkarApp(
                 },
                 onCardCornerRadius = { value ->
                     appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(cardCornerRadius = value))
+                    persistAppSettings(appSettings)
+                },
+                onAdhkarCardDesign = { value ->
+                    appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(adhkarCardDesign = value))
                     persistAppSettings(appSettings)
                 },
                 onCustomAccent = { value ->
@@ -5094,6 +5101,7 @@ private fun AppearanceSheet(
     adhkarLetterSpacing: Float,
     lineSpacing: Float,
     cardCornerRadius: Float,
+    adhkarCardDesign: AdhkarCardDesign,
     customAccentHex: String,
     customBackgroundHex: String,
     customTextHex: String,
@@ -5105,6 +5113,7 @@ private fun AppearanceSheet(
     onAdhkarLetterSpacing: (Float) -> Unit,
     onLineSpacing: (Float) -> Unit,
     onCardCornerRadius: (Float) -> Unit,
+    onAdhkarCardDesign: (AdhkarCardDesign) -> Unit,
     onCustomAccent: (String) -> Unit,
     onCustomBackground: (String) -> Unit,
     onCustomText: (String) -> Unit,
@@ -5412,6 +5421,12 @@ private fun AppearanceSheet(
                                 )
                             }
                         }
+                    }
+                    Text("تصميم كروت الأذكار", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                    Text("تطبيق موحد على القراءة والخطة والجلسات، مع الاحتفاظ بالتصميم السابق للرجوع إليه.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        FilterChip(selected = adhkarCardDesign == AdhkarCardDesign.NEW, onClick = { onAdhkarCardDesign(AdhkarCardDesign.NEW) }, label = { Text("التصميم الجديد") })
+                        FilterChip(selected = adhkarCardDesign == AdhkarCardDesign.CLASSIC, onClick = { onAdhkarCardDesign(AdhkarCardDesign.CLASSIC) }, label = { Text("التصميم القديم") })
                     }
                     HorizontalDivider(color = palette.accent.copy(alpha = .14f))
                     Row(verticalAlignment = Alignment.CenterVertically) {
