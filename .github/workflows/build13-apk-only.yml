@@ -132,3 +132,4 @@ jobs:
 # [build-apk] Build 35 from current main; preserve stable signing; APK assembly only, no tests or emulator.
 
 # [build-apk] User-requested latest-main APK build trigger; source behavior unchanged.
+# [build-apk] Group-first adhkar creation correction: build exact current main for user validation.
