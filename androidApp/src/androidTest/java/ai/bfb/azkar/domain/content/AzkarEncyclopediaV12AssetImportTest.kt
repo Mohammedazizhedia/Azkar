@@ -25,6 +25,16 @@ class AzkarEncyclopediaV12AssetImportTest {
         assertEquals(388, imported.dhikr.size)
         assertEquals(579, imported.placements.size)
         assertEquals(28, imported.placements.mapNotNull { it.sectionId }.distinct().size)
+        assertTrue(imported.placements.any { it.sectionId == "group_001" })
+        assertTrue(imported.placements.any { it.subgroupId == "group_001_sub_01" })
+        assertEquals("", imported.dhikr.single { it.id == "encyclopedia-v12-4" }.titleAr)
+        val multiPart = imported.placements.first { it.sourceItemId == 207 }.repetition
+        assertTrue(multiPart.requiresComponentCounts)
+        assertEquals(listOf(3, 1), multiPart.defaultComponents.map { it.value })
+        val explicitIjtihadi = imported.placements.first { it.sourceItemId == 17 }.repetition
+        assertEquals(7, explicitIjtihadi.ijtihadiCount)
+        val fallbackIjtihadi = imported.placements.first { it.sourceItemId == 1 }.repetition
+        assertEquals(null, fallbackIjtihadi.ijtihadiCount)
 
         assertEquals(
             EditorialStatus.VERIFIED,
