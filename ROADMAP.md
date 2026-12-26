@@ -1,9 +1,16 @@
+## 2026-12-26 — Exact-head verification passed
+
+- Exact `main` head `c965427133dda4e25cefa77c4226b4c20ba50f0d` passed the `Android Verification and Release Candidate` workflow (`51944339465`).
+- Kotlin compilation, unit tests, Android test compilation, and lint all passed; reports uploaded.
+- Stable signing-key verification, APK build, and emulator instrumentation were skipped by workflow design. No APK was produced and no emulator was run.
+- Remaining acceptance gate: install/test on phone and Huawei MatePad (portrait/landscape), verify the full Create/View/Done flow and Quran reader return behavior. Build an APK only after explicit user request.
+
 ## 2026-12-26 — Schedule validation hardening
 
 - [x] Require at least one selected weekday for Quran weekly recurrence.
 - [x] Include Quran schedule end-date validity in the save gate.
 - [x] Confirm equivalent weekly/end-date validation in Adhkar and Prayer editors.
-- [ ] Exact-head Kotlin compilation, unit tests, Android test compilation, and lint.
+- [x] Exact-head Kotlin compilation, unit tests, Android test compilation, and lint passed on `c965427` (`51944339465`).
 - [ ] Device acceptance on phone and MatePad; APK only after explicit request.
 
 ---
