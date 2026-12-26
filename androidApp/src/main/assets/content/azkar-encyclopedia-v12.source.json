@@ -133,7 +133,8 @@
           "display": "مَرَّةً وَاحِدَةً أَوْ سَبْعًا",
           "value": 7,
           "options": [
-            1
+            1,
+            7
           ],
           "flexible": false,
           "source": "V12_source_default_count",
@@ -921,7 +922,8 @@
           "display": "ثَلَاثَ مَرَّاتٍ أَوْ سَبْعًا",
           "value": 3,
           "options": [
-            3
+            3,
+            7
           ],
           "flexible": false,
           "source": "V12_source_default_count",
@@ -4392,7 +4394,8 @@
           "display": "ثَلَاثَ مَرَّاتٍ أَوْ سَبْعًا (تُقْرَأُ عَلَى الْمَرِيضِ أَوْ فِي الْمَاءِ)",
           "value": 3,
           "options": [
-            3
+            3,
+            7
           ],
           "flexible": false,
           "source": "V12_source_default_count",
@@ -4879,7 +4882,8 @@
           "display": "ثَلَاثَ مَرَّاتٍ أَوْ سَبْعًا",
           "value": 3,
           "options": [
-            3
+            3,
+            7
           ],
           "flexible": false,
           "source": "V12_source_default_count",
@@ -5880,7 +5884,8 @@
           "display": "ثَلَاثَ مَرَّاتٍ أَوْ سَبْعًا",
           "value": 3,
           "options": [
-            3
+            3,
+            7
           ],
           "flexible": false,
           "source": "V12_source_default_count",
@@ -8446,7 +8451,8 @@
           "display": "ثَلَاثَ مَرَّاتٍ أَوْ سَبْعًا",
           "value": 3,
           "options": [
-            3
+            3,
+            7
           ],
           "flexible": false,
           "source": "V12_source_default_count",
@@ -12140,7 +12146,8 @@
           "display": "ثَلَاثَ مَرَّاتٍ أَوْ سَبْعًا / ثَلَاثَ مَرَّاتٍ",
           "value": 3,
           "options": [
-            3
+            3,
+            7
           ],
           "flexible": false,
           "source": "V12_source_default_count",
