@@ -1,3 +1,12 @@
+## 2026-12-26 — Reversible V12 source selection
+
+- [x] Centralize parent-group/subgroup selection transitions in a domain operation.
+- [x] Selecting a whole source group clears its prior subgroup selections; selecting a subgroup replaces the whole-group selection while preserving other selected subgroups.
+- [x] Unchecking removes only the selected scope, so choices can be removed and re-added.
+- [x] Add unit coverage for parent and subgroup check/uncheck transitions.
+- [ ] Run full CI verification on the latest `main` head.
+- [ ] Continue explicit per-placement count override and ijtihadi target-only acceptance checks.
+
 ## 2026-12-26 — V12-only verification rerun
 
 - [x] Remove V11 source-file dependencies from the two failing unit tests.
