@@ -1,3 +1,13 @@
+## 2026-12-26 — V12 subgroup index and composite-group schema
+
+- Extended the canonical V12 JSON additively; retained all 388 canonical item payloads, all 28 source groups, 579 source memberships, and the legacy `by_sheet` compatibility projection.
+- Added a source-derived subgroup index: 42 named subgroups across 28 parent groups, with canonical item-ID references only. The 171 group entries without explicit source-subgroup labels remain visible at parent-group level and are recorded as unassigned; no reclassification was performed.
+- Added an empty `custom_groups` collection and a schema for composing groups/subgroups, ordered deduplicated canonical membership, direct-library fallback, manual reordering, and explicit resolution of conflicting inherited counts.
+- Count precedence for composed groups: target override → unambiguous selected-source override → ijtihadi value → default. Seeded ijtihadi fallbacks remain editable defaults, not sourced/authenticated ijtihadi recommendations.
+- Read-back validation passed: 388 unique IDs, 28 groups, 579 memberships, no subgroup coverage errors, no missing default/ijtihadi effective counts, no group-ID mismatch. Commit: `1aaaebd`.
+
+---
+
 ## 2026-12-26 — Exact-head verification passed
 
 - Exact `main` head `c965427133dda4e25cefa77c4226b4c20ba50f0d` passed the `Android Verification and Release Candidate` workflow (`51944339465`).
