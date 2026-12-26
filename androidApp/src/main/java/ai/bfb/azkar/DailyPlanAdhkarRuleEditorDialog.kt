@@ -414,7 +414,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                                 }
                             item(key = "section:$sectionKey") {
                                 val allSectionSelected = sectionPlacements.all { selected[it.id] == true || isExistingInSelectedGroup(it) }
-                                val sectionExpanded = expandedSections[sectionKey] != false
+                                val sectionExpanded = expandedSections[sectionKey] == true
                                 Surface(
                                     modifier = Modifier.fillMaxWidth(),
                                     shape = RoundedCornerShape(18.dp),
