@@ -1,3 +1,15 @@
+## 2026-12-26 — V12 count integrity and group-label correction
+
+- Preserved the existing 388 canonical records, 28 source groups, 579 memberships, 42 subgroups, and empty initial custom-group collection.
+- Corrected the custom-group label rule: use an authored dhikr name only; when the name is blank, keep it blank and show the dhikr text only as a content preview. Never expose internal IDs as user-facing names.
+- Confirmed source subgroup headings can overlap; preserve all original placements and deduplicate only in a composed custom group's resolved canonical item list.
+- Normalized the editable count for IDs 187 and 205 to the explicit Arabic source count (4), while retaining the legacy numeric_count values unchanged and recording the discrepancy.
+- Added explicit component counts for multi-part items 207, 244, 253, and 268 so different phrases retain their distinct repetition counts.
+- GitHub read-back validation passed: 388 unique records, 28 groups, 579 memberships, 42 subgroups, no source-group or subgroup coverage errors, and no invalid default/ijtihadi count settings. No adhkar text or records deleted.
+- JSON commit: `1dc31d4`; verified blob: `00f46d5afd9c9475bbb84d6250a2977d06ce5e85`.
+
+---
+
 ## 2026-12-26 — V12 subgroup index and composite-group schema
 
 - Extended the canonical V12 JSON additively; retained all 388 canonical item payloads, all 28 source groups, 579 source memberships, and the legacy `by_sheet` compatibility projection.
