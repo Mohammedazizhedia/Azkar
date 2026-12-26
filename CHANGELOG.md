@@ -1,3 +1,11 @@
+## 2026-12-26 — V12 full authenticity audit
+
+- Completed detailed source review of all 388 canonical V12 records and recorded decisions for wording, hadith grading, context, count, timing, variants, weak/disputed reports, athar, ijtihadi awrad, and duplicates.
+- Identified 15 Quranic entries requiring full-text completion, three truncated supplications (305, 343, 350), and composite record 342 requiring separation. Full report: [V12 authenticity audit](docs/content/V12_DHIKR_AUTHENTICITY_AUDIT_2026-12-26.md).
+- This commit updates documentation only; the V12 JSON and app importer have not yet been corrected from the audit. No APK or emulator run.
+
+---
+
 ## 2026-12-25 — Daily Plan group visibility and ijtihadi settings consolidation
 
 - Fixed stale Daily Plan adhkar visibility by including the session hidden/dismissed sets in the Compose projection cache keys. Completed groups continue to reset active counters by design; target counts and cumulative totals are preserved.
