@@ -59726,7 +59726,8 @@
   "count_policy": {
     "version": 1,
     "resolution_order": [
-      "group.count_overrides[item_id]",
+      "custom_group.count_overrides[item_id]",
+      "unambiguous_selected_source_group_or_subgroup.count_overrides[item_id]",
       "item.count_settings.ijtihadi.value",
       "item.count_settings.default.value"
     ],
@@ -59742,7 +59743,8 @@
       "rule_id": "optional"
     },
     "rule_storage": "group_catalog[].count_rules",
-    "note": "A fallback value is an editable starting value, not a claim that an ijtihadi count was sourced or authenticated."
+    "note": "A seeded ijtihadi value sourced from default_count is an editable fallback, not an authenticated ijtihadi recommendation. Source-group override inheritance applies only when composing a custom group and only to items selected from that source.",
+    "inherited_source_conflict": "require_explicit_target_group_override"
   },
   "group_catalog": [
     {
@@ -60673,5 +60675,1097 @@
     "status": "legacy_compatibility_projection",
     "runtime_rule": "New group creation and display must use group_catalog.item_ids and master_items. Do not use by_sheet as a second source of dhikr records.",
     "preserved": true
-  }
+  },
+  "subgroup_catalog": [
+    {
+      "group_id": "group_001",
+      "subgroups": [
+        {
+          "id": "group_001_sub_01",
+          "name": "أَوَّلًا: الْآيَاتُ الْقُرْآنِيَّةُ — (3) آيَاتُ الْحِفْظِ وَالتَّحْصِينِ وَالْكِفَايَةِ",
+          "item_ids": [
+            1,
+            9,
+            17,
+            19,
+            37,
+            46,
+            58,
+            62,
+            68,
+            69,
+            124,
+            134,
+            169,
+            172,
+            177,
+            179,
+            181
+          ]
+        },
+        {
+          "id": "group_001_sub_02",
+          "name": "أَوَّلًا: الْآيَاتُ الْقُرْآنِيَّةُ — (5) آيَاتُ الطَّمْسِ وَالصُّمِّ وَالْبُكْمِ وَالْخَتْمِ عَلَى الْمُعْتَدِينَ",
+          "item_ids": [
+            5,
+            6,
+            7,
+            11,
+            123,
+            147
+          ]
+        },
+        {
+          "id": "group_001_sub_03",
+          "name": "أَوَّلًا: الْآيَاتُ الْقُرْآنِيَّةُ — (6) آيَاتُ الْقُوَّةِ وَالْعِزَّةِ وَالتَّمْكِينِ",
+          "item_ids": [
+            10,
+            23,
+            27,
+            54,
+            120,
+            157
+          ]
+        },
+        {
+          "id": "group_001_sub_04",
+          "name": "أَوَّلًا: الْآيَاتُ الْقُرْآنِيَّةُ — (4) آيَاتُ الدِّفَاعِ وَالنَّصْرِ وَالتَّأْيِيدِ",
+          "item_ids": [
+            16,
+            25,
+            29,
+            31,
+            34,
+            93,
+            113,
+            133,
+            144,
+            145
+          ]
+        },
+        {
+          "id": "group_001_sub_05",
+          "name": "أَوَّلًا: الْآيَاتُ الْقُرْآنِيَّةُ — (7) آيَاتُ الْمَكْرِ وَرَدِّ الْكَيْدِ وَإِبْطَالِهِ",
+          "item_ids": [
+            24,
+            44,
+            47,
+            63,
+            67,
+            86,
+            121,
+            125,
+            132,
+            173
+          ]
+        },
+        {
+          "id": "group_001_sub_06",
+          "name": "أَوَّلًا: الْآيَاتُ الْقُرْآنِيَّةُ — (2) آيَاتُ الْإِخْفَاءِ وَصَرْفِ الْأَبْصَارِ",
+          "item_ids": [
+            38,
+            72,
+            77,
+            78,
+            79,
+            81,
+            107,
+            110,
+            122,
+            127
+          ]
+        },
+        {
+          "id": "group_001_sub_07",
+          "name": "أَوَّلًا: الْآيَاتُ الْقُرْآنِيَّةُ — (1) الْبِدَايَةُ وَالْفَاتِحَةُ وَالْآيَاتُ الْأُولَى",
+          "item_ids": [
+            40,
+            71,
+            105,
+            119,
+            148,
+            171
+          ]
+        },
+        {
+          "id": "group_001_sub_08",
+          "name": "رَابِعًا: الْأَذْكَارُ الْحُرَّةُ (الصَّلَاةُ عَلَى النَّبِيِّ ﷺ وَالْبَاقِيَاتُ الصَّالِحَاتُ وَالْأَذْكَارُ الْجَامِعَةُ — عَدَدٌ مَفْتُوحٌ)",
+          "item_ids": [
+            190,
+            191,
+            192,
+            193,
+            194,
+            200,
+            247,
+            272,
+            273,
+            274,
+            275,
+            276,
+            277,
+            278,
+            279,
+            280,
+            281,
+            282,
+            283,
+            284,
+            371,
+            373,
+            375,
+            377,
+            378,
+            379,
+            381,
+            383,
+            385,
+            387,
+            389,
+            390,
+            391,
+            393
+          ]
+        },
+        {
+          "id": "group_001_sub_09",
+          "name": "ثَانِيًا: أَذْكَارُ الْحَمْدِ وَالشُّكْرِ وَالِاسْتِغْفَارِ وَالْإِنَابَةِ إِلَى اللَّهِ",
+          "item_ids": [
+            191,
+            223,
+            247,
+            263,
+            264
+          ]
+        },
+        {
+          "id": "group_001_sub_10",
+          "name": "ثَالِثًا: أَذْكَارُ التَّحْصِينِ مِنَ السِّحْرِ وَالْمَسِّ وَالْعَيْنِ وَالْحَسَدِ",
+          "item_ids": [
+            195,
+            196,
+            248,
+            256,
+            259,
+            261,
+            265,
+            266,
+            267,
+            268,
+            269,
+            270,
+            271
+          ]
+        }
+      ],
+      "unassigned_item_ids": []
+    },
+    {
+      "group_id": "group_002",
+      "subgroups": [
+        {
+          "id": "group_002_sub_01",
+          "name": "أَوَّلًا: الْآيَاتُ الْقُرْآنِيَّةُ الْمُرَتَّبَةُ حَسَبَ تَرْتِيبِ الْمُصْحَفِ الشَّرِيفِ",
+          "item_ids": [
+            2,
+            12,
+            15,
+            20,
+            21,
+            22,
+            28,
+            30,
+            32,
+            35,
+            36,
+            39,
+            41,
+            49,
+            52,
+            53,
+            60,
+            61,
+            65,
+            66,
+            70,
+            82,
+            90,
+            91,
+            94,
+            97,
+            103,
+            108,
+            130,
+            140,
+            152
+          ]
+        }
+      ],
+      "unassigned_item_ids": [
+        73,
+        76,
+        83,
+        85,
+        87,
+        92,
+        95,
+        98,
+        101,
+        104,
+        106,
+        109,
+        111,
+        126,
+        131,
+        141,
+        150,
+        153,
+        161,
+        168
+      ]
+    },
+    {
+      "group_id": "group_003",
+      "subgroups": [
+        {
+          "id": "group_003_sub_01",
+          "name": "أَوَّلًا: الْآيَاتُ الْقُرْآنِيَّةُ الْمُرَتَّبَةُ حَسَبَ تَرْتِيبِ الْمُصْحَفِ الشَّرِيفِ",
+          "item_ids": [
+            3,
+            17
+          ]
+        },
+        {
+          "id": "group_003_sub_02",
+          "name": "ثَالِثًا: بَاقِي الْأَذْكَارِ وَالْأَوْرَادِ وَالْمَأْثُورَاتِ",
+          "item_ids": [
+            181,
+            182,
+            183,
+            184,
+            185,
+            186,
+            187,
+            188,
+            189,
+            190,
+            191,
+            192,
+            193,
+            194,
+            195,
+            196,
+            197,
+            198,
+            199,
+            200,
+            212,
+            258,
+            301,
+            362,
+            363,
+            366,
+            367,
+            371,
+            373,
+            375,
+            377,
+            379,
+            381,
+            383,
+            385,
+            387,
+            389,
+            391,
+            393,
+            408
+          ]
+        }
+      ],
+      "unassigned_item_ids": [
+        177,
+        179,
+        201
+      ]
+    },
+    {
+      "group_id": "group_004",
+      "subgroups": [
+        {
+          "id": "group_004_sub_01",
+          "name": "أَوَّلًا: الْآيَاتُ الْقُرْآنِيَّةُ الْمُرَتَّبَةُ حَسَبَ تَرْتِيبِ الْمُصْحَفِ الشَّرِيفِ",
+          "item_ids": [
+            3,
+            17,
+            19
+          ]
+        },
+        {
+          "id": "group_004_sub_02",
+          "name": "ثَالِثًا: بَاقِي الْأَذْكَارِ وَالْأَوْرَادِ وَالْمَأْثُورَاتِ",
+          "item_ids": [
+            181,
+            188,
+            191,
+            192,
+            194,
+            195,
+            196,
+            197,
+            198,
+            199,
+            202,
+            203,
+            204,
+            205,
+            212,
+            258,
+            301,
+            362,
+            363,
+            366,
+            367,
+            371,
+            373,
+            375,
+            377,
+            379,
+            381,
+            383,
+            385,
+            387,
+            389,
+            391,
+            393,
+            408
+          ]
+        }
+      ],
+      "unassigned_item_ids": [
+        177,
+        179,
+        182,
+        186,
+        200,
+        206
+      ]
+    },
+    {
+      "group_id": "group_005",
+      "subgroups": [
+        {
+          "id": "group_005_sub_01",
+          "name": "أَوَّلًا: الْآيَاتُ الْقُرْآنِيَّةُ الْمُرَتَّبَةُ حَسَبَ تَرْتِيبِ الْمُصْحَفِ الشَّرِيفِ",
+          "item_ids": [
+            4,
+            12,
+            14,
+            36,
+            42,
+            45,
+            51,
+            54,
+            64,
+            154,
+            155,
+            158,
+            159,
+            174
+          ]
+        },
+        {
+          "id": "group_005_sub_02",
+          "name": "ثَالِثًا: بَاقِي الْأَذْكَارِ وَالْأَوْرَادِ وَالْمَأْثُورَاتِ",
+          "item_ids": [
+            233,
+            316,
+            317,
+            355
+          ]
+        }
+      ],
+      "unassigned_item_ids": [
+        80,
+        109,
+        112,
+        115,
+        118,
+        137,
+        146,
+        149,
+        156,
+        160,
+        165,
+        167,
+        170,
+        175,
+        189,
+        225,
+        229,
+        234,
+        254,
+        301,
+        307,
+        310,
+        314,
+        318,
+        329,
+        343,
+        356
+      ]
+    },
+    {
+      "group_id": "group_006",
+      "subgroups": [
+        {
+          "id": "group_006_sub_01",
+          "name": "أَوَّلًا: الْآيَاتُ الْقُرْآنِيَّةُ الْمُرَتَّبَةُ حَسَبَ تَرْتِيبِ الْمُصْحَفِ الشَّرِيفِ",
+          "item_ids": [
+            8,
+            17,
+            19,
+            43,
+            48
+          ]
+        },
+        {
+          "id": "group_006_sub_02",
+          "name": "ثَالِثًا: بَاقِي الْأَذْكَارِ وَالْأَوْرَادِ وَالْمَأْثُورَاتِ",
+          "item_ids": [
+            246,
+            247,
+            248,
+            249,
+            250,
+            251,
+            252,
+            253,
+            254,
+            255,
+            256,
+            257,
+            258,
+            259,
+            260,
+            261
+          ]
+        }
+      ],
+      "unassigned_item_ids": [
+        80,
+        84,
+        164,
+        166,
+        177,
+        179,
+        181,
+        191,
+        195,
+        223,
+        262
+      ]
+    },
+    {
+      "group_id": "group_007",
+      "subgroups": [
+        {
+          "id": "group_007_sub_01",
+          "name": "أَوَّلًا: الْآيَاتُ الْقُرْآنِيَّةُ الْمُرَتَّبَةُ حَسَبَ تَرْتِيبِ الْمُصْحَفِ الشَّرِيفِ",
+          "item_ids": [
+            13
+          ]
+        },
+        {
+          "id": "group_007_sub_02",
+          "name": "ثَالِثًا: بَاقِي الْأَذْكَارِ وَالْأَوْرَادِ وَالْمَأْثُورَاتِ",
+          "item_ids": [
+            349
+          ]
+        }
+      ],
+      "unassigned_item_ids": [
+        350
+      ]
+    },
+    {
+      "group_id": "group_008",
+      "subgroups": [
+        {
+          "id": "group_008_sub_01",
+          "name": "أَوَّلًا: الْآيَاتُ الْقُرْآنِيَّةُ الْمُرَتَّبَةُ حَسَبَ تَرْتِيبِ الْمُصْحَفِ الشَّرِيفِ",
+          "item_ids": [
+            18,
+            55,
+            142
+          ]
+        }
+      ],
+      "unassigned_item_ids": [
+        75,
+        89,
+        100,
+        116,
+        128,
+        136,
+        143,
+        300
+      ]
+    },
+    {
+      "group_id": "group_009",
+      "subgroups": [
+        {
+          "id": "group_009_sub_01",
+          "name": "أَوَّلًا: الْآيَاتُ الْقُرْآنِيَّةُ الْمُرَتَّبَةُ حَسَبَ تَرْتِيبِ الْمُصْحَفِ الشَّرِيفِ",
+          "item_ids": [
+            19,
+            176
+          ]
+        },
+        {
+          "id": "group_009_sub_02",
+          "name": "ثَالِثًا: بَاقِي الْأَذْكَارِ وَالْأَوْرَادِ وَالْمَأْثُورَاتِ",
+          "item_ids": [
+            217,
+            218,
+            219,
+            220,
+            221,
+            222,
+            223,
+            224
+          ]
+        }
+      ],
+      "unassigned_item_ids": [
+        114,
+        163,
+        177,
+        179,
+        181,
+        199,
+        225
+      ]
+    },
+    {
+      "group_id": "group_010",
+      "subgroups": [
+        {
+          "id": "group_010_sub_01",
+          "name": "أَوَّلًا: الْآيَاتُ الْقُرْآنِيَّةُ الْمُرَتَّبَةُ حَسَبَ تَرْتِيبِ الْمُصْحَفِ الشَّرِيفِ",
+          "item_ids": [
+            22,
+            26,
+            28,
+            33,
+            39,
+            50,
+            56,
+            57,
+            98,
+            161
+          ]
+        },
+        {
+          "id": "group_010_sub_02",
+          "name": "ثَالِثًا: بَاقِي الْأَذْكَارِ وَالْأَوْرَادِ وَالْمَأْثُورَاتِ",
+          "item_ids": [
+            330,
+            331,
+            332,
+            333,
+            334,
+            335,
+            336,
+            337,
+            338,
+            339,
+            340,
+            341
+          ]
+        }
+      ],
+      "unassigned_item_ids": [
+        99,
+        129,
+        162,
+        168,
+        223,
+        247,
+        304,
+        342
+      ]
+    },
+    {
+      "group_id": "group_011",
+      "subgroups": [
+        {
+          "id": "group_011_sub_01",
+          "name": "أَوَّلًا: الْآيَاتُ الْقُرْآنِيَّةُ الْمُرَتَّبَةُ حَسَبَ تَرْتِيبِ الْمُصْحَفِ الشَّرِيفِ",
+          "item_ids": [
+            53,
+            59,
+            95,
+            179,
+            180
+          ]
+        },
+        {
+          "id": "group_011_sub_02",
+          "name": "ثَالِثًا: بَاقِي الْأَذْكَارِ وَالْأَوْرَادِ وَالْمَأْثُورَاتِ",
+          "item_ids": [
+            196,
+            197,
+            198,
+            214,
+            240,
+            241,
+            259,
+            301,
+            302,
+            303,
+            304,
+            305,
+            306,
+            307,
+            308
+          ]
+        }
+      ],
+      "unassigned_item_ids": [
+        96,
+        135,
+        181,
+        183,
+        199,
+        202,
+        215,
+        226,
+        236,
+        242,
+        244,
+        260,
+        265,
+        269,
+        309
+      ]
+    },
+    {
+      "group_id": "group_012",
+      "subgroups": [],
+      "unassigned_item_ids": [
+        74,
+        191,
+        335,
+        348
+      ]
+    },
+    {
+      "group_id": "group_013",
+      "subgroups": [
+        {
+          "id": "group_013_sub_01",
+          "name": "رَابِعًا: الْكَرْبُ وَالْحِفْظُ وَأَحْوَالٌ مُتَنَوِّعَةٌ",
+          "item_ids": [
+            226,
+            227,
+            228,
+            229,
+            230,
+            231,
+            232,
+            233,
+            234,
+            235,
+            236,
+            237,
+            238,
+            239,
+            240,
+            241,
+            242,
+            243,
+            244,
+            323,
+            355,
+            357,
+            358,
+            359,
+            360,
+            361,
+            401,
+            402,
+            403
+          ]
+        }
+      ],
+      "unassigned_item_ids": [
+        80,
+        88,
+        138,
+        245
+      ]
+    },
+    {
+      "group_id": "group_014",
+      "subgroups": [
+        {
+          "id": "group_014_sub_01",
+          "name": "ثَالِثًا: بَاقِي الْأَذْكَارِ وَالْأَوْرَادِ وَالْمَأْثُورَاتِ",
+          "item_ids": [
+            351
+          ]
+        }
+      ],
+      "unassigned_item_ids": [
+        102,
+        352
+      ]
+    },
+    {
+      "group_id": "group_015",
+      "subgroups": [
+        {
+          "id": "group_015_sub_01",
+          "name": "ثَالِثًا: بَاقِي الْأَذْكَارِ وَالْأَوْرَادِ وَالْمَأْثُورَاتِ",
+          "item_ids": [
+            274,
+            275,
+            276,
+            288,
+            289,
+            290,
+            291,
+            292,
+            293,
+            294,
+            295,
+            296,
+            297,
+            298
+          ]
+        }
+      ],
+      "unassigned_item_ids": [
+        117,
+        178,
+        272,
+        277,
+        299
+      ]
+    },
+    {
+      "group_id": "group_016",
+      "subgroups": [
+        {
+          "id": "group_016_sub_01",
+          "name": "ثَالِثًا: بَاقِي الْأَذْكَارِ وَالْأَوْرَادِ وَالْمَأْثُورَاتِ",
+          "item_ids": [
+            324
+          ]
+        }
+      ],
+      "unassigned_item_ids": [
+        139,
+        196,
+        325
+      ]
+    },
+    {
+      "group_id": "group_017",
+      "subgroups": [
+        {
+          "id": "group_017_sub_01",
+          "name": "ثَالِثًا: بَاقِي الْأَذْكَارِ وَالْأَوْرَادِ وَالْمَأْثُورَاتِ",
+          "item_ids": [
+            346
+          ]
+        }
+      ],
+      "unassigned_item_ids": [
+        151,
+        347
+      ]
+    },
+    {
+      "group_id": "group_018",
+      "subgroups": [],
+      "unassigned_item_ids": [
+        177,
+        179,
+        181,
+        207,
+        208,
+        209,
+        210,
+        409,
+        410,
+        411,
+        211,
+        212,
+        213,
+        214,
+        215,
+        216
+      ]
+    },
+    {
+      "group_id": "group_019",
+      "subgroups": [
+        {
+          "id": "group_019_sub_01",
+          "name": "ثَالِثًا: بَاقِي الْأَذْكَارِ وَالْأَوْرَادِ وَالْمَأْثُورَاتِ",
+          "item_ids": [
+            190,
+            191,
+            256,
+            263,
+            278,
+            279,
+            285,
+            286,
+            371,
+            373,
+            375,
+            377,
+            379,
+            381,
+            383,
+            385,
+            387,
+            389,
+            391,
+            393,
+            399
+          ]
+        }
+      ],
+      "unassigned_item_ids": [
+        182,
+        192,
+        210,
+        409,
+        410,
+        411,
+        223,
+        247,
+        281,
+        287
+      ]
+    },
+    {
+      "group_id": "group_020",
+      "subgroups": [
+        {
+          "id": "group_020_sub_01",
+          "name": "ثَالِثًا: بَاقِي الْأَذْكَارِ وَالْأَوْرَادِ وَالْمَأْثُورَاتِ",
+          "item_ids": [
+            188,
+            258,
+            301,
+            367
+          ]
+        }
+      ],
+      "unassigned_item_ids": [
+        257,
+        329
+      ]
+    },
+    {
+      "group_id": "group_021",
+      "subgroups": [
+        {
+          "id": "group_021_sub_01",
+          "name": "ثَالِثًا: بَعْدَ الصَّلَاةِ (الْآيَاتُ وَالْمُعَوِّذَاتُ وَالْأَذْكَارُ وَالِانْصِرَافُ)",
+          "item_ids": [
+            212,
+            323,
+            355,
+            404
+          ]
+        }
+      ],
+      "unassigned_item_ids": []
+    },
+    {
+      "group_id": "group_022",
+      "subgroups": [],
+      "unassigned_item_ids": [
+        214,
+        311,
+        312,
+        313,
+        314,
+        315
+      ]
+    },
+    {
+      "group_id": "group_023",
+      "subgroups": [
+        {
+          "id": "group_023_sub_01",
+          "name": "ثَالِثًا: بَاقِي الْأَذْكَارِ وَالْأَوْرَادِ وَالْمَأْثُورَاتِ",
+          "item_ids": [
+            353
+          ]
+        }
+      ],
+      "unassigned_item_ids": [
+        223,
+        279,
+        354
+      ]
+    },
+    {
+      "group_id": "group_024",
+      "subgroups": [
+        {
+          "id": "group_024_sub_01",
+          "name": "ثَالِثًا: بَاقِي الْأَذْكَارِ وَالْأَوْرَادِ وَالْمَأْثُورَاتِ",
+          "item_ids": [
+            302
+          ]
+        }
+      ],
+      "unassigned_item_ids": [
+        303,
+        306,
+        310
+      ]
+    },
+    {
+      "group_id": "group_025",
+      "subgroups": [
+        {
+          "id": "group_025_sub_01",
+          "name": "ثَالِثًا: بَاقِي الْأَذْكَارِ وَالْأَوْرَادِ وَالْمَأْثُورَاتِ",
+          "item_ids": [
+            343,
+            344
+          ]
+        }
+      ],
+      "unassigned_item_ids": [
+        309,
+        345
+      ]
+    },
+    {
+      "group_id": "group_026",
+      "subgroups": [
+        {
+          "id": "group_026_sub_01",
+          "name": "ثَالِثًا: بَاقِي الْأَذْكَارِ وَالْأَوْرَادِ وَالْمَأْثُورَاتِ",
+          "item_ids": [
+            316,
+            317,
+            318
+          ]
+        }
+      ],
+      "unassigned_item_ids": [
+        319
+      ]
+    },
+    {
+      "group_id": "group_027",
+      "subgroups": [
+        {
+          "id": "group_027_sub_01",
+          "name": "ثَالِثًا: بَاقِي الْأَذْكَارِ وَالْأَوْرَادِ وَالْمَأْثُورَاتِ",
+          "item_ids": [
+            320,
+            321,
+            322
+          ]
+        }
+      ],
+      "unassigned_item_ids": [
+        323
+      ]
+    },
+    {
+      "group_id": "group_028",
+      "subgroups": [
+        {
+          "id": "group_028_sub_01",
+          "name": "ثَالِثًا: بَاقِي الْأَذْكَارِ وَالْأَوْرَادِ وَالْمَأْثُورَاتِ",
+          "item_ids": [
+            326,
+            327
+          ]
+        }
+      ],
+      "unassigned_item_ids": [
+        328
+      ]
+    }
+  ],
+  "subgroup_catalog_summary": {
+    "version": 1,
+    "parent_group_count": 28,
+    "subgroup_count": 42,
+    "explicit_subgroup_memberships": 410,
+    "group_items_without_source_subgroup": 171,
+    "note": "Subgroups are source-derived labels and canonical item references. Items without a source subgroup remain in their parent group under unassigned_item_ids; no item is omitted or reclassified."
+  },
+  "custom_group_model": {
+    "version": 1,
+    "collection": "custom_groups",
+    "id_prefix": "custom_group_",
+    "display_name_source": "master_items[].name; fallback to item text when name is blank",
+    "selectable_sources": [
+      "group_catalog",
+      "subgroup_catalog"
+    ],
+    "library_fallback": {
+      "enabled": true,
+      "collection": "master_items",
+      "selection_storage": "direct_item_ids"
+    },
+    "source_selection_format": {
+      "group": "{type:'group',group_id}",
+      "subgroup": "{type:'subgroup',group_id,subgroup_id}"
+    },
+    "resolved_membership": {
+      "canonical_reference_key": "item_ids",
+      "order": "first_occurrence_in_source_selections_then_user_reordering",
+      "deduplicate_by": "master_items[].id",
+      "preserve_source_selection_order": true,
+      "allow_manual_reorder": true,
+      "allow_direct_library_items": true
+    },
+    "custom_group_record": {
+      "required": [
+        "id",
+        "name",
+        "source_selections",
+        "item_ids"
+      ],
+      "optional": [
+        "direct_item_ids",
+        "count_overrides",
+        "count_rules",
+        "created_at",
+        "updated_at"
+      ],
+      "stores_dhikr_text": false
+    },
+    "count_inheritance": {
+      "resolution_order": [
+        "custom_group.count_overrides[item_id]",
+        "single_unambiguous_selected_source_group_or_subgroup_override",
+        "master_items[].count_settings.ijtihadi.value",
+        "master_items[].count_settings.default.value"
+      ],
+      "subgroup_override_scope": "The parent source group's override applies only to items selected through that source group or its subgroups.",
+      "conflicts": "If selected source groups define different counts for the same item, mark the item as count_conflict and require an explicit custom-group override; never choose silently.",
+      "same_value_from_multiple_sources": "Use the shared value and retain all contributing source references.",
+      "explicit_custom_override": "Resolves any inherited conflict for that item."
+    },
+    "empty_initial_state": true,
+    "note": "Custom groups are user-created compositions of existing groups/subgroups, with the canonical library as a fallback. The flattened item_ids list is an ordered, deduplicated index of canonical IDs, not copied dhikr records."
+  },
+  "custom_groups": []
 }
