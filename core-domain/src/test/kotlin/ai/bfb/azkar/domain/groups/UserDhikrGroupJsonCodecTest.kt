@@ -2,6 +2,7 @@ package ai.bfb.azkar.domain.groups
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class UserDhikrGroupJsonCodecTest {
@@ -35,7 +36,10 @@ class UserDhikrGroupJsonCodecTest {
     @Test
     fun roundTripsEmptyGroupsHierarchyMembershipAndAppearance() {
         val original = tree()
-        assertEquals(original, UserDhikrGroupJsonCodec.decode(UserDhikrGroupJsonCodec.encode(original)))
+        val encoded = UserDhikrGroupJsonCodec.encode(original)
+        assertTrue(encoded.contains("\"type\":\"group\",\"group_id\":\"group_003\""))
+        assertTrue(encoded.contains("\"type\":\"subgroup\",\"group_id\":\"group_001\",\"subgroup_id\":\"group_001_sub_02\""))
+        assertEquals(original, UserDhikrGroupJsonCodec.decode(encoded))
     }
 
     @Test
