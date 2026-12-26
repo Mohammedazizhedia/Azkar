@@ -3441,7 +3441,8 @@ private fun AzkarApp(
                                 }
                             },
                             showManagementActions = dailyPlanSessionDhikrIds == null,
-                            showReorderHandle = dailyPlanSessionDhikrIds == null || activeAdhkarLaunchRequest?.groupId != null
+                            showReorderHandle = dailyPlanSessionDhikrIds == null || activeAdhkarLaunchRequest?.groupId != null,
+                            dailyPlanPresentation = inPlanSession
                         )
                         }
                     }
