@@ -3688,3 +3688,11 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Marked partial duplicates 52→53, 159→158, and 344→343 for consolidation; record 342 remains composite.
 - Updated status counts: 90 verified, 252 under review, 39 ijtihad, 7 rejected.
 - No records/groups deleted or moved; no APK or emulator run.
+
+
+## 2026-12-26 — Daily-plan adhkar card text themes
+
+- Added six preset text colors (emerald, blue, turquoise, purple, burgundy, amber) to card appearance settings.
+- Kept saved custom text color and the manual HEX picker.
+- Preserved the existing header, target-first counter, card geometry, and completion indicator behavior.
+- Verification pending; no APK or emulator run.
