@@ -1,3 +1,12 @@
+# 2026-12-26 — Daily Plan Adhkar card text themes
+
+- Added six selectable writing-color themes for the Daily Plan Adhkar card: Emerald, Blue, Turquoise, Purple, Burgundy, and Amber.
+- Theme selection reuses the existing persisted `customAdhkarTextHex` preference; no new storage key or data migration was introduced. The existing custom color picker remains available.
+- Contrast protection remains active in the card so selected colors are adjusted when needed for readability on the current card surfaces.
+- Source commit: `98f3419`. Kotlin compilation, unit tests, Android test compilation, and lint are pending for the exact current `main` head. No APK or emulator was run.
+
+---
+
 # 2026-12-26 — V12 authenticity review completed; correction phase pending
 
 - Completed a record-by-record source audit of all 388 canonical V12 records. Detailed evidence and decisions are in [V12_DHIKR_AUTHENTICITY_AUDIT_2026-12-26.md](docs/content/V12_DHIKR_AUTHENTICITY_AUDIT_2026-12-26.md).
