@@ -139,8 +139,8 @@ class UserDhikrGroupManagementController(
         colorHex: String,
         parentId: String?,
         orderedDhikrIds: List<String>,
-        includedGroupIds: List<String> = emptyList(),
-        nowEpochMillis: Long
+        nowEpochMillis: Long,
+        includedGroupIds: List<String> = emptyList()
     ): UserDhikrGroupTree = update { tree ->
         require(orderedDhikrIds.all { it.isNotBlank() } &&
             orderedDhikrIds.distinct().size == orderedDhikrIds.size) {
