@@ -2486,7 +2486,7 @@ private fun AzkarApp(
                             CurtainActionCard("مشاركة المحدد", Icons.Default.Share, palette.accent, palette.text, palette.muted, palette.surface, enabled = selectedDhikrIds.isNotEmpty(), showIcon = curtainPreferences.showIcons, showLabel = curtainPreferences.showLabels) { if (selectedDhikrIds.isNotEmpty()) showShareFormats = true; scope.launch { drawerState.close() } }
                         }
                         CurtainActionCard("مركز إدارة الأذكار", Icons.Default.FolderOpen, palette.accent, palette.text, palette.muted, palette.surface, showIcon = curtainPreferences.showIcons, showLabel = curtainPreferences.showLabels) { showHomeDashboard = false; showAzkarManagementCenter = true; scope.launch { drawerState.close() } }
-                        CurtainActionCard("إدارة المجموعات المخصصة", Icons.Default.FolderSpecial, palette.accent, palette.text, palette.muted, palette.surface, showIcon = curtainPreferences.showIcons, showLabel = curtainPreferences.showLabels) { selectedGroupsForBatch = emptySet(); showGroupSelection = true; scope.launch { drawerState.close() } }
+                        CurtainActionCard("إدارة مجموعاتي", Icons.Default.FolderSpecial, palette.accent, palette.text, palette.muted, palette.surface, showIcon = curtainPreferences.showIcons, showLabel = curtainPreferences.showLabels) { selectedGroupsForBatch = emptySet(); showGroupSelection = true; scope.launch { drawerState.close() } }
                         HorizontalDivider(color = palette.accent.copy(alpha = .2f))
                         Text("أدوات الأذكار", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                         CurtainActionCard("سجل إخفاء الأذكار", Icons.Default.History, palette.accent, palette.text, palette.muted, palette.surface, showIcon = curtainPreferences.showIcons, showLabel = curtainPreferences.showLabels) { showVisibilityHistoryDialog = true; scope.launch { drawerState.close() } }
@@ -3744,7 +3744,6 @@ private fun AzkarApp(
                     ai.bfb.azkar.data.groups.SharedPreferencesUserDhikrGroupRepository(context.applicationContext).loadTree()
                 } }
                 val userGroupTree = userGroupTreeResult.getOrNull()
-                var expandedUserGroupIds by remember { mutableStateOf<Set<String>>(emptySet()) }
                 AlertDialog(
                     onDismissRequest = { showGroupSelection = false },
                     title = { Text("اختيار عدة مجموعات") },
@@ -3764,9 +3763,9 @@ private fun AzkarApp(
                                 TextButton(onClick = { showGroupSelection = false; showSettings = true }) { Text("إدارة المجموعات") }
                             }
                             if (userGroupTreeResult.isFailure) {
-                                Text("تعذر قراءة المجموعات المخصصة. لم يتم تعديل بياناتها.", color = MaterialTheme.colorScheme.error, fontSize = 11.sp)
+                                Text("تعذر قراءة مجموعاتي. لم يتم تعديل بياناتها.", color = MaterialTheme.colorScheme.error, fontSize = 11.sp)
                             } else if (userGroupTree?.groups.isNullOrEmpty()) {
-                                Text("لا توجد مجموعات مخصصة بعد.", color = palette.muted, fontSize = 11.sp)
+                                Text("لا توجد مجموعات بعد.", color = palette.muted, fontSize = 11.sp)
                             } else {
                                 userGroupTree!!.groups.sortedBy { it.position }.forEach { group ->
                                     val groupKey = "usergroup:${group.id}"
