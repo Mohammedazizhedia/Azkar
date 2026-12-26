@@ -1,3 +1,14 @@
+## 2026-12-26 — Daily Plan reader continuity and selector completion
+
+- The group-first Adhkar selector is complete for this pass: name first, collapsed V11 sections/subgroups, multiple existing group selection, individual adhkar selection, and combined membership saved into one named group.
+- Removed the unused after-selection group creation dialog; one authoritative name-first flow remains.
+- Quran card click and explicit Open action both save the last-opened projection; the plan saves scroll offset and date synchronously before reader navigation. Workspace and selected axis are also persisted on selection.
+- The reader returns to the same plan date, workspace, axis, scroll offset, and highlighted Quran group. Completion uses the date-scoped task flag or the full page-range progress.
+- Adhkar groups retain their chosen name and use the dedicated Adhkar reading card for members. V1 dashboard/task structures remain migration-only and are not active UI.
+- Latest commits: `a55f3be`, `e31569c`, `2171248`, `a81c069`, `9244384`, `f832799`, `f467562`. Exact-head verification pending. No APK or emulator.
+
+---
+
 ## 2026-12-26 — Daily Plan group selector and legacy isolation checkpoint
 
 - New Adhkar group flow now confirms the group name first, then opens the V11 selector. Sections and subgroups start collapsed; selection can combine multiple existing groups/subgroups and individual canonical adhkar in one new group.
