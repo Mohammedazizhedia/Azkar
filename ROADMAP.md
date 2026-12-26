@@ -5018,3 +5018,16 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Add regression test for new-group persistence and legacy-item purge.
 - [ ] Pass CI (unit tests, Kotlin compile, Android test compile, lint).
 - [ ] User device acceptance test after a later authorized APK build.
+
+
+## 2026-12-26 — Unified adhkar group editor
+- [x] Define one interaction contract for all user-created group create/edit flows.
+- [x] Record data-preservation and add-new-dhikr requirements.
+- [ ] Inventory all group create/edit entry points and adapters.
+- [ ] Extract shared name/member editor and reusable selection state.
+- [ ] Integrate shared editor into Daily Plan and global group manager.
+- [ ] Add new personal dhikr from the member picker; ensure immediate selection and stable single record.
+- [ ] Remove duplicate/legacy editors after all callers migrate.
+- [ ] Add regression tests and pass exact-main Kotlin/tests/Android-test compilation/lint.
+- [ ] APK/device acceptance only after explicit build request.
+- Specification: `docs/daily-plan/UNIFIED_ADHKAR_GROUP_EDITOR_2026-12-26.md`.
