@@ -1,3 +1,11 @@
+## 2026-12-26 — Flat V12 groups / legacy removal
+
+- The active group editor, reader collection routing, batch selection, drawer, drag ordering and count context now use one flat user-group model.
+- User-created child groups and custom-group-to-custom-group inclusion are removed. V12 source groups/subgroups remain selectable by stable source IDs; personal dhikr remain canonical library records referenced by ID.
+- Storage moved from `azkar_custom_groups` to `azkar_user_groups`, schema v5. The old preference namespace and V1/V2 keys are used only for one-time migration; legacy keys are cleared only after the V5 payload validates and commits.
+- Old group hierarchy/inclusion is flattened during migration without deleting group records or canonical dhikr. The V12 source JSON remains untouched.
+- No APK or emulator. Do not close the refactor until GitHub Actions verifies unit tests, Android test compilation, Kotlin compilation and lint.
+
 ## 2026-12-26 — V12-only flat user-group system
 
 - Replaced the nested user-group tree with flat independent groups. Each group stores canonical dhikr IDs, ordered V12 source group/subgroup references, and direct personal-library IDs.
