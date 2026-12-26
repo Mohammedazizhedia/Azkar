@@ -1,3 +1,14 @@
+## 2026-12-26 — Visual and terminology cleanup
+
+- [x] Remove all user-visible routine/non-routine labels and replace them with schedule frequencies.
+- [x] Apply restrained 3D elevation and axis-specific colors to Create cards.
+- [x] Keep Quran target cards prominent, tappable, and highlighted on reader return.
+- [x] Preserve Prayer's existing accounting while using the shared schedule vocabulary and AM/PM time display.
+- [ ] Exact-head Kotlin compilation, unit tests, Android test compilation, and lint.
+- [ ] User device acceptance on phone and MatePad. APK only after explicit request.
+
+---
+
 ## 2026-12-26 — Daily Plan group-first flow and legacy boundary
 
 - [x] Ask for and confirm the Adhkar group name before browsing the V11 encyclopedia.
