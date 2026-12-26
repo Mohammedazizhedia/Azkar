@@ -139,6 +139,7 @@ class UserDhikrGroupManagementController(
         colorHex: String,
         parentId: String?,
         orderedDhikrIds: List<String>,
+        includedGroupIds: List<String> = emptyList(),
         nowEpochMillis: Long
     ): UserDhikrGroupTree = update { tree ->
         require(orderedDhikrIds.all { it.isNotBlank() } &&
@@ -155,9 +156,12 @@ class UserDhikrGroupManagementController(
                 description = description,
                 colorHex = colorHex
             )
-            UserDhikrGroupTree(created.groups.map { group ->
+            val withMembers = UserDhikrGroupTree(created.groups.map { group ->
                 if (group.id == newGroupId) group.copy(dhikrIds = orderedDhikrIds) else group
             })
+            UserDhikrCompositeGroupOperations.setIncludedGroups(
+                withMembers, newGroupId, includedGroupIds, nowEpochMillis
+            )
         } else {
             val current = tree.groups.singleOrNull { it.id == groupId }
                 ?: throw IllegalArgumentException("User group must exist exactly once: $groupId")
@@ -166,7 +170,7 @@ class UserDhikrGroupManagementController(
             }
             val renamed = if (current.name == name.trim()) tree
                 else UserDhikrGroupOperations.rename(tree, groupId, name, nowEpochMillis)
-            UserDhikrGroupTree(renamed.groups.map { group ->
+            val withMembers = UserDhikrGroupTree(renamed.groups.map { group ->
                 if (group.id == groupId) group.copy(
                     description = description,
                     colorHex = colorHex,
@@ -174,6 +178,9 @@ class UserDhikrGroupManagementController(
                     updatedAtEpochMillis = nowEpochMillis
                 ) else group
             })
+            UserDhikrCompositeGroupOperations.setIncludedGroups(
+                withMembers, groupId, includedGroupIds, nowEpochMillis
+            )
         }
     }
 
