@@ -20,6 +20,7 @@ class AzkarEncyclopediaV12AssetImportTest {
         val root = JSONObject(json)
         assertEquals(388, root.getInt("total_unique_items"))
         assertEquals(388, root.getJSONArray("master_items").length())
+        assertTrue(AzkarEncyclopediaJsonImporter.isSourceFormat(json))
 
         val imported = AzkarEncyclopediaJsonImporter.importDraft(json, "asset-v12-test")
         assertEquals(388, imported.dhikr.size)
@@ -31,8 +32,8 @@ class AzkarEncyclopediaV12AssetImportTest {
         val multiPart = imported.placements.first { it.sourceItemId == 207 }.repetition
         assertTrue(multiPart.requiresComponentCounts)
         assertEquals(listOf(3, 1), multiPart.defaultComponents.map { it.value })
-        val explicitIjtihadi = imported.placements.first { it.sourceItemId == 17 }.repetition
-        assertEquals(7, explicitIjtihadi.ijtihadiCount)
+        val explicitIjtihadi = imported.placements.first { it.sourceItemId == 12 }.repetition
+        assertEquals(3, explicitIjtihadi.ijtihadiCount)
         val fallbackIjtihadi = imported.placements.first { it.sourceItemId == 1 }.repetition
         assertEquals(null, fallbackIjtihadi.ijtihadiCount)
 
