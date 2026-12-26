@@ -206,7 +206,6 @@ fun UserDhikrGroupManagementPanel(
                         expanded = isExpanded,
                         onExpand = { expanded = if (isExpanded) expanded - root.id else expanded + root.id },
                         onRename = { editingGroup = root; creatingParentId = null; groupName = root.name; groupDescription = root.description; groupColor = root.colorHex; memberSelection = root.dhikrIds.toSet(); memberOrder = root.dhikrIds; groupEditorOpen = true },
-                        onMembers = { editingGroup = root; creatingParentId = null; groupName = root.name; groupDescription = root.description; groupColor = root.colorHex; memberSelection = root.dhikrIds.toSet(); memberOrder = root.dhikrIds; groupEditorOpen = true },
                         onIncludeGroups = { pendingIncludedGroupsGroup = root; includedGroupSelection = root.includedGroupIds },
                         onDelete = { pendingDelete = root },
                         onCreateChild = { creatingParentId = root.id; editingGroup = null; groupName = ""; groupDescription = ""; groupColor = root.colorHex; memberSelection = emptySet(); memberOrder = emptyList(); groupEditorOpen = true },
@@ -223,7 +222,6 @@ fun UserDhikrGroupManagementPanel(
                                     expanded = false,
                                     onExpand = {},
                                     onRename = { editingGroup = child; creatingParentId = null; groupName = child.name; groupDescription = child.description; groupColor = child.colorHex; memberSelection = child.dhikrIds.toSet(); memberOrder = child.dhikrIds; groupEditorOpen = true },
-                                    onMembers = { editingGroup = child; creatingParentId = null; groupName = child.name; groupDescription = child.description; groupColor = child.colorHex; memberSelection = child.dhikrIds.toSet(); memberOrder = child.dhikrIds; groupEditorOpen = true },
                                     onIncludeGroups = { pendingIncludedGroupsGroup = child; includedGroupSelection = child.includedGroupIds },
                                     onDelete = { pendingDelete = child },
                                     onCreateChild = {},
@@ -255,8 +253,8 @@ fun UserDhikrGroupManagementPanel(
 
     if (groupEditorOpen) {
         AlertDialog(
-            onDismissRequest = { groupEditorOpen = false; editingGroup = null; creatingParentId = null; groupName = ""; memberSelection = emptySet(); memberOrder = emptyList(); memberSelection = emptySet(); memberOrder = emptyList() },
-            title = { Text(when { editingGroup != null -> "إعادة تسمية المجموعة"; creatingParentId != null -> "إنشاء مجموعة فرعية"; else -> "إنشاء مجموعة رئيسية" }) },
+            onDismissRequest = { groupEditorOpen = false; editingGroup = null; creatingParentId = null; groupName = ""; memberSelection = emptySet(); memberOrder = emptyList() },
+            title = { Text(when { editingGroup != null -> "تعديل المجموعة"; creatingParentId != null -> "إنشاء مجموعة فرعية"; else -> "إنشاء مجموعة رئيسية" }) },
             text = {
                 OutlinedTextField(
                     value = groupName,
@@ -316,11 +314,11 @@ fun UserDhikrGroupManagementPanel(
                                 nowEpochMillis = now
                             )
                         }
-                        groupEditorOpen = false; editingGroup = null; creatingParentId = null; groupName = ""
+                        groupEditorOpen = false; editingGroup = null; creatingParentId = null; groupName = ""; memberSelection = emptySet(); memberOrder = emptyList()
                     }
                 ) { Text("حفظ") }
             },
-            dismissButton = { TextButton(onClick = { groupEditorOpen = false; editingGroup = null; creatingParentId = null; groupName = "" }) { Text("إلغاء") } }
+            dismissButton = { TextButton(onClick = { groupEditorOpen = false; editingGroup = null; creatingParentId = null; groupName = ""; memberSelection = emptySet(); memberOrder = emptyList() }) { Text("إلغاء") } }
         )
     }
 
@@ -386,7 +384,6 @@ private fun GroupManagementRow(
     expanded: Boolean,
     onExpand: () -> Unit,
     onRename: () -> Unit,
-    onMembers: () -> Unit,
     onIncludeGroups: () -> Unit,
     onDelete: () -> Unit,
     onCreateChild: () -> Unit,
@@ -419,7 +416,6 @@ private fun GroupManagementRow(
         }
         Icon(Icons.Default.DragHandle, contentDescription = "اسحب لترتيب المجموعة",
             modifier = Modifier.size(30.dp).then(dragHandleModifier))
-        IconButton(onClick = onMembers, modifier = Modifier.size(30.dp)) { Icon(Icons.Default.GroupAdd, contentDescription = "إدارة الأذكار") }
         IconButton(onClick = onIncludeGroups, modifier = Modifier.size(30.dp)) { Icon(Icons.Default.FolderOpen, contentDescription = "ضم مجموعات أخرى") }
         if (onReparent == null) {
             IconButton(onClick = onCreateChild, modifier = Modifier.size(30.dp)) { Icon(Icons.Default.Add, contentDescription = "إضافة مجموعة فرعية") }
