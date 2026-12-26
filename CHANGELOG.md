@@ -1,3 +1,12 @@
+## 2026-12-26 — Build 37: Daily Plan card and text themes APK
+
+- User-requested signed APK packaging from the verified `main` head after Kotlin compilation, unit tests, Android test compilation and lint passed.
+- Includes the Daily Plan Adhkar completion marker (filled green circle with white check / outlined incomplete circle) and six preset card text colors plus the custom HEX picker.
+- No new V12 content merge; existing V12 content is unchanged by this packaging request.
+- Emulator execution remains disabled. APK upload is pending the build workflow.
+
+---
+
 ## 2026-12-26 — Daily Plan Adhkar card text themes
 
 - Added six ready-made writing-color themes for the Daily Plan Adhkar card: زمردي، أزرق، تركواز، بنفسجي، عنّابي، وعنبر.
