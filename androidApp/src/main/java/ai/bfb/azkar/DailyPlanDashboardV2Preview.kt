@@ -1128,16 +1128,10 @@ internal fun DailyPlanDashboardV2Content(
                                      
                                  }
                                  val adhkarMemberIdsByGroup = remember(visibleSectionItems) {
-    visibleSectionItems
-                                         .filter { it.item.axis == PlanAxis.ADHKAR && !it.item.adhkarGroupId.isNullOrBlank() }
+                                     visibleSectionItems
+                                         .filter { it.item.axis == PlanAxis.ADHKAR && !it.item.adhkarGroupId.isNullOrBlank() && !it.item.canonicalContentId.isNullOrBlank() }
                                          .groupBy { it.item.adhkarGroupId }
-                                         .mapValues { (_, items) ->
-                                             items.flatMap { projected ->
-                                                 projected.item.legacyPayload?.dhikrIds.orEmpty() +
-                                                     listOfNotNull(projected.item.legacyPayload?.dhikrId, projected.item.canonicalContentId)
-                                             }.distinct()
-                                         }
-                                     
+                                         .mapValues { (_, members) -> members.mapNotNull { it.item.canonicalContentId }.distinct() }
                                  }
                                  if (visibleSectionItems.isNotEmpty()) {
                                     val sectionAxis = visibleSectionItems.firstOrNull()?.item?.axis
@@ -1416,36 +1410,9 @@ internal fun DailyPlanDashboardV2Content(
                                                             ) {
                                                                 TextButton(
                                                                     onClick = {
-                                                                        val placementIds = userGroupId?.let { id ->
-                                                                            runCatching {
-                                                                                ai.bfb.azkar.domain.groups.UserDhikrGroupTreeSelection.resolveDhikrIdsInDisplayOrder(
-                                                                                    ai.bfb.azkar.domain.groups.UserDhikrGroupTree(adhkarUserGroups),
-                                                                                    setOf(id),
-                                                                                    canonicalIdFor = { memberId ->
-                                                                                        adhkarOptionsById[memberId]?.canonicalDhikrId ?: memberId
-                                                                                    }
-                                                                                )
-                                                                            }.getOrNull()
-                                                                        } ?: groupItems.flatMap { projected ->
-                                                                            val item = projected.item
-                                                                            item.sourcePlacementId?.let { listOf(it) }
-                                                                                ?: (item.legacyPayload?.dhikrIds.orEmpty() +
-                                                                                    listOfNotNull(item.legacyPayload?.dhikrId, item.canonicalContentId))
-                                                                        }.distinct()
-                                                                        val targetMap = if (userGroupId != null) {
-                                                                            placementIds.mapNotNull { canonicalId ->
-                                                                                val dhikr = adhkarOptionsById[canonicalId]
-                                                                                    ?: adhkarOptions.firstOrNull { it.canonicalDhikrId == canonicalId }
-                                                                                dhikr?.let {
-                                                                                    canonicalId to resolveAdhkarTarget(it.id, userGroupId, it.initialTarget).coerceAtLeast(1)
-                                                                                }
-                                                                            }.toMap()
-                                                                        } else groupItems.flatMap { projected ->
-                                                                            val item = projected.item
-                                                                            val ids = item.sourcePlacementId?.let { listOf(it) }
-                                                                                ?: (item.legacyPayload?.dhikrIds.orEmpty() +
-                                                                                    listOfNotNull(item.legacyPayload?.dhikrId, item.canonicalContentId))
-                                                                            ids.distinct().map { id -> id to item.target.coerceAtLeast(1) }
+                                                                        val placementIds = groupItems.mapNotNull { it.item.canonicalContentId }.distinct()
+                                                                        val targetMap = groupItems.mapNotNull { projected ->
+                                                                            projected.item.canonicalContentId?.let { it to projected.item.target.coerceAtLeast(1) }
                                                                         }.toMap()
                                                                         onOpenAdhkar(
                                                                             placementIds,
