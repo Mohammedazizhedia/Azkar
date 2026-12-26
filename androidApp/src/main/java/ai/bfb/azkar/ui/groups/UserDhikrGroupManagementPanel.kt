@@ -92,11 +92,8 @@ fun UserDhikrGroupManagementPanel(
     var groupDescription by remember { mutableStateOf("") }
     var groupColor by remember { mutableStateOf("#2F8F78") }
     var memberOrder by remember { mutableStateOf<List<String>>(emptyList()) }
-    var movingDhikrId by remember { mutableStateOf<String?>(null) }
-    var memberSearch by remember { mutableStateOf("") }
     val groupColorOptions = listOf("#2F8F78", "#3976B8", "#8B68B8", "#C16C83", "#C18A43", "#568A62", "#477E91", "#6D7788")
     var groupEditorOpen by remember { mutableStateOf(false) }
-    var pendingMembersGroup by remember { mutableStateOf<UserDhikrGroup?>(null) }
     var pendingIncludedGroupsGroup by remember { mutableStateOf<UserDhikrGroup?>(null) }
     var includedGroupSelection by remember { mutableStateOf<List<String>>(emptyList()) }
     var memberSelection by remember { mutableStateOf<Set<String>>(emptySet()) }
@@ -106,11 +103,6 @@ fun UserDhikrGroupManagementPanel(
     val groupListState = rememberLazyListState()
     var groupListViewport by remember { mutableStateOf(0f to 0f) }
     val latestTree by rememberUpdatedState(tree)
-    val memberBounds = remember { mutableStateMapOf<String, Rect>() }
-    val memberListState = rememberLazyListState()
-    var memberListViewport by remember { mutableStateOf(0f to 0f) }
-    val latestMemberOrder by rememberUpdatedState(memberOrder)
-    val latestMemberSelection by rememberUpdatedState(memberSelection)
 
     fun refresh() {
         runCatching { controller.load() }
@@ -178,6 +170,8 @@ fun UserDhikrGroupManagementPanel(
                 groupName = ""
                 groupDescription = ""
                 groupColor = "#2F8F78"
+                memberSelection = emptySet()
+                memberOrder = emptyList()
                 groupEditorOpen = true
             },
             modifier = Modifier.fillMaxWidth(),
@@ -211,11 +205,11 @@ fun UserDhikrGroupManagementPanel(
                         subtitle = "${root.dhikrIds.size} ذكر • ${children.size} مجموعة فرعية",
                         expanded = isExpanded,
                         onExpand = { expanded = if (isExpanded) expanded - root.id else expanded + root.id },
-                        onRename = { editingGroup = root; creatingParentId = null; groupName = root.name; groupDescription = root.description; groupColor = root.colorHex; groupEditorOpen = true },
-                        onMembers = { pendingMembersGroup = root; memberSelection = root.dhikrIds.toSet(); memberOrder = root.dhikrIds; memberSearch = "" },
+                        onRename = { editingGroup = root; creatingParentId = null; groupName = root.name; groupDescription = root.description; groupColor = root.colorHex; memberSelection = root.dhikrIds.toSet(); memberOrder = root.dhikrIds; groupEditorOpen = true },
+                        onMembers = { editingGroup = root; creatingParentId = null; groupName = root.name; groupDescription = root.description; groupColor = root.colorHex; memberSelection = root.dhikrIds.toSet(); memberOrder = root.dhikrIds; groupEditorOpen = true },
                         onIncludeGroups = { pendingIncludedGroupsGroup = root; includedGroupSelection = root.includedGroupIds },
                         onDelete = { pendingDelete = root },
-                        onCreateChild = { creatingParentId = root.id; editingGroup = null; groupName = ""; groupDescription = ""; groupColor = root.colorHex; groupEditorOpen = true },
+                        onCreateChild = { creatingParentId = root.id; editingGroup = null; groupName = ""; groupDescription = ""; groupColor = root.colorHex; memberSelection = emptySet(); memberOrder = emptyList(); groupEditorOpen = true },
                         dragHandleModifier = groupDragModifier(root.id, null),
                         onBoundsChanged = groupBoundsCallback(root.id),
                         onReparent = null
@@ -228,8 +222,8 @@ fun UserDhikrGroupManagementPanel(
                                     subtitle = "${child.dhikrIds.size} ذكر",
                                     expanded = false,
                                     onExpand = {},
-                                    onRename = { editingGroup = child; creatingParentId = null; groupName = child.name; groupDescription = child.description; groupColor = child.colorHex; groupEditorOpen = true },
-                                    onMembers = { pendingMembersGroup = child; memberSelection = child.dhikrIds.toSet(); memberOrder = child.dhikrIds; memberSearch = "" },
+                                    onRename = { editingGroup = child; creatingParentId = null; groupName = child.name; groupDescription = child.description; groupColor = child.colorHex; memberSelection = child.dhikrIds.toSet(); memberOrder = child.dhikrIds; groupEditorOpen = true },
+                                    onMembers = { editingGroup = child; creatingParentId = null; groupName = child.name; groupDescription = child.description; groupColor = child.colorHex; memberSelection = child.dhikrIds.toSet(); memberOrder = child.dhikrIds; groupEditorOpen = true },
                                     onIncludeGroups = { pendingIncludedGroupsGroup = child; includedGroupSelection = child.includedGroupIds },
                                     onDelete = { pendingDelete = child },
                                     onCreateChild = {},
@@ -261,7 +255,7 @@ fun UserDhikrGroupManagementPanel(
 
     if (groupEditorOpen) {
         AlertDialog(
-            onDismissRequest = { groupEditorOpen = false; editingGroup = null; creatingParentId = null; groupName = "" },
+            onDismissRequest = { groupEditorOpen = false; editingGroup = null; creatingParentId = null; groupName = ""; memberSelection = emptySet(); memberOrder = emptyList(); memberSelection = emptySet(); memberOrder = emptyList() },
             title = { Text(when { editingGroup != null -> "إعادة تسمية المجموعة"; creatingParentId != null -> "إنشاء مجموعة فرعية"; else -> "إنشاء مجموعة رئيسية" }) },
             text = {
                 OutlinedTextField(
@@ -288,6 +282,18 @@ fun UserDhikrGroupManagementPanel(
                         )
                     }
                 }
+                AdhkarGroupMemberPicker(
+                    options = dhikrOptions.map { (id, title) -> AdhkarGroupMemberOption(id = id, title = title) },
+                    selectedIds = memberSelection,
+                    onSelectionChange = { next ->
+                        val added = next - memberSelection
+                        memberOrder = memberOrder.filter { it in next } + added.toList()
+                        memberSelection = next
+                    },
+                    orderedSelectedIds = memberOrder,
+                    onReorder = { memberOrder = it },
+                    maxHeight = 300
+                )
             },
             confirmButton = {
                 TextButton(
@@ -297,8 +303,18 @@ fun UserDhikrGroupManagementPanel(
                         val parent = creatingParentId
                         mutate {
                             val now = System.currentTimeMillis()
-                            if (target != null) controller.updateDetails(target.id, groupName.trim(), groupDescription.trim(), groupColor, now)
-                            else controller.create(UUID.randomUUID().toString(), groupName.trim(), now, parentId = parent, description = groupDescription.trim(), colorHex = groupColor)
+                            val orderedMembers = memberOrder.filter { it in memberSelection } +
+                                (memberSelection - memberOrder.toSet()).toList()
+                            controller.saveGroup(
+                                groupId = target?.id,
+                                newGroupId = UUID.randomUUID().toString(),
+                                name = groupName.trim(),
+                                description = groupDescription.trim(),
+                                colorHex = groupColor,
+                                parentId = parent,
+                                orderedDhikrIds = orderedMembers,
+                                nowEpochMillis = now
+                            )
                         }
                         groupEditorOpen = false; editingGroup = null; creatingParentId = null; groupName = ""
                     }
@@ -345,126 +361,6 @@ fun UserDhikrGroupManagementPanel(
         )
     }
 
-    pendingMembersGroup?.let { group ->
-        AlertDialog(
-            onDismissRequest = { pendingMembersGroup = null },
-            title = { Text("أذكار مجموعة «${group.name}»") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    OutlinedTextField(
-                        value = memberSearch,
-                        onValueChange = { memberSearch = it.take(80) },
-                        modifier = Modifier.fillMaxWidth(),
-                        singleLine = true,
-                        label = { Text("ابحث عن ذكر") }
-                    )
-                    val filteredDhikrOptions = remember(dhikrOptions, memberSearch) {
-                        val query = memberSearch.trim()
-                        if (query.isBlank()) dhikrOptions else dhikrOptions.filter { it.second.contains(query, ignoreCase = true) }
-                    }
-                    val orderedDhikrOptions = remember(filteredDhikrOptions, memberSelection, memberOrder) {
-                        filteredDhikrOptions.filter { it.first in memberSelection }
-                            .sortedBy { memberOrder.indexOf(it.first).let { index -> if (index < 0) Int.MAX_VALUE else index } } +
-                            filteredDhikrOptions.filterNot { it.first in memberSelection }
-                    }
-                    LazyColumn(
-                        state = memberListState,
-                        modifier = Modifier.fillMaxWidth().heightIn(max = 380.dp).onGloballyPositioned { coordinates ->
-                            val top = coordinates.positionInRoot().y
-                            memberListViewport = top to (top + coordinates.size.height)
-                        }
-                    ) {
-                    items(orderedDhikrOptions, key = { it.first }) { (id, title) ->
-                        Row(
-                            Modifier.fillMaxWidth().padding(vertical = 3.dp)
-                                .onGloballyPositioned { coordinates ->
-                                    val position = coordinates.positionInRoot()
-                                    memberBounds[id] = Rect(position.x, position.y,
-                                        position.x + coordinates.size.width, position.y + coordinates.size.height)
-                                },
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Checkbox(
-                                checked = id in memberSelection,
-                                onCheckedChange = { checked ->
-                                    memberSelection = if (checked) memberSelection + id else memberSelection - id
-                                    memberOrder = if (checked) (memberOrder + id).distinct() else memberOrder - id
-                                }
-                            )
-                            Text(title, modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface, fontSize = 12.sp)
-                            if (id in memberSelection) {
-                                Icon(
-                                    Icons.Default.DragHandle,
-                                    contentDescription = "اسحب لترتيب الذكر",
-                                    modifier = Modifier.size(28.dp).unifiedAdhkarDragHandle(
-                                        itemId = id,
-                                        handleCenter = memberBounds[id]?.center?.y ?: 0f,
-                                        targetIds = latestMemberOrder.filter { it in latestMemberSelection },
-                                        resolveTarget = { draggedCenterY ->
-                                            latestMemberSelection.asSequence()
-                                                .mapNotNull { candidate -> memberBounds[candidate]?.let {
-                                                    candidate to kotlin.math.abs(it.center.y - draggedCenterY)
-                                                } }.minByOrNull { it.second }?.first
-                                        },
-                                        onDrop = { targetId ->
-                                            val current = latestMemberOrder.filter { it in latestMemberSelection }.toMutableList()
-                                            val reordered = ai.bfb.azkar.domain.groups.UnifiedAdhkarReorderPolicy
-                                                .moveWithinScope(current, id, targetId)
-                                            memberOrder = reordered + (latestMemberSelection - reordered.toSet()).toList()
-                                        },
-                                        onTargetChanged = {},
-                                        onAutoScroll = { draggedPosition ->
-                                            val (viewportTop, viewportBottom) = memberListViewport
-                                            val direction = when {
-                                                draggedPosition < viewportTop + 48f -> -1
-                                                draggedPosition > viewportBottom - 48f -> 1
-                                                else -> 0
-                                            }
-                                            if (direction != 0) memberListState.scrollBy(direction * 9f)
-                                        }
-                                    )
-                                )
-                                Box {
-                                    IconButton(
-                                        onClick = { movingDhikrId = id },
-                                        enabled = tree.groups.any { it.id != group.id && id !in it.dhikrIds },
-                                        modifier = Modifier.size(28.dp)
-                                    ) { Icon(Icons.Default.SwapHoriz, contentDescription = "نقل الذكر إلى مجموعة أخرى") }
-                                    DropdownMenu(
-                                        expanded = movingDhikrId == id,
-                                        onDismissRequest = { movingDhikrId = null }
-                                    ) {
-                                        tree.groups.filter { it.id != group.id && id !in it.dhikrIds }.forEach { destination ->
-                                            DropdownMenuItem(
-                                                text = { Text("نقل إلى ${destination.name}") },
-                                                onClick = {
-                                                    movingDhikrId = null
-                                                    mutate { controller.moveDhikr(group.id, destination.id, id, System.currentTimeMillis()) }
-                                                    memberSelection = memberSelection - id
-                                                    memberOrder = memberOrder - id
-                                                }
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    mutate {
-                        val ordered = memberOrder.filter { it in memberSelection } + (memberSelection - memberOrder.toSet()).toList()
-                        controller.replaceDhikrMembers(group.id, ordered, System.currentTimeMillis())
-                    }
-                    pendingMembersGroup = null
-                }) { Text("حفظ الأذكار") }
-            },
-            dismissButton = { TextButton(onClick = { pendingMembersGroup = null }) { Text("إلغاء") } }
-        )
-    }
 
     pendingDelete?.let { group ->
         val hasChildren = tree.groups.any { it.parentId == group.id }
