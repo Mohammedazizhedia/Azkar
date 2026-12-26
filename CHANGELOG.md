@@ -1,3 +1,13 @@
+## 2026-12-26 — Daily Plan group-first schedule redesign
+
+- Replaced the routine/non-routine creation split with one create action for Adhkar, Quran, and Prayer; recurrence is selected inside the editor (once/daily/weekly/monthly/yearly).
+- New Adhkar groups now start with name confirmation, then a collapsed V11 selector that supports group, subgroup, and individual selections, including combining existing groups and individual canonical records.
+- Quran targets are large, colorful, tappable 3D cards with canonical Surah/Juz/Hizb/page-range titles. Reader return restores date, workspace, axis, scroll position, and last-opened group; completed targets show a check.
+- Marked V1 dashboard/task structures as migration-only; retained historical records and V2 progress/closure/prayer stores without destructive migration.
+- Verification-only Actions run is being triggered for exact main head. No APK or emulator was run.
+
+---
+
 ## 2026-12-26 — Unified Adhkar card design
 
 - Added a global New / Classic Adhkar card selector in Appearance Studio, persisted across launches; New is the default.
