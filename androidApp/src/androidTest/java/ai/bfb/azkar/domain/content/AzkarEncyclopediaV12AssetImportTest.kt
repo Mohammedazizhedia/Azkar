@@ -20,6 +20,13 @@ class AzkarEncyclopediaV12AssetImportTest {
         val root = JSONObject(json)
         assertEquals(388, root.getInt("total_unique_items"))
         assertEquals(388, root.getJSONArray("master_items").length())
+        assertEquals(28, root.getJSONArray("group_catalog").length())
+        assertEquals(579, (0 until root.getJSONArray("group_catalog").length()).sumOf { index ->
+            root.getJSONArray("group_catalog").getJSONObject(index).getJSONArray("item_ids").length()
+        })
+        assertEquals(42, (0 until root.getJSONArray("subgroup_catalog").length()).sumOf { index ->
+            root.getJSONArray("subgroup_catalog").getJSONObject(index).getJSONArray("subgroups").length()
+        })
         assertTrue(AzkarEncyclopediaJsonImporter.isSourceFormat(json))
 
         val imported = AzkarEncyclopediaJsonImporter.importDraft(json, "asset-v12-test")
