@@ -4857,7 +4857,7 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [ ] Reconcile duplicate records and count variants.
 - [ ] Run import/unit/compile/lint validation; do not build APK or run emulator unless explicitly requested.
 
-**Current V12 status counts:** 86 verified · 256 under_review · 39 ijtihad · 7 rejected.
+**Current V12 status counts:** 90 verified · 252 under_review · 39 ijtihad · 7 rejected.
 
 
 ## 2026-12-26 — Text completion milestone
@@ -4868,10 +4868,10 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Mark partial duplicates 52→53, 159→158, 344→343 without deleting source rows.
 - [ ] Split composite record 342 into independently sourced supplications.
 - [ ] Consolidate duplicate records while preserving all source IDs and group memberships.
-- [ ] Correct remaining 256 under_review records in batches, prioritizing confirmed wording/count/context.
+- [ ] Correct remaining 252 under_review records in batches, prioritizing confirmed wording/count/context.
 - [ ] Run importer, unit, compilation, and lint validation. No APK or emulator unless explicitly requested.
 
-**Current status:** 86 verified · 256 under_review · 39 ijtihad · 7 rejected.
+**Current status:** 90 verified · 252 under_review · 39 ijtihad · 7 rejected.
 
 
 ## 2026-12-26 — Daily-plan card theme verification
@@ -4886,4 +4886,4 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Complete all incomplete Quranic and truncated supplication texts identified in the audit.
 - [ ] Consolidate partial duplicate rows 52→53, 159→158, and 344→343 while preserving group placements/source IDs.
 - [ ] Split composite record 342 into its distinct sourced supplications.
-- [ ] Continue clearing 256 under_review records by correcting wording, source, count, timing, and context.
+- [ ] Continue clearing 252 under_review records by correcting wording, source, count, timing, and context.
