@@ -930,10 +930,8 @@ internal fun DailyPlanDashboardV2Content(
                                             icon = AzkarIconKind.QURAN,
                                             title = "القرآن الكريم",
                                             description = "سورة أو جزء أو حزب أو نطاق صفحات",
-                                            routineLabel = "إضافة روتينية",
-                                            nonRoutineLabel = "إضافة غير روتينية",
-                                            onRoutine = { quranInitialRoutine = true; showQuranEditor = true },
-                                            onNonRoutine = { quranInitialRoutine = false; showQuranEditor = true }
+                                            singleActionLabel = "إنشاء مجموعة قرآن",
+                                            onSingleAction = { quranInitialRoutine = false; showQuranEditor = true }
                                         )
                                         DailyPlanCreateAxisCard(
                                             modifier = Modifier.weight(1f),
@@ -942,10 +940,8 @@ internal fun DailyPlanDashboardV2Content(
                                             icon = AzkarIconKind.PRAYER,
                                             title = "الصلاة",
                                             description = "أهداف العبادة الخاصة مع إعداد الفروض والسنن",
-                                            routineLabel = "هدف روتيني",
-                                            nonRoutineLabel = "هدف غير روتيني",
-                                            onRoutine = { prayerGoalInitialRoutine = true; showPrayerGoalEditor = true },
-                                            onNonRoutine = { prayerGoalInitialRoutine = false; showPrayerGoalEditor = true },
+                                            singleActionLabel = "إنشاء هدف صلاة",
+                                            onSingleAction = { prayerGoalInitialRoutine = false; showPrayerGoalEditor = true },
                                             extraAction = {
                                                 TextButton(
                                                     modifier = Modifier.fillMaxWidth(),
@@ -974,10 +970,8 @@ internal fun DailyPlanDashboardV2Content(
                                             icon = AzkarIconKind.QURAN,
                                             title = "القرآن الكريم",
                                             description = "سورة أو جزء أو حزب أو نطاق صفحات",
-                                            routineLabel = "إضافة روتينية",
-                                            nonRoutineLabel = "إضافة غير روتينية",
-                                            onRoutine = { quranInitialRoutine = true; showQuranEditor = true },
-                                            onNonRoutine = { quranInitialRoutine = false; showQuranEditor = true }
+                                            singleActionLabel = "إنشاء مجموعة قرآن",
+                                            onSingleAction = { quranInitialRoutine = false; showQuranEditor = true }
                                         )
                                         DailyPlanCreateAxisCard(
                                             palette = palette,
@@ -985,10 +979,8 @@ internal fun DailyPlanDashboardV2Content(
                                             icon = AzkarIconKind.PRAYER,
                                             title = "الصلاة",
                                             description = "أهداف العبادة الخاصة مع إعداد الفروض والسنن",
-                                            routineLabel = "هدف روتيني",
-                                            nonRoutineLabel = "هدف غير روتيني",
-                                            onRoutine = { prayerGoalInitialRoutine = true; showPrayerGoalEditor = true },
-                                            onNonRoutine = { prayerGoalInitialRoutine = false; showPrayerGoalEditor = true },
+                                            singleActionLabel = "إنشاء هدف صلاة",
+                                            onSingleAction = { prayerGoalInitialRoutine = false; showPrayerGoalEditor = true },
                                             extraAction = {
                                                 TextButton(
                                                     modifier = Modifier.fillMaxWidth(),
