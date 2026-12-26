@@ -1,3 +1,11 @@
+## 2026-12-26 — Daily Plan recurrence editor improvements
+
+- Adhkar schedules now allow multiple monthly days and an independently selected annual month/day.
+- Quran and Prayer schedules now allow an independently selected annual month/day.
+- Annual February 29 behavior follows the domain rule: it occurs only in leap years.
+- Corrected active Daily Plan documentation to identify V12 as the runtime encyclopedia source.
+- Exact-head CI verification pending; no APK or emulator.
+
 ## 2026-12-26 — V12 group selection fix
 
 - Centralized source-group/subgroup selection transitions in the domain layer and wired the group editor to use it.
