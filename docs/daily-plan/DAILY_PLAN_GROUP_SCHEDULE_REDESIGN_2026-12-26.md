@@ -83,8 +83,8 @@ On Back from the reader, restore the same Daily Plan date, selected Quran group,
 
 ### Milestone B — New group-first authoring
 - [ ] Replace the remaining legacy-shaped Adhkar picker states with one explicit group-first flow.
-- [ ] Support selecting multiple root groups, subgroups, and individual adhkar in the same new group.
-- [ ] Make all group sections collapsed initially and preserve their expand/collapse state while searching.
+- [x] Support combining multiple existing groups, subgroups, and individual V11 adhkar in the same named group.
+- [x] Make all encyclopedia sections and subgroups collapsed initially; preserve user-controlled expand/collapse state while browsing.
 - [ ] Verify source counts, canonical IDs, subgroup hierarchy, ordering, and deduplication.
 - [ ] Ensure schedule and time are persisted with the named group and projected into the correct dates.
 
