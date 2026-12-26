@@ -1,3 +1,12 @@
+# 2026-12-26 — Daily Plan card routing corrected
+
+- Separated the ordinary Adhkar reader presentation from the Daily Plan presentation at the shared reader boundary.
+- Daily Plan sessions now route to `DailyPlanAdhkarCard`; ordinary adhkar collections continue to use `AdhkarReadingCard`.
+- Daily Plan card now receives the selected adhkar text color with contrast enforcement; the dedicated card retains the agreed target-first counter and completion circle/checkmark.
+- Source commits: `8348b92`, `72055c1`, `c32a0c6`. Exact-head verification is pending; no APK or emulator run for this routing correction.
+
+---
+
 # 2026-12-26 — Daily Plan Adhkar card text themes
 
 - Added six selectable writing-color themes for the Daily Plan Adhkar card: Emerald, Blue, Turquoise, Purple, Burgundy, and Amber.
