@@ -261,7 +261,8 @@ internal fun UserDhikrGroupManagementPanel(
                         onExpand = { expanded = if (isExpanded) expanded - root.id else expanded + root.id },
                         onRename = { editingGroup = root; groupName = root.name; groupDescription = root.description; groupColor = root.colorHex; memberSelection = directIdsForEditing(root).toSet(); memberOrder = directIdsForEditing(root); sourceSelections = root.sourceSelections; expandedSourceGroupIds = root.sourceSelections.map { it.groupId }.toSet(); effectiveMemberOrder = effectiveIdsForEditing(root); groupEditorOpen = true },
                         onDelete = { pendingDelete = root },
-                        onCreateChild = {  },
+                        onCreateChild = {},
+                        showCreateChild = false,
                         dragHandleModifier = groupDragModifier(root.id, null),
                         onBoundsChanged = groupBoundsCallback(root.id),
                         onReparent = null
@@ -480,7 +481,7 @@ internal fun UserDhikrGroupManagementPanel(
                                 parentId = null,
                                 orderedDhikrIds = orderedMembers,
                                 nowEpochMillis = now,
-                                                                directDhikrIds = orderedDirectMembers,
+                                directDhikrIds = orderedDirectMembers,
                                 sourceSelections = sourceSelections
                             )
                         }
