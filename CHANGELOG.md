@@ -1,3 +1,9 @@
+## 2026-12-26 — Unified Daily Plan calendar
+
+- Selecting a date no longer closes the calendar; the selected day's Adhkar, Quran and Prayer requirements refresh below it.
+- Daily, weekly and monthly rules share the same calendar projection. Multi-day monthly schedules (such as 13, 14 and 15) are supported across all three plan axes.
+- Exact-main CI and recurrence save/restore checks remain pending. No APK or emulator.
+
 ## 2026-12-26 — Daily Plan recurrence editor improvements
 
 - Adhkar schedules now allow multiple monthly days and an independently selected annual month/day.
