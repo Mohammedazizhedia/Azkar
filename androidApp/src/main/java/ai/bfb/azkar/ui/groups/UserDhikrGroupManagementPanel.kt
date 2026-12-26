@@ -75,7 +75,7 @@ import java.util.UUID
  * browse this tree; all mutations are routed through the V2 controller here.
  */
 @Composable
-fun UserDhikrGroupManagementPanel(
+internal fun UserDhikrGroupManagementPanel(
     dhikrOptions: List<AdhkarGroupMemberOption>,
     onTreeChanged: () -> Unit = {},
     onAddPersonalDhikr: ((PersonalDhikrRecord) -> Boolean)? = null,
