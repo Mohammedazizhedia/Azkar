@@ -98,7 +98,6 @@ internal fun UserDhikrGroupManagementPanel(
     var error by remember(controller) { mutableStateOf(initial.exceptionOrNull()?.message) }
     var expanded by remember { mutableStateOf<Set<String>>(emptySet()) }
     var editingGroup by remember { mutableStateOf<UserDhikrGroup?>(null) }
-    var creatingParentId by remember { mutableStateOf<String?>(null) }
     var groupName by remember { mutableStateOf("") }
     var groupDescription by remember { mutableStateOf("") }
     var groupColor by remember { mutableStateOf("#2F8F78") }
@@ -119,7 +118,6 @@ internal fun UserDhikrGroupManagementPanel(
     var newDhikrAuth by remember { mutableStateOf("") }
     var newDhikrError by remember { mutableStateOf<String?>(null) }
     var pendingDelete by remember { mutableStateOf<UserDhikrGroup?>(null) }
-    var reparentMenuId by remember { mutableStateOf<String?>(null) }
     val groupBounds = remember { mutableStateMapOf<String, Rect>() }
     val groupListState = rememberLazyListState()
     var groupListViewport by remember { mutableStateOf(0f to 0f) }
@@ -223,7 +221,6 @@ internal fun UserDhikrGroupManagementPanel(
         Button(
             onClick = {
                 editingGroup = null
-                creatingParentId = null
                 groupName = ""
                 groupDescription = ""
                 groupColor = "#2F8F78"
@@ -265,9 +262,9 @@ internal fun UserDhikrGroupManagementPanel(
                         subtitle = "${root.dhikrIds.size} ذكر • ${root.sourceSelections.size} مصدر V12 • ${children.size} فرعية",
                         expanded = isExpanded,
                         onExpand = { expanded = if (isExpanded) expanded - root.id else expanded + root.id },
-                        onRename = { editingGroup = root; creatingParentId = null; groupName = root.name; groupDescription = root.description; groupColor = root.colorHex; memberSelection = directIdsForEditing(root).toSet(); memberOrder = directIdsForEditing(root); sourceSelections = root.sourceSelections; expandedSourceGroupIds = root.sourceSelections.map { it.groupId }.toSet(); effectiveMemberOrder = effectiveIdsForEditing(root); groupEditorOpen = true },
+                        onRename = { editingGroup = root; groupName = root.name; groupDescription = root.description; groupColor = root.colorHex; memberSelection = directIdsForEditing(root).toSet(); memberOrder = directIdsForEditing(root); sourceSelections = root.sourceSelections; expandedSourceGroupIds = root.sourceSelections.map { it.groupId }.toSet(); effectiveMemberOrder = effectiveIdsForEditing(root); groupEditorOpen = true },
                         onDelete = { pendingDelete = root },
-                        onCreateChild = { creatingParentId = root.id; editingGroup = null; groupName = ""; groupDescription = ""; groupColor = root.colorHex; memberSelection = emptySet(); memberOrder = emptyList(); sourceSelections = emptyList(); expandedSourceGroupIds = emptySet(); effectiveMemberOrder = emptyList(); groupEditorOpen = true },
+                        onCreateChild = {  },
                         dragHandleModifier = groupDragModifier(root.id, null),
                         onBoundsChanged = groupBoundsCallback(root.id),
                         onReparent = null
@@ -280,27 +277,13 @@ internal fun UserDhikrGroupManagementPanel(
                                     subtitle = "${child.dhikrIds.size} ذكر • ${child.sourceSelections.size} مصدر V12",
                                     expanded = false,
                                     onExpand = {},
-                                    onRename = { editingGroup = child; creatingParentId = null; groupName = child.name; groupDescription = child.description; groupColor = child.colorHex; memberSelection = directIdsForEditing(child).toSet(); memberOrder = directIdsForEditing(child); sourceSelections = child.sourceSelections; expandedSourceGroupIds = child.sourceSelections.map { it.groupId }.toSet(); effectiveMemberOrder = effectiveIdsForEditing(child); groupEditorOpen = true },
+                                    onRename = { editingGroup = child; groupName = child.name; groupDescription = child.description; groupColor = child.colorHex; memberSelection = directIdsForEditing(child).toSet(); memberOrder = directIdsForEditing(child); sourceSelections = child.sourceSelections; expandedSourceGroupIds = child.sourceSelections.map { it.groupId }.toSet(); effectiveMemberOrder = effectiveIdsForEditing(child); groupEditorOpen = true },
                                     onDelete = { pendingDelete = child },
                                     onCreateChild = {},
                                     dragHandleModifier = groupDragModifier(child.id, root.id),
                                     onBoundsChanged = groupBoundsCallback(child.id),
-                                    onReparent = { reparentMenuId = child.id }
+                                    onReparent = {}, showCreateChild = false, showReparent = false
                                 )
-                            }
-                            DropdownMenu(
-                                expanded = reparentMenuId == child.id,
-                                onDismissRequest = { reparentMenuId = null }
-                            ) {
-                                orderedSiblings(null).filter { it.id != root.id }.forEach { target ->
-                                    DropdownMenuItem(
-                                        text = { Text("نقل إلى ${target.name}") },
-                                        onClick = {
-                                            reparentMenuId = null
-                                            mutate { controller.moveSubgroup(child.id, target.id, System.currentTimeMillis()) }
-                                        }
-                                    )
-                                }
                             }
                         }
                     }
@@ -311,8 +294,8 @@ internal fun UserDhikrGroupManagementPanel(
 
     if (groupEditorOpen) {
         AlertDialog(
-            onDismissRequest = { groupEditorOpen = false; editingGroup = null; creatingParentId = null; groupName = ""; memberSelection = emptySet(); memberOrder = emptyList(); sourceSelections = emptyList(); expandedSourceGroupIds = emptySet(); effectiveMemberOrder = emptyList() },
-            title = { Text(when { editingGroup != null -> "تعديل المجموعة"; creatingParentId != null -> "إنشاء مجموعة فرعية"; else -> "إنشاء مجموعة رئيسية" }) },
+            onDismissRequest = { groupEditorOpen = false; editingGroup = null; groupName = ""; memberSelection = emptySet(); memberOrder = emptyList(); sourceSelections = emptyList(); expandedSourceGroupIds = emptySet(); effectiveMemberOrder = emptyList() },
+            title = { Text(if (editingGroup != null) "تعديل المجموعة" else "إنشاء مجموعة") },
             text = {
                 OutlinedTextField(
                     value = groupName,
@@ -481,7 +464,6 @@ internal fun UserDhikrGroupManagementPanel(
                     enabled = groupName.isNotBlank(),
                     onClick = {
                         val target = editingGroup
-                        val parent = creatingParentId
                         val saved = mutate {
                             val now = System.currentTimeMillis()
                             val orderedDirectMembers = orderedDirectIds()
@@ -498,7 +480,7 @@ internal fun UserDhikrGroupManagementPanel(
                                 name = groupName.trim(),
                                 description = groupDescription.trim(),
                                 colorHex = groupColor,
-                                parentId = parent,
+                                parentId = null,
                                 orderedDhikrIds = orderedMembers,
                                 nowEpochMillis = now,
                                                                 directDhikrIds = orderedDirectMembers,
@@ -508,7 +490,6 @@ internal fun UserDhikrGroupManagementPanel(
                         if (saved) {
                             groupEditorOpen = false
                             editingGroup = null
-                            creatingParentId = null
                             groupName = ""
                             memberSelection = emptySet()
                             memberOrder = emptyList()
@@ -519,7 +500,7 @@ internal fun UserDhikrGroupManagementPanel(
                     }
                 ) { Text("حفظ") }
             },
-            dismissButton = { TextButton(onClick = { groupEditorOpen = false; editingGroup = null; creatingParentId = null; groupName = ""; memberSelection = emptySet(); memberOrder = emptyList(); sourceSelections = emptyList(); expandedSourceGroupIds = emptySet(); effectiveMemberOrder = emptyList() }) { Text("إلغاء") } }
+            dismissButton = { TextButton(onClick = { groupEditorOpen = false; editingGroup = null; groupName = ""; memberSelection = emptySet(); memberOrder = emptyList(); sourceSelections = emptyList(); expandedSourceGroupIds = emptySet(); effectiveMemberOrder = emptyList() }) { Text("إلغاء") } }
         )
     }
 
@@ -653,7 +634,9 @@ private fun GroupManagementRow(
     onCreateChild: () -> Unit,
     dragHandleModifier: Modifier,
     onBoundsChanged: (Rect) -> Unit,
-    onReparent: (() -> Unit)?
+    onReparent: (() -> Unit)?,
+    showCreateChild: Boolean = true,
+    showReparent: Boolean = true
 ) {
     val tint = runCatching { Color(android.graphics.Color.parseColor(group.colorHex)) }
         .getOrDefault(MaterialTheme.colorScheme.primary)
@@ -680,9 +663,9 @@ private fun GroupManagementRow(
         }
         Icon(Icons.Default.DragHandle, contentDescription = "اسحب لترتيب المجموعة",
             modifier = Modifier.size(30.dp).then(dragHandleModifier))
-        if (onReparent == null) {
+        if (onReparent == null && showCreateChild) {
             IconButton(onClick = onCreateChild, modifier = Modifier.size(30.dp)) { Icon(Icons.Default.Add, contentDescription = "إضافة مجموعة فرعية") }
-        } else {
+        } else if (onReparent != null && showReparent) {
             IconButton(onClick = onReparent, modifier = Modifier.size(30.dp)) { Icon(Icons.Default.SwapHoriz, contentDescription = "نقل المجموعة الفرعية") }
         }
         IconButton(onClick = onRename, modifier = Modifier.size(30.dp)) { Icon(Icons.Default.Edit, contentDescription = "إعادة تسمية") }
