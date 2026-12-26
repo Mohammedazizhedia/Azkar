@@ -163,3 +163,21 @@ object UserDhikrGroupTreeSelection {
         return resolved.toList()
     }
 }
+
+
+/** Parent and subgroup choices are mutually exclusive within one V12 source group. */
+object UserDhikrSourceSelectionOperations {
+    fun setSelected(
+        current: List<UserDhikrSourceSelection>,
+        selection: UserDhikrSourceSelection,
+        selected: Boolean
+    ): List<UserDhikrSourceSelection> {
+        require(current.distinct().size == current.size) { "V12 source selections must be unique" }
+        if (!selected) return current.filterNot { it == selection }
+        val withoutConflictingScope = current.filterNot { existing ->
+            existing.groupId == selection.groupId &&
+                (selection.subgroupId == null || existing.subgroupId == null)
+        }
+        return (withoutConflictingScope + selection).distinct()
+    }
+}
