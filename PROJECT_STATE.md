@@ -1,3 +1,12 @@
+# 2026-12-26 — Restore V11 runtime source for Daily Plan compatibility
+
+- Restored `azkar-encyclopedia-v11.source.json` as the active startup content source. Existing Daily Plan rules retain their V11 canonical IDs, so they can resolve their linked adhkar again.
+- V12 remains preserved as a separate asset and is not loaded into the active content package until its documentation/review and explicit merge approval are complete.
+- The content-source label now identifies V11 as active and V12 as pending; no V12 records were merged or modified.
+- Source fix: `7f11227`. Exact-head Kotlin/tests/lint verification pending. No APK or emulator run.
+
+---
+
 # 2026-12-26 — Daily Plan card routing corrected
 
 - Separated the ordinary Adhkar reader presentation from the Daily Plan presentation at the shared reader boundary.
