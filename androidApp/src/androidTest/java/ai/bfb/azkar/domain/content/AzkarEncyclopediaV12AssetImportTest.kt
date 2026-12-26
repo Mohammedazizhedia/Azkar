@@ -68,8 +68,8 @@ class AzkarEncyclopediaV12AssetImportTest {
             imported.dhikr.single { it.id == "encyclopedia-v12-350" }.editorialStatus
         )
 
-        assertEquals(76, imported.dhikr.count { it.editorialStatus == EditorialStatus.VERIFIED })
-        assertEquals(266, imported.dhikr.count { it.editorialStatus == EditorialStatus.UNDER_REVIEW })
+        assertEquals(86, imported.dhikr.count { it.editorialStatus == EditorialStatus.VERIFIED })
+        assertEquals(256, imported.dhikr.count { it.editorialStatus == EditorialStatus.UNDER_REVIEW })
         assertEquals(39, imported.dhikr.count { it.editorialStatus == EditorialStatus.IJTIHAD })
         assertEquals(7, imported.dhikr.count { it.editorialStatus == EditorialStatus.REJECTED })
 
