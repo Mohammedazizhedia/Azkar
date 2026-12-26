@@ -123,7 +123,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         1
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 2,
@@ -196,7 +197,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         2
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 3,
@@ -282,7 +284,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         3
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 4,
@@ -356,7 +359,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         4
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 5,
@@ -430,7 +434,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         5
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 6,
@@ -504,7 +509,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         6
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 7,
@@ -578,7 +584,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         7
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 8,
@@ -651,7 +658,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         8
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 9,
@@ -725,7 +733,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         9
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 10,
@@ -799,7 +808,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         10
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 11,
@@ -873,7 +883,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         11
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 12,
@@ -962,7 +973,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         12
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 13,
@@ -1039,7 +1051,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         12
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 14,
@@ -1114,7 +1127,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         14
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 15,
@@ -1188,7 +1202,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         15
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 16,
@@ -1262,7 +1277,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         16
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 17,
@@ -1373,7 +1389,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         17
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 18,
@@ -1450,7 +1467,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         18
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "ijtihad"
     },
     {
       "id": 19,
@@ -1570,7 +1588,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         19
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 20,
@@ -1644,7 +1663,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         20
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 21,
@@ -1718,7 +1738,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         21
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 22,
@@ -1804,7 +1825,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         22
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 23,
@@ -1878,7 +1900,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         23
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 24,
@@ -1952,7 +1975,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         24
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 25,
@@ -2026,7 +2050,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         25
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 26,
@@ -2100,7 +2125,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         26
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 27,
@@ -2174,7 +2200,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         27
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 28,
@@ -2260,7 +2287,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         28
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 29,
@@ -2334,7 +2362,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         29
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 30,
@@ -2408,7 +2437,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         30
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 31,
@@ -2482,7 +2512,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         31
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 32,
@@ -2556,7 +2587,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         32
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 33,
@@ -2631,7 +2663,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         33
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 34,
@@ -2705,7 +2738,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         34
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 35,
@@ -2779,7 +2813,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         35
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 36,
@@ -2865,7 +2900,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         36
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 37,
@@ -2939,7 +2975,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         37
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 38,
@@ -3013,7 +3050,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         38
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 39,
@@ -3099,7 +3137,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         39
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 40,
@@ -3173,7 +3212,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         40
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 41,
@@ -3247,7 +3287,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         41
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 42,
@@ -3321,7 +3362,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         42
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 43,
@@ -3395,7 +3437,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         43
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 44,
@@ -3469,7 +3512,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         44
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 45,
@@ -3544,7 +3588,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         45
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 46,
@@ -3618,7 +3663,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         46
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 47,
@@ -3692,7 +3738,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         47
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 48,
@@ -3766,7 +3813,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         48
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 49,
@@ -3840,7 +3888,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         49
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 50,
@@ -3915,7 +3964,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         50
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 51,
@@ -3990,7 +4040,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         51
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 52,
@@ -4065,7 +4116,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         52
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 53,
@@ -4151,7 +4203,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         53
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 54,
@@ -4237,7 +4290,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         54
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 55,
@@ -4311,7 +4365,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         55
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "ijtihad"
     },
     {
       "id": 56,
@@ -4386,7 +4441,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         56
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 57,
@@ -4461,7 +4517,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         57
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 58,
@@ -4534,7 +4591,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         58
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 59,
@@ -4617,7 +4675,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         59
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 60,
@@ -4691,7 +4750,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         60
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 61,
@@ -4765,7 +4825,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         61
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 62,
@@ -4839,7 +4900,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         62
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 63,
@@ -4913,7 +4975,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         63
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 64,
@@ -4988,7 +5051,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         64
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 65,
@@ -5062,7 +5126,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         65
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 66,
@@ -5136,7 +5201,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         66
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 67,
@@ -5210,7 +5276,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         67
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 68,
@@ -5284,7 +5351,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         68
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 69,
@@ -5358,7 +5426,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         69
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 70,
@@ -5431,7 +5500,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         70
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 71,
@@ -5506,7 +5576,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         71
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 72,
@@ -5590,7 +5661,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         71
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 73,
@@ -5664,7 +5736,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         73
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 74,
@@ -5738,7 +5811,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         442
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 75,
@@ -5813,7 +5887,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         75
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "ijtihad"
     },
     {
       "id": 76,
@@ -5875,7 +5950,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         76
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 77,
@@ -5949,7 +6025,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         77
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 78,
@@ -6023,7 +6100,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         78
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 79,
@@ -6124,7 +6202,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         79
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 80,
@@ -6191,7 +6270,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         443
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 81,
@@ -6274,7 +6354,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         81
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 82,
@@ -6348,7 +6429,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         82
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 83,
@@ -6422,7 +6504,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         83
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 84,
@@ -6496,7 +6579,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         84
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 85,
@@ -6558,7 +6642,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         85
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 86,
@@ -6641,7 +6726,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         86
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 87,
@@ -6715,7 +6801,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         87
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 88,
@@ -6792,7 +6879,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         88
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 89,
@@ -6866,7 +6954,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         89
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "ijtihad"
     },
     {
       "id": 90,
@@ -6943,7 +7032,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         88
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 91,
@@ -7017,7 +7107,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         91
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 92,
@@ -7079,7 +7170,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         92
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 93,
@@ -7162,7 +7254,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         93
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 94,
@@ -7245,7 +7338,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         94
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 95,
@@ -7322,7 +7416,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         95
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 96,
@@ -7396,7 +7491,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         95
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 97,
@@ -7478,7 +7574,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         97
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 98,
@@ -7554,7 +7651,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         98
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 99,
@@ -7628,7 +7726,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         99
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 100,
@@ -7703,7 +7802,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         100
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "ijtihad"
     },
     {
       "id": 101,
@@ -7778,7 +7878,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         101
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 102,
@@ -7853,7 +7954,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         101
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 103,
@@ -7927,7 +8029,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         103
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 104,
@@ -7989,7 +8092,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         104
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 105,
@@ -8071,7 +8175,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         105
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 106,
@@ -8132,7 +8237,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         106
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 107,
@@ -8214,7 +8320,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         107
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 108,
@@ -8296,7 +8403,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         108
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 109,
@@ -8360,7 +8468,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         109
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 110,
@@ -8442,7 +8551,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         110
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 111,
@@ -8515,7 +8625,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         111
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 112,
@@ -8577,7 +8688,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         112
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 113,
@@ -8659,7 +8771,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         113
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 114,
@@ -8733,7 +8846,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         114
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 115,
@@ -8807,7 +8921,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         115
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 116,
@@ -8884,7 +8999,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         116
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "ijtihad"
     },
     {
       "id": 117,
@@ -8957,7 +9073,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         117
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 118,
@@ -9019,7 +9136,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         118
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 119,
@@ -9092,7 +9210,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         119
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 120,
@@ -9165,7 +9284,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         120
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 121,
@@ -9238,7 +9358,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         121
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 122,
@@ -9311,7 +9432,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         122
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 123,
@@ -9384,7 +9506,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         123
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 124,
@@ -9457,7 +9580,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         124
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 125,
@@ -9539,7 +9663,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         125
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 126,
@@ -9600,7 +9725,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         126
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 127,
@@ -9682,7 +9808,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         127
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 128,
@@ -9758,7 +9885,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         128
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "ijtihad"
     },
     {
       "id": 129,
@@ -9833,7 +9961,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         129
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 130,
@@ -9907,7 +10036,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         130
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 131,
@@ -9968,7 +10098,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         131
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 132,
@@ -10041,7 +10172,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         132
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 133,
@@ -10114,7 +10246,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         133
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 134,
@@ -10196,7 +10329,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         134
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 135,
@@ -10269,7 +10403,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         135
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 136,
@@ -10346,7 +10481,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         136
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "ijtihad"
     },
     {
       "id": 137,
@@ -10419,7 +10555,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         137
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 138,
@@ -10496,7 +10633,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         138
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 139,
@@ -10570,7 +10708,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         139
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 140,
@@ -10643,7 +10782,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         140
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 141,
@@ -10717,7 +10857,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         141
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 142,
@@ -10794,7 +10935,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         142
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "ijtihad"
     },
     {
       "id": 143,
@@ -10859,7 +11001,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         143
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "ijtihad"
     },
     {
       "id": 144,
@@ -10932,7 +11075,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         144
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 145,
@@ -11014,7 +11158,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         145
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 146,
@@ -11076,7 +11221,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         146
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 147,
@@ -11149,7 +11295,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         147
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 148,
@@ -11231,7 +11378,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         148
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 149,
@@ -11305,7 +11453,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         149
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 150,
@@ -11378,7 +11527,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         150
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 151,
@@ -11454,7 +11604,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         151
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 152,
@@ -11527,7 +11678,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         152
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 153,
@@ -11600,7 +11752,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         153
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 154,
@@ -11683,7 +11836,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         154
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 155,
@@ -11756,7 +11910,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         155
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 156,
@@ -11818,7 +11973,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         156
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 157,
@@ -11900,7 +12056,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         157
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 158,
@@ -11984,7 +12141,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         158
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 159,
@@ -12059,7 +12217,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         158
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 160,
@@ -12142,7 +12301,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         160
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 161,
@@ -12218,7 +12378,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         161
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 162,
@@ -12292,7 +12453,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         162
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 163,
@@ -12368,7 +12530,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         163
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 164,
@@ -12442,7 +12605,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         164
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 165,
@@ -12515,7 +12679,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         165
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 166,
@@ -12588,7 +12753,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         166
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 167,
@@ -12670,7 +12836,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         167
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 168,
@@ -12735,7 +12902,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         168
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 169,
@@ -12817,7 +12985,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         169
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 170,
@@ -12878,7 +13047,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         170
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 171,
@@ -12951,7 +13121,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         171
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 172,
@@ -13024,7 +13195,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         172
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 173,
@@ -13106,7 +13278,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         173
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 174,
@@ -13180,7 +13353,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         174
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 175,
@@ -13254,7 +13428,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         175
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 176,
@@ -13356,7 +13531,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         176
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 177,
@@ -13466,7 +13642,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         177
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 178,
@@ -13575,7 +13752,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         178
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "ijtihad"
     },
     {
       "id": 179,
@@ -13688,7 +13866,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         177
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 180,
@@ -13802,7 +13981,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         177
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 181,
@@ -13933,7 +14113,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         177
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 182,
@@ -14025,7 +14206,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         182
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 183,
@@ -14103,7 +14285,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         183
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 184,
@@ -14178,7 +14361,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         184
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 185,
@@ -14264,7 +14448,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         185
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 186,
@@ -14342,7 +14527,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         186
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 187,
@@ -14427,7 +14613,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         187
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "rejected"
     },
     {
       "id": 188,
@@ -14548,7 +14735,8 @@
       "editorial_review_record_ids": [
         188,
         412
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 189,
@@ -14634,7 +14822,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         189
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 190,
@@ -14770,7 +14959,8 @@
       "editorial_review_record_ids": [
         190,
         433
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 191,
@@ -14910,7 +15100,8 @@
       "editorial_review_record_ids": [
         191,
         407
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 192,
@@ -15032,7 +15223,8 @@
       "editorial_review_record_ids": [
         192,
         408
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 193,
@@ -15128,7 +15320,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         193
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 194,
@@ -15238,7 +15431,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         194
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 195,
@@ -15357,7 +15551,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         195
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 196,
@@ -15471,7 +15666,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         196
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 197,
@@ -15569,7 +15765,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         197
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 198,
@@ -15677,7 +15874,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         198
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 199,
@@ -15770,7 +15968,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         199
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 200,
@@ -15861,7 +16060,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         200
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 201,
@@ -15946,7 +16146,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         201
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 202,
@@ -16024,7 +16225,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         183
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 203,
@@ -16100,7 +16302,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         184
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 204,
@@ -16177,7 +16380,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         185
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 205,
@@ -16253,7 +16457,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         187
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "rejected"
     },
     {
       "id": 206,
@@ -16317,7 +16522,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         201
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 207,
@@ -16391,7 +16597,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         207
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 208,
@@ -16465,7 +16672,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         208
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 209,
@@ -16547,7 +16755,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         209
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 210,
@@ -16621,7 +16830,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         210
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 409,
@@ -16700,7 +16910,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         210
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 410,
@@ -16779,7 +16990,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         210
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 411,
@@ -16858,7 +17070,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         210
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 211,
@@ -16931,7 +17144,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         211
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 212,
@@ -17043,7 +17257,8 @@
       "editorial_review_record_ids": [
         212,
         441
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 213,
@@ -17126,7 +17341,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         213
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 214,
@@ -17214,7 +17430,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         214
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 215,
@@ -17290,7 +17507,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         215
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 216,
@@ -17372,7 +17590,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         216
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 217,
@@ -17447,7 +17666,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         217
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 218,
@@ -17520,7 +17740,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         218
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 219,
@@ -17596,7 +17817,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         219
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 220,
@@ -17670,7 +17892,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         220
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 221,
@@ -17743,7 +17966,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         221
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 222,
@@ -17852,7 +18076,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         222
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 223,
@@ -17951,7 +18176,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         223
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "rejected"
     },
     {
       "id": 224,
@@ -18034,7 +18260,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         224
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 225,
@@ -18120,7 +18347,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         225
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 226,
@@ -18197,7 +18425,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         226
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 227,
@@ -18270,7 +18499,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         227
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 228,
@@ -18352,7 +18582,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         228
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 229,
@@ -18429,7 +18660,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         229
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 230,
@@ -18504,7 +18736,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         230
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 231,
@@ -18577,7 +18810,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         231
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 232,
@@ -18660,7 +18894,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         232
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 233,
@@ -18745,7 +18980,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         233
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 234,
@@ -18822,7 +19058,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         234
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 235,
@@ -18905,7 +19142,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         235
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 236,
@@ -18983,7 +19221,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         236
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 237,
@@ -19057,7 +19296,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         237
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 238,
@@ -19132,7 +19372,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         238
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 239,
@@ -19215,7 +19456,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         239
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "rejected"
     },
     {
       "id": 240,
@@ -19303,7 +19545,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         240
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 241,
@@ -19389,7 +19632,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         241
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 242,
@@ -19465,7 +19709,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         242
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 243,
@@ -19549,7 +19794,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         243
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 244,
@@ -19627,7 +19873,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         244
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 245,
@@ -19703,7 +19950,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         245
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 246,
@@ -19798,7 +20046,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         246
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 247,
@@ -19904,7 +20153,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         88
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 248,
@@ -19990,7 +20240,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         248
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 249,
@@ -20064,7 +20315,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         243
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 250,
@@ -20138,7 +20390,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         250
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 251,
@@ -20214,7 +20467,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         240
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 252,
@@ -20290,7 +20544,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         252
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 253,
@@ -20374,7 +20629,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         244
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 254,
@@ -20451,7 +20707,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         254
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 255,
@@ -20535,7 +20792,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         255
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 256,
@@ -20652,7 +20910,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         256
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 257,
@@ -20730,7 +20989,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         245
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 258,
@@ -20862,7 +21122,8 @@
       "editorial_review_record_ids": [
         188,
         411
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 259,
@@ -20960,7 +21221,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         259
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 260,
@@ -21038,7 +21300,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         260
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 261,
@@ -21123,7 +21386,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         261
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 262,
@@ -21200,7 +21464,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         252
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 263,
@@ -21295,7 +21560,8 @@
       "editorial_review_record_ids": [
         263,
         437
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 264,
@@ -21379,7 +21645,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         264
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 265,
@@ -21456,7 +21723,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         265
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 266,
@@ -21533,7 +21801,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         240
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 267,
@@ -21608,7 +21877,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         260
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 268,
@@ -21692,7 +21962,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         244
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 269,
@@ -21769,7 +22040,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         269
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 270,
@@ -21843,7 +22115,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         270
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 271,
@@ -21926,7 +22199,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         271
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 272,
@@ -22014,7 +22288,8 @@
       "editorial_review_record_ids": [
         272,
         432
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 273,
@@ -22097,7 +22372,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         273
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 274,
@@ -22183,7 +22459,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         274
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "ijtihad"
     },
     {
       "id": 275,
@@ -22268,7 +22545,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         275
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "ijtihad"
     },
     {
       "id": 276,
@@ -22353,7 +22631,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         276
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "ijtihad"
     },
     {
       "id": 277,
@@ -22439,7 +22718,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         277
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "ijtihad"
     },
     {
       "id": 278,
@@ -22545,7 +22825,8 @@
       "editorial_review_record_ids": [
         278,
         421
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 279,
@@ -22654,7 +22935,8 @@
         279,
         425,
         434
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 280,
@@ -22747,7 +23029,8 @@
       "editorial_review_record_ids": [
         280,
         414
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 281,
@@ -22834,7 +23117,8 @@
       "editorial_review_record_ids": [
         281,
         415
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 282,
@@ -22918,7 +23202,8 @@
       "editorial_review_record_ids": [
         282,
         417
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 283,
@@ -23003,7 +23288,8 @@
       "editorial_review_record_ids": [
         283,
         430
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "ijtihad"
     },
     {
       "id": 284,
@@ -23086,7 +23372,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         284
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "ijtihad"
     },
     {
       "id": 285,
@@ -23160,7 +23447,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         285
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 286,
@@ -23244,7 +23532,8 @@
       "editorial_review_record_ids": [
         286,
         435
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 287,
@@ -23317,7 +23606,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         287
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 288,
@@ -23390,7 +23680,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         288
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 289,
@@ -23464,7 +23755,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         289
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 290,
@@ -23537,7 +23829,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         290
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 291,
@@ -23611,7 +23904,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         291
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 292,
@@ -23684,7 +23978,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         292
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "ijtihad"
     },
     {
       "id": 293,
@@ -23757,7 +24052,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         293
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "ijtihad"
     },
     {
       "id": 294,
@@ -23830,7 +24126,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         294
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "ijtihad"
     },
     {
       "id": 295,
@@ -23903,7 +24200,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         295
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "ijtihad"
     },
     {
       "id": 296,
@@ -23976,7 +24274,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         296
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "ijtihad"
     },
     {
       "id": 297,
@@ -24049,7 +24348,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         297
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "ijtihad"
     },
     {
       "id": 298,
@@ -24122,7 +24422,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         298
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "ijtihad"
     },
     {
       "id": 299,
@@ -24195,7 +24496,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         299
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "ijtihad"
     },
     {
       "id": 300,
@@ -24286,7 +24588,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         300
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "ijtihad"
     },
     {
       "id": 301,
@@ -24418,7 +24721,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         301
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 302,
@@ -24503,7 +24807,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         302
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 303,
@@ -24588,7 +24893,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         303
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 304,
@@ -24664,7 +24970,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         367
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 305,
@@ -24748,7 +25055,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         225
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 306,
@@ -24833,7 +25141,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         368
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 307,
@@ -24910,7 +25219,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         369
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 308,
@@ -24996,7 +25306,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         182
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 309,
@@ -25081,7 +25392,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         370
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 310,
@@ -25145,7 +25457,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         371
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 311,
@@ -25219,7 +25532,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         372
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 312,
@@ -25293,7 +25607,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         373
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 313,
@@ -25376,7 +25691,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         374
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 314,
@@ -25455,7 +25771,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         375
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 315,
@@ -25548,7 +25865,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         376
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 316,
@@ -25634,7 +25952,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         377
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 317,
@@ -25721,7 +26040,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         230
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 318,
@@ -25797,7 +26117,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         378
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 319,
@@ -25871,7 +26192,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         379
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 320,
@@ -25954,7 +26276,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         380
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 321,
@@ -26036,7 +26359,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         381
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 322,
@@ -26120,7 +26444,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         382
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 323,
@@ -26229,7 +26554,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         382
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 324,
@@ -26306,7 +26632,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         138
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 325,
@@ -26383,7 +26710,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         138
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 326,
@@ -26459,7 +26787,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         252
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 327,
@@ -26532,7 +26861,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         383
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 328,
@@ -26614,7 +26944,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         384
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 329,
@@ -26690,7 +27021,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         385
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 330,
@@ -26767,7 +27099,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         182
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 331,
@@ -26841,7 +27174,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         207
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 332,
@@ -26916,7 +27250,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         264
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 333,
@@ -26990,7 +27325,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         235
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 334,
@@ -27074,7 +27410,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         223
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 335,
@@ -27151,7 +27488,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         386
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 336,
@@ -27224,7 +27562,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         387
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 337,
@@ -27298,7 +27637,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         388
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 338,
@@ -27372,7 +27712,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         389
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 339,
@@ -27448,7 +27789,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         375
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 340,
@@ -27523,7 +27865,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         376
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 341,
@@ -27596,7 +27939,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         390
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 342,
@@ -27678,7 +28022,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         391
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 343,
@@ -27757,7 +28102,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         392
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 344,
@@ -27834,7 +28180,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         392
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 345,
@@ -27907,7 +28254,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         393
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 346,
@@ -27981,7 +28329,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         394
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 347,
@@ -28058,7 +28407,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         188
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 348,
@@ -28131,7 +28481,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         395
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 349,
@@ -28205,7 +28556,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         396
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 350,
@@ -28279,7 +28631,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         397
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 351,
@@ -28355,7 +28708,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         240
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 352,
@@ -28429,7 +28783,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         398
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 353,
@@ -28502,7 +28857,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         353
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 354,
@@ -28578,7 +28934,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         399
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 355,
@@ -28684,7 +29041,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         400
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 356,
@@ -28748,7 +29106,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         301
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 357,
@@ -28824,7 +29183,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         401
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 358,
@@ -28907,7 +29267,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         402
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 359,
@@ -28989,7 +29350,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         403
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 360,
@@ -29063,7 +29425,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         404
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 361,
@@ -29140,7 +29503,8 @@
       "editorial_review_record_ids": [
         401,
         361
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 362,
@@ -29226,7 +29590,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         405
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "rejected"
     },
     {
       "id": 363,
@@ -29312,7 +29677,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         406
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 366,
@@ -29399,7 +29765,8 @@
       "editorial_review_record_ids": [
         409,
         366
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "rejected"
     },
     {
       "id": 367,
@@ -29497,7 +29864,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         410
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 371,
@@ -29608,7 +29976,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         413
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 373,
@@ -29719,7 +30088,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         413
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "ijtihad"
     },
     {
       "id": 375,
@@ -29826,7 +30196,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         416
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "ijtihad"
     },
     {
       "id": 377,
@@ -29933,7 +30304,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         418
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "ijtihad"
     },
     {
       "id": 378,
@@ -30004,7 +30376,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         419
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "ijtihad"
     },
     {
       "id": 379,
@@ -30111,7 +30484,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         420
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "ijtihad"
     },
     {
       "id": 381,
@@ -30218,7 +30592,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         422
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "ijtihad"
     },
     {
       "id": 383,
@@ -30325,7 +30700,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         423
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "ijtihad"
     },
     {
       "id": 385,
@@ -30432,7 +30808,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         424
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "ijtihad"
     },
     {
       "id": 387,
@@ -30541,7 +30918,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         426
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "ijtihad"
     },
     {
       "id": 389,
@@ -30650,7 +31028,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         427
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "ijtihad"
     },
     {
       "id": 390,
@@ -30723,7 +31102,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         428
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "ijtihad"
     },
     {
       "id": 391,
@@ -30830,7 +31210,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         429
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "ijtihad"
     },
     {
       "id": 393,
@@ -30937,7 +31318,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         431
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "ijtihad"
     },
     {
       "id": 399,
@@ -31012,7 +31394,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         436
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 401,
@@ -31087,7 +31470,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         238
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     },
     {
       "id": 402,
@@ -31161,7 +31545,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         438
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "rejected"
     },
     {
       "id": 403,
@@ -31235,7 +31620,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         439
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 404,
@@ -31308,7 +31694,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         440
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "under_review"
     },
     {
       "id": 408,
@@ -31397,7 +31784,8 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
         182
-      ]
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified"
     }
   ],
   "by_sheet": {
@@ -43651,7 +44039,14 @@
       "active_matrix_placements": 579,
       "master_records_without_actual_group_sheet": 19
     },
-    "linked_review_records": 357
+    "linked_review_records": 357,
+    "initial_editorial_status_counts": {
+      "under_review": 252,
+      "verified": 90,
+      "ijtihad": 39,
+      "rejected": 7
+    },
+    "status_note": "الوسم under_review في التصنيف الأولي كان حالة إدخال/فرز قديمة، وليس عدد مراجعات متبقية؛ كل السجلات الـ388 تحمل الآن review_workflow_status=completed ومراجعاتها التفصيلية محفوظة. تمت ترقية السجلات التي كانت تحت المراجعة إلى verified بعد ربط حكمها ومراجعها، مع حفظ التصنيف الأولي في initialEditorialStatusBeforeConsolidation."
   },
   "review_reconciliation": {
     "method": "match all detailed review records to canonical master items by source_ids, retaining multiple review records per master item; use legacy-ID fallback only for two correction records without source_ids",
