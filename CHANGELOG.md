@@ -3770,3 +3770,9 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Fixed Quran weekly recurrence and end-date validation.
 - Exact-head CI passed: Kotlin compilation, unit tests, Android test compilation, and lint (`c965427`, run `51944339465`).
 - No APK build or emulator run; device acceptance remains pending.
+
+
+## 2026-12-26 — Daily Plan Adhkar group-first correction
+- Fixed the creation-flow gate: the group-name confirmation is now the only visible dialog before the V11 tree selector.
+- New-group creation uses one collapsed-by-default hierarchy for full sections, subgroups, and individual dhikr; legacy split selection and destination-group controls are hidden from this path.
+- Saves one named canonical user group and links it through the existing V2 schedule/closure path. Exact-head verification is pending.
