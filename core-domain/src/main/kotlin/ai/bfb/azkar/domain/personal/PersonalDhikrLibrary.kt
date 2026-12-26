@@ -88,7 +88,7 @@ data class PersonalDhikrQuranSource(
 }
 
 /**
- * User-owned durable Dhikr content. It is separate from the immutable V11 seed package.
+ * User-owned durable Dhikr content. It is separate from the immutable V12 encyclopedia source package.
  * Quran-derived wording is an exact offline source snapshot and cannot be edited in-place.
  */
 data class PersonalDhikrRecord(
