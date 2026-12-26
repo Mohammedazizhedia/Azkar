@@ -122,6 +122,10 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     var pendingCompositeGroup by remember { mutableStateOf<NewCompositeGroupDraft?>(null) }
     var createSelectedGroupOpen by remember { mutableStateOf(false) }
     var selectedGroupName by remember { mutableStateOf("") }
+    val needsNewGroupName = initialSelection.isEmpty() && initialLinkedGroupId == null
+    var groupNameConfirmed by remember(initialSelection, initialLinkedGroupId) {
+        mutableStateOf(!needsNewGroupName)
+    }
     val expandedSections = remember { mutableStateMapOf<String, Boolean>() }
     val expandedSubgroups = remember { mutableStateMapOf<String, Boolean>() }
     val selected = remember(initialSelection, existingPlacementIds) {
@@ -184,7 +188,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
         }.getOrNull()
     }.orEmpty()
     // Missing source counts default silently to one repetition.
-    val canSave = (if (linkExistingGroup) ((linkedGroupId != null && userGroups.any { it.id == linkedGroupId }) || pendingCompositeGroup != null) else sourcePackage != null && newlyChosen.isNotEmpty()) && (!linkExistingGroup || newlyChosen.isEmpty()) && (!routine || recurrence != null) && activeUntilValid && scheduledAtValid
+    val canSave = (if (linkExistingGroup) ((linkedGroupId != null && userGroups.any { it.id == linkedGroupId }) || pendingCompositeGroup != null) else sourcePackage != null && newlyChosen.isNotEmpty()) && (!linkExistingGroup || newlyChosen.isEmpty()) && (!routine || recurrence != null) && activeUntilValid && scheduledAtValid && (!needsNewGroupName || (groupNameConfirmed && selectedGroupName.isNotBlank()))
     val saveBlockReason = when {
         linkExistingGroup && linkedGroupId == null && pendingCompositeGroup == null -> "اختر مجموعة محفوظة أو أنشئ مجموعة جديدة."
         linkExistingGroup && newlyChosen.isNotEmpty() -> "ألغِ تحديد الأذكار الفردية قبل ربط المجموعة."
@@ -337,10 +341,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                                 Text(if (draft.dhikrIds.isNotEmpty()) "مجموعة جديدة: ${draft.name} • ${draft.dhikrIds.size} ذكر" else "مجموعة مركبة: ${draft.name} • ${draft.includedGroupIds.size} مجموعات مضمومة", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
                             }
                         } else if (sourcePackage != null) {
-                            TextButton(
-                                enabled = chosen.isNotEmpty(),
-                                onClick = { selectedGroupName = ""; createSelectedGroupOpen = true }
-                            ) { Text("إنشاء مجموعة من الأذكار المحددة (${chosen.size})") }
+                            Text("المجموعة الجديدة: ${selectedGroupName}", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
                         }
                     }
                 }
@@ -748,11 +749,12 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                         )
                     }
                     Text("جدولة الظهور", style = MaterialTheme.typography.labelLarge)
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        FilterChip(selected = routine, onClick = { routine = true }, label = { Text("متكرر") })
-                        if (initialRecurrence == null || initialRecurrence is PlanRecurrence.Once) {
-                            FilterChip(selected = !routine, onClick = { routine = false }, label = { Text("مرة واحدة") })
-                        }
+                    Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                        FilterChip(selected = !routine, onClick = { routine = false }, label = { Text("مرة واحدة") })
+                        FilterChip(selected = routine && routineKind == AdhkarRoutineKind.DAILY, onClick = { routine = true; routineKind = AdhkarRoutineKind.DAILY }, label = { Text("يومي") })
+                        FilterChip(selected = routine && routineKind == AdhkarRoutineKind.WEEKLY, onClick = { routine = true; routineKind = AdhkarRoutineKind.WEEKLY }, label = { Text("أسبوعي") })
+                        FilterChip(selected = routine && routineKind == AdhkarRoutineKind.MONTHLY, onClick = { routine = true; routineKind = AdhkarRoutineKind.MONTHLY }, label = { Text("شهري") })
+                        FilterChip(selected = routine && routineKind == AdhkarRoutineKind.YEARLY, onClick = { routine = true; routineKind = AdhkarRoutineKind.YEARLY }, label = { Text("سنوي") })
                     }
                     Text(
                         if (routine) "سيظهر وفق التكرار الذي تحدده." else "سيظهر مرة واحدة في التاريخ المحدد.",
@@ -861,12 +863,46 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                             adhkarGroupId = selectedGroupId
                         )
                     }
-                    saveError = onSave(result, schedulePlacement, scheduledAt, recurrence, activeUntil, null, null)
+                    if (needsNewGroupName) {
+                        val groupDraft = NewCompositeGroupDraft(
+                            name = selectedGroupName.trim(),
+                            includedGroupIds = selectedGroupId?.let(::listOf).orEmpty(),
+                            dhikrIds = chosen.mapNotNull { canonical[it.dhikrId]?.id }.distinct()
+                        )
+                        saveError = onSave(emptyList(), schedulePlacement, scheduledAt, recurrence, activeUntil, null, groupDraft)
+                    } else {
+                        saveError = onSave(result, schedulePlacement, scheduledAt, recurrence, activeUntil, null, null)
+                    }
                 }) { Text(if (linkExistingGroup) "حفظ وربط المجموعة" else "حفظ الأذكار المحددة") }
             }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("إلغاء") } }
     )
+    if (needsNewGroupName && !groupNameConfirmed) {
+        AlertDialog(
+            onDismissRequest = onDismiss,
+            title = { Text("إنشاء مجموعة أذكار") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("ابدأ باسم المجموعة. بعد اعتماد الاسم ستظهر لك قائمة الأذكار لاختيار ما تريد إضافته.")
+                    OutlinedTextField(
+                        value = selectedGroupName,
+                        onValueChange = { selectedGroupName = it.take(80) },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        label = { Text("اسم المجموعة") },
+                        placeholder = { Text("مثال: أذكار السفر") }
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(enabled = selectedGroupName.isNotBlank(), onClick = { groupNameConfirmed = true }) {
+                    Text("اعتماد الاسم")
+                }
+            },
+            dismissButton = { TextButton(onClick = onDismiss) { Text("إلغاء") } }
+        )
+    }
 }
 
 
