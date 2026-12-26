@@ -5717,3 +5717,10 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - User explicitly requested the next update-compatible Debug APK.
 - Build gate is authorized for the current `main` state; V12 remains excluded from the active runtime source until its separate approval gate.
 - The release workflow must complete Kotlin/tests/lint and stable signing-key verification before packaging. No emulator run is authorized.
+
+
+## 2026-12-26 — Adhkar group-first correction
+- Observed APK feedback: name confirmation appeared, but the old Adhkar picker remained after confirmation.
+- Root cause: the name dialog was added without gating the old authoring dialog; legacy split-mode and destination-group controls were still rendered.
+- Main commit `bfb994a3bffd5932163d357eec2c996ef11915e8` gates the selector behind name confirmation and hides legacy creation controls from the new-group path. Selection is a collapsed V11 hierarchy (section / subgroup / individual dhikr); saving creates one named canonical group and links it through V2.
+- Verification workflow must run on the updated source head. No device acceptance is claimed; no APK has been rebuilt for this correction yet.
