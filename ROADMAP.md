@@ -4838,3 +4838,6 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - Verification trigger: run Kotlin compilation, unit tests, Android test compilation, and lint on this exact `main` head; APK packaging and emulator remain excluded.
 - [x] Add a centered white check mark inside the filled green completed-status circle; keep the incomplete circle hollow.
 - [ ] Exact-main Kotlin compilation, unit tests, Android test compilation, and lint.
+
+
+- Verification trigger: exact-main quality gate for Daily Plan Adhkar card text themes (`98f3419`) and the documentation commits above.
