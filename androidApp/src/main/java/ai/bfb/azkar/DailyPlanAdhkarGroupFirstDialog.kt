@@ -45,7 +45,6 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     val creating = initialSelection.isEmpty()
     var groupName by remember(selectionSession) { mutableStateOf("") }
     var nameAccepted by remember(selectionSession, initialSelection) { mutableStateOf(!creating) }
-    var search by remember(selectionSession) { mutableStateOf("") }
     var repeat by remember(selectionSession, initialRecurrence, initialRoutine) { mutableStateOf(when (initialRecurrence) {
         is PlanRecurrence.Once -> CleanAdhkarRepeat.ONCE
         is PlanRecurrence.Weekly -> CleanAdhkarRepeat.WEEKLY
@@ -61,11 +60,9 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     var error by remember(selectionSession) { mutableStateOf<String?>(null) }
     val selected = remember(selectionSession, initialSelection) { mutableStateMapOf<String, Boolean>().apply { initialSelection.forEach { put(it.placement.id, true) } } }
     val canonical = sourcePackage?.dhikr?.associateBy { it.id }.orEmpty()
-    val placements = sourcePackage?.placements.orEmpty().filter { p ->
-        val d = canonical[p.dhikrId] ?: return@filter false
-        search.isBlank() || d.titleAr.contains(search, true) || d.bodyAr.contains(search, true) ||
-            p.sectionTitleAr.orEmpty().contains(search, true) || p.subgroupTitleAr.orEmpty().contains(search, true)
-    }.sortedWith(compareBy({ it.sectionTitleAr.orEmpty() }, { it.subgroupTitleAr.orEmpty() }, { it.position }))
+    val placements = sourcePackage?.placements.orEmpty()
+        .filter { it.dhikrId in canonical }
+        .sortedWith(compareBy({ it.sectionTitleAr.orEmpty() }, { it.subgroupTitleAr.orEmpty() }, { it.position }))
     val chosen = sourcePackage?.placements.orEmpty().filter { selected[it.id] == true }
     val until = untilText.trim().takeIf { it.isNotEmpty() }?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
     val recurrence: PlanRecurrence? = when (repeat) {
@@ -90,35 +87,29 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                     OutlinedTextField(value = groupName, onValueChange = { groupName = it.take(80) }, label = { Text("اسم المجموعة") }, singleLine = true)
                 } else {
                     if (creating) Text("المجموعة: " + groupName, color = MaterialTheme.colorScheme.primary)
-                    OutlinedTextField(value = search, onValueChange = { search = it }, label = { Text("بحث في الأذكار") }, singleLine = true)
-                    if (sourcePackage == null) Text("تعذر تحميل موسوعة الأذكار V11.", color = MaterialTheme.colorScheme.error)
-                    else LazyColumn(Modifier.fillMaxWidth().heightIn(max = 300.dp)) {
-                        val sections = placements.groupBy { it.sectionTitleAr?.takeIf { title -> title.isNotBlank() } ?: "أذكار متنوعة" }
-                        sections.forEach { (section, entries) ->
-                            item {
-                                val ids = entries.map { it.id }
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Checkbox(checked = ids.isNotEmpty() && ids.all { selected[it] == true }, onCheckedChange = { checked -> ids.forEach { selected[it] = checked } })
-                                    Text(section, style = MaterialTheme.typography.titleSmall)
+                    if (sourcePackage == null) {
+                        Text("تعذر تحميل موسوعة الأذكار V11.", color = MaterialTheme.colorScheme.error)
+                    } else {
+                        AdhkarGroupMemberPicker(
+                            options = placements.mapNotNull { placement ->
+                                canonical[placement.dhikrId]?.let { content ->
+                                    AdhkarGroupMemberOption(
+                                        id = placement.id,
+                                        title = content.titleAr,
+                                        body = content.bodyAr,
+                                        sectionTitle = placement.sectionTitleAr ?: "أذكار متنوعة",
+                                        subgroupTitle = placement.subgroupTitleAr ?: "بدون مجموعة فرعية"
+                                    )
                                 }
-                            }
-                            entries.groupBy { it.subgroupTitleAr?.takeIf { title -> title.isNotBlank() } ?: "بدون مجموعة فرعية" }.forEach { (subgroup, subgroupEntries) ->
-                                item {
-                                    val ids = subgroupEntries.map { it.id }
-                                    Row(Modifier.padding(start = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                                        Checkbox(checked = ids.isNotEmpty() && ids.all { selected[it] == true }, onCheckedChange = { checked -> ids.forEach { selected[it] = checked } })
-                                        Text(subgroup, style = MaterialTheme.typography.labelLarge)
-                                    }
+                            },
+                            selectedIds = selected.filterValues { it }.keys,
+                            onSelectionChange = { next ->
+                                sourcePackage.placements.forEach { placement ->
+                                    selected[placement.id] = placement.id in next
                                 }
-                                items(subgroupEntries, key = { it.id }) { p ->
-                                    val content = canonical[p.dhikrId]
-                                    Row(Modifier.fillMaxWidth().clickable { selected[p.id] = selected[p.id] != true }.padding(start = 30.dp), verticalAlignment = Alignment.CenterVertically) {
-                                        Checkbox(checked = selected[p.id] == true, onCheckedChange = { selected[p.id] = it })
-                                        Column { Text(content?.titleAr.orEmpty()); Text(content?.bodyAr.orEmpty(), style = MaterialTheme.typography.bodySmall, maxLines = 2) }
-                                    }
-                                }
-                            }
-                        }
+                            },
+                            maxHeight = 300
+                        )
                     }
                     Text("موعد التنفيذ", style = MaterialTheme.typography.titleSmall)
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
