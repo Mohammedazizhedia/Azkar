@@ -5,6 +5,7 @@
 - [x] Persist group details, direct ordered members, and included group IDs atomically.
 - [x] Prevent cyclic group selection while retaining existing selected groups for removal.
 - [x] Add regression coverage for atomic composed-group creation.
+- Exact-head verification remains pending for the latest implementation commit (`ec9192b`).
 - [ ] Exact-main Kotlin compilation, unit tests, Android test compilation, and lint.
 - [ ] Device acceptance on phone and MatePad. No APK or emulator unless explicitly requested.
 
