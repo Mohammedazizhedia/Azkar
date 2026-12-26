@@ -25,9 +25,18 @@ object UserDhikrGroupJsonCodec {
                     .put("directDhikrIds", JSONArray(group.directDhikrIds))
                     .put("sourceSelections", JSONArray().apply {
                         group.sourceSelections.forEach { selection ->
-                            put(JSONObject()
-                                .put("groupId", selection.groupId)
-                                .put("subgroupId", selection.subgroupId ?: JSONObject.NULL))
+                            put(
+                                if (selection.subgroupId == null) {
+                                    JSONObject()
+                                        .put("type", "group")
+                                        .put("group_id", selection.groupId)
+                                } else {
+                                    JSONObject()
+                                        .put("type", "subgroup")
+                                        .put("group_id", selection.groupId)
+                                        .put("subgroup_id", selection.subgroupId)
+                                }
+                            )
                         }
                     })
             )
@@ -88,17 +97,25 @@ object UserDhikrGroupJsonCodec {
                         for (selectionIndex in 0 until source.length()) {
                             val selectionPath = "$path.sourceSelections[$selectionIndex]"
                             val selection = source.getJSONObject(selectionIndex)
-                            require(selection.keys().asSequence().toSet() == setOf("groupId", "subgroupId")) {
-                                "$selectionPath contains unsupported or missing fields"
+                            val type = selection.optString("type")
+                            when (type) {
+                                "group" -> {
+                                    require(selection.keys().asSequence().toSet() == setOf("type", "group_id")) {
+                                        "$selectionPath group source has unsupported or missing fields"
+                                    }
+                                    add(UserDhikrSourceSelection(groupId = selection.getString("group_id")))
+                                }
+                                "subgroup" -> {
+                                    require(selection.keys().asSequence().toSet() == setOf("type", "group_id", "subgroup_id")) {
+                                        "$selectionPath subgroup source has unsupported or missing fields"
+                                    }
+                                    add(UserDhikrSourceSelection(
+                                        groupId = selection.getString("group_id"),
+                                        subgroupId = selection.getString("subgroup_id")
+                                    ))
+                                }
+                                else -> throw IllegalArgumentException("$selectionPath.type must be group or subgroup")
                             }
-                            val subgroup = selection.get("subgroupId")
-                            require(subgroup == JSONObject.NULL || subgroup is String) {
-                                "$selectionPath.subgroupId must be a string or null"
-                            }
-                            add(UserDhikrSourceSelection(
-                                groupId = selection.getString("groupId"),
-                                subgroupId = if (subgroup == JSONObject.NULL) null else subgroup as String
-                            ))
                         }
                     }
                 } else emptyList()
