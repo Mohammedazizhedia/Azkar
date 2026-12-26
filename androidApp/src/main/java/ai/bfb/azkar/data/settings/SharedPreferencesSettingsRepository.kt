@@ -3,6 +3,7 @@ package ai.bfb.azkar.data.settings
 import android.content.Context
 import android.content.SharedPreferences
 import ai.bfb.azkar.domain.settings.AccessibilitySettings
+import ai.bfb.azkar.domain.settings.AdhkarCardDesign
 import ai.bfb.azkar.domain.settings.AppSettings
 import ai.bfb.azkar.domain.settings.AppearanceMode
 import ai.bfb.azkar.domain.settings.TimeFormatPreference
@@ -53,6 +54,7 @@ class SharedPreferencesSettingsRepository(
             adhkarLetterSpacing = preferences.getFloat(KEY_ADHKAR_LETTER_SPACING, 0f).coerceIn(0f, 2f),
             lineSpacing = preferences.getFloat(KEY_LINE_SPACING, 1.0f).coerceIn(0.85f, 1.6f),
             cardCornerRadius = preferences.getFloat(KEY_CARD_RADIUS, 18f).coerceIn(8f, 30f),
+            adhkarCardDesign = enumOrDefault(preferences.getString(KEY_ADHKAR_CARD_DESIGN, null), AdhkarCardDesign.NEW),
             customAccentHex = preferences.getString(KEY_CUSTOM_ACCENT, "").orEmpty(),
             customBackgroundHex = preferences.getString(KEY_CUSTOM_BACKGROUND, "").orEmpty(),
             customTextHex = preferences.getString(KEY_CUSTOM_TEXT, "").orEmpty(),
@@ -142,6 +144,7 @@ class SharedPreferencesSettingsRepository(
             .putFloat(KEY_ADHKAR_LETTER_SPACING, settings.accessibility.adhkarLetterSpacing)
             .putFloat(KEY_LINE_SPACING, settings.accessibility.lineSpacing)
             .putFloat(KEY_CARD_RADIUS, settings.accessibility.cardCornerRadius)
+            .putString(KEY_ADHKAR_CARD_DESIGN, settings.accessibility.adhkarCardDesign.name)
             .putString(KEY_CUSTOM_ACCENT, settings.accessibility.customAccentHex)
             .putString(KEY_CUSTOM_BACKGROUND, settings.accessibility.customBackgroundHex)
             .putString(KEY_CUSTOM_TEXT, settings.accessibility.customTextHex)
@@ -275,6 +278,7 @@ class SharedPreferencesSettingsRepository(
         private const val KEY_ADHKAR_LETTER_SPACING = "adhkar_letter_spacing"
         private const val KEY_LINE_SPACING = "line_spacing"
         private const val KEY_CARD_RADIUS = "card_corner_radius"
+        private const val KEY_ADHKAR_CARD_DESIGN = "adhkar_card_design_v1"
         private const val KEY_CUSTOM_ACCENT = "custom_accent_hex"
         private const val KEY_CUSTOM_BACKGROUND = "custom_background_hex"
         private const val KEY_CUSTOM_TEXT = "custom_text_hex_v1"
