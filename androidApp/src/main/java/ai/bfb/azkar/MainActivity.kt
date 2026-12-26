@@ -3040,8 +3040,6 @@ private fun AzkarApp(
                                             id = group.id,
                                             title = group.name,
                                             count = ai.bfb.azkar.domain.groups.UserDhikrGroupTreeSelection.resolveDhikrIdsInDisplayOrder(tree, setOf(group.id)) { memberId -> allAdhkar.firstOrNull { it.id == memberId }?.canonicalDhikrId ?: memberId }.size,
-                                            depth = 0,
-                                            parentId = null
                                         )
                                     }
                                 }.orEmpty(),
