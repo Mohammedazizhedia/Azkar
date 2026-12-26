@@ -43,6 +43,26 @@ class UserDhikrGroupTreeTest {
         assertTrue(UserDhikrGroupOperations.delete(removed, "g1").groups.isEmpty())
     }
 
+    @Test fun sourceGroupAndSubgroupSelectionsCanAlwaysBeCheckedAndUnchecked() {
+        val parent = UserDhikrSourceSelection("morning")
+        val firstChild = UserDhikrSourceSelection("morning", "sub-1")
+        val secondChild = UserDhikrSourceSelection("morning", "sub-2")
+
+        val parentSelected = UserDhikrSourceSelectionOperations.setSelected(emptyList(), parent, true)
+        assertEquals(listOf(parent), parentSelected)
+        assertEquals(emptyList<UserDhikrSourceSelection>(),
+            UserDhikrSourceSelectionOperations.setSelected(parentSelected, parent, false))
+
+        val childSelected = UserDhikrSourceSelectionOperations.setSelected(parentSelected, firstChild, true)
+        assertEquals(listOf(firstChild), childSelected)
+        val twoChildren = UserDhikrSourceSelectionOperations.setSelected(childSelected, secondChild, true)
+        assertEquals(listOf(firstChild, secondChild), twoChildren)
+        assertEquals(listOf(secondChild),
+            UserDhikrSourceSelectionOperations.setSelected(twoChildren, firstChild, false))
+        assertEquals(emptyList<UserDhikrSourceSelection>(),
+            UserDhikrSourceSelectionOperations.setSelected(listOf(secondChild), secondChild, false))
+    }
+
     @Test fun duplicateDhikrIdsAreRejected() {
         assertThrows(IllegalArgumentException::class.java) {
             group("bad", 0, listOf("d1", "d1"))
