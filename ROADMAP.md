@@ -4887,3 +4887,5 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [ ] Consolidate partial duplicate rows 52→53, 159→158, and 344→343 while preserving group placements/source IDs.
 - [ ] Split composite record 342 into its distinct sourced supplications.
 - [ ] Continue clearing 252 under_review records by correcting wording, source, count, timing, and context.
+
+- [x] Record the six card text themes and preserved completion indicator in PROJECT_STATE.md and CHANGELOG.md.
