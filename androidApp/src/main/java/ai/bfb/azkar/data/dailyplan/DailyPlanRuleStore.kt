@@ -59,7 +59,26 @@ class DailyPlanRuleStore(
         DailyPlanMutationLock.withLock {
         val raw = preferences.getString(KEY_BUNDLE, null) ?: return DailyPlanRuleBundle()
         return try {
-            decode(JSONObject(raw))
+            val decoded = decode(JSONObject(raw))
+            val cleaned = decoded.copy(
+                routines = decoded.routines.mapNotNull { rule ->
+                    val kept = rule.items.filterNot(::isLegacyAdhkarGroupItem)
+                    rule.copy(items = kept).takeIf { kept.isNotEmpty() }
+                },
+                scheduledRules = decoded.scheduledRules.mapNotNull { rule ->
+                    val kept = rule.items.filterNot(::isLegacyAdhkarGroupItem)
+                    rule.copy(items = kept).takeIf { kept.isNotEmpty() }
+                },
+                dateOverrides = decoded.dateOverrides.map { override ->
+                    override.copy(additions = override.additions.filterNot(::isLegacyAdhkarGroupItem))
+                }
+            )
+            if (cleaned != decoded) {
+                check(preferences.edit().putString(KEY_BUNDLE, encode(cleaned).toString()).commit()) {
+                    "تعذر تنظيف روابط مجموعات الأذكار القديمة."
+                }
+            }
+            cleaned
         } catch (failure: Exception) {
             throw IllegalStateException(
                 "تعذر قراءة قواعد الخطة اليومية؛ احتفظنا بالبيانات الأصلية ولم نستبدلها.",
@@ -69,6 +88,11 @@ class DailyPlanRuleStore(
     
         }
     }
+
+    private fun isLegacyAdhkarGroupItem(item: PlanItem): Boolean =
+        item.axis == PlanAxis.ADHKAR &&
+            !item.adhkarGroupId.isNullOrBlank() &&
+            item.adhkarGroupName.isNullOrBlank()
 
     fun save(bundle: DailyPlanRuleBundle) {
         DailyPlanMutationLock.withLock {
