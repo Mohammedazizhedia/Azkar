@@ -1,3 +1,16 @@
+## 2026-12-26 — Quran group cards and return-state continuity
+
+- [x] Show Quran targets as large, colored 3D cards with prominent canonical labels.
+- [x] Open the Quran reader by tapping the card itself.
+- [x] Persist and restore the selected plan date, workspace, axis, scroll offset, and last-opened card.
+- [x] Mark completed Quran targets with a visible check and completion label.
+- [ ] Complete full group-tree selection (multiple root groups, subgroups, and individual adhkar in one group) and collapsed-by-default browsing.
+- [ ] Run exact-head Kotlin compilation, unit tests, Android test compilation, and lint. No APK or emulator.
+
+**Current status:** source implementation committed on `main`; exact-head verification is the next gate.
+
+---
+
 ## 2026-12-26 — Daily Plan group-first schedule redesign
 
 - [x] Replace Quran and Prayer's two creation actions with one action per axis.
