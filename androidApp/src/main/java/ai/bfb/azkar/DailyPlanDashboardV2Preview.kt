@@ -2482,21 +2482,12 @@ internal fun DailyPlanDashboardV2Content(
                             DailyPlanAdhkarRuleEditorDialog(
                                 activeDate = editingDate,
                                 sourcePackage = v11ContentPackage,
+                                selectionSession = adhkarEditorSession,
                                 initialRoutine = editingSchedule?.first?.let { it !is PlanRecurrence.Once }
                                     ?: (editing?.origin == PlanRuleOrigin.ROUTINE || (editing == null && adhkarInitialRoutine)),
                                 initialRecurrence = editingSchedule?.first,
                                 initialActiveUntil = editingSchedule?.second,
                                 initialSelection = initialSelection,
-                                existingPlacementIds = if (editing == null) {
-                                    presentation.sections.flatMap { it.items }
-                                        .filter { it.item.axis == PlanAxis.ADHKAR }
-                                        .mapNotNull { projected ->
-                                            projected.item.sourcePlacementId?.let { placementId ->
-                                                "${projected.item.adhkarGroupId ?: "ungrouped"}|$placementId"
-                                            }
-                                        }
-                                        .toSet()
-                                } else emptySet(),
                                 initialSchedulePlacement = editing?.let { projected ->
                                     when (projected.placement) {
                                         PlanPlacement.MORNING, PlanPlacement.EVENING, PlanPlacement.THROUGHOUT_DAY -> projected.placement
@@ -2504,237 +2495,74 @@ internal fun DailyPlanDashboardV2Content(
                                     }
                                 } ?: PlanPlacement.MORNING,
                                 initialScheduledAt = editing?.item?.scheduledAt,
-                                initialLinkedGroupId = editing?.item
-                                    ?.takeIf { it.canonicalContentId == null && it.sourcePlacementId == null }
-                                    ?.adhkarGroupId,
                                 onDismiss = { showAdhkarEditor = false; editingAdhkar = null },
-                                onSave = { selections, schedulePlacement, scheduledAt, recurrence, activeUntil, linkedGroupId, newCompositeGroupDraft ->
-                                    var newlyCreatedGroup: ai.bfb.azkar.domain.groups.UserDhikrGroup? = null
-                                    var updatedExistingGroup: ai.bfb.azkar.domain.groups.UserDhikrGroup? = null
-                                    var originalGroupTreeForRollback: ai.bfb.azkar.domain.groups.UserDhikrGroupTree? = null
+                                onSave = { selections, groupName, schedulePlacement, scheduledAt, recurrence, activeUntil ->
                                     runCatching {
-                                        val effectiveLinkedGroupId = if (newCompositeGroupDraft != null) {
-                                            val groupRepository = SharedPreferencesUserDhikrGroupRepository(context.applicationContext)
-                                            val originalTree = groupRepository.loadTree()
-                                            val now = System.currentTimeMillis().coerceAtLeast(1L)
-                                            val newId = "user-group-" + UUID.randomUUID()
-                                            val createdTree = UserDhikrGroupOperations.create(
-                                                originalTree,
-                                                id = newId,
-                                                name = newCompositeGroupDraft.name,
-                                                nowEpochMillis = now
-                                            )
-                                            val populatedTree = ai.bfb.azkar.domain.groups.UserDhikrGroupTree(
-                                                createdTree.groups.map { group ->
-                                                    if (group.id == newId) group.copy(
-                                                        dhikrIds = newCompositeGroupDraft.dhikrIds.distinct()
-                                                    ) else group
-                                                }
-                                            )
-                                            val composedTree = if (newCompositeGroupDraft.includedGroupIds.isNotEmpty()) {
-                                                ai.bfb.azkar.domain.groups.UserDhikrCompositeGroupOperations.setIncludedGroups(
-                                                    populatedTree,
-                                                    newId,
-                                                    newCompositeGroupDraft.includedGroupIds,
-                                                    now
-                                                )
-                                            } else populatedTree
-                                            require(composedTree.groups.single { it.id == newId }.dhikrIds.isNotEmpty() ||
-                                                composedTree.groups.single { it.id == newId }.includedGroupIds.isNotEmpty()) {
-                                                "المجموعة الجديدة يجب أن تحتوي على ذكر واحد على الأقل أو مجموعة مضمومة."
-                                            }
-                                            groupRepository.saveTree(composedTree)
-                                            adhkarGroupStructureRevision++
-                                            onUserGroupTreeChanged()
-                                            newlyCreatedGroup = composedTree.groups.single { it.id == newId }
-                                            newId
-                                        } else if (editing == null && selections.isNotEmpty() &&
-                                            selections.first().adhkarGroupId != null) {
-                                            val selectedGroupIds = selections.map { it.adhkarGroupId }.distinct()
-                                            require(selectedGroupIds.size == 1 && selectedGroupIds.single() != null) {
-                                                "اختَر مجموعة واحدة فقط لإضافة الأذكار إليها."
-                                            }
-                                            val selectedGroupId = requireNotNull(selectedGroupIds.single())
-                                            val groupRepository = SharedPreferencesUserDhikrGroupRepository(context.applicationContext)
-                                            val originalTree = groupRepository.loadTree()
-                                            val currentGroup = originalTree.groups.singleOrNull { it.id == selectedGroupId }
-                                                ?: error("المجموعة المختارة لم تعد موجودة.")
-                                            val canonicalExistingIds = currentGroup.dhikrIds
-                                                .map { memberId -> v11PlacementById[memberId]?.dhikrId ?: memberId }
-                                                .distinct()
-                                            val canonicalNewIds = selections.map { it.content.id }.distinct()
-                                            val nextMembers = (canonicalExistingIds + canonicalNewIds).distinct()
-                                            val now = maxOf(System.currentTimeMillis().coerceAtLeast(1L), currentGroup.updatedAtEpochMillis)
-                                            val updatedTree = ai.bfb.azkar.domain.groups.UserDhikrGroupTree(
-                                                originalTree.groups.map { group ->
-                                                    if (group.id == selectedGroupId) group.copy(
-                                                        dhikrIds = nextMembers,
-                                                        updatedAtEpochMillis = now
-                                                    ) else group
-                                                }
-                                            )
-                                            originalGroupTreeForRollback = originalTree
-                                            groupRepository.saveTree(updatedTree)
-                                            updatedExistingGroup = updatedTree.groups.single { it.id == selectedGroupId }
-                                            adhkarGroupStructureRevision++
-                                            onUserGroupTreeChanged()
-                                            selectedGroupId
-                                        } else linkedGroupId
-                                        if (editing != null && effectiveLinkedGroupId != null) {
-                                            val linkedGroup = newlyCreatedGroup?.takeIf { it.id == effectiveLinkedGroupId }
-                                                ?: updatedExistingGroup?.takeIf { it.id == effectiveLinkedGroupId }
-                                                ?: adhkarUserGroupsById[effectiveLinkedGroupId]
-                                                ?: error("المجموعة المختارة لم تعد موجودة.")
-                                            val replacement = PlanItem(
-                                                id = editing.item.id,
-                                                axis = PlanAxis.ADHKAR,
-                                                title = linkedGroup.name,
-                                                target = 1,
-                                                scheduledAt = scheduledAt,
-                                                adhkarGroupId = linkedGroup.id,
-                                                adhkarProgressContextId = linkedGroup.id
-                                            )
-                                            adhkarRuleRepository.updateGroupLink(
-                                                editingDate,
-                                                requireNotNull(editing.sourceRuleId),
-                                                editing.item.id,
-                                                replacement,
-                                                schedulePlacement,
-                                                recurrence,
-                                                activeUntil,
-                                                updateSchedule = true
-                                            )
-                                        } else if (editing != null) {
-                                            require(selections.size == 1) { "تعديل الموضع الحالي يقبل موضعًا واحدًا فقط." }
+                                        if (editing != null) {
+                                            require(selections.size == 1) { "تعديل الذكر يقبل ذكرًا واحدًا فقط." }
                                             val selection = selections.single()
                                             val replacement = AdhkarPlanItemFactory.fromCanonical(
                                                 content = selection.content,
                                                 placement = selection.placement,
                                                 planItemId = editing.item.id,
                                                 targetCountOverride = resolveAdhkarTarget(
-                                                    selection.placement.id,
-                                                    selection.adhkarGroupId,
+                                                    selection.placement.id, selection.adhkarGroupId,
                                                     selection.targetCountOverride ?: selection.placement.repetition.defaultCount ?: 1
                                                 ),
                                                 adhkarGroupId = selection.adhkarGroupId,
                                                 adhkarProgressContextId = selection.adhkarGroupId
-                                            ).copy(id = editing.item.id, scheduledAt = scheduledAt)
-                                            adhkarRuleRepository.updateItem(
-                                                editingDate,
-                                                requireNotNull(editing.sourceRuleId),
-                                                editing.item.id,
-                                                replacement,
-                                                schedulePlacement,
-                                                recurrence,
-                                                activeUntil,
-                                                updateSchedule = true
-                                            )
-                                        } else if (effectiveLinkedGroupId != null) {
-                                            val linkedGroup = newlyCreatedGroup?.takeIf { it.id == effectiveLinkedGroupId }
-                                                ?: updatedExistingGroup?.takeIf { it.id == effectiveLinkedGroupId }
-                                                ?: adhkarUserGroupsById[effectiveLinkedGroupId]
-                                                ?: error("المجموعة المختارة لم تعد موجودة.")
-                                            val alreadyLinkedOnDate = presentation.sections.asSequence()
-                                                .flatMap { it.items.asSequence() }
-                                                .any { projected ->
-                                                    projected.item.axis == PlanAxis.ADHKAR &&
-                                                        projected.item.adhkarGroupId == linkedGroup.id &&
-                                                        projected.item.canonicalContentId == null &&
-                                                        projected.item.sourcePlacementId == null
-                                                }
-                                            if (!alreadyLinkedOnDate) {
-                                                val linkItem = PlanItem(
-                                                id = "adhkar-group-link-${UUID.randomUUID()}",
-                                                axis = PlanAxis.ADHKAR,
-                                                title = linkedGroup.name,
-                                                target = 1,
+                                            ).copy(
+                                                id = editing.item.id,
                                                 scheduledAt = scheduledAt,
-                                                adhkarGroupId = linkedGroup.id,
-                                                adhkarProgressContextId = linkedGroup.id
+                                                adhkarGroupName = selection.adhkarGroupName
                                             )
-                                                adhkarAuthoringRepository.addRules(
-                                                    presentation.date,
-                                                    listOf(
-                                                        DailyPlanRuleDraft(
-                                                            ruleId = "adhkar-group-link-rule-${UUID.randomUUID()}",
-                                                            placement = schedulePlacement,
-                                                            item = linkItem,
-                                                            recurrence = recurrence,
-                                                            activeUntil = activeUntil
-                                                        )
-                                                    )
-                                                )
-                                            }
+                                            adhkarRuleRepository.updateItem(
+                                                editingDate, requireNotNull(editing.sourceRuleId), editing.item.id,
+                                                replacement, schedulePlacement, recurrence, activeUntil, updateSchedule = true
+                                            )
                                         } else {
+                                            require(!groupName.isNullOrBlank()) { "اسم المجموعة مطلوب." }
+                                            require(selections.isNotEmpty()) { "اختر ذكرًا واحدًا على الأقل." }
+                                            val groupId = "plan-adhkar-group-" + UUID.randomUUID()
+                                            val ruleRecurrence = recurrence?.takeUnless { it is PlanRecurrence.Once }
                                             val drafts = selections.map { selection ->
+                                                val target = resolveAdhkarTarget(
+                                                    selection.placement.id, groupId,
+                                                    selection.placement.repetition.defaultCount ?: 1
+                                                )
                                                 val item = AdhkarPlanItemFactory.fromCanonical(
                                                     content = selection.content,
                                                     placement = selection.placement,
-                                                    planItemId = selection.adhkarGroupId?.let { "${selection.placement.id}::group:$it" } ?: selection.placement.id,
-                                                    targetCountOverride = resolveAdhkarTarget(
-                                                     selection.placement.id,
-                                                     selection.adhkarGroupId,
-                                                     selection.targetCountOverride ?: selection.placement.repetition.defaultCount ?: 1
-                                                 ),
-                                                    adhkarGroupId = selection.adhkarGroupId,
-                                                    adhkarProgressContextId = selection.adhkarGroupId
-                                                ).copy(scheduledAt = scheduledAt)
+                                                    planItemId = selection.placement.id + "::group::" + groupId,
+                                                    targetCountOverride = target,
+                                                    adhkarGroupId = groupId,
+                                                    adhkarProgressContextId = groupId
+                                                ).copy(
+                                                    title = selection.content.titleAr,
+                                                    scheduledAt = scheduledAt,
+                                                    adhkarGroupName = groupName.trim()
+                                                )
                                                 DailyPlanRuleDraft(
                                                     ruleId = "adhkar-" + UUID.randomUUID(),
-                                                    placement = when (selection.placement.collection) {
-                                                        ai.bfb.azkar.domain.content.DhikrCollection.MORNING -> PlanPlacement.MORNING
-                                                        ai.bfb.azkar.domain.content.DhikrCollection.EVENING -> PlanPlacement.EVENING
-                                                        ai.bfb.azkar.domain.content.DhikrCollection.AFTER_PRAYER -> PlanPlacement.THROUGHOUT_DAY
-                                                        ai.bfb.azkar.domain.content.DhikrCollection.GENERAL -> schedulePlacement
-                                                    },
+                                                    placement = schedulePlacement,
                                                     item = item,
-                                                    recurrence = recurrence,
+                                                    recurrence = ruleRecurrence,
                                                     activeUntil = activeUntil
                                                 )
                                             }
                                             adhkarAuthoringRepository.addRules(presentation.date, drafts)
-
                                         }
                                     }.fold(
                                         onSuccess = {
                                             showAdhkarEditor = false
                                             editingAdhkar = null
-                                            // After authoring, take the user directly to the saved projection.
                                             selectedWorkspace = DailyPlanV2Workspace.VIEW
                                             selectedViewAxis = PlanAxis.ADHKAR
-                                            mutationError = when {
-                                                editing != null -> "تم تعديل الذكر مع الحفاظ على قاعدة التكرار."
-                                                linkedGroupId != null || newCompositeGroupDraft != null || selections.any { it.adhkarGroupId != null } ->
-                                                    "تم حفظ أعضاء المجموعة وربطها بالخطة دون نسخ محتوى الأذكار."
-                                                else -> "تم حفظ " + selections.size + " موضع ذكر في قواعد V2، وتظهر الآن في عرض الأذكار."
-                                            }
+                                            mutationError = if (editing != null) "تم تعديل الذكر." else "تم إنشاء مجموعة $groupName وحفظ ${selections.size} ذكرًا."
                                             onQuranRuleChanged()
                                             null
                                         },
-                                        onFailure = { failure ->
-                                            if (newlyCreatedGroup != null) {
-                                                runCatching {
-                                                    val groupRepository = SharedPreferencesUserDhikrGroupRepository(context.applicationContext)
-                                                    val latestTree = groupRepository.loadTree()
-                                                    groupRepository.saveTree(
-                                                        ai.bfb.azkar.domain.groups.UserDhikrGroupTree(
-                                                            latestTree.groups.filterNot { it.id == newlyCreatedGroup?.id }
-                                                        )
-                                                    )
-                                                    adhkarGroupStructureRevision++
-                                                    onUserGroupTreeChanged()
-                                                }
-                                            } else {
-                                                originalGroupTreeForRollback?.let { originalTree ->
-                                                    runCatching {
-                                                        SharedPreferencesUserDhikrGroupRepository(context.applicationContext).saveTree(originalTree)
-                                                        adhkarGroupStructureRevision++
-                                                        onUserGroupTreeChanged()
-                                                    }
-                                                }
-                                            }
-                                            failure.message ?: "تعذر حفظ الأذكار المحددة."
-                                        }
+                                        onFailure = { failure -> failure.message ?: "تعذر حفظ مجموعة الأذكار." }
                                     )
                                 }
                             )
