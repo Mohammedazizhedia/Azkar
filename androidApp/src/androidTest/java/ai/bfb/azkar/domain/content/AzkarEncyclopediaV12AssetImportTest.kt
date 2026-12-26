@@ -38,6 +38,23 @@ class AzkarEncyclopediaV12AssetImportTest {
             imported.dhikr.single { it.id == "encyclopedia-v12-333" }.editorialStatus
         )
         assertEquals(
+            EditorialStatus.VERIFIED,
+            imported.dhikr.single { it.id == "encyclopedia-v12-343" }.editorialStatus
+        )
+        assertEquals(
+            EditorialStatus.VERIFIED,
+            imported.dhikr.single { it.id == "encyclopedia-v12-177" }.editorialStatus
+        )
+        assertEquals(
+            EditorialStatus.VERIFIED,
+            imported.dhikr.single { it.id == "encyclopedia-v12-179" }.editorialStatus
+        )
+        assertEquals(
+            EditorialStatus.VERIFIED,
+            imported.dhikr.single { it.id == "encyclopedia-v12-181" }.editorialStatus
+        )
+
+        assertEquals(
             EditorialStatus.REJECTED,
             imported.dhikr.single { it.id == "encyclopedia-v12-366" }.editorialStatus
         )
