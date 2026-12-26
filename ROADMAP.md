@@ -1,3 +1,13 @@
+## 2026-12-26 — Phone responsiveness and named Adhkar cards
+
+- [x] Wrap schedule choices into responsive rows for narrow phone screens.
+- [x] Give saved Adhkar group headers larger titles, color tint, and 3D elevation.
+- [x] Apply consistent restrained 3D depth to Create cards, Adhkar group cards, and Quran target cards.
+- [ ] Exact-head Kotlin compilation, unit tests, Android test compilation, and lint.
+- [ ] Device acceptance on phone and MatePad; APK only after explicit request.
+
+---
+
 ## 2026-12-26 — Visual and terminology cleanup
 
 - [x] Remove all user-visible routine/non-routine labels and replace them with schedule frequencies.
