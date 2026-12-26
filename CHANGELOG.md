@@ -1,3 +1,9 @@
+## 2026-12-26 — V12 group selection fix
+
+- Centralized source-group/subgroup selection transitions in the domain layer and wired the group editor to use it.
+- Added tests proving parent and subgroup selections can be checked, unchecked, replaced, and re-added without stale preselected state.
+- Full verification is pending; no APK or emulator.
+
 ## 2026-12-26 — Remove stale V11 test dependencies
 
 - Updated the content-package codec test to validate the active V12 encyclopedia asset and its canonical import counts.
