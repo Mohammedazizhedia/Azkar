@@ -64,7 +64,7 @@ private enum class AdhkarBrowseFilter { MORNING, EVENING, AFTER_PRAYER, GENERAL,
 private enum class AdhkarRoutineKind { DAILY, WEEKLY, MONTHLY, YEARLY }
 
 @Composable
-internal fun DailyPlanAdhkarRuleEditorDialog(
+internal fun LegacyDailyPlanAdhkarRuleEditorDialog(
     activeDate: LocalDate,
     sourcePackage: ContentPackage?,
     initialRoutine: Boolean = true,
