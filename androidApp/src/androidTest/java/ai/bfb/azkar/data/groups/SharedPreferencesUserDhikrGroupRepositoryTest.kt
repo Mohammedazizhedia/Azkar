@@ -4,132 +4,87 @@ import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import ai.bfb.azkar.domain.groups.UserDhikrGroup
+import ai.bfb.azkar.domain.groups.UserDhikrGroupJsonCodec
 import ai.bfb.azkar.domain.groups.UserDhikrGroupTree
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertThrows
-import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class SharedPreferencesUserDhikrGroupRepositoryTest {
-    private lateinit var context: Context
     private lateinit var preferences: android.content.SharedPreferences
     private lateinit var repository: SharedPreferencesUserDhikrGroupRepository
 
-    @Before
-    fun setUp() {
-        context = ApplicationProvider.getApplicationContext()
+    @Before fun setUp() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
         preferences = context.getSharedPreferences(
-            SharedPreferencesUserDhikrGroupRepository.PREFERENCES_NAME,
-            Context.MODE_PRIVATE
+            SharedPreferencesUserDhikrGroupRepository.PREFERENCES_NAME, Context.MODE_PRIVATE
         )
         preferences.edit().clear().commit()
         repository = SharedPreferencesUserDhikrGroupRepository(context, preferences)
     }
 
-    @Test
-    fun readsLegacyV1GroupsWithoutChangingTheirStoredJson() {
+    @Test fun migratesOldV1GroupsOnceAndRemovesOldKeys() {
         val now = System.currentTimeMillis()
-        val raw = org.json.JSONArray().put(
-            org.json.JSONObject()
-                .put("id", "legacy")
-                .put("name", "مجموعة قديمة")
-                .put("dhikrIds", org.json.JSONArray().put("d1").put("d2"))
-                .put("createdAt", now)
-                .put("updatedAt", now + 1)
-                .put("description", "وصف")
-                .put("colorHex", "#123456")
-        ).toString()
-        preferences.edit().putString("custom_dhikr_groups_v1", raw).commit()
+        val old = org.json.JSONArray().put(org.json.JSONObject()
+            .put("id", "old").put("name", "مجموعة قديمة")
+            .put("dhikrIds", org.json.JSONArray().put("d1").put("d2"))
+            .put("createdAt", now).put("updatedAt", now + 1)
+            .put("description", "وصف").put("colorHex", "#123456")).toString()
+        preferences.edit().putString("custom_dhikr_groups_v1", old).commit()
 
-        val loaded = repository.loadTree().groups.single()
-        assertEquals("legacy", loaded.id)
-        assertEquals(listOf("d1", "d2"), loaded.dhikrIds)
-        assertEquals("وصف", loaded.description)
-        assertEquals("#123456", loaded.colorHex)
-        assertEquals(raw, preferences.getString("custom_dhikr_groups_v1", null))
-        assertTrue(preferences.getString(SharedPreferencesUserDhikrGroupRepository.KEY_GROUPS_V2, null) == null)
+        val group = repository.loadTree().groups.single()
+        assertEquals(listOf("d1", "d2"), group.dhikrIds)
+        assertEquals("مجموعة قديمة", group.name)
+        assertNotNull(preferences.getString(SharedPreferencesUserDhikrGroupRepository.KEY_GROUPS_V5, null))
+        assertEquals(null, preferences.getString("custom_dhikr_groups_v1", null))
+        assertEquals(null, preferences.getString("custom_dhikr_groups_v2", null))
     }
 
-    @Test
-    fun savesCanonicalV2AndWritesLossyOnlyV1CompatibilityProjection() {
+    @Test fun migratesOldNestedAndIncludedGroupsIntoIndependentFlatGroups() {
         val now = System.currentTimeMillis()
-        val tree = UserDhikrGroupTree(listOf(
-            UserDhikrGroup("root", "الرئيسية", listOf("d1"), now, now, position = 0),
-            UserDhikrGroup("child", "فرعية", listOf("d2"), now, now, parentId = "root", position = 0),
-            UserDhikrGroup("empty", "فارغة", emptyList(), now, now, position = 1)
-        ))
-        repository.saveTree(tree)
-
-        assertEquals(tree, repository.loadTree())
-        val legacy = SharedPreferencesCustomDhikrGroupRepository(context, preferences).loadAll()
-        assertEquals(listOf("root"), legacy.map { it.id })
-        assertEquals(listOf("d1", "d2"), legacy.single().dhikrIds)
-        assertTrue(preferences.getString(SharedPreferencesUserDhikrGroupRepository.KEY_GROUPS_V2, null) != null)
-    }
-
-    @Test
-    fun changedV1ProjectionFailsClosedAndPreservesBothVersions() {
-        val now = System.currentTimeMillis()
-        repository.saveTree(UserDhikrGroupTree(listOf(
-            UserDhikrGroup("root", "الأصلية", listOf("d1"), now, now, position = 0)
-        )))
-        val originalV2 = preferences.getString(
-            SharedPreferencesUserDhikrGroupRepository.KEY_GROUPS_V2, null
-        )
-        val changedV1 = org.json.JSONArray().put(
-            org.json.JSONObject()
-                .put("id", "root")
-                .put("name", "تعديل من إصدار قديم")
-                .put("dhikrIds", org.json.JSONArray().put("d1").put("d2"))
-                .put("createdAt", now)
-                .put("updatedAt", now + 1)
-        ).toString()
-        preferences.edit().putString("custom_dhikr_groups_v1", changedV1).commit()
-
-        assertThrows(IllegalStateException::class.java) { repository.loadTree() }
-        assertEquals(originalV2, preferences.getString(
-            SharedPreferencesUserDhikrGroupRepository.KEY_GROUPS_V2, null
-        ))
-        assertEquals(changedV1, preferences.getString("custom_dhikr_groups_v1", null))
-    }
-
-    @Test
-    fun v2WithoutProjectionFingerprintFailsClosed() {
-        val now = System.currentTimeMillis()
-        repository.saveTree(UserDhikrGroupTree(listOf(
-            UserDhikrGroup("root", "مجموعة", listOf("d1"), now, now, position = 0)
-        )))
-        preferences.edit().remove(
-            SharedPreferencesUserDhikrGroupRepository.KEY_GROUPS_V1_PROJECTION_SHA256
-        ).commit()
-
-        assertThrows(IllegalStateException::class.java) { repository.loadTree() }
-        assertTrue(preferences.getString(
-            SharedPreferencesUserDhikrGroupRepository.KEY_GROUPS_V2, null
-        ) != null)
-    }
-
-    @Test
-    fun corruptV2DoesNotFallBackToV1OrOverwriteLegacyData() {
-        val now = System.currentTimeMillis()
-        val legacy = org.json.JSONArray().put(
-            org.json.JSONObject()
-                .put("id", "legacy")
-                .put("name", "قديمة")
-                .put("dhikrIds", org.json.JSONArray().put("d1"))
-                .put("createdAt", now)
-                .put("updatedAt", now)
-        ).toString()
+        val old = """{"schemaVersion":4,"groups":[
+            {"id":"root","name":"الرئيسية","dhikrIds":["a"],"createdAt":$now,"updatedAt":$now,"parentId":null,"position":0,"description":"","colorHex":"#2F8F78","includedGroupIds":["other"],"directDhikrIds":["a"],"sourceSelections":[]},
+            {"id":"child","name":"فرعية","dhikrIds":["b"],"createdAt":$now,"updatedAt":$now,"parentId":"root","position":0,"description":"","colorHex":"#2F8F78","includedGroupIds":[],"directDhikrIds":["b"],"sourceSelections":[]},
+            {"id":"other","name":"أخرى","dhikrIds":["c"],"createdAt":$now,"updatedAt":$now,"parentId":null,"position":1,"description":"","colorHex":"#2F8F78","includedGroupIds":[],"directDhikrIds":["c"],"sourceSelections":[]}
+        ]]}"""
         preferences.edit()
-            .putString("custom_dhikr_groups_v1", legacy)
-            .putString(SharedPreferencesUserDhikrGroupRepository.KEY_GROUPS_V2, "{broken")
+            .putString("custom_dhikr_groups_v2", old)
+            .putString("custom_dhikr_groups_v1", "[]")
+            .putString("custom_dhikr_groups_v1_projection_sha256",
+                java.security.MessageDigest.getInstance("SHA-256").digest("[]".toByteArray())
+                    .joinToString("") { "%02x".format(it) })
             .commit()
 
+        val groups = repository.loadTree().groups.associateBy { it.id }
+        assertEquals(listOf("a", "b", "c"), groups.getValue("root").dhikrIds)
+        assertEquals(listOf("b"), groups.getValue("child").dhikrIds)
+        assertEquals(listOf("c"), groups.getValue("other").dhikrIds)
+        assertEquals(3, groups.size)
+        assertEquals(null, preferences.getString("custom_dhikr_groups_v2", null))
+    }
+
+    @Test fun savesOnlyTheNewCanonicalStore() {
+        val now = System.currentTimeMillis()
+        val tree = UserDhikrGroupTree(listOf(
+            UserDhikrGroup("a", "مجموعة أ", listOf("d1"), now, now, position = 0),
+            UserDhikrGroup("b", "مجموعة ب", listOf("d2"), now, now, position = 1)
+        ))
+        repository.saveTree(tree)
+        assertEquals(tree, repository.loadTree())
+        assertNotNull(preferences.getString(SharedPreferencesUserDhikrGroupRepository.KEY_GROUPS_V5, null))
+        assertEquals(null, preferences.getString("custom_dhikr_groups_v1", null))
+        assertEquals(null, preferences.getString("custom_dhikr_groups_v2", null))
+    }
+
+    @Test fun corruptCanonicalDataFailsClosedWithoutRecreatingLegacyStorage() {
+        preferences.edit().putString(SharedPreferencesUserDhikrGroupRepository.KEY_GROUPS_V5, "{broken").commit()
         assertThrows(org.json.JSONException::class.java) { repository.loadTree() }
-        assertEquals(legacy, preferences.getString("custom_dhikr_groups_v1", null))
-        assertEquals("{broken", preferences.getString(SharedPreferencesUserDhikrGroupRepository.KEY_GROUPS_V2, null))
+        assertFalse(preferences.contains("custom_dhikr_groups_v1"))
+        assertFalse(preferences.contains("custom_dhikr_groups_v2"))
     }
 }
