@@ -115,7 +115,13 @@ object ContentPackageJsonCodec {
                         sectionTitleAr = item.nullableString("sectionTitleAr"),
                         subgroupId = item.nullableString("subgroupId"),
                         subgroupTitleAr = item.nullableString("subgroupTitleAr"),
-                        sourceItemId = item.nullableInt("sourceItemId")
+                        sourceItemId = item.nullableInt("sourceItemId"),
+                        subgroupIds = item.optJSONArray("subgroupIds")?.let { array ->
+                            buildList { for (subgroupIndex in 0 until array.length()) add(array.getString(subgroupIndex)) }
+                        } ?: item.nullableString("subgroupId")?.let(::listOf).orEmpty(),
+                        subgroupTitlesAr = item.optJSONArray("subgroupTitlesAr")?.let { array ->
+                            buildList { for (subgroupIndex in 0 until array.length()) add(array.getString(subgroupIndex)) }
+                        } ?: item.nullableString("subgroupTitleAr")?.let(::listOf).orEmpty()
                     )
                 )
             }
@@ -199,6 +205,8 @@ object ContentPackageJsonCodec {
                     .putNullable("subgroupId", item.subgroupId)
                     .putNullable("subgroupTitleAr", item.subgroupTitleAr)
                     .putNullable("sourceItemId", item.sourceItemId)
+                    .put("subgroupIds", JSONArray(item.subgroupIds))
+                    .put("subgroupTitlesAr", JSONArray(item.subgroupTitlesAr))
                     .put("repetition", repetition)
             )
         }
