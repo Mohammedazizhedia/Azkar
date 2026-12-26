@@ -46,13 +46,27 @@ class SharedPreferencesUserDhikrGroupRepository(
     override fun saveTree(tree: UserDhikrGroupTree) {
         require(tree.groups.size <= MAX_GROUPS) { "Maximum user group count reached" }
         val canonical = UserDhikrGroupJsonCodec.encode(tree)
-        check(preferences.edit()
-            .putString(KEY_GROUPS_V5, canonical)
+        val oldV2 = preferences.getString(KEY_GROUPS_V2, null)
+        val oldV1 = preferences.getString(KEY_GROUPS_V1, null)
+        val oldV1Hash = preferences.getString(KEY_GROUPS_V1_PROJECTION_SHA256, null)
+        val editor = preferences.edit().putString(KEY_GROUPS_V5, canonical)
+
+        // Keep immutable recovery snapshots before retiring the operational legacy keys.
+        if (oldV2 != null && preferences.getString(KEY_GROUPS_V2_ARCHIVE, null) == null) {
+            editor.putString(KEY_GROUPS_V2_ARCHIVE, oldV2)
+        }
+        if (oldV1 != null && preferences.getString(KEY_GROUPS_V1_ARCHIVE, null) == null) {
+            editor.putString(KEY_GROUPS_V1_ARCHIVE, oldV1)
+        }
+        if (oldV1Hash != null && preferences.getString(KEY_GROUPS_V1_PROJECTION_SHA256_ARCHIVE, null) == null) {
+            editor.putString(KEY_GROUPS_V1_PROJECTION_SHA256_ARCHIVE, oldV1Hash)
+        }
+        check(editor
             .remove(KEY_GROUPS_V2)
             .remove(KEY_GROUPS_V1)
             .remove(KEY_GROUPS_V1_PROJECTION_SHA256)
             .commit()) {
-            "Unable to persist the unified user group data"
+            "Unable to persist the unified user group data and legacy recovery snapshots"
         }
     }
 
@@ -72,6 +86,9 @@ class SharedPreferencesUserDhikrGroupRepository(
         const val KEY_GROUPS_V5 = "user_dhikr_groups_v5"
         const val KEY_GROUPS_V2 = "custom_dhikr_groups_v2"
         const val KEY_GROUPS_V1_PROJECTION_SHA256 = "custom_dhikr_groups_v1_projection_sha256"
+        const val KEY_GROUPS_V2_ARCHIVE = "custom_dhikr_groups_v2_archive"
+        const val KEY_GROUPS_V1_ARCHIVE = "custom_dhikr_groups_v1_archive"
+        const val KEY_GROUPS_V1_PROJECTION_SHA256_ARCHIVE = "custom_dhikr_groups_v1_projection_sha256_archive"
         private const val KEY_GROUPS_V1 = "custom_dhikr_groups_v1"
         const val MAX_GROUPS = 100
 
