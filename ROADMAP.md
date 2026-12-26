@@ -1,3 +1,14 @@
+## 2026-12-26 — V12 composite-group data foundation
+
+- [x] Preserve the 388 canonical records and all 28 existing source groups without deletion or reclassification.
+- [x] Add the 42 source-derived subgroup references and retain unassigned subgroup entries at their parent-group level.
+- [x] Define custom composite groups using source group/subgroup references, canonical-ID deduplication, selection order, manual reordering, and library fallback.
+- [x] Define safe count inheritance and explicit conflict resolution for composed groups.
+- [x] Validate JSON read-back: 388 unique item IDs, 579 group memberships, 42 subgroups, zero subgroup coverage errors, zero missing count settings, zero group-ID mismatches.
+- [ ] Wire the app's group creator and reader to this schema; verify no legacy group-creation path is invoked.
+
+---
+
 ## 2026-12-26 — Exact-head verification passed
 
 - Exact `main` head `c965427133dda4e25cefa77c4226b4c20ba50f0d` passed the `Android Verification and Release Candidate` workflow (`51944339465`).
