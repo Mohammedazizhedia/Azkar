@@ -1,3 +1,9 @@
+## 2026-12-26 — Daily Plan content-source compatibility
+
+- Restored V11 as the active app content source to preserve the canonical IDs referenced by existing Daily Plan entries.
+- Kept V12 separate and inactive pending completion of its documentation/review and explicit approval to merge.
+- No APK or emulator run; verification pending.
+
 ## 2026-12-26 — Route Daily Plan to its dedicated card
 
 - Daily Plan reader sessions now render `DailyPlanAdhkarCard` instead of reusing the ordinary `AdhkarReadingCard` layout.
