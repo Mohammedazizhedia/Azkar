@@ -3,175 +3,180 @@ package ai.bfb.azkar.domain.groups
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** Strict, versioned JSON codec for the new user-owned group tree. */
+/** Schema v5 stores only flat user groups and V12/library references. */
 object UserDhikrGroupJsonCodec {
-    const val CURRENT_SCHEMA_VERSION = 4
+    const val CURRENT_SCHEMA_VERSION = 5
 
     fun encode(tree: UserDhikrGroupTree): String {
         val groups = JSONArray()
         UserDhikrGroupTreeValidator.ordered(tree.groups).forEach { group ->
-            groups.put(
-                JSONObject()
-                    .put("id", group.id)
-                    .put("name", group.name)
-                    .put("dhikrIds", JSONArray(group.dhikrIds))
-                    .put("createdAt", group.createdAtEpochMillis)
-                    .put("updatedAt", group.updatedAtEpochMillis)
-                    .put("parentId", group.parentId ?: JSONObject.NULL)
-                    .put("position", group.position)
-                    .put("description", group.description)
-                    .put("colorHex", group.colorHex)
-                    .put("includedGroupIds", JSONArray(group.includedGroupIds))
-                    .put("directDhikrIds", JSONArray(group.directDhikrIds))
-                    .put("sourceSelections", JSONArray().apply {
-                        group.sourceSelections.forEach { selection ->
-                            put(
-                                if (selection.subgroupId == null) {
-                                    JSONObject()
-                                        .put("type", "group")
-                                        .put("group_id", selection.groupId)
-                                } else {
-                                    JSONObject()
-                                        .put("type", "subgroup")
-                                        .put("group_id", selection.groupId)
-                                        .put("subgroup_id", selection.subgroupId)
-                                }
-                            )
-                        }
-                    })
-            )
+            groups.put(JSONObject()
+                .put("id", group.id)
+                .put("name", group.name)
+                .put("dhikrIds", JSONArray(group.dhikrIds))
+                .put("createdAt", group.createdAtEpochMillis)
+                .put("updatedAt", group.updatedAtEpochMillis)
+                .put("position", group.position)
+                .put("description", group.description)
+                .put("colorHex", group.colorHex)
+                .put("directDhikrIds", JSONArray(group.directDhikrIds))
+                .put("sourceSelections", JSONArray().apply {
+                    group.sourceSelections.forEach { selection ->
+                        put(JSONObject()
+                            .put("groupId", selection.groupId)
+                            .put("subgroupId", selection.subgroupId ?: JSONObject.NULL))
+                    }
+                }))
         }
-        return JSONObject()
-            .put("schemaVersion", CURRENT_SCHEMA_VERSION)
-            .put("groups", groups)
-            .toString()
+        return JSONObject().put("schemaVersion", CURRENT_SCHEMA_VERSION).put("groups", groups).toString()
     }
 
     fun decode(json: String): UserDhikrGroupTree {
         val root = JSONObject(json)
         require(root.keys().asSequence().toSet() == setOf("schemaVersion", "groups")) {
-            "User group tree contains unsupported or missing root fields"
+            "User group data contains unsupported or missing root fields"
         }
-        val schemaVersion = root.getInt("schemaVersion")
-        require(schemaVersion in 2..CURRENT_SCHEMA_VERSION) {
-            "Unsupported user group tree schema version"
+        val version = root.getInt("schemaVersion")
+        require(version in 2..CURRENT_SCHEMA_VERSION) { "Unsupported user group schema version" }
+        val array = root.get("groups") as? JSONArray ?: throw IllegalArgumentException("groups must be an array")
+        if (version == CURRENT_SCHEMA_VERSION) return decodeV5(array)
+        return migrateLegacyTree(array, version)
+    }
+
+    /** Converts the former V1 array storage directly; no legacy model/repository remains. */
+    fun decodeLegacyV1(json: String): UserDhikrGroupTree {
+        val array = JSONArray(json)
+        val raw = JSONArray()
+        for (i in 0 until array.length()) {
+            val item = array.getJSONObject(i)
+            raw.put(JSONObject()
+                .put("id", item.getString("id"))
+                .put("name", item.getString("name"))
+                .put("dhikrIds", item.getJSONArray("dhikrIds"))
+                .put("createdAt", item.getLong("createdAt"))
+                .put("updatedAt", item.getLong("updatedAt"))
+                .put("parentId", JSONObject.NULL)
+                .put("position", i)
+                .put("description", item.optString("description", ""))
+                .put("colorHex", item.optString("colorHex", "#2F8F78"))
+                .put("includedGroupIds", JSONArray()))
         }
-        val array = root.get("groups") as? JSONArray
-            ?: throw IllegalArgumentException("groups must be an array")
+        return migrateLegacyTree(raw, 3)
+    }
+
+    private fun decodeV5(array: JSONArray): UserDhikrGroupTree {
         val groups = buildList<UserDhikrGroup> {
-            for (index in 0 until array.length()) {
-                val path = "$.groups[$index]"
-                val item = array.getJSONObject(index)
-                val expectedFields = when {
-                    schemaVersion >= 4 -> GROUP_FIELDS_V4
-                    schemaVersion >= 3 -> GROUP_FIELDS_V3
-                    else -> GROUP_FIELDS_V2
+            for (i in 0 until array.length()) {
+                val item = array.getJSONObject(i)
+                require(item.keys().asSequence().toSet() == V5_FIELDS) {
+                    "$.groups[$i] contains unsupported or missing fields"
                 }
-                require(item.keys().asSequence().toSet() == expectedFields) {
-                    "$path contains unsupported or missing fields"
-                }
-                val includedIds: List<String> = if (schemaVersion >= 3) {
-                    val included = item.get("includedGroupIds") as? JSONArray
-                        ?: throw IllegalArgumentException("$path.includedGroupIds must be an array")
-                    buildList<String> {
-                        for (memberIndex in 0 until included.length()) {
-                            add(included.get(memberIndex) as? String
-                                ?: throw IllegalArgumentException("$path.includedGroupIds[$memberIndex] must be a string"))
-                        }
-                    }
-                } else emptyList()
-                val directDhikrIds: List<String>? = if (schemaVersion >= 4) {
-                    val direct = item.get("directDhikrIds") as? JSONArray
-                        ?: throw IllegalArgumentException("$path.directDhikrIds must be an array")
-                    buildList<String> {
-                        for (memberIndex in 0 until direct.length()) {
-                            add(direct.get(memberIndex) as? String
-                                ?: throw IllegalArgumentException("$path.directDhikrIds[$memberIndex] must be a string"))
-                        }
-                    }
-                } else null
-                val sourceSelections: List<UserDhikrSourceSelection> = if (schemaVersion >= 4) {
-                    val source = item.get("sourceSelections") as? JSONArray
-                        ?: throw IllegalArgumentException("$path.sourceSelections must be an array")
-                    buildList<UserDhikrSourceSelection> {
-                        for (selectionIndex in 0 until source.length()) {
-                            val selectionPath = "$path.sourceSelections[$selectionIndex]"
-                            val selection = source.getJSONObject(selectionIndex)
-                            val type = selection.optString("type")
-                            when (type) {
-                                "group" -> {
-                                    require(selection.keys().asSequence().toSet() == setOf("type", "group_id")) {
-                                        "$selectionPath group source has unsupported or missing fields"
-                                    }
-                                    add(UserDhikrSourceSelection(groupId = selection.getString("group_id")))
-                                }
-                                "subgroup" -> {
-                                    require(selection.keys().asSequence().toSet() == setOf("type", "group_id", "subgroup_id")) {
-                                        "$selectionPath subgroup source has unsupported or missing fields"
-                                    }
-                                    add(UserDhikrSourceSelection(
-                                        groupId = selection.getString("group_id"),
-                                        subgroupId = selection.getString("subgroup_id")
-                                    ))
-                                }
-                                else -> throw IllegalArgumentException("$selectionPath.type must be group or subgroup")
-                            }
-                        }
-                    }
-                } else emptyList()
-                val ids = item.get("dhikrIds") as? JSONArray
-                    ?: throw IllegalArgumentException("$path.dhikrIds must be an array")
-                val dhikrIds = buildList<String> {
-                    for (memberIndex in 0 until ids.length()) {
-                        add(ids.get(memberIndex) as? String
-                            ?: throw IllegalArgumentException("$path.dhikrIds[$memberIndex] must be a string"))
-                    }
-                }
-                val parent = item.get("parentId")
-                require(parent == JSONObject.NULL || parent is String) {
-                    "$path.parentId must be a string or null"
-                }
-                val positionValue = item.get("position")
-                require(positionValue is Int) { "$path.position must be an integer" }
-                val createdValue = item.get("createdAt")
-                val updatedValue = item.get("updatedAt")
-                require(createdValue is Number && createdValue.toDouble() == createdValue.toLong().toDouble()) {
-                    "$path.createdAt must be an integer"
-                }
-                require(updatedValue is Number && updatedValue.toDouble() == updatedValue.toLong().toDouble()) {
-                    "$path.updatedAt must be an integer"
-                }
-                add(
-                    UserDhikrGroup(
-                        id = item.get("id") as? String
-                            ?: throw IllegalArgumentException("$path.id must be a string"),
-                        name = item.get("name") as? String
-                            ?: throw IllegalArgumentException("$path.name must be a string"),
-                        dhikrIds = dhikrIds,
-                        createdAtEpochMillis = createdValue.toLong(),
-                        updatedAtEpochMillis = updatedValue.toLong(),
-                        parentId = if (parent == JSONObject.NULL) null else parent as String,
-                        position = positionValue,
-                        description = item.get("description") as? String
-                            ?: throw IllegalArgumentException("$path.description must be a string"),
-                        colorHex = item.get("colorHex") as? String
-                            ?: throw IllegalArgumentException("$path.colorHex must be a string"),
-                        includedGroupIds = includedIds,
-                        directDhikrIds = directDhikrIds ?: dhikrIds,
-                        sourceSelections = sourceSelections
-                    )
-                )
+                add(UserDhikrGroup(
+                    id = item.getString("id"),
+                    name = item.getString("name"),
+                    dhikrIds = stringArray(item.getJSONArray("dhikrIds"), "$.groups[$i].dhikrIds"),
+                    createdAtEpochMillis = item.getLong("createdAt"),
+                    updatedAtEpochMillis = item.getLong("updatedAt"),
+                    position = item.getInt("position"),
+                    description = item.getString("description"),
+                    colorHex = item.getString("colorHex"),
+                    directDhikrIds = stringArray(item.getJSONArray("directDhikrIds"), "$.groups[$i].directDhikrIds"),
+                    sourceSelections = readSourceSelections(item.getJSONArray("sourceSelections"), "$.groups[$i].sourceSelections")
+                ))
             }
         }
         return UserDhikrGroupTree(groups)
     }
 
-    private val GROUP_FIELDS_V2 = setOf(
-        "id", "name", "dhikrIds", "createdAt", "updatedAt",
-        "parentId", "position", "description", "colorHex"
+    private data class LegacyGroup(
+        val id: String,
+        val name: String,
+        val ownIds: List<String>,
+        val createdAt: Long,
+        val updatedAt: Long,
+        val parentId: String?,
+        val position: Int,
+        val description: String,
+        val colorHex: String,
+        val includedIds: List<String>,
+        val directIds: List<String>,
+        val sources: List<UserDhikrSourceSelection>
     )
 
-    private val GROUP_FIELDS_V3 = GROUP_FIELDS_V2 + "includedGroupIds"
+    private fun migrateLegacyTree(array: JSONArray, version: Int): UserDhikrGroupTree {
+        val raw = buildList<LegacyGroup> {
+            for (i in 0 until array.length()) {
+                val item = array.getJSONObject(i)
+                val parentValue = item.opt("parentId")
+                val parent = if (parentValue == null || parentValue == JSONObject.NULL) null else parentValue as? String
+                    ?: throw IllegalArgumentException("$.groups[$i].parentId must be a string or null")
+                val own = stringArray(item.getJSONArray("dhikrIds"), "$.groups[$i].dhikrIds")
+                val direct = if (version >= 4 && item.has("directDhikrIds")) {
+                    stringArray(item.getJSONArray("directDhikrIds"), "$.groups[$i].directDhikrIds")
+                } else own
+                val included = if (version >= 3 && item.has("includedGroupIds")) {
+                    stringArray(item.getJSONArray("includedGroupIds"), "$.groups[$i].includedGroupIds")
+                } else emptyList()
+                val sources = if (version >= 4 && item.has("sourceSelections")) {
+                    readSourceSelections(item.getJSONArray("sourceSelections"), "$.groups[$i].sourceSelections")
+                } else emptyList()
+                add(LegacyGroup(
+                    id = item.getString("id"), name = item.getString("name"), ownIds = own,
+                    createdAt = item.getLong("createdAt"), updatedAt = item.getLong("updatedAt"),
+                    parentId = parent, position = item.optInt("position", i),
+                    description = item.optString("description", ""),
+                    colorHex = item.optString("colorHex", "#2F8F78"),
+                    includedIds = included, directIds = direct, sources = sources
+                ))
+            }
+        }
+        require(raw.map { it.id }.distinct().size == raw.size) { "Legacy user group IDs must be unique" }
+        val byId = raw.associateBy { it.id }
+        val flattened = raw.mapIndexed { index, group ->
+            val resolved = linkedSetOf<String>()
+            val visited = mutableSetOf<String>()
+            fun visit(id: String) {
+                require(visited.add(id)) { "Legacy group cycle detected at $id" }
+                val current = byId[id] ?: throw IllegalArgumentException("Legacy group reference missing: $id")
+                resolved.addAll(current.ownIds)
+                raw.filter { it.parentId == id }.sortedBy { it.position }.forEach { visit(it.id) }
+                current.includedIds.forEach(::visit)
+            }
+            visit(group.id)
+            val nestedIds = resolved.toList()
+            val direct = (group.directIds + nestedIds.filter { it !in group.ownIds }).distinct()
+            UserDhikrGroup(
+                id = group.id, name = group.name, dhikrIds = nestedIds,
+                createdAtEpochMillis = group.createdAt, updatedAtEpochMillis = group.updatedAt,
+                position = index, description = group.description, colorHex = group.colorHex,
+                directDhikrIds = direct, sourceSelections = group.sources
+            )
+        }
+        return UserDhikrGroupTree(flattened)
+    }
 
-    private val GROUP_FIELDS_V4 = GROUP_FIELDS_V3 + setOf("directDhikrIds", "sourceSelections")
+    private fun stringArray(array: JSONArray, path: String): List<String> =
+        buildList { for (i in 0 until array.length()) add(array.get(i) as? String
+            ?: throw IllegalArgumentException("$path[$i] must be a string")) }
+
+    private fun readSourceSelections(array: JSONArray, path: String): List<UserDhikrSourceSelection> =
+        buildList {
+            for (i in 0 until array.length()) {
+                val item = array.getJSONObject(i)
+                require(item.keys().asSequence().toSet() == setOf("groupId", "subgroupId")) {
+                    "$path[$i] contains unsupported or missing fields"
+                }
+                val subgroup = item.get("subgroupId")
+                require(subgroup == JSONObject.NULL || subgroup is String) {
+                    "$path[$i].subgroupId must be a string or null"
+                }
+                add(UserDhikrSourceSelection(item.getString("groupId"),
+                    if (subgroup == JSONObject.NULL) null else subgroup as String))
+            }
+        }
+
+    private val V5_FIELDS = setOf(
+        "id", "name", "dhikrIds", "createdAt", "updatedAt", "position",
+        "description", "colorHex", "directDhikrIds", "sourceSelections"
+    )
 }
