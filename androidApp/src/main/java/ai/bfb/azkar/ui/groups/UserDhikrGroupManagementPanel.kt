@@ -64,7 +64,6 @@ import ai.bfb.azkar.AdhkarSourceGroupOption
 import ai.bfb.azkar.domain.groups.UserDhikrGroup
 import ai.bfb.azkar.domain.groups.UserDhikrGroupManagementController
 import ai.bfb.azkar.domain.groups.UserDhikrGroupTree
-import ai.bfb.azkar.domain.groups.UserDhikrGroupTreeSelection
 import ai.bfb.azkar.domain.groups.UserDhikrSourceSelection
 import ai.bfb.azkar.domain.groups.UserDhikrSourceSelectionResolver
 import ai.bfb.azkar.domain.personal.PersonalDhikrRecord
@@ -445,7 +444,6 @@ internal fun UserDhikrGroupManagementPanel(
                                 name = groupName.trim(),
                                 description = groupDescription.trim(),
                                 colorHex = groupColor,
-                                parentId = null,
                                 orderedDhikrIds = orderedMembers,
                                 nowEpochMillis = now,
                                 directDhikrIds = orderedDirectMembers,
