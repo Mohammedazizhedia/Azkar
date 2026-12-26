@@ -11,6 +11,7 @@ import org.junit.Assert.assertThrows
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.time.LocalDate
 
 @RunWith(AndroidJUnit4::class)
 class SharedPreferencesIjtihadiCountRulesRepositoryTest {
@@ -92,6 +93,36 @@ class SharedPreferencesIjtihadiCountRulesRepositoryTest {
         repository.savePlacementOverride("copied-placement", 13)
         assertEquals(15, repository.loadPlacementOverrides()["source-placement"])
         assertEquals(13, repository.loadPlacementOverrides()["copied-placement"])
+    }
+
+    @Test
+    fun changingIjtihadiTargetNeverChangesAchievedDailyProgress() {
+        val date = LocalDate.of(2099, 12, 26)
+        val progressPreferences = context.getSharedPreferences(
+            "azkar_daily_plan_dhikr_progress_v1", Context.MODE_PRIVATE
+        )
+        val progressKey = "day_$date"
+        val previousProgress = progressPreferences.getString(progressKey, null)
+        try {
+            val progress = ai.bfb.azkar.data.dailyplan.DailyPlanDhikrProgressStore(context)
+            repeat(4) { index ->
+                progress.apply(
+                    date, "canonical-dhikr", "achieved-$index",
+                    ai.bfb.azkar.data.dailyplan.DailyPlanDhikrProgressStore.Action.INCREMENT
+                )
+            }
+            val repository = SharedPreferencesIjtihadiCountRulesRepository(context, preferences)
+            repository.saveRules(listOf(IjtihadiCountRule("source-one-to-three", 1, 3)))
+            assertEquals(3, repository.resolve(1, emptySet(), "placement-1").effectiveCount)
+            assertEquals(4, progress.load(date).count("canonical-dhikr"))
+
+            repository.saveRules(listOf(IjtihadiCountRule("source-one-to-seven", 1, 7)))
+            assertEquals(7, repository.resolve(1, emptySet(), "placement-1").effectiveCount)
+            assertEquals(4, progress.load(date).count("canonical-dhikr"))
+        } finally {
+            if (previousProgress == null) progressPreferences.edit().remove(progressKey).commit()
+            else progressPreferences.edit().putString(progressKey, previousProgress).commit()
+        }
     }
 
     @Test
