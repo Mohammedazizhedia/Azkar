@@ -49,7 +49,7 @@ object UserDhikrGroupJsonCodec {
         }
         val array = root.get("groups") as? JSONArray
             ?: throw IllegalArgumentException("groups must be an array")
-        val groups = buildList {
+        val groups = buildList<UserDhikrGroup> {
             for (index in 0 until array.length()) {
                 val path = "$.groups[$index]"
                 val item = array.getJSONObject(index)
@@ -61,30 +61,30 @@ object UserDhikrGroupJsonCodec {
                 require(item.keys().asSequence().toSet() == expectedFields) {
                     "$path contains unsupported or missing fields"
                 }
-                val includedIds = if (schemaVersion >= 3) {
+                val includedIds: List<String> = if (schemaVersion >= 3) {
                     val included = item.get("includedGroupIds") as? JSONArray
                         ?: throw IllegalArgumentException("$path.includedGroupIds must be an array")
-                    buildList {
+                    buildList<String> {
                         for (memberIndex in 0 until included.length()) {
                             add(included.get(memberIndex) as? String
                                 ?: throw IllegalArgumentException("$path.includedGroupIds[$memberIndex] must be a string"))
                         }
                     }
                 } else emptyList()
-                val directDhikrIds = if (schemaVersion >= 4) {
+                val directDhikrIds: List<String>? = if (schemaVersion >= 4) {
                     val direct = item.get("directDhikrIds") as? JSONArray
                         ?: throw IllegalArgumentException("$path.directDhikrIds must be an array")
-                    buildList {
+                    buildList<String> {
                         for (memberIndex in 0 until direct.length()) {
                             add(direct.get(memberIndex) as? String
                                 ?: throw IllegalArgumentException("$path.directDhikrIds[$memberIndex] must be a string"))
                         }
                     }
                 } else null
-                val sourceSelections = if (schemaVersion >= 4) {
+                val sourceSelections: List<UserDhikrSourceSelection> = if (schemaVersion >= 4) {
                     val source = item.get("sourceSelections") as? JSONArray
                         ?: throw IllegalArgumentException("$path.sourceSelections must be an array")
-                    buildList {
+                    buildList<UserDhikrSourceSelection> {
                         for (selectionIndex in 0 until source.length()) {
                             val selectionPath = "$path.sourceSelections[$selectionIndex]"
                             val selection = source.getJSONObject(selectionIndex)
@@ -104,7 +104,7 @@ object UserDhikrGroupJsonCodec {
                 } else emptyList()
                 val ids = item.get("dhikrIds") as? JSONArray
                     ?: throw IllegalArgumentException("$path.dhikrIds must be an array")
-                val dhikrIds = buildList {
+                val dhikrIds = buildList<String> {
                     for (memberIndex in 0 until ids.length()) {
                         add(ids.get(memberIndex) as? String
                             ?: throw IllegalArgumentException("$path.dhikrIds[$memberIndex] must be a string"))
