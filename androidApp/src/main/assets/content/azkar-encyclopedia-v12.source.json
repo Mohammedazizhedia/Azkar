@@ -18788,16 +18788,17 @@
       "count_settings": {
         "default": {
           "display": "أَرْبَعَ مَرَّاتٍ",
-          "value": 1,
+          "value": 4,
           "options": [
             4
           ],
           "flexible": false,
           "source": "V12_source_default_count",
-          "editable": true
+          "editable": true,
+          "normalization_note": "The Arabic source count explicitly says four times while legacy numeric_count is 1; retain numeric_count unchanged as source data and normalize the editable default to four."
         },
         "ijtihadi": {
-          "value": 1,
+          "value": 4,
           "source": "default_fallback",
           "is_fallback": true,
           "editable": true,
@@ -21063,16 +21064,17 @@
       "count_settings": {
         "default": {
           "display": "أَرْبَعَ مَرَّاتٍ",
-          "value": 1,
+          "value": 4,
           "options": [
             4
           ],
           "flexible": false,
           "source": "V12_source_default_count",
-          "editable": true
+          "editable": true,
+          "normalization_note": "The Arabic source count explicitly says four times while legacy numeric_count is 1; retain numeric_count unchanged as source data and normalize the editable default to four."
         },
         "ijtihadi": {
-          "value": 1,
+          "value": 4,
           "source": "default_fallback",
           "is_fallback": true,
           "editable": true,
@@ -21249,18 +21251,50 @@
           "display": "الِاسْتِغْفَارُ ثَلَاثًا، وَالْبَاقِي مَرَّةً وَاحِدَةً",
           "value": 3,
           "options": [
-            1
+            1,
+            3
           ],
           "flexible": false,
           "source": "V12_source_default_count",
-          "editable": true
+          "editable": true,
+          "components": [
+            {
+              "key": "istighfar",
+              "label": "الاستغفار",
+              "value": 3,
+              "unit": "repetitions"
+            },
+            {
+              "key": "dua_after_istighfar",
+              "label": "اللهم أنت السلام ومنك السلام تباركت يا ذا الجلال والإكرام",
+              "value": 1,
+              "unit": "repetitions"
+            }
+          ],
+          "requires_component_counts": true,
+          "normalization_note": "The source text specifies different repetition counts for distinct parts. Keep the full component breakdown; the scalar value remains the primary editable count for compatibility."
         },
         "ijtihadi": {
           "value": 3,
           "source": "default_fallback",
           "is_fallback": true,
           "editable": true,
-          "rule_id": null
+          "rule_id": null,
+          "components": [
+            {
+              "key": "istighfar",
+              "label": "الاستغفار",
+              "value": 3,
+              "unit": "repetitions"
+            },
+            {
+              "key": "dua_after_istighfar",
+              "label": "اللهم أنت السلام ومنك السلام تباركت يا ذا الجلال والإكرام",
+              "value": 1,
+              "unit": "repetitions"
+            }
+          ],
+          "requires_component_counts": true
         }
       }
     },
@@ -25433,18 +25467,50 @@
           "display": "الْبَسْمَلَةُ ثَلَاثًا، وَالتَّعَوُّذُ سَبْعَ مَرَّاتٍ",
           "value": 3,
           "options": [
+            3,
             7
           ],
           "flexible": false,
           "source": "V12_source_default_count",
-          "editable": true
+          "editable": true,
+          "components": [
+            {
+              "key": "basmala",
+              "label": "بسم الله",
+              "value": 3,
+              "unit": "repetitions"
+            },
+            {
+              "key": "ruqya",
+              "label": "أعوذ بالله وقدرته من شر ما أجد وأحاذر",
+              "value": 7,
+              "unit": "repetitions"
+            }
+          ],
+          "requires_component_counts": true,
+          "normalization_note": "The source text specifies different repetition counts for distinct parts. Keep the full component breakdown; the scalar value remains the primary editable count for compatibility."
         },
         "ijtihadi": {
           "value": 3,
           "source": "default_fallback",
           "is_fallback": true,
           "editable": true,
-          "rule_id": null
+          "rule_id": null,
+          "components": [
+            {
+              "key": "basmala",
+              "label": "بسم الله",
+              "value": 3,
+              "unit": "repetitions"
+            },
+            {
+              "key": "ruqya",
+              "label": "أعوذ بالله وقدرته من شر ما أجد وأحاذر",
+              "value": 7,
+              "unit": "repetitions"
+            }
+          ],
+          "requires_component_counts": true
         }
       }
     },
@@ -26391,18 +26457,50 @@
           "display": "الْبَسْمَلَةُ ثَلَاثًا، وَالتَّعَوُّذُ سَبْعَ مَرَّاتٍ",
           "value": 3,
           "options": [
+            3,
             7
           ],
           "flexible": false,
           "source": "V12_source_default_count",
-          "editable": true
+          "editable": true,
+          "components": [
+            {
+              "key": "basmala",
+              "label": "بسم الله",
+              "value": 3,
+              "unit": "repetitions"
+            },
+            {
+              "key": "ruqya",
+              "label": "أعوذ بالله وقدرته من شر ما أجد وأحاذر",
+              "value": 7,
+              "unit": "repetitions"
+            }
+          ],
+          "requires_component_counts": true,
+          "normalization_note": "The source text specifies different repetition counts for distinct parts. Keep the full component breakdown; the scalar value remains the primary editable count for compatibility."
         },
         "ijtihadi": {
           "value": 3,
           "source": "default_fallback",
           "is_fallback": true,
           "editable": true,
-          "rule_id": null
+          "rule_id": null,
+          "components": [
+            {
+              "key": "basmala",
+              "label": "بسم الله",
+              "value": 3,
+              "unit": "repetitions"
+            },
+            {
+              "key": "ruqya",
+              "label": "أعوذ بالله وقدرته من شر ما أجد وأحاذر",
+              "value": 7,
+              "unit": "repetitions"
+            }
+          ],
+          "requires_component_counts": true
         }
       }
     },
@@ -28067,18 +28165,50 @@
           "display": "الْبَسْمَلَةُ ثَلَاثًا، وَالتَّعَوُّذُ سَبْعَ مَرَّاتٍ",
           "value": 3,
           "options": [
+            3,
             7
           ],
           "flexible": false,
           "source": "V12_source_default_count",
-          "editable": true
+          "editable": true,
+          "components": [
+            {
+              "key": "basmala_context",
+              "label": "بسم الله قبل الدعاء",
+              "value": 3,
+              "unit": "repetitions"
+            },
+            {
+              "key": "dua",
+              "label": "أعوذ بعزة الله وقدرته من شر ما أجد وأحاذر",
+              "value": 7,
+              "unit": "repetitions"
+            }
+          ],
+          "requires_component_counts": true,
+          "normalization_note": "The source text specifies different repetition counts for distinct parts. Keep the full component breakdown; the scalar value remains the primary editable count for compatibility."
         },
         "ijtihadi": {
           "value": 3,
           "source": "default_fallback",
           "is_fallback": true,
           "editable": true,
-          "rule_id": null
+          "rule_id": null,
+          "components": [
+            {
+              "key": "basmala_context",
+              "label": "بسم الله قبل الدعاء",
+              "value": 3,
+              "unit": "repetitions"
+            },
+            {
+              "key": "dua",
+              "label": "أعوذ بعزة الله وقدرته من شر ما أجد وأحاذر",
+              "value": 7,
+              "unit": "repetitions"
+            }
+          ],
+          "requires_component_counts": true
         }
       }
     },
@@ -59740,11 +59870,18 @@
         "ijtihadi",
         "rule"
       ],
-      "rule_id": "optional"
+      "rule_id": "optional",
+      "component_support": "Optional components array may override component counts for multi-part items; a scalar value override applies only to the primary count and must not erase component details."
     },
     "rule_storage": "group_catalog[].count_rules",
     "note": "A seeded ijtihadi value sourced from default_count is an editable fallback, not an authenticated ijtihadi recommendation. Source-group override inheritance applies only when composing a custom group and only to items selected from that source.",
-    "inherited_source_conflict": "require_explicit_target_group_override"
+    "inherited_source_conflict": "require_explicit_target_group_override",
+    "component_count_support": {
+      "enabled": true,
+      "storage": "item.count_settings.default.components and item.count_settings.ijtihadi.components",
+      "rule": "Use component counts for multi-part adhkar whose source text explicitly assigns different repetition counts to different phrases. Do not collapse these into one scalar count.",
+      "legacy_compatibility": "Keep value as the primary scalar count for older clients; newer clients should render and edit components when requires_component_counts is true."
+    }
   },
   "group_catalog": [
     {
@@ -61708,13 +61845,14 @@
     "subgroup_count": 42,
     "explicit_subgroup_memberships": 410,
     "group_items_without_source_subgroup": 171,
-    "note": "Subgroups are source-derived labels and canonical item references. Items without a source subgroup remain in their parent group under unassigned_item_ids; no item is omitted or reclassified."
+    "note": "Subgroups are source-derived labels and canonical item references. Items without a source subgroup remain in their parent group under unassigned_item_ids; no item is omitted or reclassified. Source subgroup labels may overlap: the same canonical item can appear under multiple original subgroup headings. Preserve each source placement; deduplicate only when resolving a composed custom group's final item_ids.",
+    "overlapping_memberships_allowed": true
   },
   "custom_group_model": {
     "version": 1,
     "collection": "custom_groups",
     "id_prefix": "custom_group_",
-    "display_name_source": "master_items[].name; fallback to item text when name is blank",
+    "display_name_source": "master_items[].name only; blank names remain blank and must not be generated from dhikr text",
     "selectable_sources": [
       "group_catalog",
       "subgroup_catalog"
@@ -61765,7 +61903,56 @@
       "explicit_custom_override": "Resolves any inherited conflict for that item."
     },
     "empty_initial_state": true,
-    "note": "Custom groups are user-created compositions of existing groups/subgroups, with the canonical library as a fallback. The flattened item_ids list is an ordered, deduplicated index of canonical IDs, not copied dhikr records."
+    "note": "Custom groups are user-created compositions of existing groups/subgroups, with the canonical library as a fallback. The flattened item_ids list is an ordered, deduplicated index of canonical IDs, not copied dhikr records.",
+    "blank_name_behavior": {
+      "name": "preserve_empty",
+      "display": "show dhikr text as a content preview, not as an invented name",
+      "internal_ids": "never shown to users"
+    }
   },
-  "custom_groups": []
+  "custom_groups": [],
+  "count_integrity_audit": {
+    "version": 1,
+    "reviewed_exceptions": [
+      {
+        "item_id": 187,
+        "kind": "legacy_numeric_count_conflict",
+        "resolution": "normalized editable default to the explicit Arabic source count of four; original numeric_count preserved"
+      },
+      {
+        "item_id": 205,
+        "kind": "legacy_numeric_count_conflict",
+        "resolution": "normalized editable default to the explicit Arabic source count of four; original numeric_count preserved"
+      },
+      {
+        "item_id": 207,
+        "kind": "multi_part_count",
+        "resolution": "preserved three repetitions for istighfar and one for the following supplication as separate count components"
+      },
+      {
+        "item_id": 244,
+        "kind": "multi_part_count",
+        "resolution": "preserved three repetitions for basmala and seven for the ruqya as separate count components"
+      },
+      {
+        "item_id": 253,
+        "kind": "multi_part_count",
+        "resolution": "preserved three repetitions for basmala and seven for the ruqya as separate count components"
+      },
+      {
+        "item_id": 268,
+        "kind": "multi_part_count",
+        "resolution": "preserved three repetitions for basmala context and seven for the supplication as separate count components"
+      }
+    ],
+    "untouched_legacy_fields": [
+      "default_count",
+      "numeric_count",
+      "ijtihadi_count",
+      "count_variants",
+      "source",
+      "source_ijtihadi_text_ar"
+    ],
+    "no_content_deleted": true
+  }
 }
