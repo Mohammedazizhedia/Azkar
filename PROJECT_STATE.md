@@ -1,3 +1,10 @@
+## 2026-12-26 — Target/progress isolation acceptance test
+
+- Added an instrumentation test that changes an ijtihadi target from 3 to 7 while the achieved daily progress remains 4.
+- This locks the requirement that ijtihadi rules alter the target only, never the achieved count.
+- Combined with the reversible V12 source-selection fix and V12-only test cleanup, run the full verification gate on this main head.
+- No APK and no emulator.
+
 ## 2026-12-26 — V12 source selection hardening
 
 - Replaced stale V11-dependent tests with V12 source assertions and isolated merge fixtures.
