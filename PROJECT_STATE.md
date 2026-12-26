@@ -5756,3 +5756,12 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - [ ] Add new personal dhikr directly from the shared picker and select it immediately.
 - [ ] Audit/migrate all remaining group create/edit entry points; remove old paths only after caller migration.
 - Status: partial implementation committed; global manager integration, add-new-dhikr, regression tests and exact-head CI remain pending. No APK or emulator.
+
+## 2026-12-26 — Unified group editor implementation update
+- Shared picker is now integrated into both Daily Plan and the global user-group manager.
+- Global create/edit is one dialog: name, description, color, members, and order. The old separate member-edit dialog/button has been removed.
+- Group details and ordered member IDs are saved by one controller mutation; regression tests cover atomic create/edit and duplicate member/name rejection.
+- New personal dhikr can be created from the global group member picker, saved once to the personal library, and selected immediately. Daily Plan's picker now also includes existing personal-library dhikr through stable synthetic placement references; the canonical record remains in the personal library.
+- Canonical V11/V12 taxonomy and existing records remain unchanged. Daily Plan still uses its V2 persistence adapter.
+- Latest main: `5d4456e393133b56fbf68c6de02a9be94f9f2fa1`.
+- Verification: run `51987032990` is in progress; previous run `51986768524` exposed a public/internal visibility error, corrected in the latest commit. No APK or emulator.
