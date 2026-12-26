@@ -1176,33 +1176,28 @@ internal fun DailyPlanDashboardV2Content(
                                                 .toList()
                                                 .sortedBy { (groupKey, _) -> adhkarGroupOrder[groupKey.first] ?: Int.MAX_VALUE }
                                         }
-                                        val firstAdhkarGroupIndexById = remember(adhkarItemsByUserGroup) {
-                                            adhkarItemsByUserGroup.mapIndexedNotNull { index, entry ->
-                                                entry.first.first?.let { it to index }
-                                            }.toMap()
-                                        }
-                                        if (adhkarItemsByUserGroup.isNotEmpty()) {
+                                        if (adhkarItemsByPlanGroup.isNotEmpty()) {
                                             Column(
                                                 modifier = Modifier.fillMaxWidth(),
                                                 verticalArrangement = Arrangement.spacedBy(4.dp),
                                                 horizontalAlignment = Alignment.End
                                             ) {
-                                                adhkarItemsByUserGroup.forEachIndexed { groupIndex, (groupKey, unsortedGroupItems) ->
+                                                adhkarItemsByPlanGroup.forEachIndexed { groupIndex, (groupKey, unsortedGroupItems) ->
                                                     val planGroupId = groupKey.first
                                                     val progressContextId = groupKey.second
-                                                    val groupItems = remember(unsortedGroupItems, adhkarMembershipOrder, userGroupId) {
+                                                    val groupItems = remember(unsortedGroupItems, adhkarMembershipOrder, planGroupId) {
                                                         unsortedGroupItems.sortedBy { projected ->
                                                             val canonicalId = projected.item.canonicalContentId
-                                                            canonicalId?.let { adhkarMembershipOrder[userGroupId]?.get(it) } ?: Int.MAX_VALUE
+                                                            canonicalId?.let { adhkarMembershipOrder[planGroupId]?.get(it) } ?: Int.MAX_VALUE
                                                         }
                                                     }
                                                     val groupMemberIdsForCard = groupItems.mapNotNull { it.item.canonicalContentId }.distinct()
                                                     val groupCompletedForCard = groupMemberIdsForCard.count { dhikrId ->
-                                                        val progressContext = progressContextId ?: userGroupId
+                                                        val progressContext = progressContextId ?: planGroupId
                                                         val current = progressContext?.let { contextId ->
                                                             dailyDhikrContextTotals[DailyPlanDhikrProgress.contextKey(dhikrId, contextId)] ?: 0
                                                         } ?: (dailyDhikrTotals[dhikrId] ?: 0)
-                                                        current >= resolveAdhkarTarget(dhikrId, userGroupId, 1).coerceAtLeast(1)
+                                                        current >= resolveAdhkarTarget(dhikrId, planGroupId, 1).coerceAtLeast(1)
                                                     }
                                                     val groupPercentForCard = if (groupMemberIdsForCard.isEmpty()) 0 else
                                                         (groupCompletedForCard * 100 / groupMemberIdsForCard.size).coerceIn(0, 100)
@@ -1224,7 +1219,7 @@ internal fun DailyPlanDashboardV2Content(
                                                                     verticalArrangement = Arrangement.spacedBy(2.dp)
                                                                 ) {
                                                                     Text(
-                                                                        userGroupId?.let { adhkarGroupNames[it] ?: "مجموعة محفوظة" }
+                                                                        planGroupId?.let { adhkarGroupNames[it] ?: "مجموعة محفوظة" }
                                                                             ?: placementLabel(section.placement),
                                                                         color = sectionAccent,
                                                                         fontSize = 15.sp,
@@ -1265,9 +1260,9 @@ internal fun DailyPlanDashboardV2Content(
                                                                         ?: existingDhikr?.initialTarget
                                                                         ?: 1
                                                                     val target = existingDhikr?.let {
-                                                                        resolveAdhkarTarget(it.id, userGroupId, sourceTarget)
+                                                                        resolveAdhkarTarget(it.id, planGroupId, sourceTarget)
                                                                     } ?: sourceTarget.coerceAtLeast(1)
-                                                                    val groupTitle = userGroupId?.let { adhkarGroupNames[it] }
+                                                                    val groupTitle = planGroupId?.let { adhkarGroupNames[it] }
                                                                         ?: placementLabel(section.placement)
                                                                     val cardDhikr = existingDhikr?.copy(
                                                                         id = canonicalId,
@@ -1296,7 +1291,7 @@ internal fun DailyPlanDashboardV2Content(
                                                                             sourceDefaultCount = canonicalPlacement?.repetition?.defaultCount
                                                                         )
                                                                     }
-                                                                    val progressContext = progressContextId ?: userGroupId
+                                                                    val progressContext = progressContextId ?: planGroupId
                                                                     val count = progressContext?.let { contextId ->
                                                                         dailyDhikrContextCounts[
                                                                             DailyPlanDhikrProgress.contextKey(canonicalId, contextId)
@@ -1409,9 +1404,9 @@ internal fun DailyPlanDashboardV2Content(
                                                                             placementIds,
                                                                             targetMap,
                                                                             presentation.date,
-                                                                            userGroupId?.let { adhkarGroupNames[it] ?: "مجموعة محفوظة" } ?: placementLabel(section.placement),
-                                                                            userGroupId,
-                                                                            progressContextId ?: userGroupId,
+                                                                            planGroupId?.let { adhkarGroupNames[it] ?: "مجموعة محفوظة" } ?: placementLabel(section.placement),
+                                                                            planGroupId,
+                                                                            progressContextId ?: planGroupId,
                                                                             groupItems.map { it.item.id }
                                                                         )
                                                                     },
@@ -1915,11 +1910,11 @@ internal fun DailyPlanDashboardV2Content(
                                                                 )
                                                             }
                                                         if (displayDhikr != null) {
-                                                            val userGroupId = item.adhkarGroupId
+                                                            val planGroupId = item.adhkarGroupId
                                                             val adhkarCount = item.adhkarProgressContextId?.takeIf { it.isNotBlank() }?.let { contextId ->
                                                                 dailyDhikrContextCounts[DailyPlanDhikrProgress.contextKey(dhikrId, contextId)] ?: 0
                                                             } ?: (dailyDhikrCounts[dhikrId] ?: 0)
-                                                            val groupSequence = userGroupId?.let { adhkarMemberIdsByGroup[it]?.indexOf(dhikrId) }
+                                                            val groupSequence = planGroupId?.let { adhkarMemberIdsByGroup[it]?.indexOf(dhikrId) }
                                                                 ?.takeIf { it >= 0 }?.plus(1)
                                                                 ?: (memberIds.indexOf(dhikrId) + 1).coerceAtLeast(1)
                                                             val cardDhikr = displayDhikr.copy(
