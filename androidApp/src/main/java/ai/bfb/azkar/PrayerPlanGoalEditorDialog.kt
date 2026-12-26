@@ -254,7 +254,7 @@ internal fun PrayerPlanGoalEditorDialog(
                                 { _, hour, minute -> executionTimeText = "%02d:%02d".format(java.util.Locale.US, hour, minute) },
                                 initial.hour,
                                 initial.minute,
-                                true
+                                false
                             ).show()
                         }) { Text("الساعة") }
                     },
