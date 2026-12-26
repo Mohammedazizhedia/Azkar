@@ -386,7 +386,13 @@ internal fun DailyPlanDashboardV2Screen(
             verificationColorStyle = verificationColorStyle,
             onOpenAdhkar = onOpenAdhkar,
             onUserGroupTreeChanged = onUserGroupTreeChanged,
-            onOpenQuran = onOpenQuran,
+            onOpenQuran = { projected, date ->
+                planUiPreferences.edit()
+                    .putInt("scroll_offset", planScrollState.value)
+                    .putString("selected_date", date.toString())
+                    .apply()
+                onOpenQuran(projected, date)
+            },
             onQuranRuleChanged = {
                 refreshToken++
                 runCatching { DailyPlanAlarmScheduler.scheduleUpcoming(context.applicationContext) }
@@ -931,7 +937,10 @@ internal fun DailyPlanDashboardV2Content(
                                     label = label,
                                     selected = selectedWorkspace == workspace,
                                     palette = palette,
-                                    onClick = { selectedWorkspace = workspace }
+                                    onClick = {
+                                        selectedWorkspace = workspace
+                                        planUiPreferences.edit().putString("workspace", workspace.name).apply()
+                                    }
                                 )
                             }
                         }
@@ -1059,7 +1068,10 @@ internal fun DailyPlanDashboardV2Content(
                                                 label = label,
                                                 selected = selectedViewAxis == axis,
                                                 palette = palette,
-                                                onClick = { selectedViewAxis = axis }
+                                                onClick = {
+                                                     selectedViewAxis = axis
+                                                     planUiPreferences.edit().putString("view_axis", axis?.name).apply()
+                                                 }
                                             )
                                         }
                                 }
