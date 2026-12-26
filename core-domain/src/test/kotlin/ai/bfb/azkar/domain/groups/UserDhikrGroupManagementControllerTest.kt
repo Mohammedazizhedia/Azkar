@@ -181,4 +181,19 @@ class UserDhikrGroupManagementControllerTest {
         assertEquals(savesAfterEdit, repository.saves)
     }
 
+    @Test
+    fun saveGroupRejectsDuplicateSiblingNamesWithoutSaving() {
+        val repository = InMemoryRepository()
+        val controller = UserDhikrGroupManagementController(repository)
+        controller.saveGroup(null, "one", "الصباح", "", "#2F8F78", null, emptyList(), 10L)
+        val savesBefore = repository.saves
+
+        assertThrows(IllegalArgumentException::class.java) {
+            controller.saveGroup(null, "two", "الصباح", "", "#2F8F78", null, listOf("d1"), 11L)
+        }
+
+        assertEquals(savesBefore, repository.saves)
+        assertEquals(listOf("one"), repository.tree.groups.map { it.id })
+    }
+
 }
