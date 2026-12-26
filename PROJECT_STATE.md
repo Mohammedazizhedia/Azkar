@@ -5,7 +5,7 @@
 - Completed the new card's missing behavior: favorite/note/edit/trash actions, reorder handle, completed-card swipe dismissal, source/virtue/repetition and editorial-status details, verification indicator modes, responsive header, target/count controls, and reduced-motion handling.
 - Kept counter/session mutations delegated to the existing route callbacks; card selection is presentation-only and does not migrate or rewrite Adhkar records or progress.
 - Added domain-default and SharedPreferences round-trip coverage for the design preference.
-- **Verification status:** source changes are committed on `main`; Kotlin compilation, tests and lint have not yet been run. No APK or emulator run was requested or started.
+- **Verification status:** verification-only GitHub Actions run `51930993462` is in progress for Kotlin compilation, unit tests, Android test compilation and lint. APK and emulator jobs are skipped; no APK has been built.
 
 # 2026-12-26 — Restore V11 runtime source for Daily Plan compatibility
 
