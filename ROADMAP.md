@@ -4858,3 +4858,17 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [ ] Run import/unit/compile/lint validation; do not build APK or run emulator unless explicitly requested.
 
 **Current V12 status counts:** 71 verified · 271 under_review · 39 ijtihad · 7 rejected.
+
+
+## 2026-12-26 — Text completion milestone
+
+- [x] Complete 14 incomplete Quranic texts from Mushaf references.
+- [x] Remove stray ellipsis markers from 10 complete Quranic texts.
+- [x] Complete sleep supplication 305, istikhara 343 (Bukhari 1166), and Arafah text 350 (disputed grading retained).
+- [x] Mark partial duplicates 52→53, 159→158, 344→343 without deleting source rows.
+- [ ] Split composite record 342 into independently sourced supplications.
+- [ ] Consolidate duplicate records while preserving all source IDs and group memberships.
+- [ ] Correct remaining 266 under_review records in batches, prioritizing confirmed wording/count/context.
+- [ ] Run importer, unit, compilation, and lint validation. No APK or emulator unless explicitly requested.
+
+**Current status:** 76 verified · 266 under_review · 39 ijtihad · 7 rejected.
