@@ -81,7 +81,31 @@ object ContentPackageJsonCodec {
                             noteAr = repetitionJson.nullableString("noteAr"),
                             sourceTextAr = repetitionJson.nullableString("sourceTextAr"),
                             ijtihadiCount = repetitionJson.nullableInt("ijtihadiCount"),
-                            sourceIjtihadiTextAr = repetitionJson.nullableString("sourceIjtihadiTextAr")
+                            sourceIjtihadiTextAr = repetitionJson.nullableString("sourceIjtihadiTextAr"),
+                            defaultComponents = repetitionJson.optJSONArray("defaultComponents")?.let { array ->
+                                buildList { for (componentIndex in 0 until array.length()) {
+                                    val component = array.getJSONObject(componentIndex)
+                                    add(RepetitionComponent(
+                                        key = component.getString("key"),
+                                        labelAr = component.getString("labelAr"),
+                                        value = component.getInt("value"),
+                                        unit = component.optString("unit", "repetitions")
+                                    ))
+                                } }
+                            }.orEmpty(),
+                            ijtihadiComponents = repetitionJson.optJSONArray("ijtihadiComponents")?.let { array ->
+                                buildList { for (componentIndex in 0 until array.length()) {
+                                    val component = array.getJSONObject(componentIndex)
+                                    add(RepetitionComponent(
+                                        key = component.getString("key"),
+                                        labelAr = component.getString("labelAr"),
+                                        value = component.getInt("value"),
+                                        unit = component.optString("unit", "repetitions")
+                                    ))
+                                } }
+                            }.orEmpty(),
+                            requiresComponentCounts = repetitionJson.optBoolean("requiresComponentCounts", false),
+                            flexible = repetitionJson.optBoolean("flexible", false)
                         ),
                         timingNoteAr = item.nullableString("timingNoteAr"),
                         occasionTriggers = HijriOccasionTrigger.fromJsonArray(
@@ -152,6 +176,16 @@ object ContentPackageJsonCodec {
                 .putNullable("sourceTextAr", item.repetition.sourceTextAr)
                 .putNullable("ijtihadiCount", item.repetition.ijtihadiCount)
                 .putNullable("sourceIjtihadiTextAr", item.repetition.sourceIjtihadiTextAr)
+                .put("defaultComponents", JSONArray().apply { item.repetition.defaultComponents.forEach { component ->
+                    put(JSONObject().put("key", component.key).put("labelAr", component.labelAr)
+                        .put("value", component.value).put("unit", component.unit))
+                } })
+                .put("ijtihadiComponents", JSONArray().apply { item.repetition.ijtihadiComponents.forEach { component ->
+                    put(JSONObject().put("key", component.key).put("labelAr", component.labelAr)
+                        .put("value", component.value).put("unit", component.unit))
+                } })
+                .put("requiresComponentCounts", item.repetition.requiresComponentCounts)
+                .put("flexible", item.repetition.flexible)
             placements.put(
                 JSONObject()
                     .put("id", item.id)
