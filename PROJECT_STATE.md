@@ -1,10 +1,9 @@
-## 2026-12-26 — Schedule validation hardening
+## 2026-12-26 — Exact-head verification passed
 
-- Fixed Quran schedule validation: weekly recurrence cannot be saved without at least one selected weekday; invalid or earlier end dates now disable saving.
-- Confirmed Adhkar and Prayer already enforce non-empty weekly selections and validate end dates.
-- Source fix: `9f71ac80f2317b1f7e7df25e6ff6f3f9220a4d14`. The earlier verification run `51943174125` is still checking a previous head; exact-head verification is being triggered now. No APK or emulator.
-
----
+- Exact `main` head `c965427133dda4e25cefa77c4226b4c20ba50f0d` passed the `Android Verification and Release Candidate` workflow (`51944339465`).
+- Kotlin compilation, unit tests, Android test compilation, and lint all passed; reports uploaded.
+- Stable signing-key verification, APK build, and emulator instrumentation were skipped by workflow design. No APK was produced and no emulator was run.
+- Remaining acceptance gate: install/test on phone and Huawei MatePad (portrait/landscape), verify the full Create/View/Done flow and Quran reader return behavior. Build an APK only after explicit user request.
 
 ## 2026-12-26 — Responsive schedule selectors and named Adhkar cards
 
