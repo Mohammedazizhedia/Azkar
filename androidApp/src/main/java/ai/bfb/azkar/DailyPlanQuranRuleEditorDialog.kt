@@ -416,14 +416,13 @@ internal fun DailyPlanQuranRuleEditorDialog(
                                 }
                                 if (weekdays.isEmpty()) Text("اختر يومًا واحدًا على الأقل.", color = MaterialTheme.colorScheme.error)
                             }
-                            QuranScheduleKind.MONTHLY -> OutlinedTextField(
-                                value = monthDays,
-                                onValueChange = { monthDays = it.filter { c -> c.isDigit() || c == ',' || c == '،' || c.isWhitespace() }.take(40) },
-                                modifier = Modifier.fillMaxWidth(),
-                                singleLine = true,
-                                label = { Text("أيام الشهر (مثال: 1، 15، 30)") },
-                                isError = monthDays.isNotBlank() && !validSchedule
-                            )
+                            QuranScheduleKind.MONTHLY -> {
+                                DailyPlanMonthlyDayPicker(
+                                    selectedDays = parsedMonthDays,
+                                    onSelectionChange = { monthDays = it.sorted().joinToString(",") }
+                                )
+                                if (!validSchedule) Text("اختر يومًا واحدًا على الأقل من 1 إلى 31.", color = MaterialTheme.colorScheme.error)
+                            }
                             QuranScheduleKind.DAILY -> Text("يتكرر كل يوم من تاريخ البداية.", style = MaterialTheme.typography.bodySmall)
                             QuranScheduleKind.YEARLY -> {
                                 Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
