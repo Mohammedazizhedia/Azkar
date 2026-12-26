@@ -6,6 +6,16 @@ import java.util.Locale
  * New user-owned hierarchy. It is intentionally separate from source-package
  * taxonomy and from CustomDhikrGroup, which remains the legacy V1 read format.
  */
+data class UserDhikrSourceSelection(
+    val groupId: String,
+    val subgroupId: String? = null
+) {
+    init {
+        require(groupId.isNotBlank())
+        require(subgroupId == null || subgroupId.isNotBlank())
+    }
+}
+
 data class UserDhikrGroup(
     val id: String,
     val name: String,
@@ -16,14 +26,19 @@ data class UserDhikrGroup(
     val position: Int = 0,
     val description: String = "",
     val colorHex: String = "#2F8F78",
-    /** Ordered references to other canonical groups; content is never copied. */
-    val includedGroupIds: List<String> = emptyList()
+    /** Ordered references to other user-owned groups; content is never copied. */
+    val includedGroupIds: List<String> = emptyList(),
+    val directDhikrIds: List<String> = dhikrIds,
+    val sourceSelections: List<UserDhikrSourceSelection> = emptyList()
 ) {
     init {
         require(id.isNotBlank())
         require(name.isNotBlank() && name.length <= 80)
         require(dhikrIds.all { it.isNotBlank() })
         require(dhikrIds.distinct().size == dhikrIds.size)
+        require(directDhikrIds.all { it.isNotBlank() } && directDhikrIds.distinct().size == directDhikrIds.size)
+        require(directDhikrIds.all { it in dhikrIds })
+        require(sourceSelections.distinct().size == sourceSelections.size)
         require(createdAtEpochMillis > 0)
         require(updatedAtEpochMillis >= createdAtEpochMillis)
         require(parentId == null || parentId.isNotBlank())
@@ -207,6 +222,7 @@ object UserDhikrGroupOperations {
         return UserDhikrGroupTree(tree.groups.map {
             if (it.id == groupId) it.copy(
                 dhikrIds = it.dhikrIds + dhikrId,
+                directDhikrIds = (it.directDhikrIds + dhikrId).distinct(),
                 updatedAtEpochMillis = nowEpochMillis
             ) else it
         })
@@ -224,6 +240,7 @@ object UserDhikrGroupOperations {
         return UserDhikrGroupTree(tree.groups.map {
             if (it.id == groupId) it.copy(
                 dhikrIds = it.dhikrIds - dhikrId,
+                directDhikrIds = it.directDhikrIds - dhikrId,
                 updatedAtEpochMillis = nowEpochMillis
             ) else it
         })
@@ -249,10 +266,12 @@ object UserDhikrGroupOperations {
             when (group.id) {
                 source.id -> group.copy(
                     dhikrIds = group.dhikrIds - dhikrId,
+                    directDhikrIds = group.directDhikrIds - dhikrId,
                     updatedAtEpochMillis = nowEpochMillis
                 )
                 destination.id -> group.copy(
                     dhikrIds = group.dhikrIds + dhikrId,
+                    directDhikrIds = (group.directDhikrIds + dhikrId).distinct(),
                     updatedAtEpochMillis = nowEpochMillis
                 )
                 else -> group
