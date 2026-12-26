@@ -260,12 +260,16 @@ class DailyPlanRulesTest {
     @Test fun monthlyRoutineSupportsSeveralSelectedDaysAndSkipsMissingCalendarDates() {
         val recurrence = PlanRecurrence.MonthlyDays(
             anchorDate = LocalDate.of(2026, 1, 1),
-            daysOfMonth = setOf(1, 15, 31)
+            daysOfMonth = setOf(13, 14, 15, 31)
         )
-        assertTrue(recurrence.occursOn(LocalDate.of(2026, 1, 1)))
+        assertFalse(recurrence.occursOn(LocalDate.of(2026, 1, 1)))
+        assertTrue(recurrence.occursOn(LocalDate.of(2026, 1, 13)))
+        assertTrue(recurrence.occursOn(LocalDate.of(2026, 1, 14)))
         assertTrue(recurrence.occursOn(LocalDate.of(2026, 1, 15)))
         assertTrue(recurrence.occursOn(LocalDate.of(2026, 1, 31)))
-        assertTrue(recurrence.occursOn(LocalDate.of(2026, 2, 1)))
+        assertFalse(recurrence.occursOn(LocalDate.of(2026, 2, 1)))
+        assertTrue(recurrence.occursOn(LocalDate.of(2026, 2, 13)))
+        assertTrue(recurrence.occursOn(LocalDate.of(2026, 2, 14)))
         assertTrue(recurrence.occursOn(LocalDate.of(2026, 2, 15)))
         assertFalse(recurrence.occursOn(LocalDate.of(2026, 2, 28)))
         assertTrue(recurrence.occursOn(LocalDate.of(2026, 3, 31)))
