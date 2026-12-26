@@ -1,5 +1,14 @@
 package ai.bfb.azkar
 
+/**
+ * LEGACY V1 COMPATIBILITY / MIGRATION ONLY.
+ *
+ * The active Daily Plan UI is DailyPlanDashboardV2Screen. Keep the V1 task
+ * payloads and helpers here isolated for verified historical migration and
+ * downgrade/recovery compatibility; never route the app back to this model
+ * or use it as the authoring/progress store for V2.
+ */
+
 import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
