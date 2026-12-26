@@ -62189,14 +62189,16 @@
         "status": "resolved",
         "resolution_code": "duplicate_alias_preserved",
         "note": "سجل مصدر مقتطف مكرر؛ يحفظ كسجل مصدر، ويرتبط قانونيًا بالسجل 53. لا يحذف النص الأصلي ولا ينشأ ذكر ثانٍ في runtime.",
-        "canonical_id": 53
+        "canonical_id": 53,
+        "source_evidence_preserved": true
       },
       {
         "record_id": 159,
         "status": "resolved",
         "resolution_code": "duplicate_alias_preserved",
         "note": "مقتطف مكرر/متداخل؛ يحفظ كسجل مصدر ويرتبط بالسجل 158. لا ينشأ موضع runtime مكرر.",
-        "canonical_id": 158
+        "canonical_id": 158,
+        "source_evidence_preserved": true
       },
       {
         "record_id": 342,
@@ -62205,7 +62207,8 @@
         "note": "النص الكامل والعدد ثلاثًا صباحًا ومساءً مثبتان في أبي داود 5090. الاسم الفارغ متعمد ويظل فارغًا؛ لم تُعدّل عضويات المجموعات.",
         "references": [
           "https://sunnah.com/abudawud:5090"
-        ]
+        ],
+        "source_evidence_preserved": true
       },
       {
         "record_id": 191,
@@ -62217,7 +62220,8 @@
           "https://sunnah.com/muslim:2691",
           "https://sunnah.com/muslim:2693",
           "https://sunnah.com/abudawud:5077"
-        ]
+        ],
+        "source_evidence_preserved": true
       },
       {
         "record_id": 192,
@@ -62227,7 +62231,8 @@
         "references": [
           "https://sunnah.com/muslim:2691",
           "https://sunnah.com/muslim:2692"
-        ]
+        ],
+        "source_evidence_preserved": true
       },
       {
         "record_id": 247,
@@ -62237,7 +62242,8 @@
         "references": [
           "https://sunnah.com/tirmidhi:3505",
           "https://quran.com/21/87"
-        ]
+        ],
+        "source_evidence_preserved": true
       },
       {
         "record_id": 272,
@@ -62247,7 +62253,8 @@
         "references": [
           "https://sunnah.com/bukhari:3370",
           "https://sunnah.com/muslim:406"
-        ]
+        ],
+        "source_evidence_preserved": true
       },
       {
         "record_id": 278,
@@ -62256,7 +62263,8 @@
         "note": "التهليل ذكر ثابت؛ لا ينسب له عدد مئات من التخريج المذكور. العدد مفتوح، وتبقى صيغة المصدر الاجتهادية محفوظة.",
         "references": [
           "https://sunnah.com/tirmidhi:3383"
-        ]
+        ],
+        "source_evidence_preserved": true
       },
       {
         "record_id": 279,
@@ -62266,7 +62274,8 @@
         "references": [
           "https://sunnah.com/bukhari:6406",
           "https://sunnah.com/muslim:2694"
-        ]
+        ],
+        "source_evidence_preserved": true
       },
       {
         "record_id": 280,
@@ -62275,7 +62284,8 @@
         "note": "التسبيح مشروع مطلقًا؛ لا يثبت تخصيص هذا اللفظ وحده بمائة من المصدر المشار إليه. الصيغ الاجتهادية الأصلية محفوظة.",
         "references": [
           "https://sunnah.com/muslim:2695"
-        ]
+        ],
+        "source_evidence_preserved": true
       },
       {
         "record_id": 281,
@@ -62284,7 +62294,8 @@
         "note": "الحمد ثابت وفضلها في الميزان صحيح؛ لا يحدد المصدر عدد مئات لهذا اللفظ منفردًا. الصيغة الاجتهادية محفوظة.",
         "references": [
           "https://sunnah.com/muslim:223"
-        ]
+        ],
+        "source_evidence_preserved": true
       },
       {
         "record_id": 282,
@@ -62293,7 +62304,8 @@
         "note": "التكبير ذكر مشروع مطلقًا؛ مسلم 223 لا يخصصه بمئات منفردة. الصيغة الاجتهادية الأصلية محفوظة.",
         "references": [
           "https://sunnah.com/muslim:223"
-        ]
+        ],
+        "source_evidence_preserved": true
       }
     ],
     "approval_required_record_ids": []
