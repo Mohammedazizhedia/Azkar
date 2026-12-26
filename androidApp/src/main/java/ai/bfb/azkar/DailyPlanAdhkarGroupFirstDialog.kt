@@ -100,7 +100,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                     OutlinedTextField(value = search, onValueChange = { search = it }, label = { Text("بحث في الأذكار") }, singleLine = true)
                     if (sourcePackage == null) Text("تعذر تحميل موسوعة الأذكار V11.", color = MaterialTheme.colorScheme.error)
                     else LazyColumn(Modifier.fillMaxWidth().heightIn(max = 300.dp)) {
-                        val sections = placements.groupBy { it.sectionTitleAr?.takeIf(String::isNotBlank) ?: "أذكار متنوعة" }
+                        val sections = placements.groupBy { it.sectionTitleAr?.takeIf { title -> title.isNotBlank() } ?: "أذكار متنوعة" }
                         sections.forEach { (section, entries) ->
                             item {
                                 val ids = entries.map { it.id }
@@ -109,7 +109,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                                     Text(section, style = MaterialTheme.typography.titleSmall)
                                 }
                             }
-                            entries.groupBy { it.subgroupTitleAr?.takeIf(String::isNotBlank) ?: "بدون مجموعة فرعية" }.forEach { (subgroup, subgroupEntries) ->
+                            entries.groupBy { it.subgroupTitleAr?.takeIf { title -> title.isNotBlank() } ?: "بدون مجموعة فرعية" }.forEach { (subgroup, subgroupEntries) ->
                                 item {
                                     val ids = subgroupEntries.map { it.id }
                                     Row(Modifier.padding(start = 14.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -143,7 +143,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                         FilterChip(selected = repeat == CleanAdhkarRepeat.YEARLY, onClick = { repeat = CleanAdhkarRepeat.YEARLY }, label = { Text("سنوي") })
                     }
                     if (repeat == CleanAdhkarRepeat.WEEKLY) Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                        DayOfWeek.values().forEach { day -> FilterChip(selected = day in days, onClick = { days = if (day in days) days - day else days + day }, label = { Text(day.name.take(3)) }) }
+                        DayOfWeek.values().forEach { day -> FilterChip(selected = day in days, onClick = { days = if (day in days) days - day else days + day }, label = { Text(day.getDisplayName(java.time.format.TextStyle.SHORT, Locale("ar"))) }) }
                     }
                     OutlinedTextField(value = untilText, onValueChange = { untilText = it }, label = { Text("تاريخ نهاية التكرار YYYY-MM-DD (اختياري)") }, singleLine = true)
                     if (!validUntil) Text("تاريخ النهاية غير صالح.", color = MaterialTheme.colorScheme.error)
