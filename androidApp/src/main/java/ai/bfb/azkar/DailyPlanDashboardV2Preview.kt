@@ -330,7 +330,7 @@ internal fun DailyPlanDashboardV2Screen(
                 calendarMonth = YearMonth.from(selectedDate)
             }
             showMonthCalendar = !showMonthCalendar
-        }) { Text(if (showMonthCalendar) "إخفاء التقويم" else "فتح التقويم الشهري", color = palette.accent) }
+        }) { Text(if (showMonthCalendar) "إخفاء التقويم" else "فتح التقويم الموحد", color = palette.accent) }
         if (showMonthCalendar) {
             when {
                 monthCalendar != null -> DailyPlanV2MonthCalendarView(
@@ -347,10 +347,11 @@ internal fun DailyPlanDashboardV2Screen(
                         calendarFocusDate = next.atDay(minOf(calendarFocusDate.dayOfMonth, next.lengthOfMonth()))
                     },
                     onSelectDate = { date ->
+                        // Keep the unified calendar visible while the selected date's
+                        // full Adhkar, Quran and Prayer requirements refresh below it.
                         selectedDate = date
                         calendarFocusDate = date
                         calendarMonth = YearMonth.from(date)
-                        showMonthCalendar = false
                     },
                     onClose = { showMonthCalendar = false }
                 )
