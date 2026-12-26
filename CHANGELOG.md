@@ -3679,3 +3679,12 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Updated the V12 importer to respect explicit editorial status.
 - Extended the Android asset-import test with status assertions.
 - This is status integration only; source text/count/context corrections remain the next step. No APK or emulator run.
+
+
+## 2026-12-26 — V12 text corrections
+
+- Completed 14 previously incomplete Quranic texts and removed stray ellipses from 10 complete verses.
+- Completed full text for records 305, 343 (istikhara source corrected to Bukhari 1166), and 350 (Arafah; grade remains disputed).
+- Marked partial duplicates 52→53, 159→158, and 344→343 for consolidation; record 342 remains composite.
+- Updated status counts: 76 verified, 266 under review, 39 ijtihad, 7 rejected.
+- No records/groups deleted or moved; no APK or emulator run.
