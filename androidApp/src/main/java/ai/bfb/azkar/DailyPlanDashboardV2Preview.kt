@@ -653,7 +653,7 @@ internal fun DailyPlanDashboardV2Content(
         runCatching {
             val bundle = DailyPlanRuleStore(context.applicationContext).load()
             val routineItems = bundle.routines.flatMap { rule ->
-                rule.items.filter { it.axis == PlanAxis.QURAN }.map { item -> item to "روتيني" }
+                rule.items.filter { it.axis == PlanAxis.QURAN }.map { item -> item to "جدول متكرر" }
             }
             val scheduledItems = bundle.scheduledRules.flatMap { rule ->
                 rule.items.filter { it.axis == PlanAxis.QURAN }.map { item -> item to "مرة واحدة" }
@@ -2392,7 +2392,7 @@ internal fun DailyPlanDashboardV2Content(
                                         mutationError = if (recurrence == null) {
                                             "تم حفظ هدف الصلاة لهذا التاريخ فقط."
                                         } else {
-                                            "تم حفظ هدف الصلاة ضمن الروتين المتكرر."
+                                            "تم حفظ هدف الصلاة ضمن الجدول المتكرر."
                                         }
                                         onQuranRuleChanged()
                                     }.onFailure {
@@ -2945,7 +2945,7 @@ internal fun DailyPlanDashboardV2Content(
                                         } else if (recurrence == null) {
                                             "تم حفظ الورد المجدول في قواعد V2."
                                         } else {
-                                            "تم حفظ الورد الروتيني في قواعد V2."
+                                            "تم حفظ الورد ضمن الجدول المتكرر في قواعد V2."
                                         }
                                         editingQuranItem = null
                                         onQuranRuleChanged()
@@ -3162,7 +3162,7 @@ private fun axisLabel(value: PlanAxis): String = when (value) {
 }
 
 private fun originLabel(value: PlanRuleOrigin): String = when (value) {
-    PlanRuleOrigin.ROUTINE -> "روتين"
+    PlanRuleOrigin.ROUTINE -> "متكرر"
     PlanRuleOrigin.SCHEDULED -> "مجدول"
     PlanRuleOrigin.DATE_OVERRIDE -> "خاص بهذا اليوم"
 }
