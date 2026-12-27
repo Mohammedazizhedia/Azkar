@@ -8076,3 +8076,5 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Added regression coverage for atomic totals, replay protection, migration, decrement, rollover, and restart persistence. CI verification remains pending.
 
 - Lifetime counts are retained even if prayer-date resolution is unavailable; the daily bucket is withheld rather than assigned a fabricated calendar date. Core aggregate persistence now precedes optional activity-history persistence.
+
+- A single event ID is shared across placement progress, Daily Plan progress, undo, activity history, and aggregate persistence for accepted counter actions. Daily/canonical/app-wide totals update atomically; placement progress remains in its existing store.
