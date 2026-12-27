@@ -8061,3 +8061,9 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Removed the obsolete Daily Plan-only operational-day store; legacy preference access is now limited to the one-time verified migration in the shared repository. Added a regression test for preserving corrupt legacy values.
 
 - Moved canonical lifetime baseline reconciliation to IO so opening/scrolling the adhkar list does not synchronously commit counter preferences on the UI thread.
+
+## 2026-12-27 — Atomic daily and lifetime counter ledger
+- Daily operational totals, canonical lifetime totals, and app-wide lifetime total now update atomically in SQLite using one persistent event ID.
+- Added one-time migration of legacy canonical totals and placement baselines without fabricating past daily totals. New lifetime updates no longer split across independent preference writes.
+- Unified ordinary adhkar, Daily Plan, focus, decrement, and completion undo event paths. Reset and hide remain presentation/progress operations and do not erase lifetime totals.
+- Added regression coverage for atomic totals, replay protection, migration, decrement, rollover, and restart persistence. CI verification remains pending.
