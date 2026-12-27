@@ -183,6 +183,7 @@ class AzkarEncyclopediaJsonImporterTest {
         assertEquals("دعاء النوم", alias305.getString("name"))
         assertTrue(canonical225.getString("source_benefit_original").contains("سَاحِرٍ"))
         assertFalse(canonical225.getString("benefit").contains("سَاحِرٍ"))
+        assertEquals(1, imported.dhikr.count { it.id == "encyclopedia-v12-225" })
         val canonicalPlacements = imported.placements.filter { it.dhikrId == "encyclopedia-v12-225" }
         assertEquals(3, canonicalPlacements.size)
         assertTrue(canonicalPlacements.any { it.sectionId == "group_011" })
