@@ -1,3 +1,13 @@
+## 2026-12-27 — V13/V12 comparison and compatibility audit
+
+- Direct source comparison: V12 = 388 source records, 422 master rows, 412 unique canonical items, 28 groups, 623 runtime placements. V13 = 388 source records, 452 master rows, 439 unique canonical items, 29 groups, 651 runtime placements.
+- V13 adds 28 unique canonical items: IDs 446–448 (three Quran supplications), ID 449 (night/day transition supplication in morning and evening groups), and 24 Hadith Qudsi texts in group_029 (IDs 450–471, 474–475). Source rows 472 and 473 are aliases of 457 and 459, not new texts.
+- No source master rows were removed. Ten prior aliases remain; V13 adds alias links 342→198, 472→457, and 473→459. Existing canonical records 411/412 remain text/source/count stable; review metadata for 198 and 342 was reconciled. Group membership changes: Quran supplications +3, morning +1, evening +1, istighfar group 31→30 canonical items because 342 resolves to 198; the new Hadith Qudsi group contains 24 items.
+- V13 active Android source is the V13 asset. V12 JSON remains untouched. The importer intentionally retains the encyclopedia-v12 ID namespace for lineage compatibility; this is an ID namespace, not the active content version.
+- Compatibility gap discovered: old V12 canonical ID 342 becomes alias 342→198 in V13. The importer emits only canonical ID 198 and its new placement IDs, so existing per-placement favorites/notes/progress or lifetime totals keyed to old ID 342 may not automatically follow. V12 source itself and user preference stores are not deleted, but alias-key migration is still required before declaring zero-loss compatibility.
+- V13 importer unit tests added for 439 canonical items, 651 placements, 29 groups, Hadith Qudsi group visibility, ID 449 in morning/evening, and alias resolution 342→198. Existing Android instrumentation test also imports bundled V13. Exact-main test workflow pending.
+- No APK or emulator. Do not declare final V13 release approval until alias user-data migration is implemented/tested and exact-main unit tests, Android-test compilation, Kotlin compilation, and lint pass.
+
 ## 2026-12-27 — V13 13.0.0 promoted as the active app encyclopedia
 
 - User-approved scope: no new adhkar, groups, or content additions; integrate the existing V13 revision 15 and adopt it officially.
