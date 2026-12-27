@@ -1,3 +1,10 @@
+## 2026-12-27 — Daily Plan adhkar links and group editor stability
+
+- Replaced embedded adhkar cards in V2 Daily Plan groups with a compact group summary and an explicit link that opens the selected adhkar in the normal adhkar session.
+- Converted legacy/direct adhkar rows to link cards rather than rendering old adhkar content inline in the plan.
+- Updated group-source labels to V13 and bounded the group editor dialog layout to avoid unconstrained content measurement.
+- Crash fix is not yet device-verified; no stack trace was available. No APK or emulator.
+
 ## 2026-12-27 — V13 adopted as application baseline
 
 - Recorded the user's explicit approval of V13 as the target application encyclopedia. MainActivity loads the bundled V13 source; app VERSION is 13.0.0 / BUILD_NUMBER 40. The management center shows the active package version and count.
