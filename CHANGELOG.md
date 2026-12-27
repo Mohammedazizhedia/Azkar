@@ -3,7 +3,7 @@
 - Added 39 curated thematic subgroups across the existing parent groups, reusing 96 existing canonical record placements.
 - Organized morning/evening adhkar, sleep recitations, repentance, isti'adhah, Friday/seasons, family, salawat, travel, divine names, tasbih, hardship, prayer positions, prophetic comprehensive supplications, weather, food, mosque entry, and funeral supplication.
 - Reduced unassigned subgroup placements from 98 to 2. Kept record 343 (Istikhara) outside a Rizq subgroup and record 196 (general refuge) outside a Travel subgroup rather than forcing unrelated classifications.
-- Final totals: 399 master rows, 395 canonical records, 28 parent groups, 606 runtime group references, 106 subgroups (42 source-derived + 64 curated), and 620 subgroup references (410 source-derived + 210 curated).
+- Final totals: 399 master rows, 395 unique items (384 canonical source records + 11 curated runtime additions), 28 parent groups, 606 runtime group references, 106 subgroups (42 source-derived + 64 curated), and 620 subgroup references (410 source-derived + 210 curated).
 - Parent group item lists, source-matrix memberships, master text, counts, sources, and editorial statuses were preserved. No new dhikr records, no source reclassification, no APK or emulator.
 
 ## 2026-12-27 — Quranic light, sovereignty, insight, and opening verses
