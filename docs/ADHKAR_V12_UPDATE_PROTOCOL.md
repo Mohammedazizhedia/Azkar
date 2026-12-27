@@ -1,3 +1,11 @@
+## 2026-12-27 — الحالة الحالية للمراجعة السابعة
+
+- أحدث مصدر: V12 revision 7؛ JSON blob SHA: `43af6a365513d27a1f353cccdc67b608685bd0e1`.
+- الأعداد المحسوبة من الملف: 388 source rows، 422 master rows، 412 canonical/unique items، و10 aliases محفوظة؛ 28 مجموعة / 623 إحالة تشغيلية؛ 110 فروع / 699 إحالة (42 مصدرية / 424 إحالة، و68 curated / 275 إحالة).
+- فهرس أدعية الأنبياء: 48 موضعًا عبر 14 نبيًا؛ أعلى ID مستخدم 445.
+- revision 7 صحح صياغة فائدة السجل 262 لتطابق سياق رقية المريض، وحفظ الفائدة السابقة حرفيًا في `source_benefit_original`. لم يتغير متن الذكر أو مصدره أو عدده أو عضويته أو تصنيفه.
+- فحص JSON البنيوي والدلالي نجح على revision 7 في تشغيل GitHub Actions رقم 52121309690. اختبارات Android النهائية وإصدار APK ما زالت بوابة منفصلة ولا تُعد ناجحة قبل ظهور نتيجتها على SHA النهائي.
+
 ## 2026-12-27 — تصحيح ملخص الفروع في المراجعة الخامسة
 
 - أحدث مراجعة للمصدر: revision 5، وملف JSON blob SHA: c902e086992671bb0a50023ed55dd20ad43bd4f2.
@@ -29,11 +37,11 @@
 - `revision`: 5
 - `total_source_records`: 388 (صفوف المصدر الأصلية، لا تخلطها بالسجلات التشغيلية)
 - `total_master_records`: 422 (كل سجلات master بما فيها الإحالات والإضافات التشغيلية)
-- `total_unique_items`: 411 (بعد حل علاقات duplicateOf)
+- `total_unique_items`: 412 (بعد حل علاقات duplicateOf)
 - `group_catalog`: 28 مجموعة
-- `runtime_membership_reference_count`: 622 موضع مجموعة
+- `runtime_membership_reference_count`: 623 موضع مجموعة
 - `subgroup_catalog`: 110 فرعًا
-- `explicit_subgroup_memberships`: 698 إحالة فرعية
+- `explicit_subgroup_memberships`: 699 إحالة فرعية
 - آخر معرّف مستخدم: 445
 - فهرس «أدعية الأنبياء»: 48 موضعًا، مع الاحتفاظ بالنص الواحد ذي المرجعين في سجل واحد.
 
