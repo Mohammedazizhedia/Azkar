@@ -10688,3 +10688,5 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 
 - [x] Keep one-time preference migration off the UI thread and make date resolution consume the already-loaded shared mode.
 - [x] Delay undated plan deep-link resolution until the shared operational-day preference has loaded.
+
+- Run the final no-emulator verification on the current main SHA after separating migration IO from operational-date reads.
