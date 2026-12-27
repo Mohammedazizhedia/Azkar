@@ -8719,21 +8719,23 @@ private fun HomeDashboardScreen(
         val preferred = cardOverride(key).accentHex?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: readableHomeAccent
         return ensureContrast(preferred, listOf(composite), minimum = 3.0)
     }
-    val weeklyActivity = remember(counterEvents) {
-        val today = LocalDate.now()
-        (6 downTo 0).map { offset ->
-            val date = today.minusDays(offset.toLong())
-            counterEvents.filter { event ->
-                Instant.ofEpochMilli(event.occurredAtEpochMillis).atZone(ZoneId.systemDefault()).toLocalDate() == date
-            }.sumOf { event -> event.delta.coerceAtLeast(0) }
-        }
-    }
+
     val prayerRepository = remember(context) { SharedPreferencesPrayerDashboardRepository(context.applicationContext) }
     val prayerSettings = remember(prayerRepository) { runCatching { prayerRepository.load() }.getOrNull() }
     var clock by remember { mutableLongStateOf(System.currentTimeMillis()) }
     val operationalDate = remember(context, clock / 60_000L) {
         runCatching { currentDailyPlanOperationalDate(context, Instant.ofEpochMilli(clock)) }
             .getOrDefault(LocalDate.now())
+    }
+    val weeklyActivity = remember(counterEvents, context, operationalDate, clock / 60_000L) {
+        val totalsByOperationalDate = counterEvents.groupBy { event ->
+            runCatching { currentDailyPlanOperationalDate(context, Instant.ofEpochMilli(event.occurredAtEpochMillis)) }
+                .getOrNull()
+        }
+        (6 downTo 0).map { offset ->
+            totalsByOperationalDate[operationalDate.minusDays(offset.toLong())].orEmpty()
+                .sumOf { event -> event.delta.coerceAtLeast(0) }
+        }
     }
     val todayPlanSource = remember(context, operationalDate, clock / 60_000L) {
         runCatching {
