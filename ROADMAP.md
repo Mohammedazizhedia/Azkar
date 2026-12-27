@@ -10433,3 +10433,12 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [ ] Complete approved prayer reminders: 15 minutes before obligatory prayer, +30/+60/+120 accountability, and post-prayer adhkar reminders with stop boundaries.
 - [ ] Resolve V12 importer/content test failures and pass exact-main Kotlin/tests/Android test compilation/lint.
 - [ ] Device acceptance on Huawei tablet and Android phone after an explicitly requested APK. No APK/emulator now.
+
+
+## V12 source import blocker — 2026-12-27
+
+- [x] Identify runtime failure path: V12 `importDraft` fails before `contentPackages` is populated; Daily Plan receives a null V12 source package.
+- [x] Confirm count mismatch: 406 `master_items` rows vs 388 `total_source_records`; 395 canonical IDs after alias resolution.
+- [x] Confirm additional parity gaps: 12 group-catalog mismatches and 11 subgroup-coverage mismatches.
+- [x] Surface the source import error on the Daily Plan Adhkar creation card.
+- [ ] Reconcile V12 JSON and its group/subgroup catalogs in the separate V12 workstream; do not bypass strict importer validation.
