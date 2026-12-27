@@ -40,3 +40,12 @@ Group: `group_029` — الأحاديث القدسية
 - Hadith Qudsi texts: 24
 - Runtime group placements: 651
 - Parent items without a subgroup: 26 (preserved, not forcibly classified)
+
+
+## Correction recorded in V13 revision 13
+
+A subsequent full-text audit found that these two records are not distinct new hadiths:
+- Record 472 is a parallel source wording for canonical record 457. It is preserved as an alias; no duplicate runtime placement remains.
+- Record 473 repeats canonical record 459. It is preserved as an alias; no duplicate runtime placement remains.
+
+The original records and source evidence were retained. The corrected distinct Hadith Qudsi runtime count after reconciliation is 22.
