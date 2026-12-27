@@ -1,3 +1,12 @@
+## 2026-12-27 — Official V13 13.0.0 activation
+
+- Promoted the existing V13 revision 15 dataset as the active Android encyclopedia; no new adhkar content was added.
+- Switched the bundled app loader and Daily Plan source to `azkar-encyclopedia-v13.source.json`.
+- Preserved V12 source JSON unchanged for prior-release reference and rollback.
+- Kept legacy V12-lineage IDs stable during V13 import to protect existing counters, favorites, notes, and Daily Plan references; new records use the same lineage namespace with their allocated source IDs.
+- Added V13 Android import instrumentation assertions for 452 master records, 439 canonical items, 29 groups, 651 runtime placements, and stable IDs.
+- Set app VERSION to 13.0.0. No APK or emulator; exact-main verification remains pending.
+
 ## 2026-12-27 — V12 loading fallback and active-version disclosure
 
 - Fixed the startup failure path that discarded all displayed content when importing/installing the bundled V12 source failed, even if a readable local package was already installed. The loader now retains that package and surfaces the source error.
