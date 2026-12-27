@@ -7747,3 +7747,8 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Exact-head verification is pending. No APK or emulator run.
 - Added a cross-layer regression test for Daily Plan membership → shared group controller → persisted/reloaded user group, including V12 subgroup references and direct canonical IDs.
 - Exact-main verification is triggered by the test commit; no APK or emulator run.
+
+
+## 2026-12-27 — V12 full structural audit
+- Added `docs/content/V12_FULL_AUDIT_2026-12-27.md` with record, group, subgroup, count, review-linkage, duplicate-candidate, and source-membership findings.
+- No adhkar text, source, count, group, subgroup, or membership was modified. Existing 28-group taxonomy and 26-workbook-tab discrepancy remain approval-gated.
