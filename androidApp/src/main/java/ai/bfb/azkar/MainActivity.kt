@@ -8998,11 +8998,12 @@ private fun HomeDashboardScreen(
                                         Box(Modifier.fillMaxWidth(.72f).fillMaxHeight().clip(RoundedCornerShape(4.dp)).background(tokens.surface2))
                                         Box(Modifier.fillMaxWidth(.72f).fillMaxHeight(value.toFloat() / maxActivity).clip(RoundedCornerShape(4.dp)).background(cardAccentFor("weekly")))
                                     }
-                                    Text(LocalDate.now().minusDays((6 - index).toLong()).dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, Locale("ar", "EG")), color = cardMutedFor("weekly"), fontSize = 7.sp * cardFontScaleFor("weekly"))
+                                    Text(operationalDate.minusDays((6 - index).toLong()).dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, Locale("ar", "EG")), color = cardMutedFor("weekly"), fontSize = 7.sp * cardFontScaleFor("weekly"))
                                 }
                             }
                         }
                         Text("مواظبتك الحالية: $streakDays يوم", color = cardMutedFor("weekly"), fontSize = 9.sp * cardFontScaleFor("weekly"))
+                        Text("إجمالي اليوم: $todayAdhkarTotal • الإجمالي العام: $allTimeAdhkarTotal", color = cardTextFor("weekly"), fontSize = 9.sp * cardFontScaleFor("weekly"), fontWeight = FontWeight.SemiBold)
                     }
                 }
                 DeepObsidianHomeProgressCard(
