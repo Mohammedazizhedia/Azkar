@@ -1,3 +1,13 @@
+## 2026-12-27 — V13 revision 8 Hadith Qudsi batch
+
+- [x] Verify five additional Hadith Qudsi narrations against primary hadith collections and hadith-reference records.
+- [x] Add records 460–464 to `group_029` with narrators, sources, grading, wording-variant notes, and references.
+- [x] Preserve the study-only policy: no repetition count or devotional timing.
+- [x] Update V13 metadata, change ledger, group counters, and batch documentation.
+- [ ] Observe successful V13 schema/semantic validation for the exact revision-8 main commit.
+- [ ] Continue source-based review of further distinct Hadith Qudsi narrations without duplication.
+- [ ] Keep V12 unchanged; no V13 merge, app wiring, APK, or emulator without explicit approval.
+
 ## 2026-12-27 — V13 revision 4 coverage pass
 
 - [x] Verify and add Musa's contextual request at Al-A'raf 7:143 (446).
