@@ -6307,3 +6307,9 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 
 ## 2026-12-27 — Legacy settings retirement requirement
 - The new shared operational-day setting must be the only live setting. Migrate the old Daily Plan preference once, verify persistence, then remove/deactivate old controls and runtime reads. Never keep parallel settings or sync loops. Preserve unrelated preferences and all counter history. Implementation pending.
+
+## 2026-12-27 — Prayer-aware unified operational-day implementation started
+- Added `OperationalDaySettingsRepository` as the shared app-wide source for the three approved modes. It performs a one-time migration from `azkar_daily_plan_operational_day_v1`, verifies the new value, gives an existing shared value precedence, and retires only the old operational-day preference key.
+- Added the app Settings selector for midnight, Fajr-to-Fajr, and Maghrib-to-Maghrib. Fajr/Maghrib boundaries resolve from the saved prayer schedule and its configured timezone; no fixed clock times are used.
+- Daily Plan date resolution and the home weekly adhkar activity grouping now use the shared operational date. Existing exact-boundary tests cover Fajr, Maghrib, and midnight; instrumentation tests cover migration and new-value precedence.
+- This is a partial implementation checkpoint. All adhkar counter surfaces, durable daily/global aggregates, undo/replay guarantees, and full regression verification remain open. V12 remains active; V13 remains isolated.
