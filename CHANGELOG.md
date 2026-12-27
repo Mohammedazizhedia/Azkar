@@ -1,3 +1,9 @@
+## 2026-12-27 — V13 revision 3: reviewed wording variant
+
+- Reviewed records 316/412 against Abu Dawud 3767, Tirmidhi 1858, Bukhari 5376, and Muslim 2022.
+- Kept both separate: 316 is the focused forgetfulness formula; 412 combines initial basmala and forgetfulness instruction. Wording/context are not interchangeable.
+- No content, IDs, counts, memberships, aliases, taxonomy, or V12 changes. V13 remains isolated and unmerged.
+
 ## 2026-12-27 — V13 revision 2: verified alias and citation correction
 
 - Resolved V13 pair 198/342 after source verification: Musnad Ahmad reference is 20430, not 20428; Abu Dawud 5090 confirms the morning/evening repetition context.
