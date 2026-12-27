@@ -1,3 +1,10 @@
+## 2026-12-27 — Atomic counter ledger finalization
+
+- Unified daily, canonical lifetime, and app-wide lifetime aggregates in one SQLite transaction with global event-ID replay protection.
+- Routed Glance widget actions through the same atomic ledger as in-app counters.
+- Preserved lifetime counting when prayer-based operational-date resolution is unavailable, without inventing a daily date.
+- Ensured optional recent-activity history cannot prevent the core counter aggregate from being saved.
+
 ## 2026-12-27 — Unified adhkar progress and counter totals
 
 - Added persistent SQLite operational-day buckets with replay-safe event IDs; daily totals survive rollover and same-day decrements/undo correct the net total.
