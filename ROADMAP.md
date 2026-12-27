@@ -10301,3 +10301,12 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Correct unsupported sorcery/envy-specific benefit wording in canonical 225 and retain the original in `source_benefit_original`.
 - [x] Update canonical count and regression assertions; retain 388 source-history rows and 384 canonical dhikr.
 - [ ] Pass exact-main unit tests, Android test compilation, Kotlin compilation, and lint. No APK or emulator.
+
+## V12 JSON content refinement — 2026-12-27
+
+- [x] Keep 225 as the only canonical/runtime dhikr; preserve source row 305 as a non-imported alias with provenance.
+- [x] Separate daily-plan ruqya into Quranic verses related to ruqya/sihr first, followed by general ruqya and accompanying supplications.
+- [x] Correct unsupported benefit claims in records 249, 252, 259 and 261 while preserving the original benefit text.
+- [x] Correct unsupported fixed-three defaults for records 249, 252, 259 and 261; retain all original count variants and use one as the app default.
+- [x] Update subgroup regression expectations to 45 total (42 source-derived + 3 curated), with 432 references and no missing parent coverage.
+- [ ] Pass exact-main unit tests, Android test compilation, Kotlin compilation and lint before proceeding to app integration. No APK or emulator.
