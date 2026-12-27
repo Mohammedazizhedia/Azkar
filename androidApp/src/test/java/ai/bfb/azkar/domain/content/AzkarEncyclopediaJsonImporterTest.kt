@@ -172,6 +172,20 @@ class AzkarEncyclopediaJsonImporterTest {
         assertEquals(586, imported.placements.size)
         assertEquals(586, imported.placements.map { it.sectionId to it.dhikrId }.distinct().size)
         assertTrue(imported.placements.none { it.sourceItemId in setOf(52, 159, 305, 344) })
+        val canonical225 = (0 until source.getJSONArray("master_items").length())
+            .map { source.getJSONArray("master_items").getJSONObject(it) }.single { it.getInt("id") == 225 }
+        val alias305 = (0 until source.getJSONArray("master_items").length())
+            .map { source.getJSONArray("master_items").getJSONObject(it) }.single { it.getInt("id") == 305 }
+        assertEquals(225, alias305.getInt("duplicateOf"))
+        assertEquals(listOf(225, 305), (0 until canonical225.getJSONArray("source_ids").length())
+            .map { canonical225.getJSONArray("source_ids").getInt(it) })
+        assertTrue(alias305.getString("text").isNotBlank())
+        assertEquals("دعاء النوم", alias305.getString("name"))
+        assertTrue(canonical225.getString("source_benefit_original").contains("سَاحِرٍ"))
+        assertFalse(canonical225.getString("benefit").contains("سَاحِرٍ"))
+        val canonicalPlacements = imported.placements.filter { it.dhikrId == "encyclopedia-v12-225" }
+        assertEquals(3, canonicalPlacements.size)
+        assertTrue(canonicalPlacements.any { it.sectionId == "group_011" })
         val catalog = source.getJSONArray("group_catalog")
         assertEquals(589, (0 until catalog.length()).sumOf {
             catalog.getJSONObject(it).getJSONArray("item_ids").length()
@@ -371,7 +385,7 @@ class AzkarEncyclopediaJsonImporterTest {
     @Test
     fun importerRejectsDeclaredTotalThatDoesNotMatchActualItems() {
         val invalid = originalSourceFile().readText(Charsets.UTF_8)
-            .replaceFirst(Regex("\"total_unique_items\"\\s*:\\s*385"), "\"total_unique_items\": 384")
+            .replaceFirst(Regex("\"total_unique_items\"\\s*:\\s*384"), "\"total_unique_items\": 383")
         assertThrows(IllegalArgumentException::class.java) {
             AzkarEncyclopediaJsonImporter.importDraft(invalid, "invalid-encyclopedia")
         }
