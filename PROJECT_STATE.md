@@ -6339,3 +6339,5 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - The app-wide lifetime display remains the sum of persisted canonical lifetime totals. Canonical lifetime writes remain a separate SharedPreferences transaction; fully atomic cross-store daily/canonical/global event application is still an open hardening item.
 
 - Retired the obsolete `DailyPlanOperationalDayPreferencesStore` runtime class and its store-specific test. The only remaining legacy-key read is the verified one-time migration inside `OperationalDaySettingsRepository`; the old store is no longer available as a second live settings source.
+
+- The legacy canonical-lifetime baseline reconciliation (`ensureLifetimeTotalAtLeast`) is now executed on the IO dispatcher from the item lifecycle; no synchronous SharedPreferences commit is performed on the reading-card composition path.
