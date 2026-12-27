@@ -66659,7 +66659,7 @@
     "overlapping_memberships_allowed": true,
     "source_derived_subgroup_count": 42,
     "curated_runtime_subgroup_count": 68,
-    "curated_runtime_subgroup_memberships": 281,
+    "curated_runtime_subgroup_memberships": 279,
     "curated_runtime_memberships": 260
   },
   "custom_group_model": {
