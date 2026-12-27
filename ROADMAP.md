@@ -1,3 +1,13 @@
+## 2026-12-27 — V13 revision 9 Hadith Qudsi batch
+
+- [x] Verify three additional Hadith Qudsi narrations against primary collections and hadith-reference records.
+- [x] Add records 465–467 to `group_029` with narrators, sources, grading, wording/context notes, and references.
+- [x] Preserve the study-only policy: no repetition count or devotional timing.
+- [x] Update V13 metadata, change ledger, group/subgroup counters, and batch documentation.
+- [ ] Observe successful V13 schema/semantic validation for exact revision-9 commit `4f50c8407b2657d1174143ef68e7d13340888b8d`.
+- [ ] Continue source-based review of further distinct Hadith Qudsi narrations without duplication.
+- [ ] Keep V12 unchanged; no V13 merge, app wiring, APK, or emulator without explicit approval.
+
 ## 2026-12-27 — Atomic counter ledger finalization
 
 - [x] Store event IDs, operational-day totals, canonical lifetime totals, and app-wide lifetime total in one SQLite transaction.
