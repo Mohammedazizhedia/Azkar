@@ -26399,7 +26399,8 @@
         "original_default_count": "ثَلَاثَ مَرَّاتٍ",
         "decision": "no_fixed_count_established_in_cited_source_default_to_one",
         "note": "حديث مسلم 2186 يثبت أصل الرقية، ولا يذكر عدد ثلاث مرات؛ القيمة الافتراضية مرة واحدة لتنظيم العرض وليست تحديدًا تعبديًا."
-      }
+      },
+      "source_default_count_original": "ثَلَاثَ مَرَّاتٍ"
     },
     {
       "id": 250,
@@ -26722,7 +26723,8 @@
         "original_default_count": "ثَلَاثَ مَرَّاتٍ مَعَ الْمَسْحِ بِالْيَدِ الْيُمْنَى",
         "decision": "no_fixed_count_established_in_cited_source_default_to_one",
         "note": "البخاري 5743 ومسلم 2191 يثبتان الدعاء والرقية، ولا يثبت في هذين المرجعين عدد ثلاث مرات؛ القيمة الافتراضية مرة واحدة لتنظيم العرض."
-      }
+      },
+      "source_default_count_original": "ثَلَاثَ مَرَّاتٍ مَعَ الْمَسْحِ بِالْيَدِ الْيُمْنَى"
     },
     {
       "id": 253,
@@ -27616,7 +27618,8 @@
         "original_default_count": "ثَلَاثَ مَرَّاتٍ",
         "decision": "no_fixed_count_established_in_cited_source_default_to_one",
         "note": "المراجع المذكورة لا تثبت عدد ثلاث مرات لهذا المتن؛ القيمة الافتراضية مرة واحدة، مع حفظ العدد الوارد في سجل المصدر ضمن count_variants."
-      }
+      },
+      "source_default_count_original": "ثَلَاثَ مَرَّاتٍ"
     },
     {
       "id": 260,
@@ -27836,7 +27839,8 @@
         "original_default_count": "ثَلَاثَ مَرَّاتٍ",
         "decision": "no_fixed_count_established_in_cited_source_default_to_one",
         "note": "المتن دعاء استعاذة عام، ولا يدل على إبطال السحر أو إحراق الشياطين. لا يثبت عدد ثلاث مرات من العزو المذكور؛ القيمة الافتراضية مرة واحدة."
-      }
+      },
+      "source_default_count_original": "ثَلَاثَ مَرَّاتٍ"
     },
     {
       "id": 262,
