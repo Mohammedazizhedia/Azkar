@@ -3,7 +3,7 @@
 - [x] Add An-Nur 24:35 and Ali 'Imran 3:26 as canonical records and link them to morning, evening, and daily adhkar.
 - [x] Add daily insight/seeing verses (Al-An'am 6:104, Yusuf 12:108, Al-Hajj 22:46, Al-Qiyamah 75:14).
 - [x] Add daily opening/mercy verses (Al-Fath 48:1 and Fatir 35:2) and reuse existing Al-Fath 48:20 and 48:24 records.
-- [x] Add three daily subgroups without changing source-matrix memberships or duplicating verse text.
+- [x] Add three daily subgroups and dedicated morning/evening light-and-sovereignty subgroups without changing source-matrix memberships or duplicating verse text.
 - [x] Keep all verse repetition open; do not imply a special Sunnah count or timing.
 - [ ] Reconcile the existing failing Android unit-test expectations and pass exact-main CI.
 - No APK or emulator.
