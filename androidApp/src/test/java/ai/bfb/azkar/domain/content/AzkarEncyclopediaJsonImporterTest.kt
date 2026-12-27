@@ -226,10 +226,18 @@ class AzkarEncyclopediaJsonImporterTest {
         }
         assertEquals(0, root.getJSONObject("quality_resolution_audit").getJSONArray("quality_followup_record_ids").length())
         assertEquals(true, root.getJSONObject("quality_resolution_audit").getBoolean("non_destructive"))
-        listOf(249, 252, 259, 261).forEach { id ->
+        val noFixedCountIds = listOf(6, 27, 40, 71, 72, 79, 84, 105, 107, 110, 113, 121, 125, 127, 136, 147, 148, 166, 169, 171, 172, 173, 223, 240, 251, 257, 312, 313, 326, 334, 351, 366, 249, 252, 259, 261)
+        noFixedCountIds.forEach { id ->
             assertEquals("item $id should default to one without a sourced fixed count", 1, item(id).getInt("numeric_count"))
-            assertTrue("item $id must preserve the source benefit", item(id).getString("source_benefit_original").isNotBlank())
+            assertTrue("item $id must preserve its source default", item(id).getString("source_default_count_original").isNotBlank())
             assertTrue("item $id must preserve original count variants", item(id).getJSONArray("count_variants").length() > 0)
+        }
+        listOf(136, 223, 257).forEach { id ->
+            assertEquals("item $id explicit ijtihadi count must remain separate", 3, item(id).getInt("ijtihadi_count"))
+            assertEquals(3, item(id).getJSONObject("count_settings").getJSONObject("ijtihadi").getInt("value"))
+        }
+        listOf(249, 252, 259, 261).forEach { id ->
+            assertTrue("item $id must preserve the source benefit", item(id).getString("source_benefit_original").isNotBlank())
         }
         assertFalse(item(261).getString("benefit").contains("السحر"))
         assertFalse(item(261).getString("benefit").contains("الشياطين"))
@@ -254,6 +262,12 @@ class AzkarEncyclopediaJsonImporterTest {
         val salat = repetition(272)
         assertTrue(salat.flexible)
         assertEquals(CountSelectionPolicy.USER_SELECTABLE, salat.selectionPolicy)
+        listOf(6, 27, 40, 71, 72, 79, 84, 105, 107, 110, 113, 121, 125, 127, 136, 147, 148, 166, 169, 171, 172, 173, 223, 240, 251, 257, 312, 313, 326, 334, 351, 366, 249, 252, 259, 261).forEach { id ->
+            assertEquals("item $id runtime default count", 1, repetition(id).defaultCount)
+        }
+        listOf(136, 223, 257).forEach { id ->
+            assertEquals("item $id ijtihadi count remains separate", 3, repetition(id).ijtihadiCount)
+        }
         assertEquals("اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لَا إِلَهَ إِلَّا أَنْتَ. اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكُفْرِ وَالْفَقْرِ، وَأَعُوذُ بِكَ مِنْ عَذَابِ الْقَبْرِ، لَا إِلَهَ إِلَّا أَنْتَ.",
             imported.dhikr.single { it.id == "encyclopedia-v12-342" }.bodyAr)
     }
