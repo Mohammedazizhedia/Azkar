@@ -1,7 +1,7 @@
 {
   "title": "موسوعة الأذكار الشاملة V13 — مسودة مستقلة قابلة للدمج",
   "schema_version": 3,
-  "total_unique_items": 439,
+  "total_unique_items": 437,
   "sheets": [
     "الأوراد اليومية",
     "أدعية القرآن",
@@ -45426,12 +45426,8 @@
       }
     },
     {
-      "groups": [
-        "الأحاديث القدسية"
-      ],
-      "group_ids": [
-        "group_029"
-      ],
+      "groups": [],
+      "group_ids": [],
       "source_ids": [],
       "count_variants": [],
       "custom_count": "",
@@ -45458,24 +45454,33 @@
       },
       "editorial_review": {
         "workflow_status": "completed",
-        "mapping_mode": "curated_runtime",
+        "mapping_mode": "source_alias",
         "source_status": "صحيح؛ أخرجه البخاري (4779) ومسلم (2824).",
-        "verdict": "صحيح؛ متفق عليه.",
-        "detail": "اعتمد لفظ البخاري 4779، وفيه التصريح بقول الله تبارك وتعالى. أخرج مسلم أصل الحديث في صحيحه رقم 2824 بلفظ مقارب. لم تُدمج زيادات الروايات في متن واحد.",
-        "action": "حديث قدسي للقراءة والتدبر، لا ذكر تعبدي بعدد أو توقيت.",
+        "verdict": "نص/رواية موازية لحديث قدسي موجود؛ لا يُعرض كسجل مستقل.",
+        "detail": "السجلان يرويان الحديث نفسه «أعددت لعبادي الصالحين ما لا عين رأت...» عن أبي هريرة. السجل 457 موجود سابقًا ويحتوي أصل اللفظ مع تخريج البخاري 3244 ومسلم 2824؛ حُفظ 472 كسجل مصدر/لفظ موازٍ للبخاري 4779 دون عرضه عنصرًا مستقلًا.",
+        "action": "يُحفظ السجل 472 كاملًا كإحالة مصدرية إلى السجل 457، ولا ينشأ موضع عرض مكرر.",
         "references": [
+          "https://dorar.net/h/kQBCTztZ/osoul",
           "https://dorar.net/h/GXxGniFg/osoul"
         ],
         "review_batch": "v13_hadith_qudsi_batch_7_2026_12_27"
+      },
+      "duplicateOf": 457,
+      "quality_review": {
+        "status": "resolved",
+        "resolution_code": "duplicate_hadith_qudsi_alias_preserved",
+        "canonical_id": 457,
+        "note": "السجلان يرويان الحديث نفسه «أعددت لعبادي الصالحين ما لا عين رأت...» عن أبي هريرة. السجل 457 موجود سابقًا ويحتوي أصل اللفظ مع تخريج البخاري 3244 ومسلم 2824؛ حُفظ 472 كسجل مصدر/لفظ موازٍ للبخاري 4779 دون عرضه عنصرًا مستقلًا.",
+        "source_evidence_preserved": true,
+        "references": [
+          "https://dorar.net/h/kQBCTztZ/osoul",
+          "https://dorar.net/h/GXxGniFg/osoul"
+        ]
       }
     },
     {
-      "groups": [
-        "الأحاديث القدسية"
-      ],
-      "group_ids": [
-        "group_029"
-      ],
+      "groups": [],
+      "group_ids": [],
       "source_ids": [],
       "count_variants": [],
       "custom_count": "",
@@ -45502,16 +45507,30 @@
       },
       "editorial_review": {
         "workflow_status": "completed",
-        "mapping_mode": "curated_runtime",
+        "mapping_mode": "source_alias",
         "source_status": "صحيح؛ أخرجه البخاري (7504)، وأخرج مسلم (2685) الرواية المفسرة للمعنى بلفظ مرفوع.",
-        "verdict": "صحيح.",
-        "detail": "اعتمد لفظ البخاري 7504 الصريح في نسبة القول إلى الله. رواية مسلم 2685 ليست مطابقة حرفيًا؛ لفظها «من أحب لقاء الله أحب الله لقاءه...» وتأتي في سياق تفسير المراد بلقاء الله عند حضور الموت، لذلك ذُكرت كتخريج موازٍ لا كمتن مدمج.",
-        "action": "حديث قدسي للقراءة والتدبر، لا ذكر تعبدي بعدد أو توقيت.",
+        "verdict": "نص/رواية موازية لحديث قدسي موجود؛ لا يُعرض كسجل مستقل.",
+        "detail": "مطابقة تامة في المتن والمعنى والإسناد للحديث الموجود في السجل 459، وكلاهما من البخاري 7504. أُبقي 473 كسجل توثيق إضافي لشرح اختلاف سياق رواية مسلم 2685، لا كحديث مستقل.",
+        "action": "يُحفظ السجل 473 كاملًا كإحالة مصدرية إلى السجل 459، ولا ينشأ موضع عرض مكرر.",
         "references": [
+          "https://dorar.net/h/m7GQuYbZ/osoul",
           "https://dorar.net/h/lHDjA8sO?osoul=1",
           "https://dorar.net/hadith/sharh/13938"
         ],
         "review_batch": "v13_hadith_qudsi_batch_7_2026_12_27"
+      },
+      "duplicateOf": 459,
+      "quality_review": {
+        "status": "resolved",
+        "resolution_code": "duplicate_hadith_qudsi_alias_preserved",
+        "canonical_id": 459,
+        "note": "مطابقة تامة في المتن والمعنى والإسناد للحديث الموجود في السجل 459، وكلاهما من البخاري 7504. أُبقي 473 كسجل توثيق إضافي لشرح اختلاف سياق رواية مسلم 2685، لا كحديث مستقل.",
+        "source_evidence_preserved": true,
+        "references": [
+          "https://dorar.net/h/m7GQuYbZ/osoul",
+          "https://dorar.net/h/lHDjA8sO?osoul=1",
+          "https://dorar.net/hadith/sharh/13938"
+        ]
       }
     }
   ],
@@ -65862,9 +65881,7 @@
         468,
         469,
         470,
-        471,
-        472,
-        473
+        471
       ],
       "count_overrides": {},
       "count_rules": [],
@@ -65876,16 +65893,16 @@
   ],
   "group_catalog_summary": {
     "group_count": 29,
-    "unique_item_count": 439,
+    "unique_item_count": 437,
     "membership_reference_count": 576,
     "duplicate_item_payloads_in_groups": 0,
     "membership_source": "master_items[].source_matrix_groups",
     "source_matrix_memberships_match": true,
-    "runtime_membership_reference_count": 651,
-    "curated_runtime_membership_reference_count": 75,
+    "runtime_membership_reference_count": 649,
+    "curated_runtime_membership_reference_count": 73,
     "raw_source_matrix_membership_count": 579,
     "canonicalized_source_matrix_membership_count": 576,
-    "curated_runtime_memberships": 274
+    "curated_runtime_memberships": 272
   },
   "legacy_by_sheet_status": {
     "status": "legacy_compatibility_projection",
@@ -67764,9 +67781,7 @@
         468,
         469,
         470,
-        471,
-        472,
-        473
+        471
       ]
     }
   ],
@@ -68168,10 +68183,18 @@
       {
         "source_id": 342,
         "canonical_id": 198
+      },
+      {
+        "source_id": 472,
+        "canonical_id": 457
+      },
+      {
+        "source_id": 473,
+        "canonical_id": 459
       }
     ],
     "source_matrix_membership_count": 579,
-    "runtime_group_placement_count": 651,
+    "runtime_group_placement_count": 649,
     "quality_followup_record_ids": [],
     "completed": true,
     "non_destructive": true,
@@ -68189,7 +68212,9 @@
       281,
       282,
       305,
-      342
+      342,
+      472,
+      473
     ],
     "quality_followup_resolutions": [
       {
@@ -68326,6 +68351,22 @@
           "https://dorar.net/h/bYS00h1m/osoul",
           "https://sunnah.com/abudawud:5090"
         ],
+        "source_evidence_preserved": true
+      },
+      {
+        "record_id": 472,
+        "status": "resolved",
+        "resolution_code": "duplicate_hadith_qudsi_alias_preserved",
+        "canonical_id": 457,
+        "note": "رواية البخاري 4779 لنفس حديث أعددت لعبادي الصالحين الموجود في السجل 457؛ حفظ 472 كسجل توثيق دون عرض مستقل.",
+        "source_evidence_preserved": true
+      },
+      {
+        "record_id": 473,
+        "status": "resolved",
+        "resolution_code": "duplicate_hadith_qudsi_alias_preserved",
+        "canonical_id": 459,
+        "note": "مطابقة للسجل 459 في الحديث القدسي «إذا أحب عبدي لقائي»؛ حفظ 473 كتخريج/شرح إضافي دون عرض مستقل.",
         "source_evidence_preserved": true
       }
     ],
@@ -69118,8 +69159,8 @@
   },
   "update_metadata": {
     "dataset_id": "azkar-encyclopedia-v13",
-    "release_version": "13.0.0-draft.12",
-    "revision": 12,
+    "release_version": "13.0.0-draft.13",
+    "revision": 13,
     "updated_at": "2026-12-27",
     "schema_version": 3,
     "minimum_app_content_schema_version": 3,
@@ -69129,7 +69170,7 @@
     "stable_id_policy": "Existing IDs are immutable and never reused; new canonical records use the next unused integer ID.",
     "compatibility_policy": "Readers must ignore unknown optional root and record fields; schema_version changes only for breaking structural changes.",
     "update_delivery": "The bundled asset is the canonical offline baseline. Remote update delivery requires a separately published manifest with a verified SHA-256 and atomic local activation.",
-    "notes": "Revision 12 adds two independently verified Hadith Qudsi records (472–473) to group_029: the prepared reward for the righteous (Bukhari 4779; Muslim 2824), and «إذا أحب عبدي لقائي أحببت لقاءه» (Bukhari 7504; Muslim 2685 is recorded as a parallel explanatory wording, not merged). The section now contains 24 reading/study texts; none has a devotional repetition count or timing. V12 remains unchanged and canonical; V13 remains an independent unmerged draft.",
+    "notes": "Revision 13 reconciles two duplicate Hadith Qudsi records introduced in revision 12: 472 is preserved as a source alias to canonical 457; 473 is preserved as a source alias to canonical 459. Original source records, text, references, and review details remain in master_items; duplicate runtime placements are removed. Distinct Hadith Qudsi runtime texts remain 22. V12 remains unchanged; V13 remains independent and unmerged.",
     "validation_pipeline": ".github/workflows/validate-azkar-encyclopedia-v13.yml",
     "validation_script": "scripts/validate_azkar_encyclopedia_v13.py",
     "forked_from": {
@@ -69444,6 +69485,28 @@
         "أصبحت مجموعة الأحاديث القدسية تضم 24 نصًا للقراءة والتدبر، بلا أعداد أو توقيتات تعبدية.",
         "لم تتغير مصفوفة المصدر أو تصنيفات المجموعات الأصلية أو V12؛ تظل V13 مسودة مستقلة غير مدمجة."
       ]
+    },
+    {
+      "version": "13.0.0-draft.13",
+      "revision": 13,
+      "date": "2026-12-27",
+      "added_record_ids": [],
+      "expanded_record_ids": [],
+      "resolved_duplicate_aliases": [
+        {
+          "source_id": 472,
+          "canonical_id": 457
+        },
+        {
+          "source_id": 473,
+          "canonical_id": 459
+        }
+      ],
+      "changes": [
+        "مراجعة تكرار الدفعة السابقة كشفت أن 472 رواية أخرى للحديث الموجود في 457، وأن 473 يكرر الحديث الموجود في 459.",
+        "حُفظ السجلان 472 و473 كاملين في master_items مع المصادر والملاحظات، وربطا كسجلَي مصدر إلى السجلين الأصليين؛ أزيل موضع العرض المكرر فقط.",
+        "أصبحت الأحاديث القدسية المعروضة 22 نصًا فريدًا، مع بقاء 24 سجل مصدر في المجموعة قبل توحيد الإحالات؟"
+      ]
     }
   ],
   "v13_workspace": {
@@ -69680,6 +69743,33 @@
         "changed_group_or_subgroup_definitions": [],
         "source_matrix_memberships_changed": false,
         "note": "أضيف حديثا أعددت لعبادي الصالحين (البخاري 4779 ومسلم 2824)، وإذا أحب عبدي لقائي (البخاري 7504). حُفظ اختلاف لفظ مسلم 2685 في ملاحظة مستقلة دون تركيب متن هجين. لا أعداد أو توقيتات تعبدية، ولا تغيير لمصفوفة المصدر أو V12."
+      },
+      {
+        "revision": 13,
+        "date": "2026-12-27",
+        "type": "duplicate-reconciliation-hadith-qudsi",
+        "added_record_ids": [],
+        "resolved_duplicate_aliases": [
+          {
+            "source_id": 472,
+            "canonical_id": 457
+          },
+          {
+            "source_id": 473,
+            "canonical_id": 459
+          }
+        ],
+        "changed_memberships": [
+          {
+            "group_id": "group_029",
+            "removed_runtime_item_ids": [
+              472,
+              473
+            ]
+          }
+        ],
+        "source_matrix_memberships_changed": false,
+        "note": "تمت مراجعة الدفعة السابقة واكتشاف أن السجلين 472 و473 لا يمثلان حديثين جديدين؛ حفظا كسجلات مصدر/روايات موازية وربطا بالسجلين canonical 457 و459، مع إزالة العرض المكرر فقط. لم يُحذف أي متن أو مصدر أو سجل."
       }
     ]
   },
