@@ -5,7 +5,7 @@
 - Hadith Qudsi section now has 18 study texts (450–467). Each has narrator, source/number, grading, editorial notes, and references. No devotional counts or timings are assigned.
 - V13 totals: 444 master records, 433 canonical records; runtime group references 645. Source-matrix memberships and original classifications unchanged.
 - Content commit `4f50c8407b2657d1174143ef68e7d13340888b8d`; batch report: `docs/content/V13_REVISION_9_HADITH_QUDSI_BATCH_4.md`.
-- V12 remains unchanged and canonical. V13 remains isolated and unmerged. Validation is pending for this exact commit; no APK or emulator.
+- V12 remains unchanged and canonical. V13 remains isolated and unmerged. V13 schema and semantic validation passed for exact JSON commit `4f50c8407b2657d1174143ef68e7d13340888b8d`: [GitHub Actions run 52142934485](https://github.com/Mohammedazizhedia/Azkar/actions/runs/52142934485). No APK or emulator.
 
 ## 2026-12-27 — Atomic counter ledger finalized
 
