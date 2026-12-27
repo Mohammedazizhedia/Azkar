@@ -10,6 +10,7 @@ Status: source-set isolation applied on `main`.
 - Updated the V2 rule-store ownership comment: V2 date-scoped progress stores own active progress.
 - Removed V1-only test classes that referenced deleted `DailyPlanTask`, `DailyTaskKind`, `DailyPlanStore`, and V1 helper functions from active test source sets; exact originals are preserved under `docs/archive/legacy/tests/`.
 - Audited the remaining daily-plan test paths. V2 tests remain active; migration-specific tests and the `LegacyDailyPlanTaskMapper` tests remain because they verify safe, lossless historical import rather than the V1 UI.
+- Removed the remaining V1-only test references exposed by the first CI compile: `DailyPlanEidDateMapTest` is archived in full, and the `dailyPlanTaskDueDate` assertion is extracted from the mixed scheduler test into its own archive. Active V2 scheduler tests remain in place; no V1 date-offset helper was restored to runtime.
 
 ## Remaining compatibility boundary
 - The active V2 dashboard has one read-only boundary, `DailyPlanLegacyPresentationAdapter`, for rendering already-migrated historical items when current canonical content is unavailable. It does not invoke V1 screens, write V1 data, or own progress.
