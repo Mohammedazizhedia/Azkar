@@ -1,7 +1,7 @@
 {
   "title": "موسوعة الأذكار الشاملة V13 — مسودة مستقلة قابلة للدمج",
   "schema_version": 3,
-  "total_unique_items": 414,
+  "total_unique_items": 415,
   "sheets": [
     "الأوراد اليومية",
     "أدعية القرآن",
@@ -44375,6 +44375,73 @@
           "rule_id": null
         }
       }
+    },
+    {
+      "id": 449,
+      "name": "دعاء إقبال الليل وإدبار النهار",
+      "text": "اللَّهُمَّ إِنَّ هَذَا إِقْبَالُ لَيْلِكَ وَإِدْبَارُ نَهَارِكَ وَأَصْوَاتُ دُعَاتِكَ فَاغْفِرْ لِي",
+      "plain_text": "اللهم إن هذا إقبال ليلك وإدبار نهارك وأصوات دعاتك فاغفر لي",
+      "benefit": "دعاء للاستغفار ورد في رواية عن أم سلمة رضي الله عنها عند أذان المغرب. لا يثبت تخصيصه بالصباح؛ إدراجه في مجموعة الصباح هنا تنظيمي بطلب المستخدم لا تقرير لسنية هذا التوقيت.",
+      "default_count": "مرة واحدة عند أذان المغرب في سياق الرواية؛ لا عدد زائد",
+      "numeric_count": "1",
+      "ijtihadi_count": null,
+      "source": "سنن أبي داود (530)، والترمذي (3589) بلفظ مقارب؛ عن أم سلمة رضي الله عنها.",
+      "reliability": "مختلف فيه: ضعفه الألباني، وحسنه ابن حجر في هداية الرواة.",
+      "groups": [
+        "أذكار الصباح",
+        "أذكار المساء"
+      ],
+      "source_ids": [],
+      "count_variants": [],
+      "local_numbers": {
+        "أذكار الصباح": 48,
+        "أذكار المساء": 46
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [],
+      "source_group_rows": {},
+      "source_local_numbers": {},
+      "source_subgroups": {},
+      "editorialStatus": "reviewed_disputed",
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "curated_runtime",
+        "source_status": "مختلف فيه",
+        "verdict": "حديث مختلف في تصحيحه؛ ضعفه الألباني وحسنه ابن حجر.",
+        "detail": "اللفظ في سنن أبي داود 530: «اللهم إن هذا إقبال ليلك وإدبار نهارك وأصوات دعاتك فاغفر لي»، وموضعه في الرواية عند أذان المغرب. ورد في الترمذي 3589 بلفظ أطول، وحكم الترمذي عليه بالغَرابة وذكر جهالة حفصة وأبيها. لا يصح تعميم التوقيت على الصباح.",
+        "action": "يحفظ النص مع بيان اختلاف الحكم، ويعرض في المساء بوصفه دعاءً مرويًا عند أذان المغرب. أضيف إلى مجموعة الصباح بطلب المستخدم كتجميع تنظيمي فقط مع تنبيه ظاهر بأنه لا يثبت تخصيصه بالصباح. لا ينسب إليه عدد تعبدي.",
+        "references": [
+          "https://dorar.net/h/vAPhnjoH/osoul",
+          "https://dorar.net/h/vN5Cs6Ai/osoul",
+          "https://dorar.net/h/1UjdiKIe/osoul"
+        ],
+        "review_batch": "v13_additions_2026_12_27"
+      },
+      "review_workflow_status": "completed",
+      "group_ids": [
+        "group_003",
+        "group_004"
+      ],
+      "count_settings": {
+        "default": {
+          "display": "مرة واحدة عند أذان المغرب في سياق الرواية؛ لا عدد زائد",
+          "value": 1,
+          "options": [
+            1
+          ],
+          "flexible": false,
+          "source": "hadith_contextual_default",
+          "editable": true
+        },
+        "ijtihadi": {
+          "value": 1,
+          "source": "default_fallback",
+          "is_fallback": true,
+          "editable": true,
+          "rule_id": null
+        }
+      }
     }
   ],
   "by_sheet": {
@@ -63944,7 +64011,8 @@
         393,
         408,
         415,
-        23
+        23,
+        449
       ],
       "count_overrides": {
         "23": {
@@ -64012,7 +64080,8 @@
         393,
         408,
         415,
-        23
+        23,
+        449
       ],
       "count_overrides": {
         "23": {
@@ -64695,17 +64764,29 @@
       "count_policy": "prefer_ijtihadi_then_default",
       "user_defined": false,
       "icon": "🌿"
+    },
+    {
+      "id": "group_029",
+      "name": "الأحاديث القدسية",
+      "source": "curated_runtime",
+      "item_ids": [],
+      "count_overrides": {},
+      "count_rules": [],
+      "count_policy": "prefer_ijtihadi_then_default",
+      "user_defined": false,
+      "icon": "✨",
+      "description": "قسم مستقل للأحاديث القدسية، تضاف إليه النصوص بعد التحقق من لفظ الحديث ومصدره ودرجة ثبوته. القسم أُنشئ الآن دون إدراج أحاديث غير مراجعة."
     }
   ],
   "group_catalog_summary": {
-    "group_count": 28,
-    "unique_item_count": 414,
+    "group_count": 29,
+    "unique_item_count": 415,
     "membership_reference_count": 576,
     "duplicate_item_payloads_in_groups": 0,
     "membership_source": "master_items[].source_matrix_groups",
     "source_matrix_memberships_match": true,
-    "runtime_membership_reference_count": 625,
-    "curated_runtime_membership_reference_count": 49,
+    "runtime_membership_reference_count": 627,
+    "curated_runtime_membership_reference_count": 51,
     "raw_source_matrix_membership_count": 579,
     "canonicalized_source_matrix_membership_count": 576,
     "curated_runtime_memberships": 265
@@ -65295,7 +65376,8 @@
             389,
             391,
             393,
-            408
+            408,
+            449
           ],
           "icon": "🌅"
         },
@@ -65384,7 +65466,8 @@
             389,
             391,
             393,
-            408
+            408,
+            449
           ],
           "icon": "🌇"
         },
@@ -66559,19 +66642,24 @@
         }
       ],
       "unassigned_item_ids": []
+    },
+    {
+      "group_id": "group_029",
+      "subgroups": [],
+      "unassigned_item_ids": []
     }
   ],
   "subgroup_catalog_summary": {
     "version": 1,
-    "parent_group_count": 28,
+    "parent_group_count": 29,
     "subgroup_count": 110,
-    "explicit_subgroup_memberships": 707,
+    "explicit_subgroup_memberships": 709,
     "group_items_without_source_subgroup": 2,
     "note": "الفروع الفرعية تشير إلى السجلات الموحدة ولا تنسخ نصوصها؛ وقد تتكرر الإشارة إلى السجل نفسه في أكثر من فرع موضوعي، ويزال التكرار فقط عند تكوين مجموعة مركبة. توسعت الأوراد اليومية بفروع العين والحسد أولًا، ثم آيات الرقية المتعلقة بالسحر، ثم الأدعية والرقى العامة المصاحبة، مع إعادة استخدام السجلات الموجودة وعدم تغيير عضويات مصفوفة المصدر. توسعت الطهارة باستخدام سجلي دخول وخروج الخلاء (236، 237)، مع إبقاء ذكر ما بعد الوضوء في السجل الموجود (320) دون إنشاء نسخة. أضيف السجل 412 لتجميع لفظ التسمية قبل الطعام ولفظ التسمية عند النسيان مع توثيق مصادر كل سياق، وأضيف سجل عيادة المريض (413). وأُحيل سجل الرجوع من السفر (414) إلى السجل الموحد المطابق (324) مع حفظ بيانات المصدر. أضيفت فروع تشغيلية مكملة للأدعية القرآنية والرزق والرقية وأذكار الصلاة بإعادة استخدام السجلات الموجودة. أضيفت السجلات القرآنية (415–422) للتلاوة والتدبر، مع عدم نسبة عدد أو تخصيص تعبدي غير ثابت. تبقى النصوص والمصادر والأعداد الأصلية محفوظة، وتفصل الأعداد الاجتهادية عن الثابتة. أُنجزت مراجعة تغطية الفروع للمجموعات الرئيسية: أُنشئ 39 فرعًا موضوعيًا تشغيليًا جديدًا يربط 96 موضعًا موجودًا بالفعل في مجموعاته الأم، دون نسخ النصوص أو تغيير مصفوفة المصدر. بقي موضعان دون فرع فرعي مناسب: السجل 343 (دعاء الاستخارة) داخل المجموعة الأم «أدعية وآيات الرزق»، والسجل 196 (الاستعاذة العامة) داخل المجموعة الأم «أذكار السفر». تُرك كل منهما في موضعه الأصلي دون تصنيف قسري أو إعادة تصنيف. في مسودة V13 حُسم الزوج 198/342 بعد مقابلة تخريج مسند أحمد: الرقم الصحيح 20430 لا 20428؛ حُفظ 342 كسجل مصدر alias إلى 198، مع الاحتفاظ بمصفوفة المصدر الأصلية. أُنشئ فهرس تسلسلي لما بعد الصلاة من أربعة سجلات موحدة: التسبيح 33، التحميد 33، التكبير 33، والتهليل مرة لإتمام المائة. ووُحّدت المتون المتطابقة في السجل canonical مع إبقاء سجلات الإحالة كاملة، وحُفظ اختلاف العدد حسب المجموعة/الفرع عبر count_overrides. بقي اختلاف لفظ التسمية قبل الطعام وعند النسيان منفصلًا لأن صيغ الروايات ليست متطابقة. أُضيفت سبعة أدعية قرآنية مستقلة بعد فحص تغطية مجموعة أدعية القرآن: البقرة 127–129، وإبراهيم 35، وغافر 9، والقمر 10، والشعراء 169. رُتبت حسب المصحف، وأُنشئ فرعان موضوعيان، مع إبقاء العدد مفتوحًا وعدم نسبة فضل أو توقيت مخصوص. أُضيف السجل 302 الموجود أصلًا إلى فهرس جوامع الدعاء النبوي؛ لم يُنسخ النص ولم تُغيّر عضويته المصدرية. أُضيف فهرس «أدعية الأنبياء» 🕊️ داخل «أدعية القرآن»، ويربط 38 موضعًا موجودًا بالفعل عبر 14 نبيًا. أزيلت إحالتان جزئيتان مكررتان (61 و65)، وأُدرجت الأدعية المأمور بها للنبي ﷺ (73 و85 و95 و98 و92) والدعاء النبوي الثابت في الصحيحين (12)، مع تمييز أنواعها في item_notes. لا تنسخ الفروع النصوص ولا تغيّر عضويات المصدر. أضيفت أيقونات إلى المجموعات الرئيسية الـ28 والفروع الـ109، وتُقرأ من JSON لعرضها في قائمة الأذكار. وأُضيفت ستة مواضع دعاء قرآنية كانت فجوات تغطية: آل عمران 38، وإبراهيم 37، والأعراف 89 و151، والقصص 16، وص 35؛ أُنشئت لها سجلات مستقلة 430–435، وأُدرجت في فهرس أدعية الأنبياء دون عدد مخصوص. أصبح الفهرس 38 موضعًا عبر 14 نبيًا، مع فصل ألفاظ الدعاء عن السرد القرآني. أضيفت دفعة ثانية من خمسة مواضع لأدعية إبراهيم ونوح ويوسف (السجلات 436–440)، وربطت بفهرس أدعية الأنبياء والفروع الموضوعية المناسبة دون تغيير عضويات المصدر؛ أصبح الفهرس 43 موضعًا. أضيفت خمسة مواضع قرآنية جديدة 441–445؛ رُبطت بفهرس أدعية الأنبياء والفروع الموضوعية، وأُنشئ فرع مستقل لطلب زكريا الآية لتجنب التصنيف القسري. وُسّع السجل 83 إلى دعاء موسى الكامل في طه 25–35 دون إنشاء سجل مكرر. أُكمل فهرس أدعية الأنبياء في دفعة رابعة: أُعيد تأكيد السجلين 108 و109 الموجودين أصلًا، وأُدرج 109 في الفرع المرتب حسب المصحف، وأضيفت السجلات 446–448 للأعراف 143 وطه 45 والنمل 19. لم تتغير عضويات مصفوفة المصدر.",
     "overlapping_memberships_allowed": true,
     "source_derived_subgroup_count": 42,
     "curated_runtime_subgroup_count": 68,
-    "curated_runtime_subgroup_memberships": 279,
+    "curated_runtime_subgroup_memberships": 281,
     "curated_runtime_memberships": 260
   },
   "custom_group_model": {
@@ -66962,11 +67050,11 @@
       }
     ],
     "source_matrix_membership_count": 579,
-    "runtime_group_placement_count": 625,
+    "runtime_group_placement_count": 627,
     "quality_followup_record_ids": [],
     "completed": true,
     "non_destructive": true,
-    "group_membership_changed": false,
+    "group_membership_changed": true,
     "resolved_quality_followup_record_ids": [
       52,
       159,
@@ -67687,6 +67775,36 @@
       "source_texts_or_counts_changed": false,
       "fixed_combined_count_added": false,
       "note": "إضافة ثلاثة مواضع قرآنية موثقة وإعادة تأكيد السجلين 108 و109 الموجودين. أُبقي طلب الرؤية في الأعراف 143 ومناجاة الخوف في طه 45 في سياقهما الخاص، وأضيف دعاء سليمان في النمل 19. لا تكرار للنصوص ولا تغيير لتصنيف المصدر."
+    },
+    {
+      "change_id": "evening_morning_dua_and_hadith_qudsi_section_2026_12_27",
+      "added_canonical_item_ids": [
+        449
+      ],
+      "parent_group_ids": [
+        "group_003",
+        "group_004",
+        "group_029"
+      ],
+      "added_group_id": "group_029",
+      "added_subgroup_memberships": [
+        {
+          "subgroup_id": "group_003_sub_02",
+          "item_ids": [
+            449
+          ]
+        },
+        {
+          "subgroup_id": "group_004_sub_02",
+          "item_ids": [
+            449
+          ]
+        }
+      ],
+      "source_matrix_memberships_changed": false,
+      "v12_changed": false,
+      "content_copied": false,
+      "note": "أضيف السجل الموحد 449 إلى مجموعتي الصباح والمساء بطلب المستخدم. الرواية تتعلق بأذان المغرب، وحكمها مختلف فيه؛ ضعفها الألباني وحسنها ابن حجر، فلا ينسب تخصيصها للصباح أو عدد تعبدي. أُنشئ قسم الأحاديث القدسية group_029 مستقلًا وفارغًا انتظارًا لإضافة أحاديث موثقة، دون اختلاق أو إدراج نصوص غير مراجعة."
     }
   ],
   "sequence_model": {
@@ -67752,7 +67870,7 @@
       "display_note": "يعرض التسلسل كورد واحد بأربع خطوات قابلة للعد؛ وكل ذكر يبقى سجلًا مستقلًا في المكتبة."
     }
   ],
-  "total_master_records": 425,
+  "total_master_records": 426,
   "prophet_dua_coverage_audit": {
     "version": 1,
     "review_date": "2026-12-27",
@@ -67879,8 +67997,8 @@
   },
   "update_metadata": {
     "dataset_id": "azkar-encyclopedia-v13",
-    "release_version": "13.0.0-draft.4",
-    "revision": 4,
+    "release_version": "13.0.0-draft.5",
+    "revision": 5,
     "updated_at": "2026-12-27",
     "schema_version": 3,
     "minimum_app_content_schema_version": 3,
@@ -67890,7 +68008,7 @@
     "stable_id_policy": "Existing IDs are immutable and never reused; new canonical records use the next unused integer ID.",
     "compatibility_policy": "Readers must ignore unknown optional root and record fields; schema_version changes only for breaking structural changes.",
     "update_delivery": "The bundled asset is the canonical offline baseline. Remote update delivery requires a separately published manifest with a verified SHA-256 and atomic local activation.",
-    "notes": "Independent V13 draft workspace based on the exact latest V12 revision. V12 remains unchanged and canonical for the app. Do not merge this dataset until an explicit merge review approves each V13 delta.",
+    "notes": "Independent V13 draft workspace based on the exact latest V12 revision. Existing records and source provenance remain unchanged; subsequent V13-only changes are recorded separately. Revision 5 adds record 449 to the requested morning/evening group projections with an explicit timing/grading caveat, and creates an empty Hadith Qudsi category. V12 remains unchanged and canonical for the app. Do not merge this dataset until an explicit merge review approves each V13 delta.",
     "validation_pipeline": ".github/workflows/validate-azkar-encyclopedia-v13.yml",
     "validation_script": "scripts/validate_azkar_encyclopedia_v13.py",
     "forked_from": {
@@ -68066,6 +68184,21 @@
         "Added record 448 for Sulayman's complete supplication at An-Naml 27:19.",
         "Reconfirmed existing records 108 and 109 (Al-Qasas 28:21 and 28:24); placed 109 in the Mushaf-order subgroup without duplicating its text.",
         "No source-matrix membership, existing text, citation, count, taxonomy, or V12 content changed. No fixed devotional count or special virtue was invented."
+      ]
+    },
+    {
+      "version": "13.0.0-draft.5",
+      "revision": 5,
+      "date": "2026-12-27",
+      "added_record_ids": [
+        449
+      ],
+      "expanded_record_ids": [],
+      "changes": [
+        "Added canonical record 449 for the supplication reported from Umm Salamah at the Maghrib adhan, with the Abu Dawud 530 and Tirmidhi 3589 references and explicit disagreement in grading (Al-Albani: weak; Ibn Hajar: hasan).",
+        "Linked the single canonical record to the morning and evening collections at the user's request. Its report-specific Maghrib context is preserved; morning placement is explicitly editorial/organizational and is not represented as an established Sunnah timing.",
+        "Created the independent Hadith Qudsi section (group_029) as an empty, future-expandable category. No unverified Qudsi reports were fabricated or inserted.",
+        "V12 and its source data remain unchanged; V13 remains an independent draft and is not merged into the app."
       ]
     }
   ],
