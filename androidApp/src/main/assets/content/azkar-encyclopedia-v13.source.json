@@ -1,7 +1,7 @@
 {
   "title": "موسوعة الأذكار الشاملة V13 — مسودة مستقلة قابلة للدمج",
   "schema_version": 3,
-  "total_unique_items": 412,
+  "total_unique_items": 411,
   "sheets": [
     "الأوراد اليومية",
     "أدعية القرآن",
@@ -20528,7 +20528,8 @@
         "اذكار الاستغفار والتوبة"
       ],
       "source_ids": [
-        198
+        198,
+        342
       ],
       "count_variants": [
         {
@@ -20537,6 +20538,13 @@
           "numeric_count": "3",
           "ijtihadi_count": null,
           "source": "رَوَاهُ أَبُو دَاوُدَ (5090)، وَأَحْمَدُ (20430) وَحَسَّنَهُ الْأَلْبَانِيُّ."
+        },
+        {
+          "source_id": 342,
+          "count": "ثَلَاثَ مَرَّاتٍ صَبَاحًا وَمَسَاءً",
+          "numeric_count": "3",
+          "ijtihadi_count": null,
+          "source": "رَوَاهُ أَبُو دَاوُدَ (5090) وَأَحْمَدُ (20428) وَحَسَّنَهُ الْأَلْبَانِيُّ."
         }
       ],
       "local_numbers": {
@@ -20601,7 +20609,8 @@
         "mapping_mode": "direct",
         "legacy_review_record_id": 198,
         "source_ids_reviewed": [
-          198
+          198,
+          342
         ],
         "source_status": null,
         "verdict": "حسن في أبي داود 5090؛ ثلاث مرات صباحًا وثلاثًا مساءً",
@@ -20610,7 +20619,8 @@
         "references": [
           "https://dorar.net/h/bYS00h1m/osoul",
           "https://dorar.net/h/H085ab3d?osoul=1",
-          "https://dorar.net/h/2JhoRZY5?osoul=1"
+          "https://dorar.net/h/2JhoRZY5?osoul=1",
+          "https://sunnah.com/abudawud:5090"
         ],
         "review_batch": "154-203",
         "review_source_file": null,
@@ -20618,7 +20628,8 @@
       },
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
-        198
+        198,
+        391
       ],
       "initialEditorialStatusBeforeConsolidation": "under_review",
       "group_ids": [
@@ -36154,7 +36165,7 @@
       "text": "اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لَا إِلَهَ إِلَّا أَنْتَ. اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكُفْرِ وَالْفَقْرِ، وَأَعُوذُ بِكَ مِنْ عَذَابِ الْقَبْرِ، لَا إِلَهَ إِلَّا أَنْتَ.",
       "benefit": "الِاسْتِعَاذَةُ مِنَ الْكُفْرِ وَالْفَقْرِ وَعَذَابِ الْقَبْرِ، وَسُؤَالُ الْعَافِيَةِ وَالْمَغْفِرَةِ.",
       "default_count": "ثَلَاثَ مَرَّاتٍ صَبَاحًا وَمَسَاءً",
-      "source": "رَوَاهُ أَبُو دَاوُدَ (5090) وَأَحْمَدُ (20428) وَحَسَّنَهُ الْأَلْبَانِيُّ.",
+      "source": "رَوَاهُ أَبُو دَاوُدَ (5090)، وَأَحْمَدُ (20430)؛ وَحُسِّنَ إِسْنَادُهُ فِي الْمُتَابَعَاتِ وَالشَّوَاهِدِ.",
       "reliability": "موثوق",
       "plain_text": "اللهم اني اعوذ بك من الكفر والفقر اللهم عافني في بدني ومنها سؤال العفو والمغفره في الدنيا والاخره",
       "numeric_count": "3",
@@ -36215,11 +36226,12 @@
           342
         ],
         "source_status": "موثوق (تصنيف المصدر؛ مع تصحيح ما لا يثبت من العدد أو التوقيت)",
-        "verdict": "حسن؛ أبو داود 5090 وأحمد 20428؛ ثلاثًا صباحًا ومساءً",
-        "detail": "رواية أبي بكرة رضي الله عنه في الدعاء بالعافية في البدن والسمع والبصر والاستعاذة من الكفر والفقر وعذاب القبر. ورد التكرار ثلاثًا صباحًا ومساءً في سياق الرواية. لا يخلط هذا المتن بدعاء العافية الأطول في المصدر 271.",
-        "action": "يعتمد بالنص الكامل الوارد في المتن الموثق، ثلاث مرات صباحًا وثلاثًا مساءً وفق الرواية. لا يخلط بدعاء العافية الأطول في السجل 271.",
+        "verdict": "حسن في أبي داود 5090 وأحمد 20430؛ ثلاث مرات صباحًا ومساءً.",
+        "detail": "بمقابلة تخريج الحديث في الموسوعة الحديثية تبيّن أن رقم مسند أحمد الموافق لهذا المتن هو 20430، لا 20428. يوافق ذلك رواية أبي داود 5090 التي تذكر تكرار الدعاء ثلاثًا صباحًا وثلاثًا مساءً. المتن واحد مع السجل 198، مع اختلافات تنسيق يسيرة؛ لذلك يُحفظ 342 كسجل مصدر كامل مرتبط بالسجل canonical 198، دون حذف بياناته أو عددِه أو عضويته المصدرية.",
+        "action": "يُعرض النص مرة واحدة من السجل 198، ويُحفظ 342 كإحالة مصدرية؛ ثلاث مرات صباحًا وثلاثًا مساءً وفق رواية أبي داود 5090 ومسند أحمد 20430.",
         "references": [
-          "https://sunnah.com/abudawud:5090"
+          "https://sunnah.com/abudawud:5090",
+          "https://dorar.net/h/bYS00h1m/osoul"
         ],
         "review_batch": "304-353",
         "review_source_file": "موسوعة_الأذكار_الشاملة_V12_محدث_3_26.xlsx",
@@ -36230,9 +36242,7 @@
         391
       ],
       "initialEditorialStatusBeforeConsolidation": "under_review",
-      "group_ids": [
-        "group_010"
-      ],
+      "group_ids": [],
       "count_settings": {
         "default": {
           "display": "ثَلَاثَ مَرَّاتٍ صَبَاحًا وَمَسَاءً",
@@ -36254,14 +36264,18 @@
       },
       "source_text_original": "«اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكُفْرِ وَالْفَقْرِ» / «اللَّهُمَّ عَافِنِي فِي بَدَنِي...» (وَمِنْهَا سُؤَالُ الْعَفْوِ وَالْمَغْفِرَةِ فِي الدُّنْيَا وَالْآخِرَةِ).",
       "quality_review": {
-        "status": "pending",
-        "resolution_code": "contextual_source_reconciliation_pending",
-        "note": "يُحفظ السجل 342 مستقلًا عن 198 حتى حسم اختلاف رقم أحمد: 20428 في هذا المصدر مقابل 20430 في السجل 198. يتفق الموضعان على أبي داود 5090، لكن آخر قرار تدقيق صريح أبقى الزوج دون دمج. يُحفظ الاسم الفارغ والنص والمصدر والعدد وسجل المصدر كما هي دون تعديل.",
+        "status": "resolved",
+        "resolution_code": "exact_duplicate_alias_preserved_reference_corrected",
+        "canonical_id": 198,
+        "note": "بعد مراجعة أصل الحديث تبيّن أن رقم مسند أحمد الموافق للمتن هو 20430 لا 20428؛ ويوافقه أبو داود 5090. المتن والعدد والسياق في السجلين متطابقة، فحُفظ السجل 342 كاملًا كإحالة إلى 198 دون حذف النص أو المصدر أو العدد أو الاسم الفارغ أو عضوية المصدر.",
         "references": [
+          "https://dorar.net/h/bYS00h1m/osoul",
           "https://sunnah.com/abudawud:5090"
         ],
         "source_evidence_preserved": true
-      }
+      },
+      "source_citation_original": "رَوَاهُ أَبُو دَاوُدَ (5090) وَأَحْمَدُ (20428) وَحَسَّنَهُ الْأَلْبَانِيُّ.",
+      "duplicateOf": 198
     },
     {
       "id": 343,
@@ -47079,7 +47093,7 @@
   "deduplication": {
     "method": "Exact normalized Arabic matn; merge exact duplicates while preserving source IDs, groups, benefits, references and count variants.",
     "source_records": 408,
-    "source_text_duplicates": 24,
+    "source_text_duplicates": 25,
     "split_source_record": {
       "source_id": 210,
       "new_ids": [
@@ -47089,15 +47103,7 @@
       ],
       "reason": "فصل التسبيح والتحميد والتكبير والتهليل إلى أربعة أذكار مستقلة."
     },
-    "pending_exact_text_duplicate_candidates": [
-      {
-        "record_ids": [
-          198,
-          342
-        ],
-        "reason": "المتن والعدد والسياق متقاربون، لكن رقم أحمد يختلف: 20430 في السجل 198 و20428 في السجل 342. القرار الصريح الأخير أبقى السجلين منفصلين حتى حسم اختلاف المصدر؛ يُحفظ الاسم الفارغ والمصدران والعدد دون دمج."
-      }
-    ],
+    "pending_exact_text_duplicate_candidates": [],
     "pending_wording_variant_candidates": [
       {
         "record_ids": [
@@ -47144,6 +47150,17 @@
         "resolution": "one_canonical_text_with_context_specific_count",
         "note": "لفظ التهليل لإتمام المائة مطابق للسجل 191؛ حُفظ مسار المرة الواحدة بعد الصلاة كتجاوز سياقي."
       }
+    ],
+    "resolved_exact_text_duplicates": [
+      {
+        "record_ids": [
+          198,
+          342
+        ],
+        "canonical_id": 198,
+        "resolution": "exact_duplicate_alias",
+        "note": "متن واحد وسياق وعدد واحد؛ رقم أحمد الصحيح 20430 وفق تخريج المسند، وليس 20428. احتُفظ بالسجل 342 كاملًا كإحالة مصدرية."
+      }
     ]
   },
   "review_notes": [
@@ -47154,7 +47171,8 @@
     "Duplicate source rows remain preserved in master_items and the source membership matrix. Runtime import resolves explicit duplicateOf links; canonical target text is used once and source group/subgroup placements are unioned without duplicate display placements.",
     "Display corrections preserve former names, excerpts, count wording and source annotations in source_* or legacy_source_annotations fields; review evidence and original count_variants remain intact.",
     "دفعة 2026-12-27: أضيفت السجلات 436–440 إلى فهرس أدعية الأنبياء بعد التحقق من مواضعها القرآنية وفحص عدم وجود السجلات نفسها سابقًا. حُفظت النصوص والسياقات دون عدد تعبدي مخصوص أو إعادة تصنيف للمصدر.",
-    "دفعة 2026-12-27: أضيفت السجلات 441–445 لأدعية نوح وموسى وزكريا بعد مراجعة النصوص والسياقات القرآنية. جُمِع لفظ «رب اجعل لي آية» في سجل واحد بمرجعي آل عمران 41 ومريم 10. وُسّع السجل 83 ليضم دعاء موسى الكامل في طه 25–35 مع الحفاظ على العدد الاجتهادي الأصلي منفصلًا. لا أعداد تعبدية جديدة ولا تغيير لعضويات مصفوفة المصدر."
+    "دفعة 2026-12-27: أضيفت السجلات 441–445 لأدعية نوح وموسى وزكريا بعد مراجعة النصوص والسياقات القرآنية. جُمِع لفظ «رب اجعل لي آية» في سجل واحد بمرجعي آل عمران 41 ومريم 10. وُسّع السجل 83 ليضم دعاء موسى الكامل في طه 25–35 مع الحفاظ على العدد الاجتهادي الأصلي منفصلًا. لا أعداد تعبدية جديدة ولا تغيير لعضويات مصفوفة المصدر.",
+    "V13 revision 2: حُسم اختلاف رقم أحمد في الزوج 198/342؛ رقم المسند الصحيح 20430، وتم توحيد المتن في السجل 198 مع حفظ 342 كاملًا كإحالة مصدرية، دون حذف المصدر أو العدد أو العضوية الأصلية."
   ],
   "source_membership_audit": {
     "workbook": "موسوعة_الأذكار_الشاملة_V12_محدث_3_26.xlsx",
@@ -47196,9 +47214,9 @@
     "matrix_projection_placements": 579,
     "source_sheet_projection_field": "source_sheet_projection",
     "membership_rule": "No app-facing group reclassification is applied. The existing 28 master-matrix group labels, memberships, local numbers and by_sheet projection remain active. The 26 actual workbook group tabs and their 605 source rows are preserved separately under source_sheet_projection and source_* provenance fields. A user decision is required before switching the app from the 28 matrix labels to the 26 actual tabs.",
-    "canonicalized_matrix_projection_placements": 577,
+    "canonicalized_matrix_projection_placements": 576,
     "raw_matrix_projection_placements": 579,
-    "source_alias_placements_collapsed": 2
+    "source_alias_placements_collapsed": 3
   },
   "source_sheet_projection": {
     "أذكار الصباح": [
@@ -63973,8 +63991,7 @@
         339,
         340,
         341,
-        198,
-        342
+        198
       ],
       "count_overrides": {},
       "count_rules": [],
@@ -64436,15 +64453,15 @@
   ],
   "group_catalog_summary": {
     "group_count": 28,
-    "unique_item_count": 412,
-    "membership_reference_count": 577,
+    "unique_item_count": 411,
+    "membership_reference_count": 576,
     "duplicate_item_payloads_in_groups": 0,
     "membership_source": "master_items[].source_matrix_groups",
     "source_matrix_memberships_match": true,
-    "runtime_membership_reference_count": 623,
+    "runtime_membership_reference_count": 622,
     "curated_runtime_membership_reference_count": 46,
     "raw_source_matrix_membership_count": 579,
-    "canonicalized_source_matrix_membership_count": 577,
+    "canonicalized_source_matrix_membership_count": 576,
     "curated_runtime_memberships": 265
   },
   "legacy_by_sheet_status": {
@@ -65517,8 +65534,7 @@
             223,
             247,
             304,
-            198,
-            342
+            198
           ],
           "origin": "curated_runtime",
           "description": "يجمع الأدعية الموجودة أصلًا في المجموعة والمتعلقة بالاستغفار والإنابة والاستعاذة وطلب العافية. تُحفظ أحكام الروايات والأعداد لكل سجل على حدة.",
@@ -66289,9 +66305,9 @@
     "version": 1,
     "parent_group_count": 28,
     "subgroup_count": 110,
-    "explicit_subgroup_memberships": 699,
+    "explicit_subgroup_memberships": 698,
     "group_items_without_source_subgroup": 2,
-    "note": "الفروع الفرعية تشير إلى السجلات الموحدة ولا تنسخ نصوصها؛ وقد تتكرر الإشارة إلى السجل نفسه في أكثر من فرع موضوعي، ويزال التكرار فقط عند تكوين مجموعة مركبة. توسعت الأوراد اليومية بفروع العين والحسد أولًا، ثم آيات الرقية المتعلقة بالسحر، ثم الأدعية والرقى العامة المصاحبة، مع إعادة استخدام السجلات الموجودة وعدم تغيير عضويات مصفوفة المصدر. توسعت الطهارة باستخدام سجلي دخول وخروج الخلاء (236، 237)، مع إبقاء ذكر ما بعد الوضوء في السجل الموجود (320) دون إنشاء نسخة. أضيف السجل 412 لتجميع لفظ التسمية قبل الطعام ولفظ التسمية عند النسيان مع توثيق مصادر كل سياق، وأضيف سجل عيادة المريض (413). وأُحيل سجل الرجوع من السفر (414) إلى السجل الموحد المطابق (324) مع حفظ بيانات المصدر. أضيفت فروع تشغيلية مكملة للأدعية القرآنية والرزق والرقية وأذكار الصلاة بإعادة استخدام السجلات الموجودة. أضيفت السجلات القرآنية (415–422) للتلاوة والتدبر، مع عدم نسبة عدد أو تخصيص تعبدي غير ثابت. تبقى النصوص والمصادر والأعداد الأصلية محفوظة، وتفصل الأعداد الاجتهادية عن الثابتة. أُنجزت مراجعة تغطية الفروع للمجموعات الرئيسية: أُنشئ 39 فرعًا موضوعيًا تشغيليًا جديدًا يربط 96 موضعًا موجودًا بالفعل في مجموعاته الأم، دون نسخ النصوص أو تغيير مصفوفة المصدر. بقي موضعان دون فرع فرعي مناسب: السجل 343 (دعاء الاستخارة) داخل المجموعة الأم «أدعية وآيات الرزق»، والسجل 196 (الاستعاذة العامة) داخل المجموعة الأم «أذكار السفر». تُرك كل منهما في موضعه الأصلي دون تصنيف قسري أو إعادة تصنيف. وبعد مراجعة القرار الصريح، أُعيد السجل 342 مستقلًا عن 198 إلى موضعه السابق في group_010 وgroup_010_sub_04، وبقي الزوج قيد المراجعة حتى حسم اختلاف رقم أحمد 20428/20430؛ لم يتغير نص أو مصدر أو اسم أو عدد أو تصنيف مصدر. أُنشئ فهرس تسلسلي لما بعد الصلاة من أربعة سجلات موحدة: التسبيح 33، التحميد 33، التكبير 33، والتهليل مرة لإتمام المائة. ووُحّدت المتون المتطابقة في السجل canonical مع إبقاء سجلات الإحالة كاملة، وحُفظ اختلاف العدد حسب المجموعة/الفرع عبر count_overrides. بقي اختلاف لفظ التسمية قبل الطعام وعند النسيان منفصلًا لأن صيغ الروايات ليست متطابقة. أُضيفت سبعة أدعية قرآنية مستقلة بعد فحص تغطية مجموعة أدعية القرآن: البقرة 127–129، وإبراهيم 35، وغافر 9، والقمر 10، والشعراء 169. رُتبت حسب المصحف، وأُنشئ فرعان موضوعيان، مع إبقاء العدد مفتوحًا وعدم نسبة فضل أو توقيت مخصوص. أُضيف السجل 302 الموجود أصلًا إلى فهرس جوامع الدعاء النبوي؛ لم يُنسخ النص ولم تُغيّر عضويته المصدرية. أُضيف فهرس «أدعية الأنبياء» 🕊️ داخل «أدعية القرآن»، ويربط 38 موضعًا موجودًا بالفعل عبر 14 نبيًا. أزيلت إحالتان جزئيتان مكررتان (61 و65)، وأُدرجت الأدعية المأمور بها للنبي ﷺ (73 و85 و95 و98 و92) والدعاء النبوي الثابت في الصحيحين (12)، مع تمييز أنواعها في item_notes. لا تنسخ الفروع النصوص ولا تغيّر عضويات المصدر. أضيفت أيقونات إلى المجموعات الرئيسية الـ28 والفروع الـ109، وتُقرأ من JSON لعرضها في قائمة الأذكار. وأُضيفت ستة مواضع دعاء قرآنية كانت فجوات تغطية: آل عمران 38، وإبراهيم 37، والأعراف 89 و151، والقصص 16، وص 35؛ أُنشئت لها سجلات مستقلة 430–435، وأُدرجت في فهرس أدعية الأنبياء دون عدد مخصوص. أصبح الفهرس 38 موضعًا عبر 14 نبيًا، مع فصل ألفاظ الدعاء عن السرد القرآني. أضيفت دفعة ثانية من خمسة مواضع لأدعية إبراهيم ونوح ويوسف (السجلات 436–440)، وربطت بفهرس أدعية الأنبياء والفروع الموضوعية المناسبة دون تغيير عضويات المصدر؛ أصبح الفهرس 43 موضعًا. أضيفت خمسة مواضع قرآنية جديدة 441–445؛ رُبطت بفهرس أدعية الأنبياء والفروع الموضوعية، وأُنشئ فرع مستقل لطلب زكريا الآية لتجنب التصنيف القسري. وُسّع السجل 83 إلى دعاء موسى الكامل في طه 25–35 دون إنشاء سجل مكرر.",
+    "note": "الفروع الفرعية تشير إلى السجلات الموحدة ولا تنسخ نصوصها؛ وقد تتكرر الإشارة إلى السجل نفسه في أكثر من فرع موضوعي، ويزال التكرار فقط عند تكوين مجموعة مركبة. توسعت الأوراد اليومية بفروع العين والحسد أولًا، ثم آيات الرقية المتعلقة بالسحر، ثم الأدعية والرقى العامة المصاحبة، مع إعادة استخدام السجلات الموجودة وعدم تغيير عضويات مصفوفة المصدر. توسعت الطهارة باستخدام سجلي دخول وخروج الخلاء (236، 237)، مع إبقاء ذكر ما بعد الوضوء في السجل الموجود (320) دون إنشاء نسخة. أضيف السجل 412 لتجميع لفظ التسمية قبل الطعام ولفظ التسمية عند النسيان مع توثيق مصادر كل سياق، وأضيف سجل عيادة المريض (413). وأُحيل سجل الرجوع من السفر (414) إلى السجل الموحد المطابق (324) مع حفظ بيانات المصدر. أضيفت فروع تشغيلية مكملة للأدعية القرآنية والرزق والرقية وأذكار الصلاة بإعادة استخدام السجلات الموجودة. أضيفت السجلات القرآنية (415–422) للتلاوة والتدبر، مع عدم نسبة عدد أو تخصيص تعبدي غير ثابت. تبقى النصوص والمصادر والأعداد الأصلية محفوظة، وتفصل الأعداد الاجتهادية عن الثابتة. أُنجزت مراجعة تغطية الفروع للمجموعات الرئيسية: أُنشئ 39 فرعًا موضوعيًا تشغيليًا جديدًا يربط 96 موضعًا موجودًا بالفعل في مجموعاته الأم، دون نسخ النصوص أو تغيير مصفوفة المصدر. بقي موضعان دون فرع فرعي مناسب: السجل 343 (دعاء الاستخارة) داخل المجموعة الأم «أدعية وآيات الرزق»، والسجل 196 (الاستعاذة العامة) داخل المجموعة الأم «أذكار السفر». تُرك كل منهما في موضعه الأصلي دون تصنيف قسري أو إعادة تصنيف. في مسودة V13 حُسم الزوج 198/342 بعد مقابلة تخريج مسند أحمد: الرقم الصحيح 20430 لا 20428؛ حُفظ 342 كسجل مصدر alias إلى 198، مع الاحتفاظ بمصفوفة المصدر الأصلية. أُنشئ فهرس تسلسلي لما بعد الصلاة من أربعة سجلات موحدة: التسبيح 33، التحميد 33، التكبير 33، والتهليل مرة لإتمام المائة. ووُحّدت المتون المتطابقة في السجل canonical مع إبقاء سجلات الإحالة كاملة، وحُفظ اختلاف العدد حسب المجموعة/الفرع عبر count_overrides. بقي اختلاف لفظ التسمية قبل الطعام وعند النسيان منفصلًا لأن صيغ الروايات ليست متطابقة. أُضيفت سبعة أدعية قرآنية مستقلة بعد فحص تغطية مجموعة أدعية القرآن: البقرة 127–129، وإبراهيم 35، وغافر 9، والقمر 10، والشعراء 169. رُتبت حسب المصحف، وأُنشئ فرعان موضوعيان، مع إبقاء العدد مفتوحًا وعدم نسبة فضل أو توقيت مخصوص. أُضيف السجل 302 الموجود أصلًا إلى فهرس جوامع الدعاء النبوي؛ لم يُنسخ النص ولم تُغيّر عضويته المصدرية. أُضيف فهرس «أدعية الأنبياء» 🕊️ داخل «أدعية القرآن»، ويربط 38 موضعًا موجودًا بالفعل عبر 14 نبيًا. أزيلت إحالتان جزئيتان مكررتان (61 و65)، وأُدرجت الأدعية المأمور بها للنبي ﷺ (73 و85 و95 و98 و92) والدعاء النبوي الثابت في الصحيحين (12)، مع تمييز أنواعها في item_notes. لا تنسخ الفروع النصوص ولا تغيّر عضويات المصدر. أضيفت أيقونات إلى المجموعات الرئيسية الـ28 والفروع الـ109، وتُقرأ من JSON لعرضها في قائمة الأذكار. وأُضيفت ستة مواضع دعاء قرآنية كانت فجوات تغطية: آل عمران 38، وإبراهيم 37، والأعراف 89 و151، والقصص 16، وص 35؛ أُنشئت لها سجلات مستقلة 430–435، وأُدرجت في فهرس أدعية الأنبياء دون عدد مخصوص. أصبح الفهرس 38 موضعًا عبر 14 نبيًا، مع فصل ألفاظ الدعاء عن السرد القرآني. أضيفت دفعة ثانية من خمسة مواضع لأدعية إبراهيم ونوح ويوسف (السجلات 436–440)، وربطت بفهرس أدعية الأنبياء والفروع الموضوعية المناسبة دون تغيير عضويات المصدر؛ أصبح الفهرس 43 موضعًا. أضيفت خمسة مواضع قرآنية جديدة 441–445؛ رُبطت بفهرس أدعية الأنبياء والفروع الموضوعية، وأُنشئ فرع مستقل لطلب زكريا الآية لتجنب التصنيف القسري. وُسّع السجل 83 إلى دعاء موسى الكامل في طه 25–35 دون إنشاء سجل مكرر.",
     "overlapping_memberships_allowed": true,
     "source_derived_subgroup_count": 42,
     "curated_runtime_subgroup_count": 68,
@@ -66654,11 +66670,11 @@
     ]
   },
   "total_source_records": 388,
-  "duplicate_source_record_count": 5,
+  "duplicate_source_record_count": 6,
   "quality_resolution_audit": {
     "version": 1,
     "source_record_count": 388,
-    "canonical_dhikr_count": 383,
+    "canonical_dhikr_count": 382,
     "explicit_duplicate_aliases": [
       {
         "source_id": 52,
@@ -66679,14 +66695,16 @@
       {
         "source_id": 210,
         "canonical_id": 280
+      },
+      {
+        "source_id": 342,
+        "canonical_id": 198
       }
     ],
     "source_matrix_membership_count": 579,
-    "runtime_group_placement_count": 623,
-    "quality_followup_record_ids": [
-      342
-    ],
-    "completed": false,
+    "runtime_group_placement_count": 622,
+    "quality_followup_record_ids": [],
+    "completed": true,
     "non_destructive": true,
     "group_membership_changed": false,
     "resolved_quality_followup_record_ids": [
@@ -66701,7 +66719,8 @@
       280,
       281,
       282,
-      305
+      305,
+      342
     ],
     "quality_followup_resolutions": [
       {
@@ -66825,6 +66844,18 @@
         "canonical_id": 225,
         "references": [
           "https://sunnah.com/muslim:2713"
+        ],
+        "source_evidence_preserved": true
+      },
+      {
+        "record_id": 342,
+        "status": "resolved",
+        "resolution_code": "exact_duplicate_alias_preserved_reference_corrected",
+        "canonical_id": 198,
+        "note": "رقم مسند أحمد الصحيح لهذا المتن 20430 لا 20428؛ ثبوت المطابقة مع السجل 198 في اللفظ والعدد والسياق. حُفظ سجل 342 ومصدره الأصلي المصحح وعدده وعضويته المصدرية، وأصبح alias لا يظهر كذكر مستقل.",
+        "references": [
+          "https://dorar.net/h/bYS00h1m/osoul",
+          "https://sunnah.com/abudawud:5090"
         ],
         "source_evidence_preserved": true
       }
@@ -67519,8 +67550,8 @@
   },
   "update_metadata": {
     "dataset_id": "azkar-encyclopedia-v13",
-    "release_version": "13.0.0-draft.1",
-    "revision": 1,
+    "release_version": "13.0.0-draft.2",
+    "revision": 2,
     "updated_at": "2026-12-27",
     "schema_version": 3,
     "minimum_app_content_schema_version": 3,
@@ -67663,6 +67694,19 @@
         "Preserved all existing master records, IDs, source evidence, counts, groups, subgroups, icons, and audit data without content changes.",
         "V12 remains unchanged and canonical; V13 is not merged into the app asset."
       ]
+    },
+    {
+      "version": "13.0.0-draft.2",
+      "revision": 2,
+      "date": "2026-12-27",
+      "added_record_ids": [],
+      "expanded_record_ids": [],
+      "changes": [
+        "Resolved the exact duplicate pair 198/342 in V13 after verifying that the Musnad Ahmad reference is 20430, not 20428.",
+        "Preserved source record 342, its original citation string, count variant, text, blank name, and source memberships; linked it as duplicateOf 198.",
+        "Removed only the duplicate runtime group/subgroup placements and updated canonical totals and audit counters.",
+        "V12 remains unchanged; this V13 delta is not merged into the app dataset."
+      ]
     }
   ],
   "v13_workspace": {
@@ -67686,6 +67730,43 @@
         "changed_memberships": [],
         "changed_group_or_subgroup_definitions": [],
         "note": "Lossless V12 snapshot initialization. No dhikr text, source provenance, IDs, counts, group memberships, subgroup memberships, icons, or taxonomy changed."
+      },
+      {
+        "revision": 2,
+        "date": "2026-12-27",
+        "type": "verified-deduplication-and-citation-correction",
+        "source_record_ids": [
+          198,
+          342
+        ],
+        "canonical_record_id": 198,
+        "added_record_ids": [],
+        "expanded_record_ids": [],
+        "aliases_added": [
+          {
+            "alias_id": 342,
+            "canonical_id": 198
+          }
+        ],
+        "corrected_citation": {
+          "record_id": 342,
+          "from": "مسند أحمد (20428)",
+          "to": "مسند أحمد (20430)"
+        },
+        "changed_memberships": [
+          {
+            "group_id": "group_010",
+            "removed_alias_id": 342,
+            "canonical_id": 198
+          },
+          {
+            "subgroup_id": "group_010_sub_04",
+            "removed_alias_id": 342,
+            "canonical_id": 198
+          }
+        ],
+        "source_matrix_memberships_changed": false,
+        "note": "تم توثيق الرقم الصحيح من تخريج الدرر السنية ورواية أبي داود 5090. حُفظ سجل المصدر 342 كاملًا، مع إحالة duplicateOf إلى 198. لا تغيير في V12."
       }
     ]
   }
