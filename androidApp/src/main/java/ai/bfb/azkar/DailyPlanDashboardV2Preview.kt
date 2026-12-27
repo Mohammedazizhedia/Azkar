@@ -63,6 +63,7 @@ import androidx.compose.ui.unit.sp
 import ai.bfb.azkar.data.dailyplan.DailyPlanAdhkarRuleRepository
 import ai.bfb.azkar.data.groups.SharedPreferencesUserDhikrGroupRepository
 import ai.bfb.azkar.domain.groups.UserDhikrGroupManagementController
+import ai.bfb.azkar.domain.groups.UserDhikrSourceSelection
 import ai.bfb.azkar.data.dailyplan.DailyPlanDashboardSource
 import ai.bfb.azkar.data.dailyplan.DailyPlanDashboardSourceResolver
 import ai.bfb.azkar.data.dailyplan.DailyPlanProjectionCoordinator
@@ -2492,7 +2493,7 @@ internal fun DailyPlanDashboardV2Content(
                                 } ?: PlanPlacement.MORNING,
                                 initialScheduledAt = editing?.item?.scheduledAt,
                                 onDismiss = { showAdhkarEditor = false; editingAdhkar = null },
-                                onSave = { selections, groupName, schedulePlacement, scheduledAt, recurrence, activeUntil ->
+                                onSave = { selections, groupName, sourceSelections, directDhikrIds, schedulePlacement, scheduledAt, recurrence, activeUntil ->
                                     runCatching {
                                         if (editing != null) {
                                             require(selections.size == 1) { "تعديل الذكر يقبل ذكرًا واحدًا فقط." }
@@ -2524,6 +2525,9 @@ internal fun DailyPlanDashboardV2Content(
                                             // entry points persist through the same V12 group controller.
                                             val groupId = UUID.randomUUID().toString()
                                             val canonicalMemberIds = uniqueSelections.map { it.content.id }.distinct()
+                                            require(directDhikrIds.all { it in canonicalMemberIds }) {
+                                                "توجد عضوية مباشرة خارج محتويات المجموعة المختارة."
+                                            }
                                             userDhikrGroupController.saveGroup(
                                                 groupId = null,
                                                 newGroupId = groupId,
@@ -2531,8 +2535,8 @@ internal fun DailyPlanDashboardV2Content(
                                                 description = "",
                                                 colorHex = "#2F8F78",
                                                 orderedDhikrIds = canonicalMemberIds,
-                                                directDhikrIds = canonicalMemberIds,
-                                                sourceSelections = emptyList(),
+                                                directDhikrIds = directDhikrIds.distinct(),
+                                                sourceSelections = sourceSelections,
                                                 nowEpochMillis = System.currentTimeMillis()
                                             )
                                             val ruleRecurrence = recurrence?.takeUnless { it is PlanRecurrence.Once }
