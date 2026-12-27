@@ -47110,13 +47110,15 @@
           316,
           412
         ],
-        "reason": "ليسا نصًا واحدًا حرفيًا: أبو داود 3767 يورد «بسم الله أوله وآخره»، والترمذي 1858 يورد «بسم الله في أوله وآخره»؛ كما أن 412 يجمع التسمية عند البدء (البخاري 5376 ومسلم 2022) مع حالة النسيان. يبقيان منفصلين حتى يُصمم سجل متعدد الصيغ والسياقات مع حفظ اللفظ الحرفي لكل رواية.",
+        "reason": "تمت مراجعة اللفظ والسياق والمصادر: السجل 316 يثبت صيغة التدارك عند نسيان التسمية (أبو داود 3767 والترمذي 1858)، بينما السجل 412 يجمع التسمية قبل الطعام (البخاري 5376 ومسلم 2022) مع صيغة التدارك. اختلاف نطاق الذكر ووظيفته مع اختلاف اللفظ المنقول («في أوله»/«أوله») يبرر إبقاء سجلين مستقلين؛ لا duplicateOf ولا دمج ولا تغيير عضويات. لا تزال الصيغتان محفوظتين حرفيًا.",
         "references": [
           "https://sunnah.com/abudawud:3767",
           "https://sunnah.com/tirmidhi:1858",
           "https://sunnah.com/bukhari:5376",
           "https://sunnah.com/muslim:2022"
-        ]
+        ],
+        "resolution_status": "reviewed_keep_separate",
+        "reviewed_at": "2026-12-27"
       }
     ],
     "resolved_contextual_aliases": [
@@ -47172,7 +47174,8 @@
     "Display corrections preserve former names, excerpts, count wording and source annotations in source_* or legacy_source_annotations fields; review evidence and original count_variants remain intact.",
     "دفعة 2026-12-27: أضيفت السجلات 436–440 إلى فهرس أدعية الأنبياء بعد التحقق من مواضعها القرآنية وفحص عدم وجود السجلات نفسها سابقًا. حُفظت النصوص والسياقات دون عدد تعبدي مخصوص أو إعادة تصنيف للمصدر.",
     "دفعة 2026-12-27: أضيفت السجلات 441–445 لأدعية نوح وموسى وزكريا بعد مراجعة النصوص والسياقات القرآنية. جُمِع لفظ «رب اجعل لي آية» في سجل واحد بمرجعي آل عمران 41 ومريم 10. وُسّع السجل 83 ليضم دعاء موسى الكامل في طه 25–35 مع الحفاظ على العدد الاجتهادي الأصلي منفصلًا. لا أعداد تعبدية جديدة ولا تغيير لعضويات مصفوفة المصدر.",
-    "V13 revision 2: حُسم اختلاف رقم أحمد في الزوج 198/342؛ رقم المسند الصحيح 20430، وتم توحيد المتن في السجل 198 مع حفظ 342 كاملًا كإحالة مصدرية، دون حذف المصدر أو العدد أو العضوية الأصلية."
+    "V13 revision 2: حُسم اختلاف رقم أحمد في الزوج 198/342؛ رقم المسند الصحيح 20430، وتم توحيد المتن في السجل 198 مع حفظ 342 كاملًا كإحالة مصدرية، دون حذف المصدر أو العدد أو العضوية الأصلية.",
+    "مراجعة V13 revision 3: حُسمت مراجعة السجلين 316/412 بإبقائهما مستقلين؛ 316 لصيغة التدارك عند النسيان، و412 يجمع التسمية عند البدء مع التدارك. لا دمج ولا تغيير نص أو مصدر أو عدد أو عضوية. المراجع: أبو داود 3767، الترمذي 1858، البخاري 5376، مسلم 2022."
   ],
   "source_membership_audit": {
     "workbook": "موسوعة_الأذكار_الشاملة_V12_محدث_3_26.xlsx",
@@ -67550,8 +67553,8 @@
   },
   "update_metadata": {
     "dataset_id": "azkar-encyclopedia-v13",
-    "release_version": "13.0.0-draft.2",
-    "revision": 2,
+    "release_version": "13.0.0-draft.3",
+    "revision": 3,
     "updated_at": "2026-12-27",
     "schema_version": 3,
     "minimum_app_content_schema_version": 3,
@@ -67708,6 +67711,18 @@
         "V12 remains unchanged; this V13 delta is not merged into the app dataset.",
         "Recomputed curated subgroup membership summary after alias canonicalization: 274 references."
       ]
+    },
+    {
+      "version": "13.0.0-draft.3",
+      "revision": 3,
+      "date": "2026-12-27",
+      "added_record_ids": [],
+      "expanded_record_ids": [],
+      "changes": [
+        "Reviewed records 316/412 against Abu Dawud 3767, Tirmidhi 1858, Bukhari 5376, and Muslim 2022.",
+        "Decision: retain both as separate canonical records because 316 focuses on the forgetfulness formula while 412 combines the initial basmala with the forgetfulness instruction; transmitted wording also differs.",
+        "No text, source citation, count, ID, group membership, subgroup membership, alias, or taxonomy changed. V12 remains unchanged and V13 remains draft-not-merged."
+      ]
     }
   ],
   "v13_workspace": {
@@ -67768,7 +67783,40 @@
         ],
         "source_matrix_memberships_changed": false,
         "note": "تم توثيق الرقم الصحيح من تخريج الدرر السنية ورواية أبي داود 5090. حُفظ سجل المصدر 342 كاملًا، مع إحالة duplicateOf إلى 198. لا تغيير في V12. Recomputed curated subgroup references: 274 (previously 275)."
+      },
+      {
+        "revision": 3,
+        "date": "2026-12-27",
+        "type": "reviewed-wording-variant-retained-separately",
+        "source_record_ids": [
+          316,
+          412
+        ],
+        "added_record_ids": [],
+        "expanded_record_ids": [],
+        "changed_memberships": [],
+        "changed_group_or_subgroup_definitions": [],
+        "decision": "reviewed_keep_separate",
+        "note": "راجعت روايات أبي داود 3767 والترمذي 1858 والبخاري 5376 ومسلم 2022. السجل 316 يركز على صيغة التدارك عند النسيان، والسجل 412 يجمع التسمية قبل الطعام مع التدارك؛ مع اختلاف لفظ النقل. أُبقيا سجلين مستقلين دون دمج أو تغيير أي محتوى أو عضوية."
       }
+    ]
+  },
+  "wording_variant_review": {
+    "date": "2026-12-27",
+    "record_ids": [
+      316,
+      412
+    ],
+    "decision": "reviewed_keep_separate",
+    "reason": "Different functional scope and wording: focused forgetfulness formula versus combined before-eating and forgetfulness instructions.",
+    "content_changed": false,
+    "memberships_changed": false,
+    "canonical_mapping_changed": false,
+    "references": [
+      "https://sunnah.com/abudawud:3767",
+      "https://sunnah.com/tirmidhi:1858",
+      "https://sunnah.com/bukhari:5376",
+      "https://sunnah.com/muslim:2022"
     ]
   }
 }
