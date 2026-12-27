@@ -4,7 +4,8 @@
 - Added records 460–464 to the independent curated-runtime group `group_029`: spending (Bukhari 5352/Muslim 993), those who love one another for Allah's sake (Muslim 2566), the prohibition on cursing time (Bukhari 4826/Muslim 2246), mercy preceding/overcoming wrath (Bukhari 3194/Muslim 2751), and divine majesty (Abu Dawud 4090 with Muslim 2620 wording variant).
 - Hadith Qudsi section now has 15 records (450–464). Each has narrator, source/number, grading, editorial notes, and references. Wording variants are preserved; no devotional counts or timings are assigned.
 - V13 totals: 441 master records, 430 canonical records. Source-matrix memberships and original classifications unchanged.
-- V12 remains unchanged and canonical for the app. V13 remains isolated and unmerged. Await exact-SHA V13 Actions result before marking CI passed. No APK or emulator.
+- Exact revision-8 validation passed on corrected JSON commit `bb8db7815d2fc5775adc5d2b6c68976792ab68a3`: [GitHub Actions run 52139641282](https://github.com/Mohammedazizhedia/Azkar/actions/runs/52139641282).
+- V12 remains unchanged and canonical for the app. V13 remains isolated and unmerged. Android verification was cancelled by workflow conditions and APK workflow was skipped; no APK or emulator.
 - Batch report: `docs/content/V13_REVISION_8_HADITH_QUDSI_BATCH_3.md`.
 
 ## 2026-12-27 — V13 revision 4 Quranic coverage expansion
