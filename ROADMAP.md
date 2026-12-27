@@ -1,3 +1,12 @@
+## 2026-12-27 — V12 no-content regression closure
+
+- [x] Trace the V12 startup source path and identify the silent empty-list fallback on import/install failure.
+- [x] Preserve the last readable local content package when the V12 refresh fails; keep the error visible for diagnosis.
+- [x] Replace the management-center V11/291 hard-coded banner with actual active-package version and record count.
+- [ ] Run exact-main Android verification and the bundled V12 asset import integration test.
+- [ ] Confirm on the user's next APK/device test that the V12 reader and management matrix both show their loaded content.
+- [ ] Keep V13 isolated until its review is complete and the user explicitly requests the merge. No APK or emulator until explicitly requested.
+
 
 ## 2026-12-27 — Exact-main verification trigger after V13 revision 15
 
