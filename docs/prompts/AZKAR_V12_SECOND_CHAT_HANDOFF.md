@@ -139,3 +139,11 @@ JSON الآن يحتوي على:
 - Full V1 separation is NOT certified: `ThemeId.EMERALD_SANCTUARY` remains the default in `AppSettings`, the Emerald background source file remains in the tree, and legacy theme/index compatibility code remains. Do not claim 100% isolation or delete migration/archive code. A dedicated theme and old-code reachability pass remains required.
 - Build metadata at audit time: VERSION 0.3.0-dev, BUILD_NUMBER 39. No APK was produced by the skipped workflow.
 - Next gate: exact-main verification, then stable-certificate Debug APK build. Emulator execution remains disabled unless separately requested. APK signing/build failure must be reported honestly; never substitute an ephemeral key.
+
+## Phase 1 — safe visual-default correction (2026-12-27)
+
+- Changed the default theme for a genuinely new install to `OBSIDIAN_HALO` and updated that existing palette slot to Deep Obsidian Matte: near-black charcoal, ivory text, and restrained matte gold.
+- Existing explicit `theme_id` values and saved legacy palette indices are preserved. The old Emerald palette remains available for compatibility; this change does not rewrite user-selected themes.
+- Added an instrumentation regression test for the new-install default and preservation of an explicitly saved legacy palette.
+- The V1 Daily Plan dashboard is not routed from MainActivity; V2 is the active dashboard. Legacy migration payload/mappers remain intentionally because removing them before migration proof would risk historical user data. The fail-closed LegacyFallback is an unavailable-state result, not a V1 screen.
+- Full removal/isolation of every legacy visual token is not yet certified; this milestone isolates the default and keeps user settings intact.
