@@ -1,3 +1,10 @@
+## 2026-12-27 — V12 revision 5: corrected derived subgroup summary
+
+- The V12 validator exposed a stale derived summary: curated_runtime subgroup references were 274 in the actual 68 curated subgroups, not 279 as previously declared.
+- Corrected only subgroup_catalog_summary.curated_runtime_subgroup_memberships; no item text, ID, membership, group, subgroup, or count was changed.
+- Bumped update_metadata.revision to 5 and appended a dataset_changelog entry. Current JSON blob SHA: c902e086992671bb0a50023ed55dd20ad43bd4f2.
+- The previous V12 validation correctly failed on revision 4 due to this mismatch. Revision 5 validation and the Android verification/build must pass on the same final main SHA before APK handoff.
+
 ## 2026-12-27 — V12 source-of-truth reconciliation and importer regression repair
 
 - Re-read the current main asset at blob SHA e3e0cef86ac73d00df54e4dc335af88edc48b44c; its actual counters are schema 3, release 12.0.1 revision 4, 388 source rows, 422 master rows, and 411 unique canonical items. Highest allocated ID is 445.
