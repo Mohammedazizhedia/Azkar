@@ -26,6 +26,59 @@ class AzkarEncyclopediaJsonImporterTest {
         }
     }
 
+    private fun approvedV13SourceFile(): File {
+        val source = File("src/main/assets/content/azkar-encyclopedia-v13.source.json")
+        return source.takeIf { it.isFile }
+            ?: error("The approved V13 encyclopedia source asset was not found.")
+    }
+
+    @Test
+    fun approvedV13SourceImportsAllCanonicalRecordsAndAllTwentyNineGroups() {
+        val sourceText = approvedV13SourceFile().readText(Charsets.UTF_8)
+        val root = JSONObject(sourceText)
+        assertTrue(AzkarEncyclopediaJsonImporter.isSourceFormat(sourceText))
+        val imported = AzkarEncyclopediaJsonImporter.importDraft(sourceText, "azkar-encyclopedia-v13-test")
+        assertEquals(439, root.getInt("total_unique_items"))
+        assertEquals(452, root.getInt("total_master_records"))
+        assertEquals(29, root.getJSONArray("group_catalog").length())
+        assertEquals(439, imported.dhikr.size)
+        assertEquals(651, imported.placements.size)
+        assertEquals("encyclopedia-v13", imported.contentVersion)
+        assertEquals(29, imported.placements.mapNotNull { it.sectionId }.distinct().size)
+        assertTrue(imported.placements.none { it.sectionTitleAr.orEmpty().contains("خصائص التطبيق") })
+    }
+
+    @Test
+    fun v13HadithQudsiGroupAndNightPrayerDhikr449AreVisibleInTheirDeclaredPositions() {
+        val sourceText = approvedV13SourceFile().readText(Charsets.UTF_8)
+        val imported = AzkarEncyclopediaJsonImporter.importDraft(sourceText, "v13-visible-groups-test")
+        val hadithPlacements = imported.placements.filter { it.sectionId == "group_029" }
+        assertEquals(24, hadithPlacements.size)
+        assertTrue(hadithPlacements.all { it.sectionTitleAr == "الأحاديث القدسية" })
+        assertEquals(24, hadithPlacements.map { it.dhikrId }.distinct().size)
+
+        val nightPrayer = imported.dhikr.single { it.id == "encyclopedia-v12-449" }
+        assertEquals("دعاء إقبال الليل وإدبار النهار", nightPrayer.titleAr)
+        val nightPrayerPlacements = imported.placements.filter { it.dhikrId == nightPrayer.id }
+        assertEquals(setOf("أذكار الصباح", "أذكار المساء"), nightPrayerPlacements.mapNotNull { it.sectionTitleAr }.toSet())
+        assertEquals(2, nightPrayerPlacements.size)
+    }
+
+    @Test
+    fun v13DuplicateSource342ResolvesToTheExistingCanonicalRecord198WithoutDuplicateDisplay() {
+        val sourceText = approvedV13SourceFile().readText(Charsets.UTF_8)
+        val root = JSONObject(sourceText)
+        val source342 = (0 until root.getJSONArray("master_items").length())
+            .map { root.getJSONArray("master_items").getJSONObject(it) }
+            .single { it.getInt("id") == 342 }
+        assertEquals(198, source342.getInt("duplicateOf"))
+
+        val imported = AzkarEncyclopediaJsonImporter.importDraft(sourceText, "v13-alias-resolution-test")
+        assertTrue(imported.dhikr.any { it.id == "encyclopedia-v12-198" })
+        assertFalse(imported.dhikr.any { it.id == "encyclopedia-v12-342" })
+        assertEquals(1, imported.dhikr.count { it.id == "encyclopedia-v12-198" })
+    }
+
     @Test
     fun approvedV12SourceImportsAllCanonicalRecordsAndSourceMemberships() {
         val sourceText = originalSourceFile().readText(Charsets.UTF_8)
