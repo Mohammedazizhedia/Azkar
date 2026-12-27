@@ -1,3 +1,10 @@
+## 2026-12-27 — Preserve isolated V13 draft boundary
+
+- [x] Record the newly present V13 workspace as an independent `draft-not-merged` dataset based on V12 revision 7.
+- [x] Keep V12 as the sole active app asset; do not merge V13 or redirect runtime imports without explicit approval.
+- [ ] Complete V12 revision 7 Android verification and signed review APK from the exact final main SHA.
+- [ ] Treat any later V13 merge as a reviewed delta against its recorded base SHA, with explicit approval for source/taxonomy/count changes.
+
 ## 2026-12-27 — V12 revision 7 release gate
 
 - [x] Reconcile the actual latest JSON as revision 7 and recompute all source/master/canonical/group/subgroup totals.
