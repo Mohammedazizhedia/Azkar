@@ -25,7 +25,7 @@ class AzkarEncyclopediaV12AssetImportTest {
         assertEquals(594, (0 until root.getJSONArray("group_catalog").length()).sumOf { index ->
             root.getJSONArray("group_catalog").getJSONObject(index).getJSONArray("item_ids").length()
         })
-        assertEquals(49, (0 until root.getJSONArray("subgroup_catalog").length()).sumOf { index ->
+        assertEquals(62, (0 until root.getJSONArray("subgroup_catalog").length()).sumOf { index ->
             root.getJSONArray("subgroup_catalog").getJSONObject(index).getJSONArray("subgroups").length()
         })
         assertTrue(AzkarEncyclopediaJsonImporter.isSourceFormat(json))
@@ -34,7 +34,7 @@ class AzkarEncyclopediaV12AssetImportTest {
         assertEquals(387, imported.dhikr.size)
         assertEquals(591, imported.placements.size)
         assertEquals(28, imported.placements.mapNotNull { it.sectionId }.distinct().size)
-        assertEquals(49, imported.placements.flatMap { it.subgroupIds }.distinct().size)
+        assertEquals(62, imported.placements.flatMap { it.subgroupIds }.distinct().size)
         assertFalse(imported.dhikr.any { it.id in setOf("encyclopedia-v12-052", "encyclopedia-v12-159", "encyclopedia-v12-305", "encyclopedia-v12-344") })
         assertEquals(591, imported.placements.map { it.sectionId to it.dhikrId }.distinct().size)
         assertEquals("encyclopedia-v12", imported.contentVersion)
