@@ -8034,3 +8034,9 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Added one Settings selector, one-time legacy preference migration with verification, and new-value precedence.
 - Daily Plan and home weekly adhkar activity now derive dates from the shared operational-day resolver.
 - Added instrumentation coverage for migration and retained exact boundary unit tests. Counter unification and full CI verification are still pending; this checkpoint is not a completed release.
+
+## 2026-12-27 — Counter integration checkpoint
+- Canonical lifetime writes now run through a serialized IO path; the same event ID is used for activity history and lifetime idempotency.
+- Completion undo now reverses the canonical lifetime total.
+- Home now shows the daily net adhkar activity and all-time total; weekly activity and streak use the selected prayer-based operational day.
+- Daily total is still derived from the bounded activity history (20,000 events). A durable daily aggregate ledger and full cross-store transactional guarantees remain pending.
