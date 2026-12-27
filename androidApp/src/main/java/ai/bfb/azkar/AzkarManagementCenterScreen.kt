@@ -44,8 +44,9 @@ internal fun AzkarManagementCenterScreen(
 ) {
     BackHandler { onBack() }
     val activeVersion = when {
-        activeContent?.contentVersion?.contains("v12", ignoreCase = true) == true -> "V12"
-        activeContent?.contentVersion?.contains("v11", ignoreCase = true) == true -> "V11"
+        activeContent?.contentVersion?.contains("v13", ignoreCase = true) == true -> "V13"
+        activeContent?.contentVersion?.contains("v12", ignoreCase = true) == true -> "V12 (نسخة سابقة)"
+        activeContent?.contentVersion?.contains("v11", ignoreCase = true) == true -> "V11 (نسخة سابقة)"
         activeContent == null -> "لا توجد موسوعة محمّلة"
         else -> activeContent.contentVersion
     }
