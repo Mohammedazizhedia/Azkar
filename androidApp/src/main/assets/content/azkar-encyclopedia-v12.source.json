@@ -1,7 +1,7 @@
 {
   "title": "موسوعة الأذكار الشاملة V12 — النسخة الموحدة للتطبيق",
   "schema_version": 3,
-  "total_unique_items": 393,
+  "total_unique_items": 388,
   "sheets": [
     "الأوراد اليومية",
     "أدعية القرآن",
@@ -2349,10 +2349,13 @@
       "numeric_count": "3",
       "ijtihadi_count": null,
       "groups": [
-        "الأوراد اليومية"
+        "الأوراد اليومية",
+        "أذكار الصباح",
+        "أذكار المساء"
       ],
       "source_ids": [
-        23
+        23,
+        416
       ],
       "count_variants": [
         {
@@ -2361,6 +2364,13 @@
           "numeric_count": "3",
           "ijtihadi_count": null,
           "source": "الْقُرْآنُ الْكَرِيمُ [آلُ عِمْرَانَ: 26]."
+        },
+        {
+          "source_id": 416,
+          "count": "لَا يَرِدُ عَدَدٌ مَخْصُوصٌ",
+          "numeric_count": "1",
+          "ijtihadi_count": null,
+          "source": "الْقُرْآنُ الْكَرِيمُ — سُورَةُ آل عمران (رَقْمُهَا: 3)، الْآيَةُ (26)."
         }
       ],
       "local_numbers": {
@@ -2412,7 +2422,9 @@
       ],
       "initialEditorialStatusBeforeConsolidation": "under_review",
       "group_ids": [
-        "group_001"
+        "group_001",
+        "group_003",
+        "group_004"
       ],
       "count_settings": {
         "default": {
@@ -5350,11 +5362,19 @@
         "الاستعاذة"
       ],
       "source_ids": [
-        53
+        53,
+        52
       ],
       "count_variants": [
         {
           "source_id": 53,
+          "count": "مَا تَيَسَّرَ",
+          "numeric_count": "1",
+          "ijtihadi_count": null,
+          "source": "الْقُرْآنُ الْكَرِيمُ [هُودٌ: 47]."
+        },
+        {
+          "source_id": 52,
           "count": "مَا تَيَسَّرَ",
           "numeric_count": "1",
           "ijtihadi_count": null,
@@ -15760,7 +15780,8 @@
         "أدعية وآيات الرزق"
       ],
       "source_ids": [
-        158
+        158,
+        159
       ],
       "count_variants": [
         {
@@ -15769,6 +15790,13 @@
           "numeric_count": "1",
           "ijtihadi_count": null,
           "source": "الْقُرْآنُ الْكَرِيمُ [الطلاق : 2-3]."
+        },
+        {
+          "source_id": 159,
+          "count": "مَا تَيَسَّرَ",
+          "numeric_count": "1",
+          "ijtihadi_count": null,
+          "source": "الْقُرْآنُ الْكَرِيمُ [الطَّلَاقُ: 2]."
         }
       ],
       "local_numbers": {
@@ -19478,12 +19506,14 @@
         "رقية العين والحسد والسحر",
         "الأوراد اليومية",
         "كنوز الأذكار ومضاعفات الأجور",
-        "الجمعة والمواسم"
+        "الجمعة والمواسم",
+        "أذكار الصلاة"
       ],
       "source_ids": [
         191,
         364,
-        382
+        382,
+        411
       ],
       "count_variants": [
         {
@@ -19506,6 +19536,11 @@
           "numeric_count": "100",
           "ijtihadi_count": 1,
           "source": "مُعَدَّلٌ (اجْتِهَادٌ فِي التَّعْدَادِ الْمُوَحَّدِ)."
+        },
+        {
+          "source_id": 210,
+          "count": "مرة واحدة",
+          "source": "رواه مسلم (597)."
         }
       ],
       "local_numbers": {
@@ -19607,7 +19642,8 @@
         "group_006",
         "group_001",
         "group_019",
-        "group_012"
+        "group_012",
+        "group_018"
       ],
       "count_settings": {
         "default": {
@@ -21881,6 +21917,17 @@
           "editable": true,
           "rule_id": null
         }
+      },
+      "duplicateOf": 280,
+      "quality_review": {
+        "status": "resolved",
+        "resolution_code": "duplicate_alias_preserved",
+        "note": "لفظ «سبحان الله» واحد؛ حُفظ الذكر المطلق ومسار 33 مرة بعد الصلاة من مسلم 597 كتجاوز سياقي.",
+        "canonical_id": 280,
+        "source_evidence_preserved": true,
+        "references": [
+          "https://sunnah.com/muslim:597a"
+        ]
       }
     },
     {
@@ -21984,6 +22031,15 @@
           "editable": true,
           "rule_id": null
         }
+      },
+      "duplicateOf": 281,
+      "quality_review": {
+        "status": "resolved",
+        "resolution_code": "duplicate_alias_preserved",
+        "note": "لفظ «الحمد لله» واحد؛ حُفظ الذكر المطلق ومسار 33 مرة بعد الصلاة في سجل الإحالة والتسلسل.",
+        "canonical_id": 281,
+        "source_evidence_preserved": true,
+        "references": []
       }
     },
     {
@@ -22087,6 +22143,15 @@
           "editable": true,
           "rule_id": null
         }
+      },
+      "duplicateOf": 282,
+      "quality_review": {
+        "status": "resolved",
+        "resolution_code": "duplicate_alias_preserved",
+        "note": "لفظ «الله أكبر» واحد؛ حُفظ الذكر المطلق ومسار 33 مرة بعد الصلاة في سجل الإحالة والتسلسل.",
+        "canonical_id": 282,
+        "source_evidence_preserved": true,
+        "references": []
       }
     },
     {
@@ -22190,6 +22255,17 @@
           "editable": true,
           "rule_id": null
         }
+      },
+      "duplicateOf": 191,
+      "quality_review": {
+        "status": "resolved",
+        "resolution_code": "duplicate_alias_preserved",
+        "note": "لفظ التهليل لإتمام المائة مطابق للسجل 191؛ حُفظ مسار المرة الواحدة بعد الصلاة كتجاوز سياقي.",
+        "canonical_id": 191,
+        "source_evidence_preserved": true,
+        "references": [
+          "https://sunnah.com/muslim:597a"
+        ]
       }
     },
     {
@@ -23725,7 +23801,8 @@
       "ijtihadi_count": null,
       "groups": [
         "أذكار النوم",
-        "أدعية وآيات الرزق"
+        "أدعية وآيات الرزق",
+        "الاستعاذة"
       ],
       "source_ids": [
         225,
@@ -23808,7 +23885,8 @@
       "initialEditorialStatusBeforeConsolidation": "verified",
       "group_ids": [
         "group_009",
-        "group_005"
+        "group_005",
+        "group_011"
       ],
       "count_settings": {
         "default": {
@@ -29913,11 +29991,14 @@
       "numeric_count": "1",
       "ijtihadi_count": null,
       "groups": [
-        "الأوراد اليومية"
+        "الأوراد اليومية",
+        "أذكار الصلاة",
+        "كنوز الأذكار ومضاعفات الأجور"
       ],
       "source_ids": [
         280,
-        372
+        372,
+        210
       ],
       "count_variants": [
         {
@@ -29933,6 +30014,11 @@
           "numeric_count": "100",
           "ijtihadi_count": 1,
           "source": "مُعَدَّلٌ (اجْتِهَادٌ فِي التَّعْدَادِ الْمُوَحَّدِ)."
+        },
+        {
+          "source_id": 210,
+          "count": "33 مرة",
+          "source": "رواه مسلم (597)."
         }
       ],
       "local_numbers": {
@@ -29995,7 +30081,9 @@
       ],
       "initialEditorialStatusBeforeConsolidation": "under_review",
       "group_ids": [
-        "group_001"
+        "group_001",
+        "group_018",
+        "group_019"
       ],
       "count_settings": {
         "default": {
@@ -30046,11 +30134,13 @@
       "ijtihadi_count": null,
       "groups": [
         "الأوراد اليومية",
-        "كنوز الأذكار ومضاعفات الأجور"
+        "كنوز الأذكار ومضاعفات الأجور",
+        "أذكار الصلاة"
       ],
       "source_ids": [
         281,
-        374
+        374,
+        409
       ],
       "count_variants": [
         {
@@ -30066,6 +30156,11 @@
           "numeric_count": "100",
           "ijtihadi_count": 1,
           "source": "مُعَدَّلٌ (اجْتِهَادٌ فِي التَّعْدَادِ الْمُوَحَّدِ)."
+        },
+        {
+          "source_id": 210,
+          "count": "33 مرة",
+          "source": "رواه مسلم (597)."
         }
       ],
       "local_numbers": {
@@ -30122,7 +30217,8 @@
       "initialEditorialStatusBeforeConsolidation": "under_review",
       "group_ids": [
         "group_001",
-        "group_019"
+        "group_019",
+        "group_018"
       ],
       "count_settings": {
         "default": {
@@ -30172,11 +30268,14 @@
       "numeric_count": "1",
       "ijtihadi_count": null,
       "groups": [
-        "الأوراد اليومية"
+        "الأوراد اليومية",
+        "أذكار الصلاة",
+        "كنوز الأذكار ومضاعفات الأجور"
       ],
       "source_ids": [
         282,
-        376
+        376,
+        410
       ],
       "count_variants": [
         {
@@ -30192,6 +30291,11 @@
           "numeric_count": "100",
           "ijtihadi_count": 1,
           "source": "مُعَدَّلٌ (اجْتِهَادٌ فِي التَّعْدَادِ الْمُوَحَّدِ)."
+        },
+        {
+          "source_id": 210,
+          "count": "33 مرة",
+          "source": "رواه مسلم (597)."
         }
       ],
       "local_numbers": {
@@ -30245,7 +30349,9 @@
       ],
       "initialEditorialStatusBeforeConsolidation": "under_review",
       "group_ids": [
-        "group_001"
+        "group_001",
+        "group_018",
+        "group_019"
       ],
       "count_settings": {
         "default": {
@@ -36529,12 +36635,20 @@
         "أدعية وآيات الرزق"
       ],
       "source_ids": [
-        343
+        343,
+        344
       ],
       "count_variants": [
         {
           "source_id": 343,
           "count": "مَرَّةً وَاحِدَةً عِنْدَ هَمِّ الْأَمْرِ",
+          "numeric_count": "1",
+          "ijtihadi_count": null,
+          "source": "رَوَاهُ الْبُخَارِيُّ (1166)."
+        },
+        {
+          "source_id": 344,
+          "count": "مَرَّةً وَاحِدَةً فِي صَلَاةِ الِاسْتِخَارَةِ",
           "numeric_count": "1",
           "ijtihadi_count": null,
           "source": "رَوَاهُ الْبُخَارِيُّ (1166)."
@@ -41711,6 +41825,15 @@
           "editable": true,
           "rule_id": null
         }
+      },
+      "duplicateOf": 23,
+      "quality_review": {
+        "status": "resolved",
+        "resolution_code": "duplicate_alias_preserved",
+        "note": "الآية نفسها من آل عمران 3:26؛ حُفظت إعدادات المصدر في السجل 23 والعدد المفتوح للصباح والمساء كتجاوز سياقي.",
+        "canonical_id": 23,
+        "source_evidence_preserved": true,
+        "references": []
       }
     },
     {
@@ -45160,50 +45283,52 @@
       ],
       "reason": "فصل التسبيح والتحميد والتكبير والتهليل إلى أربعة أذكار مستقلة."
     },
-    "pending_exact_text_duplicate_candidates": [
-      {
-        "record_ids": [
-          23,
-          416
-        ],
-        "reason": "المتن آية واحدة مطابقة؛ لكن إعداد العدد في السجل المصدر 23 يختلف عن العدد المفتوح في الإضافة 416. لا يدمجان قبل حسم سياسة العدد وحفظ صيغ المصدر."
-      },
-      {
-        "record_ids": [
-          210,
-          280
-        ],
-        "reason": "المتن «سبحان الله» مطابق؛ لكن السجل 210 مرتبط بعدد 33 بعد الصلاة، بينما 280 ذكر عام/مفتوح. يلزم حل تعارض العدد حسب المجموعة."
-      },
-      {
-        "record_ids": [
-          281,
-          409
-        ],
-        "reason": "المتن «الحمد لله» مطابق؛ لكن السجل 409 مرتبط بعدد 33 بعد الصلاة، و281 ذكر عام/مفتوح."
-      },
-      {
-        "record_ids": [
-          282,
-          410
-        ],
-        "reason": "المتن «الله أكبر» مطابق؛ لكن السجل 410 مرتبط بعدد 33 بعد الصلاة، و282 ذكر عام/مفتوح."
-      },
-      {
-        "record_ids": [
-          191,
-          411
-        ],
-        "reason": "المتن مطابق؛ لكن السجل 411 تمام المائة مرة واحدة بعد 33 تسبيحًا و33 تحميدًا و33 تكبيرًا، بينما 191 له مسارات أعداد وأوقات أخرى. يلزم حفظ سياق العدد لكل مجموعة."
-      }
-    ],
+    "pending_exact_text_duplicate_candidates": [],
     "pending_wording_variant_candidates": [
       {
         "record_ids": [
           316,
           412
         ],
-        "reason": "صياغتان متقاربتان للتسمية قبل الطعام وذكر النسيان، مع اختلاف في اللفظ ومصادر التخريج وتغطية السياق. تُراجع الروايات قبل الدمج أو اعتماد سجل بمتون متعددة."
+        "reason": "ليسا نصًا واحدًا حرفيًا: أبو داود 3767 يورد «بسم الله أوله وآخره»، والترمذي 1858 يورد «بسم الله في أوله وآخره»؛ كما أن 412 يجمع التسمية عند البدء (البخاري 5376 ومسلم 2022) مع حالة النسيان. يبقيان منفصلين حتى يُصمم سجل متعدد الصيغ والسياقات مع حفظ اللفظ الحرفي لكل رواية.",
+        "references": [
+          "https://sunnah.com/abudawud:3767",
+          "https://sunnah.com/tirmidhi:1858",
+          "https://sunnah.com/bukhari:5376",
+          "https://sunnah.com/muslim:2022"
+        ]
+      }
+    ],
+    "resolved_contextual_aliases": [
+      {
+        "alias_id": 416,
+        "canonical_id": 23,
+        "resolution": "one_canonical_text_with_context_specific_count",
+        "note": "الآية نفسها من آل عمران 3:26؛ حُفظت إعدادات المصدر في السجل 23 والعدد المفتوح للصباح والمساء كتجاوز سياقي."
+      },
+      {
+        "alias_id": 210,
+        "canonical_id": 280,
+        "resolution": "one_canonical_text_with_context_specific_count",
+        "note": "لفظ «سبحان الله» واحد؛ حُفظ الذكر المطلق ومسار 33 مرة بعد الصلاة من مسلم 597 كتجاوز سياقي."
+      },
+      {
+        "alias_id": 409,
+        "canonical_id": 281,
+        "resolution": "one_canonical_text_with_context_specific_count",
+        "note": "لفظ «الحمد لله» واحد؛ حُفظ الذكر المطلق ومسار 33 مرة بعد الصلاة في سجل الإحالة والتسلسل."
+      },
+      {
+        "alias_id": 410,
+        "canonical_id": 282,
+        "resolution": "one_canonical_text_with_context_specific_count",
+        "note": "لفظ «الله أكبر» واحد؛ حُفظ الذكر المطلق ومسار 33 مرة بعد الصلاة في سجل الإحالة والتسلسل."
+      },
+      {
+        "alias_id": 411,
+        "canonical_id": 191,
+        "resolution": "one_canonical_text_with_context_specific_count",
+        "note": "لفظ التهليل لإتمام المائة مطابق للسجل 191؛ حُفظ مسار المرة الواحدة بعد الصلاة كتجاوز سياقي."
       }
     ]
   },
@@ -45254,7 +45379,10 @@
     "matrix_group_count": 28,
     "matrix_projection_placements": 579,
     "source_sheet_projection_field": "source_sheet_projection",
-    "membership_rule": "No app-facing group reclassification is applied. The existing 28 master-matrix group labels, memberships, local numbers and by_sheet projection remain active. The 26 actual workbook group tabs and their 605 source rows are preserved separately under source_sheet_projection and source_* provenance fields. A user decision is required before switching the app from the 28 matrix labels to the 26 actual tabs."
+    "membership_rule": "No app-facing group reclassification is applied. The existing 28 master-matrix group labels, memberships, local numbers and by_sheet projection remain active. The 26 actual workbook group tabs and their 605 source rows are preserved separately under source_sheet_projection and source_* provenance fields. A user decision is required before switching the app from the 28 matrix labels to the 26 actual tabs.",
+    "canonicalized_matrix_projection_placements": 576,
+    "raw_matrix_projection_placements": 579,
+    "source_alias_placements_collapsed": 3
   },
   "source_sheet_projection": {
     "أذكار الصباح": [
@@ -61580,7 +61708,6 @@
         391,
         393,
         415,
-        416,
         417,
         418,
         419,
@@ -61613,7 +61740,6 @@
         39,
         41,
         49,
-        52,
         53,
         60,
         61,
@@ -61708,9 +61834,19 @@
         393,
         408,
         415,
-        416
+        23
       ],
-      "count_overrides": {},
+      "count_overrides": {
+        "23": {
+          "value": 1,
+          "mode": "manual",
+          "rule_id": "open_quran_verse_count",
+          "display": "عدد مفتوح؛ لا يثبت عدد مخصوص",
+          "note": "الآية للقراءة والتدبر؛ الواحد قيمة تشغيلية ابتدائية فقط.",
+          "flexible": true,
+          "source": "editorial_review_no_fixed_count"
+        }
+      },
       "count_rules": [],
       "count_policy": "prefer_ijtihadi_then_default",
       "user_defined": false
@@ -61765,9 +61901,19 @@
         393,
         408,
         415,
-        416
+        23
       ],
-      "count_overrides": {},
+      "count_overrides": {
+        "23": {
+          "value": 1,
+          "mode": "manual",
+          "rule_id": "open_quran_verse_count",
+          "display": "عدد مفتوح؛ لا يثبت عدد مخصوص",
+          "note": "الآية للقراءة والتدبر؛ الواحد قيمة تشغيلية ابتدائية فقط.",
+          "flexible": true,
+          "source": "editorial_review_no_fixed_count"
+        }
+      },
       "count_rules": [],
       "count_policy": "prefer_ijtihadi_then_default",
       "user_defined": false
@@ -61799,7 +61945,6 @@
         155,
         156,
         158,
-        159,
         160,
         165,
         167,
@@ -62018,7 +62163,7 @@
         302,
         303,
         304,
-        305,
+        225,
         306,
         307,
         308,
@@ -62179,10 +62324,10 @@
         207,
         208,
         209,
-        210,
-        409,
-        410,
-        411,
+        280,
+        281,
+        282,
+        191,
         211,
         212,
         213,
@@ -62190,7 +62335,36 @@
         215,
         216
       ],
-      "count_overrides": {},
+      "count_overrides": {
+        "191": {
+          "value": 1,
+          "mode": "rule",
+          "rule_id": "post_prayer_tahlil_completion_1",
+          "display": "مرة واحدة لإتمام المائة",
+          "note": "تهليل إتمام المائة بعد 99 ذكرًا في مسلم 597a."
+        },
+        "280": {
+          "value": 33,
+          "mode": "rule",
+          "rule_id": "post_prayer_tasbih_33",
+          "display": "33 مرة",
+          "note": "تسبيح ما بعد الصلاة في مسلم 597a."
+        },
+        "281": {
+          "value": 33,
+          "mode": "rule",
+          "rule_id": "post_prayer_tahmid_33",
+          "display": "33 مرة",
+          "note": "تحميد ما بعد الصلاة في مسلم 597a."
+        },
+        "282": {
+          "value": 33,
+          "mode": "rule",
+          "rule_id": "post_prayer_takbir_33",
+          "display": "33 مرة",
+          "note": "تكبير ما بعد الصلاة في مسلم 597a."
+        }
+      },
       "count_rules": [],
       "count_policy": "prefer_ijtihadi_then_default",
       "user_defined": false
@@ -62205,17 +62379,15 @@
         190,
         191,
         192,
-        210,
-        409,
-        410,
-        411,
+        280,
+        281,
+        282,
         223,
         247,
         256,
         263,
         278,
         279,
-        281,
         285,
         286,
         287,
@@ -62330,7 +62502,6 @@
       "item_ids": [
         309,
         343,
-        344,
         345
       ],
       "count_overrides": {},
@@ -62392,13 +62563,15 @@
   ],
   "group_catalog_summary": {
     "group_count": 28,
-    "unique_item_count": 393,
-    "membership_reference_count": 579,
+    "unique_item_count": 388,
+    "membership_reference_count": 576,
     "duplicate_item_payloads_in_groups": 0,
     "membership_source": "master_items[].source_matrix_groups",
     "source_matrix_memberships_match": true,
-    "runtime_membership_reference_count": 605,
-    "curated_runtime_membership_reference_count": 26
+    "runtime_membership_reference_count": 599,
+    "curated_runtime_membership_reference_count": 23,
+    "raw_source_matrix_membership_count": 579,
+    "canonicalized_source_matrix_membership_count": 576
   },
   "legacy_by_sheet_status": {
     "status": "legacy_compatibility_projection",
@@ -62636,7 +62809,7 @@
           "id": "group_001_sub_14",
           "name": "آيَاتُ النُّورِ وَالْمُلْكِ",
           "item_ids": [
-            416,
+            23,
             415
           ],
           "origin": "curated_runtime",
@@ -62690,7 +62863,6 @@
             39,
             41,
             49,
-            52,
             53,
             60,
             61,
@@ -62817,7 +62989,7 @@
           "id": "group_003_sub_03",
           "name": "آيَاتُ النُّورِ وَالْمُلْكِ",
           "item_ids": [
-            416,
+            23,
             415
           ],
           "origin": "curated_runtime",
@@ -62901,7 +63073,7 @@
           "id": "group_004_sub_03",
           "name": "آيَاتُ النُّورِ وَالْمُلْكِ",
           "item_ids": [
-            416,
+            23,
             415
           ],
           "origin": "curated_runtime",
@@ -62951,7 +63123,6 @@
             154,
             155,
             158,
-            159,
             174
           ]
         },
@@ -63314,7 +63485,7 @@
             302,
             303,
             304,
-            305,
+            225,
             306,
             307,
             308
@@ -63610,10 +63781,10 @@
             207,
             208,
             209,
-            210,
-            409,
-            410,
-            411,
+            280,
+            281,
+            282,
+            191,
             212,
             213,
             216
@@ -63681,15 +63852,44 @@
           "name": "أَذْكَارُ التَّسْبِيحِ وَالتَّحْمِيدِ وَالتَّهْلِيلِ وَالتَّكْبِيرِ",
           "item_ids": [
             192,
-            210,
-            409,
-            410,
-            411,
+            280,
             281,
+            282,
+            191,
             287
           ],
           "origin": "curated_runtime",
-          "description": "يجمع صيغ التسبيح والتحميد والتهليل والتكبير الموجودة أصلًا في المجموعة، مع المحافظة على سياق كل ذكر وعدده الثابت وعدم دمج الأعداد المختلفة."
+          "description": "يجمع صيغ التسبيح والتحميد والتهليل والتكبير الموجودة أصلًا في المجموعة، مع المحافظة على سياق كل ذكر وعدده الثابت وعدم دمج الأعداد المختلفة.",
+          "count_overrides": {
+            "191": {
+              "value": 1,
+              "mode": "rule",
+              "rule_id": "post_prayer_tahlil_completion_1",
+              "display": "مرة واحدة لإتمام المائة",
+              "note": "سياق إتمام المائة بعد التسبيح والتحميد والتكبير."
+            },
+            "280": {
+              "value": 33,
+              "mode": "rule",
+              "rule_id": "post_prayer_tasbih_33",
+              "display": "33 مرة",
+              "note": "سياق التسبيح الوارد بعد الصلاة."
+            },
+            "281": {
+              "value": 33,
+              "mode": "rule",
+              "rule_id": "post_prayer_tahmid_33",
+              "display": "33 مرة",
+              "note": "سياق التحميد الوارد بعد الصلاة."
+            },
+            "282": {
+              "value": 33,
+              "mode": "rule",
+              "rule_id": "post_prayer_takbir_33",
+              "display": "33 مرة",
+              "note": "سياق التكبير الوارد بعد الصلاة."
+            }
+          }
         },
         {
           "id": "group_019_sub_03",
@@ -63846,8 +64046,7 @@
           "id": "group_025_sub_01",
           "name": "ثَالِثًا: بَاقِي الْأَذْكَارِ وَالْأَوْرَادِ وَالْمَأْثُورَاتِ",
           "item_ids": [
-            343,
-            344
+            343
           ]
         },
         {
@@ -63967,13 +64166,13 @@
     "version": 1,
     "parent_group_count": 28,
     "subgroup_count": 106,
-    "explicit_subgroup_memberships": 410,
+    "explicit_subgroup_memberships": 407,
     "group_items_without_source_subgroup": 2,
-    "note": "الفروع الفرعية تشير إلى السجلات الموحدة ولا تنسخ نصوصها؛ وقد تتكرر الإشارة إلى السجل نفسه في أكثر من فرع موضوعي، ويزال التكرار فقط عند تكوين مجموعة مركبة. توسعت الأوراد اليومية بفروع العين والحسد أولًا، ثم آيات الرقية المتعلقة بالسحر، ثم الأدعية والرقى العامة المصاحبة، مع إعادة استخدام السجلات الموجودة وعدم تغيير عضويات مصفوفة المصدر. توسعت الطهارة باستخدام سجلي دخول وخروج الخلاء (236، 237)، مع إبقاء ذكر ما بعد الوضوء في السجل الموجود (320) دون إنشاء نسخة. أضيف السجل 412 لتجميع لفظ التسمية قبل الطعام ولفظ التسمية عند النسيان مع توثيق مصادر كل سياق، وأضيف سجل عيادة المريض (413). وأُحيل سجل الرجوع من السفر (414) إلى السجل الموحد المطابق (324) مع حفظ بيانات المصدر. أضيفت فروع تشغيلية مكملة للأدعية القرآنية والرزق والرقية وأذكار الصلاة بإعادة استخدام السجلات الموجودة. أضيفت السجلات القرآنية (415–422) للتلاوة والتدبر، مع عدم نسبة عدد أو تخصيص تعبدي غير ثابت. تبقى النصوص والمصادر والأعداد الأصلية محفوظة، وتفصل الأعداد الاجتهادية عن الثابتة. أُنجزت مراجعة تغطية الفروع للمجموعات الرئيسية: أُنشئ 39 فرعًا موضوعيًا تشغيليًا جديدًا يربط 96 موضعًا موجودًا بالفعل في مجموعاته الأم، دون نسخ النصوص أو تغيير مصفوفة المصدر. بقي موضعان دون فرع فرعي مناسب: السجل 343 (دعاء الاستخارة) داخل المجموعة الأم «أدعية وآيات الرزق»، والسجل 196 (الاستعاذة العامة) داخل المجموعة الأم «أذكار السفر». تُرك كل منهما في موضعه الأصلي دون تصنيف قسري أو إعادة تصنيف. كما دُمج موضع السجل 342 المطابق للسجل 198 في المجموعة الموحدة، مع الاحتفاظ بسجل الإحالة ومصدره وموضعه.",
+    "note": "الفروع الفرعية تشير إلى السجلات الموحدة ولا تنسخ نصوصها؛ وقد تتكرر الإشارة إلى السجل نفسه في أكثر من فرع موضوعي، ويزال التكرار فقط عند تكوين مجموعة مركبة. توسعت الأوراد اليومية بفروع العين والحسد أولًا، ثم آيات الرقية المتعلقة بالسحر، ثم الأدعية والرقى العامة المصاحبة، مع إعادة استخدام السجلات الموجودة وعدم تغيير عضويات مصفوفة المصدر. توسعت الطهارة باستخدام سجلي دخول وخروج الخلاء (236، 237)، مع إبقاء ذكر ما بعد الوضوء في السجل الموجود (320) دون إنشاء نسخة. أضيف السجل 412 لتجميع لفظ التسمية قبل الطعام ولفظ التسمية عند النسيان مع توثيق مصادر كل سياق، وأضيف سجل عيادة المريض (413). وأُحيل سجل الرجوع من السفر (414) إلى السجل الموحد المطابق (324) مع حفظ بيانات المصدر. أضيفت فروع تشغيلية مكملة للأدعية القرآنية والرزق والرقية وأذكار الصلاة بإعادة استخدام السجلات الموجودة. أضيفت السجلات القرآنية (415–422) للتلاوة والتدبر، مع عدم نسبة عدد أو تخصيص تعبدي غير ثابت. تبقى النصوص والمصادر والأعداد الأصلية محفوظة، وتفصل الأعداد الاجتهادية عن الثابتة. أُنجزت مراجعة تغطية الفروع للمجموعات الرئيسية: أُنشئ 39 فرعًا موضوعيًا تشغيليًا جديدًا يربط 96 موضعًا موجودًا بالفعل في مجموعاته الأم، دون نسخ النصوص أو تغيير مصفوفة المصدر. بقي موضعان دون فرع فرعي مناسب: السجل 343 (دعاء الاستخارة) داخل المجموعة الأم «أدعية وآيات الرزق»، والسجل 196 (الاستعاذة العامة) داخل المجموعة الأم «أذكار السفر». تُرك كل منهما في موضعه الأصلي دون تصنيف قسري أو إعادة تصنيف. كما دُمج موضع السجل 342 المطابق للسجل 198 في المجموعة الموحدة، مع الاحتفاظ بسجل الإحالة ومصدره وموضعه. أُنشئ فهرس تسلسلي لما بعد الصلاة من أربعة سجلات موحدة: التسبيح 33، التحميد 33، التكبير 33، والتهليل مرة لإتمام المائة. ووُحّدت المتون المتطابقة في السجل canonical مع إبقاء سجلات الإحالة كاملة، وحُفظ اختلاف العدد حسب المجموعة/الفرع عبر count_overrides. بقي اختلاف لفظ التسمية قبل الطعام وعند النسيان منفصلًا لأن صيغ الروايات ليست متطابقة.",
     "overlapping_memberships_allowed": true,
     "source_derived_subgroup_count": 42,
     "curated_runtime_subgroup_count": 64,
-    "curated_runtime_subgroup_memberships": 210
+    "curated_runtime_subgroup_memberships": 209
   },
   "custom_group_model": {
     "version": 1,
@@ -64331,11 +64530,11 @@
     ]
   },
   "total_source_records": 388,
-  "duplicate_source_record_count": 5,
+  "duplicate_source_record_count": 6,
   "quality_resolution_audit": {
     "version": 1,
     "source_record_count": 388,
-    "canonical_dhikr_count": 383,
+    "canonical_dhikr_count": 382,
     "explicit_duplicate_aliases": [
       {
         "source_id": 52,
@@ -64356,10 +64555,14 @@
       {
         "source_id": 342,
         "canonical_id": 198
+      },
+      {
+        "source_id": 210,
+        "canonical_id": 280
       }
     ],
     "source_matrix_membership_count": 579,
-    "runtime_group_placement_count": 605,
+    "runtime_group_placement_count": 599,
     "quality_followup_record_ids": [],
     "completed": true,
     "non_destructive": true,
@@ -64857,6 +65060,115 @@
       "source_matrix_memberships_preserved": true,
       "source_texts_and_count_variants_preserved": true,
       "note": "حُلّت مطابقتان تامتان في النص والعدد والسياق. بقيت السجلات الأصلية كإحالات كاملة، وعُرض كل موضع تحت السجل الموحد. لم تُحذف النصوص أو المصادر أو أسماء السجلات أو بيانات الأعداد."
+    },
+    {
+      "change_id": "canonical_contextual_dedup_and_post_prayer_sequence_2026_12_27",
+      "aliases": [
+        {
+          "alias": 416,
+          "canonical": 23,
+          "reason": "الآية نفسها من آل عمران 3:26؛ حُفظت إعدادات المصدر في السجل 23 والعدد المفتوح للصباح والمساء كتجاوز سياقي."
+        },
+        {
+          "alias": 210,
+          "canonical": 280,
+          "reason": "لفظ «سبحان الله» واحد؛ حُفظ الذكر المطلق ومسار 33 مرة بعد الصلاة من مسلم 597 كتجاوز سياقي."
+        },
+        {
+          "alias": 409,
+          "canonical": 281,
+          "reason": "لفظ «الحمد لله» واحد؛ حُفظ الذكر المطلق ومسار 33 مرة بعد الصلاة في سجل الإحالة والتسلسل."
+        },
+        {
+          "alias": 410,
+          "canonical": 282,
+          "reason": "لفظ «الله أكبر» واحد؛ حُفظ الذكر المطلق ومسار 33 مرة بعد الصلاة في سجل الإحالة والتسلسل."
+        },
+        {
+          "alias": 411,
+          "canonical": 191,
+          "reason": "لفظ التهليل لإتمام المائة مطابق للسجل 191؛ حُفظ مسار المرة الواحدة بعد الصلاة كتجاوز سياقي."
+        }
+      ],
+      "sequence_id": "sequence_post_prayer_tasbih_100",
+      "source_matrix_memberships_changed": false,
+      "source_texts_deleted": false,
+      "alias_records_preserved": true,
+      "canonicalized_source_aliases_collapsed_in_runtime": [
+        52,
+        159,
+        344
+      ],
+      "group_count_overrides_added": [
+        "group_003:23",
+        "group_004:23",
+        "group_018:280,281,282,191",
+        "group_019_sub_02:280,281,282,191"
+      ],
+      "note": "توحيد المتون المتطابقة مع فصل العدد حسب السياق، وإضافة تسلسل مرتب بعد الصلاة يعتمد على السجلات الموحدة دون نسخ نصوصها. تم حل إحالات المصدر السابقة في عروض المجموعات مع بقاء سجلات المصدر كاملة."
+    }
+  ],
+  "sequence_model": {
+    "version": 1,
+    "collection": "sequence_catalog",
+    "step_reference": "master_items[].id",
+    "stores_dhikr_text": false,
+    "ordering": "steps[].order ascending",
+    "count_resolution": "sequence step override > selected subgroup/group count override > canonical item count settings",
+    "deduplicate": "Ordered canonical steps; do not collapse separate steps.",
+    "note": "Additive data model. Sequence metadata references canonical records and never duplicates their texts."
+  },
+  "sequence_catalog": [
+    {
+      "id": "sequence_post_prayer_tasbih_100",
+      "name": "تسبيح ما بعد الصلاة — إتمام المائة",
+      "parent_group_id": "group_018",
+      "subgroup_id": "group_018_sub_01",
+      "sequence_type": "ordered_dhikr",
+      "steps": [
+        {
+          "order": 1,
+          "item_id": 280,
+          "count": {
+            "value": 33,
+            "mode": "rule",
+            "rule_id": "post_prayer_tasbih_33"
+          }
+        },
+        {
+          "order": 2,
+          "item_id": 281,
+          "count": {
+            "value": 33,
+            "mode": "rule",
+            "rule_id": "post_prayer_tahmid_33"
+          }
+        },
+        {
+          "order": 3,
+          "item_id": 282,
+          "count": {
+            "value": 33,
+            "mode": "rule",
+            "rule_id": "post_prayer_takbir_33"
+          }
+        },
+        {
+          "order": 4,
+          "item_id": 191,
+          "count": {
+            "value": 1,
+            "mode": "rule",
+            "rule_id": "post_prayer_tahlil_completion_1"
+          }
+        }
+      ],
+      "total_repetitions": 100,
+      "source_references": [
+        "https://sunnah.com/muslim:597a"
+      ],
+      "evidence_note": "حديث أبي هريرة في صحيح مسلم 597a: التسبيح 33، والتحميد 33، والتكبير 33، ثم التهليل مرة لإتمام المائة.",
+      "display_note": "يعرض التسلسل كورد واحد بأربع خطوات قابلة للعد؛ وكل ذكر يبقى سجلًا مستقلًا في المكتبة."
     }
   ]
 }
