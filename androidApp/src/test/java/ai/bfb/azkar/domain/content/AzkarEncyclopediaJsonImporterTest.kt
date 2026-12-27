@@ -20,9 +20,9 @@ class AzkarEncyclopediaJsonImporterTest {
         val sourceText = originalSourceFile().readText(Charsets.UTF_8)
         assertTrue(AzkarEncyclopediaJsonImporter.isSourceFormat(sourceText))
         val imported = AzkarEncyclopediaJsonImporter.importDraft(sourceText, "azkar-encyclopedia-v12-test")
-        assertEquals(386, imported.dhikr.size)
-        assertEquals(590, imported.placements.size)
-        assertEquals(590, imported.placements.map { it.sectionId to it.dhikrId }.distinct().size)
+        assertEquals(384, imported.dhikr.size)
+        assertEquals(588, imported.placements.size)
+        assertEquals(588, imported.placements.map { it.sectionId to it.dhikrId }.distinct().size)
         assertEquals(28, imported.placements.mapNotNull { it.sectionId }.distinct().size)
         assertEquals(28, imported.groupOrder.size)
         assertEquals("group_001", imported.groupOrder.first())
@@ -58,10 +58,10 @@ class AzkarEncyclopediaJsonImporterTest {
                 }
             }
         }
-        assertEquals(390, master.length())
-        assertEquals(390, masterIds.size)
-        assertEquals(593, masterPairs.size)
-        assertEquals(593, catalogPairs.size)
+        assertEquals(388, master.length())
+        assertEquals(388, masterIds.size)
+        assertEquals(591, masterPairs.size)
+        assertEquals(591, catalogPairs.size)
         assertEquals(catalogPairs.size, catalogPairs.distinct().size)
         assertEquals(masterPairs.toSet(), catalogPairs.toSet())
         assertEquals(28, catalog.length())
@@ -122,7 +122,7 @@ class AzkarEncyclopediaJsonImporterTest {
         assertEquals(subgroupIds.size, subgroupIds.distinct().size)
         assertEquals(42, sourceSubgroupCount)
         assertEquals(4, curatedSubgroupCount)
-        assertEquals(436, subgroupReferenceCount)
+        assertEquals(434, subgroupReferenceCount)
 
         val daily = (0 until catalog.length()).map { catalog.getJSONObject(it) }
             .single { it.getString("group_id") == "group_001" }
@@ -140,21 +140,19 @@ class AzkarEncyclopediaJsonImporterTest {
         val purificationSubgroups = purification.getJSONArray("subgroups")
         val wudu = (0 until purificationSubgroups.length()).map { purificationSubgroups.getJSONObject(it) }
             .single { it.getString("id") == "group_027_sub_02" }
-        assertEquals(listOf(236, 237, 412, 413),
+        assertEquals(listOf(236, 237),
             (0 until wudu.getJSONArray("item_ids").length()).map { wudu.getJSONArray("item_ids").getInt(it) })
-        assertTrue((0 until master.length()).map { master.getJSONObject(it) }.any {
-            it.getInt("id") == 412 && it.getString("source").contains("مسلم")
-        })
-        assertTrue((0 until master.length()).map { master.getJSONObject(it) }.any {
-            it.getInt("id") == 413 && it.getString("source").contains("الترمذي")
-        })
+        val postWudu = (0 until master.length()).map { master.getJSONObject(it) }.single { it.getInt("id") == 320 }
+        assertTrue(postWudu.getString("text").contains("الْمُتَطَهِّرِينَ"))
+        assertTrue(postWudu.getString("source").contains("مُسْلِمٌ (234)"))
+        assertTrue(postWudu.getString("source").contains("التِّرْمِذِيُّ (55)"))
     }
 
     @Test
     fun v12CanonicalRecordsKeepRequiredEvidenceAndCountMetadata() {
         val root = JSONObject(originalSourceFile().readText(Charsets.UTF_8))
         val master = root.getJSONArray("master_items")
-        assertEquals(386, root.getInt("total_unique_items"))
+        assertEquals(384, root.getInt("total_unique_items"))
         for (index in 0 until master.length()) {
             val item = master.getJSONObject(index)
             val id = item.getInt("id")
@@ -194,8 +192,8 @@ class AzkarEncyclopediaJsonImporterTest {
             assertTrue("canonical target $canonical must remain",
                 "encyclopedia-v12-${canonical.toString().padStart(3, '0')}" in ids)
         }
-        assertEquals(590, imported.placements.size)
-        assertEquals(590, imported.placements.map { it.sectionId to it.dhikrId }.distinct().size)
+        assertEquals(588, imported.placements.size)
+        assertEquals(588, imported.placements.map { it.sectionId to it.dhikrId }.distinct().size)
         assertTrue(imported.placements.none { it.sourceItemId in setOf(52, 159, 305, 344) })
         val canonical225 = (0 until source.getJSONArray("master_items").length())
             .map { source.getJSONArray("master_items").getJSONObject(it) }.single { it.getInt("id") == 225 }
@@ -213,7 +211,7 @@ class AzkarEncyclopediaJsonImporterTest {
         assertEquals(3, canonicalPlacements.size)
         assertTrue(canonicalPlacements.any { it.sectionId == "group_011" })
         val catalog = source.getJSONArray("group_catalog")
-        assertEquals(593, (0 until catalog.length()).sumOf {
+        assertEquals(591, (0 until catalog.length()).sumOf {
             catalog.getJSONObject(it).getJSONArray("item_ids").length()
         })
     }
@@ -224,7 +222,7 @@ class AzkarEncyclopediaJsonImporterTest {
         val master = root.getJSONArray("master_items")
         fun item(id: Int) = (0 until master.length()).map { master.getJSONObject(it) }.single { it.getInt("id") == id }
         assertEquals(388, root.getInt("total_source_records"))
-        assertEquals(386, root.getInt("total_unique_items"))
+        assertEquals(384, root.getInt("total_unique_items"))
         assertTrue(item(342).getString("text").startsWith("اللَّهُمَّ عَافِنِي فِي بَدَنِي"))
         assertTrue(item(342).getString("source_text_original").contains(" / "))
         val oneHundred = item(191).getJSONObject("count_settings").getJSONObject("default")
@@ -405,9 +403,9 @@ class AzkarEncyclopediaJsonImporterTest {
     fun bundledV12SourceImportsTheFullMatrixWithStableSourceGroupIds() {
         val source = originalSourceFile().readText(Charsets.UTF_8)
         val imported = AzkarEncyclopediaJsonImporter.importDraft(source, "v12-bundled-source-test")
-        assertEquals(386, imported.dhikr.size)
-        assertEquals(590, imported.placements.size)
-        assertEquals(590, imported.placements.count { it.sectionId != null })
+        assertEquals(384, imported.dhikr.size)
+        assertEquals(588, imported.placements.size)
+        assertEquals(588, imported.placements.count { it.sectionId != null })
         assertEquals(28, imported.placements.mapNotNull { it.sectionId }.distinct().size)
         assertTrue(imported.placements.any { it.sectionId == "group_001" })
         assertTrue(imported.placements.any { it.subgroupIds.contains("group_001_sub_01") })
@@ -421,7 +419,7 @@ class AzkarEncyclopediaJsonImporterTest {
         val sourceItems = JSONObject(sourceText).getJSONArray("master_items")
         val imported = AzkarEncyclopediaJsonImporter.importDraft(sourceText, "v12-quran-routing-test")
         val importedIds = imported.dhikr.map { it.id }.toSet()
-        assertEquals(386, imported.dhikr.size)
+        assertEquals(384, imported.dhikr.size)
         listOf(69, 196).forEach { sourceId ->
             if ((0 until sourceItems.length()).any { sourceItems.getJSONObject(it).optInt("id") == sourceId }) {
                 assertTrue("V12 source item $sourceId must not be filtered by a V11-only exception",
