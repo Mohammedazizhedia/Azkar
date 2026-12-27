@@ -10683,3 +10683,5 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 
 - [x] Align completion visibility day keys and undated plan deep links with the shared prayer-aware operational date.
 - [x] Require saved prayer settings before selecting Fajr-to-Fajr or Maghrib-to-Maghrib.
+
+- Final verification gate after operational-date routing for visibility/day deep links and prayer-schedule selection guard.
