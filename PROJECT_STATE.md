@@ -1,3 +1,12 @@
+## 2026-12-27 — V13 revision 9: three verified Hadith Qudsi additions
+
+- V13 draft is now `13.0.0-draft.9`, revision 9; JSON blob SHA `8714e6eb4826b08e71a33db441b75995c7e6d463`.
+- Added records 465–467 to independent curated-runtime group `group_029`: patience through loss of eyesight (Bukhari 5653), reward for bearing the loss of a beloved close person (Bukhari 6424), and Allah's dialogue with the people of Paradise about His everlasting pleasure (Bukhari 7518/Muslim 2829).
+- Hadith Qudsi section now has 18 study texts (450–467). Each has narrator, source/number, grading, editorial notes, and references. No devotional counts or timings are assigned.
+- V13 totals: 444 master records, 433 canonical records; runtime group references 645. Source-matrix memberships and original classifications unchanged.
+- Content commit `4f50c8407b2657d1174143ef68e7d13340888b8d`; batch report: `docs/content/V13_REVISION_9_HADITH_QUDSI_BATCH_4.md`.
+- V12 remains unchanged and canonical. V13 remains isolated and unmerged. Validation is pending for this exact commit; no APK or emulator.
+
 ## 2026-12-27 — Atomic counter ledger finalized
 
 - The SQLite ledger is now the single atomic source for event replay protection, operational-day totals, canonical lifetime totals, and the app-wide lifetime total. Legacy canonical totals are imported once and never lowered during migration.
