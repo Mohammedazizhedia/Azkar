@@ -206,7 +206,12 @@ private suspend fun recordLinkedWidgetCounterEvent(
             .onFailure { android.util.Log.e("AzkarWidget", "Unable to persist widget counter event", it) }
         runCatching {
             val operationalDate = currentDailyPlanOperationalDate(context, Instant.ofEpochMilli(occurredAt))
-            OperationalDayCounterAggregateRepository(context).apply(event.id, operationalDate.toString(), delta)
+            val aggregateRepository = OperationalDayCounterAggregateRepository(context)
+            try {
+                aggregateRepository.apply(event.id, operationalDate.toString(), delta)
+            } finally {
+                aggregateRepository.close()
+            }
         }.onFailure { android.util.Log.e("AzkarWidget", "Unable to persist widget daily total", it) }
         runCatching {
             SharedPreferencesCounterProgressRepository(context).applyLifetimeDelta(canonicalDhikrId, event.id, delta)
