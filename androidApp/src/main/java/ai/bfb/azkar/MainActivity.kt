@@ -6875,7 +6875,7 @@ private fun ContentManagementScreen(
     }
     var staged by remember(repository) {
         mutableStateOf(runCatching {
-            repository.stagedRevisions().lastOrNull { it.contentVersion == "encyclopedia-v11-draft" }
+            repository.stagedRevisions().lastOrNull { it.contentVersion == "encyclopedia-v13-draft" }
                 ?: screenPrefs.getString("staged_batch_id", null)?.let { batchId ->
                     val revision = screenPrefs.getInt("staged_revision", -1)
                     if (revision > 0) repository.staged(batchId, revision) else null
