@@ -7916,3 +7916,10 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Preserved the existing Home route, actions, data, Home Studio overrides, image background support, and all non-Home routes. No new screen, route, source path, JSON edit, or V1 data deletion.
 - Historical V1 data and verified-migration safeguards remain isolated in their existing migration layer; they are not rendered as a fallback Home dashboard.
 - Verification/device acceptance pending on the exact commit. No APK or emulator.
+
+
+## 2026-12-27 — إغلاق الرئيسية وتجهيز APK التالي
+
+- إغلاق تنفيذ Deep Obsidian Matte للرئيسية وعزل البطاقات القديمة ومرئيات V1 المكررة.
+- نتيجة التحقق على e18d01c4d8e845d2918194dedfbeb90a4c1a12b1: 228 اختبارًا ناجحًا و11 اختبارًا فاشلًا في استيراد V12؛ اكتمل Kotlin compilation وAndroid test compilation وLint.
+- لم يتغير JSON ولم يُبنَ APK. الخطوة التالية هي استلام V12 الجديد، دمجه، إغلاق فجوات الاستيراد، ثم إخراج APK القادم بتوقيع Debug الثابت القابل للتحديث.
