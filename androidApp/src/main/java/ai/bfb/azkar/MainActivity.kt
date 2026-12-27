@@ -1652,18 +1652,15 @@ private fun AzkarApp(
         )
         counterEvents = (counterEvents + event).takeLast(SharedPreferencesCounterActivityRepository.MAX_EVENTS)
         scope.launch(Dispatchers.IO) {
-            runCatching { counterActivityRepository.record(event) }
-                .onFailure { android.util.Log.e("AzkarCounter", "Unable to persist counter activity event", it) }
             runCatching {
                 val mode = if (operationalDaySettingsLoaded) operationalDayMode else operationalDaySettingsRepository.loadMode()
                 val unresolvedDate = ai.bfb.azkar.data.counter.OperationalDayCounterAggregateRepository.UNRESOLVED_OPERATIONAL_DATE
                 val eventDate = runCatching {
                     resolveOperationalDateForMode(context, mode, Instant.ofEpochMilli(event.occurredAtEpochMillis)).toString()
                 }.getOrDefault(unresolvedDate)
-                val legacyTotals = legacyLifetimeTotalsForMigration
                 val snapshot = dailyCounterAggregateRepository.apply(
                     eventId = event.id, placementId = dhikrId, canonicalId = canonicalDhikrId,
-                    operationalDate = eventDate, delta = event.delta, legacyLifetimeTotals = legacyTotals
+                    operationalDate = eventDate, delta = event.delta, legacyLifetimeTotals = legacyLifetimeTotalsForMigration
                 )
                 val todayDate = runCatching {
                     resolveOperationalDateForMode(context, mode, Instant.now()).toString()
@@ -1676,6 +1673,8 @@ private fun AzkarApp(
                     lifetimeTotalRevision++
                 }
             }.onFailure { android.util.Log.e("AzkarCounter", "Unable to persist atomic counter aggregates", it) }
+            runCatching { counterActivityRepository.record(event) }
+                .onFailure { android.util.Log.e("AzkarCounter", "Unable to persist counter activity event", it) }
         }
         return event.id
     }
