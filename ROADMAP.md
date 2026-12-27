@@ -10363,3 +10363,15 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Preserve explicit ijtihadi count 3 separately for records 136, 223 and 257.
 - [x] Add regression coverage for all 36 records and verify no remaining reviewed no-count record still has a fixed 3/7/100 default.
 - [ ] Pass exact-main unit tests, Android test compilation, Kotlin compilation and lint before app integration. No APK or emulator.
+
+
+## 2026-12-27 — Side curtain comprehensive UX update
+
+- [x] Remove hamburger and empty-state manual-open controls; preserve edge-only opening.
+- [x] Add edge-origin reverse swipe-to-close without enabling Material's broad swipe recognizer.
+- [x] Improve card hierarchy, spacing, selected states, icon containers, and typography across curtain elements.
+- [x] Add personal-group drag reorder through the existing repository/policy.
+- [x] Align curtain settings with edge-only navigation and preserve old preference data.
+- [ ] Verify exact `main` head with Kotlin compilation, unit tests, Android test compilation, and lint.
+- [ ] Review any remaining UX issues after verification; APK/device testing only after an explicit request.
+- Scope exclusion: V12 JSON/importer is paused and untouched; no new screen or path.
