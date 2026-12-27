@@ -1,7 +1,7 @@
 {
   "title": "موسوعة الأذكار الشاملة V12 — النسخة الموحدة للتطبيق",
   "schema_version": 3,
-  "total_unique_items": 387,
+  "total_unique_items": 399,
   "sheets": [
     "الأوراد اليومية",
     "أدعية القرآن",
@@ -41508,6 +41508,658 @@
           "rule_id": null
         }
       }
+    },
+    {
+      "id": 415,
+      "name": "آيَةُ النُّورِ",
+      "text": "{اللَّهُ نُورُ السَّمَاوَاتِ وَالْأَرْضِ ۚ مَثَلُ نُورِهِ كَمِشْكَاةٍ فِيهَا مِصْبَاحٌ ۖ الْمِصْبَاحُ فِي زُجَاجَةٍ ۖ الزُّجَاجَةُ كَأَنَّهَا كَوْكَبٌ دُرِّيٌّ يُوقَدُ مِن شَجَرَةٍ مُّبَارَكَةٍ زَيْتُونَةٍ لَّا شَرْقِيَّةٍ وَلَا غَرْبِيَّةٍ يَكَادُ زَيْتُهَا يُضِيءُ وَلَوْ لَمْ تَمْسَسْهُ نَارٌ ۚ نُّورٌ عَلَىٰ نُورٍ ۗ يَهْدِي اللَّهُ لِنُورِهِ مَن يَشَاءُ ۚ وَيَضْرِبُ اللَّهُ الْأَمْثَالَ لِلنَّاسِ ۗ وَاللَّهُ بِكُلِّ شَيْءٍ عَلِيمٌ (35)} [النور : 35]",
+      "benefit": "آية تضرب مثلًا لنور الله وهدايته؛ تعتمد للتلاوة والتدبر، ولا يثبت تخصيصها بورد الصباح أو المساء أو بعدد معين.",
+      "default_count": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+      "source": "الْقُرْآنُ الْكَرِيمُ — سُورَةُ النور (رَقْمُهَا: 24)، الْآيَةُ (35).",
+      "reliability": "موثوق",
+      "plain_text": "الله نور السماوات والارض مثل نوره كمشكاة فيها مصباح المصباح في زجاجة الزجاجة كانها كوكب دري يوقد من شجرة مباركة زيتونة لا شرقية ولا غربية يكاد زيتها يضيء ولو لم تمسسه نار نور على نور يهدي الله لنوره من يشاء ويضرب الله الامثال للناس والله بكل شيء عليم 35 النور 35",
+      "numeric_count": "1",
+      "ijtihadi_count": null,
+      "groups": [
+        "الأوراد اليومية",
+        "أذكار الصباح",
+        "أذكار المساء"
+      ],
+      "source_ids": [
+        415
+      ],
+      "count_variants": [
+        {
+          "source_id": 415,
+          "count": "لَا يَرِدُ عَدَدٌ مَخْصُوصٌ",
+          "numeric_count": "1",
+          "ijtihadi_count": null,
+          "source": "الْقُرْآنُ الْكَرِيمُ — سُورَةُ النور (رَقْمُهَا: 24)، الْآيَةُ (35)."
+        }
+      ],
+      "local_numbers": {
+        "الأوراد اليومية": 126,
+        "أذكار الصباح": 46,
+        "أذكار المساء": 44
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [],
+      "source_group_rows": {},
+      "source_local_numbers": {},
+      "source_subgroups": {},
+      "editorialStatus": "verified",
+      "review_workflow_status": "completed",
+      "editorial_review_record_ids": [],
+      "initialEditorialStatusBeforeConsolidation": "verified",
+      "group_ids": [
+        "group_001",
+        "group_003",
+        "group_004"
+      ],
+      "curated_runtime": true,
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "curated_addition",
+        "source_ids_reviewed": [
+          415
+        ],
+        "source_status": "آية قرآنية ثابتة",
+        "verdict": "آية قرآنية ثابتة؛ لا يثبت تخصيصها بوقت أو عدد تعبدي في أذكار الصباح والمساء.",
+        "detail": "أُضيفت الآية نصًا مستقلًا من المصحف وربطت بالمجموعات المطلوبة. وجودها في الورد تصنيف وتنظيم للتلاوة والتدبر، وليس ادعاءً بحديث يخصصها بهذا الوقت أو بعدد معين.",
+        "action": "تعتمد للتلاوة والتدبر دون عدد مخصوص أو نسبة فضل خاص غير ثابت.",
+        "references": [
+          "https://quran.com/an-nur/35"
+        ],
+        "review_batch": "curated-runtime-2026-12-27",
+        "review_source_file": null,
+        "initial_source_editorial_status": "verified"
+      },
+      "count_settings": {
+        "default": {
+          "display": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+          "value": 1,
+          "options": [
+            1
+          ],
+          "flexible": true,
+          "source": "editorial_review_no_fixed_count_default_one",
+          "editable": true
+        },
+        "ijtihadi": {
+          "value": 1,
+          "source": "default_fallback",
+          "is_fallback": true,
+          "editable": true,
+          "rule_id": null
+        }
+      }
+    },
+    {
+      "id": 416,
+      "name": "آيَةُ مَالِكِ الْمُلْكِ",
+      "text": "{قُلِ اللَّهُمَّ مَالِكَ الْمُلْكِ تُؤْتِي الْمُلْكَ مَن تَشَاءُ وَتَنزِعُ الْمُلْكَ مِمَّن تَشَاءُ وَتُعِزُّ مَن تَشَاءُ وَتُذِلُّ مَن تَشَاءُ ۖ بِيَدِكَ الْخَيْرُ ۖ إِنَّكَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ (26)} [آل عمران : 26]",
+      "benefit": "آية في إفراد الله بالملك والتصرف، وبيان أن الخير بيده وأنه على كل شيء قدير؛ تعتمد للتلاوة والتدبر دون عدد مخصوص.",
+      "default_count": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+      "source": "الْقُرْآنُ الْكَرِيمُ — سُورَةُ آل عمران (رَقْمُهَا: 3)، الْآيَةُ (26).",
+      "reliability": "موثوق",
+      "plain_text": "قل اللهم مالك الملك تؤتي الملك من تشاء وتنزع الملك ممن تشاء وتعز من تشاء وتذل من تشاء بيدك الخير انك على كل شيء قدير 26 ال عمران 26",
+      "numeric_count": "1",
+      "ijtihadi_count": null,
+      "groups": [
+        "الأوراد اليومية",
+        "أذكار الصباح",
+        "أذكار المساء"
+      ],
+      "source_ids": [
+        416
+      ],
+      "count_variants": [
+        {
+          "source_id": 416,
+          "count": "لَا يَرِدُ عَدَدٌ مَخْصُوصٌ",
+          "numeric_count": "1",
+          "ijtihadi_count": null,
+          "source": "الْقُرْآنُ الْكَرِيمُ — سُورَةُ آل عمران (رَقْمُهَا: 3)، الْآيَةُ (26)."
+        }
+      ],
+      "local_numbers": {
+        "الأوراد اليومية": 127,
+        "أذكار الصباح": 47,
+        "أذكار المساء": 45
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [],
+      "source_group_rows": {},
+      "source_local_numbers": {},
+      "source_subgroups": {},
+      "editorialStatus": "verified",
+      "review_workflow_status": "completed",
+      "editorial_review_record_ids": [],
+      "initialEditorialStatusBeforeConsolidation": "verified",
+      "group_ids": [
+        "group_001",
+        "group_003",
+        "group_004"
+      ],
+      "curated_runtime": true,
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "curated_addition",
+        "source_ids_reviewed": [
+          416
+        ],
+        "source_status": "آية قرآنية ثابتة",
+        "verdict": "آية قرآنية ثابتة؛ لا يثبت تخصيصها بوقت أو عدد تعبدي في أذكار الصباح والمساء.",
+        "detail": "أُضيفت الآية نصًا مستقلًا من المصحف وربطت بالمجموعات المطلوبة. وجودها في الورد تصنيف وتنظيم للتلاوة والتدبر، وليس ادعاءً بحديث يخصصها بهذا الوقت أو بعدد معين.",
+        "action": "تعتمد للتلاوة والتدبر دون عدد مخصوص أو نسبة فضل خاص غير ثابت.",
+        "references": [
+          "https://quran.com/ali-imran/26"
+        ],
+        "review_batch": "curated-runtime-2026-12-27",
+        "review_source_file": null,
+        "initial_source_editorial_status": "verified"
+      },
+      "count_settings": {
+        "default": {
+          "display": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+          "value": 1,
+          "options": [
+            1
+          ],
+          "flexible": true,
+          "source": "editorial_review_no_fixed_count_default_one",
+          "editable": true
+        },
+        "ijtihadi": {
+          "value": 1,
+          "source": "default_fallback",
+          "is_fallback": true,
+          "editable": true,
+          "rule_id": null
+        }
+      }
+    },
+    {
+      "id": 417,
+      "name": "آيَةُ الْبَصَائِرِ وَالْإِبْصَارِ",
+      "text": "{قَدْ جَاءَكُم بَصَائِرُ مِن رَّبِّكُمْ ۖ فَمَنْ أَبْصَرَ فَلِنَفْسِهِ ۖ وَمَنْ عَمِيَ فَعَلَيْهَا ۚ وَمَا أَنَا عَلَيْكُم بِحَفِيظٍ (104)} [الأنعام : 104]",
+      "benefit": "تقرر أن البينات والبصائر من الله، وأن نفع الإبصار والهداية يعود على صاحبه؛ لا يثبت لها عدد أو أثر تعبدي مخصوص.",
+      "default_count": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+      "source": "الْقُرْآنُ الْكَرِيمُ — سُورَةُ الأنعام (رَقْمُهَا: 6)، الْآيَةُ (104).",
+      "reliability": "موثوق",
+      "plain_text": "قد جاءكم بصائر من ربكم فمن ابصر فلنفسه ومن عمي فعليها وما انا عليكم بحفيظ 104 الانعام 104",
+      "numeric_count": "1",
+      "ijtihadi_count": null,
+      "groups": [
+        "الأوراد اليومية"
+      ],
+      "source_ids": [
+        417
+      ],
+      "count_variants": [
+        {
+          "source_id": 417,
+          "count": "لَا يَرِدُ عَدَدٌ مَخْصُوصٌ",
+          "numeric_count": "1",
+          "ijtihadi_count": null,
+          "source": "الْقُرْآنُ الْكَرِيمُ — سُورَةُ الأنعام (رَقْمُهَا: 6)، الْآيَةُ (104)."
+        }
+      ],
+      "local_numbers": {
+        "الأوراد اليومية": 128
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [],
+      "source_group_rows": {},
+      "source_local_numbers": {},
+      "source_subgroups": {},
+      "editorialStatus": "verified",
+      "review_workflow_status": "completed",
+      "editorial_review_record_ids": [],
+      "initialEditorialStatusBeforeConsolidation": "verified",
+      "group_ids": [
+        "group_001"
+      ],
+      "curated_runtime": true,
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "curated_addition",
+        "source_ids_reviewed": [
+          417
+        ],
+        "source_status": "آية قرآنية ثابتة",
+        "verdict": "آية قرآنية ثابتة؛ لا يثبت تخصيصها بوقت أو عدد تعبدي في أذكار الصباح والمساء.",
+        "detail": "أُضيفت الآية نصًا مستقلًا من المصحف وربطت بالمجموعات المطلوبة. وجودها في الورد تصنيف وتنظيم للتلاوة والتدبر، وليس ادعاءً بحديث يخصصها بهذا الوقت أو بعدد معين.",
+        "action": "تعتمد للتلاوة والتدبر دون عدد مخصوص أو نسبة فضل خاص غير ثابت.",
+        "references": [
+          "https://quran.com/al-anam/104"
+        ],
+        "review_batch": "curated-runtime-2026-12-27",
+        "review_source_file": null,
+        "initial_source_editorial_status": "verified"
+      },
+      "count_settings": {
+        "default": {
+          "display": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+          "value": 1,
+          "options": [
+            1
+          ],
+          "flexible": true,
+          "source": "editorial_review_no_fixed_count_default_one",
+          "editable": true
+        },
+        "ijtihadi": {
+          "value": 1,
+          "source": "default_fallback",
+          "is_fallback": true,
+          "editable": true,
+          "rule_id": null
+        }
+      }
+    },
+    {
+      "id": 418,
+      "name": "آيَةُ الدَّعْوَةِ عَلَىٰ بَصِيرَةٍ",
+      "text": "{قُلْ هَٰذِهِ سَبِيلِي أَدْعُو إِلَى اللَّهِ ۚ عَلَىٰ بَصِيرَةٍ أَنَا وَمَنِ اتَّبَعَنِي ۖ وَسُبْحَانَ اللَّهِ وَمَا أَنَا مِنَ الْمُشْرِكِينَ (108)} [يوسف : 108]",
+      "benefit": "تصف الدعوة إلى الله على بصيرة وعلم؛ تعتمد للتلاوة والتدبر دون عدد مخصوص.",
+      "default_count": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+      "source": "الْقُرْآنُ الْكَرِيمُ — سُورَةُ يوسف (رَقْمُهَا: 12)، الْآيَةُ (108).",
+      "reliability": "موثوق",
+      "plain_text": "قل هذه سبيلي ادعو الى الله على بصيرة انا ومن اتبعني وسبحان الله وما انا من المشركين 108 يوسف 108",
+      "numeric_count": "1",
+      "ijtihadi_count": null,
+      "groups": [
+        "الأوراد اليومية"
+      ],
+      "source_ids": [
+        418
+      ],
+      "count_variants": [
+        {
+          "source_id": 418,
+          "count": "لَا يَرِدُ عَدَدٌ مَخْصُوصٌ",
+          "numeric_count": "1",
+          "ijtihadi_count": null,
+          "source": "الْقُرْآنُ الْكَرِيمُ — سُورَةُ يوسف (رَقْمُهَا: 12)، الْآيَةُ (108)."
+        }
+      ],
+      "local_numbers": {
+        "الأوراد اليومية": 129
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [],
+      "source_group_rows": {},
+      "source_local_numbers": {},
+      "source_subgroups": {},
+      "editorialStatus": "verified",
+      "review_workflow_status": "completed",
+      "editorial_review_record_ids": [],
+      "initialEditorialStatusBeforeConsolidation": "verified",
+      "group_ids": [
+        "group_001"
+      ],
+      "curated_runtime": true,
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "curated_addition",
+        "source_ids_reviewed": [
+          418
+        ],
+        "source_status": "آية قرآنية ثابتة",
+        "verdict": "آية قرآنية ثابتة؛ لا يثبت تخصيصها بوقت أو عدد تعبدي في أذكار الصباح والمساء.",
+        "detail": "أُضيفت الآية نصًا مستقلًا من المصحف وربطت بالمجموعات المطلوبة. وجودها في الورد تصنيف وتنظيم للتلاوة والتدبر، وليس ادعاءً بحديث يخصصها بهذا الوقت أو بعدد معين.",
+        "action": "تعتمد للتلاوة والتدبر دون عدد مخصوص أو نسبة فضل خاص غير ثابت.",
+        "references": [
+          "https://quran.com/yusuf/108"
+        ],
+        "review_batch": "curated-runtime-2026-12-27",
+        "review_source_file": null,
+        "initial_source_editorial_status": "verified"
+      },
+      "count_settings": {
+        "default": {
+          "display": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+          "value": 1,
+          "options": [
+            1
+          ],
+          "flexible": true,
+          "source": "editorial_review_no_fixed_count_default_one",
+          "editable": true
+        },
+        "ijtihadi": {
+          "value": 1,
+          "source": "default_fallback",
+          "is_fallback": true,
+          "editable": true,
+          "rule_id": null
+        }
+      }
+    },
+    {
+      "id": 419,
+      "name": "آيَةُ عَمَى الْأَبْصَارِ وَالْقُلُوبِ",
+      "text": "{أَفَلَمْ يَسِيرُوا فِي الْأَرْضِ فَتَكُونَ لَهُمْ قُلُوبٌ يَعْقِلُونَ بِهَا أَوْ آذَانٌ يَسْمَعُونَ بِهَا ۖ فَإِنَّهَا لَا تَعْمَى الْأَبْصَارُ وَلَٰكِن تَعْمَى الْقُلُوبُ الَّتِي فِي الصُّدُورِ (46)} [الحج : 46]",
+      "benefit": "تبيّن أن العمى المذموم هو عمى القلوب عن إدراك الحق والاعتبار، لا مجرد فقد البصر؛ لا يثبت لها عدد مخصوص.",
+      "default_count": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+      "source": "الْقُرْآنُ الْكَرِيمُ — سُورَةُ الحج (رَقْمُهَا: 22)، الْآيَةُ (46).",
+      "reliability": "موثوق",
+      "plain_text": "افلم يسيروا في الارض فتكون لهم قلوب يعقلون بها او اذان يسمعون بها فانها لا تعمى الابصار ولكن تعمى القلوب التي في الصدور 46 الحج 46",
+      "numeric_count": "1",
+      "ijtihadi_count": null,
+      "groups": [
+        "الأوراد اليومية"
+      ],
+      "source_ids": [
+        419
+      ],
+      "count_variants": [
+        {
+          "source_id": 419,
+          "count": "لَا يَرِدُ عَدَدٌ مَخْصُوصٌ",
+          "numeric_count": "1",
+          "ijtihadi_count": null,
+          "source": "الْقُرْآنُ الْكَرِيمُ — سُورَةُ الحج (رَقْمُهَا: 22)، الْآيَةُ (46)."
+        }
+      ],
+      "local_numbers": {
+        "الأوراد اليومية": 130
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [],
+      "source_group_rows": {},
+      "source_local_numbers": {},
+      "source_subgroups": {},
+      "editorialStatus": "verified",
+      "review_workflow_status": "completed",
+      "editorial_review_record_ids": [],
+      "initialEditorialStatusBeforeConsolidation": "verified",
+      "group_ids": [
+        "group_001"
+      ],
+      "curated_runtime": true,
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "curated_addition",
+        "source_ids_reviewed": [
+          419
+        ],
+        "source_status": "آية قرآنية ثابتة",
+        "verdict": "آية قرآنية ثابتة؛ لا يثبت تخصيصها بوقت أو عدد تعبدي في أذكار الصباح والمساء.",
+        "detail": "أُضيفت الآية نصًا مستقلًا من المصحف وربطت بالمجموعات المطلوبة. وجودها في الورد تصنيف وتنظيم للتلاوة والتدبر، وليس ادعاءً بحديث يخصصها بهذا الوقت أو بعدد معين.",
+        "action": "تعتمد للتلاوة والتدبر دون عدد مخصوص أو نسبة فضل خاص غير ثابت.",
+        "references": [
+          "https://quran.com/al-hajj/46"
+        ],
+        "review_batch": "curated-runtime-2026-12-27",
+        "review_source_file": null,
+        "initial_source_editorial_status": "verified"
+      },
+      "count_settings": {
+        "default": {
+          "display": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+          "value": 1,
+          "options": [
+            1
+          ],
+          "flexible": true,
+          "source": "editorial_review_no_fixed_count_default_one",
+          "editable": true
+        },
+        "ijtihadi": {
+          "value": 1,
+          "source": "default_fallback",
+          "is_fallback": true,
+          "editable": true,
+          "rule_id": null
+        }
+      }
+    },
+    {
+      "id": 420,
+      "name": "آيَةُ الْإِنْسَانِ عَلَىٰ نَفْسِهِ بَصِيرَةٌ",
+      "text": "{بَلِ الْإِنسَانُ عَلَىٰ نَفْسِهِ بَصِيرَةٌ (14)} [القيامة : 14]",
+      "benefit": "تقرر قيام الحجة على الإنسان وشهادته على نفسه؛ تعتمد للتلاوة والتدبر دون عدد مخصوص.",
+      "default_count": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+      "source": "الْقُرْآنُ الْكَرِيمُ — سُورَةُ القيامة (رَقْمُهَا: 75)، الْآيَةُ (14).",
+      "reliability": "موثوق",
+      "plain_text": "بل الانسان على نفسه بصيرة 14 القيامة 14",
+      "numeric_count": "1",
+      "ijtihadi_count": null,
+      "groups": [
+        "الأوراد اليومية"
+      ],
+      "source_ids": [
+        420
+      ],
+      "count_variants": [
+        {
+          "source_id": 420,
+          "count": "لَا يَرِدُ عَدَدٌ مَخْصُوصٌ",
+          "numeric_count": "1",
+          "ijtihadi_count": null,
+          "source": "الْقُرْآنُ الْكَرِيمُ — سُورَةُ القيامة (رَقْمُهَا: 75)، الْآيَةُ (14)."
+        }
+      ],
+      "local_numbers": {
+        "الأوراد اليومية": 131
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [],
+      "source_group_rows": {},
+      "source_local_numbers": {},
+      "source_subgroups": {},
+      "editorialStatus": "verified",
+      "review_workflow_status": "completed",
+      "editorial_review_record_ids": [],
+      "initialEditorialStatusBeforeConsolidation": "verified",
+      "group_ids": [
+        "group_001"
+      ],
+      "curated_runtime": true,
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "curated_addition",
+        "source_ids_reviewed": [
+          420
+        ],
+        "source_status": "آية قرآنية ثابتة",
+        "verdict": "آية قرآنية ثابتة؛ لا يثبت تخصيصها بوقت أو عدد تعبدي في أذكار الصباح والمساء.",
+        "detail": "أُضيفت الآية نصًا مستقلًا من المصحف وربطت بالمجموعات المطلوبة. وجودها في الورد تصنيف وتنظيم للتلاوة والتدبر، وليس ادعاءً بحديث يخصصها بهذا الوقت أو بعدد معين.",
+        "action": "تعتمد للتلاوة والتدبر دون عدد مخصوص أو نسبة فضل خاص غير ثابت.",
+        "references": [
+          "https://quran.com/al-qiyamah/14"
+        ],
+        "review_batch": "curated-runtime-2026-12-27",
+        "review_source_file": null,
+        "initial_source_editorial_status": "verified"
+      },
+      "count_settings": {
+        "default": {
+          "display": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+          "value": 1,
+          "options": [
+            1
+          ],
+          "flexible": true,
+          "source": "editorial_review_no_fixed_count_default_one",
+          "editable": true
+        },
+        "ijtihadi": {
+          "value": 1,
+          "source": "default_fallback",
+          "is_fallback": true,
+          "editable": true,
+          "rule_id": null
+        }
+      }
+    },
+    {
+      "id": 421,
+      "name": "آيَةُ الْفَتْحِ الْمُبِينِ",
+      "text": "{إِنَّا فَتَحْنَا لَكَ فَتْحًا مُّبِينًا (1)} [الفتح : 1]",
+      "benefit": "آية في الفتح المبين الذي امتن الله به على نبيه ﷺ؛ تعتمد للتلاوة والتدبر، ولا يثبت تخصيصها بتكرار أو طلب فتح حاجة بعدد معين.",
+      "default_count": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+      "source": "الْقُرْآنُ الْكَرِيمُ — سُورَةُ الفتح (رَقْمُهَا: 48)، الْآيَةُ (1).",
+      "reliability": "موثوق",
+      "plain_text": "انا فتحنا لك فتحا مبينا 1 الفتح 1",
+      "numeric_count": "1",
+      "ijtihadi_count": null,
+      "groups": [
+        "الأوراد اليومية"
+      ],
+      "source_ids": [
+        421
+      ],
+      "count_variants": [
+        {
+          "source_id": 421,
+          "count": "لَا يَرِدُ عَدَدٌ مَخْصُوصٌ",
+          "numeric_count": "1",
+          "ijtihadi_count": null,
+          "source": "الْقُرْآنُ الْكَرِيمُ — سُورَةُ الفتح (رَقْمُهَا: 48)، الْآيَةُ (1)."
+        }
+      ],
+      "local_numbers": {
+        "الأوراد اليومية": 132
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [],
+      "source_group_rows": {},
+      "source_local_numbers": {},
+      "source_subgroups": {},
+      "editorialStatus": "verified",
+      "review_workflow_status": "completed",
+      "editorial_review_record_ids": [],
+      "initialEditorialStatusBeforeConsolidation": "verified",
+      "group_ids": [
+        "group_001"
+      ],
+      "curated_runtime": true,
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "curated_addition",
+        "source_ids_reviewed": [
+          421
+        ],
+        "source_status": "آية قرآنية ثابتة",
+        "verdict": "آية قرآنية ثابتة؛ لا يثبت تخصيصها بوقت أو عدد تعبدي في أذكار الصباح والمساء.",
+        "detail": "أُضيفت الآية نصًا مستقلًا من المصحف وربطت بالمجموعات المطلوبة. وجودها في الورد تصنيف وتنظيم للتلاوة والتدبر، وليس ادعاءً بحديث يخصصها بهذا الوقت أو بعدد معين.",
+        "action": "تعتمد للتلاوة والتدبر دون عدد مخصوص أو نسبة فضل خاص غير ثابت.",
+        "references": [
+          "https://quran.com/al-fath/1"
+        ],
+        "review_batch": "curated-runtime-2026-12-27",
+        "review_source_file": null,
+        "initial_source_editorial_status": "verified"
+      },
+      "count_settings": {
+        "default": {
+          "display": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+          "value": 1,
+          "options": [
+            1
+          ],
+          "flexible": true,
+          "source": "editorial_review_no_fixed_count_default_one",
+          "editable": true
+        },
+        "ijtihadi": {
+          "value": 1,
+          "source": "default_fallback",
+          "is_fallback": true,
+          "editable": true,
+          "rule_id": null
+        }
+      }
+    },
+    {
+      "id": 422,
+      "name": "آيَةُ فَتْحِ الرَّحْمَةِ",
+      "text": "{مَّا يَفْتَحِ اللَّهُ لِلنَّاسِ مِن رَّحْمَةٍ فَلَا مُمْسِكَ لَهَا ۖ وَمَا يُمْسِكْ فَلَا مُرْسِلَ لَهُ مِن بَعْدِهِ ۚ وَهُوَ الْعَزِيزُ الْحَكِيمُ (2)} [فاطر : 2]",
+      "benefit": "تقرر انفراد الله بفتح أبواب رحمته وما يمسكه؛ تعتمد للتلاوة والتدبر دون عدد مخصوص.",
+      "default_count": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+      "source": "الْقُرْآنُ الْكَرِيمُ — سُورَةُ فاطر (رَقْمُهَا: 35)، الْآيَةُ (2).",
+      "reliability": "موثوق",
+      "plain_text": "ما يفتح الله للناس من رحمة فلا ممسك لها وما يمسك فلا مرسل له من بعده وهو العزيز الحكيم 2 فاطر 2",
+      "numeric_count": "1",
+      "ijtihadi_count": null,
+      "groups": [
+        "الأوراد اليومية"
+      ],
+      "source_ids": [
+        422
+      ],
+      "count_variants": [
+        {
+          "source_id": 422,
+          "count": "لَا يَرِدُ عَدَدٌ مَخْصُوصٌ",
+          "numeric_count": "1",
+          "ijtihadi_count": null,
+          "source": "الْقُرْآنُ الْكَرِيمُ — سُورَةُ فاطر (رَقْمُهَا: 35)، الْآيَةُ (2)."
+        }
+      ],
+      "local_numbers": {
+        "الأوراد اليومية": 133
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [],
+      "source_group_rows": {},
+      "source_local_numbers": {},
+      "source_subgroups": {},
+      "editorialStatus": "verified",
+      "review_workflow_status": "completed",
+      "editorial_review_record_ids": [],
+      "initialEditorialStatusBeforeConsolidation": "verified",
+      "group_ids": [
+        "group_001"
+      ],
+      "curated_runtime": true,
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "curated_addition",
+        "source_ids_reviewed": [
+          422
+        ],
+        "source_status": "آية قرآنية ثابتة",
+        "verdict": "آية قرآنية ثابتة؛ لا يثبت تخصيصها بوقت أو عدد تعبدي في أذكار الصباح والمساء.",
+        "detail": "أُضيفت الآية نصًا مستقلًا من المصحف وربطت بالمجموعات المطلوبة. وجودها في الورد تصنيف وتنظيم للتلاوة والتدبر، وليس ادعاءً بحديث يخصصها بهذا الوقت أو بعدد معين.",
+        "action": "تعتمد للتلاوة والتدبر دون عدد مخصوص أو نسبة فضل خاص غير ثابت.",
+        "references": [
+          "https://quran.com/fatir/2"
+        ],
+        "review_batch": "curated-runtime-2026-12-27",
+        "review_source_file": null,
+        "initial_source_editorial_status": "verified"
+      },
+      "count_settings": {
+        "default": {
+          "display": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+          "value": 1,
+          "options": [
+            1
+          ],
+          "flexible": true,
+          "source": "editorial_review_no_fixed_count_default_one",
+          "editable": true
+        },
+        "ijtihadi": {
+          "value": 1,
+          "source": "default_fallback",
+          "is_fallback": true,
+          "editable": true,
+          "rule_id": null
+        }
+      }
     }
   ],
   "by_sheet": {
@@ -60848,7 +61500,15 @@
         389,
         390,
         391,
-        393
+        393,
+        415,
+        416,
+        417,
+        418,
+        419,
+        420,
+        421,
+        422
       ],
       "count_overrides": {},
       "count_rules": [],
@@ -60968,7 +61628,9 @@
         389,
         391,
         393,
-        408
+        408,
+        415,
+        416
       ],
       "count_overrides": {},
       "count_rules": [],
@@ -61023,7 +61685,9 @@
         389,
         391,
         393,
-        408
+        408,
+        415,
+        416
       ],
       "count_overrides": {},
       "count_rules": [],
@@ -61651,13 +62315,13 @@
   ],
   "group_catalog_summary": {
     "group_count": 28,
-    "unique_item_count": 387,
+    "unique_item_count": 399,
     "membership_reference_count": 579,
     "duplicate_item_payloads_in_groups": 0,
     "membership_source": "master_items[].source_matrix_groups",
     "source_matrix_memberships_match": true,
-    "runtime_membership_reference_count": 591,
-    "curated_runtime_membership_reference_count": 15
+    "runtime_membership_reference_count": 603,
+    "curated_runtime_membership_reference_count": 27
   },
   "legacy_by_sheet_status": {
     "status": "legacy_compatibility_projection",
@@ -61890,6 +62554,40 @@
             270,
             271
           ]
+        },
+        {
+          "id": "group_001_sub_14",
+          "name": "آيَاتُ النُّورِ وَالْمُلْكِ",
+          "item_ids": [
+            416,
+            415
+          ],
+          "origin": "curated_runtime",
+          "description": "يجمع آية النور من سورة النور وآية مالك الملك من آل عمران. وجودهما في أذكار الصباح والمساء والأوراد اليومية تنظيم للتلاوة والتدبر، ولا يثبت لهما تخصيص نبوي بهذا الوقت أو عدد تعبدي."
+        },
+        {
+          "id": "group_001_sub_15",
+          "name": "آيَاتُ الْبَصِيرَةِ وَالْإِبْصَارِ",
+          "item_ids": [
+            417,
+            418,
+            419,
+            420
+          ],
+          "origin": "curated_runtime",
+          "description": "آيات تتناول البصائر والهداية والإبصار وعمى القلوب وشهادة الإنسان على نفسه. هذا تصنيف موضوعي للتدبر، وليس وردًا مأثورًا بعدد أو توقيت مخصوص."
+        },
+        {
+          "id": "group_001_sub_16",
+          "name": "آيَاتُ الْفَتْحِ وَالرَّحْمَةِ وَالنَّصْرِ",
+          "item_ids": [
+            422,
+            421,
+            144,
+            145
+          ],
+          "origin": "curated_runtime",
+          "description": "يجمع آيتي الفتح المبين وفتح الرحمة، مع آيتين من سورة الفتح في سياق الحديبية وكف أيدي الناس. تصنيف موضوعي للتلاوة والتدبر، ولا يعني تخصيصها لفتح الحاجات أو تكرارها بعدد معين."
         }
       ],
       "unassigned_item_ids": []
@@ -61989,7 +62687,9 @@
           "name": "أَوَّلًا: الْآيَاتُ الْقُرْآنِيَّةُ الْمُرَتَّبَةُ حَسَبَ تَرْتِيبِ الْمُصْحَفِ الشَّرِيفِ",
           "item_ids": [
             3,
-            17
+            17,
+            416,
+            415
           ]
         },
         {
@@ -62054,7 +62754,9 @@
           "item_ids": [
             3,
             17,
-            19
+            19,
+            416,
+            415
           ]
         },
         {
@@ -62878,14 +63580,14 @@
   "subgroup_catalog_summary": {
     "version": 1,
     "parent_group_count": 28,
-    "subgroup_count": 62,
+    "subgroup_count": 65,
     "explicit_subgroup_memberships": 410,
     "group_items_without_source_subgroup": 98,
-    "note": "Subgroups are source-derived labels and canonical item references. Items without a source subgroup remain in their parent group under unassigned_item_ids; no item is omitted or reclassified. Source subgroup labels may overlap: the same canonical item can appear under multiple original subgroup headings. Preserve each source placement; deduplicate only when resolving a composed custom group's final item_ids. تمت إضافة ثلاث مجموعات فرعية تشغيلية للأوراد اليومية (العين والحسد، آيات الرقية المتعلقة بالسحر، الأدعية والرقى العامة المصاحبة) بإعادة استخدام معرفات المكتبة دون نسخ النصوص أو تغيير عضويات المصدر. أضيفت مجموعة تشغيلية فرعية للطهارة والوضوء بإعادة استخدام سجلي دخول/خروج الخلاء (236، 237) وإضافة ذكرين موثقين بعد الوضوء (412، 413)، مع إبقاء عضويات المصدر الأصلية دون تغيير. رُبط السجلان 236 و237 بمجموعة الطهارة تشغيليًا؛ الشهادتان ودعاء التوبة والطهارة بعد الوضوء موجودان بالفعل معًا في السجل 320 ولم تُنشأ لهما نسخ جديدة. أضيفت ثلاثة أذكار تشغيلية موثقة: تسمية الطعام وآدابه (412)، دعاء عيادة المريض سبع مرات (413)، وذكر الرجوع من السفر (414)، كلٌّ في مجموعته مع حفظ المصدر والعدد والسياق. أضيفت مجموعات فرعية تشغيلية مكملة للأدعية القرآنية والرزق والرقية وأذكار الصلاة، بإظهار عناصر موجودة أصلًا في المجموعات الأم دون تعديل عضويات المصدر أو حذف أي عنصر.",
+    "note": "Subgroups are source-derived labels and canonical item references. Items without a source subgroup remain in their parent group under unassigned_item_ids; no item is omitted or reclassified. Source subgroup labels may overlap: the same canonical item can appear under multiple original subgroup headings. Preserve each source placement; deduplicate only when resolving a composed custom group's final item_ids. تمت إضافة ثلاث مجموعات فرعية تشغيلية للأوراد اليومية (العين والحسد، آيات الرقية المتعلقة بالسحر، الأدعية والرقى العامة المصاحبة) بإعادة استخدام معرفات المكتبة دون نسخ النصوص أو تغيير عضويات المصدر. أضيفت مجموعة تشغيلية فرعية للطهارة والوضوء بإعادة استخدام سجلي دخول/خروج الخلاء (236، 237) وإضافة ذكرين موثقين بعد الوضوء (412، 413)، مع إبقاء عضويات المصدر الأصلية دون تغيير. رُبط السجلان 236 و237 بمجموعة الطهارة تشغيليًا؛ الشهادتان ودعاء التوبة والطهارة بعد الوضوء موجودان بالفعل معًا في السجل 320 ولم تُنشأ لهما نسخ جديدة. أضيفت ثلاثة أذكار تشغيلية موثقة: تسمية الطعام وآدابه (412)، دعاء عيادة المريض سبع مرات (413)، وذكر الرجوع من السفر (414)، كلٌّ في مجموعته مع حفظ المصدر والعدد والسياق. أضيفت مجموعات فرعية تشغيلية مكملة للأدعية القرآنية والرزق والرقية وأذكار الصلاة، بإظهار عناصر موجودة أصلًا في المجموعات الأم دون تعديل عضويات المصدر أو حذف أي عنصر. أضيفت ثمانية سجلات قرآنية تشغيلية جديدة (415–422): آية النور ومالك الملك للصباح والمساء واليومية، وأربع آيات للبصيرة والإبصار وآيتان للفتح والرحمة في فروع الأوراد اليومية؛ مع إبقاء العدد مفتوحًا وعدم نسبة تخصيص تعبدي لها. أضيفت ثلاثة فروع يومية دون تغيير عضويات مصفوفة المصدر.",
     "overlapping_memberships_allowed": true,
     "source_derived_subgroup_count": 42,
-    "curated_runtime_subgroup_count": 20,
-    "curated_runtime_subgroup_memberships": 100
+    "curated_runtime_subgroup_count": 23,
+    "curated_runtime_subgroup_memberships": 108
   },
   "custom_group_model": {
     "version": 1,
