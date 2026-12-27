@@ -7978,3 +7978,12 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - إغلاق تنفيذ Deep Obsidian Matte للرئيسية وعزل البطاقات القديمة ومرئيات V1 المكررة.
 - نتيجة التحقق على e18d01c4d8e845d2918194dedfbeb90a4c1a12b1: 228 اختبارًا ناجحًا و11 اختبارًا فاشلًا في استيراد V12؛ اكتمل Kotlin compilation وAndroid test compilation وLint.
 - لم يتغير JSON ولم يُبنَ APK. الخطوة التالية هي استلام V12 الجديد، دمجه، إغلاق فجوات الاستيراد، ثم إخراج APK القادم بتوقيع Debug الثابت القابل للتحديث.
+
+
+## V13 revision 5 — 2026-12-27
+
+- Added canonical record 449: «اللهم إن هذا إقبال ليلك وإدبار نهارك وأصوات دعاتك فاغفر لي»; cited Abu Dawud 530 and Tirmidhi 3589.
+- The report is disputed in grading (Al-Albani: weak; Ibn Hajar: hasan). Its reported occasion is the Maghrib adhan. It is linked to both morning and evening collections at the user's request, but the morning placement is explicitly organizational only and does not claim an established morning Sunnah.
+- Added empty expandable main category «الأحاديث القدسية» (group_029). No Qudsi text was inserted before individual source and grading review.
+- V13 remains an independent draft; V12 and the app's canonical dataset remain unchanged. V13 validation passed in GitHub Actions run 52128246658.
+- Commit: 0dc8fc27ab3ae2e27cf421d6ff75a3da22f40800.
