@@ -126,6 +126,7 @@ internal fun DailyPlanDashboardV2Screen(
     contentRevision: Int,
     adhkarOptions: List<Dhikr>,
     v12SourcePackage: ContentPackage?,
+    contentLoadError: String? = null,
     resolveAdhkarTarget: (placementId: String, groupId: String?, currentTarget: Int) -> Int,
     adhkarFontScale: Float,
     adhkarFontFamily: FontFamilyChoice,
@@ -976,7 +977,16 @@ internal fun DailyPlanDashboardV2Content(
                                             title = "الأذكار",
                                             description = "اختيار مواضع موثقة من موسوعة V12",
                                             singleActionLabel = "إنشاء مجموعة أذكار",
-                                            onSingleAction = { adhkarInitialRoutine = true; editingAdhkar = null; adhkarEditorSession++; showAdhkarEditor = true }
+                                            onSingleAction = { adhkarInitialRoutine = true; editingAdhkar = null; adhkarEditorSession++; showAdhkarEditor = true },
+                                            extraAction = {
+                                                if (v12SourcePackage == null) {
+                                                    Text(
+                                                        "موسوعة V12 غير متاحة حاليًا؛ إنشاء مجموعات من الموسوعة متوقف. ${contentLoadError.orEmpty()}",
+                                                        color = androidx.compose.material3.MaterialTheme.colorScheme.error,
+                                                        fontSize = 9.sp
+                                                    )
+                                                }
+                                            }
                                         )
                                         DailyPlanCreateAxisCard(
                                             modifier = Modifier.weight(1f),
@@ -1017,7 +1027,16 @@ internal fun DailyPlanDashboardV2Content(
                                             title = "الأذكار",
                                             description = "اختيار مواضع موثقة من موسوعة V12",
                                             singleActionLabel = "إنشاء مجموعة أذكار",
-                                            onSingleAction = { adhkarInitialRoutine = true; editingAdhkar = null; adhkarEditorSession++; showAdhkarEditor = true }
+                                            onSingleAction = { adhkarInitialRoutine = true; editingAdhkar = null; adhkarEditorSession++; showAdhkarEditor = true },
+                                            extraAction = {
+                                                if (v12SourcePackage == null) {
+                                                    Text(
+                                                        "موسوعة V12 غير متاحة حاليًا؛ إنشاء مجموعات من الموسوعة متوقف. ${contentLoadError.orEmpty()}",
+                                                        color = androidx.compose.material3.MaterialTheme.colorScheme.error,
+                                                        fontSize = 9.sp
+                                                    )
+                                                }
+                                            }
                                         )
                                         DailyPlanCreateAxisCard(
                                             palette = palette,
