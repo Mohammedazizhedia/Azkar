@@ -4,7 +4,7 @@
 - [x] Add records 460–464 to `group_029` with narrators, sources, grading, wording-variant notes, and references.
 - [x] Preserve the study-only policy: no repetition count or devotional timing.
 - [x] Update V13 metadata, change ledger, group counters, and batch documentation.
-- [ ] Observe successful V13 schema/semantic validation for the exact revision-8 main commit.
+- [x] Observe successful V13 schema/semantic validation for corrected revision-8 JSON commit `bb8db7815d2fc5775adc5d2b6c68976792ab68a3` ([run 52139641282](https://github.com/Mohammedazizhedia/Azkar/actions/runs/52139641282)).
 - [ ] Continue source-based review of further distinct Hadith Qudsi narrations without duplication.
 - [ ] Keep V12 unchanged; no V13 merge, app wiring, APK, or emulator without explicit approval.
 
