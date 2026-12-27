@@ -5982,3 +5982,11 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - Corrected the subgroup-reference audit count: 432 total references = 410 in 42 source-derived subgroups + 22 in 2 curated runtime subgroups. The 171 unassigned references are still valid parent-group members, not missing dhikr.
 - Reviewed all six normalized-text pairs. Five remain separate/on hold because counts, contexts, or source numbering differ. Pair 225/305 is the only clear canonical-merge candidate: same full dua, one-time count, Muslim 2713, and shared review; merge would preserve both source IDs and union memberships while correcting the unsupported sorcery/envy benefit wording from record 225.
 - No content or group memberships were changed during this review. The 225/305 merge remains a provenance-preserving follow-up, not an automatic deletion.
+
+## 2026-12-27 — V12 matrix assertion correction
+
+- CI run `52054662329` completed with 5 unit-test failures; Kotlin compilation and Android test compilation passed.
+- Retrieved the published Gradle test report. Failures were stale V12 expected placement/membership counts: source importer produced 586 placements while 3 tests expected 576; the group membership expectation was already corrected on current main from 579 to 589.
+- Updated remaining placement expectations to 586 in `AzkarEncyclopediaJsonImporterTest` and `ContentPackageJsonCodecTest`. Canonical source JSON was not modified.
+- New V2 adhkar authoring remains free of legacy payload writes. Migration/read compatibility paths remain isolated pending lossless legacy progress and closure archive parity tests.
+- Re-run unit tests, Android test compilation, Kotlin compilation and lint on the latest main before closing this checkpoint. No APK build or emulator.
