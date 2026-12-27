@@ -1,3 +1,13 @@
+## 2026-12-27 — V12 runtime content visibility investigation
+
+- Inspected the V12 asset azkar-encyclopedia-v12.source.json (412 canonical unique records / 422 master rows / 623 runtime placements) and the Android startup loader.
+- Confirmed two UI/runtime defects: the management-center banner was hard-coded to V11 / 291, and a V12 import/install exception caused contentPackages to become empty even if a readable previous local package existed.
+- Patched startup loading to retain the last readable installed package if the authoritative V12 refresh fails; the V12 error remains exposed instead of silently blanking the reader.
+- Replaced the hard-coded management banner with the actual loaded package version and canonical record count; the personal-customization description now refers to the active encyclopedia.
+- Changes are on main, latest commit at this checkpoint: def3fd71156b8a6afb990022efe2491dab25e964.
+- Verification gap: the prior release-candidate run skipped Android instrumentation, including the bundled-V12 asset import test. Source inspection and JSON matrix checks are not a substitute for running that integration test on the exact candidate. Do not claim the user's device issue is fully resolved until the new code is compiled and V12 asset import/runtime loading is verified.
+- V12 remains the active source. V13 remains a separate draft; user intends to merge it only after its review is complete. No V13 merge/wiring, APK build, or emulator run was performed in this investigation.
+
 ## 2026-12-27 — Current verified checkpoint (documentation reconciled to main 608e9a4a3e66)
 
 - Repository head inspected: `608e9a4a3e6603ff201a02e6f0fbd456decff580` on `main`; latest documentation-only commits record V13 revision 15.
