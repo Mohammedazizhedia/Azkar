@@ -10310,3 +10310,11 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Correct unsupported fixed-three defaults for records 249, 252, 259 and 261; retain all original count variants and use one as the app default.
 - [x] Update subgroup regression expectations to 45 total (42 source-derived + 3 curated), with 432 references and no missing parent coverage.
 - [ ] Pass exact-main unit tests, Android test compilation, Kotlin compilation and lint before proceeding to app integration. No APK or emulator.
+
+## V12 count-consistency sweep — 2026-12-27
+
+- [x] Align 36 reviewed records with the decision that no fixed count is established; use one only as the app default.
+- [x] Preserve every original count in `source_default_count_original` and `count_variants`.
+- [x] Preserve explicit ijtihadi count 3 separately for records 136, 223 and 257.
+- [x] Add regression coverage for all 36 records and verify no remaining reviewed no-count record still has a fixed 3/7/100 default.
+- [ ] Pass exact-main unit tests, Android test compilation, Kotlin compilation and lint before app integration. No APK or emulator.
