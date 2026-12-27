@@ -10811,12 +10811,21 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Preserve both original records, source wording, references, and editorial notes as aliases; remove only their duplicate runtime placements.
 - [x] Recompute V13 totals: 450 master records, 437 canonical unique items, 22 distinct Hadith Qudsi runtime texts, and 649 runtime placements.
 - [x] Preserve V12 and source-matrix memberships unchanged.
-- [ ] Confirm V13 validation on the exact reconciled JSON commit.
+- [x] Reconcile subgroup and duplicate-alias audit counters; V13 validator passed on revision-14 JSON commit `a5310f91ab76d421f6d227286dbb526f57b1e9db` ([run 52150701595](https://github.com/Mohammedazizhedia/Azkar/actions/runs/52150701595)).
 
 ## 2026-12-27 — V13 revision 14 Hadith Qudsi batch 8
 
 - [x] Verify Abu Mas'ud's narration «نحن أحق بذلك منك، تجاوزوا عنه» against Sahih Muslim 1561 and the hadith encyclopedia.
 - [x] Add record 474 as the 23rd distinct Hadith Qudsi runtime text in group_029; no devotional count or timing.
 - [x] Keep source matrix and original taxonomy unchanged; update canonical totals, group membership, subgroup coverage, audits, and change ledger.
-- [ ] Confirm V13 validation on the exact final JSON commit.
+- [x] Pass V13 validator on revision-14 JSON commit `a5310f91ab76d421f6d227286dbb526f57b1e9db` ([run 52150701595](https://github.com/Mohammedazizhedia/Azkar/actions/runs/52150701595)).
+- [ ] Keep V12 unchanged; no merge, Android runtime wiring, APK, or emulator without explicit approval.
+
+
+## 2026-12-27 — V13 revision 15 Hadith Qudsi batch 9
+
+- [x] Verify Abu Hurayrah's narration «إن الله تبارك وتعالى إذا أحب عبدا نادى جبريل» in Bukhari 7485 and Muslim 2637.
+- [x] Add record 475 as a distinct Hadith Qudsi text; adopt Bukhari's wording and document Muslim's longer variant separately.
+- [x] Preserve no-count/no-timing policy; update group, subgroup coverage, totals, and change ledger.
+- [ ] Confirm V13 validation on exact revision-15 JSON commit.
 - [ ] Keep V12 unchanged; no merge, Android runtime wiring, APK, or emulator without explicit approval.
