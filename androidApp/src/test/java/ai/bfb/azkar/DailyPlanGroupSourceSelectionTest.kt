@@ -1,6 +1,9 @@
 package ai.bfb.azkar
 
 import ai.bfb.azkar.domain.groups.UserDhikrSourceSelection
+import ai.bfb.azkar.domain.groups.UserDhikrGroupRepository
+import ai.bfb.azkar.domain.groups.UserDhikrGroupTree
+import ai.bfb.azkar.domain.groups.UserDhikrGroupManagementController
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -58,4 +61,47 @@ class DailyPlanGroupSourceSelectionTest {
         assertEquals(emptyList<UserDhikrSourceSelection>(), result.sourceSelections)
         assertEquals(listOf("a"), result.directDhikrIds)
     }
+
+    @Test
+    fun dailyPlanMembershipRoundTripsThroughTheSameUserGroupController() {
+        val source = AdhkarSourceGroupOption(
+            id = "v12_morning",
+            name = "أذكار الصباح",
+            itemIds = listOf("dhikr-a", "dhikr-b", "dhikr-c"),
+            subgroups = listOf(
+                AdhkarSourceSubgroupOption("wake", "أذكار الاستيقاظ", listOf("dhikr-a", "dhikr-b")),
+                AdhkarSourceSubgroupOption("morning", "أذكار الصباح", listOf("dhikr-c"))
+            )
+        )
+        val selectedIds = listOf("dhikr-a", "dhikr-b", "personal-x")
+        val membership = resolveDailyPlanGroupMembership(listOf(source), selectedIds)
+        val repository = object : UserDhikrGroupRepository {
+            var stored = UserDhikrGroupTree(emptyList())
+            override fun loadTree() = stored
+            override fun saveTree(tree: UserDhikrGroupTree) { stored = tree }
+        }
+        val controller = UserDhikrGroupManagementController(repository)
+
+        val saved = controller.saveGroup(
+            groupId = null,
+            newGroupId = "daily-plan-group",
+            name = "مجموعة الخطة",
+            description = "",
+            colorHex = "#2F8F78",
+            orderedDhikrIds = selectedIds,
+            nowEpochMillis = 1,
+            directDhikrIds = membership.directDhikrIds,
+            sourceSelections = membership.sourceSelections
+        )
+        val reopened = controller.load().groups.single()
+
+        assertEquals(saved.groups.single(), reopened)
+        assertEquals(selectedIds, reopened.dhikrIds)
+        assertEquals(listOf("personal-x"), reopened.directDhikrIds)
+        assertEquals(
+            listOf(UserDhikrSourceSelection("v12_morning", "wake")),
+            reopened.sourceSelections
+        )
+    }
+
 }
