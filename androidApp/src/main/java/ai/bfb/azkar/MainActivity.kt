@@ -2063,9 +2063,9 @@ private fun AzkarApp(
                         .widthIn(max = 360.dp)
                         .pointerInput(drawerState) {
                             awaitEachGesture {
-                                // In RTL the drawer is anchored to the right. Dismiss only
-                                // from its inner edge, dragging back toward the right; this
-                                // leaves vertical scrolling and item reordering untouched.
+                                // RTL drawer: open from the enabled screen edge(s), then dismiss
+                                // only with a rightward swipe from the drawer's inner/left edge.
+                                // Keep vertical scrolling and item-reorder gestures unaffected.
                                 val down = awaitFirstDown(requireUnconsumed = false)
                                 if (down.position.x <= size.width * 0.10f) {
                                     var dragDistance = 0f
