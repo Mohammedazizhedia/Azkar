@@ -7832,3 +7832,11 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Added drag-and-drop ordering for personal groups using the existing group repository; existing category/subgroup/dhikr reorder remains.
 - Updated settings to describe and enforce edge-only navigation. Existing saved preferences remain backward-compatible.
 - No APK/emulator; V12 JSON is out of scope.
+
+
+## 2026-12-27 — Curtain legacy-layout removal
+
+- Found and fixed a compatibility path that still rendered the old vertical category layout when a saved `LIST` or `COMPACT_LIST` preference was present.
+- Removed the legacy presentation selector, standardized the drawer on the card presentation, and normalized future saves to that presentation.
+- Updated shared action/personal-group and subgroup card styling while preserving existing navigation and ordering behavior.
+- No new screen/path, JSON change, APK, or emulator.
