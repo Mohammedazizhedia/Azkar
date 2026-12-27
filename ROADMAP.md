@@ -1,3 +1,12 @@
+## 2026-12-27 — Daily Plan adhkar link-only and group editor stability
+
+- [x] Stop rendering full adhkar cards inside V2 Daily Plan group cards; keep group summary/progress and open the original adhkar list via link.
+- [x] Route legacy/direct adhkar plan entries through the same link-to-session behavior instead of displaying the old embedded cards.
+- [x] Align group selection labels with the approved V13 content source.
+- [x] Bound the group editor dialog content in a single layout to mitigate the settings/group-editor layout crash.
+- [ ] Run exact-main Kotlin/unit/instrumentation verification when permitted; no APK build or emulator.
+- [ ] Confirm the group-settings crash is resolved on the user's device. Capture the crash stack trace if it persists; source change alone is not device proof.
+
 ## 2026-12-27 — V13 adopted baseline / release gates
 
 - [x] Adopt V13 as the sole target bundled runtime source following explicit user approval.
