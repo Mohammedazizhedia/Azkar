@@ -7734,3 +7734,14 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Daily-plan group creation now writes to the same V12 user-group repository as the main group-management screen.
 - Daily-plan rule items and shared group records use one group ID and canonical dhikr membership.
 - Closed missing V12 audit evidence fields and corrected a regression assertion for the Abu Dawud source citation.
+
+## 2026-12-27 — Unified adhkar group consolidation and legacy isolation
+
+- Unified Daily Plan and global group-manager persistence through the same V12 user-group controller/repository.
+- Daily Plan new-group authoring now uses V12 source groups/subgroups as references; uncovered dhikr remain direct canonical membership, without duplicating source records.
+- V12 is preferred for new plan placement/content resolution. V11 is retained only to read/edit already-saved V11 plan entries.
+- Legacy plan-owned group IDs and nameless legacy group links are removed from active V2 rules only after archiving the original rule bundle in an inert recovery key. Progress keys and immutable closure snapshots are not deleted.
+- Added tests for group/subgroup source references, direct-member fallback, partial selections, and legacy rule archive integrity.
+- The one-time legacy global-group preference migration continues to archive V1/V2 payloads and clear old preference keys after verified V5 persistence.
+- Historical date-keyed Daily Plan migration remains a separate open compatibility task; legacy mappers, payloads, journals, and closure readers remain until lossless migration is verified and committed.
+- Exact-head verification is pending. No APK or emulator run.
