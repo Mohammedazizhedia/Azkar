@@ -4,7 +4,7 @@
 - Kept the two distinct patience narrations separate because their wording and scope differ; preserved source-specific attribution.
 - The dedicated section now contains 18 study texts. No devotional repetition counts or timings were assigned.
 - V13 totals: 444 master records and 433 canonical records. Source matrix and V12 unchanged; V13 remains unmerged.
-- Content commit `4f50c8407b2657d1174143ef68e7d13340888b8d`; validation pending for the exact commit.
+- Content commit `4f50c8407b2657d1174143ef68e7d13340888b8d`; V13 schema/semantic validation passed ([run 52142934485](https://github.com/Mohammedazizhedia/Azkar/actions/runs/52142934485)).
 
 ## 2026-12-27 — Atomic counter ledger finalization
 
