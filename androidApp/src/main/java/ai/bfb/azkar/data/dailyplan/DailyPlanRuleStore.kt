@@ -99,7 +99,7 @@ class DailyPlanRuleStore(
     private fun isLegacyAdhkarGroupItem(item: PlanItem): Boolean =
         item.axis == PlanAxis.ADHKAR &&
             !item.adhkarGroupId.isNullOrBlank() &&
-            item.adhkarGroupName.isNullOrBlank()
+            (item.adhkarGroupId.startsWith("plan-adhkar-group-") || item.adhkarGroupName.isNullOrBlank())
 
     fun save(bundle: DailyPlanRuleBundle) {
         DailyPlanMutationLock.withLock {
