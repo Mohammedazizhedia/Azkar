@@ -4592,7 +4592,7 @@ private fun AzkarApp(
                 palette = palette,
                 contentRevision = contentRevision,
                 adhkarOptions = allAdhkar,
-                v12SourcePackage = contentPackages.firstOrNull(),
+                officialSourcePackage = contentPackages.firstOrNull(),
                 contentLoadError = contentStorageError,
                 resolveAdhkarTarget = { placementId, groupId, currentTarget ->
                     val item = allAdhkar.firstOrNull { it.id == placementId || it.canonicalDhikrId == placementId }
