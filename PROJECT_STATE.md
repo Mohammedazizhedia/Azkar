@@ -1,4 +1,12 @@
-## 2026-12-27 — Prophetic comprehensive supplication index refinement
+## 2026-12-27 — Complete the six known Quranic prophet-dua coverage gaps
+
+- Added canonical records 430–435 for Zakariyya 3:38, Ibrahim 14:37, Shu'ayb 7:89, Musa 7:151 and 28:16, and Sulayman 38:35. The entries contain the actual supplication wording only; narrative wording such as «فغفر له» in Al-Qasas 28:16 is not presented as part of Musa's utterance.
+- Extended `group_002_sub_07` (أدعية الأنبياء) from 32 to 38 indexed positions, now covering 14 prophets. Reused the existing «أدعية القرآن» parent group; no new taxonomy path or duplicate subgroup was created.
+- All six records cite Quran.com verse pages, use open counts with 1 as a UI default only, and carry item-level review notes. No fixed devotional count or special virtue is claimed.
+- Corrected runtime metadata: `total_master_records=412` distinguishes all preserved master rows from `total_source_records=388`; `total_unique_items=401` is the canonical count after aliases. Canonical `group_ids` now agree with the 612 runtime group-catalog references; original alias/source memberships remain preserved in `groups` and provenance fields.
+- Updated the importer to validate master row count separately and compare group/subgroup catalogs against canonicalized alias memberships. Updated importer and Android asset tests for 401 canonical records, 612 placements, 109 subgroups, 669 subgroup references, and 38 prophet-index entries.
+- JSON structural read-back: 412 unique master IDs, 401 canonical IDs, 28 parent groups, 612 group references, 109 subgroups, 669 subgroup references; all group/subgroup references resolve and no alias IDs remain in runtime group IDs.
+- Exact-main CI is pending after the verification commits; do not mark the milestone verified until it passes. No APK or emulator.## 2026-12-27 — Prophetic comprehensive supplication index refinement
 
 - Added existing canonical record 302 to the curated “Jawaami' al-du'a al-nabawi” subgroup alongside 303, 306, and 310. No text was copied and no original membership was removed.
 - Updated subgroup totals: 108 subgroups, 631 subgroup references (414 source-derived + 217 curated).
