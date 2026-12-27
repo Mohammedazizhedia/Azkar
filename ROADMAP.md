@@ -10792,3 +10792,14 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Pass V13 schema/semantic validation for exact revision-11 JSON commit `e67e068afd455d9317a7988a6610b46f673b77d8` ([run 52146333177](https://github.com/Mohammedazizhedia/Azkar/actions/runs/52146333177)).
 - [ ] Continue source-based review of further distinct Hadith Qudsi narrations without duplication.
 - [ ] Keep V12 unchanged; no V13 merge, Android runtime wiring, APK, or emulator without explicit approval.
+
+
+## 2026-12-27 — V13 revision 12 Hadith Qudsi batch
+
+- [x] Verify two additional distinct narrations against Sahih al-Bukhari / Sahih Muslim records and hadith-reference pages.
+- [x] Add records 472–473 to `group_029`: «أعددت لعبادي الصالحين ما لا عين رأت» (Bukhari 4779; Muslim 2824), and «إذا أحب عبدي لقائي أحببت لقاءه» (Bukhari 7504).
+- [x] Preserve Muslim 2685 as a parallel explanatory wording for record 473, not an identical matn and not merged into the Bukhari wording.
+- [x] Keep both texts for reading/study only, without devotional repetition counts or timing; leave source-matrix memberships and taxonomy unchanged.
+- [x] Update V13 metadata, cumulative totals, group references, subgroup-unassigned coverage, placement audits, changelog, and revision ledger.
+- [ ] Confirm V13 schema/semantic validation passes for the exact final JSON SHA.
+- [ ] Keep V12 unchanged; no V13 merge, Android runtime wiring, APK, or emulator without explicit approval.
