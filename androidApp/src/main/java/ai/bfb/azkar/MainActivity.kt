@@ -755,7 +755,16 @@ private fun AzkarApp(
                         storageError = failure.message ?: "تعذر تثبيت ملف الأذكار المعتمد."
                     }.getOrNull()
             } else null
-            Triple(listOfNotNull(installedPackage), storageError, sourceGroupIcons)
+            // A failed source refresh must never turn a previously installed library
+            // into an empty reader. Keep the last readable package visible and expose
+            // the V12 loading error separately for diagnosis.
+            val activePackage = installedPackage ?: runCatching { repository.current() }
+                .onFailure { failure ->
+                    if (storageError.isNullOrBlank()) {
+                        storageError = failure.message ?: "تعذر قراءة حزمة الأذكار المحلية."
+                    }
+                }.getOrNull()
+            Triple(listOfNotNull(activePackage), storageError, sourceGroupIcons)
         }
         contentPackages = loadResult.first
         contentStorageError = loadResult.second
