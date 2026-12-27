@@ -1,3 +1,11 @@
+## 2026-12-27 — V12 prophet-dua coverage gaps completed
+
+- Added records 430–435 for Zakariyya 3:38, Ibrahim 14:37, Shu'ayb 7:89, Musa 7:151 and 28:16, and Sulayman 38:35.
+- Expanded the existing «أدعية الأنبياء» index from 32 to 38 positions across 14 prophets. Extracted the actual supplication wording without treating surrounding narrative as part of the spoken dua.
+- Preserved open-count behavior; 1 is only the UI default. Added Quran.com references and explicit context/review notes.
+- Added `total_master_records` to distinguish 412 preserved master rows from 388 original source rows; canonical count is 401 after aliases. Canonical group references now match the 612-entry runtime catalog.
+- Updated importer canonicalization, regression tests, and subgroup totals (109 subgroups; 669 subgroup references). CI is pending; no APK or emulator.
+
 ## 2026-12-27 — Prophetic comprehensive supplication index refinement
 
 - Added existing canonical record 302 to the curated “Jawaami' al-du'a al-nabawi” subgroup alongside 303, 306, and 310. No text was copied and no original membership was removed.
