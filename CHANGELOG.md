@@ -1,3 +1,11 @@
+## 2026-12-27 — V13 content comparison and runtime coverage
+
+- Compared V12 and V13 source JSON directly: V13 has 439 canonical items, 29 groups, and 651 runtime placements versus V12's 412, 28, and 623.
+- Identified 28 new canonical items, including 24 Hadith Qudsi texts, three Quran supplications, and item 449 in morning/evening. Source aliases 472→457 and 473→459 are not counted as new texts.
+- Confirmed no source master rows were removed; V13 introduces alias 342→198, with review metadata reconciliation for 198/342.
+- Added V13 importer unit tests for canonical counts, group membership, Hadith Qudsi, item 449, and alias resolution.
+- Compatibility issue remains open: user state keyed to old canonical/placement ID 342 needs explicit alias migration to ID 198 before zero-loss approval. No APK or emulator.
+
 ## 2026-12-27 — Official V13 13.0.0 activation
 
 - Promoted the existing V13 revision 15 dataset as the active Android encyclopedia; no new adhkar content was added.
