@@ -28,7 +28,7 @@ Date: 2026-12-27
 - Hadith Qudsi section: 15 records (450–464).
 - Master records: 441; unique canonical records: 430.
 - V13 JSON blob SHA: `54f2c427f52cfa7e85e8453f326ba88edec14328`.
-- Validation must be observed before marking this batch CI-passed.
+- GitHub Actions V13 schema and semantic validation: PASS — [run 52139641282](https://github.com/Mohammedazizhedia/Azkar/actions/runs/52139641282) on corrected JSON commit `bb8db7815d2fc5775adc5d2b6c68976792ab68a3`.
 - No V12 merge, Android runtime wiring, APK build, or emulator run.
 
 ## References
