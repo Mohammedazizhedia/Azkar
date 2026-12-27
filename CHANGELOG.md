@@ -1,3 +1,9 @@
+## 2026-12-27 — Unified operational-day and counter ledger implementation aligned
+
+- Reconciled the implementation record against current `main` (`efc0335372431950d4799a01f4b807f80fab6e1f`): shared Midnight/Fajr/Maghrib setting, prayer-time/timezone resolver, SQLite daily/canonical/app-wide aggregates, event replay protection, in-app and Glance event paths, and non-destructive legacy baseline migration.
+- Updated the approved specification and project roadmap to distinguish implemented source from pending exact-main verification.
+- Requested Android unit tests, Kotlin compilation, Android-test compilation, and debug/release lint with a `[verify]` docs commit. APK packaging and emulator execution remain disabled.
+
 ## 2026-12-27 — V13 revision 9: Hadith Qudsi batch 4
 
 - Added three source-verified Hadith Qudsi records (465–467): patience through loss of eyesight, reward for bearing the loss of a beloved close person, and Allah's dialogue with the people of Paradise about His everlasting pleasure.

@@ -1,3 +1,13 @@
+## 2026-12-27 — Unified operational-day setting and counter ledger (implementation aligned; verification pending)
+
+- Starting source: `main` commit `efc0335372431950d4799a01f4b807f80fab6e1f` (V12 remains active; V13 remains isolated and unmerged).
+- One app-wide setting exposes Midnight 00:00, Fajr-to-Fajr, and Maghrib-to-Maghrib. The shared repository migrates the former Daily Plan preference only after read-back verification; an existing shared choice wins and the legacy key is retired.
+- The shared operational-date resolver uses the saved prayer schedule and configured timezone for Fajr/Maghrib. If the required prayer schedule is unavailable, daily attribution is withheld rather than silently substituting midnight; lifetime counting continues.
+- SQLite is the atomic ledger for replay-protected events, operational-day totals, canonical lifetime totals, and the all-adhkar lifetime total. In-app/focus/Daily Plan reader actions and Glance widget actions are connected; presentation resets do not write counter deltas.
+- Daily and all-time totals are displayed on the home dashboard. Legacy canonical lifetime totals are migrated once as a non-lowering baseline; missing historical daily buckets are not fabricated.
+- Existing coverage includes setting migration/precedence/corrupt-value preservation, exact Fajr/Maghrib/midnight boundaries, event replay, same-day undo, day rollover, unresolved prayer boundaries, legacy-total migration, and widget event routing.
+- **Open gate:** run exact-main Android unit tests, Kotlin compilation, Android-test compilation, and debug/release lint. The latest ordinary push checks were skipped by the workflow's `[verify]` gate; this documentation commit is marked `[verify]` to request the no-APK/no-emulator verification. No APK or emulator.
+
 ## 2026-12-27 — V13 revision 9: three verified Hadith Qudsi additions
 
 - V13 draft is now `13.0.0-draft.9`, revision 9; JSON blob SHA `8714e6eb4826b08e71a33db441b75995c7e6d463`.

@@ -1,7 +1,7 @@
 # Unified Adhkar Counter System — Approved Specification
 
 Date: 2026-12-27
-Status: Approved behavior; implementation pending.
+Status: Approved behavior; implementation present on main; exact-main verification pending.
 
 ## Content-source boundary
 - V12 remains the sole active Android content source.
@@ -37,13 +37,15 @@ Persist one app-wide setting and make every daily counter/summary resolve its da
 5. Add migration, rollover, duplicate-event, decrement/undo, reset-scope, hide/show, multi-group placement, and restart-persistence tests.
 6. Update project state, changelog, roadmap, run exact-main CI, then build a review APK only after all gates pass. Do not run an emulator unless separately requested.
 
-## Current baseline observed on main
-- OperationalDayMode already defines MIDNIGHT_TO_MIDNIGHT, FAJR_TO_FAJR, and MAGHRIB_TO_MAGHRIB.
-- DailyPlanOperationalDayPreferencesStore currently stores a preference only in azkar_daily_plan_operational_day_v1; currentDailyPlanOperationalDate is used by the Daily Plan route.
-- SharedPreferencesCounterProgressRepository stores placement progress and canonical lifetime totals. Its lifetime totals are not an app-wide all-adhkar total.
-- SharedPreferencesCounterActivityRepository stores events but prunes records older than 365 days, so it cannot by itself serve as an all-time total ledger.
-- The ordinary counter increment path calls recordLifetimeDhikrDelta; its persistence currently uses synchronous commit() from the caller path. The implementation must move blocking writes off the UI thread while preserving ordered, exactly-once updates.
-- V12 is the Android runtime asset. V13 must remain isolated until explicit approval.
+## Current implementation observed on main
+- `OperationalDaySettingsRepository` is the app-wide source of truth. It exposes Midnight, Fajr-to-Fajr, and Maghrib-to-Maghrib; migrates the former Daily Plan preference only when the shared value is absent; verifies the new value before retiring the legacy key; and preserves a corrupt legacy value rather than silently replacing it.
+- `DailyPlanOperationalDate.kt` resolves Fajr/Maghrib using the saved prayer dashboard configuration and its timezone. If prayer settings are missing or invalid, daily attribution is unresolved; lifetime aggregates remain available without inventing a date.
+- Settings UI exposes the single shared selector. Daily Plan operational dates, weekly activity grouping, dashboard daily totals, in-app counters, and Glance widget counters use the shared mode/resolver.
+- `OperationalDayCounterAggregateRepository` stores event IDs, daily buckets, canonical lifetime totals, and the app-wide lifetime total in one SQLite transaction. A replayed event ID is ignored; a new operational day does not delete older buckets; same-day undo adjusts the daily net; unresolved-date events still update lifetime totals.
+- In-app reader, Daily Plan session, focus mode, and Glance widget increment/decrement paths pass one event ID to the placement/session update and aggregate ledger. Activity-history persistence is secondary to the aggregate transaction.
+- Existing canonical lifetime totals are migrated once as a non-lowering baseline. Current placement counts may raise canonical baselines; historical daily totals are not fabricated from current counts.
+- Existing tests cover shared-setting migration/precedence/corrupt-value preservation, Fajr/Maghrib/midnight boundaries, replay protection, same-day undo, rollover, unresolved prayer boundaries, and legacy-total migration. Exact-main CI remains the release gate; no APK or emulator is authorized by this work.
+
 ## Legacy-setting retirement — mandatory
 - The new shared app-wide operational-day setting is the only source of truth after migration. Do not leave the old Daily Plan setting or any other legacy day-boundary preference independently editable or active.
 - On first launch after upgrade, read the legacy Daily Plan choice once, map it to the equivalent new shared choice, persist and verify the new value, then mark migration complete. If the new shared value already exists, it wins; never overwrite it with a stale legacy value.

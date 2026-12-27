@@ -1,3 +1,15 @@
+## 2026-12-27 — Unified operational-day setting and counter ledger (implementation aligned; verification pending)
+
+- [x] Keep V12 as the only active Android content source; leave V13 isolated and unmerged.
+- [x] Use one app-wide Midnight/Fajr/Maghrib operational-day setting and migrate the legacy Daily Plan preference non-destructively.
+- [x] Resolve Fajr/Maghrib boundaries from saved prayer times and timezone; do not invent a daily date when unavailable.
+- [x] Persist replay-safe daily, canonical lifetime, and app-wide lifetime aggregates atomically in SQLite.
+- [x] Connect ordinary reader, Daily Plan reader, focus mode, and Glance widget increment/decrement events to the ledger using shared event IDs.
+- [x] Keep placement/session reset and hide/show behavior separate from lifetime aggregates; preserve old daily buckets on rollover.
+- [x] Add migration, precedence, boundary, replay, undo, rollover, unresolved-date, and lifetime-baseline regression coverage.
+- [ ] Pass exact-main Android unit tests, Kotlin compilation, Android-test compilation, and debug/release lint.
+- [ ] Review all reports and close only against the exact verified main SHA. No APK or emulator unless separately requested.
+
 ## 2026-12-27 — V13 revision 9 Hadith Qudsi batch
 
 - [x] Verify three additional Hadith Qudsi narrations against primary collections and hadith-reference records.
