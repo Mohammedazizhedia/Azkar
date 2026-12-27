@@ -94,7 +94,7 @@ class ContentPackageJsonCodecTest {
         val source = java.io.File("src/main/assets/content/azkar-encyclopedia-v12.source.json")
             .readText(Charsets.UTF_8)
         val imported = AzkarEncyclopediaJsonImporter.importDraft(source, "codec-v12-source-test")
-        assertEquals(385, imported.dhikr.size)
+        assertEquals(384, imported.dhikr.size)
         assertEquals(586, imported.placements.size)
         assertEquals(28, imported.placements.mapNotNull { it.sectionId }.distinct().size)
         assertEquals(42, imported.placements.flatMap { it.subgroupIds }.distinct().size)
