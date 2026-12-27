@@ -10654,3 +10654,5 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [ ] Route every adhkar daily counter/activity surface through the same operational-date resolver.
 - [ ] Complete placement, daily, canonical-lifetime, and app-wide lifetime counters with exactly-once event handling and undo.
 - [ ] Remove any remaining legacy runtime classes/usages after confirming no consumers; run full CI and verify the final main SHA.
+
+- Verification gate: run unit tests, Android test compilation, Kotlin compilation, and lint on the current main state; emulator and APK packaging remain disabled.
