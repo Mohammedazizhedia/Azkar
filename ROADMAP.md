@@ -10744,3 +10744,6 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Commit the atomic aggregate ledger before optional bounded activity-history persistence.
 
 - Verify the unified SQLite ledger, legacy baseline migration, unresolved-prayer fallback, and all counter surfaces on the exact current main SHA.
+
+- [x] Reuse the same event ID across placement progress, Daily Plan progress, undo token, activity history, and aggregate ledger so each store can reject replay.
+- [ ] Add a startup reconciliation/outbox for the narrow crash window between placement-progress persistence and aggregate-ledger persistence; the aggregate layers themselves are atomic.
