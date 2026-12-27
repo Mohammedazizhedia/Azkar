@@ -1,3 +1,9 @@
+
+## 2026-12-27 — Exact-main verification trigger after V13 revision 15
+
+- Request unit tests, Kotlin compilation, Android-test compilation, and debug/release lint against the complete current `main` tree.
+- Verification only: no APK packaging and no emulator execution.
+
 ## 2026-12-27 — Current checkpoint: V13 revision 15 and operational-day verification gate
 
 - [x] Reconcile V13 status to actual `main` JSON asset and current blob SHA.
