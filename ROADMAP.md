@@ -10420,3 +10420,16 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Keep saved legacy preferences from restoring the old presentation and remove the old presentation selector.
 - [ ] Pass exact-main `[verify]` (Kotlin compilation, unit tests, Android test compilation, lint). No APK or emulator.
 - Scope remains the existing curtain screen and preference namespace only; V12 JSON is not part of this change.
+
+
+## Daily Plan audit — 2026-12-27
+
+- [x] Confirm V2 is the only active Daily Plan screen; archive the unused old launch panel and remove the dormant routine/non-routine dual-action code.
+- [x] Confirm Adhkar name-first V12 group authoring, multi-source selection, V2 schedule/time persistence, and group-name view cards.
+- [x] Confirm Quran large cards, direct reader, progress and completion indicator.
+- [x] Surface V1 migration/fail-closed reasons without reconnecting the V1 dashboard.
+- [ ] Implement named multi-target Quran groups and explicit next-target progression.
+- [ ] Extract the repeated schedule controls into one shared schedule editor used by all axes.
+- [ ] Complete approved prayer reminders: 15 minutes before obligatory prayer, +30/+60/+120 accountability, and post-prayer adhkar reminders with stop boundaries.
+- [ ] Resolve V12 importer/content test failures and pass exact-main Kotlin/tests/Android test compilation/lint.
+- [ ] Device acceptance on Huawei tablet and Android phone after an explicitly requested APK. No APK/emulator now.
