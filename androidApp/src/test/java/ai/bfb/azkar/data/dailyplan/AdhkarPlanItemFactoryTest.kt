@@ -24,7 +24,7 @@ class AdhkarPlanItemFactoryTest {
     )
 
     @Test
-    fun preservesCanonicalIdentityTextBenefitSourceAndOriginalCountWording() {
+    fun storesCanonicalReferencesWithoutWritingLegacyPayload() {
         val placement = DhikrPlacement(
             id = "placement-1",
             dhikrId = content.id,
@@ -43,12 +43,7 @@ class AdhkarPlanItemFactoryTest {
         assertEquals(placement.id, item.sourcePlacementId)
         assertEquals(content.titleAr, item.title)
         assertEquals(3, item.target)
-        assertEquals(content.id, item.legacyPayload?.dhikrId)
-        assertEquals(listOf(content.id), item.legacyPayload?.dhikrIds)
-        assertEquals(content.virtueAr, item.legacyPayload?.benefit)
-        assertEquals(content.referenceText, item.legacyPayload?.source)
-        assertEquals(true, item.legacyPayload?.detail?.contains(content.bodyAr))
-        assertEquals(true, item.legacyPayload?.detail?.contains("ثَلَاثَ مَرَّاتٍ"))
+        assertEquals(null, item.legacyPayload)
     }
 
     @Test
@@ -76,8 +71,8 @@ class AdhkarPlanItemFactoryTest {
         )
 
         assertEquals(7, item.target)
-        assertEquals(true, item.legacyPayload?.detail?.contains("مَا تَيَسَّرَ"))
-        assertEquals(true, item.legacyPayload?.detail?.contains("عدد التكرار المعتمد لهذه الخطة: 7"))
+        assertEquals(null, defaultedItem.legacyPayload)
+        assertEquals(null, item.legacyPayload)
 
         val selectablePlacement = placement.copy(
             id = "placement-2-selectable",
