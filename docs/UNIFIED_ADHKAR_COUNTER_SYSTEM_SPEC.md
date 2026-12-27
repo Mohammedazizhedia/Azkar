@@ -44,3 +44,10 @@ Persist one app-wide setting and make every daily counter/summary resolve its da
 - SharedPreferencesCounterActivityRepository stores events but prunes records older than 365 days, so it cannot by itself serve as an all-time total ledger.
 - The ordinary counter increment path calls recordLifetimeDhikrDelta; its persistence currently uses synchronous commit() from the caller path. The implementation must move blocking writes off the UI thread while preserving ordered, exactly-once updates.
 - V12 is the Android runtime asset. V13 must remain isolated until explicit approval.
+## Legacy-setting retirement — mandatory
+- The new shared app-wide operational-day setting is the only source of truth after migration. Do not leave the old Daily Plan setting or any other legacy day-boundary preference independently editable or active.
+- On first launch after upgrade, read the legacy Daily Plan choice once, map it to the equivalent new shared choice, persist and verify the new value, then mark migration complete. If the new shared value already exists, it wins; never overwrite it with a stale legacy value.
+- After verified migration, remove legacy controls and stop reading legacy keys during normal operation. Keep only a one-time migration reader (and, if needed for rollback diagnostics, a non-user-facing migration marker); do not keep two live settings synchronized.
+- Remove/deprecate duplicate settings UI, duplicate preference stores, and old code paths. All screens and counters must read the same shared repository/resolver.
+- Do not delete unrelated user preferences or counter history. Retire only superseded operational-day settings after successful migration and read-back verification.
+- Add tests proving: legacy selection migrates correctly; an existing new selection is never overwritten; migration is idempotent; old settings cannot change runtime behavior; and every counter surface observes the same selected mode.
