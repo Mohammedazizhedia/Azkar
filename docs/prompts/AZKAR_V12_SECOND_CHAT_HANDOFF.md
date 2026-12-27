@@ -1,3 +1,16 @@
+## آخر نقطة تسليم — 27 ديسمبر 2026، V12 revision 7
+
+- Canonical JSON blob SHA: `43af6a365513d27a1f353cccdc67b608685bd0e1`.
+- `schema_version=3`, `release_version=12.0.1`, `revision=7`.
+- الأعداد المحسوبة: 388 source rows، 422 master rows، 412 canonical items، 10 aliases محفوظة، 28 مجموعة / 623 runtime references، 110 فروع / 699 references (42 مصدرية / 424 إحالة، و68 curated / 275 إحالة)، وفهرس أدعية الأنبياء 48 موضعًا، أعلى ID هو 445.
+- سجل 262: صُححت الفائدة لتصف رقية المريض وطلب الشفاء دون تخصيص غير مسند للسحر أو المس؛ الفائدة السابقة محفوظة حرفيًا في `source_benefit_original`.
+- اختبارات الاستيراد الأربعة التي فشلت على snapshot أقدم تم إصلاحها: علامات ترقيم السجل 198، فائدة 262، مراجعة 198/342 المعلقة، واختبار العدد الإجمالي الديناميكي.
+- فحص V12 semantic validator نجح على revision 7 في run `52121309690`.
+- آخر SHA على `main` وقت كتابة هذا التسليم: `75cf44ce1e5f2854a4ca2f2d1b18142e77813839`. بوابة Android verification + signed APK على هذا SHA قيد الانتظار في GitHub Actions run `52121644253`.
+- `VERSION=0.3.0-dev`, `BUILD_NUMBER=40`. التوقيع يجب أن يطابق الشهادة المثبتة الحالية. لا emulator.
+- يوجد V13 workspace مستقل على `main` بحالة `draft-not-merged` ومبني على V12 revision 7؛ V12 يظل المصدر الوحيد النشط للتطبيق. لا تدمج V13 ولا تغيّر مسار التطبيق دون موافقة صريحة منفصلة. راجع `docs/content/AZKAR_V13_WORKSPACE.md`.
+- تحديث JSON عن بُعد (manifest/download/staging/diff/approval/atomic activation/rollback) موثق لكنه غير منفذ بعد؛ تغييرات asset المضمّن تحتاج APK حاليًا.
+
 ## آخر نقطة تسليم — 27 ديسمبر 2026، revision 5
 
 - JSON blob SHA: c902e086992671bb0a50023ed55dd20ad43bd4f2.
@@ -29,11 +42,11 @@
 - total_unique_items: `411`
 - آخر ID: `445`
 - المجموعات الرئيسية: `28`
-- runtime group memberships: `622`
+- runtime group memberships: `623`
 - الفروع: `110`
-- subgroup memberships: `698`
+- subgroup memberships: `699`
 - فهرس أدعية الأنبياء: `48` موضعًا.
-هذه الأعداد لقطة مرجعية؛ أعد حسابها من الملف قبل كل تعديل ولا تكتبها كأرقام ثابتة في الكود.
+هذه الأعداد لقطة revision 7 فقط؛ أعد حسابها من أحدث ملف على main قبل كل تعديل ولا تكتبها كأرقام ثابتة في الكود.
 
 ## الهدف المغلق
 
@@ -156,8 +169,11 @@ JSON الآن يحتوي على:
 - The V1 Daily Plan dashboard is not routed from MainActivity; V2 is the active dashboard. Legacy migration payload/mappers remain intentionally because removing them before migration proof would risk historical user data. The fail-closed LegacyFallback is an unavailable-state result, not a V1 screen.
 - Full removal/isolation of every legacy visual token is not yet certified; this milestone isolates the default and keeps user settings intact.
 
-## Final verification request — build 40
+## Release gate — V12 revision 7 / build 40
 
-- V12 importer and codec tests were corrected to derive counts from the canonical asset and summaries; the stale total-mismatch fixture now targets the current `total_unique_items=411`.
-- Current JSON, schema, and Python validator blobs remain identical to the blobs used by successful V12 validation run 52106480704.
-- Review APK target: VERSION `0.3.0-dev`, BUILD_NUMBER `40`, stable pinned Debug signing certificate. Build only after exact-HEAD verification succeeds; emulator remains off.
+- V12 semantic validator passed on revision 7 JSON blob `43af6a365513d27a1f353cccdc67b608685bd0e1` (run 52121309690).
+- Importer regressions now compare source punctuation exactly, preserve the pending 198/342 reference discrepancy, and mutate the declared total dynamically rather than assuming a fixed item count.
+- Record 262 benefit was aligned with its cited patient-ruqya context; the original benefit remains preserved in `source_benefit_original`.
+- Current app build target: VERSION `0.3.0-dev`, BUILD_NUMBER `40`, stable pinned Debug signing certificate. Build only after exact-HEAD tests, Kotlin compilation, Android test compilation, lint, and certificate verification succeed; emulator remains off.
+- Do not hand off an APK until package/applicationId, version/build, signing certificate, artifact provenance, and SHA-256 are verified.
+- V13 is an isolated draft only; V12 remains the active app source. No V13 merge without explicit approval.
