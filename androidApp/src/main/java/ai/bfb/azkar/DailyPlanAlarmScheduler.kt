@@ -16,7 +16,6 @@ import java.time.LocalTime
 import java.time.ZoneId
 import java.time.Instant
 import java.time.ZonedDateTime
-import ai.bfb.azkar.data.dailyplan.DailyPlanOperationalDayPreferencesStore
 import ai.bfb.azkar.data.dailyplan.DailyPlanRuleStore
 import ai.bfb.azkar.data.dailyplan.DailyPlanClosureStore
 import ai.bfb.azkar.data.dailyplan.DailyPlanProjectionCoordinator
@@ -27,6 +26,7 @@ import ai.bfb.azkar.data.dailyplan.DailyPlanDateResolution
 import ai.bfb.azkar.domain.dailyplan.PlanAxis
 import ai.bfb.azkar.domain.dailyplan.ProjectedPlanItem
 import ai.bfb.azkar.data.widget.SharedPreferencesPrayerDashboardRepository
+import ai.bfb.azkar.data.settings.OperationalDaySettingsRepository
 import ai.bfb.azkar.domain.dailyplan.OperationalDayMode
 import ai.bfb.azkar.domain.widget.prayerTimesFor
 
@@ -173,22 +173,22 @@ internal object DailyPlanAlarmScheduler {
             return
         }
         val now = System.currentTimeMillis()
-        val operationalPreferences = runCatching {
-            DailyPlanOperationalDayPreferencesStore(app).load()
-        }.getOrDefault(ai.bfb.azkar.data.dailyplan.DailyPlanOperationalDayPreferences())
+        val mode = OperationalDaySettingsRepository(app).loadMode()
         val prayerPreferences = runCatching {
             SharedPreferencesPrayerDashboardRepository(app).load()
         }.getOrNull()
         val zone = prayerPreferences?.let { runCatching { ZoneId.of(it.timeZoneId) }.getOrNull() }
             ?: ZoneId.systemDefault()
-        val mode = operationalPreferences.mode
+        if (mode != OperationalDayMode.MIDNIGHT_TO_MIDNIGHT && prayerPreferences == null) {
+            android.util.Log.w("AzkarDailyPlan", "Prayer settings are required for Fajr/Maghrib operational-day reminders.")
+            return
+        }
         val operationalToday = runCatching {
-            if (mode == OperationalDayMode.MIDNIGHT_TO_MIDNIGHT) Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
-            else {
-                val config = requireNotNull(prayerPreferences)
-                resolveDailyPlanOperationalDate(Instant.ofEpochMilli(now), mode, zone) { date -> prayerTimesFor(config, date) }
-            }
-        }.getOrDefault(Instant.ofEpochMilli(now).atZone(zone).toLocalDate())
+            resolveOperationalDateForMode(app, mode, Instant.ofEpochMilli(now))
+        }.getOrElse { failure ->
+            android.util.Log.e("AzkarDailyPlan", "Unable to resolve the shared operational date; reminders were not scheduled.", failure)
+            return
+        }
         val scheduledIds = mutableSetOf<String>()
         // All newly scheduled plan reminders come from V2 projections and progress ledgers.
         scheduleV2Upcoming(app, manager, zone, operationalToday, now, scheduledIds)
@@ -210,7 +210,10 @@ internal object DailyPlanAlarmScheduler {
                         ZonedDateTime.of(operationalToday, prayerTimesFor(config, operationalToday).maghrib, zone).toInstant()
                     }
                 }
-            }.getOrDefault(operationalToday.plusDays(1).atStartOfDay(zone).toInstant())
+            }.getOrElse { failure ->
+                android.util.Log.e("AzkarDailyPlan", "Unable to calculate the next operational-day reminder refresh.", failure)
+                return
+            }
             val refreshDate = operationalToday.plusDays(1)
             val refreshAt = refreshAtInstant.toEpochMilli()
             val refreshId = ("window-refresh:$refreshDate").hashCode() and 0x7fffffff
