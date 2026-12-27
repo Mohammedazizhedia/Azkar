@@ -6266,3 +6266,12 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - لم يُبنَ APK ولم يُشغّل محاكي. ملف V12 الحالي لم يُعدّل في هذا الإغلاق؛ ننتظر ملف V12 الذي سيقدمه المستخدم لدمجه ومطابقة اختبارات الاستيراد.
 - مسار بناء APK القادم جاهز من ناحية Workflow: يتطلب التحقق الناجح ومفتاح Debug الثابت المطابق للبصمة المثبتة، ويحافظ على هوية التطبيق والتوقيع القابل للتحديث. لن يبدأ البناء قبل دمج V12.
 - نقطة الاستئناف الوحيدة: استلام V12 ← تدقيق الفروقات والعضويات والمعرفات دون فقد أو تكرار ← إصلاح الاختبارات ← تحقق كامل ← بناء APK واحد قابل للتحديث.
+
+
+## V13 revision 5 — 2026-12-27
+
+- Added canonical record 449: «اللهم إن هذا إقبال ليلك وإدبار نهارك وأصوات دعاتك فاغفر لي»; cited Abu Dawud 530 and Tirmidhi 3589.
+- The report is disputed in grading (Al-Albani: weak; Ibn Hajar: hasan). Its reported occasion is the Maghrib adhan. It is linked to both morning and evening collections at the user's request, but the morning placement is explicitly organizational only and does not claim an established morning Sunnah.
+- Added empty expandable main category «الأحاديث القدسية» (group_029). No Qudsi text was inserted before individual source and grading review.
+- V13 remains an independent draft; V12 and the app's canonical dataset remain unchanged. V13 validation passed in GitHub Actions run 52128246658.
+- Commit: 0dc8fc27ab3ae2e27cf421d6ff75a3da22f40800.
