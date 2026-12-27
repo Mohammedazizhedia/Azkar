@@ -46,13 +46,15 @@ internal data class AdhkarLandingCollection(
     val id: String,
     val title: String,
     val count: Int,
+    val icon: String,
     val subgroups: List<AdhkarLandingSubgroup>
 )
 
 internal data class AdhkarLandingSubgroup(
     val id: String,
     val title: String,
-    val count: Int
+    val count: Int,
+    val icon: String
 )
 
 internal data class AdhkarLandingUserGroup(
@@ -153,7 +155,7 @@ internal fun AdhkarLandingScreen(
                                 color = accentColor.copy(alpha = .12f),
                                 border = BorderStroke(1.dp, accentColor.copy(alpha = .20f))
                             ) {
-                                Icon(Icons.Default.FolderOpen, contentDescription = null, tint = accentColor, modifier = Modifier.padding(11.dp).size(22.dp))
+                                Text(collection.icon, fontSize = 21.sp, modifier = Modifier.padding(9.dp))
                             }
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                 Text(collection.title, color = textColor, fontSize = 15.sp, fontWeight = FontWeight.Bold)
@@ -191,11 +193,7 @@ internal fun AdhkarLandingScreen(
                                             .padding(start = 17.dp, end = 15.dp, top = 11.dp, bottom = 11.dp),
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        if (subgroup.title == "أدعية الأنبياء") {
-                                            Text("🕊️", fontSize = 17.sp, modifier = Modifier.size(20.dp))
-                                        } else {
-                                            Icon(Icons.Default.SubdirectoryArrowLeft, contentDescription = null, tint = accentColor.copy(alpha = .85f), modifier = Modifier.size(17.dp))
-                                        }
+                                        Text(subgroup.icon, fontSize = 16.sp, modifier = Modifier.size(20.dp))
                                         Spacer(Modifier.size(10.dp))
                                         Text(
                                             subgroup.title,
