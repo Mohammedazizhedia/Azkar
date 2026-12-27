@@ -18,25 +18,25 @@ class AzkarEncyclopediaV12AssetImportTest {
         val json = context.assets.open("content/azkar-encyclopedia-v12.source.json")
             .bufferedReader(Charsets.UTF_8).use { it.readText() }
         val root = JSONObject(json)
-        assertEquals(384, root.getInt("total_unique_items"))
+        assertEquals(386, root.getInt("total_unique_items"))
         assertEquals(388, root.getInt("total_source_records"))
-        assertEquals(388, root.getJSONArray("master_items").length())
+        assertEquals(390, root.getJSONArray("master_items").length())
         assertEquals(28, root.getJSONArray("group_catalog").length())
-        assertEquals(589, (0 until root.getJSONArray("group_catalog").length()).sumOf { index ->
+        assertEquals(593, (0 until root.getJSONArray("group_catalog").length()).sumOf { index ->
             root.getJSONArray("group_catalog").getJSONObject(index).getJSONArray("item_ids").length()
         })
-        assertEquals(45, (0 until root.getJSONArray("subgroup_catalog").length()).sumOf { index ->
+        assertEquals(46, (0 until root.getJSONArray("subgroup_catalog").length()).sumOf { index ->
             root.getJSONArray("subgroup_catalog").getJSONObject(index).getJSONArray("subgroups").length()
         })
         assertTrue(AzkarEncyclopediaJsonImporter.isSourceFormat(json))
 
         val imported = AzkarEncyclopediaJsonImporter.importDraft(json, "asset-v12-test")
-        assertEquals(384, imported.dhikr.size)
-        assertEquals(586, imported.placements.size)
+        assertEquals(386, imported.dhikr.size)
+        assertEquals(590, imported.placements.size)
         assertEquals(28, imported.placements.mapNotNull { it.sectionId }.distinct().size)
-        assertEquals(45, imported.placements.flatMap { it.subgroupIds }.distinct().size)
+        assertEquals(46, imported.placements.flatMap { it.subgroupIds }.distinct().size)
         assertFalse(imported.dhikr.any { it.id in setOf("encyclopedia-v12-052", "encyclopedia-v12-159", "encyclopedia-v12-305", "encyclopedia-v12-344") })
-        assertEquals(586, imported.placements.map { it.sectionId to it.dhikrId }.distinct().size)
+        assertEquals(590, imported.placements.map { it.sectionId to it.dhikrId }.distinct().size)
         assertEquals("encyclopedia-v12", imported.contentVersion)
         assertEquals(39, imported.dhikr.count { it.titleAr.isBlank() })
         assertTrue(imported.placements.any { it.sectionId == "group_001" })
