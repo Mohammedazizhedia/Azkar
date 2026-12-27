@@ -10697,3 +10697,5 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Load the Home daily total from the durable aggregate; do not depend on the 20,000-event analytics window for the daily total.
 - [ ] Harden canonical lifetime and app-wide lifetime into the same atomic ledger transaction; current canonical totals remain in the existing persistent repository.
 - [ ] Final CI pass on the exact current main SHA; no emulator or APK.
+
+- Run unit tests, Android test compilation, Kotlin compilation, and lint for the durable daily aggregate and final settings wiring. Emulator/APK remain disabled.
