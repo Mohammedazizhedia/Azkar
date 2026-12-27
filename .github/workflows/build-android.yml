@@ -25,7 +25,8 @@ on:
 # APK packaging does not imply emulator execution; emulator tests require an explicit [emulator] commit or dispatch input.
 concurrency:
   group: azkar-android-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: false
+  # main is the source of truth: cancel stale verification runs when a newer main commit arrives.
+  cancel-in-progress: true
 
 permissions:
   contents: read
