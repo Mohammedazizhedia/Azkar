@@ -1,3 +1,13 @@
+## 2026-12-27 — Quranic supplication coverage extension
+
+- [x] Audit the current Quranic supplications group for missing Quranic prayers.
+- [x] Add seven missing Quranic passages (2:127–129, 14:35, 40:9, 54:10, 26:169) as canonical records 423–429.
+- [x] Add two thematic subgroups and extend Mushaf-ordered and forgiveness/mercy indexes.
+- [x] Preserve open-count behavior and avoid invented timing, count, or special virtue.
+- [x] Validate all group/subgroup references and update cumulative totals.
+- [ ] Continue a full Quranic supplication coverage pass against the complete Mushaf index; review context and avoid extracting a phrase that changes its meaning.
+- [ ] Continue prophetic supplications and daily-life adhkar coverage.
+
 ## 2026-12-27 — V12 canonical reuse and sequence support
 
 - [x] Resolve exact-text aliases 416→23, 210→280, 409→281, 410→282, 411→191.
