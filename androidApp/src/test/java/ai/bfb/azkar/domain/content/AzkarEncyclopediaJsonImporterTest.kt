@@ -357,7 +357,7 @@ class AzkarEncyclopediaJsonImporterTest {
         listOf(136, 223, 257).forEach { id ->
             assertEquals("item $id ijtihadi count remains separate", 3, repetition(id).ijtihadiCount)
         }
-        assertEquals("اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لَا إِلَهَ إِلَّا أَنْتَ. اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكُفْرِ وَالْفَقْرِ، وَأَعُوذُ بِكَ مِنْ عَذَابِ الْقَبْرِ، لَا إِلَهَ إِلَّا أَنْتَ.",
+        assertEquals("«اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لَا إِلَهَ إِلَّا أَنْتَ. اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكُفْرِ وَالْفَقْرِ، وَأَعُوذُ بِكَ مِنْ عَذَابِ الْقَبْرِ، لَا إِلَهَ إِلَّا أَنْتَ».",
             imported.dhikr.single { it.id == "encyclopedia-v12-198" }.bodyAr)
         assertTrue(imported.dhikr.any { it.id == "encyclopedia-v12-342" })
         assertEquals(3, imported.placements.single { it.sourceItemId == 342 }.repetition.defaultCount)
@@ -433,7 +433,8 @@ class AzkarEncyclopediaJsonImporterTest {
         val blankNamed = item(342)
         assertEquals("", blankNamed.getString("name"))
         assertTrue(blankNamed.getString("text").startsWith("اللَّهُمَّ عَافِنِي فِي بَدَنِي"))
-        assertTrue(blankNamed.getJSONObject("quality_review").getString("note").contains("إحالة"))
+        assertTrue(blankNamed.getJSONObject("quality_review").getString("note").contains("20428"))
+        assertTrue(blankNamed.getJSONObject("quality_review").getString("note").contains("20430"))
         assertEquals("pending", blankNamed.getJSONObject("quality_review").getString("status"))
         assertTrue(blankNamed.getJSONObject("quality_review").getString("note").contains("الاسم الفارغ"))
         assertFalse(blankNamed.has("duplicateOf"))
@@ -520,8 +521,9 @@ class AzkarEncyclopediaJsonImporterTest {
 
     @Test
     fun importerRejectsDeclaredTotalThatDoesNotMatchActualItems() {
-        val invalid = originalSourceFile().readText(Charsets.UTF_8)
-            .replaceFirst(Regex("\"total_unique_items\"\\s*:\\s*411"), "\"total_unique_items\": 410")
+        val invalidRoot = JSONObject(originalSourceFile().readText(Charsets.UTF_8))
+        invalidRoot.put("total_unique_items", invalidRoot.getInt("total_unique_items") - 1)
+        val invalid = invalidRoot.toString()
         assertThrows(IllegalArgumentException::class.java) {
             AzkarEncyclopediaJsonImporter.importDraft(invalid, "invalid-encyclopedia")
         }
