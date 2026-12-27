@@ -27,6 +27,11 @@ class SharedPreferencesCounterProgressRepository(
         return preferences.getInt(lifetimeTotalKey(dhikrId), 0).coerceAtLeast(0)
     }
 
+    /** Sum canonical lifetime totals once per dhikr identity for the app-wide counter. */
+    @Synchronized
+    fun loadAllLifetimeTotal(): Long = preferences.all.entries.asSequence()
+        .filter { (key, value) -> key.startsWith(LIFETIME_TOTAL_PREFIX) && value is Int }
+        .sumOf { (_, value) -> (value as Int).coerceAtLeast(0).toLong() }
     /** Raise the migrated baseline without ever lowering a previously saved lifetime total. */
     @Synchronized
     fun ensureLifetimeTotalAtLeast(dhikrId: String, minimum: Int): Int {
