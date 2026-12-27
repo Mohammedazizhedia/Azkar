@@ -125,6 +125,7 @@ internal fun DailyPlanDashboardV2Screen(
     palette: Palette,
     contentRevision: Int,
     adhkarOptions: List<Dhikr>,
+    v12SourcePackage: ContentPackage?,
     resolveAdhkarTarget: (placementId: String, groupId: String?, currentTarget: Int) -> Int,
     adhkarFontScale: Float,
     adhkarFontFamily: FontFamilyChoice,
@@ -375,6 +376,7 @@ internal fun DailyPlanDashboardV2Screen(
             onShowAppointmentsChange = { showAppointments = it },
             appointmentRevision = refreshToken,
             adhkarOptions = adhkarOptions,
+            v12SourcePackage = v12SourcePackage,
             resolveAdhkarTarget = resolveAdhkarTarget,
             adhkarFontScale = adhkarFontScale,
             adhkarFontFamily = adhkarFontFamily,
@@ -421,6 +423,7 @@ internal fun DailyPlanDashboardV2Content(
     onShowAppointmentsChange: (Boolean) -> Unit,
     appointmentRevision: Int,
     adhkarOptions: List<Dhikr>,
+    v12SourcePackage: ContentPackage?,
     resolveAdhkarTarget: (placementId: String, groupId: String?, currentTarget: Int) -> Int,
     adhkarFontScale: Float,
     adhkarFontFamily: FontFamilyChoice,
@@ -561,6 +564,20 @@ internal fun DailyPlanDashboardV2Content(
     val dhikrProgressStore = remember(context) { DailyPlanDhikrProgressStore(context.applicationContext) }
     // Index V11 content and display placements once. The plan can contain many
     // items; repeated firstOrNull scans during composition made scrolling costly.
+    // V12 is the sole authoring source. V11 maps remain read-only compatibility
+    // for already-saved plan entries whose placement IDs predate V12.
+    val v12DhikrById = remember(v12SourcePackage) {
+        v12SourcePackage?.dhikr?.associateBy { it.id }.orEmpty()
+    }
+    val v12PlacementById = remember(v12SourcePackage) {
+        v12SourcePackage?.placements?.associateBy { it.id }.orEmpty()
+    }
+    val v12PrimaryPlacementByDhikrId = remember(v12SourcePackage) {
+        v12SourcePackage?.placements
+            ?.groupBy { it.dhikrId }
+            ?.mapValues { (_, placements) -> placements.first() }
+            .orEmpty()
+    }
     val v11DhikrById = remember(v11ContentPackage) {
         v11ContentPackage?.dhikr?.associateBy { it.id }.orEmpty()
     }
@@ -1261,8 +1278,8 @@ internal fun DailyPlanDashboardV2Content(
                                                             // The group stores IDs only; full text/source/virtue are resolved from V11.
                                                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                                                 groupMemberIdsForCard.forEachIndexed { memberIndex, canonicalId ->
-                                                                    val content = v11DhikrById[canonicalId]
-                                                                    val canonicalPlacement = v11PrimaryPlacementByDhikrId[canonicalId]
+                                                                    val content = v12DhikrById[canonicalId] ?: v11DhikrById[canonicalId]
+                                                                    val canonicalPlacement = v12PrimaryPlacementByDhikrId[canonicalId] ?: v11PrimaryPlacementByDhikrId[canonicalId]
                                                                     val existingDhikr = adhkarOptions.firstOrNull { it.canonicalDhikrId == canonicalId }
                                                                         ?: adhkarOptionsById[canonicalId]
                                                                     val sourceTarget = canonicalPlacement?.repetition?.defaultCount
@@ -1444,7 +1461,7 @@ internal fun DailyPlanDashboardV2Content(
                                             }
                                             .distinctBy { projected ->
                                                 projected.item.canonicalContentId
-                                                    ?: projected.item.sourcePlacementId?.let { v11PlacementById[it]?.dhikrId }
+                                                    ?: projected.item.sourcePlacementId?.let { (v12PlacementById[it] ?: v11PlacementById[it])?.dhikrId }
                                                     ?: projected.item.sourcePlacementId
                                                     ?: projected.item.id
                                             }
@@ -1458,7 +1475,8 @@ internal fun DailyPlanDashboardV2Content(
                                                         ?: item.sourcePlacementId
                                                         ?: item.id
                                                     val content = v11DhikrById[canonicalId]
-                                                    val canonicalPlacement = item.sourcePlacementId?.let { v11PlacementById[it] }
+                                                    val canonicalPlacement = item.sourcePlacementId?.let { v12PlacementById[it] ?: v11PlacementById[it] }
+                                                        ?: v12PrimaryPlacementByDhikrId[canonicalId]
                                                         ?: v11PrimaryPlacementByDhikrId[canonicalId]
                                                     val existingDhikr = item.sourcePlacementId?.let { adhkarOptionsById[it] }
                                                         ?: adhkarOptions.firstOrNull { it.canonicalDhikrId == canonicalId }
@@ -1872,8 +1890,8 @@ internal fun DailyPlanDashboardV2Content(
                                                             TextButton(onClick = {
                                                                 val placementId = item.sourcePlacementId
                                                                 val contentId = item.canonicalContentId
-                                                                val placement = v11PlacementById[placementId]
-                                                                val content = v11DhikrById[contentId]
+                                                                val placement = v12PlacementById[placementId] ?: v11PlacementById[placementId]
+                                                                val content = v12DhikrById[contentId] ?: v11DhikrById[contentId]
                                                                 if (placement != null && content != null) editingAdhkar = projected
                                                                 else mutationError = "تعذر فتح التعديل: موضع V11 الأصلي غير متاح."
                                                             }) { Text("تعديل", fontSize = 10.sp) }
@@ -1883,8 +1901,9 @@ internal fun DailyPlanDashboardV2Content(
                                                         }
                                                     }
                                                     memberIds.forEach { dhikrId ->
-                                                        val canonicalDhikr = v11DhikrById[dhikrId]
-                                                        val canonicalPlacement = v11PlacementById[item.sourcePlacementId]?.takeIf { it.dhikrId == dhikrId }
+                                                        val canonicalDhikr = v12DhikrById[dhikrId] ?: v11DhikrById[dhikrId]
+                                                        val canonicalPlacement = (v12PlacementById[item.sourcePlacementId] ?: v11PlacementById[item.sourcePlacementId])?.takeIf { it.dhikrId == dhikrId }
+                                                            ?: v12PrimaryPlacementByDhikrId[dhikrId]
                                                             ?: v11PrimaryPlacementByDhikrId[dhikrId]
                                                         val displayDhikr = adhkarOptionsById[item.sourcePlacementId]
                                                             ?: canonicalDhikr?.let { content ->
@@ -2467,7 +2486,7 @@ internal fun DailyPlanDashboardV2Content(
                                 val personalItem = personalDhikrOptions.firstOrNull {
                                     it.canonicalDhikrId == item.canonicalContentId || it.id == item.canonicalContentId
                                 }
-                                val placement = v11PlacementById[item.sourcePlacementId]
+                                val placement = v12PlacementById[item.sourcePlacementId] ?: v11PlacementById[item.sourcePlacementId]
                                     ?: personalItem?.let { personalDhikrPlacement(it, personalDhikrOptions.indexOf(it) + 1) }
                                 val content = v11DhikrById[item.canonicalContentId]
                                     ?: personalItem?.let(::personalDhikrContent)
@@ -2477,7 +2496,7 @@ internal fun DailyPlanDashboardV2Content(
                             }.orEmpty()
                             DailyPlanAdhkarRuleEditorDialog(
                                 activeDate = editingDate,
-                                sourcePackage = v11ContentPackage,
+                                sourcePackage = v12SourcePackage,
                                 personalDhikrOptions = personalDhikrOptions,
                                 selectionSession = adhkarEditorSession,
                                 initialRoutine = editingSchedule?.first?.let { it !is PlanRecurrence.Once }
