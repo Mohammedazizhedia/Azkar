@@ -445,10 +445,7 @@ private fun AzkarApp(
         GlobalPlacementAdhkarSessionGateway(counterProgressRepository)
     }
     var lifetimeTotalRevision by remember(counterProgressRepository) { mutableIntStateOf(0) }
-    val appWideLifetimeTotal = remember(counterProgressRepository, lifetimeTotalRevision) {
-        counterProgressRepository.loadAllLifetimeTotal()
-    }
-    val counterLifetimeWriteMutex = remember { Mutex() }
+    var appWideLifetimeTotal by remember { mutableLongStateOf(0L) }
     fun saveGlobalPlacementCount(placementId: String, count: Int): Int =
         globalAdhkarSessionGateway.apply(
             placementId = placementId,
@@ -466,6 +463,12 @@ private fun AzkarApp(
         ai.bfb.azkar.data.counter.OperationalDayCounterAggregateRepository(context.applicationContext)
     }
     var operationalDayTotal by remember(dailyCounterAggregateRepository) { mutableIntStateOf(0) }
+    LaunchedEffect(dailyCounterAggregateRepository, counterProgressRepository) {
+        val appTotal = withContext(Dispatchers.IO) {
+            dailyCounterAggregateRepository.migrateLegacyLifetimeTotals(counterProgressRepository.loadAllLifetimeTotals()).appWideLifetimeTotal
+        }
+        appWideLifetimeTotal = appTotal
+    }
     LaunchedEffect(dailyCounterAggregateRepository, operationalDaySettingsLoaded, operationalDayMode) {
         if (operationalDaySettingsLoaded) {
             while (true) {
@@ -1624,7 +1627,7 @@ private fun AzkarApp(
             }
         }
     }
-    fun recordCounterEvent(dhikrId: String, delta: Int, resultingCount: Int, target: Int): String? {
+    fun recordCounterEvent(dhikrId: String, canonicalDhikrId: String, delta: Int, resultingCount: Int, target: Int): String? {
         if (delta == 0) return null
         val event = CounterActivityEvent(
             id = UUID.randomUUID().toString(),
@@ -1638,35 +1641,24 @@ private fun AzkarApp(
         scope.launch(Dispatchers.IO) {
             runCatching { counterActivityRepository.record(event) }
                 .onFailure { android.util.Log.e("AzkarCounter", "Unable to persist counter activity event", it) }
-            val eventDate = runCatching {
+            runCatching {
                 val mode = if (operationalDaySettingsLoaded) operationalDayMode else operationalDaySettingsRepository.loadMode()
-                resolveOperationalDateForMode(context, mode, Instant.ofEpochMilli(event.occurredAtEpochMillis)).toString()
-            }.getOrNull()
-            if (eventDate != null) {
-                runCatching { dailyCounterAggregateRepository.apply(event.id, eventDate, event.delta) }
-                    .onFailure { android.util.Log.e("AzkarCounter", "Unable to persist daily counter aggregate", it) }
-            }
-            val todayTotal = runCatching {
-                val mode = if (operationalDaySettingsLoaded) operationalDayMode else operationalDaySettingsRepository.loadMode()
-                val today = resolveOperationalDateForMode(context, mode, Instant.now()).toString()
-                dailyCounterAggregateRepository.loadDailyTotal(today)
-            }.getOrDefault(0)
-            withContext(Dispatchers.Main) { operationalDayTotal = todayTotal }
+                val eventDate = resolveOperationalDateForMode(context, mode, Instant.ofEpochMilli(event.occurredAtEpochMillis)).toString()
+                val legacyTotals = counterProgressRepository.loadAllLifetimeTotals()
+                val snapshot = dailyCounterAggregateRepository.apply(
+                    eventId = event.id, placementId = dhikrId, canonicalId = canonicalDhikrId,
+                    operationalDate = eventDate, delta = event.delta, legacyLifetimeTotals = legacyTotals
+                )
+                val todayDate = resolveOperationalDateForMode(context, mode, Instant.now()).toString()
+                val todayTotal = dailyCounterAggregateRepository.loadDailyTotal(todayDate)
+                withContext(Dispatchers.Main) {
+                    operationalDayTotal = todayTotal
+                    appWideLifetimeTotal = snapshot.appWideLifetimeTotal
+                    lifetimeTotalRevision++
+                }
+            }.onFailure { android.util.Log.e("AzkarCounter", "Unable to persist atomic counter aggregates", it) }
         }
         return event.id
-    }
-    fun recordLifetimeDhikrDelta(dhikrId: String, delta: Int, eventId: String = UUID.randomUUID().toString()) {
-        if (delta == 0) return
-        scope.launch {
-            counterLifetimeWriteMutex.withLock {
-                runCatching {
-                    withContext(Dispatchers.IO) { counterProgressRepository.applyLifetimeDelta(dhikrId, eventId, delta) }
-                }.onSuccess { lifetimeTotalRevision++ }
-                    .onFailure { failure ->
-                        android.util.Log.e("AzkarCounter", "Unable to update lifetime total for $dhikrId", failure)
-                    }
-            }
-        }
     }
     var widgetRefreshJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     fun refreshLinkedWidgets() {
