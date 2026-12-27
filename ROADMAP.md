@@ -1,3 +1,15 @@
+## 2026-12-27 — Closed content scope; V13 official activation
+
+- [x] Stop adding new adhkar, groups, or content; freeze content at V13 revision 15.
+- [x] Promote V13 revision 15 as the official active Android encyclopedia (release 13.0.0).
+- [x] Switch MainActivity and Daily Plan source to the V13 asset.
+- [x] Preserve V12 JSON unchanged as the previous-release reference and rollback source.
+- [x] Preserve V12-lineage stable IDs in V13 imports to avoid losing existing counters, favorites, notes, and sessions.
+- [x] Add Android instrumentation coverage for V13 import and source-reference totals.
+- [x] Set app VERSION to 13.0.0; leave BUILD_NUMBER unchanged until an APK build is explicitly requested.
+- [ ] Pass exact-current-main Android unit tests, Kotlin compilation, Android-test compilation, and debug/release lint.
+- [ ] After verification, prepare an APK only when explicitly requested. No emulator unless separately requested.
+
 ## 2026-12-27 — V12 no-content regression closure
 
 - [x] Trace the V12 startup source path and identify the silent empty-list fallback on import/install failure.
