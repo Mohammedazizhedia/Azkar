@@ -10674,3 +10674,5 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Display daily net activity and the sum of canonical lifetime totals on Home; calculate streak and weekly chart by operational date.
 - [ ] Replace bounded activity-history-derived daily totals with a durable operational-date aggregate ledger and transactional replay protection.
 - [ ] Verify all increment/decrement/reset/undo routes, including plan-session placement identity and app restart behavior.
+
+- Current checkpoint requires full unit tests, Android test compilation, Kotlin compilation, and lint. Emulator and APK packaging remain disabled.
