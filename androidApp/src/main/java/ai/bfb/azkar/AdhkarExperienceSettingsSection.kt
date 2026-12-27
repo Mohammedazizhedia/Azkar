@@ -287,9 +287,9 @@ internal fun AdhkarExperienceSettingsSection(
         Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
             Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("الستارة الجانبية", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-                Text("قائمة تنقل خاصة بتصفح الأذكار، ويمكن فتحها بالسحب من الحافتين.", style = MaterialTheme.typography.bodySmall)
+                Text("قائمة جانبية موحدة بتصميم البطاقات. الفتح من حافة الشاشة اليمنى أو اليسرى، والإغلاق بالسحب من الحافة الخارجية للستارة أو بلمس خارجها.", style = MaterialTheme.typography.bodySmall)
                 PreferenceSwitchRow("تفعيل الستارة", "إظهار أو إخفاء الستارة بالكامل.", curtain.enabled) { enabled ->
-                    val needsRightEdge = enabled && !curtain.openFromRightEdge && !curtain.openFromLeftEdge && !curtain.showHamburgerTrigger
+                    val needsRightEdge = enabled && !curtain.openFromRightEdge && !curtain.openFromLeftEdge
                     saveCurtain(curtain.copy(enabled = enabled, openFromRightEdge = curtain.openFromRightEdge || needsRightEdge))
                 }
                 PreferenceSwitchRow("السحب من اليمين", "فتح الستارة من الحافة اليمنى.", curtain.openFromRightEdge) {
@@ -297,7 +297,7 @@ internal fun AdhkarExperienceSettingsSection(
                     val nextLeft = curtain.openFromLeftEdge
                     saveCurtain(curtain.copy(
                         openFromRightEdge = nextRight,
-                        enabled = curtain.enabled && (nextRight || nextLeft || curtain.showHamburgerTrigger)
+                        enabled = curtain.enabled && (nextRight || nextLeft)
                     ))
                 }
                 PreferenceSwitchRow("السحب من اليسار", "فتح الستارة من الحافة اليسرى.", curtain.openFromLeftEdge) {
@@ -305,14 +305,7 @@ internal fun AdhkarExperienceSettingsSection(
                     val nextRight = curtain.openFromRightEdge
                     saveCurtain(curtain.copy(
                         openFromLeftEdge = nextLeft,
-                        enabled = curtain.enabled && (nextRight || nextLeft || curtain.showHamburgerTrigger)
-                    ))
-                }
-                PreferenceSwitchRow("إظهار زر الثلاث شرط", "اختياري؛ يمكن الاعتماد على السحب فقط.", curtain.showHamburgerTrigger) {
-                    val next = it
-                    saveCurtain(curtain.copy(
-                        showHamburgerTrigger = next,
-                        enabled = curtain.enabled && (next || curtain.openFromRightEdge || curtain.openFromLeftEdge)
+                        enabled = curtain.enabled && (nextRight || nextLeft)
                     ))
                 }
                 Text("طريقة العرض", style = MaterialTheme.typography.labelLarge)
