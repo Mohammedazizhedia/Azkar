@@ -6176,3 +6176,13 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - Preserved the existing Home route, actions, data, Home Studio overrides, image background support, and all non-Home routes. No new screen, route, source path, JSON edit, or V1 data deletion.
 - Historical V1 data and verified-migration safeguards remain isolated in their existing migration layer; they are not rendered as a fallback Home dashboard.
 - Verification/device acceptance pending on the exact commit. No APK or emulator.
+
+
+## إغلاق مسار الرئيسية وتجهيز دمج V12 — 2026-12-27
+
+- أُغلقت تعديلات تنفيذ الرئيسية على main وفق مرجع Deep Obsidian Matte، مع عزل بقايا واجهة V1 المرئية والإبقاء على بيانات V1 وضمانات الترحيل.
+- تحقق المصدر على commit e18d01c4d8e845d2918194dedfbeb90a4c1a12b1 من إزالة بطاقات V1 المكررة وأسماء Aurora القديمة ومسار Emerald/Aurora الخاص بالرئيسية.
+- انتهى GitHub Actions run 52103584196 بالفشل في testDebugUnitTest: اكتمل 239 اختبارًا، نجح 228 وفشل 11 اختبارًا تخص استيراد/توافق موسوعة V12. فحوصات Kotlin compilation وAndroid test compilation وLint اكتملت، وفحص مصدر القرآن والأيقونة نجح.
+- لم يُبنَ APK ولم يُشغّل محاكي. ملف V12 الحالي لم يُعدّل في هذا الإغلاق؛ ننتظر ملف V12 الذي سيقدمه المستخدم لدمجه ومطابقة اختبارات الاستيراد.
+- مسار بناء APK القادم جاهز من ناحية Workflow: يتطلب التحقق الناجح ومفتاح Debug الثابت المطابق للبصمة المثبتة، ويحافظ على هوية التطبيق والتوقيع القابل للتحديث. لن يبدأ البناء قبل دمج V12.
+- نقطة الاستئناف الوحيدة: استلام V12 ← تدقيق الفروقات والعضويات والمعرفات دون فقد أو تكرار ← إصلاح الاختبارات ← تحقق كامل ← بناء APK واحد قابل للتحديث.
