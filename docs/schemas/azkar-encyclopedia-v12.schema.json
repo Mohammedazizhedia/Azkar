@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Mohammedazizhedia/Azkar/blob/main/docs/schemas/azkar-encyclopedia-v12.schema.json",
+  "title": "Azkar Encyclopedia V12 Source Dataset",
+  "description": "Compatibility-oriented schema for the canonical V12 JSON source. Unknown optional properties are intentionally allowed so additive data updates do not break older readers.",
+  "type": "object",
+  "required": [
+    "title",
+    "schema_version",
+    "total_unique_items",
+    "total_source_records",
+    "total_master_records",
+    "master_items",
+    "group_catalog",
+    "subgroup_catalog",
+    "update_metadata",
+    "update_contract"
+  ],
+  "properties": {
+    "title": { "type": "string", "minLength": 1 },
+    "schema_version": { "type": "integer", "minimum": 1 },
+    "total_unique_items": { "type": "integer", "minimum": 0 },
+    "total_source_records": { "type": "integer", "minimum": 0 },
+    "total_master_records": { "type": "integer", "minimum": 0 },
+    "master_items": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/masterItem" }
+    },
+    "group_catalog": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/group" }
+    },
+    "subgroup_catalog": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/subgroupParent" }
+    },
+    "update_metadata": {
+      "type": "object",
+      "required": ["dataset_id", "release_version", "revision", "updated_at", "schema_version", "minimum_app_content_schema_version"],
+      "properties": {
+        "dataset_id": { "const": "azkar-encyclopedia-v12" },
+        "release_version": { "type": "string", "pattern": "^12\\.[0-9]+\\.[0-9]+$" },
+        "revision": { "type": "integer", "minimum": 1 },
+        "updated_at": { "type": "string", "format": "date" },
+        "schema_version": { "type": "integer", "minimum": 1 },
+        "minimum_app_content_schema_version": { "type": "integer", "minimum": 1 },
+        "canonical_path": { "type": "string" },
+        "update_policy": { "enum": ["additive-compatible", "breaking"] }
+      },
+      "additionalProperties": true
+    },
+    "update_contract": {
+      "type": "object",
+      "required": ["dataset_id", "canonical_record", "stable_ids", "update_rules", "versioning", "app_update_contract"],
+      "properties": {
+        "dataset_id": { "const": "azkar-encyclopedia-v12" },
+        "canonical_record": { "type": "string" },
+        "stable_ids": { "type": "object" },
+        "update_rules": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+        "versioning": { "type": "object" },
+        "safety": { "type": "object" },
+        "app_update_contract": { "type": "object" }
+      },
+      "additionalProperties": true
+    },
+    "dataset_changelog": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["version", "revision", "date", "changes"],
+        "properties": {
+          "version": { "type": "string" },
+          "revision": { "type": "integer", "minimum": 1 },
+          "date": { "type": "string", "format": "date" },
+          "added_record_ids": { "type": "array", "items": { "type": "integer", "minimum": 1 } },
+          "expanded_record_ids": { "type": "array", "items": { "type": "integer", "minimum": 1 } },
+          "changes": { "type": "array", "items": { "type": "string" } }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "$defs": {
+    "masterItem": {
+      "type": "object",
+      "required": ["id", "text", "source"],
+      "properties": {
+        "id": { "type": "integer", "minimum": 1 },
+        "name": { "type": "string" },
+        "text": { "type": "string", "minLength": 1 },
+        "plain_text": { "type": "string" },
+        "benefit": { "type": "string" },
+        "default_count": { "type": "string" },
+        "numeric_count": { "type": ["string", "integer", "number"] },
+        "ijtihadi_count": { "type": ["integer", "number", "null"] },
+        "source": { "type": "string", "minLength": 1 },
+        "reliability": { "type": "string" },
+        "groups": { "type": "array", "items": { "type": "string" } },
+        "group_ids": { "type": "array", "items": { "type": "string" } },
+        "source_ids": { "type": "array", "items": { "type": "integer", "minimum": 1 } },
+        "duplicateOf": { "type": "integer", "minimum": 1 },
+        "editorialStatus": { "type": "string" },
+        "editorial_review": { "type": "object" },
+        "count_variants": { "type": "array", "items": { "type": "object" } },
+        "count_settings": { "type": "object" }
+      },
+      "additionalProperties": true
+    },
+    "group": {
+      "type": "object",
+      "required": ["id", "name", "icon", "item_ids"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "icon": { "type": "string", "minLength": 1 },
+        "item_ids": { "type": "array", "uniqueItems": true, "items": { "type": "integer", "minimum": 1 } }
+      },
+      "additionalProperties": true
+    },
+    "subgroupParent": {
+      "type": "object",
+      "required": ["group_id", "subgroups"],
+      "properties": {
+        "group_id": { "type": "string", "minLength": 1 },
+        "subgroups": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/subgroup" }
+        },
+        "unassigned_item_ids": { "type": "array", "items": { "type": "integer", "minimum": 1 } }
+      },
+      "additionalProperties": true
+    },
+    "subgroup": {
+      "type": "object",
+      "required": ["id", "name", "icon", "item_ids"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "icon": { "type": "string", "minLength": 1 },
+        "item_ids": { "type": "array", "uniqueItems": true, "items": { "type": "integer", "minimum": 1 } },
+        "item_notes": { "type": "object" },
+        "origin": { "type": "string" },
+        "description": { "type": "string" }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}
