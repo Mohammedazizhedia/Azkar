@@ -26,6 +26,40 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.util.Locale
 
+internal data class DailyPlanGroupMembership(
+    val sourceSelections: List<UserDhikrSourceSelection>,
+    val directDhikrIds: List<String>
+)
+
+internal fun resolveDailyPlanGroupMembership(
+    sourceGroups: List<AdhkarSourceGroupOption>,
+    selectedCanonicalIds: List<String>
+): DailyPlanGroupMembership {
+    val selected = selectedCanonicalIds.distinct()
+    val sourceSelections = buildList {
+        sourceGroups.forEach { sourceGroup ->
+            if (sourceGroup.itemIds.isNotEmpty() && sourceGroup.itemIds.all { it in selected }) {
+                add(UserDhikrSourceSelection(sourceGroup.id))
+            } else {
+                sourceGroup.subgroups.forEach { subgroup ->
+                    if (subgroup.itemIds.isNotEmpty() && subgroup.itemIds.all { it in selected }) {
+                        add(UserDhikrSourceSelection(sourceGroup.id, subgroup.id))
+                    }
+                }
+            }
+        }
+    }.distinct()
+    val referencedSourceIds = sourceSelections.flatMap { selection ->
+        val sourceGroup = sourceGroups.singleOrNull { it.id == selection.groupId }
+        if (selection.subgroupId == null) sourceGroup?.itemIds.orEmpty()
+        else sourceGroup?.subgroups?.singleOrNull { it.id == selection.subgroupId }?.itemIds.orEmpty()
+    }.toSet()
+    return DailyPlanGroupMembership(
+        sourceSelections = sourceSelections,
+        directDhikrIds = selected.filterNot { it in referencedSourceIds }
+    )
+}
+
 internal data class SelectedAdhkarPlacement(
     val content: DhikrContent,
     val placement: DhikrPlacement,
@@ -214,32 +248,13 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                         val old = initialSelection.firstOrNull { it.placement.id == p.id }
                         SelectedAdhkarPlacement(d, p, old?.targetCountOverride, old?.adhkarGroupId, old?.adhkarGroupName)
                     } }
-                    val selectedCanonicalIds = selections.map { it.content.id }.distinct()
-                    val sourceGroups = sourcePackage?.toAdhkarSourceGroupOptions().orEmpty()
-                    val sourceSelections = buildList {
-                        sourceGroups.forEach { sourceGroup ->
-                            if (sourceGroup.itemIds.isNotEmpty() &&
-                                sourceGroup.itemIds.all { it in selectedCanonicalIds }
-                            ) {
-                                add(UserDhikrSourceSelection(sourceGroup.id))
-                            } else {
-                                sourceGroup.subgroups.forEach { subgroup ->
-                                    if (subgroup.itemIds.isNotEmpty() &&
-                                        subgroup.itemIds.all { it in selectedCanonicalIds }
-                                    ) add(UserDhikrSourceSelection(sourceGroup.id, subgroup.id))
-                                }
-                            }
-                        }
-                    }.distinct()
-                    val referencedSourceIds = sourceSelections.flatMap { selection ->
-                        val sourceGroup = sourceGroups.singleOrNull { it.id == selection.groupId }
-                        if (selection.subgroupId == null) sourceGroup?.itemIds.orEmpty()
-                        else sourceGroup?.subgroups?.singleOrNull { it.id == selection.subgroupId }?.itemIds.orEmpty()
-                    }.toSet()
-                    val directDhikrIds = selectedCanonicalIds.filterNot { it in referencedSourceIds }
+                    val membership = resolveDailyPlanGroupMembership(
+                        sourceGroups = sourcePackage?.toAdhkarSourceGroupOptions().orEmpty(),
+                        selectedCanonicalIds = selections.map { it.content.id }
+                    )
                     error = onSave(
-                        selections, groupName.trim().takeIf { creating }, sourceSelections,
-                        directDhikrIds, planPlacement, time.ifBlank { null }, recurrence, until
+                        selections, groupName.trim().takeIf { creating }, membership.sourceSelections,
+                        membership.directDhikrIds, planPlacement, time.ifBlank { null }, recurrence, until
                     )
                 }
             }) { Text(if (creating && !nameAccepted) "تأكيد الاسم" else if (creating) "حفظ المجموعة" else "حفظ التعديل") }
