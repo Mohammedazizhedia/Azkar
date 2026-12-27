@@ -1,3 +1,14 @@
+## 2026-12-27 — V12 thematic subgroup coverage
+
+- [x] Audit all 28 parent groups and their unassigned subgroup placements.
+- [x] Add 39 curated thematic subgroups using 96 existing canonical placements.
+- [x] Organize prayer, sleep, repentance, isti'adhah, Friday/seasons, family, salawat, travel, divine names, tasbih, hardship, prophetic supplications, weather, food, mosque, and funeral topics.
+- [x] Reduce unassigned subgroup placements from 98 to 2 without forcing unrelated items into a branch.
+- [x] Preserve parent group lists, source-matrix memberships, canonical records, text, sources, counts, and editorial statuses.
+- [x] Validate subgroup IDs and canonical parent references.
+- [ ] Continue evidence-based content coverage review against primary Quran/hadith references before adding any new canonical text.
+- No APK or emulator.
+
 ## 2026-12-27 — Quranic daily-ward expansion
 
 - [x] Add An-Nur 24:35 and Ali 'Imran 3:26 as canonical records and link them to morning, evening, and daily adhkar.
