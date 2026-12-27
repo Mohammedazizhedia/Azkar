@@ -1,3 +1,14 @@
+## 2026-12-27 — Unified adhkar progress and counter totals
+
+- Session resume: Daily Plan counters reload the same date, group context, canonical dhikr, and saved count. Instrumentation coverage verifies the session gateway and date-scoped progress persistence.
+- Reset: the reader requires explicit confirmation before resetting the visible counter. Presentation reset clears the active count only; date-scoped cumulative totals and event IDs are preserved.
+- Completion: when the selected session members reach their targets, active presentation counters are cleared automatically while cumulative totals remain saved. Store tests cover scoped and unscoped completion.
+- Permanent totals: accepted increments/decrements are recorded with shared event IDs; canonical lifetime totals are persisted off the UI thread and summed for the app-wide total.
+- Operational day: one shared setting supports 12 AM, Fajr-to-Fajr, or Maghrib-to-Maghrib. The SQLite aggregate ledger stores daily buckets and unique event IDs without deleting earlier dates; decrement/undo adjusts the current operational-day net total. The dashboard does not silently substitute device midnight when prayer-boundary resolution fails.
+- Glance widget increment/decrement actions now update the activity history, operational-day aggregate, and canonical lifetime total using the same event identity. The outside-app bubble is a show/hide interaction, not a counter tap.
+- Tests cover resume/persistence, reset-vs-total behavior, session completion, group contexts, daily rollover, same-day undo, and duplicate event replay.
+- Remaining gate: observe successful Android verification on the exact current main head. No APK build or emulator was run.
+
 ## 2026-12-27 — V13 revision 8: five verified Hadith Qudsi additions
 
 - V13 draft is now `13.0.0-draft.8`, revision 8; JSON blob SHA `cc09fc49f1edfbefb865b6a75880785cebebe60d`.
