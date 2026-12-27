@@ -10789,6 +10789,6 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Add records 470–471 to `group_029`: the narration on visiting the sick, feeding the hungry and giving water (Muslim 2569), and the warning against declaring that Allah will not forgive someone (Muslim 2621).
 - [x] Preserve the exact Muslim wording, including «أو كما قال» in record 471; do not assign devotional counts or timing.
 - [x] Update V13 metadata, cumulative totals, group references, subgroup unassigned coverage, placement audits, and change ledger.
-- [ ] Observe successful V13 validation for the exact revision-11 JSON commit.
+- [x] Pass V13 schema/semantic validation for exact revision-11 JSON commit `e67e068afd455d9317a7988a6610b46f673b77d8` ([run 52146333177](https://github.com/Mohammedazizhedia/Azkar/actions/runs/52146333177)).
 - [ ] Continue source-based review of further distinct Hadith Qudsi narrations without duplication.
 - [ ] Keep V12 unchanged; no V13 merge, Android runtime wiring, APK, or emulator without explicit approval.
