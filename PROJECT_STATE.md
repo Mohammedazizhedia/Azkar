@@ -5970,3 +5970,9 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - Legacy date-keyed plan payloads, their mapper, staged migration journal/progress, and immutable closure snapshots remain isolated compatibility/read-only sources. They are not eligible for deletion until a lossless migration acceptance test proves preservation of adhkar progress, Quran page progress, prayer records, and closed-day snapshots.
 - Active V2 still contains explicit legacy read fallbacks for previously saved entries; new authoring must not add new legacy payload dependencies. Full legacy removal is therefore **not closed**.
 - Exact-main CI is required after the compiler correction. No APK build or emulator run.
+
+
+## 2026-12-27 — V12 audit regression tests aligned with runtime catalog
+- Corrected stale V12 test expectations: `group_catalog` is the 589-reference runtime catalog (not the 579-reference source matrix); `subgroup_catalog` contains 44 total subgroups (42 source-derived + 2 curated runtime). Imported canonical source placements remain 576 and imported source subgroups remain 42.
+- Added assertions for exact `master_items[].group_ids` ↔ `group_catalog[].item_ids` parity, unique subgroup IDs, valid parent/item references, required evidence/count metadata, and preservation of six contextual duplicate-review pairs.
+- Updated unit and instrumentation assertions only; no V12 content was changed. Verification workflow is being triggered with `[verify]`; no APK or emulator.
