@@ -124,6 +124,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 internal fun DailyPlanDashboardV2Screen(
     palette: Palette,
     contentRevision: Int,
+    userGroupTreeRevision: Int,
     adhkarOptions: List<Dhikr>,
     officialSourcePackage: ContentPackage?,
     contentLoadError: String? = null,
@@ -142,6 +143,13 @@ internal fun DailyPlanDashboardV2Screen(
     onOpenQuran: (ProjectedPlanItem, LocalDate) -> Unit,
 ) {
     val context = LocalContext.current
+    val userDhikrGroupsById = remember(context, userGroupTreeRevision) {
+        runCatching {
+            UserDhikrGroupManagementController(
+                SharedPreferencesUserDhikrGroupRepository(context.applicationContext)
+            ).load().groups.associateBy { it.id }
+        }.getOrDefault(emptyMap())
+    }
     val planUiPreferences = remember(context) {
         context.applicationContext.getSharedPreferences("daily_plan_v2_ui_state", android.content.Context.MODE_PRIVATE)
     }
@@ -1238,8 +1246,21 @@ internal fun DailyPlanDashboardV2Content(
                                                             canonicalId?.let { adhkarMembershipOrder[planGroupId]?.get(it) } ?: Int.MAX_VALUE
                                                         }
                                                     }
-                                                    val groupMemberIdsForCard = groupItems.mapNotNull { it.item.canonicalContentId }.distinct()
-                                                    val groupTargetByDhikrId = groupItems.mapNotNull { projected -> projected.item.canonicalContentId?.let { it to projected.item.target.coerceAtLeast(1) } }.toMap()
+                                                    val savedUserGroup = planGroupId?.let { userDhikrGroupsById[it] }
+                                                    val groupMemberIdsForCard = if (savedUserGroup != null) {
+                                                        savedUserGroup.dhikrIds.distinct()
+                                                    } else {
+                                                        groupItems.mapNotNull { it.item.canonicalContentId }.distinct()
+                                                    }
+                                                    val savedTargetsByDhikrId = groupItems.mapNotNull { projected ->
+                                                        projected.item.canonicalContentId?.let { it to projected.item.target.coerceAtLeast(1) }
+                                                    }.toMap()
+                                                    val groupTargetByDhikrId = groupMemberIdsForCard.associateWith { canonicalId ->
+                                                        savedTargetsByDhikrId[canonicalId]
+                                                            ?: officialPrimaryPlacementByDhikrId[canonicalId]?.repetition?.defaultCount
+                                                            ?: v11PrimaryPlacementByDhikrId[canonicalId]?.repetition?.defaultCount
+                                                            ?: 1
+                                                    }
                                                     val groupCompletedForCard = groupMemberIdsForCard.count { dhikrId ->
                                                         val progressContext = progressContextId ?: planGroupId
                                                         val current = progressContext?.let { contextId ->
@@ -1308,10 +1329,8 @@ internal fun DailyPlanDashboardV2Content(
                                                             ) {
                                                                 TextButton(
                                                                     onClick = {
-                                                                        val placementIds = groupItems.mapNotNull { it.item.canonicalContentId }.distinct()
-                                                                        val targetMap = groupItems.mapNotNull { projected ->
-                                                                            projected.item.canonicalContentId?.let { it to projected.item.target.coerceAtLeast(1) }
-                                                                        }.toMap()
+                                                                        val placementIds = groupMemberIdsForCard
+                                                                        val targetMap = groupTargetByDhikrId
                                                                         onOpenAdhkar(
                                                                             placementIds,
                                                                             targetMap,
