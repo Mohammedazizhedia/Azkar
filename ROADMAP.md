@@ -1,3 +1,13 @@
+## 2026-12-27 — V13 adopted baseline / release gates
+
+- [x] Adopt V13 as the sole target bundled runtime source following explicit user approval.
+- [x] Keep VERSION at 13.0.0 and show the active package's actual version/count in the management center.
+- [x] Preserve V12 source as a historical reference and retain all V13 per-record editorial states without blanket verification.
+- [x] Pass V13 source JSON/schema validation.
+- [ ] Pass exact-current-main Android unit tests, Android test compilation, Kotlin compilation, and lint.
+- [ ] Implement and verify non-destructive user-state migration for legacy ID 342 / placement references to canonical ID 198 across favorites, notes, counters, sessions, and activity history.
+- [ ] Confirm V13 groups and adhkar render on-device after a user-requested APK build; do not build APK or run emulator without explicit request.
+
 ## 2026-12-27 — V13 final compatibility gate
 
 - [x] Compare V12/V13 source records, canonical records, aliases, group catalog, placements, and count metadata.
