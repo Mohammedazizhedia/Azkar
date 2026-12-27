@@ -174,6 +174,34 @@ def main() -> None:
     if subgroup_summary.get("explicit_subgroup_memberships") != subgroup_memberships:
         fail("subgroup_catalog_summary.explicit_subgroup_memberships is stale.")
 
+    if subgroup_summary.get("parent_group_count") != len(group_catalog):
+        fail("subgroup_catalog_summary.parent_group_count is stale.")
+    subgroup_parent_ids = [parent["group_id"] for parent in data["subgroup_catalog"]]
+    if len(subgroup_parent_ids) != len(set(subgroup_parent_ids)):
+        fail("subgroup_catalog contains duplicate parent group entries.")
+    if set(subgroup_parent_ids) != group_ids:
+        fail("subgroup_catalog must contain exactly one parent entry for every main group.")
+
+    actual_source_subgroups = sum(
+        1
+        for parent in data["subgroup_catalog"]
+        for subgroup in parent["subgroups"]
+        if subgroup.get("origin") != "curated_runtime"
+    )
+    actual_curated_subgroups = subgroup_count - actual_source_subgroups
+    actual_curated_subgroup_memberships = sum(
+        len(subgroup["item_ids"])
+        for parent in data["subgroup_catalog"]
+        for subgroup in parent["subgroups"]
+        if subgroup.get("origin") == "curated_runtime"
+    )
+    if subgroup_summary.get("source_derived_subgroup_count") != actual_source_subgroups:
+        fail("subgroup_catalog_summary.source_derived_subgroup_count is stale.")
+    if subgroup_summary.get("curated_runtime_subgroup_count") != actual_curated_subgroups:
+        fail("subgroup_catalog_summary.curated_runtime_subgroup_count is stale.")
+    if subgroup_summary.get("curated_runtime_subgroup_memberships") != actual_curated_subgroup_memberships:
+        fail("subgroup_catalog_summary.curated_runtime_subgroup_memberships is stale.")
+
     prophet_audit = data.get("prophet_dua_coverage_audit", {})
     prophet_subgroup = next(
         (
