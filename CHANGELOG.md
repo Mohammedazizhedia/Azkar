@@ -7871,3 +7871,12 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Removed duplicate category raise/lower menu commands; drag-and-drop is now the single category reorder method, with rename retained.
 - Legacy saved presentation values no longer affect rendering, and the old layout selector is removed from settings.
 - Preserved the existing route, saved ordering and data. No new screen/path, JSON change, APK, or emulator.
+
+
+## 2026-12-27 — Daily Plan implementation audit
+
+- Confirmed V2 Create/View/Achievement route, V12 name-first Adhkar group creation, V2 schedule persistence, Quran target cards/progress/completion, and V2 prayer defaults/custom-goal authoring.
+- Removed dormant routine/non-routine axis-card controls and archived the unused legacy launch panel outside Android source sets.
+- Added visible explanation for unverified V1 migration data and fail-closed dates. Legacy data remains preserved; the V1 dashboard is not reconnected.
+- Remaining: named multi-target Quran groups, one shared schedule-editor component, complete prayer reminder sequence, V12 importer test parity, and device acceptance.
+- Latest known verification (52097971973) compiled Kotlin but failed 11 V12 importer/content tests; 228 tests passed. No APK or emulator.
