@@ -150,29 +150,29 @@ internal object AzkarVisualTokens {
         gold = Color(0xFFE6C175)
     )
 
-    // Canonical Penpot Emerald Sanctuary tokens. Aurora A remains a selectable legacy palette.
+    // Canonical Deep Obsidian Matte tokens. Legacy palettes remain available only for saved/user-selected theme compatibility.
     val light = Colors(
-        background = Color(0xFFF3F1E9),
-        surface = Color(0xFFFFFFFF),
-        surface2 = Color(0xFFF1EEE5),
-        line = Color(0xFFD8D0BF),
-        text = Color(0xFF1C2D25),
-        muted = Color(0xFF637168),
-        primary = Color(0xFF245443),
-        secondary = Color(0xFF173C31),
-        gold = Color(0xFF8A6B35)
+        background = Color(0xFFF4F0E7),
+        surface = Color(0xFFFFFCF6),
+        surface2 = Color(0xFFECE7DC),
+        line = Color(0xFFD8CCB6),
+        text = Color(0xFF29251F),
+        muted = Color(0xFF71695D),
+        primary = Color(0xFF302B23),
+        secondary = Color(0xFF1C1914),
+        gold = Color(0xFFB18A45)
     )
 
     val dark = Colors(
-        background = Color(0xFF0A100E),
-        surface = Color(0xFF16211C),
-        surface2 = Color(0xFF1B2A23),
-        line = Color(0xFF31483B),
-        text = Color(0xFFF5F2E9),
-        muted = Color(0xFF9AA99F),
-        primary = Color(0xFF173C31),
-        secondary = Color(0xFF10251F),
-        gold = Color(0xFFB99A5B)
+        background = Color(0xFF090B0E),
+        surface = Color(0xFF15191D),
+        surface2 = Color(0xFF1D2329),
+        line = Color(0xFF353C42),
+        text = Color(0xFFF2EEE5),
+        muted = Color(0xFFA8A195),
+        primary = Color(0xFF222A30),
+        secondary = Color(0xFF12171B),
+        gold = Color(0xFFC5A15C)
     )
 
     fun colors(isDark: Boolean): Colors = if (isDark) dark else light
@@ -194,10 +194,10 @@ internal object AzkarVisualTokens {
     fun palette(isDark: Boolean): Palette {
         val c = colors(isDark)
         return Palette(
-            name = "Emerald Sanctuary",
+            name = "Deep Obsidian Matte",
             background = c.background,
             surface = c.surface,
-            // Penpot reserves gold for interactive accents; emerald remains the card/surface brand.
+            // Matte gold is reserved for interactive accents; charcoal remains the card/surface base.
             accent = c.gold,
             text = c.text,
             muted = c.muted,
