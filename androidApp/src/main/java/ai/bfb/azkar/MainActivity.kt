@@ -2058,7 +2058,33 @@ private fun AzkarApp(
             gesturesEnabled = false,
             drawerContent = {
                 ModalDrawerSheet(
-                    modifier = Modifier.fillMaxWidth(curtainPreferences.widthPercent.coerceIn(60, 84) / 100f).widthIn(max = 360.dp),
+                    modifier = Modifier
+                        .fillMaxWidth(curtainPreferences.widthPercent.coerceIn(60, 84) / 100f)
+                        .widthIn(max = 360.dp)
+                        .pointerInput(drawerState) {
+                            awaitEachGesture {
+                                // In the RTL layout the drawer is anchored to the physical right.
+                                // Only a swipe that starts at its outer edge dismisses it, so
+                                // vertical scrolling and item reordering remain untouched.
+                                val down = awaitFirstDown(requireUnconsumed = false)
+                                if (down.position.x >= size.width * 0.90f) {
+                                    var dragDistance = 0f
+                                    val slop = awaitHorizontalTouchSlopOrCancellation(down.id) { change, overSlop ->
+                                        dragDistance += overSlop
+                                        change.consume()
+                                    }
+                                    if (slop != null) {
+                                        val completed = horizontalDrag(slop.id) { change ->
+                                            dragDistance += change.position.x - change.previousPosition.x
+                                            change.consume()
+                                        }
+                                        if (completed && dragDistance >= size.width * 0.10f && drawerState.isOpen) {
+                                            scope.launch { drawerState.close() }
+                                        }
+                                    }
+                                }
+                            }
+                        },
                     drawerContainerColor = palette.surface,
                     drawerContentColor = palette.text
                 ) {
@@ -2105,11 +2131,11 @@ private fun AzkarApp(
                                                     adhkarBrowseLevel = 2
                                                     scope.launch { drawerState.close() }
                                                 },
-                                                shape = RoundedCornerShape(14.dp),
-                                                color = if (selectedCollection == id) palette.accent.copy(alpha = .16f) else palette.background
+                                                shape = RoundedCornerShape(16.dp),
+                                                color = if (selectedCollection == id) palette.accent.copy(alpha = .18f) else palette.surface
                                             ) {
                                                 Column(
-                                                    Modifier.fillMaxWidth().padding(horizontal = 7.dp, vertical = 12.dp),
+                                                    Modifier.fillMaxWidth().heightIn(min = 78.dp).padding(horizontal = 9.dp, vertical = 12.dp),
                                                     horizontalAlignment = Alignment.CenterHorizontally,
                                                     verticalArrangement = Arrangement.spacedBy(7.dp)
                                                 ) {
@@ -2125,7 +2151,7 @@ private fun AzkarApp(
                                                         Text(
                                                             label,
                                                             color = if (selectedCollection == id) palette.accent else palette.text,
-                                                            fontSize = 11.sp,
+                                                            fontSize = 12.sp,
                                                             fontWeight = if (selectedCollection == id) FontWeight.Bold else FontWeight.Medium,
                                                             maxLines = 2
                                                         )
@@ -2198,10 +2224,10 @@ private fun AzkarApp(
                                     .drawWithContent { drawContent(); if (activeDrawerDropTargetId == "category:$id") drawLine(palette.accent, androidx.compose.ui.geometry.Offset(0f, 0f), androidx.compose.ui.geometry.Offset(size.width, 0f), strokeWidth = 3.dp.toPx()) },
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                val categoryShape = RoundedCornerShape(13.dp)
+                                val categoryShape = RoundedCornerShape(16.dp)
                                 Row(
                                     Modifier.weight(1f)
-                                        .heightIn(min = if (curtainPreferences.presentation == DrawerPresentation.COMPACT_LIST) 44.dp else 50.dp)
+                                        .heightIn(min = if (curtainPreferences.presentation == DrawerPresentation.COMPACT_LIST) 50.dp else 56.dp)
                                         .clip(categoryShape)
                                         .background(if (selectedCollection == id) palette.accent.copy(alpha = .13f) else palette.surface)
                                         .border(1.dp, if (selectedCollection == id) palette.accent.copy(alpha = .42f) else palette.muted.copy(alpha = .16f), categoryShape)
@@ -2230,7 +2256,7 @@ private fun AzkarApp(
                                     }
                                     if (curtainPreferences.showLabels) {
                                         Text(label, color = if (selectedCollection == id) palette.accent else palette.text,
-                                            fontSize = if (curtainPreferences.presentation == DrawerPresentation.COMPACT_LIST) 12.sp else 13.sp,
+                                            fontSize = if (curtainPreferences.presentation == DrawerPresentation.COMPACT_LIST) 13.sp else 14.sp,
                                             fontWeight = if (selectedCollection == id) FontWeight.Bold else FontWeight.Medium,
                                             maxLines = 2, modifier = Modifier.weight(1f))
                                     }
@@ -2348,10 +2374,10 @@ private fun AzkarApp(
                                         val subgroupSelected = selectedSubgroupId == subgroupId && adhkarBrowseLevel == 2
                                         Row(
                                             Modifier.weight(1f)
-                                                .heightIn(min = if (curtainPreferences.presentation == DrawerPresentation.COMPACT_LIST) 40.dp else 46.dp)
-                                                .clip(RoundedCornerShape(12.dp))
-                                                .background(if (subgroupSelected) palette.accent.copy(alpha = .12f) else palette.surface)
-                                                .border(1.dp, if (subgroupSelected) palette.accent.copy(alpha = .35f) else palette.muted.copy(alpha = .14f), RoundedCornerShape(12.dp))
+                                                .heightIn(min = if (curtainPreferences.presentation == DrawerPresentation.COMPACT_LIST) 48.dp else 52.dp)
+                                                .clip(RoundedCornerShape(16.dp))
+                                                .background(if (subgroupSelected) palette.accent.copy(alpha = .15f) else palette.surface)
+                                                .border(1.dp, if (subgroupSelected) palette.accent.copy(alpha = .42f) else palette.muted.copy(alpha = .18f), RoundedCornerShape(16.dp))
                                                 .clickable {
                                                     selectedSubgroupId = subgroupId
                                                     adhkarBrowseLevel = 2
@@ -2571,13 +2597,8 @@ private fun AzkarApp(
                     Modifier.fillMaxWidth().height(56.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    if (isAdhkarExperienceRoute && curtainPreferences.enabled && curtainPreferences.showHamburgerTrigger) {
-                        IconButton(onClick = { scope.launch { drawerState.open() } }) {
-                            Icon(Icons.Default.Menu, contentDescription = "فتح قوائم الأذكار", tint = palette.accent)
-                        }
-                    } else {
-                        Spacer(Modifier.size(48.dp))
-                    }
+                    // The curtain is intentionally edge-swipe only; no hamburger trigger.
+                    Spacer(Modifier.size(48.dp))
                     if (adhkarBrowseLevel > 0) {
                         IconButton(onClick = {
                             if (dailyPlanSessionDhikrIds != null && returnToDailyPlanV2AfterDhikr) {
@@ -3006,11 +3027,7 @@ private fun AzkarApp(
                                         if (selectedCollection == "favorites") "استخدم علامة القلب على أي ذكر ليظهر هنا." else "اختر قسمًا آخر من قائمة الأذكار.",
                                         color = palette.muted, fontSize = 11.sp
                                     )
-                                    if (curtainPreferences.enabled && curtainPreferences.showHamburgerTrigger) {
-                                        TextButton(onClick = { scope.launch { drawerState.open() } }) {
-                                            Text("استعراض الأقسام", color = palette.accent)
-                                        }
-                                    }
+
                                 }
                             }
                         }
@@ -8249,24 +8266,24 @@ private fun CurtainActionCard(
     showLabel: Boolean = true,
     onClick: () -> Unit
 ) {
-    val shape = RoundedCornerShape(12.dp)
+    val shape = RoundedCornerShape(16.dp)
     Row(
-        Modifier.fillMaxWidth().padding(vertical = 2.dp)
+        Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(vertical = 2.dp)
             .clip(shape)
             .background(if (selected) accent.copy(alpha = .12f) else surface)
             .border(1.dp, if (selected) accent.copy(alpha = .34f) else muted.copy(alpha = .14f), shape)
             .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 8.dp),
+            .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(9.dp)
     ) {
         if (showIcon) {
-            Box(Modifier.size(30.dp).clip(RoundedCornerShape(9.dp)).background(accent.copy(alpha = if (enabled) .11f else .05f)), contentAlignment = Alignment.Center) {
-                Icon(icon, contentDescription = null, tint = if (enabled) accent else muted.copy(alpha = .5f), modifier = Modifier.size(17.dp))
+            Box(Modifier.size(34.dp).clip(RoundedCornerShape(11.dp)).background(accent.copy(alpha = if (enabled) .13f else .05f)), contentAlignment = Alignment.Center) {
+                Icon(icon, contentDescription = null, tint = if (enabled) accent else muted.copy(alpha = .5f), modifier = Modifier.size(19.dp))
             }
         }
         if (showLabel) {
-            Text(title, color = if (enabled) textColor else muted, fontSize = 12.sp,
+            Text(title, color = if (enabled) textColor else muted, fontSize = 13.sp,
                 fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
                 maxLines = 2, modifier = Modifier.weight(1f))
         }
