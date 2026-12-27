@@ -1,7 +1,7 @@
 {
   "title": "موسوعة الأذكار الشاملة V12 — النسخة الموحدة للتطبيق",
   "schema_version": 3,
-  "total_unique_items": 385,
+  "total_unique_items": 384,
   "sheets": [
     "الأوراد اليومية",
     "أدعية القرآن",
@@ -23484,7 +23484,7 @@
       "id": 225,
       "name": "«اللَّهُمَّ رَبَّ السَّمَاوَاتِ وَرَبَّ الْأَ...",
       "text": "«اللَّهُمَّ رَبَّ السَّمَاوَاتِ وَرَبَّ الْأَرْضِ وَرَبَّ الْعَرْشِ الْعَظِيمِ، رَبَّنَا وَرَبَّ كُلِّ شَيْءٍ، فَالِقَ الْحَبِّ وَالنَّوَى، وَمُنْزِلَ التَّوْرَاةِ وَالْإِنْجِيلِ وَالْفُرْقَانِ، أَعُوذُ بِكَ مِنْ شَرِّ كُلِّ شَيْءٍ أَنْتَ آخِذٌ بِنَاصِيَتِهِ، اللَّهُمَّ أَنْتَ الْأَوَّلُ فَلَيْسَ قَبْلَكَ شَيْءٌ، وَأَنْتَ الْآخِرُ فَلَيْسَ بَعْدَكَ شَيْءٌ، وَأَنْتَ الظَّاهِرُ فَلَيْسَ فَوْقَكَ شَيْءٌ، وَأَنْتَ الْبَاطِنُ فَلَيْسَ دُونَكَ شَيْءٌ، اقْضِ عَنَّا الدَّيْنَ وَأَغْنِنَا مِنَ الْفَقْرِ».",
-      "benefit": "التَّحْصِينُ مِنْ شَرِّ كُلِّ دَابَّةٍ وَشَيْطَانٍ وَسَاحِرٍ وَحَاسِدٍ، وَسَدَادُ الدَّيْنِ وَالْغِنَى مِنَ الْفَقْرِ.",
+      "benefit": "يَتَضَمَّنُ الدُّعَاءُ الِاسْتِعَاذَةَ بِاللَّهِ مِنْ شَرِّ كُلِّ شَيْءٍ، وَسُؤَالَ قَضَاءِ الدَّيْنِ وَالْغِنَى مِنَ الْفَقْرِ.",
       "default_count": "مَرَّةً وَاحِدَةً",
       "source": "رَوَاهُ مُسْلِمٌ (2713).",
       "reliability": "موثوق",
@@ -23496,7 +23496,8 @@
         "أدعية وآيات الرزق"
       ],
       "source_ids": [
-        225
+        225,
+        305
       ],
       "count_variants": [
         {
@@ -23505,6 +23506,13 @@
           "numeric_count": "1",
           "ijtihadi_count": null,
           "source": "رَوَاهُ مُسْلِمٌ (2713)."
+        },
+        {
+          "source_id": 305,
+          "count": "1",
+          "numeric_count": "1",
+          "ijtihadi_count": null,
+          "source": "صَحِيحُ مُسْلِمٍ (2713)."
         }
       ],
       "local_numbers": {
@@ -23588,7 +23596,8 @@
           "editable": true,
           "rule_id": null
         }
-      }
+      },
+      "source_benefit_original": "التَّحْصِينُ مِنْ شَرِّ كُلِّ دَابَّةٍ وَشَيْطَانٍ وَسَاحِرٍ وَحَاسِدٍ، وَسَدَادُ الدَّيْنِ وَالْغِنَى مِنَ الْفَقْرِ."
     },
     {
       "id": 226,
@@ -32331,6 +32340,17 @@
           "editable": true,
           "rule_id": null
         }
+      },
+      "duplicateOf": 225,
+      "quality_review": {
+        "status": "resolved",
+        "resolution_code": "duplicate_alias_preserved",
+        "note": "متن مطابق لدعاء النوم في مسلم 2713. يحفظ سجل المصدر 305 كاملًا باسمه وفائدته ومصدره ومواضعه، ويرتبط بالسجل canonical 225 دون إنشاء ذكر runtime ثانٍ.",
+        "canonical_id": 225,
+        "references": [
+          "https://sunnah.com/muslim:2713"
+        ],
+        "source_evidence_preserved": true
       }
     },
     {
@@ -61029,7 +61049,7 @@
   ],
   "group_catalog_summary": {
     "group_count": 28,
-    "unique_item_count": 385,
+    "unique_item_count": 384,
     "membership_reference_count": 579,
     "duplicate_item_payloads_in_groups": 0,
     "membership_source": "master_items[].source_matrix_groups",
@@ -62226,11 +62246,11 @@
     "no_content_deleted": true
   },
   "total_source_records": 388,
-  "duplicate_source_record_count": 3,
+  "duplicate_source_record_count": 4,
   "quality_resolution_audit": {
     "version": 1,
     "source_record_count": 388,
-    "canonical_dhikr_count": 385,
+    "canonical_dhikr_count": 384,
     "explicit_duplicate_aliases": [
       {
         "source_id": 52,
@@ -62243,10 +62263,14 @@
       {
         "source_id": 344,
         "canonical_id": 343
+      },
+      {
+        "source_id": 305,
+        "canonical_id": 225
       }
     ],
     "source_matrix_membership_count": 579,
-    "runtime_group_placement_count": 576,
+    "runtime_group_placement_count": 586,
     "quality_followup_record_ids": [],
     "completed": true,
     "non_destructive": true,
@@ -62263,7 +62287,8 @@
       279,
       280,
       281,
-      282
+      282,
+      305
     ],
     "quality_followup_resolutions": [
       {
@@ -62386,6 +62411,17 @@
         "note": "التكبير ذكر مشروع مطلقًا؛ مسلم 223 لا يخصصه بمئات منفردة. الصيغة الاجتهادية الأصلية محفوظة.",
         "references": [
           "https://sunnah.com/muslim:223"
+        ],
+        "source_evidence_preserved": true
+      },
+      {
+        "record_id": 305,
+        "status": "resolved",
+        "resolution_code": "duplicate_alias_preserved",
+        "note": "مطابقة كاملة لدعاء 225؛ حُفظ سجل المصدر 305 باسمه وفائدته ونصه ومصدره وعضوياته، وربط بالسجل canonical 225. صُححت فائدة 225 لإزالة تخصيص الحماية من السحر والحسد الذي لا يرد في متن مسلم 2713.",
+        "canonical_id": 225,
+        "references": [
+          "https://sunnah.com/muslim:2713"
         ],
         "source_evidence_preserved": true
       }
