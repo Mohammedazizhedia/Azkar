@@ -6,6 +6,10 @@
 - [x] Reduce unassigned subgroup placements from 98 to 2 without forcing unrelated items into a branch.
 - [x] Preserve parent group lists, source-matrix memberships, canonical records, text, sources, counts, and editorial statuses.
 - [x] Validate subgroup IDs and canonical parent references.
+- [x] Resolve exact duplicate pairs 342→198 and 414→324 while preserving full alias records.
+- [x] Record unresolved count-context duplicate candidates and wording variants instead of merging them unsafely.
+- [ ] Resolve remaining exact-text/count-context conflicts (23/416, 210/280, 281/409, 282/410, 191/411) using per-group count behavior.
+- [ ] Reconcile wording/source variants 316/412 against primary hadith wording.
 - [ ] Continue evidence-based content coverage review against primary Quran/hadith references before adding any new canonical text.
 - No APK or emulator.
 
