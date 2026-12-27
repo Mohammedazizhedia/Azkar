@@ -1,3 +1,12 @@
+## 2026-12-27 — V12 canonical deduplication and ordered sequence
+
+- Unified five exact-text pairs: 416→23, 210→280, 409→281, 410→282, and 411→191. Kept each alias row complete and preserved all text/source/count evidence.
+- Added context-specific count overrides so canonical text can be reused without confusing unrestricted counts with after-prayer counts.
+- Added an ordered post-prayer sequence (33 tasbih + 33 tahmid + 33 takbir + one completion tahlil = 100), sourced to Sahih Muslim 597a, with canonical item references only.
+- Canonicalized existing aliases in runtime references (52→53, 159→158, 305→225, 342→198, 344→343, 414→324) without deleting source rows.
+- New totals: 399 master rows, 388 unique canonical items, 382 canonical source records, 11 aliases, 599 runtime group references, 106 subgroups, and 616 subgroup references.
+- Kept the 316/412 food wording/source variant separate pending exact wording and multi-context record design. No APK or emulator.
+
 ## 2026-12-27 — V12 thematic subgroup coverage completion
 
 - Added 39 curated thematic subgroups across the existing parent groups, reusing 96 existing canonical record placements.
