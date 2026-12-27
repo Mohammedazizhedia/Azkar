@@ -1,7 +1,7 @@
 {
   "title": "موسوعة الأذكار الشاملة V12 — النسخة الموحدة للتطبيق",
   "schema_version": 3,
-  "total_unique_items": 395,
+  "total_unique_items": 401,
   "sheets": [
     "الأوراد اليومية",
     "أدعية القرآن",
@@ -5315,9 +5315,7 @@
         52
       ],
       "initialEditorialStatusBeforeConsolidation": "under_review",
-      "group_ids": [
-        "group_002"
-      ],
+      "group_ids": [],
       "count_settings": {
         "default": {
           "display": "مَا تَيَسَّرَ",
@@ -15955,9 +15953,7 @@
         158
       ],
       "initialEditorialStatusBeforeConsolidation": "under_review",
-      "group_ids": [
-        "group_005"
-      ],
+      "group_ids": [],
       "count_settings": {
         "default": {
           "display": "مَا تَيَسَّرَ",
@@ -21895,10 +21891,7 @@
         210
       ],
       "initialEditorialStatusBeforeConsolidation": "verified",
-      "group_ids": [
-        "group_018",
-        "group_019"
-      ],
+      "group_ids": [],
       "count_settings": {
         "default": {
           "display": "33 مرة",
@@ -22009,10 +22002,7 @@
         210
       ],
       "initialEditorialStatusBeforeConsolidation": "verified",
-      "group_ids": [
-        "group_018",
-        "group_019"
-      ],
+      "group_ids": [],
       "count_settings": {
         "default": {
           "display": "33 مرة",
@@ -22121,10 +22111,7 @@
         210
       ],
       "initialEditorialStatusBeforeConsolidation": "verified",
-      "group_ids": [
-        "group_018",
-        "group_019"
-      ],
+      "group_ids": [],
       "count_settings": {
         "default": {
           "display": "33 مرة",
@@ -22233,10 +22220,7 @@
         210
       ],
       "initialEditorialStatusBeforeConsolidation": "verified",
-      "group_ids": [
-        "group_018",
-        "group_019"
-      ],
+      "group_ids": [],
       "count_settings": {
         "default": {
           "display": "مرة واحدة",
@@ -32732,9 +32716,7 @@
         225
       ],
       "initialEditorialStatusBeforeConsolidation": "verified",
-      "group_ids": [
-        "group_011"
-      ],
+      "group_ids": [],
       "count_settings": {
         "default": {
           "display": "1",
@@ -36584,9 +36566,7 @@
         391
       ],
       "initialEditorialStatusBeforeConsolidation": "under_review",
-      "group_ids": [
-        "group_010"
-      ],
+      "group_ids": [],
       "count_settings": {
         "default": {
           "display": "ثَلَاثَ مَرَّاتٍ صَبَاحًا وَمَسَاءً",
@@ -36807,9 +36787,7 @@
         392
       ],
       "initialEditorialStatusBeforeConsolidation": "under_review",
-      "group_ids": [
-        "group_025"
-      ],
+      "group_ids": [],
       "count_settings": {
         "default": {
           "display": "مَرَّةً وَاحِدَةً فِي صَلَاةِ الِاسْتِخَارَةِ",
@@ -41602,9 +41580,7 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [],
       "initialEditorialStatusBeforeConsolidation": "verified",
-      "group_ids": [
-        "group_016"
-      ],
+      "group_ids": [],
       "curated_runtime": true,
       "editorial_review": {
         "workflow_status": "completed",
@@ -41784,11 +41760,7 @@
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [],
       "initialEditorialStatusBeforeConsolidation": "verified",
-      "group_ids": [
-        "group_001",
-        "group_003",
-        "group_004"
-      ],
+      "group_ids": [],
       "curated_runtime": true,
       "editorial_review": {
         "workflow_status": "completed",
@@ -42853,6 +42825,486 @@
           "https://quran.com/ash-shuara/169"
         ],
         "review_batch": "quranic-coverage-2026-12-27",
+        "review_source_file": null,
+        "initial_source_editorial_status": "verified"
+      },
+      "count_settings": {
+        "default": {
+          "display": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+          "value": 1,
+          "options": [
+            1
+          ],
+          "flexible": true,
+          "source": "editorial_review_no_fixed_count_default_one",
+          "editable": true
+        },
+        "ijtihadi": {
+          "value": 1,
+          "source": "default_fallback",
+          "is_fallback": true,
+          "editable": true,
+          "rule_id": null
+        }
+      }
+    },
+    {
+      "id": 430,
+      "name": "",
+      "text": "{رَبِّ هَبْ لِي مِن لَّدُنكَ ذُرِّيَّةً طَيِّبَةً ۖ إِنَّكَ سَمِيعُ الدُّعَاءِ (38)} [آل عمران: 38]",
+      "benefit": "دعاء زكريا عليه السلام بطلب الذرية الطيبة.",
+      "default_count": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+      "source": "الْقُرْآنُ الْكَرِيمُ [آل عمران: 38].",
+      "reliability": "قرآن ثابت",
+      "plain_text": "رب هب لي من لدنك ذريه طيبه انك سميع الدعاء 38 ال عمران 38",
+      "numeric_count": "1",
+      "ijtihadi_count": null,
+      "groups": [
+        "أدعية القرآن"
+      ],
+      "source_ids": [
+        430
+      ],
+      "count_variants": [
+        {
+          "source_id": 430,
+          "count": "لَا يَرِدُ عَدَدٌ مَخْصُوصٌ",
+          "numeric_count": "1",
+          "ijtihadi_count": null,
+          "source": "الْقُرْآنُ الْكَرِيمُ [آل عمران: 38]."
+        }
+      ],
+      "local_numbers": {
+        "أدعية القرآن": 58
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [],
+      "source_group_rows": {},
+      "source_local_numbers": {},
+      "source_subgroups": {},
+      "editorialStatus": "verified",
+      "review_workflow_status": "completed",
+      "editorial_review_record_ids": [],
+      "initialEditorialStatusBeforeConsolidation": "verified",
+      "group_ids": [
+        "group_002"
+      ],
+      "curated_runtime": true,
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "curated_addition",
+        "source_ids_reviewed": [
+          430
+        ],
+        "source_status": "آية قرآنية ثابتة",
+        "verdict": "دعاء قرآني ثابت منسوب إلى زكريا عليه السلام؛ لا يثبت له عدد تعبدي مخصوص.",
+        "detail": "الجزء المنقول هو لفظ دعاء زكريا نفسه في آل عمران 3:38؛ حُذفت عبارة السرد السابقة «هنالك دعا زكريا ربه قال» لأنها ليست من متن الدعاء.",
+        "action": "يعتمد لفظ الدعاء القرآني للتلاوة والدعاء والتدبر دون عدد أو توقيت مخصوص.",
+        "references": [
+          "https://quran.com/ali-imran/38"
+        ],
+        "review_batch": "quranic-prophet-dua-coverage-2026-12-27",
+        "review_source_file": null,
+        "initial_source_editorial_status": "verified"
+      },
+      "count_settings": {
+        "default": {
+          "display": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+          "value": 1,
+          "options": [
+            1
+          ],
+          "flexible": true,
+          "source": "editorial_review_no_fixed_count_default_one",
+          "editable": true
+        },
+        "ijtihadi": {
+          "value": 1,
+          "source": "default_fallback",
+          "is_fallback": true,
+          "editable": true,
+          "rule_id": null
+        }
+      }
+    },
+    {
+      "id": 431,
+      "name": "",
+      "text": "{رَبَّنَآ إِنِّيٓ أَسْكَنتُ مِن ذُرِّيَّتِي بِوَادٍ غَيْرِ ذِي زَرْعٍ عِندَ بَيْتِكَ الْمُحَرَّمِ رَبَّنَا لِيُقِيمُوا الصَّلَاةَ فَاجْعَلْ أَفْـِٔدَةً مِّنَ النَّاسِ تَهْوِيٓ إِلَيْهِمْ وَارْزُقْهُم مِّنَ الثَّمَرَاتِ لَعَلَّهُمْ يَشْكُرُونَ (37)} [إبراهيم: 37]",
+      "benefit": "دعاء إبراهيم عليه السلام لأهله عند البيت الحرام.",
+      "default_count": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+      "source": "الْقُرْآنُ الْكَرِيمُ [إبراهيم: 37].",
+      "reliability": "قرآن ثابت",
+      "plain_text": "ربنا اني اسكنت من ذريتي بواد غير ذي زرع عند بيتك المحرم ربنا ليقيموا الصلاه فاجعل افئده من الناس تهوي اليهم وارزقهم من الثمرات لعلهم يشكرون 37 ابراهيم 37",
+      "numeric_count": "1",
+      "ijtihadi_count": null,
+      "groups": [
+        "أدعية القرآن"
+      ],
+      "source_ids": [
+        431
+      ],
+      "count_variants": [
+        {
+          "source_id": 431,
+          "count": "لَا يَرِدُ عَدَدٌ مَخْصُوصٌ",
+          "numeric_count": "1",
+          "ijtihadi_count": null,
+          "source": "الْقُرْآنُ الْكَرِيمُ [إبراهيم: 37]."
+        }
+      ],
+      "local_numbers": {
+        "أدعية القرآن": 59
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [],
+      "source_group_rows": {},
+      "source_local_numbers": {},
+      "source_subgroups": {},
+      "editorialStatus": "verified",
+      "review_workflow_status": "completed",
+      "editorial_review_record_ids": [],
+      "initialEditorialStatusBeforeConsolidation": "verified",
+      "group_ids": [
+        "group_002"
+      ],
+      "curated_runtime": true,
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "curated_addition",
+        "source_ids_reviewed": [
+          431
+        ],
+        "source_status": "آية قرآنية ثابتة",
+        "verdict": "دعاء قرآني ثابت منسوب إلى إبراهيم عليه السلام؛ لا يثبت له عدد تعبدي مخصوص.",
+        "detail": "الآية كاملة دعاء إبراهيم عليه السلام، وفيها سؤال إقامة الصلاة ومودة الناس والرزق بالشكر. اعتمد النص القرآني كما في المصحف.",
+        "action": "يعتمد لفظ الدعاء القرآني للتلاوة والدعاء والتدبر دون عدد أو توقيت مخصوص.",
+        "references": [
+          "https://quran.com/ibrahim/37"
+        ],
+        "review_batch": "quranic-prophet-dua-coverage-2026-12-27",
+        "review_source_file": null,
+        "initial_source_editorial_status": "verified"
+      },
+      "count_settings": {
+        "default": {
+          "display": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+          "value": 1,
+          "options": [
+            1
+          ],
+          "flexible": true,
+          "source": "editorial_review_no_fixed_count_default_one",
+          "editable": true
+        },
+        "ijtihadi": {
+          "value": 1,
+          "source": "default_fallback",
+          "is_fallback": true,
+          "editable": true,
+          "rule_id": null
+        }
+      }
+    },
+    {
+      "id": 432,
+      "name": "",
+      "text": "{رَبَّنَا افْتَحْ بَيْنَنَا وَبَيْنَ قَوْمِنَا بِالْحَقِّ وَأَنتَ خَيْرُ الْفَاتِحِينَ (89)} [الأعراف: 89]",
+      "benefit": "دعاء شعيب عليه السلام بطلب الحكم بالحق بينه وبين قومه.",
+      "default_count": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+      "source": "الْقُرْآنُ الْكَرِيمُ [الأعراف: 89].",
+      "reliability": "قرآن ثابت",
+      "plain_text": "ربنا افتح بيننا وبين قومنا بالحق وانت خير الفاتحين 89 الاعراف 89",
+      "numeric_count": "1",
+      "ijtihadi_count": null,
+      "groups": [
+        "أدعية القرآن"
+      ],
+      "source_ids": [
+        432
+      ],
+      "count_variants": [
+        {
+          "source_id": 432,
+          "count": "لَا يَرِدُ عَدَدٌ مَخْصُوصٌ",
+          "numeric_count": "1",
+          "ijtihadi_count": null,
+          "source": "الْقُرْآنُ الْكَرِيمُ [الأعراف: 89]."
+        }
+      ],
+      "local_numbers": {
+        "أدعية القرآن": 60
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [],
+      "source_group_rows": {},
+      "source_local_numbers": {},
+      "source_subgroups": {},
+      "editorialStatus": "verified",
+      "review_workflow_status": "completed",
+      "editorial_review_record_ids": [],
+      "initialEditorialStatusBeforeConsolidation": "verified",
+      "group_ids": [
+        "group_002"
+      ],
+      "curated_runtime": true,
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "curated_addition",
+        "source_ids_reviewed": [
+          432
+        ],
+        "source_status": "آية قرآنية ثابتة",
+        "verdict": "دعاء قرآني ثابت منسوب إلى شعيب عليه السلام؛ لا يثبت له عدد تعبدي مخصوص.",
+        "detail": "أُدرج موضع الدعاء من ختام الأعراف 7:89 على لسان شعيب عليه السلام؛ لم تُدرج بقية الآية لأنها تقرير وسياق قبل الدعاء.",
+        "action": "يعتمد لفظ الدعاء القرآني للتلاوة والدعاء والتدبر دون عدد أو توقيت مخصوص.",
+        "references": [
+          "https://quran.com/al-araf/89"
+        ],
+        "review_batch": "quranic-prophet-dua-coverage-2026-12-27",
+        "review_source_file": null,
+        "initial_source_editorial_status": "verified"
+      },
+      "count_settings": {
+        "default": {
+          "display": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+          "value": 1,
+          "options": [
+            1
+          ],
+          "flexible": true,
+          "source": "editorial_review_no_fixed_count_default_one",
+          "editable": true
+        },
+        "ijtihadi": {
+          "value": 1,
+          "source": "default_fallback",
+          "is_fallback": true,
+          "editable": true,
+          "rule_id": null
+        }
+      }
+    },
+    {
+      "id": 433,
+      "name": "",
+      "text": "{قَالَ رَبِّ اغْفِرْ لِي وَلِأَخِي وَأَدْخِلْنَا فِي رَحْمَتِكَ ۖ وَأَنتَ أَرْحَمُ الرَّاحِمِينَ (151)} [الأعراف: 151]",
+      "benefit": "دعاء موسى عليه السلام بالمغفرة له ولأخيه وإدخالهما في رحمة الله.",
+      "default_count": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+      "source": "الْقُرْآنُ الْكَرِيمُ [الأعراف: 151].",
+      "reliability": "قرآن ثابت",
+      "plain_text": "قال رب اغفر لي ولاخي وادخلنا في رحمتك وانت ارحم الراحمين 151 الاعراف 151",
+      "numeric_count": "1",
+      "ijtihadi_count": null,
+      "groups": [
+        "أدعية القرآن"
+      ],
+      "source_ids": [
+        433
+      ],
+      "count_variants": [
+        {
+          "source_id": 433,
+          "count": "لَا يَرِدُ عَدَدٌ مَخْصُوصٌ",
+          "numeric_count": "1",
+          "ijtihadi_count": null,
+          "source": "الْقُرْآنُ الْكَرِيمُ [الأعراف: 151]."
+        }
+      ],
+      "local_numbers": {
+        "أدعية القرآن": 61
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [],
+      "source_group_rows": {},
+      "source_local_numbers": {},
+      "source_subgroups": {},
+      "editorialStatus": "verified",
+      "review_workflow_status": "completed",
+      "editorial_review_record_ids": [],
+      "initialEditorialStatusBeforeConsolidation": "verified",
+      "group_ids": [
+        "group_002"
+      ],
+      "curated_runtime": true,
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "curated_addition",
+        "source_ids_reviewed": [
+          433
+        ],
+        "source_status": "آية قرآنية ثابتة",
+        "verdict": "دعاء قرآني ثابت منسوب إلى موسى عليه السلام؛ لا يثبت له عدد تعبدي مخصوص.",
+        "detail": "دعاء موسى عليه السلام في الأعراف 7:151، بالنص القرآني.",
+        "action": "يعتمد لفظ الدعاء القرآني للتلاوة والدعاء والتدبر دون عدد أو توقيت مخصوص.",
+        "references": [
+          "https://quran.com/al-araf/151"
+        ],
+        "review_batch": "quranic-prophet-dua-coverage-2026-12-27",
+        "review_source_file": null,
+        "initial_source_editorial_status": "verified"
+      },
+      "count_settings": {
+        "default": {
+          "display": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+          "value": 1,
+          "options": [
+            1
+          ],
+          "flexible": true,
+          "source": "editorial_review_no_fixed_count_default_one",
+          "editable": true
+        },
+        "ijtihadi": {
+          "value": 1,
+          "source": "default_fallback",
+          "is_fallback": true,
+          "editable": true,
+          "rule_id": null
+        }
+      }
+    },
+    {
+      "id": 434,
+      "name": "",
+      "text": "{قَالَ رَبِّ إِنِّي ظَلَمْتُ نَفْسِي فَاغْفِرْ لِي (16)} [القصص: 16]",
+      "benefit": "دعاء موسى عليه السلام بالاعتراف والتوبة وطلب المغفرة.",
+      "default_count": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+      "source": "الْقُرْآنُ الْكَرِيمُ [القصص: 16].",
+      "reliability": "قرآن ثابت",
+      "plain_text": "قال رب اني ظلمت نفسي فاغفر لي 16 القصص 16",
+      "numeric_count": "1",
+      "ijtihadi_count": null,
+      "groups": [
+        "أدعية القرآن"
+      ],
+      "source_ids": [
+        434
+      ],
+      "count_variants": [
+        {
+          "source_id": 434,
+          "count": "لَا يَرِدُ عَدَدٌ مَخْصُوصٌ",
+          "numeric_count": "1",
+          "ijtihadi_count": null,
+          "source": "الْقُرْآنُ الْكَرِيمُ [القصص: 16]."
+        }
+      ],
+      "local_numbers": {
+        "أدعية القرآن": 62
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [],
+      "source_group_rows": {},
+      "source_local_numbers": {},
+      "source_subgroups": {},
+      "editorialStatus": "verified",
+      "review_workflow_status": "completed",
+      "editorial_review_record_ids": [],
+      "initialEditorialStatusBeforeConsolidation": "verified",
+      "group_ids": [
+        "group_002"
+      ],
+      "curated_runtime": true,
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "curated_addition",
+        "source_ids_reviewed": [
+          434
+        ],
+        "source_status": "آية قرآنية ثابتة",
+        "verdict": "دعاء قرآني ثابت منسوب إلى موسى عليه السلام؛ لا يثبت له عدد تعبدي مخصوص.",
+        "detail": "المتن هو قول موسى عليه السلام في القصص 28:16 فقط؛ لم تُضم إليه جملة «فغفر له» لأنها خبر من الله وليست من الدعاء.",
+        "action": "يعتمد لفظ الدعاء القرآني للتلاوة والدعاء والتدبر دون عدد أو توقيت مخصوص.",
+        "references": [
+          "https://quran.com/al-qasas/16"
+        ],
+        "review_batch": "quranic-prophet-dua-coverage-2026-12-27",
+        "review_source_file": null,
+        "initial_source_editorial_status": "verified"
+      },
+      "count_settings": {
+        "default": {
+          "display": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+          "value": 1,
+          "options": [
+            1
+          ],
+          "flexible": true,
+          "source": "editorial_review_no_fixed_count_default_one",
+          "editable": true
+        },
+        "ijtihadi": {
+          "value": 1,
+          "source": "default_fallback",
+          "is_fallback": true,
+          "editable": true,
+          "rule_id": null
+        }
+      }
+    },
+    {
+      "id": 435,
+      "name": "",
+      "text": "{قَالَ رَبِّ اغْفِرْ لِي وَهَبْ لِي مُلْكًا لَّا يَنبَغِي لِأَحَدٍ مِّن بَعْدِيٓ ۖ إِنَّكَ أَنتَ الْوَهَّابُ (35)} [ص: 35]",
+      "benefit": "دعاء سليمان عليه السلام بالمغفرة وطلب الملك.",
+      "default_count": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+      "source": "الْقُرْآنُ الْكَرِيمُ [ص: 35].",
+      "reliability": "قرآن ثابت",
+      "plain_text": "قال رب اغفر لي وهب لي ملكا لا ينبغي لاحد من بعدي انك انت الوهاب 35 ص 35",
+      "numeric_count": "1",
+      "ijtihadi_count": null,
+      "groups": [
+        "أدعية القرآن"
+      ],
+      "source_ids": [
+        435
+      ],
+      "count_variants": [
+        {
+          "source_id": 435,
+          "count": "لَا يَرِدُ عَدَدٌ مَخْصُوصٌ",
+          "numeric_count": "1",
+          "ijtihadi_count": null,
+          "source": "الْقُرْآنُ الْكَرِيمُ [ص: 35]."
+        }
+      ],
+      "local_numbers": {
+        "أدعية القرآن": 63
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [],
+      "source_group_rows": {},
+      "source_local_numbers": {},
+      "source_subgroups": {},
+      "editorialStatus": "verified",
+      "review_workflow_status": "completed",
+      "editorial_review_record_ids": [],
+      "initialEditorialStatusBeforeConsolidation": "verified",
+      "group_ids": [
+        "group_002"
+      ],
+      "curated_runtime": true,
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "curated_addition",
+        "source_ids_reviewed": [
+          435
+        ],
+        "source_status": "آية قرآنية ثابتة",
+        "verdict": "دعاء قرآني ثابت منسوب إلى سليمان عليه السلام؛ لا يثبت له عدد تعبدي مخصوص.",
+        "detail": "دعاء سليمان عليه السلام في ص 38:35، ويُثبت كنص قرآني دون تحويل مضمون طلب الملك إلى وعد أو فضيلة للقارئ.",
+        "action": "يعتمد لفظ الدعاء القرآني للتلاوة والدعاء والتدبر دون عدد أو توقيت مخصوص.",
+        "references": [
+          "https://quran.com/sad/35"
+        ],
+        "review_batch": "quranic-prophet-dua-coverage-2026-12-27",
         "review_source_file": null,
         "initial_source_editorial_status": "verified"
       },
@@ -62343,7 +62795,13 @@
         152,
         153,
         161,
-        168
+        168,
+        430,
+        431,
+        432,
+        433,
+        434,
+        435
       ],
       "count_overrides": {},
       "count_rules": [],
@@ -63158,13 +63616,13 @@
   ],
   "group_catalog_summary": {
     "group_count": 28,
-    "unique_item_count": 395,
+    "unique_item_count": 401,
     "membership_reference_count": 576,
     "duplicate_item_payloads_in_groups": 0,
     "membership_source": "master_items[].source_matrix_groups",
     "source_matrix_memberships_match": true,
-    "runtime_membership_reference_count": 606,
-    "curated_runtime_membership_reference_count": 30,
+    "runtime_membership_reference_count": 612,
+    "curated_runtime_membership_reference_count": 36,
     "raw_source_matrix_membership_count": 579,
     "canonicalized_source_matrix_membership_count": 576
   },
@@ -63608,17 +64066,29 @@
             111,
             126,
             428,
-            168
+            168,
+            430,
+            431,
+            432,
+            433,
+            434,
+            435
           ],
           "origin": "curated_runtime",
-          "description": "فهرس موضوعي للأدعية المنسوبة صراحةً إلى الأنبياء في القرآن، مع إدراج الدعاء النبوي «ربنا آتنا في الدنيا حسنة...» لثبوت كونه من أكثر دعاء النبي ﷺ كما في الصحيحين. يشمل دعاء آدم وحواء، وإبراهيم وإسماعيل، ونوح، وموسى، ويوسف، وزكريا، وأيوب، ويونس، وعيسى، وسليمان، ولوط، والنبي محمد ﷺ. أزيلت الإحالات الجزئية المكررة للسجلين 61 و65 لأن معانيهما داخلة في السجلين الكاملين 60 و66. السجل 85 دعاء مأمور به للنبي ﷺ، والسجل 92 دعاء قرآني على لسانه. لا يثبت لهذا الجمع عدد أو توقيت تعبدي.",
+          "description": "فهرس موضوعي للأدعية المنسوبة صراحةً إلى الأنبياء في القرآن، مع إدراج الدعاء النبوي «ربنا آتنا في الدنيا حسنة...» لثبوت كونه من أكثر دعاء النبي ﷺ كما في الصحيحين. يشمل دعاء آدم وحواء، وإبراهيم وإسماعيل، ونوح، وموسى، ويوسف، وزكريا، وأيوب، ويونس، وعيسى، وسليمان، وشعيب، ولوط، والنبي محمد ﷺ. أزيلت الإحالات الجزئية المكررة للسجلين 61 و65 لأن معانيهما داخلة في السجلين الكاملين 60 و66. السجل 85 دعاء مأمور به للنبي ﷺ، والسجل 92 دعاء قرآني على لسانه. لا يثبت لهذا الجمع عدد أو توقيت تعبدي.",
           "item_notes": {
             "12": "دعاء نبوي ثابت؛ ثبت في الصحيحين أنه كان أكثر دعاء النبي ﷺ.",
             "73": "دعاء أمر الله نبيه ﷺ أن يقوله عند الدخول والخروج: ﴿رَبِّ أَدْخِلْنِي مُدْخَلَ صِدْقٍ وَأَخْرِجْنِي مُخْرَجَ صِدْقٍ﴾ (الإسراء 80).",
             "85": "دعاء أمر الله نبيه ﷺ أن يسأله: ﴿رَبِّ زِدْنِي عِلْمًا﴾.",
             "92": "دعاء النبي ﷺ الوارد على لسانه في سورة الأنبياء.",
             "95": "دعاء أمر الله نبيه ﷺ أن يقوله استعاذةً من همزات الشياطين وحضورهم (المؤمنون 97–98).",
-            "98": "دعاء أمر الله نبيه ﷺ أن يقوله: ﴿رَبِّ اغْفِرْ وَارْحَمْ﴾ (المؤمنون 118)."
+            "98": "دعاء أمر الله نبيه ﷺ أن يقوله: ﴿رَبِّ اغْفِرْ وَارْحَمْ﴾ (المؤمنون 118).",
+            "430": "زكريا عليه السلام: الجزء المنقول هو لفظ دعاء زكريا نفسه في آل عمران 3:38؛ حُذفت عبارة السرد السابقة «هنالك دعا زكريا ربه قال» لأنها ليست من متن الدعاء. لا يثبت لهذا الدعاء عدد مخصوص.",
+            "431": "إبراهيم عليه السلام: الآية كاملة دعاء إبراهيم عليه السلام، وفيها سؤال إقامة الصلاة ومودة الناس والرزق بالشكر. اعتمد النص القرآني كما في المصحف. لا يثبت لهذا الدعاء عدد مخصوص.",
+            "432": "شعيب عليه السلام: أُدرج موضع الدعاء من ختام الأعراف 7:89 على لسان شعيب عليه السلام؛ لم تُدرج بقية الآية لأنها تقرير وسياق قبل الدعاء. لا يثبت لهذا الدعاء عدد مخصوص.",
+            "433": "موسى عليه السلام: دعاء موسى عليه السلام في الأعراف 7:151، بالنص القرآني. لا يثبت لهذا الدعاء عدد مخصوص.",
+            "434": "موسى عليه السلام: المتن هو قول موسى عليه السلام في القصص 28:16 فقط؛ لم تُضم إليه جملة «فغفر له» لأنها خبر من الله وليست من الدعاء. لا يثبت لهذا الدعاء عدد مخصوص.",
+            "435": "سليمان عليه السلام: دعاء سليمان عليه السلام في ص 38:35، ويُثبت كنص قرآني دون تحويل مضمون طلب الملك إلى وعد أو فضيلة للقارئ. لا يثبت لهذا الدعاء عدد مخصوص."
           }
         }
       ],
@@ -64951,12 +65421,12 @@
     "subgroup_count": 109,
     "explicit_subgroup_memberships": 414,
     "group_items_without_source_subgroup": 2,
-    "note": "الفروع الفرعية تشير إلى السجلات الموحدة ولا تنسخ نصوصها؛ وقد تتكرر الإشارة إلى السجل نفسه في أكثر من فرع موضوعي، ويزال التكرار فقط عند تكوين مجموعة مركبة. توسعت الأوراد اليومية بفروع العين والحسد أولًا، ثم آيات الرقية المتعلقة بالسحر، ثم الأدعية والرقى العامة المصاحبة، مع إعادة استخدام السجلات الموجودة وعدم تغيير عضويات مصفوفة المصدر. توسعت الطهارة باستخدام سجلي دخول وخروج الخلاء (236، 237)، مع إبقاء ذكر ما بعد الوضوء في السجل الموجود (320) دون إنشاء نسخة. أضيف السجل 412 لتجميع لفظ التسمية قبل الطعام ولفظ التسمية عند النسيان مع توثيق مصادر كل سياق، وأضيف سجل عيادة المريض (413). وأُحيل سجل الرجوع من السفر (414) إلى السجل الموحد المطابق (324) مع حفظ بيانات المصدر. أضيفت فروع تشغيلية مكملة للأدعية القرآنية والرزق والرقية وأذكار الصلاة بإعادة استخدام السجلات الموجودة. أضيفت السجلات القرآنية (415–422) للتلاوة والتدبر، مع عدم نسبة عدد أو تخصيص تعبدي غير ثابت. تبقى النصوص والمصادر والأعداد الأصلية محفوظة، وتفصل الأعداد الاجتهادية عن الثابتة. أُنجزت مراجعة تغطية الفروع للمجموعات الرئيسية: أُنشئ 39 فرعًا موضوعيًا تشغيليًا جديدًا يربط 96 موضعًا موجودًا بالفعل في مجموعاته الأم، دون نسخ النصوص أو تغيير مصفوفة المصدر. بقي موضعان دون فرع فرعي مناسب: السجل 343 (دعاء الاستخارة) داخل المجموعة الأم «أدعية وآيات الرزق»، والسجل 196 (الاستعاذة العامة) داخل المجموعة الأم «أذكار السفر». تُرك كل منهما في موضعه الأصلي دون تصنيف قسري أو إعادة تصنيف. كما دُمج موضع السجل 342 المطابق للسجل 198 في المجموعة الموحدة، مع الاحتفاظ بسجل الإحالة ومصدره وموضعه. أُنشئ فهرس تسلسلي لما بعد الصلاة من أربعة سجلات موحدة: التسبيح 33، التحميد 33، التكبير 33، والتهليل مرة لإتمام المائة. ووُحّدت المتون المتطابقة في السجل canonical مع إبقاء سجلات الإحالة كاملة، وحُفظ اختلاف العدد حسب المجموعة/الفرع عبر count_overrides. بقي اختلاف لفظ التسمية قبل الطعام وعند النسيان منفصلًا لأن صيغ الروايات ليست متطابقة. أُضيفت سبعة أدعية قرآنية مستقلة بعد فحص تغطية مجموعة أدعية القرآن: البقرة 127–129، وإبراهيم 35، وغافر 9، والقمر 10، والشعراء 169. رُتبت حسب المصحف، وأُنشئ فرعان موضوعيان، مع إبقاء العدد مفتوحًا وعدم نسبة فضل أو توقيت مخصوص. أُضيف السجل 302 الموجود أصلًا إلى فهرس جوامع الدعاء النبوي؛ لم يُنسخ النص ولم تُغيّر عضويته المصدرية. أُضيف فهرس «أدعية الأنبياء» 🕊️ داخل «أدعية القرآن»، ويربط 32 موضعًا موجودًا بالفعل عبر 13 نبيًا. أزيلت إحالتان جزئيتان مكررتان (61 و65)، وأُدرجت الأدعية المأمور بها للنبي ﷺ (73 و85 و95 و98 و92) والدعاء النبوي الثابت في الصحيحين (12)، مع تمييز أنواعها في item_notes. لا تنسخ الفروع النصوص ولا تغيّر عضويات المصدر. أضيفت أيقونات إلى المجموعات الرئيسية الـ28 والفروع الـ109، وتُقرأ من JSON لعرضها في قائمة الأذكار.",
+    "note": "الفروع الفرعية تشير إلى السجلات الموحدة ولا تنسخ نصوصها؛ وقد تتكرر الإشارة إلى السجل نفسه في أكثر من فرع موضوعي، ويزال التكرار فقط عند تكوين مجموعة مركبة. توسعت الأوراد اليومية بفروع العين والحسد أولًا، ثم آيات الرقية المتعلقة بالسحر، ثم الأدعية والرقى العامة المصاحبة، مع إعادة استخدام السجلات الموجودة وعدم تغيير عضويات مصفوفة المصدر. توسعت الطهارة باستخدام سجلي دخول وخروج الخلاء (236، 237)، مع إبقاء ذكر ما بعد الوضوء في السجل الموجود (320) دون إنشاء نسخة. أضيف السجل 412 لتجميع لفظ التسمية قبل الطعام ولفظ التسمية عند النسيان مع توثيق مصادر كل سياق، وأضيف سجل عيادة المريض (413). وأُحيل سجل الرجوع من السفر (414) إلى السجل الموحد المطابق (324) مع حفظ بيانات المصدر. أضيفت فروع تشغيلية مكملة للأدعية القرآنية والرزق والرقية وأذكار الصلاة بإعادة استخدام السجلات الموجودة. أضيفت السجلات القرآنية (415–422) للتلاوة والتدبر، مع عدم نسبة عدد أو تخصيص تعبدي غير ثابت. تبقى النصوص والمصادر والأعداد الأصلية محفوظة، وتفصل الأعداد الاجتهادية عن الثابتة. أُنجزت مراجعة تغطية الفروع للمجموعات الرئيسية: أُنشئ 39 فرعًا موضوعيًا تشغيليًا جديدًا يربط 96 موضعًا موجودًا بالفعل في مجموعاته الأم، دون نسخ النصوص أو تغيير مصفوفة المصدر. بقي موضعان دون فرع فرعي مناسب: السجل 343 (دعاء الاستخارة) داخل المجموعة الأم «أدعية وآيات الرزق»، والسجل 196 (الاستعاذة العامة) داخل المجموعة الأم «أذكار السفر». تُرك كل منهما في موضعه الأصلي دون تصنيف قسري أو إعادة تصنيف. كما دُمج موضع السجل 342 المطابق للسجل 198 في المجموعة الموحدة، مع الاحتفاظ بسجل الإحالة ومصدره وموضعه. أُنشئ فهرس تسلسلي لما بعد الصلاة من أربعة سجلات موحدة: التسبيح 33، التحميد 33، التكبير 33، والتهليل مرة لإتمام المائة. ووُحّدت المتون المتطابقة في السجل canonical مع إبقاء سجلات الإحالة كاملة، وحُفظ اختلاف العدد حسب المجموعة/الفرع عبر count_overrides. بقي اختلاف لفظ التسمية قبل الطعام وعند النسيان منفصلًا لأن صيغ الروايات ليست متطابقة. أُضيفت سبعة أدعية قرآنية مستقلة بعد فحص تغطية مجموعة أدعية القرآن: البقرة 127–129، وإبراهيم 35، وغافر 9، والقمر 10، والشعراء 169. رُتبت حسب المصحف، وأُنشئ فرعان موضوعيان، مع إبقاء العدد مفتوحًا وعدم نسبة فضل أو توقيت مخصوص. أُضيف السجل 302 الموجود أصلًا إلى فهرس جوامع الدعاء النبوي؛ لم يُنسخ النص ولم تُغيّر عضويته المصدرية. أُضيف فهرس «أدعية الأنبياء» 🕊️ داخل «أدعية القرآن»، ويربط 32 موضعًا موجودًا بالفعل عبر 13 نبيًا. أزيلت إحالتان جزئيتان مكررتان (61 و65)، وأُدرجت الأدعية المأمور بها للنبي ﷺ (73 و85 و95 و98 و92) والدعاء النبوي الثابت في الصحيحين (12)، مع تمييز أنواعها في item_notes. لا تنسخ الفروع النصوص ولا تغيّر عضويات المصدر. أضيفت أيقونات إلى المجموعات الرئيسية الـ28 والفروع الـ109، وتُقرأ من JSON لعرضها في قائمة الأذكار. وأُضيفت ستة مواضع دعاء قرآنية كانت فجوات تغطية: آل عمران 38، وإبراهيم 37، والأعراف 89 و151، والقصص 16، وص 35؛ أُنشئت لها سجلات مستقلة 430–435، وأُدرجت في فهرس أدعية الأنبياء دون عدد مخصوص. أصبح الفهرس 38 موضعًا عبر 14 نبيًا، مع فصل ألفاظ الدعاء عن السرد القرآني.",
     "overlapping_memberships_allowed": true,
     "source_derived_subgroup_count": 42,
     "curated_runtime_subgroup_count": 67,
-    "curated_runtime_subgroup_memberships": 249,
-    "curated_runtime_memberships": 249
+    "curated_runtime_subgroup_memberships": 255,
+    "curated_runtime_memberships": 255
   },
   "custom_group_model": {
     "version": 1,
@@ -65346,7 +65816,7 @@
       }
     ],
     "source_matrix_membership_count": 579,
-    "runtime_group_placement_count": 606,
+    "runtime_group_placement_count": 612,
     "quality_followup_record_ids": [],
     "completed": true,
     "non_destructive": true,
@@ -65989,5 +66459,31 @@
       "evidence_note": "حديث أبي هريرة في صحيح مسلم 597a: التسبيح 33، والتحميد 33، والتكبير 33، ثم التهليل مرة لإتمام المائة.",
       "display_note": "يعرض التسلسل كورد واحد بأربع خطوات قابلة للعد؛ وكل ذكر يبقى سجلًا مستقلًا في المكتبة."
     }
-  ]
+  ],
+  "total_master_records": 412,
+  "prophet_dua_coverage_audit": {
+    "version": 1,
+    "review_date": "2026-12-27",
+    "previous_indexed_positions": 32,
+    "current_indexed_positions": 38,
+    "previous_gap_references": [
+      "https://quran.com/ibrahim/37",
+      "https://quran.com/ali-imran/38",
+      "https://quran.com/al-araf/151",
+      "https://quran.com/al-qasas/16",
+      "https://quran.com/al-araf/89",
+      "https://quran.com/sad/35"
+    ],
+    "added_record_ids": [
+      430,
+      431,
+      432,
+      433,
+      434,
+      435
+    ],
+    "subgroup_id": "group_002_sub_07",
+    "parent_group_id": "group_002",
+    "note": "أُضيفت ألفاظ الدعاء فقط، مع استبعاد العبارات السردية غير الداخلة في قول النبي، ودون اختلاق عدد أو فضل."
+  }
 }
