@@ -3691,6 +3691,7 @@ private fun AzkarApp(
                     fontFamilyChoice = appSettings.accessibility.fontFamily
                 ) {
                     AzkarManagementCenterScreen(
+                        activeContent = contentPackages.firstOrNull(),
                         onBack = { showAzkarManagementCenter = false; showHomeDashboard = true },
                         onOpenDailyManager = { showAzkarManagementCenter = false; showDailyEncyclopediaManager = true },
                         onOpenEncyclopedia = { showAzkarManagementCenter = false; showContentManagement = true },
