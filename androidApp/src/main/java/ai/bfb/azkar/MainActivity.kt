@@ -655,15 +655,35 @@ private fun AzkarApp(
     var adhkarBrowseLevel by remember { mutableIntStateOf(0) }
     var expandedCategoryIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     var contentPackages by remember(context) { mutableStateOf<List<ContentPackage>>(emptyList()) }
+    var adhkarGroupIcons by remember(context) { mutableStateOf<Map<String, String>>(emptyMap()) }
     var contentStorageError by remember { mutableStateOf<String?>(null) }
     var contentLoading by remember { mutableStateOf(true) }
     LaunchedEffect(context, contentRevision) {
         contentLoading = true
         val loadResult = withContext(Dispatchers.IO) {
             val repository = LocalContentRepository(context.applicationContext)
+            var sourceGroupIcons = emptyMap<String, String>()
             val sourceResult = runCatching {
                 val sourceJson = context.assets.open("content/azkar-encyclopedia-v12.source.json")
                     .bufferedReader(Charsets.UTF_8).use { reader -> reader.readText() }
+                val root = org.json.JSONObject(sourceJson)
+                val icons = linkedMapOf<String, String>()
+                val groups = root.optJSONArray("group_catalog")
+                if (groups != null) for (index in 0 until groups.length()) {
+                    val group = groups.getJSONObject(index)
+                    val icon = group.optString("icon").trim()
+                    if (icon.isNotEmpty()) icons[group.optString("id")] = icon
+                }
+                val subgroupCatalog = root.optJSONArray("subgroup_catalog")
+                if (subgroupCatalog != null) for (groupIndex in 0 until subgroupCatalog.length()) {
+                    val subgroups = subgroupCatalog.getJSONObject(groupIndex).optJSONArray("subgroups") ?: continue
+                    for (subgroupIndex in 0 until subgroups.length()) {
+                        val subgroup = subgroups.getJSONObject(subgroupIndex)
+                        val icon = subgroup.optString("icon").trim()
+                        if (icon.isNotEmpty()) icons[subgroup.optString("id")] = icon
+                    }
+                }
+                sourceGroupIcons = icons
                 AzkarEncyclopediaJsonImporter.importDraft(sourceJson, stableEncyclopediaBatchId(sourceJson))
             }
             var storageError = sourceResult.exceptionOrNull()?.let {
@@ -676,10 +696,11 @@ private fun AzkarApp(
                         storageError = failure.message ?: "تعذر تثبيت ملف الأذكار المعتمد."
                     }.getOrNull()
             } else null
-            (listOfNotNull(installedPackage)) to storageError
+            Triple(listOfNotNull(installedPackage), storageError, sourceGroupIcons)
         }
         contentPackages = loadResult.first
         contentStorageError = loadResult.second
+        adhkarGroupIcons = loadResult.third
         contentLoading = false
     }
     val hasUnapprovedContent = contentPackages.any { it.batch.status != BatchStatus.APPROVED }
@@ -2993,7 +3014,7 @@ private fun AzkarApp(
                                     .filter { it.categoryId == categoryId && it.subgroupId != null && it.subgroupLabel != null }
                                     .groupBy { it.subgroupId!! }
                                     .map { (id, entries) ->
-                                        AdhkarLandingSubgroup(id, entries.first().subgroupLabel.orEmpty(), entries.size)
+                                        AdhkarLandingSubgroup(id, entries.first().subgroupLabel.orEmpty(), entries.size, adhkarGroupIcons[id] ?: "📿")
                                     }
                                     .let { values ->
                                         val saved = prefs.getString("adhkar_subgroup_order_$categoryId", null)
@@ -3001,7 +3022,7 @@ private fun AzkarApp(
                                         val rank = saved.withIndex().associate { it.value to it.index }
                                         values.sortedBy { subgroup -> rank[subgroup.id] ?: Int.MAX_VALUE }
                                     }
-                                AdhkarLandingCollection(categoryId, categoryLabel, count, subgroups)
+                                AdhkarLandingCollection(categoryId, categoryLabel, count, adhkarGroupIcons[categoryId] ?: "📿", subgroups)
                             }
                             AdhkarLandingScreen(
                                 collections = landingCollections,
