@@ -1,3 +1,11 @@
+## 2026-12-27 — V12 revision 7 evidence correction and regression repair
+
+- Updated record 262's benefit wording to the documented context of ruqya for an ill person; no specific sihr/possession benefit is claimed without evidence.
+- Preserved the previous benefit verbatim in `source_benefit_original`; preserved the text, references, count variants, groups, and source provenance.
+- Updated the V12 data revision to 7. JSON blob SHA: `43af6a365513d27a1f353cccdc67b608685bd0e1`.
+- Repaired stale importer tests for exact source punctuation, the explicit pending 198/342 Ahmad-number reconciliation, and dynamic declared-total mismatch testing.
+- V12 semantic validation passed on revision 7. Android test/compile/lint and signed APK remain pending on the final release-gate SHA; no emulator.
+
 ## 2026-12-27 — V12 integration and update lifecycle status
 
 - Confirmed V12 revision 5 is the canonical source on `main`; structural validation and importer regression tests are gated by exact-SHA CI.
