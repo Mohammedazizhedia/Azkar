@@ -1,3 +1,11 @@
+## 2026-12-27 — Current checkpoint reconciled to V13 revision 15
+
+- Reconciled project status with the inspected `main` head `608e9a4a3e6603ff201a02e6f0fbd456decff580` and the actual V13 JSON asset.
+- V13 is `13.0.0-draft.15`, blob `331a772091e03ac37cf9ab78f9196dff14ff7271`: 452 master records, 439 canonical items, 29 groups, 24 distinct Hadith Qudsi texts, and 651 runtime group placements.
+- Revision 15 record 475 is validated on exact JSON commit `0c7d36c815b6cc3221113c280395a44eca5baa62` (Actions run 52150856455).
+- V12 remains unchanged and active; V13 remains independent and unmerged.
+- Operational-day/counter implementation is aligned in source, but exact-main Android verification remains pending. Latest inspected release-candidate workflow run was skipped; no APK or emulator.
+
 ## 2026-12-27 — Unified operational-day and counter ledger implementation aligned
 
 - Reconciled the implementation record against current `main` (`efc0335372431950d4799a01f4b807f80fab6e1f`): shared Midnight/Fajr/Maghrib setting, prayer-time/timezone resolver, SQLite daily/canonical/app-wide aggregates, event replay protection, in-app and Glance event paths, and non-destructive legacy baseline migration.
