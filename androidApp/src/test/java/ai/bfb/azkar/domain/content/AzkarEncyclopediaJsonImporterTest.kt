@@ -26,7 +26,7 @@ class AzkarEncyclopediaJsonImporterTest {
         assertEquals(28, imported.placements.mapNotNull { it.sectionId }.distinct().size)
         assertEquals(28, imported.groupOrder.size)
         assertEquals("group_001", imported.groupOrder.first())
-        assertEquals(45, imported.placements.flatMap { it.subgroupIds }.distinct().size)
+        assertEquals(46, imported.placements.flatMap { it.subgroupIds }.distinct().size)
         assertEquals(39, imported.dhikr.count { it.titleAr.isBlank() })
         assertEquals(BatchStatus.DRAFT, imported.batch.status)
         assertTrue(imported.dhikr.all { it.bodyAr.isNotBlank() && it.referenceText?.isNotBlank() == true })
