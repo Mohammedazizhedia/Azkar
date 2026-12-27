@@ -186,7 +186,7 @@ data class AccessibilitySettings(
 data class AppSettings(
     val appearanceMode: AppearanceMode = AppearanceMode.DARK,
     val timeFormatPreference: TimeFormatPreference = TimeFormatPreference.SYSTEM,
-    val themeId: ThemeId = ThemeId.EMERALD_SANCTUARY,
+    val themeId: ThemeId = ThemeId.OBSIDIAN_HALO,
     val accessibility: AccessibilitySettings = AccessibilitySettings(),
     val globalRepetitionDefault: Int = 1,
     val completionBehavior: CompletionBehavior = CompletionBehavior.KEEP_VISIBLE,
