@@ -72,30 +72,57 @@ class AzkarEncyclopediaJsonImporterTest {
         val root = JSONObject(originalSourceFile().readText(Charsets.UTF_8))
         val master = root.getJSONArray("master_items")
         val masterIds = (0 until master.length()).map { master.getJSONObject(it).getInt("id") }.toSet()
-        val parentIds = (0 until root.getJSONArray("group_catalog").length())
-            .map { root.getJSONArray("group_catalog").getJSONObject(it).getString("id") }.toSet()
+        val groupCatalog = root.getJSONArray("group_catalog")
+        val groupItemsById = buildMap {
+            for (index in 0 until groupCatalog.length()) {
+                val group = groupCatalog.getJSONObject(index)
+                val ids = group.getJSONArray("item_ids")
+                put(group.getString("id"), (0 until ids.length()).map { ids.getInt(it) }.toSet())
+            }
+        }
         val catalog = root.getJSONArray("subgroup_catalog")
         val subgroupIds = mutableListOf<String>()
         var subgroupReferenceCount = 0
+        var sourceSubgroupCount = 0
+        var curatedSubgroupCount = 0
         for (parentIndex in 0 until catalog.length()) {
             val parent = catalog.getJSONObject(parentIndex)
             val parentId = parent.getString("group_id")
-            assertTrue("subgroup parent $parentId must exist", parentId in parentIds)
+            val parentItemIds = groupItemsById[parentId]
+                ?: error("subgroup parent $parentId must exist")
+            val coveredItemIds = mutableSetOf<Int>()
             val subgroups = parent.getJSONArray("subgroups")
             for (subgroupIndex in 0 until subgroups.length()) {
                 val subgroup = subgroups.getJSONObject(subgroupIndex)
                 subgroupIds += subgroup.getString("id")
+                if (subgroup.optString("origin") == "curated_runtime") curatedSubgroupCount++ else sourceSubgroupCount++
                 val itemIds = subgroup.getJSONArray("item_ids")
-                for (itemIndex in 0 until itemIds.length()) {
-                    val itemId = itemIds.getInt(itemIndex)
+                val subgroupItems = (0 until itemIds.length()).map { itemIds.getInt(it) }
+                assertEquals("subgroup ${subgroup.getString("id")} contains duplicate item IDs",
+                    subgroupItems.size, subgroupItems.distinct().size)
+                for (itemId in subgroupItems) {
                     assertTrue("subgroup ${subgroup.getString("id")} references missing item $itemId", itemId in masterIds)
+                    assertTrue("subgroup ${subgroup.getString("id")} contains item $itemId outside parent $parentId",
+                        itemId in parentItemIds)
+                    coveredItemIds += itemId
                     subgroupReferenceCount++
                 }
             }
+            val unassigned = parent.optJSONArray("unassigned_item_ids") ?: org.json.JSONArray()
+            val unassignedIds = (0 until unassigned.length()).map { unassigned.getInt(it) }
+            assertEquals("parent $parentId has duplicate unassigned item IDs",
+                unassignedIds.size, unassignedIds.distinct().size)
+            assertTrue("parent $parentId has unassigned IDs outside its membership",
+                unassignedIds.all { it in parentItemIds })
+            coveredItemIds += unassignedIds
+            assertEquals("subgroup projection must cover all parent items for $parentId",
+                parentItemIds, coveredItemIds)
         }
         assertEquals(44, subgroupIds.size)
         assertEquals(subgroupIds.size, subgroupIds.distinct().size)
-        assertEquals(410, subgroupReferenceCount)
+        assertEquals(42, sourceSubgroupCount)
+        assertEquals(2, curatedSubgroupCount)
+        assertEquals(432, subgroupReferenceCount)
     }
 
     @Test
