@@ -1,3 +1,10 @@
+## 2026-12-27 — V13 isolated draft observed; V12 remains canonical
+
+- A separate V13 draft workspace has since been added to `main` from the exact V12 revision 7 base SHA `43af6a365513d27a1f353cccdc67b608685bd0e1`.
+- V13 is explicitly `draft-not-merged`; it does not replace or modify the active V12 asset. Keep V12 as the app source of truth and do not merge V13 deltas or change app asset references without a separate explicit approval.
+- Preserve the V13 base SHA, change ledger, schema, and dedicated validator. Any future merge must be a reviewed delta, never a blind full-file replacement.
+- The V12 revision 7 content and importer test fixes remain the release candidate scope. This documentation-only V13 workspace does not alter the APK payload.
+
 ## 2026-12-27 — V12 revision 7 current state
 
 - Canonical JSON: `androidApp/src/main/assets/content/azkar-encyclopedia-v12.source.json`, revision 7, blob SHA `43af6a365513d27a1f353cccdc67b608685bd0e1`.
