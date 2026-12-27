@@ -21,17 +21,21 @@ internal fun currentDailyPlanOperationalDate(
     instant: Instant = Instant.now()
 ): LocalDate {
     val mode = OperationalDaySettingsRepository(context.applicationContext).loadMode()
+    return resolveOperationalDateForMode(context, mode, instant)
+}
+
+internal fun resolveOperationalDateForMode(
+    context: Context,
+    mode: OperationalDayMode,
+    instant: Instant = Instant.now()
+): LocalDate {
     val prayerConfig = SharedPreferencesPrayerDashboardRepository(context.applicationContext).load()
     val zone = prayerConfig?.let { ZoneId.of(it.timeZoneId) } ?: ZoneId.systemDefault()
-    if (mode == OperationalDayMode.MIDNIGHT_TO_MIDNIGHT) {
-        return instant.atZone(zone).toLocalDate()
-    }
-    val config = requireNotNull(prayerConfig) {
-        "اضبط مواقيت الصلاة أولاً لاستخدام حد الفجر أو المغرب."
-    }
-    return resolveDailyPlanOperationalDate(instant, mode, zone) { date ->
-        prayerTimesFor(config, date)
-    }
+    if (mode == OperationalDayMode.MIDNIGHT_TO_MIDNIGHT) return instant.atZone(zone).toLocalDate()
+    val config = requireNotNull(prayerConfig) { "اضبط مواقيت الصلاة أولاً لاستخدام حد الفجر أو المغرب." }
+    return resolveDailyPlanOperationalDate(instant, mode, zone) { date -> prayerTimesFor(config, date) }
+}
+internal fun resolveOperationalDateForMode(
 }
 
 internal fun resolveDailyPlanOperationalDate(
