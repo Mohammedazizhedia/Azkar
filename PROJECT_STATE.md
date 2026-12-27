@@ -1,3 +1,12 @@
+## 2026-12-27 — User-approved V13 application baseline
+
+- User explicitly approved V13 as the application's target encyclopedia after the V13 content update. V13 is the sole bundled runtime source in MainActivity; repository VERSION is 13.0.0 and BUILD_NUMBER is 40. The management center resolves its displayed version/count from the active package. V12 remains preserved as the prior-release source and test fixture only.
+- V13 source revision 15 is the official baseline: 452 master rows, 439 canonical unique records, 29 parent groups, 651 runtime placements, 110 subgroups, and 24 Hadith Qudsi texts. The source validation workflow passed at commit 5a60b76b8be281b03e06e8c9837c9994c649ad04.
+- Android importer unit coverage now asserts 439 canonical records, 651 placements, 29 groups, Hadith Qudsi visibility, item 449 in morning/evening, and alias 342→198. The Android instrumentation asset-import test checks V13 lineage IDs. Exact-current-main Android verification is pending; no successful run is yet confirmed for HEAD 28c6f3b9147cc222289694f5a31bb73360357aff.
+- Preserve the distinction between release acceptance and per-dhikr authenticity status: V13 contains 379 `verified` records plus 60 records with other review/ijtihad states. User approval selects V13 as the application baseline; it does not rewrite those individual editorial statuses or claim all 439 texts are verified.
+- Compatibility item still open: V12 canonical ID 342 is now an alias to 198. The source record and its source evidence remain in V13, but migration of any existing user state keyed to `encyclopedia-v12-342`/old placement IDs into canonical V13 ID 198 has not been implemented or proven. Do not claim zero-loss migration until favorites, notes, counters, sessions, and activity history have dedicated tests.
+- V12 source JSON is untouched. No APK built and no emulator run.
+
 ## 2026-12-27 — V13/V12 comparison and compatibility audit
 
 - Direct source comparison: V12 = 388 source records, 422 master rows, 412 unique canonical items, 28 groups, 623 runtime placements. V13 = 388 source records, 452 master rows, 439 unique canonical items, 29 groups, 651 runtime placements.
