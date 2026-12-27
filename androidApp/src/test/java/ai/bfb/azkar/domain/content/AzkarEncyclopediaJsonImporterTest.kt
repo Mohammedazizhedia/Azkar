@@ -168,7 +168,7 @@ class AzkarEncyclopediaJsonImporterTest {
             .flatMap { parent -> (0 until parent.getJSONArray("subgroups").length()).map { parent.getJSONArray("subgroups").getJSONObject(it) } }
             .single { it.getString("id") == "group_002_sub_07" }
         val completedProphetIds = (0 until prophetsSubgroup.getJSONArray("item_ids").length()).map { prophetsSubgroup.getJSONArray("item_ids").getInt(it) }
-        assertTrue(completedProphetIds.containsAll(listOf(430, 431, 432, 433, 434, 435)))
+        assertTrue(completedProphetIds.containsAll((430..445).toList()))
         assertEquals(root.getJSONObject("prophet_dua_coverage_audit").getInt("current_indexed_positions"), completedProphetIds.size)
         val expandedSubgroupIds = listOf(
             "group_002_sub_02", "group_002_sub_03", "group_002_sub_04",
