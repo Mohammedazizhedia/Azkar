@@ -1,3 +1,12 @@
+## 2026-12-27 — Atomic counter ledger finalized
+
+- The SQLite ledger is now the single atomic source for event replay protection, operational-day totals, canonical lifetime totals, and the app-wide lifetime total. Legacy canonical totals are imported once and never lowered during migration.
+- In-app counters and Glance widget increment/decrement actions use the same event identity and atomic ledger. Optional recent-activity history is written after the core aggregate, so a history-write failure cannot discard a valid tap.
+- When Fajr/Maghrib cannot resolve, the event is stored with an unresolved-date marker: canonical and app-wide lifetime totals still advance exactly once, while no invented daily bucket is created. The dashboard surfaces the prayer-time/timezone issue.
+- App-wide totals refresh from SQLite periodically, including taps made from a widget while the app is backgrounded.
+- Added regression coverage for unresolved operational dates, same-day undo, replayed event IDs, rollover, and legacy lifetime migration.
+- Exact-main Android verification is pending; no APK or emulator.
+
 ## 2026-12-27 — Unified adhkar progress and counter totals
 
 - Session resume: Daily Plan counters reload the same date, group context, canonical dhikr, and saved count. Instrumentation coverage verifies the session gateway and date-scoped progress persistence.
