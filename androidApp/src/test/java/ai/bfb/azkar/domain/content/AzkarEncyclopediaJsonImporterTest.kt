@@ -26,7 +26,7 @@ class AzkarEncyclopediaJsonImporterTest {
         assertEquals(28, imported.placements.mapNotNull { it.sectionId }.distinct().size)
         assertEquals(28, imported.groupOrder.size)
         assertEquals("group_001", imported.groupOrder.first())
-        assertEquals(44, imported.placements.flatMap { it.subgroupIds }.distinct().size)
+        assertEquals(45, imported.placements.flatMap { it.subgroupIds }.distinct().size)
         assertEquals(39, imported.dhikr.count { it.titleAr.isBlank() })
         assertEquals(BatchStatus.DRAFT, imported.batch.status)
         assertTrue(imported.dhikr.all { it.bodyAr.isNotBlank() && it.referenceText?.isNotBlank() == true })
@@ -118,11 +118,23 @@ class AzkarEncyclopediaJsonImporterTest {
             assertEquals("subgroup projection must cover all parent items for $parentId",
                 parentItemIds, coveredItemIds)
         }
-        assertEquals(44, subgroupIds.size)
+        assertEquals(45, subgroupIds.size)
         assertEquals(subgroupIds.size, subgroupIds.distinct().size)
         assertEquals(42, sourceSubgroupCount)
-        assertEquals(2, curatedSubgroupCount)
+        assertEquals(3, curatedSubgroupCount)
         assertEquals(432, subgroupReferenceCount)
+
+        val daily = (0 until catalog.length()).map { catalog.getJSONObject(it) }
+            .single { it.getString("group_id") == "group_001" }
+        val dailySubgroups = daily.getJSONArray("subgroups")
+        fun dailySubgroup(id: String) = (0 until dailySubgroups.length())
+            .map { dailySubgroups.getJSONObject(it) }.single { it.getString("id") == id }
+        assertEquals(listOf(1, 8, 17, 19, 43, 48, 84, 179),
+            (0 until dailySubgroup("group_001_sub_12").getJSONArray("item_ids").length())
+                .map { dailySubgroup("group_001_sub_12").getJSONArray("item_ids").getInt(it) })
+        assertEquals(listOf(249, 252, 259, 261, 262),
+            (0 until dailySubgroup("group_001_sub_13").getJSONArray("item_ids").length())
+                .map { dailySubgroup("group_001_sub_13").getJSONArray("item_ids").getInt(it) })
     }
 
     @Test
@@ -214,6 +226,15 @@ class AzkarEncyclopediaJsonImporterTest {
         }
         assertEquals(0, root.getJSONObject("quality_resolution_audit").getJSONArray("quality_followup_record_ids").length())
         assertEquals(true, root.getJSONObject("quality_resolution_audit").getBoolean("non_destructive"))
+        listOf(249, 252, 259, 261).forEach { id ->
+            assertEquals("item $id should default to one without a sourced fixed count", 1, item(id).getInt("numeric_count"))
+            assertTrue("item $id must preserve the source benefit", item(id).getString("source_benefit_original").isNotBlank())
+            assertTrue("item $id must preserve original count variants", item(id).getJSONArray("count_variants").length() > 0)
+        }
+        assertFalse(item(261).getString("benefit").contains("السحر"))
+        assertFalse(item(261).getString("benefit").contains("الشياطين"))
+        assertFalse(item(262).getString("benefit").contains("السحر"))
+        assertFalse(item(262).getString("benefit").contains("الْمَسِّ"))
     }
 
     @Test
