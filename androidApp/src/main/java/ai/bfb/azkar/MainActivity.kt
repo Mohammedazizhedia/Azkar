@@ -802,11 +802,13 @@ private fun AzkarApp(
             maxOf(storedTotals[canonicalId] ?: 0, placementBaselines[canonicalId] ?: 0)
         }
     }
-    LaunchedEffect(dailyCounterAggregateRepository, legacyLifetimeTotalsForMigration) {
-        val appTotal = withContext(Dispatchers.IO) {
-            dailyCounterAggregateRepository.migrateLegacyLifetimeTotals(legacyLifetimeTotalsForMigration).appWideLifetimeTotal
+    LaunchedEffect(dailyCounterAggregateRepository, legacyLifetimeTotalsForMigration, allAdhkar.isNotEmpty()) {
+        if (allAdhkar.isNotEmpty()) {
+            val appTotal = withContext(Dispatchers.IO) {
+                dailyCounterAggregateRepository.migrateLegacyLifetimeTotals(legacyLifetimeTotalsForMigration).appWideLifetimeTotal
+            }
+            appWideLifetimeTotal = appTotal
         }
-        appWideLifetimeTotal = appTotal
     }
     var adhkarCategoryOrder by remember(context) {
         mutableStateOf(prefs.getString("adhkar_category_order", null)?.split("|")?.filter { it.isNotBlank() }.orEmpty())
