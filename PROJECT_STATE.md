@@ -16,7 +16,7 @@
 - Travel: added record 414 for the return-from-travel remembrance (Muslim 1342).
 - Added 13 curated subgroups to surface existing Quranic supplications, rizq verses/duas, ruqya/protection entries, and post-prayer adhkar. Source-derived memberships and all 28 parent groups remain intact; weak reports remain clearly labeled.
 - Current content totals: 391 master rows, 387 canonical dhikr, 594 runtime group references (591 canonical placements), 62 subgroups (42 source-derived + 20 curated), and 510 subgroup references; 98 parent items remain intentionally unassigned to a subgroup.
-- Exact-main CI is the acceptance gate. No APK and no emulator.
+- Exact-main CI is the acceptance gate; APK packaging and emulator execution remain off.
 
 ## 2026-12-26 — V12 duplicate resolution and quality closeout
 
