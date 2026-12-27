@@ -1,3 +1,13 @@
+## 2026-12-27 — V12 baseline stabilized; exact-main verification pending
+
+- [x] Re-read latest main and the canonical V12 JSON; record the actual blob SHA and recompute all structural counters.
+- [x] Verify master ID uniqueness, alias targets, group/subgroup references, membership uniqueness, icon coverage, and Prophetic Duas index count against the actual asset.
+- [x] Repair stale hard-coded V12 importer expectations in the importer and codec unit tests.
+- [ ] Run V12 schema/semantic validation and the Android unit-test + Kotlin compile + Android test compile + lint workflow on one final main SHA.
+- [ ] Complete a call-site/route audit for every retained V1 compatibility type and verify that no V1 screen or navigation route is reachable. Preserve migration adapters and user data; do not equate compatibility code with an active legacy UI.
+- [ ] After verification succeeds, build the user-requested signed APK from that same verified SHA and validate package/version/signature/checksum before sharing it.
+- [ ] Continue the closed plan: remote JSON update staging/approval/atomic activation/rollback, then full device review. No emulator unless separately requested.
+
 ## 2026-12-27 — Close the six known prophet-dua coverage gaps
 
 - [x] Recheck the six uncovered Quranic locations against the verse text and context.
