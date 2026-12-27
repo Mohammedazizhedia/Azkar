@@ -11,7 +11,7 @@
 - يوجد V13 workspace مستقل على `main` بحالة `draft-not-merged` ومبني على V12 revision 7؛ V12 يظل المصدر الوحيد النشط للتطبيق. لا تدمج V13 ولا تغيّر مسار التطبيق دون موافقة صريحة منفصلة. راجع `docs/content/AZKAR_V13_WORKSPACE.md`.
 - تحديث JSON عن بُعد (manifest/download/staging/diff/approval/atomic activation/rollback) موثق لكنه غير منفذ بعد؛ تغييرات asset المضمّن تحتاج APK حاليًا.
 
-## آخر نقطة تسليم — 27 ديسمبر 2026، revision 5
+## سجل تاريخي — المراجعة الخامسة (لا تمثل الحالة الحالية)
 
 - JSON blob SHA: c902e086992671bb0a50023ed55dd20ad43bd4f2.
 - revision: 5؛ schema_version: 3؛ release_version: 12.0.1.
@@ -35,11 +35,11 @@
 
 الحالة المرجعية في آخر تحديث:
 - release_version: `12.0.1`
-- revision: `5`
+- revision: `7`
 - schema_version: `3`
 - total_source_records: `388`
 - total_master_records: `422`
-- total_unique_items: `411`
+- total_unique_items: `412`
 - آخر ID: `445`
 - المجموعات الرئيسية: `28`
 - runtime group memberships: `623`
@@ -177,3 +177,12 @@ JSON الآن يحتوي على:
 - Current app build target: VERSION `0.3.0-dev`, BUILD_NUMBER `40`, stable pinned Debug signing certificate. Build only after exact-HEAD tests, Kotlin compilation, Android test compilation, lint, and certificate verification succeed; emulator remains off.
 - Do not hand off an APK until package/applicationId, version/build, signing certificate, artifact provenance, and SHA-256 are verified.
 - V13 is an isolated draft only; V12 remains the active app source. No V13 merge without explicit approval.
+
+
+## Prompt safety and source-of-truth update — 2026-12-27
+
+- This file is the handoff prompt; `docs/ADHKAR_V12_UPDATE_PROTOCOL.md` remains the detailed update contract.
+- Current canonical V12 is revision 7, JSON blob SHA `43af6a365513d27a1f353cccdc67b608685bd0e1`. Re-fetch `main` before every operation.
+- V13 exists as an independent `draft-not-merged` workspace. Do not redirect the app to V13 or merge any V13 delta without separate explicit approval; V12 remains active.
+- Keep remote update delivery marked as not implemented until the manifest/download/staging/diff/approval/atomic activation/rollback path and data-preservation tests actually pass.
+- User explicitly authorized one review APK for this milestone. Build only after exact-main verification succeeds; preserve the pinned signing certificate; do not run an emulator.
