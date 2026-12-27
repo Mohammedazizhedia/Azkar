@@ -18,6 +18,8 @@ import ai.bfb.azkar.domain.personal.PersonalDhikrRecord
 import ai.bfb.azkar.domain.personal.PersonalDhikrSourceKind
 import ai.bfb.azkar.domain.personal.PersonalDhikrQuranSource
 import ai.bfb.azkar.data.settings.SharedPreferencesSettingsRepository
+import ai.bfb.azkar.data.settings.OperationalDaySettingsRepository
+import ai.bfb.azkar.domain.dailyplan.OperationalDayMode
 import ai.bfb.azkar.data.experience.SharedPreferencesAdhkarExperiencePreferencesRepository
 import ai.bfb.azkar.domain.experience.AdhkarCurtainPreferences
 import ai.bfb.azkar.domain.experience.DrawerPresentation
@@ -402,6 +404,32 @@ private fun AzkarApp(
     // Serialize settings writes and keep synchronous SharedPreferences.commit() off the UI thread.
     val settingsSaveScope = rememberCoroutineScope()
     val settingsSaveMutex = remember { Mutex() }
+    val operationalDaySettingsRepository = remember(context) {
+        OperationalDaySettingsRepository(context.applicationContext)
+    }
+    val initialOperationalDayLoad = remember(operationalDaySettingsRepository) {
+        runCatching { operationalDaySettingsRepository.loadMode() }
+    }
+    var operationalDayMode by remember(operationalDaySettingsRepository) {
+        mutableStateOf(initialOperationalDayLoad.getOrDefault(OperationalDayMode.MIDNIGHT_TO_MIDNIGHT))
+    }
+    var operationalDaySettingsError by remember(operationalDaySettingsRepository) {
+        mutableStateOf(initialOperationalDayLoad.exceptionOrNull()?.message)
+    }
+    fun saveOperationalDayMode(mode: OperationalDayMode) {
+        if (initialOperationalDayLoad.isFailure) {
+            android.widget.Toast.makeText(context, operationalDaySettingsError ?: "تعذر قراءة إعداد بداية اليوم", android.widget.Toast.LENGTH_LONG).show()
+            return
+        }
+        settingsSaveScope.launch {
+            runCatching { withContext(Dispatchers.IO) { operationalDaySettingsRepository.saveMode(mode) } }
+                .onSuccess { operationalDayMode = mode; operationalDaySettingsError = null }
+                .onFailure { failure ->
+                    operationalDaySettingsError = failure.message ?: "تعذر حفظ بداية اليوم"
+                    android.widget.Toast.makeText(context, operationalDaySettingsError, android.widget.Toast.LENGTH_LONG).show()
+                }
+        }
+    }
     val experiencePreferencesRepository = remember(context) {
         SharedPreferencesAdhkarExperiencePreferencesRepository(context.applicationContext)
     }
