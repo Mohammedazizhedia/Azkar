@@ -191,7 +191,11 @@ internal fun AdhkarLandingScreen(
                                             .padding(start = 17.dp, end = 15.dp, top = 11.dp, bottom = 11.dp),
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        Icon(Icons.Default.SubdirectoryArrowLeft, contentDescription = null, tint = accentColor.copy(alpha = .85f), modifier = Modifier.size(17.dp))
+                                        if (subgroup.title == "أدعية الأنبياء") {
+                                            Text("🕊️", fontSize = 17.sp, modifier = Modifier.size(20.dp))
+                                        } else {
+                                            Icon(Icons.Default.SubdirectoryArrowLeft, contentDescription = null, tint = accentColor.copy(alpha = .85f), modifier = Modifier.size(17.dp))
+                                        }
                                         Spacer(Modifier.size(10.dp))
                                         Text(
                                             subgroup.title,
