@@ -462,6 +462,24 @@ private fun AzkarApp(
     val counterActivityRepository = remember(context) {
         SharedPreferencesCounterActivityRepository(context.applicationContext)
     }
+    val dailyCounterAggregateRepository = remember(context) {
+        ai.bfb.azkar.data.counter.OperationalDayCounterAggregateRepository(context.applicationContext)
+    }
+    var operationalDayTotal by remember(dailyCounterAggregateRepository) { mutableIntStateOf(0) }
+    LaunchedEffect(dailyCounterAggregateRepository, operationalDaySettingsLoaded, operationalDayMode) {
+        if (operationalDaySettingsLoaded) {
+            while (true) {
+                val total = withContext(Dispatchers.IO) {
+                    runCatching {
+                        val date = resolveOperationalDateForMode(context, operationalDayMode, Instant.now()).toString()
+                        dailyCounterAggregateRepository.loadDailyTotal(date)
+                    }.getOrDefault(0)
+                }
+                operationalDayTotal = total
+                kotlinx.coroutines.delay(60_000)
+            }
+        }
+    }
     val focusSessionRepository = remember(context) {
         SharedPreferencesFocusSessionRepository(context.applicationContext)
     }
@@ -1619,6 +1637,21 @@ private fun AzkarApp(
         counterEvents = (counterEvents + event).takeLast(SharedPreferencesCounterActivityRepository.MAX_EVENTS)
         scope.launch(Dispatchers.IO) {
             runCatching { counterActivityRepository.record(event) }
+                .onFailure { android.util.Log.e("AzkarCounter", "Unable to persist counter activity event", it) }
+            val eventDate = runCatching {
+                val mode = if (operationalDaySettingsLoaded) operationalDayMode else operationalDaySettingsRepository.loadMode()
+                resolveOperationalDateForMode(context, mode, Instant.ofEpochMilli(event.occurredAtEpochMillis)).toString()
+            }.getOrNull()
+            if (eventDate != null) {
+                runCatching { dailyCounterAggregateRepository.apply(event.id, eventDate, event.delta) }
+                    .onFailure { android.util.Log.e("AzkarCounter", "Unable to persist daily counter aggregate", it) }
+            }
+            val todayTotal = runCatching {
+                val mode = if (operationalDaySettingsLoaded) operationalDayMode else operationalDaySettingsRepository.loadMode()
+                val today = resolveOperationalDateForMode(context, mode, Instant.now()).toString()
+                dailyCounterAggregateRepository.loadDailyTotal(today)
+            }.getOrDefault(0)
+            withContext(Dispatchers.Main) { operationalDayTotal = todayTotal }
         }
         return event.id
     }
