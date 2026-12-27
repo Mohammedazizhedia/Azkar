@@ -466,13 +466,15 @@ private fun AzkarApp(
     LaunchedEffect(dailyCounterAggregateRepository, operationalDaySettingsLoaded, operationalDayMode) {
         if (operationalDaySettingsLoaded) {
             while (true) {
-                val total = withContext(Dispatchers.IO) {
-                    runCatching {
-                        val date = resolveOperationalDateForMode(context, operationalDayMode, Instant.now()).toString()
-                        dailyCounterAggregateRepository.loadDailyTotal(date)
-                    }.getOrDefault(0)
+                val totals = withContext(Dispatchers.IO) {
+                    val date = runCatching {
+                        resolveOperationalDateForMode(context, operationalDayMode, Instant.now()).toString()
+                    }.getOrNull()
+                    val daily = date?.let(dailyCounterAggregateRepository::loadDailyTotal) ?: 0
+                    daily to dailyCounterAggregateRepository.loadAppWideLifetimeTotal()
                 }
-                operationalDayTotal = total
+                operationalDayTotal = totals.first
+                appWideLifetimeTotal = totals.second
                 kotlinx.coroutines.delay(60_000)
             }
         }
@@ -1654,14 +1656,20 @@ private fun AzkarApp(
                 .onFailure { android.util.Log.e("AzkarCounter", "Unable to persist counter activity event", it) }
             runCatching {
                 val mode = if (operationalDaySettingsLoaded) operationalDayMode else operationalDaySettingsRepository.loadMode()
-                val eventDate = resolveOperationalDateForMode(context, mode, Instant.ofEpochMilli(event.occurredAtEpochMillis)).toString()
+                val unresolvedDate = ai.bfb.azkar.data.counter.OperationalDayCounterAggregateRepository.UNRESOLVED_OPERATIONAL_DATE
+                val eventDate = runCatching {
+                    resolveOperationalDateForMode(context, mode, Instant.ofEpochMilli(event.occurredAtEpochMillis)).toString()
+                }.getOrDefault(unresolvedDate)
                 val legacyTotals = legacyLifetimeTotalsForMigration
                 val snapshot = dailyCounterAggregateRepository.apply(
                     eventId = event.id, placementId = dhikrId, canonicalId = canonicalDhikrId,
                     operationalDate = eventDate, delta = event.delta, legacyLifetimeTotals = legacyTotals
                 )
-                val todayDate = resolveOperationalDateForMode(context, mode, Instant.now()).toString()
-                val todayTotal = dailyCounterAggregateRepository.loadDailyTotal(todayDate)
+                val todayDate = runCatching {
+                    resolveOperationalDateForMode(context, mode, Instant.now()).toString()
+                }.getOrDefault(unresolvedDate)
+                val todayTotal = if (todayDate == unresolvedDate) 0
+                    else dailyCounterAggregateRepository.loadDailyTotal(todayDate)
                 withContext(Dispatchers.Main) {
                     operationalDayTotal = todayTotal
                     appWideLifetimeTotal = snapshot.appWideLifetimeTotal
