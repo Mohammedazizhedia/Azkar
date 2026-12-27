@@ -6369,3 +6369,5 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - Added tests for migration, atomic totals, duplicate event replay, decrement, day rollover, and persistence across repository reopen. Full exact-main CI is still required.
 
 - If prayer settings are temporarily unavailable, the ledger records canonical/app-wide lifetime changes with an explicit unresolved-date sentinel while withholding a fabricated daily date. Core aggregate transaction is committed before the optional bounded analytics history.
+
+- The same generated event ID is now passed to the placement-progress gateway, Daily Plan session progress store, completion-undo token, activity history, and atomic aggregate ledger for accepted increments/decrements/undo. This lets each persistent store reject a replay of the same action; placement progress remains stored in its existing repository while daily/canonical/app-wide aggregates commit together in SQLite.
