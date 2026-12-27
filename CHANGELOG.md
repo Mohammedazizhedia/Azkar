@@ -1,3 +1,10 @@
+## 2026-12-27 — V13 independent draft baseline
+
+- Created `azkar-encyclopedia-v13.source.json` as a separate, non-merged draft based on the exact latest V12 revision 7 blob SHA `43af6a365513d27a1f353cccdc67b608685bd0e1`.
+- Initialized V13 metadata as `13.0.0-draft.1`, revision 1, while preserving all V12 records, IDs, source evidence, counts, groups, subgroups, icons, and audits without content changes.
+- Added V13-only schema, semantic validator, workflow, and workspace/merge policy.
+- V12 remains unchanged and canonical for the Android app. V13 has not been merged or wired into the app. V13 CI is pending; no APK or emulator.
+
 ## 2026-12-27 — V12 revision 7 evidence correction and regression repair
 
 - Updated record 262's benefit wording to the documented context of ruqya for an ill person; no specific sihr/possession benefit is claimed without evidence.
