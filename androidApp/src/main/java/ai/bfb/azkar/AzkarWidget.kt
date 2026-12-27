@@ -177,7 +177,7 @@ private fun loadLinkedDhikrWidgetData(context: Context, placementId: String?): L
         preferences.getInt("category_target_$categoryId", defaultTarget)
     }.coerceAtLeast(1)
     val count = SharedPreferencesCounterProgressRepository(context).load(placementId)
-    return LinkedDhikrWidgetData(placementId, content.titleAr, content.bodyAr, count, target, packageValue.batch.status.name != "APPROVED", content.canonicalDhikrId)
+    return LinkedDhikrWidgetData(placementId, content.titleAr, content.bodyAr, count, target, packageValue.batch.status.name != "APPROVED", content.id)
 }
 
 private val linkedPlacementKey = ActionParameters.Key<String>("placementId")
