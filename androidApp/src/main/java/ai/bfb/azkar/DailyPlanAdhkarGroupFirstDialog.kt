@@ -20,6 +20,7 @@ import ai.bfb.azkar.domain.content.ContentProvenance
 import ai.bfb.azkar.domain.content.ProvenanceKind
 import ai.bfb.azkar.domain.dailyplan.PlanRecurrence
 import ai.bfb.azkar.domain.dailyplan.PlanPlacement
+import ai.bfb.azkar.domain.groups.UserDhikrSourceSelection
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
@@ -72,7 +73,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     selectionSession: Int = 0, initialSchedulePlacement: PlanPlacement = PlanPlacement.MORNING,
     initialScheduledAt: String? = null,
     onDismiss: () -> Unit,
-    onSave: (List<SelectedAdhkarPlacement>, String?, PlanPlacement, String?, PlanRecurrence?, LocalDate?) -> String?
+    onSave: (List<SelectedAdhkarPlacement>, String?, List<UserDhikrSourceSelection>, List<String>, PlanPlacement, String?, PlanRecurrence?, LocalDate?) -> String?
 ) {
     val context = LocalContext.current
     val creating = initialSelection.isEmpty()
@@ -213,7 +214,33 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                         val old = initialSelection.firstOrNull { it.placement.id == p.id }
                         SelectedAdhkarPlacement(d, p, old?.targetCountOverride, old?.adhkarGroupId, old?.adhkarGroupName)
                     } }
-                    error = onSave(selections, groupName.trim().takeIf { creating }, planPlacement, time.ifBlank { null }, recurrence, until)
+                    val selectedCanonicalIds = selections.map { it.content.id }.distinct()
+                    val sourceGroups = sourcePackage?.toAdhkarSourceGroupOptions().orEmpty()
+                    val sourceSelections = buildList {
+                        sourceGroups.forEach { sourceGroup ->
+                            if (sourceGroup.itemIds.isNotEmpty() &&
+                                sourceGroup.itemIds.all { it in selectedCanonicalIds }
+                            ) {
+                                add(UserDhikrSourceSelection(sourceGroup.id))
+                            } else {
+                                sourceGroup.subgroups.forEach { subgroup ->
+                                    if (subgroup.itemIds.isNotEmpty() &&
+                                        subgroup.itemIds.all { it in selectedCanonicalIds }
+                                    ) add(UserDhikrSourceSelection(sourceGroup.id, subgroup.id))
+                                }
+                            }
+                        }
+                    }.distinct()
+                    val referencedSourceIds = sourceSelections.flatMap { selection ->
+                        val sourceGroup = sourceGroups.singleOrNull { it.id == selection.groupId }
+                        if (selection.subgroupId == null) sourceGroup?.itemIds.orEmpty()
+                        else sourceGroup?.subgroups?.singleOrNull { it.id == selection.subgroupId }?.itemIds.orEmpty()
+                    }.toSet()
+                    val directDhikrIds = selectedCanonicalIds.filterNot { it in referencedSourceIds }
+                    error = onSave(
+                        selections, groupName.trim().takeIf { creating }, sourceSelections,
+                        directDhikrIds, planPlacement, time.ifBlank { null }, recurrence, until
+                    )
                 }
             }) { Text(if (creating && !nameAccepted) "تأكيد الاسم" else if (creating) "حفظ المجموعة" else "حفظ التعديل") }
         },
