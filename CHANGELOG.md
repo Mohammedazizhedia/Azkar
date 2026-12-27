@@ -1,3 +1,10 @@
+## 2026-12-27 — V13 revision 2: verified alias and citation correction
+
+- Resolved V13 pair 198/342 after source verification: Musnad Ahmad reference is 20430, not 20428; Abu Dawud 5090 confirms the morning/evening repetition context.
+- Preserved source record 342 and all its text, name state, count variant, original citation, and source memberships; corrected citation is recorded and 342 now aliases canonical 198.
+- Updated V13 counters: 411 canonical items, 622 group references, 698 subgroup references, and 274 curated subgroup references. V13 remains a non-merged draft.
+- Exact-file semantic checks passed. GitHub Actions workflow is active but a completed V13 CI run has not yet been confirmed. V12 remains unchanged; no APK or emulator.
+
 ## 2026-12-27 — V13 independent draft baseline
 
 - Created `azkar-encyclopedia-v13.source.json` as a separate, non-merged draft based on the exact latest V12 revision 7 blob SHA `43af6a365513d27a1f353cccdc67b608685bd0e1`.
