@@ -94,6 +94,7 @@ import ai.bfb.azkar.data.prayer.DailyPlanPrayerRoutineRepository
 import ai.bfb.azkar.data.prayer.SharedPreferencesPrayerRoutinePreferencesRepository
 import ai.bfb.azkar.domain.prayer.PrayerRoutinePreferences
 import ai.bfb.azkar.domain.settings.FontFamilyChoice
+import ai.bfb.azkar.domain.dailyplan.DailyPlanLegacyPresentationAdapter
 import ai.bfb.azkar.domain.dailyplan.PlanAxis
 import ai.bfb.azkar.domain.dailyplan.AchievementPeriod
 import ai.bfb.azkar.domain.dailyplan.AchievementPeriodSummary
@@ -1622,10 +1623,12 @@ internal fun DailyPlanDashboardV2Content(
                                             val item = projected.item
                                             val progressId = projected.projectionId
                                             val saved = progress?.taskProgress?.get(progressId)
-                                            val memberIds = (item.legacyPayload?.dhikrIds.orEmpty() + listOfNotNull(item.legacyPayload?.dhikrId, item.canonicalContentId)).distinct()
+                                            val legacyPresentation = DailyPlanLegacyPresentationAdapter.from(item)
+                                            val memberIds = legacyPresentation.adhkarMemberIds
                                             val prayerGoal = item.prayerGoal
-                                            val quranTargetKind = item.quranTarget?.kind?.name ?: item.legacyPayload?.quranTargetKind
-                                            val quranTargetReference = item.quranTarget?.reference ?: item.legacyPayload?.quranTargetReference
+                                            val quranTarget = legacyPresentation.quranTarget
+                                            val quranTargetKind = quranTarget?.kind?.name
+                                            val quranTargetReference = quranTarget?.reference
                                             val quranTargetDescription = when (quranTargetKind) {
                                                 "SURAH" -> {
                                                     val number = quranTargetReference?.toIntOrNull()
@@ -1643,11 +1646,7 @@ internal fun DailyPlanDashboardV2Content(
                                                 "PAGES" -> "الصفحات ${quranTargetReference.orEmpty().replace("-", "–")}"
                                                 else -> null
                                             }
-                                            val hasTrustedQuranTarget = item.quranTarget != null ||
-                                                item.legacyPayload?.let { payload ->
-                                                    payload.quranTargetKind in setOf("SURAH", "JUZ", "HIZB", "PAGES") &&
-                                                        !payload.quranTargetReference.isNullOrBlank()
-                                                } == true
+                                            val hasTrustedQuranTarget = quranTarget != null
                                             Column(
                                                 modifier = Modifier.fillMaxWidth()
                                                     .then(
@@ -1915,7 +1914,7 @@ internal fun DailyPlanDashboardV2Content(
                                                                     canonicalDhikrId = content.id,
                                                                     sourceDefaultCount = canonicalPlacement?.repetition?.defaultCount
                                                                 )
-                                                            } ?: item.legacyPayload?.takeIf { it.detail.isNotBlank() }?.let { snapshot ->
+                                                            } ?: legacyPresentation.adhkarSnapshot?.let { snapshot ->
                                                                 val canonicalId = item.canonicalContentId ?: snapshot.dhikrId ?: item.sourcePlacementId ?: item.id
                                                                 Dhikr(
                                                                     id = item.sourcePlacementId ?: canonicalId,
