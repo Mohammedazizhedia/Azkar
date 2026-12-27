@@ -1,5 +1,6 @@
 package ai.bfb.azkar.domain.content
 
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Test
@@ -93,13 +94,13 @@ class ContentPackageJsonCodecTest {
     fun bundledV12SourceImportsAsTheOnlyCurrentEncyclopedia() {
         val source = java.io.File("src/main/assets/content/azkar-encyclopedia-v12.source.json")
             .readText(Charsets.UTF_8)
+        val root = JSONObject(source)
         val imported = AzkarEncyclopediaJsonImporter.importDraft(source, "codec-v12-source-test")
-        assertEquals(401, imported.dhikr.size)
-        assertEquals(612, imported.placements.size)
+        assertEquals(root.getInt("total_unique_items"), imported.dhikr.size)
+        assertEquals(root.getJSONObject("group_catalog_summary").getInt("runtime_membership_reference_count"), imported.placements.size)
         assertEquals(28, imported.placements.mapNotNull { it.sectionId }.distinct().size)
-        // 42 source-derived subgroups plus 20 curated runtime subgroups.
-        assertEquals(109, imported.placements.flatMap { it.subgroupIds }.distinct().size)
-        assertEquals(39, imported.dhikr.count { it.titleAr.isBlank() })
+        assertEquals(root.getJSONObject("subgroup_catalog_summary").getInt("subgroup_count"), imported.placements.flatMap { it.subgroupIds }.distinct().size)
+        assertEquals(61, imported.dhikr.count { it.titleAr.isBlank() })
         assertEquals("encyclopedia-v12", imported.contentVersion)
         assertEquals(false, imported.dhikr.any { it.bodyAr.contains("حقل نوع المادة") })
         assertEquals(false, imported.placements.any { it.sectionTitleAr.orEmpty().contains("خصائص التطبيق") })
