@@ -141,7 +141,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     val placements = (sourcePackage?.placements.orEmpty() + personalPlacements)
         .filter { it.dhikrId in canonical }
         .sortedWith(compareBy({ it.sectionTitleAr.orEmpty() }, { it.subgroupTitleAr.orEmpty() }, { it.position }))
-    // A canonical V12 record can have several source placements. Keep one
+    // A canonical V13 record can have several source placements. Keep one
     // plan entry per canonical record even when the user selected multiple sources.
     val chosen = placements.filter { selected[it.id] == true }.distinctBy { it.dhikrId }
     val until = untilText.trim().takeIf { it.isNotEmpty() }?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
@@ -167,12 +167,12 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (creating && !nameAccepted) {
-                    Text("ابدأ باسم المجموعة، ثم اختر محتوياتها من موسوعة V12.")
+                    Text("ابدأ باسم المجموعة، ثم اختر محتوياتها من موسوعة V13.")
                     OutlinedTextField(value = groupName, onValueChange = { groupName = it.take(80) }, label = { Text("اسم المجموعة") }, singleLine = true)
                 } else {
                     if (creating) Text("المجموعة: " + groupName, color = MaterialTheme.colorScheme.primary)
                     if (sourcePackage == null && personalDhikrOptions.isEmpty()) {
-                        Text("تعذر تحميل موسوعة الأذكار V12.", color = MaterialTheme.colorScheme.error)
+                        Text("تعذر تحميل موسوعة الأذكار V13.", color = MaterialTheme.colorScheme.error)
                     } else {
                         AdhkarGroupMemberPicker(
                             options = placements.mapNotNull { placement ->
