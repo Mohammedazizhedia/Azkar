@@ -1,3 +1,9 @@
+## 2026-12-27 — V12 counter reconciliation and importer tests
+
+- Reconciled documentation against the canonical V12 asset (blob e3e0cef86ac73d00df54e4dc335af88edc48b44c): 388 source rows, 422 master rows, 411 unique items, 28 groups / 622 runtime references, 110 subgroups / 698 references, and 48 Prophet-dua index positions.
+- Confirmed unique master IDs, resolvable group/subgroup references, complete icon coverage, and 11 resolving duplicateOf aliases.
+- Corrected stale V12 importer and codec test expectations. Verification has not yet completed on the final SHA; APK is not yet available. No emulator was run.
+
 ## 2026-12-27 — V12 prophet-dua coverage gaps completed
 
 - Added records 430–435 for Zakariyya 3:38, Ibrahim 14:37, Shu'ayb 7:89, Musa 7:151 and 28:16, and Sulayman 38:35.
