@@ -1090,7 +1090,7 @@ private fun AzkarApp(
                 dailyPlanDhikrProgressStore.apply(
                     date = date,
                     dhikrId = dhikrId,
-                    eventId = UUID.randomUUID().toString(),
+                    eventId = eventId,
                     action = DailyPlanDhikrProgressStore.Action.SET,
                     requestedCount = count.coerceAtLeast(0),
                     contextId = dailyPlanSessionContextId,
@@ -1817,7 +1817,8 @@ private fun AzkarApp(
         val (entry, remainingHistory) = popDhikrCompletionUndo(sourceStack)
         val completedEntry = entry ?: return false
         if (expectedEventId != null && completedEntry.eventId != expectedEventId) return false
-        if (inPlanSession && !saveDailyPlanSessionCount(completedEntry.dhikrId, completedEntry.previousCount)) return false
+        val undoEventId = UUID.randomUUID().toString()
+        if (inPlanSession && !saveDailyPlanSessionCount(completedEntry.dhikrId, completedEntry.previousCount, eventId = undoEventId)) return false
         if (inPlanSession) {
             planSessionCompletionUndoStack = remainingHistory
             val sessionPlacementIds = allAdhkar.asSequence()
@@ -1843,13 +1844,13 @@ private fun AzkarApp(
         }
         if (!inPlanSession) {
             progress = progress + (completedEntry.dhikrId to completedEntry.previousCount)
-            saveGlobalPlacementCount(completedEntry.dhikrId, completedEntry.previousCount)
+            saveGlobalPlacementCount(completedEntry.dhikrId, completedEntry.previousCount, undoEventId)
             refreshLinkedWidgets()
         }
         val undoPlacementId = if (inPlanSession) allAdhkar.firstOrNull { it.id in planSessionMemberIds && it.canonicalDhikrId == completedEntry.dhikrId }?.id ?: completedEntry.dhikrId else completedEntry.dhikrId
         val canonicalDhikrId = allAdhkar.firstOrNull { it.id == completedEntry.dhikrId }?.canonicalDhikrId
             ?: completedEntry.dhikrId
-        recordCounterEvent(undoPlacementId, canonicalDhikrId, -1, completedEntry.previousCount, completedEntry.target)
+        recordCounterEvent(undoPlacementId, canonicalDhikrId, -1, completedEntry.previousCount, completedEntry.target, undoEventId)
         return true
     }
     val listState = rememberLazyListState()
@@ -3383,17 +3384,18 @@ private fun AzkarApp(
                                 if (appSettings.accessibility.soundEnabled) view.playSoundEffect(SoundEffectConstants.CLICK)
                                 val inPlanSession = dailyPlanSessionDhikrIds != null
                                 val progressId = if (inPlanSession) dhikr.canonicalDhikrId else dhikr.id
+                                val counterEventId = UUID.randomUUID().toString()
                                 val proposed = if (inPlanSession) (count + 1).coerceAtMost(target.coerceAtLeast(1)) else
                                     CounterProgress(count.coerceAtLeast(0), target.coerceAtLeast(1)).increment().completed
                                 val next = if (inPlanSession) {
-                                    if (saveDailyPlanSessionCount(progressId, proposed)) proposed else count
+                                    if (saveDailyPlanSessionCount(progressId, proposed, eventId = counterEventId)) proposed else count
                                 } else if (proposed > count) {
-                                    saveGlobalPlacementCount(dhikr.id, proposed).also {
+                                    saveGlobalPlacementCount(dhikr.id, proposed, counterEventId).also {
                                         progress = progress + (dhikr.id to it)
                                         refreshLinkedWidgets()
                                     }
                                 } else proposed
-                                recordCounterEvent(dhikr.id, dhikr.canonicalDhikrId, if (next > count) 1 else 0, next, target)
+                                recordCounterEvent(dhikr.id, dhikr.canonicalDhikrId, if (next > count) 1 else 0, next, target, counterEventId)
                                 val completedPlanSession = inPlanSession && next > count &&
                                     isDailyPlanDhikrSessionComplete(progressId, next) &&
                                     completeDailyPlanDhikrSession()
@@ -3473,17 +3475,18 @@ private fun AzkarApp(
                                 if (appSettings.accessibility.soundEnabled) view.playSoundEffect(SoundEffectConstants.CLICK)
                                 val inPlanSession = dailyPlanSessionDhikrIds != null
                                 val progressId = if (inPlanSession) dhikr.canonicalDhikrId else dhikr.id
+                                val counterEventId = UUID.randomUUID().toString()
                                 val proposed = if (inPlanSession) (count - 1).coerceAtLeast(0) else
                                     CounterProgress(count.coerceAtLeast(0), target.coerceAtLeast(1)).decrement().completed
                                 val next = if (inPlanSession) {
-                                    if (saveDailyPlanSessionCount(progressId, proposed)) proposed else count
+                                    if (saveDailyPlanSessionCount(progressId, proposed, eventId = counterEventId)) proposed else count
                                 } else if (proposed < count) {
-                                    saveGlobalPlacementCount(dhikr.id, proposed).also {
+                                    saveGlobalPlacementCount(dhikr.id, proposed, counterEventId).also {
                                         progress = progress + (dhikr.id to it)
                                         refreshLinkedWidgets()
                                     }
                                 } else proposed
-                                recordCounterEvent(dhikr.id, dhikr.canonicalDhikrId, if (next < count) -1 else 0, next, target)
+                                recordCounterEvent(dhikr.id, dhikr.canonicalDhikrId, if (next < count) -1 else 0, next, target, counterEventId)
                             },
                             onResetCounter = {
                                 if (count > 0) {
