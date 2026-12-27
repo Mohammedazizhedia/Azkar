@@ -7745,3 +7745,5 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - The one-time legacy global-group preference migration continues to archive V1/V2 payloads and clear old preference keys after verified V5 persistence.
 - Historical date-keyed Daily Plan migration remains a separate open compatibility task; legacy mappers, payloads, journals, and closure readers remain until lossless migration is verified and committed.
 - Exact-head verification is pending. No APK or emulator run.
+- Added a cross-layer regression test for Daily Plan membership → shared group controller → persisted/reloaded user group, including V12 subgroup references and direct canonical IDs.
+- Exact-main verification is triggered by the test commit; no APK or emulator run.
