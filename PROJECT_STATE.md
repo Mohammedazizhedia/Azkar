@@ -1,3 +1,11 @@
+## 2026-12-27 — V13 revision 4 Quranic coverage expansion
+
+- V13 draft `13.0.0-draft.4`, revision 4; JSON blob SHA `2c2cd3ea08cd66119ddb4902d7d3e6634d0235fc`.
+- Added records 446–448 for Al-A'raf 7:143 (Musa's contextual request), Taha 20:45 (Musa and Harun's joint plea), and An-Naml 27:19 (Sulayman's supplication).
+- Reused existing records 108/109 (Al-Qasas 28:21/24); 109 was added to the Mushaf-order subgroup, 108 to the existing hardship/relief subgroup. No duplicate text created.
+- Current totals: 425 master records, 414 canonical items, 28 groups / 625 runtime group references, 110 subgroups / 707 references, Prophet-dua index 51.
+- No source-matrix membership or V12 changes. V13 remains isolated from Android runtime; validation run must be observed before calling CI passed.
+
 ## 2026-12-27 — V13 revision 3: 316/412 reviewed and retained separately
 
 - Reviewed the wording and contexts against Abu Dawud 3767, Tirmidhi 1858, Bukhari 5376, and Muslim 2022.
