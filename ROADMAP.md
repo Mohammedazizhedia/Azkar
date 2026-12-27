@@ -1,3 +1,14 @@
+## 2026-12-27 — V13 revision 2 review pass
+
+- [x] Resolve the pending exact duplicate candidate 198/342 in V13 after verifying the Musnad Ahmad reference number as 20430.
+- [x] Preserve alias record 342 and its source provenance while canonicalizing runtime display to record 198.
+- [x] Recompute V13 group/subgroup references, canonical totals, and quality audit state.
+- [x] Run exact-file semantic parity checks for IDs, aliases, group/subgroup links, icons, and counters.
+- [ ] Observe a successful GitHub Actions V13 workflow run on the latest exact main SHA.
+- [ ] Continue reviewing the separate wording/context candidate 316/412; preserve both until a multi-variant model is justified.
+- [ ] Continue Quranic/Prophetic coverage audit and daily adhkar source/count review in V13 only.
+- [ ] Generate a delta-only merge report before any future V13-to-V12 merge.
+
 ## 2026-12-27 — V13 independent content track
 
 - [x] Create a separate V13 JSON snapshot from the exact latest V12 revision 7 blob SHA.
