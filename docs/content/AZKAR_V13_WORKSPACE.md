@@ -117,3 +117,12 @@
 - New V13 totals: 448 master records, 437 unique items, 29 parent groups, 22 Hadith Qudsi texts in group_029, and 649 runtime group placements. Source-matrix memberships remain unchanged.
 - Both records are for reading/study only; no devotional repetition count or timing is assigned. V13 remains `draft-not-merged`; V12 remains the sole active Android dataset.
 - Sources: https://dorar.net/h/RjoWce91/osoul ; https://dorar.net/h/UljE4D0I ; https://hadeethenc.com/ar/browse/hadith/3415
+
+
+## 2026-12-27 — V13 revision 12: Hadith Qudsi batch 7
+
+- Added record 472: Abu Hurayrah's narration «أعددت لعبادي الصالحين ما لا عين رأت» using the wording of Sahih al-Bukhari 4779, also narrated in Sahih Muslim 2824.
+- Added record 473: «إذا أحب عبدي لقائي أحببت لقاءه» using the explicit divine-speech wording in Sahih al-Bukhari 7504. Muslim 2685 is documented as a parallel explanatory wording, not an identical text and not blended into the Bukhari matn.
+- New V13 totals: 450 master records, 439 canonical items, 29 parent groups, 24 Hadith Qudsi texts in group_029, and 651 runtime group placements. Source-matrix memberships remain unchanged; 26 parent items remain unassigned to a subgroup without forced classification.
+- Both records are for reading/study only; no devotional repetition count or timing is assigned. V13 remains `draft-not-merged`; V12 remains the sole active Android dataset.
+- Sources: https://dorar.net/h/GXxGniFg/osoul ; https://dorar.net/h/lHDjA8sO?osoul=1 ; https://dorar.net/hadith/sharh/13938
