@@ -6129,3 +6129,11 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - Prayer defaults/settings/custom goal editor are connected; approved prayer-time reminder sequence remains open.
 - Archived the unused legacy launch panel. V1 dashboard remains archived. V1 historical data is preserved; unverified dates are kept out of V2 until migration parity is proven, with the reason now surfaced in the UI.
 - Verification: run 52097971973 compiled Kotlin but failed 11 V12 importer/content tests (228 passed); latest exact-main verification is required. No APK/emulator.
+
+
+## 2026-12-27 — V12 source import blocker confirmed
+
+- Read-only audit of bundled V12 found `master_items` = 406 while `total_source_records` = 388 and `total_unique_items` = 395; canonical count after `duplicateOf` resolution is 395.
+- Importer strict count validation throws before package installation. Additional parity scan found 12 group-catalog membership mismatches and 11 subgroup coverage mismatches.
+- MainActivity consequently receives no active V12 package; the Daily Plan Adhkar source picker cannot load. Added a visible import diagnostic on the Adhkar creation card.
+- JSON was not modified; importer validation was not weakened. Reconcile V12 source separately before enabling the picker.
