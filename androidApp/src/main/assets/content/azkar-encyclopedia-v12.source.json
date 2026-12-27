@@ -1,7 +1,7 @@
 {
   "title": "موسوعة الأذكار الشاملة V12 — النسخة الموحدة للتطبيق",
   "schema_version": 3,
-  "total_unique_items": 388,
+  "total_unique_items": 395,
   "sheets": [
     "الأوراد اليومية",
     "أدعية القرآن",
@@ -42315,6 +42315,566 @@
           "rule_id": null
         }
       }
+    },
+    {
+      "id": 423,
+      "name": "",
+      "text": "{رَبَّنَا تَقَبَّلْ مِنَّآ ۖ إِنَّكَ أَنتَ السَّمِيعُ الْعَلِيمُ (127)} [البقرة: 127]",
+      "benefit": "دعاء إبراهيم وإسماعيل عند رفع قواعد البيت بطلب قبول العمل.",
+      "default_count": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+      "source": "الْقُرْآنُ الْكَرِيمُ [البقرة: 127].",
+      "reliability": "قرآن ثابت",
+      "plain_text": "ربنا تقبل منا انك انت السميع العليم 127 البقرة 127",
+      "numeric_count": "1",
+      "ijtihadi_count": null,
+      "groups": [
+        "أدعية القرآن"
+      ],
+      "source_ids": [
+        423
+      ],
+      "count_variants": [
+        {
+          "source_id": 423,
+          "count": "لَا يَرِدُ عَدَدٌ مَخْصُوصٌ",
+          "numeric_count": "1",
+          "ijtihadi_count": null,
+          "source": "الْقُرْآنُ الْكَرِيمُ [البقرة: 127]."
+        }
+      ],
+      "local_numbers": {
+        "أدعية القرآن": 51
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [],
+      "source_group_rows": {},
+      "source_local_numbers": {},
+      "source_subgroups": {},
+      "editorialStatus": "verified",
+      "review_workflow_status": "completed",
+      "editorial_review_record_ids": [],
+      "initialEditorialStatusBeforeConsolidation": "verified",
+      "group_ids": [
+        "group_002"
+      ],
+      "curated_runtime": true,
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "curated_addition",
+        "source_ids_reviewed": [
+          423
+        ],
+        "source_status": "آية قرآنية ثابتة",
+        "verdict": "نص قرآني ثابت؛ لا يثبت له عدد تعبدي مخصوص.",
+        "detail": "أُضيف نص الدعاء القرآني من سورة البقرة: 127 وربط بمجموعة أدعية القرآن. لا يُنسب إليه عدد أو توقيت أو فضل خاص خارج النص القرآني.",
+        "action": "يعتمد للتلاوة والدعاء والتدبر دون عدد مخصوص.",
+        "references": [
+          "https://quran.com/al-baqarah/127"
+        ],
+        "review_batch": "quranic-coverage-2026-12-27",
+        "review_source_file": null,
+        "initial_source_editorial_status": "verified"
+      },
+      "count_settings": {
+        "default": {
+          "display": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+          "value": 1,
+          "options": [
+            1
+          ],
+          "flexible": true,
+          "source": "editorial_review_no_fixed_count_default_one",
+          "editable": true
+        },
+        "ijtihadi": {
+          "value": 1,
+          "source": "default_fallback",
+          "is_fallback": true,
+          "editable": true,
+          "rule_id": null
+        }
+      }
+    },
+    {
+      "id": 424,
+      "name": "",
+      "text": "{رَبَّنَا وَاجْعَلْنَا مُسْلِمَيْنِ لَكَ وَمِن ذُرِّيَّتِنَآ أُمَّةً مُّسْلِمَةً لَّكَ وَأَرِنَا مَنَاسِكَنَا وَتُبْ عَلَيْنَآ ۖ إِنَّكَ أَنتَ التَّوَّابُ الرَّحِيمُ (128)} [البقرة: 128]",
+      "benefit": "دعاء إبراهيم وإسماعيل بطلب الإسلام لهما ولذريتهما، وتعليم المناسك، وقبول التوبة.",
+      "default_count": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+      "source": "الْقُرْآنُ الْكَرِيمُ [البقرة: 128].",
+      "reliability": "قرآن ثابت",
+      "plain_text": "ربنا واجعلنا مسلمين لك ومن ذريتنا امة مسلمة لك وارنا مناسكنا وتب علينا انك انت التواب الرحيم 128 البقرة 128",
+      "numeric_count": "1",
+      "ijtihadi_count": null,
+      "groups": [
+        "أدعية القرآن"
+      ],
+      "source_ids": [
+        424
+      ],
+      "count_variants": [
+        {
+          "source_id": 424,
+          "count": "لَا يَرِدُ عَدَدٌ مَخْصُوصٌ",
+          "numeric_count": "1",
+          "ijtihadi_count": null,
+          "source": "الْقُرْآنُ الْكَرِيمُ [البقرة: 128]."
+        }
+      ],
+      "local_numbers": {
+        "أدعية القرآن": 52
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [],
+      "source_group_rows": {},
+      "source_local_numbers": {},
+      "source_subgroups": {},
+      "editorialStatus": "verified",
+      "review_workflow_status": "completed",
+      "editorial_review_record_ids": [],
+      "initialEditorialStatusBeforeConsolidation": "verified",
+      "group_ids": [
+        "group_002"
+      ],
+      "curated_runtime": true,
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "curated_addition",
+        "source_ids_reviewed": [
+          424
+        ],
+        "source_status": "آية قرآنية ثابتة",
+        "verdict": "نص قرآني ثابت؛ لا يثبت له عدد تعبدي مخصوص.",
+        "detail": "أُضيف نص الدعاء القرآني من سورة البقرة: 128 وربط بمجموعة أدعية القرآن. لا يُنسب إليه عدد أو توقيت أو فضل خاص خارج النص القرآني.",
+        "action": "يعتمد للتلاوة والدعاء والتدبر دون عدد مخصوص.",
+        "references": [
+          "https://quran.com/al-baqarah/128"
+        ],
+        "review_batch": "quranic-coverage-2026-12-27",
+        "review_source_file": null,
+        "initial_source_editorial_status": "verified"
+      },
+      "count_settings": {
+        "default": {
+          "display": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+          "value": 1,
+          "options": [
+            1
+          ],
+          "flexible": true,
+          "source": "editorial_review_no_fixed_count_default_one",
+          "editable": true
+        },
+        "ijtihadi": {
+          "value": 1,
+          "source": "default_fallback",
+          "is_fallback": true,
+          "editable": true,
+          "rule_id": null
+        }
+      }
+    },
+    {
+      "id": 425,
+      "name": "",
+      "text": "{رَبَّنَا وَابْعَثْ فِيهِمْ رَسُولًا مِّنْهُمْ يَتْلُو عَلَيْهِمْ آيَاتِكَ وَيُعَلِّمُهُمُ الْكِتَابَ وَالْحِكْمَةَ وَيُزَكِّيهِمْ ۚ إِنَّكَ أَنتَ الْعَزِيزُ الْحَكِيمُ (129)} [البقرة: 129]",
+      "benefit": "دعاء إبراهيم وإسماعيل ببعثة رسول في ذريتهما يتلو آيات الله ويعلم الكتاب والحكمة ويزكيهم.",
+      "default_count": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+      "source": "الْقُرْآنُ الْكَرِيمُ [البقرة: 129].",
+      "reliability": "قرآن ثابت",
+      "plain_text": "ربنا وابعث فيهم رسولا منهم يتلو عليهم اياتك ويعلمهم الكتاب والحكمة ويزكيهم انك انت العزيز الحكيم 129 البقرة 129",
+      "numeric_count": "1",
+      "ijtihadi_count": null,
+      "groups": [
+        "أدعية القرآن"
+      ],
+      "source_ids": [
+        425
+      ],
+      "count_variants": [
+        {
+          "source_id": 425,
+          "count": "لَا يَرِدُ عَدَدٌ مَخْصُوصٌ",
+          "numeric_count": "1",
+          "ijtihadi_count": null,
+          "source": "الْقُرْآنُ الْكَرِيمُ [البقرة: 129]."
+        }
+      ],
+      "local_numbers": {
+        "أدعية القرآن": 53
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [],
+      "source_group_rows": {},
+      "source_local_numbers": {},
+      "source_subgroups": {},
+      "editorialStatus": "verified",
+      "review_workflow_status": "completed",
+      "editorial_review_record_ids": [],
+      "initialEditorialStatusBeforeConsolidation": "verified",
+      "group_ids": [
+        "group_002"
+      ],
+      "curated_runtime": true,
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "curated_addition",
+        "source_ids_reviewed": [
+          425
+        ],
+        "source_status": "آية قرآنية ثابتة",
+        "verdict": "نص قرآني ثابت؛ لا يثبت له عدد تعبدي مخصوص.",
+        "detail": "أُضيف نص الدعاء القرآني من سورة البقرة: 129 وربط بمجموعة أدعية القرآن. لا يُنسب إليه عدد أو توقيت أو فضل خاص خارج النص القرآني.",
+        "action": "يعتمد للتلاوة والدعاء والتدبر دون عدد مخصوص.",
+        "references": [
+          "https://quran.com/al-baqarah/129"
+        ],
+        "review_batch": "quranic-coverage-2026-12-27",
+        "review_source_file": null,
+        "initial_source_editorial_status": "verified"
+      },
+      "count_settings": {
+        "default": {
+          "display": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+          "value": 1,
+          "options": [
+            1
+          ],
+          "flexible": true,
+          "source": "editorial_review_no_fixed_count_default_one",
+          "editable": true
+        },
+        "ijtihadi": {
+          "value": 1,
+          "source": "default_fallback",
+          "is_fallback": true,
+          "editable": true,
+          "rule_id": null
+        }
+      }
+    },
+    {
+      "id": 426,
+      "name": "",
+      "text": "{رَبِّ اجْعَلْ هَٰذَا الْبَلَدَ آمِنًا وَاجْنُبْنِي وَبَنِيَّ أَن نَّعْبُدَ الْأَصْنَامَ (35)} [إبراهيم: 35]",
+      "benefit": "دعاء إبراهيم عليه السلام بأمن البلد والوقاية من عبادة الأصنام.",
+      "default_count": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+      "source": "الْقُرْآنُ الْكَرِيمُ [إبراهيم: 35].",
+      "reliability": "قرآن ثابت",
+      "plain_text": "رب اجعل هذا البلد امنا واجنبني وبني ان نعبد الاصنام 35 ابراهيم 35",
+      "numeric_count": "1",
+      "ijtihadi_count": null,
+      "groups": [
+        "أدعية القرآن"
+      ],
+      "source_ids": [
+        426
+      ],
+      "count_variants": [
+        {
+          "source_id": 426,
+          "count": "لَا يَرِدُ عَدَدٌ مَخْصُوصٌ",
+          "numeric_count": "1",
+          "ijtihadi_count": null,
+          "source": "الْقُرْآنُ الْكَرِيمُ [إبراهيم: 35]."
+        }
+      ],
+      "local_numbers": {
+        "أدعية القرآن": 54
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [],
+      "source_group_rows": {},
+      "source_local_numbers": {},
+      "source_subgroups": {},
+      "editorialStatus": "verified",
+      "review_workflow_status": "completed",
+      "editorial_review_record_ids": [],
+      "initialEditorialStatusBeforeConsolidation": "verified",
+      "group_ids": [
+        "group_002"
+      ],
+      "curated_runtime": true,
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "curated_addition",
+        "source_ids_reviewed": [
+          426
+        ],
+        "source_status": "آية قرآنية ثابتة",
+        "verdict": "نص قرآني ثابت؛ لا يثبت له عدد تعبدي مخصوص.",
+        "detail": "أُضيف نص الدعاء القرآني من سورة إبراهيم: 35 وربط بمجموعة أدعية القرآن. لا يُنسب إليه عدد أو توقيت أو فضل خاص خارج النص القرآني.",
+        "action": "يعتمد للتلاوة والدعاء والتدبر دون عدد مخصوص.",
+        "references": [
+          "https://quran.com/ibrahim/35"
+        ],
+        "review_batch": "quranic-coverage-2026-12-27",
+        "review_source_file": null,
+        "initial_source_editorial_status": "verified"
+      },
+      "count_settings": {
+        "default": {
+          "display": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+          "value": 1,
+          "options": [
+            1
+          ],
+          "flexible": true,
+          "source": "editorial_review_no_fixed_count_default_one",
+          "editable": true
+        },
+        "ijtihadi": {
+          "value": 1,
+          "source": "default_fallback",
+          "is_fallback": true,
+          "editable": true,
+          "rule_id": null
+        }
+      }
+    },
+    {
+      "id": 427,
+      "name": "",
+      "text": "{وَقِهِمُ السَّيِّئَاتِ ۚ وَمَن تَقِ السَّيِّئَاتِ يَوْمَئِذٍ فَقَدْ رَحِمْتَهُ ۚ وَذَٰلِكَ هُوَ الْفَوْزُ الْعَظِيمُ (9)} [غافر: 9]",
+      "benefit": "من دعاء الملائكة للمؤمنين: سؤال الوقاية من السيئات والفوز برحمة الله.",
+      "default_count": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+      "source": "الْقُرْآنُ الْكَرِيمُ [غافر: 9].",
+      "reliability": "قرآن ثابت",
+      "plain_text": "وقهم السيئات ومن تق السيئات يومئذ فقد رحمته وذلك هو الفوز العظيم 9 غافر 9",
+      "numeric_count": "1",
+      "ijtihadi_count": null,
+      "groups": [
+        "أدعية القرآن"
+      ],
+      "source_ids": [
+        427
+      ],
+      "count_variants": [
+        {
+          "source_id": 427,
+          "count": "لَا يَرِدُ عَدَدٌ مَخْصُوصٌ",
+          "numeric_count": "1",
+          "ijtihadi_count": null,
+          "source": "الْقُرْآنُ الْكَرِيمُ [غافر: 9]."
+        }
+      ],
+      "local_numbers": {
+        "أدعية القرآن": 55
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [],
+      "source_group_rows": {},
+      "source_local_numbers": {},
+      "source_subgroups": {},
+      "editorialStatus": "verified",
+      "review_workflow_status": "completed",
+      "editorial_review_record_ids": [],
+      "initialEditorialStatusBeforeConsolidation": "verified",
+      "group_ids": [
+        "group_002"
+      ],
+      "curated_runtime": true,
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "curated_addition",
+        "source_ids_reviewed": [
+          427
+        ],
+        "source_status": "آية قرآنية ثابتة",
+        "verdict": "نص قرآني ثابت؛ لا يثبت له عدد تعبدي مخصوص.",
+        "detail": "أُضيف نص الدعاء القرآني من سورة غافر: 9 وربط بمجموعة أدعية القرآن. لا يُنسب إليه عدد أو توقيت أو فضل خاص خارج النص القرآني.",
+        "action": "يعتمد للتلاوة والدعاء والتدبر دون عدد مخصوص.",
+        "references": [
+          "https://quran.com/40/9"
+        ],
+        "review_batch": "quranic-coverage-2026-12-27",
+        "review_source_file": null,
+        "initial_source_editorial_status": "verified"
+      },
+      "count_settings": {
+        "default": {
+          "display": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+          "value": 1,
+          "options": [
+            1
+          ],
+          "flexible": true,
+          "source": "editorial_review_no_fixed_count_default_one",
+          "editable": true
+        },
+        "ijtihadi": {
+          "value": 1,
+          "source": "default_fallback",
+          "is_fallback": true,
+          "editable": true,
+          "rule_id": null
+        }
+      }
+    },
+    {
+      "id": 428,
+      "name": "",
+      "text": "{أَنِّي مَغْلُوبٌ فَانتَصِرْ (10)} [القمر: 10]",
+      "benefit": "دعاء نوح عليه السلام حين اشتد به الكرب وطلب نصرة الله.",
+      "default_count": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+      "source": "الْقُرْآنُ الْكَرِيمُ [القمر: 10].",
+      "reliability": "قرآن ثابت",
+      "plain_text": "اني مغلوب فانتصر 10 القمر 10",
+      "numeric_count": "1",
+      "ijtihadi_count": null,
+      "groups": [
+        "أدعية القرآن"
+      ],
+      "source_ids": [
+        428
+      ],
+      "count_variants": [
+        {
+          "source_id": 428,
+          "count": "لَا يَرِدُ عَدَدٌ مَخْصُوصٌ",
+          "numeric_count": "1",
+          "ijtihadi_count": null,
+          "source": "الْقُرْآنُ الْكَرِيمُ [القمر: 10]."
+        }
+      ],
+      "local_numbers": {
+        "أدعية القرآن": 56
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [],
+      "source_group_rows": {},
+      "source_local_numbers": {},
+      "source_subgroups": {},
+      "editorialStatus": "verified",
+      "review_workflow_status": "completed",
+      "editorial_review_record_ids": [],
+      "initialEditorialStatusBeforeConsolidation": "verified",
+      "group_ids": [
+        "group_002"
+      ],
+      "curated_runtime": true,
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "curated_addition",
+        "source_ids_reviewed": [
+          428
+        ],
+        "source_status": "آية قرآنية ثابتة",
+        "verdict": "نص قرآني ثابت؛ لا يثبت له عدد تعبدي مخصوص.",
+        "detail": "أُضيف نص الدعاء القرآني من سورة القمر: 10 وربط بمجموعة أدعية القرآن. لا يُنسب إليه عدد أو توقيت أو فضل خاص خارج النص القرآني.",
+        "action": "يعتمد للتلاوة والدعاء والتدبر دون عدد مخصوص.",
+        "references": [
+          "https://quran.com/al-qamar/10"
+        ],
+        "review_batch": "quranic-coverage-2026-12-27",
+        "review_source_file": null,
+        "initial_source_editorial_status": "verified"
+      },
+      "count_settings": {
+        "default": {
+          "display": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+          "value": 1,
+          "options": [
+            1
+          ],
+          "flexible": true,
+          "source": "editorial_review_no_fixed_count_default_one",
+          "editable": true
+        },
+        "ijtihadi": {
+          "value": 1,
+          "source": "default_fallback",
+          "is_fallback": true,
+          "editable": true,
+          "rule_id": null
+        }
+      }
+    },
+    {
+      "id": 429,
+      "name": "",
+      "text": "{رَبِّ نَجِّنِي وَأَهْلِي مِمَّا يَعْمَلُونَ (169)} [الشعراء: 169]",
+      "benefit": "دعاء لوط عليه السلام بطلب النجاة له ولأهله من عمل قومه.",
+      "default_count": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+      "source": "الْقُرْآنُ الْكَرِيمُ [الشعراء: 169].",
+      "reliability": "قرآن ثابت",
+      "plain_text": "رب نجني واهلي مما يعملون 169 الشعراء 169",
+      "numeric_count": "1",
+      "ijtihadi_count": null,
+      "groups": [
+        "أدعية القرآن"
+      ],
+      "source_ids": [
+        429
+      ],
+      "count_variants": [
+        {
+          "source_id": 429,
+          "count": "لَا يَرِدُ عَدَدٌ مَخْصُوصٌ",
+          "numeric_count": "1",
+          "ijtihadi_count": null,
+          "source": "الْقُرْآنُ الْكَرِيمُ [الشعراء: 169]."
+        }
+      ],
+      "local_numbers": {
+        "أدعية القرآن": 57
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [],
+      "source_group_rows": {},
+      "source_local_numbers": {},
+      "source_subgroups": {},
+      "editorialStatus": "verified",
+      "review_workflow_status": "completed",
+      "editorial_review_record_ids": [],
+      "initialEditorialStatusBeforeConsolidation": "verified",
+      "group_ids": [
+        "group_002"
+      ],
+      "curated_runtime": true,
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "curated_addition",
+        "source_ids_reviewed": [
+          429
+        ],
+        "source_status": "آية قرآنية ثابتة",
+        "verdict": "نص قرآني ثابت؛ لا يثبت له عدد تعبدي مخصوص.",
+        "detail": "أُضيف نص الدعاء القرآني من سورة الشعراء: 169 وربط بمجموعة أدعية القرآن. لا يُنسب إليه عدد أو توقيت أو فضل خاص خارج النص القرآني.",
+        "action": "يعتمد للتلاوة والدعاء والتدبر دون عدد مخصوص.",
+        "references": [
+          "https://quran.com/ash-shuara/169"
+        ],
+        "review_batch": "quranic-coverage-2026-12-27",
+        "review_source_file": null,
+        "initial_source_editorial_status": "verified"
+      },
+      "count_settings": {
+        "default": {
+          "display": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+          "value": 1,
+          "options": [
+            1
+          ],
+          "flexible": true,
+          "source": "editorial_review_no_fixed_count_default_one",
+          "editable": true
+        },
+        "ijtihadi": {
+          "value": 1,
+          "source": "default_fallback",
+          "is_fallback": true,
+          "editable": true,
+          "rule_id": null
+        }
+      }
     }
   ],
   "by_sheet": {
@@ -61727,6 +62287,9 @@
       "source": "V12_master_matrix",
       "item_ids": [
         2,
+        423,
+        424,
+        425,
         12,
         15,
         20,
@@ -61743,6 +62306,7 @@
         53,
         60,
         61,
+        426,
         65,
         66,
         70,
@@ -61762,6 +62326,7 @@
         101,
         103,
         104,
+        429,
         106,
         108,
         109,
@@ -61769,7 +62334,9 @@
         126,
         130,
         131,
+        427,
         140,
+        428,
         141,
         150,
         152,
@@ -62563,13 +63130,13 @@
   ],
   "group_catalog_summary": {
     "group_count": 28,
-    "unique_item_count": 388,
+    "unique_item_count": 395,
     "membership_reference_count": 576,
     "duplicate_item_payloads_in_groups": 0,
     "membership_source": "master_items[].source_matrix_groups",
     "source_matrix_memberships_match": true,
-    "runtime_membership_reference_count": 599,
-    "curated_runtime_membership_reference_count": 23,
+    "runtime_membership_reference_count": 606,
+    "curated_runtime_membership_reference_count": 30,
     "raw_source_matrix_membership_count": 579,
     "canonicalized_source_matrix_membership_count": 576
   },
@@ -62850,6 +63417,9 @@
           "name": "أَوَّلًا: الْآيَاتُ الْقُرْآنِيَّةُ الْمُرَتَّبَةُ حَسَبَ تَرْتِيبِ الْمُصْحَفِ الشَّرِيفِ",
           "item_ids": [
             2,
+            423,
+            424,
+            425,
             12,
             15,
             20,
@@ -62866,6 +63436,7 @@
             53,
             60,
             61,
+            426,
             65,
             66,
             70,
@@ -62875,9 +63446,12 @@
             94,
             97,
             103,
+            429,
             108,
             130,
+            427,
             140,
+            428,
             152
           ]
         },
@@ -62906,7 +63480,8 @@
             150,
             153,
             161,
-            168
+            168,
+            427
           ],
           "origin": "curated_runtime",
           "description": "تقسيم تشغيلي مكمّل لعناصر موجودة أصلًا في المجموعة الأم. لا يغيّر عضويات المصدر أو نصوص الأذكار، وتُراعى أحكام كل سجل ومصدره وعدده على حدة."
@@ -62924,6 +63499,28 @@
           ],
           "origin": "curated_runtime",
           "description": "تقسيم تشغيلي مكمّل لعناصر موجودة أصلًا في المجموعة الأم. لا يغيّر عضويات المصدر أو نصوص الأذكار، وتُراعى أحكام كل سجل ومصدره وعدده على حدة."
+        },
+        {
+          "id": "group_002_sub_05",
+          "name": "أَدْعِيَةُ إِبْرَاهِيمَ وَإِسْمَاعِيلَ فِي بِنَاءِ الْبَيْتِ وَالْأَمْنِ وَالتَّوْحِيدِ",
+          "item_ids": [
+            423,
+            424,
+            425,
+            426
+          ],
+          "origin": "curated_runtime",
+          "description": "يجمع أدعية إبراهيم وإسماعيل الواردة في البقرة 127–129 ودعاء إبراهيم في إبراهيم 35. ترتيب موضوعي للتيسير، دون عدد أو توقيت تعبدي."
+        },
+        {
+          "id": "group_002_sub_06",
+          "name": "أَدْعِيَةُ الْأَنْبِيَاءِ عِنْدَ الشِّدَّةِ وَطَلَبِ النُّصْرَةِ وَالنَّجَاةِ",
+          "item_ids": [
+            428,
+            429
+          ],
+          "origin": "curated_runtime",
+          "description": "يجمع دعاء نوح عليه السلام في القمر 10 ودعاء لوط عليه السلام في الشعراء 169. تُحفظ سياقات الدعاء القرآني، ولا ينسب إليه عدد أو تعميم خارج السياق."
         }
       ],
       "unassigned_item_ids": []
@@ -64165,14 +64762,14 @@
   "subgroup_catalog_summary": {
     "version": 1,
     "parent_group_count": 28,
-    "subgroup_count": 106,
-    "explicit_subgroup_memberships": 407,
+    "subgroup_count": 108,
+    "explicit_subgroup_memberships": 414,
     "group_items_without_source_subgroup": 2,
-    "note": "الفروع الفرعية تشير إلى السجلات الموحدة ولا تنسخ نصوصها؛ وقد تتكرر الإشارة إلى السجل نفسه في أكثر من فرع موضوعي، ويزال التكرار فقط عند تكوين مجموعة مركبة. توسعت الأوراد اليومية بفروع العين والحسد أولًا، ثم آيات الرقية المتعلقة بالسحر، ثم الأدعية والرقى العامة المصاحبة، مع إعادة استخدام السجلات الموجودة وعدم تغيير عضويات مصفوفة المصدر. توسعت الطهارة باستخدام سجلي دخول وخروج الخلاء (236، 237)، مع إبقاء ذكر ما بعد الوضوء في السجل الموجود (320) دون إنشاء نسخة. أضيف السجل 412 لتجميع لفظ التسمية قبل الطعام ولفظ التسمية عند النسيان مع توثيق مصادر كل سياق، وأضيف سجل عيادة المريض (413). وأُحيل سجل الرجوع من السفر (414) إلى السجل الموحد المطابق (324) مع حفظ بيانات المصدر. أضيفت فروع تشغيلية مكملة للأدعية القرآنية والرزق والرقية وأذكار الصلاة بإعادة استخدام السجلات الموجودة. أضيفت السجلات القرآنية (415–422) للتلاوة والتدبر، مع عدم نسبة عدد أو تخصيص تعبدي غير ثابت. تبقى النصوص والمصادر والأعداد الأصلية محفوظة، وتفصل الأعداد الاجتهادية عن الثابتة. أُنجزت مراجعة تغطية الفروع للمجموعات الرئيسية: أُنشئ 39 فرعًا موضوعيًا تشغيليًا جديدًا يربط 96 موضعًا موجودًا بالفعل في مجموعاته الأم، دون نسخ النصوص أو تغيير مصفوفة المصدر. بقي موضعان دون فرع فرعي مناسب: السجل 343 (دعاء الاستخارة) داخل المجموعة الأم «أدعية وآيات الرزق»، والسجل 196 (الاستعاذة العامة) داخل المجموعة الأم «أذكار السفر». تُرك كل منهما في موضعه الأصلي دون تصنيف قسري أو إعادة تصنيف. كما دُمج موضع السجل 342 المطابق للسجل 198 في المجموعة الموحدة، مع الاحتفاظ بسجل الإحالة ومصدره وموضعه. أُنشئ فهرس تسلسلي لما بعد الصلاة من أربعة سجلات موحدة: التسبيح 33، التحميد 33، التكبير 33، والتهليل مرة لإتمام المائة. ووُحّدت المتون المتطابقة في السجل canonical مع إبقاء سجلات الإحالة كاملة، وحُفظ اختلاف العدد حسب المجموعة/الفرع عبر count_overrides. بقي اختلاف لفظ التسمية قبل الطعام وعند النسيان منفصلًا لأن صيغ الروايات ليست متطابقة.",
+    "note": "الفروع الفرعية تشير إلى السجلات الموحدة ولا تنسخ نصوصها؛ وقد تتكرر الإشارة إلى السجل نفسه في أكثر من فرع موضوعي، ويزال التكرار فقط عند تكوين مجموعة مركبة. توسعت الأوراد اليومية بفروع العين والحسد أولًا، ثم آيات الرقية المتعلقة بالسحر، ثم الأدعية والرقى العامة المصاحبة، مع إعادة استخدام السجلات الموجودة وعدم تغيير عضويات مصفوفة المصدر. توسعت الطهارة باستخدام سجلي دخول وخروج الخلاء (236، 237)، مع إبقاء ذكر ما بعد الوضوء في السجل الموجود (320) دون إنشاء نسخة. أضيف السجل 412 لتجميع لفظ التسمية قبل الطعام ولفظ التسمية عند النسيان مع توثيق مصادر كل سياق، وأضيف سجل عيادة المريض (413). وأُحيل سجل الرجوع من السفر (414) إلى السجل الموحد المطابق (324) مع حفظ بيانات المصدر. أضيفت فروع تشغيلية مكملة للأدعية القرآنية والرزق والرقية وأذكار الصلاة بإعادة استخدام السجلات الموجودة. أضيفت السجلات القرآنية (415–422) للتلاوة والتدبر، مع عدم نسبة عدد أو تخصيص تعبدي غير ثابت. تبقى النصوص والمصادر والأعداد الأصلية محفوظة، وتفصل الأعداد الاجتهادية عن الثابتة. أُنجزت مراجعة تغطية الفروع للمجموعات الرئيسية: أُنشئ 39 فرعًا موضوعيًا تشغيليًا جديدًا يربط 96 موضعًا موجودًا بالفعل في مجموعاته الأم، دون نسخ النصوص أو تغيير مصفوفة المصدر. بقي موضعان دون فرع فرعي مناسب: السجل 343 (دعاء الاستخارة) داخل المجموعة الأم «أدعية وآيات الرزق»، والسجل 196 (الاستعاذة العامة) داخل المجموعة الأم «أذكار السفر». تُرك كل منهما في موضعه الأصلي دون تصنيف قسري أو إعادة تصنيف. كما دُمج موضع السجل 342 المطابق للسجل 198 في المجموعة الموحدة، مع الاحتفاظ بسجل الإحالة ومصدره وموضعه. أُنشئ فهرس تسلسلي لما بعد الصلاة من أربعة سجلات موحدة: التسبيح 33، التحميد 33، التكبير 33، والتهليل مرة لإتمام المائة. ووُحّدت المتون المتطابقة في السجل canonical مع إبقاء سجلات الإحالة كاملة، وحُفظ اختلاف العدد حسب المجموعة/الفرع عبر count_overrides. بقي اختلاف لفظ التسمية قبل الطعام وعند النسيان منفصلًا لأن صيغ الروايات ليست متطابقة. أُضيفت سبعة أدعية قرآنية مستقلة بعد فحص تغطية مجموعة أدعية القرآن: البقرة 127–129، وإبراهيم 35، وغافر 9، والقمر 10، والشعراء 169. رُتبت حسب المصحف، وأُنشئ فرعان موضوعيان، مع إبقاء العدد مفتوحًا وعدم نسبة فضل أو توقيت مخصوص.",
     "overlapping_memberships_allowed": true,
     "source_derived_subgroup_count": 42,
-    "curated_runtime_subgroup_count": 64,
-    "curated_runtime_subgroup_memberships": 209
+    "curated_runtime_subgroup_count": 66,
+    "curated_runtime_subgroup_memberships": 216
   },
   "custom_group_model": {
     "version": 1,
@@ -64562,7 +65159,7 @@
       }
     ],
     "source_matrix_membership_count": 579,
-    "runtime_group_placement_count": 599,
+    "runtime_group_placement_count": 606,
     "quality_followup_record_ids": [],
     "completed": true,
     "non_destructive": true,
@@ -65106,6 +65703,31 @@
         "group_019_sub_02:280,281,282,191"
       ],
       "note": "توحيد المتون المتطابقة مع فصل العدد حسب السياق، وإضافة تسلسل مرتب بعد الصلاة يعتمد على السجلات الموحدة دون نسخ نصوصها. تم حل إحالات المصدر السابقة في عروض المجموعات مع بقاء سجلات المصدر كاملة."
+    },
+    {
+      "change_id": "quranic_dua_coverage_additions_2026_12_27",
+      "added_canonical_item_ids": [
+        423,
+        424,
+        425,
+        426,
+        427,
+        428,
+        429
+      ],
+      "parent_group_id": "group_002",
+      "added_subgroups": [
+        "group_002_sub_05",
+        "group_002_sub_06"
+      ],
+      "existing_subgroup_expansion": [
+        "group_002_sub_01",
+        "group_002_sub_03"
+      ],
+      "source_matrix_memberships_changed": false,
+      "source_texts_copied": false,
+      "count_policy": "open_count_default_one_no_fixed_devotional_count",
+      "note": "استكمال سبعة مواضع دعاء قرآني ناقصة في مجموعة أدعية القرآن بعد التحقق من نصوص الآيات. كل سجل مستقل ومرتبط بمصدره، دون تكرار أو نسبة فضل/عدد غير ثابت."
     }
   ],
   "sequence_model": {
