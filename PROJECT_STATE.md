@@ -5953,3 +5953,11 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 ### 2026-12-27 — Daily Plan/group-manager persistence parity test
 - Added an Android unit regression test that derives V12 source/subgroup references from Daily Plan selections, saves them through `UserDhikrGroupManagementController`, reloads the group, and verifies canonical IDs, direct IDs, and source references survive unchanged.
 - Test commit: `4ca18492d1b116a226fc3f07fb0bbde9d53676af`. Exact-main verification is now queued by the `[verify]` commit; no APK or emulator.
+
+
+## 2026-12-27 — V12 full structural audit
+- Audited the current V12 source JSON on `main`; report: `docs/content/V12_FULL_AUDIT_2026-12-27.md`.
+- Confirmed 388 preserved master/source-history records, 385 canonical dhikr, 28 parent groups, 44 subgroups (42 source-derived + 2 curated), and consistent master↔group membership references.
+- Confirmed 3 explicit source aliases, 42 intentionally blank names, 357 linked editorial-review records, and 6 normalized-text pairs requiring contextual review rather than automatic merging.
+- 171 parent-group placements remain unassigned to a subgroup; they are not missing from parent groups. Taxonomy changes remain approval-gated.
+- No content or taxonomy was changed; no APK/emulator.
