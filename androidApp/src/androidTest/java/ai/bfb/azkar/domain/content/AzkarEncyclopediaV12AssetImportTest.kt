@@ -20,6 +20,7 @@ class AzkarEncyclopediaV12AssetImportTest {
         val root = JSONObject(json)
         assertEquals(401, root.getInt("total_unique_items"))
         assertEquals(388, root.getInt("total_source_records"))
+        assertEquals(412, root.getInt("total_master_records"))
         assertEquals(412, root.getJSONArray("master_items").length())
         assertEquals(28, root.getJSONArray("group_catalog").length())
         assertEquals(612, (0 until root.getJSONArray("group_catalog").length()).sumOf { index ->
@@ -172,6 +173,7 @@ class AzkarEncyclopediaV12AssetImportTest {
         assertTrue(98 in prophetsIds)
         assertTrue(73 in prophetsIds)
         assertTrue(prophetsIds.containsAll(listOf(430, 431, 432, 433, 434, 435)))
-        assertEquals("شعيب عليه السلام: دعاء شعيب عليه السلام بطلب الحكم بالحق بينه وبين قومه.", prophets.getJSONObject("item_notes").getString("432"))
+        assertTrue(prophets.getJSONObject("item_notes").getString("432").contains("شعيب عليه السلام"))
+        assertTrue(prophets.getJSONObject("item_notes").getString("432").contains("لا يثبت لهذا الدعاء عدد مخصوص"))
     }
 }
