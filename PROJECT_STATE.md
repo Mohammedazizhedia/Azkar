@@ -3,7 +3,9 @@
 - Audited all 28 parent groups and their unassigned item placements.
 - Added 39 curated thematic subgroups with 96 references to existing canonical records; no dhikr text or canonical record was copied or created in this pass.
 - Reduced parent items without a suitable subgroup from 98 to 2. Record 343 (Istikhara) remains unassigned under the Rizq parent, and record 196 (general refuge) remains unassigned under Travel; neither was forced into an unrelated thematic branch.
-- Final structure: 399 master rows, 395 unique items (384 canonical source records + 11 curated runtime additions), 28 parent groups, 606 runtime group references, 106 subgroups (42 source-derived + 64 curated), and 620 subgroup references (410 source-derived + 210 curated).
+- Final structure: 399 master rows, 393 unique items (383 canonical source records + 10 curated runtime additions), 28 parent groups, 605 runtime group references, 106 subgroups (42 source-derived + 64 curated), and 620 subgroup references (410 source-derived + 210 curated).
+- Resolved two exact duplicates without deleting source rows: 342 → 198 (same Abu Dawud 5090 supplication, same count/context) and 414 → 324 (same Muslim 1342 return-from-travel remembrance). Both original rows remain complete aliases with their names, texts, references, counts and provenance.
+- Kept five exact-text/count-context conflicts pending rather than merging incorrectly: 23/416, 210/280, 281/409, 282/410, and 191/411. Kept the 316/412 wording/source-variant pair pending hadith wording reconciliation.
 - Preserved all master records, source matrix memberships, parent group item lists, texts, source references, counts, and editorial verdicts. No source reclassification or deletion.
 - JSON structural validation passed: unique subgroup IDs, unique item IDs within each subgroup, valid canonical references, and every subgroup item remains in its original parent group.
 - No APK or emulator. Content-only change; app CI remains a separate acceptance gate.
