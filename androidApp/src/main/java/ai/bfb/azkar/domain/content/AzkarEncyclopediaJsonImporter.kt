@@ -185,8 +185,9 @@ object AzkarEncyclopediaJsonImporter {
         require(sourceTitle.isNotBlank()) { "$.title لا يجوز أن يكون فارغًا." }
         val declaredTotal = positiveInt(root.get("total_unique_items"), "$.total_unique_items")
         val declaredSourceTotal = positiveInt(root.opt("total_source_records") ?: root.get("total_unique_items"), "$.total_source_records")
+        val declaredMasterTotal = positiveInt(root.opt("total_master_records") ?: root.opt("total_source_records") ?: root.get("total_unique_items"), "$.total_master_records")
         val master = root.getJSONArray("master_items")
-        require(master.length() == declaredSourceTotal) { "عدد السجلات في master_items لا يطابق total_source_records." }
+        require(master.length() == declaredMasterTotal) { "عدد السجلات في master_items لا يطابق total_master_records." }
         val sheets = root.getJSONArray("sheets")
         val bySheet = root.optJSONObject("by_sheet") ?: JSONObject()
         val technicalGroup = "مقترح - خصائص التطبيق"
@@ -370,7 +371,7 @@ object AzkarEncyclopediaJsonImporter {
                 require(catalogIds.distinct().size == catalogIds.size) {
                     "Duplicate canonical item IDs in source group $groupId"
                 }
-                val matrixIds = sourceGroupById.filterValues { groupName in it }.keys
+                val matrixIds = mergedGroupsByCanonicalId.filterValues { groupName in it }.keys
                 require(catalogIds.toSet() == matrixIds) {
                     "Source group $groupId does not match the master membership matrix."
                 }
@@ -385,7 +386,7 @@ object AzkarEncyclopediaJsonImporter {
                 val groupId = group.optString("group_id").trim()
                 val groupName = v12GroupNameById[groupId]
                     ?: throw IllegalArgumentException("Unknown V12 parent group in subgroup_catalog: $groupId")
-                val parentItemIds = sourceGroupById.filterValues { groupName in it }.keys
+                val parentItemIds = mergedGroupsByCanonicalId.filterValues { groupName in it }.keys
                 val subgroups = group.optJSONArray("subgroups")
                     ?: throw IllegalArgumentException("$.subgroup_catalog[$groupIndex].subgroups must be an array")
                 val coveredItemIds = mutableSetOf<Int>()
@@ -558,8 +559,8 @@ object AzkarEncyclopediaJsonImporter {
                     catalogMemberships += groupName to ids.getInt(itemIndex)
                 }
             }
-            val matrixMemberships = sourceGroupById.flatMap { (sourceId, groups) ->
-                groups.map { groupName -> groupName to sourceId }
+            val matrixMemberships = mergedGroupsByCanonicalId.flatMap { (canonicalId, groups) ->
+                groups.map { groupName -> groupName to canonicalId }
             }.toSet()
             require(catalogMemberships == matrixMemberships) {
                 "عضويات group_catalog لا تطابق مصفوفة المجموعات في master_items."
