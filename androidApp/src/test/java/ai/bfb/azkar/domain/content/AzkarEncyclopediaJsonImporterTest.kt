@@ -21,8 +21,8 @@ class AzkarEncyclopediaJsonImporterTest {
         assertTrue(AzkarEncyclopediaJsonImporter.isSourceFormat(sourceText))
         val imported = AzkarEncyclopediaJsonImporter.importDraft(sourceText, "azkar-encyclopedia-v12-test")
         assertEquals(385, imported.dhikr.size)
-        assertEquals(576, imported.placements.size)
-        assertEquals(576, imported.placements.map { it.sectionId to it.dhikrId }.distinct().size)
+        assertEquals(586, imported.placements.size)
+        assertEquals(586, imported.placements.map { it.sectionId to it.dhikrId }.distinct().size)
         assertEquals(28, imported.placements.mapNotNull { it.sectionId }.distinct().size)
         assertEquals(28, imported.groupOrder.size)
         assertEquals("group_001", imported.groupOrder.first())
@@ -169,8 +169,8 @@ class AzkarEncyclopediaJsonImporterTest {
             assertTrue("canonical target $canonical must remain",
                 "encyclopedia-v12-${canonical.toString().padStart(3, '0')}" in ids)
         }
-        assertEquals(576, imported.placements.size)
-        assertEquals(576, imported.placements.map { it.sectionId to it.dhikrId }.distinct().size)
+        assertEquals(586, imported.placements.size)
+        assertEquals(586, imported.placements.map { it.sectionId to it.dhikrId }.distinct().size)
         assertTrue(imported.placements.none { it.sourceItemId in setOf(52, 159, 344) })
         val catalog = source.getJSONArray("group_catalog")
         assertEquals(589, (0 until catalog.length()).sumOf {
@@ -343,8 +343,8 @@ class AzkarEncyclopediaJsonImporterTest {
         val source = originalSourceFile().readText(Charsets.UTF_8)
         val imported = AzkarEncyclopediaJsonImporter.importDraft(source, "v12-bundled-source-test")
         assertEquals(385, imported.dhikr.size)
-        assertEquals(576, imported.placements.size)
-        assertEquals(576, imported.placements.count { it.sectionId != null })
+        assertEquals(586, imported.placements.size)
+        assertEquals(586, imported.placements.count { it.sectionId != null })
         assertEquals(28, imported.placements.mapNotNull { it.sectionId }.distinct().size)
         assertTrue(imported.placements.any { it.sectionId == "group_001" })
         assertTrue(imported.placements.any { it.subgroupIds.contains("group_001_sub_01") })
