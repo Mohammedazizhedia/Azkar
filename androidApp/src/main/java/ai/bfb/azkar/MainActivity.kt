@@ -4757,6 +4757,9 @@ private fun AzkarApp(
                     contentPackages.firstOrNull()?.toAdhkarSourceGroupOptions().orEmpty()
                 },
                 fontScale = fontScale,
+                operationalDayMode = operationalDayMode,
+                operationalDaySettingsError = operationalDaySettingsError,
+                onSetOperationalDayMode = ::saveOperationalDayMode,
                 timeFormatPreference = appSettings.timeFormatPreference,
                 onSetTimeFormatPreference = { preference ->
                     appSettings = appSettings.copy(timeFormatPreference = preference)
@@ -6085,6 +6088,9 @@ private fun SettingsDialog(
     palette: Palette,
     sourceGroups: List<AdhkarSourceGroupOption>,
     fontScale: Float,
+    operationalDayMode: OperationalDayMode,
+    operationalDaySettingsError: String?,
+    onSetOperationalDayMode: (OperationalDayMode) -> Unit,
     timeFormatPreference: TimeFormatPreference,
     onSetTimeFormatPreference: (TimeFormatPreference) -> Unit,
     completionBehavior: CompletionBehavior,
@@ -6156,7 +6162,7 @@ private fun SettingsDialog(
         installedTafsirEdition = quranStatus.second
     }
     val prayerState = rememberPrayerSettingsUiState(context)
-    val settingsSections = listOf("general" to "المظهر", "quran" to "المصحف", "experience" to "الفقاعة والستارة", "prayer" to "الصلاة", "sources" to "المصادر", "groups" to "المجموعات", "items" to "كل ذكر")
+    val settingsSections = listOf("general" to "المظهر", "day" to "بداية اليوم", "quran" to "المصحف", "experience" to "الفقاعة والستارة", "prayer" to "الصلاة", "sources" to "المصادر", "groups" to "المجموعات", "items" to "كل ذكر")
     AlertDialog(
         modifier = Modifier.fillMaxWidth().widthIn(max = AzkarVisualTokens.CONTENT_MAX_WIDTH_DP.dp)
             .fillMaxHeight(0.94f),
