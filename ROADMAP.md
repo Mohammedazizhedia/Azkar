@@ -1,3 +1,15 @@
+## 2026-12-27 — V13 independent content track
+
+- [x] Create a separate V13 JSON snapshot from the exact latest V12 revision 7 blob SHA.
+- [x] Preserve V12 unchanged as the app's canonical dataset.
+- [x] Add V13-specific schema, semantic validator, CI workflow, workspace rules, and future delta-merge policy.
+- [x] Record the V12 base SHA and V13 revision-1 lineage metadata.
+- [ ] Run and pass V13-specific schema + semantic validation on the current exact main SHA.
+- [ ] Continue evidence-based content audit in V13 only: Quranic/Prophetic supplication completeness, daily adhkar source and count review, pending duplicate/count-context reconciliation, and icon/subgroup quality audit.
+- [ ] For each V13 content batch, update JSON counters/audits/change ledger, run V13 CI, and record exact SHA.
+- [ ] Before any future merge, generate an itemized V13-vs-V12 delta report and obtain approval for any taxonomy or unresolved religious-content decisions.
+- [ ] Do not replace V12 wholesale, merge V13, wire V13 into Android, or build APK until explicitly approved.
+
 ## 2026-12-27 — Preserve isolated V13 draft boundary
 
 - [x] Record the newly present V13 workspace as an independent `draft-not-merged` dataset based on V12 revision 7.
