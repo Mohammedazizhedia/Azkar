@@ -7889,6 +7889,6 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Added a visible source-import diagnostic to the Daily Plan Adhkar creation card. JSON and importer validation remain untouched. 
 
 ## 2026-12-27 — V12 أدعية الأنبياء
-- إضافة فرع موضوعي «أدعية الأنبياء» 🕊️ يضم 30 موضعًا قرآنيًا موجودًا في المكتبة عبر 12 نبيًا.
+- إضافة فرع موضوعي «أدعية الأنبياء» 🕊️ يضم 30 موضعًا قرآنيًا موجودًا في المكتبة عبر 13 نبيًا.
 - إضافة `icon: "🕊️"` إلى تعريف الفرع وإظهار الرمز في قائمة الفروع.
 - الحفاظ على السجلات الموحدة ومصفوفة المصدر والأعداد والنصوص دون نسخ أو إعادة تصنيف.
