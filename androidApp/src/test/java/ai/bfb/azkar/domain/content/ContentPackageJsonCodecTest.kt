@@ -97,8 +97,8 @@ class ContentPackageJsonCodecTest {
         assertEquals(384, imported.dhikr.size)
         assertEquals(586, imported.placements.size)
         assertEquals(28, imported.placements.mapNotNull { it.sectionId }.distinct().size)
-        // 42 source-derived subgroups plus 2 curated runtime subgroups.
-        assertEquals(44, imported.placements.flatMap { it.subgroupIds }.distinct().size)
+        // 42 source-derived subgroups plus 3 curated runtime subgroups.
+        assertEquals(45, imported.placements.flatMap { it.subgroupIds }.distinct().size)
         assertEquals(39, imported.dhikr.count { it.titleAr.isBlank() })
         assertEquals("encyclopedia-v12", imported.contentVersion)
         assertEquals(false, imported.dhikr.any { it.bodyAr.contains("حقل نوع المادة") })
