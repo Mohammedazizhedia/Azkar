@@ -96,10 +96,12 @@ class DailyPlanRuleStore(
         }
     }
 
-    private fun isLegacyAdhkarGroupItem(item: PlanItem): Boolean =
-        item.axis == PlanAxis.ADHKAR &&
-            !item.adhkarGroupId.isNullOrBlank() &&
-            (item.adhkarGroupId.startsWith("plan-adhkar-group-") || item.adhkarGroupName.isNullOrBlank())
+    private fun isLegacyAdhkarGroupItem(item: PlanItem): Boolean {
+        val groupId = item.adhkarGroupId
+        return item.axis == PlanAxis.ADHKAR &&
+            !groupId.isNullOrBlank() &&
+            (groupId.startsWith("plan-adhkar-group-") || item.adhkarGroupName.isNullOrBlank())
+    }
 
     fun save(bundle: DailyPlanRuleBundle) {
         DailyPlanMutationLock.withLock {
