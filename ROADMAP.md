@@ -10827,5 +10827,5 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Verify Abu Hurayrah's narration «إن الله تبارك وتعالى إذا أحب عبدا نادى جبريل» in Bukhari 7485 and Muslim 2637.
 - [x] Add record 475 as a distinct Hadith Qudsi text; adopt Bukhari's wording and document Muslim's longer variant separately.
 - [x] Preserve no-count/no-timing policy; update group, subgroup coverage, totals, and change ledger.
-- [ ] Confirm V13 validation on exact revision-15 JSON commit.
+- [x] Pass V13 schema/semantic validation for exact JSON commit `0c7d36c815b6cc3221113c280395a44eca5baa62` ([run 52150856455](https://github.com/Mohammedazizhedia/Azkar/actions/runs/52150856455)).
 - [ ] Keep V12 unchanged; no merge, Android runtime wiring, APK, or emulator without explicit approval.
