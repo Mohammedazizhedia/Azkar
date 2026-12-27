@@ -1,7 +1,7 @@
 {
   "title": "موسوعة الأذكار الشاملة V12 — النسخة الموحدة للتطبيق",
   "schema_version": 3,
-  "total_unique_items": 411,
+  "total_unique_items": 412,
   "sheets": [
     "الأوراد اليومية",
     "أدعية القرآن",
@@ -20528,8 +20528,7 @@
         "اذكار الاستغفار والتوبة"
       ],
       "source_ids": [
-        198,
-        342
+        198
       ],
       "count_variants": [
         {
@@ -20538,13 +20537,6 @@
           "numeric_count": "3",
           "ijtihadi_count": null,
           "source": "رَوَاهُ أَبُو دَاوُدَ (5090)، وَأَحْمَدُ (20430) وَحَسَّنَهُ الْأَلْبَانِيُّ."
-        },
-        {
-          "source_id": 342,
-          "count": "ثَلَاثَ مَرَّاتٍ صَبَاحًا وَمَسَاءً",
-          "numeric_count": "3",
-          "ijtihadi_count": null,
-          "source": "رَوَاهُ أَبُو دَاوُدَ (5090) وَأَحْمَدُ (20428) وَحَسَّنَهُ الْأَلْبَانِيُّ."
         }
       ],
       "local_numbers": {
@@ -36237,7 +36229,9 @@
         391
       ],
       "initialEditorialStatusBeforeConsolidation": "under_review",
-      "group_ids": [],
+      "group_ids": [
+        "group_010"
+      ],
       "count_settings": {
         "default": {
           "display": "ثَلَاثَ مَرَّاتٍ صَبَاحًا وَمَسَاءً",
@@ -36259,16 +36253,14 @@
       },
       "source_text_original": "«اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكُفْرِ وَالْفَقْرِ» / «اللَّهُمَّ عَافِنِي فِي بَدَنِي...» (وَمِنْهَا سُؤَالُ الْعَفْوِ وَالْمَغْفِرَةِ فِي الدُّنْيَا وَالْآخِرَةِ).",
       "quality_review": {
-        "status": "resolved",
-        "resolution_code": "duplicate_alias_preserved",
-        "note": "مطابقة تامة في متن دعاء العافية والاستعاذة، وبالعدد والسياق نفسه (ثلاث مرات صباحًا ومساءً). حُفظ السجل 342 كاملًا كإحالة، وأُدرج موضعه في المجموعة الأم تحت السجل الموحد 198.",
-        "canonical_id": 198,
+        "status": "pending",
+        "resolution_code": "contextual_source_reconciliation_pending",
+        "note": "يُحفظ السجل 342 مستقلًا عن 198 حتى حسم اختلاف رقم أحمد: 20428 في هذا المصدر مقابل 20430 في السجل 198. يتفق الموضعان على أبي داود 5090، لكن آخر قرار تدقيق صريح أبقى الزوج دون دمج. يُحفظ الاسم الفارغ والنص والمصدر والعدد وسجل المصدر كما هي دون تعديل.",
         "references": [
           "https://sunnah.com/abudawud:5090"
         ],
         "source_evidence_preserved": true
-      },
-      "duplicateOf": 198
+      }
     },
     {
       "id": 343,
@@ -47096,7 +47088,15 @@
       ],
       "reason": "فصل التسبيح والتحميد والتكبير والتهليل إلى أربعة أذكار مستقلة."
     },
-    "pending_exact_text_duplicate_candidates": [],
+    "pending_exact_text_duplicate_candidates": [
+      {
+        "record_ids": [
+          198,
+          342
+        ],
+        "reason": "المتن والعدد والسياق متقاربون، لكن رقم أحمد يختلف: 20430 في السجل 198 و20428 في السجل 342. القرار الصريح الأخير أبقى السجلين منفصلين حتى حسم اختلاف المصدر؛ يُحفظ الاسم الفارغ والمصدران والعدد دون دمج."
+      }
+    ],
     "pending_wording_variant_candidates": [
       {
         "record_ids": [
@@ -47195,9 +47195,9 @@
     "matrix_projection_placements": 579,
     "source_sheet_projection_field": "source_sheet_projection",
     "membership_rule": "No app-facing group reclassification is applied. The existing 28 master-matrix group labels, memberships, local numbers and by_sheet projection remain active. The 26 actual workbook group tabs and their 605 source rows are preserved separately under source_sheet_projection and source_* provenance fields. A user decision is required before switching the app from the 28 matrix labels to the 26 actual tabs.",
-    "canonicalized_matrix_projection_placements": 576,
+    "canonicalized_matrix_projection_placements": 577,
     "raw_matrix_projection_placements": 579,
-    "source_alias_placements_collapsed": 3
+    "source_alias_placements_collapsed": 2
   },
   "source_sheet_projection": {
     "أذكار الصباح": [
@@ -63972,7 +63972,8 @@
         339,
         340,
         341,
-        198
+        198,
+        342
       ],
       "count_overrides": {},
       "count_rules": [],
@@ -64434,15 +64435,15 @@
   ],
   "group_catalog_summary": {
     "group_count": 28,
-    "unique_item_count": 411,
-    "membership_reference_count": 576,
+    "unique_item_count": 412,
+    "membership_reference_count": 577,
     "duplicate_item_payloads_in_groups": 0,
     "membership_source": "master_items[].source_matrix_groups",
     "source_matrix_memberships_match": true,
-    "runtime_membership_reference_count": 622,
+    "runtime_membership_reference_count": 623,
     "curated_runtime_membership_reference_count": 46,
     "raw_source_matrix_membership_count": 579,
-    "canonicalized_source_matrix_membership_count": 576,
+    "canonicalized_source_matrix_membership_count": 577,
     "curated_runtime_memberships": 265
   },
   "legacy_by_sheet_status": {
@@ -65515,7 +65516,8 @@
             223,
             247,
             304,
-            198
+            198,
+            342
           ],
           "origin": "curated_runtime",
           "description": "يجمع الأدعية الموجودة أصلًا في المجموعة والمتعلقة بالاستغفار والإنابة والاستعاذة وطلب العافية. تُحفظ أحكام الروايات والأعداد لكل سجل على حدة.",
@@ -66286,13 +66288,13 @@
     "version": 1,
     "parent_group_count": 28,
     "subgroup_count": 110,
-    "explicit_subgroup_memberships": 698,
+    "explicit_subgroup_memberships": 699,
     "group_items_without_source_subgroup": 2,
-    "note": "الفروع الفرعية تشير إلى السجلات الموحدة ولا تنسخ نصوصها؛ وقد تتكرر الإشارة إلى السجل نفسه في أكثر من فرع موضوعي، ويزال التكرار فقط عند تكوين مجموعة مركبة. توسعت الأوراد اليومية بفروع العين والحسد أولًا، ثم آيات الرقية المتعلقة بالسحر، ثم الأدعية والرقى العامة المصاحبة، مع إعادة استخدام السجلات الموجودة وعدم تغيير عضويات مصفوفة المصدر. توسعت الطهارة باستخدام سجلي دخول وخروج الخلاء (236، 237)، مع إبقاء ذكر ما بعد الوضوء في السجل الموجود (320) دون إنشاء نسخة. أضيف السجل 412 لتجميع لفظ التسمية قبل الطعام ولفظ التسمية عند النسيان مع توثيق مصادر كل سياق، وأضيف سجل عيادة المريض (413). وأُحيل سجل الرجوع من السفر (414) إلى السجل الموحد المطابق (324) مع حفظ بيانات المصدر. أضيفت فروع تشغيلية مكملة للأدعية القرآنية والرزق والرقية وأذكار الصلاة بإعادة استخدام السجلات الموجودة. أضيفت السجلات القرآنية (415–422) للتلاوة والتدبر، مع عدم نسبة عدد أو تخصيص تعبدي غير ثابت. تبقى النصوص والمصادر والأعداد الأصلية محفوظة، وتفصل الأعداد الاجتهادية عن الثابتة. أُنجزت مراجعة تغطية الفروع للمجموعات الرئيسية: أُنشئ 39 فرعًا موضوعيًا تشغيليًا جديدًا يربط 96 موضعًا موجودًا بالفعل في مجموعاته الأم، دون نسخ النصوص أو تغيير مصفوفة المصدر. بقي موضعان دون فرع فرعي مناسب: السجل 343 (دعاء الاستخارة) داخل المجموعة الأم «أدعية وآيات الرزق»، والسجل 196 (الاستعاذة العامة) داخل المجموعة الأم «أذكار السفر». تُرك كل منهما في موضعه الأصلي دون تصنيف قسري أو إعادة تصنيف. كما دُمج موضع السجل 342 المطابق للسجل 198 في المجموعة الموحدة، مع الاحتفاظ بسجل الإحالة ومصدره وموضعه. أُنشئ فهرس تسلسلي لما بعد الصلاة من أربعة سجلات موحدة: التسبيح 33، التحميد 33، التكبير 33، والتهليل مرة لإتمام المائة. ووُحّدت المتون المتطابقة في السجل canonical مع إبقاء سجلات الإحالة كاملة، وحُفظ اختلاف العدد حسب المجموعة/الفرع عبر count_overrides. بقي اختلاف لفظ التسمية قبل الطعام وعند النسيان منفصلًا لأن صيغ الروايات ليست متطابقة. أُضيفت سبعة أدعية قرآنية مستقلة بعد فحص تغطية مجموعة أدعية القرآن: البقرة 127–129، وإبراهيم 35، وغافر 9، والقمر 10، والشعراء 169. رُتبت حسب المصحف، وأُنشئ فرعان موضوعيان، مع إبقاء العدد مفتوحًا وعدم نسبة فضل أو توقيت مخصوص. أُضيف السجل 302 الموجود أصلًا إلى فهرس جوامع الدعاء النبوي؛ لم يُنسخ النص ولم تُغيّر عضويته المصدرية. أُضيف فهرس «أدعية الأنبياء» 🕊️ داخل «أدعية القرآن»، ويربط 38 موضعًا موجودًا بالفعل عبر 14 نبيًا. أزيلت إحالتان جزئيتان مكررتان (61 و65)، وأُدرجت الأدعية المأمور بها للنبي ﷺ (73 و85 و95 و98 و92) والدعاء النبوي الثابت في الصحيحين (12)، مع تمييز أنواعها في item_notes. لا تنسخ الفروع النصوص ولا تغيّر عضويات المصدر. أضيفت أيقونات إلى المجموعات الرئيسية الـ28 والفروع الـ109، وتُقرأ من JSON لعرضها في قائمة الأذكار. وأُضيفت ستة مواضع دعاء قرآنية كانت فجوات تغطية: آل عمران 38، وإبراهيم 37، والأعراف 89 و151، والقصص 16، وص 35؛ أُنشئت لها سجلات مستقلة 430–435، وأُدرجت في فهرس أدعية الأنبياء دون عدد مخصوص. أصبح الفهرس 38 موضعًا عبر 14 نبيًا، مع فصل ألفاظ الدعاء عن السرد القرآني. أضيفت دفعة ثانية من خمسة مواضع لأدعية إبراهيم ونوح ويوسف (السجلات 436–440)، وربطت بفهرس أدعية الأنبياء والفروع الموضوعية المناسبة دون تغيير عضويات المصدر؛ أصبح الفهرس 43 موضعًا. أضيفت خمسة مواضع قرآنية جديدة 441–445؛ رُبطت بفهرس أدعية الأنبياء والفروع الموضوعية، وأُنشئ فرع مستقل لطلب زكريا الآية لتجنب التصنيف القسري. وُسّع السجل 83 إلى دعاء موسى الكامل في طه 25–35 دون إنشاء سجل مكرر.",
+    "note": "الفروع الفرعية تشير إلى السجلات الموحدة ولا تنسخ نصوصها؛ وقد تتكرر الإشارة إلى السجل نفسه في أكثر من فرع موضوعي، ويزال التكرار فقط عند تكوين مجموعة مركبة. توسعت الأوراد اليومية بفروع العين والحسد أولًا، ثم آيات الرقية المتعلقة بالسحر، ثم الأدعية والرقى العامة المصاحبة، مع إعادة استخدام السجلات الموجودة وعدم تغيير عضويات مصفوفة المصدر. توسعت الطهارة باستخدام سجلي دخول وخروج الخلاء (236، 237)، مع إبقاء ذكر ما بعد الوضوء في السجل الموجود (320) دون إنشاء نسخة. أضيف السجل 412 لتجميع لفظ التسمية قبل الطعام ولفظ التسمية عند النسيان مع توثيق مصادر كل سياق، وأضيف سجل عيادة المريض (413). وأُحيل سجل الرجوع من السفر (414) إلى السجل الموحد المطابق (324) مع حفظ بيانات المصدر. أضيفت فروع تشغيلية مكملة للأدعية القرآنية والرزق والرقية وأذكار الصلاة بإعادة استخدام السجلات الموجودة. أضيفت السجلات القرآنية (415–422) للتلاوة والتدبر، مع عدم نسبة عدد أو تخصيص تعبدي غير ثابت. تبقى النصوص والمصادر والأعداد الأصلية محفوظة، وتفصل الأعداد الاجتهادية عن الثابتة. أُنجزت مراجعة تغطية الفروع للمجموعات الرئيسية: أُنشئ 39 فرعًا موضوعيًا تشغيليًا جديدًا يربط 96 موضعًا موجودًا بالفعل في مجموعاته الأم، دون نسخ النصوص أو تغيير مصفوفة المصدر. بقي موضعان دون فرع فرعي مناسب: السجل 343 (دعاء الاستخارة) داخل المجموعة الأم «أدعية وآيات الرزق»، والسجل 196 (الاستعاذة العامة) داخل المجموعة الأم «أذكار السفر». تُرك كل منهما في موضعه الأصلي دون تصنيف قسري أو إعادة تصنيف. وبعد مراجعة القرار الصريح، أُعيد السجل 342 مستقلًا عن 198 إلى موضعه السابق في group_010 وgroup_010_sub_04، وبقي الزوج قيد المراجعة حتى حسم اختلاف رقم أحمد 20428/20430؛ لم يتغير نص أو مصدر أو اسم أو عدد أو تصنيف مصدر. أُنشئ فهرس تسلسلي لما بعد الصلاة من أربعة سجلات موحدة: التسبيح 33، التحميد 33، التكبير 33، والتهليل مرة لإتمام المائة. ووُحّدت المتون المتطابقة في السجل canonical مع إبقاء سجلات الإحالة كاملة، وحُفظ اختلاف العدد حسب المجموعة/الفرع عبر count_overrides. بقي اختلاف لفظ التسمية قبل الطعام وعند النسيان منفصلًا لأن صيغ الروايات ليست متطابقة. أُضيفت سبعة أدعية قرآنية مستقلة بعد فحص تغطية مجموعة أدعية القرآن: البقرة 127–129، وإبراهيم 35، وغافر 9، والقمر 10، والشعراء 169. رُتبت حسب المصحف، وأُنشئ فرعان موضوعيان، مع إبقاء العدد مفتوحًا وعدم نسبة فضل أو توقيت مخصوص. أُضيف السجل 302 الموجود أصلًا إلى فهرس جوامع الدعاء النبوي؛ لم يُنسخ النص ولم تُغيّر عضويته المصدرية. أُضيف فهرس «أدعية الأنبياء» 🕊️ داخل «أدعية القرآن»، ويربط 38 موضعًا موجودًا بالفعل عبر 14 نبيًا. أزيلت إحالتان جزئيتان مكررتان (61 و65)، وأُدرجت الأدعية المأمور بها للنبي ﷺ (73 و85 و95 و98 و92) والدعاء النبوي الثابت في الصحيحين (12)، مع تمييز أنواعها في item_notes. لا تنسخ الفروع النصوص ولا تغيّر عضويات المصدر. أضيفت أيقونات إلى المجموعات الرئيسية الـ28 والفروع الـ109، وتُقرأ من JSON لعرضها في قائمة الأذكار. وأُضيفت ستة مواضع دعاء قرآنية كانت فجوات تغطية: آل عمران 38، وإبراهيم 37، والأعراف 89 و151، والقصص 16، وص 35؛ أُنشئت لها سجلات مستقلة 430–435، وأُدرجت في فهرس أدعية الأنبياء دون عدد مخصوص. أصبح الفهرس 38 موضعًا عبر 14 نبيًا، مع فصل ألفاظ الدعاء عن السرد القرآني. أضيفت دفعة ثانية من خمسة مواضع لأدعية إبراهيم ونوح ويوسف (السجلات 436–440)، وربطت بفهرس أدعية الأنبياء والفروع الموضوعية المناسبة دون تغيير عضويات المصدر؛ أصبح الفهرس 43 موضعًا. أضيفت خمسة مواضع قرآنية جديدة 441–445؛ رُبطت بفهرس أدعية الأنبياء والفروع الموضوعية، وأُنشئ فرع مستقل لطلب زكريا الآية لتجنب التصنيف القسري. وُسّع السجل 83 إلى دعاء موسى الكامل في طه 25–35 دون إنشاء سجل مكرر.",
     "overlapping_memberships_allowed": true,
     "source_derived_subgroup_count": 42,
     "curated_runtime_subgroup_count": 68,
-    "curated_runtime_subgroup_memberships": 274,
+    "curated_runtime_subgroup_memberships": 275,
     "curated_runtime_memberships": 260
   },
   "custom_group_model": {
@@ -66651,11 +66653,11 @@
     ]
   },
   "total_source_records": 388,
-  "duplicate_source_record_count": 6,
+  "duplicate_source_record_count": 5,
   "quality_resolution_audit": {
     "version": 1,
     "source_record_count": 388,
-    "canonical_dhikr_count": 382,
+    "canonical_dhikr_count": 383,
     "explicit_duplicate_aliases": [
       {
         "source_id": 52,
@@ -66674,24 +66676,21 @@
         "canonical_id": 225
       },
       {
-        "source_id": 342,
-        "canonical_id": 198
-      },
-      {
         "source_id": 210,
         "canonical_id": 280
       }
     ],
     "source_matrix_membership_count": 579,
-    "runtime_group_placement_count": 622,
-    "quality_followup_record_ids": [],
-    "completed": true,
+    "runtime_group_placement_count": 623,
+    "quality_followup_record_ids": [
+      342
+    ],
+    "completed": false,
     "non_destructive": true,
     "group_membership_changed": false,
     "resolved_quality_followup_record_ids": [
       52,
       159,
-      342,
       191,
       192,
       247,
@@ -66719,17 +66718,6 @@
         "note": "مقتطف مكرر/متداخل؛ يحفظ كسجل مصدر ويرتبط بالسجل 158. لا ينشأ موضع runtime مكرر.",
         "canonical_id": 158,
         "source_evidence_preserved": true
-      },
-      {
-        "record_id": 342,
-        "status": "resolved",
-        "resolution_code": "duplicate_alias_preserved",
-        "note": "السجل 342 مطابق تمامًا للسجل 198 في المتن والعدد والسياق. حُفظ الاسم الفارغ والنص والمصدر والمواضع الأصلية كاملة في سجل الإحالة 342؛ ويُعرض موضعه ضمن السجل الموحد 198.",
-        "references": [
-          "https://sunnah.com/abudawud:5090"
-        ],
-        "source_evidence_preserved": true,
-        "canonical_id": 198
       },
       {
         "record_id": 191,
@@ -67146,10 +67134,6 @@
       "change_id": "exact_duplicate_alias_resolution_2026_12_27",
       "source_aliases": [
         {
-          "alias_id": 342,
-          "canonical_id": 198
-        },
-        {
           "alias_id": 414,
           "canonical_id": 324
         }
@@ -67163,16 +67147,6 @@
       ],
       "replaced_runtime_references": [
         {
-          "parent_group_id": "group_010",
-          "from": 342,
-          "to": 198
-        },
-        {
-          "subgroup_id": "group_010_sub_04",
-          "from": 342,
-          "to": 198
-        },
-        {
           "subgroup_id": "group_016_sub_02",
           "from": 414,
           "to": 324
@@ -67180,7 +67154,17 @@
       ],
       "source_matrix_memberships_preserved": true,
       "source_texts_and_count_variants_preserved": true,
-      "note": "حُلّت مطابقتان تامتان في النص والعدد والسياق. بقيت السجلات الأصلية كإحالات كاملة، وعُرض كل موضع تحت السجل الموحد. لم تُحذف النصوص أو المصادر أو أسماء السجلات أو بيانات الأعداد."
+      "note": "حُلّت إحالة 414→324 فقط. أُعيد السجل 342 إلى موضعه المستقل السابق في المجموعة الأم group_010 والفرع القائم group_010_sub_04. بقي الزوج 198/342 قيد المراجعة حتى حسم اختلاف رقم أحمد 20428/20430، دون حذف أو تعديل أي نص أو مصدر أو اسم أو عدد.",
+      "restored_runtime_references": [
+        {
+          "parent_group_id": "group_010",
+          "item_id": 342
+        },
+        {
+          "subgroup_id": "group_010_sub_04",
+          "item_id": 342
+        }
+      ]
     },
     {
       "change_id": "canonical_contextual_dedup_and_post_prayer_sequence_2026_12_27",
@@ -67535,7 +67519,7 @@
   "update_metadata": {
     "dataset_id": "azkar-encyclopedia-v12",
     "release_version": "12.0.1",
-    "revision": 5,
+    "revision": 6,
     "updated_at": "2026-12-27",
     "schema_version": 3,
     "minimum_app_content_schema_version": 3,
@@ -67627,6 +67611,18 @@
       "changes": [
         "Corrected the derived curated_runtime_subgroup_memberships summary from 279 to the actual 274 references present in curated_runtime subgroups.",
         "No dhikr text, IDs, group memberships, subgroup memberships, counts, or source records were changed."
+      ]
+    },
+    {
+      "version": "12.0.1",
+      "revision": 6,
+      "date": "2026-12-27",
+      "added_record_ids": [],
+      "expanded_record_ids": [],
+      "changes": [
+        "Restored the explicit pending decision for candidate pair 198/342: removed the unapproved duplicateOf relation, restored record 342 as an independent canonical item, and preserved its blank source name, full text, citation, count, and provenance.",
+        "Restored record 342 to its prior parent group_010 and existing subgroup group_010_sub_04. The pair remains pending reconciliation of Ahmad numbering 20430 versus 20428; no new taxonomy or subgroup was created.",
+        "Recomputed totals: canonical records=412; runtime group references=623; canonical source-matrix references=577; subgroup references=699; curated subgroup references=275."
       ]
     }
   ]
