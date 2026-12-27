@@ -1,3 +1,13 @@
+## 2026-12-27 — V13 revision 2 content reconciliation
+
+- V13 draft is now `13.0.0-draft.2`, revision 2; JSON blob SHA `4e19ecf56631e5b9b71df0a726ac83b13528113d`.
+- Resolved the exact duplicate pair 198/342 in V13 only. Source review confirms Musnad Ahmad 20430, not 20428, for this narration; Abu Dawud 5090 independently preserves the three-times morning/evening context. Record 342 remains intact as a source alias to canonical 198, including original citation in `source_citation_original`, original count/source variants and source membership evidence.
+- Reconciled V13 totals: 388 source rows; 422 master rows; 411 canonical items; 6 explicit aliases; 28 groups / 622 runtime references; 110 subgroups / 698 references; 274 curated subgroup references; Prophet-dua index 48; max ID 445.
+- Manual exact-file semantic checks passed: unique IDs, resolvable alias graph/no cycles, canonical group parity, subgroup parent coverage, icon presence, derived counters, and V13 dataset/schema identity.
+- V13 Actions workflow is active, but no completed V13 Actions run has been confirmed yet. Do not describe CI as passed until a run is observed.
+- Pair 316/412 remains a wording/context variant and is intentionally not merged.
+- V12 remains unchanged and canonical for Android; no V13 merge, app wiring, APK, or emulator.
+
 ## 2026-12-27 — V13 isolated draft initialized
 
 - Created independent V13 dataset at `androidApp/src/main/assets/content/azkar-encyclopedia-v13.source.json`; it is explicitly `draft-not-merged`.
