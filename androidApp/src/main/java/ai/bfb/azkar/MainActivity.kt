@@ -1804,6 +1804,9 @@ private fun AzkarApp(
             refreshLinkedWidgets()
         }
         recordCounterEvent(completedEntry.dhikrId, -1, completedEntry.previousCount, completedEntry.target)
+        val canonicalDhikrId = allAdhkar.firstOrNull { it.id == completedEntry.dhikrId }?.canonicalDhikrId
+            ?: completedEntry.dhikrId
+        recordLifetimeDhikrDelta(canonicalDhikrId, -1)
         return true
     }
     val listState = rememberLazyListState()
