@@ -10690,3 +10690,10 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Delay undated plan deep-link resolution until the shared operational-day preference has loaded.
 
 - Run the final no-emulator verification on the current main SHA after separating migration IO from operational-date reads.
+
+## 2026-12-27 — Durable daily aggregate checkpoint
+- [x] Add SQLite daily aggregate keyed by operational date with a persistent event ledger and transactional duplicate-event protection.
+- [x] Persist daily increments/decrements and retain prior-day totals across rollover/restart.
+- [x] Load the Home daily total from the durable aggregate; do not depend on the 20,000-event analytics window for the daily total.
+- [ ] Harden canonical lifetime and app-wide lifetime into the same atomic ledger transaction; current canonical totals remain in the existing persistent repository.
+- [ ] Final CI pass on the exact current main SHA; no emulator or APK.
