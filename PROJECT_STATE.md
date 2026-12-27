@@ -6137,3 +6137,11 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - Importer strict count validation throws before package installation. Additional parity scan found 12 group-catalog membership mismatches and 11 subgroup coverage mismatches.
 - MainActivity consequently receives no active V12 package; the Daily Plan Adhkar source picker cannot load. Added a visible import diagnostic on the Adhkar creation card.
 - JSON was not modified; importer validation was not weakened. Reconcile V12 source separately before enabling the picker.
+
+## تحديث 2026-12-27 — فهرس أدعية الأنبياء
+- أضيف فرع «أدعية الأنبياء» 🕊️ داخل مجموعة «أدعية القرآن» في `azkar-encyclopedia-v12.source.json`.
+- الفهرس يربط 30 موضعًا قرآنيًا موجودًا بالفعل عبر 12 نبيًا، دون إنشاء سجلات نصية مكررة أو تغيير عضويات مصفوفة المصدر.
+- أضيف حقل `icon` إلى بيانات الفرع، وعُدّل عرض قائمة الفروع لإظهار 🕊️ بجوار «أدعية الأنبياء».
+- العدد والتوقيت مفتوحان؛ لا يُنسب للفهرس فضل أو تخصيص تعبدي مستقل.
+- إحصاءات الفروع بعد التحديث: 109 فروع، 414 عضوية مصدرية، و247 إحالة تشغيلية موضوعية.
+- التحقق المطلوب التالي: تشغيل اختبارات استيراد V12 واختبارات واجهة قائمة الأذكار عبر CI.
