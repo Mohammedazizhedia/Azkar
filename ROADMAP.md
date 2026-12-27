@@ -10266,3 +10266,12 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [ ] Obtain approval before assigning the 171 currently unassigned parent-group placements to new or existing subgroups.
 - [ ] Contextually review the six normalized-text candidate pairs; do not auto-merge.
 - [ ] Run exact-main unit tests, Android test compilation, Kotlin compilation, and lint for app integration; no APK/emulator unless requested.
+
+
+## V12 audit hardening — 2026-12-27
+- [x] Correct stale test counts to distinguish 579 source-matrix memberships from 589 runtime catalog memberships.
+- [x] Correct total subgroup count to 44 (42 source-derived + 2 curated runtime); keep importer source-placement expectation at 42 subgroups / 576 placements.
+- [x] Add regression assertions for canonical master/runtime membership parity, subgroup ID uniqueness, valid parent and item references, required evidence/count metadata, and preservation of the six contextual duplicate-review pairs.
+- [ ] Confirm `[verify]` workflow passes unit tests, Kotlin compilation, and lint. No APK or emulator.
+- [ ] Continue contextual review of six candidate pairs; do not merge automatically.
+- [ ] Keep taxonomy decisions (28 master groups vs 26 workbook tabs; 171 unassigned subgroup placements) approval-gated.
