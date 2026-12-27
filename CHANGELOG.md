@@ -8044,3 +8044,8 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Completion hide/dismiss day keys and plan deep-link defaults now follow the shared operational date. Fajr/Maghrib options require configured prayer times.
 
 - Preference migration now runs off the UI thread; operational-date lookups reuse the loaded shared mode, and plan deep links wait for it before selecting a default date.
+
+## 2026-12-27 — Durable operational-day daily total
+- Added a SQLite daily aggregate and persistent event-ID ledger. Duplicate events are ignored transactionally; decrements adjust the active operational date without deleting earlier dates.
+- Home now reads its daily total from the durable aggregate. The weekly visualization continues to use the bounded analytics history; the app-wide lifetime total remains the sum of persisted canonical lifetime totals.
+- Cross-store atomicity for daily, canonical lifetime, and app-wide lifetime totals remains a final hardening item.
