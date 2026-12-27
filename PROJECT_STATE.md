@@ -1,3 +1,7 @@
+## Release gate trigger — exact-main verification and signed APK authorized
+
+- User requested a review APK after validation. Run Android verification and signed APK packaging on this exact commit; emulator remains disabled.
+
 ## 2026-12-27 — V12 revision 5: corrected derived subgroup summary
 
 - The V12 validator exposed a stale derived summary: curated_runtime subgroup references were 274 in the actual 68 curated subgroups, not 279 as previously declared.
