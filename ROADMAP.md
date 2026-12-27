@@ -1,4 +1,6 @@
 ## 2026-12-27 — Daily Plan adhkar link-only and group editor stability
+- [x] Resolve group-link membership from the current saved V13 group tree when the settings revision changes; retain a compatibility fallback for legacy plan groups without a saved group record.
+
 
 - [x] Stop rendering full adhkar cards inside V2 Daily Plan group cards; keep group summary/progress and open the original adhkar list via link.
 - [x] Route legacy/direct adhkar plan entries through the same link-to-session behavior instead of displaying the old embedded cards.
