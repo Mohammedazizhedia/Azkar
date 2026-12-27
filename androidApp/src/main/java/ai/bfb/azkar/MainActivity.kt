@@ -407,18 +407,20 @@ private fun AzkarApp(
     val operationalDaySettingsRepository = remember(context) {
         OperationalDaySettingsRepository(context.applicationContext)
     }
-    val initialOperationalDayLoad = remember(operationalDaySettingsRepository) {
-        runCatching { operationalDaySettingsRepository.loadMode() }
-    }
     var operationalDayMode by remember(operationalDaySettingsRepository) {
-        mutableStateOf(initialOperationalDayLoad.getOrDefault(OperationalDayMode.MIDNIGHT_TO_MIDNIGHT))
+        mutableStateOf(OperationalDayMode.MIDNIGHT_TO_MIDNIGHT)
     }
-    var operationalDaySettingsError by remember(operationalDaySettingsRepository) {
-        mutableStateOf(initialOperationalDayLoad.exceptionOrNull()?.message)
+    var operationalDaySettingsError by remember(operationalDaySettingsRepository) { mutableStateOf<String?>(null) }
+    var operationalDaySettingsLoaded by remember(operationalDaySettingsRepository) { mutableStateOf(false) }
+    LaunchedEffect(operationalDaySettingsRepository) {
+        val result = withContext(Dispatchers.IO) { runCatching { operationalDaySettingsRepository.loadMode() } }
+        result.onSuccess { operationalDayMode = it; operationalDaySettingsError = null }
+            .onFailure { operationalDaySettingsError = it.message ?: "تعذر قراءة إعداد بداية اليوم" }
+        operationalDaySettingsLoaded = true
     }
     fun saveOperationalDayMode(mode: OperationalDayMode) {
-        if (initialOperationalDayLoad.isFailure) {
-            android.widget.Toast.makeText(context, operationalDaySettingsError ?: "تعذر قراءة إعداد بداية اليوم", android.widget.Toast.LENGTH_LONG).show()
+        if (!operationalDaySettingsLoaded || operationalDaySettingsError != null) {
+            android.widget.Toast.makeText(context, operationalDaySettingsError ?: "جارٍ تحميل إعداد بداية اليوم", android.widget.Toast.LENGTH_LONG).show()
             return
         }
         settingsSaveScope.launch {
