@@ -161,12 +161,14 @@ class AzkarEncyclopediaV12AssetImportTest {
                 (0 until children.length()).map { children.getJSONObject(it) }
             }.single { it.optString("id") == "group_002_sub_07" }
         assertEquals("🕊️", prophets.getString("icon"))
-        assertEquals(29, prophets.getJSONArray("item_ids").length())
+        assertEquals(31, prophets.getJSONArray("item_ids").length())
         val prophetsIds = (0 until prophets.getJSONArray("item_ids").length())
             .map { prophets.getJSONArray("item_ids").getInt(it) }
         assertEquals(prophetsIds.distinct().size, prophetsIds.size)
         assertFalse(61 in prophetsIds)
         assertFalse(65 in prophetsIds)
         assertTrue(12 in prophetsIds)
+        assertTrue(95 in prophetsIds)
+        assertTrue(98 in prophetsIds)
     }
 }
