@@ -1,0 +1,208 @@
+#!/usr/bin/env python3
+"""Validate the canonical Azkar V12 dataset before it is committed or published."""
+
+from __future__ import annotations
+
+import json
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+from jsonschema import Draft202012Validator, FormatChecker
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA_PATH = ROOT / "androidApp/src/main/assets/content/azkar-encyclopedia-v12.source.json"
+SCHEMA_PATH = ROOT / "docs/schemas/azkar-encyclopedia-v12.schema.json"
+
+
+def fail(message: str) -> None:
+    raise SystemExit(f"VALIDATION FAILED: {message}")
+
+
+def main() -> None:
+    try:
+        data = json.loads(DATA_PATH.read_text(encoding="utf-8"))
+        schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+    except Exception as exc:
+        fail(f"JSON read/parse error: {exc}")
+
+    errors = sorted(
+        Draft202012Validator(schema, format_checker=FormatChecker()).iter_errors(data),
+        key=lambda error: list(error.absolute_path),
+    )
+    if errors:
+        for error in errors[:30]:
+            location = "$" + "".join(
+                f"[{part}]" if isinstance(part, int) else f".{part}"
+                for part in error.absolute_path
+            )
+            print(f"{location}: {error.message}", file=sys.stderr)
+        fail(f"JSON Schema reported {len(errors)} error(s).")
+
+    items = data["master_items"]
+    by_id: dict[int, dict] = {}
+    for item in items:
+        record_id = item.get("id")
+        if not isinstance(record_id, int) or record_id <= 0:
+            fail(f"Invalid master item ID: {record_id!r}")
+        if record_id in by_id:
+            fail(f"Duplicate master item ID: {record_id}")
+        if not isinstance(item.get("text"), str) or not item["text"].strip():
+            fail(f"Master item {record_id} has an empty text.")
+        if not isinstance(item.get("source"), str) or not item["source"].strip():
+            fail(f"Master item {record_id} has an empty source.")
+        by_id[record_id] = item
+
+    if data["total_master_records"] != len(items):
+        fail("total_master_records does not match master_items length.")
+
+    resolved: dict[int, int] = {}
+
+    def resolve(record_id: int, trail: set[int] | None = None) -> int:
+        if record_id in resolved:
+            return resolved[record_id]
+        trail = set() if trail is None else trail
+        if record_id in trail:
+            fail(f"duplicateOf cycle detected at record {record_id}.")
+        trail.add(record_id)
+        item = by_id.get(record_id)
+        if item is None:
+            fail(f"duplicateOf points to missing record {record_id}.")
+        target = item.get("duplicateOf")
+        canonical_id = resolve(target, trail) if target is not None else record_id
+        resolved[record_id] = canonical_id
+        return canonical_id
+
+    for record_id in by_id:
+        resolve(record_id)
+
+    unique_count = len(set(resolved.values()))
+    if data["total_unique_items"] != unique_count:
+        fail(
+            f"total_unique_items={data['total_unique_items']} but duplicateOf resolves to {unique_count}."
+        )
+    if data["total_source_records"] > len(items):
+        fail("total_source_records cannot exceed total_master_records.")
+
+    # Build the authoritative many-to-many matrix from canonical records.
+    groups_by_canonical: dict[int, set[str]] = defaultdict(set)
+    for record_id, item in by_id.items():
+        canonical_id = resolved[record_id]
+        for group_name in item.get("groups", []):
+            if group_name and group_name != "مقترح - خصائص التطبيق":
+                groups_by_canonical[canonical_id].add(group_name)
+
+    group_catalog = data["group_catalog"]
+    group_ids: set[str] = set()
+    group_names: set[str] = set()
+    group_items_by_id: dict[str, set[int]] = {}
+    for group in group_catalog:
+        group_id, name = group["id"], group["name"]
+        if group_id in group_ids or name in group_names:
+            fail(f"Duplicate group ID/name: {group_id} / {name}")
+        group_ids.add(group_id)
+        group_names.add(name)
+        if not group.get("icon", "").strip():
+            fail(f"Group {group_id} has no icon.")
+        ids = group["item_ids"]
+        if len(ids) != len(set(ids)):
+            fail(f"Group {group_id} contains duplicate item_ids.")
+        expected = {
+            canonical_id
+            for canonical_id, names in groups_by_canonical.items()
+            if name in names
+        }
+        actual = set(ids)
+        if actual != expected:
+            missing, extra = sorted(expected - actual), sorted(actual - expected)
+            fail(f"Group {group_id} matrix mismatch; missing={missing[:12]}, extra={extra[:12]}")
+        group_items_by_id[group_id] = actual
+
+    # Subgroups are references, not copied content. Every parent-group item must be
+    # covered exactly at least once by a subgroup or explicitly marked unassigned.
+    subgroup_ids: set[str] = set()
+    subgroup_count = 0
+    subgroup_memberships = 0
+    for parent in data["subgroup_catalog"]:
+        group_id = parent["group_id"]
+        if group_id not in group_items_by_id:
+            fail(f"Unknown subgroup parent group: {group_id}")
+        parent_ids = group_items_by_id[group_id]
+        covered: set[int] = set()
+        for subgroup in parent["subgroups"]:
+            subgroup_count += 1
+            subgroup_id = subgroup["id"]
+            if subgroup_id in subgroup_ids:
+                fail(f"Duplicate subgroup ID: {subgroup_id}")
+            subgroup_ids.add(subgroup_id)
+            if not subgroup.get("icon", "").strip():
+                fail(f"Subgroup {subgroup_id} has no icon.")
+            ids = subgroup["item_ids"]
+            if len(ids) != len(set(ids)):
+                fail(f"Subgroup {subgroup_id} contains duplicate item_ids.")
+            outside = set(ids) - parent_ids
+            if outside:
+                fail(f"Subgroup {subgroup_id} contains items outside {group_id}: {sorted(outside)[:12]}")
+            covered.update(ids)
+            subgroup_memberships += len(ids)
+        unassigned = set(parent.get("unassigned_item_ids", []))
+        if not unassigned.issubset(parent_ids):
+            fail(f"Unassigned items do not belong to parent {group_id}.")
+        covered.update(unassigned)
+        if covered != parent_ids:
+            fail(
+                f"Subgroup coverage mismatch for {group_id}; "
+                f"uncovered={sorted(parent_ids - covered)[:12]}, "
+                f"unexpected={sorted(covered - parent_ids)[:12]}"
+            )
+
+    group_summary = data["group_catalog_summary"]
+    actual_group_refs = sum(len(group["item_ids"]) for group in group_catalog)
+    actual_group_unique = len(set().union(*group_items_by_id.values())) if group_items_by_id else 0
+    if group_summary.get("group_count") != len(group_catalog):
+        fail("group_catalog_summary.group_count is stale.")
+    if group_summary.get("unique_item_count") != actual_group_unique:
+        fail("group_catalog_summary.unique_item_count is stale.")
+    if group_summary.get("runtime_membership_reference_count") != actual_group_refs:
+        fail("group_catalog_summary.runtime_membership_reference_count is stale.")
+    if data["quality_resolution_audit"].get("runtime_group_placement_count") != actual_group_refs:
+        fail("quality_resolution_audit.runtime_group_placement_count is stale.")
+
+    subgroup_summary = data["subgroup_catalog_summary"]
+    if subgroup_summary.get("subgroup_count") != subgroup_count:
+        fail("subgroup_catalog_summary.subgroup_count is stale.")
+    if subgroup_summary.get("explicit_subgroup_memberships") != subgroup_memberships:
+        fail("subgroup_catalog_summary.explicit_subgroup_memberships is stale.")
+
+    prophet_audit = data.get("prophet_dua_coverage_audit", {})
+    prophet_subgroup = next(
+        (
+            subgroup
+            for parent in data["subgroup_catalog"]
+            for subgroup in parent["subgroups"]
+            if subgroup["id"] == prophet_audit.get("subgroup_id")
+        ),
+        None,
+    )
+    if prophet_subgroup is None:
+        fail("Prophet dua index subgroup is missing.")
+    if prophet_audit.get("current_indexed_positions") != len(prophet_subgroup["item_ids"]):
+        fail("Prophet dua coverage audit count is stale.")
+
+    metadata = data["update_metadata"]
+    if metadata.get("schema_version") != data["schema_version"]:
+        fail("update_metadata.schema_version differs from root schema_version.")
+    if metadata.get("revision", 0) < 1:
+        fail("update_metadata.revision must be positive.")
+
+    print(
+        "VALIDATION PASSED: "
+        f"master={len(items)}, unique={unique_count}, groups={len(group_catalog)}, "
+        f"group_refs={actual_group_refs}, subgroups={subgroup_count}, "
+        f"subgroup_refs={subgroup_memberships}, prophet_index={len(prophet_subgroup['item_ids'])}, "
+        f"release={metadata['release_version']} revision={metadata['revision']}."
+    )
+
+
+if __name__ == "__main__":
+    main()
