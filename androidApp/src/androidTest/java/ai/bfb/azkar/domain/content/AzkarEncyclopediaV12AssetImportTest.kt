@@ -34,6 +34,11 @@ class AzkarEncyclopediaV12AssetImportTest {
 
         val imported = AzkarEncyclopediaJsonImporter.importDraft(json, "asset-v12-test")
         assertEquals(root.getInt("total_unique_items"), imported.dhikr.size)
+        val pending342 = (0 until root.getJSONArray("master_items").length())
+            .map { root.getJSONArray("master_items").getJSONObject(it) }.single { it.getInt("id") == 342 }
+        assertFalse(pending342.has("duplicateOf"))
+        assertEquals("pending", pending342.getJSONObject("quality_review").getString("status"))
+        assertTrue(imported.dhikr.any { it.id == "encyclopedia-v12-342" })
         assertEquals(root.getJSONObject("group_catalog_summary").getInt("runtime_membership_reference_count"), imported.placements.size)
         assertEquals(root.getJSONObject("group_catalog_summary").getInt("group_count"), imported.placements.mapNotNull { it.sectionId }.distinct().size)
         assertEquals(root.getJSONObject("subgroup_catalog_summary").getInt("subgroup_count"), imported.placements.flatMap { it.subgroupIds }.distinct().size)
