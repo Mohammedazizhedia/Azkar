@@ -10256,3 +10256,13 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [ ] Device acceptance only after an explicit APK build request. No APK or emulator is authorized in this work item.
 - [x] Add cross-layer regression test proving Daily Plan selection membership survives save/reload through the shared user-group controller.
 - [ ] Pass exact-main unit tests, Android test compilation, Kotlin compilation, and lint.
+
+
+## V12 audit follow-up — 2026-12-27
+- [x] Audit the current V12 JSON structure, canonical/source aliases, group and subgroup references, review linkage, counts, and blank-name policy.
+- [x] Record the audit in `docs/content/V12_FULL_AUDIT_2026-12-27.md`.
+- [ ] Add regression assertions for V12 structural invariants.
+- [ ] Obtain approval on 28 master groups vs 26 actual workbook tabs before taxonomy changes.
+- [ ] Obtain approval before assigning the 171 currently unassigned parent-group placements to new or existing subgroups.
+- [ ] Contextually review the six normalized-text candidate pairs; do not auto-merge.
+- [ ] Run exact-main unit tests, Android test compilation, Kotlin compilation, and lint for app integration; no APK/emulator unless requested.
