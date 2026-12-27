@@ -205,17 +205,24 @@ private suspend fun recordLinkedWidgetCounterEvent(
         runCatching { SharedPreferencesCounterActivityRepository(context).record(event) }
             .onFailure { android.util.Log.e("AzkarWidget", "Unable to persist widget counter event", it) }
         runCatching {
-            val operationalDate = currentDailyPlanOperationalDate(context, Instant.ofEpochMilli(occurredAt))
+            val operationalDate = runCatching {
+                currentDailyPlanOperationalDate(context, Instant.ofEpochMilli(occurredAt)).toString()
+            }.getOrDefault(OperationalDayCounterAggregateRepository.UNRESOLVED_OPERATIONAL_DATE)
+            val progressRepository = SharedPreferencesCounterProgressRepository(context)
             val aggregateRepository = OperationalDayCounterAggregateRepository(context)
             try {
-                aggregateRepository.apply(event.id, operationalDate.toString(), delta)
+                aggregateRepository.apply(
+                    eventId = event.id,
+                    placementId = placementId,
+                    canonicalId = canonicalDhikrId,
+                    operationalDate = operationalDate,
+                    delta = delta,
+                    legacyLifetimeTotals = progressRepository.loadAllLifetimeTotals()
+                )
             } finally {
                 aggregateRepository.close()
             }
-        }.onFailure { android.util.Log.e("AzkarWidget", "Unable to persist widget daily total", it) }
-        runCatching {
-            SharedPreferencesCounterProgressRepository(context).applyLifetimeDelta(canonicalDhikrId, event.id, delta)
-        }.onFailure { android.util.Log.e("AzkarWidget", "Unable to persist widget lifetime total", it) }
+        }.onFailure { android.util.Log.e("AzkarWidget", "Unable to persist atomic widget counter totals", it) }
     }
 }
 
