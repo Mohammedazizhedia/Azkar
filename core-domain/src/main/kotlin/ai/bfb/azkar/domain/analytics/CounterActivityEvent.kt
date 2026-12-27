@@ -28,26 +28,46 @@ object CounterAnalytics {
         today: LocalDate,
         zone: ZoneId,
         days: Int = 30
+    ): List<DailyCounterTotal> = dailyTotals(events, today, days) { instant ->
+        instant.atZone(zone).toLocalDate()
+    }
+
+    /** The caller supplies the app-wide operational-date resolver (midnight, Fajr, or Maghrib). */
+    fun dailyTotals(
+        events: List<CounterActivityEvent>,
+        today: LocalDate,
+        days: Int,
+        operationalDateForInstant: (Instant) -> LocalDate
     ): List<DailyCounterTotal> {
         require(days in 1..366)
         val start = today.minusDays((days - 1).toLong())
         val totals = events.asSequence()
-            .filter { it.delta > 0 }
-            .map { Instant.ofEpochMilli(it.occurredAtEpochMillis).atZone(zone).toLocalDate() to it.delta }
+            .map { Instant.ofEpochMilli(it.occurredAtEpochMillis) to it.delta }
+            .map { (instant, delta) -> operationalDateForInstant(instant) to delta }
             .filter { (date, _) -> !date.isBefore(start) && !date.isAfter(today) }
-            .groupingBy { it.first }
-            .fold(0) { acc, item -> acc + item.second }
+            .groupBy({ it.first }, { it.second })
+            .mapValues { (_, deltas) -> deltas.sum().coerceAtLeast(0) }
         return (0 until days).map { offset ->
             val date = start.plusDays(offset.toLong())
             DailyCounterTotal(date, totals[date] ?: 0)
         }
     }
 
-    fun currentStreak(events: List<CounterActivityEvent>, today: LocalDate, zone: ZoneId): Int {
+    fun currentStreak(events: List<CounterActivityEvent>, today: LocalDate, zone: ZoneId): Int =
+        currentStreak(events, today) { instant -> instant.atZone(zone).toLocalDate() }
+
+    /** A day counts toward the streak only when its net accepted activity remains positive. */
+    fun currentStreak(
+        events: List<CounterActivityEvent>,
+        today: LocalDate,
+        operationalDateForInstant: (Instant) -> LocalDate
+    ): Int {
         val activeDates = events.asSequence()
-            .filter { it.delta > 0 }
-            .map { Instant.ofEpochMilli(it.occurredAtEpochMillis).atZone(zone).toLocalDate() }
-            .toSet()
+            .groupBy { event ->
+                operationalDateForInstant(Instant.ofEpochMilli(event.occurredAtEpochMillis))
+            }
+            .filterValues { dayEvents -> dayEvents.sumOf { it.delta } > 0 }
+            .keys
         var cursor = if (today in activeDates) today else today.minusDays(1)
         var streak = 0
         while (cursor in activeDates) {
