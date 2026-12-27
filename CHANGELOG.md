@@ -1,3 +1,11 @@
+## 2026-12-27 — V12 purification and wudu expansion
+
+- Added two canonical curated records to the purification group: the post-wudu shahada (Sahih Muslim 234) and the supplication asking for repentance and purification (Jami` al-Tirmidhi 55).
+- Linked existing canonical entry/exit-of-restroom adhkar (236, 237) into the same group without copying their texts or changing their original source-matrix memberships.
+- Added curated subgroup `group_027_sub_02`; preserved all 28 source groups and all original source memberships.
+- Current content totals: 390 master rows, 386 canonical dhikr, 593 runtime group references (590 canonical placements), 46 subgroups (42 source-derived + 4 curated), and 436 subgroup references.
+- Exact-main CI is the acceptance gate. No APK and no emulator.
+
 ## 2026-12-26 — V12 quality follow-up closure and regression tests
 
 - Source JSON retains 388 source rows and 579 original matrix memberships. Three explicitly linked duplicate aliases (52→53, 159→158, 344→343) now import as 385 canonical dhikr and 576 non-duplicated group placements; original source rows and group matrix remain unchanged.
