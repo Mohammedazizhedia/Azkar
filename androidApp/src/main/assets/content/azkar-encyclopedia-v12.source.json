@@ -66683,7 +66683,7 @@
       }
     ],
     "source_matrix_membership_count": 579,
-    "runtime_group_placement_count": 617,
+    "runtime_group_placement_count": 622,
     "quality_followup_record_ids": [],
     "completed": true,
     "non_destructive": true,
@@ -67541,7 +67541,7 @@
     "minimum_app_content_schema_version": 3,
     "source_of_truth": "main",
     "canonical_path": "androidApp/src/main/assets/content/azkar-encyclopedia-v12.source.json",
-    "update_policy": "appenditive-compatible",
+    "update_policy": "additive-compatible",
     "stable_id_policy": "Existing IDs are immutable and never reused; new canonical records use the next unused integer ID.",
     "compatibility_policy": "Readers must ignore unknown optional root and record fields; schema_version changes only for breaking structural changes.",
     "update_delivery": "The bundled asset is the canonical offline baseline. Remote update delivery requires a separately published manifest with a verified SHA-256 and atomic local activation.",
