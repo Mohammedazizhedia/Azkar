@@ -138,7 +138,7 @@ class DailyPlanRuleStoreTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val prefs = context.getSharedPreferences("plan_owned_adhkar_group_cleanup_test", Context.MODE_PRIVATE)
         val original = prefs.getString("rule_bundle_v1", null)
-        val originalArchive = prefs.getString(DailyPlanRuleStore.KEY_LEGACY_GROUP_ITEMS_ARCHIVE, null)
+        val originalArchive = prefs.getString("legacy_adhkar_group_rule_bundle_archive_v1", null)
         val date = LocalDate.of(2026, 12, 26)
         val newMember = PlanItem(
             id = "new-member",
@@ -182,14 +182,14 @@ class DailyPlanRuleStoreTest {
             assertTrue(persisted.contains("\"adhkarGroupName\":\"أذكار السفر\""))
             assertTrue(!persisted.contains("legacy-group-link"))
             assertTrue(!persisted.contains("user-group-old"))
-            val archived = requireNotNull(prefs.getString(DailyPlanRuleStore.KEY_LEGACY_GROUP_ITEMS_ARCHIVE, null))
+            val archived = requireNotNull(prefs.getString("legacy_adhkar_group_rule_bundle_archive_v1", null))
             assertTrue(archived.contains("legacy-group-link"))
             assertTrue(archived.contains("user-group-old"))
         } finally {
             val editor = prefs.edit()
             if (original == null) editor.remove("rule_bundle_v1") else editor.putString("rule_bundle_v1", original)
-            if (originalArchive == null) editor.remove(DailyPlanRuleStore.KEY_LEGACY_GROUP_ITEMS_ARCHIVE)
-            else editor.putString(DailyPlanRuleStore.KEY_LEGACY_GROUP_ITEMS_ARCHIVE, originalArchive)
+            if (originalArchive == null) editor.remove("legacy_adhkar_group_rule_bundle_archive_v1")
+            else editor.putString("legacy_adhkar_group_rule_bundle_archive_v1", originalArchive)
             editor.commit()
         }
     }
