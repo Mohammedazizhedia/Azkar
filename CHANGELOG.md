@@ -1,3 +1,11 @@
+## 2026-12-27 — Quranic supplication coverage extension
+
+- Added seven missing Quranic supplication records 423–429: Al-Baqarah 127–129, Ibrahim 35, Ghafir 9, Al-Qamar 10, and Ash-Shu'ara 169.
+- Added two thematic subgroups for Ibrahim/Ismail supplications and prophets' supplications in distress; expanded Mushaf order and forgiveness/mercy subgroup.
+- Kept all seven entries open-count, with default 1 for UI only; no invented devotional count or special virtue.
+- New totals: 406 master rows, 395 unique items, 382 canonical source records, 11 aliases, 606 runtime group references, 108 subgroups, and 630 subgroup references.
+- No source-matrix reclassification, no APK, no emulator.
+
 ## 2026-12-27 — V12 canonical deduplication and ordered sequence
 
 - Unified five exact-text pairs: 416→23, 210→280, 409→281, 410→282, and 411→191. Kept each alias row complete and preserved all text/source/count evidence.
