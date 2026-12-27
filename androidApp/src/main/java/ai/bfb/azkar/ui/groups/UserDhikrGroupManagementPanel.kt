@@ -262,8 +262,7 @@ internal fun UserDhikrGroupManagementPanel(
             title = { Text(if (editingGroup != null) "تعديل المجموعة" else "إنشاء مجموعة") },
             text = {
                 Column(
-                    modifier = Modifier.fillMaxWidth().heightIn(max = 560.dp)
-                        .verticalScroll(androidx.compose.foundation.rememberScrollState()),
+                    modifier = Modifier.fillMaxWidth().heightIn(max = 560.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                 OutlinedTextField(
