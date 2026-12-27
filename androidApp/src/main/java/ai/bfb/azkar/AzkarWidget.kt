@@ -9,6 +9,7 @@ import ai.bfb.azkar.data.widget.SharedPreferencesPrayerDashboardRepository
 import ai.bfb.azkar.data.widget.SharedPreferencesWidgetContentLibrary
 import ai.bfb.azkar.data.settings.SharedPreferencesSettingsRepository
 import ai.bfb.azkar.data.counter.SharedPreferencesCounterProgressRepository
+import ai.bfb.azkar.data.counter.OperationalDayCounterAggregateRepository
 import ai.bfb.azkar.data.analytics.SharedPreferencesCounterActivityRepository
 import ai.bfb.azkar.domain.CounterProgress
 import ai.bfb.azkar.domain.analytics.CounterActivityEvent
@@ -39,6 +40,8 @@ import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import java.util.UUID
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.glance.GlanceId
 import androidx.glance.ImageProvider
 import androidx.glance.action.ActionParameters
@@ -145,7 +148,8 @@ private data class LinkedDhikrWidgetData(
     val text: String,
     val count: Int,
     val target: Int,
-    val isUnverified: Boolean
+    val isUnverified: Boolean,
+    val canonicalDhikrId: String
 )
 
 private fun loadLinkedDhikrWidgetData(context: Context, placementId: String?): LinkedDhikrWidgetData? {
@@ -173,11 +177,42 @@ private fun loadLinkedDhikrWidgetData(context: Context, placementId: String?): L
         preferences.getInt("category_target_$categoryId", defaultTarget)
     }.coerceAtLeast(1)
     val count = SharedPreferencesCounterProgressRepository(context).load(placementId)
-    return LinkedDhikrWidgetData(placementId, content.titleAr, content.bodyAr, count, target, packageValue.batch.status.name != "APPROVED")
+    return LinkedDhikrWidgetData(placementId, content.titleAr, content.bodyAr, count, target, packageValue.batch.status.name != "APPROVED", content.canonicalDhikrId)
 }
 
 private val linkedPlacementKey = ActionParameters.Key<String>("placementId")
 private val linkedTargetKey = ActionParameters.Key<Int>("target")
+
+/** Widget taps use the same event identity and persistent aggregates as in-app counters. */
+private suspend fun recordLinkedWidgetCounterEvent(
+    context: Context,
+    placementId: String,
+    canonicalDhikrId: String,
+    delta: Int,
+    resultingCount: Int,
+    target: Int
+) {
+    val occurredAt = System.currentTimeMillis()
+    val event = CounterActivityEvent(
+        id = UUID.randomUUID().toString(),
+        dhikrId = placementId,
+        delta = delta,
+        resultingCount = resultingCount.coerceAtLeast(0),
+        target = target.coerceAtLeast(1),
+        occurredAtEpochMillis = occurredAt
+    )
+    withContext(Dispatchers.IO) {
+        runCatching { SharedPreferencesCounterActivityRepository(context).record(event) }
+            .onFailure { android.util.Log.e("AzkarWidget", "Unable to persist widget counter event", it) }
+        runCatching {
+            val operationalDate = currentDailyPlanOperationalDate(context, Instant.ofEpochMilli(occurredAt))
+            OperationalDayCounterAggregateRepository(context).apply(event.id, operationalDate.toString(), delta)
+        }.onFailure { android.util.Log.e("AzkarWidget", "Unable to persist widget daily total", it) }
+        runCatching {
+            SharedPreferencesCounterProgressRepository(context).applyLifetimeDelta(canonicalDhikrId, event.id, delta)
+        }.onFailure { android.util.Log.e("AzkarWidget", "Unable to persist widget lifetime total", it) }
+    }
+}
 
 class IncrementLinkedWidgetCounterAction : ActionCallback {
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
@@ -188,11 +223,8 @@ class IncrementLinkedWidgetCounterAction : ActionCallback {
         val next = CounterProgress(current, target.coerceAtLeast(1)).increment().completed
         if (next > current) {
             repository.save(placementId, next)
-            runCatching {
-                SharedPreferencesCounterActivityRepository(context).record(
-                    CounterActivityEvent(UUID.randomUUID().toString(), placementId, 1, next, target, System.currentTimeMillis())
-                )
-            }
+            val canonicalId = loadLinkedDhikrWidgetData(context, placementId)?.canonicalDhikrId ?: placementId
+            recordLinkedWidgetCounterEvent(context, placementId, canonicalId, 1, next, target)
         }
         updateAllAzkarWidgets(context)
     }
@@ -207,11 +239,8 @@ class DecrementLinkedWidgetCounterAction : ActionCallback {
         val next = CounterProgress(current, target.coerceAtLeast(1)).decrement().completed
         if (next < current) {
             repository.save(placementId, next)
-            runCatching {
-                SharedPreferencesCounterActivityRepository(context).record(
-                    CounterActivityEvent(UUID.randomUUID().toString(), placementId, -1, next, target, System.currentTimeMillis())
-                )
-            }
+            val canonicalId = loadLinkedDhikrWidgetData(context, placementId)?.canonicalDhikrId ?: placementId
+            recordLinkedWidgetCounterEvent(context, placementId, canonicalId, -1, next, target)
         }
         updateAllAzkarWidgets(context)
     }
