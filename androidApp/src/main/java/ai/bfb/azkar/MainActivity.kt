@@ -2318,24 +2318,64 @@ private fun AzkarApp(
                             }
                             drawerUserGroups.forEach { group ->
                                 val groupKey = "usergroup:${group.id}"
-                                Row(Modifier.fillMaxWidth()) {
-                                    CurtainActionCard(
-                                        title = group.name,
-                                        icon = Icons.Default.Folder,
-                                        accent = palette.accent,
-                                        textColor = palette.text,
-                                        muted = palette.muted,
-                                        surface = palette.surface,
-                                        selected = selectedCollection == groupKey,
-                                        showIcon = curtainPreferences.showIcons,
-                                        showLabel = curtainPreferences.showLabels
-                                    ) {
-                                        handleAdhkarCollectionChange(groupKey)
-                                        selectedCollection = groupKey
-                                        selectedSubgroupId = null
-                                        adhkarBrowseLevel = 2
-                                        scope.launch { drawerState.close() }
+                                Row(
+                                    Modifier.fillMaxWidth()
+                                        .onGloballyPositioned {
+                                            drawerItemCenters[groupKey] = it.positionInRoot().y + it.size.height / 2f
+                                        },
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Box(Modifier.weight(1f)) {
+                                        CurtainActionCard(
+                                            title = group.name,
+                                            icon = Icons.Default.Folder,
+                                            accent = palette.accent,
+                                            textColor = palette.text,
+                                            muted = palette.muted,
+                                            surface = palette.surface,
+                                            selected = selectedCollection == groupKey,
+                                            showIcon = curtainPreferences.showIcons,
+                                            showLabel = curtainPreferences.showLabels
+                                        ) {
+                                            handleAdhkarCollectionChange(groupKey)
+                                            selectedCollection = groupKey
+                                            selectedSubgroupId = null
+                                            adhkarBrowseLevel = 2
+                                            scope.launch { drawerState.close() }
+                                        }
                                     }
+                                    Icon(
+                                        Icons.Default.DragHandle,
+                                        contentDescription = "اسحب لإعادة ترتيب المجموعة الشخصية",
+                                        tint = palette.muted,
+                                        modifier = Modifier.size(28.dp)
+                                            .onGloballyPositioned {
+                                                drawerItemCenters["usergroup_handle:${group.id}"] = it.positionInRoot().y + it.size.height / 2f
+                                            }
+                                            .drawerFreeReorderDragHandle(
+                                                itemId = groupKey,
+                                                itemOrder = drawerUserGroups.map { "usergroup:${it.id}" },
+                                                itemCenters = drawerItemCenters,
+                                                handleCenterKey = "usergroup_handle:${group.id}",
+                                                scrollState = drawerScrollState,
+                                                viewportBounds = drawerViewportBounds,
+                                                onTargetChanged = { activeDrawerDropTargetId = it },
+                                                onDrop = { target ->
+                                                    val tree = runCatching { userDhikrGroupRepository.loadTree() }.getOrNull()
+                                                    if (tree != null) {
+                                                        val orderedIds = tree.groups.sortedBy { it.position }.map { it.id }
+                                                        val reordered = ai.bfb.azkar.domain.groups.UnifiedAdhkarReorderPolicy.moveWithinScope(
+                                                            orderedIds, group.id, target.removePrefix("usergroup:")
+                                                        )
+                                                        if (reordered != null) runCatching {
+                                                            userDhikrGroupRepository.saveTree(
+                                                                ai.bfb.azkar.domain.groups.UserDhikrGroupOperations.reorder(tree, reordered)
+                                                            )
+                                                        }.onSuccess { userGroupTreeRevision++ }
+                                                    }
+                                                }
+                                            )
+                                    )
                                 }
                             }
                         }
