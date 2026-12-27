@@ -1,3 +1,10 @@
+## 2026-12-27 — V13 revision 3: 316/412 reviewed and retained separately
+
+- Reviewed the wording and contexts against Abu Dawud 3767, Tirmidhi 1858, Bukhari 5376, and Muslim 2022.
+- Decision: retain 316 and 412 as separate canonical records. Record 316 focuses on the formula said after forgetting the initial basmala; record 412 combines the initial basmala with the forgetfulness instruction. The transmitted wording also differs.
+- No text, source citation, count, ID, group/subgroup membership, alias, or taxonomy changed. All V13 totals remain unchanged.
+- V13 is still `draft-not-merged`; V12 remains unchanged and canonical for the app. No APK or emulator.
+
 ## 2026-12-27 — V13 revision 2
 
 - V13 draft version: `13.0.0-draft.2`, revision 2.
