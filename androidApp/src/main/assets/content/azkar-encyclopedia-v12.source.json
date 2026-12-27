@@ -62687,9 +62687,7 @@
           "name": "أَوَّلًا: الْآيَاتُ الْقُرْآنِيَّةُ الْمُرَتَّبَةُ حَسَبَ تَرْتِيبِ الْمُصْحَفِ الشَّرِيفِ",
           "item_ids": [
             3,
-            17,
-            416,
-            415
+            17
           ]
         },
         {
@@ -62737,6 +62735,16 @@
             393,
             408
           ]
+        },
+        {
+          "id": "group_003_sub_03",
+          "name": "آيَاتُ النُّورِ وَالْمُلْكِ",
+          "item_ids": [
+            416,
+            415
+          ],
+          "origin": "curated_runtime",
+          "description": "يجمع آية مالك الملك من آل عمران وآية النور من سورة النور في أذكار هذه الفترة. وجودهما هنا تنظيم للتلاوة والتدبر، ولا يثبت تخصيص نبوي بهما في الصباح أو المساء أو بعدد معين."
         }
       ],
       "unassigned_item_ids": [
@@ -62754,9 +62762,7 @@
           "item_ids": [
             3,
             17,
-            19,
-            416,
-            415
+            19
           ]
         },
         {
@@ -62798,6 +62804,16 @@
             393,
             408
           ]
+        },
+        {
+          "id": "group_004_sub_03",
+          "name": "آيَاتُ النُّورِ وَالْمُلْكِ",
+          "item_ids": [
+            416,
+            415
+          ],
+          "origin": "curated_runtime",
+          "description": "يجمع آية مالك الملك من آل عمران وآية النور من سورة النور في أذكار هذه الفترة. وجودهما هنا تنظيم للتلاوة والتدبر، ولا يثبت تخصيص نبوي بهما في الصباح أو المساء أو بعدد معين."
         }
       ],
       "unassigned_item_ids": [
@@ -63580,14 +63596,14 @@
   "subgroup_catalog_summary": {
     "version": 1,
     "parent_group_count": 28,
-    "subgroup_count": 65,
-    "explicit_subgroup_memberships": 414,
+    "subgroup_count": 67,
+    "explicit_subgroup_memberships": 410,
     "group_items_without_source_subgroup": 98,
     "note": "Subgroups are source-derived labels and canonical item references. Items without a source subgroup remain in their parent group under unassigned_item_ids; no item is omitted or reclassified. Source subgroup labels may overlap: the same canonical item can appear under multiple original subgroup headings. Preserve each source placement; deduplicate only when resolving a composed custom group's final item_ids. تمت إضافة ثلاث مجموعات فرعية تشغيلية للأوراد اليومية (العين والحسد، آيات الرقية المتعلقة بالسحر، الأدعية والرقى العامة المصاحبة) بإعادة استخدام معرفات المكتبة دون نسخ النصوص أو تغيير عضويات المصدر. أضيفت مجموعة تشغيلية فرعية للطهارة والوضوء بإعادة استخدام سجلي دخول/خروج الخلاء (236، 237) وإضافة ذكرين موثقين بعد الوضوء (412، 413)، مع إبقاء عضويات المصدر الأصلية دون تغيير. رُبط السجلان 236 و237 بمجموعة الطهارة تشغيليًا؛ الشهادتان ودعاء التوبة والطهارة بعد الوضوء موجودان بالفعل معًا في السجل 320 ولم تُنشأ لهما نسخ جديدة. أضيفت ثلاثة أذكار تشغيلية موثقة: تسمية الطعام وآدابه (412)، دعاء عيادة المريض سبع مرات (413)، وذكر الرجوع من السفر (414)، كلٌّ في مجموعته مع حفظ المصدر والعدد والسياق. أضيفت مجموعات فرعية تشغيلية مكملة للأدعية القرآنية والرزق والرقية وأذكار الصلاة، بإظهار عناصر موجودة أصلًا في المجموعات الأم دون تعديل عضويات المصدر أو حذف أي عنصر. أضيفت ثمانية سجلات قرآنية تشغيلية جديدة (415–422): آية النور ومالك الملك للصباح والمساء واليومية، وأربع آيات للبصيرة والإبصار وآيتان للفتح والرحمة في فروع الأوراد اليومية؛ مع إبقاء العدد مفتوحًا وعدم نسبة تخصيص تعبدي لها. أضيفت ثلاثة فروع يومية دون تغيير عضويات مصفوفة المصدر.",
     "overlapping_memberships_allowed": true,
     "source_derived_subgroup_count": 42,
-    "curated_runtime_subgroup_count": 23,
-    "curated_runtime_subgroup_memberships": 110
+    "curated_runtime_subgroup_count": 25,
+    "curated_runtime_subgroup_memberships": 114
   },
   "custom_group_model": {
     "version": 1,
