@@ -8019,3 +8019,10 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 
 ## 2026-12-27 — Legacy settings retirement rule
 - Spec now requires a one-time verified migration, then retirement of old operational-day controls and runtime reads. The shared setting is the sole live source; no parallel legacy/new settings. Unrelated preferences and counter history remain preserved.
+
+## 2026-12-27 — Prayer-aware operational-day implementation
+- Added a shared app-wide setting with three choices: midnight, Fajr-to-Fajr, and Maghrib-to-Maghrib.
+- Fajr/Maghrib boundaries are calculated from saved prayer times and the configured prayer timezone, not hard-coded hours.
+- Added one Settings selector, one-time legacy preference migration with verification, and new-value precedence.
+- Daily Plan and home weekly adhkar activity now derive dates from the shared operational-day resolver.
+- Added instrumentation coverage for migration and retained exact boundary unit tests. Counter unification and full CI verification are still pending; this checkpoint is not a completed release.
