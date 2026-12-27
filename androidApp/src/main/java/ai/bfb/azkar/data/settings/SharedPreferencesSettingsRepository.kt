@@ -41,7 +41,11 @@ class SharedPreferencesSettingsRepository(
         )
         val theme = preferences.getString(KEY_THEME_ID, null)
             ?.let { value -> runCatching { ThemeId.valueOf(value) }.getOrNull() }
-            ?: legacyTheme(preferences.getInt(KEY_LEGACY_PALETTE, 0))
+            ?: if (preferences.contains(KEY_LEGACY_PALETTE)) {
+                legacyTheme(preferences.getInt(KEY_LEGACY_PALETTE, 0))
+            } else {
+                ThemeId.OBSIDIAN_HALO
+            }
 
         val fontScale = preferences.getFloat(KEY_FONT_SCALE, 1.0f)
             .coerceIn(AccessibilitySettings.MIN_FONT_SCALE, AccessibilitySettings.MAX_FONT_SCALE)
