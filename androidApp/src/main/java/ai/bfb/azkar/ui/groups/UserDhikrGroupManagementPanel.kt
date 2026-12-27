@@ -261,6 +261,11 @@ internal fun UserDhikrGroupManagementPanel(
             onDismissRequest = { groupEditorOpen = false; editingGroup = null; groupName = ""; memberSelection = emptySet(); memberOrder = emptyList(); sourceSelections = emptyList(); expandedSourceGroupIds = emptySet(); effectiveMemberOrder = emptyList() },
             title = { Text(if (editingGroup != null) "تعديل المجموعة" else "إنشاء مجموعة") },
             text = {
+                Column(
+                    modifier = Modifier.fillMaxWidth().heightIn(max = 560.dp)
+                        .verticalScroll(androidx.compose.foundation.rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                 OutlinedTextField(
                     value = groupName,
                     onValueChange = { groupName = it.take(80) },
@@ -414,6 +419,7 @@ internal fun UserDhikrGroupManagementPanel(
                             }
                         }
                     }
+                }
                 }
             },
             confirmButton = {
