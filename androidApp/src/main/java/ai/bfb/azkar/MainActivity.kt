@@ -4760,6 +4760,7 @@ private fun AzkarApp(
                 },
                 fontScale = fontScale,
                 operationalDayMode = operationalDayMode,
+                operationalDaySettingsLoaded = operationalDaySettingsLoaded,
                 operationalDaySettingsError = operationalDaySettingsError,
                 onSetOperationalDayMode = ::saveOperationalDayMode,
                 timeFormatPreference = appSettings.timeFormatPreference,
@@ -6091,6 +6092,7 @@ private fun SettingsDialog(
     sourceGroups: List<AdhkarSourceGroupOption>,
     fontScale: Float,
     operationalDayMode: OperationalDayMode,
+    operationalDaySettingsLoaded: Boolean,
     operationalDaySettingsError: String?,
     onSetOperationalDayMode: (OperationalDayMode) -> Unit,
     timeFormatPreference: TimeFormatPreference,
@@ -6395,14 +6397,14 @@ private fun SettingsDialog(
                         ).forEach { (mode, label) ->
                             Row(
                                 Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
-                                    .clickable(enabled = operationalDaySettingsError == null) { onSetOperationalDayMode(mode) }
+                                    .clickable(enabled = operationalDaySettingsLoaded && operationalDaySettingsError == null) { onSetOperationalDayMode(mode) }
                                     .padding(vertical = 3.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 RadioButton(
                                     selected = operationalDayMode == mode,
                                     onClick = { onSetOperationalDayMode(mode) },
-                                    enabled = operationalDaySettingsError == null
+                                    enabled = operationalDaySettingsLoaded && operationalDaySettingsError == null
                                 )
                                 Text(label, color = palette.text, fontSize = 12.sp)
                             }
