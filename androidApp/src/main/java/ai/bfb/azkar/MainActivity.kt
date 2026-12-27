@@ -8727,7 +8727,7 @@ private fun HomeDashboardScreen(
     val prayerRepository = remember(context) { SharedPreferencesPrayerDashboardRepository(context.applicationContext) }
     val prayerSettings = remember(prayerRepository) { runCatching { prayerRepository.load() }.getOrNull() }
     var clock by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    val operationalDate = remember(context, operationalDayMode, clock / 60_000L) {
+    val operationalDate = remember(context, operationalDayMode, prayerSettings, clock / 60_000L) {
         runCatching { currentDailyPlanOperationalDate(context, Instant.ofEpochMilli(clock)) }
             .getOrDefault(LocalDate.now())
     }
