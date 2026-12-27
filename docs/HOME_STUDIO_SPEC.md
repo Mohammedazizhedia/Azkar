@@ -150,3 +150,14 @@ Provide a dedicated Home Studio inside Appearance Studio so the user can control
 - Source-only change; no UI runtime validation or build was run.
 
 - Preview typography now respects the Home Studio inheritance switch: it uses global font scale/family when following the app, and Home-only scale/family when independent.
+
+
+## 2026-12-27 — Deep Obsidian Matte Home isolation
+
+- Confirmed Deep Obsidian Matte as the Home visual direction: matte near-black / warm ivory with restrained non-glossy gold; light mode uses warm ivory and muted gold.
+- Removed the duplicate legacy «ورد اليوم» hero; the single canonical «الخطة اليومية» card remains and retains its live V2 progress and task preview.
+- Removed the duplicate «آخر موضع قراءة» card; the Quran quick-access card remains the single resume entry and still displays the saved page.
+- Replaced Aurora-named Home card renderers with Deep Obsidian Home progress/action renderers and removed the Emerald/Aurora-specific Home background branch.
+- Preserved the existing Home route, actions, data, Home Studio overrides, image background support, and all non-Home routes. No new screen, route, source path, JSON edit, or V1 data deletion.
+- Historical V1 data and verified-migration safeguards remain isolated in their existing migration layer; they are not rendered as a fallback Home dashboard.
+- Verification/device acceptance pending on the exact commit. No APK or emulator.

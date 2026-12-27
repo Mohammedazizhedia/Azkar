@@ -7897,3 +7897,14 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - إضافة رموز تعبيرية دلالية إلى 28 مجموعة رئيسية و109 فروع في JSON وعرضها من المصدر في قائمة الأذكار.
 - مراجعة فهرس أدعية الأنبياء وإزالة تكرار جزئي للسجلين 61 و65، وإضافة الدعاء النبوي الجامع 12 الثابت في الصحيحين؛ الإجمالي 32 موضعًا.
 - توسيع اختبارات استيراد V12 لتغطية الأيقونات وفهرس أدعية الأنبياء.
+
+
+## 2026-12-27 — Deep Obsidian Matte Home isolation
+
+- Confirmed Deep Obsidian Matte as the Home visual direction: matte near-black / warm ivory with restrained non-glossy gold; light mode uses warm ivory and muted gold.
+- Removed the duplicate legacy «ورد اليوم» hero; the single canonical «الخطة اليومية» card remains and retains its live V2 progress and task preview.
+- Removed the duplicate «آخر موضع قراءة» card; the Quran quick-access card remains the single resume entry and still displays the saved page.
+- Replaced Aurora-named Home card renderers with Deep Obsidian Home progress/action renderers and removed the Emerald/Aurora-specific Home background branch.
+- Preserved the existing Home route, actions, data, Home Studio overrides, image background support, and all non-Home routes. No new screen, route, source path, JSON edit, or V1 data deletion.
+- Historical V1 data and verified-migration safeguards remain isolated in their existing migration layer; they are not rendered as a fallback Home dashboard.
+- Verification/device acceptance pending on the exact commit. No APK or emulator.

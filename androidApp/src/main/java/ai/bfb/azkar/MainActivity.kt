@@ -3472,19 +3472,18 @@ private fun AzkarApp(
                     homeCardOverrides = appSettings.homeAppearance.cardOverrides,
                     timeFormatPreference = appSettings.timeFormatPreference,
                     background = appSettings.homeAppearance.backgroundHex.takeIf { it.isNotBlank() }
-                        ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: when (appSettings.homeAppearance.themeMode) { HomeThemeMode.DARK -> Color(0xFF0A100E); HomeThemeMode.LIGHT -> Color(0xFFF3F1E9); HomeThemeMode.FOLLOW_GLOBAL -> palette.background },
+                        ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: when (appSettings.homeAppearance.themeMode) { HomeThemeMode.DARK -> Color(0xFF090A0B); HomeThemeMode.LIGHT -> Color(0xFFF4F0E7); HomeThemeMode.FOLLOW_GLOBAL -> if (isDarkAppearance) Color(0xFF090A0B) else Color(0xFFF4F0E7) },
                     surface = (appSettings.homeAppearance.surfaceHex.takeIf { it.isNotBlank() }
-                        ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: when (appSettings.homeAppearance.themeMode) { HomeThemeMode.DARK -> Color(0xFF16211C); HomeThemeMode.LIGHT -> Color(0xFFFFFFFF); HomeThemeMode.FOLLOW_GLOBAL -> palette.surface })
+                        ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: when (appSettings.homeAppearance.themeMode) { HomeThemeMode.DARK -> Color(0xFF171717); HomeThemeMode.LIGHT -> Color(0xFFFFFCF5); HomeThemeMode.FOLLOW_GLOBAL -> if (isDarkAppearance) Color(0xFF171717) else Color(0xFFFFFCF5) })
                         .copy(alpha = when (appSettings.homeAppearance.cardStyle) {
                             HomeCardStyle.GLASS -> appSettings.homeAppearance.cardOpacity
                             HomeCardStyle.OUTLINED -> 0.18f
                             HomeCardStyle.SOLID, HomeCardStyle.ELEVATED -> 1f
                         }),
                     accent = appSettings.homeAppearance.accentHex.takeIf { it.isNotBlank() }
-                        ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: palette.accent,
-                    text = appSettings.homeAppearance.textHex.takeIf { it.isNotBlank() }?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: when (appSettings.homeAppearance.themeMode) { HomeThemeMode.DARK -> Color(0xFFF5F2E9); HomeThemeMode.LIGHT -> Color(0xFF1C2D25); HomeThemeMode.FOLLOW_GLOBAL -> palette.text },
-                    muted = appSettings.homeAppearance.mutedHex.takeIf { it.isNotBlank() }?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: when (appSettings.homeAppearance.themeMode) { HomeThemeMode.DARK -> Color(0xFF9AA99F); HomeThemeMode.LIGHT -> Color(0xFF637168); HomeThemeMode.FOLLOW_GLOBAL -> palette.muted },
-                    glassGlow = if (appSettings.themeId == ThemeId.EMERALD_SANCTUARY) 0f else palette.glassGlow,
+                        ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: if (isDarkAppearance || appSettings.homeAppearance.themeMode == HomeThemeMode.DARK) Color(0xFFB99A5B) else Color(0xFF8A6B35),
+                    text = appSettings.homeAppearance.textHex.takeIf { it.isNotBlank() }?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: when (appSettings.homeAppearance.themeMode) { HomeThemeMode.DARK -> Color(0xFFF4F0E6); HomeThemeMode.LIGHT -> Color(0xFF25231F); HomeThemeMode.FOLLOW_GLOBAL -> if (isDarkAppearance) Color(0xFFF4F0E6) else Color(0xFF25231F) },
+                    muted = appSettings.homeAppearance.mutedHex.takeIf { it.isNotBlank() }?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: when (appSettings.homeAppearance.themeMode) { HomeThemeMode.DARK -> Color(0xFFAAA394); HomeThemeMode.LIGHT -> Color(0xFF716B5F); HomeThemeMode.FOLLOW_GLOBAL -> if (isDarkAppearance) Color(0xFFAAA394) else Color(0xFF716B5F) },
                     glassIconScale = appSettings.homeAppearance.iconScale,
                     homeCardCornerRadius = appSettings.homeAppearance.cardCornerRadius,
                     homeCardPadding = appSettings.homeAppearance.cardPaddingDp,
@@ -3494,8 +3493,6 @@ private fun AzkarApp(
                     homeCardOpacity = appSettings.homeAppearance.cardOpacity,
                     homeIconFamily = appSettings.homeAppearance.iconFamily,
                     isDarkAppearance = when (appSettings.homeAppearance.themeMode) { HomeThemeMode.DARK -> true; HomeThemeMode.LIGHT -> false; HomeThemeMode.FOLLOW_GLOBAL -> isDarkAppearance },
-                    flatDesign = appSettings.themeId == ThemeId.AURORA_A || appSettings.themeId == ThemeId.EMERALD_SANCTUARY,
-                    isEmeraldSanctuary = appSettings.themeId == ThemeId.EMERALD_SANCTUARY,
                     counterEvents = counterEvents,
                     counterProgress = progress,
                     counterTargets = targets,
@@ -8510,7 +8507,6 @@ private fun HomeDashboardScreen(
     accent: Color,
     text: Color,
     muted: Color,
-    glassGlow: Float,
     glassIconScale: Float,
     homeCardCornerRadius: Float,
     homeCardPadding: Float,
@@ -8520,8 +8516,6 @@ private fun HomeDashboardScreen(
     homeCardOpacity: Float,
     homeIconFamily: HomeIconFamily,
     isDarkAppearance: Boolean,
-    flatDesign: Boolean,
-    isEmeraldSanctuary: Boolean,
     counterEvents: List<CounterActivityEvent>,
     counterProgress: Map<String, Int>,
     counterTargets: Map<String, Int>,
@@ -8539,11 +8533,6 @@ private fun HomeDashboardScreen(
     onOpenSettings: () -> Unit,
     onOpenDailyPlan: () -> Unit
 ) {
-    val isHomeDarkAppearance = when (homeThemeMode) {
-        HomeThemeMode.DARK -> true
-        HomeThemeMode.LIGHT -> false
-        HomeThemeMode.FOLLOW_GLOBAL -> isDarkAppearance
-    }
     val compactFactor = when (homeDensity) { HomeDensity.COMPACT -> 0.88f; HomeDensity.COMFORTABLE -> 1f; HomeDensity.SPACIOUS -> 1.12f }
     val effectiveCardPadding = (homeCardPadding * compactFactor).coerceIn(7f, 26f)
     val effectiveSectionSpacing = (homeSectionSpacing * compactFactor).coerceIn(5f, 27f)
@@ -8731,7 +8720,7 @@ private fun HomeDashboardScreen(
         )) {
         Column(
         Modifier.fillMaxSize()
-            .then(if (homeBackgroundImage != null) Modifier.background(Color.Transparent) else if (isEmeraldSanctuary) Modifier.emeraldSanctuaryBackground(background, accent) else if (flatDesign) Modifier.background(background) else Modifier.background(background))
+            .then(if (homeBackgroundImage != null) Modifier.background(Color.Transparent) else Modifier.background(background))
             .verticalScroll(rememberScrollState())
             .padding(horizontal = AzkarVisualTokens.SCREEN_HORIZONTAL_PADDING_DP.dp, vertical = 16.dp)
             .padding(bottom = 104.dp),
@@ -8763,45 +8752,9 @@ private fun HomeDashboardScreen(
                 }
             }
 
-            Surface(
-                onClick = onOpenDailyPlan,
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(AzkarVisualTokens.LARGE_CARD_RADIUS_DP.dp),
-                color = if (isHomeDarkAppearance) Color(0xFF173C31) else Color(0xFF245443),
-                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFB99A5B)),
-                shadowElevation = 0.dp
-            ) {
-                Column(
-                    Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text("ورد اليوم", color = Color(0xFFD7B878), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                            Text(
-                                if (todayPlanItems.isEmpty()) if (todayPlanClosed) "اليوم محفوظ" else "ابدأ خطتك اليومية" else "$planPercent٪",
-                                color = Color.White,
-                                fontSize = 28.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                        Text(
-                            if (todayPlanItems.isEmpty()) todayPlanEmptyLabel else "$planCompleted من ${todayPlanItems.size} مهمة مكتملة",
-                            color = Color(0xFFB9C8BE),
-                            fontSize = 10.sp
-                        )
-                    }
-                    LinearProgressIndicator(
-                        progress = { if (todayPlanItems.isEmpty()) 0f else (planPercent / 100f).coerceIn(0f, 1f) },
-                        modifier = Modifier.fillMaxWidth().height(7.dp).clip(CircleShape),
-                        color = Color(0xFFD7B878),
-                        trackColor = Color.White.copy(alpha = 0.16f)
-                    )
-                }
-            }
             Text("متابعة سريعة", color = tokens.text, fontSize = 16.sp, fontWeight = FontWeight(homeFontWeight))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                AuroraProgressCard(
+                DeepObsidianHomeProgressCard(
                     modifier = Modifier.weight(1f),
                     title = "أذكار الصباح",
                     subtitle = "ورد الصباح",
@@ -8868,28 +8821,6 @@ private fun HomeDashboardScreen(
                 }
             }
 
-            Surface(
-                onClick = onOpenQuran,
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(AzkarVisualTokens.CARD_RADIUS_DP.dp),
-                color = cardSurfaceFor("last_read"),
-                border = androidx.compose.foundation.BorderStroke(1.dp, cardAccentFor("last_read").copy(alpha = 0.30f)),
-                shadowElevation = 0.dp
-            ) {
-                Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 13.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Surface(shape = RoundedCornerShape(12.dp), color = cardAccentFor("last_read").copy(alpha = 0.12f)) {
-                        Icon(Icons.Default.Book, contentDescription = null, tint = cardAccentFor("last_read"), modifier = Modifier.padding(10.dp).size(21.dp))
-                    }
-                    Column(Modifier.weight(1f).padding(horizontal = 11.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text("آخر موضع قراءة", color = cardTextFor("last_read"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                        Text("صفحة $lastReadPage", color = cardMutedFor("last_read"), fontSize = 10.sp)
-                    }
-                    Text("متابعة القراءة ←", color = cardAccentFor("last_read"), fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
-                }
-            }
             Surface(
                 onClick = onOpenDailyPlan,
                 modifier = Modifier.fillMaxWidth(),
@@ -8964,7 +8895,7 @@ private fun HomeDashboardScreen(
                         Text("مواظبتك الحالية: $streakDays يوم", color = cardMutedFor("weekly"), fontSize = 9.sp * cardFontScaleFor("weekly"))
                     }
                 }
-                AuroraProgressCard(
+                DeepObsidianHomeProgressCard(
                     modifier = Modifier.weight(1f),
                     title = "أذكار المساء",
                     subtitle = "ورد المساء",
@@ -8986,12 +8917,12 @@ private fun HomeDashboardScreen(
 
             Text("مكتبتك وأدواتك", color = tokens.text, fontSize = 16.sp, fontWeight = FontWeight(homeFontWeight))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                AuroraFeatureCard("أذكار الصلاة", "ما بعد الصلاة", AzkarIconKind.PRAYER, Modifier.weight(1f), onOpenAfterPrayer, tokens, homeCardCornerRadius, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle, homeCardOpacity, homeFontWeight, homeCardOverrides["after_prayer"])
-                AuroraFeatureCard("المفضلة", "أذكارك المختارة", AzkarIconKind.FAVORITES, Modifier.weight(1f), onOpenFavorites, tokens, homeCardCornerRadius, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle, homeCardOpacity, homeFontWeight, homeCardOverrides["favorites"])
+                DeepObsidianHomeActionCard("أذكار الصلاة", "ما بعد الصلاة", AzkarIconKind.PRAYER, Modifier.weight(1f), onOpenAfterPrayer, tokens, homeCardCornerRadius, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle, homeCardOpacity, homeFontWeight, homeCardOverrides["after_prayer"])
+                DeepObsidianHomeActionCard("المفضلة", "أذكارك المختارة", AzkarIconKind.FAVORITES, Modifier.weight(1f), onOpenFavorites, tokens, homeCardCornerRadius, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle, homeCardOpacity, homeFontWeight, homeCardOverrides["favorites"])
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                AuroraFeatureCard("استوديو الودجات", "صمم شاشتك", AzkarIconKind.WIDGETS, Modifier.weight(1f), onOpenWidgets, tokens, homeCardCornerRadius, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle, homeCardOpacity, homeFontWeight, homeCardOverrides["widgets"])
-                AuroraFeatureCard("الإعدادات", "خصص تجربتك", AzkarIconKind.SETTINGS, Modifier.weight(1f), onOpenSettings, tokens, homeCardCornerRadius, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle, homeCardOpacity, homeFontWeight, homeCardOverrides["settings"])
+                DeepObsidianHomeActionCard("استوديو الودجات", "صمم شاشتك", AzkarIconKind.WIDGETS, Modifier.weight(1f), onOpenWidgets, tokens, homeCardCornerRadius, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle, homeCardOpacity, homeFontWeight, homeCardOverrides["widgets"])
+                DeepObsidianHomeActionCard("الإعدادات", "خصص تجربتك", AzkarIconKind.SETTINGS, Modifier.weight(1f), onOpenSettings, tokens, homeCardCornerRadius, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle, homeCardOpacity, homeFontWeight, homeCardOverrides["settings"])
             }
         }
         }
@@ -9236,8 +9167,8 @@ private fun AuroraProgressCard(
         modifier = modifier.heightIn(min = 144.dp),
         shape = RoundedCornerShape((override.cornerRadius ?: cardCornerRadius).dp),
         color = resolvedSurface.copy(alpha = resolvedOpacity),
-        border = androidx.compose.foundation.BorderStroke(if (resolvedStyle == HomeCardStyle.OUTLINED) 1.5.dp else 1.dp, (override.accentHex?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: colors.primary).copy(alpha = .28f)),
-        shadowElevation = 0.dp
+        border = androidx.compose.foundation.BorderStroke(if (resolvedStyle == HomeCardStyle.OUTLINED) 1.5.dp else 1.dp, resolvedAccent.copy(alpha = .34f)),
+        shadowElevation = 2.dp
     ) {
         Column(Modifier.fillMaxWidth().padding((override.paddingDp ?: cardPadding).dp), verticalArrangement = Arrangement.spacedBy((override.sectionSpacingDp ?: sectionSpacing).dp)) {
             HomeDashboardSemanticIcon(icon, resolvedAccent, iconFamily, resolvedIconScale)
