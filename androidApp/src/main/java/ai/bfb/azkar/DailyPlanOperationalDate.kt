@@ -1,7 +1,7 @@
 package ai.bfb.azkar
 
 import android.content.Context
-import ai.bfb.azkar.data.dailyplan.DailyPlanOperationalDayPreferencesStore
+import ai.bfb.azkar.data.settings.OperationalDaySettingsRepository
 import ai.bfb.azkar.data.widget.SharedPreferencesPrayerDashboardRepository
 import ai.bfb.azkar.domain.dailyplan.OperationalDayMode
 import ai.bfb.azkar.domain.dailyplan.OperationalDayResolver
@@ -20,16 +20,16 @@ internal fun currentDailyPlanOperationalDate(
     context: Context,
     instant: Instant = Instant.now()
 ): LocalDate {
-    val preferences = DailyPlanOperationalDayPreferencesStore(context.applicationContext).load()
+    val mode = OperationalDaySettingsRepository(context.applicationContext).loadMode()
     val prayerConfig = SharedPreferencesPrayerDashboardRepository(context.applicationContext).load()
     val zone = prayerConfig?.let { ZoneId.of(it.timeZoneId) } ?: ZoneId.systemDefault()
-    if (preferences.mode == OperationalDayMode.MIDNIGHT_TO_MIDNIGHT) {
+    if (mode == OperationalDayMode.MIDNIGHT_TO_MIDNIGHT) {
         return instant.atZone(zone).toLocalDate()
     }
     val config = requireNotNull(prayerConfig) {
         "اضبط مواقيت الصلاة أولاً لاستخدام حد الفجر أو المغرب."
     }
-    return resolveDailyPlanOperationalDate(instant, preferences.mode, zone) { date ->
+    return resolveDailyPlanOperationalDate(instant, mode, zone) { date ->
         prayerTimesFor(config, date)
     }
 }
