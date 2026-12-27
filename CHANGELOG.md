@@ -8092,3 +8092,12 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Lifetime counts are retained even if prayer-date resolution is unavailable; the daily bucket is withheld rather than assigned a fabricated calendar date. Core aggregate persistence now precedes optional activity-history persistence.
 
 - A single event ID is shared across placement progress, Daily Plan progress, undo, activity history, and aggregate persistence for accepted counter actions. Daily/canonical/app-wide totals update atomically; placement progress remains in its existing store.
+
+
+## 2026-12-27 — Kotlin integration repair; exact-main verification requested
+
+- Fixed the home dashboard contract by passing its operational-day history map from the owning app state; weekly activity/streak calculations now receive their actual input.
+- Fixed linked Glance widget canonical identity to use the content model's canonical `id` (the model does not expose `canonicalDhikrId`).
+- Removed the obsolete Daily Plan-only operational-day preference reader from reminder scheduling. The scheduler now reads `OperationalDaySettingsRepository` and uses the shared resolver; when Fajr/Maghrib prayer settings cannot resolve the date, reminders are withheld instead of silently falling back to midnight.
+- The prior verification run `52145901011` failed at Kotlin compilation. Its actionable diagnostics were these three integration defects; follow-on type-inference errors in the dashboard were cascading from the missing history parameter.
+- Re-run Android unit tests, Android test compilation, Kotlin compilation, and debug/release lint on the repaired `main`. No APK and no emulator.
