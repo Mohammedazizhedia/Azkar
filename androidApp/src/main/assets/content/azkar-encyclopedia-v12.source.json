@@ -66292,7 +66292,7 @@
     "overlapping_memberships_allowed": true,
     "source_derived_subgroup_count": 42,
     "curated_runtime_subgroup_count": 68,
-    "curated_runtime_subgroup_memberships": 279,
+    "curated_runtime_subgroup_memberships": 274,
     "curated_runtime_memberships": 260
   },
   "custom_group_model": {
@@ -67535,7 +67535,7 @@
   "update_metadata": {
     "dataset_id": "azkar-encyclopedia-v12",
     "release_version": "12.0.1",
-    "revision": 4,
+    "revision": 5,
     "updated_at": "2026-12-27",
     "schema_version": 3,
     "minimum_app_content_schema_version": 3,
@@ -67616,6 +67616,17 @@
         "Added Noah 11:45; Musa 5:25, 7:155–156, 10:88; and Zakariyya 3:41 / 19:10 as one canonical text with two references.",
         "Added a dedicated subgroup for the request for a sign.",
         "Preserved source matrix membership and ijtihadi counts; no fixed devotional counts added."
+      ]
+    },
+    {
+      "version": "12.0.1",
+      "revision": 5,
+      "date": "2026-12-27",
+      "added_record_ids": [],
+      "expanded_record_ids": [],
+      "changes": [
+        "Corrected the derived curated_runtime_subgroup_memberships summary from 279 to the actual 274 references present in curated_runtime subgroups.",
+        "No dhikr text, IDs, group memberships, subgroup memberships, counts, or source records were changed."
       ]
     }
   ]
