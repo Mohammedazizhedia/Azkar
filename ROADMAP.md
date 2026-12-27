@@ -1,3 +1,9 @@
+## 2026-12-27 — V13 revision 3 review decision
+
+- [x] Review the separate wording/context candidate 316/412 against the cited hadith sources.
+- [x] Retain both records separately; no alias, merge, content change, or membership change.
+- [ ] Continue Quranic/Prophetic coverage audit and daily adhkar source/count review in V13 only.
+
 ## 2026-12-27 — V13 revision 2 review pass
 
 - [x] Resolve the pending exact duplicate candidate 198/342 in V13 after verifying the Musnad Ahmad reference number as 20430.
