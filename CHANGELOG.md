@@ -8051,3 +8051,5 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Cross-store atomicity for daily, canonical lifetime, and app-wide lifetime totals remains a final hardening item.
 
 - Removed the obsolete Daily Plan-only operational-day store; legacy preference access is now limited to the one-time verified migration in the shared repository. Added a regression test for preserving corrupt legacy values.
+
+- Moved canonical lifetime baseline reconciliation to IO so opening/scrolling the adhkar list does not synchronously commit counter preferences on the UI thread.
