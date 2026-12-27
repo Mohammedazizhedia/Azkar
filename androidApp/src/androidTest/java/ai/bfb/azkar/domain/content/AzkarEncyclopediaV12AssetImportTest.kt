@@ -25,7 +25,7 @@ class AzkarEncyclopediaV12AssetImportTest {
         assertEquals(594, (0 until root.getJSONArray("group_catalog").length()).sumOf { index ->
             root.getJSONArray("group_catalog").getJSONObject(index).getJSONArray("item_ids").length()
         })
-        assertEquals(62, (0 until root.getJSONArray("subgroup_catalog").length()).sumOf { index ->
+        assertEquals(109, (0 until root.getJSONArray("subgroup_catalog").length()).sumOf { index ->
             root.getJSONArray("subgroup_catalog").getJSONObject(index).getJSONArray("subgroups").length()
         })
         assertTrue(AzkarEncyclopediaJsonImporter.isSourceFormat(json))
@@ -34,7 +34,7 @@ class AzkarEncyclopediaV12AssetImportTest {
         assertEquals(387, imported.dhikr.size)
         assertEquals(591, imported.placements.size)
         assertEquals(28, imported.placements.mapNotNull { it.sectionId }.distinct().size)
-        assertEquals(62, imported.placements.flatMap { it.subgroupIds }.distinct().size)
+        assertEquals(109, imported.placements.flatMap { it.subgroupIds }.distinct().size)
         assertFalse(imported.dhikr.any { it.id in setOf("encyclopedia-v12-052", "encyclopedia-v12-159", "encyclopedia-v12-305", "encyclopedia-v12-344") })
         assertEquals(591, imported.placements.map { it.sectionId to it.dhikrId }.distinct().size)
         assertEquals("encyclopedia-v12", imported.contentVersion)
@@ -144,5 +144,29 @@ class AzkarEncyclopediaV12AssetImportTest {
         )
         assertTrue(splitPrayerDhikr.all { body -> imported.dhikr.any { it.bodyAr == body } })
         assertTrue(imported.dhikr.all { it.bodyAr.isNotBlank() })
+
+        val groupIcons = root.getJSONArray("group_catalog")
+        assertEquals(28, (0 until groupIcons.length()).count {
+            groupIcons.getJSONObject(it).optString("icon").isNotBlank()
+        })
+        val subgroupIcons = root.getJSONArray("subgroup_catalog")
+        assertEquals(109, (0 until subgroupIcons.length()).sumOf { index ->
+            val subgroups = subgroupIcons.getJSONObject(index).getJSONArray("subgroups")
+            (0 until subgroups.length()).count { subgroups.getJSONObject(it).optString("icon").isNotBlank() }
+        })
+        val prophets = (0 until subgroupIcons.length())
+            .map { subgroupIcons.getJSONObject(it) }
+            .flatMap { group ->
+                val children = group.getJSONArray("subgroups")
+                (0 until children.length()).map { children.getJSONObject(it) }
+            }.single { it.optString("id") == "group_002_sub_07" }
+        assertEquals("🕊️", prophets.getString("icon"))
+        assertEquals(29, prophets.getJSONArray("item_ids").length())
+        val prophetsIds = (0 until prophets.getJSONArray("item_ids").length())
+            .map { prophets.getJSONArray("item_ids").getInt(it) }
+        assertEquals(prophetsIds.distinct().size, prophetsIds.size)
+        assertFalse(61 in prophetsIds)
+        assertFalse(65 in prophetsIds)
+        assertTrue(12 in prophetsIds)
     }
 }
