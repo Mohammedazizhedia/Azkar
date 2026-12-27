@@ -1606,8 +1606,8 @@ private fun AzkarApp(
             }
         }
     }
-    fun recordCounterEvent(dhikrId: String, delta: Int, resultingCount: Int, target: Int) {
-        if (delta == 0) return
+    fun recordCounterEvent(dhikrId: String, delta: Int, resultingCount: Int, target: Int): String? {
+        if (delta == 0) return null
         val event = CounterActivityEvent(
             id = UUID.randomUUID().toString(),
             dhikrId = dhikrId,
@@ -1620,10 +1620,10 @@ private fun AzkarApp(
         scope.launch(Dispatchers.IO) {
             runCatching { counterActivityRepository.record(event) }
         }
+        return event.id
     }
-    fun recordLifetimeDhikrDelta(dhikrId: String, delta: Int) {
+    fun recordLifetimeDhikrDelta(dhikrId: String, delta: Int, eventId: String = UUID.randomUUID().toString()) {
         if (delta == 0) return
-        val eventId = UUID.randomUUID().toString()
         scope.launch {
             counterLifetimeWriteMutex.withLock {
                 runCatching {
@@ -1803,10 +1803,10 @@ private fun AzkarApp(
             saveGlobalPlacementCount(completedEntry.dhikrId, completedEntry.previousCount)
             refreshLinkedWidgets()
         }
-        recordCounterEvent(completedEntry.dhikrId, -1, completedEntry.previousCount, completedEntry.target)
+        val undoEventId = recordCounterEvent(completedEntry.dhikrId, -1, completedEntry.previousCount, completedEntry.target)
         val canonicalDhikrId = allAdhkar.firstOrNull { it.id == completedEntry.dhikrId }?.canonicalDhikrId
             ?: completedEntry.dhikrId
-        recordLifetimeDhikrDelta(canonicalDhikrId, -1)
+        recordLifetimeDhikrDelta(canonicalDhikrId, -1, undoEventId ?: UUID.randomUUID().toString())
         return true
     }
     val listState = rememberLazyListState()
@@ -3342,8 +3342,8 @@ private fun AzkarApp(
                                         refreshLinkedWidgets()
                                     }
                                 } else proposed
-                                recordCounterEvent(progressId, if (next > count) 1 else 0, next, target)
-                                if (next > count) recordLifetimeDhikrDelta(dhikr.canonicalDhikrId, 1)
+                                val counterEventId = recordCounterEvent(progressId, if (next > count) 1 else 0, next, target)
+                                if (next > count) recordLifetimeDhikrDelta(dhikr.canonicalDhikrId, 1, counterEventId ?: UUID.randomUUID().toString())
                                 val completedPlanSession = inPlanSession && next > count &&
                                     isDailyPlanDhikrSessionComplete(progressId, next) &&
                                     completeDailyPlanDhikrSession()
@@ -3433,8 +3433,8 @@ private fun AzkarApp(
                                         refreshLinkedWidgets()
                                     }
                                 } else proposed
-                                recordCounterEvent(progressId, if (next < count) -1 else 0, next, target)
-                                if (next < count) recordLifetimeDhikrDelta(dhikr.canonicalDhikrId, -1)
+                                val counterEventId = recordCounterEvent(progressId, if (next < count) -1 else 0, next, target)
+                                if (next < count) recordLifetimeDhikrDelta(dhikr.canonicalDhikrId, -1, counterEventId ?: UUID.randomUUID().toString())
                             },
                             onResetCounter = {
                                 if (count > 0) {
@@ -4387,8 +4387,8 @@ private fun AzkarApp(
                         updatedProgress[currentDhikr.id] = next
                         progress = updatedProgress
                         refreshLinkedWidgets()
-                        recordCounterEvent(currentDhikr.canonicalDhikrId, if (next > current) 1 else 0, next, target)
-                        if (next > current) recordLifetimeDhikrDelta(currentDhikr.canonicalDhikrId, 1)
+                        val counterEventId = recordCounterEvent(currentDhikr.id, if (next > current) 1 else 0, next, target)
+                        if (next > current) recordLifetimeDhikrDelta(currentDhikr.canonicalDhikrId, 1, counterEventId ?: UUID.randomUUID().toString())
                         val now = System.currentTimeMillis()
                         persistFocusSession(session.copy(
                             lastActivityAtEpochMillis = now,
@@ -4404,8 +4404,8 @@ private fun AzkarApp(
                         )
                         progress = progress + (currentDhikr.id to next)
                         refreshLinkedWidgets()
-                        recordCounterEvent(currentDhikr.canonicalDhikrId, if (next < current) -1 else 0, next, target)
-                        if (next < current) recordLifetimeDhikrDelta(currentDhikr.canonicalDhikrId, -1)
+                        val counterEventId = recordCounterEvent(currentDhikr.id, if (next < current) -1 else 0, next, target)
+                        if (next < current) recordLifetimeDhikrDelta(currentDhikr.canonicalDhikrId, -1, counterEventId ?: UUID.randomUUID().toString())
                         persistFocusSession(session.copy(lastActivityAtEpochMillis = System.currentTimeMillis()))
                     },
                     onPrevious = {
