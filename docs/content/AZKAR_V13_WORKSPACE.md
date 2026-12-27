@@ -97,3 +97,14 @@
 - لا ترفع محتوى غير محقق على أنه موثق.
 - لا تستخدم Git branch منفصل؛ V13 dataset منفصل داخل المسار المخصص على main.
 - لا تطلب من المستخدم تنزيل الملفات أو تشغيل أوامر محلية.
+
+
+## 2026-12-27 — V13 revision 10: Hadith Qudsi batch 5
+
+- Added record 468: Abu Hurayrah's narration «كذبني ابن آدم ولم يكن له ذلك» from Sahih al-Bukhari 4974. The parallel wording at Bukhari 4975 is documented as a wording variant, not duplicated or blended into the chosen text.
+- Added record 469: «أنا مع عبدي إذا هو ذكرني وتحركت بي شفتاه» from Ibn Majah 3792, Ahmad 10968, and Ibn Hibban 815; graded sahih by al-Albani in Sahih Ibn Majah 3074.
+- Record 469 is distinct from record 451 («أنا عند ظن عبدي بي») and has its own wording and takhrij.
+- New V13 totals: 446 master records, 435 unique items, 29 parent groups, and 20 Hadith Qudsi texts in group_029. Runtime group placements: 647. Source-matrix memberships unchanged.
+- Both records are study/reading texts only; no devotional repetition count or timing is assigned.
+- Exact JSON revision: `13.0.0-draft.10`; V13 remains `draft-not-merged`. V12 remains the sole active Android content asset.
+- Sources: https://dorar.net/h/JtAUaZjP/osoul ; https://dorar.net/h/oAlKYHuP/osoul ; https://dorar.net/h/9LNy0hWF/osoul
