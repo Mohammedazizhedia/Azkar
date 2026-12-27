@@ -1877,8 +1877,8 @@ private fun AzkarApp(
             pendingPlanDhikrId = null
         }
     }
-    LaunchedEffect(initialPlanDhikrId, initialPlanTaskId, initialPlanDate, allAdhkar, initialPlanDeepLinkConsumed) {
-        if (initialPlanDeepLinkConsumed) return@LaunchedEffect
+    LaunchedEffect(initialPlanDhikrId, initialPlanTaskId, initialPlanDate, allAdhkar, initialPlanDeepLinkConsumed, operationalDaySettingsLoaded, operationalDayMode) {
+        if (!operationalDaySettingsLoaded || initialPlanDeepLinkConsumed) return@LaunchedEffect
         val planDate = initialPlanDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
             ?: runCatching { resolveOperationalDateForMode(context, operationalDayMode, Instant.now()) }.getOrDefault(LocalDate.now())
         val projectedItem = initialPlanTaskId?.let { taskId ->
