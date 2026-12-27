@@ -10729,3 +10729,6 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [ ] Pass full unit tests, Android test compilation, Kotlin compilation, and lint on exact current main SHA.
 
 - Verify the atomic SQLite ledger schema migration, legacy baseline migration, all counter call sites, and settings UI on exact main. Emulator/APK remain disabled.
+
+- [x] Preserve canonical/app-wide lifetime counts even when prayer schedule resolution fails; never fabricate a daily operational date.
+- [x] Commit the atomic aggregate ledger before optional bounded activity-history persistence.
