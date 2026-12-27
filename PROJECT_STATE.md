@@ -1,3 +1,13 @@
+## 2026-12-27 — Daily Plan Legacy presentation isolation
+
+- Added `DailyPlanLegacyPresentationAdapter` in core-domain as the single read-only boundary for historical task payloads needed by V2 presentation.
+- The adapter exposes typed Adhkar membership/snapshot data and native `QuranPlanTarget`; unknown historical Quran target kinds fail closed, and native V2 targets take precedence.
+- Removed every direct `legacyPayload` read from `DailyPlanDashboardV2Preview.kt`. V2 UI now consumes only the typed adapter result.
+- Added four domain tests for deduplicated legacy Adhkar membership, snapshot preservation, Quran target conversion/native precedence, and unknown target rejection.
+- Legacy reads remain only in the adapter, serialization/deserialization, and migration mapper/coordinator. These are compatibility and migration boundaries, not active UI authoring paths.
+- Historical migration journal, staged progress, closure snapshots, and legacy source records remain preserved. No data deletion, APK, or emulator.
+- Exact-main verification is required for this change; do not mark closed until unit tests, Kotlin compilation, Android test compilation, and lint pass.
+
 ## 2026-12-27 — V12 multi-group content and subgroup expansion
 
 - Purification: reused canonical record 320 for the post-wudu shahada and supplication; linked existing restroom entry/exit records 236 and 237 without duplication.
