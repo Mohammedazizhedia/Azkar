@@ -1,3 +1,12 @@
+# V13 status update — official active dataset (2026-12-27)
+
+- Status: `official-active`; release `13.0.0`; content revision 15.
+- The user approved promotion of the existing V13 content. No new content was added during promotion.
+- Android now loads `androidApp/src/main/assets/content/azkar-encyclopedia-v13.source.json`.
+- V12 remains unchanged as the previous-release reference and rollback source.
+- The importer preserves V12-lineage IDs for legacy records so existing user progress remains addressable.
+- The historical draft/merge-gate notes below describe the state before this approval and are retained as provenance, not current instructions.
+
 ## 2026-12-27 — V13 revision 4: Quranic prophetic supplication coverage
 
 - Added three independently verified Quranic entries: Musa's context-specific request at Al-A'raf 7:143 (446), the joint plea of Musa and Harun at Taha 20:45 (447), and Sulayman's supplication at An-Naml 27:19 (448).
