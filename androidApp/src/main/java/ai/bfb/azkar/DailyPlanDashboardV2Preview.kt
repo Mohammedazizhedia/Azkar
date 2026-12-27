@@ -2496,7 +2496,9 @@ internal fun DailyPlanDashboardV2Content(
                             }.orEmpty()
                             DailyPlanAdhkarRuleEditorDialog(
                                 activeDate = editingDate,
-                                sourcePackage = v12SourcePackage,
+                                sourcePackage = if (editing != null && editing.item.sourcePlacementId !in v12PlacementById) {
+                                    v11ContentPackage
+                                } else v12SourcePackage,
                                 personalDhikrOptions = personalDhikrOptions,
                                 selectionSession = adhkarEditorSession,
                                 initialRoutine = editingSchedule?.first?.let { it !is PlanRecurrence.Once }
