@@ -10685,3 +10685,6 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Require saved prayer settings before selecting Fajr-to-Fajr or Maghrib-to-Maghrib.
 
 - Final verification gate after operational-date routing for visibility/day deep links and prayer-schedule selection guard.
+
+- [x] Keep one-time preference migration off the UI thread and make date resolution consume the already-loaded shared mode.
+- [x] Delay undated plan deep-link resolution until the shared operational-day preference has loaded.
