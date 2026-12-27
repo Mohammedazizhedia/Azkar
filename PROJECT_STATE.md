@@ -5944,3 +5944,8 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - The old global group preference namespace `azkar_custom_groups` is consulted only by the one-time V1/V2 migration in `SharedPreferencesUserDhikrGroupRepository`; successful migration writes V5, archives old payloads, and clears old keys. Integrity failures preserve both stores.
 - Remaining compatibility scope: historical date-keyed Daily Plan payloads, `LegacyDailyPlanTaskMapper`, `DailyPlanLegacyPayload`, migration staging/journal data, and immutable closure snapshots remain. The current migration coordinator stages and verifies; do not delete these paths or claim complete historical migration until a lossless commit/readback and progress/closure acceptance test exists.
 - Exact-head CI for the latest code is pending. No APK was built and no emulator was run.
+
+### 2026-12-27 — Unified adhkar group save scope
+- Fixed the Daily Plan group-save callback to instantiate and use the shared `UserDhikrGroupManagementController` within the callback's own scope; rollback uses the same controller instance.
+- The change is committed on `main` as `247ef321d677e037f0f775d3259f5352847f347e`.
+- Kotlin/unit-test/lint verification is pending; no APK build or emulator run was requested or performed.
