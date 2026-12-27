@@ -45,6 +45,14 @@ class SharedPreferencesSettingsRepositoryTest {
     }
 
     @Test
+    fun newInstallDefaultsToDeepObsidianWithoutOverridingSavedLegacyPalette() {
+        assertEquals(ThemeId.OBSIDIAN_HALO, repository.load().themeId)
+
+        preferences.edit().putInt("palette", 0).commit()
+        assertEquals(ThemeId.EMERALD_SANCTUARY, repository.load().themeId)
+    }
+
+    @Test
     fun readsExistingLegacySettingsWithoutLosingValues() {
         preferences.edit()
             .putInt("palette", 1)
@@ -195,6 +203,6 @@ class SharedPreferencesSettingsRepositoryTest {
 
         assertEquals(AppearanceMode.SYSTEM, settings.appearanceMode)
         assertEquals(CompletionBehavior.KEEP_VISIBLE, settings.completionBehavior)
-        assertEquals(ThemeId.EMERALD_SANCTUARY, settings.themeId)
+        assertEquals(ThemeId.OBSIDIAN_HALO, settings.themeId)
     }
 }
