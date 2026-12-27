@@ -80,6 +80,38 @@ class AzkarEncyclopediaJsonImporterTest {
     }
 
     @Test
+    fun v13PreservesEverySourceAliasAndItsProvenanceWithoutCreatingDuplicateRuntimeItems() {
+        val root = JSONObject(approvedV13SourceFile().readText(Charsets.UTF_8))
+        val master = root.getJSONArray("master_items")
+        val aliases = (0 until master.length()).map { master.getJSONObject(it) }
+            .filter { it.has("duplicateOf") }
+            .associate { it.getInt("id") to it.getInt("duplicateOf") }
+        assertEquals(
+            mapOf(52 to 53, 159 to 158, 210 to 280, 305 to 225, 342 to 198,
+                344 to 343, 409 to 281, 410 to 282, 411 to 191, 414 to 324,
+                416 to 23, 472 to 457, 473 to 459),
+            aliases
+        )
+
+        val canonical198 = (0 until master.length()).map { master.getJSONObject(it) }
+            .single { it.getInt("id") == 198 }
+        assertTrue((0 until canonical198.getJSONArray("source_ids").length())
+            .map { canonical198.getJSONArray("source_ids").getInt(it) }.contains(342))
+        assertTrue((0 until canonical198.getJSONArray("count_variants").length())
+            .map { canonical198.getJSONArray("count_variants").getJSONObject(it).getInt("source_id") }
+            .contains(342))
+
+        val imported = AzkarEncyclopediaJsonImporter.importDraft(
+            root.toString(), "v13-source-alias-provenance-test"
+        )
+        assertEquals(439, imported.dhikr.size)
+        assertEquals(651, imported.placements.size)
+        assertFalse(imported.dhikr.any { it.id == "encyclopedia-v12-342" })
+        assertTrue(imported.dhikr.any { it.id == "encyclopedia-v12-198" })
+        assertEquals(651, imported.placements.map { it.id }.distinct().size)
+    }
+
+    @Test
     fun approvedV12SourceImportsAllCanonicalRecordsAndSourceMemberships() {
         val sourceText = originalSourceFile().readText(Charsets.UTF_8)
         val root = JSONObject(sourceText)
