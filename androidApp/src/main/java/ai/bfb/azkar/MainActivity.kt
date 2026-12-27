@@ -9130,7 +9130,7 @@ private fun HomeIllustratedIcon(icon: AzkarIconKind, tint: Color, modifier: Modi
 }
 
 @Composable
-private fun AuroraProgressCard(
+private fun DeepObsidianHomeProgressCard(
     modifier: Modifier,
     title: String,
     subtitle: String,
@@ -9186,7 +9186,7 @@ private fun AuroraProgressCard(
 }
 
 @Composable
-private fun AuroraFeatureCard(
+private fun DeepObsidianHomeActionCard(
     title: String,
     subtitle: String,
     icon: AzkarIconKind,
