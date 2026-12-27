@@ -1,7 +1,7 @@
 # V13 Revision 14 — Hadith Qudsi batch 8
 
 Date: 2026-12-27  
-Status: content committed; automated validation pending  
+Status: content committed; automated validation PASS (run 52150701595)  
 Dataset: `13.0.0-draft.14`  
 Group: `group_029` — الأحاديث القدسية
 
@@ -14,6 +14,9 @@ Group: `group_029` — الأحاديث القدسية
 **Narrator:** Abu Mas'ud Uqbah ibn Amr al-Ansari رضي الله عنه.  
 **Source:** Sahih Muslim 1561.  
 **References:** https://dorar.net/hadith/sharh/215201 ; https://sunnah.com/qudsi40:12
+
+**Validated JSON commit:** `a5310f91ab76d421f6d227286dbb526f57b1e9db`  
+**Workflow:** https://github.com/Mohammedazizhedia/Azkar/actions/runs/52150701595
 
 ## Integrity and scope
 
