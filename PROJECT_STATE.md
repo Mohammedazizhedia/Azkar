@@ -5949,3 +5949,7 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - Fixed the Daily Plan group-save callback to instantiate and use the shared `UserDhikrGroupManagementController` within the callback's own scope; rollback uses the same controller instance.
 - The change is committed on `main` as `247ef321d677e037f0f775d3259f5352847f347e`.
 - Kotlin/unit-test/lint verification is pending; no APK build or emulator run was requested or performed.
+
+### 2026-12-27 — Daily Plan/group-manager persistence parity test
+- Added an Android unit regression test that derives V12 source/subgroup references from Daily Plan selections, saves them through `UserDhikrGroupManagementController`, reloads the group, and verifies canonical IDs, direct IDs, and source references survive unchanged.
+- Test commit: `4ca18492d1b116a226fc3f07fb0bbde9d53676af`. Exact-main verification is now queued by the `[verify]` commit; no APK or emulator.
