@@ -10803,3 +10803,6 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Update V13 metadata, cumulative totals, group references, subgroup-unassigned coverage, placement audits, changelog, and revision ledger.
 - [ ] Confirm V13 schema/semantic validation passes for the exact final JSON SHA.
 - [ ] Keep V12 unchanged; no V13 merge, Android runtime wiring, APK, or emulator without explicit approval.
+
+- [x] Repair the dashboard operational-history parameter, Glance canonical ID reference, and reminder scheduler's obsolete settings dependency.
+- [ ] Pass fresh exact-main Kotlin compilation, unit tests, Android test compilation, and debug/release lint after the integration repair.
