@@ -1803,7 +1803,8 @@ private fun AzkarApp(
             saveGlobalPlacementCount(completedEntry.dhikrId, completedEntry.previousCount)
             refreshLinkedWidgets()
         }
-        val undoEventId = recordCounterEvent(completedEntry.dhikrId, -1, completedEntry.previousCount, completedEntry.target)
+        val undoPlacementId = if (inPlanSession) allAdhkar.firstOrNull { it.id in planSessionMemberIds && it.canonicalDhikrId == completedEntry.dhikrId }?.id ?: completedEntry.dhikrId else completedEntry.dhikrId
+        val undoEventId = recordCounterEvent(undoPlacementId, -1, completedEntry.previousCount, completedEntry.target)
         val canonicalDhikrId = allAdhkar.firstOrNull { it.id == completedEntry.dhikrId }?.canonicalDhikrId
             ?: completedEntry.dhikrId
         recordLifetimeDhikrDelta(canonicalDhikrId, -1, undoEventId ?: UUID.randomUUID().toString())
@@ -3342,7 +3343,7 @@ private fun AzkarApp(
                                         refreshLinkedWidgets()
                                     }
                                 } else proposed
-                                val counterEventId = recordCounterEvent(progressId, if (next > count) 1 else 0, next, target)
+                                val counterEventId = recordCounterEvent(dhikr.id, if (next > count) 1 else 0, next, target)
                                 if (next > count) recordLifetimeDhikrDelta(dhikr.canonicalDhikrId, 1, counterEventId ?: UUID.randomUUID().toString())
                                 val completedPlanSession = inPlanSession && next > count &&
                                     isDailyPlanDhikrSessionComplete(progressId, next) &&
@@ -3433,7 +3434,7 @@ private fun AzkarApp(
                                         refreshLinkedWidgets()
                                     }
                                 } else proposed
-                                val counterEventId = recordCounterEvent(progressId, if (next < count) -1 else 0, next, target)
+                                val counterEventId = recordCounterEvent(dhikr.id, if (next < count) -1 else 0, next, target)
                                 if (next < count) recordLifetimeDhikrDelta(dhikr.canonicalDhikrId, -1, counterEventId ?: UUID.randomUUID().toString())
                             },
                             onResetCounter = {
