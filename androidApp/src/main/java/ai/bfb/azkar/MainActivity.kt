@@ -2112,7 +2112,6 @@ private fun AzkarApp(
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
                                     categoryRow.forEach { (id, label) ->
-                                        val categoryIndex = drawerCategories.indexOfFirst { it.first == id }
                                         Box(
                                             Modifier.weight(1f).onGloballyPositioned {
                                                 drawerItemCenters["category:$id"] = it.positionInRoot().y + it.size.height / 2f
@@ -2211,18 +2210,7 @@ private fun AzkarApp(
                                                             categoryRenameText = label
                                                         }
                                                     )
-                                                    DropdownMenuItem(
-                                                        text = { Text("رفع المجموعة") },
-                                                        leadingIcon = { Icon(Icons.Default.ArrowUpward, contentDescription = null) },
-                                                        enabled = categoryIndex > 0,
-                                                        onClick = { categoryOrderMenuId = null; moveDrawerCategory(id, -1) }
-                                                    )
-                                                    DropdownMenuItem(
-                                                        text = { Text("خفض المجموعة") },
-                                                        leadingIcon = { Icon(Icons.Default.ArrowDownward, contentDescription = null) },
-                                                        enabled = categoryIndex < drawerCategories.lastIndex,
-                                                        onClick = { categoryOrderMenuId = null; moveDrawerCategory(id, 1) }
-                                                    )
+
                                                 }
                                             }
                                         }
@@ -2231,7 +2219,7 @@ private fun AzkarApp(
                                 }
                             }
                         } else {
-                            drawerCategories.forEachIndexed { index, pair ->
+                            drawerCategories.forEach { pair ->
                             val id = pair.first
                             val label = pair.second
                             Row(
@@ -2308,18 +2296,7 @@ private fun AzkarApp(
                                                 categoryRenameText = label
                                             }
                                         )
-                                        DropdownMenuItem(
-                                            text = { Text("رفع المجموعة") },
-                                            leadingIcon = { Icon(Icons.Default.ArrowUpward, contentDescription = null) },
-                                            enabled = index > 0,
-                                            onClick = { categoryOrderMenuId = null; moveDrawerCategory(id, -1) }
-                                        )
-                                        DropdownMenuItem(
-                                            text = { Text("خفض المجموعة") },
-                                            leadingIcon = { Icon(Icons.Default.ArrowDownward, contentDescription = null) },
-                                            enabled = index < drawerCategories.lastIndex,
-                                            onClick = { categoryOrderMenuId = null; moveDrawerCategory(id, 1) }
-                                        )
+
                                     }
                                 }
                             }
