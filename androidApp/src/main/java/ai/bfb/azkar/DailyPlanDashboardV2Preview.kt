@@ -1295,147 +1295,13 @@ internal fun DailyPlanDashboardV2Content(
                                                                 color = sectionAccent,
                                                                 trackColor = sectionAccent.copy(alpha = 0.12f)
                                                             )
-                                                            // Render each canonical group member with the approved Daily Plan card.
-                                                            // The group stores IDs only; resolve content from V13 first, with V11 read-only fallback for legacy saved entries.
-                                                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                                                groupMemberIdsForCard.forEachIndexed { memberIndex, canonicalId ->
-                                                                    val content = officialDhikrById[canonicalId] ?: v11DhikrById[canonicalId]
-                                                                    val canonicalPlacement = officialPrimaryPlacementByDhikrId[canonicalId] ?: v11PrimaryPlacementByDhikrId[canonicalId]
-                                                                    val existingDhikr = adhkarOptions.firstOrNull { it.canonicalDhikrId == canonicalId }
-                                                                        ?: adhkarOptionsById[canonicalId]
-                                                                    val sourceTarget = canonicalPlacement?.repetition?.defaultCount
-                                                                        ?: existingDhikr?.sourceDefaultCount
-                                                                        ?: existingDhikr?.initialTarget
-                                                                        ?: 1
-                                                                    val target = groupTargetByDhikrId[canonicalId] ?: sourceTarget.coerceAtLeast(1)
-                                                                    val groupTitle = planGroupId?.let { adhkarGroupNames[it] }
-                                                                        ?: placementLabel(section.placement)
-                                                                    val cardDhikr = existingDhikr?.copy(
-                                                                        id = canonicalId,
-                                                                        title = content?.titleAr ?: existingDhikr.title,
-                                                                        text = content?.bodyAr ?: existingDhikr.text,
-                                                                        virtue = content?.virtueAr ?: existingDhikr.virtue,
-                                                                        source = content?.referenceText ?: existingDhikr.source,
-                                                                        initialTarget = target,
-                                                                        categoryLabel = groupTitle,
-                                                                        canonicalDhikrId = canonicalId,
-                                                                        sourceDefaultCount = canonicalPlacement?.repetition?.defaultCount
-                                                                            ?: existingDhikr.sourceDefaultCount
-                                                                    ) ?: content?.let {
-                                                                        Dhikr(
-                                                                            id = canonicalId,
-                                                                            title = it.titleAr,
-                                                                            text = it.bodyAr,
-                                                                            virtue = it.virtueAr.orEmpty(),
-                                                                            source = it.referenceText ?: "لم يُدرج مصدر لهذا الذكر في الحزمة.",
-                                                                            initialTarget = target,
-                                                                            categoryId = canonicalPlacement?.sectionId ?: "daily-plan",
-                                                                            categoryLabel = groupTitle,
-                                                                            subgroupId = canonicalPlacement?.subgroupId,
-                                                                            subgroupLabel = canonicalPlacement?.subgroupTitleAr,
-                                                                            canonicalDhikrId = canonicalId,
-                                                                            sourceDefaultCount = canonicalPlacement?.repetition?.defaultCount
-                                                                        )
-                                                                    }
-                                                                    val progressContext = progressContextId ?: planGroupId
-                                                                    val count = progressContext?.let { contextId ->
-                                                                        dailyDhikrContextCounts[
-                                                                            DailyPlanDhikrProgress.contextKey(canonicalId, contextId)
-                                                                        ] ?: 0
-                                                                    } ?: (dailyDhikrCounts[canonicalId] ?: 0)
-                                                                    if (cardDhikr != null) {
-                                                                        DailyPlanAdhkarCard(
-                                                                            dhikr = cardDhikr,
-                                                                            sequenceNumber = memberIndex + 1,
-                                                                            target = target,
-                                                                            count = count,
-                                                                            targetOptions = listOf(target),
-                                                                            isFavorite = false,
-                                                                            onToggleFavorite = {},
-                                                                            note = "",
-                                                                            onSaveNote = {},
-                                                                            onMoveToTrash = {},
-                                                                            fontScale = adhkarFontScale,
-                                                                            fontFamilyChoice = adhkarFontFamily,
-                                                                            letterSpacing = adhkarLetterSpacing,
-                                                                            lineSpacing = adhkarLineSpacing,
-                                                                            cardCornerRadius = adhkarCardCornerRadius,
-                                                                            reduceMotion = reduceAdhkarMotion,
-                                                                            palette = sectionPalette,
-                                                                            onLongPressSelect = {},
-                                                                            onIncrement = {
-                                                                                runCatching {
-                                                                                    dhikrProgressStore.apply(
-                                                                                        presentation.date,
-                                                                                        canonicalId,
-                                                                                        UUID.randomUUID().toString(),
-                                                                                        DailyPlanDhikrProgressStore.Action.INCREMENT,
-                                                                                        contextId = progressContext
-                                                                                    )
-                                                                                    refreshProgress(presentation.date)
-                                                                                }.onFailure { mutationError = it.message ?: "تعذر زيادة تكرارات الذكر." }
-                                                                            },
-                                                                            onDecrement = {
-                                                                                runCatching {
-                                                                                    dhikrProgressStore.apply(
-                                                                                        presentation.date,
-                                                                                        canonicalId,
-                                                                                        UUID.randomUUID().toString(),
-                                                                                        DailyPlanDhikrProgressStore.Action.DECREMENT,
-                                                                                        contextId = progressContext
-                                                                                    )
-                                                                                    refreshProgress(presentation.date)
-                                                                                }.onFailure { mutationError = it.message ?: "تعذر تقليل تكرارات الذكر." }
-                                                                            },
-                                                                            onResetCounter = {
-                                                                                runCatching {
-                                                                                    dhikrProgressStore.apply(
-                                                                                        presentation.date,
-                                                                                        canonicalId,
-                                                                                        UUID.randomUUID().toString(),
-                                                                                        DailyPlanDhikrProgressStore.Action.SET,
-                                                                                        requestedCount = 0,
-                                                                                        contextId = progressContext,
-                                                                                        adjustTotal = false
-                                                                                    )
-                                                                                    refreshProgress(presentation.date)
-                                                                                }.onFailure { mutationError = it.message ?: "تعذر تصفير تكرارات الذكر." }
-                                                                            },
-                                                                            onSetTarget = {},
-                                                                            onEditDhikr = {},
-                                                                            onDismissCompleted = {},
-                                                                            onReorderDrop = {},
-                                                                            isReorderTarget = false,
-                                                                            onReorderTargetChanged = {},
-                                                                            reorderListState = androidx.compose.foundation.lazy.rememberLazyListState(),
-                                                                            reorderVisibleIds = listOf(canonicalId),
-                                                                            showManagementActions = false,
-                                                                            showReorderHandle = false,
-                                                                            threeDimensionalStyle = true,
-                                                                            targetFirstCounter = true,
-                                                                            stopAtTarget = true,
-                                                                            compactCompletionLabel = true,
-                                                                            allowTargetChange = false,
-                                                                            useCustomAdhkarTextColor = true
-                                                                        )
-                                                                        canonicalPlacement?.let { placement ->
-                                                                            val sourceCount = placement.repetition.sourceTextAr ?: placement.repetition.noteAr
-                                                                            if (!sourceCount.isNullOrBlank()) {
-                                                                                Text("العدد الوارد في المصدر: $sourceCount", color = palette.muted, fontSize = 10.sp)
-                                                                            }
-                                                                            placement.timingNoteAr?.takeIf { it.isNotBlank() }?.let { timing ->
-                                                                                Text("التوقيت: $timing", color = palette.muted, fontSize = 10.sp)
-                                                                            }
-                                                                        }
-                                                                    } else {
-                                                                        Text(
-                                                                            "نص الذكر غير متاح في حزمة المحتوى الحالية: $canonicalId",
-                                                                            color = palette.muted,
-                                                                            fontSize = 10.sp
-                                                                        )
-                                                                    }
-                                                                }
-                                                            }
+                                                            Text(
+                                                                "الخطة تحفظ رابط المجموعة فقط؛ افتح المجموعة لعرض الأذكار والعدادات في مكانها الأصلي.",
+                                                                color = palette.muted,
+                                                                fontSize = 10.sp,
+                                                                textAlign = TextAlign.End,
+                                                                modifier = Modifier.fillMaxWidth()
+                                                            )
                                                             Row(
                                                                 modifier = Modifier.fillMaxWidth(),
                                                                 horizontalArrangement = Arrangement.End
@@ -1488,157 +1354,52 @@ internal fun DailyPlanDashboardV2Content(
                                             }
 
                                         if (directAdhkarItems.isNotEmpty()) {
-                                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                                directAdhkarItems.forEachIndexed { memberIndex, projected ->
-                                                    val item = projected.item
-                                                    val canonicalId = item.canonicalContentId
-                                                        ?: item.sourcePlacementId?.let { (officialPlacementById[it] ?: v11PlacementById[it])?.dhikrId }
-                                                        ?: item.sourcePlacementId
-                                                        ?: item.id
-                                                    val content = officialDhikrById[canonicalId] ?: v11DhikrById[canonicalId]
-                                                    val canonicalPlacement = item.sourcePlacementId?.let { officialPlacementById[it] ?: v11PlacementById[it] }
-                                                        ?: officialPrimaryPlacementByDhikrId[canonicalId]
-                                                        ?: v11PrimaryPlacementByDhikrId[canonicalId]
-                                                    val existingDhikr = item.sourcePlacementId?.let { adhkarOptionsById[it] }
-                                                        ?: adhkarOptions.firstOrNull { it.canonicalDhikrId == canonicalId }
-                                                    val target = item.target.coerceAtLeast(1)
-                                                    val groupTitle = item.adhkarGroupName ?: placementLabel(projected.placement)
-                                                    val cardDhikr = existingDhikr?.copy(
-                                                        id = canonicalId,
-                                                        title = content?.titleAr ?: existingDhikr.title,
-                                                        text = content?.bodyAr ?: existingDhikr.text,
-                                                        virtue = content?.virtueAr ?: existingDhikr.virtue,
-                                                        source = content?.referenceText ?: existingDhikr.source,
-                                                        initialTarget = target,
-                                                        categoryLabel = groupTitle,
-                                                        canonicalDhikrId = canonicalId,
-                                                        sourceDefaultCount = canonicalPlacement?.repetition?.defaultCount
-                                                            ?: existingDhikr.sourceDefaultCount
-                                                    ) ?: content?.let {
-                                                        Dhikr(
-                                                            id = canonicalId,
-                                                            title = it.titleAr,
-                                                            text = it.bodyAr,
-                                                            virtue = it.virtueAr.orEmpty(),
-                                                            source = it.referenceText ?: "لم يُدرج مصدر لهذا الذكر في الحزمة.",
-                                                            initialTarget = target,
-                                                            categoryId = canonicalPlacement?.sectionId ?: "daily-plan",
-                                                            categoryLabel = groupTitle,
-                                                            subgroupId = canonicalPlacement?.subgroupId,
-                                                            subgroupLabel = canonicalPlacement?.subgroupTitleAr,
-                                                            canonicalDhikrId = canonicalId,
-                                                            sourceDefaultCount = canonicalPlacement?.repetition?.defaultCount
-                                                        )
-                                                    }
-                                                    val progressContext = item.adhkarProgressContextId
-                                                    val count = progressContext?.let { contextId ->
-                                                        dailyDhikrContextCounts[
-                                                            DailyPlanDhikrProgress.contextKey(canonicalId, contextId)
-                                                        ] ?: 0
-                                                    } ?: (dailyDhikrCounts[canonicalId] ?: 0)
-                                                    if (cardDhikr != null) {
-                                                        DailyPlanAdhkarCard(
-                                                            dhikr = cardDhikr,
-                                                            sequenceNumber = memberIndex + 1,
-                                                            target = target,
-                                                            count = count,
-                                                            targetOptions = existingDhikr?.targetOptions?.takeIf { it.isNotEmpty() }
-                                                                ?: listOf(target),
-                                                            isFavorite = false,
-                                                            onToggleFavorite = {},
-                                                            note = "",
-                                                            onSaveNote = {},
-                                                            onMoveToTrash = {},
-                                                            fontScale = adhkarFontScale,
-                                                            fontFamilyChoice = adhkarFontFamily,
-                                                            letterSpacing = adhkarLetterSpacing,
-                                                            lineSpacing = adhkarLineSpacing,
-                                                            cardCornerRadius = adhkarCardCornerRadius,
-                                                            reduceMotion = reduceAdhkarMotion,
-                                                            palette = sectionPalette,
-                                                            onLongPressSelect = {},
-                                                            onIncrement = {
-                                                                runCatching {
-                                                                    dhikrProgressStore.apply(
-                                                                        presentation.date,
-                                                                        canonicalId,
-                                                                        UUID.randomUUID().toString(),
-                                                                        DailyPlanDhikrProgressStore.Action.INCREMENT,
-                                                                        contextId = progressContext
-                                                                    )
-                                                                    refreshProgress(presentation.date)
-                                                                }.onFailure { mutationError = it.message ?: "تعذر زيادة تكرارات الذكر." }
-                                                            },
-                                                            onDecrement = {
-                                                                runCatching {
-                                                                    dhikrProgressStore.apply(
-                                                                        presentation.date,
-                                                                        canonicalId,
-                                                                        UUID.randomUUID().toString(),
-                                                                        DailyPlanDhikrProgressStore.Action.DECREMENT,
-                                                                        contextId = progressContext
-                                                                    )
-                                                                    refreshProgress(presentation.date)
-                                                                }.onFailure { mutationError = it.message ?: "تعذر تقليل تكرارات الذكر." }
-                                                            },
-                                                            onResetCounter = {
-                                                                runCatching {
-                                                                    dhikrProgressStore.apply(
-                                                                        presentation.date,
-                                                                        canonicalId,
-                                                                        UUID.randomUUID().toString(),
-                                                                        DailyPlanDhikrProgressStore.Action.SET,
-                                                                        requestedCount = 0,
-                                                                        contextId = progressContext,
-                                                                        adjustTotal = false
-                                                                    )
-                                                                    refreshProgress(presentation.date)
-                                                                }.onFailure { mutationError = it.message ?: "تعذر تصفير تكرارات الذكر." }
-                                                            },
-                                                            onSetTarget = { newTarget ->
-                                                                runCatching {
-                                                                    val ruleId = projected.sourceRuleId
-                                                                        ?: error("لا يمكن تعديل هدف هذا الموضع لأنه ليس مرتبطًا بقاعدة قابلة للتعديل.")
-                                                                    adhkarRuleRepository.updateItem(
-                                                                        presentation.date,
-                                                                        ruleId,
-                                                                        item.id,
-                                                                        item.copy(target = newTarget.coerceAtLeast(1))
-                                                                    )
-                                                                    onQuranRuleChanged()
-                                                                }.onFailure { mutationError = it.message ?: "تعذر تعديل العدد المستهدف." }
-                                                            },
-                                                            onEditDhikr = {
-                                                                val placement = item.sourcePlacementId?.let { officialPlacementById[it] ?: v11PlacementById[it] }
-                                                                if (placement != null && content != null) editingAdhkar = projected
-                                                                else mutationError = "تعذر فتح التعديل: موضع المصدر الأصلي غير متاح."
-                                                            },
-                                                            onDismissCompleted = {},
-                                                            onReorderDrop = {},
-                                                            isReorderTarget = false,
-                                                            onReorderTargetChanged = {},
-                                                            reorderListState = androidx.compose.foundation.lazy.rememberLazyListState(),
-                                                            reorderVisibleIds = listOf(canonicalId),
-                                                            showManagementActions = false,
-                                                            showReorderHandle = false,
-                                                            threeDimensionalStyle = true,
-                                                            targetFirstCounter = true,
-                                                            stopAtTarget = true,
-                                                            compactCompletionLabel = true,
-                                                            allowTargetChange = true,
-                                                            useCustomAdhkarTextColor = true
-                                                        )
-                                                        canonicalPlacement?.let { placement ->
-                                                            val sourceCount = placement.repetition.sourceTextAr ?: placement.repetition.noteAr
-                                                            if (!sourceCount.isNullOrBlank()) {
-                                                                Text("العدد الوارد في المصدر: $sourceCount", color = palette.muted, fontSize = 10.sp)
+                                            val directGroups = directAdhkarItems.groupBy {
+                                                Triple(it.sourceRuleId, it.origin, it.placement)
+                                            }
+                                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                                directGroups.values.forEach { entries ->
+                                                    val memberIds = entries.mapNotNull { projected ->
+                                                        projected.item.canonicalContentId
+                                                            ?: projected.item.sourcePlacementId?.let { placementId ->
+                                                                (officialPlacementById[placementId] ?: v11PlacementById[placementId])?.dhikrId
                                                             }
-                                                            placement.timingNoteAr?.takeIf { it.isNotBlank() }?.let { timing ->
-                                                                Text("التوقيت: $timing", color = palette.muted, fontSize = 10.sp)
+                                                    }.distinct()
+                                                    if (memberIds.isNotEmpty()) {
+                                                        val first = entries.first()
+                                                        val groupTitle = first.item.adhkarGroupName ?: placementLabel(first.placement)
+                                                        val targetMap = entries.mapNotNull { projected ->
+                                                            projected.item.canonicalContentId?.let { it to projected.item.target.coerceAtLeast(1) }
+                                                        }.toMap()
+                                                        val contextId = entries.mapNotNull { it.item.adhkarProgressContextId }
+                                                            .distinct().singleOrNull() ?: first.item.adhkarGroupId
+                                                        Surface(
+                                                            color = androidx.compose.ui.graphics.lerp(palette.surface, sectionAccent, 0.11f),
+                                                            shape = RoundedCornerShape(14.dp),
+                                                            modifier = Modifier.fillMaxWidth()
+                                                                .border(1.dp, sectionAccent.copy(alpha = 0.35f), RoundedCornerShape(14.dp))
+                                                        ) {
+                                                            Row(
+                                                                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp),
+                                                                verticalAlignment = Alignment.CenterVertically
+                                                            ) {
+                                                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                                                    Text(groupTitle, color = sectionAccent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                                                    Text("${memberIds.size} أذكار • افتح المجموعة للقراءة والتسبيح", color = palette.muted, fontSize = 10.sp)
+                                                                }
+                                                                TextButton(onClick = {
+                                                                    onOpenAdhkar(
+                                                                        memberIds,
+                                                                        targetMap,
+                                                                        presentation.date,
+                                                                        groupTitle,
+                                                                        first.item.adhkarGroupId,
+                                                                        contextId,
+                                                                        entries.map { it.item.id }
+                                                                    )
+                                                                }) { Text("فتح المجموعة", color = sectionAccent, fontSize = 11.sp) }
                                                             }
                                                         }
-                                                    } else {
-                                                        Text("نص الذكر غير متاح في حزمة المحتوى الحالية: $canonicalId", color = palette.muted, fontSize = 10.sp)
                                                     }
                                                 }
                                             }
