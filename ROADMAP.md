@@ -1,3 +1,12 @@
+## 2026-12-27 — V13 revision 4 coverage pass
+
+- [x] Verify and add Musa's contextual request at Al-A'raf 7:143 (446).
+- [x] Verify and add the joint Musa/Harun plea at Taha 20:45 (447).
+- [x] Verify and add Sulayman's supplication at An-Naml 27:19 (448).
+- [x] Reuse existing Al-Qasas 28:21 and 28:24 records (108/109) without duplication; update curated subgroup references only.
+- [ ] Confirm V13 schema + semantic workflow success for this exact JSON revision.
+- [ ] Continue the remaining prophet/Quran coverage audit in V13 only.
+
 ## 2026-12-27 — V13 revision 3 review decision
 
 - [x] Review the separate wording/context candidate 316/412 against the cited hadith sources.
