@@ -1,6 +1,6 @@
 # Daily Plan V1 isolation
 
-Status: source-set isolation applied on `main`.
+Status: source-set isolation applied on `main`; remaining V1-only test references are archived and removed from active test source sets.
 
 ## Result
 - Removed `androidApp/src/main/java/ai/bfb/azkar/DailyPlanDashboardScreen.kt` from the Android source set.
