@@ -8049,3 +8049,5 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Added a SQLite daily aggregate and persistent event-ID ledger. Duplicate events are ignored transactionally; decrements adjust the active operational date without deleting earlier dates.
 - Home now reads its daily total from the durable aggregate. The weekly visualization continues to use the bounded analytics history; the app-wide lifetime total remains the sum of persisted canonical lifetime totals.
 - Cross-store atomicity for daily, canonical lifetime, and app-wide lifetime totals remains a final hardening item.
+
+- Removed the obsolete Daily Plan-only operational-day store; legacy preference access is now limited to the one-time verified migration in the shared repository. Added a regression test for preserving corrupt legacy values.
