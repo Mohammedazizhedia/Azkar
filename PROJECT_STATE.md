@@ -1,3 +1,15 @@
+## 2026-12-27 — Current verified checkpoint (documentation reconciled to main 608e9a4a3e66)
+
+- Repository head inspected: `608e9a4a3e6603ff201a02e6f0fbd456decff580` on `main`; latest documentation-only commits record V13 revision 15.
+- V13 JSON: `androidApp/src/main/assets/content/azkar-encyclopedia-v13.source.json`, blob SHA `331a772091e03ac37cf9ab78f9196dff14ff7271`, draft `13.0.0-draft.15`.
+- V13 totals: 452 master records, 439 canonical unique items, 29 parent groups, 24 distinct Hadith Qudsi texts in `group_029`, 651 runtime group placements, 26 parent items without a source subgroup.
+- Latest content addition: record 475 (Abu Hurayrah; Bukhari 7485), with the related Muslim 2637 wording kept as a documented parallel variant, not blended. Exact JSON validation PASS on commit `0c7d36c815b6cc3221113c280395a44eca5baa62`, Actions run 52150856455.
+- V13 remains `draft-not-merged`; V12 remains the only active Android content source and its JSON blob remains `43af6a365513d27a1f353cccdc67b608685bd0e1`. Do not merge or wire V13 into Android.
+- Operational-day setting/counter-ledger implementation is present in source: app-wide Midnight 00:00 / Fajr-to-Fajr / Maghrib-to-Maghrib, one-time legacy preference migration, SQLite event ledger, shared in-app/widget event routing, daily and lifetime totals. The feature is implementation-aligned, but exact-main Android verification remains an open gate; do not call it release-verified.
+- The latest Android Verification and Release Candidate run associated with the inspected head was skipped (run 52151045772); Android verification was also cancelled by workflow concurrency around the V13 revision-15 update. No APK was built and no emulator was run.
+- **Next closed-plan gate:** trigger and observe unit tests, Kotlin compilation, Android-test compilation, and debug/release lint on one exact current `main` SHA. No APK/emulator unless explicitly requested.
+- **V13 next content pass:** continue source-based review of distinct Hadith Qudsi texts and remaining Quranic/daily adhkar coverage; audit duplicates and source/count/virtue separately. Preserve every source row, wording variant, classification, and prior review; no invented counts/virtues and no taxonomy changes without approval.
+
 ## 2026-12-27 — Unified operational-day setting and counter ledger (implementation aligned; verification pending)
 
 - Starting source: `main` commit `efc0335372431950d4799a01f4b807f80fab6e1f` (V12 remains active; V13 remains isolated and unmerged).
