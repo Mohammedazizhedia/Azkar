@@ -13,8 +13,8 @@ import java.time.ZoneId
 import java.time.ZonedDateTime
 
 /**
- * Shared operational-day date resolution used by the current V2 plan route.
- * Kept outside the legacy dashboard source so that source can be retired safely.
+ * Shared app-wide operational-day date resolution. Fajr and Maghrib boundaries are
+ * derived from the saved prayer schedule and its configured timezone.
  */
 internal fun currentDailyPlanOperationalDate(
     context: Context,
