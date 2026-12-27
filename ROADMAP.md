@@ -10769,3 +10769,15 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 
 - [x] Reuse the same event ID across placement progress, Daily Plan progress, undo token, activity history, and aggregate ledger so each store can reject replay.
 - [ ] Add a startup reconciliation/outbox for the narrow crash window between placement-progress persistence and aggregate-ledger persistence; the aggregate layers themselves are atomic.
+
+
+## 2026-12-27 — V13 revision 10 Hadith Qudsi batch
+
+- [x] Verify two distinct Hadith Qudsi narrations against primary collection references and hadith grading records.
+- [x] Add records 468–469 to `group_029`: Bukhari 4974, and the narration «أنا مع عبدي إذا هو ذكرني وتحركت بي شفتاه» (Ibn Majah 3792; Ahmad 10968; Ibn Hibban 815).
+- [x] Preserve the alternate Bukhari wording at 4975 as a variant note, not a duplicate record; preserve record 451 as distinct from record 469.
+- [x] Keep both texts for reading/study only, without devotional repetition counts or timing.
+- [x] Update V13 metadata, cumulative totals, group references, change ledger, and batch documentation.
+- [ ] Observe successful V13 validation for the exact revision-10 JSON commit.
+- [ ] Continue source-based review of further distinct Hadith Qudsi narrations without duplication.
+- [ ] Keep V12 unchanged; no V13 merge, Android runtime wiring, APK, or emulator without explicit approval.
