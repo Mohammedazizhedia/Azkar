@@ -2050,6 +2050,9 @@ private fun AzkarApp(
             outline = palette.muted.copy(alpha = .55f)
         )
     ) {
+        // The curtain now has one canonical card presentation. Legacy saved LIST/COMPACT_LIST
+        // values are intentionally ignored so an older preference cannot resurrect the old UI.
+        val curtainPresentation = DrawerPresentation.GRID_CARDS
         ModalNavigationDrawer(
             drawerState = drawerState,
             // Edge-only gestures are handled by the content pointerInput below. Disable the
@@ -2095,14 +2098,14 @@ private fun AzkarApp(
                                 drawerViewportBounds.value = top to (top + coordinates.size.height)
                             }
                             .verticalScroll(drawerScrollState)
-                            .padding(if (curtainPreferences.presentation == DrawerPresentation.COMPACT_LIST) 9.dp else 14.dp),
+                            .padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(5.dp)
                     ) {
                         Text("أذكار", color = palette.accent, fontSize = 24.sp, fontWeight = FontWeight.Bold)
                         Text("القوائم والأدوات", color = palette.muted, fontSize = 11.sp)
                         HorizontalDivider(color = palette.accent.copy(alpha = .2f))
                         Text("الأقسام", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                        if (curtainPreferences.presentation == DrawerPresentation.GRID_CARDS) {
+                        if (curtainPresentation == DrawerPresentation.GRID_CARDS) {
                             drawerCategories.chunked(2).forEach { categoryRow ->
                                 Row(
                                     Modifier.fillMaxWidth(),
@@ -2144,7 +2147,7 @@ private fun AzkarApp(
                                                             adhkarCategoryIcon(id),
                                                             contentDescription = null,
                                                             tint = if (selectedCollection == id) palette.accent else palette.muted,
-                                                            modifier = Modifier.size((curtainPreferences.iconSizeDp - if (curtainPreferences.presentation == DrawerPresentation.COMPACT_LIST) 2 else 0).dp)
+                                                            modifier = Modifier.size(curtainPreferences.iconSizeDp.coerceIn(18, 24).dp)
                                                         )
                                                     }
                                                     if (curtainPreferences.showLabels) {
@@ -2227,7 +2230,7 @@ private fun AzkarApp(
                                 val categoryShape = RoundedCornerShape(16.dp)
                                 Row(
                                     Modifier.weight(1f)
-                                        .heightIn(min = if (curtainPreferences.presentation == DrawerPresentation.COMPACT_LIST) 50.dp else 56.dp)
+                                        .heightIn(min = 60.dp)
                                         .clip(categoryShape)
                                         .background(if (selectedCollection == id) palette.accent.copy(alpha = .13f) else palette.surface)
                                         .border(1.dp, if (selectedCollection == id) palette.accent.copy(alpha = .42f) else palette.muted.copy(alpha = .16f), categoryShape)
@@ -2256,7 +2259,7 @@ private fun AzkarApp(
                                     }
                                     if (curtainPreferences.showLabels) {
                                         Text(label, color = if (selectedCollection == id) palette.accent else palette.text,
-                                            fontSize = if (curtainPreferences.presentation == DrawerPresentation.COMPACT_LIST) 13.sp else 14.sp,
+                                            fontSize = 14.sp,
                                             fontWeight = if (selectedCollection == id) FontWeight.Bold else FontWeight.Medium,
                                             maxLines = 2, modifier = Modifier.weight(1f))
                                     }
@@ -2414,10 +2417,14 @@ private fun AzkarApp(
                                         val subgroupSelected = selectedSubgroupId == subgroupId && adhkarBrowseLevel == 2
                                         Row(
                                             Modifier.weight(1f)
-                                                .heightIn(min = if (curtainPreferences.presentation == DrawerPresentation.COMPACT_LIST) 48.dp else 52.dp)
-                                                .clip(RoundedCornerShape(16.dp))
-                                                .background(if (subgroupSelected) palette.accent.copy(alpha = .15f) else palette.surface)
-                                                .border(1.dp, if (subgroupSelected) palette.accent.copy(alpha = .42f) else palette.muted.copy(alpha = .18f), RoundedCornerShape(16.dp))
+                                                .heightIn(min = 62.dp)
+                                                .clip(RoundedCornerShape(19.dp))
+                                                .background(if (subgroupSelected) palette.accent.copy(alpha = .16f) else palette.surface.copy(alpha = .96f))
+                                                .border(
+                                                    if (subgroupSelected) 1.4.dp else 1.dp,
+                                                    if (subgroupSelected) palette.accent.copy(alpha = .62f) else palette.muted.copy(alpha = .20f),
+                                                    RoundedCornerShape(19.dp)
+                                                )
                                                 .clickable {
                                                     selectedSubgroupId = subgroupId
                                                     adhkarBrowseLevel = 2
@@ -2435,7 +2442,7 @@ private fun AzkarApp(
                                                 }
                                             }
                                             if (curtainPreferences.showLabels) {
-                                                Text(sub.subgroupLabel.orEmpty(), fontSize = if (curtainPreferences.presentation == DrawerPresentation.COMPACT_LIST) 11.sp else 12.sp,
+                                                Text(sub.subgroupLabel.orEmpty(), fontSize = 13.sp,
                                                     color = if (subgroupSelected) palette.accent else palette.text,
                                                     fontWeight = if (subgroupSelected) FontWeight.SemiBold else FontWeight.Medium,
                                                     maxLines = 2, modifier = Modifier.weight(1f))
@@ -8306,26 +8313,40 @@ private fun CurtainActionCard(
     showLabel: Boolean = true,
     onClick: () -> Unit
 ) {
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(19.dp)
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(vertical = 2.dp)
+        Modifier.fillMaxWidth().heightIn(min = 62.dp).padding(vertical = 3.dp)
             .clip(shape)
-            .background(if (selected) accent.copy(alpha = .12f) else surface)
-            .border(1.dp, if (selected) accent.copy(alpha = .34f) else muted.copy(alpha = .14f), shape)
+            .background(if (selected) accent.copy(alpha = .16f) else surface.copy(alpha = .96f))
+            .border(
+                width = if (selected) 1.4.dp else 1.dp,
+                color = if (selected) accent.copy(alpha = .62f) else muted.copy(alpha = .20f),
+                shape = shape
+            )
             .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+            .padding(horizontal = 13.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(9.dp)
+        horizontalArrangement = Arrangement.spacedBy(11.dp)
     ) {
         if (showIcon) {
-            Box(Modifier.size(34.dp).clip(RoundedCornerShape(11.dp)).background(accent.copy(alpha = if (enabled) .13f else .05f)), contentAlignment = Alignment.Center) {
-                Icon(icon, contentDescription = null, tint = if (enabled) accent else muted.copy(alpha = .5f), modifier = Modifier.size(19.dp))
+            Box(
+                Modifier.size(39.dp).clip(RoundedCornerShape(13.dp))
+                    .background(accent.copy(alpha = if (enabled) .16f else .06f))
+                    .border(1.dp, accent.copy(alpha = if (enabled) .28f else .08f), RoundedCornerShape(13.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(icon, contentDescription = null, tint = if (enabled) accent else muted.copy(alpha = .5f), modifier = Modifier.size(21.dp))
             }
         }
         if (showLabel) {
-            Text(title, color = if (enabled) textColor else muted, fontSize = 13.sp,
-                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                maxLines = 2, modifier = Modifier.weight(1f))
+            Text(
+                title, color = if (enabled) textColor else muted, fontSize = 13.sp,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                maxLines = 2, modifier = Modifier.weight(1f)
+            )
+            Icon(Icons.AutoMirrored.Filled.ChevronLeft, contentDescription = null,
+                tint = if (enabled) accent.copy(alpha = .72f) else muted.copy(alpha = .35f),
+                modifier = Modifier.size(18.dp))
         }
     }
 }
