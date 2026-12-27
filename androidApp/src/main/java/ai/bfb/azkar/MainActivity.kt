@@ -3590,6 +3590,7 @@ private fun AzkarApp(
                     counterEvents = counterEvents,
                     operationalDayMode = operationalDayMode,
                     allTimeAdhkarTotal = appWideLifetimeTotal,
+                    todayAdhkarTotal = operationalDayTotal,
                     counterProgress = progress,
                     counterTargets = targets,
                     allAdhkar = allAdhkar,
@@ -8664,6 +8665,7 @@ private fun HomeDashboardScreen(
     counterEvents: List<CounterActivityEvent>,
     operationalDayMode: OperationalDayMode,
     allTimeAdhkarTotal: Long,
+    todayAdhkarTotal: Int,
     counterProgress: Map<String, Int>,
     counterTargets: Map<String, Int>,
     allAdhkar: List<Dhikr>,
@@ -8802,7 +8804,6 @@ private fun HomeDashboardScreen(
         if (operationalDateError != null) List(7) { 0 }
         else (6 downTo 0).map { offset -> totalsByOperationalDate[operationalDate.minusDays(offset.toLong())] ?: 0 }
     }
-    val todayAdhkarTotal = if (operationalDateError == null) totalsByOperationalDate[operationalDate] ?: 0 else 0
     val activeOperationalDates = remember(totalsByOperationalDate) {
         totalsByOperationalDate.filterValues { it > 0 }.keys.filterNotNull().toSet()
     }
