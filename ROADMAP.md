@@ -1,3 +1,13 @@
+## 2026-12-27 — Close the six known prophet-dua coverage gaps
+
+- [x] Recheck the six uncovered Quranic locations against the verse text and context.
+- [x] Add records 430–435: Zakariyya 3:38, Ibrahim 14:37, Shu'ayb 7:89, Musa 7:151 and 28:16, and Sulayman 38:35.
+- [x] Extend the existing prophet-dua index from 32 to 38 positions across 14 prophets, without creating a parallel group or duplicating texts.
+- [x] Preserve the Quranic source wording, distinguish spoken supplication from narrative context, and avoid unsupported counts or virtues.
+- [x] Repair V12 master/canonical count metadata and alias-aware importer validation; align regression expectations with 401 canonical records, 612 group placements, 109 subgroups and 669 subgroup references.
+- [ ] Pass exact-main CI (unit tests, Kotlin compilation, Android test compilation and lint). No APK or emulator.
+- [ ] Continue a broader Mushaf-wide completeness review separately; these six known gaps are closed, not a claim that every possible Quranic supplication has been exhaustively indexed.
+
 ## 2026-12-27 — Prophetic comprehensive supplication index refinement
 
 - Added existing canonical record 302 to the curated “Jawaami' al-du'a al-nabawi” subgroup alongside 303, 306, and 310. No text was copied and no original membership was removed.
