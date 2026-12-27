@@ -1,7 +1,7 @@
 # V13 Revision 12 — Hadith Qudsi batch 7
 
 Date: 2026-12-27  
-Status: content added; automated validation pending  
+Status: content added; automated validation PASS (run 52148393195)  
 Dataset: `13.0.0-draft.12`  
 Group: `group_029` — الأحاديث القدسية
 
@@ -20,6 +20,9 @@ Group: `group_029` — الأحاديث القدسية
 
 **Source:** Sahih al-Bukhari 7504. Muslim 2685 carries a related explanatory narration in a different wording; it is recorded as a parallel reference, not merged into this matn.  
 **References:** https://dorar.net/h/lHDjA8sO?osoul=1 ; https://dorar.net/hadith/sharh/13938
+
+**Validated JSON commit:** `238e2425df854eb25fb8b223c1b139476d66fc57`  
+**Workflow:** https://github.com/Mohammedazizhedia/Azkar/actions/runs/52148393195
 
 ## Integrity and scope
 
