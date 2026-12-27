@@ -1,3 +1,13 @@
+## 2026-12-27 — Atomic counter ledger finalization
+
+- [x] Store event IDs, operational-day totals, canonical lifetime totals, and app-wide lifetime total in one SQLite transaction.
+- [x] Migrate legacy canonical lifetime totals once without lowering any existing value.
+- [x] Route in-app and Glance widget increments/decrements through the same atomic ledger.
+- [x] Keep lifetime counting active when prayer-boundary resolution fails; omit only the unresolved daily bucket.
+- [x] Persist core aggregates before optional activity-history writes.
+- [x] Add unresolved-date, same-day undo, replay, rollover, and migration tests.
+- [ ] Observe successful Android verification for the exact current main head. APK remains unrequested and unbuilt.
+
 ## 2026-12-27 — Unified adhkar progress and counter totals
 
 - [x] Resume Daily Plan sessions at the same date/context, dhikr, and saved count.
