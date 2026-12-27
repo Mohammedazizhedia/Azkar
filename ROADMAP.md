@@ -10498,3 +10498,16 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - Preserved the existing Home route, actions, data, Home Studio overrides, image background support, and all non-Home routes. No new screen, route, source path, JSON edit, or V1 data deletion.
 - Historical V1 data and verified-migration safeguards remain isolated in their existing migration layer; they are not rendered as a fallback Home dashboard.
 - Verification/device acceptance pending on the exact commit. No APK or emulator.
+
+
+## إغلاق مسارات العمل المفتوحة وتجهيز APK التالي — 2026-12-27
+
+- [x] إغلاق تنفيذ إعادة تصميم الرئيسية على main دون فتح مسارات أو شاشات جديدة.
+- [x] عزل بقايا واجهة V1 من الرئيسية مع الحفاظ على بيانات V1 وطبقة الترحيل.
+- [x] إغلاق Workflow التحقق السابق وقراءة نتيجة الاختبارات وLint.
+- [x] تثبيت سبب فشل التحقق: 11 اختبارًا من اختبارات مستورد V12، مقابل 228 اختبارًا ناجحًا؛ Kotlin compilation وAndroid test compilation وLint اكتملت.
+- [x] مراجعة مسار بناء APK والتأكد من وجود بوابة بناء منفصلة ومفتاح توقيع Debug ثابت وبصمة شهادة مثبتة.
+- [ ] استلام ملف V12 الجديد من المستخدم ودمجه على main دون فتح فرع جديد.
+- [ ] معالجة جميع اختبارات V12 الـ11 على ضوء المصدر الجديد، لا بتخفيف الاختبارات أو تجاوزها.
+- [ ] نجاح التحقق الكامل على commit دمج V12.
+- [ ] بناء APK واحد قابل للتحديث بنفس شهادة التوقيع؛ لا محاكي ولا APK تجريبي منفصل.
