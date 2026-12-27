@@ -10719,3 +10719,11 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Move canonical lifetime baseline reconciliation off the UI thread while preserving existing placement-derived minimums.
 
 - Re-run full no-emulator verification after moving lifetime baseline reconciliation to IO.
+
+## 2026-12-27 — Atomic counter ledger checkpoint
+- [x] Persist daily, canonical lifetime, and app-wide lifetime aggregates in one SQLite transaction per counter event.
+- [x] Use one persistent event ID across the activity event, daily aggregate, canonical lifetime, and app-wide lifetime update.
+- [x] Migrate existing canonical lifetime totals and all placement-derived baselines once; keep daily history un-invented.
+- [x] Route ordinary, plan-session, focus, decrement, and completion-undo actions through the atomic ledger.
+- [x] Add regression tests for migration, duplicate replay, decrement, rollover, and persistence.
+- [ ] Pass full unit tests, Android test compilation, Kotlin compilation, and lint on exact current main SHA.
