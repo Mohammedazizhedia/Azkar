@@ -22,7 +22,7 @@ class AzkarEncyclopediaV12AssetImportTest {
         assertEquals(388, root.getInt("total_source_records"))
         assertEquals(388, root.getJSONArray("master_items").length())
         assertEquals(28, root.getJSONArray("group_catalog").length())
-        assertEquals(579, (0 until root.getJSONArray("group_catalog").length()).sumOf { index ->
+        assertEquals(589, (0 until root.getJSONArray("group_catalog").length()).sumOf { index ->
             root.getJSONArray("group_catalog").getJSONObject(index).getJSONArray("item_ids").length()
         })
         assertEquals(42, (0 until root.getJSONArray("subgroup_catalog").length()).sumOf { index ->
