@@ -74,6 +74,13 @@ class DailyPlanRuleStore(
                 }
             )
             if (cleaned != decoded) {
+                // Keep one inert recovery snapshot before removing obsolete group-linked
+                // items from the active V2 rule bundle. The archive is never projected.
+                if (!preferences.contains(KEY_LEGACY_GROUP_ITEMS_ARCHIVE)) {
+                    check(preferences.edit().putString(KEY_LEGACY_GROUP_ITEMS_ARCHIVE, raw).commit()) {
+                        "تعذر أرشفة روابط مجموعات الأذكار القديمة قبل عزلها."
+                    }
+                }
                 check(preferences.edit().putString(KEY_BUNDLE, encode(cleaned).toString()).commit()) {
                     "تعذر تنظيف روابط مجموعات الأذكار القديمة."
                 }
@@ -434,6 +441,7 @@ class DailyPlanRuleStore(
     private companion object {
         const val PREFERENCES_NAME = "azkar_daily_plan_rules_v1"
         const val KEY_BUNDLE = "rule_bundle_v1"
+        const val KEY_LEGACY_GROUP_ITEMS_ARCHIVE = "legacy_adhkar_group_rule_bundle_archive_v1"
         const val SCHEMA_VERSION = 1
     }
 }
