@@ -1,3 +1,12 @@
+## 2026-12-27 — V13 isolated draft initialized
+
+- Created independent V13 dataset at `androidApp/src/main/assets/content/azkar-encyclopedia-v13.source.json`; it is explicitly `draft-not-merged`.
+- V13 baseline is an exact content-preserving copy of V12 revision 7, source blob SHA `43af6a365513d27a1f353cccdc67b608685bd0e1`.
+- V13 metadata: `13.0.0-draft.1`, revision 1, schema 3. Baseline counts: 388 source rows, 422 master rows, 412 canonical items, 28 groups / 623 references, 110 subgroups / 699 references, Prophet-dua index 48, highest ID 445.
+- Added independent V13 schema, semantic validator, and GitHub Actions workflow. V13 is not wired into Android assets/import tests and cannot affect the app's active V12 content.
+- Added `docs/content/AZKAR_V13_WORKSPACE.md` with immutable base SHA, delta-only future merge rules, and V13 roadmap.
+- V12 remains unchanged and is still the only canonical in-app dataset. No content additions or merges have been made in this V13 baseline; V13 validation run is pending.
+
 ## 2026-12-27 — V13 isolated draft observed; V12 remains canonical
 
 - A separate V13 draft workspace has since been added to `main` from the exact V12 revision 7 base SHA `43af6a365513d27a1f353cccdc67b608685bd0e1`.
