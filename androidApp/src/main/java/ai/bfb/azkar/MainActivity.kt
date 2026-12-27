@@ -855,7 +855,7 @@ private fun AzkarApp(
     var notes by remember(notesRepository) {
         mutableStateOf(notesRepository.loadAll())
     }
-    val todayKey = LocalDate.now().toString()
+    val todayKey = runCatching { currentDailyPlanOperationalDate(context, Instant.now()).toString() }.getOrDefault(LocalDate.now().toString())
     val hiddenPreferenceKey = "hidden_completed_$todayKey"
     var hiddenCompletedIds by remember(todayKey) {
         mutableStateOf(prefs.getStringSet(hiddenPreferenceKey, emptySet()).orEmpty().toSet())
@@ -1879,7 +1879,8 @@ private fun AzkarApp(
     }
     LaunchedEffect(initialPlanDhikrId, initialPlanTaskId, initialPlanDate, allAdhkar, initialPlanDeepLinkConsumed) {
         if (initialPlanDeepLinkConsumed) return@LaunchedEffect
-        val planDate = initialPlanDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: LocalDate.now()
+        val planDate = initialPlanDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+            ?: runCatching { currentDailyPlanOperationalDate(context, Instant.now()) }.getOrDefault(LocalDate.now())
         val projectedItem = initialPlanTaskId?.let { taskId ->
             runCatching {
                 val closureStore = ai.bfb.azkar.data.dailyplan.DailyPlanClosureStore(context.applicationContext)
