@@ -157,6 +157,14 @@ class DailyPlanRuleStoreTest {
             adhkarGroupId = "user-group-old",
             adhkarProgressContextId = "user-group-old"
         )
+        val oldPlanOwnedGroup = PlanItem(
+            id = "legacy-plan-owned-group",
+            axis = PlanAxis.ADHKAR,
+            title = "مجموعة قديمة مسماة",
+            adhkarGroupId = "plan-adhkar-group-legacy",
+            adhkarGroupName = "أذكار الصباح القديمة",
+            adhkarProgressContextId = "plan-adhkar-group-legacy"
+        )
         try {
             val store = DailyPlanRuleStore(context, prefs)
             store.save(
@@ -166,7 +174,7 @@ class DailyPlanRuleStoreTest {
                             id = "new-group-rule",
                             revision = 1,
                             placement = PlanPlacement.THROUGHOUT_DAY,
-                            items = listOf(newMember, oldLinkedGroup),
+                            items = listOf(newMember, oldLinkedGroup, oldPlanOwnedGroup),
                             activeFrom = date,
                             recurrence = PlanRecurrence.Daily
                         )
@@ -182,9 +190,11 @@ class DailyPlanRuleStoreTest {
             assertTrue(persisted.contains("\"adhkarGroupName\":\"أذكار السفر\""))
             assertTrue(!persisted.contains("legacy-group-link"))
             assertTrue(!persisted.contains("user-group-old"))
+            assertTrue(!persisted.contains("plan-adhkar-group-legacy"))
             val archived = requireNotNull(prefs.getString("legacy_adhkar_group_rule_bundle_archive_v1", null))
             assertTrue(archived.contains("legacy-group-link"))
             assertTrue(archived.contains("user-group-old"))
+            assertTrue(archived.contains("plan-adhkar-group-legacy"))
         } finally {
             val editor = prefs.edit()
             if (original == null) editor.remove("rule_bundle_v1") else editor.putString("rule_bundle_v1", original)
