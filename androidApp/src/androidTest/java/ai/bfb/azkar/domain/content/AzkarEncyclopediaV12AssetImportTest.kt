@@ -18,11 +18,11 @@ class AzkarEncyclopediaV12AssetImportTest {
         val json = context.assets.open("content/azkar-encyclopedia-v12.source.json")
             .bufferedReader(Charsets.UTF_8).use { it.readText() }
         val root = JSONObject(json)
-        assertEquals(387, root.getInt("total_unique_items"))
+        assertEquals(401, root.getInt("total_unique_items"))
         assertEquals(388, root.getInt("total_source_records"))
-        assertEquals(391, root.getJSONArray("master_items").length())
+        assertEquals(412, root.getJSONArray("master_items").length())
         assertEquals(28, root.getJSONArray("group_catalog").length())
-        assertEquals(594, (0 until root.getJSONArray("group_catalog").length()).sumOf { index ->
+        assertEquals(612, (0 until root.getJSONArray("group_catalog").length()).sumOf { index ->
             root.getJSONArray("group_catalog").getJSONObject(index).getJSONArray("item_ids").length()
         })
         assertEquals(109, (0 until root.getJSONArray("subgroup_catalog").length()).sumOf { index ->
@@ -31,12 +31,12 @@ class AzkarEncyclopediaV12AssetImportTest {
         assertTrue(AzkarEncyclopediaJsonImporter.isSourceFormat(json))
 
         val imported = AzkarEncyclopediaJsonImporter.importDraft(json, "asset-v12-test")
-        assertEquals(387, imported.dhikr.size)
-        assertEquals(591, imported.placements.size)
+        assertEquals(401, imported.dhikr.size)
+        assertEquals(612, imported.placements.size)
         assertEquals(28, imported.placements.mapNotNull { it.sectionId }.distinct().size)
         assertEquals(109, imported.placements.flatMap { it.subgroupIds }.distinct().size)
         assertFalse(imported.dhikr.any { it.id in setOf("encyclopedia-v12-052", "encyclopedia-v12-159", "encyclopedia-v12-305", "encyclopedia-v12-344") })
-        assertEquals(591, imported.placements.map { it.sectionId to it.dhikrId }.distinct().size)
+        assertEquals(612, imported.placements.map { it.sectionId to it.dhikrId }.distinct().size)
         assertEquals("encyclopedia-v12", imported.contentVersion)
         assertEquals(39, imported.dhikr.count { it.titleAr.isBlank() })
         assertTrue(imported.placements.any { it.sectionId == "group_001" })
@@ -109,7 +109,7 @@ class AzkarEncyclopediaV12AssetImportTest {
             imported.dhikr.single { it.id == "encyclopedia-v12-350" }.editorialStatus
         )
 
-        assertEquals(339, imported.dhikr.count { it.editorialStatus == EditorialStatus.VERIFIED })
+        assertEquals(355, imported.dhikr.count { it.editorialStatus == EditorialStatus.VERIFIED })
         assertEquals(0, imported.dhikr.count { it.editorialStatus == EditorialStatus.UNDER_REVIEW })
         assertEquals(39, imported.dhikr.count { it.editorialStatus == EditorialStatus.IJTIHAD })
         assertEquals(0, imported.dhikr.count { it.editorialStatus == EditorialStatus.REJECTED })
@@ -161,7 +161,7 @@ class AzkarEncyclopediaV12AssetImportTest {
                 (0 until children.length()).map { children.getJSONObject(it) }
             }.single { it.optString("id") == "group_002_sub_07" }
         assertEquals("🕊️", prophets.getString("icon"))
-        assertEquals(32, prophets.getJSONArray("item_ids").length())
+        assertEquals(38, prophets.getJSONArray("item_ids").length())
         val prophetsIds = (0 until prophets.getJSONArray("item_ids").length())
             .map { prophets.getJSONArray("item_ids").getInt(it) }
         assertEquals(prophetsIds.distinct().size, prophetsIds.size)
@@ -171,5 +171,7 @@ class AzkarEncyclopediaV12AssetImportTest {
         assertTrue(95 in prophetsIds)
         assertTrue(98 in prophetsIds)
         assertTrue(73 in prophetsIds)
+        assertTrue(prophetsIds.containsAll(listOf(430, 431, 432, 433, 434, 435)))
+        assertEquals("شعيب عليه السلام: دعاء شعيب عليه السلام بطلب الحكم بالحق بينه وبين قومه.", prophets.getJSONObject("item_notes").getString("432"))
     }
 }
