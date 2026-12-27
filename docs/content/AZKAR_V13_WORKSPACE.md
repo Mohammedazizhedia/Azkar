@@ -126,3 +126,9 @@
 - New V13 totals: 450 master records, 439 canonical items, 29 parent groups, 24 Hadith Qudsi texts in group_029, and 651 runtime group placements. Source-matrix memberships remain unchanged; 26 parent items remain unassigned to a subgroup without forced classification.
 - Both records are for reading/study only; no devotional repetition count or timing is assigned. V13 remains `draft-not-merged`; V12 remains the sole active Android dataset.
 - Sources: https://dorar.net/h/GXxGniFg/osoul ; https://dorar.net/h/lHDjA8sO?osoul=1 ; https://dorar.net/hadith/sharh/13938
+
+
+## 2026-12-27 — V13 revision 12 validation result
+
+- V13 schema/semantic validation: PASS for exact JSON commit `238e2425df854eb25fb8b223c1b139476d66fc57` ([run 52148393195](https://github.com/Mohammedazizhedia/Azkar/actions/runs/52148393195)).
+- The initial run exposed missing explicit unassigned-subgroup references for records 472–473; both were added to the existing group_029 unassigned list, with no artificial subgroup created. The rerun passed.
