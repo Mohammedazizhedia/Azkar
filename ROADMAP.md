@@ -10275,3 +10275,11 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [ ] Confirm `[verify]` workflow passes unit tests, Kotlin compilation, and lint. No APK or emulator.
 - [ ] Continue contextual review of six candidate pairs; do not merge automatically.
 - [ ] Keep taxonomy decisions (28 master groups vs 26 workbook tabs; 171 unassigned subgroup placements) approval-gated.
+
+
+## V12 contextual duplicate review — 2026-12-27
+- [x] Review all six normalized-text pairs against full text, counts, source references, review notes, and group memberships.
+- [x] Keep 191/411, 210/280, 409/281, and 410/282 separate because they represent different authenticated count/performance contexts.
+- [x] Hold 198/342 pending reconciliation of Ahmad numbering and preservation of the intentionally blank source name.
+- [ ] Canonicalize 225/305 only with a provenance-preserving alias (`duplicateOf`), unioned group memberships, preserved source variants, and correction of the unsupported sorcery/envy benefit claim.
+- [x] Correct subgroup reference total to 432 (410 source-derived + 22 curated runtime); retain 171 valid unassigned-to-subgroup parent placements.
