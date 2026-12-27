@@ -59,7 +59,7 @@
 ## 2026-12-26 — V12 quality follow-up closure and regression tests
 
 - Source JSON retains 388 source rows and 579 original matrix memberships. Three explicitly linked duplicate aliases (52→53, 159→158, 344→343) now import as 385 canonical dhikr and 576 non-duplicated group placements; original source rows and group matrix remain unchanged.
-- Completed the 12 flagged quality follow-ups: restored the complete reviewed text for 342; clarified count paths for 191/192; removed unsupported fixed-count implications from 248 and 272–282; cleaned misleading display labels while retaining original names, count variants and source annotations.
+- Completed the 12 flagged quality follow-ups: restored the complete reviewed text for 342; clarified count paths for 191/192; removed unsupported fixed-count implications from 249 and 272–282; cleaned misleading display labels while retaining original names, count variants and source annotations.
 - Open/flexible repetition settings now import as user-selectable instead of being accidentally fixed at one.
 - Added unit coverage for duplicate alias resolution, canonical placement union, source matrix retention, complete reviewed wording, safe count options and ijtihadi preservation; updated Android asset acceptance counts.
 - No source row, original excerpt, source reference or group membership was deleted/reclassified. No APK and no emulator.
@@ -2575,7 +2575,7 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Main push Workflow #1911 (`48167204272`) completed successfully on application source commit `cfc9190e9888a66cab53148533dc20601d67f273`. The later main commits in this checkpoint are documentation-only and do not change the built application source.
 - Verification job passed: Quran catalog/signature tests, Tanzil offline source-package validation, JVM unit tests, Android test-source compilation, Debug/Release Kotlin compilation, and Debug/Release lint. The Gradle verification build reported BUILD SUCCESSFUL in 6m18s.
 - Debug APK job passed all steps: `assembleDebug`, package/version identity verification, and artifact upload. Verified package metadata: application ID `ai.bfb.azkar.debug`, versionCode `10`, versionName `0.3.0-dev-debug`. The release-signed APK job was skipped.
-- Artifact: `azkar-debug-apk-1911`, artifact ID `16221432483`, available until 2026-12-22 21:46 UTC. ZIP SHA-256: `64371bf24f677316dda4d04064c89dc914fbd3a6763a51a8b115eaa3b3f8e418`.
+- Artifact: `azkar-debug-apk-1911`, artifact ID `16221432493`, available until 2026-12-22 21:46 UTC. ZIP SHA-256: `64371bf24f677316dda4d04064c89dc914fbd3a6763a51a8b115eaa3b3f8e418`.
 - Extracted APK filename: `Azkar_v0.3.0-dev_build10_debug.apk`; size 25,588,568 bytes. Independently calculated APK SHA-256: `5cb5b3a5ce199996165886008db2032a43e361284958188c273480c9d8db47dc`, matching the `SHA256SUMS.txt` entry inside the artifact ZIP.
 - Quality reports artifact ID `16221941251`; Tanzil offline source package artifact ID `16217764820` (308,457 bytes). These are separate artifacts, not APK contents.
 - No Release APK was generated, no release signing secrets were used, and VERSION/BUILD_NUMBER/application ID were not changed. No physical-device installation or interaction test is claimed.
@@ -3189,7 +3189,7 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Confirmed MainActivity Daily Plan Dhikr sessions load and persist counts in the operational-date ledger; the global counter remains separate.
 - Confirmed current achievement aggregation reads the ledger, rejects non-current live dates, and yields to immutable closures. Historical aggregation uses archived snapshots.
 - Added regression coverage for missing grouped-member target fallback, score clamping, and canonical Dhikr shared by multiple groups.
-- Exact-head CI #3057 passed for the preceding code/docs head `e393eff99f977cf7256265e8f3a22481d5010a2c`; the newly authored regression tests await their own CI run.
+- Exact-head CI #3057 passed for the preceding code/docs head `e393eff99f977cf7256265e8f3a22491d5010a2c`; the newly authored regression tests await their own CI run.
 - No APK/Release output, V2 activation, migration writes, version/build-number change or merge.
 
 
@@ -6379,7 +6379,7 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Main push Workflow #1911 (`48167204272`) completed successfully on application source commit `cfc9190e9888a66cab53148533dc20601d67f273`. The later main commits in this checkpoint are documentation-only and do not change the built application source.
 - Verification job passed: Quran catalog/signature tests, Tanzil offline source-package validation, JVM unit tests, Android test-source compilation, Debug/Release Kotlin compilation, and Debug/Release lint. The Gradle verification build reported BUILD SUCCESSFUL in 6m18s.
 - Debug APK job passed all steps: `assembleDebug`, package/version identity verification, and artifact upload. Verified package metadata: application ID `ai.bfb.azkar.debug`, versionCode `10`, versionName `0.3.0-dev-debug`. The release-signed APK job was skipped.
-- Artifact: `azkar-debug-apk-1911`, artifact ID `16221432483`, available until 2026-12-22 21:46 UTC. ZIP SHA-256: `64371bf24f677316dda4d04064c89dc914fbd3a6763a51a8b115eaa3b3f8e418`.
+- Artifact: `azkar-debug-apk-1911`, artifact ID `16221432493`, available until 2026-12-22 21:46 UTC. ZIP SHA-256: `64371bf24f677316dda4d04064c89dc914fbd3a6763a51a8b115eaa3b3f8e418`.
 - Extracted APK filename: `Azkar_v0.3.0-dev_build10_debug.apk`; size 25,588,568 bytes. Independently calculated APK SHA-256: `5cb5b3a5ce199996165886008db2032a43e361284958188c273480c9d8db47dc`, matching the `SHA256SUMS.txt` entry inside the artifact ZIP.
 - Quality reports artifact ID `16221941251`; Tanzil offline source package artifact ID `16217764820` (308,457 bytes). These are separate artifacts, not APK contents.
 - No Release APK was generated, no release signing secrets were used, and VERSION/BUILD_NUMBER/application ID were not changed. No physical-device installation or interaction test is claimed.
@@ -6993,7 +6993,7 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Confirmed MainActivity Daily Plan Dhikr sessions load and persist counts in the operational-date ledger; the global counter remains separate.
 - Confirmed current achievement aggregation reads the ledger, rejects non-current live dates, and yields to immutable closures. Historical aggregation uses archived snapshots.
 - Added regression coverage for missing grouped-member target fallback, score clamping, and canonical Dhikr shared by multiple groups.
-- Exact-head CI #3057 passed for the preceding code/docs head `e393eff99f977cf7256265e8f3a22481d5010a2c`; the newly authored regression tests await their own CI run.
+- Exact-head CI #3057 passed for the preceding code/docs head `e393eff99f977cf7256265e8f3a22491d5010a2c`; the newly authored regression tests await their own CI run.
 - No APK/Release output, V2 activation, migration writes, version/build-number change or merge.
 
 
@@ -7895,5 +7895,5 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 
 ## 2026-12-27 — أيقونات المجموعات ومراجعة أدعية الأنبياء
 - إضافة رموز تعبيرية دلالية إلى 28 مجموعة رئيسية و109 فروع في JSON وعرضها من المصدر في قائمة الأذكار.
-- مراجعة فهرس أدعية الأنبياء وإزالة تكرار جزئي للسجلين 61 و65، وإضافة الدعاء النبوي الجامع 12 الثابت في الصحيحين؛ الإجمالي 31 موضعًا.
+- مراجعة فهرس أدعية الأنبياء وإزالة تكرار جزئي للسجلين 61 و65، وإضافة الدعاء النبوي الجامع 12 الثابت في الصحيحين؛ الإجمالي 32 موضعًا.
 - توسيع اختبارات استيراد V12 لتغطية الأيقونات وفهرس أدعية الأنبياء.
