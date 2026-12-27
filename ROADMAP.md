@@ -10699,3 +10699,6 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [ ] Final CI pass on the exact current main SHA; no emulator or APK.
 
 - Run unit tests, Android test compilation, Kotlin compilation, and lint for the durable daily aggregate and final settings wiring. Emulator/APK remain disabled.
+
+- [x] Remove the obsolete Daily Plan-only operational-day store and its legacy runtime test; retain only the one-shot migration reader in the shared repository.
+- [x] Test corrupt legacy preference preservation so migration cannot silently replace unreadable user data.
