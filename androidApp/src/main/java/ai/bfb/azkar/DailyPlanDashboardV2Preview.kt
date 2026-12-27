@@ -376,7 +376,7 @@ internal fun DailyPlanDashboardV2Screen(
             palette = palette,
             loading = loading,
             contentRevision = contentRevision,
-            userDhikrGroupsById = userDhikrGroupsById,
+            userDhikrGroupMemberIds = { groupId -> userDhikrGroupsById[groupId]?.dhikrIds },
             operationalToday = operationalToday,
             showAppointments = showAppointments,
             onShowAppointmentsChange = { showAppointments = it },
@@ -425,7 +425,7 @@ internal fun DailyPlanDashboardV2Content(
     palette: Palette,
     loading: Boolean,
     contentRevision: Int,
-    userDhikrGroupsById: Map<String, UserDhikrGroup>,
+    userDhikrGroupMemberIds: (String) -> List<String>?,
     operationalToday: LocalDate,
     showAppointments: Boolean,
     onShowAppointmentsChange: (Boolean) -> Unit,
@@ -1248,9 +1248,9 @@ internal fun DailyPlanDashboardV2Content(
                                                             canonicalId?.let { adhkarMembershipOrder[planGroupId]?.get(it) } ?: Int.MAX_VALUE
                                                         }
                                                     }
-                                                    val savedUserGroup = planGroupId?.let { userDhikrGroupsById[it] }
-                                                    val groupMemberIdsForCard = if (savedUserGroup != null) {
-                                                        savedUserGroup.dhikrIds.distinct()
+                                                    val savedUserGroupMemberIds = planGroupId?.let(userDhikrGroupMemberIds)
+                                                    val groupMemberIdsForCard = if (savedUserGroupMemberIds != null) {
+                                                        savedUserGroupMemberIds.distinct()
                                                     } else {
                                                         groupItems.mapNotNull { it.item.canonicalContentId }.distinct()
                                                     }
