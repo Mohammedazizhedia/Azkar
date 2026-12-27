@@ -10706,3 +10706,5 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - Final verification must include legacy-store retirement and corrupt-preference migration coverage; no emulator or APK.
 
 - [x] Move canonical lifetime baseline reconciliation off the UI thread while preserving existing placement-derived minimums.
+
+- Re-run full no-emulator verification after moving lifetime baseline reconciliation to IO.
