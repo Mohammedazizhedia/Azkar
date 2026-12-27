@@ -8016,3 +8016,6 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Daily rollover changes only the daily aggregation window; it must not clear placement progress, canonical lifetime totals, or the app-wide lifetime total. Hide/show is presentation-only. Reset actions must state their scope and never silently erase another counter layer.
 - Implementation is not yet complete. Current code has a Daily Plan-only operational-day preference, canonical lifetime totals, and an activity event log pruned to 365 days; it does not yet provide one global preference across all counter surfaces or a durable all-time aggregate. Do not report this specification as shipped until code, migration, tests, and UI are verified.
 - Added docs/UNIFIED_ADHKAR_COUNTER_SYSTEM_SPEC.md as the approved implementation contract. This is a specification/documentation checkpoint, not a claim that the code is already shipped.
+
+## 2026-12-27 — Legacy settings retirement rule
+- Spec now requires a one-time verified migration, then retirement of old operational-day controls and runtime reads. The shared setting is the sole live source; no parallel legacy/new settings. Unrelated preferences and counter history remain preserved.
