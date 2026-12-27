@@ -10240,3 +10240,17 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [ ] Audit and migrate already-saved legacy `plan-adhkar-group-*` records without losing progress or archived history.
 - [ ] Trace all remaining legacy group UI/storage references and remove active runtime dependencies only after migration coverage is tested.
 - [ ] Re-run full unit tests, Android compilation, and lint; no APK build requested.
+
+## Unified adhkar group consolidation — 2026-12-27 (latest)
+
+- [x] Route Daily Plan and global group-manager creation through the same controller and canonical group repository.
+- [x] Use V12 as the sole source for new Daily Plan group authoring.
+- [x] Persist whole V12 group/subgroup selections as source references and keep uncovered items as direct canonical membership.
+- [x] Prefer V12 placement/content IDs for new plan items; retain V11 only for existing saved entries that still carry V11 placement IDs.
+- [x] Archive the original V2 rule bundle before purging legacy group-linked items from active rules.
+- [x] Remove legacy `plan-adhkar-group-*` identifiers and nameless legacy group links from the active V2 projection path.
+- [x] Add regression coverage for source-reference membership and archival of legacy group rules.
+- [ ] Pass exact-main unit tests, Android test compilation, Kotlin compilation, and lint.
+- [ ] Complete the lossless migration decision for historical date-keyed plans and their progress/closure records; keep legacy mapper/payload/journal readers until verified migration is committed.
+- [ ] Finish static reference inventory across all runtime/storage callers and prove no obsolete group creator or old preference namespace remains active outside one-time migration.
+- [ ] Device acceptance only after an explicit APK build request. No APK or emulator is authorized in this work item.
