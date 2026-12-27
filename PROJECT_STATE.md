@@ -5961,3 +5961,12 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - Confirmed 3 explicit source aliases, 42 intentionally blank names, 357 linked editorial-review records, and 6 normalized-text pairs requiring contextual review rather than automatic merging.
 - 171 parent-group placements remain unassigned to a subgroup; they are not missing from parent groups. Taxonomy changes remain approval-gated.
 - No content or taxonomy was changed; no APK/emulator.
+
+## 2026-12-27 — Legacy isolation checkpoint and compiler correction
+
+- Fixed the nullable cross-module `adhkarGroupId` smart-cast in `DailyPlanRuleStore.isLegacyAdhkarGroupItem` by capturing the property once before validation. Code commit: `426e96a`.
+- Reconfirmed the only routed Daily Plan screen in `MainActivity` is `DailyPlanDashboardV2Screen`; `DailyPlanDashboardScreen.kt` is a non-routed V1 compatibility shell.
+- The old global-group preference keys (`custom_dhikr_groups_v1/v2`) are confined to the one-time migration/archive adapter. The active group repository persists the canonical V5 store and archives the legacy payload before clearing old keys.
+- Legacy date-keyed plan payloads, their mapper, staged migration journal/progress, and immutable closure snapshots remain isolated compatibility/read-only sources. They are not eligible for deletion until a lossless migration acceptance test proves preservation of adhkar progress, Quran page progress, prayer records, and closed-day snapshots.
+- Active V2 still contains explicit legacy read fallbacks for previously saved entries; new authoring must not add new legacy payload dependencies. Full legacy removal is therefore **not closed**.
+- Exact-main CI is required after the compiler correction. No APK build or emulator run.
