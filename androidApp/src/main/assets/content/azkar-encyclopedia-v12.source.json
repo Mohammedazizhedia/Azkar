@@ -1,7 +1,7 @@
 {
   "title": "موسوعة الأذكار الشاملة V12 — النسخة الموحدة للتطبيق",
   "schema_version": 3,
-  "total_unique_items": 384,
+  "total_unique_items": 386,
   "sheets": [
     "الأوراد اليومية",
     "أدعية القرآن",
@@ -24852,7 +24852,8 @@
       "ijtihadi_count": null,
       "groups": [
         "أذكار الأحوال والمناسبات",
-        "الاستعاذة"
+        "الاستعاذة",
+        "الطهارة والأذان والمسجد"
       ],
       "source_ids": [
         236
@@ -24868,7 +24869,8 @@
       ],
       "local_numbers": {
         "أذكار الأحوال والمناسبات": 14,
-        "الاستعاذة": 18
+        "الاستعاذة": 18,
+        "الطهارة والأذان والمسجد": 5
       },
       "custom_count": "",
       "source_ijtihadi_text_ar": "",
@@ -24919,7 +24921,8 @@
       "initialEditorialStatusBeforeConsolidation": "under_review",
       "group_ids": [
         "group_013",
-        "group_011"
+        "group_011",
+        "group_027"
       ],
       "count_settings": {
         "default": {
@@ -24953,7 +24956,8 @@
       "numeric_count": "1",
       "ijtihadi_count": null,
       "groups": [
-        "أذكار الأحوال والمناسبات"
+        "أذكار الأحوال والمناسبات",
+        "الطهارة والأذان والمسجد"
       ],
       "source_ids": [
         237
@@ -24968,7 +24972,8 @@
         }
       ],
       "local_numbers": {
-        "أذكار الأحوال والمناسبات": 15
+        "أذكار الأحوال والمناسبات": 15,
+        "الطهارة والأذان والمسجد": 6
       },
       "custom_count": "",
       "source_ijtihadi_text_ar": "",
@@ -25016,7 +25021,8 @@
       ],
       "initialEditorialStatusBeforeConsolidation": "verified",
       "group_ids": [
-        "group_013"
+        "group_013",
+        "group_027"
       ],
       "count_settings": {
         "default": {
@@ -41248,6 +41254,166 @@
           ],
           "flexible": false,
           "source": "V12_source_default_count",
+          "editable": true
+        },
+        "ijtihadi": {
+          "value": 1,
+          "source": "default_fallback",
+          "is_fallback": true,
+          "editable": true,
+          "rule_id": null
+        }
+      }
+    },
+    {
+      "id": 412,
+      "name": "ذِكْرُ الشَّهَادَتَيْنِ بَعْدَ الْوُضُوءِ",
+      "text": "«أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ».",
+      "benefit": "وَرَدَ فِي صَحِيحِ مُسْلِمٍ فَضْلُ قَوْلِهَا بَعْدَ إِسْبَاغِ الْوُضُوءِ، وَأَنَّ أَبْوَابَ الْجَنَّةِ الثَّمَانِيَةَ تُفْتَحُ لِقَائِلِهَا.",
+      "default_count": "مَرَّةً وَاحِدَةً بَعْدَ الْوُضُوءِ",
+      "source": "رَوَاهُ مُسْلِمٌ (234).",
+      "reliability": "موثوق",
+      "plain_text": "اشهد ان لا اله الا الله وحده لا شريك له واشهد ان محمدا عبده ورسوله",
+      "numeric_count": "1",
+      "ijtihadi_count": null,
+      "groups": [
+        "الطهارة والأذان والمسجد"
+      ],
+      "source_ids": [
+        412
+      ],
+      "count_variants": [
+        {
+          "source_id": 412,
+          "count": "مَرَّةً وَاحِدَةً بَعْدَ الْوُضُوءِ",
+          "numeric_count": "1",
+          "ijtihadi_count": null,
+          "source": "رَوَاهُ مُسْلِمٌ (234)."
+        }
+      ],
+      "local_numbers": {
+        "الطهارة والأذان والمسجد": 7
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [],
+      "source_group_rows": {},
+      "source_local_numbers": {},
+      "source_subgroups": {},
+      "editorialStatus": "verified",
+      "review_workflow_status": "completed",
+      "editorial_review_record_ids": [],
+      "initialEditorialStatusBeforeConsolidation": "verified",
+      "group_ids": [
+        "group_027"
+      ],
+      "curated_runtime": true,
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "curated_addition",
+        "source_ids_reviewed": [
+          412
+        ],
+        "source_status": "صحيح؛ مسلم 234",
+        "verdict": "صحيح؛ أخرجه مسلم (234).",
+        "detail": "حديث عمر رضي الله عنه فيمن يسبغ الوضوء ثم يقول الشهادتين؛ لا يُزاد في اللفظ ولا يُنسب إليه عدد آخر.",
+        "action": "يقال مرة بعد إسباغ الوضوء.",
+        "references": [
+          "https://sunnah.com/muslim:234"
+        ],
+        "review_batch": "curated-runtime-2026-12-27",
+        "review_source_file": null,
+        "initial_source_editorial_status": "verified"
+      },
+      "count_settings": {
+        "default": {
+          "display": "مَرَّةً وَاحِدَةً بَعْدَ الْوُضُوءِ",
+          "value": 1,
+          "options": [
+            1
+          ],
+          "flexible": false,
+          "source": "curated_runtime_source_count",
+          "editable": true
+        },
+        "ijtihadi": {
+          "value": 1,
+          "source": "default_fallback",
+          "is_fallback": true,
+          "editable": true,
+          "rule_id": null
+        }
+      }
+    },
+    {
+      "id": 413,
+      "name": "دُعَاءُ بَعْدَ الْوُضُوءِ: سُؤَالُ التَّوْبَةِ وَالطَّهَارَةِ",
+      "text": "«اللَّهُمَّ اجْعَلْنِي مِنَ التَّوَّابِينَ، وَاجْعَلْنِي مِنَ الْمُتَطَهِّرِينَ».",
+      "benefit": "دُعَاءٌ بِسُؤَالِ التَّوْبَةِ وَالطَّهَارَةِ بَعْدَ الْوُضُوءِ.",
+      "default_count": "مَرَّةً وَاحِدَةً بَعْدَ الْوُضُوءِ",
+      "source": "رَوَاهُ التِّرْمِذِيُّ (55)، وَحَسَّنَهُ.",
+      "reliability": "حسن",
+      "plain_text": "اللهم اجعلني من التوابين واجعلني من المتطهرين",
+      "numeric_count": "1",
+      "ijtihadi_count": null,
+      "groups": [
+        "الطهارة والأذان والمسجد"
+      ],
+      "source_ids": [
+        413
+      ],
+      "count_variants": [
+        {
+          "source_id": 413,
+          "count": "مَرَّةً وَاحِدَةً بَعْدَ الْوُضُوءِ",
+          "numeric_count": "1",
+          "ijtihadi_count": null,
+          "source": "رَوَاهُ التِّرْمِذِيُّ (55)، وَحَسَّنَهُ."
+        }
+      ],
+      "local_numbers": {
+        "الطهارة والأذان والمسجد": 8
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [],
+      "source_group_rows": {},
+      "source_local_numbers": {},
+      "source_subgroups": {},
+      "editorialStatus": "verified",
+      "review_workflow_status": "completed",
+      "editorial_review_record_ids": [],
+      "initialEditorialStatusBeforeConsolidation": "verified",
+      "group_ids": [
+        "group_027"
+      ],
+      "curated_runtime": true,
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "curated_addition",
+        "source_ids_reviewed": [
+          413
+        ],
+        "source_status": "حسن؛ الترمذي 55",
+        "verdict": "حسن غريب؛ الترمذي (55).",
+        "detail": "دعاء يقال بعد الوضوء؛ لا يحدد الحديث عدد تكرار مستقلًا.",
+        "action": "يقال مرة بعد الوضوء بوصفها مرة واحدة للعرض، لا باعتبار عدد تعبدي زائد.",
+        "references": [
+          "https://sunnah.com/tirmidhi:55"
+        ],
+        "review_batch": "curated-runtime-2026-12-27",
+        "review_source_file": null,
+        "initial_source_editorial_status": "verified"
+      },
+      "count_settings": {
+        "default": {
+          "display": "مَرَّةً وَاحِدَةً بَعْدَ الْوُضُوءِ",
+          "value": 1,
+          "options": [
+            1
+          ],
+          "flexible": false,
+          "source": "curated_runtime_source_count",
           "editable": true
         },
         "ijtihadi": {
@@ -61371,7 +61537,11 @@
         320,
         321,
         322,
-        323
+        323,
+        236,
+        237,
+        412,
+        413
       ],
       "count_overrides": {},
       "count_rules": [],
@@ -61396,13 +61566,13 @@
   ],
   "group_catalog_summary": {
     "group_count": 28,
-    "unique_item_count": 384,
+    "unique_item_count": 386,
     "membership_reference_count": 579,
     "duplicate_item_payloads_in_groups": 0,
     "membership_source": "master_items[].source_matrix_groups",
     "source_matrix_memberships_match": true,
-    "runtime_membership_reference_count": 586,
-    "curated_runtime_membership_reference_count": 10
+    "runtime_membership_reference_count": 590,
+    "curated_runtime_membership_reference_count": 14
   },
   "legacy_by_sheet_status": {
     "status": "legacy_compatibility_projection",
@@ -62458,6 +62628,18 @@
             321,
             322
           ]
+        },
+        {
+          "id": "group_027_sub_02",
+          "name": "أَذْكَارُ الْخَلَاءِ وَالْوُضُوءِ",
+          "item_ids": [
+            236,
+            237,
+            412,
+            413
+          ],
+          "origin": "curated_runtime",
+          "description": "يضم أذكار دخول الخلاء والخروج منه، والشهادتين والدعاء بعد الوضوء. تُراعى أوقات كل ذكر ومصدره، ولا يثبت للمجموعة ترتيب أو عدد زائد."
         }
       ],
       "unassigned_item_ids": [
@@ -62484,14 +62666,14 @@
   "subgroup_catalog_summary": {
     "version": 1,
     "parent_group_count": 28,
-    "subgroup_count": 45,
+    "subgroup_count": 46,
     "explicit_subgroup_memberships": 410,
     "group_items_without_source_subgroup": 171,
-    "note": "Subgroups are source-derived labels and canonical item references. Items without a source subgroup remain in their parent group under unassigned_item_ids; no item is omitted or reclassified. Source subgroup labels may overlap: the same canonical item can appear under multiple original subgroup headings. Preserve each source placement; deduplicate only when resolving a composed custom group's final item_ids. تمت إضافة ثلاث مجموعات فرعية تشغيلية للأوراد اليومية (العين والحسد، آيات الرقية المتعلقة بالسحر، الأدعية والرقى العامة المصاحبة) بإعادة استخدام معرفات المكتبة دون نسخ النصوص أو تغيير عضويات المصدر.",
+    "note": "Subgroups are source-derived labels and canonical item references. Items without a source subgroup remain in their parent group under unassigned_item_ids; no item is omitted or reclassified. Source subgroup labels may overlap: the same canonical item can appear under multiple original subgroup headings. Preserve each source placement; deduplicate only when resolving a composed custom group's final item_ids. تمت إضافة ثلاث مجموعات فرعية تشغيلية للأوراد اليومية (العين والحسد، آيات الرقية المتعلقة بالسحر، الأدعية والرقى العامة المصاحبة) بإعادة استخدام معرفات المكتبة دون نسخ النصوص أو تغيير عضويات المصدر. أضيفت مجموعة تشغيلية فرعية للطهارة والوضوء بإعادة استخدام سجلي دخول/خروج الخلاء (236، 237) وإضافة ذكرين موثقين بعد الوضوء (412، 413)، مع إبقاء عضويات المصدر الأصلية دون تغيير.",
     "overlapping_memberships_allowed": true,
     "source_derived_subgroup_count": 42,
-    "curated_runtime_subgroup_count": 3,
-    "curated_runtime_subgroup_memberships": 22
+    "curated_runtime_subgroup_count": 4,
+    "curated_runtime_subgroup_memberships": 26
   },
   "custom_group_model": {
     "version": 1,
@@ -63100,6 +63282,31 @@
         261,
         262
       ]
+    },
+    {
+      "change_id": "purification_wudu_adhkar_2026_12_27",
+      "parent_group_id": "group_027",
+      "added_subgroups": [
+        "group_027_sub_02"
+      ],
+      "added_item_ids": [
+        236,
+        237,
+        412,
+        413
+      ],
+      "linked_existing_item_ids": [
+        236,
+        237
+      ],
+      "added_canonical_item_ids": [
+        412,
+        413
+      ],
+      "content_copied": false,
+      "source_matrix_memberships_changed": false,
+      "fixed_combined_count_added": false,
+      "note": "إضافة تشغيلية للمجموعة دون تعديل source_matrix_groups؛ الشهادتان بعد الوضوء من مسلم 234، ودعاء التوبة والطهارة بعده من الترمذي 55."
     }
   ]
 }
