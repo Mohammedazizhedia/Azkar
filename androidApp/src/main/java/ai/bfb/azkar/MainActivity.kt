@@ -4445,6 +4445,7 @@ private fun AzkarApp(
                 contentRevision = contentRevision,
                 adhkarOptions = allAdhkar,
                 v12SourcePackage = contentPackages.firstOrNull(),
+                contentLoadError = contentStorageError,
                 resolveAdhkarTarget = { placementId, groupId, currentTarget ->
                     val item = allAdhkar.firstOrNull { it.id == placementId || it.canonicalDhikrId == placementId }
                     item?.let { resolveDailyPlanDhikrTarget(it, groupId, currentTarget) }
