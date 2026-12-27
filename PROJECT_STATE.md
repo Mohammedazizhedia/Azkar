@@ -6094,3 +6094,12 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - Refined shared action/personal-group cards and subgroup cards so the same rounded, outlined, selected-state language is used throughout the drawer.
 - Kept existing navigation, group/category/subgroup/dhikr ordering, edge gestures, preference storage namespace, and screen route unchanged. No JSON or new screen/path.
 - Verification is required on this exact main head. Previous run `52096673735` failed only in 11 V12 importer/content tests; Kotlin compilation and Android test compilation had completed before unit-test failure. No APK or emulator.
+
+
+## 2026-12-27 — Curtain renderer cleanup
+
+- Removed the dormant legacy vertical-list renderer from `MainActivity.kt`; the active curtain now has one card/grid category renderer, not a hidden fallback branch.
+- Removed the redundant raise/lower category menu actions because drag handles are the single reorder interaction; category rename remains available.
+- The prior compatibility fix still ignores saved `LIST` / `COMPACT_LIST` values and the settings UI no longer exposes those modes.
+- The same existing drawer route, ordering persistence, and group data remain in use. No new screen/path and no JSON change.
+- Exact-main `[verify]` is the acceptance gate; no APK or emulator.
