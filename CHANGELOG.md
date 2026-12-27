@@ -7758,3 +7758,9 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Fixed stale test expectations to distinguish 579 source-matrix placements from 589 runtime group references, and 42 source-derived subgroups from 44 total subgroups including the two curated runtime subgroups.
 - Added regression coverage for master/runtime group membership parity, subgroup uniqueness and reference validity, required record evidence/count metadata, and preservation of six unresolved contextual duplicate pairs.
 - No encyclopedia content or taxonomy was modified.
+
+
+## 2026-12-27 — V12 duplicate candidate review
+- Completed contextual comparison of all six normalized-text pairs and recorded pair-by-pair dispositions in the V12 audit report.
+- Identified 225/305 as the only clear canonical-merge candidate; source IDs and group placements must be retained, and the unsupported benefit wording in 225 must be reconciled with its editorial review before the merge.
+- Corrected subgroup-reference accounting to 432 total (410 source-derived + 22 curated runtime).
