@@ -10803,3 +10803,20 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Update V13 metadata, cumulative totals, group references, subgroup-unassigned coverage, placement audits, changelog, and revision ledger.
 - [x] Pass V13 schema/semantic validation on exact JSON commit `238e2425df854eb25fb8b223c1b139476d66fc57` ([run 52148393195](https://github.com/Mohammedazizhedia/Azkar/actions/runs/52148393195)).
 - [ ] Keep V12 unchanged; no V13 merge, Android runtime wiring, APK, or emulator without explicit approval.
+
+
+## 2026-12-27 — V13 revision 13 duplicate reconciliation
+
+- [x] Reconcile records 472 and 473 after a full-text audit found they repeat canonical Hadith Qudsi records 457 and 459 respectively.
+- [x] Preserve both original records, source wording, references, and editorial notes as aliases; remove only their duplicate runtime placements.
+- [x] Recompute V13 totals: 450 master records, 437 canonical unique items, 22 distinct Hadith Qudsi runtime texts, and 649 runtime placements.
+- [x] Preserve V12 and source-matrix memberships unchanged.
+- [ ] Confirm V13 validation on the exact reconciled JSON commit.
+
+## 2026-12-27 — V13 revision 14 Hadith Qudsi batch 8
+
+- [x] Verify Abu Mas'ud's narration «نحن أحق بذلك منك، تجاوزوا عنه» against Sahih Muslim 1561 and the hadith encyclopedia.
+- [x] Add record 474 as the 23rd distinct Hadith Qudsi runtime text in group_029; no devotional count or timing.
+- [x] Keep source matrix and original taxonomy unchanged; update canonical totals, group membership, subgroup coverage, audits, and change ledger.
+- [ ] Confirm V13 validation on the exact final JSON commit.
+- [ ] Keep V12 unchanged; no merge, Android runtime wiring, APK, or emulator without explicit approval.
