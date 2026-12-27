@@ -6,7 +6,9 @@
 - SQLite is the atomic ledger for replay-protected events, operational-day totals, canonical lifetime totals, and the all-adhkar lifetime total. In-app/focus/Daily Plan reader actions and Glance widget actions are connected; presentation resets do not write counter deltas.
 - Daily and all-time totals are displayed on the home dashboard. Legacy canonical lifetime totals are migrated once as a non-lowering baseline; missing historical daily buckets are not fabricated.
 - Existing coverage includes setting migration/precedence/corrupt-value preservation, exact Fajr/Maghrib/midnight boundaries, event replay, same-day undo, day rollover, unresolved prayer boundaries, legacy-total migration, and widget event routing.
-- **Open gate:** run exact-main Android unit tests, Kotlin compilation, Android-test compilation, and debug/release lint. The latest ordinary push checks were skipped by the workflow's `[verify]` gate; this documentation commit is marked `[verify]` to request the no-APK/no-emulator verification. No APK or emulator.
+- **Open gate:** run exact-main Android unit tests, Kotlin compilation, Android-test compilation, and debug/release lint. The latest ordinary push checks were skipped by the workflow's `[verify]` gate. No APK or emulator.
+
+- Verification trigger commit: `ae38f2c4d225aee9539d8a4aaa2485effd91cb4f`; waiting for the corresponding Actions run to appear. This request runs verification only (no APK, no emulator).
 
 ## 2026-12-27 — V13 revision 9: three verified Hadith Qudsi additions
 
