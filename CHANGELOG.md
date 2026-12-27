@@ -7772,3 +7772,11 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Corrected the unsupported sorcery/envy-specific benefit on canonical 225; preserved the original wording in `source_benefit_original`.
 - Updated canonical count to 384 while retaining 388 source-history rows and four explicit aliases. Runtime canonical placements remain 586.
 - Updated V12 audit and import regression coverage. No APK or emulator.
+
+## 2026-12-27 — V12 daily ruqya structure and count cleanup
+
+- Split the daily ruqya subgroup into Quranic verses first, then general ruqya and accompanying supplications.
+- Corrected over-specific benefits for records 249, 252, 259 and 261; original benefit wording remains preserved.
+- Replaced unsupported fixed-three defaults for those records with a one-time app default, retaining source count variants.
+- V12 now has 45 subgroups (42 source-derived + 3 curated); the 432 subgroup references and 586 canonical runtime placements remain unchanged.
+- Added regression coverage for subgroup membership and count preservation. No APK or emulator.
