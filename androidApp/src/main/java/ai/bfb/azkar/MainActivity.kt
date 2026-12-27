@@ -414,6 +414,7 @@ private fun AzkarApp(
     val globalAdhkarSessionGateway = remember(counterProgressRepository) {
         GlobalPlacementAdhkarSessionGateway(counterProgressRepository)
     }
+    var lifetimeTotalRevision by remember(counterProgressRepository) { mutableIntStateOf(0) }
     fun saveGlobalPlacementCount(placementId: String, count: Int): Int =
         globalAdhkarSessionGateway.apply(
             placementId = placementId,
@@ -1581,12 +1582,19 @@ private fun AzkarApp(
             target = target.coerceAtLeast(1),
             occurredAtEpochMillis = System.currentTimeMillis()
         )
-        // Update the visible statistics immediately; JSON serialization and SharedPreferences
-        // commit are deliberately moved off the main thread to avoid counter-tap freezes.
         counterEvents = (counterEvents + event).takeLast(SharedPreferencesCounterActivityRepository.MAX_EVENTS)
         scope.launch(Dispatchers.IO) {
             runCatching { counterActivityRepository.record(event) }
         }
+    }
+    fun recordLifetimeDhikrDelta(dhikrId: String, delta: Int) {
+        if (delta == 0) return
+        val eventId = UUID.randomUUID().toString()
+        runCatching { counterProgressRepository.applyLifetimeDelta(dhikrId, eventId, delta) }
+            .onSuccess { lifetimeTotalRevision++ }
+            .onFailure { failure ->
+                android.util.Log.e("AzkarCounter", "Unable to update lifetime total for $dhikrId", failure)
+            }
     }
     var widgetRefreshJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     fun refreshLinkedWidgets() {
@@ -3171,6 +3179,12 @@ private fun AzkarApp(
                         } else {
                             progress[dhikr.id] ?: 0
                         }
+                        val legacyPlacementBaseline = allAdhkar.asSequence()
+                            .filter { it.canonicalDhikrId == dhikr.canonicalDhikrId }
+                            .sumOf { (progress[it.id] ?: 0).coerceAtLeast(0) }
+                        val lifetimeTotal = remember(dhikr.canonicalDhikrId, lifetimeTotalRevision, progress) {
+                            counterProgressRepository.ensureLifetimeTotalAtLeast(dhikr.canonicalDhikrId, legacyPlacementBaseline)
+                        }
                         Column(
                             Modifier.fillMaxWidth()
                                 .then(if (dhikr.id in selectedDhikrIds) Modifier.border(2.dp, palette.accent, RoundedCornerShape(24.dp)) else Modifier)
@@ -3226,6 +3240,7 @@ private fun AzkarApp(
                             reorderVisibleIds = renderedAdhkar.map { it.id },
                             target = target,
                             count = count,
+                            totalCount = lifetimeTotal,
                             targetOptions = if (dailyPlanSessionDhikrIds != null) emptyList() else dhikr.targetOptions,
                             isFavorite = dhikr.id in favoriteIds,
                             note = notes[dhikr.id].orEmpty(),
@@ -3286,6 +3301,7 @@ private fun AzkarApp(
                                     }
                                 } else proposed
                                 recordCounterEvent(progressId, if (next > count) 1 else 0, next, target)
+                                if (next > count) recordLifetimeDhikrDelta(dhikr.canonicalDhikrId, 1)
                                 val completedPlanSession = inPlanSession && next > count &&
                                     isDailyPlanDhikrSessionComplete(progressId, next) &&
                                     completeDailyPlanDhikrSession()
@@ -3376,6 +3392,7 @@ private fun AzkarApp(
                                     }
                                 } else proposed
                                 recordCounterEvent(progressId, if (next < count) -1 else 0, next, target)
+                                if (next < count) recordLifetimeDhikrDelta(dhikr.canonicalDhikrId, -1)
                             },
                             onResetCounter = {
                                 if (count > 0) {
@@ -3387,7 +3404,7 @@ private fun AzkarApp(
                                             progress = progress + (dhikr.id to saveGlobalPlacementCount(dhikr.id, 0))
                                             refreshLinkedWidgets()
                                         }
-                                        recordCounterEvent(progressId, -1, 0, target)
+                                        // Reset clears the active counter only; lifetime repetitions remain unchanged.
                                     }
                                     if (resetSaved && dailyPlanSessionDhikrIds != null) {
                                         planSessionHiddenIds = planSessionHiddenIds - dhikr.id
@@ -4336,7 +4353,8 @@ private fun AzkarApp(
                         updatedProgress[currentDhikr.id] = next
                         progress = updatedProgress
                         refreshLinkedWidgets()
-                        recordCounterEvent(currentDhikr.id, if (next > current) 1 else 0, next, target)
+                        recordCounterEvent(currentDhikr.canonicalDhikrId, if (next > current) 1 else 0, next, target)
+                        if (next > current) recordLifetimeDhikrDelta(currentDhikr.canonicalDhikrId, 1)
                         val now = System.currentTimeMillis()
                         persistFocusSession(session.copy(
                             lastActivityAtEpochMillis = now,
@@ -4352,7 +4370,8 @@ private fun AzkarApp(
                         )
                         progress = progress + (currentDhikr.id to next)
                         refreshLinkedWidgets()
-                        recordCounterEvent(currentDhikr.id, if (next < current) -1 else 0, next, target)
+                        recordCounterEvent(currentDhikr.canonicalDhikrId, if (next < current) -1 else 0, next, target)
+                        if (next < current) recordLifetimeDhikrDelta(currentDhikr.canonicalDhikrId, -1)
                         persistFocusSession(session.copy(lastActivityAtEpochMillis = System.currentTimeMillis()))
                     },
                     onPrevious = {

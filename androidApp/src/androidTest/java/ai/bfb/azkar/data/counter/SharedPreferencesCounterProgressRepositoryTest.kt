@@ -57,6 +57,24 @@ class SharedPreferencesCounterProgressRepositoryTest {
     }
 
     @Test
+    fun lifetimeTotalsAreSharedByCanonicalIdentityAndIgnoreDuplicateEvents() {
+        assertEquals(1, repository.applyLifetimeDelta("canonical-dhikr", "event-1", 1))
+        assertEquals(2, repository.applyLifetimeDelta("canonical-dhikr", "event-2", 1))
+        assertEquals(2, repository.applyLifetimeDelta("canonical-dhikr", "event-2", 1))
+        assertEquals(1, repository.applyLifetimeDelta("canonical-dhikr", "undo-event", -1))
+        assertEquals(1, repository.loadLifetimeTotal("canonical-dhikr"))
+    }
+
+    @Test
+    fun resettingPlacementProgressDoesNotResetLifetimeTotal() {
+        repository.save("morning-placement", 3)
+        repository.ensureLifetimeTotalAtLeast("canonical-dhikr", 3)
+        repository.save("morning-placement", 0)
+        assertEquals(0, repository.load("morning-placement"))
+        assertEquals(3, repository.loadLifetimeTotal("canonical-dhikr"))
+    }
+
+    @Test
     fun duplicateIdsAreCollapsedAndNegativeStoredValuesAreNormalized() {
         preferences.edit().putInt("progress_morning-01", -4).commit()
 

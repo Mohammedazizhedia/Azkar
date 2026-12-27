@@ -52,6 +52,7 @@ internal fun AdhkarCounterSection(
     itemKey: String,
     target: Int,
     count: Int,
+    totalCount: Int = 0,
     targetOptions: List<Int>,
     sourceDefaultCount: Int?,
     ijtihadiTarget: Int?,
@@ -103,6 +104,7 @@ internal fun AdhkarCounterSection(
                     Icon(Icons.Default.RestartAlt, contentDescription = "تصفير العداد", tint = palette.muted)
                 }
             }
+            Text("إجمالي تكرارات هذا الذكر: $totalCount", color = palette.accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
         }
     } else {
         Column(
@@ -149,6 +151,7 @@ internal fun AdhkarCounterSection(
                 color = palette.accent,
                 trackColor = palette.accent.copy(alpha = .18f)
             )
+            Text("إجمالي تكرارات هذا الذكر: $totalCount", color = palette.accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
             if (showTasbeehButton) {
                 Button(
                     onClick = onIncrement,
