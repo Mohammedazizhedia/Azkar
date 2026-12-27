@@ -903,6 +903,13 @@ internal fun DailyPlanDashboardV2Content(
                             fontSize = 10.sp,
                             fontWeight = FontWeight.SemiBold
                         )
+                        presentation.legacyFallbackReason?.let { reason ->
+                            Text(
+                                "تنبيه: بيانات الخطة القديمة محفوظة ولم تُعرض بعد في V2 لعدم اكتمال التحقق من ترحيلها. $reason",
+                                color = palette.muted,
+                                fontSize = 10.sp
+                            )
+                        }
                         LaunchedEffect(presentation.date, selectedWorkspace, achievementPeriod) {
                             achievementSummary = if (selectedWorkspace == DailyPlanV2Workspace.ACHIEVEMENT) {
                                 withContext(Dispatchers.IO) {
@@ -967,7 +974,7 @@ internal fun DailyPlanDashboardV2Content(
                                             accent = adhkarAccent,
                                             icon = AzkarIconKind.COLLECTIONS,
                                             title = "الأذكار",
-                                            description = "اختيار مواضع موثقة من موسوعة V11",
+                                            description = "اختيار مواضع موثقة من موسوعة V12",
                                             singleActionLabel = "إنشاء مجموعة أذكار",
                                             onSingleAction = { adhkarInitialRoutine = true; editingAdhkar = null; adhkarEditorSession++; showAdhkarEditor = true }
                                         )
@@ -1008,7 +1015,7 @@ internal fun DailyPlanDashboardV2Content(
                                             accent = adhkarAccent,
                                             icon = AzkarIconKind.COLLECTIONS,
                                             title = "الأذكار",
-                                            description = "اختيار مواضع موثقة من موسوعة V11",
+                                            description = "اختيار مواضع موثقة من موسوعة V12",
                                             singleActionLabel = "إنشاء مجموعة أذكار",
                                             onSingleAction = { adhkarInitialRoutine = true; editingAdhkar = null; adhkarEditorSession++; showAdhkarEditor = true }
                                         )
@@ -1270,7 +1277,7 @@ internal fun DailyPlanDashboardV2Content(
                                                                 trackColor = sectionAccent.copy(alpha = 0.12f)
                                                             )
                                                             // Render each canonical group member with the approved Daily Plan card.
-                                                            // The group stores IDs only; full text/source/virtue are resolved from V11.
+                                                            // The group stores IDs only; resolve content from V12 first, with V11 read-only fallback for legacy saved entries.
                                                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                                                 groupMemberIdsForCard.forEachIndexed { memberIndex, canonicalId ->
                                                                     val content = v12DhikrById[canonicalId] ?: v11DhikrById[canonicalId]
@@ -1403,7 +1410,7 @@ internal fun DailyPlanDashboardV2Content(
                                                                         }
                                                                     } else {
                                                                         Text(
-                                                                            "نص الذكر غير متاح في حزمة V11: $canonicalId",
+                                                                            "نص الذكر غير متاح في حزمة المحتوى الحالية: $canonicalId",
                                                                             color = palette.muted,
                                                                             fontSize = 10.sp
                                                                         )
@@ -1585,7 +1592,7 @@ internal fun DailyPlanDashboardV2Content(
                                                             onEditDhikr = {
                                                                 val placement = item.sourcePlacementId?.let { v12PlacementById[it] ?: v11PlacementById[it] }
                                                                 if (placement != null && content != null) editingAdhkar = projected
-                                                                else mutationError = "تعذر فتح التعديل: موضع V11 الأصلي غير متاح."
+                                                                else mutationError = "تعذر فتح التعديل: موضع المصدر الأصلي غير متاح."
                                                             },
                                                             onDismissCompleted = {},
                                                             onReorderDrop = {},
@@ -1612,7 +1619,7 @@ internal fun DailyPlanDashboardV2Content(
                                                             }
                                                         }
                                                     } else {
-                                                        Text("نص الذكر غير متاح في حزمة V11: $canonicalId", color = palette.muted, fontSize = 10.sp)
+                                                        Text("نص الذكر غير متاح في حزمة المحتوى الحالية: $canonicalId", color = palette.muted, fontSize = 10.sp)
                                                     }
                                                 }
                                             }
@@ -1886,7 +1893,7 @@ internal fun DailyPlanDashboardV2Content(
                                                                 val placement = v12PlacementById[placementId] ?: v11PlacementById[placementId]
                                                                 val content = v12DhikrById[contentId] ?: v11DhikrById[contentId]
                                                                 if (placement != null && content != null) editingAdhkar = projected
-                                                                else mutationError = "تعذر فتح التعديل: موضع V11 الأصلي غير متاح."
+                                                                else mutationError = "تعذر فتح التعديل: موضع المصدر الأصلي غير متاح."
                                                             }) { Text("تعديل", fontSize = 10.sp) }
                                                             TextButton(onClick = { pendingDeleteAdhkar = projected }) {
                                                                 Text("حذف", color = androidx.compose.material3.MaterialTheme.colorScheme.error, fontSize = 10.sp)
@@ -2018,7 +2025,7 @@ internal fun DailyPlanDashboardV2Content(
                                                                 useCustomAdhkarTextColor = true
                                                             )
                                                         } else {
-                                                            Text("نص هذا الذكر غير متاح في بيانات V11 الحالية.", color = palette.muted, fontSize = 11.sp)
+                                                            Text("نص هذا الذكر غير متاح في حزم المحتوى الحالية.", color = palette.muted, fontSize = 11.sp)
                                                         }
                                                         canonicalPlacement?.let { placement ->
                                                             val sourceCount = placement.repetition.sourceTextAr ?: placement.repetition.noteAr
@@ -2714,6 +2721,7 @@ internal fun DailyPlanDashboardV2Content(
                     is DailyPlanDashboardV2Presentation.LegacyFallback -> {
                         Text("تعذر تحميل بيانات هذا التاريخ في مساحة الخطة الحالية.", color = palette.accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                         Text("لم يتم عرض بيانات غير متحقق منها أو تغيير أي سجل محفوظ.", color = palette.muted, fontSize = 10.sp)
+                        Text("سبب التعذر: ${presentation.reason}", color = palette.muted, fontSize = 10.sp)
                         TextButton(onClick = onRetry) { Text("إعادة المحاولة", color = palette.accent) }
                     }
                 }
