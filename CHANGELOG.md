@@ -7987,3 +7987,13 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Added empty expandable main category «الأحاديث القدسية» (group_029). No Qudsi text was inserted before individual source and grading review.
 - V13 remains an independent draft; V12 and the app's canonical dataset remain unchanged. V13 validation passed in GitHub Actions run 52128246658.
 - Commit: 0dc8fc27ab3ae2e27cf421d6ff75a3da22f40800.
+
+
+## V13 revision 6 — Hadith Qudsi batch 1 — 2026-12-27
+
+- Added seven reviewed Hadith Qudsi records 450–456 to the dedicated group_029: Muslim 2577 (Abu Dharr), Bukhari 7405/Muslim 2675 (Abu Hurayrah), Bukhari 6502 (Abu Hurayrah), Bukhari 6491/Muslim 131 (Ibn Abbas), Muslim 395 (Abu Hurayrah), Tirmidhi 3540 (Anas), and Bukhari 1904/Muslim 1151 (Abu Hurayrah).
+- Recorded narrator, exact collection reference, grading, source links, and known wording variants separately. Tirmidhi 3540 retains both al-Tirmidhi's “hasan gharib” and al-Albani's “sahih” assessment.
+- These are reading/study texts, not repeated adhkar; no devotional repetition count or timing was assigned.
+- Added seven records as curated runtime memberships only. Source matrix, all earlier records, and original classifications remain unchanged. V12 remains unchanged; V13 remains an independent unmerged draft.
+- GitHub Actions V13 validation: PASS — run 52128705162.
+- Commit: ba0374a7ca64992d9156810801cc6da1546dab1e.
