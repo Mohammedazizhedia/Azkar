@@ -94,11 +94,11 @@ class ContentPackageJsonCodecTest {
         val source = java.io.File("src/main/assets/content/azkar-encyclopedia-v12.source.json")
             .readText(Charsets.UTF_8)
         val imported = AzkarEncyclopediaJsonImporter.importDraft(source, "codec-v12-source-test")
-        assertEquals(384, imported.dhikr.size)
-        assertEquals(588, imported.placements.size)
+        assertEquals(387, imported.dhikr.size)
+        assertEquals(591, imported.placements.size)
         assertEquals(28, imported.placements.mapNotNull { it.sectionId }.distinct().size)
-        // 42 source-derived subgroups plus 4 curated runtime subgroups.
-        assertEquals(46, imported.placements.flatMap { it.subgroupIds }.distinct().size)
+        // 42 source-derived subgroups plus 7 curated runtime subgroups.
+        assertEquals(49, imported.placements.flatMap { it.subgroupIds }.distinct().size)
         assertEquals(39, imported.dhikr.count { it.titleAr.isBlank() })
         assertEquals("encyclopedia-v12", imported.contentVersion)
         assertEquals(false, imported.dhikr.any { it.bodyAr.contains("حقل نوع المادة") })
