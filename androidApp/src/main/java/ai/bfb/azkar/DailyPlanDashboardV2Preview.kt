@@ -139,11 +139,6 @@ internal fun DailyPlanDashboardV2Screen(
     onOpenQuran: (ProjectedPlanItem, LocalDate) -> Unit,
 ) {
     val context = LocalContext.current
-    val userDhikrGroupController = remember(context) {
-        UserDhikrGroupManagementController(
-            SharedPreferencesUserDhikrGroupRepository(context.applicationContext)
-        )
-    }
     val planUiPreferences = remember(context) {
         context.applicationContext.getSharedPreferences("daily_plan_v2_ui_state", android.content.Context.MODE_PRIVATE)
     }
@@ -440,6 +435,11 @@ internal fun DailyPlanDashboardV2Content(
     onRetry: () -> Unit = {}
 ) {
     val context = LocalContext.current
+    val userDhikrGroupController = remember(context) {
+        UserDhikrGroupManagementController(
+            SharedPreferencesUserDhikrGroupRepository(context.applicationContext)
+        )
+    }
     val planUiPreferences = remember(context) {
         context.applicationContext.getSharedPreferences("daily_plan_v2_ui_state", android.content.Context.MODE_PRIVATE)
     }
