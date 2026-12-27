@@ -1,3 +1,11 @@
+## 2026-12-27 — Daily Plan Legacy presentation isolation
+
+- Introduced a typed core-domain adapter for the historical Daily Plan payload fields still needed to display old Adhkar and Quran tasks.
+- The V2 dashboard no longer reads `legacyPayload` directly; it receives deduplicated membership IDs, a typed Quran target, and an immutable Adhkar snapshot from the adapter.
+- Added four adapter regression tests, including fail-closed handling of unknown Quran target kinds.
+- Kept migration/serialization compatibility and closed-day history intact; no historical data was deleted.
+- Exact-main CI is the remaining acceptance gate. No APK or emulator.
+
 ## 2026-12-27 — V12 multi-group content and subgroup expansion
 
 - Purification: reused canonical record 320 for the post-wudu shahada and supplication; linked existing restroom entry/exit records 236 and 237 without duplication.
