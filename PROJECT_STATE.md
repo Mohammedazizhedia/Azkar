@@ -1,3 +1,13 @@
+## 2026-12-27 — V12 thematic subgroup coverage completion
+
+- Audited all 28 parent groups and their unassigned item placements.
+- Added 39 curated thematic subgroups with 96 references to existing canonical records; no dhikr text or canonical record was copied or created in this pass.
+- Reduced parent items without a suitable subgroup from 98 to 2. Record 343 (Istikhara) remains unassigned under the Rizq parent, and record 196 (general refuge) remains unassigned under Travel; neither was forced into an unrelated thematic branch.
+- Final structure: 399 master rows, 395 canonical records, 28 parent groups, 606 runtime group references, 106 subgroups (42 source-derived + 64 curated), and 620 subgroup references (410 source-derived + 210 curated).
+- Preserved all master records, source matrix memberships, parent group item lists, texts, source references, counts, and editorial verdicts. No source reclassification or deletion.
+- JSON structural validation passed: unique subgroup IDs, unique item IDs within each subgroup, valid canonical references, and every subgroup item remains in its original parent group.
+- No APK or emulator. Content-only change; app CI remains a separate acceptance gate.
+
 ## 2026-12-27 — Quranic light, sovereignty, insight, and opening verses
 
 - Added canonical Quranic records 415–422: An-Nur 24:35; Ali 'Imran 3:26; Al-An'am 6:104; Yusuf 12:108; Al-Hajj 22:46; Al-Qiyamah 75:14; Al-Fath 48:1; and Fatir 35:2.
