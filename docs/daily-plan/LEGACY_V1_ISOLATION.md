@@ -8,6 +8,12 @@ Status: source-set isolation applied on `main`.
 - Verified `MainActivity.kt` routes to `DailyPlanDashboardV2Screen` and has no V1 dashboard reference.
 - Verified `DailyPlanDashboardV2Preview.kt` has no V1 dashboard/task-model reference.
 - Updated the V2 rule-store ownership comment: V2 date-scoped progress stores own active progress.
+- Removed V1-only test classes that referenced deleted `DailyPlanTask`, `DailyTaskKind`, `DailyPlanStore`, and V1 helper functions from active test source sets; exact originals are preserved under `docs/archive/legacy/tests/`.
+- Audited the remaining daily-plan test paths. V2 tests remain active; migration-specific tests and the `LegacyDailyPlanTaskMapper` tests remain because they verify safe, lossless historical import rather than the V1 UI.
+
+## Remaining compatibility boundary
+- The active V2 dashboard has one read-only boundary, `DailyPlanLegacyPresentationAdapter`, for rendering already-migrated historical items when current canonical content is unavailable. It does not invoke V1 screens, write V1 data, or own progress.
+- `LegacyDailyPlanTaskMapper`, the legacy payload serializer, and the legacy date-progress reader are restricted to verified migration / lossless historical round-trip responsibilities. New V2 authoring does not create V1 task records.
 
 ## Deliberately retained
 - V1 preference data remains available only to the verified migration/dry-run path.
@@ -16,6 +22,6 @@ Status: source-set isolation applied on `main`.
 - The V12 JSON was not modified.
 
 ## Verification status
-- GitHub confirms the old V1 source path returns 404 and the archive exists.
+- GitHub confirms the old V1 source path and retired V1 test paths return 404; their archived copies exist outside source sets.
 - CI was triggered by the main-branch pushes and is still running; no passing result is claimed here.
 - The repository's previously known V12 importer test failures are outside this isolation change and were not edited.
