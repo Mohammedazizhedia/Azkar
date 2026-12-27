@@ -7997,3 +7997,13 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Added seven records as curated runtime memberships only. Source matrix, all earlier records, and original classifications remain unchanged. V12 remains unchanged; V13 remains an independent unmerged draft.
 - GitHub Actions V13 validation: PASS — run 52128705162.
 - Commit: ba0374a7ca64992d9156810801cc6da1546dab1e.
+
+
+## V13 revision 7 — Hadith Qudsi batch 2 — 2026-12-27
+
+- Added three further verified Hadith Qudsi records 457–459: «أعددت لعبادي الصالحين» (Bukhari 3244 / Muslim 2824), «أنا أغنى الشركاء عن الشرك» (Muslim 2985), and «إذا أحب عبدي لقائي» (Bukhari 7504 / Muslim 2685).
+- Recorded narrators, source references, grading, and context/wording notes. All are study texts, not repeated adhkar; no devotional count or timing is assigned.
+- V13 now contains 10 Hadith Qudsi entries (IDs 450–459), 436 master records, and 425 unique canonical records. Source matrix and earlier records remain unchanged.
+- GitHub Actions V13 validation: PASS — run 52128894185. Android verification/build jobs were skipped; no APK was built.
+- V12 remains unchanged and canonical for the app; V13 remains an independent unmerged draft.
+- Commit: 6150ab423eaf8e22d11cb1892ae97fe1c8430420.
