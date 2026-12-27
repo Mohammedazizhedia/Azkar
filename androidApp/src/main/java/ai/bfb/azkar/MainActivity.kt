@@ -2134,29 +2134,42 @@ private fun AzkarApp(
                                                     adhkarBrowseLevel = 2
                                                     scope.launch { drawerState.close() }
                                                 },
-                                                shape = RoundedCornerShape(16.dp),
-                                                color = if (selectedCollection == id) palette.accent.copy(alpha = .18f) else palette.surface
+                                                shape = RoundedCornerShape(20.dp),
+                                                color = if (selectedCollection == id) palette.accent.copy(alpha = .18f) else palette.surface,
+                                                border = BorderStroke(
+                                                    if (selectedCollection == id) 1.5.dp else 1.dp,
+                                                    if (selectedCollection == id) palette.accent.copy(alpha = .68f) else palette.muted.copy(alpha = .22f)
+                                                ),
+                                                shadowElevation = if (selectedCollection == id) 6.dp else 2.dp
                                             ) {
                                                 Column(
-                                                    Modifier.fillMaxWidth().heightIn(min = 78.dp).padding(horizontal = 9.dp, vertical = 12.dp),
+                                                    Modifier.fillMaxWidth().heightIn(min = 92.dp).padding(horizontal = 9.dp, vertical = 13.dp),
                                                     horizontalAlignment = Alignment.CenterHorizontally,
-                                                    verticalArrangement = Arrangement.spacedBy(7.dp)
+                                                    verticalArrangement = Arrangement.spacedBy(8.dp)
                                                 ) {
                                                     if (curtainPreferences.showIcons) {
-                                                        Icon(
-                                                            adhkarCategoryIcon(id),
-                                                            contentDescription = null,
-                                                            tint = if (selectedCollection == id) palette.accent else palette.muted,
-                                                            modifier = Modifier.size(curtainPreferences.iconSizeDp.coerceIn(18, 24).dp)
-                                                        )
+                                                        Box(
+                                                            Modifier.size(40.dp).clip(RoundedCornerShape(14.dp))
+                                                                .background(palette.accent.copy(alpha = if (selectedCollection == id) .22f else .12f))
+                                                                .border(1.dp, palette.accent.copy(alpha = .24f), RoundedCornerShape(14.dp)),
+                                                            contentAlignment = Alignment.Center
+                                                        ) {
+                                                            Icon(
+                                                                adhkarCategoryIcon(id),
+                                                                contentDescription = null,
+                                                                tint = if (selectedCollection == id) palette.accent else palette.muted,
+                                                                modifier = Modifier.size(curtainPreferences.iconSizeDp.coerceIn(18, 24).dp)
+                                                            )
+                                                        }
                                                     }
                                                     if (curtainPreferences.showLabels) {
                                                         Text(
                                                             label,
                                                             color = if (selectedCollection == id) palette.accent else palette.text,
-                                                            fontSize = 12.sp,
-                                                            fontWeight = if (selectedCollection == id) FontWeight.Bold else FontWeight.Medium,
-                                                            maxLines = 2
+                                                            fontSize = 13.sp,
+                                                            fontWeight = if (selectedCollection == id) FontWeight.Bold else FontWeight.SemiBold,
+                                                            maxLines = 2,
+                                                            textAlign = TextAlign.Center
                                                         )
                                                     }
                                                 }
