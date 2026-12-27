@@ -8067,3 +8067,5 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Added one-time migration of legacy canonical totals and placement baselines without fabricating past daily totals. New lifetime updates no longer split across independent preference writes.
 - Unified ordinary adhkar, Daily Plan, focus, decrement, and completion undo event paths. Reset and hide remain presentation/progress operations and do not erase lifetime totals.
 - Added regression coverage for atomic totals, replay protection, migration, decrement, rollover, and restart persistence. CI verification remains pending.
+
+- Lifetime counts are retained even if prayer-date resolution is unavailable; the daily bucket is withheld rather than assigned a fabricated calendar date. Core aggregate persistence now precedes optional activity-history persistence.
