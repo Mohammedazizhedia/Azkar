@@ -445,6 +445,10 @@ private fun AzkarApp(
         GlobalPlacementAdhkarSessionGateway(counterProgressRepository)
     }
     var lifetimeTotalRevision by remember(counterProgressRepository) { mutableIntStateOf(0) }
+    val appWideLifetimeTotal = remember(counterProgressRepository, lifetimeTotalRevision) {
+        counterProgressRepository.loadAllLifetimeTotal()
+    }
+    val counterLifetimeWriteMutex = remember { Mutex() }
     fun saveGlobalPlacementCount(placementId: String, count: Int): Int =
         globalAdhkarSessionGateway.apply(
             placementId = placementId,
@@ -1620,11 +1624,16 @@ private fun AzkarApp(
     fun recordLifetimeDhikrDelta(dhikrId: String, delta: Int) {
         if (delta == 0) return
         val eventId = UUID.randomUUID().toString()
-        runCatching { counterProgressRepository.applyLifetimeDelta(dhikrId, eventId, delta) }
-            .onSuccess { lifetimeTotalRevision++ }
-            .onFailure { failure ->
-                android.util.Log.e("AzkarCounter", "Unable to update lifetime total for $dhikrId", failure)
+        scope.launch {
+            counterLifetimeWriteMutex.withLock {
+                runCatching {
+                    withContext(Dispatchers.IO) { counterProgressRepository.applyLifetimeDelta(dhikrId, eventId, delta) }
+                }.onSuccess { lifetimeTotalRevision++ }
+                    .onFailure { failure ->
+                        android.util.Log.e("AzkarCounter", "Unable to update lifetime total for $dhikrId", failure)
+                    }
             }
+        }
     }
     var widgetRefreshJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     fun refreshLinkedWidgets() {
