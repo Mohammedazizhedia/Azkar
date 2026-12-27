@@ -1,3 +1,11 @@
+## 2026-12-27 — Unified adhkar progress and counter totals
+
+- Added persistent SQLite operational-day buckets with replay-safe event IDs; daily totals survive rollover and same-day decrements/undo correct the net total.
+- Added app-wide operational-day choices and non-destructive migration from the old Daily Plan-only preference.
+- Included Glance widget increments/decrements in daily and canonical lifetime totals.
+- Verified/reset/completion behavior is covered by Daily Plan progress-store and session-gateway tests: active counters can reset while cumulative totals remain.
+- No APK or emulator.
+
 ## 2026-12-27 — V13 revision 8: Hadith Qudsi batch 3
 
 - Added five verified Hadith Qudsi records (460–464), covering spending, love for Allah's sake, the prohibition on cursing time, the precedence of divine mercy, and divine majesty.
