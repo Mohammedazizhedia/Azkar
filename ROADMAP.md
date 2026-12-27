@@ -1,3 +1,13 @@
+## 2026-12-27 — V13 final compatibility gate
+
+- [x] Compare V12/V13 source records, canonical records, aliases, group catalog, placements, and count metadata.
+- [x] Switch app source selection and visible active-version labeling to V13; retain V12 source JSON unchanged.
+- [x] Add V13 importer tests for 439 canonical items, 651 placements, 29 groups, Hadith Qudsi, ID 449, and duplicate alias resolution.
+- [ ] Implement and test non-destructive user-data migration for V12 ID 342 and its old placement keys to canonical V13 ID 198; include favorites, notes, placement counters, lifetime counters, and activity history.
+- [ ] Pass exact-current-main unit tests, Android test compilation, Kotlin compilation, and lint.
+- [ ] Verify V13 content load and group visibility on the final APK/device after the user explicitly requests a build.
+- [ ] No APK or emulator unless explicitly requested.
+
 ## 2026-12-27 — Exact-main verification for official V13 promotion
 
 - Run unit tests, Kotlin compilation, Android-test compilation, and debug/release lint on the complete V13-active main tree.
