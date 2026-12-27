@@ -255,22 +255,22 @@ object AzkarEncyclopediaJsonImporter {
         fun displayGroupTitle(value: String): String =
             if (isProposedGroup(value)) "مقترح — ${cleanGroupTitle(value)}" else cleanGroupTitle(value)
 
-        val v12GroupIdByName = linkedMapOf<String, String>()
-        val v12GroupNameById = linkedMapOf<String, String>()
+        val matrixGroupIdByName = linkedMapOf<String, String>()
+        val matrixGroupNameById = linkedMapOf<String, String>()
         root.optJSONArray("group_catalog")?.let { catalog ->
             for (index in 0 until catalog.length()) {
                 val group = catalog.getJSONObject(index)
                 val id = group.optString("id").trim()
                 val name = group.optString("name").trim()
                 if (id.isNotBlank() && name.isNotBlank()) {
-                    require(v12GroupIdByName.put(name, id) == null) { "اسم مجموعة V12 مكرر: $name" }
-                    v12GroupNameById[id] = name
+                    require(matrixGroupIdByName.put(name, id) == null) { "اسم مجموعة المصدر المصفوفي مكرر: $name" }
+                    matrixGroupNameById[id] = name
                 }
             }
         }
         fun sectionId(title: String): String {
             val clean = cleanGroupTitle(title)
-            val baseId = v12GroupIdByName[clean] ?: sections[clean]?.id ?: dynamicSectionId(clean)
+            val baseId = matrixGroupIdByName[clean] ?: sections[clean]?.id ?: dynamicSectionId(clean)
             return if (isProposedGroup(title)) "proposed-$baseId" else baseId
         }
         fun collectionFor(title: String): DhikrCollection = sections[cleanGroupTitle(title)]?.collection ?: DhikrCollection.GENERAL
@@ -308,7 +308,7 @@ object AzkarEncyclopediaJsonImporter {
                     else EditorialStatus.USER_SUBMITTED_UNVERIFIED
             }
             val stableId = "${sourceIdPrefix}-${sourceId.toString().padStart(3, '0')}"
-            // A blank source name is intentional in V12; preserve it exactly.
+            // A blank source name is intentional in V12/V13; preserve it exactly.
             val titleAr = item.optString("name", "").trim()
             canonicalBySourceId[sourceId] = DhikrContent(
                 id = stableId, titleAr = titleAr, bodyAr = body, virtueAr = benefit,
@@ -352,7 +352,7 @@ object AzkarEncyclopediaJsonImporter {
                 .distinct()
         }
 
-        // Validate V12 group_catalog against the master membership matrix before
+        // Validate matrix-source group_catalog against the master membership matrix before
         // exposing source groups to user-created composite groups.
         root.optJSONArray("group_catalog")?.let { catalog ->
             val seenIds = mutableSetOf<String>()
@@ -365,10 +365,10 @@ object AzkarEncyclopediaJsonImporter {
                     "$.group_catalog[$groupIndex] requires a stable ID and display name."
                 }
                 require(seenIds.add(groupId) && seenNames.add(groupName)) {
-                    "V12 source group IDs and names must be unique: $groupId / $groupName"
+                    "Matrix source group IDs and names must be unique: $groupId / $groupName"
                 }
-                require(v12GroupNameById[groupId] == groupName) {
-                    "V12 group catalog ID/name mapping conflicts with its source catalog: $groupId"
+                require(matrixGroupNameById[groupId] == groupName) {
+                    "Matrix group catalog ID/name mapping conflicts with its source catalog: $groupId"
                 }
                 val itemIds = group.optJSONArray("item_ids")
                     ?: throw IllegalArgumentException("$.group_catalog[$groupIndex].item_ids must be an array")
@@ -389,8 +389,8 @@ object AzkarEncyclopediaJsonImporter {
             for (groupIndex in 0 until catalog.length()) {
                 val group = catalog.getJSONObject(groupIndex)
                 val groupId = group.optString("group_id").trim()
-                val groupName = v12GroupNameById[groupId]
-                    ?: throw IllegalArgumentException("Unknown V12 parent group in subgroup_catalog: $groupId")
+                val groupName = matrixGroupNameById[groupId]
+                    ?: throw IllegalArgumentException("Unknown matrix-source parent group in subgroup_catalog: $groupId")
                 val parentItemIds = mergedGroupsByCanonicalId.filterValues { groupName in it }.keys
                 val subgroups = group.optJSONArray("subgroups")
                     ?: throw IllegalArgumentException("$.subgroup_catalog[$groupIndex].subgroups must be an array")
@@ -400,17 +400,17 @@ object AzkarEncyclopediaJsonImporter {
                     val subgroupId = subgroup.optString("id").trim()
                     val subgroupName = subgroup.optString("name").trim()
                     require(subgroupId.isNotBlank() && subgroupName.isNotBlank()) {
-                        "V12 subgroup requires a stable ID and display name."
+                        "Matrix-source subgroup requires a stable ID and display name."
                     }
-                    require(seenSubgroupIds.add(subgroupId)) { "Duplicate V12 subgroup ID: $subgroupId" }
+                    require(seenSubgroupIds.add(subgroupId)) { "Duplicate matrix-source subgroup ID: $subgroupId" }
                     val itemIds = subgroup.optJSONArray("item_ids")
-                        ?: throw IllegalArgumentException("V12 subgroup $subgroupId is missing item_ids")
+                        ?: throw IllegalArgumentException("Matrix-source subgroup $subgroupId is missing item_ids")
                     val subgroupItemIds = (0 until itemIds.length()).map { itemIds.getInt(it) }
                     require(subgroupItemIds.distinct().size == subgroupItemIds.size) {
-                        "Duplicate canonical item IDs in V12 subgroup $subgroupId"
+                        "Duplicate canonical item IDs in Matrix-source subgroup $subgroupId"
                     }
                     require(subgroupItemIds.all { it in parentItemIds }) {
-                        "V12 subgroup $subgroupId contains an item outside its parent group."
+                        "Matrix-source subgroup $subgroupId contains an item outside its parent group."
                     }
                     coveredItemIds += subgroupItemIds
                     for (sourceItemId in subgroupItemIds) {
@@ -425,11 +425,11 @@ object AzkarEncyclopediaJsonImporter {
                     "Duplicate unassigned canonical item IDs in source group $groupId"
                 }
                 require(unassignedIds.all { it in parentItemIds }) {
-                    "V12 unassigned subgroup items must belong to their parent source group."
+                    "Matrix-source unassigned subgroup items must belong to their parent source group."
                 }
                 coveredItemIds += unassignedIds
                 require(coveredItemIds == parentItemIds) {
-                    "V12 subgroup catalog does not cover every item in source group $groupId."
+                    "Matrix-source subgroup catalog does not cover every item in source group $groupId."
                 }
             }
         }
@@ -553,7 +553,7 @@ object AzkarEncyclopediaJsonImporter {
                 occasionTriggers = occasionTriggers, sourceItemId = sourceId
             )
         }
-        if (v12GroupIdByName.isNotEmpty()) {
+        if (matrixGroupIdByName.isNotEmpty()) {
             val catalogMemberships = linkedSetOf<Pair<String, Int>>()
             val catalog = root.getJSONArray("group_catalog")
             for (groupIndex in 0 until catalog.length()) {
