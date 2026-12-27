@@ -10291,3 +10291,13 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Assert all 432 subgroup references resolve, stay within their parent group, and together with each parent's unassigned list cover that parent membership exactly.
 - [x] Assert required text/source/count/review metadata is present without requiring a nonblank name.
 - [ ] Complete the exact-main `[verify]` workflow (unit tests, Android test compilation, Kotlin compilation, lint). No APK or emulator.
+
+## V12 duplicate resolution — 2026-12-27
+
+- [x] Contextually review all six normalized-text candidate pairs.
+- [x] Keep 191/411, 210/280, 409/281 separate; keep 198/342 on hold pending Ahmad numbering/source reconciliation.
+- [x] Canonicalize 225/305 through `duplicateOf: 225` without deleting source row 305.
+- [x] Preserve both source IDs, source variants, count variants, original benefit wording, and all three group placements.
+- [x] Correct unsupported sorcery/envy-specific benefit wording in canonical 225 and retain the original in `source_benefit_original`.
+- [x] Update canonical count and regression assertions; retain 388 source-history rows and 384 canonical dhikr.
+- [ ] Pass exact-main unit tests, Android test compilation, Kotlin compilation, and lint. No APK or emulator.
