@@ -1,3 +1,13 @@
+## 2026-12-27 — Quranic light, sovereignty, insight, and opening verses
+
+- Added canonical Quranic records 415–422: An-Nur 24:35; Ali 'Imran 3:26; Al-An'am 6:104; Yusuf 12:108; Al-Hajj 22:46; Al-Qiyamah 75:14; Al-Fath 48:1; and Fatir 35:2.
+- Linked records 415–416 into both morning and evening adhkar and the daily awrad. Added three daily subgroups: light/sovereignty (415–416), insight/seeing (417–420), and opening/mercy/victory (422, 421, 144, 145).
+- All eight entries are canonical library records; no verse text is duplicated inside group payloads. No source-matrix memberships or original parent-group taxonomy were changed.
+- No fixed devotional count or special prophetic timing is claimed for these verses. Count is open; the numeric 1 is only the UI default.
+- Structural validation: 399 master rows, 395 canonical records, 28 parent groups, 606 group-catalog references (603 canonical runtime placements), 65 subgroups, and 524 subgroup references (414 source-derived + 110 curated).
+- Quran text references: Quran.com for 24:35, 3:26, 6:104, 12:108, 22:46, 75:14, 48:1, and 35:2.
+- Existing exact-main verification run 52066272963 failed in Android unit tests before this content change; its failure is documented separately and must not be represented as passing. No APK or emulator.
+
 ## 2026-12-27 — Daily Plan Legacy presentation isolation
 
 - Added `DailyPlanLegacyPresentationAdapter` in core-domain as the single read-only boundary for historical task payloads needed by V2 presentation.
