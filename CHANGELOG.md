@@ -3,7 +3,8 @@
 - Added five verified Hadith Qudsi records (460–464), covering spending, love for Allah's sake, the prohibition on cursing time, the precedence of divine mercy, and divine majesty.
 - Preserved variant wordings and source-specific attribution; no composite wording was fabricated.
 - The dedicated section now contains 15 study texts. No devotional repetition counts or timings were assigned.
-- V13 totals: 441 master records and 430 canonical records. Source matrix and V12 unchanged; V13 remains unmerged. CI pending exact-SHA observation; no APK build.
+- V13 totals: 441 master records and 430 canonical records. Source matrix and V12 unchanged; V13 remains unmerged.
+- V13 validation passed on corrected JSON commit `bb8db7815d2fc5775adc5d2b6c68976792ab68a3` ([run 52139641282](https://github.com/Mohammedazizhedia/Azkar/actions/runs/52139641282)). APK workflow was skipped; no APK build.
 
 ## 2026-12-27 — V13 revision 4: Quranic prophet-dua coverage
 
