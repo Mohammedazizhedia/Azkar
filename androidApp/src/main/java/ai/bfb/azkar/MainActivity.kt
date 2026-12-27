@@ -8752,28 +8752,37 @@ private fun HomeDashboardScreen(
             resolveDailyPlanOperationalDate(instant, operationalDayMode, zone) { date -> prayerTimesFor(config, date) }
         }
     }.getOrNull()
-    val operationalDate = remember(operationalDayMode, prayerSettings, clock / 60_000L) {
-        operationalDateAt(Instant.ofEpochMilli(clock)) ?: LocalDate.now()
+    val operationalDateResult = remember(operationalDayMode, prayerSettings, clock / 60_000L) {
+        operationalDateAt(Instant.ofEpochMilli(clock))
     }
-    val totalsByOperationalDate = remember(counterEvents, operationalDayMode, prayerSettings, operationalDate, clock / 60_000L) {
-        counterEvents.groupBy { event -> operationalDateAt(Instant.ofEpochMilli(event.occurredAtEpochMillis)) }
+    val operationalDateError = if (operationalDateResult == null) {
+        "تعذر تحديد اليوم التشغيلي. اضبط مواقيت الصلاة والمنطقة الزمنية من إعدادات الصلاة."
+    } else null
+    // This fallback keeps composition type-stable only; date-scoped data is withheld on error.
+    val operationalDate = operationalDateResult ?: LocalDate.now()
+    val totalsByOperationalDate = remember(counterEvents, operationalDayMode, prayerSettings, operationalDate, operationalDateError, clock / 60_000L) {
+        if (operationalDateError != null) emptyMap()
+        else counterEvents.groupBy { event -> operationalDateAt(Instant.ofEpochMilli(event.occurredAtEpochMillis)) }
             .mapValues { (_, events) -> events.sumOf { event -> event.delta }.coerceAtLeast(0) }
     }
-    val weeklyActivity = remember(totalsByOperationalDate, operationalDate) {
-        (6 downTo 0).map { offset -> totalsByOperationalDate[operationalDate.minusDays(offset.toLong())] ?: 0 }
+    val weeklyActivity = remember(totalsByOperationalDate, operationalDate, operationalDateError) {
+        if (operationalDateError != null) List(7) { 0 }
+        else (6 downTo 0).map { offset -> totalsByOperationalDate[operationalDate.minusDays(offset.toLong())] ?: 0 }
     }
-    val todayAdhkarTotal = totalsByOperationalDate[operationalDate] ?: 0
+    val todayAdhkarTotal = if (operationalDateError == null) totalsByOperationalDate[operationalDate] ?: 0 else 0
     val activeOperationalDates = remember(totalsByOperationalDate) {
         totalsByOperationalDate.filterValues { it > 0 }.keys.filterNotNull().toSet()
     }
-    val streakDays = remember(activeOperationalDates, operationalDate) {
-        var day = if (operationalDate in activeOperationalDates) operationalDate else operationalDate.minusDays(1)
-        var streak = 0
-        while (day in activeOperationalDates && streak < 365) { streak++; day = day.minusDays(1) }
-        streak
+    val streakDays = remember(activeOperationalDates, operationalDate, operationalDateError) {
+        if (operationalDateError != null) 0 else {
+            var day = if (operationalDate in activeOperationalDates) operationalDate else operationalDate.minusDays(1)
+            var streak = 0
+            while (day in activeOperationalDates && streak < 365) { streak++; day = day.minusDays(1) }
+            streak
+        }
     }
-    val todayPlanSource = remember(context, operationalDate, clock / 60_000L) {
-        runCatching {
+    val todayPlanSource = remember(context, operationalDate, operationalDateError, clock / 60_000L) {
+        if (operationalDateError != null) null else runCatching {
             val closureStore = ai.bfb.azkar.data.dailyplan.DailyPlanClosureStore(context.applicationContext)
             ai.bfb.azkar.data.dailyplan.DailyPlanDashboardSourceResolver(
                 ai.bfb.azkar.data.dailyplan.DailyPlanProjectionCoordinator(
@@ -8788,15 +8797,17 @@ private fun HomeDashboardScreen(
         ?.projection?.items.orEmpty()
     val todayPlanClosed = todayPlanSource is ai.bfb.azkar.data.dailyplan.DailyPlanDashboardSource.Closed ||
         todayPlanSource is ai.bfb.azkar.data.dailyplan.DailyPlanDashboardSource.ClosedV2
-    val todayPlanUnavailable = todayPlanSource == null ||
+    val todayPlanUnavailable = operationalDateError != null || todayPlanSource == null ||
         todayPlanSource is ai.bfb.azkar.data.dailyplan.DailyPlanDashboardSource.LegacyFallback
     val todayPlanEmptyLabel = when {
+        operationalDateError != null -> operationalDateError
         todayPlanClosed -> "هذا اليوم محفوظ في سجل الإنجاز."
         todayPlanUnavailable -> "تعذر تحميل بيانات هذا اليوم في مساحة الخطة الحالية."
         else -> "لا توجد مهام بعد."
     }
-    val dailyPlanDhikrProgress = remember(context, operationalDate, clock / 60_000L) {
-        runCatching { DailyPlanDhikrProgressStore(context).load(operationalDate).counts }.getOrDefault(emptyMap())
+    val dailyPlanDhikrProgress = remember(context, operationalDate, operationalDateError, clock / 60_000L) {
+        if (operationalDateError != null) emptyMap()
+        else runCatching { DailyPlanDhikrProgressStore(context).load(operationalDate).counts }.getOrDefault(emptyMap())
     }
     val todayPlanCompletionById = remember(context, operationalDate, clock / 60_000L, todayPlanItems, dailyPlanDhikrProgress) {
         val closureStore = ai.bfb.azkar.data.dailyplan.DailyPlanClosureStore(context.applicationContext)
