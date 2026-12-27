@@ -27589,7 +27589,7 @@
       "id": 262,
       "name": "",
       "text": "«اللَّهُمَّ رَبَّ النَّاسِ، مُذْهِبَ الْبَاسِ، اشْفِ أَنْتَ الشَّافِي، لَا شَافِيَ إِلَّا أَنْتَ، شِفَاءً لَا يُغَادِرُ سَقَمًا».",
-      "benefit": "رُقْيَةٌ نَبَوِيَّةٌ مُجَرَّبَةٌ لِإِذْهَابِ الْبَأْسِ وَالشِّفَاءِ مِنَ السِّحْرِ وَالْمَسِّ وَالْأَمْرَاضِ.",
+      "benefit": "دُعَاءٌ نَبَوِيٌّ فِي رُقْيَةِ الْمَرِيضِ وَسُؤَالِ اللَّهِ الشِّفَاءَ وَذَهَابِ الْبَأْسِ.",
       "default_count": "مَرَّةً وَاحِدَةً",
       "source": "رَوَاهُ الْبُخَارِيُّ (5742).",
       "reliability": "موثوق",
@@ -27649,8 +27649,8 @@
         ],
         "source_status": "موثوق (تصنيف المصدر؛ لا يغني عن حكم المراجعة)",
         "verdict": "صحيح متفق عليه في رقية المريض؛ العدد الثلاثي غير ثابت في هذين المرجعين",
-        "detail": "ورد في البخاري 5743 ومسلم 2191 في رقية المريض. لفظ الروايتين يثبت الدعاء والمسح باليد، ولا يثبت في هذين المرجعين عدد ثلاث مرات على وجه التخصيص. معرف المصدر 262 صيغة أخرى في رقية المريض من الحديث نفسه، مع اختلاف «مذهب البأس/أذهب البأس»؛ لا يثبت تخصيص الثلاث من البخاري 5742.",
-        "action": "يعتمد الدعاء عند رقية المريض؛ يحذف تحديد ثلاث مرات ما لم يسند إلى رواية مستقلة.",
+        "detail": "ورد في البخاري 5743 ومسلم 2191 في رقية المريض. لفظ الروايتين يثبت الدعاء والمسح باليد، ولا يثبت في هذين المرجعين عدد ثلاث مرات على وجه التخصيص. معرف المصدر 262 صيغة أخرى في رقية المريض من الحديث نفسه، مع اختلاف «مذهب البأس/أذهب البأس»؛ لا يثبت تخصيص الثلاث من البخاري 5742. ولا يدل المرجع على تخصيص الدعاء بالسحر أو المس؛ لذلك صيغت الفائدة على سياق رقية المريض، مع حفظ فائدة المصدر الأصلية في source_benefit_original.",
+        "action": "يعتمد الدعاء في رقية المريض؛ لا تُنسب إليه خصوصية للسحر أو المس دون دليل مستقل، والعدد الثلاثي غير ثابت في المرجعين.",
         "references": [
           "https://sunnah.com/bukhari:5743",
           "https://sunnah.com/muslim:2191"
@@ -27686,7 +27686,8 @@
           "editable": true,
           "rule_id": null
         }
-      }
+      },
+      "source_benefit_original": "رُقْيَةٌ نَبَوِيَّةٌ مُجَرَّبَةٌ لِإِذْهَابِ الْبَأْسِ وَالشِّفَاءِ مِنَ السِّحْرِ وَالْمَسِّ وَالْأَمْرَاضِ."
     },
     {
       "id": 263,
@@ -67519,7 +67520,7 @@
   "update_metadata": {
     "dataset_id": "azkar-encyclopedia-v12",
     "release_version": "12.0.1",
-    "revision": 6,
+    "revision": 7,
     "updated_at": "2026-12-27",
     "schema_version": 3,
     "minimum_app_content_schema_version": 3,
@@ -67623,6 +67624,18 @@
         "Restored the explicit pending decision for candidate pair 198/342: removed the unapproved duplicateOf relation, restored record 342 as an independent canonical item, and preserved its blank source name, full text, citation, count, and provenance.",
         "Restored record 342 to its prior parent group_010 and existing subgroup group_010_sub_04. The pair remains pending reconciliation of Ahmad numbering 20430 versus 20428; no new taxonomy or subgroup was created.",
         "Recomputed totals: canonical records=412; runtime group references=623; canonical source-matrix references=577; subgroup references=699; curated subgroup references=275."
+      ]
+    },
+    {
+      "version": "12.0.1",
+      "revision": 7,
+      "date": "2026-12-27",
+      "added_record_ids": [],
+      "expanded_record_ids": [],
+      "changes": [
+        "Corrected the benefit wording for record 262 to match the cited context of ruqya for an ill person; the cited references do not establish a specific benefit for sihr or possession.",
+        "Preserved the original source benefit verbatim in source_benefit_original and documented the scope of the correction in editorial_review.",
+        "No dhikr text, source citation, count, group membership, subgroup membership, or taxonomy was changed."
       ]
     }
   ]
