@@ -10254,3 +10254,5 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [ ] Complete the lossless migration decision for historical date-keyed plans and their progress/closure records; keep legacy mapper/payload/journal readers until verified migration is committed.
 - [ ] Finish static reference inventory across all runtime/storage callers and prove no obsolete group creator or old preference namespace remains active outside one-time migration.
 - [ ] Device acceptance only after an explicit APK build request. No APK or emulator is authorized in this work item.
+- [x] Add cross-layer regression test proving Daily Plan selection membership survives save/reload through the shared user-group controller.
+- [ ] Pass exact-main unit tests, Android test compilation, Kotlin compilation, and lint.
