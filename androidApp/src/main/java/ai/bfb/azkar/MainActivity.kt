@@ -4064,6 +4064,7 @@ private fun AzkarApp(
                 ) {
                     WidgetStudioScreen(
                         adhkarOptions = allAdhkar,
+                v12SourcePackage = contentPackages.firstOrNull(),
                         background = palette.background,
                         surface = palette.surface,
                         accent = palette.accent,
