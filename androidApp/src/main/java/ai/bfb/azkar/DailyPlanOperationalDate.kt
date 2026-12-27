@@ -35,8 +35,6 @@ internal fun resolveOperationalDateForMode(
     val config = requireNotNull(prayerConfig) { "اضبط مواقيت الصلاة أولاً لاستخدام حد الفجر أو المغرب." }
     return resolveDailyPlanOperationalDate(instant, mode, zone) { date -> prayerTimesFor(config, date) }
 }
-internal fun resolveOperationalDateForMode(
-}
 
 internal fun resolveDailyPlanOperationalDate(
     instant: Instant,
