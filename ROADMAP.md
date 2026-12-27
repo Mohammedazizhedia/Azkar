@@ -1,3 +1,14 @@
+## 2026-12-27 — V12 canonical reuse and sequence support
+
+- [x] Resolve exact-text aliases 416→23, 210→280, 409→281, 410→282, 411→191.
+- [x] Preserve source rows and all count/source variants; apply context-specific count overrides.
+- [x] Add ordered post-prayer tasbih sequence (33+33+33+1) using canonical references.
+- [x] Canonicalize runtime references for existing aliases 52, 159, 305, 342, 344, and 414.
+- [x] Validate group/subgroup/sequence references and recompute counts.
+- [ ] Reconcile food wording/source variants 316/412 without flattening distinct hadith wordings.
+- [ ] Integrate sequence_catalog and group/subgroup count overrides into the app runtime; do not claim UI support until code/tests confirm it.
+- [ ] Continue primary-source coverage review for Quranic supplications, prophetic supplications, and daily-life adhkar.
+
 ## 2026-12-27 — V12 thematic subgroup coverage
 
 - [x] Audit all 28 parent groups and their unassigned subgroup placements.
