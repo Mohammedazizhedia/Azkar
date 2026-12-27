@@ -6295,3 +6295,12 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - GitHub Actions V13 validation: PASS — run 52128894185. Android verification/build jobs were skipped; no APK was built.
 - V12 remains unchanged and canonical for the app; V13 remains an independent unmerged draft.
 - Commit: 6150ab423eaf8e22d11cb1892ae97fe1c8430420.
+
+## 2026-12-27 — Unified counter system: approved behavior and implementation gate
+
+- Confirmed V12 remains the only Android runtime content source. V13 stays a separate draft under work; do not merge it or redirect the app until the user explicitly approves a completed V13.
+- Approved one app-wide operational-day preference with exactly three choices: midnight (00:00 / 12:00 AM), Fajr-to-Fajr, and Maghrib-to-Maghrib. The selected choice must govern every daily counter and daily summary, not only Daily Plan. Preserve and migrate the existing Daily Plan preference without resetting user data.
+- Approved counter layers: (1) independent progress for each dhikr placement inside each group, (2) daily total across all successful dhikr increments within the selected operational day, (3) lifetime total per canonical dhikr across its group placements, and (4) one app-wide lifetime total across all adhkar. The app-wide total increments once per accepted tap and is corrected by a genuine undo/decrement; presentation reset, hiding completed items, group reset, and operational-day rollover must not erase lifetime history.
+- Daily rollover changes only the daily aggregation window; it must not clear placement progress, canonical lifetime totals, or the app-wide lifetime total. Hide/show is presentation-only. Reset actions must state their scope and never silently erase another counter layer.
+- Implementation is not yet complete. Current code has a Daily Plan-only operational-day preference, canonical lifetime totals, and an activity event log pruned to 365 days; it does not yet provide one global preference across all counter surfaces or a durable all-time aggregate. Do not report this specification as shipped until code, migration, tests, and UI are verified.
+- Approved behavior documented in docs/UNIFIED_ADHKAR_COUNTER_SYSTEM_SPEC.md. V12 remains active; V13 remains isolated. The three operational-day choices are midnight (00:00), Fajr-to-Fajr, and Maghrib-to-Maghrib for the whole app. The counter contract includes per-placement, daily aggregate, canonical lifetime, and app-wide lifetime totals. Implementation and tests remain pending; do not describe this as shipped.
