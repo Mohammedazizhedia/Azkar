@@ -3411,7 +3411,8 @@ private fun AzkarApp(
                                     val undoEntry = DhikrCompletionUndo(
                                         dhikrId = progressId,
                                         previousCount = count.coerceAtLeast(0),
-                                        target = target.coerceAtLeast(1)
+                                        target = target.coerceAtLeast(1),
+                                        eventId = counterEventId
                                     )
                                     if (dailyPlanSessionDhikrIds != null) {
                                         planSessionCompletionUndoStack = pushDhikrCompletionUndo(planSessionCompletionUndoStack, undoEntry)
