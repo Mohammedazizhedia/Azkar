@@ -1,7 +1,7 @@
 {
   "title": "موسوعة الأذكار الشاملة V13 — مسودة مستقلة قابلة للدمج",
   "schema_version": 3,
-  "total_unique_items": 415,
+  "total_unique_items": 422,
   "sheets": [
     "الأوراد اليومية",
     "أدعية القرآن",
@@ -44442,6 +44442,314 @@
           "rule_id": null
         }
       }
+    },
+    {
+      "id": 450,
+      "name": "حديث أبي ذر: يا عبادي إني حرمت الظلم على نفسي",
+      "text": "يا عبادي! إني حرمت الظلم على نفسي وجعلته بينكم محرما، فلا تظالموا. يا عبادي! كلكم ضال إلا من هديته، فاستهدوني أهدكم. يا عبادي! كلكم جائع إلا من أطعمته، فاستطعموني أطعمكم. يا عبادي! كلكم عار إلا من كسوته، فاستكسوني أكسكم. يا عبادي! إنكم تخطئون بالليل والنهار، وأنا أغفر الذنوب جميعا، فاستغفروني أغفر لكم. يا عبادي! إنكم لن تبلغوا ضري فتضروني، ولن تبلغوا نفعي فتنفعوني. يا عبادي! لو أن أولكم وآخركم وإنسكم وجنكم كانوا على أتقى قلب رجل واحد منكم، ما زاد ذلك في ملكي شيئا. يا عبادي! لو أن أولكم وآخركم وإنسكم وجنكم كانوا على أفجر قلب رجل واحد، ما نقص ذلك من ملكي شيئا. يا عبادي! لو أن أولكم وآخركم وإنسكم وجنكم قاموا في صعيد واحد فسألوني، فأعطيت كل إنسان مسألته، ما نقص ذلك مما عندي إلا كما ينقص المخيط إذا أدخل البحر. يا عبادي! إنما هي أعمالكم أحصيها لكم، ثم أوفيكم إياها، فمن وجد خيرا فليحمد الله، ومن وجد غير ذلك فلا يلومن إلا نفسه.",
+      "plain_text": "يا عبادي إني حرمت الظلم على نفسي وجعلته بينكم محرما فلا تظالموا ... إنما هي أعمالكم أحصيها لكم ثم أوفيكم إياها فمن وجد خيرا فليحمد الله ومن وجد غير ذلك فلا يلومن إلا نفسه.",
+      "benefit": "حديث جامع في تحريم الظلم، وافتقار الخلق إلى هداية الله ورزقه ومغفرته، وبيان كمال غناه وعدله وإحصاء الأعمال.",
+      "source": "صحيح مسلم، كتاب البر والصلة والآداب، حديث أبي ذر رقم 2577.",
+      "reliability": "صحيح؛ أخرجه مسلم (2577)، وهو من أفراد مسلم على البخاري.",
+      "narrator": "أبو ذر الغفاري رضي الله عنه",
+      "groups": [
+        "الأحاديث القدسية"
+      ],
+      "group_ids": [
+        "group_029"
+      ],
+      "source_ids": [],
+      "count_variants": [],
+      "local_numbers": {
+        "الأحاديث القدسية": 1
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [],
+      "source_group_rows": {},
+      "source_local_numbers": {},
+      "source_subgroups": {},
+      "editorialStatus": "reviewed_sahih",
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "curated_runtime",
+        "source_status": "صحيح؛ أخرجه مسلم (2577)، وهو من أفراد مسلم على البخاري.",
+        "verdict": "صحيح؛ أخرجه مسلم (2577)، وهو من أفراد مسلم على البخاري.",
+        "detail": "تم التحقق من متن الحديث وراويه ومصدره ورقمه. رواية مسلم التامة؛ توجد فروق يسيرة في ألفاظ الروايات.",
+        "action": "يُحفظ كحديث قدسي مستقل للقراءة والتدبر، لا كذكر ذي عدد تكرار. لا ينسب إليه عدد تعبدي أو توقيت مخصوص.",
+        "references": [
+          "https://dorar.net/h/kUubJmRB?osoul=1"
+        ],
+        "review_batch": "v13_hadith_qudsi_batch_1_2026_12_27"
+      },
+      "review_workflow_status": "completed",
+      "content_type": "hadith_qudsi",
+      "count_policy": "not_applicable_not_a_repetition_dhikr",
+      "count_note": "حديث للقراءة والتدبر؛ لا يحدد له عدد تكرار تعبدي."
+    },
+    {
+      "id": 451,
+      "name": "حديث أبي هريرة: أنا عند ظن عبدي بي",
+      "text": "أنا عند ظن عبدي بي، وأنا معه إذا ذكرني، فإن ذكرني في نفسه ذكرته في نفسي، وإن ذكرني في ملإ ذكرته في ملإ خير منهم، وإن تقرب إلي بشبر تقربت إليه ذراعا، وإن تقرب إلي ذراعا تقربت إليه باعا، وإن أتاني يمشي أتيته هرولة.",
+      "plain_text": "أنا عند ظن عبدي بي وأنا معه إذا ذكرني ... وإن أتاني يمشي أتيته هرولة.",
+      "benefit": "يبين الحديث فضل ذكر الله وحسن الظن به والتقرب إليه بالطاعة.",
+      "source": "صحيح البخاري، حديث رقم 7405؛ وصحيح مسلم، حديث رقم 2675، عن أبي هريرة.",
+      "reliability": "صحيح؛ متفق عليه (البخاري 7405، مسلم 2675) مع اختلاف يسير في اللفظ.",
+      "narrator": "أبو هريرة رضي الله عنه",
+      "groups": [
+        "الأحاديث القدسية"
+      ],
+      "group_ids": [
+        "group_029"
+      ],
+      "source_ids": [],
+      "count_variants": [],
+      "local_numbers": {
+        "الأحاديث القدسية": 2
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [],
+      "source_group_rows": {},
+      "source_local_numbers": {},
+      "source_subgroups": {},
+      "editorialStatus": "reviewed_sahih",
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "curated_runtime",
+        "source_status": "صحيح؛ متفق عليه (البخاري 7405، مسلم 2675) مع اختلاف يسير في اللفظ.",
+        "verdict": "صحيح؛ متفق عليه (البخاري 7405، مسلم 2675) مع اختلاف يسير في اللفظ.",
+        "detail": "تم التحقق من متن الحديث وراويه ومصدره ورقمه. اعتمد لفظ البخاري 7405؛ وفي رواية مسلم فروق يسيرة.",
+        "action": "يُحفظ كحديث قدسي مستقل للقراءة والتدبر، لا كذكر ذي عدد تكرار. لا ينسب إليه عدد تعبدي أو توقيت مخصوص.",
+        "references": [
+          "https://dorar.net/h/hjugjsr9/osoul"
+        ],
+        "review_batch": "v13_hadith_qudsi_batch_1_2026_12_27"
+      },
+      "review_workflow_status": "completed",
+      "content_type": "hadith_qudsi",
+      "count_policy": "not_applicable_not_a_repetition_dhikr",
+      "count_note": "حديث للقراءة والتدبر؛ لا يحدد له عدد تكرار تعبدي."
+    },
+    {
+      "id": 452,
+      "name": "حديث أبي هريرة: من عادى لي وليا",
+      "text": "إن الله قال: من عادى لي وليا فقد آذنته بالحرب، وما تقرب إلي عبدي بشيء أحب إلي مما افترضت عليه، وما يزال عبدي يتقرب إلي بالنوافل حتى أحبه، فإذا أحببته كنت سمعه الذي يسمع به، وبصره الذي يبصر به، ويده التي يبطش بها، ورجله التي يمشي بها، وإن سألني لأعطينه، ولئن استعاذني لأعيذنه، وما ترددت عن شيء أنا فاعله ترددي عن نفس المؤمن؛ يكره الموت وأنا أكره مساءته.",
+      "plain_text": "من عادى لي وليا فقد آذنته بالحرب ... وما ترددت عن شيء أنا فاعله ترددي عن نفس المؤمن.",
+      "benefit": "يبين منزلة الفرائض والنوافل وفضل ولاية الله والتحذير من معاداة أوليائه.",
+      "source": "صحيح البخاري، كتاب الرقاق، حديث رقم 6502، عن أبي هريرة.",
+      "reliability": "صحيح؛ أخرجه البخاري (6502)، وهو من أفراده على مسلم.",
+      "narrator": "أبو هريرة رضي الله عنه",
+      "groups": [
+        "الأحاديث القدسية"
+      ],
+      "group_ids": [
+        "group_029"
+      ],
+      "source_ids": [],
+      "count_variants": [],
+      "local_numbers": {
+        "الأحاديث القدسية": 3
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [],
+      "source_group_rows": {},
+      "source_local_numbers": {},
+      "source_subgroups": {},
+      "editorialStatus": "reviewed_sahih",
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "curated_runtime",
+        "source_status": "صحيح؛ أخرجه البخاري (6502)، وهو من أفراده على مسلم.",
+        "verdict": "صحيح؛ أخرجه البخاري (6502)، وهو من أفراده على مسلم.",
+        "detail": "تم التحقق من متن الحديث وراويه ومصدره ورقمه. أثبت النص على لفظ البخاري.",
+        "action": "يُحفظ كحديث قدسي مستقل للقراءة والتدبر، لا كذكر ذي عدد تكرار. لا ينسب إليه عدد تعبدي أو توقيت مخصوص.",
+        "references": [
+          "https://dorar.net/h/wQQEQADi?osoul=1"
+        ],
+        "review_batch": "v13_hadith_qudsi_batch_1_2026_12_27"
+      },
+      "review_workflow_status": "completed",
+      "content_type": "hadith_qudsi",
+      "count_policy": "not_applicable_not_a_repetition_dhikr",
+      "count_note": "حديث للقراءة والتدبر؛ لا يحدد له عدد تكرار تعبدي."
+    },
+    {
+      "id": 453,
+      "name": "حديث ابن عباس: كتابة الحسنات والسيئات",
+      "text": "إن الله كتب الحسنات والسيئات، ثم بين ذلك، فمن هم بحسنة فلم يعملها كتبها الله له عنده حسنة كاملة، فإن هو هم بها فعملها كتبها الله له عنده عشر حسنات إلى سبعمائة ضعف إلى أضعاف كثيرة، ومن هم بسيئة فلم يعملها كتبها الله له عنده حسنة كاملة، فإن هو هم بها فعملها كتبها الله له سيئة واحدة.",
+      "plain_text": "إن الله كتب الحسنات والسيئات ثم بين ذلك فمن هم بحسنة فلم يعملها كتبها الله له عنده حسنة كاملة ... ومن هم بسيئة فعملها كتبها الله له سيئة واحدة.",
+      "benefit": "يبين الحديث سعة فضل الله في كتابة الحسنات ومضاعفتها، وعدله في كتابة السيئات.",
+      "source": "صحيح البخاري، حديث رقم 6491؛ وصحيح مسلم، حديث رقم 131، عن ابن عباس.",
+      "reliability": "صحيح؛ متفق عليه، واللفظ المختار للبخاري مع اختلاف يسير.",
+      "narrator": "عبد الله بن عباس رضي الله عنهما",
+      "groups": [
+        "الأحاديث القدسية"
+      ],
+      "group_ids": [
+        "group_029"
+      ],
+      "source_ids": [],
+      "count_variants": [],
+      "local_numbers": {
+        "الأحاديث القدسية": 4
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [],
+      "source_group_rows": {},
+      "source_local_numbers": {},
+      "source_subgroups": {},
+      "editorialStatus": "reviewed_sahih",
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "curated_runtime",
+        "source_status": "صحيح؛ متفق عليه، واللفظ المختار للبخاري مع اختلاف يسير.",
+        "verdict": "صحيح؛ متفق عليه، واللفظ المختار للبخاري مع اختلاف يسير.",
+        "detail": "تم التحقق من متن الحديث وراويه ومصدره ورقمه. في إحدى روايات مسلم زيادة: «ومحاها الله، ولا يهلك على الله إلا هالك».",
+        "action": "يُحفظ كحديث قدسي مستقل للقراءة والتدبر، لا كذكر ذي عدد تكرار. لا ينسب إليه عدد تعبدي أو توقيت مخصوص.",
+        "references": [
+          "https://dorar.net/h/5Tnuuezw/osoul"
+        ],
+        "review_batch": "v13_hadith_qudsi_batch_1_2026_12_27"
+      },
+      "review_workflow_status": "completed",
+      "content_type": "hadith_qudsi",
+      "count_policy": "not_applicable_not_a_repetition_dhikr",
+      "count_note": "حديث للقراءة والتدبر؛ لا يحدد له عدد تكرار تعبدي."
+    },
+    {
+      "id": 454,
+      "name": "حديث أبي هريرة: قسمت الصلاة بيني وبين عبدي",
+      "text": "قال الله تعالى: قسمت الصلاة بيني وبين عبدي نصفين، ولعبدي ما سأل، فإذا قال العبد: الحمد لله رب العالمين، قال الله تعالى: حمدني عبدي، وإذا قال: الرحمن الرحيم، قال الله تعالى: أثنى علي عبدي، وإذا قال: مالك يوم الدين، قال: مجدني عبدي (وقال مرة: فوض إلي عبدي)، فإذا قال: إياك نعبد وإياك نستعين، قال: هذا بيني وبين عبدي ولعبدي ما سأل، فإذا قال: اهدنا الصراط المستقيم صراط الذين أنعمت عليهم غير المغضوب عليهم ولا الضالين، قال: هذا لعبدي ولعبدي ما سأل.",
+      "plain_text": "قسمت الصلاة بيني وبين عبدي نصفين ولعبدي ما سأل ... هذا لعبدي ولعبدي ما سأل.",
+      "benefit": "يبين عظمة سورة الفاتحة وما اشتملت عليه من حمد وثناء وعبودية ودعاء، ومناجاة العبد لربه في الصلاة.",
+      "source": "صحيح مسلم، كتاب الصلاة، حديث رقم 395، عن أبي هريرة.",
+      "reliability": "صحيح؛ أخرجه مسلم (395).",
+      "narrator": "أبو هريرة رضي الله عنه",
+      "groups": [
+        "الأحاديث القدسية"
+      ],
+      "group_ids": [
+        "group_029"
+      ],
+      "source_ids": [],
+      "count_variants": [],
+      "local_numbers": {
+        "الأحاديث القدسية": 5
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [],
+      "source_group_rows": {},
+      "source_local_numbers": {},
+      "source_subgroups": {},
+      "editorialStatus": "reviewed_sahih",
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "curated_runtime",
+        "source_status": "صحيح؛ أخرجه مسلم (395).",
+        "verdict": "صحيح؛ أخرجه مسلم (395).",
+        "detail": "تم التحقق من متن الحديث وراويه ومصدره ورقمه. ورد في رواية: «مجدني عبدي»، وفي أخرى: «فوض إلي عبدي».",
+        "action": "يُحفظ كحديث قدسي مستقل للقراءة والتدبر، لا كذكر ذي عدد تكرار. لا ينسب إليه عدد تعبدي أو توقيت مخصوص.",
+        "references": [
+          "https://dorar.net/h/wKoR7HFu/osoul"
+        ],
+        "review_batch": "v13_hadith_qudsi_batch_1_2026_12_27"
+      },
+      "review_workflow_status": "completed",
+      "content_type": "hadith_qudsi",
+      "count_policy": "not_applicable_not_a_repetition_dhikr",
+      "count_note": "حديث للقراءة والتدبر؛ لا يحدد له عدد تكرار تعبدي."
+    },
+    {
+      "id": 455,
+      "name": "حديث أنس: يا ابن آدم إنك ما دعوتني ورجوتني",
+      "text": "قال الله تبارك وتعالى: يا ابن آدم، إنك ما دعوتني ورجوتني غفرت لك على ما كان فيك ولا أبالي. يا ابن آدم، لو بلغت ذنوبك عنان السماء ثم استغفرتني غفرت لك ولا أبالي. يا ابن آدم، إنك لو أتيتني بقراب الأرض خطايا ثم لقيتني لا تشرك بي شيئا لأتيتك بقرابها مغفرة.",
+      "plain_text": "يا ابن آدم إنك ما دعوتني ورجوتني غفرت لك ... لأتيتك بقرابها مغفرة.",
+      "benefit": "حديث في سعة مغفرة الله وفضل الدعاء والاستغفار والتوحيد.",
+      "source": "سنن الترمذي، حديث رقم 3540، عن أنس بن مالك؛ وأخرجه أحمد (13493) مختصرا بمعناه.",
+      "reliability": "حسنه الترمذي وقال: حسن غريب؛ وصححه الألباني في صحيح الترمذي (3540). تُحفظ اختلافات الحكم ولا يختزل التخريج في وصف واحد.",
+      "narrator": "أنس بن مالك رضي الله عنه",
+      "groups": [
+        "الأحاديث القدسية"
+      ],
+      "group_ids": [
+        "group_029"
+      ],
+      "source_ids": [],
+      "count_variants": [],
+      "local_numbers": {
+        "الأحاديث القدسية": 6
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [],
+      "source_group_rows": {},
+      "source_local_numbers": {},
+      "source_subgroups": {},
+      "editorialStatus": "reviewed_hasan_grade_variance",
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "curated_runtime",
+        "source_status": "حسنه الترمذي وقال: حسن غريب؛ وصححه الألباني في صحيح الترمذي (3540). تُحفظ اختلافات الحكم ولا يختزل التخريج في وصف واحد.",
+        "verdict": "حسنه الترمذي وقال: حسن غريب؛ وصححه الألباني في صحيح الترمذي (3540). تُحفظ اختلافات الحكم ولا يختزل التخريج في وصف واحد.",
+        "detail": "تم التحقق من متن الحديث وراويه ومصدره ورقمه. التخريج والحكم: الترمذي قال حسن غريب، والألباني صححه.",
+        "action": "يُحفظ كحديث قدسي مستقل للقراءة والتدبر، لا كذكر ذي عدد تكرار. لا ينسب إليه عدد تعبدي أو توقيت مخصوص.",
+        "references": [
+          "https://dorar.net/h/wOS7HjSK?osoul=1"
+        ],
+        "review_batch": "v13_hadith_qudsi_batch_1_2026_12_27"
+      },
+      "review_workflow_status": "completed",
+      "content_type": "hadith_qudsi",
+      "count_policy": "not_applicable_not_a_repetition_dhikr",
+      "count_note": "حديث للقراءة والتدبر؛ لا يحدد له عدد تكرار تعبدي."
+    },
+    {
+      "id": 456,
+      "name": "حديث أبي هريرة: كل عمل ابن آدم له إلا الصيام",
+      "text": "قال الله: كل عمل ابن آدم له، إلا الصيام، فإنه لي وأنا أجزي به، والصيام جنة، وإذا كان يوم صوم أحدكم فلا يرفث ولا يصخب، فإن سابه أحد أو قاتله فليقل: إني امرؤ صائم. والذي نفس محمد بيده، لخلوف فم الصائم أطيب عند الله من ريح المسك. للصائم فرحتان يفرحهما: إذا أفطر فرح، وإذا لقي ربه فرح بصومه.",
+      "plain_text": "كل عمل ابن آدم له إلا الصيام فإنه لي وأنا أجزي به ... وللصائم فرحتان يفرحهما.",
+      "benefit": "يبين فضل الصيام والإخلاص فيه وما أعد الله للصائم من الجزاء.",
+      "source": "صحيح البخاري، حديث رقم 1904؛ وصحيح مسلم، حديث رقم 1151، عن أبي هريرة.",
+      "reliability": "صحيح؛ متفق عليه مع اختلاف يسير في اللفظ.",
+      "narrator": "أبو هريرة رضي الله عنه",
+      "groups": [
+        "الأحاديث القدسية"
+      ],
+      "group_ids": [
+        "group_029"
+      ],
+      "source_ids": [],
+      "count_variants": [],
+      "local_numbers": {
+        "الأحاديث القدسية": 7
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [],
+      "source_group_rows": {},
+      "source_local_numbers": {},
+      "source_subgroups": {},
+      "editorialStatus": "reviewed_sahih",
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "curated_runtime",
+        "source_status": "صحيح؛ متفق عليه مع اختلاف يسير في اللفظ.",
+        "verdict": "صحيح؛ متفق عليه مع اختلاف يسير في اللفظ.",
+        "detail": "تم التحقق من متن الحديث وراويه ومصدره ورقمه. اعتمد النص المجموع من لفظ البخاري ومسلم؛ لا يدمج اختلاف الألفاظ على أنه لفظ حرفي واحد.",
+        "action": "يُحفظ كحديث قدسي مستقل للقراءة والتدبر، لا كذكر ذي عدد تكرار. لا ينسب إليه عدد تعبدي أو توقيت مخصوص.",
+        "references": [
+          "https://dorar.net/h/pKnMbySM/osoul"
+        ],
+        "review_batch": "v13_hadith_qudsi_batch_1_2026_12_27"
+      },
+      "review_workflow_status": "completed",
+      "content_type": "hadith_qudsi",
+      "count_policy": "not_applicable_not_a_repetition_dhikr",
+      "count_note": "حديث للقراءة والتدبر؛ لا يحدد له عدد تكرار تعبدي."
     }
   ],
   "by_sheet": {
@@ -64769,7 +65077,15 @@
       "id": "group_029",
       "name": "الأحاديث القدسية",
       "source": "curated_runtime",
-      "item_ids": [],
+      "item_ids": [
+        450,
+        451,
+        452,
+        453,
+        454,
+        455,
+        456
+      ],
       "count_overrides": {},
       "count_rules": [],
       "count_policy": "prefer_ijtihadi_then_default",
@@ -64780,13 +65096,13 @@
   ],
   "group_catalog_summary": {
     "group_count": 29,
-    "unique_item_count": 415,
+    "unique_item_count": 422,
     "membership_reference_count": 576,
     "duplicate_item_payloads_in_groups": 0,
     "membership_source": "master_items[].source_matrix_groups",
     "source_matrix_memberships_match": true,
-    "runtime_membership_reference_count": 627,
-    "curated_runtime_membership_reference_count": 51,
+    "runtime_membership_reference_count": 634,
+    "curated_runtime_membership_reference_count": 58,
     "raw_source_matrix_membership_count": 579,
     "canonicalized_source_matrix_membership_count": 576,
     "curated_runtime_memberships": 265
@@ -66646,7 +66962,15 @@
     {
       "group_id": "group_029",
       "subgroups": [],
-      "unassigned_item_ids": []
+      "unassigned_item_ids": [
+        450,
+        451,
+        452,
+        453,
+        454,
+        455,
+        456
+      ]
     }
   ],
   "subgroup_catalog_summary": {
@@ -66654,7 +66978,7 @@
     "parent_group_count": 29,
     "subgroup_count": 110,
     "explicit_subgroup_memberships": 709,
-    "group_items_without_source_subgroup": 2,
+    "group_items_without_source_subgroup": 9,
     "note": "الفروع الفرعية تشير إلى السجلات الموحدة ولا تنسخ نصوصها؛ وقد تتكرر الإشارة إلى السجل نفسه في أكثر من فرع موضوعي، ويزال التكرار فقط عند تكوين مجموعة مركبة. توسعت الأوراد اليومية بفروع العين والحسد أولًا، ثم آيات الرقية المتعلقة بالسحر، ثم الأدعية والرقى العامة المصاحبة، مع إعادة استخدام السجلات الموجودة وعدم تغيير عضويات مصفوفة المصدر. توسعت الطهارة باستخدام سجلي دخول وخروج الخلاء (236، 237)، مع إبقاء ذكر ما بعد الوضوء في السجل الموجود (320) دون إنشاء نسخة. أضيف السجل 412 لتجميع لفظ التسمية قبل الطعام ولفظ التسمية عند النسيان مع توثيق مصادر كل سياق، وأضيف سجل عيادة المريض (413). وأُحيل سجل الرجوع من السفر (414) إلى السجل الموحد المطابق (324) مع حفظ بيانات المصدر. أضيفت فروع تشغيلية مكملة للأدعية القرآنية والرزق والرقية وأذكار الصلاة بإعادة استخدام السجلات الموجودة. أضيفت السجلات القرآنية (415–422) للتلاوة والتدبر، مع عدم نسبة عدد أو تخصيص تعبدي غير ثابت. تبقى النصوص والمصادر والأعداد الأصلية محفوظة، وتفصل الأعداد الاجتهادية عن الثابتة. أُنجزت مراجعة تغطية الفروع للمجموعات الرئيسية: أُنشئ 39 فرعًا موضوعيًا تشغيليًا جديدًا يربط 96 موضعًا موجودًا بالفعل في مجموعاته الأم، دون نسخ النصوص أو تغيير مصفوفة المصدر. بقي موضعان دون فرع فرعي مناسب: السجل 343 (دعاء الاستخارة) داخل المجموعة الأم «أدعية وآيات الرزق»، والسجل 196 (الاستعاذة العامة) داخل المجموعة الأم «أذكار السفر». تُرك كل منهما في موضعه الأصلي دون تصنيف قسري أو إعادة تصنيف. في مسودة V13 حُسم الزوج 198/342 بعد مقابلة تخريج مسند أحمد: الرقم الصحيح 20430 لا 20428؛ حُفظ 342 كسجل مصدر alias إلى 198، مع الاحتفاظ بمصفوفة المصدر الأصلية. أُنشئ فهرس تسلسلي لما بعد الصلاة من أربعة سجلات موحدة: التسبيح 33، التحميد 33، التكبير 33، والتهليل مرة لإتمام المائة. ووُحّدت المتون المتطابقة في السجل canonical مع إبقاء سجلات الإحالة كاملة، وحُفظ اختلاف العدد حسب المجموعة/الفرع عبر count_overrides. بقي اختلاف لفظ التسمية قبل الطعام وعند النسيان منفصلًا لأن صيغ الروايات ليست متطابقة. أُضيفت سبعة أدعية قرآنية مستقلة بعد فحص تغطية مجموعة أدعية القرآن: البقرة 127–129، وإبراهيم 35، وغافر 9، والقمر 10، والشعراء 169. رُتبت حسب المصحف، وأُنشئ فرعان موضوعيان، مع إبقاء العدد مفتوحًا وعدم نسبة فضل أو توقيت مخصوص. أُضيف السجل 302 الموجود أصلًا إلى فهرس جوامع الدعاء النبوي؛ لم يُنسخ النص ولم تُغيّر عضويته المصدرية. أُضيف فهرس «أدعية الأنبياء» 🕊️ داخل «أدعية القرآن»، ويربط 38 موضعًا موجودًا بالفعل عبر 14 نبيًا. أزيلت إحالتان جزئيتان مكررتان (61 و65)، وأُدرجت الأدعية المأمور بها للنبي ﷺ (73 و85 و95 و98 و92) والدعاء النبوي الثابت في الصحيحين (12)، مع تمييز أنواعها في item_notes. لا تنسخ الفروع النصوص ولا تغيّر عضويات المصدر. أضيفت أيقونات إلى المجموعات الرئيسية الـ28 والفروع الـ109، وتُقرأ من JSON لعرضها في قائمة الأذكار. وأُضيفت ستة مواضع دعاء قرآنية كانت فجوات تغطية: آل عمران 38، وإبراهيم 37، والأعراف 89 و151، والقصص 16، وص 35؛ أُنشئت لها سجلات مستقلة 430–435، وأُدرجت في فهرس أدعية الأنبياء دون عدد مخصوص. أصبح الفهرس 38 موضعًا عبر 14 نبيًا، مع فصل ألفاظ الدعاء عن السرد القرآني. أضيفت دفعة ثانية من خمسة مواضع لأدعية إبراهيم ونوح ويوسف (السجلات 436–440)، وربطت بفهرس أدعية الأنبياء والفروع الموضوعية المناسبة دون تغيير عضويات المصدر؛ أصبح الفهرس 43 موضعًا. أضيفت خمسة مواضع قرآنية جديدة 441–445؛ رُبطت بفهرس أدعية الأنبياء والفروع الموضوعية، وأُنشئ فرع مستقل لطلب زكريا الآية لتجنب التصنيف القسري. وُسّع السجل 83 إلى دعاء موسى الكامل في طه 25–35 دون إنشاء سجل مكرر. أُكمل فهرس أدعية الأنبياء في دفعة رابعة: أُعيد تأكيد السجلين 108 و109 الموجودين أصلًا، وأُدرج 109 في الفرع المرتب حسب المصحف، وأضيفت السجلات 446–448 للأعراف 143 وطه 45 والنمل 19. لم تتغير عضويات مصفوفة المصدر.",
     "overlapping_memberships_allowed": true,
     "source_derived_subgroup_count": 42,
@@ -67050,7 +67374,7 @@
       }
     ],
     "source_matrix_membership_count": 579,
-    "runtime_group_placement_count": 627,
+    "runtime_group_placement_count": 634,
     "quality_followup_record_ids": [],
     "completed": true,
     "non_destructive": true,
@@ -67870,7 +68194,7 @@
       "display_note": "يعرض التسلسل كورد واحد بأربع خطوات قابلة للعد؛ وكل ذكر يبقى سجلًا مستقلًا في المكتبة."
     }
   ],
-  "total_master_records": 426,
+  "total_master_records": 433,
   "prophet_dua_coverage_audit": {
     "version": 1,
     "review_date": "2026-12-27",
@@ -67997,8 +68321,8 @@
   },
   "update_metadata": {
     "dataset_id": "azkar-encyclopedia-v13",
-    "release_version": "13.0.0-draft.5",
-    "revision": 5,
+    "release_version": "13.0.0-draft.6",
+    "revision": 6,
     "updated_at": "2026-12-27",
     "schema_version": 3,
     "minimum_app_content_schema_version": 3,
@@ -68008,7 +68332,7 @@
     "stable_id_policy": "Existing IDs are immutable and never reused; new canonical records use the next unused integer ID.",
     "compatibility_policy": "Readers must ignore unknown optional root and record fields; schema_version changes only for breaking structural changes.",
     "update_delivery": "The bundled asset is the canonical offline baseline. Remote update delivery requires a separately published manifest with a verified SHA-256 and atomic local activation.",
-    "notes": "Independent V13 draft workspace based on the exact latest V12 revision. Existing records and source provenance remain unchanged; subsequent V13-only changes are recorded separately. Revision 5 adds record 449 to the requested morning/evening group projections with an explicit timing/grading caveat, and creates an empty Hadith Qudsi category. V12 remains unchanged and canonical for the app. Do not merge this dataset until an explicit merge review approves each V13 delta.",
+    "notes": "Revision 6 adds seven Hadith Qudsi records to the dedicated V13 section after source/text/narrator/grading review. Their classification as reading texts carries no repetition count or prescribed timing. V12 remains unchanged and canonical for the app; V13 remains an independent unmerged draft.",
     "validation_pipeline": ".github/workflows/validate-azkar-encyclopedia-v13.yml",
     "validation_script": "scripts/validate_azkar_encyclopedia_v13.py",
     "forked_from": {
@@ -68199,6 +68523,28 @@
         "Linked the single canonical record to the morning and evening collections at the user's request. Its report-specific Maghrib context is preserved; morning placement is explicitly editorial/organizational and is not represented as an established Sunnah timing.",
         "Created the independent Hadith Qudsi section (group_029) as an empty, future-expandable category. No unverified Qudsi reports were fabricated or inserted.",
         "V12 and its source data remain unchanged; V13 remains an independent draft and is not merged into the app."
+      ]
+    },
+    {
+      "version": "13.0.0-draft.6",
+      "revision": 6,
+      "date": "2026-12-27",
+      "added_record_ids": [
+        450,
+        451,
+        452,
+        453,
+        454,
+        455,
+        456
+      ],
+      "expanded_record_ids": [],
+      "changes": [
+        "Added seven independently reviewed Hadith Qudsi records (IDs 450–456) to the dedicated group_029.",
+        "Sources include Sahih Muslim 2577 and 395; Sahih al-Bukhari 7405, 6502, 6491, and 1904 with Muslim corroboration where applicable; and Jami al-Tirmidhi 3540.",
+        "Recorded narrator, source number, grading, wording variants, and references separately. Tirmidhi 3540 preserves Tirmidhi's hasan gharib grading alongside al-Albani's sahih grading.",
+        "These are reading/study texts, not repeated adhkar: no devotional repetition count or timing is assigned.",
+        "All seven are curated runtime records in the new section only; source matrix memberships and prior content remain unchanged. V12 remains untouched and V13 remains unmerged."
       ]
     }
   ],
