@@ -10732,3 +10732,5 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 
 - [x] Preserve canonical/app-wide lifetime counts even when prayer schedule resolution fails; never fabricate a daily operational date.
 - [x] Commit the atomic aggregate ledger before optional bounded activity-history persistence.
+
+- Verify the unified SQLite ledger, legacy baseline migration, unresolved-prayer fallback, and all counter surfaces on the exact current main SHA.
