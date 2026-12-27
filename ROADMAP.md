@@ -10640,3 +10640,8 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [ ] Route all daily adhkar counters through the shared operational date.
 - [ ] Add durable daily and all-adhkar lifetime aggregates with exactly-once events and safe undo semantics.
 - [ ] Add UI, non-destructive migration, and regression tests; pass exact-main CI before any review APK.
+
+## 2026-12-27 — Legacy settings retirement gate
+- [ ] One-time, idempotent migration from the old Daily Plan preference into the shared app-wide setting; existing new value always wins.
+- [ ] Remove legacy setting controls/stores from normal runtime and route all surfaces through one source of truth.
+- [ ] Test migration, no-overwrite, idempotence, and that legacy keys cannot affect runtime behavior.
