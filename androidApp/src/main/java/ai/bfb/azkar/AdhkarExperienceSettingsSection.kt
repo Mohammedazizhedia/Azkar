@@ -287,7 +287,7 @@ internal fun AdhkarExperienceSettingsSection(
         Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
             Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("الستارة الجانبية", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-                Text("قائمة جانبية موحدة بتصميم البطاقات. الفتح من حافة الشاشة اليمنى أو اليسرى، والإغلاق بالسحب من الحافة الخارجية للستارة أو بلمس خارجها.", style = MaterialTheme.typography.bodySmall)
+                Text("قائمة جانبية موحدة بتصميم البطاقات. الفتح من حافة الشاشة اليمنى أو اليسرى، والإغلاق بالسحب من الحافة الداخلية للستارة أو بلمس خارجها.", style = MaterialTheme.typography.bodySmall)
                 PreferenceSwitchRow("تفعيل الستارة", "إظهار أو إخفاء الستارة بالكامل.", curtain.enabled) { enabled ->
                     val needsRightEdge = enabled && !curtain.openFromRightEdge && !curtain.openFromLeftEdge
                     saveCurtain(curtain.copy(enabled = enabled, openFromRightEdge = curtain.openFromRightEdge || needsRightEdge))
@@ -322,11 +322,11 @@ internal fun AdhkarExperienceSettingsSection(
                         )
                     }
                 }
-                PreferenceSwitchRow("إظهار الأيقونات", "التحكم في ظهور أيقونات عناصر الستارة.", curtain.showIcons) {
-                    saveCurtain(curtain.copy(showIcons = it))
+                PreferenceSwitchRow("إظهار الأيقونات", "يمكن إخفاؤها مع إبقاء أسماء العناصر ظاهرة.", curtain.showIcons) {
+                    saveCurtain(curtain.copy(showIcons = it, showLabels = curtain.showLabels || !it))
                 }
-                PreferenceSwitchRow("إظهار أسماء العناصر", "إظهار أو إخفاء عناوين القوائم.", curtain.showLabels) {
-                    saveCurtain(curtain.copy(showLabels = it))
+                PreferenceSwitchRow("إظهار أسماء العناصر", "يمكن إخفاؤها مع إبقاء الأيقونات ظاهرة.", curtain.showLabels) {
+                    saveCurtain(curtain.copy(showLabels = it, showIcons = curtain.showIcons || !it))
                 }
                 PreferenceSliderRow("عرض الستارة", "${curtain.widthPercent.coerceIn(60, 84)}%", curtain.widthPercent.coerceIn(60, 84).toFloat(), 60f..84f) {
                     saveCurtain(curtain.copy(widthPercent = it.toInt().coerceIn(60, 84)))
