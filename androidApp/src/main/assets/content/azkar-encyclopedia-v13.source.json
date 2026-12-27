@@ -1,7 +1,7 @@
 {
   "title": "موسوعة الأذكار الشاملة V13 — مسودة مستقلة قابلة للدمج",
   "schema_version": 3,
-  "total_unique_items": 425,
+  "total_unique_items": 430,
   "sheets": [
     "الأوراد اليومية",
     "أدعية القرآن",
@@ -44882,6 +44882,234 @@
       "content_type": "hadith_qudsi",
       "count_policy": "not_applicable_not_a_repetition_dhikr",
       "count_note": "حديث للقراءة والتدبر؛ لا يحدد له عدد تكرار تعبدي."
+    },
+    {
+      "id": 460,
+      "name": "حديث أبي هريرة: أنفق يا ابن آدم أنفق عليك",
+      "text": "قال الله: أنفق يا ابن آدم أنفق عليك.",
+      "plain_text": "قال الله أنفق يا ابن آدم أنفق عليك",
+      "benefit": "حث على الإنفاق في وجوه الخير، وبيان وعد الله بالخلف والعطاء.",
+      "source": "صحيح البخاري، حديث رقم 5352؛ وصحيح مسلم، حديث رقم 993، عن أبي هريرة.",
+      "reliability": "صحيح؛ متفق عليه.",
+      "narrator": "أبو هريرة رضي الله عنه",
+      "groups": [
+        "الأحاديث القدسية"
+      ],
+      "group_ids": [
+        "group_029"
+      ],
+      "source_ids": [],
+      "count_variants": [],
+      "local_numbers": {
+        "الأحاديث القدسية": 11
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [],
+      "source_group_rows": {},
+      "source_local_numbers": {},
+      "source_subgroups": {},
+      "editorialStatus": "reviewed_sahih",
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "curated_runtime",
+        "source_status": "صحيح؛ متفق عليه (البخاري 5352، مسلم 993).",
+        "verdict": "صحيح؛ متفق عليه.",
+        "detail": "لفظ البخاري: «أنفق يا ابن آدم أنفق عليك»، ولفظ مسلم: «يا ابن آدم أنفق أنفق عليك». أُثبت اختلاف اللفظ ولم تُركب رواية هجينة.",
+        "action": "حديث قدسي للقراءة والتدبر، لا ذكر تعبدي بعدد أو توقيت.",
+        "references": [
+          "https://dorar.net/h/kne6khdV/osoul",
+          "https://hadeethenc.com/ar/browse/hadith/5805"
+        ],
+        "review_batch": "v13_hadith_qudsi_batch_3_2026_12_27"
+      },
+      "review_workflow_status": "completed",
+      "content_type": "hadith_qudsi",
+      "count_policy": "not_applicable_not_a_repetition_dhikr",
+      "count_note": "حديث للقراءة والتدبر؛ لا يحدد له عدد تكرار تعبدي."
+    },
+    {
+      "id": 461,
+      "name": "حديث أبي هريرة: أين المتحابون بجلالي",
+      "text": "إن الله يقول يوم القيامة: أين المتحابون بجلالي؟ اليوم أظلهم في ظلي يوم لا ظل إلا ظلي.",
+      "plain_text": "إن الله يقول يوم القيامة أين المتحابون بجلالي اليوم أظلهم في ظلي يوم لا ظل إلا ظلي",
+      "benefit": "يبين فضل المحبة في الله، وما أعده الله للمتاحبين فيه يوم القيامة.",
+      "source": "صحيح مسلم، كتاب البر والصلة والآداب، حديث رقم 2566، عن أبي هريرة.",
+      "reliability": "صحيح؛ أخرجه مسلم (2566).",
+      "narrator": "أبو هريرة رضي الله عنه",
+      "groups": [
+        "الأحاديث القدسية"
+      ],
+      "group_ids": [
+        "group_029"
+      ],
+      "source_ids": [],
+      "count_variants": [],
+      "local_numbers": {
+        "الأحاديث القدسية": 12
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [],
+      "source_group_rows": {},
+      "source_local_numbers": {},
+      "source_subgroups": {},
+      "editorialStatus": "reviewed_sahih",
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "curated_runtime",
+        "source_status": "صحيح؛ أخرجه مسلم (2566).",
+        "verdict": "صحيح؛ في صحيح مسلم.",
+        "detail": "لفظ مسلم: «إن الله يقول يوم القيامة: أين المتحابون بجلالي؟ اليوم أظلهم في ظلي يوم لا ظل إلا ظلي».",
+        "action": "حديث قدسي للقراءة والتدبر، لا ذكر تعبدي بعدد أو توقيت.",
+        "references": [
+          "https://dorar.net/h/lLIGLyOn/osoul",
+          "https://dorar.net/h/gQbTwT8o/osoul"
+        ],
+        "review_batch": "v13_hadith_qudsi_batch_3_2026_12_27"
+      },
+      "review_workflow_status": "completed",
+      "content_type": "hadith_qudsi",
+      "count_policy": "not_applicable_not_a_repetition_dhikr",
+      "count_note": "حديث للقراءة والتدبر؛ لا يحدد له عدد تكرار تعبدي."
+    },
+    {
+      "id": 462,
+      "name": "حديث أبي هريرة: يؤذيني ابن آدم يسب الدهر",
+      "text": "قال الله عز وجل: يؤذيني ابن آدم، يسب الدهر وأنا الدهر، بيدي الأمر أقلب الليل والنهار.",
+      "plain_text": "قال الله عز وجل يؤذيني ابن آدم يسب الدهر وأنا الدهر بيدي الأمر أقلب الليل والنهار",
+      "benefit": "ينهى الحديث عن سب الزمان؛ لأن تدبير الليل والنهار والأحداث بيد الله سبحانه.",
+      "source": "صحيح البخاري، حديث رقم 4826؛ وصحيح مسلم، حديث رقم 2246، عن أبي هريرة.",
+      "reliability": "صحيح؛ متفق عليه.",
+      "narrator": "أبو هريرة رضي الله عنه",
+      "groups": [
+        "الأحاديث القدسية"
+      ],
+      "group_ids": [
+        "group_029"
+      ],
+      "source_ids": [],
+      "count_variants": [],
+      "local_numbers": {
+        "الأحاديث القدسية": 13
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [],
+      "source_group_rows": {},
+      "source_local_numbers": {},
+      "source_subgroups": {},
+      "editorialStatus": "reviewed_sahih",
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "curated_runtime",
+        "source_status": "صحيح؛ متفق عليه (البخاري 4826، مسلم 2246).",
+        "verdict": "صحيح؛ متفق عليه.",
+        "detail": "لفظ البخاري أطول: «يؤذيني ابن آدم يسب الدهر وأنا الدهر بيدي الأمر أقلب الليل والنهار»، ولفظ مسلم مختصر في بعض طرقه. لا يُفهم «أنا الدهر» على أن الدهر اسم لله؛ يشرح الحديث أن الله هو المدبر المتصرف.",
+        "action": "حديث قدسي للقراءة والتدبر، لا ذكر تعبدي بعدد أو توقيت.",
+        "references": [
+          "https://dorar.net/h/0ozhXrGo/osoul",
+          "https://dorar.net/h/K5XkgF5k/osoul",
+          "https://dorar.net/hadith/sharh/10132"
+        ],
+        "review_batch": "v13_hadith_qudsi_batch_3_2026_12_27"
+      },
+      "review_workflow_status": "completed",
+      "content_type": "hadith_qudsi",
+      "count_policy": "not_applicable_not_a_repetition_dhikr",
+      "count_note": "حديث للقراءة والتدبر؛ لا يحدد له عدد تكرار تعبدي."
+    },
+    {
+      "id": 463,
+      "name": "حديث أبي هريرة: إن رحمتي سبقت غضبي",
+      "text": "لما قضى الله الخلق كتب في كتابه فهو عنده فوق العرش: إن رحمتي غلبت غضبي.",
+      "plain_text": "لما قضى الله الخلق كتب في كتابه فهو عنده فوق العرش إن رحمتي غلبت غضبي",
+      "benefit": "يبين سعة رحمة الله تعالى وسبقها أو غلبتها على غضبه كما ورد في ألفاظ الروايات.",
+      "source": "صحيح البخاري، حديث رقم 3194؛ وصحيح مسلم، حديث رقم 2751، عن أبي هريرة.",
+      "reliability": "صحيح؛ متفق عليه، مع اختلاف يسير في اللفظ.",
+      "narrator": "أبو هريرة رضي الله عنه",
+      "groups": [
+        "الأحاديث القدسية"
+      ],
+      "group_ids": [
+        "group_029"
+      ],
+      "source_ids": [],
+      "count_variants": [],
+      "local_numbers": {
+        "الأحاديث القدسية": 14
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [],
+      "source_group_rows": {},
+      "source_local_numbers": {},
+      "source_subgroups": {},
+      "editorialStatus": "reviewed_sahih",
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "curated_runtime",
+        "source_status": "صحيح؛ أخرجه البخاري (3194) ومسلم (2751).",
+        "verdict": "صحيح؛ متفق عليه.",
+        "detail": "لفظ البخاري: «إن رحمتي غلبت غضبي»، ولفظ مسلم: «إن رحمتي تغلب غضبي»، وورد في طرق أخرى «سبقت غضبي». اعتمد متن البخاري مع إثبات الاختلاف.",
+        "action": "حديث قدسي للقراءة والتدبر، لا ذكر تعبدي بعدد أو توقيت.",
+        "references": [
+          "https://dorar.net/h/ls5eknPo/osoul",
+          "https://dorar.net/h/vd7iUkR0?osoul=1",
+          "https://dorar.net/hadith/sharh/13405"
+        ],
+        "review_batch": "v13_hadith_qudsi_batch_3_2026_12_27"
+      },
+      "review_workflow_status": "completed",
+      "content_type": "hadith_qudsi",
+      "count_policy": "not_applicable_not_a_repetition_dhikr",
+      "count_note": "حديث للقراءة والتدبر؛ لا يحدد له عدد تكرار تعبدي."
+    },
+    {
+      "id": 464,
+      "name": "حديث أبي هريرة: الكبرياء ردائي والعظمة إزاري",
+      "text": "قال الله عز وجل: الكبرياء ردائي، والعظمة إزاري، فمن نازعني واحدة منهما قذفته في النار.",
+      "plain_text": "قال الله عز وجل الكبرياء ردائي والعظمة إزاري فمن نازعني واحدة منهما قذفته في النار",
+      "benefit": "يبين اختصاص الله سبحانه بالكبرياء والعظمة، والتحذير من منازعته في خصائصه.",
+      "source": "سنن أبي داود، حديث رقم 4090، عن أبي هريرة؛ وله شاهد في صحيح مسلم، حديث رقم 2620، عن أبي سعيد الخدري وأبي هريرة بلفظ مقارب.",
+      "reliability": "صحيح؛ صححه الألباني في صحيح الجامع (4310)، وأصل المعنى في صحيح مسلم (2620) بلفظ مقارب.",
+      "narrator": "أبو هريرة رضي الله عنه؛ وروى مسلم اللفظ المقارب عن أبي سعيد الخدري وأبي هريرة.",
+      "groups": [
+        "الأحاديث القدسية"
+      ],
+      "group_ids": [
+        "group_029"
+      ],
+      "source_ids": [],
+      "count_variants": [],
+      "local_numbers": {
+        "الأحاديث القدسية": 15
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [],
+      "source_group_rows": {},
+      "source_local_numbers": {},
+      "source_subgroups": {},
+      "editorialStatus": "reviewed_sahih",
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "curated_runtime",
+        "source_status": "صحيح؛ صححه الألباني في صحيح الجامع (4310)، وله شاهد في مسلم (2620) بلفظ مقارب.",
+        "verdict": "صحيح بمجموع ما ذُكر من التخريج؛ مع المحافظة على اختلاف اللفظ.",
+        "detail": "اعتمد لفظ أبي داود 4090 المصرح فيه بقول الله عز وجل. رواية مسلم 2620 أقصر وبلفظ «العز إزاره والكبرياء رداؤه فمن ينازعني عذبته»، فلا تدمج الروايتان في نص واحد.",
+        "action": "حديث قدسي للقراءة والتدبر، لا ذكر تعبدي بعدد أو توقيت.",
+        "references": [
+          "https://dorar.net/h/iLHpa9HD/osoul",
+          "https://dorar.net/h/dso9RR8C/osoul",
+          "https://dorar.net/h/U5qhJJl9/osoul"
+        ],
+        "review_batch": "v13_hadith_qudsi_batch_3_2026_12_27"
+      },
+      "review_workflow_status": "completed",
+      "content_type": "hadith_qudsi",
+      "count_policy": "not_applicable_not_a_repetition_dhikr",
+      "count_note": "حديث للقراءة والتدبر؛ لا يحدد له عدد تكرار تعبدي."
     }
   ],
   "by_sheet": {
@@ -65219,28 +65447,33 @@
         456,
         457,
         458,
-        459
+        459,
+        460,
+        461,
+        462,
+        463,
+        464
       ],
       "count_overrides": {},
       "count_rules": [],
       "count_policy": "prefer_ijtihadi_then_default",
       "user_defined": false,
       "icon": "✨",
-      "description": "قسم مستقل للأحاديث القدسية، تضاف إليه النصوص بعد التحقق من لفظ الحديث ومصدره ودرجة ثبوته. القسم أُنشئ الآن دون إدراج أحاديث غير مراجعة."
+      "description": "قسم مستقل للأحاديث القدسية، لا تُضاف إليه النصوص إلا بعد التحقق من لفظ الحديث ومصدره ودرجة ثبوته. جميع عناصره نصوص للقراءة والتدبر وليست أذكارًا ذات عدد أو توقيت تعبدي."
     }
   ],
   "group_catalog_summary": {
     "group_count": 29,
-    "unique_item_count": 425,
+    "unique_item_count": 430,
     "membership_reference_count": 576,
     "duplicate_item_payloads_in_groups": 0,
     "membership_source": "master_items[].source_matrix_groups",
     "source_matrix_memberships_match": true,
-    "runtime_membership_reference_count": 637,
-    "curated_runtime_membership_reference_count": 61,
+    "runtime_membership_reference_count": 642,
+    "curated_runtime_membership_reference_count": 66,
     "raw_source_matrix_membership_count": 579,
     "canonicalized_source_matrix_membership_count": 576,
-    "curated_runtime_memberships": 265
+    "curated_runtime_memberships": 270
   },
   "legacy_by_sheet_status": {
     "status": "legacy_compatibility_projection",
@@ -67107,7 +67340,12 @@
         456,
         457,
         458,
-        459
+        459,
+        460,
+        461,
+        462,
+        463,
+        464
       ]
     }
   ],
@@ -67512,7 +67750,7 @@
       }
     ],
     "source_matrix_membership_count": 579,
-    "runtime_group_placement_count": 637,
+    "runtime_group_placement_count": 642,
     "quality_followup_record_ids": [],
     "completed": true,
     "non_destructive": true,
@@ -68332,7 +68570,7 @@
       "display_note": "يعرض التسلسل كورد واحد بأربع خطوات قابلة للعد؛ وكل ذكر يبقى سجلًا مستقلًا في المكتبة."
     }
   ],
-  "total_master_records": 436,
+  "total_master_records": 441,
   "prophet_dua_coverage_audit": {
     "version": 1,
     "review_date": "2026-12-27",
@@ -68459,8 +68697,8 @@
   },
   "update_metadata": {
     "dataset_id": "azkar-encyclopedia-v13",
-    "release_version": "13.0.0-draft.7",
-    "revision": 7,
+    "release_version": "13.0.0-draft.8",
+    "revision": 8,
     "updated_at": "2026-12-27",
     "schema_version": 3,
     "minimum_app_content_schema_version": 3,
@@ -68470,7 +68708,7 @@
     "stable_id_policy": "Existing IDs are immutable and never reused; new canonical records use the next unused integer ID.",
     "compatibility_policy": "Readers must ignore unknown optional root and record fields; schema_version changes only for breaking structural changes.",
     "update_delivery": "The bundled asset is the canonical offline baseline. Remote update delivery requires a separately published manifest with a verified SHA-256 and atomic local activation.",
-    "notes": "Revision 7 adds three further verified Hadith Qudsi records to group_029. All ten records in the section are reading/study texts with no assigned devotional repetition count or timing. V12 remains unchanged and canonical; V13 remains an independent unmerged draft.",
+    "notes": "Revision 8 adds five independently reviewed Hadith Qudsi records (460–464) to group_029. The section now contains 15 reading/study texts; none has a devotional repetition count or timing. V12 remains unchanged and canonical; V13 remains an independent unmerged draft.",
     "validation_pipeline": ".github/workflows/validate-azkar-encyclopedia-v13.yml",
     "validation_script": "scripts/validate_azkar_encyclopedia_v13.py",
     "forked_from": {
@@ -68701,6 +68939,25 @@
         "All are study texts, not repeated adhkar; no devotional count or timing is assigned.",
         "Source matrix, previous records, and original group classifications remain unchanged. V12 remains unchanged and V13 remains unmerged."
       ]
+    },
+    {
+      "version": "13.0.0-draft.8",
+      "revision": 8,
+      "date": "2026-12-27",
+      "added_record_ids": [
+        460,
+        461,
+        462,
+        463,
+        464
+      ],
+      "expanded_record_ids": [],
+      "changes": [
+        "أضيفت خمسة أحاديث قدسية جديدة بعد التحقق من مصادرها: الإنفاق (البخاري 5352 ومسلم 993)، المتحابون بجلال الله (مسلم 2566)، النهي عن سب الدهر (البخاري 4826 ومسلم 2246)، سبق الرحمة للغضب (البخاري 3194 ومسلم 2751)، والكبرياء والعظمة (أبو داود 4090 مع شاهد مسلم 2620).",
+        "حُفظ اختلاف ألفاظ الروايات في ملاحظات التوثيق ولم تُركب متون هجينة.",
+        "أصبحت مجموعة الأحاديث القدسية تضم 15 نصًا للقراءة والتدبر، بلا أعداد أو توقيتات تعبدية.",
+        "لم تتغير مصفوفة المصدر أو تصنيفات المجموعات الأصلية أو V12؛ تظل V13 مسودة مستقلة غير مدمجة."
+      ]
     }
   ],
   "v13_workspace": {
@@ -68819,6 +69076,34 @@
         ],
         "changed_group_or_subgroup_definitions": [],
         "note": "أُضيفت أدعية الأعراف 143 وطه 45 والنمل 19، وأُعيد تأكيد السجلين الموجودين 108 و109 مع إضافة 109 للفرع المرتب حسب المصحف. لا تغيير لمصفوفة المصدر أو V12 أو الأعداد التعبدية."
+      },
+      {
+        "revision": 8,
+        "date": "2026-12-27",
+        "type": "verified-hadith-qudsi-batch-3",
+        "added_record_ids": [
+          460,
+          461,
+          462,
+          463,
+          464
+        ],
+        "expanded_record_ids": [],
+        "changed_memberships": [
+          {
+            "group_id": "group_029",
+            "added_item_ids": [
+              460,
+              461,
+              462,
+              463,
+              464
+            ]
+          }
+        ],
+        "changed_group_or_subgroup_definitions": [],
+        "source_matrix_memberships_changed": false,
+        "note": "أضيفت خمسة أحاديث قدسية موثقة إلى المجموعة التشغيلية group_029. حُفظ اختلاف ألفاظ الروايات، ولم يخصص لأي منها عدد تكرار أو توقيت تعبدي. V12 ومصفوفة المصدر دون تغيير."
       }
     ]
   },
