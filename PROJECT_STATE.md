@@ -5976,3 +5976,9 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - Corrected stale V12 test expectations: `group_catalog` is the 589-reference runtime catalog (not the 579-reference source matrix); `subgroup_catalog` contains 44 total subgroups (42 source-derived + 2 curated runtime). Imported canonical source placements remain 576 and imported source subgroups remain 42.
 - Added assertions for exact `master_items[].group_ids` ↔ `group_catalog[].item_ids` parity, unique subgroup IDs, valid parent/item references, required evidence/count metadata, and preservation of six contextual duplicate-review pairs.
 - Updated unit and instrumentation assertions only; no V12 content was changed. Verification workflow is being triggered with `[verify]`; no APK or emulator.
+
+
+## 2026-12-27 — V12 duplicate-pair contextual review
+- Corrected the subgroup-reference audit count: 432 total references = 410 in 42 source-derived subgroups + 22 in 2 curated runtime subgroups. The 171 unassigned references are still valid parent-group members, not missing dhikr.
+- Reviewed all six normalized-text pairs. Five remain separate/on hold because counts, contexts, or source numbering differ. Pair 225/305 is the only clear canonical-merge candidate: same full dua, one-time count, Muslim 2713, and shared review; merge would preserve both source IDs and union memberships while correcting the unsupported sorcery/envy benefit wording from record 225.
+- No content or group memberships were changed during this review. The 225/305 merge remains a provenance-preserving follow-up, not an automatic deletion.
