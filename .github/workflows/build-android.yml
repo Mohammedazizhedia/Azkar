@@ -152,7 +152,7 @@ jobs:
             local attempt=1 status=0 log_file="${RUNNER_TEMP}/azkar-quality-gradle.log"
             while (( attempt <= 4 )); do
               set +e
-              gradle --no-daemon --console=plain --stacktrace --no-parallel --max-workers=2 "$@" 2>&1 | tee "$log_file"
+              gradle --continue --no-daemon --console=plain --stacktrace --no-parallel --max-workers=2 "$@" 2>&1 | tee "$log_file"
               status=${PIPESTATUS[0]}
               set -e
               if (( status == 0 )); then return 0; fi
