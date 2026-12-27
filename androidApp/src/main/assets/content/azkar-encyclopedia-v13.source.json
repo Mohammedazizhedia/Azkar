@@ -65881,12 +65881,11 @@
     "duplicate_item_payloads_in_groups": 0,
     "membership_source": "master_items[].source_matrix_groups",
     "source_matrix_memberships_match": true,
-    "runtime_membership_reference_count": 649,
+    "runtime_membership_reference_count": 651,
     "curated_runtime_membership_reference_count": 75,
     "raw_source_matrix_membership_count": 579,
     "canonicalized_source_matrix_membership_count": 576,
-    "curated_runtime_memberships": 274,
-    "runtime_group_placement_count": null
+    "curated_runtime_memberships": 274
   },
   "legacy_by_sheet_status": {
     "status": "legacy_compatibility_projection",
