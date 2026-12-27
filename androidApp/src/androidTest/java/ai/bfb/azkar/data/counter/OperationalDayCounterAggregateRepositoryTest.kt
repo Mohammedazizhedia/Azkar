@@ -66,6 +66,16 @@ class OperationalDayCounterAggregateRepositoryTest {
         assertEquals(0, repository.loadDailyTotal("2026-12-27"))
     }
 
+    @Test fun loadsPersistedDailyHistoryOnlyWithinRequestedDateRange() {
+        repository.apply("history-1", "placement-a", "canonical-a", "2026-12-26", 1, noLegacyTotals)
+        repository.apply("history-2", "placement-a", "canonical-a", "2026-12-27", 1, noLegacyTotals)
+        repository.apply("history-3", "placement-a", "canonical-a", "2026-12-28", 1, noLegacyTotals)
+        assertEquals(
+            mapOf("2026-12-27" to 1, "2026-12-28" to 1),
+            repository.loadDailyTotals("2026-12-27", "2026-12-28")
+        )
+    }
+
     @Test fun unresolvedPrayerBoundaryStillRecordsLifetimeWithoutInventingDailyBucket() {
         val unresolved = OperationalDayCounterAggregateRepository.UNRESOLVED_OPERATIONAL_DATE
         val snapshot = repository.apply(
