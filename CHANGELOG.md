@@ -1,3 +1,11 @@
+## 2026-12-27 — V12 thematic subgroup coverage completion
+
+- Added 39 curated thematic subgroups across the existing parent groups, reusing 96 existing canonical record placements.
+- Organized morning/evening adhkar, sleep recitations, repentance, isti'adhah, Friday/seasons, family, salawat, travel, divine names, tasbih, hardship, prayer positions, prophetic comprehensive supplications, weather, food, mosque entry, and funeral supplication.
+- Reduced unassigned subgroup placements from 98 to 2. Kept record 343 (Istikhara) outside a Rizq subgroup and record 196 (general refuge) outside a Travel subgroup rather than forcing unrelated classifications.
+- Final totals: 399 master rows, 395 canonical records, 28 parent groups, 606 runtime group references, 106 subgroups (42 source-derived + 64 curated), and 620 subgroup references (410 source-derived + 210 curated).
+- Parent group item lists, source-matrix memberships, master text, counts, sources, and editorial statuses were preserved. No new dhikr records, no source reclassification, no APK or emulator.
+
 ## 2026-12-27 — Quranic light, sovereignty, insight, and opening verses
 
 - Added Quranic records 415–422: An-Nur 24:35 and Ali 'Imran 3:26 are now linked to morning, evening, and daily adhkar; Al-An'am 6:104, Yusuf 12:108, Al-Hajj 22:46, and Al-Qiyamah 75:14 form the daily insight/seeing subgroup; Al-Fath 48:1 and Fatir 35:2 extend the daily opening/mercy subgroup alongside existing Al-Fath verses 20 and 24.
