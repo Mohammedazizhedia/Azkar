@@ -40,6 +40,20 @@ class OperationalDayCounterAggregateRepositoryTest {
         assertEquals(0, repository.loadDailyTotal("2026-12-28"))
     }
 
+    @Test fun sameDayDecrementAndUndoReduceThatDayNetTotal() {
+        assertEquals(1, repository.apply("tap-same-day", "2026-12-27", 1))
+        assertEquals(0, repository.apply("undo-same-day", "2026-12-27", -1))
+        assertEquals(0, repository.loadDailyTotal("2026-12-27"))
+        assertEquals(0, repository.apply("extra-undo", "2026-12-27", -1))
+    }
+
+    @Test fun replayedEventCannotBeMovedToAnotherOperationalDay() {
+        assertEquals(1, repository.apply("stable-event", "2026-12-27", 1))
+        assertEquals(1, repository.apply("stable-event", "2026-12-28", 1))
+        assertEquals(1, repository.loadDailyTotal("2026-12-27"))
+        assertEquals(0, repository.loadDailyTotal("2026-12-28"))
+    }
+
     @Test fun dayRolloverDoesNotErasePreviousDailyAggregate() {
         repository.apply("tap-1", "2026-12-27", 1)
         repository.apply("tap-2", "2026-12-28", 1)
