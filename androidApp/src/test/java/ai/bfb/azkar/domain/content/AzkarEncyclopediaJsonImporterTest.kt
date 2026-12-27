@@ -316,7 +316,7 @@ class AzkarEncyclopediaJsonImporterTest {
             assertEquals("item $id ijtihadi count remains separate", 3, repetition(id).ijtihadiCount)
         }
         assertEquals("اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لَا إِلَهَ إِلَّا أَنْتَ. اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكُفْرِ وَالْفَقْرِ، وَأَعُوذُ بِكَ مِنْ عَذَابِ الْقَبْرِ، لَا إِلَهَ إِلَّا أَنْتَ.",
-            imported.dhikr.single { it.id == "encyclopedia-v12-342" }.bodyAr)
+            imported.dhikr.single { it.id == "encyclopedia-v12-198" }.bodyAr)
     }
 
     @Test
@@ -384,7 +384,8 @@ class AzkarEncyclopediaJsonImporterTest {
         val blankNamed = item(342)
         assertEquals("", blankNamed.getString("name"))
         assertTrue(blankNamed.getString("text").startsWith("اللَّهُمَّ عَافِنِي فِي بَدَنِي"))
-        assertTrue(blankNamed.getJSONObject("quality_review").getString("note").contains("الاسم الفارغ"))
+        assertTrue(blankNamed.getJSONObject("quality_review").getString("note").contains("إحالة"))
+        assertEquals(198, blankNamed.getJSONObject("quality_review").getInt("canonical_id"))
     }
 
     @Test
