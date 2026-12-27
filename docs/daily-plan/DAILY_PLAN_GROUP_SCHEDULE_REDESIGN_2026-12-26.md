@@ -143,3 +143,13 @@ The first code pass is on `main`. It changes only the active V2 creation entry p
 ### Verification
 - Previous exact-main run `52097971973`: Kotlin compilation succeeded after the chevron correction; unit tests then failed in 11 V12 importer/content tests (228 passed, 11 failed). No APK or emulator.
 - Latest verification after this audit and the V12/main updates is required. Device acceptance remains pending; no APK or emulator.
+
+## V12 import blocker — confirmed source audit (2026-12-27)
+
+- The bundled V12 JSON was inspected read-only; no JSON change was made.
+- Header declares `total_source_records = 388` and `total_unique_items = 395`, while `master_items` currently contains 406 rows; resolving the existing `duplicateOf` aliases yields 395 canonical IDs.
+- The importer requires `master_items.length == total_source_records`; it therefore throws before creating the V12 `ContentPackage`.
+- Further read-only parity checks found 12 `group_catalog` membership mismatches and 11 subgroup coverage mismatches against `master_items.groups`.
+- `MainActivity` catches the import failure and leaves `contentPackages` empty, so the Daily Plan receives `v12SourcePackage = null`; this prevents loading the V12 source picker and can make V12-backed adhkar content unavailable.
+- The Daily Plan Adhkar creation card now displays the source-import error rather than silently presenting an empty picker.
+- Do not weaken importer validation or alter JSON in this workstream. V12 source reconciliation remains a separate, approval-gated task.
