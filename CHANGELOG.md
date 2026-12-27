@@ -1,3 +1,9 @@
+## 2026-12-27 — Prophetic comprehensive supplication index refinement
+
+- Added existing canonical record 302 to the curated “Jawaami' al-du'a al-nabawi” subgroup alongside 303, 306, and 310. No text was copied and no original membership was removed.
+- Updated subgroup totals: 108 subgroups, 631 subgroup references (414 source-derived + 217 curated).
+- This is a cross-reference only; canonical item count and parent group totals are unchanged.
+
 ## 2026-12-27 — Quranic supplication coverage extension
 
 - Added seven missing Quranic supplication records 423–429: Al-Baqarah 127–129, Ibrahim 35, Ghafir 9, Al-Qamar 10, and Ash-Shu'ara 169.
