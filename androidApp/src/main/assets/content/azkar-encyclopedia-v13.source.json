@@ -66311,7 +66311,7 @@
     "overlapping_memberships_allowed": true,
     "source_derived_subgroup_count": 42,
     "curated_runtime_subgroup_count": 68,
-    "curated_runtime_subgroup_memberships": 275,
+    "curated_runtime_subgroup_memberships": 274,
     "curated_runtime_memberships": 260
   },
   "custom_group_model": {
@@ -67705,7 +67705,8 @@
         "Resolved the exact duplicate pair 198/342 in V13 after verifying that the Musnad Ahmad reference is 20430, not 20428.",
         "Preserved source record 342, its original citation string, count variant, text, blank name, and source memberships; linked it as duplicateOf 198.",
         "Removed only the duplicate runtime group/subgroup placements and updated canonical totals and audit counters.",
-        "V12 remains unchanged; this V13 delta is not merged into the app dataset."
+        "V12 remains unchanged; this V13 delta is not merged into the app dataset.",
+        "Recomputed curated subgroup membership summary after alias canonicalization: 274 references."
       ]
     }
   ],
@@ -67766,7 +67767,7 @@
           }
         ],
         "source_matrix_memberships_changed": false,
-        "note": "تم توثيق الرقم الصحيح من تخريج الدرر السنية ورواية أبي داود 5090. حُفظ سجل المصدر 342 كاملًا، مع إحالة duplicateOf إلى 198. لا تغيير في V12."
+        "note": "تم توثيق الرقم الصحيح من تخريج الدرر السنية ورواية أبي داود 5090. حُفظ سجل المصدر 342 كاملًا، مع إحالة duplicateOf إلى 198. لا تغيير في V12. Recomputed curated subgroup references: 274 (previously 275)."
       }
     ]
   }
