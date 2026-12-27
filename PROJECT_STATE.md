@@ -6328,3 +6328,5 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - Counter event IDs are now shared with canonical lifetime updates, and canonical lifetime writes are serialized off the UI thread. Completion undo records a matching negative lifetime delta.
 - The home activity chart, streak, and displayed daily total use the prayer-aware operational date. The displayed all-adhkar lifetime total is derived from the persisted canonical lifetime totals.
 - The daily home total is currently derived from the retained activity-event history (maximum 20,000 events); a separate durable daily aggregate ledger and full replay/undo transaction across all stores remain open. Do not call the counter system fully closed yet.
+
+- Operational-day coverage also now uses the shared prayer-aware date for completion hide/dismiss day keys and plan deep-link date defaults. Fajr/Maghrib choices are disabled until prayer settings are configured; midnight remains available.
