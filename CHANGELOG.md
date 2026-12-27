@@ -1,4 +1,6 @@
 ## 2026-12-27 — Daily Plan adhkar links and group editor stability
+- Daily Plan group links now resolve membership from the current saved V13 user-group tree after group-setting changes; existing projected members remain a compatibility fallback for older groups.
+
 
 - Replaced embedded adhkar cards in V2 Daily Plan groups with a compact group summary and an explicit link that opens the selected adhkar in the normal adhkar session.
 - Converted legacy/direct adhkar rows to link cards rather than rendering old adhkar content inline in the plan.
