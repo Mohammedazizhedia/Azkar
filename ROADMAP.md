@@ -1,9 +1,11 @@
-## 2026-12-27 — V12 purification group expansion without duplicate records
+## 2026-12-27 — V12 multi-group content expansion
 
-- Audited the purification group and confirmed that post-wudu shahada plus the supplication for repentance/purification already exist together in canonical record 320 (Muslim 234; Tirmidhi 55); no duplicate records were created.
-- Linked the existing entry/exit-of-restroom adhkar (236, 237) into the purification group as curated runtime memberships; original `source_matrix_groups` and source evidence remain unchanged.
-- Added curated subgroup `group_027_sub_02` for restroom entry/exit adhkar; preserved all 28 source groups and all original source memberships.
-- Current content totals: 388 master rows, 384 canonical dhikr, 591 runtime group references (588 canonical placements), 46 subgroups (42 source-derived + 4 curated), and 434 subgroup references.
+- Purification: reused canonical record 320 for the post-wudu shahada and supplication; linked existing restroom entry/exit records 236 and 237 without duplication.
+- Food and drink: added record 412 for the authenticated instruction to say Allah's name and eat with the right hand/from what is nearest (Bukhari 5376; Muslim 2022).
+- Illness: added record 413 for the supplication when visiting a sick person, preserving the hadith's seven repetitions and context (Abu Dawud 3106; Tirmidhi 2083).
+- Travel: added record 414 for the return-from-travel remembrance (Muslim 1342).
+- Added three curated subgroups while preserving all 28 source groups and the original source-matrix memberships.
+- Current content totals: 391 master rows, 387 canonical dhikr, 594 runtime group references (591 canonical placements), 49 subgroups (42 source-derived + 7 curated), and 437 subgroup references.
 - Exact-main CI is the acceptance gate. No APK and no emulator.
 
 ## 2026-12-26 — V12 duplicate resolution and quality closeout
