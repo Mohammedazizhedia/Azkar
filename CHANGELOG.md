@@ -8042,3 +8042,5 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Daily total is still derived from the bounded activity history (20,000 events). A durable daily aggregate ledger and full cross-store transactional guarantees remain pending.
 
 - Completion hide/dismiss day keys and plan deep-link defaults now follow the shared operational date. Fajr/Maghrib options require configured prayer times.
+
+- Preference migration now runs off the UI thread; operational-date lookups reuse the loaded shared mode, and plan deep links wait for it before selecting a default date.
