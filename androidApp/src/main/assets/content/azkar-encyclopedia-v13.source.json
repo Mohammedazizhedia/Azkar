@@ -1,7 +1,7 @@
 {
   "title": "موسوعة الأذكار الشاملة V13 — مسودة مستقلة قابلة للدمج",
   "schema_version": 3,
-  "total_unique_items": 437,
+  "total_unique_items": 438,
   "sheets": [
     "الأوراد اليومية",
     "أدعية القرآن",
@@ -45532,6 +45532,52 @@
           "https://dorar.net/hadith/sharh/13938"
         ]
       }
+    },
+    {
+      "groups": [
+        "الأحاديث القدسية"
+      ],
+      "group_ids": [
+        "group_029"
+      ],
+      "source_ids": [],
+      "count_variants": [],
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [],
+      "source_group_rows": {},
+      "source_local_numbers": {},
+      "source_subgroups": {},
+      "editorialStatus": "reviewed_sahih",
+      "review_workflow_status": "completed",
+      "content_type": "hadith_qudsi",
+      "count_policy": "not_applicable_not_a_repetition_dhikr",
+      "count_note": "حديث للقراءة والتدبر؛ لا يحدد له عدد تكرار تعبدي.",
+      "id": 474,
+      "name": "حديث أبي مسعود: نحن أحق بذلك منك تجاوزوا عنه",
+      "text": "حُوسِبَ رَجُلٌ مِمَّنْ كَانَ قَبْلَكُمْ، فَلَمْ يُوجَدْ لَهُ مِنَ الْخَيْرِ شَيْءٌ، إِلَّا أَنَّهُ كَانَ يُخَالِطُ النَّاسَ، وَكَانَ مُوسِرًا، فَكَانَ يَأْمُرُ غِلْمَانَهُ أَنْ يَتَجَاوَزُوا عَنِ الْمُعْسِرِ، قَالَ: قَالَ اللَّهُ عَزَّ وَجَلَّ: نَحْنُ أَحَقُّ بِذَلِكَ مِنْكَ، تَجَاوَزُوا عَنْهُ.",
+      "plain_text": "حوسب رجل ممن كان قبلكم فلم يوجد له من الخير شيء إلا أنه كان يخالط الناس وكان موسرا فكان يأمر غلمانه أن يتجاوزوا عن المعسر قال قال الله عز وجل نحن أحق بذلك منك تجاوزوا عنه",
+      "benefit": "فيه فضل الرفق بالمدين المعسر والتيسير عليه، وأن الله تعالى يجازي الإحسان بمثله ويتجاوز عن صاحب هذا الخلق.",
+      "source": "صحيح مسلم، كتاب المساقاة، حديث رقم 1561، عن أبي مسعود عقبة بن عمرو الأنصاري رضي الله عنه.",
+      "reliability": "صحيح؛ أخرجه مسلم (1561).",
+      "narrator": "أبو مسعود عقبة بن عمرو الأنصاري رضي الله عنه",
+      "local_numbers": {
+        "الأحاديث القدسية": 23
+      },
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "curated_runtime",
+        "source_status": "صحيح؛ أخرجه مسلم في صحيحه رقم 1561.",
+        "verdict": "صحيح؛ إسناده صحيح، ونصه يتضمن تصريحًا بقول الله عز وجل.",
+        "detail": "اعتمد لفظ رواية مسلم 1561 كما أوردته الموسوعة الحديثية. لا يُدمج مع روايات قصة التاجر الموسر في أبواب أخرى إلا بعد التحقق من اتحاد اللفظ والسياق؛ الرواية هنا من حديث أبي مسعود عقبة بن عمرو.",
+        "action": "حديث قدسي للقراءة والتدبر في فضل إنظار المعسر والتجاوز عنه؛ لا عدد تكرار تعبدي ولا توقيت.",
+        "references": [
+          "https://dorar.net/hadith/sharh/215201",
+          "https://sunnah.com/qudsi40:12"
+        ],
+        "review_batch": "v13_hadith_qudsi_batch_8_2026_12_27"
+      },
+      "editorial_review_record_ids": []
     }
   ],
   "by_sheet": {
@@ -65881,7 +65927,8 @@
         468,
         469,
         470,
-        471
+        471,
+        474
       ],
       "count_overrides": {},
       "count_rules": [],
@@ -65893,16 +65940,16 @@
   ],
   "group_catalog_summary": {
     "group_count": 29,
-    "unique_item_count": 437,
+    "unique_item_count": 438,
     "membership_reference_count": 576,
     "duplicate_item_payloads_in_groups": 0,
     "membership_source": "master_items[].source_matrix_groups",
     "source_matrix_memberships_match": true,
-    "runtime_membership_reference_count": 649,
-    "curated_runtime_membership_reference_count": 73,
+    "runtime_membership_reference_count": 650,
+    "curated_runtime_membership_reference_count": 74,
     "raw_source_matrix_membership_count": 579,
     "canonicalized_source_matrix_membership_count": 576,
-    "curated_runtime_memberships": 272
+    "curated_runtime_memberships": 273
   },
   "legacy_by_sheet_status": {
     "status": "legacy_compatibility_projection",
@@ -67781,7 +67828,8 @@
         468,
         469,
         470,
-        471
+        471,
+        474
       ]
     }
   ],
@@ -68194,7 +68242,7 @@
       }
     ],
     "source_matrix_membership_count": 579,
-    "runtime_group_placement_count": 649,
+    "runtime_group_placement_count": 650,
     "quality_followup_record_ids": [],
     "completed": true,
     "non_destructive": true,
@@ -69032,7 +69080,7 @@
       "display_note": "يعرض التسلسل كورد واحد بأربع خطوات قابلة للعد؛ وكل ذكر يبقى سجلًا مستقلًا في المكتبة."
     }
   ],
-  "total_master_records": 450,
+  "total_master_records": 451,
   "prophet_dua_coverage_audit": {
     "version": 1,
     "review_date": "2026-12-27",
@@ -69159,8 +69207,8 @@
   },
   "update_metadata": {
     "dataset_id": "azkar-encyclopedia-v13",
-    "release_version": "13.0.0-draft.13",
-    "revision": 13,
+    "release_version": "13.0.0-draft.14",
+    "revision": 14,
     "updated_at": "2026-12-27",
     "schema_version": 3,
     "minimum_app_content_schema_version": 3,
@@ -69170,7 +69218,7 @@
     "stable_id_policy": "Existing IDs are immutable and never reused; new canonical records use the next unused integer ID.",
     "compatibility_policy": "Readers must ignore unknown optional root and record fields; schema_version changes only for breaking structural changes.",
     "update_delivery": "The bundled asset is the canonical offline baseline. Remote update delivery requires a separately published manifest with a verified SHA-256 and atomic local activation.",
-    "notes": "Revision 13 reconciles two duplicate Hadith Qudsi records introduced in revision 12: 472 is preserved as a source alias to canonical 457; 473 is preserved as a source alias to canonical 459. Original source records, text, references, and review details remain in master_items; duplicate runtime placements are removed. Distinct Hadith Qudsi runtime texts remain 22. V12 remains unchanged; V13 remains independent and unmerged.",
+    "notes": "Revision 14 adds one independently verified Hadith Qudsi: Abu Mas'ud's narration in Sahih Muslim 1561, «نحن أحق بذلك منك، تجاوزوا عنه». Revision 13 reconciled duplicate records 472–473 as preserved source aliases to canonical 457 and 459. Distinct Hadith Qudsi runtime texts now total 23. V12 remains unchanged; V13 remains independent and unmerged.",
     "validation_pipeline": ".github/workflows/validate-azkar-encyclopedia-v13.yml",
     "validation_script": "scripts/validate_azkar_encyclopedia_v13.py",
     "forked_from": {
@@ -69507,6 +69555,21 @@
         "حُفظ السجلان 472 و473 كاملين في master_items مع المصادر والملاحظات، وربطا كسجلَي مصدر إلى السجلين الأصليين؛ أزيل موضع العرض المكرر فقط.",
         "أصبحت الأحاديث القدسية المعروضة 22 نصًا فريدًا، مع بقاء 24 سجل مصدر في المجموعة قبل توحيد الإحالات؟"
       ]
+    },
+    {
+      "version": "13.0.0-draft.14",
+      "revision": 14,
+      "date": "2026-12-27",
+      "added_record_ids": [
+        474
+      ],
+      "expanded_record_ids": [],
+      "resolved_duplicate_aliases": [],
+      "changes": [
+        "أضيف حديث أبي مسعود عقبة بن عمرو «نحن أحق بذلك منك، تجاوزوا عنه» من صحيح مسلم 1561 بعد التحقق من لفظه وحكمه.",
+        "لم يُعثر على سجل سابق بهذا المتن في V13؛ أضيف كسجل canonical مستقل إلى مجموعة الأحاديث القدسية.",
+        "لا عدد تعبدي أو توقيت؛ لا تغيير في مصفوفة المصدر أو تصنيف المجموعات."
+      ]
     }
   ],
   "v13_workspace": {
@@ -69770,6 +69833,26 @@
         ],
         "source_matrix_memberships_changed": false,
         "note": "تمت مراجعة الدفعة السابقة واكتشاف أن السجلين 472 و473 لا يمثلان حديثين جديدين؛ حفظا كسجلات مصدر/روايات موازية وربطا بالسجلين canonical 457 و459، مع إزالة العرض المكرر فقط. لم يُحذف أي متن أو مصدر أو سجل."
+      },
+      {
+        "revision": 14,
+        "date": "2026-12-27",
+        "type": "verified-hadith-qudsi-batch-8",
+        "added_record_ids": [
+          474
+        ],
+        "expanded_record_ids": [],
+        "changed_memberships": [
+          {
+            "group_id": "group_029",
+            "added_item_ids": [
+              474
+            ]
+          }
+        ],
+        "changed_group_or_subgroup_definitions": [],
+        "source_matrix_memberships_changed": false,
+        "note": "أضيف حديث أبي مسعود عقبة بن عمرو «نحن أحق بذلك منك تجاوزوا عنه» من صحيح مسلم 1561، بعد فحص عدم وجوده سابقًا في V13. لا عدد أو توقيت تعبدي."
       }
     ]
   },
