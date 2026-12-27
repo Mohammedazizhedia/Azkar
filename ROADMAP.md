@@ -10395,3 +10395,12 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Refine shared action/personal-group and subgroup cards without creating another screen or navigation path.
 - [ ] Run exact-main `[verify]` (unit tests, Android test compilation, Kotlin compilation, lint); keep V12-only test failures separately tracked.
 - [ ] Device acceptance remains pending user review; no APK or emulator without explicit request.
+
+
+## Curtain final cleanup — 2026-12-27
+
+- [x] Delete the dormant legacy vertical-list renderer; retain only the canonical card/grid renderer.
+- [x] Remove duplicate raise/lower category actions; keep drag-and-drop as the sole reorder interaction and retain category rename.
+- [x] Keep saved legacy preferences from restoring the old presentation and remove the old presentation selector.
+- [ ] Pass exact-main `[verify]` (Kotlin compilation, unit tests, Android test compilation, lint). No APK or emulator.
+- Scope remains the existing curtain screen and preference namespace only; V12 JSON is not part of this change.
