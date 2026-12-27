@@ -1,3 +1,11 @@
+## 2026-12-27 — Revision 5 correction and final verification gate
+
+- [x] Correct the stale curated subgroup-reference summary from 279 to the actual 274 references without changing content or taxonomy.
+- [x] Bump V12 revision to 5 and record the metadata-only correction in dataset_changelog.
+- [ ] Pass V12 semantic validation on revision 5.
+- [ ] Pass Android unit tests, Kotlin compilation, Android test compilation, and lint on the final main SHA.
+- [ ] Build and validate the signed review APK from that same SHA.
+
 ## 2026-12-27 — V12 baseline stabilized; exact-main verification pending
 
 - [x] Re-read latest main and the canonical V12 JSON; record the actual blob SHA and recompute all structural counters.
