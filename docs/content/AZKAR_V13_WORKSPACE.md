@@ -108,3 +108,12 @@
 - Both records are study/reading texts only; no devotional repetition count or timing is assigned.
 - Exact JSON revision: `13.0.0-draft.10`; V13 remains `draft-not-merged`. V12 remains the sole active Android content asset.
 - Sources: https://dorar.net/h/JtAUaZjP/osoul ; https://dorar.net/h/oAlKYHuP/osoul ; https://dorar.net/h/9LNy0hWF/osoul
+
+
+## 2026-12-27 — V13 revision 11: Hadith Qudsi batch 6
+
+- Added record 470: the narration «يا ابن آدم مرضت فلم تعدني» in Sahih Muslim 2569, narrated by Abu Hurayrah رضي الله عنه. The text includes the three connected contexts: visiting the sick, feeding the hungry, and giving water.
+- Added record 471: the narration «من ذا الذي يتألى علي أن لا أغفر لفلان» in Sahih Muslim 2621, narrated by Jundub ibn Abdullah رضي الله عنه. The wording «أو كما قال» is retained as it appears in Muslim's report.
+- New V13 totals: 448 master records, 437 unique items, 29 parent groups, 22 Hadith Qudsi texts in group_029, and 651 runtime group placements. Source-matrix memberships remain unchanged.
+- Both records are for reading/study only; no devotional repetition count or timing is assigned. V13 remains `draft-not-merged`; V12 remains the sole active Android dataset.
+- Sources: https://dorar.net/h/RjoWce91/osoul ; https://dorar.net/h/UljE4D0I ; https://hadeethenc.com/ar/browse/hadith/3415
