@@ -1,4 +1,6 @@
 ## 2026-12-27 — Daily Plan adhkar link-only correction and group editor stability
+- Follow-up: Daily Plan now reloads the V13 user-group tree when the settings group revision changes and resolves each link's member IDs from the live saved group, so additions/removals in group settings are reflected when reopening the linked group. The plan's old projected member rows are only a compatibility fallback when no saved group record exists.
+
 
 - Changed V2 Daily Plan presentation so grouped adhkar are represented by a compact group link/progress summary; individual adhkar cards and counters are opened from the linked adhkar list instead of being duplicated inside the plan.
 - Converted legacy/direct adhkar rows in the plan into grouped link actions, preserving their date/rule references and opening the exact selected members through the existing session route.
