@@ -3,7 +3,7 @@
 - Added Quranic records 415–422: An-Nur 24:35 and Ali 'Imran 3:26 are now linked to morning, evening, and daily adhkar; Al-An'am 6:104, Yusuf 12:108, Al-Hajj 22:46, and Al-Qiyamah 75:14 form the daily insight/seeing subgroup; Al-Fath 48:1 and Fatir 35:2 extend the daily opening/mercy subgroup alongside existing Al-Fath verses 20 and 24.
 - Added three curated daily subgroups while preserving all existing parent/source memberships and canonical single-record storage.
 - The verses have no fixed count or special morning/evening virtue asserted; repetition remains open and the displayed 1 is a UI default only.
-- Verified totals: 399 master rows, 395 canonical records, 606 group references (603 canonical placements), 65 subgroups, 524 subgroup references.
+- Verified totals: 399 master rows, 395 canonical records, 606 group references (603 canonical placements), 67 subgroups, 524 subgroup references (410 source-derived + 114 curated), including dedicated morning/evening light-and-sovereignty subgroups.
 - No APK or emulator.
 
 ## 2026-12-27 — Daily Plan Legacy presentation isolation
