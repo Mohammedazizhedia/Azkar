@@ -5932,3 +5932,15 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - Daily-plan-created groups store canonical V12 dhikr IDs once as direct membership; plan items reference the same group ID. Failed plan-rule persistence attempts roll back the just-created shared group.
 - V12 quality audit now records `resolution_code` and `source_evidence_preserved` for all 12 follow-ups. The count-path regression assertion checks Abu Dawud in the source field, where the citation is actually stored.
 - Verification pending for commits `0498ddc`, `6ffec71`, and `8855541`. No APK or emulator run.
+
+## Current handoff — 2026-12-27: unified adhkar groups (latest)
+
+- Latest implementation head before this handoff: `9eb3469f7a3f2aa6ba64902305955c602d7389fa` on `main`.
+- Both entry points now use the same `UserDhikrGroupManagementController` and `SharedPreferencesUserDhikrGroupRepository`: the global group manager and Daily Plan.
+- Daily Plan new-group creation receives the active V12 `ContentPackage`. Complete V12 source groups/subgroups are stored as `UserDhikrSourceSelection` references; only selected items not covered by those references are stored as direct canonical members. Duplicate canonical IDs are removed.
+- V12 placement/content maps are preferred when rendering and editing plan entries. V11 remains only as a compatibility reader/editor for previously saved V11 placement IDs; new group authoring does not use V11.
+- Added regression tests for whole-group references, subgroup references plus direct members, partial selection behavior, and legacy rule archival.
+- Legacy plan-owned IDs beginning `plan-adhkar-group-` and old linked items without a group name are removed from the active V2 rule bundle. Before cleanup, the original raw rule bundle is saved once under the inert archive key `legacy_adhkar_group_rule_bundle_archive_v1`; it is not read by projection. Existing progress keys are not deleted.
+- The old global group preference namespace `azkar_custom_groups` is consulted only by the one-time V1/V2 migration in `SharedPreferencesUserDhikrGroupRepository`; successful migration writes V5, archives old payloads, and clears old keys. Integrity failures preserve both stores.
+- Remaining compatibility scope: historical date-keyed Daily Plan payloads, `LegacyDailyPlanTaskMapper`, `DailyPlanLegacyPayload`, migration staging/journal data, and immutable closure snapshots remain. The current migration coordinator stages and verifies; do not delete these paths or claim complete historical migration until a lossless commit/readback and progress/closure acceptance test exists.
+- Exact-head CI for the latest code is pending. No APK was built and no emulator was run.
