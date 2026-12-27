@@ -10704,3 +10704,5 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Test corrupt legacy preference preservation so migration cannot silently replace unreadable user data.
 
 - Final verification must include legacy-store retirement and corrupt-preference migration coverage; no emulator or APK.
+
+- [x] Move canonical lifetime baseline reconciliation off the UI thread while preserving existing placement-derived minimums.
