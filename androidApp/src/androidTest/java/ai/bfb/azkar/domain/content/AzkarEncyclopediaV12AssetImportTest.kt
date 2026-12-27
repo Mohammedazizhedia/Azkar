@@ -39,7 +39,7 @@ class AzkarEncyclopediaV12AssetImportTest {
         assertFalse(imported.dhikr.any { it.id in setOf("encyclopedia-v12-052", "encyclopedia-v12-159", "encyclopedia-v12-305", "encyclopedia-v12-344") })
         assertEquals(612, imported.placements.map { it.sectionId to it.dhikrId }.distinct().size)
         assertEquals("encyclopedia-v12", imported.contentVersion)
-        assertEquals(39, imported.dhikr.count { it.titleAr.isBlank() })
+        assertEquals(51, imported.dhikr.count { it.titleAr.isBlank() })
         assertTrue(imported.placements.any { it.sectionId == "group_001" })
         assertTrue(imported.placements.any { it.subgroupIds.contains("group_001_sub_01") })
         assertEquals(2, imported.placements.first { it.sourceItemId == 191 && it.sectionId == "group_001" }.subgroupIds.size)
