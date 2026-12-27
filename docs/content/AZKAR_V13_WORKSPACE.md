@@ -147,3 +147,12 @@
 - Record 474 is a reading/study text only; no devotional repetition count or timing is assigned.
 - Totals: 451 master records, 438 canonical unique items, 23 distinct Hadith Qudsi texts in group_029, and 650 runtime placements. V13 remains unmerged; V12 remains unchanged.
 - References: https://dorar.net/hadith/sharh/215201 ; https://sunnah.com/qudsi40:12
+
+
+## 2026-12-27 — V13 revision 15: Hadith Qudsi batch 9
+
+- Added record 475: Abu Hurayrah's narration «إن الله تبارك وتعالى إذا أحب عبدا نادى جبريل» using Sahih al-Bukhari 7485. Sahih Muslim 2637 contains a longer related wording that adds the contrast of love and hatred; it is documented as a parallel variant and not blended into the adopted Bukhari text.
+- No existing V13 item matched the key wording «أحب فلانا فأحبه» / «دعا جبريل» / «نادى جبريل».
+- New totals: 452 master records, 439 canonical unique items, 24 distinct Hadith Qudsi texts in group_029, 651 runtime placements, and 26 parent items without a source subgroup.
+- No devotional count or timing is assigned. V13 remains unmerged; V12 remains unchanged.
+- References: https://dorar.net/h/5PspVFtN?osoul=1 ; https://dorar.net/h/e1WhzEvn/osoul
