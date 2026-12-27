@@ -1,6 +1,6 @@
 ## 2026-12-27 — V13 revision 8: five verified Hadith Qudsi additions
 
-- V13 draft is now `13.0.0-draft.8`, revision 8; JSON blob SHA `54f2c427f52cfa7e85e8453f326ba88edec14328`.
+- V13 draft is now `13.0.0-draft.8`, revision 8; JSON blob SHA `cc09fc49f1edfbefb865b6a75880785cebebe60d`.
 - Added records 460–464 to the independent curated-runtime group `group_029`: spending (Bukhari 5352/Muslim 993), those who love one another for Allah's sake (Muslim 2566), the prohibition on cursing time (Bukhari 4826/Muslim 2246), mercy preceding/overcoming wrath (Bukhari 3194/Muslim 2751), and divine majesty (Abu Dawud 4090 with Muslim 2620 wording variant).
 - Hadith Qudsi section now has 15 records (450–464). Each has narrator, source/number, grading, editorial notes, and references. Wording variants are preserved; no devotional counts or timings are assigned.
 - V13 totals: 441 master records, 430 canonical records. Source-matrix memberships and original classifications unchanged.
