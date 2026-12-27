@@ -81,7 +81,6 @@ class SharedPreferencesCounterProgressRepositoryTest {
         assertEquals(0, repository.load("morning-01"))
         assertEquals(mapOf("morning-01" to 0), repository.loadAll(listOf("morning-01", "morning-01")))
     }
-}
 
     @Test
     fun appWideLifetimeTotalSumsCanonicalDhikrOnly() {
@@ -91,3 +90,4 @@ class SharedPreferencesCounterProgressRepositoryTest {
 
         assertEquals(11L, repository.loadAllLifetimeTotal())
     }
+}
