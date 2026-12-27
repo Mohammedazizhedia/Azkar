@@ -1,7 +1,7 @@
 {
   "title": "موسوعة الأذكار الشاملة V13 — مسودة مستقلة قابلة للدمج",
   "schema_version": 3,
-  "total_unique_items": 430,
+  "total_unique_items": 433,
   "sheets": [
     "الأوراد اليومية",
     "أدعية القرآن",
@@ -45110,6 +45110,141 @@
       "content_type": "hadith_qudsi",
       "count_policy": "not_applicable_not_a_repetition_dhikr",
       "count_note": "حديث للقراءة والتدبر؛ لا يحدد له عدد تكرار تعبدي."
+    },
+    {
+      "id": 465,
+      "name": "حديث أنس: إذا ابتليت عبدي بحبيبتيه فصبر",
+      "text": "قال الله: إذا ابتليت عبدي بحبيبتيه فصبر عوضته منهما الجنة، يريد عينيه.",
+      "plain_text": "قال الله إذا ابتليت عبدي بحبيبتيه فصبر عوضته منهما الجنة يريد عينيه",
+      "benefit": "يبين فضل الصبر والاحتساب عند فقد البصر، وأن جزاء الصابر المحتسب الجنة.",
+      "source": "صحيح البخاري، كتاب المرضى، حديث رقم 5653، عن أنس بن مالك رضي الله عنه.",
+      "reliability": "صحيح؛ أخرجه البخاري (5653)، وهو من أفراده على مسلم.",
+      "narrator": "أنس بن مالك رضي الله عنه",
+      "groups": [
+        "الأحاديث القدسية"
+      ],
+      "group_ids": [
+        "group_029"
+      ],
+      "source_ids": [],
+      "count_variants": [],
+      "local_numbers": {
+        "الأحاديث القدسية": 16
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [],
+      "source_group_rows": {},
+      "source_local_numbers": {},
+      "source_subgroups": {},
+      "editorialStatus": "reviewed_sahih",
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "curated_runtime",
+        "source_status": "صحيح؛ أخرجه البخاري (5653)، وهو من أفراده على مسلم.",
+        "verdict": "صحيح؛ أخرجه البخاري (5653)، وهو من أفراده على مسلم.",
+        "detail": "نص البخاري يفسر الحبيبتين بالعينين. وردت روايات أخرى بمعنى قريب، لكن أُثبت هنا لفظ البخاري دون تركيب ألفاظ متعددة.",
+        "action": "حديث قدسي للقراءة والتدبر، لا ذكر تعبدي بعدد أو توقيت.",
+        "references": [
+          "https://dorar.net/h/GQUvjJKf/osoul",
+          "https://dorar.net/h/9RSTyp7s/osoul"
+        ],
+        "review_batch": "v13_hadith_qudsi_batch_4_2026_12_27"
+      },
+      "review_workflow_status": "completed",
+      "content_type": "hadith_qudsi",
+      "count_policy": "not_applicable_not_a_repetition_dhikr",
+      "count_note": "حديث للقراءة والتدبر؛ لا يحدد له عدد تكرار تعبدي."
+    },
+    {
+      "id": 466,
+      "name": "حديث أبي هريرة: ما لعبدي المؤمن عندي جزاء إلا الجنة",
+      "text": "يقول الله تعالى: ما لعبدي المؤمن عندي جزاء إذا قبضت صفيه من أهل الدنيا ثم احتسبه إلا الجنة.",
+      "plain_text": "ما لعبدي المؤمن عندي جزاء إذا قبضت صفيه من أهل الدنيا ثم احتسبه إلا الجنة",
+      "benefit": "يبين عظيم ثواب الصبر والاحتساب عند فقد الحبيب والصفي.",
+      "source": "صحيح البخاري، كتاب الرقاق، حديث رقم 6424، عن أبي هريرة رضي الله عنه.",
+      "reliability": "صحيح؛ أخرجه البخاري (6424).",
+      "narrator": "أبو هريرة رضي الله عنه",
+      "groups": [
+        "الأحاديث القدسية"
+      ],
+      "group_ids": [
+        "group_029"
+      ],
+      "source_ids": [],
+      "count_variants": [],
+      "local_numbers": {
+        "الأحاديث القدسية": 17
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [],
+      "source_group_rows": {},
+      "source_local_numbers": {},
+      "source_subgroups": {},
+      "editorialStatus": "reviewed_sahih",
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "curated_runtime",
+        "source_status": "صحيح؛ أخرجه البخاري (6424).",
+        "verdict": "صحيح؛ أخرجه البخاري (6424).",
+        "detail": "هذا لفظ مستقل عن حديث ابتلاء العينين؛ موضوعه أعم في فقد الصفي من أهل الدنيا مع الاحتساب، فلا يدمج في سجل 465.",
+        "action": "حديث قدسي للقراءة والتدبر، لا ذكر تعبدي بعدد أو توقيت.",
+        "references": [
+          "https://dorar.net/h/XI9QAdqH?osoul=1",
+          "https://dorar.net/h/yW3x9mCD/osoul"
+        ],
+        "review_batch": "v13_hadith_qudsi_batch_4_2026_12_27"
+      },
+      "review_workflow_status": "completed",
+      "content_type": "hadith_qudsi",
+      "count_policy": "not_applicable_not_a_repetition_dhikr",
+      "count_note": "حديث للقراءة والتدبر؛ لا يحدد له عدد تكرار تعبدي."
+    },
+    {
+      "id": 467,
+      "name": "حديث أبي سعيد: يا أهل الجنة هل رضيتم",
+      "text": "إن الله يقول لأهل الجنة: يا أهل الجنة، فيقولون: لبيك ربنا وسعديك، والخير في يديك، فيقول: هل رضيتم؟ فيقولون: وما لنا لا نرضى يا رب، وقد أعطيتنا ما لم تعط أحدا من خلقك، فيقول: ألا أعطيكم أفضل من ذلك؟ فيقولون: يا رب، وأي شيء أفضل من ذلك؟ فيقول: أحل عليكم رضواني فلا أسخط عليكم بعده أبدا.",
+      "plain_text": "إن الله يقول لأهل الجنة يا أهل الجنة فيقولون لبيك ربنا وسعديك والخير في يديك فيقول هل رضيتم فيقولون وما لنا لا نرضى يا رب وقد أعطيتنا ما لم تعط أحدا من خلقك فيقول ألا أعطيكم أفضل من ذلك فيقولون يا رب وأي شيء أفضل من ذلك فيقول أحل عليكم رضواني فلا أسخط عليكم بعده أبدا",
+      "benefit": "يبين أن أعظم نعيم أهل الجنة حلول رضوان الله عليهم وعدم سخطه بعد ذلك أبدا.",
+      "source": "صحيح البخاري، حديث رقم 7518؛ وصحيح مسلم، كتاب الجنة وصفة نعيمها وأهلها، حديث رقم 2829، عن أبي سعيد الخدري رضي الله عنه.",
+      "reliability": "صحيح؛ متفق عليه (البخاري 7518، مسلم 2829).",
+      "narrator": "أبو سعيد الخدري رضي الله عنه",
+      "groups": [
+        "الأحاديث القدسية"
+      ],
+      "group_ids": [
+        "group_029"
+      ],
+      "source_ids": [],
+      "count_variants": [],
+      "local_numbers": {
+        "الأحاديث القدسية": 18
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [],
+      "source_group_rows": {},
+      "source_local_numbers": {},
+      "source_subgroups": {},
+      "editorialStatus": "reviewed_sahih",
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "curated_runtime",
+        "source_status": "صحيح؛ متفق عليه (البخاري 7518، مسلم 2829).",
+        "verdict": "صحيح؛ متفق عليه (البخاري 7518، مسلم 2829).",
+        "detail": "الحديث يصرح بقول الله لأهل الجنة. حُفظ اللفظ المطول المشترك مع توثيق موضعيه في الصحيحين.",
+        "action": "حديث قدسي للقراءة والتدبر، لا ذكر تعبدي بعدد أو توقيت.",
+        "references": [
+          "https://dorar.net/h/TFb3aprv/osoul",
+          "https://dorar.net/h/BCnGoDLK/osoul"
+        ],
+        "review_batch": "v13_hadith_qudsi_batch_4_2026_12_27"
+      },
+      "review_workflow_status": "completed",
+      "content_type": "hadith_qudsi",
+      "count_policy": "not_applicable_not_a_repetition_dhikr",
+      "count_note": "حديث للقراءة والتدبر؛ لا يحدد له عدد تكرار تعبدي."
     }
   ],
   "by_sheet": {
@@ -65452,7 +65587,10 @@
         461,
         462,
         463,
-        464
+        464,
+        465,
+        466,
+        467
       ],
       "count_overrides": {},
       "count_rules": [],
@@ -65464,13 +65602,13 @@
   ],
   "group_catalog_summary": {
     "group_count": 29,
-    "unique_item_count": 430,
+    "unique_item_count": 433,
     "membership_reference_count": 576,
     "duplicate_item_payloads_in_groups": 0,
     "membership_source": "master_items[].source_matrix_groups",
     "source_matrix_memberships_match": true,
-    "runtime_membership_reference_count": 642,
-    "curated_runtime_membership_reference_count": 66,
+    "runtime_membership_reference_count": 645,
+    "curated_runtime_membership_reference_count": 69,
     "raw_source_matrix_membership_count": 579,
     "canonicalized_source_matrix_membership_count": 576,
     "curated_runtime_memberships": 270
@@ -67345,7 +67483,10 @@
         461,
         462,
         463,
-        464
+        464,
+        465,
+        466,
+        467
       ]
     }
   ],
@@ -67354,7 +67495,7 @@
     "parent_group_count": 29,
     "subgroup_count": 110,
     "explicit_subgroup_memberships": 709,
-    "group_items_without_source_subgroup": 17,
+    "group_items_without_source_subgroup": 20,
     "note": "الفروع الفرعية تشير إلى السجلات الموحدة ولا تنسخ نصوصها؛ وقد تتكرر الإشارة إلى السجل نفسه في أكثر من فرع موضوعي، ويزال التكرار فقط عند تكوين مجموعة مركبة. توسعت الأوراد اليومية بفروع العين والحسد أولًا، ثم آيات الرقية المتعلقة بالسحر، ثم الأدعية والرقى العامة المصاحبة، مع إعادة استخدام السجلات الموجودة وعدم تغيير عضويات مصفوفة المصدر. توسعت الطهارة باستخدام سجلي دخول وخروج الخلاء (236، 237)، مع إبقاء ذكر ما بعد الوضوء في السجل الموجود (320) دون إنشاء نسخة. أضيف السجل 412 لتجميع لفظ التسمية قبل الطعام ولفظ التسمية عند النسيان مع توثيق مصادر كل سياق، وأضيف سجل عيادة المريض (413). وأُحيل سجل الرجوع من السفر (414) إلى السجل الموحد المطابق (324) مع حفظ بيانات المصدر. أضيفت فروع تشغيلية مكملة للأدعية القرآنية والرزق والرقية وأذكار الصلاة بإعادة استخدام السجلات الموجودة. أضيفت السجلات القرآنية (415–422) للتلاوة والتدبر، مع عدم نسبة عدد أو تخصيص تعبدي غير ثابت. تبقى النصوص والمصادر والأعداد الأصلية محفوظة، وتفصل الأعداد الاجتهادية عن الثابتة. أُنجزت مراجعة تغطية الفروع للمجموعات الرئيسية: أُنشئ 39 فرعًا موضوعيًا تشغيليًا جديدًا يربط 96 موضعًا موجودًا بالفعل في مجموعاته الأم، دون نسخ النصوص أو تغيير مصفوفة المصدر. بقي موضعان دون فرع فرعي مناسب: السجل 343 (دعاء الاستخارة) داخل المجموعة الأم «أدعية وآيات الرزق»، والسجل 196 (الاستعاذة العامة) داخل المجموعة الأم «أذكار السفر». تُرك كل منهما في موضعه الأصلي دون تصنيف قسري أو إعادة تصنيف. في مسودة V13 حُسم الزوج 198/342 بعد مقابلة تخريج مسند أحمد: الرقم الصحيح 20430 لا 20428؛ حُفظ 342 كسجل مصدر alias إلى 198، مع الاحتفاظ بمصفوفة المصدر الأصلية. أُنشئ فهرس تسلسلي لما بعد الصلاة من أربعة سجلات موحدة: التسبيح 33، التحميد 33، التكبير 33، والتهليل مرة لإتمام المائة. ووُحّدت المتون المتطابقة في السجل canonical مع إبقاء سجلات الإحالة كاملة، وحُفظ اختلاف العدد حسب المجموعة/الفرع عبر count_overrides. بقي اختلاف لفظ التسمية قبل الطعام وعند النسيان منفصلًا لأن صيغ الروايات ليست متطابقة. أُضيفت سبعة أدعية قرآنية مستقلة بعد فحص تغطية مجموعة أدعية القرآن: البقرة 127–129، وإبراهيم 35، وغافر 9، والقمر 10، والشعراء 169. رُتبت حسب المصحف، وأُنشئ فرعان موضوعيان، مع إبقاء العدد مفتوحًا وعدم نسبة فضل أو توقيت مخصوص. أُضيف السجل 302 الموجود أصلًا إلى فهرس جوامع الدعاء النبوي؛ لم يُنسخ النص ولم تُغيّر عضويته المصدرية. أُضيف فهرس «أدعية الأنبياء» 🕊️ داخل «أدعية القرآن»، ويربط 38 موضعًا موجودًا بالفعل عبر 14 نبيًا. أزيلت إحالتان جزئيتان مكررتان (61 و65)، وأُدرجت الأدعية المأمور بها للنبي ﷺ (73 و85 و95 و98 و92) والدعاء النبوي الثابت في الصحيحين (12)، مع تمييز أنواعها في item_notes. لا تنسخ الفروع النصوص ولا تغيّر عضويات المصدر. أضيفت أيقونات إلى المجموعات الرئيسية الـ28 والفروع الـ109، وتُقرأ من JSON لعرضها في قائمة الأذكار. وأُضيفت ستة مواضع دعاء قرآنية كانت فجوات تغطية: آل عمران 38، وإبراهيم 37، والأعراف 89 و151، والقصص 16، وص 35؛ أُنشئت لها سجلات مستقلة 430–435، وأُدرجت في فهرس أدعية الأنبياء دون عدد مخصوص. أصبح الفهرس 38 موضعًا عبر 14 نبيًا، مع فصل ألفاظ الدعاء عن السرد القرآني. أضيفت دفعة ثانية من خمسة مواضع لأدعية إبراهيم ونوح ويوسف (السجلات 436–440)، وربطت بفهرس أدعية الأنبياء والفروع الموضوعية المناسبة دون تغيير عضويات المصدر؛ أصبح الفهرس 43 موضعًا. أضيفت خمسة مواضع قرآنية جديدة 441–445؛ رُبطت بفهرس أدعية الأنبياء والفروع الموضوعية، وأُنشئ فرع مستقل لطلب زكريا الآية لتجنب التصنيف القسري. وُسّع السجل 83 إلى دعاء موسى الكامل في طه 25–35 دون إنشاء سجل مكرر. أُكمل فهرس أدعية الأنبياء في دفعة رابعة: أُعيد تأكيد السجلين 108 و109 الموجودين أصلًا، وأُدرج 109 في الفرع المرتب حسب المصحف، وأضيفت السجلات 446–448 للأعراف 143 وطه 45 والنمل 19. لم تتغير عضويات مصفوفة المصدر.",
     "overlapping_memberships_allowed": true,
     "source_derived_subgroup_count": 42,
@@ -67750,7 +67891,7 @@
       }
     ],
     "source_matrix_membership_count": 579,
-    "runtime_group_placement_count": 642,
+    "runtime_group_placement_count": 645,
     "quality_followup_record_ids": [],
     "completed": true,
     "non_destructive": true,
@@ -68570,7 +68711,7 @@
       "display_note": "يعرض التسلسل كورد واحد بأربع خطوات قابلة للعد؛ وكل ذكر يبقى سجلًا مستقلًا في المكتبة."
     }
   ],
-  "total_master_records": 441,
+  "total_master_records": 444,
   "prophet_dua_coverage_audit": {
     "version": 1,
     "review_date": "2026-12-27",
@@ -68697,8 +68838,8 @@
   },
   "update_metadata": {
     "dataset_id": "azkar-encyclopedia-v13",
-    "release_version": "13.0.0-draft.8",
-    "revision": 8,
+    "release_version": "13.0.0-draft.9",
+    "revision": 9,
     "updated_at": "2026-12-27",
     "schema_version": 3,
     "minimum_app_content_schema_version": 3,
@@ -68708,7 +68849,7 @@
     "stable_id_policy": "Existing IDs are immutable and never reused; new canonical records use the next unused integer ID.",
     "compatibility_policy": "Readers must ignore unknown optional root and record fields; schema_version changes only for breaking structural changes.",
     "update_delivery": "The bundled asset is the canonical offline baseline. Remote update delivery requires a separately published manifest with a verified SHA-256 and atomic local activation.",
-    "notes": "Revision 8 adds five independently reviewed Hadith Qudsi records (460–464) to group_029. The section now contains 15 reading/study texts; none has a devotional repetition count or timing. V12 remains unchanged and canonical; V13 remains an independent unmerged draft.",
+    "notes": "Revision 9 adds three independently reviewed Hadith Qudsi records (465–467) to group_029. The section now contains 18 reading/study texts; none has a devotional repetition count or timing. V12 remains unchanged and canonical; V13 remains an independent unmerged draft.",
     "validation_pipeline": ".github/workflows/validate-azkar-encyclopedia-v13.yml",
     "validation_script": "scripts/validate_azkar_encyclopedia_v13.py",
     "forked_from": {
@@ -68958,6 +69099,23 @@
         "أصبحت مجموعة الأحاديث القدسية تضم 15 نصًا للقراءة والتدبر، بلا أعداد أو توقيتات تعبدية.",
         "لم تتغير مصفوفة المصدر أو تصنيفات المجموعات الأصلية أو V12؛ تظل V13 مسودة مستقلة غير مدمجة."
       ]
+    },
+    {
+      "version": "13.0.0-draft.9",
+      "revision": 9,
+      "date": "2026-12-27",
+      "added_record_ids": [
+        465,
+        466,
+        467
+      ],
+      "expanded_record_ids": [],
+      "changes": [
+        "أضيفت ثلاثة أحاديث قدسية جديدة بعد التحقق من أصولها: ابتلاء العينين والصبر (البخاري 5653)، جزاء من يحتسب فقد صفيه (البخاري 6424)، ونداء الله لأهل الجنة وإحلال رضوانه (البخاري 7518 ومسلم 2829).",
+        "حُفظ حديثا الصبر على فقد العينين وفقد الصفي كسجلين مستقلين لاختلاف المتن والسياق، دون تركيب رواية هجينة.",
+        "أصبحت مجموعة الأحاديث القدسية تضم 18 نصًا للقراءة والتدبر، بلا أعداد أو توقيتات تعبدية.",
+        "لم تتغير مصفوفة المصدر أو تصنيفات المجموعات الأصلية أو V12؛ تظل V13 مسودة مستقلة غير مدمجة."
+      ]
     }
   ],
   "v13_workspace": {
@@ -69104,6 +69262,30 @@
         "changed_group_or_subgroup_definitions": [],
         "source_matrix_memberships_changed": false,
         "note": "أضيفت خمسة أحاديث قدسية موثقة إلى المجموعة التشغيلية group_029. حُفظ اختلاف ألفاظ الروايات، ولم يخصص لأي منها عدد تكرار أو توقيت تعبدي. V12 ومصفوفة المصدر دون تغيير."
+      },
+      {
+        "revision": 9,
+        "date": "2026-12-27",
+        "type": "verified-hadith-qudsi-batch-4",
+        "added_record_ids": [
+          465,
+          466,
+          467
+        ],
+        "expanded_record_ids": [],
+        "changed_memberships": [
+          {
+            "group_id": "group_029",
+            "added_item_ids": [
+              465,
+              466,
+              467
+            ]
+          }
+        ],
+        "changed_group_or_subgroup_definitions": [],
+        "source_matrix_memberships_changed": false,
+        "note": "أضيفت ثلاثة أحاديث قدسية موثقة إلى group_029. فُصل حديث ابتلاء العينين عن حديث فقد الصفي لاختلاف النص والسياق، وأضيف حديث رضوان أهل الجنة. لم يخصص لأي منها عدد أو توقيت تعبدي، ولم تتغير مصفوفة المصدر أو V12."
       }
     ]
   },
