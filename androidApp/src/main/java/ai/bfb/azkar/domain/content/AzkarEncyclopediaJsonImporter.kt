@@ -46,7 +46,7 @@ object AzkarEncyclopediaJsonImporter {
     fun importDraft(json: String, batchId: String): ContentPackage {
         require(batchId.matches(Regex("^[a-z0-9][a-z0-9._-]*$"))) { "معرّف دفعة الاستيراد غير صالح." }
         val root = JSONObject(json)
-        if (root.has("master_items")) return importV11Draft(root, batchId)
+        if (root.has("master_items")) return importMatrixDraft(root, batchId)
         requireKeys(root, setOf("title", "total", "sheets"), "$")
         require(root.getString("title").isNotBlank()) { "$.title لا يجوز أن يكون فارغًا." }
         val declaredTotal = positiveInt(root.get("total"), "$.total")
@@ -180,7 +180,7 @@ object AzkarEncyclopediaJsonImporter {
      * Import the matrix-first source format. master_items.groups is the
      * authoritative membership matrix; the app-feature row is excluded.
      */
-    private fun importV11Draft(root: JSONObject, batchId: String): ContentPackage {
+    private fun importMatrixDraft(root: JSONObject, batchId: String): ContentPackage {
         val sourceTitle = root.getString("title").trim()
         require(sourceTitle.isNotBlank()) { "$.title لا يجوز أن يكون فارغًا." }
         val declaredTotal = positiveInt(root.get("total_unique_items"), "$.total_unique_items")
@@ -192,7 +192,11 @@ object AzkarEncyclopediaJsonImporter {
         val sheets = root.getJSONArray("sheets")
         val bySheet = root.optJSONObject("by_sheet") ?: JSONObject()
         val technicalGroup = "مقترح - خصائص التطبيق"
-        val sourceIdPrefix = if (sourceTitle.contains("V12", ignoreCase = true)) "encyclopedia-v12" else "encyclopedia-v11"
+        // V13 descends losslessly from V12. Keep the V12 lineage prefix for existing records
+        // so counters, favorites, notes, and sessions remain attached to their stable IDs.
+        val isV12Lineage = sourceTitle.contains("V12", ignoreCase = true) ||
+            sourceTitle.contains("V13", ignoreCase = true)
+        val sourceIdPrefix = if (isV12Lineage) "encyclopedia-v12" else "encyclopedia-v11"
         // V11 contains Surah Al-Mulk twice: ID 69 is the unclassified canonical row,
         // while ID 196 is its sleep-section projection (with the opening basmala omitted).
         // Keep both source rows untouched, but route the surah exclusively through the Mushaf.
@@ -208,7 +212,7 @@ object AzkarEncyclopediaJsonImporter {
                 .replace("﴾", "")
                 .removePrefix("بسماللهالرحمنالرحيم")
 
-        val isV11Source = !sourceTitle.contains("V12", ignoreCase = true)
+        val isV11Source = !isV12Lineage
         val alMulkSourceRecords = (0 until master.length())
             .map { master.getJSONObject(it) }
             .filter { isV11Source && it.optInt("id", -1) == 69 }
@@ -585,6 +589,7 @@ object AzkarEncyclopediaJsonImporter {
         return ContentPackage(
             schemaVersion = ContentPackage.CURRENT_SCHEMA_VERSION,
             contentVersion = when {
+                sourceTitle.contains("V13", ignoreCase = true) -> "encyclopedia-v13"
                 sourceTitle.contains("V12", ignoreCase = true) -> "encyclopedia-v12"
                 sourceTitle.contains("V11", ignoreCase = true) -> "encyclopedia-v11"
                 else -> "encyclopedia-matrix-draft"
