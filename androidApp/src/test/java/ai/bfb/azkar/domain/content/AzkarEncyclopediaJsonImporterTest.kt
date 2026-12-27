@@ -468,7 +468,7 @@ class AzkarEncyclopediaJsonImporterTest {
     @Test
     fun importerRejectsDeclaredTotalThatDoesNotMatchActualItems() {
         val invalid = originalSourceFile().readText(Charsets.UTF_8)
-            .replaceFirst(Regex("\"total_unique_items\"\\s*:\\s*384"), "\"total_unique_items\": 383")
+            .replaceFirst(Regex("\"total_unique_items\"\\s*:\\s*411"), "\"total_unique_items\": 410")
         assertThrows(IllegalArgumentException::class.java) {
             AzkarEncyclopediaJsonImporter.importDraft(invalid, "invalid-encyclopedia")
         }
