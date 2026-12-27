@@ -27,7 +27,7 @@ Date: 2026-12-27
 - Master records: 444; unique canonical records: 433.
 - JSON blob SHA: `8714e6eb4826b08e71a33db441b75995c7e6d463`.
 - Content commit: `4f50c8407b2657d1174143ef68e7d13340888b8d`.
-- Validation workflow is triggered by this main-branch update; final result must be observed before declaring the revision validated.
+- GitHub Actions V13 schema and semantic validation: PASS — [run 52142934485](https://github.com/Mohammedazizhedia/Azkar/actions/runs/52142934485) on JSON commit `4f50c8407b2657d1174143ef68e7d13340888b8d`.
 - V12 remains unchanged and canonical. V13 remains an independent unmerged draft. No app wiring, APK build, or emulator run.
 
 ## References
