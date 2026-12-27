@@ -1,3 +1,13 @@
+## 2026-12-27 — V12 Quranic supplication coverage extension
+
+- Audited the existing 50-item Quranic supplications parent group and found seven useful missing supplication passages.
+- Added canonical runtime records 423–429: Al-Baqarah 2:127–129 (Ibrahim and Ismail), Ibrahim 14:35 (security and tawhid), Ghafir 40:9 (protection from evil), Al-Qamar 54:10 (Nuh's distress supplication), and Ash-Shu'ara 26:169 (Lut's supplication).
+- Added two thematic subgroups: Ibrahim/Ismail supplications (4 records) and prophets' supplications in distress (2 records); expanded the Mushaf-ordered subgroup and the forgiveness/mercy subgroup.
+- All seven entries are verified Quranic text references, open-count with UI default 1 only; no devotional count, special timing, or unsupported virtue is assigned. No source-matrix memberships changed.
+- Updated totals: 406 master rows, 395 unique canonical items (382 canonical source records + 13 curated runtime additions), 11 preserved aliases, 28 parent groups, 606 runtime group references, 108 subgroups, and 630 subgroup references (414 source-derived + 216 curated).
+- Structural checks passed: all group and subgroup references resolve, no alias IDs appear in runtime group references, and all seven new IDs are unique.
+- No APK or emulator. JSON-only milestone.
+
 ## 2026-12-27 — V12 canonical deduplication and ordered dhikr sequence
 
 - Supersedes the earlier same-day count snapshot below.
