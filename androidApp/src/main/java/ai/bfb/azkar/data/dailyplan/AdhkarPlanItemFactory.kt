@@ -2,7 +2,6 @@ package ai.bfb.azkar.data.dailyplan
 
 import ai.bfb.azkar.domain.content.DhikrContent
 import ai.bfb.azkar.domain.content.DhikrPlacement
-import ai.bfb.azkar.domain.dailyplan.LegacyDailyPlanTaskPayload
 import ai.bfb.azkar.domain.dailyplan.PlanAxis
 import ai.bfb.azkar.domain.dailyplan.PlanItem
 
@@ -57,16 +56,7 @@ object AdhkarPlanItemFactory {
             sourcePlacementId = placement.id,
             adhkarGroupId = adhkarGroupId,
             adhkarProgressContextId = adhkarProgressContextId,
-            target = target,
-            legacyPayload = LegacyDailyPlanTaskPayload(
-                legacyKind = "ADHKAR",
-                detail = detail,
-                dhikrId = content.id,
-                dhikrIds = listOf(content.id),
-                benefit = content.virtueAr,
-                source = content.referenceText,
-                legacyTaskTarget = target
-            )
+            target = target
         )
     }
 }
