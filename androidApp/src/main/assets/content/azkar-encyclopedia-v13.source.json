@@ -68202,11 +68202,11 @@
     ]
   },
   "total_source_records": 388,
-  "duplicate_source_record_count": 6,
+  "duplicate_source_record_count": 8,
   "quality_resolution_audit": {
     "version": 1,
     "source_record_count": 388,
-    "canonical_dhikr_count": 382,
+    "canonical_dhikr_count": 380,
     "explicit_duplicate_aliases": [
       {
         "source_id": 52,
