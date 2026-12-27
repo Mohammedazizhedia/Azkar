@@ -1,3 +1,14 @@
+## 2026-12-27 — V12 release and future data-update plan
+
+- [x] Keep V12 revision 5 as the sole canonical JSON source on `main`.
+- [x] Correct protocol snapshot and document immutable IDs, canonical records, alias preservation, taxonomy approval gates, and source-vs-runtime counters.
+- [x] Document future compatible update contract and explicitly mark remote updating as not yet implemented.
+- [ ] Pass exact-main CI on the final SHA (V12 validation, unit tests, Kotlin compile, Android test compile, lint).
+- [ ] Build one update-compatible signed review APK from that verified SHA; validate package, version/build, certificate, and SHA-256.
+- [ ] Implement remote manifest + HTTPS download + SHA/schema/semantic validation + staged diff + approval + atomic activation + rollback + offline fallback, reusing existing content repository/store.
+- [ ] Add regression tests proving update failure/rollback preserves user progress, favorites, notes, personal groups, daily plans, schedules, settings, and read position.
+- [ ] Keep emulator/device tests disabled unless separately requested; user device acceptance follows APK handoff.
+
 ## 2026-12-27 — Revision 5 correction and final verification gate
 
 - [x] Correct the stale curated subgroup-reference summary from 279 to the actual 274 references without changing content or taxonomy.
