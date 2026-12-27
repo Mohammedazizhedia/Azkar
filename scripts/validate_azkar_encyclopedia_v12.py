@@ -201,6 +201,52 @@ def main() -> None:
         fail("subgroup_catalog_summary.curated_runtime_subgroup_count is stale.")
     if subgroup_summary.get("curated_runtime_subgroup_memberships") != actual_curated_subgroup_memberships:
         fail("subgroup_catalog_summary.curated_runtime_subgroup_memberships is stale.")
+    actual_unassigned = sum(len(parent.get("unassigned_item_ids", [])) for parent in data["subgroup_catalog"])
+    if subgroup_summary.get("group_items_without_source_subgroup") != actual_unassigned:
+        fail("subgroup_catalog_summary.group_items_without_source_subgroup is stale.")
+
+    source_audit = data.get("source_membership_audit", {})
+    raw_source_refs = source_audit.get("matrix_projection_placements")
+    canonical_source_refs = source_audit.get("canonicalized_matrix_projection_placements")
+    if group_summary.get("raw_source_matrix_membership_count") != raw_source_refs:
+        fail("group_catalog_summary.raw_source_matrix_membership_count is stale.")
+    if group_summary.get("canonicalized_source_matrix_membership_count") != canonical_source_refs:
+        fail("group_catalog_summary.canonicalized_source_matrix_membership_count is stale.")
+    if group_summary.get("membership_reference_count") != canonical_source_refs:
+        fail("group_catalog_summary.membership_reference_count is stale.")
+    if group_summary.get("curated_runtime_membership_reference_count") != actual_group_refs - canonical_source_refs:
+        fail("group_catalog_summary.curated_runtime_membership_reference_count is stale.")
+    if source_audit.get("source_alias_placements_collapsed") != raw_source_refs - canonical_source_refs:
+        fail("source_membership_audit.source_alias_placements_collapsed is stale.")
+
+    quality_audit = data["quality_resolution_audit"]
+    if quality_audit.get("source_matrix_membership_count") != raw_source_refs:
+        fail("quality_resolution_audit.source_matrix_membership_count is stale.")
+    explicit_aliases = quality_audit.get("explicit_duplicate_aliases", [])
+    if quality_audit.get("canonical_dhikr_count") != quality_audit.get("source_record_count") - len(explicit_aliases):
+        fail("quality_resolution_audit.canonical_dhikr_count is stale.")
+    if data.get("duplicate_source_record_count") != len(explicit_aliases):
+        fail("duplicate_source_record_count is stale.")
+    pending_quality = quality_audit.get("quality_followup_record_ids", [])
+    resolved_quality = quality_audit.get("resolved_quality_followup_record_ids", [])
+    if len(pending_quality) != len(set(pending_quality)) or len(resolved_quality) != len(set(resolved_quality)):
+        fail("quality_resolution_audit contains duplicate follow-up IDs.")
+    if set(pending_quality) & set(resolved_quality):
+        fail("A quality follow-up is both pending and resolved.")
+    if quality_audit.get("completed") != (len(pending_quality) == 0):
+        fail("quality_resolution_audit.completed does not match pending follow-ups.")
+    for pending_id in pending_quality:
+        pending_item = by_id.get(pending_id)
+        if pending_item is None or pending_item.get("duplicateOf") is not None:
+            fail(f"Pending quality follow-up {pending_id} must remain a canonical source row.")
+        if pending_item.get("quality_review", {}).get("status") != "pending":
+            fail(f"Pending quality follow-up {pending_id} must carry quality_review.status=pending.")
+    for candidate in data.get("deduplication", {}).get("pending_exact_text_duplicate_candidates", []):
+        candidate_ids = candidate.get("record_ids", [])
+        if len(candidate_ids) != 2 or any(candidate_id not in by_id for candidate_id in candidate_ids):
+            fail("Pending duplicate candidate must reference exactly two existing master IDs.")
+        if resolve(candidate_ids[0]) == resolve(candidate_ids[1]):
+            fail(f"Pending duplicate candidate {candidate_ids} is already aliased; keep both canonical until reviewed.")
 
     prophet_audit = data.get("prophet_dua_coverage_audit", {})
     prophet_subgroup = next(
