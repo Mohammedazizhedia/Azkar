@@ -1,7 +1,7 @@
 {
   "title": "موسوعة الأذكار الشاملة V13 — مسودة مستقلة قابلة للدمج",
   "schema_version": 3,
-  "total_unique_items": 433,
+  "total_unique_items": 435,
   "sheets": [
     "الأوراد اليومية",
     "أدعية القرآن",
@@ -45245,6 +45245,95 @@
       "content_type": "hadith_qudsi",
       "count_policy": "not_applicable_not_a_repetition_dhikr",
       "count_note": "حديث للقراءة والتدبر؛ لا يحدد له عدد تكرار تعبدي."
+    },
+    {
+      "groups": [
+        "الأحاديث القدسية"
+      ],
+      "group_ids": [
+        "group_029"
+      ],
+      "source_ids": [],
+      "count_variants": [],
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [],
+      "source_group_rows": {},
+      "source_local_numbers": {},
+      "source_subgroups": {},
+      "editorialStatus": "reviewed_sahih",
+      "review_workflow_status": "completed",
+      "content_type": "hadith_qudsi",
+      "count_policy": "not_applicable_not_a_repetition_dhikr",
+      "count_note": "حديث للقراءة والتدبر؛ لا يحدد له عدد تكرار تعبدي.",
+      "id": 468,
+      "name": "حديث أبي هريرة: كذبني ابن آدم ولم يكن له ذلك",
+      "text": "قال الله: كذبني ابن آدم ولم يكن له ذلك، وشتمني ولم يكن له ذلك، فأما تكذيبه إياي فقوله: لن يعيدني كما بدأني، وليس أول الخلق بأهون علي من إعادته، وأما شتمه إياي فقوله: اتخذ الله ولدا، وأنا الأحد الصمد، لم ألد ولم أولد، ولم يكن لي كفأ أحد.",
+      "plain_text": "قال الله كذبني ابن آدم ولم يكن له ذلك وشتمني ولم يكن له ذلك فأما تكذيبه إياي فقوله لن يعيدني كما بدأني وليس أول الخلق بأهون علي من إعادته وأما شتمه إياي فقوله اتخذ الله ولدا وأنا الأحد الصمد لم ألد ولم أولد ولم يكن لي كفأ أحد",
+      "benefit": "يبين بطلان إنكار البعث ونسبة الولد إلى الله تعالى، ويقرر كمال قدرته ووحدانيته.",
+      "source": "صحيح البخاري، حديث رقم 4974، عن أبي هريرة رضي الله عنه.",
+      "reliability": "صحيح؛ أخرجه البخاري (4974)، وله لفظ آخر عنده برقم (4975).",
+      "narrator": "أبو هريرة رضي الله عنه",
+      "local_numbers": {
+        "الأحاديث القدسية": 19
+      },
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "curated_runtime",
+        "source_status": "صحيح؛ أخرجه البخاري (4974)، وله لفظ آخر عنده برقم (4975).",
+        "verdict": "صحيح؛ أخرجه البخاري (4974).",
+        "detail": "اعتمد نص رواية البخاري رقم 4974 كما ورد، مع الإشارة إلى الرواية الموازية رقم 4975 بوصفها اختلاف لفظ لا سجلًا مكررًا. لم تُركّب ألفاظ الروايتين في متن واحد.",
+        "action": "حديث قدسي للقراءة والتدبر، لا ذكر تعبدي بعدد أو توقيت.",
+        "references": [
+          "https://dorar.net/h/JtAUaZjP/osoul",
+          "https://dorar.net/h/oAlKYHuP/osoul"
+        ],
+        "review_batch": "v13_hadith_qudsi_batch_5_2026_12_27"
+      }
+    },
+    {
+      "groups": [
+        "الأحاديث القدسية"
+      ],
+      "group_ids": [
+        "group_029"
+      ],
+      "source_ids": [],
+      "count_variants": [],
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [],
+      "source_group_rows": {},
+      "source_local_numbers": {},
+      "source_subgroups": {},
+      "editorialStatus": "reviewed_sahih",
+      "review_workflow_status": "completed",
+      "content_type": "hadith_qudsi",
+      "count_policy": "not_applicable_not_a_repetition_dhikr",
+      "count_note": "حديث للقراءة والتدبر؛ لا يحدد له عدد تكرار تعبدي.",
+      "id": 469,
+      "name": "حديث أبي هريرة: أنا مع عبدي إذا ذكرني وتحركت بي شفتاه",
+      "text": "إن الله عز وجل يقول: أنا مع عبدي إذا هو ذكرني وتحركت بي شفتاه.",
+      "plain_text": "إن الله عز وجل يقول أنا مع عبدي إذا هو ذكرني وتحركت بي شفتاه",
+      "benefit": "يبين فضل ذكر الله تعالى وملازمة ذكره للعبد.",
+      "source": "سنن ابن ماجه، حديث رقم 3792؛ ومسند أحمد، حديث رقم 10968؛ وصحيح ابن حبان، حديث رقم 815، عن أبي هريرة رضي الله عنه.",
+      "reliability": "صحيح؛ صححه الألباني في صحيح ابن ماجه (3074).",
+      "narrator": "أبو هريرة رضي الله عنه",
+      "local_numbers": {
+        "الأحاديث القدسية": 20
+      },
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "curated_runtime",
+        "source_status": "صحيح؛ صححه الألباني في صحيح ابن ماجه (3074).",
+        "verdict": "صحيح.",
+        "detail": "لفظ مستقل عن حديث «أنا عند ظن عبدي بي» المسجل برقم 451؛ فهذه الرواية لها لفظها وإسنادها ومصادرها الخاصة. أُثبت النص المختصر الوارد في التخريج دون زيادات، ولم يُستخرج منه عدد تعبدي.",
+        "action": "حديث قدسي للقراءة والتدبر، لا ذكر تعبدي بعدد أو توقيت.",
+        "references": [
+          "https://dorar.net/h/9LNy0hWF/osoul"
+        ],
+        "review_batch": "v13_hadith_qudsi_batch_5_2026_12_27"
+      }
     }
   ],
   "by_sheet": {
@@ -65590,7 +65679,9 @@
         464,
         465,
         466,
-        467
+        467,
+        468,
+        469
       ],
       "count_overrides": {},
       "count_rules": [],
@@ -65602,16 +65693,16 @@
   ],
   "group_catalog_summary": {
     "group_count": 29,
-    "unique_item_count": 433,
+    "unique_item_count": 435,
     "membership_reference_count": 576,
     "duplicate_item_payloads_in_groups": 0,
     "membership_source": "master_items[].source_matrix_groups",
     "source_matrix_memberships_match": true,
-    "runtime_membership_reference_count": 645,
-    "curated_runtime_membership_reference_count": 69,
+    "runtime_membership_reference_count": 647,
+    "curated_runtime_membership_reference_count": 71,
     "raw_source_matrix_membership_count": 579,
     "canonicalized_source_matrix_membership_count": 576,
-    "curated_runtime_memberships": 270
+    "curated_runtime_memberships": 272
   },
   "legacy_by_sheet_status": {
     "status": "legacy_compatibility_projection",
@@ -68711,7 +68802,7 @@
       "display_note": "يعرض التسلسل كورد واحد بأربع خطوات قابلة للعد؛ وكل ذكر يبقى سجلًا مستقلًا في المكتبة."
     }
   ],
-  "total_master_records": 444,
+  "total_master_records": 446,
   "prophet_dua_coverage_audit": {
     "version": 1,
     "review_date": "2026-12-27",
@@ -68838,8 +68929,8 @@
   },
   "update_metadata": {
     "dataset_id": "azkar-encyclopedia-v13",
-    "release_version": "13.0.0-draft.9",
-    "revision": 9,
+    "release_version": "13.0.0-draft.10",
+    "revision": 10,
     "updated_at": "2026-12-27",
     "schema_version": 3,
     "minimum_app_content_schema_version": 3,
@@ -68849,7 +68940,7 @@
     "stable_id_policy": "Existing IDs are immutable and never reused; new canonical records use the next unused integer ID.",
     "compatibility_policy": "Readers must ignore unknown optional root and record fields; schema_version changes only for breaking structural changes.",
     "update_delivery": "The bundled asset is the canonical offline baseline. Remote update delivery requires a separately published manifest with a verified SHA-256 and atomic local activation.",
-    "notes": "Revision 9 adds three independently reviewed Hadith Qudsi records (465–467) to group_029. The section now contains 18 reading/study texts; none has a devotional repetition count or timing. V12 remains unchanged and canonical; V13 remains an independent unmerged draft.",
+    "notes": "Revision 10 adds two independently reviewed Hadith Qudsi records (468–469) to group_029: the Bukhari narration on denial of resurrection/attributing a child to Allah, and the narration «أنا مع عبدي إذا ذكرني وتحركت بي شفتاه». The section now contains 20 reading/study texts; none has a devotional repetition count or timing. V12 remains unchanged and canonical; V13 remains an independent unmerged draft.",
     "validation_pipeline": ".github/workflows/validate-azkar-encyclopedia-v13.yml",
     "validation_script": "scripts/validate_azkar_encyclopedia_v13.py",
     "forked_from": {
@@ -69116,6 +69207,22 @@
         "أصبحت مجموعة الأحاديث القدسية تضم 18 نصًا للقراءة والتدبر، بلا أعداد أو توقيتات تعبدية.",
         "لم تتغير مصفوفة المصدر أو تصنيفات المجموعات الأصلية أو V12؛ تظل V13 مسودة مستقلة غير مدمجة."
       ]
+    },
+    {
+      "version": "13.0.0-draft.10",
+      "revision": 10,
+      "date": "2026-12-27",
+      "added_record_ids": [
+        468,
+        469
+      ],
+      "expanded_record_ids": [],
+      "changes": [
+        "أضيف حديث أبي هريرة «كذبني ابن آدم ولم يكن له ذلك» من صحيح البخاري (4974)، مع حفظ اختلاف الرواية الموازية (4975) في ملاحظة التوثيق دون تركيب متن هجين.",
+        "أضيف حديث «أنا مع عبدي إذا هو ذكرني وتحركت بي شفتاه» من ابن ماجه (3792) وأحمد (10968) وابن حبان (815)، وصححه الألباني في صحيح ابن ماجه (3074).",
+        "أصبحت مجموعة الأحاديث القدسية تضم 20 نصًا للقراءة والتدبر، بلا أعداد أو توقيتات تعبدية.",
+        "لم تتغير مصفوفة المصدر أو تصنيفات المجموعات الأصلية أو V12؛ تظل V13 مسودة مستقلة غير مدمجة."
+      ]
     }
   ],
   "v13_workspace": {
@@ -69286,6 +69393,28 @@
         "changed_group_or_subgroup_definitions": [],
         "source_matrix_memberships_changed": false,
         "note": "أضيفت ثلاثة أحاديث قدسية موثقة إلى group_029. فُصل حديث ابتلاء العينين عن حديث فقد الصفي لاختلاف النص والسياق، وأضيف حديث رضوان أهل الجنة. لم يخصص لأي منها عدد أو توقيت تعبدي، ولم تتغير مصفوفة المصدر أو V12."
+      },
+      {
+        "revision": 10,
+        "date": "2026-12-27",
+        "type": "verified-hadith-qudsi-batch-5",
+        "added_record_ids": [
+          468,
+          469
+        ],
+        "expanded_record_ids": [],
+        "changed_memberships": [
+          {
+            "group_id": "group_029",
+            "added_item_ids": [
+              468,
+              469
+            ]
+          }
+        ],
+        "changed_group_or_subgroup_definitions": [],
+        "source_matrix_memberships_changed": false,
+        "note": "أضيف حديثان قدسيان بعد مراجعة اللفظ والتخريج: رواية البخاري 4974، ورواية «أنا مع عبدي إذا هو ذكرني وتحركت بي شفتاه» من ابن ماجه وأحمد وابن حبان. لم يخصص لأي منهما عدد أو توقيت تعبدي، ولم تتغير مصفوفة المصدر أو V12."
       }
     ]
   },
