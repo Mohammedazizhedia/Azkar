@@ -6392,3 +6392,12 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - If prayer settings are temporarily unavailable, the ledger records canonical/app-wide lifetime changes with an explicit unresolved-date sentinel while withholding a fabricated daily date. Core aggregate transaction is committed before the optional bounded analytics history.
 
 - The same generated event ID is now passed to the placement-progress gateway, Daily Plan session progress store, completion-undo token, activity history, and atomic aggregate ledger for accepted increments/decrements/undo. This lets each persistent store reject a replay of the same action; placement progress remains stored in its existing repository while daily/canonical/app-wide aggregates commit together in SQLite.
+
+
+## 2026-12-27 — Kotlin integration repair; exact-main verification requested
+
+- Fixed the home dashboard contract by passing its operational-day history map from the owning app state; weekly activity/streak calculations now receive their actual input.
+- Fixed linked Glance widget canonical identity to use the content model's canonical `id` (the model does not expose `canonicalDhikrId`).
+- Removed the obsolete Daily Plan-only operational-day preference reader from reminder scheduling. The scheduler now reads `OperationalDaySettingsRepository` and uses the shared resolver; when Fajr/Maghrib prayer settings cannot resolve the date, reminders are withheld instead of silently falling back to midnight.
+- The prior verification run `52145901011` failed at Kotlin compilation. Its actionable diagnostics were these three integration defects; follow-on type-inference errors in the dashboard were cascading from the missing history parameter.
+- Re-run Android unit tests, Android test compilation, Kotlin compilation, and debug/release lint on the repaired `main`. No APK and no emulator.
