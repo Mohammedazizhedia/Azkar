@@ -147,3 +147,9 @@ JSON الآن يحتوي على:
 - Added an instrumentation regression test for the new-install default and preservation of an explicitly saved legacy palette.
 - The V1 Daily Plan dashboard is not routed from MainActivity; V2 is the active dashboard. Legacy migration payload/mappers remain intentionally because removing them before migration proof would risk historical user data. The fail-closed LegacyFallback is an unavailable-state result, not a V1 screen.
 - Full removal/isolation of every legacy visual token is not yet certified; this milestone isolates the default and keeps user settings intact.
+
+## Final verification request — build 40
+
+- V12 importer and codec tests were corrected to derive counts from the canonical asset and summaries; the stale total-mismatch fixture now targets the current `total_unique_items=411`.
+- Current JSON, schema, and Python validator blobs remain identical to the blobs used by successful V12 validation run 52106480704.
+- Review APK target: VERSION `0.3.0-dev`, BUILD_NUMBER `40`, stable pinned Debug signing certificate. Build only after exact-HEAD verification succeeds; emulator remains off.
