@@ -7764,3 +7764,11 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Completed contextual comparison of all six normalized-text pairs and recorded pair-by-pair dispositions in the V12 audit report.
 - Identified 225/305 as the only clear canonical-merge candidate; source IDs and group placements must be retained, and the unsupported benefit wording in 225 must be reconciled with its editorial review before the merge.
 - Corrected subgroup-reference accounting to 432 total (410 source-derived + 22 curated runtime).
+
+## 2026-12-27 — V12 duplicate 225/305 resolved
+
+- Merged source record 305 into canonical record 225 using the existing `duplicateOf` alias model; source row 305 remains intact and is not deleted.
+- Preserved both source IDs, count variants, original text/name/benefit/source metadata, and all three group placements.
+- Corrected the unsupported sorcery/envy-specific benefit on canonical 225; preserved the original wording in `source_benefit_original`.
+- Updated canonical count to 384 while retaining 388 source-history rows and four explicit aliases. Runtime canonical placements remain 586.
+- Updated V12 audit and import regression coverage. No APK or emulator.
