@@ -124,8 +124,9 @@ internal fun AdhkarExperienceSettingsSection(
     }
 
     fun saveCurtain(next: AdhkarCurtainPreferences) {
-        runCatching { repository.saveCurtain(next) }
-            .onSuccess { curtain = next; storageError = null }
+        val canonical = next.copy(presentation = DrawerPresentation.GRID_CARDS)
+        runCatching { repository.saveCurtain(canonical) }
+            .onSuccess { curtain = canonical; storageError = null }
             .onFailure { storageError = it.message ?: "تعذر حفظ إعدادات الستارة" }
     }
     fun saveRestoration(next: HiddenAdhkarRestorationPreferences) {
@@ -308,20 +309,11 @@ internal fun AdhkarExperienceSettingsSection(
                         enabled = curtain.enabled && (nextRight || nextLeft)
                     ))
                 }
-                Text("طريقة العرض", style = MaterialTheme.typography.labelLarge)
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    listOf(DrawerPresentation.LIST, DrawerPresentation.COMPACT_LIST, DrawerPresentation.GRID_CARDS).forEach { mode ->
-                        FilterChip(
-                            selected = curtain.presentation == mode,
-                            onClick = { saveCurtain(curtain.copy(presentation = mode)) },
-                            label = { Text(when (mode) {
-                                DrawerPresentation.LIST -> "قائمة"
-                                DrawerPresentation.COMPACT_LIST -> "قائمة مضغوطة"
-                                DrawerPresentation.GRID_CARDS -> "شبكة"
-                            }) }
-                        )
-                    }
-                }
+                Text(
+                    "تم توحيد عرض الستارة في تصميم بطاقات واحد للأقسام والمجموعات والأدوات؛ إعدادات العرض القديمة لا تعيد الشكل السابق.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
                 PreferenceSwitchRow("إظهار الأيقونات", "يمكن إخفاؤها مع إبقاء أسماء العناصر ظاهرة.", curtain.showIcons) {
                     saveCurtain(curtain.copy(showIcons = it, showLabels = curtain.showLabels || !it))
                 }
