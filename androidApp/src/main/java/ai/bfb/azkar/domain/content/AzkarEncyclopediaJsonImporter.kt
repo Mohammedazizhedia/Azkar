@@ -188,6 +188,7 @@ object AzkarEncyclopediaJsonImporter {
         val declaredMasterTotal = positiveInt(root.opt("total_master_records") ?: root.opt("total_source_records") ?: root.get("total_unique_items"), "$.total_master_records")
         val master = root.getJSONArray("master_items")
         require(master.length() == declaredMasterTotal) { "عدد السجلات في master_items لا يطابق total_master_records." }
+        require(declaredSourceTotal <= declaredMasterTotal) { "$.total_source_records لا يجوز أن يتجاوز total_master_records." }
         val sheets = root.getJSONArray("sheets")
         val bySheet = root.optJSONObject("by_sheet") ?: JSONObject()
         val technicalGroup = "مقترح - خصائص التطبيق"
