@@ -110,4 +110,13 @@ class OperationalDayCounterAggregateRepositoryTest {
         assertEquals(7, unchanged.canonicalLifetimeTotal)
         assertEquals(7L, unchanged.appWideLifetimeTotal)
     }
+    @Test fun unresolvedPrayerScheduleDoesNotLoseLifetimeEvent() {
+        val result = repository.apply(
+            "tap-without-prayer-config", "placement-a", "canonical-a",
+            OperationalDayCounterAggregateRepository.UNRESOLVED_OPERATIONAL_DATE, 1, noLegacyTotals
+        )
+        assertEquals(0, result.dailyTotal)
+        assertEquals(1, result.canonicalLifetimeTotal)
+        assertEquals(1L, result.appWideLifetimeTotal)
+    }
 }
