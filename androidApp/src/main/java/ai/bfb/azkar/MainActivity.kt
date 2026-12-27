@@ -3259,8 +3259,11 @@ private fun AzkarApp(
                         val legacyPlacementBaseline = allAdhkar.asSequence()
                             .filter { it.canonicalDhikrId == dhikr.canonicalDhikrId }
                             .sumOf { (progress[it.id] ?: 0).coerceAtLeast(0) }
-                        val lifetimeTotal = remember(dhikr.canonicalDhikrId, lifetimeTotalRevision, progress) {
-                            counterProgressRepository.ensureLifetimeTotalAtLeast(dhikr.canonicalDhikrId, legacyPlacementBaseline)
+                        var lifetimeTotal by remember(dhikr.canonicalDhikrId) { mutableIntStateOf(legacyPlacementBaseline) }
+                        LaunchedEffect(dhikr.canonicalDhikrId, lifetimeTotalRevision, legacyPlacementBaseline) {
+                            lifetimeTotal = withContext(Dispatchers.IO) {
+                                counterProgressRepository.ensureLifetimeTotalAtLeast(dhikr.canonicalDhikrId, legacyPlacementBaseline)
+                            }
                         }
                         Column(
                             Modifier.fillMaxWidth()
