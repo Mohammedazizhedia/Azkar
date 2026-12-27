@@ -1,3 +1,16 @@
+## 2026-12-27 — V12 revision 7 release gate
+
+- [x] Reconcile the actual latest JSON as revision 7 and recompute all source/master/canonical/group/subgroup totals.
+- [x] Preserve all 10 source aliases and keep the pending 198/342 pair separate pending Ahmad-reference reconciliation.
+- [x] Correct record 262's unsupported sihr/possession benefit specificity while preserving the original source benefit and all source evidence.
+- [x] Pass the dedicated V12 semantic validator on revision 7.
+- [x] Repair four stale importer regression assertions against the current source and pending-review decision.
+- [ ] Pass exact-main Android unit tests, Kotlin compilation, Android test compilation, and debug/release lint.
+- [ ] Build one signed, update-compatible review APK from that same verified SHA; validate package, version/build, pinned certificate, and SHA-256.
+- [ ] Implement the future remote JSON update lifecycle: immutable manifest, HTTPS fetch, size/SHA/schema/semantic checks, staging diff, approval, atomic activation, rollback, and offline fallback.
+- [ ] Add regression tests proving update/rollback preserves progress, favorites, notes, personal groups, daily plans, schedules, settings, and Quran reading position.
+- [ ] Keep emulator disabled; user device acceptance follows APK handoff.
+
 ## 2026-12-27 — V12 release and future data-update plan
 
 - [x] Keep V12 revision 5 as the sole canonical JSON source on `main`.
