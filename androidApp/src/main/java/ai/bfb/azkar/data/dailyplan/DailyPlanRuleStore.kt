@@ -13,7 +13,7 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
 
-/** Versioned persistence for rule definitions. Daily progress remains in DailyPlanStore. */
+/** Versioned persistence for V2 rule definitions. Daily progress is owned by the V2 date-scoped progress stores. */
 data class DailyPlanRuleBundle(
     val routines: List<RoutineTemplateRule> = emptyList(),
     val scheduledRules: List<ScheduledPlanRule> = emptyList(),
