@@ -193,7 +193,7 @@ internal fun UserDhikrGroupManagementPanel(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("إدارة مجموعات الأذكار", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                Text("كل مجموعة تُركّب من مجموعات V12 ومجموعاتها الفرعية، مع إمكانية الإضافة من المكتبة الموحدة.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+                Text("كل مجموعة تُركّب من مجموعات V13 ومجموعاتها الفرعية، مع إمكانية الإضافة من المكتبة الموحدة.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
             }
             Text("${tree.groups.size}/100", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
         }
@@ -221,7 +221,7 @@ internal fun UserDhikrGroupManagementPanel(
             Text("تعذر تحميل المجموعات أو حفظها. لم يتم تجاوز الخطأ أو استبدال البيانات.", color = MaterialTheme.colorScheme.error, fontSize = 11.sp)
             OutlinedButton(onClick = { refresh() }, modifier = Modifier.fillMaxWidth()) { Text("إعادة المحاولة") }
         } else if (tree.groups.isEmpty()) {
-            Text("لا توجد مجموعات بعد. أنشئ مجموعة من مصادر V12 أو من المكتبة الموحدة.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+            Text("لا توجد مجموعات بعد. أنشئ مجموعة من مصادر V13 أو من المكتبة الموحدة.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
         } else {
             LazyColumn(
                 state = groupListState,
@@ -234,7 +234,7 @@ internal fun UserDhikrGroupManagementPanel(
                 items(tree.groups.sortedBy { it.position }, key = { it.id }) { group ->
                     GroupManagementRow(
                         group = group,
-                        subtitle = "${group.dhikrIds.size} ذكر • ${group.sourceSelections.size} مصدر V12",
+                        subtitle = "${group.dhikrIds.size} ذكر • ${group.sourceSelections.size} مصدر V13",
                         onRename = {
                             editingGroup = group
                             groupName = group.name
@@ -278,7 +278,7 @@ internal fun UserDhikrGroupManagementPanel(
                     minLines = 2,
                     maxLines = 3
                 )
-                Text("مجموعات الموسوعة V12", fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                Text("مجموعات الموسوعة V13", fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
                 Text("اختر مجموعة كاملة أو افتحها لاختيار مجموعات فرعية. تُحفظ المراجع فقط، ويُعرض كل ذكر مرة واحدة.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                 LazyColumn(Modifier.fillMaxWidth().heightIn(max = 190.dp)) {
                     sourceGroups.forEach { source ->
@@ -377,7 +377,7 @@ internal fun UserDhikrGroupManagementPanel(
                     maxHeight = 300
                 )
                 Text("ترتيب الأذكار داخل المجموعة", fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
-                Text("رتّب الأذكار الناتجة من مجموعات V12 والمكتبة قبل الحفظ.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+                Text("رتّب الأذكار الناتجة من مجموعات V13 والمكتبة قبل الحفظ.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                 if (finalMemberOrder.isEmpty()) {
                     Text("لم يتم اختيار أذكار بعد.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                 } else {
