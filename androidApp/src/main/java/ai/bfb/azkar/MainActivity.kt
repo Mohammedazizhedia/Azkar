@@ -446,10 +446,10 @@ private fun AzkarApp(
     }
     var lifetimeTotalRevision by remember(counterProgressRepository) { mutableIntStateOf(0) }
     var appWideLifetimeTotal by remember { mutableLongStateOf(0L) }
-    fun saveGlobalPlacementCount(placementId: String, count: Int): Int =
+    fun saveGlobalPlacementCount(placementId: String, count: Int, eventId: String = UUID.randomUUID().toString()): Int =
         globalAdhkarSessionGateway.apply(
             placementId = placementId,
-            eventId = UUID.randomUUID().toString(),
+            eventId = eventId,
             action = AdhkarCounterAction.SET,
             requestedCount = count.coerceAtLeast(0)
         )
@@ -1066,7 +1066,7 @@ private fun AzkarApp(
         planSessionHiddenIds = emptySet()
         planSessionDismissedIds = emptySet()
     }
-    fun saveDailyPlanSessionCount(dhikrId: String, count: Int, adjustTotal: Boolean = true): Boolean {
+    fun saveDailyPlanSessionCount(dhikrId: String, count: Int, adjustTotal: Boolean = true, eventId: String = UUID.randomUUID().toString()): Boolean {
         // Session writes must use the date captured when the session began.
         // Falling back to the dashboard date could redirect a late callback after session exit.
         val date = planSessionStateDate ?: return false
@@ -1081,7 +1081,7 @@ private fun AzkarApp(
             if (gateway != null && placementId != null) {
                 gateway.apply(
                     placementId = placementId,
-                    eventId = UUID.randomUUID().toString(),
+                    eventId = eventId,
                     action = AdhkarCounterAction.SET,
                     requestedCount = count.coerceAtLeast(0),
                     adjustTotal = adjustTotal
@@ -1640,10 +1640,10 @@ private fun AzkarApp(
             }
         }
     }
-    fun recordCounterEvent(dhikrId: String, canonicalDhikrId: String, delta: Int, resultingCount: Int, target: Int): String? {
+    fun recordCounterEvent(dhikrId: String, canonicalDhikrId: String, delta: Int, resultingCount: Int, target: Int, eventId: String = UUID.randomUUID().toString()): String? {
         if (delta == 0) return null
         val event = CounterActivityEvent(
-            id = UUID.randomUUID().toString(),
+            id = eventId,
             dhikrId = dhikrId,
             delta = delta.coerceIn(-1, 1),
             resultingCount = resultingCount.coerceAtLeast(0),
