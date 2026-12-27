@@ -10666,3 +10666,11 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [ ] Remove any remaining legacy runtime classes/usages after confirming no consumers; run full CI and verify the final main SHA.
 
 - Verification gate: run unit tests, Android test compilation, Kotlin compilation, and lint on the current main state; emulator and APK packaging remain disabled.
+
+## 2026-12-27 — Counter integration checkpoint
+- [x] Move canonical lifetime updates to a serialized IO writer; share the activity event ID with lifetime persistence.
+- [x] Correct canonical lifetime total when a completion is undone.
+- [x] Preserve placement identity in ordinary/focus/plan activity events where available.
+- [x] Display daily net activity and the sum of canonical lifetime totals on Home; calculate streak and weekly chart by operational date.
+- [ ] Replace bounded activity-history-derived daily totals with a durable operational-date aggregate ledger and transactional replay protection.
+- [ ] Verify all increment/decrement/reset/undo routes, including plan-session placement identity and app restart behavior.
