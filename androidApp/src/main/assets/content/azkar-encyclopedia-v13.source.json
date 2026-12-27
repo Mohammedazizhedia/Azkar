@@ -1,7 +1,7 @@
 {
   "title": "موسوعة الأذكار الشاملة V13 — مسودة مستقلة قابلة للدمج",
   "schema_version": 3,
-  "total_unique_items": 422,
+  "total_unique_items": 425,
   "sheets": [
     "الأوراد اليومية",
     "أدعية القرآن",
@@ -44750,6 +44750,138 @@
       "content_type": "hadith_qudsi",
       "count_policy": "not_applicable_not_a_repetition_dhikr",
       "count_note": "حديث للقراءة والتدبر؛ لا يحدد له عدد تكرار تعبدي."
+    },
+    {
+      "id": 457,
+      "name": "حديث أبي هريرة: أعددت لعبادي الصالحين",
+      "text": "قال الله: أعددت لعبادي الصالحين ما لا عين رأت، ولا أذن سمعت، ولا خطر على قلب بشر، فاقرؤوا إن شئتم: فلا تعلم نفس ما أخفي لهم من قرة أعين.",
+      "plain_text": "أعددت لعبادي الصالحين ما لا عين رأت ولا أذن سمعت ولا خطر على قلب بشر.",
+      "benefit": "يبين ما أعده الله لعباده الصالحين في الجنة من النعيم الذي لا يحيط به وصف.",
+      "source": "صحيح البخاري، حديث رقم 3244؛ وصحيح مسلم، حديث رقم 2824، عن أبي هريرة.",
+      "reliability": "صحيح؛ متفق عليه.",
+      "narrator": "أبو هريرة رضي الله عنه",
+      "groups": [
+        "الأحاديث القدسية"
+      ],
+      "group_ids": [
+        "group_029"
+      ],
+      "source_ids": [],
+      "count_variants": [],
+      "local_numbers": {
+        "الأحاديث القدسية": 8
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [],
+      "source_group_rows": {},
+      "source_local_numbers": {},
+      "source_subgroups": {},
+      "editorialStatus": "reviewed_sahih",
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "curated_runtime",
+        "source_status": "صحيح",
+        "verdict": "صحيح؛ مخرج في الصحيحين أو صحيح مسلم كما هو موضح في المصدر.",
+        "detail": "في روايات مسلم زيادات منها: «ذخرا، بله ما أطلعكم الله عليه»، مع الاستشهاد بآية السجدة 17.",
+        "action": "نص حديث قدسي للقراءة والتدبر؛ لا يحدد له عدد تكرار تعبدي أو توقيت مخصوص.",
+        "references": [
+          "https://dorar.net/h/kQBCTztZ/osoul"
+        ],
+        "review_batch": "v13_hadith_qudsi_batch_2_2026_12_27"
+      },
+      "review_workflow_status": "completed",
+      "content_type": "hadith_qudsi",
+      "count_policy": "not_applicable_not_a_repetition_dhikr",
+      "count_note": "حديث للقراءة والتدبر؛ لا يحدد له عدد تكرار تعبدي."
+    },
+    {
+      "id": 458,
+      "name": "حديث أبي هريرة: أنا أغنى الشركاء عن الشرك",
+      "text": "قال الله تبارك وتعالى: أنا أغنى الشركاء عن الشرك، من عمل عملا أشرك فيه معي غيري، تركته وشركه.",
+      "plain_text": "أنا أغنى الشركاء عن الشرك، من عمل عملا أشرك فيه معي غيري تركته وشركه.",
+      "benefit": "تحذير من الرياء والشرك في العمل، وبيان وجوب إخلاص العبادة لله تعالى.",
+      "source": "صحيح مسلم، حديث رقم 2985، عن أبي هريرة.",
+      "reliability": "صحيح؛ أخرجه مسلم (2985)، وهو من أفراده على البخاري.",
+      "narrator": "أبو هريرة رضي الله عنه",
+      "groups": [
+        "الأحاديث القدسية"
+      ],
+      "group_ids": [
+        "group_029"
+      ],
+      "source_ids": [],
+      "count_variants": [],
+      "local_numbers": {
+        "الأحاديث القدسية": 9
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [],
+      "source_group_rows": {},
+      "source_local_numbers": {},
+      "source_subgroups": {},
+      "editorialStatus": "reviewed_sahih",
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "curated_runtime",
+        "source_status": "صحيح",
+        "verdict": "صحيح؛ مخرج في الصحيحين أو صحيح مسلم كما هو موضح في المصدر.",
+        "detail": "اللفظ موجز كما في رواية مسلم.",
+        "action": "نص حديث قدسي للقراءة والتدبر؛ لا يحدد له عدد تكرار تعبدي أو توقيت مخصوص.",
+        "references": [
+          "https://dorar.net/h/dLPSHdZN/osoul"
+        ],
+        "review_batch": "v13_hadith_qudsi_batch_2_2026_12_27"
+      },
+      "review_workflow_status": "completed",
+      "content_type": "hadith_qudsi",
+      "count_policy": "not_applicable_not_a_repetition_dhikr",
+      "count_note": "حديث للقراءة والتدبر؛ لا يحدد له عدد تكرار تعبدي."
+    },
+    {
+      "id": 459,
+      "name": "حديث أبي هريرة: إذا أحب عبدي لقائي",
+      "text": "قال الله: إذا أحب عبدي لقائي أحببت لقاءه، وإذا كره لقائي كرهت لقاءه.",
+      "plain_text": "إذا أحب عبدي لقائي أحببت لقاءه وإذا كره لقائي كرهت لقاءه.",
+      "benefit": "يبين معنى محبة لقاء الله عند حضور الموت والبشارة برضوان الله للمؤمن، وليس المقصود تمني الموت.",
+      "source": "صحيح البخاري، حديث رقم 7504؛ وصحيح مسلم، حديث رقم 2685، عن أبي هريرة.",
+      "reliability": "صحيح؛ متفق عليه.",
+      "narrator": "أبو هريرة رضي الله عنه",
+      "groups": [
+        "الأحاديث القدسية"
+      ],
+      "group_ids": [
+        "group_029"
+      ],
+      "source_ids": [],
+      "count_variants": [],
+      "local_numbers": {
+        "الأحاديث القدسية": 10
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [],
+      "source_group_rows": {},
+      "source_local_numbers": {},
+      "source_subgroups": {},
+      "editorialStatus": "reviewed_sahih",
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "curated_runtime",
+        "source_status": "صحيح",
+        "verdict": "صحيح؛ مخرج في الصحيحين أو صحيح مسلم كما هو موضح في المصدر.",
+        "detail": "ورد في صحيح مسلم ضمن سياق يشرح أن كراهة الموت الطبيعية لا تنافي محبة لقاء الله عند حضور الموت والبشارة بالرضوان.",
+        "action": "نص حديث قدسي للقراءة والتدبر؛ لا يحدد له عدد تكرار تعبدي أو توقيت مخصوص.",
+        "references": [
+          "https://dorar.net/h/m7GQuYbZ/osoul"
+        ],
+        "review_batch": "v13_hadith_qudsi_batch_2_2026_12_27"
+      },
+      "review_workflow_status": "completed",
+      "content_type": "hadith_qudsi",
+      "count_policy": "not_applicable_not_a_repetition_dhikr",
+      "count_note": "حديث للقراءة والتدبر؛ لا يحدد له عدد تكرار تعبدي."
     }
   ],
   "by_sheet": {
@@ -65084,7 +65216,10 @@
         453,
         454,
         455,
-        456
+        456,
+        457,
+        458,
+        459
       ],
       "count_overrides": {},
       "count_rules": [],
@@ -65096,13 +65231,13 @@
   ],
   "group_catalog_summary": {
     "group_count": 29,
-    "unique_item_count": 422,
+    "unique_item_count": 425,
     "membership_reference_count": 576,
     "duplicate_item_payloads_in_groups": 0,
     "membership_source": "master_items[].source_matrix_groups",
     "source_matrix_memberships_match": true,
-    "runtime_membership_reference_count": 634,
-    "curated_runtime_membership_reference_count": 58,
+    "runtime_membership_reference_count": 637,
+    "curated_runtime_membership_reference_count": 61,
     "raw_source_matrix_membership_count": 579,
     "canonicalized_source_matrix_membership_count": 576,
     "curated_runtime_memberships": 265
@@ -66969,7 +67104,10 @@
         453,
         454,
         455,
-        456
+        456,
+        457,
+        458,
+        459
       ]
     }
   ],
@@ -66978,7 +67116,7 @@
     "parent_group_count": 29,
     "subgroup_count": 110,
     "explicit_subgroup_memberships": 709,
-    "group_items_without_source_subgroup": 9,
+    "group_items_without_source_subgroup": 12,
     "note": "الفروع الفرعية تشير إلى السجلات الموحدة ولا تنسخ نصوصها؛ وقد تتكرر الإشارة إلى السجل نفسه في أكثر من فرع موضوعي، ويزال التكرار فقط عند تكوين مجموعة مركبة. توسعت الأوراد اليومية بفروع العين والحسد أولًا، ثم آيات الرقية المتعلقة بالسحر، ثم الأدعية والرقى العامة المصاحبة، مع إعادة استخدام السجلات الموجودة وعدم تغيير عضويات مصفوفة المصدر. توسعت الطهارة باستخدام سجلي دخول وخروج الخلاء (236، 237)، مع إبقاء ذكر ما بعد الوضوء في السجل الموجود (320) دون إنشاء نسخة. أضيف السجل 412 لتجميع لفظ التسمية قبل الطعام ولفظ التسمية عند النسيان مع توثيق مصادر كل سياق، وأضيف سجل عيادة المريض (413). وأُحيل سجل الرجوع من السفر (414) إلى السجل الموحد المطابق (324) مع حفظ بيانات المصدر. أضيفت فروع تشغيلية مكملة للأدعية القرآنية والرزق والرقية وأذكار الصلاة بإعادة استخدام السجلات الموجودة. أضيفت السجلات القرآنية (415–422) للتلاوة والتدبر، مع عدم نسبة عدد أو تخصيص تعبدي غير ثابت. تبقى النصوص والمصادر والأعداد الأصلية محفوظة، وتفصل الأعداد الاجتهادية عن الثابتة. أُنجزت مراجعة تغطية الفروع للمجموعات الرئيسية: أُنشئ 39 فرعًا موضوعيًا تشغيليًا جديدًا يربط 96 موضعًا موجودًا بالفعل في مجموعاته الأم، دون نسخ النصوص أو تغيير مصفوفة المصدر. بقي موضعان دون فرع فرعي مناسب: السجل 343 (دعاء الاستخارة) داخل المجموعة الأم «أدعية وآيات الرزق»، والسجل 196 (الاستعاذة العامة) داخل المجموعة الأم «أذكار السفر». تُرك كل منهما في موضعه الأصلي دون تصنيف قسري أو إعادة تصنيف. في مسودة V13 حُسم الزوج 198/342 بعد مقابلة تخريج مسند أحمد: الرقم الصحيح 20430 لا 20428؛ حُفظ 342 كسجل مصدر alias إلى 198، مع الاحتفاظ بمصفوفة المصدر الأصلية. أُنشئ فهرس تسلسلي لما بعد الصلاة من أربعة سجلات موحدة: التسبيح 33، التحميد 33، التكبير 33، والتهليل مرة لإتمام المائة. ووُحّدت المتون المتطابقة في السجل canonical مع إبقاء سجلات الإحالة كاملة، وحُفظ اختلاف العدد حسب المجموعة/الفرع عبر count_overrides. بقي اختلاف لفظ التسمية قبل الطعام وعند النسيان منفصلًا لأن صيغ الروايات ليست متطابقة. أُضيفت سبعة أدعية قرآنية مستقلة بعد فحص تغطية مجموعة أدعية القرآن: البقرة 127–129، وإبراهيم 35، وغافر 9، والقمر 10، والشعراء 169. رُتبت حسب المصحف، وأُنشئ فرعان موضوعيان، مع إبقاء العدد مفتوحًا وعدم نسبة فضل أو توقيت مخصوص. أُضيف السجل 302 الموجود أصلًا إلى فهرس جوامع الدعاء النبوي؛ لم يُنسخ النص ولم تُغيّر عضويته المصدرية. أُضيف فهرس «أدعية الأنبياء» 🕊️ داخل «أدعية القرآن»، ويربط 38 موضعًا موجودًا بالفعل عبر 14 نبيًا. أزيلت إحالتان جزئيتان مكررتان (61 و65)، وأُدرجت الأدعية المأمور بها للنبي ﷺ (73 و85 و95 و98 و92) والدعاء النبوي الثابت في الصحيحين (12)، مع تمييز أنواعها في item_notes. لا تنسخ الفروع النصوص ولا تغيّر عضويات المصدر. أضيفت أيقونات إلى المجموعات الرئيسية الـ28 والفروع الـ109، وتُقرأ من JSON لعرضها في قائمة الأذكار. وأُضيفت ستة مواضع دعاء قرآنية كانت فجوات تغطية: آل عمران 38، وإبراهيم 37، والأعراف 89 و151، والقصص 16، وص 35؛ أُنشئت لها سجلات مستقلة 430–435، وأُدرجت في فهرس أدعية الأنبياء دون عدد مخصوص. أصبح الفهرس 38 موضعًا عبر 14 نبيًا، مع فصل ألفاظ الدعاء عن السرد القرآني. أضيفت دفعة ثانية من خمسة مواضع لأدعية إبراهيم ونوح ويوسف (السجلات 436–440)، وربطت بفهرس أدعية الأنبياء والفروع الموضوعية المناسبة دون تغيير عضويات المصدر؛ أصبح الفهرس 43 موضعًا. أضيفت خمسة مواضع قرآنية جديدة 441–445؛ رُبطت بفهرس أدعية الأنبياء والفروع الموضوعية، وأُنشئ فرع مستقل لطلب زكريا الآية لتجنب التصنيف القسري. وُسّع السجل 83 إلى دعاء موسى الكامل في طه 25–35 دون إنشاء سجل مكرر. أُكمل فهرس أدعية الأنبياء في دفعة رابعة: أُعيد تأكيد السجلين 108 و109 الموجودين أصلًا، وأُدرج 109 في الفرع المرتب حسب المصحف، وأضيفت السجلات 446–448 للأعراف 143 وطه 45 والنمل 19. لم تتغير عضويات مصفوفة المصدر.",
     "overlapping_memberships_allowed": true,
     "source_derived_subgroup_count": 42,
@@ -67374,7 +67512,7 @@
       }
     ],
     "source_matrix_membership_count": 579,
-    "runtime_group_placement_count": 634,
+    "runtime_group_placement_count": 637,
     "quality_followup_record_ids": [],
     "completed": true,
     "non_destructive": true,
@@ -68194,7 +68332,7 @@
       "display_note": "يعرض التسلسل كورد واحد بأربع خطوات قابلة للعد؛ وكل ذكر يبقى سجلًا مستقلًا في المكتبة."
     }
   ],
-  "total_master_records": 433,
+  "total_master_records": 436,
   "prophet_dua_coverage_audit": {
     "version": 1,
     "review_date": "2026-12-27",
@@ -68321,8 +68459,8 @@
   },
   "update_metadata": {
     "dataset_id": "azkar-encyclopedia-v13",
-    "release_version": "13.0.0-draft.6",
-    "revision": 6,
+    "release_version": "13.0.0-draft.7",
+    "revision": 7,
     "updated_at": "2026-12-27",
     "schema_version": 3,
     "minimum_app_content_schema_version": 3,
@@ -68332,7 +68470,7 @@
     "stable_id_policy": "Existing IDs are immutable and never reused; new canonical records use the next unused integer ID.",
     "compatibility_policy": "Readers must ignore unknown optional root and record fields; schema_version changes only for breaking structural changes.",
     "update_delivery": "The bundled asset is the canonical offline baseline. Remote update delivery requires a separately published manifest with a verified SHA-256 and atomic local activation.",
-    "notes": "Revision 6 adds seven Hadith Qudsi records to the dedicated V13 section after source/text/narrator/grading review. Their classification as reading texts carries no repetition count or prescribed timing. V12 remains unchanged and canonical for the app; V13 remains an independent unmerged draft.",
+    "notes": "Revision 7 adds three further verified Hadith Qudsi records to group_029. All ten records in the section are reading/study texts with no assigned devotional repetition count or timing. V12 remains unchanged and canonical; V13 remains an independent unmerged draft.",
     "validation_pipeline": ".github/workflows/validate-azkar-encyclopedia-v13.yml",
     "validation_script": "scripts/validate_azkar_encyclopedia_v13.py",
     "forked_from": {
@@ -68545,6 +68683,23 @@
         "Recorded narrator, source number, grading, wording variants, and references separately. Tirmidhi 3540 preserves Tirmidhi's hasan gharib grading alongside al-Albani's sahih grading.",
         "These are reading/study texts, not repeated adhkar: no devotional repetition count or timing is assigned.",
         "All seven are curated runtime records in the new section only; source matrix memberships and prior content remain unchanged. V12 remains untouched and V13 remains unmerged."
+      ]
+    },
+    {
+      "version": "13.0.0-draft.7",
+      "revision": 7,
+      "date": "2026-12-27",
+      "added_record_ids": [
+        457,
+        458,
+        459
+      ],
+      "expanded_record_ids": [],
+      "changes": [
+        "Added three further source-verified Hadith Qudsi records (IDs 457–459): Bukhari 3244/Muslim 2824; Muslim 2985; and Bukhari 7504/Muslim 2685.",
+        "Recorded narrator, source references, authenticity grading, and wording/context notes.",
+        "All are study texts, not repeated adhkar; no devotional count or timing is assigned.",
+        "Source matrix, previous records, and original group classifications remain unchanged. V12 remains unchanged and V13 remains unmerged."
       ]
     }
   ],
