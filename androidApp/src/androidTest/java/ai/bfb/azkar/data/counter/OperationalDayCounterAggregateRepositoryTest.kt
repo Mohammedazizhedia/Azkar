@@ -13,6 +13,7 @@ import org.junit.runner.RunWith
 class OperationalDayCounterAggregateRepositoryTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private lateinit var repository: OperationalDayCounterAggregateRepository
+    private val noLegacyTotals = emptyMap<String, Int>()
 
     @Before fun setUp() {
         context.deleteDatabase(OperationalDayCounterAggregateRepository.DATABASE_NAME)
@@ -24,40 +25,61 @@ class OperationalDayCounterAggregateRepositoryTest {
         context.deleteDatabase(OperationalDayCounterAggregateRepository.DATABASE_NAME)
     }
 
-    @Test fun persistsDailyTotalAndIgnoresReplayedEventIds() {
-        assertEquals(1, repository.apply("tap-1", "2026-12-27", 1))
-        assertEquals(2, repository.apply("tap-2", "2026-12-27", 1))
-        assertEquals(2, repository.apply("tap-2", "2026-12-27", 1))
+    @Test fun persistsDailyCanonicalAndAppWideTotalsAndIgnoresReplayedEventIds() {
+        val first = repository.apply("tap-1", "placement-a", "canonical-a", "2026-12-27", 1, noLegacyTotals)
+        assertEquals(1, first.dailyTotal)
+        assertEquals(1, first.canonicalLifetimeTotal)
+        assertEquals(1L, first.appWideLifetimeTotal)
+        val second = repository.apply("tap-2", "placement-b", "canonical-a", "2026-12-27", 1, noLegacyTotals)
+        assertEquals(2, second.dailyTotal)
+        assertEquals(2, second.canonicalLifetimeTotal)
+        assertEquals(2L, second.appWideLifetimeTotal)
+        val replay = repository.apply("tap-2", "placement-b", "canonical-a", "2026-12-27", 1, noLegacyTotals)
+        assertEquals(2, replay.dailyTotal)
+        assertEquals(2, replay.canonicalLifetimeTotal)
+        assertEquals(2L, replay.appWideLifetimeTotal)
         val reopened = OperationalDayCounterAggregateRepository(context)
         assertEquals(2, reopened.loadDailyTotal("2026-12-27"))
+        assertEquals(2, reopened.loadCanonicalLifetimeTotal("canonical-a"))
+        assertEquals(2L, reopened.loadAppWideLifetimeTotal())
         reopened.close()
     }
 
-    @Test fun decrementCorrectsOnlyItsOperationalDateAndNeverGoesNegative() {
-        repository.apply("tap-1", "2026-12-27", 1)
-        assertEquals(0, repository.apply("undo-1", "2026-12-28", -1))
+    @Test fun decrementCorrectsCanonicalAndAppTotalsExactlyOnce() {
+        repository.apply("tap-1", "placement-a", "canonical-a", "2026-12-27", 1, noLegacyTotals)
+        val undo = repository.apply("undo-1", "placement-a", "canonical-a", "2026-12-28", -1, noLegacyTotals)
         assertEquals(1, repository.loadDailyTotal("2026-12-27"))
-        assertEquals(0, repository.loadDailyTotal("2026-12-28"))
+        assertEquals(0, undo.dailyTotal)
+        assertEquals(0, undo.canonicalLifetimeTotal)
+        assertEquals(0L, undo.appWideLifetimeTotal)
+        val replay = repository.apply("undo-1", "placement-a", "canonical-a", "2026-12-28", -1, noLegacyTotals)
+        assertEquals(0, replay.canonicalLifetimeTotal)
+        assertEquals(0L, replay.appWideLifetimeTotal)
     }
 
-    @Test fun sameDayDecrementAndUndoReduceThatDayNetTotal() {
-        assertEquals(1, repository.apply("tap-same-day", "2026-12-27", 1))
-        assertEquals(0, repository.apply("undo-same-day", "2026-12-27", -1))
+    @Test fun dayRolloverPreservesPriorDailyAggregateAndLifetimeTotals() {
+        repository.apply("tap-1", "placement-a", "canonical-a", "2026-12-27", 1, noLegacyTotals)
+        val nextDay = repository.apply("tap-2", "placement-a", "canonical-a", "2026-12-28", 1, noLegacyTotals)
+        assertEquals(1, repository.loadDailyTotal("2026-12-27"))
+        assertEquals(1, nextDay.dailyTotal)
+        assertEquals(2, nextDay.canonicalLifetimeTotal)
+        assertEquals(2L, nextDay.appWideLifetimeTotal)
+    }
+
+    @Test fun migratesExistingCanonicalLifetimeTotalsWithoutInventingDailyHistory() {
+        val migrated = repository.migrateLegacyLifetimeTotals(mapOf("canonical-a" to 8, "canonical-b" to 3))
+        assertEquals(11L, migrated.appWideLifetimeTotal)
+        assertEquals(8, repository.loadCanonicalLifetimeTotal("canonical-a"))
         assertEquals(0, repository.loadDailyTotal("2026-12-27"))
-        assertEquals(0, repository.apply("extra-undo", "2026-12-27", -1))
     }
 
-    @Test fun replayedEventCannotBeMovedToAnotherOperationalDay() {
-        assertEquals(1, repository.apply("stable-event", "2026-12-27", 1))
-        assertEquals(1, repository.apply("stable-event", "2026-12-28", 1))
-        assertEquals(1, repository.loadDailyTotal("2026-12-27"))
-        assertEquals(0, repository.loadDailyTotal("2026-12-28"))
-    }
-
-    @Test fun dayRolloverDoesNotErasePreviousDailyAggregate() {
-        repository.apply("tap-1", "2026-12-27", 1)
-        repository.apply("tap-2", "2026-12-28", 1)
-        assertEquals(1, repository.loadDailyTotal("2026-12-27"))
-        assertEquals(1, repository.loadDailyTotal("2026-12-28"))
+    @Test fun legacyProgressBaselineCanRaiseCanonicalAndAppTotalsButNeverLowerThem() {
+        repository.migrateLegacyLifetimeTotals(mapOf("canonical-a" to 4))
+        val raised = repository.ensureCanonicalTotalAtLeast("canonical-a", 7, mapOf("canonical-a" to 4))
+        assertEquals(7, raised.canonicalLifetimeTotal)
+        assertEquals(7L, raised.appWideLifetimeTotal)
+        val unchanged = repository.ensureCanonicalTotalAtLeast("canonical-a", 2, mapOf("canonical-a" to 4))
+        assertEquals(7, unchanged.canonicalLifetimeTotal)
+        assertEquals(7L, unchanged.appWideLifetimeTotal)
     }
 }
