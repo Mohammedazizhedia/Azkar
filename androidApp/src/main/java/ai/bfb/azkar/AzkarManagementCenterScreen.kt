@@ -1,5 +1,7 @@
 package ai.bfb.azkar
 
+import ai.bfb.azkar.domain.content.ContentPackage
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -32,6 +34,7 @@ import androidx.compose.ui.unit.sp
 
 @Composable
 internal fun AzkarManagementCenterScreen(
+    activeContent: ContentPackage?,
     onBack: () -> Unit,
     onOpenDailyManager: () -> Unit,
     onOpenEncyclopedia: () -> Unit,
@@ -40,6 +43,13 @@ internal fun AzkarManagementCenterScreen(
     onOpenSettings: () -> Unit
 ) {
     BackHandler { onBack() }
+    val activeVersion = when {
+        activeContent?.contentVersion?.contains("v12", ignoreCase = true) == true -> "V12"
+        activeContent?.contentVersion?.contains("v11", ignoreCase = true) == true -> "V11"
+        activeContent == null -> "لا توجد موسوعة محمّلة"
+        else -> activeContent.contentVersion
+    }
+    val activeCount = activeContent?.dhikr?.size ?: 0
     Column(
         modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -70,13 +80,13 @@ internal fun AzkarManagementCenterScreen(
                 verticalArrangement = Arrangement.spacedBy(5.dp)
             ) {
                 Text(
-                    "الموسوعة الشاملة V11",
+                    "الموسوعة النشطة $activeVersion",
                     color = MaterialTheme.colorScheme.onSurface,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    "٢٩١ ذكرًا • معرفات ثابتة • مصدر موثق",
+                    "$activeCount ذكرًا • بيانات الحزمة المحمّلة على الجهاز",
                     color = MaterialTheme.colorScheme.primary,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold
@@ -103,7 +113,7 @@ internal fun AzkarManagementCenterScreen(
         )
         ManagementActionCard(
             title = "التخصيص الشخصي للأذكار",
-            description = "تعديل النص والعرض ووقت القول على جهازك فقط؛ دون تغيير موسوعة V11 أو توزيع المجموعات المعتمد.",
+            description = "تعديل النص والعرض ووقت القول على جهازك فقط؛ دون تغيير الموسوعة النشطة أو توزيع المجموعات المعتمد.",
             icon = { Icon(Icons.Default.EditNote, contentDescription = null) },
             onClick = onOpenDailyManager
         )
