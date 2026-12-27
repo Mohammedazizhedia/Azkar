@@ -12,3 +12,11 @@
 ## Validation
 - Instrumentation tests cover canonical aggregation, duplicate event protection, correction by decrement, and reset isolation.
 - CI must pass unit tests, Android test compilation, lint, APK signing/identity validation, and APK upload before this work is closed.
+
+
+## Implementation record — 2026-12-27
+- Canonical lifetime totals are persisted separately from active placement counters.
+- Ordinary reader and focus-mode increments/decrements update the canonical lifetime ledger; resetting the active counter leaves the lifetime total intact.
+- Ordinary and Daily Plan reading cards display the shared canonical total.
+- Instrumentation coverage was added for canonical identity, duplicate event IDs, decrement correction, and reset isolation.
+- Release gate requested: [verify][build]. Emulator remains disabled.
